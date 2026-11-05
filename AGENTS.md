@@ -1,0 +1,74 @@
+# AGENTS.md
+
+Règles du dépôt. **C'est la source unique** : `CLAUDE.md` ne fait que pointer ici.
+
+## Langue
+
+- **En anglais** : code, identifiants, noms de fichiers, noms de tests, commits.
+- **En français** : textes de l'interface, tous dans `apps/web/src/shared/i18n/fr.ts`, et documentation.
+- **Typographie** : pas de tiret cadratin, de tiret demi-cadratin en ponctuation, de point médian, ni de flèche pour dire « vers ».
+
+## Style de code
+
+- **Aucun commentaire dans le code.** Les noms portent l'intention. Exception : directives fonctionnelles (`@ts-expect-error`, `oxlint-disable-*`).
+- Commits au format Conventional Commits, `type(scope): subject`, à l'impératif. Le corps dit pourquoi.
+- Pas de `any`, pas d'assertion non nulle, exports nommés uniquement.
+
+## Workflow
+
+- **Le test est écrit avant le code**, pour une fonctionnalité comme pour un correctif.
+- **`pnpm run verify:local` passe avant tout push.** Le hook `pre-push` et la CI jouent la même vérification. Ne jamais contourner le hook.
+- On pousse sur `master`. Pousser ne déploie rien.
+
+## Front
+
+Trois couches dans `apps/web/src`, avec des frontières vérifiées par `check:architecture` :
+
+| Couche | Rôle | Peut importer |
+|---|---|---|
+| `app` | routes, pages générales, assemblage | tout |
+| `features` | une fonctionnalité du produit | `shared`, et les features de `FEATURE_EDGES` |
+| `shared` | composants, domaine, API, textes | `shared` |
+
+- Une nouvelle dépendance entre features se déclare dans `FEATURE_EDGES` (`scripts/architecture-rules.mjs`).
+- **Avant d'écrire un composant, chercher dans `shared/components`.** Réutiliser, puis ajouter une variante, et seulement ensuite créer.
+- Toutes les primitives sont visibles sur `/design`, en clair et en sombre, en développement.
+- Une valeur métier passe par son type : `Gtin`, `Rating`, `BeerColor`, `Container`.
+
+## Design
+
+- **Aucune valeur en dur dans les CSS modules** : tout passe par `apps/web/src/styles/tokens.css`. 1 px et 2 px restent des traits.
+- **Deux niveaux de couleurs** : les primitives `--p-*` ne sortent jamais de `tokens.css`, les modules utilisent les rôles (`--color-*`).
+- Le thème suit le téléphone. Chaque rôle se déclare une fois avec `light-dark()`.
+- Toute cible tactile fait au moins `--tap-target-min`.
+- Un `:hover` vit dans `@media (hover: hover)`.
+- Un champ de saisie garde `--font-size-input`, sinon Safari zoome.
+
+## API
+
+Quatre projets dans `apps/api/src`, et les références entre projets imposent le sens des dépendances :
+
+| Projet | Rôle | Dépend de |
+|---|---|---|
+| `Decaps.Domain` | entités et valeurs | rien |
+| `Decaps.Application` | cas d'usage et ports | `Domain` |
+| `Decaps.Infrastructure` | EF Core, Postgres, adaptateurs | `Application` |
+| `Decaps.Api` | routes HTTP, assemblage | `Application`, `Infrastructure` |
+
+- Une route ne contient pas de règle métier : elle traduit HTTP vers un cas d'usage.
+- Les erreurs sortent en `ProblemDetails`.
+- Un changement de schéma passe par une migration EF Core.
+- Les paquets se versionnent dans `Directory.Packages.props`.
+
+## Contrat
+
+`dotnet build` écrit `contracts/decaps-api.json`, et `pnpm run openapi:types` en génère les types du front dans `apps/web/src/shared/api/generated`. On ne modifie jamais ces fichiers à la main. La vérification échoue s'ils ont dérivé.
+
+## Portes de qualité
+
+`pnpm run verify:local` enchaîne : règles d'architecture, formatage, lint, types, tests web, build, formatage et build de l'API, contrat, tests de l'API sur un vrai Postgres (Docker requis), tests navigateur sur Chromium et WebKit.
+
+## Documents
+
+- [Plan du produit](docs/PLAN.md), dont le [socle](docs/PLAN.md#12-le-socle).
+- [DA validée](docs/maquettes/da-validee.html) et [maquette du POC](docs/maquettes/poc.html).
