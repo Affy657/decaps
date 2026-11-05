@@ -381,7 +381,7 @@ Contenu validé le 04/11/2026.
 
 Décidé le 05/11/2026 : on construit une base de code solide **avant** le serveur et les écrans du POC. On part des règles de Movie Picker, adaptées à Décaps'.
 
-**État au 05/11/2026** : construit et poussé sur le dépôt privé `Affy657/decaps`. Il reste à vérifier la chaîne complète sur le téléphone. Les règles au quotidien sont dans [AGENTS.md](../AGENTS.md).
+**Terminé le 06/11/2026** : construit et poussé sur le dépôt privé `Affy657/decaps`. La chaîne complète (caméra, API, base, contrat généré, composants) est vérifiée sur le OnePlus 13R avec une 3 Monts. Les règles au quotidien sont dans [AGENTS.md](../AGENTS.md).
 
 **Dépôt**
 - Un dépôt avec `apps/web`, `apps/api`, `catalogue`, `tools` et `docs`, et un seul fichier de règles, `AGENTS.md`.
