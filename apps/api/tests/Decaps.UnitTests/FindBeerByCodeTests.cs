@@ -1,0 +1,55 @@
+using AwesomeAssertions;
+using Decaps.Application.Beers;
+using Decaps.Domain.Beers;
+
+namespace Decaps.UnitTests;
+
+public sealed class FindBeerByCodeTests
+{
+    private static readonly Beer Leffe = new()
+    {
+        Id = "leffe-blonde",
+        Name = "Leffe Blonde",
+        Brand = "Leffe",
+        Variant = "Blonde",
+        Style = "Abbaye",
+        Color = BeerColor.Blonde,
+        AlcoholByVolume = 6.6m,
+        DefaultContainer = BeerContainer.Bottle33,
+        LabelColor = "#f4e7c8",
+        CapColor = "#5a1520",
+    };
+
+    [Fact]
+    public async Task Returns_the_beer_matching_the_code()
+    {
+        var gtin = KnownGtin();
+        var useCase = new FindBeerByCode(new InMemoryBeerCatalog(gtin, Leffe));
+
+        var beer = await useCase.ExecuteAsync(gtin, TestContext.Current.CancellationToken);
+
+        beer.Should().Be(Leffe);
+    }
+
+    [Fact]
+    public async Task Returns_nothing_for_an_unknown_code()
+    {
+        var useCase = new FindBeerByCode(new InMemoryBeerCatalog(default, Leffe));
+
+        var beer = await useCase.ExecuteAsync(KnownGtin(), TestContext.Current.CancellationToken);
+
+        beer.Should().BeNull();
+    }
+
+    private static Gtin KnownGtin()
+    {
+        Gtin.TryCreate("05410228142218", out var gtin);
+        return gtin;
+    }
+
+    private sealed class InMemoryBeerCatalog(Gtin knownCode, Beer beer) : IBeerCatalog
+    {
+        public Task<Beer?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
+            Task.FromResult(gtin == knownCode ? beer : null);
+    }
+}
