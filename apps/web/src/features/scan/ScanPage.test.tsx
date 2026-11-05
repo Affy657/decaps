@@ -1,0 +1,108 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { toGtin } from '@/shared/domain/gtin'
+import { ScanPage } from './ScanPage'
+import { useBarcodeScanner } from './useBarcodeScanner'
+
+vi.mock('./useBarcodeScanner')
+
+const scanner = {
+  videoRef: { current: null },
+  status: 'idle',
+  error: null,
+  gtin: null,
+  start: vi.fn(),
+  scan: vi.fn(),
+} satisfies ReturnType<typeof useBarcodeScanner>
+
+const readCode = () =>
+  vi.mocked(useBarcodeScanner).mockReturnValue({
+    ...scanner,
+    status: 'read',
+    gtin: toGtin('5410228142218', 'ean_13'),
+  })
+
+const answerWith = (status: number, body: unknown) =>
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() =>
+      Promise.resolve(
+        new Response(body === null ? null : JSON.stringify(body), {
+          status,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    ),
+  )
+
+function renderPage() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(
+    <QueryClientProvider client={client}>
+      <ScanPage />
+    </QueryClientProvider>,
+  )
+}
+
+describe('ScanPage', () => {
+  beforeEach(() => {
+    vi.mocked(useBarcodeScanner).mockReturnValue(scanner)
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.clearAllMocks()
+  })
+
+  it('offers to start the camera', async () => {
+    renderPage()
+    await userEvent.click(screen.getByRole('button', { name: 'Lancer la caméra' }))
+    expect(scanner.start).toHaveBeenCalledOnce()
+  })
+
+  it('explains a camera error', () => {
+    vi.mocked(useBarcodeScanner).mockReturnValue({
+      ...scanner,
+      status: 'error',
+      error: 'camera-denied',
+    })
+    renderPage()
+    expect(screen.getByRole('alert')).toHaveTextContent('Autorise la caméra pour scanner.')
+  })
+
+  it('shows the beer of a known code', async () => {
+    readCode()
+    answerWith(200, {
+      id: 'leffe-blonde',
+      name: 'Leffe Blonde',
+      brand: 'Leffe',
+      variant: 'Blonde',
+      style: 'Abbaye',
+      color: 'blonde',
+      alcoholByVolume: 6.6,
+      defaultContainer: 'bottle33',
+      labelColor: '#f4e7c8',
+      capColor: '#5a1520',
+    })
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Leffe Blonde' })).toBeInTheDocument()
+  })
+
+  it('says when a code is not in the catalogue', async () => {
+    readCode()
+    answerWith(404, null)
+    renderPage()
+    expect(
+      await screen.findByRole('heading', { name: 'Cette bière n’est pas encore au catalogue' }),
+    ).toBeInTheDocument()
+  })
+
+  it('says when the server is down', async () => {
+    readCode()
+    answerWith(500, {})
+    renderPage()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur ne répond pas')
+  })
+})

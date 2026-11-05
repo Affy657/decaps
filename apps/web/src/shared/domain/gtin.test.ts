@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+import { expandUpcE, hasValidCheckDigit, toGtin } from './gtin'
+
+describe('hasValidCheckDigit', () => {
+  it('accepts a valid EAN-13', () => {
+    expect(hasValidCheckDigit('4006381333931')).toBe(true)
+  })
+
+  it('rejects an EAN-13 with a wrong check digit', () => {
+    expect(hasValidCheckDigit('4006381333932')).toBe(false)
+  })
+})
+
+describe('expandUpcE', () => {
+  it('expands a UPC-E into a UPC-A', () => {
+    expect(expandUpcE('04252614')).toBe('042100005264')
+  })
+})
+
+describe('toGtin', () => {
+  it('pads an EAN-13 to 14 digits', () => {
+    expect(toGtin('4006381333931', 'ean_13')).toBe('04006381333931')
+  })
+
+  it('pads an EAN-8 to 14 digits', () => {
+    expect(toGtin('73513537', 'ean_8')).toBe('00000073513537')
+  })
+
+  it('pads a UPC-A to 14 digits', () => {
+    expect(toGtin('036000291452', 'upc_a')).toBe('00036000291452')
+  })
+
+  it('reads a UPC-E', () => {
+    expect(toGtin('04252614', 'upc_e')).toBe('00042100005264')
+  })
+
+  it('reads the GTIN from a GS1 Digital Link QR code', () => {
+    expect(toGtin('https://id.gs1.org/01/04006381333931/10/ABC', 'qr_code')).toBe('04006381333931')
+  })
+
+  it('reads the GTIN from a GS1 element string', () => {
+    expect(toGtin('(01)04006381333931', 'qr_code')).toBe('04006381333931')
+  })
+
+  it('rejects a QR code without a GTIN', () => {
+    expect(toGtin('https://example.com/promo', 'qr_code')).toBeNull()
+  })
+
+  it('rejects a code with a wrong check digit', () => {
+    expect(toGtin('4006381333932', 'ean_13')).toBeNull()
+  })
+})

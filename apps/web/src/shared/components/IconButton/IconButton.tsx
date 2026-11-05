@@ -1,0 +1,24 @@
+import { clsx } from 'clsx'
+import type { LucideIcon } from 'lucide-react'
+import styles from './IconButton.module.css'
+
+type IconButtonProps = {
+  icon: LucideIcon
+  ariaLabel: string
+  pressed?: boolean
+  onClick?: () => void
+}
+
+export function IconButton({ icon: Icon, ariaLabel, pressed, onClick }: IconButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-label={ariaLabel}
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={clsx(styles.button, pressed === true && styles.pressed)}
+    >
+      <Icon className={styles.icon} aria-hidden="true" />
+    </button>
+  )
+}

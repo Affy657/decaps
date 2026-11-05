@@ -1,0 +1,18 @@
+.silhouette {
+  --o: var(--color-outline);
+
+  display: block;
+  aspect-ratio: 90 / 310;
+}
+
+.sm {
+  height: var(--silhouette-height-sm);
+}
+
+.md {
+  height: var(--silhouette-height-md);
+}
+
+.lg {
+  height: var(--silhouette-height-lg);
+}

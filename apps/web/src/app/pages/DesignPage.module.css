@@ -1,0 +1,38 @@
+.page {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+}
+
+.theme {
+  padding: var(--space-6) var(--page-gutter);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.title {
+  padding-bottom: var(--space-4);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-black);
+}
+
+.gallery {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cardTitle {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-heavy);
+}
+
+.cardText {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
