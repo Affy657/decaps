@@ -1,0 +1,3932 @@
+[
+ {
+  "gtin": "00000006801786",
+  "biere": "1664",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "02000000020754",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080210001056",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080210001100",
+  "biere": "1664",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080210001872",
+  "biere": "1664",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03080210003319",
+  "biere": "1664",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080210004446",
+  "biere": "1664",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080210004491",
+  "biere": "1664",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216024431",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216047225",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216048338",
+  "biere": "1664",
+  "contenanceCl": 33.0,
+  "contenant": "can33"
+ },
+ {
+  "gtin": "03080216049779",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216020327",
+  "biere": "1664",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216048376",
+  "biere": "1664",
+  "contenanceCl": 33.0,
+  "contenant": "can33"
+ },
+ {
+  "gtin": "03080216049809",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216052700",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216052885",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216054278",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216053400",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216054230",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216054308",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216025018",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216007052",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080210000233",
+  "biere": "1664",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216052960",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216030104",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216046723",
+  "biere": "1664",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080210004941",
+  "biere": "1664",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216061306",
+  "biere": "1664",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216061689",
+  "biere": "1664",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "00308021000444",
+  "biere": "1664",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "00308021604833",
+  "biere": "1664",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03080216054391",
+  "biere": "1664-bio",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216054407",
+  "biere": "1664-bio",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216014715",
+  "biere": "1664-blanc",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03080216015507",
+  "biere": "1664-blanc",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216031811",
+  "biere": "1664-blanc",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216036182",
+  "biere": "1664-blanc",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216048291",
+  "biere": "1664-blanc",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216051529",
+  "biere": "1664-blanc",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216055466",
+  "biere": "1664-blanc",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216055473",
+  "biere": "1664-blanc",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216059488",
+  "biere": "1664-blanc",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216048185",
+  "biere": "1664-blanc-0-0",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "07310070002914",
+  "biere": "1664-blanc-0-0",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216058603",
+  "biere": "1664-blanc-0-0",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216058597",
+  "biere": "1664-blanc-0-0",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03080216048604",
+  "biere": "1664-blonde-0-0",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216049939",
+  "biere": "1664-blonde-0-0",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216055428",
+  "biere": "1664-blonde-0-0",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216055725",
+  "biere": "1664-blonde-0-0",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03080216056463",
+  "biere": "1664-creations-french-style",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216056456",
+  "biere": "1664-creations-french-style",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216054506",
+  "biere": "1664-creations-hoppy-lager",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216040523",
+  "biere": "1664-fruits-rouges",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216044309",
+  "biere": "1664-fruits-rouges",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216057781",
+  "biere": "1664-fruits-rouges",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03173600000248",
+  "biere": "1664-gold",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03173600001122",
+  "biere": "1664-gold",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216056425",
+  "biere": "1664-gold",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216056418",
+  "biere": "1664-gold",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216057705",
+  "biere": "1664-gold",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216029504",
+  "biere": "1664-millesime",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216029535",
+  "biere": "1664-millesime",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216030852",
+  "biere": "1664-millesime",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216048215",
+  "biere": "1664-mure-myrtille",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216057774",
+  "biere": "1664-mure-myrtille",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216046150",
+  "biere": "1664-passion-citron-vert",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03324020003337",
+  "biere": "3-monts",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03324020003757",
+  "biere": "3-monts",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03324020303758",
+  "biere": "3-monts",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03324020003504",
+  "biere": "3-monts",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03324020015750",
+  "biere": "3-monts-ambree",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03324020015330",
+  "biere": "3-monts-ambree",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03324020000756",
+  "biere": "3-monts-bio",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03324020009506",
+  "biere": "3-monts-hout-hakker",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03119789827597",
+  "biere": "affligem-blanche",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780257621",
+  "biere": "affligem-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780257645",
+  "biere": "affligem-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780263400",
+  "biere": "affligem-blonde",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05411098100056",
+  "biere": "affligem-blonde",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05411098110000",
+  "biere": "affligem-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05411098730291",
+  "biere": "affligem-blonde",
+  "contenanceCl": 30.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "08712000029197",
+  "biere": "affligem-blonde",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119780259762",
+  "biere": "affligem-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780268900",
+  "biere": "affligem-blonde",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03119780268344",
+  "biere": "affligem-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780256914",
+  "biere": "affligem-cuvee-florem",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780257720",
+  "biere": "affligem-cuvee-de-noel",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780259878",
+  "biere": "affligem-fruits-rouges",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780268337",
+  "biere": "affligem-legere",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "00018200001680",
+  "biere": "bud",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05010017118815",
+  "biere": "bud",
+  "contenanceCl": 47.3,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05014379003161",
+  "biere": "bud",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05021319003044",
+  "biere": "bud",
+  "contenanceCl": 30.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05014379004519",
+  "biere": "bud",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05014379007282",
+  "biere": "bud",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05014379007237",
+  "biere": "bud",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05014379007244",
+  "biere": "bud",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05014379007404",
+  "biere": "bud",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05014379008630",
+  "biere": "bud",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228264538",
+  "biere": "bud",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05014379029031",
+  "biere": "bud",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05410228335368",
+  "biere": "bud",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080210001360",
+  "biere": "carlsberg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216004983",
+  "biere": "carlsberg",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216027647",
+  "biere": "carlsberg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "07612900900071",
+  "biere": "carlsberg",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03080216041148",
+  "biere": "carlsberg",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216053660",
+  "biere": "carlsberg",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216027104",
+  "biere": "carlsberg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216008622",
+  "biere": "carlsberg",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216055114",
+  "biere": "carlsberg",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216055084",
+  "biere": "carlsberg",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03080216053677",
+  "biere": "carlsberg",
+  "contenanceCl": 33.0,
+  "contenant": "can33"
+ },
+ {
+  "gtin": "03080216054094",
+  "biere": "carlsberg-1883",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216055053",
+  "biere": "carlsberg-1883",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05010153812547",
+  "biere": "carlsberg-export",
+  "contenanceCl": 44.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216054162",
+  "biere": "carlsberg-unfiltered",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216055022",
+  "biere": "carlsberg-unfiltered",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410908000036",
+  "biere": "chimay-bleue",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "00000057423777",
+  "biere": "chimay-bleue",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410908000128",
+  "biere": "chimay-doree",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410908000012",
+  "biere": "chimay-rouge",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410908000043",
+  "biere": "chimay-rouge",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410769100081",
+  "biere": "chouffe",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410769100098",
+  "biere": "chouffe",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410769800172",
+  "biere": "chouffe",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05410769133683",
+  "biere": "chouffe",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410769804255",
+  "biere": "chouffe-0-0",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410769800097",
+  "biere": "chouffe-cherry",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410769800530",
+  "biere": "chouffe-cherry",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05410769800554",
+  "biere": "chouffe-cherry",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410769300115",
+  "biere": "chouffe-houblon",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410769803258",
+  "biere": "chouffe-lite",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410769200095",
+  "biere": "chouffe-mc-chouffe",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410769101439",
+  "biere": "chouffe-n-ice",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410769400068",
+  "biere": "chouffe-soleil",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228292203",
+  "biere": "corona-cero",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "07501064196485",
+  "biere": "corona-coronita",
+  "contenanceCl": 21.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228242307",
+  "biere": "corona-coronita",
+  "contenanceCl": 21.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "07501064191466",
+  "biere": "corona-extra",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "07501064193972",
+  "biere": "corona-extra",
+  "contenanceCl": 35.5,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "07501064195129",
+  "biere": "corona-extra",
+  "contenanceCl": 47.3,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "07501064198076",
+  "biere": "corona-extra",
+  "contenanceCl": 21.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "00000075002121",
+  "biere": "corona-extra",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "00000075032715",
+  "biere": "corona-extra",
+  "contenanceCl": 35.5,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "00000075032814",
+  "biere": "corona-extra",
+  "contenanceCl": 35.5,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "00000075041670",
+  "biere": "corona-extra",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "07501064191503",
+  "biere": "corona-extra",
+  "contenanceCl": 35.5,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228277613",
+  "biere": "corona-extra",
+  "contenanceCl": 33.0,
+  "contenant": "can33"
+ },
+ {
+  "gtin": "05410228294078",
+  "biere": "corona-extra",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228326793",
+  "biere": "corona-extra",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05410228277743",
+  "biere": "corona-extra",
+  "contenanceCl": 33.0,
+  "contenant": "can33"
+ },
+ {
+  "gtin": "03119780260560",
+  "biere": "desperados-black",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119783012548",
+  "biere": "desperados-black",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780256068",
+  "biere": "desperados-lime",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780259489",
+  "biere": "desperados-lime",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03119783007636",
+  "biere": "desperados-lime",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780269228",
+  "biere": "desperados-lime",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119780264247",
+  "biere": "desperados-mojito",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119780264261",
+  "biere": "desperados-mojito",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780264285",
+  "biere": "desperados-mojito",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780264308",
+  "biere": "desperados-mojito",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03119780264537",
+  "biere": "desperados-mojito",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780266975",
+  "biere": "desperados-mojito",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "00000019383361",
+  "biere": "desperados-original",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119780250110",
+  "biere": "desperados-original",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780256020",
+  "biere": "desperados-original",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780266401",
+  "biere": "desperados-original",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03119780266494",
+  "biere": "desperados-original",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119783007483",
+  "biere": "desperados-original",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03155930001355",
+  "biere": "desperados-original",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03155930005568",
+  "biere": "desperados-original",
+  "contenanceCl": 65.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03155930005650",
+  "biere": "desperados-original",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03155930006015",
+  "biere": "desperados-original",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03155930234609",
+  "biere": "desperados-original",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03420652887977",
+  "biere": "desperados-original",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "04112408039080",
+  "biere": "desperados-original",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "08712000029685",
+  "biere": "desperados-original",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "08712000038175",
+  "biere": "desperados-original",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "08712000051334",
+  "biere": "desperados-original",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05901559953227",
+  "biere": "desperados-original",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119780268382",
+  "biere": "desperados-original",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780268771",
+  "biere": "desperados-original",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05901559953104",
+  "biere": "desperados-original",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119780268405",
+  "biere": "desperados-original",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119783018083",
+  "biere": "desperados-original",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119783448347",
+  "biere": "desperados-original",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119780266418",
+  "biere": "desperados-original",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119360250110",
+  "biere": "desperados-original",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119789827559",
+  "biere": "desperados-original",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "00000003369258",
+  "biere": "desperados-original",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "08594009924129",
+  "biere": "desperados-original",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03119780248186",
+  "biere": "desperados-red",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03119780249930",
+  "biere": "desperados-red",
+  "contenanceCl": 65.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03119780256150",
+  "biere": "desperados-red",
+  "contenanceCl": 99.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03119783007513",
+  "biere": "desperados-red",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "08712000035884",
+  "biere": "desperados-red",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03112883007513",
+  "biere": "desperados-red",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119780272716",
+  "biere": "desperados-red",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119789829126",
+  "biere": "desperados-red",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119780263769",
+  "biere": "desperados-sangre",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780263936",
+  "biere": "desperados-sangre",
+  "contenanceCl": 65.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03119780264742",
+  "biere": "desperados-sangre",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780266982",
+  "biere": "desperados-sangre",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119783016089",
+  "biere": "desperados-sangre",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119789832959",
+  "biere": "desperados-sunlight-cerise",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119789832942",
+  "biere": "desperados-sunlight-cerise",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119789832447",
+  "biere": "desperados-sunlight-citron",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119789832683",
+  "biere": "desperados-sunlight-citron",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119789830139",
+  "biere": "desperados-tropical",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03119789830061",
+  "biere": "desperados-tropical",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119789830078",
+  "biere": "desperados-tropical",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119789831402",
+  "biere": "desperados-tropical",
+  "contenanceCl": 65.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03119789830108",
+  "biere": "desperados-tropical",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780257447",
+  "biere": "desperados-verde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780257829",
+  "biere": "desperados-verde",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03119783021502",
+  "biere": "desperados-virgin-0-0",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780273911",
+  "biere": "desperados-virgin-0-0",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05411681014005",
+  "biere": "duvel",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05411681014050",
+  "biere": "duvel",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05411681014531",
+  "biere": "duvel",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05411681402635",
+  "biere": "duvel",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05411681013015",
+  "biere": "duvel",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05411681408996",
+  "biere": "duvel-666",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05411681405186",
+  "biere": "duvel-tripel-hop",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05411681406039",
+  "biere": "duvel-tripel-hop",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119789831037",
+  "biere": "fischer-dorelei",
+  "contenanceCl": 66.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03119780258529",
+  "biere": "fischer-tradition",
+  "contenanceCl": 65.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03119780258543",
+  "biere": "fischer-tradition",
+  "contenanceCl": 65.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03119780265916",
+  "biere": "fischer-tradition",
+  "contenanceCl": 65.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03155930000372",
+  "biere": "fischer-tradition",
+  "contenanceCl": 65.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03119780258567",
+  "biere": "fischer-tradition",
+  "contenanceCl": 65.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03340888901332",
+  "biere": "fischer-tradition",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780268665",
+  "biere": "fischer-tradition",
+  "contenanceCl": 65.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03340889481338",
+  "biere": "fischer-tradition",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119783019585",
+  "biere": "fischer-tradition",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03155930000648",
+  "biere": "fischer-tradition",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "00000051044367",
+  "biere": "fischer-tradition",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119709630948",
+  "biere": "fischer-tradition",
+  "contenanceCl": 66.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03119780264209",
+  "biere": "fischer-trois-houblons",
+  "contenanceCl": 65.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03119780268856",
+  "biere": "fischer-trois-houblons",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05407008430054",
+  "biere": "grimbergen-astrum",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216017754",
+  "biere": "grimbergen-blanche",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216034676",
+  "biere": "grimbergen-blanche",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216049625",
+  "biere": "grimbergen-blanche",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216050591",
+  "biere": "grimbergen-blanche",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03080210007829",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080210008116",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216022802",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216034508",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216037424",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216042718",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216045979",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216048253",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216048451",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216049632",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216050652",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03080216050713",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216050508",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03080216050621",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216051178",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216051611",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216052984",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216054438",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216065496",
+  "biere": "grimbergen-blonde",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03080216052434",
+  "biere": "grimbergen-brassin-d-hiver",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216030883",
+  "biere": "grimbergen-brassin-d-hiver",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03080216059969",
+  "biere": "grimbergen-brassin-de-printemps",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216059976",
+  "biere": "grimbergen-brassin-de-printemps",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216058191",
+  "biere": "grimbergen-cuvee-8-5",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216003306",
+  "biere": "grimbergen-double-ambree",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216034645",
+  "biere": "grimbergen-double-ambree",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216049618",
+  "biere": "grimbergen-double-ambree",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410263010664",
+  "biere": "grimbergen-double-ambree",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216050539",
+  "biere": "grimbergen-double-ambree",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03080216050263",
+  "biere": "grimbergen-double-ambree",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216052458",
+  "biere": "grimbergen-fruits-des-bois",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216048079",
+  "biere": "grimbergen-fruits-des-bois",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216050324",
+  "biere": "grimbergen-heritage",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216050331",
+  "biere": "grimbergen-heritage",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216041285",
+  "biere": "grimbergen-kriek",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216052441",
+  "biere": "grimbergen-kriek",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216043593",
+  "biere": "grimbergen-kriek",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03080216052533",
+  "biere": "grimbergen-pale-ale",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216052540",
+  "biere": "grimbergen-pale-ale",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216055190",
+  "biere": "grimbergen-pale-ale",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216054032",
+  "biere": "grimbergen-pale-ale",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216055206",
+  "biere": "grimbergen-pale-ale",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216029276",
+  "biere": "grimbergen-rouge",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216031781",
+  "biere": "grimbergen-rouge",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216036151",
+  "biere": "grimbergen-rouge",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216037998",
+  "biere": "grimbergen-rouge",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216056630",
+  "biere": "grimbergen-rouge",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216056609",
+  "biere": "grimbergen-rouge",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216056593",
+  "biere": "grimbergen-rouge",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216056524",
+  "biere": "grimbergen-rouge",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216056661",
+  "biere": "grimbergen-rouge",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216059655",
+  "biere": "grimbergen-rouge",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "00308021605663",
+  "biere": "grimbergen-rouge",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03080216059648",
+  "biere": "grimbergen-rouge-0-0",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216048406",
+  "biere": "grimbergen-triple",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216049601",
+  "biere": "grimbergen-triple",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216052212",
+  "biere": "grimbergen-triple",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05000213002339",
+  "biere": "guinness-draught",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05000213008232",
+  "biere": "guinness-draught",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05000213101223",
+  "biere": "guinness-draught",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "00000050213245",
+  "biere": "guinness-draught",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05000213013106",
+  "biere": "guinness-draught",
+  "contenanceCl": 65.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "00083820125559",
+  "biere": "guinness-foreign-extra-stout",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05000213016107",
+  "biere": "guinness-original",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05000213016114",
+  "biere": "guinness-original",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "00000054004207",
+  "biere": "guinness-special-export",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780015030",
+  "biere": "heineken",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119780015184",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780015207",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780015306",
+  "biere": "heineken",
+  "contenanceCl": 65.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03119780015450",
+  "biere": "heineken",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780208920",
+  "biere": "heineken",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780243570",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780259007",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780259045",
+  "biere": "heineken",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780259069",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780259106",
+  "biere": "heineken",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780259625",
+  "biere": "heineken",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780259700",
+  "biere": "heineken",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03119780260508",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119783010353",
+  "biere": "heineken",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "07610055000318",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "08006890681543",
+  "biere": "heineken",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "00000081120703",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "08712000028268",
+  "biere": "heineken",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "08712000030599",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "08712000900045",
+  "biere": "heineken",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "00000087120103",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "00000087120158",
+  "biere": "heineken",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780268054",
+  "biere": "heineken",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780268696",
+  "biere": "heineken",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "08006890627015",
+  "biere": "heineken",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780268368",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "08712000018825",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780268306",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780268788",
+  "biere": "heineken",
+  "contenanceCl": 65.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03119780268825",
+  "biere": "heineken",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119783004352",
+  "biere": "heineken",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119780268122",
+  "biere": "heineken",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119780268801",
+  "biere": "heineken",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05025866001553",
+  "biere": "heineken",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03800022407019",
+  "biere": "heineken",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "08712000900724",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780237838",
+  "biere": "heineken",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "08712000058241",
+  "biere": "heineken-silver",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "08712000057930",
+  "biere": "heineken-silver",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "08712000052317",
+  "biere": "heineken-wild-lager",
+  "contenanceCl": 99.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "08712000052508",
+  "biere": "heineken-wild-lager",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228141877",
+  "biere": "hoegaarden-blanche",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228148210",
+  "biere": "hoegaarden-blanche",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228152019",
+  "biere": "hoegaarden-blanche",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228158424",
+  "biere": "hoegaarden-blanche",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410228168423",
+  "biere": "hoegaarden-blanche",
+  "contenanceCl": 33.0,
+  "contenant": "can33"
+ },
+ {
+  "gtin": "05410228169604",
+  "biere": "hoegaarden-blanche",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05410228218197",
+  "biere": "hoegaarden-blanche",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228223740",
+  "biere": "hoegaarden-blanche",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228223764",
+  "biere": "hoegaarden-blanche",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228237778",
+  "biere": "hoegaarden-blanche",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228217060",
+  "biere": "hoegaarden-radler-agrumes",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228217398",
+  "biere": "hoegaarden-radler-lemon-lime",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228217565",
+  "biere": "hoegaarden-radler-lemon-lime",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228227397",
+  "biere": "hoegaarden-radler-lemon-lime",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228193340",
+  "biere": "hoegaarden-rosee",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228206101",
+  "biere": "hoegaarden-rosee",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228206385",
+  "biere": "hoegaarden-rosee",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228205876",
+  "biere": "hoegaarden-rosee-0-0",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228243564",
+  "biere": "hoegaarden-rosee-0-0",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03271910000252",
+  "biere": "jenlain-ambree",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03271910000757",
+  "biere": "jenlain-ambree",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03271910600254",
+  "biere": "jenlain-ambree",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03271912000502",
+  "biere": "jenlain-ambree",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03271912000755",
+  "biere": "jenlain-ambree",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03271912900253",
+  "biere": "jenlain-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03271912900505",
+  "biere": "jenlain-blonde",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03271913000754",
+  "biere": "jenlain-blonde",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03560070933150",
+  "biere": "jenlain-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03271913006251",
+  "biere": "jenlain-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03271914230501",
+  "biere": "jenlain-blonde",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03271913130758",
+  "biere": "jenlain-blonde",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03271913130253",
+  "biere": "jenlain-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03271913130505",
+  "biere": "jenlain-blonde",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03271911400754",
+  "biere": "jenlain-blonde-bio",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03271914100330",
+  "biere": "jenlain-brown-ale",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03271914300334",
+  "biere": "jenlain-ipa",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03271914700332",
+  "biere": "jenlain-ipa-amber",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03271914700509",
+  "biere": "jenlain-ipa-amber",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03271914500338",
+  "biere": "jenlain-ipa-summer",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03271914600335",
+  "biere": "jenlain-session-ipa",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03271914600502",
+  "biere": "jenlain-session-ipa",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03271918500501",
+  "biere": "jenlain-tenebreuse",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080210000547",
+  "biere": "kronenbourg",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080210000707",
+  "biere": "kronenbourg",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080210001476",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080210002398",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080210002732",
+  "biere": "kronenbourg",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080210003814",
+  "biere": "kronenbourg",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03080216020044",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216023786",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216024103",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216033013",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216033617",
+  "biere": "kronenbourg",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216043210",
+  "biere": "kronenbourg",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216043326",
+  "biere": "kronenbourg",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216044132",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216047645",
+  "biere": "kronenbourg",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03080216047690",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216048017",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216048130",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216030067",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216048741",
+  "biere": "kronenbourg",
+  "contenanceCl": 33.0,
+  "contenant": "can33"
+ },
+ {
+  "gtin": "03080216048802",
+  "biere": "kronenbourg",
+  "contenanceCl": 33.0,
+  "contenant": "can33"
+ },
+ {
+  "gtin": "03080216051536",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216047973",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216046716",
+  "biere": "kronenbourg",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216048772",
+  "biere": "kronenbourg",
+  "contenanceCl": 33.0,
+  "contenant": "can33"
+ },
+ {
+  "gtin": "03080216055817",
+  "biere": "kronenbourg",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216039763",
+  "biere": "kronenbourg",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216039534",
+  "biere": "kronenbourg",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080210004286",
+  "biere": "kronenbourg",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080210008093",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080210004293",
+  "biere": "kronenbourg",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216061351",
+  "biere": "kronenbourg",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216053806",
+  "biere": "kronenbourg-1947",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216053813",
+  "biere": "kronenbourg-1947",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216046334",
+  "biere": "kronenbourg-7-2-blanche",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216033297",
+  "biere": "kronenbourg-7-2-blonde",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216014005",
+  "biere": "kronenbourg-alsace",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03080210000189",
+  "biere": "kronenbourg-alsace",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03080216056289",
+  "biere": "kronenbourg-brassin-solidaire",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03080216058832",
+  "biere": "kronenbourg-extra-intense",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216040639",
+  "biere": "kronenbourg-k-citron",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216054841",
+  "biere": "kronenbourg-pur-malt",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216049663",
+  "biere": "kronenbourg-de-noel",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03261570000044",
+  "biere": "la-goudale",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03261570000655",
+  "biere": "la-goudale",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03261570000723",
+  "biere": "la-goudale",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03261570001546",
+  "biere": "la-goudale",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03261570002086",
+  "biere": "la-goudale",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "00000004104278",
+  "biere": "la-goudale",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03261570007869",
+  "biere": "la-goudale",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03261570008804",
+  "biere": "la-goudale",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03261570009078",
+  "biere": "la-goudale",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "00000012278282",
+  "biere": "la-goudale",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03261570007883",
+  "biere": "la-goudale-0-0",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03261570008866",
+  "biere": "la-goudale-0-0",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03261570004196",
+  "biere": "la-goudale-ambree",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03261570005278",
+  "biere": "la-goudale-ambree",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03261570005315",
+  "biere": "la-goudale-ambree",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03261570004189",
+  "biere": "la-goudale-ambree",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03261570003458",
+  "biere": "la-goudale-g-de-goudale",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03261570004523",
+  "biere": "la-goudale-g-de-goudale",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03261570006329",
+  "biere": "la-goudale-g-de-goudale",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03261570004516",
+  "biere": "la-goudale-ipa",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "00000030092013",
+  "biere": "la-goudale-ipa",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03261570007401",
+  "biere": "la-goudale-ipa",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03261570007739",
+  "biere": "la-goudale-ipa",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03261570000136",
+  "biere": "la-goudale-la-biere-du-demon",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03261570008248",
+  "biere": "la-goudale-rubis",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03261570008545",
+  "biere": "la-goudale-rubis",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03261570008538",
+  "biere": "la-goudale-rubis",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03261570008507",
+  "biere": "la-goudale-rubis",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03261570005605",
+  "biere": "la-goudale-secret-des-moines",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03347970000249",
+  "biere": "la-goudale-secret-des-moines",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03261570008279",
+  "biere": "la-goudale-secret-des-moines",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228242000",
+  "biere": "leffe-ambree",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228242055",
+  "biere": "leffe-ambree",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410228242079",
+  "biere": "leffe-ambree",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228242024",
+  "biere": "leffe-ambree",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05410228256649",
+  "biere": "leffe-ambree",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228091448",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228102762",
+  "biere": "leffe-blonde",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410228142089",
+  "biere": "leffe-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228142218",
+  "biere": "leffe-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228145554",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228171065",
+  "biere": "leffe-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228174073",
+  "biere": "leffe-blonde",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05410228188223",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228203582",
+  "biere": "leffe-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228203834",
+  "biere": "leffe-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228208358",
+  "biere": "leffe-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228215479",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228215530",
+  "biere": "leffe-blonde",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228215578",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228216568",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228218067",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228222941",
+  "biere": "leffe-blonde",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05410228224020",
+  "biere": "leffe-blonde",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05410228225348",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228225355",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228225768",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228230762",
+  "biere": "leffe-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228232520",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228233077",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228237501",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228226581",
+  "biere": "leffe-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228222590",
+  "biere": "leffe-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228258698",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228222583",
+  "biere": "leffe-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228254065",
+  "biere": "leffe-blonde",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228265214",
+  "biere": "leffe-blonde",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "00786150000274",
+  "biere": "leffe-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "00000000002509",
+  "biere": "leffe-blonde",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228280538",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228283324",
+  "biere": "leffe-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228253624",
+  "biere": "leffe-blonde-0-0",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228267447",
+  "biere": "leffe-blonde-0-0",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228261063",
+  "biere": "leffe-blonde-0-0",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228142119",
+  "biere": "leffe-brune",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228146162",
+  "biere": "leffe-brune",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228206361",
+  "biere": "leffe-nectar",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228319566",
+  "biere": "leffe-prestige-1240",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228319085",
+  "biere": "leffe-prestige-1240",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410228327981",
+  "biere": "leffe-prestige-1240",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228191551",
+  "biere": "leffe-rituel",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228191568",
+  "biere": "leffe-rituel",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410228197089",
+  "biere": "leffe-rituel",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228308386",
+  "biere": "leffe-rituel",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05410228206347",
+  "biere": "leffe-royale",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410228206668",
+  "biere": "leffe-royale",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228217602",
+  "biere": "leffe-royale",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228243281",
+  "biere": "leffe-royale",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228206330",
+  "biere": "leffe-royale",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228246046",
+  "biere": "leffe-royale",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228243267",
+  "biere": "leffe-royale",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228217596",
+  "biere": "leffe-royale-cascade-ipa",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228217640",
+  "biere": "leffe-royale-cascade-ipa",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410228223092",
+  "biere": "leffe-royale-crystal-hops",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410228223054",
+  "biere": "leffe-royale-mount-hood",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228217831",
+  "biere": "leffe-royale-whitbread-golding",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228217862",
+  "biere": "leffe-royale-whitbread-golding",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410228195825",
+  "biere": "leffe-ruby",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410228195832",
+  "biere": "leffe-ruby",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228202608",
+  "biere": "leffe-ruby",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228213451",
+  "biere": "leffe-ruby",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05410228230441",
+  "biere": "leffe-ruby",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228200147",
+  "biere": "leffe-ruby",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228209447",
+  "biere": "leffe-ruby",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228233633",
+  "biere": "leffe-ruby",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228233626",
+  "biere": "leffe-ruby",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228307280",
+  "biere": "leffe-ruby",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228307235",
+  "biere": "leffe-ruby",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228147213",
+  "biere": "leffe-triple",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228244028",
+  "biere": "leffe-triple",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228247685",
+  "biere": "leffe-triple",
+  "contenanceCl": 44.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05410228243779",
+  "biere": "leffe-d-ete",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228243847",
+  "biere": "leffe-d-ete",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228258186",
+  "biere": "leffe-d-ete",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228258384",
+  "biere": "leffe-d-ete",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228258346",
+  "biere": "leffe-d-ete",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410228258254",
+  "biere": "leffe-d-ete",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228201137",
+  "biere": "leffe-de-noel",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "05410228201144",
+  "biere": "leffe-de-noel",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228206217",
+  "biere": "leffe-de-noel",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228238058",
+  "biere": "leffe-de-noel",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228202806",
+  "biere": "leffe-de-printemps",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228256670",
+  "biere": "leffe-de-printemps",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228217312",
+  "biere": "leffe-des-vignes",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03244851001466",
+  "biere": "licorne-bio",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03244850002587",
+  "biere": "licorne-black",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03244851001305",
+  "biere": "licorne-black",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03244851001473",
+  "biere": "licorne-black",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03244851003569",
+  "biere": "licorne-black",
+  "contenanceCl": 66.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03244851002210",
+  "biere": "licorne-black",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03244851003842",
+  "biere": "licorne-de-noel",
+  "contenanceCl": 66.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03156140748351",
+  "biere": "meteor-blonde-de-garde",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03156140748368",
+  "biere": "meteor-blonde-de-garde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03156140738161",
+  "biere": "meteor-cerise",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03156140738154",
+  "biere": "meteor-cerise",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03156140739199",
+  "biere": "meteor-cerise",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03156140750507",
+  "biere": "meteor-ipa",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03156140750514",
+  "biere": "meteor-ipa",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03156140748375",
+  "biere": "meteor-ipa",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03156140010182",
+  "biere": "meteor-pils",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03156140737300",
+  "biere": "meteor-pils",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03156140750040",
+  "biere": "meteor-pils",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03156140750132",
+  "biere": "meteor-pils",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03156140010380",
+  "biere": "meteor-de-noel",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03119780253340",
+  "biere": "pelforth-3-malts",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780207893",
+  "biere": "pelforth-ambree",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780041404",
+  "biere": "pelforth-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780041527",
+  "biere": "pelforth-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780208982",
+  "biere": "pelforth-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780246168",
+  "biere": "pelforth-blonde",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119780246410",
+  "biere": "pelforth-blonde",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03119780246441",
+  "biere": "pelforth-blonde",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780267361",
+  "biere": "pelforth-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780267378",
+  "biere": "pelforth-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780271436",
+  "biere": "pelforth-blonde",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119789833116",
+  "biere": "pelforth-blonde",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "08712000051174",
+  "biere": "pelforth-blonde",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03053791600734",
+  "biere": "pelforth-brune",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03119780042418",
+  "biere": "pelforth-brune",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780042517",
+  "biere": "pelforth-brune",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03119780209095",
+  "biere": "pelforth-brune",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780267477",
+  "biere": "pelforth-brune",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780267446",
+  "biere": "pelforth-brune",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780272709",
+  "biere": "pelforth-ipa",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03119780271412",
+  "biere": "pelforth-ipa",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03119780257294",
+  "biere": "pelforth-radler-citron",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03119780259960",
+  "biere": "pelforth-radler-citron",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03119780258208",
+  "biere": "pelforth-radler-pamplemousse",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03498640100001",
+  "biere": "pietra-ambree",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03498640101008",
+  "biere": "pietra-ambree",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03498640103002",
+  "biere": "pietra-ambree",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03498640103033",
+  "biere": "pietra-ambree",
+  "contenanceCl": 75.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03498640122003",
+  "biere": "pietra-ambree",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03498640100407",
+  "biere": "pietra-ambree",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03498643002746",
+  "biere": "pietra-ambree",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03498641200007",
+  "biere": "pietra-bionda",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03498641200403",
+  "biere": "pietra-bionda",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03498643000421",
+  "biere": "pietra-bionda",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03498640301002",
+  "biere": "pietra-colomba",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03498643001626",
+  "biere": "pietra-colomba",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03498641601002",
+  "biere": "pietra-corsican-ipa",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03498641300004",
+  "biere": "pietra-rossa",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03498641300301",
+  "biere": "pietra-rossa",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03498641301001",
+  "biere": "pietra-rossa",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03498643002050",
+  "biere": "pietra-summer-session-ipa",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216036960",
+  "biere": "skoll",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216036991",
+  "biere": "skoll",
+  "contenanceCl": 66.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03080216037455",
+  "biere": "skoll",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216044224",
+  "biere": "skoll",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216044231",
+  "biere": "skoll",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216044071",
+  "biere": "skoll",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216039312",
+  "biere": "skoll",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216045450",
+  "biere": "skoll",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "03080216037462",
+  "biere": "skoll",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216050157",
+  "biere": "skoll-caipiroska",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216050164",
+  "biere": "skoll-caipiroska",
+  "contenanceCl": 99.0,
+  "contenant": "abbaye"
+ },
+ {
+  "gtin": "03080216053738",
+  "biere": "skoll-cosmopolitan",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216053745",
+  "biere": "skoll-cosmopolitan",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216046372",
+  "biere": "skoll-ice-apple",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216046389",
+  "biere": "skoll-ice-apple",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216048994",
+  "biere": "skoll-ice-berry",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216052304",
+  "biere": "skoll-moscow-mule",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "03080216052274",
+  "biere": "skoll-moscow-mule",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228141266",
+  "biere": "stella-artois",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228141303",
+  "biere": "stella-artois",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "05410228147855",
+  "biere": "stella-artois",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228325901",
+  "biere": "stella-artois",
+  "contenanceCl": 50.0,
+  "contenant": "can50"
+ },
+ {
+  "gtin": "05410228325925",
+  "biere": "stella-artois",
+  "contenanceCl": null,
+  "contenant": null
+ },
+ {
+  "gtin": "05410228325994",
+  "biere": "stella-artois",
+  "contenanceCl": 25.0,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "05410228329985",
+  "biere": "stella-artois",
+  "contenanceCl": 33.0,
+  "contenant": "longneck"
+ },
+ {
+  "gtin": "03080216064697",
+  "biere": "tourtel-twist-citron",
+  "contenanceCl": 27.5,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216048543",
+  "biere": "tourtel-twist-framboise",
+  "contenanceCl": 27.5,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "03080216049250",
+  "biere": "tourtel-twist-peche",
+  "contenanceCl": 27.5,
+  "contenant": "stubby"
+ },
+ {
+  "gtin": "00000012804658",
+  "biere": "tourtel-twist-peche",
+  "contenanceCl": 27.5,
+  "contenant": "stubby"
+ }
+]

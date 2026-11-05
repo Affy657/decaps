@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Variantes de DA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root { --blonde: #f5c342; --blanche: #f3e6b5; --ambree: #de8a2e; --rouge: #b53039; --brune: #6e3b1f; --noire: #2b1b14; }
+  body { background: #22160d; color: #f6e6c8; font-family: 'Nunito', system-ui, sans-serif; padding: 36px 16px 70px; }
+  .intro { max-width: 760px; margin: 0 auto 40px; text-align: center; }
+  .intro h1 { font-size: 26px; font-weight: 900; color: #fff3da; }
+  .intro p { font-size: 15px; color: #b89a74; margin-top: 6px; font-weight: 700; }
+
+  .da { max-width: 760px; margin: 0 auto 70px; }
+  .da-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 0 4px; }
+  .da-head .k { font-size: 15px; font-weight: 900; color: #ffb547; }
+  .da-head h2 { font-size: 26px; font-weight: 900; color: #fff3da; }
+  .da-head p { font-size: 15px; color: #b89a74; font-weight: 700; flex-basis: 100%; }
+  .swatches { display: flex; gap: 8px; margin: 0 4px 20px; }
+  .swatches i { width: 30px; height: 30px; border-radius: 10px; box-shadow: 0 3px 0 #0a0603; }
+
+  .phones { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+  .phone { width: 320px; height: 700px; border-radius: 46px; border: 9px solid #0e0905; overflow: hidden; position: relative; box-shadow: 0 12px 0 #0a0603; background: var(--bg); color: var(--ink); --o: var(--line); }
+
+  .status { height: 34px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 13px; font-weight: 800; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 8px 20px 0; }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand svg { width: 34px; height: 34px; }
+  .brand b { font-size: 26px; font-weight: 900; color: var(--title); text-shadow: 0 3px 0 var(--title-shadow); }
+  .avatar { width: 38px; height: 38px; border-radius: 14px; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; font-weight: 900; font-size: 17px; box-shadow: 0 4px 0 var(--ink-deep); }
+  .counter { padding: 16px 22px 0; display: flex; align-items: flex-end; gap: 12px; }
+  .counter b { font-size: 76px; line-height: .85; font-weight: 900; color: var(--title); text-shadow: 0 6px 0 var(--title-shadow); }
+  .counter span { font-size: 16px; font-weight: 800; color: var(--soft); line-height: 1.25; padding-bottom: 4px; }
+  .grid-title { padding: 22px 22px 10px; font-size: 15px; font-weight: 900; color: var(--soft); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; padding: 0 18px; }
+  .card { background: var(--card); border-radius: 20px; padding: 12px 6px 9px; text-align: center; box-shadow: 0 5px 0 var(--card-shadow); }
+  .card svg { width: 100%; height: 82px; display: block; margin-bottom: 6px; }
+  .card .n { font-size: 12px; font-weight: 800; line-height: 1.2; min-height: 29px; display: grid; place-items: center; color: var(--ink); }
+  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: var(--fade); }
+  .scan-cta { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 16px 30px 14px; border-radius: 22px; background: var(--ink); color: var(--on-ink); font-size: 18px; font-weight: 900; box-shadow: 0 6px 0 var(--ink-deep); white-space: nowrap; }
+  .scan-cta svg { width: 24px; height: 24px; }
+
+  .result { text-align: center; }
+  .result .kicker { margin-top: 28px; font-size: 15px; font-weight: 900; color: var(--soft); }
+  .result h3.big { font-size: 50px; font-weight: 900; color: var(--title); text-shadow: 0 6px 0 var(--title-shadow); line-height: 1.05; margin-top: 4px; }
+  .big-card { width: 232px; margin: 20px auto 0; background: var(--card); border-radius: 30px; padding: 22px 18px 20px; box-shadow: 0 9px 0 var(--card-shadow); }
+  .big-card svg { width: 100%; height: 150px; display: block; margin-bottom: 12px; }
+  .big-card h4 { font-size: 23px; font-weight: 900; line-height: 1.15; color: var(--ink); }
+  .big-card .brew { font-size: 13.5px; font-weight: 700; color: var(--muted); margin: 4px 0 14px; }
+  .chips { display: flex; justify-content: center; gap: 6px; }
+  .chips span { padding: 5px 10px 4px; border-radius: 11px; background: var(--chip); color: var(--chip-ink); font-size: 12.5px; font-weight: 800; }
+  .count-line { margin-top: 22px; font-size: 15px; font-weight: 800; color: var(--soft); }
+  .count-line b { color: var(--title); text-shadow: 0 2px 0 var(--title-shadow); font-weight: 900; }
+  .actions { position: absolute; left: 22px; right: 22px; bottom: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .btn { padding: 15px 0 13px; border-radius: 20px; font-size: 17px; font-weight: 900; text-align: center; }
+  .btn.main { background: var(--ink); color: var(--on-ink); box-shadow: 0 6px 0 var(--ink-deep); }
+  .btn.alt { background: var(--card); color: var(--ink); box-shadow: 0 6px 0 var(--card-shadow); }
+
+  .v-f { --bg: linear-gradient(170deg, #ffbe3d 0%, #ff8c1f 100%); --card: #fff3da; --card-shadow: #c8640a; --ink: #2b1708; --ink-deep: #110801; --on-ink: #ffd27a; --title: #fff; --title-shadow: #c25e00; --soft: #5a2e08; --muted: #8a5a2b; --chip: #ffd27a; --chip-ink: #2b1708; --line: #2b1708; --fade: linear-gradient(to bottom, rgba(255,140,31,0), #ff8c1f 55%); }
+  .v-g { --bg: linear-gradient(170deg, #ffd25a 0%, #ffb02e 100%); --card: #ffffff; --card-shadow: #d9900f; --ink: #1b2445; --ink-deep: #0b1022; --on-ink: #ffd25a; --title: #1b2445; --title-shadow: #f08a12; --soft: #3b3420; --muted: #6b5a2a; --chip: #1b2445; --chip-ink: #ffd25a; --line: #1b2445; --fade: linear-gradient(to bottom, rgba(255,176,46,0), #ffb02e 55%); }
+  .v-h { --bg: linear-gradient(170deg, #ff9f2e 0%, #f2482b 100%); --card: #fff1e2; --card-shadow: #a8271a; --ink: #4a0f1c; --ink-deep: #22050c; --on-ink: #ffd3a1; --title: #fff; --title-shadow: #a8261a; --soft: #4a0f1c; --muted: #8a3a2a; --chip: #ffd3a1; --chip-ink: #4a0f1c; --line: #4a0f1c; --fade: linear-gradient(to bottom, rgba(242,72,43,0), #f2482b 55%); }
+  .v-i { --bg: linear-gradient(170deg, #ffc93f 0%, #ff8a3d 52%, #e0567a 100%); --card: #fff4e4; --card-shadow: #b5446b; --ink: #2c1640; --ink-deep: #120720; --on-ink: #ffd27a; --title: #fff; --title-shadow: #c4501f; --soft: #3d1a3a; --muted: #7a4a5a; --chip: #2c1640; --chip-ink: #ffd27a; --line: #2c1640; --fade: linear-gradient(to bottom, rgba(224,86,122,0), #e0567a 55%); }
+  .v-j { --bg: linear-gradient(170deg, #f7c548 0%, #eaa520 100%); --card: #fff8e6; --card-shadow: #b27a0c; --ink: #c8313a; --ink-deep: #7f1820; --on-ink: #fff8e6; --title: #c8313a; --title-shadow: #7f1820; --soft: #5a3506; --muted: #8a6420; --chip: #c8313a; --chip-ink: #fff8e6; --line: #3a1a0a; --fade: linear-gradient(to bottom, rgba(234,165,32,0), #eaa520 55%); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="cap" viewBox="0 0 40 40">
+    <circle cx="20" cy="20" r="17" style="fill:var(--ink);stroke:var(--ink);stroke-width:5;stroke-dasharray:3.2 2.2"/>
+    <circle cx="20" cy="20" r="12.5" style="fill:var(--on-ink)"/>
+    <circle cx="20" cy="20" r="8" style="fill:none;stroke:var(--ink);stroke-width:2.2"/>
+  </symbol>
+  <symbol id="scanicon" viewBox="0 0 24 24">
+    <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 8v8M10 8v8M13 8v8M17 8v8" style="fill:none;stroke:var(--on-ink);stroke-width:2.3;stroke-linecap:round"/>
+  </symbol>
+  <symbol id="can33" viewBox="-3 -2 72 124">
+    <path d="M10 7Q10 3 14 3H52Q56 3 56 7V8C56 11 64 13 65 18V104C65 109 61 112 58 116Q57 118 54 118H12Q9 118 8 116C5 112 1 109 1 104V18C2 13 10 11 10 8Z" style="fill:#cfd5de"/>
+    <rect x="10" y="3" width="46" height="5" rx="2" style="fill:#e8ecf2"/>
+    <rect x="1" y="18" width="64" height="86" style="fill:var(--b)"/>
+    <rect x="1" y="42" width="64" height="38" style="fill:var(--l)"/>
+    <circle cx="33" cy="61" r="12" style="fill:var(--a)"/>
+    <circle cx="33" cy="61" r="6.5" style="fill:var(--b)"/>
+    <rect x="7" y="20" width="6" height="82" rx="3" style="fill:#fff;opacity:.3"/>
+    <rect x="51" y="18" width="14" height="86" style="fill:#000;opacity:.1"/>
+    <path d="M10 7Q10 3 14 3H52Q56 3 56 7V8C56 11 64 13 65 18V104C65 109 61 112 58 116Q57 118 54 118H12Q9 118 8 116C5 112 1 109 1 104V18C2 13 10 11 10 8Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+  </symbol>
+  <symbol id="can50" viewBox="-3 -2 72 172">
+    <path d="M10 7Q10 3 14 3H52Q56 3 56 7V8C56 11 64 13 65 18V152C65 157 61 160 58 164Q57 166 54 166H12Q9 166 8 164C5 160 1 157 1 152V18C2 13 10 11 10 8Z" style="fill:#cfd5de"/>
+    <rect x="10" y="3" width="46" height="5" rx="2" style="fill:#e8ecf2"/>
+    <rect x="1" y="18" width="64" height="134" style="fill:var(--b)"/>
+    <rect x="1" y="58" width="64" height="54" style="fill:var(--l)"/>
+    <circle cx="33" cy="85" r="13" style="fill:var(--a)"/>
+    <circle cx="33" cy="85" r="7" style="fill:var(--b)"/>
+    <rect x="7" y="20" width="6" height="130" rx="3" style="fill:#fff;opacity:.3"/>
+    <rect x="51" y="18" width="14" height="134" style="fill:#000;opacity:.1"/>
+    <path d="M10 7Q10 3 14 3H52Q56 3 56 7V8C56 11 64 13 65 18V152C65 157 61 160 58 164Q57 166 54 166H12Q9 166 8 164C5 160 1 157 1 152V18C2 13 10 11 10 8Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+  </symbol>
+  <symbol id="longneck" viewBox="-3 -2 66 224">
+    <path d="M23 13H37V60C37 80 58 90 58 114V208Q58 218 48 218H12Q2 218 2 208V114C2 90 23 80 23 60Z" style="fill:var(--b)"/>
+    <rect x="23" y="13" width="14" height="16" style="fill:#fff;opacity:.45"/>
+    <rect x="23" y="36" width="14" height="20" style="fill:var(--l)"/>
+    <rect x="2" y="128" width="56" height="54" style="fill:var(--l)"/>
+    <circle cx="30" cy="155" r="13" style="fill:var(--a)"/>
+    <circle cx="30" cy="155" r="7" style="fill:var(--b)"/>
+    <rect x="26" y="16" width="3" height="40" rx="1.5" style="fill:#fff;opacity:.35"/>
+    <rect x="8" y="110" width="5" height="98" rx="2.5" style="fill:#fff;opacity:.3"/>
+    <rect x="48" y="112" width="10" height="98" style="fill:#000;opacity:.1"/>
+    <path d="M23 13H37V60C37 80 58 90 58 114V208Q58 218 48 218H12Q2 218 2 208V114C2 90 23 80 23 60Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    <path d="M20 14V5Q20 2 23 2H37Q40 2 40 5V14L38 16L36 14L34 16L32 14L30 16L28 14L26 16L24 14L22 16Z" style="fill:var(--a);stroke:var(--o);stroke-width:2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+  </symbol>
+  <symbol id="stubby" viewBox="-3 -2 66 154">
+    <path d="M22 13H38V28C38 40 57 46 57 62V138Q57 148 47 148H13Q3 148 3 138V62C3 46 22 40 22 28Z" style="fill:var(--b)"/>
+    <rect x="22" y="13" width="16" height="9" style="fill:#fff;opacity:.45"/>
+    <rect x="3" y="76" width="54" height="48" style="fill:var(--l)"/>
+    <circle cx="30" cy="100" r="12" style="fill:var(--a)"/>
+    <circle cx="30" cy="100" r="6.5" style="fill:var(--b)"/>
+    <rect x="9" y="60" width="5" height="78" rx="2.5" style="fill:#fff;opacity:.3"/>
+    <rect x="47" y="60" width="10" height="80" style="fill:#000;opacity:.1"/>
+    <path d="M22 13H38V28C38 40 57 46 57 62V138Q57 148 47 148H13Q3 148 3 138V62C3 46 22 40 22 28Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    <path d="M19 14V5Q19 2 22 2H38Q41 2 41 5V14L39 16L37 14L35 16L33 14L31 16L29 14L27 16L25 14L23 16L21 14Z" style="fill:var(--a);stroke:var(--o);stroke-width:2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+  </symbol>
+  <symbol id="abbaye" viewBox="-3 -2 86 262">
+    <path d="M32 8H48V66C48 96 78 106 78 138V244Q78 256 66 256H14Q2 256 2 244V138C2 106 32 96 32 66Z" style="fill:var(--b)"/>
+    <rect x="2" y="158" width="76" height="62" style="fill:var(--l)"/>
+    <circle cx="40" cy="189" r="17" style="fill:var(--a)"/>
+    <circle cx="40" cy="189" r="9" style="fill:var(--b)"/>
+    <rect x="9" y="134" width="6" height="110" rx="3" style="fill:#fff;opacity:.3"/>
+    <rect x="66" y="134" width="12" height="112" style="fill:#000;opacity:.1"/>
+    <path d="M32 8H48V66C48 96 78 106 78 138V244Q78 256 66 256H14Q2 256 2 244V138C2 106 32 96 32 66Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    <path d="M30 2Q30 0 32 0H48Q50 0 50 2V74Q40 80 30 74Z" style="fill:var(--a);stroke:var(--o);stroke-width:2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    <rect x="33" y="6" width="3" height="60" rx="1.5" style="fill:#fff;opacity:.3"/>
+  </symbol>
+  <symbol id="pinte" viewBox="-3 -2 76 134">
+    <path d="M4 6H66L59 122Q58.5 128 52 128H18Q11.5 128 11 122Z" style="fill:#fff;opacity:.45"/>
+    <path d="M6 28H64L58.4 118Q58 122 53 122H17Q12 122 11.6 118Z" style="fill:var(--b)"/>
+    <path d="M5 30C2 22 8 14 15 16C17 8 28 6 33 12C38 5 50 7 52 14C60 11 68 18 65 27L64 33H6Z" style="fill:#fff8ea;stroke:var(--o);stroke-width:1.6;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    <circle cx="35" cy="74" r="13" style="fill:var(--l)"/>
+    <circle cx="35" cy="74" r="6.5" style="fill:var(--a)"/>
+    <path d="M14 36L16 114" style="stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.35"/>
+    <path d="M4 6H66L59 122Q58.5 128 52 128H18Q11.5 128 11 122Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+  </symbol>
+</svg>
+
+<template id="collection">
+  <div class="status"><span>21:42</span><span>●●● 5G</span></div>
+  <div class="top">
+    <div class="brand"><svg><use href="#cap"/></svg><b>Décaps'</b></div>
+    <div class="avatar">A</div>
+  </div>
+  <div class="counter"><b>47</b><span>bières<br>décapsulées</span></div>
+  <p class="grid-title">Ma collection</p>
+  <div class="grid">
+    <div class="card"><svg style="--b:var(--blonde);--l:#1f7a3a;--a:#d62b2b"><use href="#longneck"/></svg><div class="n">Heineken</div></div>
+    <div class="card"><svg style="--b:var(--blanche);--l:#2f6fd0;--a:#1b3f86"><use href="#can33"/></svg><div class="n">1664 Blanc</div></div>
+    <div class="card"><svg style="--b:var(--blonde);--l:#7a2e1c;--a:#c9a227"><use href="#abbaye"/></svg><div class="n">Leffe Blonde</div></div>
+    <div class="card"><svg style="--b:var(--brune);--l:#d9b26a;--a:#a8322a"><use href="#can50"/></svg><div class="n">Pelforth Brune</div></div>
+    <div class="card"><svg style="--b:var(--ambree);--l:#f0d9a8;--a:#7a2e1c"><use href="#pinte"/></svg><div class="n">Grimbergen Ambrée</div></div>
+    <div class="card"><svg style="--b:var(--noire);--l:#f2e6c9;--a:#c9a227"><use href="#can33"/></svg><div class="n">Guinness</div></div>
+    <div class="card"><svg style="--b:var(--rouge);--l:#f2d0d4;--a:#5a1520"><use href="#longneck"/></svg><div class="n">Leffe Ruby</div></div>
+    <div class="card"><svg style="--b:var(--blanche);--l:#ffffff;--a:#2b5fa8"><use href="#stubby"/></svg><div class="n">Hoegaarden</div></div>
+    <div class="card"><svg style="--b:var(--blonde);--l:#1d1d1d;--a:#c9a227"><use href="#stubby"/></svg><div class="n">Desperados</div></div>
+  </div>
+  <div class="fade"></div>
+  <div class="scan-cta"><svg><use href="#scanicon"/></svg>Scanner une bière</div>
+</template>
+
+<template id="result">
+  <div class="status"><span>21:43</span><span>●●● 5G</span></div>
+  <div class="result">
+    <p class="kicker">Nouvelle bière !</p>
+    <h3 class="big">Décaps' !</h3>
+    <div class="big-card">
+      <svg style="--b:var(--rouge);--l:#f2d0d4;--a:#5a1520"><use href="#longneck"/></svg>
+      <h4>Leffe Ruby</h4>
+      <p class="brew">Abbaye de Leffe</p>
+      <div class="chips"><span>5 %</span><span>Rouge</span><span>33 cl</span></div>
+    </div>
+    <p class="count-line">Ta <b>48e</b> bière décapsulée</p>
+  </div>
+  <div class="actions">
+    <div class="btn main">Dans ma collection</div>
+    <div class="btn alt">Ce n'est pas elle</div>
+  </div>
+</template>
+
+<div class="intro">
+  <h1>Décaps', variantes de DA</h1>
+  <p>Toutes en jaune-orange, avec une deuxième couleur différente. Mêmes écrans à chaque fois.</p>
+</div>
+
+<section class="da">
+  <div class="da-head"><span class="k">F</span><h2>Plein soleil</h2><p>L'actuelle : dégradé jaune-orange, cartes crème, brun foncé.</p></div>
+  <div class="swatches"><i style="background:#ffbe3d"></i><i style="background:#ff8c1f"></i><i style="background:#fff3da"></i><i style="background:#2b1708"></i></div>
+  <div class="phones"><div class="phone v-f" data-t="collection"></div><div class="phone v-f" data-t="result"></div></div>
+</section>
+
+<section class="da">
+  <div class="da-head"><span class="k">G</span><h2>Miel et nuit</h2><p>Jaune miel, cartes blanches, bleu nuit (un clin d'œil à Movie Picker).</p></div>
+  <div class="swatches"><i style="background:#ffd25a"></i><i style="background:#ffb02e"></i><i style="background:#ffffff"></i><i style="background:#1b2445"></i></div>
+  <div class="phones"><div class="phone v-g" data-t="collection"></div><div class="phone v-g" data-t="result"></div></div>
+</section>
+
+<section class="da">
+  <div class="da-head"><span class="k">H</span><h2>Orange sanguine</h2><p>Orange qui tire vers le rouge, cartes crème, bordeaux.</p></div>
+  <div class="swatches"><i style="background:#ff9f2e"></i><i style="background:#f2482b"></i><i style="background:#fff1e2"></i><i style="background:#4a0f1c"></i></div>
+  <div class="phones"><div class="phone v-h" data-t="collection"></div><div class="phone v-h" data-t="result"></div></div>
+</section>
+
+<section class="da">
+  <div class="da-head"><span class="k">I</span><h2>Coucher de soleil</h2><p>Jaune, orange puis rose en bas, cartes crème, violet nuit.</p></div>
+  <div class="swatches"><i style="background:#ffc93f"></i><i style="background:#ff8a3d"></i><i style="background:#e0567a"></i><i style="background:#2c1640"></i></div>
+  <div class="phones"><div class="phone v-i" data-t="collection"></div><div class="phone v-i" data-t="result"></div></div>
+</section>
+
+<section class="da">
+  <div class="da-head"><span class="k">J</span><h2>Moutarde et confiture</h2><p>Jaune moutarde, cartes crème, boutons rouge confiture (ta palette Tartine).</p></div>
+  <div class="swatches"><i style="background:#f7c548"></i><i style="background:#eaa520"></i><i style="background:#fff8e6"></i><i style="background:#c8313a"></i></div>
+  <div class="phones"><div class="phone v-j" data-t="collection"></div><div class="phone v-j" data-t="result"></div></div>
+</section>
+
+<script>
+  document.querySelectorAll('.phone').forEach(p => {
+    p.appendChild(document.getElementById(p.dataset.t).content.cloneNode(true));
+  });
+</script>
+</body>
+</html>

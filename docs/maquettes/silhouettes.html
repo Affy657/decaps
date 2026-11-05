@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silhouettes de bières</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --blonde: #f5c342; --blanche: #f3e6b5; --ambree: #de8a2e; --rouge: #b53039; --brune: #6e3b1f; --noire: #2b1b14;
+    --o: #2b1708;
+  }
+  body { min-height: 100vh; background: linear-gradient(170deg, #ffbe3d 0%, #ff8c1f 100%); color: #2b1708; font-family: 'Nunito', system-ui, sans-serif; padding: 40px 16px 80px; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 30px; font-weight: 900; color: #fff; text-shadow: 0 4px 0 #c25e00; margin-bottom: 6px; }
+  .lead { font-size: 16px; font-weight: 700; color: #5a2e08; margin-bottom: 30px; }
+  h2 { font-size: 20px; font-weight: 900; margin: 40px 0 16px; }
+
+  .shelf { background: #fff3da; border-radius: 26px; padding: 24px 16px 0; box-shadow: 0 6px 0 #c8640a; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .shelf svg { width: 100%; height: 300px; display: block; }
+  .shelf .plank { grid-column: 1 / -1; height: 10px; background: #c8640a; border-radius: 6px; margin: 0 -4px; }
+  .shelf .labels { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; padding: 10px 0 16px; }
+  .shelf .labels b { font-size: 13.5px; font-weight: 900; text-align: center; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
+  .tile { background: #fff3da; border-radius: 22px; padding: 16px 8px 14px; text-align: center; box-shadow: 0 5px 0 #c8640a; }
+  .tile svg { width: 100%; height: 170px; display: block; margin-bottom: 10px; }
+  .tile b { display: block; font-size: 15px; font-weight: 900; }
+  .tile span { font-size: 12.5px; color: #8a5a2b; font-weight: 700; }
+
+  .how { margin-top: 40px; background: #2b1708; color: #fff3da; border-radius: 22px; padding: 20px 22px; box-shadow: 0 6px 0 #110801; font-size: 15px; font-weight: 700; line-height: 1.6; }
+  .how em { font-style: normal; color: #ffd27a; }
+  @media (max-width: 640px) { .shelf, .shelf .labels { grid-template-columns: repeat(3, 1fr); } .shelf .plank { display: none; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="can33" viewBox="0 0 90 310" preserveAspectRatio="xMidYMax meet">
+    <g transform="translate(12 188)">
+      <path d="M10 7Q10 3 14 3H52Q56 3 56 7V8C56 11 64 13 65 18V104C65 109 61 112 58 116Q57 118 54 118H12Q9 118 8 116C5 112 1 109 1 104V18C2 13 10 11 10 8Z" style="fill:#cfd5de"/>
+      <rect x="10" y="3" width="46" height="5" rx="2" style="fill:#e8ecf2"/>
+      <rect x="1" y="18" width="64" height="86" style="fill:var(--b)"/>
+      <rect x="1" y="42" width="64" height="38" style="fill:var(--l)"/>
+      <circle cx="33" cy="61" r="12" style="fill:var(--a)"/>
+      <circle cx="33" cy="61" r="6.5" style="fill:var(--b)"/>
+      <rect x="7" y="20" width="6" height="82" rx="3" style="fill:#fff;opacity:.3"/>
+      <rect x="51" y="18" width="14" height="86" style="fill:#000;opacity:.1"/>
+      <path d="M10 7Q10 3 14 3H52Q56 3 56 7V8C56 11 64 13 65 18V104C65 109 61 112 58 116Q57 118 54 118H12Q9 118 8 116C5 112 1 109 1 104V18C2 13 10 11 10 8Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+
+  <symbol id="can50" viewBox="0 0 90 310" preserveAspectRatio="xMidYMax meet">
+    <g transform="translate(12 140)">
+      <path d="M10 7Q10 3 14 3H52Q56 3 56 7V8C56 11 64 13 65 18V152C65 157 61 160 58 164Q57 166 54 166H12Q9 166 8 164C5 160 1 157 1 152V18C2 13 10 11 10 8Z" style="fill:#cfd5de"/>
+      <rect x="10" y="3" width="46" height="5" rx="2" style="fill:#e8ecf2"/>
+      <rect x="1" y="18" width="64" height="134" style="fill:var(--b)"/>
+      <rect x="1" y="58" width="64" height="54" style="fill:var(--l)"/>
+      <circle cx="33" cy="85" r="13" style="fill:var(--a)"/>
+      <circle cx="33" cy="85" r="7" style="fill:var(--b)"/>
+      <rect x="7" y="20" width="6" height="130" rx="3" style="fill:#fff;opacity:.3"/>
+      <rect x="51" y="18" width="14" height="134" style="fill:#000;opacity:.1"/>
+      <path d="M10 7Q10 3 14 3H52Q56 3 56 7V8C56 11 64 13 65 18V152C65 157 61 160 58 164Q57 166 54 166H12Q9 166 8 164C5 160 1 157 1 152V18C2 13 10 11 10 8Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+
+  <symbol id="longneck" viewBox="0 0 90 310" preserveAspectRatio="xMidYMax meet">
+    <g transform="translate(15 78)">
+      <path d="M18 15H40L43 58C43 78 59 84 59 102V218Q59 228 49 228H11Q1 228 1 218V102C1 84 15 78 15 58Z" style="fill:var(--b)"/>
+      <path d="M18 15H40L40.6 24H17.4Z" style="fill:#fff;opacity:.45"/>
+      <path d="M16.9 30H41.1L42.8 54Q29 60 15.2 54Z" style="fill:var(--l)"/>
+      <path d="M1 130Q30 136 59 130V188Q30 194 1 188Z" style="fill:var(--l)"/>
+      <circle cx="30" cy="161" r="13" style="fill:var(--a)"/>
+      <circle cx="30" cy="161" r="7" style="fill:var(--b)"/>
+      <path d="M21.5 20L19.5 56" style="stroke:#fff;stroke-width:2.5;stroke-linecap:round;opacity:.45"/>
+      <path d="M8 104V210" style="stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.3"/>
+      <rect x="49" y="102" width="10" height="116" style="fill:#000;opacity:.1"/>
+      <path d="M1 212Q30 220 59 212V218Q59 228 49 228H11Q1 228 1 218Z" style="fill:#000;opacity:.14"/>
+      <path d="M18 15H40L43 58C43 78 59 84 59 102V218Q59 228 49 228H11Q1 228 1 218V102C1 84 15 78 15 58Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+      <rect x="17" y="9" width="24" height="7" rx="2" style="fill:var(--b);stroke:var(--o);stroke-width:2" vector-effect="non-scaling-stroke"/>
+      <path d="M16 11V4Q16 1 19 1H39Q42 1 42 4V11L40 13L38 11L36 13L34 11L32 13L30 11L28 13L26 11L24 13L22 11L20 13L18 11Z" style="fill:var(--a);stroke:var(--o);stroke-width:2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+
+  <symbol id="stubby" viewBox="0 0 90 310" preserveAspectRatio="xMidYMax meet">
+    <g transform="translate(16 106)">
+      <path d="M17 15H41L43 46C43 60 57 64 57 80V190Q57 200 47 200H11Q1 200 1 190V80C1 64 15 60 15 46Z" style="fill:var(--b)"/>
+      <path d="M17 15H41L41.5 22H16.5Z" style="fill:#fff;opacity:.45"/>
+      <path d="M16.4 24H41.6L42.9 44Q29 50 15.1 44Z" style="fill:var(--l)"/>
+      <path d="M1 104Q29 110 57 104V160Q29 166 1 160Z" style="fill:var(--l)"/>
+      <circle cx="29" cy="134" r="13" style="fill:var(--a)"/>
+      <circle cx="29" cy="134" r="7" style="fill:var(--b)"/>
+      <path d="M20.5 20L18.8 44" style="stroke:#fff;stroke-width:2.5;stroke-linecap:round;opacity:.45"/>
+      <path d="M8 82V182" style="stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.3"/>
+      <rect x="47" y="80" width="10" height="110" style="fill:#000;opacity:.1"/>
+      <path d="M1 184Q29 192 57 184V190Q57 200 47 200H11Q1 200 1 190Z" style="fill:#000;opacity:.14"/>
+      <path d="M17 15H41L43 46C43 60 57 64 57 80V190Q57 200 47 200H11Q1 200 1 190V80C1 64 15 60 15 46Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+      <rect x="16" y="9" width="26" height="7" rx="2" style="fill:var(--b);stroke:var(--o);stroke-width:2" vector-effect="non-scaling-stroke"/>
+      <path d="M15 11V4Q15 1 18 1H40Q43 1 43 4V11L41 13L39 11L37 13L35 11L33 13L31 11L29 13L27 11L25 13L23 11L21 13L19 11L17 13Z" style="fill:var(--a);stroke:var(--o);stroke-width:2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+
+  <symbol id="abbaye" viewBox="0 0 90 310" preserveAspectRatio="xMidYMax meet">
+    <g transform="translate(3 6)">
+      <path d="M25 18H59L61 92C61 112 83 114 83 134V286Q83 300 69 300H15Q1 300 1 286V134C1 114 23 112 23 92Z" style="fill:var(--b)"/>
+      <path d="M25 18H59L59.3 27H24.7Z" style="fill:#fff;opacity:.45"/>
+      <path d="M24.3 44H59.7L60.6 78Q42 85 23.4 78Z" style="fill:var(--l)"/>
+      <path d="M1 158Q42 166 83 158V258Q42 266 1 258Z" style="fill:var(--l)"/>
+      <path d="M1 236Q42 244 83 236V258Q42 266 1 258Z" style="fill:var(--a)"/>
+      <circle cx="42" cy="200" r="19" style="fill:var(--a)"/>
+      <circle cx="42" cy="200" r="10.5" style="fill:var(--b)"/>
+      <path d="M30 34L28.5 88" style="stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:.4"/>
+      <path d="M10 136V282" style="stroke:#fff;stroke-width:6;stroke-linecap:round;opacity:.3"/>
+      <rect x="71" y="134" width="12" height="152" style="fill:#000;opacity:.1"/>
+      <path d="M1 278Q42 288 83 278V286Q83 300 69 300H15Q1 300 1 286Z" style="fill:#000;opacity:.14"/>
+      <path d="M25 18H59L61 92C61 112 83 114 83 134V286Q83 300 69 300H15Q1 300 1 286V134C1 114 23 112 23 92Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+      <rect x="23" y="13" width="38" height="8" rx="3" style="fill:var(--b);stroke:var(--o);stroke-width:2" vector-effect="non-scaling-stroke"/>
+      <path d="M30 13C25 18 24 26 23.5 33Q42 38 60.5 33C60 26 59 18 54 13" style="fill:none;stroke:#8e97a3;stroke-width:2.4;stroke-linecap:round" vector-effect="non-scaling-stroke"/>
+      <rect x="30" y="1" width="24" height="12" rx="5" style="fill:#f4f1ea;stroke:var(--o);stroke-width:2" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+
+  <symbol id="pinte" viewBox="0 0 90 310" preserveAspectRatio="xMidYMax meet">
+    <g transform="translate(10 178)">
+      <path d="M4 6H66L59 122Q58.5 128 52 128H18Q11.5 128 11 122Z" style="fill:#fff;opacity:.45"/>
+      <path d="M6 28H64L58.4 118Q58 122 53 122H17Q12 122 11.6 118Z" style="fill:var(--b)"/>
+      <path d="M5 30C2 22 8 14 15 16C17 8 28 6 33 12C38 5 50 7 52 14C60 11 68 18 65 27L64 33H6Z" style="fill:#fff8ea;stroke:var(--o);stroke-width:1.6;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+      <circle cx="35" cy="74" r="13" style="fill:var(--l)"/>
+      <circle cx="35" cy="74" r="6.5" style="fill:var(--a)"/>
+      <path d="M14 36L16 114" style="stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.35"/>
+      <path d="M4 6H66L59 122Q58.5 128 52 128H18Q11.5 128 11 122Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+</svg>
+
+<div class="wrap">
+  <h1>Silhouettes de bières</h1>
+  <p class="lead">6 contenants à la même échelle. La couleur du contenant dit la couleur de la bière.</p>
+
+  <h2>Les 6 contenants, à l'échelle</h2>
+  <div class="shelf">
+    <div><svg style="--b:var(--blonde);--l:#c8102e;--a:#1d3f8f"><use href="#can33"/></svg></div>
+    <div><svg style="--b:var(--blonde);--l:#c8102e;--a:#1d3f8f"><use href="#can50"/></svg></div>
+    <div><svg style="--b:var(--blonde);--l:#1f7a3a;--a:#d62b2b"><use href="#stubby"/></svg></div>
+    <div><svg style="--b:var(--blonde);--l:#1f7a3a;--a:#d62b2b"><use href="#longneck"/></svg></div>
+    <div><svg style="--b:var(--blonde);--l:#f7efdc;--a:#e0a90f"><use href="#abbaye"/></svg></div>
+    <div><svg style="--b:var(--blonde);--l:#c8102e;--a:#1d3f8f"><use href="#pinte"/></svg></div>
+    <div class="plank"></div>
+    <div class="labels"><b>Canette 33 cl</b><b>Canette 50 cl</b><b>Bouteille 25 cl</b><b>Bouteille 33 cl</b><b>Bouteille 75 cl</b><b>Pression</b></div>
+  </div>
+
+  <h2>La couleur de la bière, directement sur le contenant</h2>
+  <div class="grid">
+    <div class="tile"><svg style="--b:var(--blonde);--l:#1f7a3a;--a:#d62b2b"><use href="#stubby"/></svg><b>Blonde</b></div>
+    <div class="tile"><svg style="--b:var(--blanche);--l:#2f6fd0;--a:#1b3f86"><use href="#stubby"/></svg><b>Blanche</b></div>
+    <div class="tile"><svg style="--b:var(--ambree);--l:#fff3da;--a:#7a2e1c"><use href="#stubby"/></svg><b>Ambrée</b></div>
+    <div class="tile"><svg style="--b:var(--rouge);--l:#f2d0d4;--a:#5a1520"><use href="#stubby"/></svg><b>Rouge, fruitée</b></div>
+    <div class="tile"><svg style="--b:var(--brune);--l:#d9b26a;--a:#a8322a"><use href="#stubby"/></svg><b>Brune</b></div>
+    <div class="tile"><svg style="--b:var(--noire);--l:#f2e6c9;--a:#c9a227"><use href="#stubby"/></svg><b>Noire, stout</b></div>
+  </div>
+
+  <h2>Exemples</h2>
+  <div class="grid">
+    <div class="tile"><svg style="--b:var(--blonde);--l:#1f7a3a;--a:#d62b2b"><use href="#stubby"/></svg><b>Heineken</b><span>blonde, 25 cl</span></div>
+    <div class="tile"><svg style="--b:var(--blanche);--l:#2f6fd0;--a:#1b3f86"><use href="#can33"/></svg><b>1664 Blanc</b><span>blanche, canette 33 cl</span></div>
+    <div class="tile"><svg style="--b:var(--blonde);--l:#f7efdc;--a:#e0a90f"><use href="#abbaye"/></svg><b>3 Monts</b><span>blonde, 75 cl</span></div>
+    <div class="tile"><svg style="--b:var(--brune);--l:#d9b26a;--a:#a8322a"><use href="#can50"/></svg><b>Pelforth Brune</b><span>brune, canette 50 cl</span></div>
+    <div class="tile"><svg style="--b:var(--ambree);--l:#f0d9a8;--a:#7a2e1c"><use href="#pinte"/></svg><b>Grimbergen Ambrée</b><span>ambrée, pression</span></div>
+    <div class="tile"><svg style="--b:var(--rouge);--l:#f2d0d4;--a:#5a1520"><use href="#longneck"/></svg><b>Leffe Ruby</b><span>rouge, 33 cl</span></div>
+  </div>
+
+  <div class="how">
+    La <em>25 cl</em> reprend les proportions d'une Heineken : col épais, corps sur 60 % de la hauteur.<br>
+    La <em>75 cl</em> reprend celles d'une 3 Monts : col épais et droit, épaules rondes, bouchon mécanique, grande étiquette.
+  </div>
+</div>
+</body>
+</html>
