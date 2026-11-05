@@ -6,7 +6,7 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "web", "dev"],
       "port": 5183,
-      "url": "https://localhost:5183"
+      "url": "http://localhost:5183"
     },
     {
       "name": "api",

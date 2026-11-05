@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const BASE_URL = 'https://localhost:5183'
+const BASE_URL = 'http://localhost:5183'
 
 export default defineConfig({
   testDir: 'e2e',
@@ -10,7 +10,6 @@ export default defineConfig({
   reporter: 'line',
   use: {
     baseURL: BASE_URL,
-    ignoreHTTPSErrors: true,
     trace: 'on-first-retry',
   },
   projects: [
@@ -20,7 +19,6 @@ export default defineConfig({
   webServer: {
     command: 'pnpm run dev:web',
     url: BASE_URL,
-    ignoreHTTPSErrors: true,
     reuseExistingServer: process.env.CI === undefined,
   },
 })

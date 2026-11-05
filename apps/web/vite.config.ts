@@ -6,10 +6,12 @@ import { defineConfig } from 'vitest/config'
 
 const API_ORIGIN = process.env.VITE_DEV_API_ORIGIN ?? 'http://localhost:5080'
 
-export default defineConfig({
+const PHONE_MODE = 'phone'
+
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
-    basicSsl(),
+    mode === PHONE_MODE && basicSsl(),
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
@@ -35,7 +37,7 @@ export default defineConfig({
     modules: { localsConvention: 'camelCaseOnly' },
   },
   server: {
-    host: true,
+    host: mode === PHONE_MODE,
     port: 5183,
     strictPort: true,
     proxy: {
@@ -59,4 +61,4 @@ export default defineConfig({
       ],
     },
   },
-})
+}))
