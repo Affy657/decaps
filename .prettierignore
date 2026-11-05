@@ -1,0 +1,9 @@
+apps/api
+apps/web/src/shared/api/generated
+catalogue
+contracts
+data
+docs
+pnpm-lock.yaml
+tools
+*.md
