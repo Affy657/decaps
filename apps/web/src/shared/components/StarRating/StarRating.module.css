@@ -1,0 +1,57 @@
+.stars {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.star {
+  position: relative;
+  width: var(--star-size);
+  height: var(--star-size);
+  color: var(--color-star);
+}
+
+.outline,
+.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.outline {
+  color: var(--color-line);
+  fill: var(--color-surface-sunken);
+}
+
+.fill {
+  fill: currentcolor;
+}
+
+.empty .fill {
+  display: none;
+}
+
+.half .fill {
+  clip-path: inset(0 50% 0 0);
+}
+
+.interactive {
+  position: relative;
+  display: inline-flex;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.interactive:has(.range:focus-visible) {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-focus);
+}
