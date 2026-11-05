@@ -28,9 +28,19 @@ pnpm run dev:api
 pnpm run dev:web
 ```
 
-- Appli : <https://localhost:5183>, aussi accessible depuis un téléphone sur le même Wi-Fi.
-- Composants : <https://localhost:5183/design>.
+- Appli : <http://localhost:5183>.
+- Composants : <http://localhost:5183/design>.
 - API : <http://localhost:5080>, contrat sur `/openapi/v1.json`.
+
+## Tester sur un téléphone
+
+La caméra demande HTTPS dès qu'on sort de `localhost`.
+
+```bash
+pnpm run dev:phone
+```
+
+Ouvre l'adresse `Network` affichée, sur le même Wi-Fi, et accepte le certificat local.
 
 ## Vérifier
 
