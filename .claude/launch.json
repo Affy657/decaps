@@ -13,6 +13,13 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["run", "dev:api"],
       "port": 5080
+    },
+    {
+      "name": "phone",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["run", "dev:phone"],
+      "port": 5183,
+      "url": "https://localhost:5183"
     }
   ]
 }
