@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Decaps.Api/Decaps.Api.csproj" />
+    <Project Path="src/Decaps.Application/Decaps.Application.csproj" />
+    <Project Path="src/Decaps.Domain/Decaps.Domain.csproj" />
+    <Project Path="src/Decaps.Infrastructure/Decaps.Infrastructure.csproj" />
+    <Project Path="src/Decaps.Seed/Decaps.Seed.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Decaps.Api.IntegrationTests/Decaps.Api.IntegrationTests.csproj" />
+    <Project Path="tests/Decaps.UnitTests/Decaps.UnitTests.csproj" />
+  </Folder>
+</Solution>

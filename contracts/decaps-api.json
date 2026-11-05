@@ -1,0 +1,176 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Decaps.Api | v1",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/codes/{gtin}": {
+      "get": {
+        "tags": [
+          "BeerEndpoints"
+        ],
+        "operationId": "FindBeerByCode",
+        "parameters": [
+          {
+            "name": "gtin",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeerResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BeerColor": {
+        "enum": [
+          "blonde",
+          "white",
+          "amber",
+          "red",
+          "brown",
+          "black"
+        ]
+      },
+      "BeerContainer": {
+        "enum": [
+          "can33",
+          "can50",
+          "bottle25",
+          "bottle33",
+          "bottle75"
+        ]
+      },
+      "BeerResponse": {
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "variant",
+          "style",
+          "color",
+          "alcoholByVolume",
+          "defaultContainer",
+          "labelColor",
+          "capColor"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string"
+          },
+          "color": {
+            "$ref": "#/components/schemas/BeerColor"
+          },
+          "alcoholByVolume": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "defaultContainer": {
+            "$ref": "#/components/schemas/BeerContainer"
+          },
+          "labelColor": {
+            "type": "string"
+          },
+          "capColor": {
+            "type": "string"
+          }
+        }
+      },
+      "HttpValidationProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "BeerEndpoints"
+    }
+  ]
+}

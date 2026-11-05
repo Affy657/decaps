@@ -1,0 +1,26 @@
+using Decaps.Api;
+using Decaps.Api.Beers;
+using Decaps.Application.Beers;
+using Decaps.Infrastructure;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddProblemDetails();
+builder.Services.AddOpenApi();
+builder.Services.ConfigureHttpJsonOptions(json => ApiJson.Configure(json.SerializerOptions));
+builder.Services.AddHealthChecks();
+builder.Services.AddInfrastructure();
+builder.Services.AddScoped<FindBeerByCode>();
+
+var app = builder.Build();
+
+app.UsePathBase("/api");
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.MapOpenApi();
+app.MapHealthChecks("/health");
+app.MapBeerEndpoints();
+
+await app.RunAsync();
+
+public partial class Program;
