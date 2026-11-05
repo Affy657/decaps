@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pistes de DA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Fredoka:wght@500;600;700&family=Rubik:wght@600;800&family=Space+Grotesk:wght@500;700&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root { --blonde: #f5c342; --blanche: #f3e6b5; --ambree: #de8a2e; --rouge: #b53039; --brune: #6e3b1f; --noire: #2b1b14; }
+  body { background: #1c1712; color: #efe4d2; font-family: 'Nunito', system-ui, sans-serif; padding: 36px 16px 70px; }
+  .intro { max-width: 760px; margin: 0 auto 40px; text-align: center; }
+  .intro h1 { font-size: 26px; font-weight: 900; color: #fff3da; }
+  .intro p { font-size: 15px; color: #b3a28a; margin-top: 6px; font-weight: 700; }
+  .da { max-width: 760px; margin: 0 auto 70px; }
+  .da-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; padding: 0 4px; }
+  .da-head .k { font-size: 15px; font-weight: 900; color: #ffb547; }
+  .da-head h2 { font-size: 26px; font-weight: 900; color: #fff3da; }
+  .da-head p { font-size: 15px; color: #b3a28a; font-weight: 700; flex-basis: 100%; line-height: 1.5; }
+  .phones { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+  .phone { width: 320px; height: 700px; border-radius: 46px; border: 9px solid #0c0906; overflow: hidden; position: relative; box-shadow: 0 12px 0 #080604; }
+  .status { height: 34px; display: flex; justify-content: space-between; align-items: center; padding: 0 26px; font-size: 13px; font-weight: 700; position: relative; z-index: 2; }
+  svg.d { width: 100%; display: block; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 6px 20px 0; position: relative; z-index: 2; }
+  .logo { display: flex; align-items: center; gap: 8px; }
+  .logo svg { width: 30px; height: 30px; }
+  .pad { position: absolute; left: 0; right: 0; bottom: 0; height: 160px; z-index: 3; pointer-events: none; }
+  .cta { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 4; white-space: nowrap; display: flex; align-items: center; gap: 10px; }
+  .cta svg { width: 24px; height: 24px; }
+  .actions { position: absolute; left: 22px; right: 22px; bottom: 28px; display: flex; flex-direction: column; gap: 14px; z-index: 4; }
+  .actions div { text-align: center; }
+
+  /* Mousse */
+  .v-mousse { background: linear-gradient(180deg, #ffc93c 0%, #f6a623 55%, #e5820f 100%); color: #3d2106; font-family: 'Baloo 2', system-ui, sans-serif; --o: #3d2106; }
+  .v-mousse .foam { position: relative; background: #fff7e3; padding-bottom: 14px; z-index: 2; }
+  .v-mousse .wave { position: absolute; left: 0; right: 0; bottom: -26px; width: 100%; height: 28px; }
+  .v-mousse .logo b { font-size: 27px; font-weight: 800; letter-spacing: -.3px; }
+  .v-mousse .avatar { width: 38px; height: 38px; border-radius: 50%; background: #3d2106; color: #ffd36b; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+  .v-mousse .count { display: flex; align-items: flex-end; gap: 10px; padding: 8px 22px 0; }
+  .v-mousse .count b { font-size: 70px; line-height: .8; font-weight: 800; color: #e5820f; }
+  .v-mousse .count span { font-size: 17px; font-weight: 600; line-height: 1.15; padding-bottom: 2px; }
+  .v-mousse .title { padding: 40px 22px 10px; font-size: 17px; font-weight: 800; color: #fff; position: relative; z-index: 2; }
+  .v-mousse .items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 16px; position: relative; z-index: 2; }
+  .m-card { background: rgba(255,255,255,.9); border-radius: 24px; padding: 10px 6px 6px; text-align: center; box-shadow: 0 8px 18px rgba(120,50,0,.22); }
+  .m-card .n { font-size: 12.5px; font-weight: 800; line-height: 1.15; min-height: 30px; display: grid; place-items: center; }
+  .bubble { position: absolute; border-radius: 50%; background: rgba(255,255,255,.28); border: 1.5px solid rgba(255,255,255,.65); z-index: 1; }
+  .v-mousse .pad { background: linear-gradient(to bottom, rgba(229,130,15,0), #e5820f 60%); }
+  .v-mousse .cta { flex-direction: column; gap: 6px; font-size: 15px; font-weight: 800; color: #fff; }
+  .v-mousse .cta i { width: 76px; height: 76px; border-radius: 50%; background: #fff7e3; display: grid; place-items: center; box-shadow: 0 8px 20px rgba(90,35,0,.35); }
+  .v-mousse .cta i svg { width: 32px; height: 32px; }
+  .v-mousse .kicker { font-size: 16px; font-weight: 800; text-align: center; padding-top: 18px; }
+  .v-mousse h3 { font-size: 54px; font-weight: 800; text-align: center; line-height: 1; color: #e5820f; }
+  .v-mousse .hero { margin: 46px auto 0; width: 236px; background: rgba(255,255,255,.92); border-radius: 30px; padding: 18px 16px 18px; text-align: center; box-shadow: 0 12px 26px rgba(120,50,0,.28); position: relative; z-index: 2; }
+  .v-mousse .hero h4 { font-size: 24px; font-weight: 800; line-height: 1.1; margin-top: 8px; }
+  .v-mousse .hero p { font-size: 14px; font-weight: 600; opacity: .7; }
+  .v-mousse .chips { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+  .v-mousse .chips span { padding: 3px 10px 1px; border-radius: 12px; background: #ffe9b8; font-size: 13px; font-weight: 800; }
+  .v-mousse .btn-main { padding: 14px 0 10px; border-radius: 26px; background: #3d2106; color: #ffd36b; font-size: 18px; font-weight: 800; }
+  .v-mousse .btn-alt { padding: 14px 0 10px; border-radius: 26px; background: rgba(255,247,227,.9); font-size: 18px; font-weight: 800; }
+
+  /* Frigo */
+  .v-frigo { background: radial-gradient(ellipse at 50% 0%, #1d2647 0%, #0b1020 60%); color: #ffe7b3; font-family: 'Fredoka', system-ui, sans-serif; --o: #0b1020; }
+  .neon { color: #ffd27a; text-shadow: 0 0 6px rgba(255,190,80,.9), 0 0 18px rgba(255,140,30,.7); }
+  .v-frigo .logo b { font-size: 27px; font-weight: 700; }
+  .v-frigo .avatar { width: 38px; height: 38px; border-radius: 50%; border: 2px solid #ffd27a; color: #ffd27a; display: grid; place-items: center; font-weight: 700; font-size: 17px; box-shadow: 0 0 12px rgba(255,180,60,.5); }
+  .v-frigo .count { display: flex; align-items: flex-end; gap: 10px; padding: 14px 22px 0; }
+  .v-frigo .count b { font-size: 66px; line-height: .85; font-weight: 700; }
+  .v-frigo .count span { font-size: 16px; font-weight: 500; color: #e9d3a6; line-height: 1.2; }
+  .v-frigo .fridge { margin: 16px 14px 0; border-radius: 26px; background: linear-gradient(180deg, #24335b 0%, #17213d 100%); box-shadow: inset 0 0 0 3px #33467a, inset 0 30px 50px rgba(255,236,190,.16); padding: 14px 10px 10px; position: relative; }
+  .v-frigo .fridge::before { content: ""; position: absolute; left: 40px; right: 40px; top: 6px; height: 4px; border-radius: 4px; background: #fff3cf; box-shadow: 0 0 16px 4px rgba(255,236,190,.55); }
+  .f-row { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; padding: 0 4px; }
+  .f-shelf { height: 6px; border-radius: 3px; margin: 0 -2px; background: linear-gradient(90deg, rgba(190,215,255,.3), rgba(230,240,255,.7), rgba(190,215,255,.3)); box-shadow: 0 8px 12px rgba(0,0,0,.4); }
+  .f-names { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: 11.5px; font-weight: 600; color: #e9d3a6; padding: 6px 0 12px; }
+  .v-frigo .pad { background: linear-gradient(to bottom, rgba(11,16,32,0), #0b1020 60%); }
+  .v-frigo .cta { padding: 14px 28px 12px; border-radius: 24px; border: 2px solid #ffd27a; background: rgba(255,190,80,.14); color: #ffd27a; font-size: 18px; font-weight: 600; box-shadow: 0 0 20px rgba(255,170,50,.45), inset 0 0 12px rgba(255,170,50,.25); }
+  .v-frigo.res { background: radial-gradient(ellipse at 50% 38%, rgba(255,190,90,.35) 0%, rgba(255,150,40,.08) 38%, #0b1020 70%); }
+  .v-frigo .kicker { text-align: center; font-size: 16px; font-weight: 500; color: #e9d3a6; padding-top: 20px; }
+  .v-frigo h3 { font-size: 54px; font-weight: 700; text-align: center; line-height: 1.05; }
+  .v-frigo .hero { margin: 16px auto 0; width: 236px; text-align: center; }
+  .v-frigo .hero svg { filter: drop-shadow(0 0 18px rgba(255,190,90,.65)); }
+  .v-frigo .hero h4 { font-size: 26px; font-weight: 700; color: #fff3da; margin-top: 10px; }
+  .v-frigo .hero p { font-size: 14px; color: #c9b48c; }
+  .v-frigo .chips { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+  .v-frigo .chips span { padding: 4px 10px 3px; border-radius: 12px; border: 1.5px solid rgba(255,210,122,.7); color: #ffd27a; font-size: 13px; font-weight: 600; }
+  .v-frigo .btn-main { padding: 14px 0 12px; border-radius: 24px; background: #ffb53d; color: #1a1205; font-size: 18px; font-weight: 600; box-shadow: 0 0 22px rgba(255,170,50,.55); }
+  .v-frigo .btn-alt { padding: 13px 0 11px; border-radius: 24px; border: 2px solid rgba(255,210,122,.6); color: #ffd27a; font-size: 18px; font-weight: 600; }
+
+  /* Stickers */
+  .v-sticker { background-color: #ffd447; background-image: radial-gradient(rgba(130,70,0,.14) 1.5px, transparent 1.7px); background-size: 14px 14px; color: #1a1a1a; font-family: 'Rubik', system-ui, sans-serif; --o: #1a1a1a; }
+  .stk { background: #fff; border-radius: 16px; box-shadow: 0 2px 0 rgba(0,0,0,.08), 0 8px 14px rgba(110,60,0,.22); }
+  .v-sticker .logo { padding: 7px 12px 6px; transform: rotate(-3deg); }
+  .v-sticker .logo b { font-size: 23px; font-weight: 800; }
+  .v-sticker .avatar { width: 42px; height: 42px; border-radius: 50%; border: 4px solid #fff; background: #2f6fd0; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 17px; box-shadow: 0 6px 12px rgba(110,60,0,.25); transform: rotate(6deg); }
+  .v-sticker .head2 { display: flex; align-items: center; gap: 14px; padding: 18px 22px 0; }
+  .badge { width: 92px; height: 92px; border-radius: 50%; background: #ff4f3a; border: 5px solid #fff; color: #fff; display: grid; place-content: center; text-align: center; transform: rotate(-8deg); box-shadow: 0 8px 14px rgba(110,60,0,.25); }
+  .badge b { font-size: 38px; font-weight: 800; line-height: .9; }
+  .badge span { font-size: 12px; font-weight: 600; }
+  .v-sticker .head2 p { font-size: 20px; font-weight: 800; line-height: 1.15; }
+  .v-sticker .items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 22px 18px 0; }
+  .s-card { background: #fff; border-radius: 22px; padding: 10px 6px 6px; text-align: center; box-shadow: 0 2px 0 rgba(0,0,0,.08), 0 8px 14px rgba(110,60,0,.22); }
+  .s-card .n { font-size: 12px; font-weight: 600; line-height: 1.15; min-height: 28px; display: grid; place-items: center; }
+  .v-sticker .pad { background: linear-gradient(to bottom, rgba(255,212,71,0), #ffd447 60%); }
+  .v-sticker .cta { padding: 15px 28px 14px; border-radius: 22px; background: #1a1a1a; color: #ffd447; font-size: 18px; font-weight: 800; transform: translateX(-50%) rotate(-1.5deg); box-shadow: 0 8px 14px rgba(110,60,0,.3); }
+  .burst { position: relative; width: 112px; height: 112px; margin: 12px auto 0; }
+  .burst svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .burst span { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 16px; font-weight: 800; transform: rotate(-10deg); }
+  .v-sticker h3 { font-size: 50px; font-weight: 800; text-align: center; margin-top: -6px; line-height: 1; }
+  .v-sticker .hero { width: 230px; margin: 18px auto 0; padding: 16px 14px 16px; text-align: center; transform: rotate(-3deg); position: relative; }
+  .v-sticker .hero::after { content: ""; position: absolute; right: 0; top: 0; width: 34px; height: 34px; background: linear-gradient(225deg, #ffd447 50%, #e9e2d4 50%); border-radius: 0 16px 0 0; }
+  .v-sticker .hero h4 { font-size: 24px; font-weight: 800; margin-top: 8px; }
+  .v-sticker .hero p { font-size: 14px; font-weight: 600; color: #6b6b6b; }
+  .v-sticker .chips { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+  .v-sticker .chips span { padding: 4px 10px 3px; border-radius: 12px; background: #fff1b8; font-size: 12.5px; font-weight: 600; }
+  .v-sticker .btn-main { padding: 15px 0 14px; border-radius: 22px; background: #1a1a1a; color: #ffd447; font-size: 18px; font-weight: 800; box-shadow: 0 8px 14px rgba(110,60,0,.3); }
+  .v-sticker .btn-alt { padding: 15px 0 14px; font-size: 18px; font-weight: 800; }
+
+  /* Pop brutal */
+  .v-brutal { background: #ffb100; color: #111; font-family: 'Space Grotesk', system-ui, sans-serif; --o: #111; }
+  .bx { border: 3px solid #111; box-shadow: 4px 4px 0 #111; }
+  .v-brutal .logo b { font-size: 26px; font-weight: 700; letter-spacing: -.5px; }
+  .v-brutal .avatar { width: 40px; height: 40px; border-radius: 12px; background: #ff5c39; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 18px; }
+  .v-brutal .count { margin: 16px 20px 0; background: #fff; border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 12px; }
+  .v-brutal .count b { font-size: 54px; line-height: .9; font-weight: 700; }
+  .v-brutal .count span { font-size: 16px; font-weight: 500; line-height: 1.2; }
+  .v-brutal .chips-row { display: flex; gap: 8px; padding: 16px 20px 0; }
+  .v-brutal .chips-row span { padding: 5px 11px; border-radius: 12px; border: 2.5px solid #111; background: #fff; font-size: 13px; font-weight: 700; }
+  .v-brutal .chips-row span.on { background: #111; color: #ffb100; }
+  .v-brutal .items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px 20px 0; }
+  .b-card { border-radius: 16px; padding: 8px 4px 6px; text-align: center; }
+  .b-card .n { font-size: 12px; font-weight: 700; line-height: 1.15; min-height: 28px; display: grid; place-items: center; }
+  .v-brutal .pad { background: linear-gradient(to bottom, rgba(255,177,0,0), #ffb100 60%); }
+  .v-brutal .cta { padding: 15px 26px 14px; border-radius: 18px; background: #ff5c39; color: #fff; font-size: 18px; font-weight: 700; border: 3px solid #111; box-shadow: 5px 5px 0 #111; }
+  .v-brutal .cta svg path { stroke: #fff !important; }
+  .v-brutal .tag { display: inline-block; margin-top: 26px; padding: 6px 14px; border-radius: 12px; background: #fff; font-size: 16px; font-weight: 700; transform: rotate(-3deg); }
+  .v-brutal h3 { font-size: 54px; font-weight: 700; text-align: center; letter-spacing: -1px; text-shadow: 4px 4px 0 #ff5c39; line-height: 1.05; margin-top: 6px; }
+  .v-brutal .hero { width: 236px; margin: 18px auto 0; background: #fff; border-radius: 22px; padding: 16px 14px; text-align: center; }
+  .v-brutal .hero h4 { font-size: 24px; font-weight: 700; margin-top: 8px; }
+  .v-brutal .hero p { font-size: 14px; font-weight: 500; color: #555; }
+  .v-brutal .chips { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+  .v-brutal .chips span { padding: 3px 9px; border-radius: 10px; border: 2px solid #111; font-size: 12.5px; font-weight: 700; background: #ffe58a; }
+  .v-brutal .btn-main { padding: 14px 0 13px; border-radius: 18px; background: #ff5c39; color: #fff; font-size: 18px; font-weight: 700; }
+  .v-brutal .btn-alt { padding: 14px 0 13px; border-radius: 18px; background: #fff; font-size: 18px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="cap" viewBox="0 0 40 40">
+    <circle cx="20" cy="20" r="17" style="fill:var(--cap1);stroke:var(--cap1);stroke-width:5;stroke-dasharray:3.2 2.2"/>
+    <circle cx="20" cy="20" r="12.5" style="fill:var(--cap2)"/>
+    <circle cx="20" cy="20" r="8" style="fill:none;stroke:var(--cap1);stroke-width:2.2"/>
+  </symbol>
+  <symbol id="scanicon" viewBox="0 0 24 24">
+    <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 8v8M10 8v8M13 8v8M17 8v8" style="fill:none;stroke:var(--scan, currentColor);stroke-width:2.3;stroke-linecap:round"/>
+  </symbol>
+  <symbol id="can33" viewBox="0 0 90 300" preserveAspectRatio="xMidYMax meet">
+    <g transform="translate(12 179)">
+      <path d="M10 7Q10 3 14 3H52Q56 3 56 7V8C56 11 64 13 65 18V104C65 109 61 112 58 116Q57 118 54 118H12Q9 118 8 116C5 112 1 109 1 104V18C2 13 10 11 10 8Z" style="fill:#cfd5de"/>
+      <rect x="10" y="3" width="46" height="5" rx="2" style="fill:#e8ecf2"/>
+      <rect x="1" y="18" width="64" height="86" style="fill:var(--b)"/>
+      <rect x="1" y="42" width="64" height="38" style="fill:var(--l)"/>
+      <circle cx="33" cy="61" r="12" style="fill:var(--a)"/>
+      <circle cx="33" cy="61" r="6.5" style="fill:var(--b)"/>
+      <rect x="7" y="20" width="6" height="82" rx="3" style="fill:#fff;opacity:.3"/>
+      <rect x="51" y="18" width="14" height="86" style="fill:#000;opacity:.1"/>
+      <path d="M10 7Q10 3 14 3H52Q56 3 56 7V8C56 11 64 13 65 18V104C65 109 61 112 58 116Q57 118 54 118H12Q9 118 8 116C5 112 1 109 1 104V18C2 13 10 11 10 8Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="can50" viewBox="0 0 90 300" preserveAspectRatio="xMidYMax meet">
+    <g transform="translate(12 131)">
+      <path d="M10 7Q10 3 14 3H52Q56 3 56 7V8C56 11 64 13 65 18V152C65 157 61 160 58 164Q57 166 54 166H12Q9 166 8 164C5 160 1 157 1 152V18C2 13 10 11 10 8Z" style="fill:#cfd5de"/>
+      <rect x="10" y="3" width="46" height="5" rx="2" style="fill:#e8ecf2"/>
+      <rect x="1" y="18" width="64" height="134" style="fill:var(--b)"/>
+      <rect x="1" y="58" width="64" height="54" style="fill:var(--l)"/>
+      <circle cx="33" cy="85" r="13" style="fill:var(--a)"/>
+      <circle cx="33" cy="85" r="7" style="fill:var(--b)"/>
+      <rect x="7" y="20" width="6" height="130" rx="3" style="fill:#fff;opacity:.3"/>
+      <rect x="51" y="18" width="14" height="134" style="fill:#000;opacity:.1"/>
+      <path d="M10 7Q10 3 14 3H52Q56 3 56 7V8C56 11 64 13 65 18V152C65 157 61 160 58 164Q57 166 54 166H12Q9 166 8 164C5 160 1 157 1 152V18C2 13 10 11 10 8Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="longneck" viewBox="0 0 90 300" preserveAspectRatio="xMidYMax meet">
+    <g transform="translate(15 71)">
+      <path d="M21 18H39L42 78C42 92 59 96 59 112V216Q59 226 49 226H11Q1 226 1 216V112C1 96 18 92 18 78Z" style="fill:var(--b)"/>
+      <rect x="21" y="18" width="18" height="14" style="fill:#fff;opacity:.45"/>
+      <path d="M19.4 50H40.6L41.7 72Q30 79 18.3 72Z" style="fill:var(--l)"/>
+      <rect x="1" y="134" width="58" height="52" style="fill:var(--l)"/>
+      <circle cx="30" cy="160" r="12" style="fill:var(--a)"/>
+      <circle cx="30" cy="160" r="6.5" style="fill:var(--b)"/>
+      <path d="M24.5 22L23.5 68" style="stroke:#fff;stroke-width:2.5;stroke-linecap:round;opacity:.4"/>
+      <rect x="6" y="114" width="5" height="96" rx="2.5" style="fill:#fff;opacity:.3"/>
+      <rect x="49" y="112" width="10" height="104" style="fill:#000;opacity:.1"/>
+      <path d="M21 18H39L42 78C42 92 59 96 59 112V216Q59 226 49 226H11Q1 226 1 216V112C1 96 18 92 18 78Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+      <rect x="20" y="12" width="20" height="7" rx="2" style="fill:var(--b);stroke:var(--o);stroke-width:2" vector-effect="non-scaling-stroke"/>
+      <path d="M19 13V5Q19 2 22 2H38Q41 2 41 5V13L39 15L37 13L35 15L33 13L31 15L29 13L27 15L25 13L23 15L21 13Z" style="fill:var(--a);stroke:var(--o);stroke-width:2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="stubby" viewBox="0 0 90 300" preserveAspectRatio="xMidYMax meet">
+    <g transform="translate(15 117)">
+      <path d="M21 18H39L41 62C41 76 59 80 59 96V170Q59 180 49 180H11Q1 180 1 170V96C1 80 19 76 19 62Z" style="fill:var(--b)"/>
+      <rect x="21" y="18" width="18" height="10" style="fill:#fff;opacity:.45"/>
+      <path d="M20 40H40L40.8 58Q30 64 19.2 58Z" style="fill:var(--l)"/>
+      <rect x="1" y="112" width="58" height="44" style="fill:var(--l)"/>
+      <circle cx="30" cy="134" r="11" style="fill:var(--a)"/>
+      <circle cx="30" cy="134" r="6" style="fill:var(--b)"/>
+      <path d="M24.5 22L23.8 56" style="stroke:#fff;stroke-width:2.5;stroke-linecap:round;opacity:.4"/>
+      <rect x="6" y="98" width="5" height="66" rx="2.5" style="fill:#fff;opacity:.3"/>
+      <rect x="49" y="96" width="10" height="74" style="fill:#000;opacity:.1"/>
+      <path d="M21 18H39L41 62C41 76 59 80 59 96V170Q59 180 49 180H11Q1 180 1 170V96C1 80 19 76 19 62Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+      <rect x="20" y="12" width="20" height="7" rx="2" style="fill:var(--b);stroke:var(--o);stroke-width:2" vector-effect="non-scaling-stroke"/>
+      <path d="M19 13V5Q19 2 22 2H38Q41 2 41 5V13L39 15L37 13L35 15L33 13L31 15L29 13L27 15L25 13L23 15L21 13Z" style="fill:var(--a);stroke:var(--o);stroke-width:2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="abbaye" viewBox="0 0 90 300" preserveAspectRatio="xMidYMax meet">
+    <g transform="translate(5 7)">
+      <path d="M29 18H51L54 100C54 120 79 124 79 146V278Q79 290 67 290H13Q1 290 1 278V146C1 124 26 120 26 100Z" style="fill:var(--b)"/>
+      <ellipse cx="40" cy="88" rx="10" ry="7" style="fill:var(--l)"/>
+      <rect x="1" y="176" width="78" height="64" style="fill:var(--l)"/>
+      <circle cx="40" cy="208" r="17" style="fill:var(--a)"/>
+      <circle cx="40" cy="208" r="9" style="fill:var(--b)"/>
+      <rect x="7" y="148" width="6" height="124" rx="3" style="fill:#fff;opacity:.3"/>
+      <rect x="67" y="146" width="12" height="132" style="fill:#000;opacity:.1"/>
+      <path d="M29 18H51L54 100C54 120 79 124 79 146V278Q79 290 67 290H13Q1 290 1 278V146C1 124 26 120 26 100Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+      <path d="M26 2Q26 0 28 0H52Q54 0 54 2V64Q40 74 26 64Z" style="fill:var(--a);stroke:var(--o);stroke-width:2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+      <rect x="30" y="5" width="3" height="54" rx="1.5" style="fill:#fff;opacity:.3"/>
+    </g>
+  </symbol>
+  <symbol id="pinte" viewBox="0 0 90 300" preserveAspectRatio="xMidYMax meet">
+    <g transform="translate(10 169)">
+      <path d="M4 6H66L59 122Q58.5 128 52 128H18Q11.5 128 11 122Z" style="fill:#fff;opacity:.45"/>
+      <path d="M6 28H64L58.4 118Q58 122 53 122H17Q12 122 11.6 118Z" style="fill:var(--b)"/>
+      <path d="M5 30C2 22 8 14 15 16C17 8 28 6 33 12C38 5 50 7 52 14C60 11 68 18 65 27L64 33H6Z" style="fill:#fff8ea;stroke:var(--o);stroke-width:1.6;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+      <circle cx="35" cy="74" r="13" style="fill:var(--l)"/>
+      <circle cx="35" cy="74" r="6.5" style="fill:var(--a)"/>
+      <path d="M14 36L16 114" style="stroke:#fff;stroke-width:5;stroke-linecap:round;opacity:.35"/>
+      <path d="M4 6H66L59 122Q58.5 128 52 128H18Q11.5 128 11 122Z" style="fill:none;stroke:var(--o);stroke-width:2.2;stroke-linejoin:round" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+</svg>
+
+<div class="intro">
+  <h1>Décaps', 4 pistes plus fun</h1>
+  <p>Des directions nouvelles, pensées pour une appli de collection entre jeunes. Couleurs de bière blonde, ambrée et brune partout.</p>
+</div>
+
+<section class="da">
+  <div class="da-head"><span class="k">1</span><h2>Mousse</h2><p>L'écran est une bière : le haut est la mousse, le fond est le liquide doré avec des bulles qui montent. Police ronde et dodue.</p></div>
+  <div class="phones">
+    <div class="phone v-mousse" data-bubbles="1">
+      <div class="foam">
+        <div class="status"><span>21:42</span><span>●●● 5G</span></div>
+        <div class="row"><div class="logo" style="--cap1:#3d2106;--cap2:#ffc93c"><svg><use href="#cap"/></svg><b>Décaps'</b></div><div class="avatar">A</div></div>
+        <div class="count"><b>47</b><span>bières<br>décapsulées</span></div>
+        <svg class="wave" viewBox="0 0 320 30" preserveAspectRatio="none"><path d="M0 0H320V12C304 26 284 27 266 15C250 4 232 5 216 17C198 29 176 27 158 15C140 3 120 5 104 17C86 28 64 27 46 15C30 5 14 6 0 15Z" fill="#fff7e3"/></svg>
+      </div>
+      <p class="title">Ma collection</p>
+      <div class="items" data-style="mousse"></div>
+      <div class="pad"></div>
+      <div class="cta"><i style="--scan:#3d2106"><svg><use href="#scanicon"/></svg></i>Scanner</div>
+    </div>
+    <div class="phone v-mousse" data-bubbles="2">
+      <div class="foam">
+        <div class="status"><span>21:43</span><span>●●● 5G</span></div>
+        <p class="kicker">Nouvelle bière !</p>
+        <h3>Décaps' !</h3>
+        <svg class="wave" viewBox="0 0 320 30" preserveAspectRatio="none"><path d="M0 0H320V12C304 26 284 27 266 15C250 4 232 5 216 17C198 29 176 27 158 15C140 3 120 5 104 17C86 28 64 27 46 15C30 5 14 6 0 15Z" fill="#fff7e3"/></svg>
+      </div>
+      <div class="hero" data-hero="200"><h4>Leffe Ruby</h4><p>Abbaye de Leffe</p><div class="chips"><span>5 %</span><span>Rouge</span><span>33 cl</span></div></div>
+      <div class="actions"><div class="btn-main">Dans ma collection</div><div class="btn-alt">Ce n'est pas elle</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="da">
+  <div class="da-head"><span class="k">2</span><h2>Frigo de nuit</h2><p>Ta collection, c'est ton frigo : les bières sont posées sur des étagères en verre, à l'échelle, sous une lumière chaude. Titres en néon ambré.</p></div>
+  <div class="phones">
+    <div class="phone v-frigo">
+      <div class="status"><span>21:42</span><span>●●● 5G</span></div>
+      <div class="row"><div class="logo" style="--cap1:#ffd27a;--cap2:#0b1020"><svg><use href="#cap"/></svg><b class="neon">Décaps'</b></div><div class="avatar">A</div></div>
+      <div class="count"><b class="neon">47</b><span>bières<br>dans ton frigo</span></div>
+      <div class="fridge" data-style="frigo"></div>
+      <div class="pad"></div>
+      <div class="cta" style="--scan:#ffd27a"><svg><use href="#scanicon"/></svg>Scanner une bière</div>
+    </div>
+    <div class="phone v-frigo res">
+      <div class="status"><span>21:43</span><span>●●● 5G</span></div>
+      <p class="kicker">Nouvelle bière !</p>
+      <h3 class="neon">Décaps' !</h3>
+      <div class="hero" data-hero="210"><h4>Leffe Ruby</h4><p>Abbaye de Leffe</p><div class="chips"><span>5 %</span><span>Rouge</span><span>33 cl</span></div></div>
+      <div class="actions"><div class="btn-main">Dans mon frigo</div><div class="btn-alt">Ce n'est pas elle</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="da">
+  <div class="da-head"><span class="k">3</span><h2>Album de stickers</h2><p>Chaque bière attrapée devient un autocollant collé un peu de travers, sur un fond jaune blonde à petits points. Badges ronds, ambiance cahier d'ado.</p></div>
+  <div class="phones">
+    <div class="phone v-sticker">
+      <div class="status"><span>21:42</span><span>●●● 5G</span></div>
+      <div class="row"><div class="logo stk" style="--cap1:#ff4f3a;--cap2:#ffd447"><svg><use href="#cap"/></svg><b>Décaps'</b></div><div class="avatar">A</div></div>
+      <div class="head2"><div class="badge"><b>47</b><span>bières</span></div><p>Ton album<br>de bières</p></div>
+      <div class="items" data-style="sticker"></div>
+      <div class="pad"></div>
+      <div class="cta" style="--scan:#ffd447"><svg><use href="#scanicon"/></svg>Scanner une bière</div>
+    </div>
+    <div class="phone v-sticker">
+      <div class="status"><span>21:43</span><span>●●● 5G</span></div>
+      <div class="burst"><svg viewBox="0 0 100 100"><polygon points="50,2 58,20 76,8 74,29 95,26 84,44 100,54 81,62 90,82 69,78 66,98 52,84 38,98 34,78 13,84 21,63 2,55 18,44 6,26 27,29 25,8 43,20" fill="#ff4f3a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><span>Nouveau !</span></div>
+      <h3>Décaps' !</h3>
+      <div class="hero stk" data-hero="165"><h4>Leffe Ruby</h4><p>Abbaye de Leffe</p><div class="chips"><span>5 %</span><span>Rouge</span><span>33 cl</span></div></div>
+      <div class="actions"><div class="btn-main">Coller dans l'album</div><div class="btn-alt stk">Ce n'est pas elle</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="da">
+  <div class="da-head"><span class="k">4</span><h2>Pop brutal</h2><p>Aplats francs, gros contours noirs et ombres dures, comme des cartes à collectionner. Chaque carte prend la couleur de sa bière.</p></div>
+  <div class="phones">
+    <div class="phone v-brutal">
+      <div class="status"><span>21:42</span><span>●●● 5G</span></div>
+      <div class="row"><div class="logo" style="--cap1:#111;--cap2:#ff5c39"><svg><use href="#cap"/></svg><b>Décaps'</b></div><div class="avatar bx">A</div></div>
+      <div class="count bx"><b>47</b><span>bières<br>décapsulées</span></div>
+      <div class="chips-row"><span class="on">Toutes</span><span>Blondes</span><span>Brunes</span></div>
+      <div class="items" data-style="brutal"></div>
+      <div class="pad"></div>
+      <div class="cta" style="--scan:#fff"><svg><use href="#scanicon"/></svg>Scanner une bière</div>
+    </div>
+    <div class="phone v-brutal">
+      <div class="status"><span>21:43</span><span>●●● 5G</span></div>
+      <div style="text-align:center"><span class="tag bx">Nouvelle bière !</span></div>
+      <h3>Décaps' !</h3>
+      <div class="hero bx" data-hero="170"><h4>Leffe Ruby</h4><p>Abbaye de Leffe</p><div class="chips"><span>5 %</span><span>Rouge</span><span>33 cl</span></div></div>
+      <div class="actions"><div class="btn-main bx">Dans ma collection</div><div class="btn-alt bx">Ce n'est pas elle</div></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const beers = [
+    { n: 'Heineken', s: 'longneck', b: 'blonde', l: '#1f7a3a', a: '#d62b2b' },
+    { n: '1664 Blanc', s: 'can33', b: 'blanche', l: '#2f6fd0', a: '#1b3f86' },
+    { n: 'Leffe Blonde', s: 'abbaye', b: 'blonde', l: '#7a2e1c', a: '#c9a227' },
+    { n: 'Pelforth Brune', s: 'can50', b: 'brune', l: '#d9b26a', a: '#a8322a' },
+    { n: 'Grimbergen Ambrée', s: 'pinte', b: 'ambree', l: '#f0d9a8', a: '#7a2e1c' },
+    { n: 'Guinness', s: 'can50', b: 'noire', l: '#f2e6c9', a: '#c9a227' },
+    { n: 'Leffe Ruby', s: 'longneck', b: 'rouge', l: '#f2d0d4', a: '#5a1520' },
+    { n: 'Kronenbourg', s: 'stubby', b: 'blonde', l: '#c8102e', a: '#1d3f8f' },
+    { n: 'Desperados', s: 'can33', b: 'blonde', l: '#1d1d1d', a: '#c9a227' }
+  ];
+  const ruby = beers[6];
+  const tint = { blonde: '#ffe58a', blanche: '#fff6d6', ambree: '#ffc48a', rouge: '#ffb3b8', brune: '#e3b68f', noire: '#d6cbc3' };
+  const rot = [-3, 2, -1.5, 3, -2, 1, 2.5, -3, 1.5];
+  const draw = (b, h) => `<svg class="d" style="--b:var(--${b.b});--l:${b.l};--a:${b.a};height:${h}px"><use href="#${b.s}"/></svg>`;
+
+  const builders = {
+    mousse: el => beers.map(b => `<div class="m-card">${draw(b, 96)}<div class="n">${b.n}</div></div>`).join(''),
+    sticker: el => beers.map((b, i) => `<div class="s-card" style="transform:rotate(${rot[i]}deg)">${draw(b, 92)}<div class="n">${b.n}</div></div>`).join(''),
+    brutal: el => beers.map(b => `<div class="b-card bx" style="background:${tint[b.b]}">${draw(b, 92)}<div class="n">${b.n}</div></div>`).join(''),
+    frigo: el => {
+      let html = '';
+      for (let r = 0; r < 3; r++) {
+        const row = beers.slice(r * 3, r * 3 + 3);
+        html += `<div class="f-row">${row.map(b => `<div>${draw(b, 96)}</div>`).join('')}</div><div class="f-shelf"></div><div class="f-names">${row.map(b => `<span>${b.n}</span>`).join('')}</div>`;
+      }
+      return html;
+    }
+  };
+  document.querySelectorAll('[data-style]').forEach(el => { el.innerHTML = builders[el.dataset.style](el); });
+  document.querySelectorAll('[data-hero]').forEach(el => { el.insertAdjacentHTML('afterbegin', draw(ruby, +el.dataset.hero)); });
+
+  const spots = [[18, 300, 10], [286, 340, 7], [40, 470, 6], [262, 520, 12], [150, 610, 8], [96, 380, 5], [210, 440, 6], [300, 640, 9], [24, 620, 7], [180, 330, 4]];
+  document.querySelectorAll('[data-bubbles]').forEach(p => {
+    spots.forEach(([x, y, s], i) => {
+      const dy = p.dataset.bubbles === '2' ? (i % 2 ? -40 : 20) : 0;
+      p.insertAdjacentHTML('beforeend', `<span class="bubble" style="left:${x}px;top:${y + dy}px;width:${s}px;height:${s}px"></span>`);
+    });
+  });
+</script>
+</body>
+</html>

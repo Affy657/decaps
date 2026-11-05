@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquettes DA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@500&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #080c16; color: #e2e8f0; font-family: 'Overpass', system-ui, sans-serif; padding: 40px 16px 80px; }
+  .page-title { text-align: center; font-size: 15px; color: #94a3b8; font-family: 'Overpass Mono', monospace; margin-bottom: 40px; }
+
+  .da { max-width: 760px; margin: 0 auto 72px; }
+  .da-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px; padding: 0 4px; }
+  .da-head .num { font-size: 15px; font-family: 'Overpass Mono', monospace; color: var(--accent); }
+  .da-head h2 { font-size: 26px; font-weight: 800; color: #f8fafc; }
+  .da-head p { font-size: 15px; color: #94a3b8; margin-left: auto; }
+  .swatches { display: flex; gap: 8px; margin: 0 4px 22px; }
+  .swatches i { width: 28px; height: 28px; border-radius: 9px; }
+
+  .phones { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
+  .phone { width: 320px; height: 640px; border-radius: 44px; border: 8px solid #1c2236; background: var(--bg); overflow: hidden; position: relative; font-family: var(--font); color: var(--text); box-shadow: 0 10px 0 #05070d; }
+  .screen { height: 100%; padding: 26px 18px 0; display: flex; flex-direction: column; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .top .hello { font-size: 14px; color: var(--muted); }
+  .avatar { width: 34px; height: 34px; border-radius: 12px; background: var(--accent); box-shadow: 0 3px 0 var(--accent-dark); display: grid; place-items: center; font-weight: 800; font-size: 14px; color: var(--on-accent); }
+
+  .counter { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
+  .counter b { font-size: 64px; line-height: .9; font-weight: 800; color: var(--accent); text-shadow: 0 5px 0 var(--accent-dark); }
+  .counter span { font-size: 15px; color: var(--muted); padding-bottom: 6px; line-height: 1.3; }
+  .rank { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 5px; border-radius: 999px; background: var(--surface); box-shadow: 0 3px 0 var(--surface-dark); font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 18px; align-self: flex-start; }
+  .rank em { font-style: normal; color: var(--accent2); }
+
+  .chips { display: flex; gap: 8px; margin-bottom: 16px; }
+  .chip { padding: 6px 12px 5px; border-radius: 12px; font-size: 13px; font-weight: 700; background: var(--surface); color: var(--muted); }
+  .chip.on { background: var(--accent2); color: var(--on-accent2); box-shadow: 0 3px 0 var(--accent2-dark); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .card { background: var(--surface); border-radius: 18px; padding: 10px 6px 9px; text-align: center; box-shadow: 0 4px 0 var(--surface-dark); }
+  .card svg { width: 34px; height: 54px; display: block; margin: 0 auto 6px; }
+  .card .n { font-size: 11.5px; font-weight: 700; line-height: 1.2; height: 28px; display: grid; place-items: center; }
+  .pips { display: flex; justify-content: center; gap: 3px; margin-top: 4px; }
+  .pips i { width: 6px; height: 6px; border-radius: 50%; background: var(--surface-dark); }
+  .pips i.on { background: var(--accent2); }
+
+  .nav { position: absolute; left: 0; right: 0; bottom: 0; height: 78px; background: var(--nav); display: flex; align-items: center; justify-content: space-around; padding: 0 30px; }
+  .nav span { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .nav span.on { color: var(--text); }
+  .scan-btn { width: 66px; height: 66px; border-radius: 24px; background: var(--accent); box-shadow: 0 6px 0 var(--accent-dark); display: grid; place-items: center; margin-top: -34px; }
+  .scan-btn svg { width: 30px; height: 30px; }
+
+  .capture { align-items: center; text-align: center; background: radial-gradient(circle at 50% 34%, var(--glow) 0, transparent 62%); }
+  .kicker { font-size: 14px; font-weight: 700; color: var(--accent2); margin: 18px 0 14px; }
+  .big-card { width: 230px; background: var(--surface); border-radius: 28px; padding: 22px 18px 18px; box-shadow: 0 8px 0 var(--surface-dark); }
+  .big-card svg { width: 76px; height: 122px; display: block; margin: 0 auto 14px; }
+  .big-card h3 { font-size: 22px; font-weight: 800; line-height: 1.15; }
+  .big-card .brew { font-size: 13px; color: var(--muted); margin: 4px 0 14px; }
+  .stats { display: flex; justify-content: center; gap: 6px; }
+  .stats span { padding: 5px 9px 4px; border-radius: 10px; background: var(--bg); font-size: 12px; font-weight: 700; }
+  .tag { margin-top: 18px; padding: 8px 14px 7px; border-radius: 14px; background: var(--accent2); color: var(--on-accent2); box-shadow: 0 4px 0 var(--accent2-dark); font-size: 13.5px; font-weight: 800; }
+  .actions { margin-top: auto; margin-bottom: 26px; width: 100%; display: flex; flex-direction: column; gap: 14px; }
+  .btn { padding: 14px 0 12px; border-radius: 18px; font-size: 16px; font-weight: 800; text-align: center; }
+  .btn.main { background: var(--accent); color: var(--on-accent); box-shadow: 0 5px 0 var(--accent-dark); }
+  .btn.alt { background: var(--surface); color: var(--text); box-shadow: 0 5px 0 var(--surface-dark); }
+
+  .da-d { --bg: #0c1322; --surface: #18223a; --surface-dark: #0a0f1c; --nav: #111a2e; --text: #f1f5f9; --muted: #8b9ab3; --accent: #ffb020; --accent-dark: #b06d00; --on-accent: #231400; --accent2: #ff7a1a; --accent2-dark: #a94300; --on-accent2: #2a1000; --glow: rgba(255,176,32,.18); --font: 'Overpass', system-ui, sans-serif; }
+  .da-e { --bg: #17110c; --surface: #271d14; --surface-dark: #0c0805; --nav: #1f1710; --text: #fbf3e6; --muted: #b09c86; --accent: #ffc22e; --accent-dark: #ad7c00; --on-accent: #2a1b00; --accent2: #ff8a3d; --accent2-dark: #ab4f17; --on-accent2: #2a1000; --glow: rgba(255,194,46,.15); --font: 'Fredoka', system-ui, sans-serif; }
+  .da-f { --bg: linear-gradient(170deg, #ffbe3d 0%, #ff8c1f 100%); --surface: #fff3da; --surface-dark: #c8640a; --nav: #2b1708; --text: #2b1708; --muted: #8a5a2b; --accent: #2b1708; --accent-dark: #110801; --on-accent: #ffd27a; --accent2: #ffffff; --accent2-dark: #c25e00; --on-accent2: #2b1708; --glow: rgba(255,255,255,.28); --font: 'Nunito', system-ui, sans-serif; }
+  .da-f .top .hello, .da-f .counter span { color: #5a2e08; }
+  .da-f .counter b { color: #fff; text-shadow: 0 5px 0 #c25e00; }
+  .da-f .rank em { color: #e0670a; }
+  .da-f .pips i { background: #f0c48a; }
+  .da-f .pips i.on { background: #2b1708; }
+  .da-f .nav span { color: #f6c48a; }
+  .da-f .nav span.on { color: #fff; }
+  .da-f .kicker { color: #fff; }
+
+  .note { max-width: 760px; margin: 0 auto; font-size: 14px; color: #64748b; text-align: center; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="can" viewBox="0 0 40 64">
+    <rect x="10" y="1" width="20" height="6" rx="3" style="fill:#c7cdd8"/>
+    <rect x="5" y="5" width="30" height="57" rx="8" style="fill:var(--b)"/>
+    <rect x="5" y="22" width="30" height="20" style="fill:var(--l)"/>
+    <rect x="9" y="10" width="4" height="46" rx="2" style="fill:#fff;opacity:.22"/>
+  </symbol>
+  <symbol id="bottle" viewBox="0 0 40 64">
+    <rect x="15" y="0" width="10" height="5" rx="2" style="fill:var(--l)"/>
+    <path d="M16 4h8v12c0 3 8 6 8 14v28a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6V30c0-8 8-11 8-14z" style="fill:var(--b)"/>
+    <rect x="8" y="34" width="24" height="16" style="fill:var(--l)"/>
+    <rect x="11" y="24" width="3.5" height="34" rx="1.75" style="fill:#fff;opacity:.2"/>
+  </symbol>
+  <symbol id="scan" viewBox="0 0 24 24">
+    <path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 8v8M10 8v8M13 8v8M17 8v8" style="fill:none;stroke:var(--on-accent);stroke-width:2.2;stroke-linecap:round"/>
+  </symbol>
+</svg>
+
+<p class="page-title">Série 2, tons jaune orangé : ta collection et une capture</p>
+
+<template id="collection">
+  <div class="screen">
+    <div class="top"><span class="hello">Salut Adrien</span><span class="avatar">A</span></div>
+    <div class="counter"><b>47</b><span>bières<br>attrapées</span></div>
+    <span class="rank">🏆 <em>2e</em> de la bande</span>
+    <div class="chips"><span class="chip on">Toutes</span><span class="chip">Blondes</span><span class="chip">Brunes</span></div>
+    <div class="grid">
+      <div class="card"><svg style="--b:#d9a12b;--l:#7a2e1c"><use href="#bottle"/></svg><div class="n">Leffe Blonde</div><div class="pips"><i class="on"></i><i></i><i></i></div></div>
+      <div class="card"><svg style="--b:#3e7bd6;--l:#e8eef8"><use href="#can"/></svg><div class="n">1664 Blanc</div><div class="pips"><i class="on"></i><i></i><i></i></div></div>
+      <div class="card"><svg style="--b:#c8d43a;--l:#1d1d1d"><use href="#bottle"/></svg><div class="n">Desperados</div><div class="pips"><i class="on"></i><i class="on"></i><i></i></div></div>
+      <div class="card"><svg style="--b:#a3242c;--l:#e9c46a"><use href="#can"/></svg><div class="n">Grimbergen Rouge</div><div class="pips"><i class="on"></i><i class="on"></i><i></i></div></div>
+      <div class="card"><svg style="--b:#4a2a17;--l:#d9b26a"><use href="#bottle"/></svg><div class="n">Pelforth Brune</div><div class="pips"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+      <div class="card"><svg style="--b:#e0b33c;--l:#2b3e8c"><use href="#can"/></svg><div class="n">Affligem Triple</div><div class="pips"><i class="on"></i><i></i><i></i></div></div>
+    </div>
+  </div>
+  <div class="nav"><span class="on">Collection</span><span class="scan-btn"><svg><use href="#scan"/></svg></span><span>La bande</span></div>
+</template>
+
+<template id="capture">
+  <div class="screen capture">
+    <p class="kicker">Nouvelle capture !</p>
+    <div class="big-card">
+      <svg style="--b:#b5562a;--l:#f0d9a8"><use href="#bottle"/></svg>
+      <h3>Grimbergen Ambrée</h3>
+      <p class="brew">Abbaye de Grimbergen</p>
+      <div class="stats"><span>6,5 %</span><span>Ambrée</span><span>33 cl</span></div>
+    </div>
+    <span class="tag">Personne dans la bande ne l'a encore</span>
+    <div class="actions">
+      <div class="btn main">Dans ma collection</div>
+      <div class="btn alt">Montrer à la bande</div>
+    </div>
+  </div>
+</template>
+
+<section class="da da-d">
+  <div class="da-head"><span class="num">D</span><h2>Ambre de nuit</h2><p>Bleu nuit, jaune ambre et orange</p></div>
+  <div class="swatches"><i style="background:#0c1322"></i><i style="background:#18223a"></i><i style="background:#ffb020"></i><i style="background:#ff7a1a"></i></div>
+  <div class="phones"><div class="phone" data-t="collection"></div><div class="phone" data-t="capture"></div></div>
+</section>
+
+<section class="da da-e">
+  <div class="da-head"><span class="num">E</span><h2>Stout</h2><p>Brun très sombre, jaune doré et orange, police ronde</p></div>
+  <div class="swatches"><i style="background:#17110c"></i><i style="background:#271d14"></i><i style="background:#ffc22e"></i><i style="background:#ff8a3d"></i></div>
+  <div class="phones"><div class="phone" data-t="collection"></div><div class="phone" data-t="capture"></div></div>
+</section>
+
+<section class="da da-f">
+  <div class="da-head"><span class="num">F</span><h2>Plein soleil</h2><p>Fond jaune orangé, cartes crème, brun foncé</p></div>
+  <div class="swatches"><i style="background:#ffbe3d"></i><i style="background:#ff8c1f"></i><i style="background:#fff3da"></i><i style="background:#2b1708"></i></div>
+  <div class="phones"><div class="phone" data-t="collection"></div><div class="phone" data-t="capture"></div></div>
+</section>
+
+<p class="note">Maquettes statiques. Les points sous chaque bière et l'étiquette « personne ne l'a » illustrent une rareté possible, pas encore décidée.</p>
+
+<script>
+  document.querySelectorAll('.phone').forEach(p => {
+    p.appendChild(document.getElementById(p.dataset.t).content.cloneNode(true));
+  });
+</script>
+</body>
+</html>
