@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -52,6 +52,7 @@ describe('ScanPage', () => {
   })
 
   afterEach(() => {
+    onlineManager.setOnline(true)
     vi.unstubAllGlobals()
     vi.clearAllMocks()
   })
@@ -82,7 +83,8 @@ describe('ScanPage', () => {
       style: 'Abbaye',
       color: 'blonde',
       alcoholByVolume: 6.6,
-      defaultContainer: 'bottle33',
+      container: 'bottle33',
+      volumeCentiliters: 33,
       labelColor: '#f4e7c8',
       capColor: '#5a1520',
     })
@@ -97,6 +99,15 @@ describe('ScanPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Cette bière n’est pas encore au catalogue' }),
     ).toBeInTheDocument()
+  })
+
+  it('says when there is no network instead of waiting forever', async () => {
+    onlineManager.setOnline(false)
+    readCode()
+    answerWith(200, {})
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Pas de réseau' })).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('says when the server is down', async () => {

@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router'
+import { ErrorPage } from './pages/ErrorPage'
 import { LoadingPage } from './pages/LoadingPage'
 
 const productionRoutes: RouteObject[] = [
@@ -24,6 +25,7 @@ const developmentRoutes: RouteObject[] = [
 export const routes: RouteObject[] = [
   {
     HydrateFallback: LoadingPage,
+    ErrorBoundary: ErrorPage,
     children: import.meta.env.DEV ? [...developmentRoutes, ...productionRoutes] : productionRoutes,
   },
 ]

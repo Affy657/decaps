@@ -45,7 +45,10 @@ export function ScanPage() {
         )}
         {status === 'read' && (
           <>
-            {beer.isPending && <Spinner ariaLabel={fr.common.loading} />}
+            {beer.isLoading && <Spinner ariaLabel={fr.common.loading} />}
+            {beer.isPending && beer.isPaused && (
+              <StateMessage title={fr.scan.offline} description={fr.scan.offlineHint} />
+            )}
             {beer.isError && <StateMessage tone="error" title={fr.scan.serverDown} />}
             {beer.data === null && <StateMessage title={fr.scan.unknownCode} />}
             {beer.data !== undefined && beer.data !== null && <BeerCard beer={beer.data} />}

@@ -27,7 +27,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BeerResponse"
+                  "$ref": "#/components/schemas/ScannedBeerResponse"
                 }
               }
             }
@@ -69,57 +69,6 @@
           "bottle33",
           "bottle75"
         ]
-      },
-      "BeerResponse": {
-        "required": [
-          "id",
-          "name",
-          "brand",
-          "variant",
-          "style",
-          "color",
-          "alcoholByVolume",
-          "defaultContainer",
-          "labelColor",
-          "capColor"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "brand": {
-            "type": "string"
-          },
-          "variant": {
-            "type": "string"
-          },
-          "style": {
-            "type": "string"
-          },
-          "color": {
-            "$ref": "#/components/schemas/BeerColor"
-          },
-          "alcoholByVolume": {
-            "type": [
-              "null",
-              "number"
-            ],
-            "format": "double"
-          },
-          "defaultContainer": {
-            "$ref": "#/components/schemas/BeerContainer"
-          },
-          "labelColor": {
-            "type": "string"
-          },
-          "capColor": {
-            "type": "string"
-          }
-        }
       },
       "HttpValidationProblemDetails": {
         "type": "object",
@@ -163,6 +112,65 @@
                 "type": "string"
               }
             }
+          }
+        }
+      },
+      "ScannedBeerResponse": {
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "variant",
+          "style",
+          "color",
+          "alcoholByVolume",
+          "container",
+          "volumeCentiliters",
+          "labelColor",
+          "capColor"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string"
+          },
+          "color": {
+            "$ref": "#/components/schemas/BeerColor"
+          },
+          "alcoholByVolume": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "container": {
+            "$ref": "#/components/schemas/BeerContainer"
+          },
+          "volumeCentiliters": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "labelColor": {
+            "type": "string"
+          },
+          "capColor": {
+            "type": "string"
           }
         }
       }

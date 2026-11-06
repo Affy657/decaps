@@ -32,6 +32,8 @@ pnpm run dev:web
 - Composants : <http://localhost:5183/design>.
 - API : <http://localhost:5080>, contrat sur `/openapi/v1.json`.
 
+La commande `Decaps.Seed` se relance sans risque : elle met le catalogue à jour et ne supprime aucune bière.
+
 ## Tester sur un téléphone
 
 La caméra demande HTTPS dès qu'on sort de `localhost`.
