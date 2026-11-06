@@ -15,21 +15,39 @@ export function Sheet({ open, title, closeLabel, onClose, children }: SheetProps
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (open && dialog !== null && !dialog.open) dialog.showModal()
+    if (dialog === null) return
+    if (open && !dialog.open) dialog.showModal()
+    if (!open && dialog.open) dialog.close()
   }, [open])
 
-  if (!open) return null
+  const reportBrowserClose = () => {
+    if (open) onClose()
+  }
 
   return (
-    <dialog ref={dialogRef} className={styles.sheet} aria-labelledby={titleId} onClose={onClose}>
-      <button type="button" className={styles.scrim} aria-label={closeLabel} onClick={onClose} />
-      <div className={styles.panel}>
-        <div className={styles.grabber} aria-hidden="true" />
-        <h2 id={titleId} className={styles.title}>
-          {title}
-        </h2>
-        {children}
-      </div>
+    <dialog
+      ref={dialogRef}
+      className={styles.sheet}
+      aria-labelledby={titleId}
+      onClose={reportBrowserClose}
+    >
+      {open && (
+        <>
+          <button
+            type="button"
+            className={styles.scrim}
+            aria-label={closeLabel}
+            onClick={onClose}
+          />
+          <div className={styles.panel}>
+            <div className={styles.grabber} aria-hidden="true" />
+            <h2 id={titleId} className={styles.title}>
+              {title}
+            </h2>
+            {children}
+          </div>
+        </>
+      )}
     </dialog>
   )
 }

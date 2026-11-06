@@ -1,17 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { Sheet } from './Sheet'
 
 const TITLE = "C'est laquelle ?"
-
-function openDialog(this: HTMLDialogElement) {
-  this.setAttribute('open', '')
-}
-
-beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = openDialog
-})
 
 describe('Sheet', () => {
   it('shows its title and content when open', () => {
@@ -42,6 +34,30 @@ describe('Sheet', () => {
     )
     await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
     expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('reports a close coming from the browser', () => {
+    const onClose = vi.fn()
+    render(
+      <Sheet open title={TITLE} closeLabel="Fermer" onClose={onClose}>
+        Contenu
+      </Sheet>,
+    )
+    fireEvent(screen.getByRole('dialog'), new Event('close'))
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('closes the native dialog without reporting it back', () => {
+    const onClose = vi.fn()
+    const sheet = (open: boolean) => (
+      <Sheet open={open} title={TITLE} closeLabel="Fermer" onClose={onClose}>
+        Contenu
+      </Sheet>
+    )
+    const { rerender } = render(sheet(true))
+    rerender(sheet(false))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
   })
 
   it('stays open when its content is pressed', async () => {

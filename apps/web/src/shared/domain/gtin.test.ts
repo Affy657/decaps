@@ -42,6 +42,14 @@ describe('toGtin', () => {
     expect(toGtin('(01)04006381333931', 'qr_code')).toBe('04006381333931')
   })
 
+  it('reads the GTIN from a GS1 element string without parentheses', () => {
+    expect(toGtin('0104006381333931', 'qr_code')).toBe('04006381333931')
+  })
+
+  it('keeps a 14-digit code that starts like an element string', () => {
+    expect(toGtin('01234567890128', 'qr_code')).toBe('01234567890128')
+  })
+
   it('rejects a QR code without a GTIN', () => {
     expect(toGtin('https://example.com/promo', 'qr_code')).toBeNull()
   })

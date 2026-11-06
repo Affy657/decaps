@@ -1,15 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { DesignPage } from './DesignPage'
-
-function openDialog(this: HTMLDialogElement) {
-  this.setAttribute('open', '')
-}
-
-beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = openDialog
-})
 
 const lightTheme = () =>
   within(screen.getByRole('heading', { name: 'Clair' }).parentElement as HTMLElement)
