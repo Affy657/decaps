@@ -8,6 +8,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Decaps.Api/Decaps.Api.csproj" />
+    <ProjectReference Include="../../src/Decaps.Seed/Decaps.Seed.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="AwesomeAssertions" />
