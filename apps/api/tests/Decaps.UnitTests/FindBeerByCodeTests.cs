@@ -28,7 +28,7 @@ public sealed class FindBeerByCodeTests
 
         var beer = await useCase.ExecuteAsync(gtin, TestContext.Current.CancellationToken);
 
-        beer.Should().Be(Leffe);
+        beer!.Beer.Should().Be(Leffe);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class FindBeerByCodeTests
 
     private sealed class InMemoryBeerCatalog(Gtin knownCode, Beer beer) : IBeerCatalog
     {
-        public Task<Beer?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
-            Task.FromResult(gtin == knownCode ? beer : null);
+        public Task<ScannedBeer?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
+            Task.FromResult(gtin == knownCode ? new ScannedBeer(beer, beer.DefaultContainer, null) : null);
     }
 }

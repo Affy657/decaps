@@ -37,7 +37,20 @@
       "rules": {
         "import/no-default-export": "off"
       }
+    },
+    {
+      "files": ["scripts/**"],
+      "rules": {
+        "no-console": "off"
+      }
     }
   ],
-  "ignorePatterns": ["dist", "dev-dist", "coverage", "src/shared/api/generated"]
+  "ignorePatterns": [
+    "**/dist",
+    "**/dev-dist",
+    "**/coverage",
+    "apps/web/src/shared/api/generated",
+    "playwright-report",
+    "test-results"
+  ]
 }

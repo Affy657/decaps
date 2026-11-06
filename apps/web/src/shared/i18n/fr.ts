@@ -30,6 +30,7 @@ export const fr = {
     colors: beerColors,
     containers,
     alcohol: (percent: number) => `${decimalFormat.format(percent)} %`,
+    volume: (centiliters: number) => `${decimalFormat.format(centiliters)} cl`,
     ratingLabel: 'Ta note',
     ratingValue: (stars: number) => `${decimalFormat.format(stars)} sur 5`,
     like: 'Aimer cette bière',
@@ -42,12 +43,20 @@ export const fr = {
     again: 'Scanner une autre bière',
     unknownCode: 'Cette bière n’est pas encore au catalogue',
     serverDown: 'Le serveur ne répond pas',
+    offline: 'Pas de réseau',
+    offlineHint: 'La fiche s’affichera dès que la connexion reviendra.',
     errors: {
       'camera-denied': 'Autorise la caméra pour scanner.',
       'camera-missing': 'Aucune caméra trouvée.',
       'insecure-context': 'La caméra demande une adresse en https.',
       'camera-failed': 'La caméra ne démarre pas.',
+      'reader-failed': 'Ce téléphone n’arrive pas à lire les codes-barres.',
     },
+  },
+  errorPage: {
+    title: 'Un problème est survenu',
+    description: 'Recharge la page pour reprendre.',
+    reload: 'Recharger',
   },
   notFound: {
     title: 'Page introuvable',

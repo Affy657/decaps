@@ -412,5 +412,9 @@ Décidé le 05/11/2026 : on construit une base de code solide **avant** le serve
 - Tests unitaires, tests de l'API sur un vrai Postgres, tests navigateur sur Chromium et WebKit.
 - Lint, formatage, analyseurs .NET, avertissements traités comme des erreurs, versions verrouillées.
 - Une commande `verify:local`, et la même vérification sur GitHub Actions.
+- Couverture minimale de 85 %, image Docker de l'API construite, tests navigateur aussi sur le build final.
+- Dependabot suit les versions chaque semaine.
+
+**Revue du 06/11/2026** : relecture complète du socle, 18 points corrigés. Les principaux : l'image Docker ne se construisait pas, le chargement du catalogue pouvait vider la base, et 30 % des codes affichaient le mauvais contenant.
 
 **Terminé quand** : la vérification complète passe, et un écran d'exemple lit une donnée à travers toute la chaîne (API, contrat généré, composants, jetons) sur ton téléphone.

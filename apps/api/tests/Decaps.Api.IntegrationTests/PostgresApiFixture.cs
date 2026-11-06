@@ -11,12 +11,17 @@ namespace Decaps.Api.IntegrationTests;
 public sealed class PostgresApiFixture : IAsyncLifetime
 {
     public const string KnownCode = "05410228142218";
+    public const string CanCode = "03080210003319";
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:18-alpine").Build();
     private WebApplicationFactory<Program>? _factory;
 
-    public HttpClient CreateClient() =>
-        (_factory ?? throw new InvalidOperationException("The fixture is not started.")).CreateClient();
+    private WebApplicationFactory<Program> Factory =>
+        _factory ?? throw new InvalidOperationException("The fixture is not started.");
+
+    public HttpClient CreateClient() => Factory.CreateClient();
+
+    public IServiceScope CreateScope() => Factory.Services.CreateScope();
 
     public async ValueTask InitializeAsync()
     {
@@ -28,6 +33,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
         await context.Database.MigrateAsync();
         Gtin.TryCreate(KnownCode, out var gtin);
+        Gtin.TryCreate(CanCode, out var canGtin);
         context.Beers.Add(new Beer
         {
             Id = "leffe-blonde",
@@ -42,6 +48,13 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             CapColor = "#5a1520",
         });
         context.BeerCodes.Add(new BeerCode { Gtin = gtin, BeerId = "leffe-blonde" });
+        context.BeerCodes.Add(new BeerCode
+        {
+            Gtin = canGtin,
+            BeerId = "leffe-blonde",
+            Container = BeerContainer.Can50,
+            VolumeCentiliters = 50,
+        });
         await context.SaveChangesAsync();
     }
 

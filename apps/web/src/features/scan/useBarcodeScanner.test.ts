@@ -27,9 +27,9 @@ function detectInOrder(...frames: DetectedCode[][]) {
   return detect
 }
 
-function renderScanner() {
+function renderScanner(element = video) {
   const rendered = renderHook(() => useBarcodeScanner())
-  rendered.result.current.videoRef.current = video
+  rendered.result.current.videoRef.current = element
   return rendered
 }
 
@@ -108,6 +108,43 @@ describe('useBarcodeScanner', () => {
     const { result } = renderScanner()
     await act(() => result.current.start())
     expect(result.current.error).toBe('insecure-context')
+  })
+
+  it('tells when the reader keeps failing and stops the camera', async () => {
+    vi.mocked(createDetector).mockResolvedValue({
+      detect: () => Promise.reject(new Error('The reader cannot load')),
+    })
+    const { result } = renderScanner()
+    await act(() => result.current.start())
+    await waitFor(() => expect(result.current.status).toBe('error'), { timeout: 3000 })
+    expect(result.current.error).toBe('reader-failed')
+    expect(stopTrack).toHaveBeenCalledOnce()
+  })
+
+  it('stops the camera when the video cannot play', async () => {
+    detectInOrder()
+    const stuckVideo = { ...video, play: () => Promise.reject(new Error('Blocked')) }
+    const { result } = renderScanner(stuckVideo as unknown as HTMLVideoElement)
+    await act(() => result.current.start())
+    expect(result.current.error).toBe('camera-failed')
+    expect(stopTrack).toHaveBeenCalledOnce()
+  })
+
+  it('stops the camera when it opens after the page closed', async () => {
+    detectInOrder()
+    let openCamera: ((value: MediaStream) => void) | undefined
+    getUserMedia.mockReturnValue(
+      new Promise<MediaStream>((resolve) => {
+        openCamera = resolve
+      }),
+    )
+    const { result, unmount } = renderScanner()
+    const starting = result.current.start()
+    await waitFor(() => expect(getUserMedia).toHaveBeenCalledOnce())
+    unmount()
+    openCamera?.(stream)
+    await starting
+    expect(stopTrack).toHaveBeenCalledOnce()
   })
 
   it('stops the camera when the page closes', async () => {

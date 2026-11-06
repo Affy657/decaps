@@ -1,7 +1,10 @@
+using System.Reflection;
 using Decaps.Api;
 using Decaps.Api.Beers;
 using Decaps.Application.Beers;
 using Decaps.Infrastructure;
+
+const string ContractGenerator = "GetDocument.Insider";
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +14,11 @@ builder.Services.ConfigureHttpJsonOptions(json => ApiJson.Configure(json.Seriali
 builder.Services.AddHealthChecks();
 builder.Services.AddInfrastructure();
 builder.Services.AddScoped<FindBeerByCode>();
+
+if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
+{
+    builder.Services.RequireDatabaseOnStart();
+}
 
 var app = builder.Build();
 

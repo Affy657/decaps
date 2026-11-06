@@ -131,6 +131,7 @@
   --dot-size: 0.625rem;
   --grabber-width: 2.5rem;
   --grabber-height: 0.25rem;
+  --sheet-max-height: 85dvh;
   --star-size: 2rem;
   --avatar-size-sm: 2rem;
   --avatar-size-md: 2.75rem;

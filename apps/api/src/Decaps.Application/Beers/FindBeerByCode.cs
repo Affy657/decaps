@@ -4,6 +4,6 @@ namespace Decaps.Application.Beers;
 
 public sealed class FindBeerByCode(IBeerCatalog catalog)
 {
-    public Task<Beer?> ExecuteAsync(Gtin gtin, CancellationToken cancellationToken) =>
+    public Task<ScannedBeer?> ExecuteAsync(Gtin gtin, CancellationToken cancellationToken) =>
         catalog.FindByCodeAsync(gtin, cancellationToken);
 }
