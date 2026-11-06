@@ -12,7 +12,7 @@ public static class BeerEndpoints
         return routes;
     }
 
-    private static async Task<Results<Ok<BeerResponse>, NotFound, ValidationProblem>> FindByCodeAsync(
+    private static async Task<Results<Ok<ScannedBeerResponse>, NotFound, ValidationProblem>> FindByCodeAsync(
         string gtin,
         FindBeerByCode findBeerByCode,
         CancellationToken cancellationToken)
@@ -26,6 +26,6 @@ public static class BeerEndpoints
         }
 
         var beer = await findBeerByCode.ExecuteAsync(parsedGtin, cancellationToken);
-        return beer is null ? TypedResults.NotFound() : TypedResults.Ok(BeerResponse.From(beer));
+        return beer is null ? TypedResults.NotFound() : TypedResults.Ok(ScannedBeerResponse.From(beer));
     }
 }
