@@ -58,6 +58,7 @@ Quatre projets dans `apps/api/src`, et les références entre projets imposent l
 - Une route ne contient pas de règle métier : elle traduit HTTP vers un cas d'usage.
 - Les erreurs sortent en `ProblemDetails`.
 - Un changement de schéma passe par une migration EF Core.
+- `Decaps.Seed` synchronise le catalogue : il valide tout, puis applique les différences en une seule sauvegarde. Il ne supprime jamais une bière, car les données des joueurs y font référence.
 - Les paquets se versionnent dans `Directory.Packages.props`.
 
 ## Contrat
@@ -66,7 +67,9 @@ Quatre projets dans `apps/api/src`, et les références entre projets imposent l
 
 ## Portes de qualité
 
-`pnpm run verify:local` enchaîne : règles d'architecture, formatage, lint, types, tests web, build, formatage et build de l'API, contrat, tests de l'API sur un vrai Postgres (Docker requis), tests navigateur sur Chromium et WebKit.
+`pnpm run verify:local` enchaîne : règles d'architecture, formatage, lint, types, tests web avec seuils de couverture, build, formatage et build de l'API, contrat, tests de l'API sur un vrai Postgres, image Docker de l'API, tests navigateur sur Chromium et WebKit, en développement et sur le build final. Docker est requis.
+
+Le lint et les types couvrent aussi `e2e`, `scripts` et `playwright.config.ts`.
 
 ## Documents
 
