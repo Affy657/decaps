@@ -643,6 +643,12 @@
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.3, )"
         }
       },
+      "decaps.seed": {
+        "type": "Project",
+        "dependencies": {
+          "Decaps.Infrastructure": "[1.0.0, )"
+        }
+      },
       "EFCore.NamingConventions": {
         "type": "CentralTransitive",
         "requested": "[10.0.1, )",
