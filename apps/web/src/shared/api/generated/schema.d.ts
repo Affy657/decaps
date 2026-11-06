@@ -28,19 +28,6 @@ export interface components {
         BeerColor: "blonde" | "white" | "amber" | "red" | "brown" | "black";
         /** @enum {unknown} */
         BeerContainer: "can33" | "can50" | "bottle25" | "bottle33" | "bottle75";
-        BeerResponse: {
-            id: string;
-            name: string;
-            brand: string;
-            variant: string;
-            style: string;
-            color: components["schemas"]["BeerColor"];
-            /** Format: double */
-            alcoholByVolume: null | number;
-            defaultContainer: components["schemas"]["BeerContainer"];
-            labelColor: string;
-            capColor: string;
-        };
         HttpValidationProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -51,6 +38,21 @@ export interface components {
             errors?: {
                 [key: string]: string[];
             };
+        };
+        ScannedBeerResponse: {
+            id: string;
+            name: string;
+            brand: string;
+            variant: string;
+            style: string;
+            color: components["schemas"]["BeerColor"];
+            /** Format: double */
+            alcoholByVolume: null | number;
+            container: components["schemas"]["BeerContainer"];
+            /** Format: double */
+            volumeCentiliters: null | number;
+            labelColor: string;
+            capColor: string;
         };
     };
     responses: never;
@@ -78,7 +80,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BeerResponse"];
+                    "application/json": components["schemas"]["ScannedBeerResponse"];
                 };
             };
             /** @description Bad Request */
