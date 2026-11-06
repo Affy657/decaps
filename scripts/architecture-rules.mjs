@@ -1,3 +1,5 @@
+import { posix } from 'node:path'
+
 const FEATURE_EDGES = {
   beers: [],
   scan: ['beers'],
@@ -9,7 +11,10 @@ const TOKEN_ONLY_PROPERTIES =
   /^(?:padding|margin|gap|row-gap|column-gap|font-size|font-weight|line-height|letter-spacing|font-family|border-radius|z-index|opacity|transition|animation)(?:-[a-z-]+)?$/
 const LITERAL_MEASURE = /(?<![\w.-])\d*\.?\d+(?:px|rem|em|ms|s)?\b/
 const ALLOWED_MEASURE = /^(?:0|0px|1px|2px|1|infinite)$/
-const JSX_LITERAL_TEXT = />\s*[\p{L}][^<>{}=()]*</u
+const JSX_LITERAL_TEXT = />\s*([\p{L}][^<>{}=()]*)</gu
+const JSX_LITERAL_LABEL =
+  /\b(?:aria-label|ariaLabel|closeLabel|label|title|placeholder|alt|hint|description|error)="[^"]*\p{L}/gu
+const IMPORT_TARGET = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)'([^']+)'/g
 
 export function findComments(source) {
   const comments = []
@@ -49,13 +54,19 @@ function layerOf(path) {
   return layer === undefined ? null : { layer, feature }
 }
 
+function resolveTarget(path, target) {
+  if (target.startsWith('@/')) return `src/${target.slice(2)}`
+  if (target.startsWith('.')) return posix.join(posix.dirname(path), target)
+  return null
+}
+
 export function findImportViolations(path, source) {
   const from = layerOf(path)
   if (from === null) return []
   const violations = []
-  for (const [, target] of source.matchAll(/from '@\/([^']+)'|import\('@\/([^']+)'\)/g)) {
-    if (target === undefined) continue
-    const to = layerOf(`src/${target}`)
+  for (const [, target] of source.matchAll(IMPORT_TARGET)) {
+    const resolved = resolveTarget(path, target)
+    const to = resolved === null ? null : layerOf(resolved)
     if (to === null) continue
     if (from.layer === 'shared' && to.layer !== 'shared') {
       violations.push(`shared must not import ${target}`)
@@ -101,10 +112,15 @@ export function findCssViolations(source) {
   return violations
 }
 
+const lineAt = (source, index) => source.slice(0, index).split('\n').length
+
 export function findLiteralJsxText(source) {
-  return source
-    .split('\n')
-    .map((text, index) => ({ text, line: index + 1 }))
-    .filter(({ text }) => JSX_LITERAL_TEXT.test(text))
-    .map(({ line }) => line)
+  const lines = new Set()
+  for (const match of source.matchAll(JSX_LITERAL_TEXT)) {
+    lines.add(lineAt(source, match.index + match[0].indexOf(match[1])))
+  }
+  for (const match of source.matchAll(JSX_LITERAL_LABEL)) {
+    lines.add(lineAt(source, match.index))
+  }
+  return [...lines].toSorted((first, second) => first - second)
 }

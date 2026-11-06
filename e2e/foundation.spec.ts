@@ -34,10 +34,13 @@ test('a star rating follows the finger by half stars', async ({ page }) => {
   await expect(slider).toHaveValue('4.5')
 })
 
-test('a sheet opens and closes on the scrim', async ({ page }) => {
+test('a sheet opens, closes on the scrim and gives the focus back', async ({ page }) => {
   await page.goto('/design')
-  await page.getByRole('button', { name: 'Ouvrir la feuille' }).first().click()
+  const opener = page.getByRole('button', { name: 'Ouvrir la feuille' }).first()
+  await opener.focus()
+  await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog', { name: "C'est laquelle ?" })).toBeVisible()
   await page.getByRole('button', { name: 'Fermer' }).click({ position: { x: 20, y: 20 } })
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(opener).toBeFocused()
 })

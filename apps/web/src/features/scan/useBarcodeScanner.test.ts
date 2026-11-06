@@ -132,7 +132,7 @@ describe('useBarcodeScanner', () => {
 
   it('stops the camera when it opens after the page closed', async () => {
     detectInOrder()
-    let openCamera: (value: MediaStream) => void = () => undefined
+    let openCamera: ((value: MediaStream) => void) | undefined
     getUserMedia.mockReturnValue(
       new Promise<MediaStream>((resolve) => {
         openCamera = resolve
@@ -142,7 +142,7 @@ describe('useBarcodeScanner', () => {
     const starting = result.current.start()
     await waitFor(() => expect(getUserMedia).toHaveBeenCalledOnce())
     unmount()
-    openCamera(stream)
+    openCamera?.(stream)
     await starting
     expect(stopTrack).toHaveBeenCalledOnce()
   })

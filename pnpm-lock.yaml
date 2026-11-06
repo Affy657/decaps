@@ -11,9 +11,15 @@ importers:
       '@playwright/test':
         specifier: 1.65.0
         version: 1.65.0
+      '@types/node':
+        specifier: 24.19.2
+        version: 24.19.2
       openapi-typescript:
         specifier: 7.13.0
         version: 7.13.0(typescript@6.0.3)
+      oxlint:
+        specifier: 1.91.0
+        version: 1.91.0
       prettier:
         specifier: 3.9.10
         version: 3.9.10
@@ -84,9 +90,6 @@ importers:
       jsdom:
         specifier: 31.0.0
         version: 31.0.0
-      oxlint:
-        specifier: 1.91.0
-        version: 1.91.0
       typescript:
         specifier: 7.0.2
         version: 7.0.2

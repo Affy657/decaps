@@ -1,6 +1,10 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const BASE_URL = 'http://localhost:5183'
+const DEV_URL = 'http://localhost:5183'
+const BUILD_URL = 'http://localhost:5184'
+const FOUNDATION_TESTS = 'foundation.spec.ts'
+const BUILD_TESTS = 'build.spec.ts'
+const reuseExistingServer = process.env.CI === undefined
 
 export default defineConfig({
   testDir: 'e2e',
@@ -9,16 +13,32 @@ export default defineConfig({
   retries: process.env.CI === undefined ? 0 : 1,
   reporter: 'line',
   use: {
-    baseURL: BASE_URL,
     trace: 'on-first-retry',
   },
   projects: [
-    { name: 'android', use: { ...devices['Pixel 7'] } },
-    { name: 'iphone', use: { ...devices['iPhone 15'] } },
+    {
+      name: 'android',
+      testMatch: FOUNDATION_TESTS,
+      use: { ...devices['Pixel 7'], baseURL: DEV_URL },
+    },
+    {
+      name: 'iphone',
+      testMatch: FOUNDATION_TESTS,
+      use: { ...devices['iPhone 15'], baseURL: DEV_URL },
+    },
+    {
+      name: 'android-build',
+      testMatch: BUILD_TESTS,
+      use: { ...devices['Pixel 7'], baseURL: BUILD_URL },
+    },
+    {
+      name: 'iphone-build',
+      testMatch: BUILD_TESTS,
+      use: { ...devices['iPhone 15'], baseURL: BUILD_URL },
+    },
   ],
-  webServer: {
-    command: 'pnpm run dev:web',
-    url: BASE_URL,
-    reuseExistingServer: process.env.CI === undefined,
-  },
+  webServer: [
+    { command: 'pnpm run dev:web', url: DEV_URL, reuseExistingServer },
+    { command: 'pnpm run preview:web', url: BUILD_URL, reuseExistingServer },
+  ],
 })

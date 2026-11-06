@@ -4,11 +4,7 @@ import { createDetector, pickEngine, type Detector, type Engine } from './detect
 
 export type ScannerStatus = 'idle' | 'starting' | 'scanning' | 'read' | 'error'
 export type ScannerError =
-  | 'camera-denied'
-  | 'camera-missing'
-  | 'insecure-context'
-  | 'camera-failed'
-  | 'reader-failed'
+  'camera-denied' | 'camera-missing' | 'insecure-context' | 'camera-failed' | 'reader-failed'
 
 const SCAN_INTERVAL_MS = 100
 const READ_VIBRATION_MS = 60

@@ -22,10 +22,14 @@ export default defineConfig(({ mode }) => ({
         start_url: '/',
         background_color: '#fff4db',
         theme_color: '#ffb52e',
-        icons: [],
+        icons: [
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         navigateFallbackDenylist: [/^\/api\//],
       },
     }),
@@ -44,6 +48,10 @@ export default defineConfig(({ mode }) => ({
       '/api': { target: API_ORIGIN, changeOrigin: true },
     },
   },
+  preview: {
+    port: 5184,
+    strictPort: true,
+  },
   test: {
     globals: true,
     environment: 'jsdom',
@@ -59,6 +67,7 @@ export default defineConfig(({ mode }) => ({
         'src/shared/api/generated/**',
         'src/main.tsx',
       ],
+      thresholds: { statements: 85, branches: 80, functions: 85, lines: 85 },
     },
   },
 }))

@@ -41,6 +41,39 @@ describe('findImportViolations', () => {
     const source = "import { x } from '@/features/beers/x'"
     assert.deepEqual(findImportViolations('src/features/scan/a.ts', source), [])
   })
+
+  it('refuses a dynamic import of a feature from shared', () => {
+    const source = "const load = () => import('@/features/scan/x')"
+    assert.equal(findImportViolations('src/shared/a.ts', source).length, 1)
+  })
+
+  it('refuses a re-export of a feature from shared', () => {
+    const source = "export { x } from '@/features/scan/x'"
+    assert.equal(findImportViolations('src/shared/a.ts', source).length, 1)
+  })
+
+  it('refuses a relative import that leaves shared', () => {
+    const source = "import { x } from '../../../features/scan/x'"
+    assert.equal(findImportViolations('src/shared/components/A/A.tsx', source).length, 1)
+  })
+
+  it('refuses a relative import of the app layer from a feature', () => {
+    const source = "import { x } from '../../app/routes'"
+    assert.equal(findImportViolations('src/features/scan/a.ts', source).length, 1)
+  })
+
+  it('accepts a relative import inside a layer', () => {
+    const source = "import { x } from '../../domain/rating'"
+    assert.deepEqual(findImportViolations('src/shared/components/A/A.tsx', source), [])
+  })
+
+  it('accepts a relative import inside a feature', () => {
+    assert.deepEqual(findImportViolations('src/features/scan/a.ts', "import './b'"), [])
+  })
+
+  it('ignores packages', () => {
+    assert.deepEqual(findImportViolations('src/shared/a.ts', "import x from 'react'"), [])
+  })
 })
 
 describe('findCssViolations', () => {
@@ -80,5 +113,27 @@ describe('findLiteralJsxText', () => {
 
   it('accepts text coming from the messages', () => {
     assert.deepEqual(findLiteralJsxText('<p>{fr.scan.title}</p>'), [])
+  })
+
+  it('finds text on its own line', () => {
+    assert.deepEqual(findLiteralJsxText('<p>\n  Bonjour tout le monde\n</p>'), [2])
+  })
+
+  it('finds a literal label', () => {
+    assert.deepEqual(findLiteralJsxText('<Sheet\n  closeLabel="Fermer"\n/>'), [2])
+    assert.deepEqual(findLiteralJsxText('<button aria-label="Fermer" />'), [1])
+  })
+
+  it('accepts a label coming from the messages', () => {
+    assert.deepEqual(findLiteralJsxText('<button aria-label={fr.common.close} />'), [])
+  })
+
+  it('accepts technical attributes', () => {
+    assert.deepEqual(findLiteralJsxText('<Button variant="secondary" tone="error" />'), [])
+  })
+
+  it('ignores generics', () => {
+    const source = 'const a = useRef<HTMLDivElement>(null)\nconst b = useState<string>(value)\n'
+    assert.deepEqual(findLiteralJsxText(source), [])
   })
 })
