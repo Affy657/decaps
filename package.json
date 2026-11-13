@@ -33,11 +33,11 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",
-    "@types/node": "24.19.2",
+    "@types/node": "26.6.6",
     "openapi-typescript": "7.13.0",
-    "oxlint": "1.91.0",
+    "oxlint": "1.93.0",
     "prettier": "3.9.10",
     "simple-git-hooks": "2.14.0",
-    "typescript": "6.0.3"
+    "typescript": "7.0.2"
   }
 }
