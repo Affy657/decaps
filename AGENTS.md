@@ -58,7 +58,7 @@ Quatre projets dans `apps/api/src`, et les références entre projets imposent l
 - Une route ne contient pas de règle métier : elle traduit HTTP vers un cas d'usage.
 - Les erreurs sortent en `ProblemDetails`.
 - Un changement de schéma passe par une migration EF Core.
-- `Decaps.Seed` synchronise le catalogue : il valide tout, puis applique les différences en une seule sauvegarde. Il ne supprime jamais une bière, car les données des joueurs y font référence.
+- `Decaps.Seed` synchronise le catalogue : il valide tout, puis applique les différences en une seule sauvegarde. Il ne supprime jamais une bière, car les données des membres y font référence.
 - Les paquets se versionnent dans `Directory.Packages.props`.
 
 ## Contrat
@@ -74,4 +74,5 @@ Le lint et les types couvrent aussi `e2e`, `scripts` et `playwright.config.ts`.
 ## Documents
 
 - [Plan du produit](docs/PLAN.md), dont le [socle](docs/PLAN.md#12-le-socle).
-- [DA validée](docs/maquettes/da-validee.html) et [maquette du POC](docs/maquettes/poc.html).
+- [Architecture](docs/ARCHITECTURE.md), [décisions](docs/adr/README.md) et [plan de développement](docs/PLAN-DEV.md).
+- [Direction artistique et maquette](docs/DA.md), [vocabulaire de l'interface](docs/VOCABULAIRE.md), [backlog](docs/BACKLOG.md).
