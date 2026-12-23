@@ -1,6 +1,12 @@
 # Décaps' : idées de DA repérées
 
-> Carnet de brainstorm. DA validée : la [fusion, version 2](maquettes/da-validee.html). Le logo reste provisoire. Le reste sert de mémoire.
+> Carnet de brainstorm, gardé pour mémoire. La DA validée le 23/12/2026 est « Mousse et capsules » : [DA.md](DA.md). Elle remplace tout ce qui suit.
+
+## À revoir (06/11/2026)
+
+Après avoir utilisé le prototype du MVP, tu trouves le design ennuyeux et trop sérieux : il ne donne pas envie d'utiliser l'appli. La DA est à retravailler, avec quelque chose de plus attrayant et de plus gamifié.
+
+Choix du 06/11/2026 : **B. Cartes**, parmi Relief, Cartes et Plein format (page « Nouvelle DA » du canevas). Chaque bière devient une carte brillante, sur fond brun foncé. Le niveau est gardé : il compte chaque format différent, et chaque niveau coûte un format de plus.
 
 ## Idées qui t'ont plu
 
