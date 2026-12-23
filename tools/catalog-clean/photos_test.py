@@ -19,8 +19,8 @@ for texte in open(RACINE / 'data' / 'off-bieres.jsonl', encoding='utf-8'):
     ligne = json.loads(texte)
     lignes[ligne['code'].strip().zfill(14)] = ligne
 
-bieres = json.loads((RACINE / 'catalogue' / 'complet' / 'bieres.json').read_text(encoding='utf-8'))
-codes = json.loads((RACINE / 'catalogue' / 'complet' / 'codes.json').read_text(encoding='utf-8'))
+bieres = json.loads((RACINE / 'data' / 'catalogue' / 'complet' / 'bieres.json').read_text(encoding='utf-8'))
+codes = json.loads((RACINE / 'data' / 'catalogue' / 'complet' / 'codes.json').read_text(encoding='utf-8'))
 reserve = [json.loads(l) for l in open(RACINE / 'data' / 'reserve.jsonl', encoding='utf-8')]
 
 cas = []

@@ -17,7 +17,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 
 RACINE = Path(__file__).resolve().parents[2]
 SOURCE = RACINE / 'data' / 'off-bieres.jsonl'
-SORTIE = RACINE / 'catalogue'
+SORTIE = RACINE / 'data' / 'catalogue'
 
 BRUIT = r"""\b(bieres?|bierre|biere|beer|bier|birra|cerveza|cerveja|pivo|alus|pack|lot|fles|ble|bte|bouteilles?|canettes?|can|boite|
 degre|degres|alcool|alc|vol|abv|pk|format special|fs|hd|maxi format|mf|cl|ml|premium|quality|original|de|du|la|le|les|d|l|et|au|aux|a)\b"""

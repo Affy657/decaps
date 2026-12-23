@@ -1,5 +1,6 @@
 using System.Text.Json;
 using AwesomeAssertions;
+using Decaps.Domain.Beers;
 using Decaps.Infrastructure.Persistence;
 using Decaps.Seed;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +14,7 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
     private const string Kronenbourg = "kronenbourg";
     private const string LeffeCode = "05410228142218";
     private const string KronenbourgCode = "03080210003319";
+    private const string InternalCodePrefix = "02";
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("decaps-catalog-");
 
@@ -40,6 +42,20 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         summary.Should().Be(new CatalogSyncSummary(1, 1));
         (await BeerNamesAsync()).Should().Equal("Leffe Blonde");
         (await CodesAsync()).Should().Equal(LeffeCode);
+    }
+
+    [Fact]
+    public async Task Loads_the_example_catalog_of_the_repository()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "catalogue");
+
+        var summary = await SyncFolderAsync(folder);
+
+        summary.Beers.Should().BePositive();
+        (await BeerColorsAsync()).Should().BeEquivalentTo(Enum.GetValues<BeerColor>());
+        (await CodesAsync()).Should().HaveCount(summary.Codes).And.OnlyContain(
+            code => code.StartsWith(InternalCodePrefix, StringComparison.Ordinal),
+            "an invented beer must never answer to the code of a real product");
     }
 
     [Fact]
@@ -144,11 +160,13 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
             TestContext.Current.CancellationToken);
     }
 
-    private async Task<CatalogSyncSummary> SyncAsync()
+    private Task<CatalogSyncSummary> SyncAsync() => SyncFolderAsync(_folder.FullName);
+
+    private async Task<CatalogSyncSummary> SyncFolderAsync(string folder)
     {
         using var scope = database.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
-        return await CatalogSeeder.SyncAsync(context, _folder.FullName, TestContext.Current.CancellationToken);
+        return await CatalogSeeder.SyncAsync(context, folder, TestContext.Current.CancellationToken);
     }
 
     private async Task<List<string>> BeerNamesAsync()
@@ -158,6 +176,16 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         return await context.Beers
             .OrderBy(beer => beer.Name)
             .Select(beer => beer.Name)
+            .ToListAsync(TestContext.Current.CancellationToken);
+    }
+
+    private async Task<List<BeerColor>> BeerColorsAsync()
+    {
+        using var scope = database.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
+        return await context.Beers
+            .Select(beer => beer.Color)
+            .Distinct()
             .ToListAsync(TestContext.Current.CancellationToken);
     }
 

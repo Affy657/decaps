@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[2]
-bieres = json.loads((RACINE / 'catalogue' / 'bieres.json').read_text(encoding='utf-8'))
+bieres = json.loads((RACINE / 'data' / 'catalogue' / 'bieres.json').read_text(encoding='utf-8'))
 symboles = (Path(__file__).parent / 'symbols.svg').read_text(encoding='utf-8')
 
 PAGE = """<!doctype html>
@@ -86,5 +86,5 @@ __SYMBOLES__
 """
 
 page = PAGE.replace('__SYMBOLES__', symboles).replace('__DONNEES__', json.dumps(bieres, ensure_ascii=False))
-(RACINE / 'catalogue' / 'relecture.html').write_text(page, encoding='utf-8')
+(RACINE / 'data' / 'catalogue' / 'relecture.html').write_text(page, encoding='utf-8')
 print('ok')

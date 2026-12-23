@@ -180,7 +180,7 @@ Aucune trouvée qui assume vraiment l'angle collection façon Pokédex (constat 
 
 **Essai des photos du 23/12/2026** : 21 bières détourées dans la session, avec un modèle libre (BiRefNet) qui tourne sur le PC. 14 sont bonnes sans retouche, 5 ont demandé une reprise des bords, 2 sont à refaire à cause de la photo d'origine. **Rendu validé par Adrien.** Les fichiers sont dans `data/essai-photos-2026-12-23`, hors du dépôt.
 
-**Si une donnée d'Open Food Facts arrivait un jour en production**, ou si le dépôt devenait public avec `catalogue/` dedans, leur licence s'appliquerait : mention avec un lien, copie du catalogue sur demande, et photos retouchées sous la même licence. Ce résumé n'est pas un avis juridique.
+**Si une donnée d'Open Food Facts arrivait un jour en production**, leur licence s'appliquerait : mention avec un lien, copie du catalogue sur demande, et photos retouchées sous la même licence. Ce résumé n'est pas un avis juridique.
 
 Le modèle de données complet est dans [ARCHITECTURE.md](ARCHITECTURE.md#4-le-modèle-de-données).
 
@@ -322,7 +322,7 @@ Contenu validé le 04/11/2026.
 - Scan natif : **validé** sur un OnePlus 13R le 04/11/2026, presque instantané et toujours sous 2 secondes, sur le code-barres d'une 3 Monts blonde 50 cl.
 - Moteur ZXing, prévu pour iPhone : ne lit toujours pas sur ce OnePlus 13R, même renforcé (04/11/2026). **Risque ouvert** : à régler et à tester sur un vrai iPhone avant d'ouvrir l'appli aux iPhone. Essai du 24/12/2026 sur photos : 20 codes lus sur 24.
 
-- Catalogue : 4 977 fiches extraites d'Open Food Facts, nettoyées par Claude en **604 bières de 138 marques et 1 482 codes-barres** ([catalogue](../catalogue/relecture.html)), dont **160 bières complètes** (655 codes) dans `catalogue/complet` et 444 incomplètes (827 codes) dans `catalogue/incomplet`. Les autres fiches (brasseries artisanales, fiches trop vagues) restent en réserve dans `data/reserve.jsonl`.
+- Catalogue : 4 977 fiches extraites d'Open Food Facts, nettoyées par Claude en **604 bières de 138 marques et 1 482 codes-barres** (dans `data/catalogue`, hors du dépôt), dont **160 bières complètes** (655 codes) dans `complet` et 444 incomplètes (827 codes) dans `incomplet`. Les autres fiches (brasseries artisanales, fiches trop vagues) restent en réserve dans `data/reserve.jsonl`.
 - Test de l'IA (05/11/2026) : **Claude Haiku 5.5 retenu**, sur 165 photos d'Open Food Facts, avec le catalogue entier dans chaque requête et le mode de réflexion le plus léger.
 
 | Modèle | Bières reconnues | Hors catalogue refusées | Temps médian | Prix par photo, cache actif |
