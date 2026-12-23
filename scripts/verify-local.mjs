@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 
 const STEPS = [
-  ['architecture rules tests', 'node --test scripts/architecture-rules.test.mjs'],
+  ['script tests', 'node --test "scripts/*.test.mjs"'],
   ['architecture', 'pnpm run check:architecture'],
   ['formatting', 'pnpm run format:check'],
   ['lint', 'pnpm run lint'],

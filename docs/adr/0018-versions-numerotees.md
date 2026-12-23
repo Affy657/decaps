@@ -29,7 +29,7 @@ Adrien veut suivre ce qui change, garder un historique et revenir en arrière fa
 
 **Déployer, c'est choisir un numéro. Revenir en arrière aussi** : même bouton, numéro précédent, sans rien reconstruire.
 
-`pnpm run release` calcule le numéro, écrit le journal et crée le commit.
+`pnpm run release` calcule le numéro et date le journal. `pnpm run release:publish` crée le tag et la release, seulement si la CI est verte.
 
 ## Alternatives écartées
 
