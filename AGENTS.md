@@ -19,6 +19,8 @@ Règles du dépôt. **C'est la source unique** : `CLAUDE.md` ne fait que pointer
 - **Le test est écrit avant le code**, pour une fonctionnalité comme pour un correctif.
 - **`pnpm run verify:local` passe avant tout push.** Le hook `pre-push` et la CI jouent la même vérification. Ne jamais contourner le hook.
 - On pousse sur `master`. Pousser ne déploie rien.
+- **Un changement visible ajoute sa ligne** sous `## [Non publié]` de `CHANGELOG.md`, en français et sans jargon, sous `Ajouté`, `Modifié`, `Corrigé` ou `Retiré`.
+- **Publier une version** : `pnpm run release`, commit `chore(release): X.Y.Z`, push, puis `pnpm run release:publish` quand la CI est verte. Ne jamais créer un tag à la main.
 
 ## Front
 
