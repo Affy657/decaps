@@ -66,7 +66,35 @@ Petits dessins mignons, fond bleu ou rose, page toute en capsules, texte qui pou
 - **Note** : une étoile vaut un, la retoucher vaut une demie, « Retirer » efface.
 - **Suppression** : une feuille liste les formats, avec « Supprimer toute la bière » en bas.
 - **Classement** : des piles de capsules aux couleurs des bières.
-- **« Taper le code »** remplace « Saisir le code ».
+- **« Taper le code »** remplace « Saisir le code ». Il accepte 8 ou 13 chiffres.
+- **Après un scan**, le bouton principal est « Voir ma collection », jamais « Scanner une autre bière », pour ne pas inciter à enchaîner.
+- **La case 18 ans** est vide au départ.
+- **Un format n'est présélectionné** que s'il est déjà connu.
+- **Si une suppression fait baisser le niveau**, l'appli le dit.
+
+## Du dessin au code
+
+Les tracés de la maquette sont des fonctions Python, dans `maquettes/mousse-et-capsules/sources`.
+
+| Brique | Où est son tracé | Dans le code |
+|---|---|---|
+| Couleurs, ombres, contours | `lib4.py` | `tokens.css`, un seul `light-dark()` par rôle |
+| Titan One et Rubik | en-tête de `lib4.py` | à héberger avec l'appli |
+| Cadre cranté | `crownrect` et `frame` dans `lib4.py` | nouveau, un masque réutilisé partout |
+| Capsule | `crown` et `cap` dans `lib4.py` | nouveau, base des pastilles et des compteurs |
+| Bandeau de mousse | `foam` et `foamup` dans `lib4.py` | nouveau, un dessin étiré |
+| Mousse en boules | `foam.py` | nouveau, un seul dessin exporté |
+| Boutons, champs, feuille, étoiles | `cta`, `field`, `sheet` | faire évoluer `Button`, `Field`, `Sheet`, `StarRating` |
+
+## Ce qui a été refusé en chemin
+
+Utile pour ne pas y revenir.
+
+- Une DA **sérieuse ou abstraite**, et une DA **trop sage** : « trop ennuyeux, trop basique ».
+- Les **bières dessinées** : elles ne ressemblent pas aux vraies.
+- Une collection **penchée ou en désordre** : elle reste droite et bien rangée.
+- Des **capsules à la place des photos** : on n'y reconnaît plus les bières.
+- Une **mousse molle** derrière la bière : elle fait « sauce ».
 
 ## Ce qui manque à la maquette
 

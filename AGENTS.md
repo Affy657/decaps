@@ -75,6 +75,7 @@ Le lint et les types couvrent aussi `e2e`, `scripts` et `playwright.config.ts`.
 
 ## Documents
 
+- **[Reprendre le projet](docs/REPRISE.md)** : où on en est et par où continuer.
 - [Plan du produit](docs/PLAN.md), dont le [socle](docs/PLAN.md#12-le-socle).
 - [Architecture](docs/ARCHITECTURE.md), [décisions](docs/adr/README.md) et [plan de développement](docs/PLAN-DEV.md).
 - [Direction artistique et maquette](docs/DA.md), [vocabulaire de l'interface](docs/VOCABULAIRE.md), [backlog](docs/BACKLOG.md).
