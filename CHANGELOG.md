@@ -4,6 +4,8 @@ Ce qui change dans Décaps', version par version, sans jargon. Les numéros suiv
 
 ## [Non publié]
 
+## [0.1.0] - 2026-12-24
+
 ### Ajouté
 
 - **Scanner une bière** : la caméra lit le code-barres et affiche la fiche. Validé sur Android, pas encore essayé sur iPhone.
