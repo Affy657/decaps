@@ -36,7 +36,7 @@
 | Fixer le vocabulaire anglais de l'appli | Étape 1, avec [VOCABULAIRE.md](VOCABULAIRE.md) |
 | Sortir du dépôt les données d'Open Food Facts, et tester avec des bières inventées | Étape 1 |
 | Les écrans qui manquent à la maquette | Au moment de leur étape, directement dans le code. La liste est dans [DA.md](DA.md#ce-qui-manque-à-la-maquette) |
-| Rendre le dépôt public : retirer de l'historique le catalogue d'Open Food Facts et l'email personnel, puis chercher un secret oublié | Fin de l'étape 1 |
+| Rendre le dépôt public : l'historique est nettoyé depuis le 24/12/2026, reste à le pousser dans un dépôt neuf, voir [REPRISE.md](REPRISE.md#ce-qui-attend-adrien), et à chercher un secret oublié | Fin de l'étape 1 |
 | Comptes Google Cloud, Neon, Resend, Sentry | Étape 3 |
 | Nom de domaine | Avant l'étape 6 |
 | Textes légaux | Étape 7 |

@@ -32,7 +32,7 @@ pnpm run dev:web
 - Composants : <http://localhost:5183/design>.
 - API : <http://localhost:5080>, contrat sur `/openapi/v1.json`.
 
-La commande `Decaps.Seed` se relance sans risque : elle met le catalogue à jour et ne supprime aucune bière.
+La commande `Decaps.Seed` charge les bières inventées du dossier `catalogue`. Elle se relance sans risque : elle met le catalogue à jour et ne supprime aucune bière. Un autre dossier se donne en argument.
 
 ## Tester sur un téléphone
 

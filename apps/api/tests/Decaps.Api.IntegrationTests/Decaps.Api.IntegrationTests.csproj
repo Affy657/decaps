@@ -7,6 +7,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="../../../../catalogue/*.json" LinkBase="catalogue" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/Decaps.Api/Decaps.Api.csproj" />
     <ProjectReference Include="../../src/Decaps.Seed/Decaps.Seed.csproj" />
   </ItemGroup>

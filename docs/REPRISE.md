@@ -23,12 +23,12 @@ L'ordre est un conseil. Chaque ligne se livre seule.
 | Identifiants | `Beer.Id` est un nom, comme `1664-blanc`. |
 | Champs à retirer | `LabelColor` et `CapColor`, qui servaient aux bières dessinées. |
 | Vocabulaire | `shared/domain/player.ts` devient `member`. « Potes » reste dans un texte de la page `/design`. |
-| Données de test | `catalogue/` vient d'Open Food Facts. Aucun test n'en dépend, seul `Decaps.Seed` le lit par défaut. Le remplacer par quelques bières inventées, puis retirer `catalogue/`, `tools/CatalogImport` et `tools/catalog-clean`. |
+| Données de test | `catalogue/` contient 8 bières inventées, lues par défaut par `Decaps.Seed`. Reste à retirer `tools/CatalogImport` et `tools/catalog-clean`, qui servaient à Open Food Facts. |
 | Lancement | Reprendre l'AppHost Aspire de Movie Picker en plus simple. Essayer `--isolated` avec deux copies du dépôt. |
 
 ## Ce qui attend Adrien
 
-1. **Nettoyer l'historique avant de rendre le dépôt public.** Les commits d'avant le 24/12/2026 portent son email personnel, et le catalogue d'Open Food Facts y est depuis le premier. Il faut réécrire l'historique et forcer le push : **demander son accord explicite**, et garder une copie complète avant. Les commits récents utilisent déjà son adresse GitHub masquée.
+1. **Choisir comment rendre le dépôt public.** L'historique de `master` est propre depuis le 24/12/2026 : ni email personnel, ni catalogue d'Open Food Facts. Mais les anciens commits restent lisibles par les anciennes pull requests, dans des références `refs/pull` [en lecture seule](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository). **Ne pas rendre ce dépôt public tel quel** : pousser l'historique propre dans un dépôt neuf, et garder l'ancien privé.
 2. **Valider la liste des styles de bière.** Il y en a 24 aujourd'hui, dont des couleurs. Lui proposer une liste courte.
 3. **Prendre une dizaine de bières en photo**, quand il veut.
 
@@ -54,6 +54,8 @@ Le dossier `data/`, ignoré par Git. Une conversation en ligne ne le voit pas.
 |---|---|
 | `data/essai-photos-2026-12-23` | L'essai des 21 photos détourées, dont Adrien a validé le rendu, et ses scripts |
 | `data/essai-lecteur-2026-12-24` | Les scripts qui ont comparé les lecteurs de code-barres |
+| `data/catalogue` | Les 604 bières tirées d'Open Food Facts, pour essayer en local avec `dotnet run --project apps/api/src/Decaps.Seed -- data/catalogue` |
+| `data/sauvegarde-historique` | La copie complète de l'historique d'avant le nettoyage du 24/12/2026. **À ne jamais pousser** |
 | `data/off-bieres.jsonl`, `data/reserve.jsonl` | Les données brutes d'Open Food Facts, pour les tests |
 
 **La méthode des photos**, à reprendre pour les salves : détourage avec BiRefNet lite, un modèle libre qui tourne sur le PC, environ 22 secondes par photo. Un doigt sur la bière abîme le bord : on le reconstruit par une enveloppe convexe ou une copie verticale, sinon on refait la photo. Une bière pèse 95 Ko en deux tailles.

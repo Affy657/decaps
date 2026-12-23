@@ -1,0 +1,86 @@
+[
+  {
+    "gtin": "02000000000015",
+    "biere": "la-factice-blonde",
+    "contenanceCl": 25,
+    "contenant": "stubby"
+  },
+  {
+    "gtin": "02000000000022",
+    "biere": "la-factice-blonde",
+    "contenanceCl": 33,
+    "contenant": "longneck"
+  },
+  {
+    "gtin": "02000000000039",
+    "biere": "la-factice-blonde",
+    "contenanceCl": 50,
+    "contenant": "can50"
+  },
+  {
+    "gtin": "02000000000046",
+    "biere": "la-factice-blonde",
+    "contenanceCl": 75,
+    "contenant": "abbaye"
+  },
+  {
+    "gtin": "02000000000053",
+    "biere": "la-factice-blanche",
+    "contenanceCl": 33,
+    "contenant": "longneck"
+  },
+  {
+    "gtin": "02000000000060",
+    "biere": "la-factice-ambree",
+    "contenanceCl": 33,
+    "contenant": "longneck"
+  },
+  {
+    "gtin": "02000000000077",
+    "biere": "la-factice-ambree",
+    "contenanceCl": 50,
+    "contenant": "can50"
+  },
+  {
+    "gtin": "02000000000084",
+    "biere": "houblon-fictif-ipa",
+    "contenanceCl": 33,
+    "contenant": "can33"
+  },
+  {
+    "gtin": "02000000000091",
+    "biere": "houblon-fictif-ipa",
+    "contenanceCl": 50,
+    "contenant": "can50"
+  },
+  {
+    "gtin": "02000000000107",
+    "biere": "houblon-fictif-rouge",
+    "contenanceCl": 33,
+    "contenant": "can33"
+  },
+  {
+    "gtin": "02000000000114",
+    "biere": "brasserie-imaginaire-brune",
+    "contenanceCl": 33,
+    "contenant": "longneck"
+  },
+  {
+    "gtin": "02000000000121",
+    "biere": "brasserie-imaginaire-brune",
+    "contenanceCl": 75,
+    "contenant": "abbaye"
+  },
+  {
+    "gtin": "02000000000138",
+    "biere": "brasserie-imaginaire-stout",
+    "contenanceCl": 33,
+    "contenant": "longneck"
+  },
+  {
+    "gtin": "02000000000145",
+    "biere": "brasserie-imaginaire-triple",
+    "contenanceCl": null,
+    "contenant": null
+  }
+]

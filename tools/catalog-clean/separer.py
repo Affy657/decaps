@@ -9,7 +9,7 @@ from regles import COULEURS_MARQUE
 sys.stdout.reconfigure(encoding='utf-8')
 
 RACINE = Path(__file__).resolve().parents[2]
-CATALOGUE = RACINE / 'catalogue'
+CATALOGUE = RACINE / 'data' / 'catalogue'
 
 
 def manquants(biere, codes):

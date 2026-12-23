@@ -19,4 +19,4 @@ Les fiches et les photos de production sont faites par nous. Les données d'Open
 ## Conséquences
 
 - Le catalogue part presque vide : ajouter une bière inconnue est aussi important que scanner.
-- Avant de rendre le dépôt public, `catalogue/` sort du dépôt et de son historique. Les tests utilisent des bières inventées.
+- Le catalogue tiré d'Open Food Facts est sorti du dépôt et de son historique le 24/12/2026. `catalogue/` ne contient que des bières inventées, avec des codes internes qui ne désignent aucun vrai produit.
