@@ -1,14 +1,23 @@
-# Décaps' : plan de base
+# Décaps' : plan du produit
 
-> Nom retenu pour l'instant : **Décaps'**. Le domaine `decaps.app` était libre le 02/11/2026 (à confirmer et réserver chez OVH). Dossier du projet : `C:\dev\decaps`.
-> Étude commencée le 02/11/2026. Les phases de dev ne démarrent qu'une fois l'étude terminée.
+> Mis à jour le 23/12/2026, après la validation de la DA et de la maquette complète.
+> Nom retenu pour l'instant : **Décaps'**. Le domaine `decaps.app` était libre le 02/11/2026, à revérifier avant de le réserver chez OVH.
+
+| Document | Contenu |
+|---|---|
+| Ce plan | Le produit, ses règles et l'historique de l'étude |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Les technos, les données, l'API, l'hébergement, les coûts |
+| [PLAN-DEV.md](PLAN-DEV.md) | Les étapes de développement |
+| [DA.md](DA.md) | La direction artistique et la maquette |
+| [VOCABULAIRE.md](VOCABULAIRE.md) | Les mots de l'interface |
+| [BACKLOG.md](BACKLOG.md) | Les idées pour après |
 
 ---
 
 ## 1. Le concept
 
-Une **PWA fun, entre potes**.
-Tu scannes le code-barres d'une bière industrielle, elle rejoint ta collection, tu peux la noter, et tu te compares aux potes que tu suis.
+Une **PWA fun, entre amis**.
+Tu scannes le code-barres d'une bière industrielle, elle rejoint ta collection, tu peux la noter, et tu te compares aux amis que tu suis.
 
 ---
 
@@ -17,31 +26,80 @@ Tu scannes le code-barres d'une bière industrielle, elle rejoint ta collection,
 | Sujet | Décision |
 |---|---|
 | Nom | **Décaps'** (pour l'instant). |
-| Public | Toi et tes potes, pas de stores au début. Réservé aux 18 ans et plus. |
+| Public | Toi et tes amis, pas de stores au début. Réservé aux 18 ans et plus. |
 | Bières | Bières industrielles. |
-| Capture | **Code-barres obligatoire**, lu en direct par la caméra. La **photo de l'étiquette** sert seulement quand le code est inconnu. Pas de verres au bar (décidé le 05/11/2026). |
-| Catalogue | **À nous**, amorcé une fois avec Open Food Facts nettoyé. |
-| Nouvelle bière | Ajoutée **automatiquement** au catalogue, corrigée après si besoin. |
-| Visuels | **5 silhouettes dessinées**, colorées par les données ([planche](maquettes/silhouettes.html)). Aucune photo de bière stockée. |
-| Collection | Pas de cases vides : on montre ce qu'on a attrapé. |
-| Social | **On suit des potes**, librement (pas de demande à accepter, pas de bandes). On trouve quelqu'un par son pseudo ou son lien de profil. |
-| Classement | Toi et les gens que tu suis, par nombre de bières différentes. |
-| Avatar | Une pastille avec l'initiale du pseudo, colorée. |
-| Notes | Note de 0,5 à 5 étoiles, par demi-étoile, et like, sur les bières de sa collection. |
-| Profil | Description, ville, date d'arrivée, et 4 bières favorites mises en avant. |
+| Ajout | **Code-barres obligatoire**, lu par la caméra ou tapé à la main. Une **photo de la bière** est demandée seulement quand le code est inconnu. Pas de verres au bar. |
+| Catalogue | **À nous, fait par nous** (23/12/2026). Les données d'Open Food Facts servent aux tests, jamais en production. |
+| Nouvelle bière | Ajoutée **automatiquement** au catalogue, vérifiée après par l'admin. |
+| Visuels | **De vraies photos** (23/12/2026), dans un cadre cranté. Les silhouettes dessinées sont abandonnées. |
+| Photos de bières | **Gérées par nous** (23/12/2026) : choisies, détourées et optimisées par l'admin, en salves dans une session avec Claude. Aucun traitement automatique derrière l'appli. Une photo par bière pour commencer. Un membre ne met pas sa propre photo sur une fiche. |
+| Qualité du catalogue | **Peu de fiches, mais propres** (23/12/2026). On part des bières les plus courantes, et les membres de la bêta ajoutent le reste avec de bonnes photos. |
+| Back-office | Une file reçoit chaque nouvelle fiche. L'admin passe dessus avant qu'elle soit considérée comme propre. |
+| Erreurs du catalogue | Un membre propose un changement, l'admin décide. Voir [les règles](#bières-inconnues-abus-et-corrections). |
+| Une bière, une carte | Marque et variante. Les formats scannés sont rangés dans la même carte. |
+| Formats | 19 formats, en canettes, bouteilles et grands formats. **Les packs ne comptent pas.** |
+| Niveau | Il monte avec l'**XP** (23/12/2026), voir [le barème](#lxp-et-les-niveaux). |
+| Collection | Pas de cases vides : on montre ce qu'on a scanné. |
+| Suppression | Une bière entière ou un seul format, tout de suite, avec « Annuler » pendant 6 secondes. |
+| Amis | **On suit librement**, sans demande à accepter. On trouve quelqu'un par son pseudo ou son lien de profil. Suivre n'est **jamais réciproque d'office** (23/12/2026) : quelqu'un de très suivi n'a pas à suivre tout le monde. |
+| Qui me suit | Un compteur et une liste, avec un bouton Suivre. Rien dans Actualité, pour ne pas la noyer. |
+| Profil d'un membre | **Ses statistiques et ses favoris**, pas sa collection complète. Pas de lieu. |
+| Classement | Toi et tes amis, par nombre de bières différentes. |
+| Photo de profil | Une photo, ou une pastille de couleur avec l'initiale. |
+| Notes | De 0,5 à 5 étoiles, et un cœur, sur les bières de sa collection. |
+| Signalement | Un membre peut signaler un profil. Son nom n'est jamais montré. |
 | Coût | **Le moins cher possible**. |
-| Périmètre | **Simple et efficace** : une collection de bières, rien de plus. Pas de rareté, pas de badges. On ajoutera des features selon l'usage des joueurs. |
+| Périmètre | **Simple et efficace**. Pas de rareté, pas de badges. La suite dépendra de l'usage. |
 | Plateforme | PWA (web installable). |
-| Backend | API **.NET 10**. |
-| Base | **Postgres sur Neon** (offre gratuite). |
-| Connexion | **Firebase Auth** (Google ou lien par email). |
-| Hébergement | **GCP** : Cloud Run pour l'API, Firebase Hosting pour la PWA. |
-| DA | **Validée** : [fusion, version 2](maquettes/da-validee.html), en clair et en sombre, avec les formats cartes et liste. Le thème suit le réglage du téléphone. Logo provisoire. |
+| Technique | React, API .NET 10 sur Cloud Run, Postgres sur Neon, Firebase Hosting. **Aucune IA dans l'appli** (24/12/2026) : tout se prépare dans nos sessions. |
+| Connexion | **Google, ou un code à 6 chiffres par email** (24/12/2026). Le code remplace le lien. |
+| Bêta | Privée, avec un lien d'invitation secret qu'on peut couper. |
+| DA | **« Mousse et capsules »**, validée le 23/12/2026 avec ses 96 écrans. |
+
+**Idées refusées, à ne pas reproposer** : mode rayon, mur de capsules, premier de la bande, à goûter, carnet de goût, bilan du mois.
+
+### L'XP et les niveaux
+
+Validé le 23/12/2026. Les valeurs seront ajustées à l'usage.
+
+| Action | XP |
+|---|---|
+| Nouvelle bière dans sa collection | 10 |
+| Nouveau format d'une bière déjà dans sa collection | 5 |
+| Bière encore absente du catalogue, une fois vérifiée | 20 de plus |
+| Nouveau code-barres pour une bière connue, une fois vérifié | 5 |
+| Correction du catalogue acceptée | 5 |
+
+- **Le but est d'enregistrer des bières**, et c'est ça qui récompense. Noter, aimer, suivre, rescanner ou revenir chaque jour ne rapporte rien.
+- **Chaque niveau coûte 10 XP de plus que le précédent.** Le niveau 1 demande 10 XP, le niveau 10 en demande 550, le niveau 20 en demande 2 100.
+- **Supprimer** une bière ou un format retire son XP. Celle gagnée en aidant le catalogue reste.
+- **Le classement** compte toujours les bières différentes, pas l'XP.
+
+### Bières inconnues, abus et corrections
+
+Validé le 23/12/2026.
+
+**Ajouter une bière inconnue**
+1. Le code est inconnu : l'appli demande une photo de la bière entière.
+2. Le membre tape le nom, avec les bières connues proposées au fur et à mesure, puis choisit le format. Le reste est complété par nous.
+3. La bière entre dans sa collection avec 10 XP. Les 20 XP de découverte arrivent après la vérification.
+
+**Le back-office** : chaque nouvelle fiche arrive dans une file. Elle est traitée par salves, dans une session avec Claude qui prépare la fiche et la photo. L'admin valide, corrige, fusionne ou refuse.
+
+**Avant la vérification** : pendant la bêta, les amis voient la fiche tout de suite, sans la photo du membre. À l'ouverture au public, ils la verront seulement après la vérification.
+
+**Contre les abus**
+- Le code-barres et la photo sont obligatoires pour créer une fiche.
+- Une fiche refusée quitte la collection, avec son XP.
+- 30 ajouts par membre et par jour au plus.
+- L'admin peut bloquer les ajouts d'un membre.
+
+**Corriger une fiche** : « Proposer un changement » demande ce qui est faux et la bonne valeur. Rien ne change avant l'accord de l'admin. Pas de vote ni de discussion entre membres.
 
 **Garde-fous**
-- **Variété, jamais quantité** : reprendre une bière déjà attrapée ne rapporte rien, aucun défi du type « boire X ». Le classement compte les bières **différentes**.
+- **Variété, jamais quantité** : rescanner une bière ne rapporte rien, aucun défi du type « boire X », aucune série de jours.
 - **Nom et visuels à toi** : « Pokédex » et l'univers Pokémon sont des marques protégées.
-- **Suivre librement** : quelqu'un qui trouve ton pseudo voit ta collection. Choix assumé pour rester simple.
+- **Suivre librement** : quelqu'un qui trouve ton pseudo voit tes statistiques. Choix assumé pour rester simple.
 
 ---
 
@@ -69,252 +127,162 @@ Aucune trouvée qui assume vraiment l'angle collection façon Pokédex (constat 
 
 ---
 
-## 4. La capture
+## 4. Le scan
 
-**Un seul chemin** ([maquette](maquettes/poc.html), écran 2, déclencheur photo à retirer)
+**Un seul chemin** : la caméra cherche le code-barres en continu. Dès qu'il est lu, l'appli cherche le code dans le catalogue. C'est instantané, gratuit et exact. Le code peut aussi être tapé à la main.
 
-La caméra cherche le code-barres en continu. Dès qu'il est lu, on cherche le code dans le catalogue. Instantané, gratuit, exact. Sans code lisible, pas de capture.
+**Ce que l'appli répond**
 
-**Code inconnu** : l'appli demande une photo de l'étiquette, l'IA reconnaît la bière, et le code est **rattaché** à cette bière. Le catalogue apprend tout seul, le prochain scan de ce code sera instantané.
+| Cas | Réponse |
+|---|---|
+| Bière jamais scannée | Nouvelle bière, avec l'animation |
+| Bière connue, format nouveau | Nouveau format, ajouté à la même carte |
+| Bière et format déjà là | « Tu l'as déjà » |
+| Pack | Les packs ne comptent pas, scanne une bouteille ou une canette |
+| Code sans format connu | « Quel format ? » |
+| Code inconnu | Photo de la bière |
 
 **Le code-barres en PWA**
-- Formats lus : EAN-13, EAN-8, UPC, et QR **GS1 Digital Link** (ils arrivent avec GS1 Sunrise 2027 et contiennent le même numéro, le GTIN).
-- Chrome Android : API `BarcodeDetector` native. iPhone : librairie WebAssembly (ZXing), chargée seulement si besoin.
-- À valider tôt sur Android. L'iPhone reste à tester avant d'ouvrir l'appli à d'autres personnes.
+- Formats lus : EAN-13, EAN-8, UPC, et QR **GS1 Digital Link**, qui contient le même numéro.
+- Android : lecture native, validée. iPhone : ZXing, **pas encore validé**.
 
-**La photo et l'IA**
-1. Le serveur envoie la photo et la **liste du catalogue** à un modèle vision.
-2. Le modèle répond en JSON (structured outputs) : l'identifiant d'une bière du catalogue, ou « inconnue » avec une fiche proposée (marque, variante, style, degré, contenant, couleurs).
-3. En confiance haute, l'appli ajoute la bière et montre « Ce n'est pas elle », qui ouvre 2 ou 3 autres choix et « Aucune de celles-ci ». Sinon, elle ouvre directement ces choix et n'ajoute rien sans confirmation (décidé le 05/11/2026).
-
-**Le principe clé** : l'IA **choisit dans notre liste**, elle n'invente pas de nom. C'est ce qui garde des noms propres et une collection sans doublons.
+**La photo d'une bière inconnue** sert à deux choses : lire l'étiquette et faire la photo du catalogue. Les deux se font dans nos sessions, pas dans l'appli.
 
 **Points d'attention**
-- **Serveur obligatoire** : la clé d'API ne peut pas être dans la PWA. Quota de photos par joueur (le code-barres, lui, ne coûte rien).
-- **1 à 3 secondes** d'attente pour une photo : une animation de capture couvre ce délai.
-- **Confusions possibles** (1664 et 1664 Blanc, Leffe Blonde et Leffe Blonde 0.0) : liste fermée et « Ce n'est pas elle ».
-- **Triche** (photo d'un écran) : acceptée entre potes. Photo prise dans l'appli uniquement, pas d'import depuis la galerie.
-- **IA dans le téléphone** : pas viable aujourd'hui (l'IA intégrée à Chrome vise l'ordinateur, l'OCR du navigateur lit mal les canettes).
-
-**Coût estimé d'une photo** (estimation de départ, chiffres mesurés dans les résultats du POC)
-
-| Modèle | Par photo | 1 000 photos |
-|---|---|---|
-| Claude Haiku 5.5 | ≈ 0,001 $ | ≈ 1 $ |
-| Claude Sonnet 5.5 (avec cache) | ≈ 0,007 $ | ≈ 7 $ |
-| Claude Opus 5.5 (avec cache) | ≈ 0,013 $ | ≈ 13 $ |
-
-Gemini Flash est une autre option à comparer (prix trouvés contradictoires).
-**Modèle retenu le 05/11/2026 : Claude Haiku 5.5**, après le test de fiabilité (voir les résultats du POC). Avec le code-barres en premier, il y aura moins de photos à payer.
+- Doublons : l'appli propose les bières connues pendant que le membre tape, et la salve de vérification rattrape le reste.
+- Photo prise dans l'appli uniquement, pas d'import depuis la galerie.
+- Une photo d'écran reste possible : elle sera refusée à la vérification.
 
 ---
 
 ## 5. Le catalogue
 
-**Une bière = marque + variante** (Leffe + Ruby). Le contenant (canette, bouteille) ne crée pas une nouvelle bière : il change seulement le dessin. Une bière peut avoir plusieurs codes-barres (un par format).
+**Une bière = marque + variante** (Leffe + Ruby). Le contenant ne crée pas une nouvelle bière : c'est un format de la même bière. Une bière a souvent plusieurs codes-barres.
 
-**Amorçage, une seule fois**
-1. Télécharger l'export Open Food Facts, garder les bières vendues en France, **avec leurs codes-barres**.
-2. Claude nettoie directement dans la session, sans crédits d'API : doublons, noms au format marque + variante, style, degré, silhouette, couleurs.
-3. Tu relis le résultat.
+**Deux jeux de données séparés** (décidé le 23/12/2026)
 
-Ensuite, Open Food Facts n'est plus jamais appelé pendant le jeu.
+| Jeu | Contenu | Où |
+|---|---|---|
+| Test | Les 604 bières et 1 482 codes tirés d'Open Food Facts | Sur le poste et dans les tests, **jamais en production** |
+| Décaps' | Nos fiches, nos codes, nos photos | En production, dès le premier jour |
 
-**Nouvelle bière (ajout automatique)**
-- La fiche proposée par l'IA entre directement dans le catalogue, marquée « ajout auto ».
-- Avant l'ajout : nom normalisé (casse, accents, espaces) et comparaison approchée avec le catalogue. Si une bière très proche existe, on propose celle-là.
-- Une **page d'admin** te permet de corriger une fiche et de **fusionner deux doublons** (les captures et les codes suivent).
+**Pourquoi** : le catalogue est à nous, sans mention à afficher, et chaque fiche a été vue par nous. Les données d'Open Food Facts contiennent trop d'erreurs : un quart des codes sont des packs, et au moins 8 codes sur les 128 photos regardées étaient rangés sous la mauvaise bière.
 
-**Licence** : citer Open Food Facts dans l'appli. Si on publie un jour le catalogue lui-même, il doit rester sous ODbL.
+**La règle pour rester indépendant** : une fiche Décaps' vient de l'étiquette, de notre photo ou de celle d'un membre. On ne recopie rien du jeu de test, ni nom, ni code, ni photo. Les 21 photos de l'essai du 23/12 restent donc des tests.
 
-**Première idée du modèle**
+**Le départ** : les bières les plus courantes, prises en photo par Adrien. La bêta est réservée à Adrien et à son entourage, qui complètent le reste.
 
-| Entité | Contenu |
-|---|---|
-| Bière | marque, variante, style, degré, couleur de bière (blonde, blanche, ambrée, rouge, brune, noire), contenant par défaut, couleurs de marque (étiquette, capsule), origine (import, ajout auto, corrigée) |
-| Code | GTIN, contenance, bière associée |
-| Joueur | pseudo unique, couleur d'avatar, description, ville, date d'arrivée |
-| Abonnement | qui suit qui |
-| Capture | joueur, bière, date, contenant vu, note facultative (0,5 à 5, par demi-étoile), like. Une seule capture par joueur et par bière. |
-| Favori | joueur, bière, position. 4 au maximum, parmi les bières de sa collection. |
+**Nouvelle bière**
+- La fiche entre dans le catalogue marquée « à vérifier », et passe par la file du back-office.
+- Avant l'ajout, le nom est comparé au catalogue. Si une bière très proche existe, l'appli propose celle-là.
+- L'admin corrige, fusionne ou supprime. Les collections et les codes suivent.
+- Un membre accepte que Décaps' utilise la photo qu'il envoie.
 
-Le classement = nombre de bières différentes, pour toi et les gens que tu suis.
+**Essai des photos du 23/12/2026** : 21 bières détourées dans la session, avec un modèle libre (BiRefNet) qui tourne sur le PC. 14 sont bonnes sans retouche, 5 ont demandé une reprise des bords, 2 sont à refaire à cause de la photo d'origine. **Rendu validé par Adrien.** Les fichiers sont dans `data/essai-photos-2026-12-23`, hors du dépôt.
+
+**Si une donnée d'Open Food Facts arrivait un jour en production**, ou si le dépôt devenait public avec `catalogue/` dedans, leur licence s'appliquerait : mention avec un lien, copie du catalogue sur demande, et photos retouchées sous la même licence. Ce résumé n'est pas un avis juridique.
+
+Le modèle de données complet est dans [ARCHITECTURE.md](ARCHITECTURE.md#4-le-modèle-de-données).
 
 ---
 
 ## 6. Les features du MVP
 
-**Compte**
-- Connexion avec Google ou par lien email.
-- Case « J'ai 18 ans ou plus » à l'inscription.
-- Choisir un pseudo unique.
-- Avatar : pastille avec l'initiale, colorée.
+Chaque ligne a ses écrans dans la [maquette](DA.md).
 
-**Suivre des potes**
-- Trouver un joueur par son pseudo ou par son lien de profil (partagé par WhatsApp, SMS...).
-- Suivre et ne plus suivre, librement.
-- Voir la liste des gens que tu suis.
+**Arrivée et compte**
+- Accueil, connexion avec Google ou un code par email, case 18 ans, création du profil.
+- Réglages, déconnexion, suppression du compte.
+- Installation sur l'écran d'accueil.
 
-**Capture**
-- Appareil photo plein écran dans l'appli.
-- Code-barres lu en continu, sans appuyer.
-- Code inconnu : photo de l'étiquette demandée, reconnue par l'IA, puis code rattaché à la bière.
-- « Ce n'est pas elle » : 2 ou 3 autres choix, ou « Aucune de celles-ci ».
-- Bière inconnue : la fiche proposée par l'IA entre automatiquement dans le catalogue.
-- Bière déjà attrapée : « Tu l'as déjà », rien ne change.
-- Écran « Décaps' ! » à chaque nouvelle bière.
-- Quota de photos par jour, avec un message quand il est atteint.
+**Scanner**
+- Scan en continu, lampe, code tapé à la main.
+- Nouvelle bière, nouveau format, « Tu l'as déjà », pack refusé.
+- Code inconnu : photo, nom, format.
+- « Pas la bonne ? » pour contester une bière.
+- « Proposer un changement » sur une fiche.
 
-**Ma collection**
-- Compteur de bières différentes et rang parmi les gens que tu suis.
-- Collection en cartes ou en liste, les plus récentes en premier.
-- Filtre par couleur : blonde, blanche, ambrée, rouge, brune, noire.
-- Fiche d'une bière : silhouette, nom, brasserie, style, degré, date de capture, et « Aussi chez Lucas, Inès ».
-- Noter une bière de sa collection, de 0,5 à 5 étoiles par demi-étoile, et changer sa note.
-- Liker une bière de sa collection.
+**Collection**
+- Compteur de bières, niveau et XP restante.
+- Cartes ou liste, tri et filtres.
+- Fiche : photo, formats, style, degré, note, cœur, et les amis qui l'ont.
+- Supprimer un format ou la bière, avec « Annuler ».
 
-**Potes**
-- Classement : toi et les gens que tu suis.
-- Fil d'activité : « Lucas a décapsulé une Kwak ».
-- Profil d'un pote : sa description, ses favoris, sa collection, son compteur, le bouton suivre.
+**Amis**
+- Chercher, suivre, ne plus suivre, partager son lien.
+- Classement et Actualité, avec une capsule spéciale quand un ami découvre une bière jamais enregistrée.
+- Voir qui me suit.
+- Profil d'un membre : description, favoris, statistiques.
+- Signaler un profil.
 
 **Mon profil**
-- Pseudo, avatar, description, ville, date d'arrivée, lien de profil à partager.
-- Jusqu'à 4 bières favorites, choisies dans sa collection et affichées sur le profil.
-- Se déconnecter, supprimer son compte (obligatoire avec le RGPD).
+- Pseudo, photo ou pastille, description, statistiques, 4 favoris.
 
 **Admin (toi seul)**
-- Liste des bières ajoutées automatiquement, à vérifier.
-- Corriger une fiche (nom, style, silhouette, couleurs).
-- Fusionner deux doublons.
+- File des nouvelles fiches : valider, corriger, fusionner, refuser.
+- Changements proposés par les membres, et blocage des ajouts d'un membre.
+- Traiter les signalements.
 
-**Technique, invisible pour les joueurs**
-- Installation sur l'écran d'accueil (PWA).
-- Réveil du serveur dès l'ouverture de l'appli.
-- Mention d'Open Food Facts dans l'appli (licence).
+**Avant l'ouverture au public** : bloquer un membre.
 
-**Hors MVP** (plus tard, selon l'usage) : rareté, badges, notifications, avis écrits, photo de profil, partage des cartes sur les réseaux, mode hors ligne.
+**Hors MVP** : notifications, avis écrits, badges, rareté, mode hors ligne, partage des cartes sur les réseaux, et tout le [backlog](BACKLOG.md).
+
+**Idées en plus de la maquette** : la place de chacune est proposée dans le [plan de développement](PLAN-DEV.md#les-idées-en-plus-de-la-maquette).
 
 ---
 
-## 7. La DA et les dessins
+## 7. La DA
 
-**DA validée** : [fusion, version 2](maquettes/da-validee.html). Les idées repérées restent dans [IDEES-DA.md](IDEES-DA.md).
+**« Mousse et capsules »**, validée le 23/12/2026. Les règles, les couleurs et la maquette sont dans [DA.md](DA.md).
 
-**Logo provisoire** : la capsule actuelle n'est pas bonne. Il faudra une vraie phase de travail pour avoir un logo propre.
+**Pistes abandonnées**, gardées pour mémoire : la [fusion, version 2](maquettes/da-validee.html), validée le 04/11, la DA « Cartes », choisie le 06/11, et les [silhouettes dessinées](maquettes/silhouettes.html). Les idées repérées restent dans [IDEES-DA.md](IDEES-DA.md).
 
-**Ce qui a été essayé**
-- Couleurs : [premières pistes](maquettes/brainstorm/maquettes-da.html), [variantes](maquettes/brainstorm/variantes-da.html).
-- Concepts : [série 1](maquettes/brainstorm/pistes-da.html), [série 2](maquettes/brainstorm/pistes-da-2.html), [série 3](maquettes/brainstorm/pistes-da-3.html), [série 4, interfaces classiques](maquettes/brainstorm/pistes-da-4.html), [fusion des interfaces 3 et 5](maquettes/brainstorm/fusion-da.html), [fusion, version 2](maquettes/da-validee.html).
-- Enchaînement des écrans : [première maquette du POC](maquettes/brainstorm/maquette-poc-ancienne.html).
-
-Le canevas Claude Design servira aux retouches UI et UX, une fois la DA trouvée ([brief](BRIEF-DESIGN.md)).
-
-**Les silhouettes** ([planche](maquettes/silhouettes.html), redessinées le 02/11/2026)
-- 5 contenants : canette 33 cl, canette 50 cl, bouteille 25 cl, bouteille 33 cl, bouteille 75 cl. La pression est retirée (05/11/2026).
-- La 25 cl reprend les proportions d'une Heineken : col épais, corps sur 60 % de la hauteur. La 75 cl celles d'une 3 Monts : col épais et droit, épaules rondes, bouchon mécanique.
-- **Tous les contenants sont à la même échelle** : la canette 33 cl et la 50 cl ont le même diamètre, seule la hauteur change.
-- **La couleur du contenant = la couleur de la bière** : blonde, blanche, ambrée, rouge, brune, noire. Plus besoin d'un petit verre à côté.
-- Plus 2 couleurs de marque : l'étiquette et la capsule.
-- Contour foncé autour de chaque dessin, pour que les bières claires (blanche, blonde) restent visibles sur les cartes.
-- L'IA propose ces valeurs quand une bière entre dans le catalogue.
+**Logo** : l'icône et l'écran d'ouverture existent dans la page « Idées en plus » de la maquette.
 
 ---
 
 ## 8. Technique
 
-**Front PWA** (recommandation, à valider)
-- React + Vite, comme Movie Picker, avec `vite-plugin-pwa` pour l'installation.
-- Caméra dans le navigateur : lecture du code-barres en continu, photo réduite côté téléphone avant l'envoi.
+Tout est dans [ARCHITECTURE.md](ARCHITECTURE.md). Les choix validés le 05/11/2026 ne changent pas : React et Vite, API .NET 10 sur Cloud Run, Postgres sur Neon, Firebase Hosting. Deux choses ont changé le 24/12/2026 : l'IA sort de l'appli, et notre API gère la connexion à la place de Firebase Auth.
 
-**Backend : API .NET 10 sur Cloud Run**
-
-| Brique | Choix | Pourquoi |
-|---|---|---|
-| API | ASP.NET Core .NET 10 | Ton terrain, C# partout. |
-| IA | Package officiel `Anthropic` (NuGet), structured outputs | Réponse JSON validée, avec Claude Haiku 5.5. |
-| Base | Postgres sur Neon, EF Core + Npgsql | Gratuit (0,5 Go, 100 h de calcul par mois). Capture unique par joueur et par bière, classement par simple comptage, fusion de doublons par `UPDATE`, `pg_trgm` pour les noms proches. |
-| Connexion | Firebase Auth | Google ou lien par email, 50 000 utilisateurs par mois gratuits. L'API vérifie juste le jeton (JWT), sans sessions ni clés Data Protection. |
-| Hébergement | Cloud Run + Firebase Hosting, nouveau projet GCP | Comme Movie Picker, Terraform lancé dans Docker. Gratuit à ce volume. |
-| Secrets | Secret Manager | Clé d'API Claude, chaîne de connexion Neon. |
-
-Écarté : **Supabase**, parce que le projet gratuit se met en pause après une semaine sans activité. Pour une appli qui sert par vagues, l'appli serait hors ligne le soir de la soirée.
-
-**Premier réveil** : après un moment sans activité, Neon, Cloud Run et l'IA s'additionnent (la première photo peut prendre 5 à 8 secondes). Parade : la PWA appelle `/health` dès son ouverture, pendant que le joueur vise la bière.
-
-**Première idée des routes**
-
-| Route | Rôle |
-|---|---|
-| `GET /codes/{gtin}` | La bière d'un code-barres, ou « inconnu ». |
-| `POST /recognitions` | Reçoit la photo et le code inconnu, renvoie la bière reconnue et 2 ou 3 autres choix, ou une fiche proposée. |
-| `POST /captures` | Valide la capture d'une bière. |
-| `GET /me/collection` | Ma collection. |
-| `PUT /me/collection/{beerId}/rating`, `PUT /me/collection/{beerId}/like` | Noter et liker une bière. |
-| `GET/PUT /me/profile`, `PUT /me/favorites` | Mon profil et mes favoris. |
-| `GET /players?pseudo=` | Trouver un joueur. |
-| `POST /players/{id}/follow`, `DELETE /players/{id}/follow` | Suivre, ne plus suivre. |
-| `GET /players/{id}/collection` | La collection d'un pote. |
-| `GET /me/leaderboard`, `GET /me/feed` | Classement et fil des gens que je suis. |
-| `GET/PUT /admin/beers`, `POST /admin/beers/merge` | Corriger et fusionner les fiches (toi seul). |
-
-**Import du catalogue** : un petit programme console .NET lit l'export Open Food Facts, Claude nettoie les données dans la session, puis un import remplit Postgres. La clé d'API sert uniquement à reconnaître les photos.
-
-**Photos** : jamais gardées pour une capture normale. Proposition : garder seulement celle d'une bière ajoutée automatiquement, le temps que tu vérifies sa fiche.
-
-**Hébergement, comparaison du 05/11/2026** (Cloud Run et Neon validés)
+**Hébergement, comparaison du 05/11/2026**
 
 | Option | Prix par mois | Réveil après inactivité | À gérer |
 |---|---|---|---|
-| **Cloud Run + Neon** (recommandé) | 0 € à ce volume | Oui, durée à mesurer | Presque rien |
-| VPS OVH payé pour Minecraft + Postgres dessus | 0 € de plus tant que Minecraft reste | Aucun | Sauvegardes, mises à jour, certificat, et 1,8 Go de mémoire libre seulement |
-| Azure Container Apps + Neon | 0 € à ce volume | Oui | Comme Cloud Run, sans avantage |
-| Hetzner CX23 + Postgres dessus | Environ 6 € hors taxes | Aucun | Comme le VPS, en payant |
-| Fly.io | Payant, plus d'offre gratuite d'après les sources récentes | Selon le réglage | Moins bien que Cloud Run ici |
+| **Cloud Run et Neon** (retenu) | 0 € à ce volume | Oui, durée à mesurer | Presque rien |
+| VPS OVH payé pour Minecraft, avec Postgres dessus | 0 € de plus tant que Minecraft reste | Aucun | Sauvegardes, mises à jour, certificat, et 1,8 Go de mémoire libre seulement |
+| Azure Container Apps et Neon | 0 € à ce volume | Oui | Comme Cloud Run, sans avantage |
+| Hetzner CX23, avec Postgres dessus | Environ 6 € hors taxes | Aucun | Comme le VPS, en payant |
 
-- **Cloud Run** : 2 millions de requêtes, 180 000 vCPU-secondes et 360 000 Gio-secondes gratuits par mois. Ce quota est partagé avec Movie Picker s'ils utilisent le même compte de facturation. Un compte de facturation reste obligatoire.
-- **Neon** : 100 heures de calcul et 1 Go par projet. Aucun dépassement facturé : au pire le service se bloque jusqu'au mois suivant, sans perte de données.
-- **Firebase Hosting et Auth** : gardés. 360 Mo de transfert gratuits par jour puis 0,15 $ par Go, et 50 000 utilisateurs actifs gratuits par mois. Cloudflare Pages ne compte pas le transfert, mais ajoute un compte de plus pour un gain nul à ce volume.
-- **Écarté** : Cloudflare Workers avec D1, gratuit et sans réveil, parce qu'il faudrait abandonner .NET.
-- **Garde-fous** : 2 instances au maximum sur Cloud Run et une alerte de budget à 1 €.
-- **Porte de sortie** : l'API reste un conteneur Docker et la base du Postgres standard. Si le réveil gêne pendant l'essai, le passage sur le VPS restera simple.
-
-**Coûts restants** : le domaine, facultatif pendant le POC, et les photos. Les crédits Claude expirent le 08/11/2026 (100 $) et le 08/12/2026 (100 $). Il faudra ensuite une petite recharge, à environ 0,003 $ la photo.
+- **Écartés** : Supabase, dont le projet gratuit se met en pause après une semaine sans activité, et Cloudflare Workers, parce qu'il faudrait abandonner .NET.
+- **Porte de sortie** : l'API reste un conteneur Docker et la base un Postgres standard. Passer sur le VPS resterait simple.
 
 ---
 
 ## 9. Points ouverts
 
-- **Maquette du MVP complet** : après l'essai du POC.
-- **Logo** : une vraie phase de travail à prévoir, le logo actuel est provisoire.
-- **iPhone** : pas testé pendant le POC, et le moteur ZXing ne lit pas sur Android. À régler et à vérifier sur un vrai iPhone avant d'ouvrir l'appli aux iPhone.
-- **Hébergement** : Cloud Run et Neon validés le 05/11/2026.
-- **Quota de photos** par joueur et par jour.
+| Sujet | Proposition |
+|---|---|
+| iPhone, scan et connexion | On suppose que ça marche, avec trois filets, et on essaie avant la bêta. Voir [0001](adr/0001-pwa-plutot-qu-appli-native.md) |
+| Idées en plus de la maquette | Quatre dans le MVP, deux juste après |
+| Domaine | Plus tard, mais avant d'inviter les amis : changer d'adresse oblige à réinstaller l'appli |
+| Confidentialité et Mentions légales | Textes à écrire avant l'ouverture |
 
 ---
 
-## 10. Étapes proposées (après l'étude)
+## 10. Où on en est
 
-**Ordre de travail décidé le 04/11/2026**
-1. Valider la DA : fait le 04/11/2026.
-2. Faire la [maquette du POC](maquettes/poc.html) : fait le 04/11/2026.
-3. Construire le [socle du code](#12-le-socle), avant le serveur et les écrans du POC.
-4. Essayer le POC sur ton Android : **étape obligatoire** ([contenu du POC](#11-le-poc)).
-5. Faire la maquette complète du MVP.
-
-**Phases**
-
-| Phase | Contenu | Terminé quand |
-|---|---|---|
-| 1. Catalogue et test | Amorcer le catalogue depuis Open Food Facts. Tester le scan de codes-barres sur ton Android. Photographier autant de bières que possible, compléter avec des photos d'Open Food Facts, les passer dans 2 ou 3 modèles, compter les bonnes réponses. Coût : moins de 5 $. | Le scan marche sur Android, et un modèle est choisi avec son taux de réussite mesuré. |
-| 2. Socle | [Dépôt, jetons, types, composants, architecture, tests et CI](#12-le-socle). | La vérification complète passe, et un écran d'exemple traverse toute la chaîne. |
-| 3. Collection solo | PWA, capture (code-barres et photo), ajout auto, silhouettes, page d'admin. | Tu remplis ta collection avec tes propres bières. |
-| 4. Les potes | Pseudo, suivre, classement, fil, profil d'un pote. | Deux potes te suivent et le classement bouge. |
-| 5. Finitions | DA complète, installation PWA, test en soirée avec les potes. | Les potes l'utilisent sans toi pour expliquer. |
+1. Étude, POC du scan et test de l'IA : fait.
+2. [Socle du code](#12-le-socle) : fait le 06/11/2026.
+3. DA et maquette complète du MVP : fait le 23/12/2026.
+4. **Architecture et plan de développement** : proposés le 23/12/2026, relecture morceau par morceau en cours avec Adrien. Ce plan est une base : il changera pendant le développement, et c'est prévu.
+5. Développement : [PLAN-DEV.md](PLAN-DEV.md).
 
 ---
 
 ## 11. Le POC
+
+> Historique. Le scan et l'IA ont été testés. Les écrans du POC ne seront pas faits à part : la maquette du MVP les remplace.
 
 Contenu validé le 04/11/2026.
 
@@ -332,7 +300,7 @@ Contenu validé le 04/11/2026.
 - L'installation sur l'écran d'accueil.
 - Une limite de photos par jour, pour protéger le budget d'IA.
 
-**Dehors** : connexion et comptes, potes, classement, fil d'activité, filtres, notes, likes, favoris, profil, avatar, page d'admin (corrections directement dans la base), logo définitif.
+**Dehors** : connexion et comptes, amis, classement, fil d'activité, filtres, notes, likes, favoris, profil, avatar, page d'admin (corrections directement dans la base), logo définitif.
 
 **Technique** : les briques prévues pour la vraie appli (React, API .NET 10, Neon, GCP), pour réutiliser le code ensuite.
 
@@ -352,7 +320,7 @@ Contenu validé le 04/11/2026.
 
 **Résultats**
 - Scan natif : **validé** sur un OnePlus 13R le 04/11/2026, presque instantané et toujours sous 2 secondes, sur le code-barres d'une 3 Monts blonde 50 cl.
-- Moteur ZXing, prévu pour iPhone : ne lit toujours pas sur ce OnePlus 13R, même renforcé (04/11/2026). **Risque ouvert** : à régler et à tester sur un vrai iPhone avant d'ouvrir l'appli aux iPhone.
+- Moteur ZXing, prévu pour iPhone : ne lit toujours pas sur ce OnePlus 13R, même renforcé (04/11/2026). **Risque ouvert** : à régler et à tester sur un vrai iPhone avant d'ouvrir l'appli aux iPhone. Essai du 24/12/2026 sur photos : 20 codes lus sur 24.
 
 - Catalogue : 4 977 fiches extraites d'Open Food Facts, nettoyées par Claude en **604 bières de 138 marques et 1 482 codes-barres** ([catalogue](../catalogue/relecture.html)), dont **160 bières complètes** (655 codes) dans `catalogue/complet` et 444 incomplètes (827 codes) dans `catalogue/incomplet`. Les autres fiches (brasseries artisanales, fiches trop vagues) restent en réserve dans `data/reserve.jsonl`.
 - Test de l'IA (05/11/2026) : **Claude Haiku 5.5 retenu**, sur 165 photos d'Open Food Facts, avec le catalogue entier dans chaque requête et le mode de réflexion le plus léger.
@@ -378,6 +346,8 @@ Contenu validé le 04/11/2026.
 ---
 
 ## 12. Le socle
+
+> Historique. Ce qui change avec la nouvelle DA est listé dans [PLAN-DEV.md](PLAN-DEV.md#ce-qui-change-dans-le-socle).
 
 Décidé le 05/11/2026 : on construit une base de code solide **avant** le serveur et les écrans du POC. On part des règles de Movie Picker, adaptées à Décaps'.
 

@@ -1,6 +1,6 @@
 # Décaps'
 
-Une PWA entre potes : tu scannes le code-barres d'une bière, elle rejoint ta collection, tu la notes, et tu te compares aux gens que tu suis.
+Une PWA entre amis : tu scannes le code-barres d'une bière, elle rejoint ta collection, tu la notes, et tu te compares aux gens que tu suis.
 
 ## Prérequis
 
