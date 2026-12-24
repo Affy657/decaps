@@ -1,7 +1,12 @@
 import type { BadgeColor } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
-import type { BeerSize, ContainerKind, FormatKind } from '../domain/format'
+import {
+  CENTILITERS_PER_LITER,
+  type BeerSize,
+  type ContainerKind,
+  type FormatKind,
+} from '../domain/format'
 import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import { pluralsIn } from './plurals'
@@ -127,7 +132,10 @@ export const fr = {
     containerKinds,
     formatKinds,
     alcohol: (percent: number) => `${decimalFormat.format(percent)} %`,
-    volume: (centiliters: number) => `${decimalFormat.format(centiliters)} cl`,
+    volume: (centiliters: number) =>
+      centiliters < CENTILITERS_PER_LITER
+        ? `${decimalFormat.format(centiliters)} cl`
+        : `${decimalFormat.format(centiliters / CENTILITERS_PER_LITER)} L`,
     photo: (kind: string, name: string) => `${kind} de ${name}`,
     rank: (position: number) => (position === 1 ? '1re' : `${position}e`),
     noun: 'bière',
@@ -427,9 +435,50 @@ export const fr = {
       },
       'reader-failed': {
         title: 'Lecture impossible',
-        description: 'Mets ton téléphone à jour, puis réessaie.',
+        description:
+          'Ce téléphone n’arrive pas à lire les codes-barres. Tu peux taper le code à la main.',
       },
     },
+  },
+  identify: {
+    photoTitle: 'Nouveau code',
+    photoText: 'Prends la bière entière en photo pour l’ajouter au catalogue.',
+    takePhoto: 'Prendre la photo',
+    pickPhoto: 'Prendre une photo',
+    noCameraTitle: 'Ajoute une photo',
+    noCameraText: 'La caméra ne démarre pas ici. Prends la bière entière avec l’appareil photo.',
+    checkTitle: 'Vérifie la fiche',
+    checkText: 'Écris son nom et choisis son format.',
+    photo: 'Ta photo de la bière',
+    retakePhoto: 'Reprendre la photo',
+    code: (printed: string) => `Code ${printed}`,
+    name: 'Nom de la bière',
+    nameHint: 'La marque, puis le nom écrit sur l’étiquette',
+    suggestions: 'Déjà au catalogue',
+    knownBeer: 'Elle est déjà au catalogue. On y ajoute ce code.',
+    format: 'Format',
+    chooseFormat: 'Choisir',
+    changeFormat: 'Changer',
+    formatText: 'Choisis ce que tu as en main.',
+    formatMissing: 'Choisis son format.',
+    add: 'Ajouter au catalogue',
+    neverSeen: 'Du jamais vu',
+    thanks: 'Merci, elle n’était pas au catalogue. On vérifie sa fiche.',
+  },
+  typeCode: {
+    title: 'Taper le code',
+    hint: 'Les 8 ou 13 chiffres écrits sous le code-barres.',
+    digits: 'Chiffres du code',
+    count: (typed: number, expected: number) =>
+      `${countOf(typed, 'chiffre', 'chiffres')} sur ${expected}`,
+    wrongLength: 'Il faut 8 ou 13 chiffres',
+    wrongCode: 'Vérifie les chiffres, l’un d’eux est faux',
+    erase: 'Effacer le dernier chiffre',
+    confirm: 'Valider le code',
+  },
+  codePhoto: {
+    take: 'Prendre le code en photo',
+    unread: 'Pas de code lisible sur cette photo. Rapproche-toi, ou tape-le.',
   },
   newBeer: {
     title: 'Nouvelle bière',
@@ -518,7 +567,6 @@ export const fr = {
     firstBeer: '1re bière',
     loadingTitle: 'On remplit',
     loadingText: 'Ta collection arrive, ça peut prendre quelques secondes.',
-    offlineHint: 'Ta collection s’affichera dès que la connexion reviendra.',
   },
   beerPage: {
     back: 'Retour à la collection',
@@ -532,6 +580,25 @@ export const fr = {
     unsavedLike: 'Ton cœur n’est pas enregistré',
     missing: 'Cette bière n’est pas dans ta collection',
   },
+  removal: {
+    open: 'Supprimer un format ou la bière',
+    whatToRemove: 'Que veux-tu supprimer ?',
+    beerAndFormats: (name: string, count: number) => `${name}, ${count} formats`,
+    scannedOn: (date: Date) => `Scanné le ${withFirst(dayFormat.format(date))}`,
+    removeFormat: (format: string) => `Supprimer ${format}`,
+    removeWholeBeer: 'Supprimer toute la bière',
+    removeThis: (name: string) => `Supprimer ${name} ?`,
+    warning: 'Ta note et ton cœur seront effacés. Tu auras 6 secondes pour annuler.',
+    removeBeer: 'Supprimer la bière',
+    keepBeer: 'Garder la bière',
+    beerRemoved: (name: string) => `${name} est supprimée`,
+    formatRemoved: (format: string) => `Format supprimé : ${format}`,
+    levelLost: (level: number) => `Tu repasses au niveau ${level}.`,
+    undo: 'Annuler',
+    beerNotRemoved: (name: string) => `${name} n’est pas supprimée`,
+    formatNotRemoved: (format: string) => `Format non supprimé : ${format}`,
+    notGivenBack: 'L’annulation n’est pas enregistrée',
+  },
   navigation: {
     label: 'Navigation',
     collection: 'Collection',
@@ -540,10 +607,17 @@ export const fr = {
     friends: 'Amis',
     profile: 'Profil',
   },
-  errorPage: {
-    title: 'Un problème est survenu',
-    description: 'Recharge la page pour reprendre.',
+  outage: {
+    title: 'Oups, ça a débordé',
+    offline: 'Vérifie ta connexion, puis réessaie.',
+    serverDown: 'Le serveur ne répond pas. Réessaie dans un instant.',
+    unexpected: 'Un problème est survenu. Réessaie dans un instant.',
+    broken: 'Un problème est survenu. Recharge la page pour reprendre.',
     reload: 'Recharger',
+  },
+  opening: {
+    motto: 'Une bière scannée, une capsule en plus',
+    slow: 'Le serveur se réveille, encore quelques secondes.',
   },
   notFound: {
     title: 'Page introuvable',

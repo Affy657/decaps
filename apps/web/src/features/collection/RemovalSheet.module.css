@@ -1,0 +1,33 @@
+.formats {
+  list-style: none;
+}
+
+.format {
+  --frame-width: var(--row-frame-width);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+}
+
+.format + .format {
+  border-top: var(--aim-line) dashed var(--color-line);
+}
+
+.words {
+  flex: 1;
+  font-size: var(--font-size-sm);
+}
+
+.name {
+  display: block;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.actions {
+  display: grid;
+  flex: 1;
+  gap: var(--space-3);
+}

@@ -26,6 +26,7 @@ export function NewFormat({ answer, onSeeLevel, onScanAgain }: NewFormatProps) {
       stage={
         <StagedBeer
           name={beer.name}
+          photo={beer.photo}
           format={format}
           otherFormat={other?.format}
           cap={<CountCap count={beer.formats.length} noun={texts.newFormat.noun} />}

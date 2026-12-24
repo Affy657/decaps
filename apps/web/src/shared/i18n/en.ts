@@ -1,7 +1,12 @@
 import type { BadgeColor } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
-import type { BeerSize, ContainerKind, FormatKind } from '../domain/format'
+import {
+  CENTILITERS_PER_LITER,
+  type BeerSize,
+  type ContainerKind,
+  type FormatKind,
+} from '../domain/format'
 import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import { pluralsIn } from './plurals'
@@ -136,7 +141,10 @@ export const en: Texts = {
     containerKinds,
     formatKinds,
     alcohol: (percent) => `${decimalFormat.format(percent)}%`,
-    volume: (centiliters) => `${decimalFormat.format(centiliters)} cl`,
+    volume: (centiliters) =>
+      centiliters < CENTILITERS_PER_LITER
+        ? `${decimalFormat.format(centiliters)} cl`
+        : `${decimalFormat.format(centiliters / CENTILITERS_PER_LITER)} L`,
     photo: (kind, name) => `${kind} of ${name}`,
     rank: (position) => `${position}${ordinalSuffixes[ordinalRules.select(position)]}`,
     noun: 'beer',
@@ -431,9 +439,48 @@ export const en: Texts = {
       },
       'reader-failed': {
         title: 'Cannot read codes',
-        description: 'Update your phone, then try again.',
+        description: 'This phone cannot read barcodes. You can type the code by hand.',
       },
     },
+  },
+  identify: {
+    photoTitle: 'New code',
+    photoText: 'Take a photo of the whole beer to add it to the catalog.',
+    takePhoto: 'Take the photo',
+    pickPhoto: 'Take a photo',
+    noCameraTitle: 'Add a photo',
+    noCameraText: 'The camera does not start here. Take the whole beer with the camera app.',
+    checkTitle: 'Check the entry',
+    checkText: 'Write its name and choose its format.',
+    photo: 'Your photo of the beer',
+    retakePhoto: 'Take the photo again',
+    code: (printed) => `Code ${printed}`,
+    name: 'Name of the beer',
+    nameHint: 'The brand, then the name on the label',
+    suggestions: 'Already in the catalog',
+    knownBeer: 'It is already in the catalog. We add this code to it.',
+    format: 'Format',
+    chooseFormat: 'Choose',
+    changeFormat: 'Change',
+    formatText: 'Choose the one in your hand.',
+    formatMissing: 'Choose its format.',
+    add: 'Add to the catalog',
+    neverSeen: 'Never seen before',
+    thanks: 'Thank you, it was not in the catalog. We are checking its entry.',
+  },
+  typeCode: {
+    title: 'Type the code',
+    hint: 'The 8 or 13 digits written under the barcode.',
+    digits: 'Digits of the code',
+    count: (typed, expected) => `${countOf(typed, 'digit', 'digits')} of ${expected}`,
+    wrongLength: 'It takes 8 or 13 digits',
+    wrongCode: 'Check the digits, one of them is wrong',
+    erase: 'Erase the last digit',
+    confirm: 'Confirm the code',
+  },
+  codePhoto: {
+    take: 'Take a photo of the code',
+    unread: 'No readable code on this photo. Get closer, or type it.',
   },
   newBeer: {
     title: 'New beer',
@@ -518,7 +565,6 @@ export const en: Texts = {
     firstBeer: '1st beer',
     loadingTitle: 'Filling up',
     loadingText: 'Your collection is on its way, it can take a few seconds.',
-    offlineHint: 'Your collection will show as soon as the connection is back.',
   },
   beerPage: {
     back: 'Back to the collection',
@@ -532,6 +578,25 @@ export const en: Texts = {
     unsavedLike: 'Your heart is not saved',
     missing: 'This beer is not in your collection',
   },
+  removal: {
+    open: 'Remove a format or the beer',
+    whatToRemove: 'What do you want to remove?',
+    beerAndFormats: (name, count) => `${name}, ${count} formats`,
+    scannedOn: (date) => `Scanned on ${dayFormat.format(date)}`,
+    removeFormat: (format) => `Remove ${format}`,
+    removeWholeBeer: 'Remove the whole beer',
+    removeThis: (name) => `Remove ${name}?`,
+    warning: 'Your rating and your heart will be erased. You will have 6 seconds to undo.',
+    removeBeer: 'Remove the beer',
+    keepBeer: 'Keep the beer',
+    beerRemoved: (name) => `${name} is removed`,
+    formatRemoved: (format) => `Format removed: ${format}`,
+    levelLost: (level) => `You are back to level ${level}.`,
+    undo: 'Undo',
+    beerNotRemoved: (name) => `${name} is not removed`,
+    formatNotRemoved: (format) => `Format not removed: ${format}`,
+    notGivenBack: 'The undo is not saved',
+  },
   navigation: {
     label: 'Navigation',
     collection: 'Collection',
@@ -540,10 +605,17 @@ export const en: Texts = {
     friends: 'Friends',
     profile: 'Profile',
   },
-  errorPage: {
-    title: 'Something went wrong',
-    description: 'Reload the page to continue.',
+  outage: {
+    title: 'Oops, it spilled over',
+    offline: 'Check your connection, then try again.',
+    serverDown: 'The server is not answering. Try again in a moment.',
+    unexpected: 'Something went wrong. Try again in a moment.',
+    broken: 'Something went wrong. Reload the page to carry on.',
     reload: 'Reload',
+  },
+  opening: {
+    motto: 'One more beer scanned, one more cap',
+    slow: 'The server is waking up, just a few more seconds.',
   },
   notFound: {
     title: 'Page not found',

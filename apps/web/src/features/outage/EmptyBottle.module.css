@@ -1,0 +1,51 @@
+.picture {
+  position: relative;
+  height: min(21.25rem, 42dvh);
+  aspect-ratio: 124 / 340;
+}
+
+.bottle {
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(var(--shadow-hard-lg));
+  transform: rotate(7deg);
+}
+
+.outline {
+  fill: var(--color-outline);
+  stroke: var(--color-outline);
+  stroke-width: 20;
+  stroke-linejoin: round;
+}
+
+.glass {
+  fill: var(--color-glass);
+}
+
+.beer {
+  fill: var(--color-format);
+}
+
+.foamBack {
+  fill: var(--color-foam-shade);
+}
+
+.foamFront {
+  fill: var(--color-foam);
+}
+
+.stopper {
+  fill: var(--color-accent);
+}
+
+.cap {
+  position: absolute;
+  bottom: 6%;
+  left: 68%;
+  rotate: -8deg;
+}
+
+.icon {
+  width: var(--cap-icon-size);
+  height: var(--cap-icon-size);
+}

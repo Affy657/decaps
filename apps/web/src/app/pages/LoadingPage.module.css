@@ -1,5 +1,52 @@
 .page {
+  position: relative;
   display: grid;
-  place-items: center;
+  grid-template-rows: 36dvh auto 1fr;
   min-height: 100dvh;
+  overflow: hidden;
+  background: var(--gradient-beer);
+  color: var(--color-on-beer);
+}
+
+.foam {
+  position: relative;
+  background: linear-gradient(var(--color-foam) calc(100% - var(--space-8)), transparent 0);
+}
+
+.edge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--foam-band-height);
+}
+
+.cap {
+  --cap-size: min(13.75rem, 32dvh);
+  --cap-font-size: min(var(--font-size-3xl), 5.2dvh);
+
+  position: relative;
+  padding-top: var(--space-6);
+  margin-inline: auto;
+  rotate: -8deg;
+}
+
+.words {
+  position: relative;
+  display: block;
+  align-self: end;
+  padding: var(--space-4) var(--page-gutter) calc(var(--space-10) + var(--safe-bottom));
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.slow {
+  animation: arrive var(--opening-change) ease-out both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
 }
