@@ -2,14 +2,17 @@
 
 > "Foam and caps", approved by Adrien on 2026-12-23 with the full mockup: "absolutely everything is worth keeping".
 
-- **Mockup**: [online canvas](https://claude.ai/artifact/5ZpGLjLFhgGCCZb4V1RyKc), 96 screens. It is the reference for the screens.
-- **Images**: the contact sheets are being redrawn with invented beers, see [mockups/foam-and-caps](mockups/foam-and-caps).
+- **Reference**: the [navigable mockup](https://claude.ai/artifact/QBsk8vRQ9qbtBGmqYxTxKx), every screen linked and animated, in light and dark. Its foam, its heart and its invented beers replace those of the canvas.
+- **First drawing**: the [online canvas](https://claude.ai/artifact/5ZpGLjLFhgGCCZb4V1RyKc), 96 screens. Its foam, its heart and its beer photos are out of date.
+- **Images**: one contact sheet per page in [mockups/foam-and-caps](mockups/foam-and-caps).
 - **Exact outlines** (crimped edge, foam, icons): `mockups/foam-and-caps/sources`, mainly `lib4.py`, `foam.py` and `s0.py`.
-- **Navigable mockup**: [clickable prototype](https://claude.ai/artifact/QBsk8vRQ9qbtBGmqYxTxKx), every screen linked and animated, in light and dark. It adds seven screens to the canvas, listed under [Screens added after the canvas](#screens-added-after-the-canvas).
+- **Screens drawn since the canvas**: listed under [Screens added after the canvas](#screens-added-after-the-canvas).
 
 ## The idea
 
 The screen is a glass of beer. The foam carries the title, the beer carries the collection, the cap signs the app.
+
+![The rules of the art direction](mockups/foam-and-caps/rules.webp)
 
 ## Colors
 
@@ -65,10 +68,29 @@ The camera picture itself is never tinted.
 
 - **Crimped frame**: the same for every beer. A cut-out photo sits on the color of the beer. A member's photo that is not retouched yet fills the frame. Since 2026-12-23, we cut out all the catalog photos ourselves.
 - **Cap**: round and crimped. It carries a figure, a letter or an icon, never the photo of the beer.
-- **Foam band**: at the top for the title, at the bottom for the detail or a question.
-- **Foam in tight bubbles**: only after a scan or a level gained. Soft shapes are to be avoided, they look like "sauce".
+- **Heart**: a red heart with a white outline, a sticker of its own, never merged with the rating. In the grid, at the bottom left of the photo, 34 px, opposite the rating, tilted a little. In the list, just before the rating, 30 px, straight. A beer without a heart leaves the place empty.
+- **Foam**: one drawing for the whole app, bulging on top and almost flat underneath, without beads or drips. See [The foam](#the-foam).
 - **Buttons**: 5 px white outline and 3 px hard shadow. Brown for the main action, white for the other, red to delete.
 - **Touch target**: 44 px at least.
+
+## The foam
+
+Redrawn on 2026-12-24 after Adrien found the previous one upside down on some screens, and its beads unlike foam. He approved the new one the same day.
+
+| Shape | Where | How it is drawn |
+|---|---|---|
+| Band | At the top, under the title | Flat cream, with a slow wave of about 3 px as its lower edge |
+| Panel | At the bottom, for the detail or a question | Cream with a row of bumps on top, 13 to 31 px in radius |
+| Head | After a scan or a level gained, behind the beer and settling on it | Three rows of bumps, 9 to 41 px in radius, rising in the middle |
+| Bank | On the home screen, in front of the beers | The same three rows, across the full width |
+| Spill | On the error page, running out of a tilted bottle | The same three rows, along a slope |
+| Filling | In a frame, while loading | Small bumps on top of the beer that rises |
+
+- The bumps always point up. The underside never carries any.
+- Two neighboring bumps never have the same radius, otherwise the row looks like a scalloped border.
+- The three rows go from the darkest at the back to the lightest in front: the shading, a mix of both, then the foam.
+- A thin line, the "line under the foam" of the colors, separates the foam from the beer.
+- The random draw has a fixed seed, so a screen always shows the same foam.
 
 ## Motion
 
@@ -106,8 +128,10 @@ The outlines of the mockup are Python functions, in `mockups/foam-and-caps/sourc
 | Titan One and Rubik | header of `lib4.py` | to be hosted with the app |
 | Crimped frame | `crownrect` and `frame` in `lib4.py` | new, one mask reused everywhere |
 | Cap | `crown` and `cap` in `lib4.py` | new, base of the badges and counters |
-| Foam band | `foam` and `foamup` in `lib4.py` | new, one stretched drawing |
-| Foam in bubbles | `foam.py` | new, a single exported drawing |
+| Foam band and panel | `band` and `panel` in `foam.py` | new, one stretched drawing each |
+| Foam head, bank and spill | `head`, `bank` and `spill` in `foam.py` | new, one exported drawing per screen that uses it |
+| Foam that fills a frame | `filling` in `foam.py` | new, one drawing reused by every loading frame |
+| Heart | `heart` in `common.py`, with a thick white outline | new, a sticker next to the rating cap |
 | Buttons, fields, sheet, stars | `cta`, `field`, `sheet` | evolve `Button`, `Field`, `Sheet`, `StarRating` |
 
 ## What was rejected along the way
@@ -119,6 +143,8 @@ Useful so that we do not come back to it.
 - A **tilted or messy** collection: it stays straight and tidy.
 - **Caps instead of photos**: you can no longer recognize the beers.
 - A **soft foam** behind the beer: it looks like "sauce".
+- A **foam made of tight beads**: it does not look like foam.
+- A **heart merged with the rating** in a red cap: it looks odd, two separate stickers read better.
 
 ## Screens added after the canvas
 

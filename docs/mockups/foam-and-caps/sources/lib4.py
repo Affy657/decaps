@@ -1,6 +1,7 @@
 import sys,os,re,json,math
 sys.path.insert(0,'..')
 import common
+from foam import band,panel
 from common import star,stars,starbtns,heart,NAV,fr,css,inline
 common.ICON.update(key='<rect x="3" y="6" width="18" height="12" rx="2.500"></rect><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"></path>',torch='<path d="M8 3h8v4l-2 3v11h-4V10L8 7zM12 13v2"></path>',share='<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7.500h14V12"></path>',next='<path d="M9.500 5l7 7-7 7"></path>')
 icon=common.icon
@@ -48,22 +49,12 @@ def photo(p,w,h,alt='',pos='50% 55%'): return f'<img src="{{IMG:{p}}}" alt="{alt
 def frame(w,h,inner,bg=FO,rad=26,step=13,amp=2.6,bw=5,edge=W,sh=SH):
     """sticker: white crimped outline, image cut out by the same edge"""
     return f'<span style="position:relative;display:block;width:{w}px;height:{h}px;{sh}"><span style="position:absolute;inset:0;background:{edge};clip-path:path(\'{crownrect(w,h,rad,step,amp)}\')"></span><span style="position:absolute;inset:0;background:{bg};display:flex;align-items:center;justify-content:center;clip-path:path(\'{crownrect(w,h,rad,step,amp,bw)}\')">{inner}</span></span>'
-def puffs(y,w,seed,up=False):
-    import random
-    rnd=random.Random(seed);x=-12;o=[]
-    while x<w+20:
-        r=rnd.choice([17,20,23,26,30]);o.append((x+r*.8,y+(rnd.uniform(-5,6))*(1 if not up else 1),r));x+=r*1.32
-    return o
-def foam(h,w=390,seed=3,col=FO,sh=FO2,shade='#E98F00'):
-    """foam head: a flat cream area with balls at the bottom"""
-    P=puffs(h-14,w,seed);c=lambda dy,f,op=1:f'<g fill="{f}" opacity="{op}"><rect x="-10" y="-10" width="{w+20}" height="{h-4+dy}"></rect>'+''.join(f'<circle cx="{x:.0f}" cy="{y+dy:.0f}" r="{r}"></circle>' for x,y,r in P)+'</g>'
-    b=''.join(f'<circle cx="{x+r*.25:.0f}" cy="{y+r*.42:.0f}" r="{r*.2:.1f}" fill="{sh}"></circle>' for x,y,r in P[::2])
-    return f'<svg width="{w}" height="{h+44}" viewBox="0 0 {w} {h+44}" aria-hidden="true" style="position:absolute;left:0;top:0;display:block">{c(6,shade,.5)}{c(0,col)}{b}</svg>'
-def foamup(top,h,w=390,seed=5,col=FO,sh=FO2,shade='#B85E00'):
-    """panel: the same foam, balls at the top"""
-    P=puffs(44,w,seed);c=lambda dy,f,op=1:f'<g fill="{f}" opacity="{op}"><rect x="-10" y="{44+dy}" width="{w+20}" height="{h}"></rect>'+''.join(f'<circle cx="{x:.0f}" cy="{y+dy:.0f}" r="{r}"></circle>' for x,y,r in P)+'</g>'
-    b=''.join(f'<circle cx="{x-r*.3:.0f}" cy="{y-r*.42:.0f}" r="{r*.2:.1f}" fill="{sh}"></circle>' for x,y,r in P[::2])
-    return f'<svg width="{w}" height="{h+44}" viewBox="0 0 {w} {h+44}" aria-hidden="true" style="position:absolute;left:0;top:{top-44}px;display:block">{c(-6,shade,.3)}{c(0,col)}{b}</svg>'
+def foam(h,w=390,seed=3):
+    """foam at the top: carries the title"""
+    return f'<svg width="{w}" height="{h+44}" viewBox="0 0 {w} {h+44}" aria-hidden="true" style="position:absolute;left:0;top:0;display:block">{band(h,w,seed)}</svg>'
+def foamup(top,h,w=390,seed=5):
+    """foam rising from the bottom: carries the detail or a question"""
+    return f'<svg width="{w}" height="{h+44}" viewBox="0 0 {w} {h+44}" aria-hidden="true" style="position:absolute;left:0;top:{top-44}px;display:block">{panel(h,w,seed)}</svg>'
 def bubbles(P,cls=''):
     return '<svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;left:0;top:0;display:block">'+''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#FFF7E3" fill-opacity=".34"></circle><circle cx="{x-r*.3:.1f}" cy="{y-r*.32:.1f}" r="{r*.26:.1f}" fill="#FFFFFF" fill-opacity=".8"></circle>' for x,y,r in P)+'</svg>'
 SHELL='''<!doctype html>
