@@ -34,6 +34,7 @@ export async function addToCollection(
   progress: Progress | null,
 ): Promise<void> {
   const { hasStoppedReading } = await change(queryClient, (collection) => ({
+    ...collection,
     beers: [beer, ...withoutBeer(collection, beer)],
     progress: progress ?? collection.progress,
   }))
@@ -88,4 +89,11 @@ export async function giveBack(
     const back = withFormats({ ...beer, ...kept, formats: beer.formats }, isOwned)
     return { ...collection, beers: [...back, ...withoutBeer(collection, beer)] }
   })
+}
+
+export async function changeFavorites(
+  queryClient: QueryClient,
+  favorites: readonly string[],
+): Promise<void> {
+  await change(queryClient, (collection) => ({ ...collection, favorites }))
 }

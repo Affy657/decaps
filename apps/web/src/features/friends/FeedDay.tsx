@@ -2,13 +2,12 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { BeerTile } from '@/features/beers/BeerTile'
 import type { FriendBeer } from '@/shared/api/client'
-import { Badge } from '@/shared/components/Badge/Badge'
-import { initialOf } from '@/shared/domain/member'
+import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { toRating } from '@/shared/domain/rating'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { memberPath } from '@/shared/paths'
 import styles from './FeedDay.module.css'
 import type { FeedGroup } from './groupFeed'
-import { memberPath } from './memberPath'
 
 const FOLDED_BEERS = 6
 
@@ -35,13 +34,13 @@ type FeedDayProps = {
 
 export function FeedDay({ group, today }: FeedDayProps) {
   const texts = useTexts()
-  const { username, badgeColor, latest, beers } = group
+  const { username, latest, beers } = group
   const [unfolded, setUnfolded] = useState(beers.length <= FOLDED_BEERS)
   const shown = unfolded ? beers : beers.slice(0, FOLDED_BEERS)
   return (
     <article>
       <header className={styles.header}>
-        <Badge color={badgeColor}>{initialOf(username)}</Badge>
+        <MemberBadge member={group} />
         <div className={styles.words}>
           <h2 className={styles.title}>
             <Link className={styles.member} to={memberPath(username)}>

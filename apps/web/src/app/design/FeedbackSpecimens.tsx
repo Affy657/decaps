@@ -1,6 +1,8 @@
 import { ChevronLeft, Funnel } from 'lucide-react'
 import { useState } from 'react'
+import { photoOf } from '@/features/beers/beerPhotos'
 import { Badge } from '@/shared/components/Badge/Badge'
+import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Button } from '@/shared/components/Button/Button'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
@@ -16,6 +18,7 @@ import styles from './FeedbackSpecimens.module.css'
 import { Row, Specimen } from './Specimen'
 
 const BADGE_COLORS = ['black', 'blonde', 'amber', 'red', 'brown', 'green'] as const
+const SAMPLE_PHOTO = photoOf({ name: 'Postiche', format: 'can50' }) ?? null
 const SAMPLE_RATIOS = [0, 0.55, 1]
 
 function PageHeaderSpecimen() {
@@ -111,6 +114,20 @@ export function FeedbackSpecimens() {
             </Badge>
           ))}
           <Badge color="amber" />
+        </Row>
+      </Specimen>
+      <Specimen name="MemberBadge">
+        <Row>
+          <MemberBadge
+            member={{ username: texts.design.sampleMember, badgeColor: 'green', photo: null }}
+          />
+          <MemberBadge
+            member={{
+              username: texts.design.sampleMember,
+              badgeColor: 'green',
+              photo: SAMPLE_PHOTO,
+            }}
+          />
         </Row>
       </Specimen>
       <Specimen name="ProgressBar">

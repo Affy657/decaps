@@ -11,21 +11,25 @@ type ControlProps = {
 
 type FieldProps = {
   readonly label: string
+  readonly aside?: string
   readonly hint?: string | undefined
   readonly error?: string | undefined
   readonly children: (control: ControlProps) => ReactNode
 }
 
-export function Field({ label, hint, error, children }: FieldProps) {
+export function Field({ label, aside, hint, error, children }: FieldProps) {
   const id = useId()
   const descriptionId = `${id}-description`
   const description = error ?? hint
 
   return (
     <div className={styles.field}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
+      <div className={styles.heading}>
+        <label htmlFor={id} className={styles.label}>
+          {label}
+        </label>
+        {aside !== undefined && <span className={styles.aside}>{aside}</span>}
+      </div>
       {children({
         id,
         className: styles.control,

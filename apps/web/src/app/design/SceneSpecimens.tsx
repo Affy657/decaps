@@ -3,6 +3,7 @@ import { FoamBank } from '@/shared/components/Foam/FoamBank'
 import { FoamBand } from '@/shared/components/Foam/FoamBand'
 import { FoamCollar } from '@/shared/components/Foam/FoamCollar'
 import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
+import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { Rays } from '@/shared/components/Rays/Rays'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
@@ -49,6 +50,11 @@ export function SceneSpecimens() {
         <div className={styles.edge}>
           <FoamEdge />
           <div className={styles.panel} />
+        </div>
+      </Specimen>
+      <Specimen name="FoamPanel">
+        <div className={styles.edge}>
+          <FoamPanel>{texts.design.longText}</FoamPanel>
         </div>
       </Specimen>
       <Specimen name="AimFrame">

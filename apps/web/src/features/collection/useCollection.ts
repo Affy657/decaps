@@ -8,8 +8,8 @@ import { COLLECTION_KEY } from './collectionCache'
 const COLLECTION_STALE_TIME_MS = 300_000
 
 async function readCollection(): Promise<Collection> {
-  const { beers, progress } = dataOf(await apiClient.GET('/me/collection'))
-  return { beers: beers.map(toCollectedBeer), progress }
+  const { beers, favorites, progress } = dataOf(await apiClient.GET('/me/collection'))
+  return { beers: beers.map(toCollectedBeer), favorites, progress }
 }
 
 export function useCollection() {

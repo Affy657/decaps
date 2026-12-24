@@ -103,6 +103,20 @@ const memberRoutes: RouteObject[] = [
     }),
   },
   {
+    path: PATHS.editProfile,
+    ...named(({ profile }) => profile.edit),
+    lazy: async () => ({
+      Component: (await import('@/features/profile/EditProfilePage')).EditProfilePage,
+    }),
+  },
+  {
+    path: PATHS.favorites,
+    ...named(({ profile }) => profile.favorites),
+    lazy: async () => ({
+      Component: (await import('@/features/profile/FavoritesPage')).FavoritesPage,
+    }),
+  },
+  {
     path: PATHS.findFriend,
     ...named(({ friends }) => friends.find),
     lazy: async () => ({

@@ -28,7 +28,7 @@ const reading = (state: Partial<ReturnType<typeof useCollection>>) =>
     .mocked(useCollection)
     .mockReturnValue({ collection: undefined, problem: null, retry, ...state })
 const collect = (beers: readonly CollectedBeer[]) =>
-  reading({ collection: { beers, progress: collectionOf().progress } })
+  reading({ collection: { ...collectionOf(), beers } })
 const retry = vi.fn()
 
 const refuse = () => {
@@ -200,7 +200,7 @@ describe('CollectionPage', () => {
 
   it('keeps the beers it already has when the network goes away', () => {
     reading({
-      collection: { beers: [BLONDE], progress: collectionOf().progress },
+      collection: { ...collectionOf(), beers: [BLONDE] },
       problem: 'offline',
     })
     open()

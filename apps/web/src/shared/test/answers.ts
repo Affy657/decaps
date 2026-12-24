@@ -27,12 +27,17 @@ export function heldAnswer() {
   return { promise, release }
 }
 
+async function bodyOf(request: Request): Promise<unknown> {
+  const text = await request.text()
+  if (text === '') return null
+  return request.headers.get('Content-Type') === 'application/json' ? JSON.parse(text) : text
+}
+
 export function stubApi(answers: Readonly<Record<string, Answer>>) {
   const requests: { readonly route: string; readonly body: unknown }[] = []
   const answer = async (request: Request) => {
     const route = `${request.method} ${new URL(request.url).pathname.replace('/api', '')}`
-    const text = await request.text()
-    requests.push({ route, body: text === '' ? null : JSON.parse(text) })
+    requests.push({ route, body: await bodyOf(request) })
     const reply = answers[route]
     if (reply === undefined) throw new TypeError(`No answer for ${route}`)
     return reply()

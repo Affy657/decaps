@@ -1,5 +1,5 @@
 import { useParams } from 'react-router'
-import { FoamPanel } from '@/features/friends/FoamPanel'
+import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import type { AdditionToCheck } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { AdditionPhoto } from './AdditionPhoto'

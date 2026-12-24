@@ -1,24 +1,57 @@
-import { Settings2 } from 'lucide-react'
+import { Pencil, Settings2 } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useProfile } from '@/features/account/useProfile'
-import { Badge } from '@/shared/components/Badge/Badge'
+import { useCollection } from '@/features/collection/useCollection'
+import { OutageScreen } from '@/features/outage/OutageScreen'
+import type { Profile } from '@/shared/api/client'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
-import { initialOf } from '@/shared/domain/member'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
+import { EmptyProfile } from './EmptyProfile'
+import { LoadingProfile } from './LoadingProfile'
+import { MyStatistics } from './MyStatistics'
 import styles from './ProfilePage.module.css'
 
-export function ProfilePage() {
+type ProfileScreenProps = {
+  readonly profile: Profile
+  readonly loading: boolean
+  readonly children: ReactNode
+}
+
+function Introduction({ profile }: { readonly profile: Profile }) {
+  const texts = useTexts()
+  return (
+    <>
+      {profile.description !== '' && <p>{profile.description}</p>}
+      <p>{texts.profile.memberSince(new Date(profile.memberSince))}</p>
+    </>
+  )
+}
+
+function ProfileScreen({ profile, loading, children }: ProfileScreenProps) {
   const texts = useTexts()
   const navigate = useNavigate()
-  const { data: profile } = useProfile()
-  if (!profile) return null
-
   return (
     <main className={styles.page}>
-      <PageHeader title={profile.username}>
+      <div className={styles.bubbles}>
+        <Bubbles moving />
+      </div>
+      <PageHeader
+        title={profile.username}
+        action={
+          <IconButton
+            icon={Pencil}
+            ariaLabel={texts.profile.edit}
+            onClick={() => void navigate(PATHS.editProfile)}
+          />
+        }
+        subtitle={
+          loading ? <output>{texts.profile.loading}</output> : <Introduction profile={profile} />
+        }
+      >
         <IconButton
           icon={Settings2}
           ariaLabel={texts.settings.title}
@@ -26,11 +59,34 @@ export function ProfilePage() {
           onClick={() => void navigate(PATHS.settings)}
         />
       </PageHeader>
-      <div className={styles.badge}>
-        <Bubbles />
-        <Badge color={profile.badgeColor}>{initialOf(profile.username)}</Badge>
-        <p className={styles.since}>{texts.profile.memberSince(new Date(profile.memberSince))}</p>
-      </div>
+      <div className={styles.content}>{children}</div>
     </main>
+  )
+}
+
+export function ProfilePage() {
+  const { data: profile } = useProfile()
+  const { collection, problem, retry } = useCollection()
+  if (!profile) return null
+
+  const content = () => {
+    if (collection !== undefined) {
+      return collection.beers.length === 0 ? (
+        <EmptyProfile profile={profile} />
+      ) : (
+        <MyStatistics collection={collection} />
+      )
+    }
+    return problem === null ? (
+      <LoadingProfile />
+    ) : (
+      <OutageScreen problem={problem} onRetry={retry} />
+    )
+  }
+
+  return (
+    <ProfileScreen profile={profile} loading={collection === undefined && problem === null}>
+      {content()}
+    </ProfileScreen>
   )
 }

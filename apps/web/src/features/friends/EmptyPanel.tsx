@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import styles from './EmptyPanel.module.css'
-import { FoamPanel } from './FoamPanel'
+import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 
 type EmptyPanelProps = {
   readonly picture: ReactNode
