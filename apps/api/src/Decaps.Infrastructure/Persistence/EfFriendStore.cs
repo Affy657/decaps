@@ -1,6 +1,7 @@
 using Decaps.Application.Friends;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -117,7 +118,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             .Where(candidate => candidate.Id == member
                 || context.Follows.Any(follow => follow.FollowerId == member && follow.FollowedId == candidate.Id))
             .OrderBy(candidate => EF.Property<string>(candidate, MemberConfiguration.UsernameKey))
-            .Select(candidate => new { candidate.Id, candidate.Username, candidate.BadgeColor })
+            .Select(candidate => new { candidate.Id, candidate.Username, candidate.BadgeColor, Photo = candidate.Photo == null ? (PhotoName?)null : candidate.Photo.Name })
             .ToListAsync(cancellationToken);
         var ownerIds = owners.ConvertAll(owner => owner.Id);
         var colors = await Collected
@@ -135,6 +136,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
         return owners.ConvertAll(owner => new Pile(
             owner.Username,
             owner.BadgeColor,
+            owner.Photo,
             owner.Id == member,
             ColorCount.InOrder(colorsOf[owner.Id])));
     }
@@ -159,6 +161,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             .Select(added => new FriendBeer(
                 added.friend.Username,
                 added.friend.BadgeColor,
+                added.friend.Photo == null ? null : added.friend.Photo.Name,
                 added.beer,
                 added.collected.Formats
                     .Where(format => format.RemovedAt == null)
@@ -179,6 +182,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
         members.Select(member => new MemberSummary(
             member.Username,
             member.BadgeColor,
+            member.Photo == null ? null : member.Photo.Name,
             Collected.Count(collected => collected.MemberId == member.Id),
             context.Follows.Any(follow => follow.FollowerId == reader && follow.FollowedId == member.Id)));
 }

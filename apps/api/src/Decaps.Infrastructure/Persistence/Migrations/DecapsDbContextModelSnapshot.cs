@@ -358,6 +358,27 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("members", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Members.ProfilePhoto", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid?>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.HasKey("Name")
+                        .HasName("pk_profile_photos");
+
+                    b.HasIndex("MemberId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_profile_photos_member_id");
+
+                    b.ToTable("profile_photos", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.Session", b =>
                 {
                     b.Property<string>("TokenHash")
@@ -617,6 +638,15 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_follows_members_follower_id");
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Members.ProfilePhoto", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithOne("Photo")
+                        .HasForeignKey("Decaps.Domain.Members.ProfilePhoto", "MemberId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_profile_photos_members_member_id");
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.Session", b =>
                 {
                     b.HasOne("Decaps.Domain.Members.Member", null)
@@ -653,6 +683,11 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_code_claims_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.Member", b =>
+                {
+                    b.Navigation("Photo");
                 });
 #pragma warning restore 612, 618
         }

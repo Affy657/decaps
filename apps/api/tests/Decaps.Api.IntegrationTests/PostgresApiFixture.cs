@@ -122,6 +122,15 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return await context.SaveChangesAsync(TestContext.Current.CancellationToken);
     });
 
+    public async Task<Guid> AddProfilePhotoAsync()
+    {
+        var photo = Photos.Add(SamplePhotos.Jpeg(480, 480));
+        var member = JoinMember(TimeProvider.System.GetUtcNow());
+        member.Show(photo);
+        await SaveAsync(member);
+        return Guid.ParseExact(photo.Value, "N");
+    }
+
     public async Task<BeerId> AddBeerAsync()
     {
         var beer = new Beer

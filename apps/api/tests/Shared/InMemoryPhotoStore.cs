@@ -21,6 +21,7 @@ internal sealed class InMemoryPhotoStore : IPhotoStore
 
     public Task SaveAsync(PhotoName name, Photo photo, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         _photos[name] = photo;
         return Task.CompletedTask;
     }

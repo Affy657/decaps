@@ -38,7 +38,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     public async Task Finds_a_member_by_the_beginning_of_the_username_without_accents_nor_case()
     {
         (await ReadMembersAsync(_adrien, $"/members?username=ELUC{_suffix[..4]}"))
-            .Should().ContainEquivalentOf(new MemberSummaryResponse(Lucas, BadgeColor.Amber, BeerCount: 1, Followed: false));
+            .Should().ContainEquivalentOf(new MemberSummaryResponse(Lucas, BadgeColor.Amber, Photo: null, BeerCount: 1, Followed: false));
     }
 
     [Theory]
@@ -67,11 +67,11 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         await FollowAsync(Lucas.ToUpperInvariant());
 
         (await ReadMembersAsync(_adrien, "/me/following")).Should().ContainSingle()
-            .Which.Should().Be(new MemberSummaryResponse(Lucas, BadgeColor.Amber, BeerCount: 1, Followed: true));
+            .Which.Should().Be(new MemberSummaryResponse(Lucas, BadgeColor.Amber, Photo: null, BeerCount: 1, Followed: true));
         (await ReadMembersAsync(_adrien, "/me/followers")).Should().BeEmpty();
         (await ReadMembersAsync(_lucas, "/me/following")).Should().BeEmpty();
         (await ReadMembersAsync(_lucas, "/me/followers")).Should().ContainSingle()
-            .Which.Should().Be(new MemberSummaryResponse(Adrien, BadgeColor.Amber, BeerCount: 0, Followed: false));
+            .Which.Should().Be(new MemberSummaryResponse(Adrien, BadgeColor.Amber, Photo: null, BeerCount: 0, Followed: false));
 
         await SendAsync(HttpMethod.Delete, Lucas, HttpStatusCode.NoContent);
         await SendAsync(HttpMethod.Delete, Lucas, HttpStatusCode.NoContent);
@@ -153,8 +153,8 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
 
         (await ReadAsync<PileResponse[]>(_adrien, "/me/leaderboard")).Should().BeEquivalentTo(
             [
-                new PileResponse(Lucas, BadgeColor.Amber, IsYou: false, 1, [new ColorCountResponse(BeerColor.Blonde, 1)]),
-                new PileResponse(Adrien, BadgeColor.Amber, IsYou: true, 0, []),
+                new PileResponse(Lucas, BadgeColor.Amber, Photo: null, IsYou: false, 1, [new ColorCountResponse(BeerColor.Blonde, 1)]),
+                new PileResponse(Adrien, BadgeColor.Amber, Photo: null, IsYou: true, 0, []),
             ],
             options => options.WithStrictOrdering());
     }

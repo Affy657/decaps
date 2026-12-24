@@ -6,6 +6,7 @@ namespace Decaps.Api.Members;
 public sealed record ProfileResponse(
     string Username,
     BadgeColor BadgeColor,
+    string? Photo,
     string Description,
     MemberLanguage Language,
     DateTimeOffset MemberSince,
@@ -16,6 +17,7 @@ public sealed record ProfileResponse(
         new(
             member.Username.Value,
             member.BadgeColor,
+            ProfilePhotoEndpoints.AddressOf(member.Photo?.Name),
             member.Description.Value,
             member.Language,
             member.AdultConfirmedAt,
