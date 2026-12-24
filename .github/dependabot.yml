@@ -68,9 +68,6 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-    ignore:
-      - dependency-name: 'postgres'
-        update-types: ['version-update:semver-major']
     groups:
       containers:
         patterns: ['*']

@@ -6,7 +6,7 @@
 
 - **The study is finished.** The product, the mockup, the architecture and 19 decisions are approved.
 - **Stage 0 is finished**: repository tidied up, updates merged, version `0.1.0`.
-- **Next is stage 1**, the [technical foundation](DEVELOPMENT-PLAN.md#stage-1-the-technical-foundation). The code rules, the CI, the quick hook and the move of the repository to English are done.
+- **Next is stage 1**, the [technical foundation](DEVELOPMENT-PLAN.md#stage-1-the-technical-foundation). The code rules, the CI, the quick hook, the move of the repository to English and the start in one command are done.
 
 **To read, in this order**: [AGENTS.md](../AGENTS.md), [DEVELOPMENT-PLAN.md](DEVELOPMENT-PLAN.md), [the decisions](adr/README.md), then [ARCHITECTURE.md](ARCHITECTURE.md). [PLAN.md](PLAN.md) and [ART-DIRECTION.md](ART-DIRECTION.md) are useful as soon as you touch the product or a screen.
 
@@ -21,7 +21,6 @@ The order is a suggestion. Each line ships on its own.
 | Fields to remove | `LabelColor` and `CapColor`, which were used by the drawn beers. |
 | Vocabulary | `shared/domain/player.ts` becomes `member`. "Potes" remains in a text of the `/design` page. The keys and the color codes of `catalogue/` are still in French, like the seeder and the tools that read them. |
 | Test data | `catalogue/` holds 8 invented beers, read by default by `Decaps.Seed`. `tools/CatalogImport` and `tools/catalog-clean`, which were used for Open Food Facts, remain to be removed. |
-| Startup | Reuse the Aspire AppHost of Movie Picker, in a simpler form. Try `--isolated` with two copies of the repository. |
 
 ## What is waiting for Adrien
 
@@ -51,7 +50,7 @@ The `data/` folder, ignored by Git. An online conversation cannot see it.
 |---|---|
 | `data/essai-photos-2026-12-23` | The trial of the 21 cut-out photos, whose result Adrien approved, and its scripts |
 | `data/essai-lecteur-2026-12-24` | The scripts that compared the barcode readers |
-| `data/catalogue` | The 604 beers taken from Open Food Facts, to try locally with `dotnet run --project apps/api/src/Decaps.Seed -- data/catalogue` |
+| `data/catalogue` | The 604 beers taken from Open Food Facts, to try locally with `dotnet run --project apps/api/src/Decaps.Seed -- data/catalogue` while `pnpm dev` runs |
 | `data/sauvegarde-historique` | The full copy of the history from before the cleanup of 2026-12-24. **Never to be pushed** |
 | `data/off-bieres.jsonl`, `data/reserve.jsonl` | The raw Open Food Facts data, for the tests |
 

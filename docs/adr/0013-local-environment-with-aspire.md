@@ -9,7 +9,9 @@ Starting the project takes three steps: the database, the API, the front end. Wi
 
 ## Decision
 
-An Aspire project describes the database, the API, the front end and a fake mailbox. `pnpm dev` starts everything, with a dashboard of logs and requests. **No secret is needed**: the sign-in codes arrive in the fake mailbox, and the photos in a local folder.
+An Aspire project, `apps/api/src/Decaps.AppHost`, describes the database, the catalog load, the API and the front end. `pnpm dev` starts everything, with a dashboard of logs and requests. **No secret is needed.** The fake mailbox for the sign-in codes and the local photo folder join it with the features that use them.
+
+The API does not know Aspire: it sends its traces and logs to the collector named by the standard variable `OTEL_EXPORTER_OTLP_ENDPOINT`, and collects nothing without it.
 
 ## Alternatives ruled out
 
@@ -20,5 +22,7 @@ An Aspire project describes the database, the API, the front end and a fake mail
 ## Consequences
 
 - Same choice as Movie Picker, so nothing new to learn.
-- Aspire can start several copies with `--isolated`, each in its own folder. To be tried with our sessions.
-- The tests keep their own disposable database.
+- `pnpm dev --isolated` starts several copies, each in its own folder, with free ports and its own database. Tried with two copies on 2026-12-24.
+- The Aspire command line is a tool of `apps/api/dotnet-tools.json`, run with `dnx`. Its version follows the one of the packages.
+- A test starts the whole environment and reads a beer through the app, in the CI too. It has its own disposable database, like the others.
+- Vite refuses a second server in the same folder. The orchestrated one skips this check: a quick restart and the launch test would trip on it, and the fixed port already refuses a duplicate.

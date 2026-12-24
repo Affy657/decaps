@@ -385,6 +385,7 @@ Two texts leave the server, in the member's language: the email with the code an
 | `Email__ResendApiKey` | sending the codes | yes | Secret Manager |
 | `Email__From` | the sender | no | Terraform |
 | `Photos__Bucket` | the photo storage | no | Terraform |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | the collector of traces and logs, optional, set by Aspire on the workstation | no | absent |
 | `App__PublicUrl` | the address of the app | no | Terraform |
 | `Sentry__Dsn`, `VITE_SENTRY_DSN` | error tracking | no | Terraform |
 
