@@ -1,0 +1,74 @@
+[
+  {
+    "id": "la-factice-blonde",
+    "name": "La Factice Blonde",
+    "brand": "La Factice",
+    "variant": "Blonde",
+    "style": "lager",
+    "color": "blonde",
+    "alcoholByVolume": 5.0
+  },
+  {
+    "id": "la-factice-blanche",
+    "name": "La Factice Blanche",
+    "brand": "La Factice",
+    "variant": "Blanche",
+    "style": null,
+    "color": "white",
+    "alcoholByVolume": 4.8
+  },
+  {
+    "id": "la-factice-ambree",
+    "name": "La Factice Ambrée",
+    "brand": "La Factice",
+    "variant": "Ambrée",
+    "style": null,
+    "color": "amber",
+    "alcoholByVolume": 6.0
+  },
+  {
+    "id": "houblon-fictif-ipa",
+    "name": "Houblon Fictif IPA",
+    "brand": "Houblon Fictif",
+    "variant": "IPA",
+    "style": "ipa",
+    "color": "blonde",
+    "alcoholByVolume": 6.2
+  },
+  {
+    "id": "houblon-fictif-rouge",
+    "name": "Houblon Fictif Rouge",
+    "brand": "Houblon Fictif",
+    "variant": "Rouge",
+    "style": "fruit",
+    "color": "red",
+    "alcoholByVolume": 4.5
+  },
+  {
+    "id": "brasserie-imaginaire-brune",
+    "name": "Brasserie Imaginaire Brune",
+    "brand": "Brasserie Imaginaire",
+    "variant": "Brune",
+    "style": null,
+    "color": "brown",
+    "alcoholByVolume": 8.5
+  },
+  {
+    "id": "brasserie-imaginaire-stout",
+    "name": "Brasserie Imaginaire Stout",
+    "brand": "Brasserie Imaginaire",
+    "variant": "Stout",
+    "style": "stout",
+    "color": "black",
+    "alcoholByVolume": null
+  },
+  {
+    "id": "brasserie-imaginaire-triple",
+    "name": "Brasserie Imaginaire Triple",
+    "brand": "Brasserie Imaginaire",
+    "variant": "Triple",
+    "style": "tripel",
+    "color": "blonde",
+    "alcoholByVolume": 9.0
+  }
+]

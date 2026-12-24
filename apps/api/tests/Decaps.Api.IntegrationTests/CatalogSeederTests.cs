@@ -55,20 +55,48 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
             "an invented beer must never answer to the code of a real product");
     }
 
-    [Theory]
-    [InlineData("Lager", BeerStyle.Lager)]
-    [InlineData("Garde", BeerStyle.Farmhouse)]
-    [InlineData("Lambic", BeerStyle.Sour)]
-    [InlineData("Aromatisée", BeerStyle.Fruit)]
-    [InlineData("Brune", null)]
-    [InlineData("Sans alcool", null)]
-    public async Task Turns_the_style_of_the_catalog_into_a_code(string style, BeerStyle? expected)
+    [Fact]
+    public async Task Reads_the_style_the_format_and_the_volume_as_codes()
     {
-        await WriteCatalog([BeerLine(Blonde, "La Factice Blonde", style: style)], [CodeLine(BlondeCode, Blonde)]);
+        await WriteCatalog(
+            [BeerLine(Blonde, "La Factice Blonde", style: "paleAle")],
+            [CodeLine(BlondeCode, Blonde, "stubbyBottle33", 35.5m)]);
 
         await SyncAsync();
 
-        (await BeerStyleAsync()).Should().Be(expected);
+        var scanned = await ScannedBeerAsync(BlondeCode);
+        scanned!.Beer.Style.Should().Be(BeerStyle.PaleAle);
+        scanned.Format.Should().Be(BeerFormat.StubbyBottle33);
+        scanned.VolumeCentiliters.Should().Be(35.5m);
+    }
+
+    [Fact]
+    public async Task Loads_a_pack_without_its_beer()
+    {
+        await WriteCatalog([], [new { gtin = BlondeCode, pack = true }]);
+
+        await SyncAsync();
+
+        (await CodesAsync()).Should().Equal(BlondeCode);
+        (await ScannedBeerAsync(BlondeCode)).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Refuses_a_pack_with_a_format()
+    {
+        await WriteCatalog([], [new { gtin = BlondeCode, pack = true, format = "can33" }]);
+        var sync = () => SyncAsync();
+
+        await sync.Should().ThrowAsync<InvalidDataException>().WithMessage($"A pack has no format: {BlondeCode}");
+    }
+
+    [Fact]
+    public async Task Refuses_a_code_that_is_neither_a_beer_nor_a_pack()
+    {
+        await WriteCatalog([], [new { gtin = BlondeCode, format = "can33" }]);
+        var sync = () => SyncAsync();
+
+        await sync.Should().ThrowAsync<InvalidDataException>().WithMessage($"Code without a beer: {BlondeCode}");
     }
 
     [Fact]
@@ -149,7 +177,7 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
 
         (await BeerNamesAsync()).Should().Equal("Houblon Fictif IPA", "La Factice Blonde");
         (await CodesAsync()).Should().Equal(OrdinaryCode, OtherOrdinaryCode);
-        (await BeerNameOfAsync(OrdinaryCode)).Should().Be("La Factice Blonde");
+        (await ScannedBeerAsync(OrdinaryCode))!.Beer.Name.Should().Be("La Factice Blonde");
     }
 
     [Fact]
@@ -181,15 +209,18 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
     }
 
     [Theory]
-    [InlineData("purple", "longneck", "Lager", "Unknown beer color: purple")]
-    [InlineData("blonde", "barrel", "Lager", "Unknown container: barrel")]
-    [InlineData("blonde", "longneck", "Unheard of", "Unknown beer style: Unheard of")]
-    public async Task Names_the_value_it_does_not_know(string color, string container, string style, string message)
+    [InlineData("purple", "lager", "can33", "*$[0].color*")]
+    [InlineData("blonde", "Lambic", "can33", "*$[0].style*")]
+    [InlineData("blonde", "lager", "barrel", "*$[0].format*")]
+    [InlineData("blonde", "lager", "1", "*$[0].format*")]
+    public async Task Points_at_the_value_it_does_not_know(string color, string style, string format, string message)
     {
-        await WriteCatalog([BeerLine(Blonde, "La Factice Blonde", color, container, style)], []);
+        await WriteCatalog(
+            [BeerLine(Blonde, "La Factice Blonde", color, style)],
+            [CodeLine(BlondeCode, Blonde, format)]);
         var sync = () => SyncAsync();
 
-        await sync.Should().ThrowAsync<InvalidDataException>().WithMessage(message);
+        await sync.Should().ThrowAsync<JsonException>().WithMessage(message);
         (await BeerNamesAsync()).Should().BeEmpty();
     }
 
@@ -199,40 +230,36 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         await WriteCatalog(null, []);
         var sync = () => SyncAsync();
 
-        await sync.Should().ThrowAsync<InvalidDataException>().WithMessage("Empty catalog file: *bieres.json");
+        await sync.Should().ThrowAsync<InvalidDataException>().WithMessage("Empty catalog file: *beers.json");
     }
 
-    private static object BeerLine(
-        string id,
-        string name,
-        string color = "blonde",
-        string container = "longneck",
-        string style = "Lager") => new
-        {
-            id,
-            nom = name,
-            marque = "Brand",
-            variante = "Variant",
-            style,
-            couleur = color,
-            degre = 5.5m,
-            contenant = container,
-            etiquette = "#f4e7c8",
-            capsule = "#5a1520",
-        };
-
-    private static object CodeLine(string gtin, string beerId) => new
+    private static object BeerLine(string id, string name, string color = "blonde", string? style = "lager") => new
     {
-        gtin,
-        biere = beerId,
-        contenanceCl = 33m,
-        contenant = "longneck",
+        id,
+        name,
+        brand = "Brand",
+        variant = "Variant",
+        style,
+        color,
+        alcoholByVolume = 5.5m,
     };
+
+    private static object CodeLine(
+        string gtin,
+        string beer,
+        string format = "bottle33",
+        decimal volumeCentiliters = 33m) => new
+        {
+            gtin,
+            beer,
+            format,
+            volumeCentiliters,
+        };
 
     private async Task WriteCatalog(object[]? beers, object[] codes)
     {
         await File.WriteAllTextAsync(
-            Path.Combine(_folder.FullName, "bieres.json"),
+            Path.Combine(_folder.FullName, "beers.json"),
             JsonSerializer.Serialize(beers),
             TestContext.Current.CancellationToken);
         await File.WriteAllTextAsync(
@@ -271,13 +298,6 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
             .ToListAsync(TestContext.Current.CancellationToken);
     }
 
-    private async Task<BeerStyle?> BeerStyleAsync()
-    {
-        using var scope = database.CreateScope();
-        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
-        return await context.Beers.Select(beer => beer.Style).SingleAsync(TestContext.Current.CancellationToken);
-    }
-
     private async Task<List<BeerColor>> BeerColorsAsync()
     {
         using var scope = database.CreateScope();
@@ -311,12 +331,11 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         return await context.Beers.Select(beer => beer.Id).ToListAsync(TestContext.Current.CancellationToken);
     }
 
-    private async Task<string> BeerNameOfAsync(string code)
+    private async Task<ScannedBeer?> ScannedBeerAsync(string code)
     {
         Gtin.TryCreate(code, out var gtin);
         using var scope = database.CreateScope();
         var catalog = scope.ServiceProvider.GetRequiredService<IBeerCatalog>();
-        var scanned = await catalog.FindByCodeAsync(gtin, TestContext.Current.CancellationToken);
-        return scanned!.Beer.Name;
+        return await catalog.FindByCodeAsync(gtin, TestContext.Current.CancellationToken);
     }
 }

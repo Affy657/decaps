@@ -13,7 +13,7 @@ import { ScanPicture } from './ScanPicture'
 import { useBarcodeScanner, type ScannerError, type ScannerStatus } from './useBarcodeScanner'
 import { Viewfinder } from './Viewfinder'
 
-const HERO_PHOTO = photoOf({ name: 'La Factice Blonde', container: 'can50' })
+const HERO_PHOTO = photoOf({ name: 'La Factice Blonde', format: 'can50' })
 
 function HeroFrame({ muted = false }: { readonly muted?: boolean }) {
   return <CrimpedFrame muted={muted} {...(HERO_PHOTO !== undefined && { photo: HERO_PHOTO })} />

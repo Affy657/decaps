@@ -16,10 +16,8 @@ const blonde: ScannedBeer = {
   style: 'lager',
   color: 'blonde',
   alcoholByVolume: 5.5,
-  container: 'can50',
+  format: 'can50',
   volumeCentiliters: 50,
-  labelColor: '#e0a526',
-  capColor: '#7a1f1f',
 }
 
 function renderNewBeer(beer: ScannedBeer, language?: Language, onScanAgain = vi.fn()) {
@@ -57,6 +55,13 @@ describe('NewBeer', () => {
     expect(screen.getByText('Blonde')).toBeInTheDocument()
     expect(screen.queryByText(/cl$/)).not.toBeInTheDocument()
     expect(screen.getByText('Canette')).toBeInTheDocument()
+  })
+
+  it('names the beer even when the format of its code is unknown', () => {
+    renderNewBeer({ ...blonde, format: null, volumeCentiliters: null })
+    expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
+    expect(screen.queryByText('Canette')).not.toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /Factice/ })).not.toBeInTheDocument()
   })
 
   it('shows the photo of the scanned format', () => {

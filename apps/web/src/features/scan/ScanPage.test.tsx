@@ -192,10 +192,8 @@ describe('ScanPage', () => {
       style: 'abbey',
       color: 'blonde',
       alcoholByVolume: 6.6,
-      container: 'bottle33',
+      format: 'bottle33',
       volumeCentiliters: 33,
-      labelColor: '#f4e7c8',
-      capColor: '#5a1520',
     })
     renderPage()
     expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()

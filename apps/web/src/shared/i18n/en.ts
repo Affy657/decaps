@@ -1,5 +1,6 @@
 import type { ApiErrorCode } from '../api/errors'
-import type { BeerColor, BeerStyle, Container } from '../domain/beer'
+import type { BeerColor, BeerStyle } from '../domain/beer'
+import type { FormatKind } from '../domain/format'
 import type { Texts } from './texts'
 
 const decimalFormat = new Intl.NumberFormat('en-US')
@@ -36,12 +37,14 @@ const beerStyles: Record<BeerStyle, string> = {
   radler: 'radler',
 }
 
-const containerKinds: Record<Container, string> = {
-  can33: 'Can',
-  can50: 'Can',
-  bottle25: 'Bottle',
-  bottle33: 'Bottle',
-  bottle75: 'Bottle',
+const formatKinds: Record<FormatKind, string> = {
+  slimCan: 'Slim can',
+  can: 'Can',
+  bottle: 'Bottle',
+  stubbyBottle: 'Stubby bottle',
+  magnum: 'Magnum',
+  jeroboam: 'Jeroboam',
+  keg: 'Keg',
 }
 
 const errors: Record<ApiErrorCode, string> = {
@@ -60,7 +63,7 @@ export const en: Texts = {
   beer: {
     colors: beerColors,
     styles: beerStyles,
-    containerKinds,
+    formatKinds,
     alcohol: (percent) => `${decimalFormat.format(percent)}%`,
     volume: (centiliters) => `${decimalFormat.format(centiliters)} cl`,
     photo: (kind, name) => `${kind} of ${name}`,
