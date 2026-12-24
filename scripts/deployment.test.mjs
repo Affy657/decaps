@@ -54,6 +54,8 @@ class FakeGoogle {
     }
     if (method === 'GET') return pathname === JOB ? this.job() : this.service()
     if (pathname === JOB) {
+      assert.equal(searchParams.get('updateMask'), null, 'Cloud Run replaces a whole job.')
+      assert.deepEqual(body.labels, this.job().labels)
       this.migrated = versionOf(body.template.template.containers[0].image)
       return this.operation('job')
     }
@@ -71,7 +73,8 @@ class FakeGoogle {
   }
 
   job() {
-    return { template: { template: { maxRetries: 0, containers: [{ image: `${IMAGE}:0.2.0` }] } } }
+    const containers = [{ image: `${IMAGE}:0.2.0` }]
+    return { labels: { app: 'decaps' }, template: { template: { maxRetries: 0, containers } } }
   }
 
   hosting(method, { pathname, searchParams }, body) {
