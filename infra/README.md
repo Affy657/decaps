@@ -29,6 +29,8 @@ Run the `Deploy` workflow with the number of a release, such as `0.2.0`. It refu
 2. Once it is on `master`, run the `Infrastructure` workflow with `plan` and read what it is about to do.
 3. Run it again with `apply`.
 
+**A new secret needs its value first**, because Cloud Run refuses a secret without one. Before step 3, create its place with `pnpm run terraform apply -target=module.secrets`, then type its value as in [step 3 of the setup](#3-create-the-locations-of-the-secrets-then-their-values).
+
 Every Monday the workflow compares Terraform with what is online, and turns red if someone changed something by hand.
 
 ## Who can do what
@@ -40,7 +42,7 @@ GitHub connects without a key. An account belongs to one workflow file, on `mast
 | `github-infrastructure` | `infrastructure.yml` | manages the resources described here, and the budget of this project only |
 | `github-deploy` | `deploy.yml` | pushes an image, updates the API and its migration job, publishes the web app |
 | `github-backup` | `backup.yml` | reads one secret, adds a file to the backups, cannot read or erase one |
-| `decaps-api` | none, the API runs under it | reads the secret of the database |
+| `decaps-api` | none, the API runs under it | reads the secrets of the API |
 
 ## Set it up, once
 
@@ -97,6 +99,9 @@ The values are typed in the [Secret Manager console](https://console.cloud.googl
 | Secret | Value |
 |---|---|
 | `ConnectionStrings__Decaps` | `Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull`, with the direct address of Neon, without `-pooler` |
+| `Auth__EmailHashKey` | 64 random characters, for example from `openssl rand -hex 32`. **Never change it**: every member would lose their account |
+| `Beta__InvitationCode` | at least 16 random letters and digits. The invitation is `https://SITE_NAME.web.app/?invitation=CODE`, and a new code switches off the old link |
+| `Email__ResendApiKey` | a key of Resend that can only send emails, on the account where the domain of `Email:From` in `appsettings.json` is verified |
 | `backup-database-uri` | `postgresql://...?sslmode=verify-full&sslrootcert=system`, with a role that only reads |
 
 ### 4. Create the rest

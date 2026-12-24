@@ -76,6 +76,15 @@ const errors: Record<ApiErrorCode, string> = {
   unexpected: 'Un problème est survenu de notre côté. Réessaie plus tard.',
   invalidGtin: 'Ce code-barres n’est pas valide.',
   unknownGtin: 'Cette bière n’est pas encore au catalogue',
+  invalidEmail: 'Vérifie ton adresse email.',
+  tooManyCodes: 'Attends un peu avant de demander un autre code.',
+  emailNotSent: 'L’email n’est pas parti. Réessaie dans un instant.',
+  wrongCode: 'Ce n’est pas le bon code',
+  expiredCode: 'Ce code n’est plus valable. Demandes-en un nouveau.',
+  adultsOnly: 'Décaps’ est réservé aux 18 ans et plus.',
+  invalidUsername: 'De 2 à 20 lettres ou chiffres, sans espace',
+  usernameTaken: 'Ce pseudo est déjà pris',
+  signUpExpired: 'Reconnecte-toi pour créer ton profil.',
 }
 
 export const fr = {

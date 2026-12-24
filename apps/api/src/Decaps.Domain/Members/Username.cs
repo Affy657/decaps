@@ -1,3 +1,5 @@
+using System.Collections.Frozen;
+
 namespace Decaps.Domain.Members;
 
 public readonly record struct Username
@@ -8,9 +10,19 @@ public readonly record struct Username
     private const string Punctuation = "-_.";
     private const char LastLatinLetter = '\u024F';
 
+    private static readonly FrozenSet<string> AddressesOfTheApp =
+        FrozenSet.Create(StringComparer.OrdinalIgnoreCase, "api", "app", "assets", "design", "legal", "privacy");
+
+    private static readonly FrozenSet<string> FileExtensions = FrozenSet.Create(
+        StringComparer.OrdinalIgnoreCase,
+        ".css", ".html", ".ico", ".jpg", ".js", ".json", ".map", ".png", ".svg", ".txt", ".webmanifest", ".webp", ".xml");
+
     private Username(string value) => Value = value;
 
     public string Value { get; }
+
+    public bool IsAddressOfTheApp =>
+        AddressesOfTheApp.Contains(Value) || FileExtensions.Contains(Path.GetExtension(Value));
 
     public static bool TryCreate(string? candidate, out Username username)
     {

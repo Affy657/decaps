@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using Decaps.Application.Members;
-using Decaps.Domain.Members;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
@@ -15,16 +14,15 @@ public sealed class SessionAuthenticationHandler(
     UrlEncoder encoder) : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
     public const string SchemeName = "Session";
-    public const string CookieName = "__session";
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        if (IsOpenToVisitors() || !Request.Cookies.TryGetValue(CookieName, out var token))
+        if (IsOpenToVisitors() || Request.ReadSessionToken() is not { } token)
         {
             return AuthenticateResult.NoResult();
         }
 
-        var member = await findSignedInMember.ExecuteAsync(new SessionToken(token), Context.RequestAborted);
+        var member = await findSignedInMember.ExecuteAsync(token, Context.RequestAborted);
         if (member is null)
         {
             return AuthenticateResult.Fail("The session is unknown or expired.");

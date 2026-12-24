@@ -86,6 +86,15 @@ const errors: Record<ApiErrorCode, string> = {
   unexpected: 'Something went wrong on our side. Try again later.',
   invalidGtin: 'This barcode is not valid.',
   unknownGtin: 'This beer is not in the catalog yet',
+  invalidEmail: 'Check your email address.',
+  tooManyCodes: 'Wait a little before asking for another code.',
+  emailNotSent: 'The email did not leave. Try again in a moment.',
+  wrongCode: 'This is not the right code',
+  expiredCode: 'This code no longer works. Ask for a new one.',
+  adultsOnly: 'Décaps’ is for people aged 18 and over.',
+  invalidUsername: '2 to 20 letters or digits, without spaces',
+  usernameTaken: 'This username is already taken',
+  signUpExpired: 'Sign in again to create your profile.',
 }
 
 export const en: Texts = {
