@@ -26,6 +26,16 @@ public sealed class EfMemberStore(DecapsDbContext context) : IMemberStore
         await leaving.ExecuteDeleteAsync(cancellationToken);
     }
 
+    public async Task<Member?> TryEditAsync(
+        MemberId member,
+        ProfileChanges changes,
+        CancellationToken cancellationToken)
+    {
+        var edited = await context.Members.SingleAsync(candidate => candidate.Id == member, cancellationToken);
+        changes.ApplyTo(edited);
+        return await context.TrySaveChangesAsync(cancellationToken) ? edited : null;
+    }
+
     public async Task<JoinOutcome> TryJoinAsync(
         Member member,
         Session session,

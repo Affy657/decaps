@@ -39,6 +39,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<AddUnknownBeer>();
 builder.Services.AddScoped<CloseSession>();
 builder.Services.AddScoped<CreateProfile>();
+builder.Services.AddScoped<EditProfile>();
 builder.Services.AddScoped<EraseExpired>();
 builder.Services.AddScoped<FindBeerByCode>();
 builder.Services.AddScoped<FindSignedInMember>();

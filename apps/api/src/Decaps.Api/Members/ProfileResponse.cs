@@ -6,6 +6,7 @@ namespace Decaps.Api.Members;
 public sealed record ProfileResponse(
     string Username,
     BadgeColor BadgeColor,
+    string Description,
     MemberLanguage Language,
     DateTimeOffset MemberSince,
     bool AdditionsBlocked,
@@ -15,6 +16,7 @@ public sealed record ProfileResponse(
         new(
             member.Username.Value,
             member.BadgeColor,
+            member.Description.Value,
             member.Language,
             member.AdultConfirmedAt,
             member.AdditionsBlockedAt is not null,

@@ -34,6 +34,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     {
         ["POST /codes"] = SampleForms.Addition(Guid.CreateVersion7(), "02000000000930", name: "Canular Cerise"),
         ["POST /me"] = new { username = "Newcomer", badgeColor = "green", language = "french", adultConfirmed = true },
+        ["PATCH /me"] = new { description = "Ambers first." },
         ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
         ["PUT /admin/beers/{beer}"] = new
         {

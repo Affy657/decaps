@@ -35,6 +35,7 @@ export function profileWith(facts: Partial<MemberProfile> = {}): MemberProfile {
   return {
     username: 'Lucas',
     badgeColor: 'green',
+    description: '',
     memberSince: '2026-10-12T12:00:00Z',
     followed: false,
     beerCount: 3,

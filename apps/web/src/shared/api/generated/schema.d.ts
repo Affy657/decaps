@@ -129,7 +129,7 @@ export interface paths {
         delete: operations["DeleteAccount"];
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["EditProfile"];
         trace?: never;
     };
     "/me/collection/{beer}/rating": {
@@ -752,7 +752,7 @@ export interface components {
             beerCount: number;
         };
         /** @enum {unknown} */
-        ErrorCode: "unexpected" | "invalidGtin" | "unknownGtin" | "invalidEmail" | "tooManyCodes" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "additionsBlocked" | "beerToCheck";
+        ErrorCode: "unexpected" | "invalidGtin" | "unknownGtin" | "invalidEmail" | "tooManyCodes" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription";
         FriendBeerResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
@@ -801,6 +801,7 @@ export interface components {
         MemberProfileResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            description: string;
             /** Format: date-time */
             memberSince: string;
             followed: boolean;
@@ -867,9 +868,18 @@ export interface components {
             beerCount: number;
             colors: components["schemas"]["ColorCountResponse"][];
         };
+        ProfileChangesBody: {
+            username?: null | string;
+            /** @enum {unknown} */
+            badgeColor?: "black" | "blonde" | "amber" | "red" | "brown" | "green";
+            /** @enum {unknown} */
+            language?: "french" | "english";
+            description?: null | string;
+        };
         ProfileResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            description: string;
             language: components["schemas"]["MemberLanguage"];
             /** Format: date-time */
             memberSince: string;
@@ -1346,6 +1356,57 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    EditProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileChangesBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
