@@ -1,3 +1,4 @@
+using Decaps.Api.Members;
 using Decaps.Application.Friends;
 using Decaps.Domain.Members;
 
@@ -6,8 +7,11 @@ namespace Decaps.Api.Friends;
 public sealed record MemberProfileResponse(
     string Username,
     BadgeColor BadgeColor,
+    string? Photo,
+    string Description,
     DateTimeOffset MemberSince,
     bool Followed,
+    IReadOnlyList<FavoriteBeerResponse> Favorites,
     int BeerCount,
     IReadOnlyList<ColorCountResponse> Colors,
     int FormatCount,
@@ -17,8 +21,11 @@ public sealed record MemberProfileResponse(
     public static MemberProfileResponse From(MemberProfile profile) => new(
         profile.Member.Username.Value,
         profile.Member.BadgeColor,
+        ProfilePhotoEndpoints.AddressOf(profile.Member.Photo?.Name),
+        profile.Member.Description.Value,
         profile.Member.AdultConfirmedAt,
         profile.IsFollowed,
+        [.. profile.Favorites.Select(FavoriteBeerResponse.From)],
         profile.Statistics.Beers.Count,
         [.. profile.Statistics.Colors.Select(ColorCountResponse.From)],
         profile.Statistics.FormatCount,

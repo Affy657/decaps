@@ -101,7 +101,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | `follows` | who follows whom | You cannot follow yourself. |
 | `collection_beers` | member, beer, rating, heart, position in favorites, date | One row per member and per beer. |
 | `collection_formats` | member, beer, format, scanned code, scan number, date, deletion date | One row per member, beer and format. |
-| `photos` | profile picture, owner | The photo of a beer is on its entry, and a member's photo of a beer is on its addition, never published as is. |
+| `profile_photos` | profile picture, owner | One per member. Without an owner any more, because it was replaced or the member left, it is hidden at once and erased the following night. The photo of a beer is on its entry, and a member's photo of a beer is on its addition, never published as is. |
 | `reports` | reported profile, subject, reported content, reporting member, status | The name of the reporter is never shown. |
 
 **Choices to remember**
@@ -147,7 +147,7 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 | My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `POST /me/collection/{beer}/restore`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/formats/{format}/restore` |
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}` |
-| Friends | `GET /members?username=`, `GET /members/{username}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `POST /members/{username}/reports` |
+| Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `POST /members/{username}/reports` |
 | Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `GET /admin/beers`, `PUT`, `DELETE /admin/beers/{beer}`, `POST /admin/beers/merge`, `PUT /admin/codes/{gtin}`, `POST /admin/reports/{id}/decision` |
 
 **Rules**
@@ -227,8 +227,8 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 
 - The photo is shrunk and redrawn on the phone, so its GPS position disappears.
 - It is sent as WebP if the browser can write it, otherwise as JPEG, which still seems to be the case for Safari.
-- The API checks the type, the dimensions (1,600 pixels at most) and the weight (2 MB at most), then stores the file under a name that cannot be guessed.
-- The bucket is private. The API serves a photo itself, only to the member who took it.
+- The API checks the type, the dimensions (1,600 pixels at most, 640 for a profile picture) and the weight (2 MB at most), then stores the file under a name that cannot be guessed. It also takes what the camera wrote out of a profile picture, since the other members see it.
+- The bucket is private. The API serves a photo itself: a beer to the member who took it, a profile picture to every member.
 - On the workstation and in the tests, an emulator of Cloud Storage takes its place.
 
 **Cost**: less than 100 MB for the whole published catalog, so almost nothing per month.

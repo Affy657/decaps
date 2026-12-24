@@ -8,6 +8,7 @@ public sealed record OwnedBeer(
     DateTimeOffset AddedAt,
     Rating? Rating,
     bool IsLiked,
+    int? FavoritePosition,
     bool HasOwnPhoto,
     IReadOnlyList<OwnedFormat> Formats)
 {
@@ -20,6 +21,7 @@ public sealed record OwnedBeer(
         collected.AddedAt,
         collected.Rating,
         collected.IsLiked,
+        collected.FavoritePosition,
         hasOwnPhoto,
         [.. collected.Formats
             .OrderBy(format => format.AddedAt)

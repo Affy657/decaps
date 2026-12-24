@@ -129,6 +129,38 @@ export interface paths {
         delete: operations["DeleteAccount"];
         options?: never;
         head?: never;
+        patch: operations["EditProfile"];
+        trace?: never;
+    };
+    "/me/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ReplaceProfilePhoto"];
+        post?: never;
+        delete: operations["RemoveProfilePhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile-photos/{profilePhoto}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadProfilePhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -159,6 +191,22 @@ export interface paths {
         put: operations["LikeBeer"];
         post?: never;
         delete: operations["RemoveLike"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/favorites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ReplaceFavorites"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -744,6 +792,7 @@ export interface components {
         };
         CollectionResponse: {
             beers: components["schemas"]["OwnedBeerResponse"][];
+            favorites: string[];
             progress: components["schemas"]["ProgressResponse"];
         };
         ColorCountResponse: {
@@ -752,10 +801,22 @@ export interface components {
             beerCount: number;
         };
         /** @enum {unknown} */
-        ErrorCode: "unexpected" | "invalidGtin" | "unknownGtin" | "invalidEmail" | "tooManyCodes" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "additionsBlocked" | "beerToCheck";
+        ErrorCode: "unexpected" | "invalidGtin" | "unknownGtin" | "invalidEmail" | "tooManyCodes" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites";
+        FavoriteBeerResponse: {
+            /** Format: uuid */
+            beerId: string;
+            beerName: string;
+            beerColor: null | components["schemas"]["BeerColor"];
+            format: components["schemas"]["BeerFormat"];
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+        };
+        FavoritesBody: {
+            beers: string[];
+        };
         FriendBeerResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            memberPhoto: null | string;
             /** Format: uuid */
             beerId: string;
             beerName: string;
@@ -801,9 +862,12 @@ export interface components {
         MemberProfileResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            photo: null | string;
+            description: string;
             /** Format: date-time */
             memberSince: string;
             followed: boolean;
+            favorites: components["schemas"]["FavoriteBeerResponse"][];
             /** Format: int32 */
             beerCount: number;
             colors: components["schemas"]["ColorCountResponse"][];
@@ -817,6 +881,7 @@ export interface components {
         MemberSummaryResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            photo: null | string;
             /** Format: int32 */
             beerCount: number;
             followed: boolean;
@@ -862,14 +927,28 @@ export interface components {
         PileResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            photo: null | string;
             isYou: boolean;
             /** Format: int32 */
             beerCount: number;
             colors: components["schemas"]["ColorCountResponse"][];
         };
+        ProfileChangesBody: {
+            username?: null | string;
+            /** @enum {unknown} */
+            badgeColor?: "black" | "blonde" | "amber" | "red" | "brown" | "green";
+            /** @enum {unknown} */
+            language?: "french" | "english";
+            description?: null | string;
+        };
+        ProfilePhotoForm: {
+            photo: components["schemas"]["IFormFile"];
+        };
         ProfileResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            photo: null | string;
+            description: string;
             language: components["schemas"]["MemberLanguage"];
             /** Format: date-time */
             memberSince: string;
@@ -1355,6 +1434,164 @@ export interface operations {
             };
         };
     };
+    EditProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileChangesBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReplaceProfilePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ProfilePhotoForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    RemoveProfilePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadProfilePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profilePhoto: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     RateBeer: {
         parameters: {
             query?: never;
@@ -1510,6 +1747,55 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReplaceFavorites: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FavoritesBody"];
+            };
+        };
         responses: {
             /** @description No Content */
             204: {
