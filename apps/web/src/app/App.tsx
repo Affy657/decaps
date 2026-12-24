@@ -6,10 +6,14 @@ import { routes } from './routes'
 const queryClient = createQueryClient()
 const router = createBrowserRouter(routes)
 
-export function App() {
+type AppProps = {
+  readonly onError: (error: unknown) => void
+}
+
+export function App({ onError }: AppProps) {
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <RouterProvider router={router} onError={(error) => onError(error)} />
     </QueryClientProvider>
   )
 }

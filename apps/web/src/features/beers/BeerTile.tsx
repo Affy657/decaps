@@ -8,7 +8,7 @@ import { RatingCap } from './RatingCap'
 
 type BeerTileProps = {
   readonly name: string
-  readonly color: BeerColor
+  readonly color: BeerColor | null
   readonly format: BeerFormat
   readonly rating: Rating | null
   readonly children?: ReactNode

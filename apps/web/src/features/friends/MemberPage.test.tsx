@@ -36,6 +36,13 @@ describe('MemberPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('counts the beers whose color is not known yet', async () => {
+    answerWith(profileWith({ colors: [{ color: null, beerCount: 3 }] }))
+    openFriends('/app/members/Lucas')
+    const colors = within(await screen.findByRole('list', { name: '3 bières' }))
+    expect(colors.getAllByRole('listitem').at(-1)).toHaveTextContent('3À préciser')
+  })
+
   it('follows the member', async () => {
     answerWith(profileWith())
     openFriends('/app/members/Lucas')

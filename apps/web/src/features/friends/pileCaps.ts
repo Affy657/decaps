@@ -2,12 +2,12 @@ import type { Pile } from '@/shared/api/client'
 import type { BeerColor } from '@/shared/domain/beer'
 
 const TALLEST_PILE = 20
-const FROM_TOP_TO_BOTTOM = ['blonde', 'amber', 'white', 'red', 'brown', 'black'] as const
+const FROM_TOP_TO_BOTTOM = ['blonde', 'amber', 'white', 'red', 'brown', 'black', null] as const
 
 export function pileCaps(
   colors: readonly Pile['colors'][number][],
   tallestBeerCount: number,
-): BeerColor[] {
+): (BeerColor | null)[] {
   const beers = FROM_TOP_TO_BOTTOM.flatMap((color) =>
     colors
       .filter((counted) => counted.color === color)

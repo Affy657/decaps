@@ -6,6 +6,7 @@ using Decaps.Api.Errors;
 using Decaps.Api.Friends;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
+using Decaps.Tests;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -209,6 +210,25 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
                 Rating = 4m,
             });
         (await ReadAsync<FriendBeerResponse[]>(_lucas, "/me/feed")).Should().BeEmpty("the feed leaves out your own beers");
+    }
+
+    [Fact]
+    public async Task Shows_a_beer_that_a_friend_has_just_added_before_its_color_is_known()
+    {
+        using var form = SampleForms.ContentOf(
+            SampleForms.Addition(Guid.CreateVersion7(), SampleCodes.Next().Value, name: "Canular Cerise"));
+        using var added = await _lucas.PostAsync(
+            new Uri("/codes", UriKind.Relative),
+            form,
+            TestContext.Current.CancellationToken);
+        added.EnsureSuccessStatusCode();
+        await FollowAsync(Lucas);
+
+        (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed"))[0]
+            .Should().BeEquivalentTo(new { BeerName = "Canular Cerise", BeerColor = (BeerColor?)null });
+        ColorCountResponse[] colors = [new(BeerColor.Blonde, 1), new(null, 1)];
+        (await ReadAsync<PileResponse[]>(_adrien, "/me/leaderboard"))[0].Colors.Should().Equal(colors);
+        (await ReadAsync<MemberProfileResponse>(_adrien, $"/members/{Lucas}")).Colors.Should().Equal(colors);
     }
 
     [Fact]

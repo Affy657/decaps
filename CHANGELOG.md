@@ -6,14 +6,19 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
-- The home screen, and the private beta: joining takes an invitation link.
-- Signing in with an email address and a six-digit code, without a password.
-- Your profile: a username, a badge color, and a check that you are 18 or over.
-- The profile tab and the settings, where you sign out.
 - **Your friends**: find them by username, follow and unfollow them, and see who follows you.
 - **The leaderboard**: a pile of caps for you and each friend, in the colors of the beers. It counts different beers, never how many you drink.
 - **A member's page**: their beers by color, their average rating, their formats and their level.
 - **Activity**: the latest beers of your friends, day by day, with their ratings.
+
+## [0.3.0] - 2026-12-24
+
+### Added
+
+- The home screen, and the private beta: joining takes an invitation link.
+- Signing in with an email address and a six-digit code, without a password.
+- Your profile: a username, a badge color, and a check that you are 18 or over.
+- The profile tab and the settings, where you sign out.
 
 ### Fixed
 

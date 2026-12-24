@@ -14,6 +14,10 @@ public enum ErrorCode
     InvalidUsername,
     UsernameTaken,
     SignUpExpired,
+    InvalidPhoto,
+    InvalidBeerName,
+    UnknownBeer,
+    TooManyAdditions,
     UnknownMember,
     CannotFollowYourself,
 }

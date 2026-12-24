@@ -10,7 +10,7 @@ const CAP_HEIGHT = 20.4
 const SLIPS = [-2, 0, 1, 0, 0, 0, 0, 1, 1, 0, 2, 0, 1, 1, -2, 0, 0, 0, -2, 0]
 
 type PileOfCapsProps = {
-  readonly caps: readonly BeerColor[]
+  readonly caps: readonly (BeerColor | null)[]
   readonly ghost?: boolean
 }
 
@@ -18,7 +18,7 @@ export function PileOfCaps({ caps, ghost = false }: PileOfCapsProps) {
   const height = caps.length === 0 ? 0 : (caps.length - 1) * CAP_STEP + CAP_HEIGHT
   const fromTheBottom = caps.toReversed().map((color, position) => ({
     position,
-    style: { '--side-color': `var(--beer-${color})` },
+    style: { '--side-color': `var(--beer-${color ?? 'uncolored'})` },
     place: `translate(${SLIPS[position % SLIPS.length]} ${height - CAP_HEIGHT - position * CAP_STEP})`,
   }))
   return (

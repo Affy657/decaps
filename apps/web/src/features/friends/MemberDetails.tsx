@@ -18,6 +18,7 @@ type MemberDetailsProps = {
 function BeerColors({ member: { beerCount, colors } }: MemberDetailsProps) {
   const texts = useTexts()
   const title = texts.collection.beers(beerCount)
+  const uncolored = colors.find(({ color }) => color === null)
   return (
     <section>
       <h2 className={styles.sectionTitle}>{title}</h2>
@@ -28,6 +29,12 @@ function BeerColors({ member: { beerCount, colors } }: MemberDetailsProps) {
             <span className={styles.color}>{texts.collection.colorGroups[color]}</span>
           </li>
         ))}
+        {uncolored !== undefined && (
+          <li className={styles.uncolored}>
+            <Cap>{uncolored.beerCount}</Cap>
+            <span className={styles.color}>{texts.profile.uncolored}</span>
+          </li>
+        )}
       </ul>
     </section>
   )

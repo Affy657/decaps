@@ -8,14 +8,15 @@ public sealed record OwnedFormatResponse(BeerFormat Format, decimal? VolumeCenti
 public sealed record OwnedBeerResponse(
     Guid Id,
     string Name,
-    string Brand,
-    string Variant,
+    string? Brand,
+    string? Variant,
     BeerStyle? Style,
-    BeerColor Color,
+    BeerColor? Color,
     decimal? AlcoholByVolume,
     DateTimeOffset AddedAt,
     decimal? Rating,
     bool Liked,
+    string? Photo,
     IReadOnlyList<OwnedFormatResponse> Formats)
 {
     public static OwnedBeerResponse From(OwnedBeer owned) => new(
@@ -29,6 +30,7 @@ public sealed record OwnedBeerResponse(
         owned.AddedAt,
         owned.Rating?.Stars,
         owned.IsLiked,
+        owned.HasOwnPhoto ? $"{ApiAddress.Base}/me/collection/{owned.Beer.Id.Value}/photo" : null,
         [.. owned.Formats.Select(format =>
             new OwnedFormatResponse(format.Format, format.VolumeCentiliters, format.AddedAt))]);
 }

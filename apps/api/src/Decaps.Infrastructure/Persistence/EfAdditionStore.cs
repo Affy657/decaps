@@ -1,0 +1,63 @@
+using Decaps.Application.Additions;
+using Decaps.Domain.Additions;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
+using Microsoft.EntityFrameworkCore;
+
+namespace Decaps.Infrastructure.Persistence;
+
+public sealed class EfAdditionStore(DecapsDbContext context) : IAdditionStore
+{
+    public Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
+        context.Additions.CountAsync(
+            addition => addition.MemberId == member && addition.AddedAt > since,
+            cancellationToken);
+
+    public Task<AdditionOutcome> AddUnlessTooManyAsync(
+        Addition addition,
+        BeerCode code,
+        Beer? newBeer,
+        AdditionLimit limit,
+        CancellationToken cancellationToken) =>
+        context.Database.CreateExecutionStrategy().ExecuteAsync(
+            async cancelled =>
+            {
+                context.ChangeTracker.Clear();
+                await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
+                await context.Database.ExecuteSqlAsync(
+                    $"SELECT 1 FROM members WHERE id = {limit.Member.Value} FOR NO KEY UPDATE",
+                    cancelled);
+                if (await context.Additions.AnyAsync(saved => saved.Id == addition.Id, cancelled))
+                {
+                    return AdditionOutcome.Added;
+                }
+
+                if (await CountSinceAsync(limit.Member, limit.Since, cancelled) >= limit.Count)
+                {
+                    return AdditionOutcome.TooMany;
+                }
+
+                if (newBeer is not null)
+                {
+                    context.Add(newBeer);
+                }
+
+                context.AddRange(code, addition);
+                if (!await context.TrySaveChangesAsync(cancelled))
+                {
+                    return AdditionOutcome.CodeTaken;
+                }
+
+                await transaction.CommitAsync(cancelled);
+                return AdditionOutcome.Added;
+            },
+            cancellationToken);
+
+    public Task<PhotoName?> FindPhotoAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
+        context.PhotosOf(member)
+            .Where(addition => addition.BeerId == beer)
+            .OrderByDescending(addition => addition.AddedAt)
+            .Select(addition => (PhotoName?)addition.Photo)
+            .FirstOrDefaultAsync(cancellationToken);
+}

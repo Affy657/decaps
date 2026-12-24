@@ -12,6 +12,14 @@ describe('pileCaps', () => {
     expect(pileCaps(colors, 5)).toEqual(['blonde', 'blonde', 'amber', 'white', 'black'])
   })
 
+  it('puts the beers without a color at the bottom', () => {
+    const colors = [
+      { color: null, beerCount: 1 },
+      { color: 'black', beerCount: 1 },
+    ] as const
+    expect(pileCaps(colors, 2)).toEqual(['black', null])
+  })
+
   it('has no cap without a beer', () => {
     expect(pileCaps([{ color: 'blonde', beerCount: 0 }], 12)).toEqual([])
   })

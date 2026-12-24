@@ -88,6 +88,10 @@ const errors: Record<ApiErrorCode, string> = {
   invalidUsername: 'De 2 à 20 lettres ou chiffres, sans espace',
   usernameTaken: 'Ce pseudo est déjà pris',
   signUpExpired: 'Reconnecte-toi pour créer ton profil.',
+  invalidPhoto: 'Cette photo ne passe pas. Reprends-la.',
+  invalidBeerName: 'Écris le nom de la bière, de 2 à 80 caractères.',
+  unknownBeer: 'Cette bière n’est plus au catalogue. Écris son nom.',
+  tooManyAdditions: 'Tu as ajouté 30 bières en un jour. Réessaie dans quelques heures.',
   unknownMember: 'Ce membre n’existe pas, ou plus.',
   cannotFollowYourself: 'Tu ne peux pas te suivre toi-même.',
 }
@@ -172,6 +176,7 @@ export const fr = {
     memberSince: (date: Date) => `Membre depuis ${monthFormat.format(date)}`,
     averageRating: 'Note moyenne',
     noRating: 'Pas encore de note',
+    uncolored: 'À préciser',
     formatsHint: 'canettes, bouteilles et fûts',
     levelHint: 'avec ses bières et ses formats',
     missing: 'Ce membre n’existe pas',

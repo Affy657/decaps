@@ -7,6 +7,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../Shared/*.cs" LinkBase="Shared" />
+  </ItemGroup>
+  <ItemGroup>
     <None Include="../../../../catalogue/*.json" LinkBase="catalogue" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../../docs/access-matrix.md" Link="access-matrix.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../../package.json" Link="package.json" CopyToOutputDirectory="PreserveNewest" />
@@ -19,6 +22,7 @@
     <PackageReference Include="AwesomeAssertions" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Testcontainers" />
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="xunit.v3" />

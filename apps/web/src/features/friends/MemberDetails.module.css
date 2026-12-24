@@ -83,6 +83,11 @@
   --color-on-cap: var(--color-on-dark-badge);
 }
 
+.uncolored {
+  --cap-color: var(--beer-uncolored);
+  --color-on-cap: var(--color-text);
+}
+
 .statistics {
   display: flex;
   align-items: start;
