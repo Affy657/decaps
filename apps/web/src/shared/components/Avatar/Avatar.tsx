@@ -3,9 +3,9 @@ import { initialOf } from '../../domain/player'
 import styles from './Avatar.module.css'
 
 type AvatarProps = {
-  name: string
-  color: string
-  size?: 'sm' | 'md' | 'lg'
+  readonly name: string
+  readonly color: string
+  readonly size?: 'sm' | 'md' | 'lg'
 }
 
 export function Avatar({ name, color, size = 'md' }: AvatarProps) {

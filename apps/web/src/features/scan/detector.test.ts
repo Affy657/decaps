@@ -5,10 +5,8 @@ import { createDetector, pickEngine } from './detector'
 vi.mock('zxing-wasm/reader')
 
 class FakeBarcodeDetector {
-  static supportedFormats = ['ean_13']
-
   static getSupportedFormats() {
-    return Promise.resolve(FakeBarcodeDetector.supportedFormats)
+    return Promise.resolve(['ean_13'])
   }
 
   detect() {
@@ -18,8 +16,8 @@ class FakeBarcodeDetector {
 
 describe('pickEngine', () => {
   afterEach(() => {
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
-    FakeBarcodeDetector.supportedFormats = ['ean_13']
   })
 
   it('prefers the native detector', async () => {
@@ -32,7 +30,7 @@ describe('pickEngine', () => {
   })
 
   it('falls back on zxing when the native detector cannot read EAN-13', async () => {
-    FakeBarcodeDetector.supportedFormats = ['qr_code']
+    vi.spyOn(FakeBarcodeDetector, 'getSupportedFormats').mockResolvedValue(['qr_code'])
     vi.stubGlobal('BarcodeDetector', FakeBarcodeDetector)
     await expect(pickEngine()).resolves.toBe('zxing')
   })

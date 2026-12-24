@@ -164,7 +164,7 @@ describe('useBarcodeScanner', () => {
 
   it('explains that the camera needs https', async () => {
     detectInOrder()
-    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: undefined })
+    Reflect.deleteProperty(navigator, 'mediaDevices')
     const { result } = renderScanner()
     await act(() => result.current.start())
     expect(result.current.error).toBe('insecure-context')

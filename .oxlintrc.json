@@ -1,5 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./.oxlintrc.sonar.json"],
   "plugins": ["react", "typescript", "oxc", "unicorn", "import", "jsx-a11y", "vitest"],
   "categories": {
     "correctness": "error",
@@ -48,7 +49,7 @@
       }
     },
     {
-      "files": ["*.config.ts", "**/*.config.ts"],
+      "files": ["*.config.{ts,mjs}", "**/*.config.ts"],
       "rules": {
         "import/no-default-export": "off"
       }

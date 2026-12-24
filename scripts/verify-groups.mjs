@@ -6,6 +6,7 @@ const RULES = [
   ['architecture', 'pnpm run check:architecture'],
   ['formatting', 'pnpm run format:check'],
   ['lint', 'pnpm run lint'],
+  ['sonar rules', 'pnpm run check:sonar'],
   ['types', 'pnpm run typecheck'],
   ['dead code', 'pnpm run check:dead-code'],
   ['duplication', 'pnpm run check:duplication'],
