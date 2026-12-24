@@ -1,0 +1,62 @@
+import { Check } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { EmptyPanel } from '@/features/friends/EmptyPanel'
+import { Loaded } from '@/features/friends/Loaded'
+import { LoadingMembers } from '@/features/friends/MemberList'
+import { Screen } from '@/features/friends/Screen'
+import type { Reviews } from '@/shared/api/client'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
+import { Cap } from '@/shared/components/Cap/Cap'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
+import { useGoBack } from '@/shared/useGoBack'
+import styles from './AdminPages.module.css'
+import { useReviews } from './useAdmin'
+
+function AlreadyHandled() {
+  const { admin } = useTexts()
+  return (
+    <EmptyPanel
+      picture={
+        <Cap>
+          <Check className={styles.largeIcon} aria-hidden="true" />
+        </Cap>
+      }
+      title={admin.handledTitle}
+      text={admin.handledText}
+    >
+      <ButtonLink to={PATHS.reviews}>{admin.seeReviews}</ButtonLink>
+    </EmptyPanel>
+  )
+}
+
+export type ReviewedProps<Review> = {
+  readonly review: Review
+  readonly readAt: number
+  readonly onHandled: () => void
+}
+
+type ReviewScreenProps<Review> = {
+  readonly titleOf: (review: Review | undefined) => string
+  readonly find: (reviews: Reviews) => Review | undefined
+  readonly children: (facts: ReviewedProps<Review>) => ReactNode
+}
+
+export function ReviewScreen<Review>({ titleOf, find, children }: ReviewScreenProps<Review>) {
+  const goBack = useGoBack(PATHS.reviews)
+  const reviews = useReviews()
+  const review = reviews.data && find(reviews.data)
+  return (
+    <Screen title={titleOf(review)} onBack={goBack}>
+      <Loaded query={reviews} loading={<LoadingMembers />}>
+        {() =>
+          review === undefined ? (
+            <AlreadyHandled />
+          ) : (
+            children({ review, readAt: reviews.dataUpdatedAt, onHandled: goBack })
+          )
+        }
+      </Loaded>
+    </Screen>
+  )
+}

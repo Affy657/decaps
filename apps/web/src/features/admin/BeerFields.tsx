@@ -2,6 +2,7 @@ import { Field } from '@/shared/components/Field/Field'
 import { BEER_STYLES } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { BeerColorChoice } from './BeerColorChoice'
+import { capitalized } from './capitalized'
 import type { CorrectionDraft } from './correction'
 import styles from './CorrectionForm.module.css'
 import { SelectField } from './SelectField'
@@ -12,8 +13,6 @@ type BeerFieldsProps = {
 }
 
 type TypedFact = 'brand' | 'variant' | 'strength'
-
-const capitalized = (name: string) => `${name.charAt(0).toUpperCase()}${name.slice(1)}`
 
 export function BeerFields({ draft, onChange }: BeerFieldsProps) {
   const { admin, beer } = useTexts()

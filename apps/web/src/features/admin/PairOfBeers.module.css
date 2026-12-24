@@ -30,11 +30,6 @@
   height: var(--icon-size);
 }
 
-.details {
-  display: grid;
-  gap: var(--space-4);
-}
-
 .pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -48,8 +43,4 @@
 .name {
   font: var(--font-label);
   overflow-wrap: anywhere;
-}
-
-.text {
-  font-weight: var(--font-weight-bold);
 }

@@ -5,7 +5,7 @@ import { axe } from 'vitest-axe'
 import type { CatalogEntry } from '@/shared/api/client'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { openAdmin } from './openAdmin'
-import { entryWith } from './testReviews'
+import { entryWith, reviewsWith } from './testReviews'
 
 const AMBER = entryWith()
 const DOUBLE = entryWith({ id: 'factice', name: 'Factice Ambrée', memberCount: 2, codeCount: 1 })
@@ -16,7 +16,7 @@ function open(address: string, entries: readonly CatalogEntry[] = [AMBER, DOUBLE
   const requests = stubApi({
     'GET /admin/beers': () => Response.json(entries),
     'POST /admin/beers/merge': () => new Response(null, { status: 204 }),
-    'GET /admin/reviews': () => Response.json({ additions: [] }),
+    'GET /admin/reviews': () => Response.json(reviewsWith()),
     ...answers,
   })
   const page = openAdmin(address)
