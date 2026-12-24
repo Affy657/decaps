@@ -1,0 +1,32 @@
+---
+paths:
+  - 'scripts/**'
+  - '.github/**'
+  - 'package.json'
+  - 'pnpm-workspace.yaml'
+  - 'knip.json'
+  - '.jscpd.json'
+  - '.oxlintrc.json'
+  - 'compose.security.yaml'
+---
+
+# Quality gates
+
+The CI plays five groups in parallel. Their steps are in `scripts/verify-groups.mjs`:
+
+| Group | Checks |
+|---|---|
+| `rules` | script tests, architecture, formatting, typed lint, types, dead code (Knip), duplication (jscpd) |
+| `web` | tests with coverage thresholds, build |
+| `api` | formatting, build with analyzers, contract, architecture tests, tests on a real Postgres |
+| `browser` | Chromium and WebKit, in development and on the final build |
+| `security` | forgotten secrets, vulnerable packages, Docker image of the API |
+
+- `pnpm run check:workflows` checks the workflows. The CI runs it with `security`.
+- A new check joins a group, so that it runs the same way on a computer and in the CI. The `quick` group stays under a minute.
+- **Fix the cause, not the gate.** Never lower a threshold, skip a test or widen an ignore list to turn a check green.
+- A rule in `scripts` is a pure function in a `*-rules.mjs` file, with its `node --test` next to it.
+- In a workflow, each action is pinned to the exact commit of its version, with the version in a comment.
+- The Playwright version is written in `package.json` and in the image of `ci.yml`. They change together, `ci-browsers.test.mjs` checks it.
+- A dependency needs a reason in its commit. Look first at what the browser, .NET or an installed package already does.
+- No secret in the repository, in a log or in an environment variable of an online session.

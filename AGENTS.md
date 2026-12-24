@@ -1,97 +1,78 @@
 # AGENTS.md
 
-Règles du dépôt. **C'est la source unique** : `CLAUDE.md` ne fait que pointer ici.
+Décaps' is a PWA for friends: scan the barcode of a beer, add it to your collection, rate it, and compare with the people you follow. The front is React and Vite, the API is ASP.NET Core on Postgres.
 
-## Langue
+**This file is the single source of the repository rules.** `CLAUDE.md` only imports it. The details of each area are in `.claude/rules`, see [Rules by area](#rules-by-area).
 
-- **En anglais** : code, identifiants, noms de fichiers, noms de tests, commits.
-- **En français** : textes de l'interface, tous dans `apps/web/src/shared/i18n/fr.ts`, et documentation.
-- **Typographie** : pas de tiret cadratin, de tiret demi-cadratin en ponctuation, de point médian, ni de flèche pour dire « vers ».
+## Language
 
-## Style de code
+- **Everything in the repository is in English**: code, file names, tests, commits, pull requests, documentation, changelog.
+- **The only French is the text the app displays**, and it lives in `apps/web/src/shared/i18n`.
+- Conversations with Adrien are in French.
+- **Typography**, in both languages: no em dash, no en dash used as punctuation, no middle dot, no arrow standing for a word.
 
-- **Aucun commentaire dans le code.** Les noms portent l'intention. Exception : directives fonctionnelles (`@ts-expect-error`, `oxlint-disable-*`).
-- Commits au format Conventional Commits, `type(scope): subject`, à l'impératif. Le corps dit pourquoi.
-- Pas de `any`, pas d'assertion non nulle, exports nommés uniquement.
-- Pas de `as` qui force un type hors des tests : une fonction de garde (`value is Gtin`) le prouve.
-- Une fonction a une complexité de 10 au plus.
-- Côté API, une classe publique est `sealed`.
+## Code
+
+- **No comments.** Names carry the intent. Only functional directives are allowed (`@ts-expect-error`, `oxlint-disable-*`).
+- One word per concept, taken from the [vocabulary](docs/VOCABULARY.md). No abbreviations.
+- An impossible state cannot be built: a business value goes through its type (`Gtin`, `Rating`), never a bare `string` or `int`.
+- A rule is written once. Code that only looks alike stays separate until the third time.
+- Delete what is no longer used. No option added just in case.
+- A function has a complexity of 10 at most.
 
 ## Workflow
 
-- **Le test est écrit avant le code**, pour une fonctionnalité comme pour un correctif.
-- **La CI est la porte** : rien ne se publie tant qu'elle n'est pas verte. Le hook `pre-push` joue les contrôles rapides, `pnpm run verify:quick`, en moins d'une minute. Ne jamais contourner le hook.
-- **Un seuil ne se baisse jamais** pour faire passer un changement. Une exception à une règle se déclare dans la configuration de l'outil, avec sa raison dans le commit.
-- On pousse sur `master`. Pousser ne déploie rien.
-- **Un changement visible ajoute sa ligne** sous `## [Non publié]` de `CHANGELOG.md`, en français et sans jargon, sous `Ajouté`, `Modifié`, `Corrigé` ou `Retiré`.
-- **Publier une version** : `pnpm run release`, commit `chore(release): X.Y.Z`, push, puis `pnpm run release:publish` quand la CI est verte. Ne jamais créer un tag à la main.
+- **The test comes before the code.** For a bug, it shows the problem before the fix.
+- **One subject, one branch, one pull request.** Merging into `master` is Adrien's decision. Pushing deploys nothing.
+- **Commits** follow Conventional Commits, `type(scope): subject`, in the imperative. The body says why.
+- **Every commit is signed**, and GitHub shows it as `Verified`. The CI refuses it otherwise. Merge a pull request with `Squash and merge`, which GitHub signs. `Rebase and merge` does not sign.
+- **The CI is the gate**: nothing is released until it is green. Never bypass the `pre-push` hook.
+- **A threshold is never lowered** to let a change through. An exception to a rule is declared in the configuration of the tool, with its reason in the commit.
+- **A visible change adds its line** under `## [Unreleased]` in `CHANGELOG.md`, without jargon, under `Added`, `Changed`, `Fixed` or `Removed`.
+- **A decision that lasts** gets a record in `docs/adr`. A document changes in the same pull request as the code it describes.
+- **Releasing**, when Adrien asks for it: `pnpm run release`, commit `chore(release): X.Y.Z`, then `pnpm run release:publish` once that commit is on `master` with a green CI. Never create a tag by hand.
 
-## Front
+## Where things live
 
-Trois couches dans `apps/web/src`, avec des frontières vérifiées par `check:architecture` :
-
-| Couche | Rôle | Peut importer |
-|---|---|---|
-| `app` | routes, pages générales, assemblage | tout |
-| `features` | une fonctionnalité du produit | `shared`, et les features de `FEATURE_EDGES` |
-| `shared` | composants, domaine, API, textes | `shared` |
-
-- Une nouvelle dépendance entre features se déclare dans `FEATURE_EDGES` (`scripts/architecture-rules.mjs`).
-- **Avant d'écrire un composant, chercher dans `shared/components`.** Réutiliser, puis ajouter une variante, et seulement ensuite créer.
-- Toutes les primitives sont visibles sur `/design`, en clair et en sombre, en développement.
-- Une valeur métier passe par son type : `Gtin`, `Rating`, `BeerColor`, `Container`.
-
-## Design
-
-- **Aucune valeur en dur dans les CSS modules** : tout passe par `apps/web/src/styles/tokens.css`. 1 px et 2 px restent des traits.
-- **Deux niveaux de couleurs** : les primitives `--p-*` ne sortent jamais de `tokens.css`, les modules utilisent les rôles (`--color-*`).
-- Le thème suit le téléphone. Chaque rôle se déclare une fois avec `light-dark()`.
-- Toute cible tactile fait au moins `--tap-target-min`.
-- Un `:hover` vit dans `@media (hover: hover)`.
-- Un champ de saisie garde `--font-size-input`, sinon Safari zoome.
-
-## API
-
-Quatre projets dans `apps/api/src`, et les références entre projets imposent le sens des dépendances :
-
-| Projet | Rôle | Dépend de |
-|---|---|---|
-| `Decaps.Domain` | entités et valeurs | rien |
-| `Decaps.Application` | cas d'usage et ports | `Domain` |
-| `Decaps.Infrastructure` | EF Core, Postgres, adaptateurs | `Application` |
-| `Decaps.Api` | routes HTTP, assemblage | `Application`, `Infrastructure` |
-
-- Une route ne contient pas de règle métier : elle traduit HTTP vers un cas d'usage.
-- Les erreurs sortent en `ProblemDetails`.
-- Un changement de schéma passe par une migration EF Core.
-- `Decaps.Seed` synchronise le catalogue : il valide tout, puis applique les différences en une seule sauvegarde. Il ne supprime jamais une bière, car les données des membres y font référence.
-- Les paquets se versionnent dans `Directory.Packages.props`.
-
-## Contrat
-
-`dotnet build` écrit `contracts/decaps-api.json`, et `pnpm run openapi:types` en génère les types du front dans `apps/web/src/shared/api/generated`. On ne modifie jamais ces fichiers à la main. La vérification échoue s'ils ont dérivé.
-
-## Portes de qualité
-
-La CI joue cinq groupes en parallèle. `pnpm run verify <groupe>` lance le même groupe sur le poste, et `pnpm run verify:local` les enchaîne tous. Docker est requis.
-
-| Groupe | Vérifie |
+| Path | Content |
 |---|---|
-| `rules` | architecture, formatage, lint avec les types, types, code mort (Knip), duplication (jscpd) |
-| `web` | tests avec seuils de couverture, build |
-| `api` | formatage, build avec les analyseurs, contrat, tests d'architecture, tests sur un vrai Postgres |
-| `browser` | Chromium et WebKit, en développement et sur le build final |
-| `security` | secrets oubliés, paquets vulnérables, image Docker de l'API |
+| `apps/web` | The front: `app`, `features`, `shared` |
+| `apps/api` | The API: `Domain`, `Application`, `Infrastructure`, `Api`, and `Seed` for the catalogue |
+| `contracts` | The OpenAPI contract, generated by the API build |
+| `catalogue` | Invented beers, for development and tests |
+| `e2e` | Browser tests, on Chromium and WebKit |
+| `scripts` | Checks and release commands |
 
-- `pnpm run check:workflows` contrôle les workflows. La CI le joue dans le groupe `security`.
-- Les étapes de chaque groupe sont dans `scripts/verify-groups.mjs`, et les outils de sécurité dans `compose.security.yaml`.
-- Dans un workflow, chaque action est épinglée sur l'empreinte exacte de sa version.
+## Commands
 
-Le lint et les types couvrent aussi `e2e`, `scripts` et `playwright.config.ts`.
+The [README](README.md) explains how to start the app. Docker is required.
+
+| Command | Use |
+|---|---|
+| `pnpm run verify:quick` | Fast checks, also run by the `pre-push` hook |
+| `pnpm run verify <group>` | One group of the CI: `rules`, `web`, `api`, `browser` or `security` |
+| `pnpm run verify:local` | All five groups |
+
+While working, run the groups that the change touches. The CI runs them all.
+
+## Rules by area
+
+Claude loads each file when it opens a matching file. **Another tool, or a change that creates the first file of an area, reads it by hand.**
+
+| File | Read it before touching |
+|---|---|
+| [web.md](.claude/rules/web.md) | the front and its tests |
+| [design.md](.claude/rules/design.md) | styles, components, screens |
+| [interface-text.md](.claude/rules/interface-text.md) | any text the app displays |
+| [api.md](.claude/rules/api.md) | the API, the database, the contract |
+| [catalogue.md](.claude/rules/catalogue.md) | beers, codes, photos, the seed |
+| [quality-gates.md](.claude/rules/quality-gates.md) | scripts, CI, tool configuration, dependencies |
+
+Procedures are in `.claude/skills`: `deliver-step` to carry a piece of the plan, `verify` to try the app for real, `photo-batch` to prepare catalogue photos.
 
 ## Documents
 
-- **[Reprendre le projet](docs/REPRISE.md)** : où on en est et par où continuer.
-- [Plan du produit](docs/PLAN.md), dont le [socle](docs/PLAN.md#12-le-socle).
-- [Architecture](docs/ARCHITECTURE.md), [décisions](docs/adr/README.md) et [plan de développement](docs/PLAN-DEV.md).
-- [Direction artistique et maquette](docs/DA.md), [vocabulaire de l'interface](docs/VOCABULAIRE.md), [backlog](docs/BACKLOG.md).
+- **[Handover](docs/HANDOVER.md)**: where the project stands and what comes next.
+- [Development plan](docs/DEVELOPMENT-PLAN.md), [product plan](docs/PLAN.md), [backlog](docs/BACKLOG.md).
+- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/adr/README.md).
+- [Art direction](docs/ART-DIRECTION.md) and [vocabulary](docs/VOCABULARY.md).
