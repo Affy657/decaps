@@ -23,6 +23,8 @@ public sealed class CollectedBeer
 
     public bool IsLiked { get; private set; }
 
+    public int? FavoritePosition { get; private set; }
+
     public bool IsOwned => Formats.Count > 0;
 
     public bool IsForgotten => _formats.Count == 0;
@@ -64,6 +66,8 @@ public sealed class CollectedBeer
 
     public void Like(bool isLiked) => IsLiked = isLiked;
 
+    public void PutInFavorites(int? position) => FavoritePosition = position;
+
     public void Remove(DateTimeOffset at) => _formats.ForEach(format => format.Remove(at));
 
     public void Restore()
@@ -93,11 +97,42 @@ public sealed class CollectedBeer
 
     public void Discard(Gtin code) => _formats.RemoveAll(format => format.Code == code);
 
+    public CollectedBeer TakeOut(Gtin code)
+    {
+        var taken = new CollectedBeer { MemberId = MemberId, BeerId = BeerId };
+        taken._formats.AddRange(_formats.FindAll(format => format.Code == code).Select(format => format.Copy()));
+        Discard(code);
+        if (IsOwned)
+        {
+            var first = taken._formats.OrderBy(format => format.AddedAt).First();
+            (taken.ScanId, taken.AddedAt) = (first.ScanId, first.AddedAt);
+        }
+        else
+        {
+            (taken.ScanId, taken.AddedAt, taken.Rating, taken.IsLiked) = (ScanId, AddedAt, Rating, IsLiked);
+            (taken.FavoritePosition, FavoritePosition) = (FavoritePosition, null);
+        }
+
+        return taken;
+    }
+
     public CollectedBeer MoveTo(BeerId beer)
     {
         var moved = new CollectedBeer { MemberId = MemberId, BeerId = beer };
         moved.CopyFrom(this);
         return moved;
+    }
+
+    public void Join(CollectedBeer moved)
+    {
+        if (!IsOwned)
+        {
+            CopyFrom(moved);
+            return;
+        }
+
+        TakeOpinion(moved);
+        moved._formats.FindAll(format => Find(format.Format) is not { RemovedAt: null }).ForEach(Put);
     }
 
     public void Absorb(CollectedBeer duplicate)
@@ -134,6 +169,7 @@ public sealed class CollectedBeer
         AddedAt = scan.At;
         Rating = null;
         IsLiked = false;
+        FavoritePosition = null;
         _formats.RemoveAll(removed => removed.Format != scan.Format);
     }
 
@@ -145,8 +181,14 @@ public sealed class CollectedBeer
             AddedAt = duplicate.AddedAt;
         }
 
-        Rating ??= duplicate.Rating;
-        IsLiked |= duplicate.IsLiked;
+        TakeOpinion(duplicate);
+    }
+
+    private void TakeOpinion(CollectedBeer other)
+    {
+        Rating ??= other.Rating;
+        IsLiked |= other.IsLiked;
+        FavoritePosition = new[] { FavoritePosition, other.FavoritePosition }.Min();
     }
 
     private bool IsWorthTaking(CollectedFormat format) =>
@@ -159,6 +201,7 @@ public sealed class CollectedBeer
         AddedAt = other.AddedAt;
         Rating = other.Rating;
         IsLiked = other.IsLiked;
+        FavoritePosition = other.FavoritePosition;
         _formats.RemoveAll(format => other.Find(format.Format) is null);
         other._formats.ForEach(Put);
     }

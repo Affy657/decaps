@@ -3,10 +3,10 @@ using System.Security.Claims;
 using Decaps.Api.Collections;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
+using Decaps.Api.Photos;
 using Decaps.Application.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
-using Decaps.Domain.Photos;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,7 +19,7 @@ public static class AdditionEndpoints
         routes.MapPost("/codes", AddAsync)
             .WithName("AddUnknownBeer")
             .Accepts<AdditionForm>(MediaTypeNames.Multipart.FormData)
-            .WithMetadata(new RequestSizeLimitAttribute(AdditionForm.MaximumWeight))
+            .WithMetadata(new RequestSizeLimitAttribute(SentPhotos.MaximumWeight))
             .ProducesApiProblem(StatusCodes.Status400BadRequest)
             .ProducesApiProblem(StatusCodes.Status401Unauthorized)
             .ProducesApiProblem(StatusCodes.Status403Forbidden)
@@ -27,7 +27,7 @@ public static class AdditionEndpoints
             .ProducesApiProblem(StatusCodes.Status429TooManyRequests);
         routes.MapGet("/me/collection/{beer}/photo", ReadPhotoAsync)
             .WithName("ReadOwnPhoto")
-            .ProducesPhoto();
+            .ProducesPhoto().ProducesApiProblem(StatusCodes.Status401Unauthorized);
         return routes;
     }
 
@@ -52,7 +52,7 @@ public static class AdditionEndpoints
             return Refuse(ErrorCode.InvalidBeerName);
         }
 
-        if (await ReadAsync(form.Photo, cancellationToken) is not { } photo)
+        if (await form.Photo.ReadPhotoAsync(cancellationToken) is not { } photo)
         {
             return Refuse(ErrorCode.InvalidPhoto);
         }
@@ -85,13 +85,5 @@ public static class AdditionEndpoints
         }
 
         return BeerName.TryCreate(form.Name, out var name) ? new BeerChoice.Named(name) : null;
-    }
-
-    private static async Task<Photo?> ReadAsync(IFormFile file, CancellationToken cancellationToken)
-    {
-        var content = new byte[file.Length];
-        await using var sent = file.OpenReadStream();
-        await sent.ReadExactlyAsync(content, cancellationToken);
-        return Photo.TryCreate(content, out var photo) ? photo : null;
     }
 }

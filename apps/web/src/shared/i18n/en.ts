@@ -110,8 +110,11 @@ const errors: Record<ApiErrorCode, string> = {
   tooManyAdditions: 'You added 30 beers within a day. Try again in a few hours.',
   unknownMember: 'This member does not exist, or no longer does.',
   cannotFollowYourself: 'You cannot follow yourself.',
+  cannotReportYourself: 'You cannot report yourself.',
   additionsBlocked: 'You can no longer add beers to the catalog. You can still scan the others.',
   beerToCheck: 'This beer is still to check. Approve it first.',
+  invalidDescription: 'Write up to 80 characters.',
+  invalidFavorites: 'Pick up to 4 beers.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -280,7 +283,7 @@ export const en: Texts = {
         entries: [
           {
             name: 'Your profile',
-            text: 'Your username, badge color, language and the date you joined, until the account is deleted.',
+            text: 'Your username, badge color, language and the date you joined, until the account is deleted. Your photo and your description, if you add them, until you remove them.',
           },
           {
             name: 'A fingerprint of your email address',
@@ -299,6 +302,14 @@ export const en: Texts = {
             text: 'Their name and your photo, which helps to prepare the entry and which other members do not see. All of it stays, without your name, after the account is deleted.',
           },
           {
+            name: 'The mistakes you report on a beer',
+            text: 'What you suggest, until you suggest something else. All of it stays, without your name, after the account is deleted.',
+          },
+          {
+            name: 'The profiles you report',
+            text: 'What you report, so that the admin can decide. The member you report never learns that it was you. The report stays, without your name, after the account is deleted.',
+          },
+          {
             name: 'Your sessions and the codes we sent',
             text: 'For security. They are erased the night after they expire, one day later for the codes.',
           },
@@ -307,7 +318,8 @@ export const en: Texts = {
       {
         title: 'What other members see',
         paragraphs: [
-          'Your username, your badge, your collection and your ratings. Never your email address.',
+          'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
+          'Without an account, the link to your profile only shows your username, your badge and how many beers and formats you have.',
         ],
         entries: [],
       },

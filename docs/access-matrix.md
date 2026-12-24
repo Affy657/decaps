@@ -44,6 +44,9 @@ A cell changes when the rule changes, never to make the test pass.
 | `ANY /health/ready` | yes | yes | yes | yes |
 | `GET /openapi/{documentName}.json` | yes | yes | yes | yes |
 | `GET /codes/{gtin}` | yes | yes | yes | yes |
+| `GET /photos/{photo}/{size}` | yes | yes | yes | yes |
+| `GET /profiles/{username}` | yes | yes | yes | yes |
+| `GET /{username:outsideTheApi}` | yes | yes | yes | yes |
 
 ## Sign-in
 
@@ -62,10 +65,16 @@ A cell changes when the rule changes, never to make the test pass.
 |---|---|---|---|---|
 | `GET /me` | 401 | yes | yes | yes |
 | `DELETE /me` | 401 | yes | yes | yes |
+| `PATCH /me` | 401 | yes | yes | yes |
+| `PUT /me/photo` | 401 | yes | yes | yes |
+| `DELETE /me/photo` | 401 | yes | yes | yes |
 | `POST /me/scans` | 401 | yes | yes | yes |
 | `GET /beers` | 401 | yes | yes | yes |
 | `POST /codes` | 401 | yes | yes | yes |
+| `POST /codes/{gtin}/claims` | 401 | 404 | yes | 404 |
+| `POST /beers/{beer}/change-requests` | 401 | yes | yes | yes |
 | `GET /me/collection` | 401 | yes | yes | yes |
+| `PUT /me/favorites` | 401 | 404 | yes | 404 |
 | `GET /me/collection/{beer}/photo` | 401 | 404 | yes | 404 |
 | `DELETE /me/collection/{beer}` | 401 | 404 | yes | 404 |
 | `POST /me/collection/{beer}/restore` | 401 | 404 | yes | 404 |
@@ -78,18 +87,21 @@ A cell changes when the rule changes, never to make the test pass.
 
 ## Friends
 
-Any member may read the profile of any other, and follow without asking. A follow belongs to the one who follows.
+Any member may read the profile of any other, and follow without asking. A follow belongs to the one who follows. The page of a beer names only the friends of the reader who have it.
 
 | Route | Visitor | Member | Author | Admin |
 |---|---|---|---|---|
 | `GET /members` | 401 | yes | yes | yes |
 | `GET /members/{username}` | 401 | yes | yes | yes |
+| `GET /profile-photos/{profilePhoto}` | 401 | yes | yes | yes |
 | `PUT /me/following/{username}` | 401 | yes | yes | yes |
 | `DELETE /me/following/{username}` | 401 | yes | yes | yes |
 | `GET /me/following` | 401 | yes | yes | yes |
 | `GET /me/followers` | 401 | yes | yes | yes |
 | `GET /me/leaderboard` | 401 | yes | yes | yes |
+| `GET /beers/{beer}` | 401 | yes | yes | yes |
 | `GET /me/feed` | 401 | yes | yes | yes |
+| `POST /members/{username}/reports` | 401 | yes | yes | yes |
 
 ## Admin
 
@@ -99,11 +111,20 @@ Any member may read the profile of any other, and follow without asking. A follo
 | `GET /admin/additions/{addition}/photo` | 401 | 404 | 404 | yes |
 | `PUT /admin/additions/{addition}/approval` | 401 | 404 | 404 | yes |
 | `PUT /admin/additions/{addition}/rejection` | 401 | 404 | 404 | yes |
+| `PUT /admin/claims/{claim}/approval` | 401 | 404 | 404 | yes |
+| `PUT /admin/claims/{claim}/rejection` | 401 | 404 | 404 | yes |
+| `PUT /admin/change-requests/{changeRequest}/approval` | 401 | 404 | 404 | yes |
+| `PUT /admin/change-requests/{changeRequest}/rejection` | 401 | 404 | 404 | yes |
+| `PUT /admin/reports/{report}/approval` | 401 | 404 | 404 | yes |
+| `PUT /admin/reports/{report}/rejection` | 401 | 404 | 404 | yes |
 | `GET /admin/members/{username}/additions` | 401 | 404 | 404 | yes |
 | `PUT /admin/members/{username}/addition-block` | 401 | 404 | 404 | yes |
 | `DELETE /admin/members/{username}/addition-block` | 401 | 404 | 404 | yes |
 | `GET /admin/beers` | 401 | 404 | 404 | yes |
+| `GET /admin/beers/{beer}` | 401 | 404 | 404 | yes |
 | `PUT /admin/beers/{beer}` | 401 | 404 | 404 | yes |
+| `PUT /admin/beers/{beer}/photo` | 401 | 404 | 404 | yes |
 | `DELETE /admin/beers/{beer}` | 401 | 404 | 404 | yes |
 | `POST /admin/beers/merge` | 401 | 404 | 404 | yes |
 | `PUT /admin/codes/{gtin}` | 401 | 404 | 404 | yes |
+| `DELETE /admin/codes/{gtin}` | 401 | 404 | 404 | yes |

@@ -91,18 +91,18 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 
 | Table | Content | Important rule |
 |---|---|---|
-| `beers` | name, brand, variant, style, alcohol content, color, origin | The identifier never changes, even if the name is corrected. A beer added by a member only has a name until the check. |
+| `beers` | name, brand, variant, style, alcohol content, color, photo, origin | The identifier never changes, even if the name is corrected. One photo per beer, whatever its formats. A beer added by a member only has a name until the check. |
 | `additions` | code, beer, typed name, format, photo, member, date, decision date, status: to check, approved or rejected | One row per code added by a member, kept after the decision and after the member leaves. Without a typed name, the code was linked to a known beer. |
-| `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown. A pack code may have no beer, and never has a format. |
-| `code_claims` | disputed code, suggested beer, member, status | Created by "Not the right one?". |
-| `change_requests` | beer, field, new value, member, status | Created by "Suggest a change". A single open request per member and per beer. |
+| `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown: the first member who scans it picks it, for everyone. A pack code may have no beer, and never has a format. |
+| `code_claims` | disputed code, right beer or its typed name, member, status, dates | Created by "Not the right one?". A single open claim per member and per code: a new one replaces it. |
+| `change_requests` | beer, field, new value, member, status, dates | Created by "Suggest a change". A single open request per member and per beer: a new one replaces it. |
 | `members` | email hash, Google identifier, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not | The username is unique, ignoring accents and case. It only takes Latin letters, so that no lookalike letter lets a member pass for another. |
 | `sessions`, `login_codes`, `sign_ups` | open sessions, sent codes, people who signed in and have no profile yet | Erased at night once expired, one day later for a code, because the limits count them. A code, a session or a sign-up is only kept as a hash. |
 | `follows` | who follows whom | You cannot follow yourself. |
 | `collection_beers` | member, beer, rating, heart, position in favorites, date | One row per member and per beer. |
 | `collection_formats` | member, beer, format, scanned code, scan number, date, deletion date | One row per member, beer and format. |
-| `photos` | type (catalog, profile), owner, beer, format | A member's photo of a beer is not here but on its addition, and is never published as is. |
-| `reports` | reported profile, subject, reported content, reporting member, status | The name of the reporter is never shown. |
+| `profile_photos` | profile picture, owner | One per member. Without an owner any more, because it was replaced or the member left, it is hidden at once and erased the following night. The photo of a beer is on its entry, and a member's photo of a beer is on its addition, never published as is. |
+| `reports` | reported profile, subject, reported content, reporting member, status, dates | A single open report per reporter, member and subject: a new one replaces it. The admin sees the same content once, only while the member still shows it, and answers every report about it together. The name of the reporter is never shown. |
 
 **Choices to remember**
 
@@ -110,11 +110,13 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 - **The activity feed has no table.** It is the friends' collections, sorted by date and limited to the last 100 beers. The front groups them by member and by day, because only the phone knows its time zone.
 - **Deletion with undo**: the format is marked as deleted, then erased for good the following night by the `erase-expired` command of the API, which also erases expired sessions, codes and sign-ups. The command leaves alone what was deleted less than an hour before. A beer is deleted when all its formats are, so it never stays without a format. Undo removes the mark and gives everything back: rating, heart, favorite and dates.
 - **Undo names what it gives back**, the beer or one format. So undoing one deletion never brings back another. A deleted beer that is scanned again starts from zero, but the scan that added it, sent again by a bad network, does not bring it back as long as the night has not passed.
-- **The collection keeps its own link to the beer and the format.** If a member disputes a code, their collection is right immediately, and the code waits for the admin.
-- **A decision on an addition is taken once.** Approving keeps the entry and gives its XP. Rejecting a new beer deletes its entry, rejecting a new code deletes the code and the formats scanned with it. A member who scanned that format again with the right code scans it once more. The photo of a rejected addition is erased the following night.
+- **The collection keeps its own link to the beer and the format.** If a member disputes a code, their collection is right immediately, their next scans of that code too, and the code waits for the admin. A format that the right beer already had stays as it was. Naming the beer that the code already gives takes the claim back.
+- **An approved correction applies itself**: the code moves to the right beer, or the field takes its new value. When the right beer only has a typed name, the admin corrects the code by hand. Deleting a beer or a code rejects what was still to check about it.
+- **A decision is taken once.** Approving an addition keeps the entry and gives its XP. Rejecting a new beer deletes its entry, rejecting a new code deletes the code and the formats scanned with it. A member who scanned that format again with the right code scans it once more. The photo of a rejected addition is erased the following night.
 - **A beer still to check receives nothing**: neither another beer by a merge, nor an approved code. Rejecting it would delete them.
-- **Merging a beer to check** into one we already had approves the addition as a new code: the member helped, but discovered nothing.
+- **Merging a beer to check** into one we already had approves the addition as a new code: the member helped, but discovered nothing. The activity feed marks a beer as discovered by the friend who added its entry, from the first day. A merge before the check takes the mark away, a merge after it does not, as for the XP.
 - **Merging two entries** happens in a single transaction: codes, ratings, formats, favorites and photos move to the entry we keep. A member who has both keeps the rating of the entry we keep, the heart of either, and the older date.
+- **Detaching a code** makes it unknown again and rejects the claims and the new code that waited on it. A new beer still to check stays in the queue, without its code. The collections stay as they are, as when a code moves to another entry.
 - **Deleting an entry** also deletes its codes and takes the beer out of the collections. A beer scanned with a code that has since moved to another entry stays: the collection does not need the code any more.
 
 ### Loading the catalog
@@ -134,11 +136,11 @@ In production, our own files are used to fill an empty database. As soon as a me
 
 ## 5. The API
 
-All routes are under `/api`. A route is **closed by default**: it requires an account, except those on the public list. An address that does not exist answers a visitor like a closed route.
+All routes are under `/api`, except the page of a profile link, `GET /{username}`. A username never takes the first word of a route. A route is **closed by default**: it requires an account, except those on the public list. An address that does not exist answers a visitor like a closed route.
 
 | Area | Routes |
 |---|---|
-| Public | `GET /health`, `GET /health/ready`, `GET /profiles/{username}` |
+| Public | `GET /health`, `GET /health/ready`, `GET /photos/{photo}/{size}`, `GET /profiles/{username}` |
 | Sign-in | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google` |
 | My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites` |
 | Scanning | `POST /me/scans` |
@@ -146,8 +148,8 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 | My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `POST /me/collection/{beer}/restore`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/formats/{format}/restore` |
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}` |
-| Friends | `GET /members?username=`, `GET /members/{username}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `POST /members/{username}/reports` |
-| Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `GET /admin/beers`, `PUT`, `DELETE /admin/beers/{beer}`, `POST /admin/beers/merge`, `PUT /admin/codes/{gtin}`, `POST /admin/reports/{id}/decision` |
+| Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `POST /members/{username}/reports` |
+| Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `GET /admin/beers`, `GET`, `PUT`, `DELETE /admin/beers/{beer}`, `PUT /admin/beers/{beer}/photo`, `POST /admin/beers/merge`, `PUT`, `DELETE /admin/codes/{gtin}`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection` |
 
 **Rules**
 
@@ -181,12 +183,14 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 They are not asked for the style, alcohol content or color: those are on the label, so on the photo.
 
 **On the back office side**, in batches
-1. A command downloads the queue: photos, typed names, codes and formats.
+1. The `fetch` command downloads the queue: photos, typed names, codes and formats, with the entries of the catalog to compare them to. It never writes who added what.
 2. In a session, Claude reads the label, completes the entry, spots duplicates and prepares the photo.
 3. Adrien approves the contact sheet.
-4. A command publishes the entries and the photos, and the discovery XP arrives.
+4. The `publish` command completes the entries, publishes the photos, merges the duplicates and records the decisions. The discovery XP arrives with the approval.
 
-**Limit**: 30 additions per member over the last 24 hours, whatever became of them. The admin can block the additions of a member, who still scans the beers of the catalog.
+`publish` applies the whole batch in a single transaction: a wrong line publishes nothing. It replaces an entry by the one of the batch, so a correction made in the app since `fetch`, or a format that a member picked for a code, is lost. A photo of a batch that failed may stay in the storage, where nothing refers to it.
+
+**Limit**: 30 additions per member over the last 24 hours, whatever became of them. The admin can block the additions of a member, who still scans the beers of the catalog and picks the format of a code that has none.
 
 ---
 
@@ -209,12 +213,14 @@ A member does not replace the photo of a beer page with their own. So there is v
 
 **A retouching batch**, in a session with Claude, on the PC
 
-1. A command downloads the pending photos and the list of beers without a photo.
+1. `fetch` downloads the pending photos and the list of beers without a photo.
 2. We pick the best source, cut it out, straighten it and correct the light.
 3. Adrien looks at a contact sheet and rejects whatever does not look good.
-4. A command publishes the chosen photos in two sizes: 320 px high for the list, 960 px for the beer page, in WebP with a transparent background.
+4. `publish` puts the chosen photos online in two sizes: 320 px high for the list, 960 px for the beer page, in WebP with a transparent background.
 
-The original is kept in a private space, so that a photo can be redone later.
+The photo of the member stays with its addition, and ours stay on the workstation, so that a photo can be redone later.
+
+**A catalog photo** is served by the API at `/photos/{photo}/{size}`, to anyone. The admin can also send one from the app, in the same two heights, as WebP or JPEG. Its address changes with the photo, so the phone and the cache of Firebase Hosting keep it for a year. A replaced photo stays in the storage, because an app that is still open may ask for it. It lives in the same private bucket as the photos of members, under a name of its own: this address can never lead to the photo of a member.
 
 **A photo of a member stays private**: only the API reads it. Once erased or replaced, it can still be found for a week, then nothing of it is left.
 
@@ -222,8 +228,8 @@ The original is kept in a private space, so that a photo can be redone later.
 
 - The photo is shrunk and redrawn on the phone, so its GPS position disappears.
 - It is sent as WebP if the browser can write it, otherwise as JPEG, which still seems to be the case for Safari.
-- The API checks the type, the dimensions (1,600 pixels at most) and the weight (2 MB at most), then stores the file under a name that cannot be guessed.
-- The bucket is private. The API serves a photo itself, only to the member who took it.
+- The API checks the type, the dimensions (1,600 pixels at most, 640 for a profile picture) and the weight (2 MB at most), then stores the file under a name that cannot be guessed. It also takes what the camera wrote out of a profile picture, since the other members see it.
+- The bucket is private. The API serves a photo itself: a beer to the member who took it, a profile picture to every member.
 - On the workstation and in the tests, an emulator of Cloud Storage takes its place.
 
 **Cost**: less than 100 MB for the whole published catalog, so almost nothing per month.
@@ -408,7 +414,7 @@ Two texts leave the server: the email with the code, in the language that the ap
 | `Photos__Bucket` | the photo storage | no | Terraform |
 | `Photos__EmulatorUrl` | the emulator of the photo storage, on the workstation | no | absent |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | the collector of traces and logs, optional, set by Aspire on the workstation | no | absent |
-| `App__PublicUrl` | the address of the app | no | Terraform |
+| `App__PublicUrl` | the address of the app, for the page of a profile link | no | `appsettings.json` |
 | `Sentry__Dsn` | error tracking of the API, off without it | no | Terraform |
 | `VITE_SENTRY_DSN` | error tracking of the front end, off without it | no | GitHub variable, read by `Deploy` |
 

@@ -1,0 +1,28 @@
+using Decaps.Api.Photos;
+using Decaps.Application.Friends;
+using Decaps.Domain.Beers;
+
+namespace Decaps.Api.Friends;
+
+public sealed record BeerResponse(
+    Guid Id,
+    string Name,
+    string? Brand,
+    string? Variant,
+    BeerStyle? Style,
+    BeerColor? Color,
+    decimal? AlcoholByVolume,
+    CatalogPhotoResponse? CatalogPhoto,
+    IReadOnlyList<FriendWithBeerResponse> Friends)
+{
+    public static BeerResponse From(BeerAmongFriends known) => new(
+        known.Beer.Id.Value,
+        known.Beer.Name,
+        known.Beer.Brand,
+        known.Beer.Variant,
+        known.Beer.Style,
+        known.Beer.Color,
+        known.Beer.AlcoholByVolume,
+        CatalogPhotoResponse.From(known.Beer.Photo),
+        [.. known.Friends.Select(FriendWithBeerResponse.From)]);
+}

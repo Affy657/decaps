@@ -33,6 +33,12 @@ internal static class SampleForms
         return form;
     }
 
+    public static IReadOnlyDictionary<string, object> ProfilePhoto(byte[] photo) =>
+        new Dictionary<string, object>(StringComparer.Ordinal) { ["photo"] = photo };
+
+    public static IReadOnlyDictionary<string, object> CatalogPhoto(byte[] small, byte[] large) =>
+        new Dictionary<string, object>(StringComparer.Ordinal) { ["small"] = small, ["large"] = large };
+
     public static MultipartFormDataContent ContentOf(IReadOnlyDictionary<string, object> form)
     {
         var content = new MultipartFormDataContent();

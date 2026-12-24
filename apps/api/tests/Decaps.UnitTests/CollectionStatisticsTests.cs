@@ -12,7 +12,7 @@ public sealed class CollectionStatisticsTests
     {
         var statistics = new CollectionStatistics(
             [BeerOf(BeerColor.Brown), BeerOf(BeerColor.Blonde, formats: 3), BeerOf(BeerColor.Brown)],
-            new CatalogHelp(1, 0));
+            new CatalogHelp(1, 0, 0));
 
         statistics.Beers.Should().HaveCount(3);
         statistics.FormatCount.Should().Be(5);

@@ -3,6 +3,7 @@ using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
+using Decaps.Domain.Reviews;
 using Decaps.Tests;
 
 namespace Decaps.UnitTests;
@@ -21,7 +22,7 @@ public sealed class AdditionTests
         addition.Approve(Yesterday).Should().BeTrue();
         addition.Approve(Today).Should().BeTrue();
 
-        addition.Status.Should().Be(AdditionStatus.Approved);
+        addition.Status.Should().Be(ReviewStatus.Approved);
         addition.DecidedAt.Should().Be(Yesterday);
     }
 
@@ -33,7 +34,7 @@ public sealed class AdditionTests
 
         addition.Approve(Today).Should().BeFalse();
 
-        addition.Status.Should().Be(AdditionStatus.Rejected);
+        addition.Status.Should().Be(ReviewStatus.Rejected);
     }
 
     [Fact]
@@ -45,7 +46,7 @@ public sealed class AdditionTests
 
         addition.BeerId.Should().Be(Kept);
         addition.IsNewBeer.Should().BeFalse();
-        addition.Status.Should().Be(AdditionStatus.Approved);
+        addition.Status.Should().Be(ReviewStatus.Approved);
     }
 
     [Fact]
@@ -56,7 +57,7 @@ public sealed class AdditionTests
         addition.FollowTo(Kept, Today);
 
         addition.BeerId.Should().Be(Kept);
-        addition.Status.Should().Be(AdditionStatus.ToCheck);
+        addition.Status.Should().Be(ReviewStatus.ToCheck);
     }
 
     [Fact]

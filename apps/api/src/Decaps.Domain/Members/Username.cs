@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Security.Cryptography;
 
 namespace Decaps.Domain.Members;
 
@@ -7,15 +8,18 @@ public readonly record struct Username
     public const int MaximumLength = 20;
 
     private const int MinimumLength = 2;
+    private const int NeutralDigits = 6;
     private const string Punctuation = "-_.";
     private const char LastLatinLetter = '\u024F';
 
-    private static readonly FrozenSet<string> AddressesOfTheApp =
-        FrozenSet.Create(StringComparer.OrdinalIgnoreCase, "api", "app", "assets", "design", "legal", "privacy");
+    private static readonly FrozenSet<string> AddressesOfTheApp = FrozenSet.Create(
+        StringComparer.OrdinalIgnoreCase,
+        "admin", "api", "app", "assets", "auth", "beers", "codes", "design", "health", "legal", "me", "members",
+        "openapi", "photos", "privacy", "profile-photos", "profiles");
 
     private static readonly FrozenSet<string> FileExtensions = FrozenSet.Create(
         StringComparer.OrdinalIgnoreCase,
-        ".css", ".html", ".ico", ".jpg", ".js", ".json", ".map", ".png", ".svg", ".txt", ".webmanifest", ".webp", ".xml");
+        ".css", ".html", ".ico", ".jpg", ".js", ".json", ".map", ".php", ".png", ".svg", ".txt", ".webmanifest", ".webp", ".xml");
 
     private Username(string value) => Value = value;
 
@@ -36,6 +40,12 @@ public readonly record struct Username
 
         username = new Username(candidate);
         return true;
+    }
+
+    public static Username Neutral(MemberLanguage language)
+    {
+        var word = language == MemberLanguage.French ? "membre" : "member";
+        return new Username($"{word}{RandomNumberGenerator.GetString("0123456789", NeutralDigits)}");
     }
 
     public override string ToString() => Value;

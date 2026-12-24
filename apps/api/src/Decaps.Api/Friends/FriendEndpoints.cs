@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
 using Decaps.Application.Friends;
+using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -34,6 +35,10 @@ public static class FriendEndpoints
         routes.MapGet("/me/feed", ReadFeedAsync)
             .WithName("ReadFeed")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        routes.MapGet("/beers/{beer}", ReadBeerAsync)
+            .WithName("ReadBeer")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized)
+            .ProducesApiProblem(StatusCodes.Status404NotFound);
         return routes;
     }
 
@@ -104,6 +109,15 @@ public static class FriendEndpoints
         var beers = await friends.ReadLatestBeersAsync(user.GetMemberId(), cancellationToken);
         return TypedResults.Ok(beers.Select(FriendBeerResponse.From).ToArray());
     }
+
+    private static async Task<Results<Ok<BeerResponse>, ProblemHttpResult>> ReadBeerAsync(
+        Guid beer,
+        ClaimsPrincipal user,
+        IFriendStore friends,
+        CancellationToken cancellationToken) =>
+        await friends.ReadBeerAsync(user.GetMemberId(), new BeerId(beer), cancellationToken) is { } known
+            ? TypedResults.Ok(BeerResponse.From(known))
+            : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.Unexpected);
 
     private static ProblemHttpResult UnknownMember() =>
         ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.UnknownMember);

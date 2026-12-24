@@ -23,7 +23,7 @@ public sealed class CachingTests(PostgresApiFixture api) : IClassFixture<Postgre
     {
         using var client = api.CreateClient();
 
-        using var response = await client.GetAsync("/nowhere", TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync("/api/nowhere", TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         response.Headers.CacheControl!.ToString().Should().Be("no-store");

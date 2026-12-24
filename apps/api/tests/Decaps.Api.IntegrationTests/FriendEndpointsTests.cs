@@ -38,7 +38,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     public async Task Finds_a_member_by_the_beginning_of_the_username_without_accents_nor_case()
     {
         (await ReadMembersAsync(_adrien, $"/members?username=ELUC{_suffix[..4]}"))
-            .Should().ContainEquivalentOf(new MemberSummaryResponse(Lucas, BadgeColor.Amber, BeerCount: 1, Followed: false));
+            .Should().ContainEquivalentOf(new MemberSummaryResponse(Lucas, BadgeColor.Amber, Photo: null, BeerCount: 1, Followed: false));
     }
 
     [Theory]
@@ -67,11 +67,11 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         await FollowAsync(Lucas.ToUpperInvariant());
 
         (await ReadMembersAsync(_adrien, "/me/following")).Should().ContainSingle()
-            .Which.Should().Be(new MemberSummaryResponse(Lucas, BadgeColor.Amber, BeerCount: 1, Followed: true));
+            .Which.Should().Be(new MemberSummaryResponse(Lucas, BadgeColor.Amber, Photo: null, BeerCount: 1, Followed: true));
         (await ReadMembersAsync(_adrien, "/me/followers")).Should().BeEmpty();
         (await ReadMembersAsync(_lucas, "/me/following")).Should().BeEmpty();
         (await ReadMembersAsync(_lucas, "/me/followers")).Should().ContainSingle()
-            .Which.Should().Be(new MemberSummaryResponse(Adrien, BadgeColor.Amber, BeerCount: 0, Followed: false));
+            .Which.Should().Be(new MemberSummaryResponse(Adrien, BadgeColor.Amber, Photo: null, BeerCount: 0, Followed: false));
 
         await SendAsync(HttpMethod.Delete, Lucas, HttpStatusCode.NoContent);
         await SendAsync(HttpMethod.Delete, Lucas, HttpStatusCode.NoContent);
@@ -153,8 +153,8 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
 
         (await ReadAsync<PileResponse[]>(_adrien, "/me/leaderboard")).Should().BeEquivalentTo(
             [
-                new PileResponse(Lucas, BadgeColor.Amber, IsYou: false, 1, [new ColorCountResponse(BeerColor.Blonde, 1)]),
-                new PileResponse(Adrien, BadgeColor.Amber, IsYou: true, 0, []),
+                new PileResponse(Lucas, BadgeColor.Amber, Photo: null, IsYou: false, 1, [new ColorCountResponse(BeerColor.Blonde, 1)]),
+                new PileResponse(Adrien, BadgeColor.Amber, Photo: null, IsYou: true, 0, []),
             ],
             options => options.WithStrictOrdering());
     }
@@ -208,6 +208,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
                 BeerColor = BeerColor.Blonde,
                 Format = BeerFormat.Can50,
                 Rating = 4m,
+                Discovered = false,
             });
         (await ReadAsync<FriendBeerResponse[]>(_lucas, "/me/feed")).Should().BeEmpty("the feed leaves out your own beers");
     }
@@ -215,30 +216,123 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     [Fact]
     public async Task Shows_a_beer_that_a_friend_has_just_added_before_its_color_is_known()
     {
-        using var form = SampleForms.ContentOf(
-            SampleForms.Addition(Guid.CreateVersion7(), SampleCodes.Next().Value, name: "Canular Cerise"));
-        using var added = await _lucas.PostAsync(
-            new Uri("/codes", UriKind.Relative),
-            form,
-            TestContext.Current.CancellationToken);
-        added.EnsureSuccessStatusCode();
+        await AddToCatalogAsync(_lucas, SampleCodes.Next());
         await FollowAsync(Lucas);
 
         (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed"))[0]
-            .Should().BeEquivalentTo(new { BeerName = "Canular Cerise", BeerColor = (BeerColor?)null });
+            .Should().BeEquivalentTo(new { BeerName = "Canular Cerise", BeerColor = (BeerColor?)null, Discovered = true });
         ColorCountResponse[] colors = [new(BeerColor.Blonde, 1), new(null, 1)];
         (await ReadAsync<PileResponse[]>(_adrien, "/me/leaderboard"))[0].Colors.Should().Equal(colors);
         (await ReadAsync<MemberProfileResponse>(_adrien, $"/members/{Lucas}")).Colors.Should().Equal(colors);
     }
 
     [Fact]
+    public async Task Shows_the_catalog_photo_of_a_beer_in_the_feed()
+    {
+        var beer = await api.AddBeerAsync();
+        var name = $"Zoé{_suffix}";
+        using var zoe = await api.CreateMemberClientAsync(collected: beer, name: name);
+        await FollowAsync(name);
+        await api.PhotographAsync(beer);
+
+        (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed")).Should().ContainSingle()
+            .Which.CatalogPhoto.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task Gives_the_discovery_to_the_friend_who_added_the_beer_only()
+    {
+        var code = SampleCodes.Next();
+        var other = $"Zed{_suffix}";
+        using var zed = await api.CreateMemberClientAsync(name: other);
+        await AddToCatalogAsync(_lucas, code);
+        await ScanAsync(zed, code.Value);
+        await FollowAsync(Lucas);
+        await FollowAsync(other);
+
+        (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed"))
+            .Where(added => added.BeerName == "Canular Cerise")
+            .Select(added => (added.Username, added.Discovered))
+            .Should().Equal((other, false), (Lucas, true));
+    }
+
+    [Fact]
+    public async Task Takes_the_discovery_back_when_the_beer_was_already_in_the_catalog()
+    {
+        await AddToCatalogAsync(_lucas, SampleCodes.Next());
+        await FollowAsync(Lucas);
+        var duplicate = (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed"))[0].BeerId;
+        var kept = await api.AddBeerAsync();
+        using var admin = await api.CreateAdminClientAsync();
+        using var merged = await admin.PostAsJsonAsync(
+            new Uri("/admin/beers/merge", UriKind.Relative),
+            new { kept = kept.Value, duplicate },
+            TestContext.Current.CancellationToken);
+        merged.EnsureSuccessStatusCode();
+
+        (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed"))[0]
+            .Should().BeEquivalentTo(new { BeerId = kept.Value, Discovered = false });
+    }
+
+    [Fact]
+    public async Task Shows_a_beer_with_the_friends_who_have_it()
+    {
+        var other = $"Zed{_suffix}";
+        using var zed = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde, name: other);
+        using var stranger = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde);
+        await FollowAsync(Lucas);
+        await FollowAsync(other);
+        await RateAsync(4);
+        await ScanAsync(_lucas, PostgresApiFixture.KnownCode, "bottle33");
+
+        var beer = await ReadAsync<BeerResponse>(_adrien, $"/beers/{PostgresApiFixture.Blonde.Value}");
+
+        beer.Should().BeEquivalentTo(new
+        {
+            Id = PostgresApiFixture.Blonde.Value,
+            Name = "La Factice Blonde",
+            Color = BeerColor.Blonde,
+        });
+        beer.Friends.Should().BeEquivalentTo(
+            [
+                new FriendWithBeerResponse(other, BadgeColor.Amber, Photo: null, [BeerFormat.Can50], Rating: null),
+                new FriendWithBeerResponse(Lucas, BadgeColor.Amber, Photo: null, [BeerFormat.Can50, BeerFormat.Bottle33], Rating: 4),
+            ],
+            options => options.WithStrictOrdering());
+    }
+
+    [Fact]
+    public async Task Leaves_yourself_and_the_removed_formats_out_of_the_page_of_a_beer()
+    {
+        await FollowAsync(Lucas);
+        await ScanAsync(_lucas, PostgresApiFixture.KnownCode, "bottle33");
+        await RemoveAsync("/formats/can50");
+        var page = $"/beers/{PostgresApiFixture.Blonde.Value}";
+
+        (await ReadAsync<BeerResponse>(_adrien, page)).Friends.Should().ContainSingle()
+            .Which.Formats.Should().Equal(BeerFormat.Bottle33);
+        (await ReadAsync<BeerResponse>(_lucas, page)).Friends.Should().BeEmpty();
+
+        await RemoveAsync();
+
+        (await ReadAsync<BeerResponse>(_adrien, page)).Friends.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Says_when_the_beer_does_not_exist()
+    {
+        using var response = await _adrien.GetAsync(
+            new Uri($"/beers/{Guid.CreateVersion7()}", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task Leaves_out_a_removed_format_then_a_removed_beer()
     {
         await FollowAsync(Lucas);
-        using var scanned = await _lucas.PostAsJsonAsync(
-            new Uri("/me/scans", UriKind.Relative),
-            new { scanId = Guid.CreateVersion7(), gtin = PostgresApiFixture.KnownCode, format = "bottle33" },
-            TestContext.Current.CancellationToken);
+        await ScanAsync(_lucas, PostgresApiFixture.KnownCode, "bottle33");
         (await ReadAsync<MemberProfileResponse>(_adrien, $"/members/{Lucas}")).FormatCount.Should().Be(2);
 
         await RemoveAsync("/formats/can50");
@@ -266,6 +360,25 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<T>(ApiJson.Options, TestContext.Current.CancellationToken);
         return body.Should().NotBeNull().And.Subject.Should().BeAssignableTo<T>().Subject;
+    }
+
+    private static async Task AddToCatalogAsync(HttpClient member, Gtin code)
+    {
+        using var form = SampleForms.ContentOf(SampleForms.Addition(Guid.CreateVersion7(), code.Value, name: "Canular Cerise"));
+        using var added = await member.PostAsync(
+            new Uri("/codes", UriKind.Relative),
+            form,
+            TestContext.Current.CancellationToken);
+        added.EnsureSuccessStatusCode();
+    }
+
+    private static async Task ScanAsync(HttpClient member, string code, string format = "can50")
+    {
+        using var scanned = await member.PostAsJsonAsync(
+            new Uri("/me/scans", UriKind.Relative),
+            new { scanId = Guid.CreateVersion7(), gtin = code, format },
+            TestContext.Current.CancellationToken);
+        scanned.EnsureSuccessStatusCode();
     }
 
     private static async Task<ErrorCode?> ReadCodeAsync(HttpResponseMessage response)

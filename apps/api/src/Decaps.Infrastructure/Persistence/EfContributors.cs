@@ -2,6 +2,7 @@ using Decaps.Application.Additions;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
+using Decaps.Domain.Reviews;
 using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Infrastructure.Persistence;
@@ -36,7 +37,7 @@ public sealed class EfContributors(DecapsDbContext context, TimeProvider time) :
         return new MemberAdditions(
             found,
             await additions.CountAsync(cancellationToken),
-            await additions.CountAsync(addition => addition.Status == AdditionStatus.Rejected, cancellationToken),
+            await additions.CountAsync(addition => addition.Status == ReviewStatus.Rejected, cancellationToken),
             [.. latest.Select(added => new MemberAddition(
                 added.addition.Id,
                 added.beer?.Name ?? added.addition.Name?.Value,

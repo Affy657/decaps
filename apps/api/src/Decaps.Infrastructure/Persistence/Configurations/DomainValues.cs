@@ -4,6 +4,7 @@ using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
+using Decaps.Domain.Reviews;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
@@ -21,10 +22,16 @@ internal static class DomainValues
     {
         model.Properties<Enum>().HaveConversion<string>().HaveMaxLength(EnumLength);
         model.Properties<AdditionId>().HaveConversion<AdditionIdConverter>();
+        model.Properties<ChangeRequestId>().HaveConversion<ChangeRequestIdConverter>();
+        model.Properties<CodeClaimId>().HaveConversion<CodeClaimIdConverter>();
+        model.Properties<ReportId>().HaveConversion<ReportIdConverter>();
         model.Properties<BeerName>().HaveConversion<BeerNameConverter>().HaveMaxLength(BeerName.MaximumLength);
         model.Properties<PhotoName>().HaveConversion<PhotoNameConverter>().HaveMaxLength(PhotoNameLength);
         model.Properties<Gtin>().HaveConversion<GtinConverter>().HaveMaxLength(GtinLength);
         model.Properties<Username>().HaveConversion<UsernameConverter>().HaveMaxLength(Username.MaximumLength);
+        model.Properties<ProfileDescription>()
+            .HaveConversion<ProfileDescriptionConverter>()
+            .HaveMaxLength(ProfileDescription.MaximumLength);
         model.Properties<EmailHash>().HaveConversion<EmailHashConverter>().HaveMaxLength(HashLength);
         model.Properties<BeerId>().HaveConversion<BeerIdConverter>();
         model.Properties<MemberId>().HaveConversion<MemberIdConverter>();
@@ -49,6 +56,15 @@ internal static class DomainValues
             Username.TryCreate(value, out var username) ? username : throw Corrupted("username", value);
     }
 
+    private sealed class ProfileDescriptionConverter()
+        : ValueConverter<ProfileDescription, string>(description => description.Value, value => ToDescription(value))
+    {
+        private static ProfileDescription ToDescription(string value) =>
+            ProfileDescription.TryCreate(value, out var description)
+                ? description
+                : throw Corrupted("profile description", value);
+    }
+
     private sealed class BeerNameConverter() : ValueConverter<BeerName, string>(name => name.Value, value => ToBeerName(value))
     {
         private static BeerName ToBeerName(string value) =>
@@ -60,6 +76,14 @@ internal static class DomainValues
 
     private sealed class AdditionIdConverter()
         : ValueConverter<AdditionId, Guid>(id => id.Value, value => new AdditionId(value));
+
+    private sealed class ChangeRequestIdConverter()
+        : ValueConverter<ChangeRequestId, Guid>(id => id.Value, value => new ChangeRequestId(value));
+
+    private sealed class CodeClaimIdConverter()
+        : ValueConverter<CodeClaimId, Guid>(id => id.Value, value => new CodeClaimId(value));
+
+    private sealed class ReportIdConverter() : ValueConverter<ReportId, Guid>(id => id.Value, value => new ReportId(value));
 
     private sealed class BeerIdConverter() : ValueConverter<BeerId, Guid>(id => id.Value, value => new BeerId(value));
 

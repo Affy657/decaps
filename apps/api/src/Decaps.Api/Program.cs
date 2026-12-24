@@ -7,12 +7,15 @@ using Decaps.Api.Errors;
 using Decaps.Api.Friends;
 using Decaps.Api.Health;
 using Decaps.Api.Members;
+using Decaps.Api.Photos;
+using Decaps.Api.Reviews;
 using Decaps.Application.Additions;
 using Decaps.Application.Beers;
 using Decaps.Application.Collections;
 using Decaps.Application.Friends;
 using Decaps.Application.Maintenance;
 using Decaps.Application.Members;
+using Decaps.Application.Photos;
 using Decaps.Infrastructure;
 
 const string ContractGenerator = "GetDocument.Insider";
@@ -26,16 +29,19 @@ builder.Services.AddApiProblems();
 builder.Services.AddOpenApi(options => options
     .AddSchemaTransformer<EnumSchemas>()
     .AddDocumentTransformer<RequiredDiscriminators>());
+builder.Services.Configure<RouteOptions>(options => options.SetParameterPolicy<OutsideTheApi>(OutsideTheApi.Name));
 builder.Services.ConfigureHttpJsonOptions(json => ApiJson.Configure(json.SerializerOptions));
 builder.Services.AddTelemetry(builder.Configuration);
 builder.Services.AddInfrastructure();
 builder.Services.AddSignIn();
 builder.Services.AddPhotos();
+builder.Services.AddWebPage();
 builder.Services.RequireSessionByDefault();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<AddUnknownBeer>();
 builder.Services.AddScoped<CloseSession>();
 builder.Services.AddScoped<CreateProfile>();
+builder.Services.AddScoped<EditProfile>();
 builder.Services.AddScoped<EraseExpired>();
 builder.Services.AddScoped<FindBeerByCode>();
 builder.Services.AddScoped<FindSignedInMember>();
@@ -44,12 +50,15 @@ builder.Services.AddScoped<GiveOpinion>();
 builder.Services.AddScoped<OpenSession>();
 builder.Services.AddScoped<ReadLeaderboard>();
 builder.Services.AddScoped<ReadAdditionPhoto>();
+builder.Services.AddScoped<ReadCatalogPhoto>();
 builder.Services.AddScoped<ReadOwnedBeers>();
 builder.Services.AddScoped<ReadOwnPhoto>();
 builder.Services.AddScoped<RecordScan>();
+builder.Services.AddScoped<ShowProfilePhoto>();
 builder.Services.AddScoped<RemoveCollected>();
 builder.Services.AddScoped<SearchBeers>();
 builder.Services.AddScoped<SearchCatalogEntries>();
+builder.Services.AddScoped<ReplaceCatalogPhoto>();
 builder.Services.AddScoped<SendLoginCode>();
 
 if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
@@ -57,6 +66,7 @@ if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
     builder.Services.RequireDatabaseOnStart();
     builder.Services.RequireSignInOnStart();
     builder.Services.RequirePhotosOnStart();
+    builder.Services.RequireWebPageOnStart();
 }
 
 var app = builder.Build();
@@ -86,13 +96,19 @@ app.MapBeerEndpoints();
 app.MapCatalogAdminEndpoints();
 app.MapCollectionEndpoints();
 app.MapSignInEndpoints();
+app.MapPhotoEndpoints();
 app.MapProfileEndpoints();
+app.MapProfilePhotoEndpoints();
+app.MapPublicProfileEndpoints();
 app.MapOpinionEndpoints();
+app.MapFavoriteEndpoints();
 app.MapAdditionEndpoints();
 app.MapMemberEndpoints();
 app.MapFriendEndpoints();
 app.MapContributorEndpoints();
+app.MapCorrectionEndpoints();
 app.MapRemovalEndpoints();
 app.MapReviewEndpoints();
+app.MapReportEndpoints();
 
 await app.RunAsync();

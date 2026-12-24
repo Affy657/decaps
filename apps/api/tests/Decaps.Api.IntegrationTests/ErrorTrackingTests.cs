@@ -62,7 +62,7 @@ public sealed partial class ErrorTrackingTests
 
         var (exitCode, _, _) = await CommandLine.RunAsync(
             "Decaps.Api",
-            "migrate",
+            ["migrate"],
             UnreachableDatabase,
             errorTracking: receiver.Dsn);
 

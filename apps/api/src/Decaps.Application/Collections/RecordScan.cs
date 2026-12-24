@@ -1,11 +1,16 @@
 using Decaps.Application.Beers;
+using Decaps.Application.Reviews;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 
 namespace Decaps.Application.Collections;
 
-public sealed class RecordScan(IBeerCatalog catalog, ICollectionStore collections, TimeProvider time)
+public sealed class RecordScan(
+    IBeerCatalog catalog,
+    ICollectionStore collections,
+    ICorrections corrections,
+    TimeProvider time)
 {
     public async Task<ScanResult> ExecuteAsync(ScanRequest request, CancellationToken cancellationToken)
     {
@@ -31,9 +36,19 @@ public sealed class RecordScan(IBeerCatalog catalog, ICollectionStore collection
             return new ScanResult.Pack();
         }
 
-        return (match.Code.Format ?? request.ChosenFormat) is { } format
-            ? await TryCollectAsync(request, match.Beer, match.Code.VolumeCentiliters, format, cancellationToken)
-            : new ScanResult.FormatNeeded(match.Beer);
+        var beer = await corrections.FindClaimedBeerAsync(request.Member, request.Code, cancellationToken) ?? match.Beer;
+        if ((match.Code.Format ?? request.ChosenFormat) is not { } format)
+        {
+            return new ScanResult.FormatNeeded(beer);
+        }
+
+        var result = await TryCollectAsync(request, beer, match.Code.VolumeCentiliters, format, cancellationToken);
+        if (result is not null && match.Code.Format is null)
+        {
+            await catalog.FillFormatAsync(request.Code, result.Format, cancellationToken);
+        }
+
+        return result;
     }
 
     private async Task<ScanResult.Collected?> TryCollectAsync(

@@ -235,6 +235,116 @@ public sealed class CollectedBeerTests
     }
 
     [Fact]
+    public void Gives_away_the_formats_of_a_code_and_keeps_its_opinion()
+    {
+        var collected = WithTwoFormats();
+        collected.Rate(RatingOf(4));
+        var disputed = ScanOf(BeerFormat.Can50, Today) with { Code = SampleCodes.Next() };
+        collected.Add(disputed);
+
+        var taken = collected.TakeOut(disputed.Code);
+
+        FormatsOf(collected).Should().Equal(BeerFormat.Can33, BeerFormat.Bottle75);
+        collected.Rating.Should().Be(RatingOf(4));
+        DatedFormatsOf(taken).Should().Equal((BeerFormat.Can50, Today));
+        taken.AddedAt.Should().Be(Today);
+        taken.ScanId.Should().Be(disputed.Id);
+        taken.Rating.Should().BeNull();
+    }
+
+    [Fact]
+    public void Gives_its_opinion_with_its_last_format()
+    {
+        var scan = ScanOf(BeerFormat.Can33, Yesterday);
+        var collected = CollectedBeer.Uncap(Member, Beer, scan);
+        collected.Rate(RatingOf(4));
+        collected.Like(true);
+
+        var taken = collected.TakeOut(scan.Code);
+
+        collected.IsForgotten.Should().BeTrue();
+        taken.Rating.Should().Be(RatingOf(4));
+        taken.IsLiked.Should().BeTrue();
+        taken.AddedAt.Should().Be(Yesterday);
+    }
+
+    [Fact]
+    public void Takes_its_place_in_the_favorites_with_its_last_format()
+    {
+        var scan = ScanOf(BeerFormat.Can33, Yesterday);
+        var collected = CollectedBeer.Uncap(Member, Beer, scan);
+        collected.Add(ScanOf(BeerFormat.Can50, Yesterday));
+        collected.RemoveFormat(BeerFormat.Can50, Today);
+        collected.PutInFavorites(2);
+
+        var taken = collected.TakeOut(scan.Code);
+
+        taken.FavoritePosition.Should().Be(2);
+        collected.FavoritePosition.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(1, 3, 1)]
+    [InlineData(3, 1, 1)]
+    [InlineData(null, 2, 2)]
+    [InlineData(2, null, 2)]
+    [InlineData(null, null, null)]
+    public void Takes_the_best_place_in_the_favorites_when_it_absorbs_another(int? kept, int? duplicate, int? expected)
+    {
+        var absorbing = Favorite(kept);
+        var joined = Favorite(kept);
+
+        absorbing.Absorb(Favorite(duplicate));
+        joined.Join(Favorite(duplicate));
+
+        absorbing.FavoritePosition.Should().Be(expected);
+        joined.FavoritePosition.Should().Be(expected);
+        Favorite(duplicate).MoveTo(OtherBeer).FavoritePosition.Should().Be(duplicate);
+    }
+
+    [Fact]
+    public void Leaves_the_favorites_when_it_starts_again_from_zero()
+    {
+        var collected = Favorite(1);
+        collected.Remove(Today);
+
+        collected.Add(ScanOf(BeerFormat.Can33, Today));
+
+        collected.FavoritePosition.Should().BeNull();
+    }
+
+    [Fact]
+    public void Keeps_its_own_formats_when_it_is_joined()
+    {
+        var kept = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can33, Today));
+        kept.Rate(RatingOf(3));
+        var moved = WithTwoFormats();
+        moved.Rate(RatingOf(5));
+        moved.Like(true);
+
+        kept.Join(moved);
+
+        kept.AddedAt.Should().Be(Today);
+        kept.Rating.Should().Be(RatingOf(3));
+        kept.IsLiked.Should().BeTrue();
+        DatedFormatsOf(kept).Should().BeEquivalentTo([
+            (BeerFormat.Can33, Today),
+            (BeerFormat.Bottle75, Yesterday.AddHours(1))]);
+    }
+
+    [Fact]
+    public void Starts_again_when_a_removed_beer_is_joined()
+    {
+        var kept = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can33, Today));
+        kept.Remove(Today);
+
+        kept.Join(WithTwoFormats());
+
+        kept.AddedAt.Should().Be(Yesterday);
+        FormatsOf(kept).Should().BeEquivalentTo([BeerFormat.Can33, BeerFormat.Bottle75]);
+    }
+
+    [Fact]
     public void Absorbs_the_same_beer_recorded_twice()
     {
         var kept = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can33, Today));
@@ -324,6 +434,13 @@ public sealed class CollectedBeerTests
     {
         Rating.TryCreate(stars, out var rating);
         return rating;
+    }
+
+    private static CollectedBeer Favorite(int? position)
+    {
+        var collected = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can33, Yesterday));
+        collected.PutInFavorites(position);
+        return collected;
     }
 
     private static CollectedBeer WithTwoFormats()

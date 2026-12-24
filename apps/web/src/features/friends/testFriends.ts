@@ -4,18 +4,28 @@ export function friendBeerWith(facts: Partial<FriendBeer> = {}): FriendBeer {
   return {
     username: 'Inès',
     badgeColor: 'red',
+    memberPhoto: null,
     beerId: crypto.randomUUID(),
     beerName: 'La Factice Blonde',
     beerColor: 'blonde',
     format: 'can50',
+    catalogPhoto: null,
     rating: null,
     addedAt: '2026-12-24T12:00:00',
+    discovered: false,
     ...facts,
   }
 }
 
 export function memberWith(facts: Partial<MemberSummary> = {}): MemberSummary {
-  return { username: 'Lucas', badgeColor: 'green', beerCount: 41, followed: true, ...facts }
+  return {
+    username: 'Lucas',
+    badgeColor: 'green',
+    photo: null,
+    beerCount: 41,
+    followed: true,
+    ...facts,
+  }
 }
 
 export function pileWith(facts: Partial<Pile> = {}): Pile {
@@ -23,6 +33,7 @@ export function pileWith(facts: Partial<Pile> = {}): Pile {
   return {
     username: 'Lucas',
     badgeColor: 'green',
+    photo: null,
     isYou: false,
     beerCount,
     colors: [{ color: 'blonde', beerCount }],
@@ -34,8 +45,11 @@ export function profileWith(facts: Partial<MemberProfile> = {}): MemberProfile {
   return {
     username: 'Lucas',
     badgeColor: 'green',
+    photo: null,
+    description: '',
     memberSince: '2026-10-12T12:00:00Z',
     followed: false,
+    favorites: [],
     beerCount: 3,
     colors: [
       { color: 'blonde', beerCount: 2 },

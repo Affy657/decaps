@@ -1,4 +1,5 @@
 using Decaps.Application.Friends;
+using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 
 namespace Decaps.UnitTests;
@@ -22,6 +23,9 @@ internal sealed class InMemoryFriendStore : IFriendStore
         return Task.CompletedTask;
     }
 
+    public Task<PublicProfile?> ReadPublicProfileAsync(Username username, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
     public Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken) =>
         Task.FromResult(Piles);
 
@@ -42,6 +46,11 @@ internal sealed class InMemoryFriendStore : IFriendStore
     public Task<MemberProfile?> ReadProfileAsync(
         MemberId reader,
         Username username,
+        CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<BeerAmongFriends?> ReadBeerAsync(
+        MemberId member,
+        BeerId beer,
         CancellationToken cancellationToken) => throw new NotSupportedException();
 
     public Task<IReadOnlyList<FriendBeer>> ReadLatestBeersAsync(MemberId member, CancellationToken cancellationToken) =>

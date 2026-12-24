@@ -1,3 +1,5 @@
+using Decaps.Api.Members;
+using Decaps.Api.Photos;
 using Decaps.Application.Friends;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
@@ -7,20 +9,26 @@ namespace Decaps.Api.Friends;
 public sealed record FriendBeerResponse(
     string Username,
     BadgeColor BadgeColor,
+    string? MemberPhoto,
     Guid BeerId,
     string BeerName,
     BeerColor? BeerColor,
     BeerFormat Format,
+    CatalogPhotoResponse? CatalogPhoto,
     decimal? Rating,
-    DateTimeOffset AddedAt)
+    DateTimeOffset AddedAt,
+    bool Discovered)
 {
     public static FriendBeerResponse From(FriendBeer added) => new(
         added.Username.Value,
         added.BadgeColor,
+        ProfilePhotoEndpoints.AddressOf(added.MemberPhoto),
         added.Beer.Id.Value,
         added.Beer.Name,
         added.Beer.Color,
         added.Format,
+        CatalogPhotoResponse.From(added.Beer.Photo),
         added.Rating?.Stars,
-        added.AddedAt);
+        added.AddedAt,
+        added.IsDiscovery);
 }
