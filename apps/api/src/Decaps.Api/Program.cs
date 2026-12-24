@@ -45,18 +45,23 @@ builder.Services.AddScoped<FindBeerByCode>();
 builder.Services.AddScoped<FindSignedInMember>();
 builder.Services.AddScoped<FollowMember>();
 builder.Services.AddScoped<GiveOpinion>();
+builder.Services.AddScoped<OpenGoogleSession>();
 builder.Services.AddScoped<OpenSession>();
+builder.Services.AddScoped<PrivateBeta>();
 builder.Services.AddScoped<ReadLeaderboard>();
 builder.Services.AddScoped<ReadAdditionPhoto>();
 builder.Services.AddScoped<ReadCatalogPhoto>();
 builder.Services.AddScoped<ReadOwnedBeers>();
 builder.Services.AddScoped<ReadOwnPhoto>();
+builder.Services.AddScoped<ReceiveGoogleReturn>();
 builder.Services.AddScoped<RecordScan>();
 builder.Services.AddScoped<ShowProfilePhoto>();
 builder.Services.AddScoped<RemoveCollected>();
 builder.Services.AddScoped<SearchBeers>();
 builder.Services.AddScoped<SearchCatalogEntries>();
 builder.Services.AddScoped<SendLoginCode>();
+builder.Services.AddScoped<StartGoogleSignIn>();
+builder.Services.AddScoped<WelcomePerson>();
 
 if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
 {
@@ -92,6 +97,7 @@ app.MapBeerEndpoints();
 app.MapCatalogAdminEndpoints();
 app.MapCollectionEndpoints();
 app.MapSignInEndpoints();
+app.MapGoogleEndpoints();
 app.MapPhotoEndpoints();
 app.MapProfileEndpoints();
 app.MapProfilePhotoEndpoints();

@@ -4,14 +4,10 @@ namespace Decaps.Application.Members;
 
 public sealed class OpenSession(
     ILoginCodeStore codes,
-    IMemberStore members,
-    ISessionStore sessions,
-    ISignUpStore signUps,
+    WelcomePerson welcomePerson,
     IIdentityHasher hasher,
     TimeProvider time)
 {
-    private static readonly TimeSpan SignUpLifetime = TimeSpan.FromMinutes(30);
-
     public async Task<OpenSessionResult> ExecuteAsync(
         EmailAddress address,
         LoginDigits digits,
@@ -31,25 +27,7 @@ public sealed class OpenSession(
         }
 
         return await codes.TryUseAsync(attempt.Code, now, cancellationToken)
-            ? await WelcomeAsync(email, now, cancellationToken)
+            ? await welcomePerson.ExecuteAsync(email, cancellationToken)
             : new OpenSessionResult.ExpiredCode();
-    }
-
-    private async Task<OpenSessionResult> WelcomeAsync(
-        EmailHash email,
-        DateTimeOffset now,
-        CancellationToken cancellationToken)
-    {
-        var token = SessionToken.Generate();
-        if (await members.FindByEmailAsync(email, cancellationToken) is { } member)
-        {
-            var session = Session.OpenAt(now, member, token);
-            await sessions.AddAsync(session, cancellationToken);
-            return new OpenSessionResult.SignedIn(token, session.ExpiresAt);
-        }
-
-        var signUp = SignUp.Start(email, token, now + SignUpLifetime);
-        await signUps.AddAsync(signUp, cancellationToken);
-        return new OpenSessionResult.ProfileNeeded(token, signUp.ExpiresAt);
     }
 }

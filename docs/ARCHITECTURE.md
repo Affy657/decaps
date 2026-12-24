@@ -45,7 +45,7 @@ flowchart LR
 | Barcode reading | `BarcodeDetector`, otherwise ZXing | in place | Native reading validated on Android. On iPhone, ZXing, then a photo of the code, then typing: see [0001](adr/0001-pwa-rather-than-native-app.md). |
 | API | ASP.NET Core .NET 10, hexagonal | in place | .NET 10 and .NET 11 lose support on the same day, 2028-11-14. Changing now brings nothing. |
 | Database | Postgres on Neon, EF Core | in place locally | Free: 1 GB of storage and 100 compute hours per month. |
-| Sign-in | Google and email code, handled by our API | to do | Same principle as Movie Picker. Resend sends the codes, 100 free emails per day. See [section 8](#8-sign-in). |
+| Sign-in | Google and email code, handled by our API | in place locally | Same principle as Movie Picker. Resend sends the codes, 100 free emails per day. See [section 8](#8-sign-in). |
 | Photos | Cloud Storage, in Belgium | in place for the photos of members, in the code | Same Google account, about $0.02 per GB per month. |
 | Hosting | Cloud Run and Firebase Hosting | to do | Same as Movie Picker. |
 | Infrastructure | Terraform | written, not applied | See [infra](../infra/README.md). |
@@ -96,8 +96,8 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown: the first member who scans it picks it, for everyone. A pack code may have no beer, and never has a format. |
 | `code_claims` | disputed code, right beer or its typed name, member, status, dates | Created by "Not the right one?". A single open claim per member and per code: a new one replaces it. |
 | `change_requests` | beer, field, new value, member, status, dates | Created by "Suggest a change". A single open request per member and per beer: a new one replaces it. |
-| `members` | email hash, Google identifier, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not | The username is unique, ignoring accents and case. It only takes Latin letters, so that no lookalike letter lets a member pass for another. |
-| `sessions`, `login_codes`, `sign_ups` | open sessions, sent codes, people who signed in and have no profile yet | Erased at night once expired, one day later for a code, because the limits count them. A code, a session or a sign-up is only kept as a hash. |
+| `members` | email hash, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not | The username is unique, ignoring accents and case. It only takes Latin letters, so that no lookalike letter lets a member pass for another. |
+| `sessions`, `login_codes`, `google_returns`, `sign_ups` | open sessions, sent codes, returns from Google, people who signed in and have no profile yet | Erased at night once expired, one day later for a code, because the limits count them. A code, a session or a sign-up is only kept as a hash. |
 | `follows` | who follows whom | You cannot follow yourself. |
 | `collection_beers` | member, beer, rating, heart, position in favorites, date | One row per member and per beer. |
 | `collection_formats` | member, beer, format, scanned code, scan number, date, deletion date | One row per member, beer and format. |
@@ -140,7 +140,7 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 | Area | Routes |
 |---|---|
 | Public | `GET /health`, `GET /health/ready`, `GET /photos/{photo}/{size}`, `GET /profiles/{username}` |
-| Sign-in | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google` |
+| Sign-in | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google`, `GET /auth/google/return`, `POST /auth/google/sessions` |
 | My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites` |
 | Scanning | `POST /me/scans` |
 | Unknown beer | `GET /beers?search=`, `POST /codes`, `GET /me/collection/{beer}/photo`, `POST /codes/{gtin}/claims`, `POST /beers/{beer}/change-requests` |
@@ -247,7 +247,8 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 | Email | A 6-digit code to type in the app, sent by Resend. It replaces the link, which opens in Safari and not in the app installed on an iPhone |
 
 - **The session** follows the Movie Picker principle: a `__session` cookie the page cannot read, and the session in the database, so it can be revoked immediately. Firebase Auth is therefore not used.
-- **The return from Google** goes through a single-use code, which the app exchanges for its session. See [0008](adr/0008-sign-in-handled-by-the-api.md).
+- **The return from Google** goes through a single-use code, valid for 2 minutes, which the app exchanges for its session. The home screen keeps a random key and only sends its hash to Google, so nobody else can use that code. See [0008](adr/0008-sign-in-handled-by-the-api.md).
+- **Google is only believed about addresses it manages**: Gmail, and organizations hosted by Google. For any other address, its owner may have changed since Google checked it, so the person uses the email code.
 - **The code** lasts 10 minutes, accepts 5 attempts, works once, and is only kept as a hash. An address receives one code every 30 seconds and 5 per hour at most. The whole app sends 50 a day, because the free offer of Resend gives 100, shared with Movie Picker.
 - **The email address is not kept in clear text**: a hash made with a secret key is enough to find the account, whether the member uses Google or the code.
 - **The beta is private**: a secret invitation link, `/?invitation=<code>`, which Adrien switches off by changing the code. Without it, the home screen shows "Bêta privée". Members still sign in without it, and an admin creates their account without it. A stranger gets the same answer as a member, after the same 2 seconds, but no email, so that nobody can find out who has an account. For the same reason, a member without the link is not told when the email could not leave.
@@ -398,12 +399,13 @@ Two texts leave the server: the email with the code, in the language that the ap
 
 > Approved on 2026-12-24, see [0013](adr/0013-local-environment-with-aspire.md) and [0014](adr/0014-claude-code-project.md).
 
-**On the workstation and online, nothing has to be filled in**: `pnpm dev` starts with harmless values. Only trying Google sign-in requires a real identifier, kept in the .NET user secrets, outside the repository.
+**On the workstation and online, nothing has to be filled in**: `pnpm dev` starts with harmless values. Only trying Google sign-in requires a real identifier, kept outside the repository in the .NET user secrets of the AppHost: `dotnet user-secrets set Auth:Google:ClientId <identifier> --project apps/api/src/Decaps.AppHost`, and the same for `Auth:Google:ClientSecret`.
 
 | Variable | Used for | Secret | In production |
 |---|---|---|---|
 | `ConnectionStrings__Decaps` | the database | yes | Secret Manager |
-| `Auth__Google__ClientId` | Google sign-in | no | Terraform |
+| `Auth__Google__ClientId` | Google sign-in | no | `appsettings.json` |
+| `Auth__Google__ReturnAddress` | where Google sends the person back | no | `appsettings.json` |
 | `Auth__Google__ClientSecret` | Google sign-in | yes | Secret Manager |
 | `Auth__EmailHashKey` | the email hash | yes | Secret Manager |
 | `Admin__Emails` | the email addresses of the admins, separated by commas | yes | Secret Manager |

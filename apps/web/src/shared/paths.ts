@@ -3,6 +3,7 @@ export const PATHS = {
   app: '/app',
   signIn: '/app/sign-in',
   code: '/app/sign-in/code',
+  googleReturn: '/app/sign-in/google',
   newProfile: '/app/new-profile',
   scan: '/app/scan',
   collection: '/app/collection',
