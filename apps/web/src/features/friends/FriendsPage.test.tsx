@@ -63,13 +63,17 @@ describe('FriendsPage', () => {
     expect(await screen.findByRole('link', { name: '1 te suit' })).toBeInTheDocument()
   })
 
-  it('says that it is stacking while the piles arrive', () => {
+  it('says that it is stacking, and lets me search, while the piles arrive', () => {
     stubApi({
       'GET /me/leaderboard': () => new Promise<Response>(() => undefined),
       'GET /me/followers': () => Response.json([]),
     })
     openFriends('/app/friends')
     expect(screen.getByRole('status')).toHaveTextContent('On empile les capsules')
+    expect(screen.getByRole('link', { name: 'Trouver un ami par son pseudo' })).toHaveAttribute(
+      'href',
+      '/app/friends/search',
+    )
   })
 
   it('offers to try again when the piles do not come', async () => {

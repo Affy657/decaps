@@ -1,23 +1,29 @@
-import { FillingFrames, GhostFrames } from '@/features/beers/FrameGrid'
+import { GhostFrames } from '@/features/beers/FrameGrid'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import styles from './ActivityPage.module.css'
 import { EmptyPanel } from './EmptyPanel'
 import { FeedDay } from './FeedDay'
+import { GhostDay } from './GhostDay'
 import { groupFeed } from './groupFeed'
 import { Loaded } from './Loaded'
 import { Screen } from './Screen'
 import { useFeed } from './useFriends'
 
 const FRAMES = 6
+const GHOST_DAYS = [3, 2, 1]
 
 function LoadingFeed() {
   const texts = useTexts()
   return (
     <>
       <output className={styles.loading}>{texts.activity.loading}</output>
-      <FillingFrames count={FRAMES} />
+      <div className={styles.days} aria-hidden="true">
+        {GHOST_DAYS.map((beers) => (
+          <GhostDay key={beers} beers={beers} />
+        ))}
+      </div>
     </>
   )
 }

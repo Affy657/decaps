@@ -193,7 +193,7 @@ export const fr = {
     noRating: 'Pas encore de note',
     uncolored: 'À préciser',
     formatsHint: 'canettes, bouteilles et fûts',
-    levelHint: 'avec ses bières et ses formats',
+    levelHint: 'en scannant et en aidant le catalogue',
     missing: 'Ce membre n’existe pas',
     seeFriends: 'Voir mes amis',
   },
