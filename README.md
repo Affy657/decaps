@@ -27,6 +27,8 @@ It installs the web packages, starts Postgres, loads the invented beers of the `
 
 **Another catalog**: while the app runs, `dotnet run --project apps/api/src/Decaps.Seed -- <folder>` loads it. The next start loads the invented beers again: the other beers stay, without their barcodes.
 
+**The app does not come up**: the dashboard says what waits. If `postgres` stays unhealthy, another program holds port 5433, often the container of the former `compose.yaml`: `docker rm -f decaps-postgres-1`.
+
 **Starting from an empty database**: stop the app, then delete its Docker volume, `decaps.apphost-…-postgres-data`.
 
 The Aspire command line sends usage statistics to Microsoft, unless the variable `ASPIRE_CLI_TELEMETRY_OPTOUT` is `true`.

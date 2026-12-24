@@ -25,4 +25,4 @@ The API does not know Aspire: it sends its traces and logs to the collector name
 - `pnpm dev --isolated` starts several copies, each in its own folder, with free ports and its own database. Tried with two copies on 2026-12-24.
 - The Aspire command line is a tool of `apps/api/dotnet-tools.json`, run with `dnx`. Its version follows the one of the packages.
 - A test starts the whole environment and reads a beer through the app, in the CI too. It has its own disposable database, like the others.
-- Vite refuses a second server in the same folder. The orchestrated one skips this check: a quick restart and the launch test would trip on it, and the fixed port already refuses a duplicate.
+- Vite refuses a second server in the same folder. The orchestrated one skips this check: a quick restart and the launch test would trip on it, and Aspire already stops the previous run of the same folder.
