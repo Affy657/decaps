@@ -1,5 +1,6 @@
 *
 !apps/api
+!package.json
 apps/api/tests
 **/bin
 **/obj

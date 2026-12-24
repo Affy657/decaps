@@ -2,6 +2,7 @@ using System.Reflection;
 using Decaps.Api;
 using Decaps.Api.Beers;
 using Decaps.Api.Errors;
+using Decaps.Api.Health;
 using Decaps.Application.Beers;
 using Decaps.Infrastructure;
 
@@ -13,7 +14,6 @@ builder.Services.AddApiProblems();
 builder.Services.AddOpenApi();
 builder.Services.ConfigureHttpJsonOptions(json => ApiJson.Configure(json.SerializerOptions));
 builder.Services.AddTelemetry(builder.Configuration);
-builder.Services.AddHealthChecks();
 builder.Services.AddInfrastructure();
 builder.Services.AddScoped<FindBeerByCode>();
 
@@ -28,7 +28,7 @@ app.UsePathBase("/api");
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.MapOpenApi();
-app.MapHealthChecks("/health");
+app.MapHealthEndpoints();
 app.MapBeerEndpoints();
 
 await app.RunAsync();
