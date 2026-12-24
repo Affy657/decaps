@@ -21,17 +21,20 @@ flowchart LR
   db[("Postgres, Neon")]
   photos["Photos, Cloud Storage"]
   mail["Resend, emails"]
+  errors["Sentry, errors"]
 
   phone --> hosting
   api --> auth
   hosting -- "/api" --> api
-  phone -- "images" --> photos
   api --> db
   api --> photos
   api --> mail
+  phone --> errors
+  api --> errors
 ```
 
 - The PWA and the API are on **the same domain**: no CORS, and a single address to remember.
+- The photos go through the API, which alone reads the storage. A photo of the catalog is kept by Hosting and by the phone.
 - **No AI in the app** (2026-12-24). Beer entries and photos are prepared in our sessions with Claude.
 
 ---
@@ -46,7 +49,7 @@ flowchart LR
 | API | ASP.NET Core .NET 10, hexagonal | in place | .NET 10 and .NET 11 lose support on the same day, 2028-11-14. Changing now brings nothing. |
 | Database | Postgres on Neon, EF Core | in place | Free: 1 GB of storage and 100 compute hours per month. |
 | Sign-in | Google and email code, handled by our API | in place | Same principle as Movie Picker. Resend sends the codes, 100 free emails per day. See [section 8](#8-sign-in). |
-| Photos | Cloud Storage, in Belgium | in place for the photos of members | Same Google account, about $0.02 per GB per month. |
+| Photos | Cloud Storage, in Belgium | in place | Same Google account, about $0.02 per GB per month. |
 | Hosting | Cloud Run and Firebase Hosting | in place | Same as Movie Picker. |
 | Infrastructure | Terraform | in place | See [infra](../infra/README.md). |
 | Errors | Sentry, front end and API | in place, the front end checked online | Already used on Movie Picker. |
@@ -334,7 +337,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 - **Deleting your account** erases the collection, the photos, the follows, the sessions and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
 - **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries.
 - **Usage measurement**: queries on our own database, without a tracker. So no cookie banner to plan for that.
-- **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text and no parameter of an address, and nothing leaves while the app works.
+- **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text, no parameter of an address and no username: an address that holds one says `someone` instead, and nothing leaves while the app works.
 - **Privacy and Legal notice**: two public pages, linked from the home and the settings. They name every service that receives data, so a new service, or a new kind of data, changes the Privacy page in the same pull request. Claude drafted them and Adrien approved them, but it is not legal advice.
 
 ---

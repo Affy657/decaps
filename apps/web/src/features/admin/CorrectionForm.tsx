@@ -14,6 +14,7 @@ import { RejectAddition } from './RejectAddition'
 import { SelectField } from './SelectField'
 import { useApprove } from './useAdmin'
 import { useFormatName } from './useFormatName'
+import { useKeptDraft } from './useKeptDraft'
 
 type CorrectionFormProps = {
   readonly addition: AdditionToCheck
@@ -24,11 +25,12 @@ export function CorrectionForm({ addition, onHandled }: CorrectionFormProps) {
   const { admin } = useTexts()
   const formatName = useFormatName()
   const approval = useApprove(addition)
-  const [draft, setDraft] = useState(() => draftOf(addition.beer))
-  const [format, setFormat] = useState(addition.beer.format)
+  const { id, beer } = addition
+  const [facts, setFacts] = useKeptDraft(`${id} facts`, draftOf(beer))
+  const [format, setFormat] = useKeptDraft(`${id} format`, beer.format)
   const [isRefused, setIsRefused] = useState(false)
   const isBeer = addition.kind === 'newBeer'
-  const correction = isBeer ? correctionOf(draft, addition.beer) : null
+  const correction = isBeer ? correctionOf(facts, addition.beer) : null
   const incomplete = isBeer && correction === null
 
   const submit = (event: SubmitEvent) => {
@@ -40,7 +42,7 @@ export function CorrectionForm({ addition, onHandled }: CorrectionFormProps) {
 
   return (
     <form className={styles.form} onSubmit={submit}>
-      {isBeer && <BeerFields draft={draft} onChange={setDraft} />}
+      {isBeer && <BeerFields draft={facts} onChange={setFacts} />}
       <SelectField
         label={admin.format}
         choices={BEER_FORMATS}

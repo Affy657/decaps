@@ -14,7 +14,7 @@ vi.mock('@/features/identify/additionApi')
 const GTIN = toGtin('2000000000015', 'ean_13')
 const CLAIMS = 'POST /codes/02000000000015/claims'
 const DISPUTED = { id: 'factice', name: 'La Factice Blonde' }
-const CERISE = { id: 'cerise', name: 'Canular Cerise', color: 'red' } as const
+const CERISE = { id: 'cerise', name: 'Canular Cerise', color: 'red', catalogPhoto: null } as const
 const noContent = () => new Response(null, { status: 204 })
 
 const onBack = vi.fn()

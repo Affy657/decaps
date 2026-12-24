@@ -12,10 +12,10 @@ A batch lives in one folder under `data/`. It starts from the queue of the membe
 ## 0. Download the queue
 
 ```
-dotnet run --project apps/api/src/Decaps.Seed -- fetch data/<batch>
+dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- fetch data/<batch>
 ```
 
-Both commands read three settings, on this computer only and never in an online session:
+`--no-launch-profile` matters: without it, the command runs in development mode whatever the settings say. Both commands read three settings, on this computer only and never in an online session:
 
 | Setting | Value |
 |---|---|
@@ -76,7 +76,7 @@ Write `publication.json` in the same folder. Every list is required, even empty:
 - `approved` and `rejected` hold the `id` of an addition.
 
 ```
-dotnet run --project apps/api/src/Decaps.Seed -- publish data/<batch>
+dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- publish data/<batch>
 ```
 
-A wrong line publishes nothing and says which one. A beer that nobody added yet is created first, with a `beers.json` and a `codes.json` loaded by `Decaps.Seed -- <folder>`, then `fetch` gives its `id`.
+A wrong line publishes nothing and says which one. A beer that nobody added yet is created first, with a `beers.json` and a `codes.json` loaded by `dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- <folder>`, then `fetch` gives its `id`.

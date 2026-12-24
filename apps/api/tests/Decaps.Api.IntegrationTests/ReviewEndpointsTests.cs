@@ -5,6 +5,7 @@ using AwesomeAssertions;
 using Decaps.Api.Additions;
 using Decaps.Api.Beers;
 using Decaps.Api.Collections;
+using Decaps.Api.Photos;
 using Decaps.Api.Reviews;
 using Decaps.Application.Maintenance;
 using Decaps.Domain.Additions;
@@ -251,6 +252,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
     {
         var addition = await AddAsync(name: "Pipeau Doré");
         await ScanAsync(_lucas, addition.Gtin);
+        var photo = await api.PhotographAsync(new BeerId(addition.Beer.Id));
 
         var entries = await _admin.GetFromJsonAsync<List<CatalogEntryResponse>>(
             new Uri("/admin/beers?search=pipeau dore", UriKind.Relative),
@@ -258,7 +260,15 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
             TestContext.Current.CancellationToken);
 
         entries.Should().ContainSingle().Which.Should().BeEquivalentTo(
-            new { addition.Beer.Id, Name = "Pipeau Doré", MemberCount = 1, CodeCount = 1, ToCheck = true });
+            new
+            {
+                addition.Beer.Id,
+                Name = "Pipeau Doré",
+                CatalogPhoto = CatalogPhotoResponse.From(photo),
+                MemberCount = 1,
+                CodeCount = 1,
+                ToCheck = true,
+            });
     }
 
     private async Task<AdditionToCheckResponse> AddAsync(string? name = null, BeerId? beer = null, string? gtin = null)

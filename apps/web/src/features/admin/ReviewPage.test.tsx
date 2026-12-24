@@ -1,11 +1,11 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { AdditionToCheck } from '@/shared/api/client'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { openAdmin } from './openAdmin'
-import { addedBeerWith, additionWith, reviewsWith } from './testReviews'
+import { addedBeerWith, additionWith, memberAdditionsWith, reviewsWith } from './testReviews'
 
 const noContent = () => new Response(null, { status: 204 })
 
@@ -35,6 +35,8 @@ const COMPLETE = addedBeerWith({
   alcoholByVolume: 5,
 })
 
+const PHOTO = { small: '/small.webp', large: '/large.webp' }
+
 const CORRECTION = {
   route: 'PUT /admin/beers/canular-cerise',
   body: {
@@ -51,6 +53,8 @@ const APPROVAL = { route: 'PUT /admin/additions/addition-1/approval', body: null
 
 const clickButton = async (name: string) =>
   userEvent.click(await screen.findByRole('button', { name }))
+
+const variant = () => screen.findByLabelText('Variante')
 
 describe('ReviewPage', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -135,6 +139,29 @@ describe('ReviewPage', () => {
       'href',
       '/app/admin/beers/canular-cerise',
     )
+  })
+
+  it('keeps what I typed during a detour, until the beer changes', async () => {
+    let addition = additionWith({ beer: COMPLETE })
+    const { router } = review(addition, {
+      'GET /admin/reviews': () => Response.json(reviewsWith({ additions: [addition] })),
+      'GET /admin/beers': () => Response.json([]),
+      'GET /admin/members/Lucas/additions': () => Response.json(memberAdditionsWith()),
+    })
+    const detour = async () => {
+      await act(() => router.navigate('/app/admin/members/Lucas'))
+      await act(() => router.navigate(-1))
+    }
+    await userEvent.type(await variant(), ' Rouge')
+    await detour()
+    expect(await variant()).toHaveValue('Cerise Rouge')
+    addition = { ...addition, beer: { ...COMPLETE, format: 'can50', catalogPhoto: PHOTO } }
+    await detour()
+    await waitFor(() => expect(screen.getByLabelText('Format')).toHaveDisplayValue('Canette 50 cl'))
+    expect(await variant()).toHaveValue('Cerise Rouge')
+    addition = { ...addition, beer: { ...COMPLETE, variant: 'Griotte' } }
+    await detour()
+    await waitFor(async () => expect(await variant()).toHaveValue('Griotte'))
   })
 
   it('leads to the merge with another beer page', async () => {

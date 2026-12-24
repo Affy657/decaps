@@ -44,6 +44,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - The link of a profile says how to join when you have no account.
 - **Signing in by email**: going back from the code no longer blocks you, and the app says when no more code can leave today.
 - **For the admin**: a name corrected by a member stays when the beer page is saved again, correcting the format of a code also corrects it in the collections, and a pack stays known after its beer page is deleted.
+- **For the admin, too**: the photos of the two beers show before a merge, and a search or a correction is still there after a detour.
 
 ## [0.5.0] - 2026-12-24
 
