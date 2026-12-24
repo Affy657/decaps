@@ -1,5 +1,4 @@
-import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync, rmSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { findCoverageGaps, percentOf, readCoverage } from './coverage-rules.mjs'
 
@@ -9,23 +8,6 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const api = new URL('../apps/api/', import.meta.url)
 const report = new URL('coverage/cobertura.xml', api)
 const sources = new URL('src/', api)
-
-const dotnet = (...args) =>
-  execFileSync('dotnet', args, { cwd: fileURLToPath(api), stdio: 'inherit' })
-
-rmSync(report, { force: true })
-dotnet('tool', 'restore')
-dotnet(
-  'dotnet-coverage',
-  'collect',
-  '--settings',
-  'coverage.xml',
-  '--output-format',
-  'cobertura',
-  '--output',
-  fileURLToPath(report),
-  'dotnet test --solution Decaps.slnx -c Release',
-)
 
 const projects = readdirSync(sources, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())

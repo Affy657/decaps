@@ -5,7 +5,7 @@ const STATIC_CONSTRUCTOR = /<method [^>]*?\bname="\.cctor"[^>]*>([\s\S]*?)<\/met
 const LINE = /<line [^>]*>/g
 const CONDITIONS = /condition-coverage="[^"]*\((\d+)\/(\d+)\)"/
 
-const numberIn = (tag, name) => Number(new RegExp(`\\b${name}="(\\d+)"`).exec(tag)?.[1])
+const numberIn = (tag, name) => Number(new RegExp(String.raw`\b${name}="(\d+)"`).exec(tag)?.[1])
 
 function readLine(tag) {
   const [, covered = 0, total = 0] = CONDITIONS.exec(tag) ?? []
