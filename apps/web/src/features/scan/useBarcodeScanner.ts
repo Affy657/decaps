@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { onCameraLost, openBackCamera, stopCamera } from '@/shared/camera'
 import { firstGtin, type Gtin } from '@/shared/domain/gtin'
+import { useLight } from '@/shared/useLight'
 import { createDetector, pickEngine, type Detector, type Engine } from './detector'
-import { useLight } from './useLight'
 
 export type ScannerStatus =
   'idle' | 'starting' | 'resuming' | 'scanning' | 'stopped' | 'read' | 'error'

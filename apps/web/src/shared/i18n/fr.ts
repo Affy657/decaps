@@ -139,7 +139,7 @@ export const fr = {
     styles: beerStyles,
     containerKinds,
     formatKinds,
-    alcohol: (percent: number) => `${decimalFormat.format(percent)} %`,
+    alcohol: (percent: number) => `${decimalFormat.format(percent)}\u00a0%`,
     volume: (centiliters: number) =>
       centiliters < CENTILITERS_PER_LITER
         ? `${decimalFormat.format(centiliters)} cl`
@@ -238,6 +238,7 @@ export const fr = {
     formatsHint: 'canettes, bouteilles et fûts',
     levelHint: 'en scannant et en aidant le catalogue',
     missing: 'Ce membre n’existe pas',
+    missingText: 'Ce profil n’existe plus, ou le lien est incomplet.',
     seeFriends: 'Voir mes amis',
     favorites: 'Favoris',
     theirFavorites: 'Ses favoris',
@@ -286,12 +287,16 @@ export const fr = {
     pile: (name: string, count: number) => `${name}, ${beersCount(count)}`,
     stacking: 'On empile les capsules',
     aloneTitle: 'Ta pile s’ennuie',
-    aloneText: 'Trouve tes amis par leur pseudo pour comparer vos collections.',
+    aloneText: 'Invite tes amis avec ton lien, ou cherche leur pseudo.',
+    share: 'Partager',
+    search: 'Chercher',
+    shareMyLink: 'Partager mon lien',
+    backToFriends: 'Retour aux amis',
     find: 'Trouver un ami',
     findByUsername: 'Trouver un ami par son pseudo',
     tooShort: 'Tape au moins 2 lettres de son pseudo.',
     nobodyTitle: 'Personne avec ce pseudo',
-    nobodyText: 'Vérifie l’orthographe, ou tape seulement le début.',
+    nobodyText: 'Vérifie l’orthographe, ou envoie-lui ton lien.',
     follow: 'Suivre',
     unfollow: 'Ne plus suivre',
     followMember: (name: string) => `Suivre ${name}`,
@@ -301,7 +306,7 @@ export const fr = {
     noFollowingTitle: 'Tu ne suis personne',
     followersHint: 'Pour voir leurs bières, suis-les à ton tour.',
     noFollowersTitle: 'Personne ne te suit encore',
-    noFollowersText: 'Donne ton pseudo à tes amis pour qu’ils te trouvent.',
+    noFollowersText: 'Envoie ton lien à tes amis pour qu’ils te suivent.',
   },
   activity: {
     title: 'Actualité',
@@ -697,7 +702,8 @@ export const fr = {
     formatMissing: 'Choisis son format.',
     add: 'Ajouter au catalogue',
     neverSeen: 'Du jamais vu',
-    thanks: 'Merci, elle n’était pas au catalogue. On vérifie sa fiche.',
+    thanks:
+      'Elle n’était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche.',
     blockedTitle: 'Tes ajouts sont bloqués',
     blockedText:
       'Cette bière n’est pas au catalogue, et tu ne peux plus créer de fiche. Les autres bières se scannent toujours.',
@@ -826,8 +832,10 @@ export const fr = {
     scannedOn: (date: Date) => withFirst(dayFormat.format(date)),
     unsavedRating: 'Ta note n’est pas enregistrée',
     unsavedLike: 'Ton cœur n’est pas enregistré',
-    friendsHaveIt: (count: number) =>
-      count > 1 ? `${count} amis l’ont aussi` : 'Un ami l’a aussi',
+    friendsHaveIt: (friends: readonly { readonly username: string }[]) =>
+      friends.length > 1
+        ? `${friends.length} amis l’ont aussi`
+        : `${friends[0]?.username} l’a aussi`,
     atFriends: 'Chez tes amis',
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
@@ -899,7 +907,9 @@ export const fr = {
   },
   notFound: {
     title: 'Page introuvable',
+    text: 'Cette page n’existe plus, ou le lien est incomplet.',
     action: 'Retour à l’accueil',
+    toCollection: 'Retour à ma collection',
   },
   design: {
     title: 'Composants',

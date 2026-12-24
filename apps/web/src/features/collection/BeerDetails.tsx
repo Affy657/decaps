@@ -1,5 +1,5 @@
 import { Heart, Trash2 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useReducer, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { BeerFrame } from '@/features/beers/BeerFrame'
 import { factsOf } from '@/features/beers/beerFacts'
@@ -10,6 +10,7 @@ import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { volumeOf, type BeerFormat } from '@/shared/domain/format'
 import type { Rating } from '@/shared/domain/rating'
+import { fittingWords } from '@/shared/fittingWords'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath, PATHS } from '@/shared/paths'
@@ -48,7 +49,7 @@ function BigRating({ rating }: { readonly rating: Rating | null }) {
 function FriendsToo({ beer }: { readonly beer: string }) {
   const texts = useTexts()
   const { data: { friends } = { friends: [] } } = useBeer(beer)
-  return <FriendsWithBeer title={texts.beerPage.friendsHaveIt(friends.length)} friends={friends} />
+  return <FriendsWithBeer title={texts.beerPage.friendsHaveIt(friends)} friends={friends} />
 }
 
 type OpinionProps = {
@@ -137,6 +138,7 @@ function Removal({ beer }: { readonly beer: CollectedBeer }) {
 export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
   const { rating, liked, rate, toggleLike } = useOpinion(beer)
+  const [wasRated] = useReducer(Boolean, rating !== null)
   return (
     <main className={styles.page}>
       <BeerStage beer={beer} formats={beer.formats}>
@@ -152,12 +154,18 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
       <div className={styles.panel} data-surface="light">
         <div className={styles.details}>
           <BigRating rating={rating} />
-          <h1 ref={focusOnMount} tabIndex={-1} className={styles.name}>
+          <h1
+            ref={focusOnMount}
+            tabIndex={-1}
+            className={styles.name}
+            style={fittingWords(beer.name)}
+          >
             {beer.name}
           </h1>
           <p className={styles.facts}>{factsOf(beer, texts)}</p>
-          <FriendsToo beer={beer.id} />
+          {wasRated && <FriendsToo beer={beer.id} />}
           <Opinion rating={rating} onRate={rate} />
+          {!wasRated && <FriendsToo beer={beer.id} />}
           <Formats beer={beer} />
           <div className={styles.section}>
             <ButtonLink variant="ghost" to={`${beerPath(beer.id)}/change`}>

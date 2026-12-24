@@ -37,6 +37,23 @@ describe('useBeerCamera', () => {
     await waitFor(() => expect(track.stop).toHaveBeenCalled())
   })
 
+  it('lights the beer up with the lamp of the phone', async () => {
+    const lamp = Object.assign(new EventTarget(), {
+      stop: vi.fn(),
+      applyConstraints: vi.fn().mockResolvedValue(undefined),
+      getCapabilities: () => ({ torch: true }),
+    })
+    plugCamera(() => Promise.resolve({ getTracks: () => [lamp], getVideoTracks: () => [lamp] }))
+    const { result } = openCamera()
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    expect(result.current.light).toBe('off')
+    act(() => result.current.toggleLight())
+    expect(result.current.light).toBe('on')
+    expect(lamp.applyConstraints).toHaveBeenLastCalledWith({
+      advanced: [{ focusMode: 'continuous' }, { torch: true }],
+    })
+  })
+
   it('says when there is no camera', async () => {
     plugCamera(() => Promise.reject(new DOMException('denied', 'NotAllowedError')))
     const { result } = openCamera()

@@ -99,14 +99,42 @@ describe('BeerPage', () => {
   it('goes back to the same view of the collection', async () => {
     const { router } = open('/app/collection?filters=red')
     await act(() => router.navigate('/app/collection/pipeau'))
-    await userEvent.click(await screen.findByRole('button', { name: 'Retour' }))
+    await screen.findByRole('heading', { name: 'Postiche', level: 1 })
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
     expect(router.state.location.search).toBe('?filters=red')
   })
 
   it('goes to the collection when the address was opened directly', async () => {
     const { router } = open('/app/collection/pipeau')
-    await userEvent.click(await screen.findByRole('button', { name: 'Retour' }))
+    await screen.findByRole('heading', { name: 'Postiche', level: 1 })
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
     expect(router.state.location.pathname).toBe('/app/collection')
+  })
+
+  it('lets me go back while the beer is loading', async () => {
+    stubApi({ 'GET /me/collection': () => new Promise<Response>(() => undefined) })
+    const { container, router } = open('/app/collection/pipeau')
+    expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    expect(router.state.location.pathname).toBe('/app/collection')
+  })
+
+  it.each([
+    { rating: null, order: ['Ta note', 'Lucas l’a aussi'] },
+    { rating: 4, order: ['Lucas l’a aussi', 'Ta note'] },
+  ])('puts what is left to do first, when my rating is $rating', async ({ rating, order }) => {
+    stubApi({
+      ...ANSWERS,
+      'GET /me/collection': () =>
+        Response.json(collectionOf(ownedBeer({ id: 'pipeau', name: 'Pipeau', rating }))),
+      'GET /beers/pipeau': () =>
+        Response.json(catalogBeerWith({ friends: [friendWithBeer({ username: 'Lucas' })] })),
+    })
+    open('/app/collection/pipeau')
+    await screen.findByRole('heading', { name: 'Lucas l’a aussi' })
+    const titles = screen.getAllByRole('heading', { level: 2 }).map((title) => title.textContent)
+    expect(titles.filter((title) => order.includes(title))).toEqual(order)
   })
 
   it('tells which friends have the beer too, with their ratings', async () => {

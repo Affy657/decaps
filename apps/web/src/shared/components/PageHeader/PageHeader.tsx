@@ -1,5 +1,6 @@
 import { clsx } from 'clsx'
 import type { ReactNode, Ref } from 'react'
+import { fittingWords } from '../../fittingWords'
 import { FoamBand } from '../Foam/FoamBand'
 import styles from './PageHeader.module.css'
 
@@ -25,10 +26,11 @@ export function PageHeader({
       <FoamBand />
       <div className={styles.content}>
         {start}
-        <div className={styles.heading}>
+        <div className={clsx(styles.heading, action !== undefined && styles.withAction)}>
           <h1
             ref={titleRef}
             tabIndex={-1}
+            style={fittingWords(title)}
             className={clsx(styles.title, start !== undefined && styles.afterStart)}
           >
             {title}

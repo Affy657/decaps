@@ -12,6 +12,7 @@ import { Loaded } from './Loaded'
 import { LoadingMembers, MemberList } from './MemberList'
 import styles from './MembersPage.module.css'
 import { Screen } from './Screen'
+import { ShareMyLink } from './ShareMyLink'
 import { useFollowers, useFollowing } from './useFriends'
 
 type MembersPageProps = {
@@ -64,7 +65,10 @@ export function FollowingPage() {
           title={friends.noFollowingTitle}
           text={friends.aloneText}
         >
-          <ButtonLink to={PATHS.findFriend}>{friends.find}</ButtonLink>
+          <ShareMyLink button={friends.shareMyLink} />
+          <ButtonLink variant="secondary" to={PATHS.findFriend}>
+            {friends.find}
+          </ButtonLink>
         </EmptyPanel>
       }
     />
@@ -83,7 +87,9 @@ export function FollowersPage() {
           picture={<FriendsCap />}
           title={friends.noFollowersTitle}
           text={friends.noFollowersText}
-        />
+        >
+          <ShareMyLink button={friends.shareMyLink} />
+        </EmptyPanel>
       }
     />
   )

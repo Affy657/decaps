@@ -33,7 +33,9 @@
 }
 
 .camera {
+  position: relative;
   display: grid;
+  min-height: calc(2 * var(--space-10));
   place-items: center;
   overflow: hidden;
   padding: var(--space-6);

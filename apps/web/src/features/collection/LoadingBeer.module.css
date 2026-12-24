@@ -1,0 +1,52 @@
+.bottle {
+  position: relative;
+  display: block;
+  height: var(--beer-photo-height);
+  aspect-ratio: 124 / 340;
+  margin-inline: auto;
+}
+
+.foam {
+  position: relative;
+}
+
+.lines {
+  display: grid;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding: var(--space-1) var(--page-gutter) var(--space-10);
+}
+
+.lines span {
+  border-radius: var(--radius-full);
+  background: var(--color-line);
+}
+
+.name,
+.secondLine {
+  width: 67%;
+  height: var(--space-8);
+}
+
+.secondLine {
+  width: 42%;
+  margin-top: var(--space-2-5);
+}
+
+.facts {
+  width: 60%;
+  height: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.heading {
+  width: 48%;
+  height: var(--space-5);
+  margin-top: var(--space-8);
+}
+
+.rating {
+  width: 94%;
+  height: var(--tap-target-min);
+  margin-top: var(--space-3-5);
+}

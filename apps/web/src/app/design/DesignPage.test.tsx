@@ -31,6 +31,13 @@ describe('DesignPage', () => {
     expect(theme.getByRole('button', { name: 'Blonde' })).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('switches a lamp', async () => {
+    renderDesignPage()
+    const lamps = within(lightTheme().getByRole('region', { name: 'LightButton' }))
+    await userEvent.click(lamps.getByRole('button', { name: 'Allumer la lampe' }))
+    expect(lamps.getAllByRole('button', { name: 'Éteindre la lampe' })).toHaveLength(2)
+  })
+
   it('toggles the like', async () => {
     renderDesignPage()
     const like = lightTheme().getByRole('button', { name: 'Aimer cette bière' })

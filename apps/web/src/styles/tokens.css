@@ -94,8 +94,7 @@
 
   --color-accent: light-dark(var(--p-ink), var(--p-yellow-500));
   --color-on-accent: light-dark(var(--p-yellow-500), var(--p-ink));
-  --color-chosen: var(--p-ink);
-  --color-on-chosen: var(--p-yellow-500);
+  --color-dark-notice: var(--p-ink);
   --color-highlight: var(--p-yellow-500);
   --color-bar: light-dark(var(--p-white), var(--p-stout-800));
   --color-separator: light-dark(rgb(120 52 0 / 30%), rgb(255 233 194 / 24%));
@@ -106,6 +105,7 @@
   --color-ghost-line: light-dark(var(--p-yellow-300), var(--p-stout-400));
   --color-glass: light-dark(var(--p-yellow-200), var(--p-stout-400));
   --color-pour: light-dark(var(--p-amber-500), var(--p-stout-900));
+  --color-bottled: light-dark(var(--p-amber-900), var(--p-stout-900));
   --color-loading: light-dark(var(--p-amber-700), var(--p-stout-300));
   --color-on-dark-badge: var(--p-white);
   --color-cap: var(--p-ink);
@@ -287,6 +287,7 @@
   --spinner-size-lg: 3.5rem;
   --spinner-stroke: 0.25rem;
 
+  --title-letter: 0.66;
   --page-gutter: 1.125rem;
   --page-max-width: 30rem;
   --safe-bottom: env(safe-area-inset-bottom, 0px);

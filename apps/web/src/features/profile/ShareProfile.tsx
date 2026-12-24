@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { Copy, Share } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
@@ -11,7 +11,13 @@ import styles from './ShareProfile.module.css'
 
 const canShare = () => typeof navigator.share === 'function'
 
-export function ShareProfile({ username }: { readonly username: string }) {
+type ShareProfileProps = {
+  readonly username: string
+  readonly backLabel?: string
+  readonly button?: ReactNode
+}
+
+export function ShareProfile({ username, backLabel, button }: ShareProfileProps) {
   const { common, profileLink } = useTexts()
   const [open, setOpen] = useState(false)
   const address = new URL(profileLinkPath(username), window.location.origin).href
@@ -32,12 +38,19 @@ export function ShareProfile({ username }: { readonly username: string }) {
 
   return (
     <>
-      <IconButton
-        icon={Share}
-        ariaLabel={profileLink.share}
-        variant="highlighted"
-        onClick={start}
-      />
+      {button === undefined ? (
+        <IconButton
+          icon={Share}
+          ariaLabel={profileLink.share}
+          variant="highlighted"
+          onClick={start}
+        />
+      ) : (
+        <Button fullWidth onClick={start}>
+          <Share aria-hidden="true" />
+          {button}
+        </Button>
+      )}
       <Sheet open={open} title={profileLink.sheetTitle} closeLabel={common.close} onClose={close}>
         <div className={styles.choices}>
           <p>{profileLink.sheetText}</p>
@@ -63,7 +76,7 @@ export function ShareProfile({ username }: { readonly username: string }) {
             </Button>
           )}
           <Button variant="secondary" fullWidth onClick={close}>
-            {profileLink.back}
+            {backLabel ?? profileLink.back}
           </Button>
         </div>
       </Sheet>

@@ -10,6 +10,7 @@ import { Loaded } from './Loaded'
 import { LoadingMembers, MemberList } from './MemberList'
 import { Screen } from './Screen'
 import { SearchField } from './SearchField'
+import { ShareMyLink } from './ShareMyLink'
 import { isSearchable, useMemberSearch } from './useFriends'
 import { useSettled } from './useSettled'
 
@@ -36,7 +37,9 @@ function SearchResults({ username }: { readonly username: string }) {
             }
             title={texts.friends.nobodyTitle}
             text={texts.friends.nobodyText}
-          />
+          >
+            <ShareMyLink button={texts.friends.shareMyLink} />
+          </EmptyPanel>
         ) : (
           <MemberList members={members} />
         )

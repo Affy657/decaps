@@ -3,7 +3,8 @@ import { ApiError } from '@/shared/api/errors'
 import { problemOf } from '@/shared/api/problem'
 import { BeerDetails } from './BeerDetails'
 import { BeerGate } from './BeerGate'
-import { BeerOutage, LeftCatalog, WaitingBeer } from './BeerMessages'
+import { BeerOutage, LeftCatalog } from './BeerMessages'
+import { LoadingBeer } from './LoadingBeer'
 import { UnownedBeer } from './UnownedBeer'
 import { useBeer } from './useBeer'
 
@@ -14,7 +15,7 @@ function BeerOfFriends() {
   const { data: beer, error, isPaused, refetch } = useBeer(beerId)
   if (beer !== undefined) return <UnownedBeer beer={beer} />
   const problem = problemOf(error, isPaused)
-  if (problem === null) return <WaitingBeer />
+  if (problem === null) return <LoadingBeer />
   const hasLeft = error instanceof ApiError && error.status === NOT_FOUND
   return hasLeft ? <LeftCatalog /> : <BeerOutage problem={problem} onRetry={() => void refetch()} />
 }

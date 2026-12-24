@@ -43,8 +43,8 @@
 }
 
 .format:has(:checked) {
-  background: var(--color-chosen);
-  color: var(--color-on-chosen);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .format:has(:focus-visible) {

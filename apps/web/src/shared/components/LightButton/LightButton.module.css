@@ -1,0 +1,6 @@
+.corner {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--space-3));
+  right: var(--space-3);
+  z-index: var(--layer-content);
+}

@@ -8,6 +8,7 @@ import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
+import { MissingFrame } from '@/shared/components/MessageScreen/MissingFrame'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
@@ -92,6 +93,15 @@ function MessageScreenSpecimen() {
   )
 }
 
+function MissingFrameSpecimen() {
+  const texts = useTexts()
+  return (
+    <Specimen name="MissingFrame">
+      <MessageScreen title={texts.design.emptyTitle} picture={<MissingFrame />} />
+    </Specimen>
+  )
+}
+
 export function FeedbackSpecimens() {
   const texts = useTexts()
   return (
@@ -144,6 +154,7 @@ export function FeedbackSpecimens() {
       <PageHeaderSpecimen />
       <SheetSpecimen />
       <MessageScreenSpecimen />
+      <MissingFrameSpecimen />
     </>
   )
 }

@@ -54,3 +54,8 @@
   align-items: end;
   padding: var(--space-5) var(--space-2) var(--space-10);
 }
+
+.choices {
+  display: grid;
+  gap: var(--space-3);
+}

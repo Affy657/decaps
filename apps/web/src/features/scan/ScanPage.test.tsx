@@ -99,6 +99,8 @@ describe('ScanPage', () => {
     vi.mocked(useBeerCamera).mockReturnValue({
       videoRef: { current: document.createElement('video') },
       status: 'ready',
+      light: 'absent',
+      toggleLight: vi.fn(),
     })
   })
 
@@ -492,7 +494,7 @@ describe('ScanPage', () => {
     await press('Valider ce format')
     await press('Ajouter au catalogue')
     expect(await screen.findByRole('heading', { name: 'Du jamais vu' })).toHaveFocus()
-    expect(screen.getByText(/Merci, elle n’était pas au catalogue/)).toBeInTheDocument()
+    expect(screen.getByText(/pas au catalogue, merci/)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Bouteille de Canular Cerise' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Pas la bonne ?' })).not.toBeInTheDocument()
     expect(scans[0]?.body).toMatchObject({
