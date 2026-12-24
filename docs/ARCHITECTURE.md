@@ -114,8 +114,9 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 - **An approved correction applies itself**: the code moves to the right beer, or the field takes its new value. When the right beer only has a typed name, the admin corrects the code by hand. Deleting a beer or a code rejects what was still to check about it.
 - **A decision is taken once.** Approving an addition keeps the entry and gives its XP. Rejecting a new beer deletes its entry, rejecting a new code deletes the code and the formats scanned with it. A member who scanned that format again with the right code scans it once more. The photo of a rejected addition is erased the following night.
 - **A beer still to check receives nothing**: neither another beer by a merge, nor an approved code. Rejecting it would delete them.
-- **Merging a beer to check** into one we already had approves the addition as a new code: the member helped, but discovered nothing.
+- **Merging a beer to check** into one we already had approves the addition as a new code: the member helped, but discovered nothing. The activity feed marks a beer as discovered by the friend who added its entry, from the first day. A merge before the check takes the mark away, a merge after it does not, as for the XP.
 - **Merging two entries** happens in a single transaction: codes, ratings, formats, favorites and photos move to the entry we keep. A member who has both keeps the rating of the entry we keep, the heart of either, and the older date.
+- **Detaching a code** makes it unknown again and rejects the claims and the new code that waited on it. A new beer still to check stays in the queue, without its code. The collections stay as they are, as when a code moves to another entry.
 - **Deleting an entry** also deletes its codes and takes the beer out of the collections. A beer scanned with a code that has since moved to another entry stays: the collection does not need the code any more.
 
 ### Loading the catalog
@@ -148,7 +149,7 @@ All routes are under `/api`, except the page of a profile link, `GET /{username}
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}` |
 | Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `POST /members/{username}/reports` |
-| Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `GET /admin/beers`, `PUT`, `DELETE /admin/beers/{beer}`, `POST /admin/beers/merge`, `PUT /admin/codes/{gtin}`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection` |
+| Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `GET /admin/beers`, `GET`, `PUT`, `DELETE /admin/beers/{beer}`, `PUT /admin/beers/{beer}/photo`, `POST /admin/beers/merge`, `PUT`, `DELETE /admin/codes/{gtin}`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection` |
 
 **Rules**
 
@@ -219,7 +220,7 @@ A member does not replace the photo of a beer page with their own. So there is v
 
 The photo of the member stays with its addition, and ours stay on the workstation, so that a photo can be redone later.
 
-**A catalog photo** is served by the API at `/photos/{photo}/{size}`, to anyone. Its address changes with the photo, so the phone and the cache of Firebase Hosting keep it for a year. A replaced photo stays in the storage, because an app that is still open may ask for it. It lives in the same private bucket as the photos of members, under a name of its own: this address can never lead to the photo of a member.
+**A catalog photo** is served by the API at `/photos/{photo}/{size}`, to anyone. The admin can also send one from the app, in the same two heights, as WebP or JPEG. Its address changes with the photo, so the phone and the cache of Firebase Hosting keep it for a year. A replaced photo stays in the storage, because an app that is still open may ask for it. It lives in the same private bucket as the photos of members, under a name of its own: this address can never lead to the photo of a member.
 
 **A photo of a member stays private**: only the API reads it. Once erased or replaced, it can still be found for a week, then nothing of it is left.
 

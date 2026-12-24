@@ -154,6 +154,17 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return beer.Id;
     }
 
+    public async Task<Gtin> AddCodeAsync(BeerId beer)
+    {
+        var code = BeerCode.Of(SampleCodes.Next(), beer, format: null, volumeCentiliters: null);
+        await InDatabaseAsync(context =>
+        {
+            context.Add(code);
+            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        return code.Gtin;
+    }
+
     public async Task<PhotoName> PhotographAsync(BeerId beer)
     {
         Photo.TryCreate(SamplePhotos.ExtendedWebp(120, 320), out var small);

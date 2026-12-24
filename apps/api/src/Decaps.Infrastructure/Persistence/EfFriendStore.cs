@@ -1,4 +1,5 @@
 using Decaps.Application.Friends;
+using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
@@ -151,6 +152,38 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             ColorCount.InOrder(colorsOf[owner.Id])));
     }
 
+    public async Task<BeerAmongFriends?> ReadBeerAsync(
+        MemberId member,
+        BeerId beer,
+        CancellationToken cancellationToken)
+    {
+        if (await context.Beers.AsNoTracking().SingleOrDefaultAsync(known => known.Id == beer, cancellationToken)
+            is not { } described)
+        {
+            return null;
+        }
+
+        var friends = await FollowedBy(member)
+            .Join(
+                Collected.Where(collected => collected.BeerId == beer),
+                friend => friend.Id,
+                collected => collected.MemberId,
+                (friend, collected) => new { friend, collected })
+            .OrderByDescending(owned => owned.collected.AddedAt)
+            .Select(owned => new FriendWithBeer(
+                owned.friend.Username,
+                owned.friend.BadgeColor,
+                owned.friend.Photo == null ? null : owned.friend.Photo.Name,
+                owned.collected.Formats
+                    .Where(format => format.RemovedAt == null)
+                    .OrderBy(format => format.AddedAt)
+                    .Select(format => format.Format)
+                    .ToList(),
+                owned.collected.Rating))
+            .ToListAsync(cancellationToken);
+        return new BeerAmongFriends(described, friends);
+    }
+
     public async Task<IReadOnlyList<FriendBeer>> ReadLatestBeersAsync(
         MemberId member,
         CancellationToken cancellationToken) =>
@@ -179,7 +212,11 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                     .Select(format => format.Format)
                     .First(),
                 added.collected.Rating,
-                added.collected.AddedAt))
+                added.collected.AddedAt,
+                context.Additions.Any(addition =>
+                    addition.MemberId == added.friend.Id
+                    && addition.BeerId == added.beer.Id
+                    && addition.Name != null)))
             .ToListAsync(cancellationToken);
 
     private IQueryable<Member> FollowedBy(MemberId member) =>

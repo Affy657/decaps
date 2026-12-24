@@ -126,7 +126,7 @@ public sealed class BatchPublication(
         && Photo.TryCreate(await ReadFileAsync(folder, large, cancellationToken), out var largePhoto)
         && CatalogPhoto.TryCreate(smallPhoto, largePhoto, out var photo)
             ? photo
-            : throw new InvalidDataException($"Expected a WebP 320 px high and one 960 px high, without metadata: {small}, {large}");
+            : throw new InvalidDataException($"Expected a photo 320 px high and one 960 px high, without metadata: {small}, {large}");
 
     private static Task<byte[]> ReadFileAsync(string folder, string file, CancellationToken cancellationToken) =>
         Path.GetFileName(file) == file

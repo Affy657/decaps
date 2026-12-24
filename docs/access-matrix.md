@@ -90,7 +90,7 @@ A cell changes when the rule changes, never to make the test pass.
 
 ## Friends
 
-Any member may read the profile of any other, and follow without asking. A follow belongs to the one who follows.
+Any member may read the profile of any other, and follow without asking. A follow belongs to the one who follows. The page of a beer names only the friends of the reader who have it.
 
 | Route | Visitor | Member | Author | Admin |
 |---|---|---|---|---|
@@ -102,6 +102,7 @@ Any member may read the profile of any other, and follow without asking. A follo
 | `GET /me/following` | 401 | yes | yes | yes |
 | `GET /me/followers` | 401 | yes | yes | yes |
 | `GET /me/leaderboard` | 401 | yes | yes | yes |
+| `GET /beers/{beer}` | 401 | yes | yes | yes |
 | `GET /me/feed` | 401 | yes | yes | yes |
 | `POST /members/{username}/reports` | 401 | yes | yes | yes |
 
@@ -123,7 +124,10 @@ Any member may read the profile of any other, and follow without asking. A follo
 | `PUT /admin/members/{username}/addition-block` | 401 | 404 | 404 | yes |
 | `DELETE /admin/members/{username}/addition-block` | 401 | 404 | 404 | yes |
 | `GET /admin/beers` | 401 | 404 | 404 | yes |
+| `GET /admin/beers/{beer}` | 401 | 404 | 404 | yes |
 | `PUT /admin/beers/{beer}` | 401 | 404 | 404 | yes |
+| `PUT /admin/beers/{beer}/photo` | 401 | 404 | 404 | yes |
 | `DELETE /admin/beers/{beer}` | 401 | 404 | 404 | yes |
 | `POST /admin/beers/merge` | 401 | 404 | 404 | yes |
 | `PUT /admin/codes/{gtin}` | 401 | 404 | 404 | yes |
+| `DELETE /admin/codes/{gtin}` | 401 | 404 | 404 | yes |

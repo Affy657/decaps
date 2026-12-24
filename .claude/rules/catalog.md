@@ -31,4 +31,4 @@ paths:
 
 - `Decaps.Seed fetch <folder>` writes `queue.json` and the photos of the members, `Decaps.Seed publish <folder>` reads `publication.json`. The `photo-batch` skill describes both files.
 - **`publish` applies everything or nothing**, in the order that the rules of the admin need: entries, codes, photos, new beers approved, duplicates merged, new codes approved, rejections.
-- A catalog photo is a WebP in two heights, 320 and 960 px, without metadata, which could tell where it was taken. `CatalogPhoto` refuses anything else.
+- A catalog photo comes in two heights, 320 and 960 px. A batch prepares it as a WebP with a transparent background. `CatalogPhoto` refuses another height, and never keeps metadata, which could tell where it was taken: a JPEG loses it, a WebP that has some is refused.

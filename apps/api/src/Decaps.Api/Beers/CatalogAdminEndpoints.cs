@@ -1,8 +1,12 @@
+using System.Net.Mime;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
+using Decaps.Api.Photos;
 using Decaps.Application.Beers;
+using Decaps.Application.Photos;
 using Decaps.Domain.Beers;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Decaps.Api.Beers;
 
@@ -15,13 +19,23 @@ public static class CatalogAdminEndpoints
             .WithName("SearchCatalogEntries")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized)
             .ProducesApiProblem(StatusCodes.Status404NotFound);
+        admin.MapGet("/beers/{beer}", ReadAsync)
+            .WithName("ReadCatalogBeer")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized)
+            .ProducesApiProblem(StatusCodes.Status404NotFound);
         admin.MapPut("/beers/{beer}", CorrectBeerAsync).WithName("CorrectBeer").ProducesChangeProblems();
+        admin.MapPut("/beers/{beer}/photo", ReplacePhotoAsync)
+            .WithName("ReplaceCatalogPhoto")
+            .Accepts<CatalogPhotoForm>(MediaTypeNames.Multipart.FormData)
+            .WithMetadata(new RequestSizeLimitAttribute(SentPhotos.MaximumWeight))
+            .ProducesChangeProblems();
         admin.MapDelete("/beers/{beer}", DeleteBeerAsync).WithName("DeleteBeer").ProducesChangeProblems();
         admin.MapPost("/beers/merge", MergeBeersAsync)
             .WithName("MergeBeers")
             .ProducesApiProblem(StatusCodes.Status409Conflict)
             .ProducesChangeProblems();
         admin.MapPut("/codes/{gtin}", CorrectCodeAsync).WithName("CorrectCode").ProducesChangeProblems();
+        admin.MapDelete("/codes/{gtin}", DetachCodeAsync).WithName("DetachCode").ProducesChangeProblems();
         return routes;
     }
 
@@ -30,6 +44,31 @@ public static class CatalogAdminEndpoints
         SearchCatalogEntries searchCatalogEntries,
         CancellationToken cancellationToken) =>
         TypedResults.Ok((await searchCatalogEntries.ExecuteAsync(search, cancellationToken)).Select(CatalogEntryResponse.From));
+
+    private static async Task<Results<Ok<CatalogBeerResponse>, ProblemHttpResult>> ReadAsync(
+        Guid beer,
+        ICatalogEditor catalog,
+        CancellationToken cancellationToken) =>
+        await catalog.ReadAsync(new BeerId(beer), cancellationToken) is { } known
+            ? TypedResults.Ok(CatalogBeerResponse.From(known))
+            : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.Unexpected);
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> ReplacePhotoAsync(
+        Guid beer,
+        CatalogPhotoForm form,
+        ReplaceCatalogPhoto replaceCatalogPhoto,
+        CancellationToken cancellationToken) =>
+        await form.ReadPhotoAsync(cancellationToken) is { } photo
+            ? ApiAnswers.AnswerOf(await replaceCatalogPhoto.ExecuteAsync(new BeerId(beer), photo, cancellationToken))
+            : ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.InvalidPhoto);
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> DetachCodeAsync(
+        string gtin,
+        ICatalogEditor catalog,
+        CancellationToken cancellationToken) =>
+        Gtin.TryCreate(gtin, out var code)
+            ? ApiAnswers.AnswerOf(await catalog.DetachAsync(code, cancellationToken))
+            : ApiAnswers.BadRequest();
 
     private static async Task<Results<NoContent, ProblemHttpResult>> CorrectBeerAsync(
         Guid beer,
