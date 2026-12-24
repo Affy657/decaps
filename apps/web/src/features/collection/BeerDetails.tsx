@@ -1,17 +1,22 @@
-import { useRef } from 'react'
+import { Trash2 } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { BeerFrame } from '@/features/beers/BeerFrame'
 import { factsOf } from '@/features/beers/beerFacts'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
-import { volumeOf } from '@/shared/domain/format'
+import { volumeOf, type BeerFormat } from '@/shared/domain/format'
 import type { Rating } from '@/shared/domain/rating'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
 import styles from './BeerDetails.module.css'
 import { BeerStage } from './BeerStage'
 import type { CollectedBeer } from './collectedBeer'
+import { RemovalSheet } from './RemovalSheet'
 import { useOpinion } from './useOpinion'
+import { useRemoval } from './useRemoval'
 
 function BigRating({ rating }: { readonly rating: Rating | null }) {
   const texts = useTexts()
@@ -87,6 +92,36 @@ function Formats({ beer }: { readonly beer: CollectedBeer }) {
   )
 }
 
+function Removal({ beer }: { readonly beer: CollectedBeer }) {
+  const texts = useTexts()
+  const navigate = useNavigate()
+  const remove = useRemoval()
+  const [isOpen, setIsOpen] = useState(false)
+  const removeFormat = (format: BeerFormat) => {
+    setIsOpen(false)
+    remove(beer, format)
+  }
+  const removeBeer = async () => {
+    await navigate(PATHS.collection, { replace: true })
+    remove(beer, null)
+  }
+  return (
+    <>
+      <button type="button" className={styles.removal} onClick={() => setIsOpen(true)}>
+        <Trash2 className={styles.icon} aria-hidden="true" />
+        {beer.formats.length > 1 ? texts.removal.open : texts.removal.removeBeer}
+      </button>
+      <RemovalSheet
+        beer={beer}
+        open={isOpen}
+        onClose={() => setIsOpen(false)}
+        onRemoveFormat={removeFormat}
+        onRemoveBeer={() => void removeBeer()}
+      />
+    </>
+  )
+}
+
 export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
   const { rating, liked, rate, toggleLike } = useOpinion(beer)
@@ -102,6 +137,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
           <p className={styles.facts}>{factsOf(beer, texts)}</p>
           <Opinion rating={rating} onRate={rate} />
           <Formats beer={beer} />
+          <Removal beer={beer} />
         </div>
       </div>
     </main>

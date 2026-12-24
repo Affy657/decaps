@@ -33,6 +33,11 @@
   color: var(--color-text);
 }
 
+.danger {
+  background: var(--color-alert);
+  color: var(--color-on-alert);
+}
+
 .ghost {
   min-height: var(--tap-target-min);
   padding: 0;

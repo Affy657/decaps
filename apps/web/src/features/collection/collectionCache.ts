@@ -1,13 +1,17 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { Progress } from '@/shared/api/client'
+import type { BeerFormat } from '@/shared/domain/format'
 import type { CollectedBeer, Collection } from './collectedBeer'
 
 export const COLLECTION_KEY = ['collection']
 
 export type Opinion = Pick<CollectedBeer, 'rating' | 'liked'>
 
-const readAgain = (queryClient: QueryClient) =>
+export const readAgain = (queryClient: QueryClient) =>
   queryClient.invalidateQueries({ queryKey: COLLECTION_KEY })
+
+const withoutBeer = ({ beers }: Collection, { id }: CollectedBeer) =>
+  beers.filter((beer) => beer.id !== id)
 
 async function change(
   queryClient: QueryClient,
@@ -30,7 +34,7 @@ export async function addToCollection(
   progress: Progress | null,
 ): Promise<void> {
   await change(queryClient, (collection) => ({
-    beers: [beer, ...collection.beers.filter(({ id }) => id !== beer.id)],
+    beers: [beer, ...withoutBeer(collection, beer)],
     progress: progress ?? collection.progress,
   }))
   if (progress === null) void readAgain(queryClient)
@@ -45,4 +49,42 @@ export async function changeOpinion(
     ...collection,
     beers: collection.beers.map((beer) => (beer.id === beerId ? { ...beer, ...opinion } : beer)),
   }))
+}
+
+function withFormats(
+  beer: CollectedBeer,
+  isKept: (format: BeerFormat) => boolean,
+): readonly CollectedBeer[] {
+  const [first, ...others] = beer.formats.filter(({ format }) => isKept(format))
+  return first === undefined ? [] : [{ ...beer, formats: [first, ...others] }]
+}
+
+export async function removeFromCollection(
+  queryClient: QueryClient,
+  beer: CollectedBeer,
+  removed: BeerFormat | null,
+): Promise<void> {
+  await change(queryClient, (collection) => ({
+    ...collection,
+    beers: collection.beers.flatMap((kept) => {
+      if (kept.id !== beer.id) return [kept]
+      return withFormats(kept, (format) => removed !== null && format !== removed)
+    }),
+  }))
+}
+
+export async function giveBack(
+  queryClient: QueryClient,
+  beer: CollectedBeer,
+  returned: BeerFormat | null,
+): Promise<void> {
+  await change(queryClient, (collection) => {
+    const kept = collection.beers.find(({ id }) => id === beer.id)
+    const isOwned = (format: BeerFormat) =>
+      returned === null ||
+      format === returned ||
+      kept?.formats.some((owned) => owned.format === format) === true
+    const back = withFormats({ ...beer, ...kept, formats: beer.formats }, isOwned)
+    return { ...collection, beers: [...back, ...withoutBeer(collection, beer)] }
+  })
 }

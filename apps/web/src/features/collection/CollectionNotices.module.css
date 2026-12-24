@@ -1,0 +1,10 @@
+.notices {
+  position: fixed;
+  z-index: var(--layer-bar);
+  right: 0;
+  bottom: calc(var(--bar-height) + var(--safe-bottom) + var(--space-10));
+  left: 0;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding: 0 var(--space-3);
+}

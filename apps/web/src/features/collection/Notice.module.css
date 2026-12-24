@@ -6,9 +6,40 @@
   padding: var(--space-1) var(--space-4);
   border: var(--outline-width) solid var(--color-outline);
   border-radius: var(--radius-lg);
-  background: var(--color-alert);
   box-shadow: var(--shadow-hard);
+}
+
+.alert {
+  background: var(--color-alert);
   color: var(--color-on-alert);
+}
+
+.removal {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-chosen);
+  color: var(--color-on-dark-badge);
+}
+
+.removal .action {
+  color: var(--color-highlight);
+}
+
+.timeLeft {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--space-1);
+  background: var(--color-highlight);
+  transform-origin: left;
+  animation: run-out var(--undo-time) linear both;
+}
+
+@keyframes run-out {
+  to {
+    transform: scaleX(0);
+  }
 }
 
 .icon {
@@ -23,7 +54,7 @@
   line-height: var(--line-height-tight);
 }
 
-.retry {
+.action {
   flex: none;
   min-height: var(--tap-target-min);
   font-family: var(--font-family-title);
