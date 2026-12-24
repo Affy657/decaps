@@ -20,7 +20,31 @@
 - **Online early.** The empty app is online from stage 3, then every stage reaches production.
 - **One stage = something you use.** No "the whole server, then all the screens".
 - **Every delivery has its number** and its line in the changelog, from stage 0.
+- **You try early.** A few screens at a time, in the real app, before the next ones are built. See [the trials](#the-trials).
 - **A stage is finished when** the full verification passes, it is online, and you have tried it on your phone.
+
+### The trials
+
+Eight moments when Adrien holds the app and says whether it goes in the right direction. The first two come before any account or server, because a look or a gesture that is wrong costs little to change on three screens and a lot on forty.
+
+| Trial | When | What you do | What you judge |
+|---|---|---|---|
+| 1. A new beer | Start of stage 2 | Scan a beer, watch it join your collection | Is it "Foam and caps"? Is the animation a pleasure, and still one the tenth time? |
+| 2. My collection | End of stage 2 | Scroll 200 beers, sort, open a page, rate, give a heart | Do you find a beer quickly? Can you do it with one thumb? Does it stay smooth? |
+| 3. The app on my phone | End of stage 3 | Install it, sign in, create your profile | Is anything in the way before the first scan? |
+| 4. Beers from the fridge | Stage 4, once scanning and the collection are connected | Scan real beers, at home and in a shop | Speed, poor light, cans, a code that does not read |
+| 5. An unknown beer | End of stage 4 | Add one that is not in the catalog | Is it short enough to be done standing up? |
+| 6. My evening as an admin | End of stage 5 | Handle a few entries from your phone | Is it quick, without a computer? |
+| 7. With a friend | Stage 6, once following and the leaderboard work | Do it with one close friend, each on their phone | Does comparing make you want to come back? |
+| 8. The rehearsal | Stage 7, before opening | Everything, on a real iPhone, by someone who has never seen it | Do they manage without an explanation? |
+
+How a trial works:
+
+- **It is the real app**, not another mockup: what is approved is kept. Trials 1 and 2 run on the invented beers of `catalogue`, and on our own photos as soon as there are some. Nothing comes from Open Food Facts.
+- **A link to open on the phone.** Before stage 3, it is a private page, which cannot use the camera: a sample beer is scanned instead. The real camera is tried on the same Wi-Fi as the workstation, with `pnpm run dev:phone`. From stage 3 on, it is the online app.
+- **The link comes with** what to try, at most three questions, and the known differences from the mockup. Every screen has been compared with the navigable mockup first, in light and dark.
+- **The screens wait for the answer.** The next screens start once Adrien has answered and the corrections are in. Work that the answer cannot change continues, such as the API or the deployment.
+- **What the trial teaches** goes to the art direction or to this plan, so that the following screens start from it.
 
 ---
 
@@ -74,13 +98,15 @@
 
 ## Stage 2: the design system
 
+The components are built with the screens that need them first, on invented beers. Stage 4 connects these screens to the real data.
+
 1. Replace the design tokens: colors, Titan One, Rubik, shadows, in light and dark.
-2. Build the components on the `/design` page: crimped frame, cap, foam band, buttons, field, sheet, stars, bottom bar, filling loader.
-3. Build the "New beer" animation, with test data.
+2. Dress the scan screen, and build "New beer" with its animation. They bring the crimped frame, the cap, the foam, the buttons and the stars. **Trial 1.**
+3. Build the collection, as cards and as a list, and the beer page. They bring the foam band, the bottom bar, the sheet, the field and the filling loader. **Trial 2.**
 4. Draw the 19 formats as small icons, and the app icon.
 5. Write `docs/design-system.md`, and add the checks: every component on `/design`, contrasts, reference screenshots.
 
-**Finished when**: the `/design` page looks like the mockup, and 200 beers scroll without stutter on your OnePlus.
+**Finished when**: trials 1 and 2 are approved, the `/design` page looks like the mockup, and 200 beers scroll without stutter on your OnePlus.
 
 ---
 
@@ -93,7 +119,7 @@
 3. Server wake-up when the app opens, with its duration measured, and outage screens.
 4. Nightly backup, and error tracking.
 
-**Finished when**: you sign in from your home screen, online.
+**Finished when**: you sign in from your home screen, online. **Trial 3.**
 
 ---
 
@@ -105,10 +131,10 @@ This is the heart of the app. Adding an unknown beer is part of it, because the 
 2. Scanning, with the three iPhone safety nets: attempts on the tilted image, photo of the code, code typed by hand. All the answers: new beer, new format, already there, pack, which format. You also try the iPhone engine on your Android phone.
 3. Unknown beer: photo, name with suggestions, format.
 4. The queue of new entries, and the two commands of our batches: fetch, publish.
-5. Collection as cards and as a list, sorting, filters, XP and level.
-6. Beer page, rating, heart, deletion with undo.
+5. Collection connected to the real data, sorting, filters, XP and level. **Trial 4** as soon as a scanned beer stays in it.
+6. Beer page connected to the real data, rating, heart, deletion with undo.
 
-**Finished when**: you fill your real collection, in production, with beers we did not know.
+**Finished when**: you fill your real collection, in production, with beers we did not know. **Trial 5.**
 
 **From here on, the data matters.** An import may only add.
 
@@ -121,7 +147,7 @@ This is the heart of the app. Adding an unknown beer is part of it, because the 
 3. Discovery and catalog help XP, given on approval.
 4. Blocking a member's additions.
 
-**Finished when**: you handle an entry and a change from your phone.
+**Finished when**: you handle an entry and a change from your phone. **Trial 6.**
 
 ---
 
@@ -131,7 +157,7 @@ This is the heart of the app. Adding an unknown beer is part of it, because the 
 
 1. Profile, favorites, statistics, profile picture.
 2. Find, follow, unfollow, see who follows me.
-3. Leaderboard, and activity feed with discoveries.
+3. Leaderboard, and activity feed with discoveries. **Trial 7.**
 4. Profile link, invitation screen, preview in a conversation.
 5. Report a profile, and its handling on the admin side.
 
@@ -145,7 +171,7 @@ This is the heart of the app. Adding an unknown beer is part of it, because the 
 2. Privacy and Legal notice texts.
 3. Full pass: accessibility, speed, security, permissions.
 4. Restoring a backup, for real.
-5. **Trial on a real iPhone**, from installation to scanning. Rehearsal of a rollback.
+5. **Trial 8, on a real iPhone**, from installation to scanning. Rehearsal of a rollback.
 6. Opening to 3 to 5 close friends, fixes, then to everyone around you.
 
 **Finished when**: they use it without you explaining.
@@ -174,6 +200,7 @@ They are all kept. What remains is choosing when.
 | Risk | What happens | Answer |
 |---|---|---|
 | ZXing does not read well on iPhone | Friends on iPhone cannot scan | It reads 20 codes out of 24 on photos. Trial on your Android phone in stage 4, then photo of the code and typing by hand. |
+| The screens drift from the mockup, or do not work in the hand | Many screens to redo | Eight [trials](#the-trials), the first after three screens. |
 | The app installed on iPhone causes trouble | Camera cut off or session lost | Trial in stage 7, right before the beta. If it is blocking: the same code wrapped with Capacitor, and sign-in by code. |
 | The catalog starts almost empty | The first members add many beers | Accepted: a beta between friends, discovery XP, and about a hundred common beers ready beforehand. |
 | Photos too ugly | The collection loses its charm | Every photo is cut out and approved by Adrien. Result approved on 2026-12-23. |
