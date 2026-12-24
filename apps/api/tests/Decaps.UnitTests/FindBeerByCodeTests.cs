@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Decaps.Application.Beers;
 using Decaps.Domain.Beers;
+using Decaps.Tests;
 
 namespace Decaps.UnitTests;
 
@@ -21,7 +22,7 @@ public sealed class FindBeerByCodeTests
     public async Task Returns_the_beer_matching_the_code()
     {
         var gtin = KnownGtin();
-        var useCase = new FindBeerByCode(new SingleCodeCatalog(BeerCode.Of(gtin, Blonde.Id, BeerFormat.Bottle33, 33)));
+        var useCase = new FindBeerByCode(CatalogWith(BeerCode.Of(gtin, Blonde.Id, BeerFormat.Bottle33, 33)));
 
         var beer = await useCase.ExecuteAsync(gtin, TestContext.Current.CancellationToken);
 
@@ -31,7 +32,7 @@ public sealed class FindBeerByCodeTests
     [Fact]
     public async Task Returns_nothing_for_an_unknown_code()
     {
-        var useCase = new FindBeerByCode(new SingleCodeCatalog(BeerCode.Of(default, Blonde.Id, BeerFormat.Bottle33, 33)));
+        var useCase = new FindBeerByCode(CatalogWith(BeerCode.Of(SampleCodes.Of("02000000000022"), Blonde.Id, BeerFormat.Bottle33, 33)));
 
         var beer = await useCase.ExecuteAsync(KnownGtin(), TestContext.Current.CancellationToken);
 
@@ -41,22 +42,20 @@ public sealed class FindBeerByCodeTests
     [Fact]
     public async Task Returns_nothing_for_a_pack()
     {
-        var useCase = new FindBeerByCode(new SingleCodeCatalog(BeerCode.OfPack(KnownGtin(), Blonde.Id)));
+        var useCase = new FindBeerByCode(CatalogWith(BeerCode.OfPack(KnownGtin(), Blonde.Id)));
 
         var beer = await useCase.ExecuteAsync(KnownGtin(), TestContext.Current.CancellationToken);
 
         beer.Should().BeNull();
     }
 
-    private static Gtin KnownGtin()
-    {
-        Gtin.TryCreate("02000000000015", out var gtin);
-        return gtin;
-    }
+    private static Gtin KnownGtin() => SampleCodes.Of("02000000000015");
 
-    private sealed class SingleCodeCatalog(BeerCode code) : IBeerCatalog
+    private static InMemoryCatalog CatalogWith(BeerCode code)
     {
-        public Task<CatalogMatch?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
-            Task.FromResult(gtin == code.Gtin ? new CatalogMatch(code, Blonde) : null);
+        var catalog = new InMemoryCatalog();
+        catalog.Add(Blonde);
+        catalog.Add(code);
+        return catalog;
     }
 }

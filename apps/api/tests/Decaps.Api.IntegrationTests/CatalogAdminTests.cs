@@ -2,9 +2,13 @@ using System.Net;
 using System.Net.Http.Json;
 using AwesomeAssertions;
 using Decaps.Api.Members;
+using Decaps.Application.Members;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
+using Decaps.Infrastructure.Members;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -29,6 +33,17 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
 
         (await ReadProfileAsync(_admin)).IsAdmin.Should().BeTrue();
         (await ReadProfileAsync(member)).IsAdmin.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Refuses_an_admin_whose_email_is_mistyped()
+    {
+        using var scope = api.CreateScope();
+        var hasher = scope.ServiceProvider.GetRequiredService<IIdentityHasher>();
+
+        var read = () => new ConfiguredAdminList(Options.Create(new AdminOptions { Emails = ["adrien"] }), hasher);
+
+        read.Should().Throw<InvalidOperationException>().WithMessage("An email of the admin list is not valid.");
     }
 
     [Fact]

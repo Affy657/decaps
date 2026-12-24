@@ -4,6 +4,7 @@ using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Tests;
 
 namespace Decaps.UnitTests;
 
@@ -11,23 +12,14 @@ public sealed class RecordScanTests
 {
     private static readonly MemberId Adrien = new(Guid.CreateVersion7());
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
-    private static readonly Gtin CanCode = CodeOf("02000000000015");
-    private static readonly Gtin BottleCode = CodeOf("02000000000022");
-    private static readonly Gtin UnsortedCode = CodeOf("02000000000039");
-    private static readonly Gtin PackCode = CodeOf("02000000000046");
-    private static readonly Gtin LonePackCode = CodeOf("02000000000053");
+    private static readonly Gtin CanCode = SampleCodes.Of("02000000000015");
+    private static readonly Gtin BottleCode = SampleCodes.Of("02000000000022");
+    private static readonly Gtin UnsortedCode = SampleCodes.Of("02000000000039");
+    private static readonly Gtin PackCode = SampleCodes.Of("02000000000046");
+    private static readonly Gtin LonePackCode = SampleCodes.Of("02000000000053");
 
-    private static readonly Beer Blonde = new()
-    {
-        Id = new BeerId(Guid.CreateVersion7()),
-        Name = "La Factice Blonde",
-        Brand = "La Factice",
-        Variant = "Blonde",
-        Color = BeerColor.Blonde,
-    };
-
-    private readonly InMemoryBeerCatalog _catalog = new();
-    private readonly InMemoryCollectionStore _collections = new(Blonde);
+    private readonly InMemoryCatalog _catalog = CatalogOfBlonde();
+    private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde);
 
     [Fact]
     public async Task Adds_a_beer_never_scanned()
@@ -89,7 +81,7 @@ public sealed class RecordScanTests
     [Fact]
     public async Task Asks_for_the_format_that_the_code_does_not_tell()
     {
-        (await ScanAsync(UnsortedCode)).Should().Be(new ScanResult.FormatNeeded(Blonde));
+        (await ScanAsync(UnsortedCode)).Should().Be(new ScanResult.FormatNeeded(SampleBeers.Blonde));
 
         _collections.IsEmpty.Should().BeTrue();
     }
@@ -118,14 +110,14 @@ public sealed class RecordScanTests
     [Fact]
     public async Task Says_when_the_code_is_unknown()
     {
-        (await ScanAsync(CodeOf("02000000009902"))).Should().Be(new ScanResult.UnknownCode());
+        (await ScanAsync(SampleCodes.Of("02000000009902"))).Should().Be(new ScanResult.UnknownCode());
     }
 
     [Fact]
     public async Task Adds_a_beer_once_when_two_scans_cross()
     {
         var other = new BeerScan(new ScanId(Guid.CreateVersion7()), BottleCode, BeerFormat.Bottle33, Now);
-        _collections.SavedMeanwhile = CollectedBeer.Uncap(Adrien, Blonde.Id, other);
+        _collections.SavedMeanwhile = CollectedBeer.Uncap(Adrien, SampleBeers.Blonde.Id, other);
 
         var collected = await CollectAsync(CanCode);
 
@@ -138,7 +130,7 @@ public sealed class RecordScanTests
     {
         _collections.SavedMeanwhile = CollectedBeer.Uncap(
             Adrien,
-            Blonde.Id,
+            SampleBeers.Blonde.Id,
             new BeerScan(new ScanId(Guid.CreateVersion7()), BottleCode, BeerFormat.Bottle33, Now));
         _catalog.ReadsLeft = 1;
 
@@ -159,12 +151,6 @@ public sealed class RecordScanTests
         again.Collection.Beers.Should().BeEmpty();
     }
 
-    private static Gtin CodeOf(string digits)
-    {
-        Gtin.TryCreate(digits, out var code);
-        return code;
-    }
-
     private async Task<ScanResult.Collected> CollectAsync(Gtin code, BeerFormat? chosen = null) =>
         (await ScanAsync(code, chosen)).Should().BeOfType<ScanResult.Collected>().Subject;
 
@@ -173,20 +159,15 @@ public sealed class RecordScanTests
             new ScanRequest(Adrien, scan ?? new ScanId(Guid.CreateVersion7()), code, chosen),
             TestContext.Current.CancellationToken);
 
-    private sealed class InMemoryBeerCatalog : IBeerCatalog
+    private static InMemoryCatalog CatalogOfBlonde()
     {
-        private static readonly CatalogMatch[] Matches =
-        [
-            new(BeerCode.Of(CanCode, Blonde.Id, BeerFormat.Can33, 33), Blonde),
-            new(BeerCode.Of(BottleCode, Blonde.Id, BeerFormat.Bottle33, 33), Blonde),
-            new(BeerCode.Of(UnsortedCode, Blonde.Id, format: null, volumeCentiliters: null), Blonde),
-            new(BeerCode.OfPack(PackCode, Blonde.Id), Blonde),
-            new(BeerCode.OfPack(LonePackCode, beer: null), Beer: null),
-        ];
-
-        public int ReadsLeft { get; set; } = int.MaxValue;
-
-        public Task<CatalogMatch?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
-            Task.FromResult(ReadsLeft-- > 0 ? Array.Find(Matches, match => match.Code.Gtin == gtin) : null);
+        var catalog = new InMemoryCatalog();
+        catalog.Add(SampleBeers.Blonde);
+        catalog.Add(BeerCode.Of(CanCode, SampleBeers.Blonde.Id, BeerFormat.Can33, 33));
+        catalog.Add(BeerCode.Of(BottleCode, SampleBeers.Blonde.Id, BeerFormat.Bottle33, 33));
+        catalog.Add(BeerCode.Of(UnsortedCode, SampleBeers.Blonde.Id, format: null, volumeCentiliters: null));
+        catalog.Add(BeerCode.OfPack(PackCode, SampleBeers.Blonde.Id));
+        catalog.Add(BeerCode.OfPack(LonePackCode, beer: null));
+        return catalog;
     }
 }

@@ -39,7 +39,22 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
             context.Remove(collected);
         }
 
-        return await context.TrySaveChangesAsync(cancellationToken);
+        var isSaved = await context.Database.CreateExecutionStrategy().ExecuteAsync(
+            async cancelled =>
+            {
+                await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
+                await LockAsync(collected, cancelled);
+                if (!await context.TrySaveChangesAsync(cancelled, acceptChanges: false))
+                {
+                    return false;
+                }
+
+                await transaction.CommitAsync(cancelled);
+                return true;
+            },
+            cancellationToken);
+        context.ChangeTracker.AcceptAllChanges();
+        return isSaved;
     }
 
     public async Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken)
@@ -55,6 +70,21 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
             .Where(code => codes.Contains(code.Gtin))
             .ToDictionaryAsync(code => code.Gtin, code => code.VolumeCentiliters, cancellationToken);
 
-        return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(owned.beer, owned.collected, volumes))]);
+        var photographed = await context.PhotosOf(member).Select(addition => addition.BeerId).ToHashSetAsync(cancellationToken);
+
+        return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(
+            owned.beer,
+            owned.collected,
+            photographed.Contains(owned.beer.Id),
+            volumes))]);
     }
+
+    private Task<int> LockAsync(CollectedBeer collected, CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync(
+            $"""
+            SELECT 1 FROM collection_beers
+            WHERE member_id = {collected.MemberId.Value} AND beer_id = {collected.BeerId.Value}
+            FOR UPDATE
+            """,
+            cancellationToken);
 }

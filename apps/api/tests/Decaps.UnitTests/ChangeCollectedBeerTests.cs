@@ -11,16 +11,7 @@ public sealed class ChangeCollectedBeerTests
     private static readonly MemberId Adrien = new(Guid.CreateVersion7());
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
 
-    private static readonly Beer Blonde = new()
-    {
-        Id = new BeerId(Guid.CreateVersion7()),
-        Name = "La Factice Blonde",
-        Brand = "La Factice",
-        Variant = "Blonde",
-        Color = BeerColor.Blonde,
-    };
-
-    private readonly InMemoryCollectionStore _collections = new(Blonde) { Stored = Collect() };
+    private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde) { Stored = Collect() };
 
     [Fact]
     public async Task Says_when_the_beer_is_not_in_the_collection()
@@ -70,14 +61,14 @@ public sealed class ChangeCollectedBeerTests
         Gtin.TryCreate("02000000000015", out var code);
         return CollectedBeer.Uncap(
             Adrien,
-            Blonde.Id,
+            SampleBeers.Blonde.Id,
             new BeerScan(new ScanId(Guid.CreateVersion7()), code, BeerFormat.Can33, Now));
     }
 
     private Task<bool> LikeAsync() =>
-        new GiveOpinion(_collections).LikeAsync(Adrien, Blonde.Id, isLiked: true, TestContext.Current.CancellationToken);
+        new GiveOpinion(_collections).LikeAsync(Adrien, SampleBeers.Blonde.Id, isLiked: true, TestContext.Current.CancellationToken);
 
     private Task<bool> RemoveAsync() =>
         new RemoveCollected(_collections, new FixedTime(Now))
-            .RemoveBeerAsync(Adrien, Blonde.Id, TestContext.Current.CancellationToken);
+            .RemoveBeerAsync(Adrien, SampleBeers.Blonde.Id, TestContext.Current.CancellationToken);
 }

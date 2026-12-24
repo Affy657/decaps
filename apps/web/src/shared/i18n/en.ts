@@ -98,6 +98,10 @@ const errors: Record<ApiErrorCode, string> = {
   invalidUsername: '2 to 20 letters or digits, without spaces',
   usernameTaken: 'This username is already taken',
   signUpExpired: 'Sign in again to create your profile.',
+  invalidPhoto: 'This photo does not work. Take it again.',
+  invalidBeerName: 'Write the name of the beer, from 2 to 80 characters.',
+  unknownBeer: 'This beer is no longer in the catalog. Write its name.',
+  tooManyAdditions: 'You added 30 beers within a day. Try again in a few hours.',
   unknownMember: 'This member does not exist, or no longer does.',
   cannotFollowYourself: 'You cannot follow yourself.',
 }
