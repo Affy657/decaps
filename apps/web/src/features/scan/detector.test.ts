@@ -80,12 +80,12 @@ describe('the zxing detector', () => {
 
   it('names the formats like the native detector', async () => {
     vi.mocked(readBarcodes).mockResolvedValue([
-      readResult({ isValid: true, text: '5410228142218', format: 'EAN13' }),
+      readResult({ isValid: true, text: '2000000000015', format: 'EAN13' }),
       readResult({ isValid: true, text: 'other', format: 'Codabar' }),
     ])
     const detector = await createDetector('zxing')
     await expect(detector.detect(video)).resolves.toEqual([
-      { rawValue: '5410228142218', format: 'ean_13' },
+      { rawValue: '2000000000015', format: 'ean_13' },
       { rawValue: 'other', format: 'Codabar' },
     ])
   })

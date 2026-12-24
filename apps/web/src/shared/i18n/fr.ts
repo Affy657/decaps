@@ -88,7 +88,7 @@ export const fr = {
     title: 'Composants',
     light: 'Clair',
     dark: 'Sombre',
-    sampleBeer: 'Leffe Blonde',
+    sampleBeer: 'La Factice Blonde',
     sampleStyle: 'Blonde, bière d’abbaye',
     samplePlayer: 'Lucas',
     primary: 'Bouton principal',

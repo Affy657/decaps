@@ -10,8 +10,8 @@ namespace Decaps.Api.IntegrationTests;
 
 public sealed class PostgresApiFixture : IAsyncLifetime
 {
-    public const string KnownCode = "05410228142218";
-    public const string CanCode = "03080210003319";
+    public const string KnownCode = "02000000000015";
+    public const string CanCode = "02000000000022";
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:18-alpine").Build();
     private WebApplicationFactory<Program>? _factory;
@@ -39,9 +39,9 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         Gtin.TryCreate(CanCode, out var canGtin);
         context.Beers.Add(new Beer
         {
-            Id = "leffe-blonde",
-            Name = "Leffe Blonde",
-            Brand = "Leffe",
+            Id = "la-factice-blonde",
+            Name = "La Factice Blonde",
+            Brand = "La Factice",
             Variant = "Blonde",
             Style = BeerStyle.Abbey,
             Color = BeerColor.Blonde,
@@ -50,11 +50,11 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             LabelColor = "#f4e7c8",
             CapColor = "#5a1520",
         });
-        context.BeerCodes.Add(new BeerCode { Gtin = gtin, BeerId = "leffe-blonde" });
+        context.BeerCodes.Add(new BeerCode { Gtin = gtin, BeerId = "la-factice-blonde" });
         context.BeerCodes.Add(new BeerCode
         {
             Gtin = canGtin,
-            BeerId = "leffe-blonde",
+            BeerId = "la-factice-blonde",
             Container = BeerContainer.Can50,
             VolumeCentiliters = 50,
         });

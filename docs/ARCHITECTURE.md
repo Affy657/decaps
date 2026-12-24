@@ -113,7 +113,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 
 Today, `Decaps.Seed` copies the repository files into the database. It overwrites the beers and **deletes the codes missing from the files**. Once the app is open, it would therefore erase the codes added by members and the admin's corrections.
 
-**Rule**: the Open Food Facts files only go into development and test databases. In production, our own files are used to fill an empty database. As soon as a member exists, the database becomes the only truth, and an import may only **add**.
+**Rule**: development and test databases hold the invented beers of `catalogue/`. In production, our own files are used to fill an empty database. As soon as a member exists, the database becomes the only truth, and an import may only **add**.
 
 ---
 
@@ -209,7 +209,7 @@ The original is kept in a private space, so that a photo can be redone later.
 
 **Cost**: less than 100 MB for the whole published catalog, so almost nothing per month.
 
-**Rights**: photos taken by us, or by members who agree to their use. Nothing from Open Food Facts in production, see the [plan](PLAN.md#5-the-catalog).
+**Rights**: photos taken by us, or by members who agree to their use. Nothing from Open Food Facts, see the [plan](PLAN.md#5-the-catalog).
 
 ---
 

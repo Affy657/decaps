@@ -29,7 +29,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Audience | You and your friends, no app stores at first. Restricted to people aged 18 and over. |
 | Beers | Industrial beers. |
 | Adding | **Barcode required**, read by the camera or typed by hand. A **photo of the beer** is requested only when the code is unknown. No glasses served in bars. |
-| Catalog | **Ours, made by us** (2026-12-23). Open Food Facts data is used for tests, never in production. |
+| Catalog | **Ours, made by us from zero** (2026-12-23). Open Food Facts data is no longer used, not even for tests (2026-12-24). |
 | New beer | Added to the catalog **automatically**, checked afterwards by the admin. |
 | Visuals | **Real photos** (2026-12-23), in a crimped frame. The drawn silhouettes are dropped. |
 | Beer photos | **Managed by us** (2026-12-23): chosen, cut out and optimized by the admin, in batches, in a session with Claude. No automatic processing behind the app. One photo per beer to begin with. A member does not put their own photo on a beer page. |
@@ -121,7 +121,7 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 
 | Source | Value | Limits |
 |---|---|---|
-| Open Food Facts | Free, full export available for download, with barcodes. | Uneven data, ODbL license. |
+| Open Food Facts | Free, full export available for download, with barcodes. | Uneven data, ODbL license. Ruled out, see [decision 0020](adr/0020-no-open-food-facts-data.md). |
 | Untappd API | The best beer database. | 100 calls per hour, registration of new apps not confirmed. |
 | Open Brewery DB | Breweries. | No beers, mostly US. |
 
@@ -159,16 +159,16 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 
 **One beer = brand + variant** (Leffe + Ruby). The container does not create a new beer: it is a format of the same beer. A beer often has several barcodes.
 
-**Two separate data sets** (decided on 2026-12-23)
+**Two separate data sets** (decided on 2026-12-23, without Open Food Facts since 2026-12-24)
 
 | Set | Content | Where |
 |---|---|---|
-| Test | The 604 beers and 1,482 codes taken from Open Food Facts | On the workstation and in the tests, **never in production** |
+| Test | Invented beers, with codes that start with `02` | In `catalogue/` and in the tests, **never in production** |
 | Décaps' | Our entries, our codes, our photos | In production, from day one |
 
 **Why**: the catalog is ours, with no credit to display, and we have seen every entry ourselves. The Open Food Facts data holds too many mistakes: a quarter of the codes are packs, and at least 8 codes out of the 128 photos we looked at were filed under the wrong beer.
 
-**The rule for staying independent**: a Décaps' entry comes from the label, from our own photo or from a member's. Nothing is copied from the test set: no name, no code, no photo. The 21 photos of the 2026-12-23 trial therefore remain tests.
+**The rule for staying independent**: a Décaps' entry comes from the label, from our own photo or from a member's. Nothing comes from Open Food Facts: no name, no code, no photo. The 21 photos of the 2026-12-23 trial are not reused either.
 
 **The starting point**: the most common beers, photographed by Adrien. The beta is reserved for Adrien and people close to him, who fill in the rest.
 
@@ -179,8 +179,6 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 - A member agrees that Décaps' may use the photo they send.
 
 **Photo trial of 2026-12-23**: 21 beers cut out during the session, with a free model (BiRefNet) running on the PC. 14 are good without retouching, 5 needed their edges reworked, 2 have to be redone because of the original photo. **Result approved by Adrien.** The files are in `data/essai-photos-2026-12-23`, outside the repository.
-
-**If Open Food Facts data ever reached production**, their license would apply: a credit with a link, a copy of the catalog on request, and retouched photos under the same license. This summary is not legal advice.
 
 The full data model is in [ARCHITECTURE.md](ARCHITECTURE.md#4-the-data-model).
 
@@ -294,7 +292,7 @@ Content approved on 2026-11-04.
 **Included**
 - The 8 screens of the [mockup](mockups/poc.html), light or dark depending on the phone.
 - Continuous scanning, the photo of the label and the linking of unknown codes.
-- The catalog taken from Open Food Facts, cleaned by Claude without API credits, reviewed once.
+- A catalog of beers, reviewed once.
 - Automatic addition of new beers.
 - The collection saved on the server, without sign-in: each phone has its own collection.
 - Installation on the home screen.
@@ -322,7 +320,7 @@ Content approved on 2026-11-04.
 - Native scanning: **validated** on a OnePlus 13R on 2026-11-04, almost instant and always under 2 seconds, on the barcode of a 50 cl 3 Monts blonde.
 - ZXing engine, planned for iPhone: still does not read on this OnePlus 13R, even when reinforced (2026-11-04). **Open risk**: to be solved and tested on a real iPhone before opening the app to iPhones. Trial of 2026-12-24 on photos: 20 codes read out of 24.
 
-- Catalog: 4,977 entries extracted from Open Food Facts, cleaned by Claude into **604 beers from 138 brands and 1,482 barcodes** (in `data/catalogue`, outside the repository), including **160 complete beers** (655 codes) in `complet` and 444 incomplete ones (827 codes) in `incomplet`. The other entries (craft breweries, entries too vague) stay in reserve in `data/reserve.jsonl`.
+- Catalog, since dropped: 4,977 entries extracted from Open Food Facts, cleaned by Claude into **604 beers from 138 brands and 1,482 barcodes** (in `data/catalogue`, outside the repository), including **160 complete beers** (655 codes) in `complet` and 444 incomplete ones (827 codes) in `incomplet`. The other entries (craft breweries, entries too vague) stay in reserve in `data/reserve.jsonl`.
 - AI test (2026-11-05): **Claude Haiku 5.5 chosen**, on 165 photos from Open Food Facts, with the whole catalog in every request and the lightest thinking mode.
 
 | Model | Beers recognized | Out-of-catalog beers refused | Median time | Price per photo, cache active |
@@ -332,7 +330,7 @@ Content approved on 2026-11-04.
 | Opus 5.5 | 135 out of 136 (99.3%) | 23 out of 23 | 2.1 s | $0.010 |
 
   - The raw score was 92% for all three models. Most misses came from our own data: the table counts the reviewed photos, without 6 photos that had no possible right answer (5 beers without an entry, 1 unreadable back of a carton). This correction was made after seeing the misses, so the figure is a little flattering.
-  - The test revealed 10 wrong or misnamed entries out of 140 tested, or 7%, plus 2 beers left in reserve. They are fixed, except one: code `05410228223092` is a Crystal Hops in Open Food Facts and a Mount Hood on the photo. So the complete entries are not perfect, and the untested codes probably have the same flaw.
+  - The test revealed 10 wrong or misnamed entries out of 140 tested, or 7%, plus 2 beers left in reserve. They are fixed, except one, whose name differed from its photo. So the complete entries are not perfect, and the untested codes probably have the same flaw.
   - After the catalog was corrected, Haiku was run again alone: **136 out of 141 (96.5%)**, 23 refusals out of 23, no invented identifier. Its answers vary from one run to the next on difficult photos.
   - **The confidence is reliable**: 129 high-confidence answers, all correct. The 5 misses had low or medium confidence. Decision of 2026-11-05: add only with high confidence, and open the "Which one is it?" screen directly otherwise.
   - Limits: product photos, no real bar photos. Time measured from the PC, without the upload from the phone (Haiku: 90% under 1.8 s). Without an active cache, so with few users, a photo costs about $0.003.
@@ -341,7 +339,7 @@ Content approved on 2026-11-04.
 **Test conditions**
 - Adrien tests alone, on his Android phone. He has no iPhone.
 - The reading engine planned for iPhone (ZXing) can be forced on Android. That tests the reading, not how Safari behaves.
-- Photos: as many beers as he can, with no target of 50 or 100. Open Food Facts photos complete the test. With fewer than 50 personal photos, the success rate remains indicative.
+- Photos: as many beers as he can, with no target of 50 or 100. With fewer than 50 personal photos, the success rate remains indicative.
 
 ---
 

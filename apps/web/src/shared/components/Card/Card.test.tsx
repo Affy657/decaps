@@ -4,12 +4,12 @@ import { Card } from './Card'
 
 describe('Card', () => {
   it('renders its content', () => {
-    render(<Card>Leffe Blonde</Card>)
-    expect(screen.getByText('Leffe Blonde')).toBeInTheDocument()
+    render(<Card>La Factice Blonde</Card>)
+    expect(screen.getByText('La Factice Blonde')).toBeInTheDocument()
   })
 
   it('renders as the requested element', () => {
-    render(<Card as="article">Leffe Blonde</Card>)
-    expect(screen.getByRole('article')).toHaveTextContent('Leffe Blonde')
+    render(<Card as="article">La Factice Blonde</Card>)
+    expect(screen.getByRole('article')).toHaveTextContent('La Factice Blonde')
   })
 })
