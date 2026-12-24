@@ -282,7 +282,7 @@ export const en: Texts = {
         entries: [
           {
             name: 'Your profile',
-            text: 'Your username, badge color, language and the date you joined, until the account is deleted.',
+            text: 'Your username, badge color, language and the date you joined, until the account is deleted. Your photo and your description, if you add them, until you remove them.',
           },
           {
             name: 'A fingerprint of your email address',
@@ -313,7 +313,7 @@ export const en: Texts = {
       {
         title: 'What other members see',
         paragraphs: [
-          'Your username, your badge, your collection and your ratings. Never your email address.',
+          'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
         ],
         entries: [],
       },

@@ -19,6 +19,7 @@ function renderAt(path: string, language?: Language) {
 const LUCAS: MemberProfile = {
   username: 'Lucas',
   badgeColor: 'red',
+  photo: null,
   description: '',
   memberSince: '2026-12-24T12:00:00Z',
   followed: false,

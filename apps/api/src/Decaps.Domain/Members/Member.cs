@@ -1,3 +1,5 @@
+using Decaps.Domain.Photos;
+
 namespace Decaps.Domain.Members;
 
 public sealed class Member
@@ -17,6 +19,8 @@ public sealed class Member
     public MemberLanguage Language { get; private set; }
 
     public ProfileDescription Description { get; private set; }
+
+    public ProfilePhoto? Photo { get; private set; }
 
     public DateTimeOffset AdultConfirmedAt { get; private init; }
 
@@ -43,4 +47,6 @@ public sealed class Member
         MemberLanguage language,
         ProfileDescription description) =>
         (Username, BadgeColor, Language, Description) = (username, badgeColor, language, description);
+
+    public void Show(PhotoName? photo) => Photo = photo is { } name ? ProfilePhoto.Of(Id, name) : null;
 }

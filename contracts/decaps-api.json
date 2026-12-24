@@ -489,6 +489,120 @@
         }
       }
     },
+    "/me/photo": {
+      "put": {
+        "tags": [
+          "ProfilePhotoEndpoints"
+        ],
+        "operationId": "ReplaceProfilePhoto",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfilePhotoForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ProfilePhotoEndpoints"
+        ],
+        "operationId": "RemoveProfilePhoto",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile-photos/{profilePhoto}": {
+      "get": {
+        "tags": [
+          "ProfilePhotoEndpoints"
+        ],
+        "operationId": "ReadProfilePhoto",
+        "parameters": [
+          {
+            "name": "profilePhoto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/collection/{beer}/rating": {
       "put": {
         "tags": [
@@ -3055,6 +3169,7 @@
         "required": [
           "username",
           "badgeColor",
+          "memberPhoto",
           "beerId",
           "beerName",
           "beerColor",
@@ -3070,6 +3185,12 @@
           },
           "badgeColor": {
             "$ref": "#/components/schemas/BadgeColor"
+          },
+          "memberPhoto": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "beerId": {
             "type": "string",
@@ -3229,6 +3350,7 @@
         "required": [
           "username",
           "badgeColor",
+          "photo",
           "description",
           "memberSince",
           "followed",
@@ -3246,6 +3368,12 @@
           },
           "badgeColor": {
             "$ref": "#/components/schemas/BadgeColor"
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "description": {
             "type": "string"
@@ -3294,6 +3422,7 @@
         "required": [
           "username",
           "badgeColor",
+          "photo",
           "beerCount",
           "followed"
         ],
@@ -3304,6 +3433,12 @@
           },
           "badgeColor": {
             "$ref": "#/components/schemas/BadgeColor"
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "beerCount": {
             "type": "integer",
@@ -3484,6 +3619,7 @@
         "required": [
           "username",
           "badgeColor",
+          "photo",
           "isYou",
           "beerCount",
           "colors"
@@ -3495,6 +3631,12 @@
           },
           "badgeColor": {
             "$ref": "#/components/schemas/BadgeColor"
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "isYou": {
             "type": "boolean"
@@ -3544,10 +3686,22 @@
           }
         }
       },
+      "ProfilePhotoForm": {
+        "required": [
+          "photo"
+        ],
+        "type": "object",
+        "properties": {
+          "photo": {
+            "$ref": "#/components/schemas/IFormFile"
+          }
+        }
+      },
       "ProfileResponse": {
         "required": [
           "username",
           "badgeColor",
+          "photo",
           "description",
           "language",
           "memberSince",
@@ -3561,6 +3715,12 @@
           },
           "badgeColor": {
             "$ref": "#/components/schemas/BadgeColor"
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "description": {
             "type": "string"
@@ -3985,6 +4145,9 @@
     },
     {
       "name": "ProfileEndpoints"
+    },
+    {
+      "name": "ProfilePhotoEndpoints"
     },
     {
       "name": "OpinionEndpoints"

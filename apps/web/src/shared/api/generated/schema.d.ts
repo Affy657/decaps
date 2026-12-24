@@ -132,6 +132,38 @@ export interface paths {
         patch: operations["EditProfile"];
         trace?: never;
     };
+    "/me/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ReplaceProfilePhoto"];
+        post?: never;
+        delete: operations["RemoveProfilePhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/profile-photos/{profilePhoto}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadProfilePhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/collection/{beer}/rating": {
         parameters: {
             query?: never;
@@ -784,6 +816,7 @@ export interface components {
         FriendBeerResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            memberPhoto: null | string;
             /** Format: uuid */
             beerId: string;
             beerName: string;
@@ -829,6 +862,7 @@ export interface components {
         MemberProfileResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            photo: null | string;
             description: string;
             /** Format: date-time */
             memberSince: string;
@@ -847,6 +881,7 @@ export interface components {
         MemberSummaryResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            photo: null | string;
             /** Format: int32 */
             beerCount: number;
             followed: boolean;
@@ -892,6 +927,7 @@ export interface components {
         PileResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            photo: null | string;
             isYou: boolean;
             /** Format: int32 */
             beerCount: number;
@@ -905,9 +941,13 @@ export interface components {
             language?: "french" | "english";
             description?: null | string;
         };
+        ProfilePhotoForm: {
+            photo: components["schemas"]["IFormFile"];
+        };
         ProfileResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            photo: null | string;
             description: string;
             language: components["schemas"]["MemberLanguage"];
             /** Format: date-time */
@@ -1436,6 +1476,113 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReplaceProfilePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ProfilePhotoForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    RemoveProfilePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadProfilePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profilePhoto: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
