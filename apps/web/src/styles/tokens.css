@@ -5,6 +5,7 @@
   --p-ink: #2e1207;
   --p-ink-600: #6b3a20;
   --p-yellow-300: #ffd84f;
+  --p-yellow-250: #ffe27d;
   --p-yellow-400: #ffcb24;
   --p-yellow-500: #ffc414;
   --p-yellow-600: #ffb400;
@@ -96,6 +97,8 @@
   --color-veil: light-dark(rgb(255 247 227 / 30%), rgb(235 207 156 / 15%));
   --color-veil-strong: light-dark(rgb(255 247 227 / 92%), rgb(235 207 156 / 38%));
   --color-veil-icon: light-dark(var(--p-amber-900), var(--p-amber-700));
+  --color-ghost: light-dark(var(--p-yellow-250), var(--p-ink-600));
+  --color-ghost-line: light-dark(var(--p-yellow-300), var(--p-stout-400));
   --color-glass: light-dark(var(--p-yellow-200), var(--p-stout-400));
   --color-pour: light-dark(var(--p-amber-500), var(--p-stout-900));
   --color-loading: light-dark(var(--p-amber-700), var(--p-stout-300));
@@ -207,7 +210,6 @@
   --reveal-level-at: 2200ms;
 
   --opacity-busy: 0.7;
-  --opacity-ghost: 0.4;
   --opacity-rays: 0.6;
   --opacity-foam-shadow: 0.28;
 
