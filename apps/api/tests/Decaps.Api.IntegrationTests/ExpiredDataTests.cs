@@ -1,0 +1,139 @@
+using AwesomeAssertions;
+using Decaps.Application.Maintenance;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
+using Decaps.Domain.Members;
+using Decaps.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Decaps.Api.IntegrationTests;
+
+public sealed class ExpiredDataTests(PostgresApiFixture database) : IClassFixture<PostgresApiFixture>, IAsyncLifetime
+{
+    private static readonly DateTimeOffset Now = TimeProvider.System.GetUtcNow();
+    private static readonly DateTimeOffset Yesterday = Now.AddDays(-1);
+
+    private static readonly EmailHash Email = new("adrien");
+
+    private Member _adrien = Join();
+
+    public async ValueTask InitializeAsync()
+    {
+        await database.InDatabaseAsync(context => context.Members.ExecuteDeleteAsync(TestContext.Current.CancellationToken));
+        _adrien = Join();
+        await AddAsync(_adrien);
+    }
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    [Fact]
+    public async Task Erases_the_sessions_that_expired()
+    {
+        var open = Session.Open(_adrien.Id, SessionToken.Generate(), Now.AddDays(1));
+        await AddAsync(Session.Open(_adrien.Id, SessionToken.Generate(), Now), open);
+
+        await EraseAsync();
+
+        var left = await database.InDatabaseAsync(context => context.Sessions.ToListAsync(TestContext.Current.CancellationToken));
+        left.Should().ContainSingle().Which.TokenHash.Should().Be(open.TokenHash);
+    }
+
+    [Fact]
+    public async Task Erases_the_sign_ups_that_expired()
+    {
+        var started = SignUp.Start(Email, SessionToken.Generate(), Now.AddDays(1));
+        await AddAsync(SignUp.Start(Email, SessionToken.Generate(), Now), started);
+
+        await EraseAsync();
+
+        var left = await database.InDatabaseAsync(context => context.SignUps.ToListAsync(TestContext.Current.CancellationToken));
+        left.Should().ContainSingle().Which.TokenHash.Should().Be(started.TokenHash);
+    }
+
+    [Fact]
+    public async Task Leaves_the_login_codes_that_still_count_in_the_limit_of_the_day()
+    {
+        var counted = LoginCode.Send(Email, "counted", Yesterday.AddHours(1), isEmailed: true);
+        await AddAsync(LoginCode.Send(Email, "forgotten", Yesterday, isEmailed: true), counted);
+
+        await EraseAsync();
+
+        var left = await database.InDatabaseAsync(context => context.LoginCodes.ToListAsync(TestContext.Current.CancellationToken));
+        left.Should().ContainSingle().Which.Id.Should().Be(counted.Id);
+    }
+
+    [Fact]
+    public async Task Erases_a_beer_removed_long_enough_ago()
+    {
+        var collected = Collect();
+        collected.Remove(Yesterday);
+        await AddAsync(collected);
+
+        await EraseAsync();
+
+        (await StoredAsync()).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Leaves_a_beer_that_can_still_come_back_with_everything()
+    {
+        var collected = Collect();
+        collected.Remove(Now);
+        await AddAsync(collected);
+
+        await EraseAsync();
+
+        var stored = (await StoredAsync()).Should().ContainSingle().Subject;
+        stored.Restore();
+        stored.Formats.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task Erases_a_removed_format_and_leaves_the_others()
+    {
+        var collected = Collect();
+        collected.RemoveFormat(BeerFormat.Can33, Yesterday);
+        await AddAsync(collected);
+
+        await EraseAsync();
+
+        var stored = (await StoredAsync()).Should().ContainSingle().Subject;
+        stored.Formats.Select(format => format.Format).Should().Equal(BeerFormat.Can50);
+        stored.RestoreFormat(BeerFormat.Can33).Should().BeFalse();
+    }
+
+    private static Member Join()
+    {
+        Username.TryCreate("Adrien", out var username);
+        return Member.Join(username, Email, BadgeColor.Amber, MemberLanguage.French, Yesterday);
+    }
+
+    private static BeerScan ScanOf(BeerFormat format)
+    {
+        Gtin.TryCreate(PostgresApiFixture.CanCode, out var code);
+        return new BeerScan(new ScanId(Guid.CreateVersion7()), code, format, Yesterday);
+    }
+
+    private CollectedBeer Collect()
+    {
+        var collected = CollectedBeer.Uncap(_adrien.Id, PostgresApiFixture.Blonde, ScanOf(BeerFormat.Can33));
+        collected.Add(ScanOf(BeerFormat.Can50));
+        return collected;
+    }
+
+    private async Task EraseAsync()
+    {
+        using var scope = database.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<EraseExpired>().ExecuteAsync(TestContext.Current.CancellationToken);
+    }
+
+    private Task<List<CollectedBeer>> StoredAsync() =>
+        database.InDatabaseAsync(context => context.CollectedBeers.ToListAsync(TestContext.Current.CancellationToken));
+
+    private Task<int> AddAsync(params object[] entities) => database.InDatabaseAsync(context =>
+    {
+        context.AddRange(entities);
+        return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+    });
+}

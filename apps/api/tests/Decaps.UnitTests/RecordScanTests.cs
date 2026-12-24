@@ -26,7 +26,7 @@ public sealed class RecordScanTests
         Color = BeerColor.Blonde,
     };
 
-    private readonly InMemoryCollectionStore _collections = new();
+    private readonly InMemoryCollectionStore _collections = new(Blonde);
 
     [Fact]
     public async Task Adds_a_beer_never_scanned()
@@ -132,6 +132,20 @@ public sealed class RecordScanTests
         collected.Beer.Formats.Select(format => format.Format).Should().Equal(BeerFormat.Bottle33, BeerFormat.Can33);
     }
 
+    [Fact]
+    public async Task Does_not_bring_back_a_removed_beer_when_an_old_scan_is_sent_again()
+    {
+        var scan = new ScanId(Guid.CreateVersion7());
+        await ScanAsync(CanCode, scan: scan);
+        _collections.Stored!.Remove(Now);
+
+        var again = (await ScanAsync(CanCode, scan: scan)).Should().BeOfType<ScanResult.Collected>().Subject;
+
+        again.Outcome.Should().Be(ScanOutcome.NewBeer);
+        again.Format.Should().Be(BeerFormat.Can33);
+        again.Collection.Beers.Should().BeEmpty();
+    }
+
     private static Gtin CodeOf(string digits)
     {
         Gtin.TryCreate(digits, out var code);
@@ -159,39 +173,5 @@ public sealed class RecordScanTests
 
         public Task<CatalogMatch?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
             Task.FromResult(Array.Find(Matches, match => match.Code.Gtin == gtin));
-    }
-
-    private sealed class InMemoryCollectionStore : ICollectionStore
-    {
-        private CollectedBeer? _stored;
-
-        public CollectedBeer? SavedMeanwhile { get; set; }
-
-        public bool IsEmpty => _stored is null;
-
-        public Task<CollectedBeer?> FindAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
-            Task.FromResult(_stored);
-
-        public Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
-        {
-            var isFree = SavedMeanwhile is null;
-            _stored = SavedMeanwhile ?? collected;
-            SavedMeanwhile = null;
-            return Task.FromResult(isFree);
-        }
-
-        public Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken)
-        {
-            var owned = _stored is null ? [] : new[] { View(_stored) };
-            return Task.FromResult(new OwnedBeers(owned));
-        }
-
-        private static OwnedBeer View(CollectedBeer collected) => new(
-            Blonde,
-            collected.AddedAt,
-            collected.Rating,
-            collected.IsLiked,
-            [.. collected.Formats.Select(format =>
-                new OwnedFormat(format.Format, VolumeCentiliters: null, format.AddedAt))]);
     }
 }

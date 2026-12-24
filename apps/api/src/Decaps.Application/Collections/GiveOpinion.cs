@@ -7,24 +7,27 @@ namespace Decaps.Application.Collections;
 public sealed class GiveOpinion(ICollectionStore collections)
 {
     public Task<bool> RateAsync(MemberId member, BeerId beer, Rating? rating, CancellationToken cancellationToken) =>
-        ChangeAsync(member, beer, collected => collected.Rate(rating), cancellationToken);
+        ChangeOwnedAsync(member, beer, owned => owned.Rate(rating), cancellationToken);
 
     public Task<bool> LikeAsync(MemberId member, BeerId beer, bool isLiked, CancellationToken cancellationToken) =>
-        ChangeAsync(member, beer, collected => collected.Like(isLiked), cancellationToken);
+        ChangeOwnedAsync(member, beer, owned => owned.Like(isLiked), cancellationToken);
 
-    private async Task<bool> ChangeAsync(
+    private Task<bool> ChangeOwnedAsync(
         MemberId member,
         BeerId beer,
         Action<CollectedBeer> change,
-        CancellationToken cancellationToken)
-    {
-        var collected = await collections.FindAsync(member, beer, cancellationToken);
-        if (collected is null)
-        {
-            return false;
-        }
+        CancellationToken cancellationToken) =>
+        collections.ChangeAsync(
+            member,
+            beer,
+            collected =>
+            {
+                if (collected.IsOwned)
+                {
+                    change(collected);
+                }
 
-        change(collected);
-        return await collections.TrySaveAsync(collected, cancellationToken);
-    }
+                return collected.IsOwned;
+            },
+            cancellationToken);
 }
