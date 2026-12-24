@@ -10,6 +10,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Every scan has its answer**: a new beer, a new format of a beer you have, a beer already there, or a pack, which does not count.
 - **Which format?** When the format of a code is not known, you pick it among 19.
 - **Experience and levels**: each new beer and each new format earns some, and a level gained has its own screen.
+- **A beer the catalog does not know joins it**: take a photo, write its name, with suggestions as you type, and pick its format. It is in your collection right away, with your photo.
+- **No camera, no problem**: type the digits of the code, or read the code on a photo.
 
 ## [0.3.0] - 2026-12-24
 

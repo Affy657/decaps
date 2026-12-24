@@ -1,6 +1,8 @@
 import { CircleHelp, WifiOff } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { WhichFormat } from '@/features/beers/WhichFormat'
 import { hasGainedLevel } from '@/features/collection/progress'
+import { AddBeer } from '@/features/identify/AddBeer'
 import { problemTitle, type Problem } from '@/shared/api/problem'
 import { Button } from '@/shared/components/Button/Button'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
@@ -15,48 +17,34 @@ import { NewFormat } from './NewFormat'
 import { PackRefused } from './PackRefused'
 import { ScanPicture } from './ScanPicture'
 import type { AnswerTo, ScanAnswer, useScan } from './useScan'
-import { WhichFormat } from './WhichFormat'
 
 type AdditionProps = {
   readonly answer: AnswerTo<'newBeer' | 'newFormat'>
+  readonly isNeverSeen: boolean
   readonly onScanAgain: () => void
 }
 
-function Addition({ answer, onScanAgain }: AdditionProps) {
+function Addition({ answer, isNeverSeen, onScanAgain }: AdditionProps) {
   const [isLevelShown, setIsLevelShown] = useState(false)
   if (isLevelShown) return <LevelUp progress={answer.progress} onScanAgain={onScanAgain} />
   const onSeeLevel = hasGainedLevel(answer.progress, answer.earnedExperience)
     ? () => setIsLevelShown(true)
     : undefined
   return answer.outcome === 'newBeer' ? (
-    <NewBeer answer={answer} onSeeLevel={onSeeLevel} onScanAgain={onScanAgain} />
+    <NewBeer
+      answer={answer}
+      isNeverSeen={isNeverSeen}
+      onSeeLevel={onSeeLevel}
+      onScanAgain={onScanAgain}
+    />
   ) : (
     <NewFormat answer={answer} onSeeLevel={onSeeLevel} onScanAgain={onScanAgain} />
   )
 }
 
-type UnknownCodeProps = { readonly gtin: Gtin; readonly onScanAgain: () => void }
-
-function UnknownCode({ gtin, onScanAgain }: UnknownCodeProps) {
-  const texts = useTexts()
-  return (
-    <MessageScreen
-      title={texts.errors.unknownGtin}
-      titleRef={focusOnMount}
-      picture={
-        <ScanPicture icon={CircleHelp} capPosition="below">
-          <BarcodeCard gtin={gtin} />
-        </ScanPicture>
-      }
-    >
-      <Button fullWidth onClick={onScanAgain}>
-        {texts.scan.again}
-      </Button>
-    </MessageScreen>
-  )
-}
-
-type ScanProblemProps = UnknownCodeProps & {
+type ScanProblemProps = {
+  readonly gtin: Gtin
+  readonly onScanAgain: () => void
   readonly problem: Problem
   readonly isRetrying: boolean
   readonly onRetry: () => void
@@ -88,15 +76,35 @@ function ScanProblem({ gtin, problem, isRetrying, onRetry, onScanAgain }: ScanPr
 }
 
 type ScanOutcomeProps = {
-  readonly gtin: Gtin
   readonly scan: ReturnType<typeof useScan>
+  readonly onIdentify: () => void
   readonly onScanAgain: () => void
 }
 
-type AnsweredProps = ScanOutcomeProps & { readonly answer: ScanAnswer }
+function UnknownCode({ scan, onIdentify, onScanAgain }: ScanOutcomeProps) {
+  useEffect(onIdentify, [onIdentify])
+  if (scan.request === null) return null
+  const { gtin, scanId } = scan.request
+  return (
+    <AddBeer
+      gtin={gtin}
+      scanId={scanId}
+      onSaved={scan.keep}
+      onAdded={scan.settle}
+      onCancel={onScanAgain}
+    />
+  )
+}
 
-function Answered({ answer, gtin, scan, onScanAgain }: AnsweredProps) {
-  if (answer.outcome === 'unknownCode') return <UnknownCode gtin={gtin} onScanAgain={onScanAgain} />
+type AnsweredProps = ScanOutcomeProps & {
+  readonly answer: ScanAnswer
+  readonly isNeverSeen: boolean
+}
+
+function Answered({ answer, isNeverSeen, ...outcome }: AnsweredProps) {
+  const texts = useTexts()
+  const { scan, onScanAgain } = outcome
+  if (answer.outcome === 'unknownCode') return <UnknownCode {...outcome} />
   if (answer.outcome === 'pack') return <PackRefused onScanAgain={onScanAgain} />
   if (answer.outcome === 'alreadyOwned') {
     return <AlreadyOwned answer={answer} onScanAgain={onScanAgain} />
@@ -104,24 +112,27 @@ function Answered({ answer, gtin, scan, onScanAgain }: AnsweredProps) {
   if (answer.outcome === 'formatNeeded') {
     return (
       <WhichFormat
-        beerName={answer.beerName}
+        text={texts.whichFormat.text(answer.beerName)}
         isSending={scan.isSendingAgain}
         onChoose={scan.chooseFormat}
-        onScanAgain={onScanAgain}
+        onBack={onScanAgain}
       />
     )
   }
-  return <Addition answer={answer} onScanAgain={onScanAgain} />
+  return <Addition answer={answer} isNeverSeen={isNeverSeen} onScanAgain={onScanAgain} />
 }
 
 export function ScanOutcome(props: ScanOutcomeProps) {
-  const { gtin, scan, onScanAgain } = props
-  if (scan.result === null) return null
-  if (scan.result.kind === 'answered') return <Answered {...props} answer={scan.result.answer} />
+  const { scan, onScanAgain } = props
+  const { request, result } = scan
+  if (request === null || result === null) return null
+  if (result.kind === 'answered') {
+    return <Answered {...props} answer={result.answer} isNeverSeen={result.isNeverSeen === true} />
+  }
   return (
     <ScanProblem
-      gtin={gtin}
-      problem={scan.result.problem}
+      gtin={request.gtin}
+      problem={result.problem}
       isRetrying={scan.isSendingAgain}
       onRetry={scan.retry}
       onScanAgain={onScanAgain}

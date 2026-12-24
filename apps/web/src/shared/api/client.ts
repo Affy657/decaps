@@ -9,6 +9,8 @@ export type Profile = components['schemas']['ProfileResponse']
 export type NewProfile = components['schemas']['NewProfileBody']
 export type BadgeColor = components['schemas']['BadgeColor']
 export type MemberLanguage = components['schemas']['MemberLanguage']
+export type BeerSuggestion = components['schemas']['BeerSuggestionResponse']
+export type AdditionAnswer = components['schemas']['ScanResponse']
 
 export const apiClient = createClient<paths>({
   baseUrl: new URL('/api', window.location.origin).href,

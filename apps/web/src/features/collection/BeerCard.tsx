@@ -10,7 +10,7 @@ import { RatingCap } from './RatingCap'
 
 export function BeerCard({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
-  const { id, name, color, formats, liked, rating } = beer
+  const { id, name, photo, color, formats, liked, rating } = beer
   return (
     <Link
       className={styles.card}
@@ -18,7 +18,7 @@ export function BeerCard({ beer }: { readonly beer: CollectedBeer }) {
       aria-label={beerLabel(beer, texts)}
     >
       <span className={styles.picture}>
-        <BeerFrame name={name} color={color} format={formats[0].format} />
+        <BeerFrame name={name} photo={photo} color={color} format={formats[0].format} />
         {formats.length > 1 && (
           <span className={styles.formats}>{texts.collection.formats(formats.length)}</span>
         )}

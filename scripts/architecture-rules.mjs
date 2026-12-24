@@ -5,7 +5,8 @@ const FEATURE_EDGES = {
   beers: [],
   collection: ['beers'],
   profile: ['account'],
-  scan: ['beers', 'collection'],
+  identify: ['beers'],
+  scan: ['beers', 'collection', 'identify'],
 }
 
 const ALLOWED_DIRECTIVE = /^\s*(oxlint-|@ts-expect-error|\/ <reference)/

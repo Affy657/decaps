@@ -77,7 +77,7 @@ function Formats({ beer }: { readonly beer: CollectedBeer }) {
       <ul className={styles.formats}>
         {beer.formats.map(({ format, addedAt }) => (
           <li key={format}>
-            <BeerFrame name={beer.name} color={beer.color} format={format} />
+            <BeerFrame name={beer.name} photo={beer.photo} color={beer.color} format={format} />
             <strong className={styles.volume}>{texts.beer.volume(volumeOf(format))}</strong>
             <span className={styles.date}>{texts.beerPage.scannedOn(new Date(addedAt))}</span>
           </li>
