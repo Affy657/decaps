@@ -31,3 +31,12 @@
   height: var(--space-10);
   background: var(--color-foam);
 }
+
+.camera {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-pour);
+}

@@ -13,3 +13,10 @@ export function problemTitle(problem: Problem, texts: Texts): string {
   if (problem === 'offline' || problem === 'serverDown') return texts.scan[problem]
   return texts.errors[problem]
 }
+
+export function problemText(error: Error | null, texts: Texts): string | undefined {
+  if (error === null) return undefined
+  return error instanceof ApiError
+    ? texts.errors[error.code ?? 'unexpected']
+    : texts.common.unreachable
+}

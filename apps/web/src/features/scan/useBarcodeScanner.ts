@@ -1,14 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { openBackCamera, stopCamera } from '@/shared/camera'
 import { firstGtin, type Gtin } from '@/shared/domain/gtin'
 import { createDetector, pickEngine, type Detector, type Engine } from './detector'
 
-declare global {
-  interface MediaTrackConstraintSet {
-    focusMode?: 'continuous'
-  }
-}
-
-export type ScannerStatus = 'idle' | 'starting' | 'scanning' | 'read' | 'error'
+export type ScannerStatus =
+  'idle' | 'starting' | 'resuming' | 'scanning' | 'stopped' | 'read' | 'error'
 export type ScannerError =
   'camera-denied' | 'camera-missing' | 'insecure-context' | 'camera-failed' | 'reader-failed'
 
@@ -16,6 +12,10 @@ const SCAN_INTERVAL_MS = 100
 const READ_VIBRATION_MS = 60
 const MAX_UNREADABLE_FRAMES = 10
 const EMPTY_FRAMES_AFTER_LEAVING = 5
+const PICTURE_SIZES: Record<Engine, { readonly width: number; readonly height: number }> = {
+  native: { width: 1280, height: 720 },
+  zxing: { width: 1920, height: 1080 },
+}
 const UNREADABLE_FRAME = Symbol('unreadable frame')
 
 type Frame = Gtin | null | typeof UNREADABLE_FRAME
@@ -25,20 +25,6 @@ function toScannerError(cause: unknown): ScannerError {
   if (cause instanceof DOMException && cause.name === 'NotAllowedError') return 'camera-denied'
   if (cause instanceof DOMException && cause.name === 'NotFoundError') return 'camera-missing'
   return 'camera-failed'
-}
-
-async function openCamera(engine: Engine): Promise<MediaStream> {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: false,
-    video: {
-      facingMode: { ideal: 'environment' },
-      width: { ideal: engine === 'zxing' ? 1920 : 1280 },
-      height: { ideal: engine === 'zxing' ? 1080 : 720 },
-    },
-  })
-  const [track] = stream.getVideoTracks()
-  await track?.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => undefined)
-  return stream
 }
 
 async function readFrame(video: HTMLVideoElement, detector: Detector): Promise<Frame> {
@@ -55,13 +41,12 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
   const detectorRef = useRef<Detector | null>(null)
   const timerRef = useRef<number | undefined>(undefined)
   const scanningRef = useRef(false)
-  const mountedRef = useRef(false)
+  const visitRef = useRef(0)
   const lastReadRef = useRef<Gtin | null>(null)
   const emptyFramesRef = useRef(0)
   const unreadableFramesRef = useRef(0)
   const [status, setStatus] = useState<ScannerStatus>('idle')
   const [error, setError] = useState<ScannerError | null>(null)
-  const [gtin, setGtin] = useState<Gtin | null>(null)
 
   const isNewBeer = useCallback((frame: Gtin | null): frame is Gtin => {
     emptyFramesRef.current = frame === null ? emptyFramesRef.current + 1 : 0
@@ -72,7 +57,7 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
   }, [])
 
   const releaseCamera = useCallback(() => {
-    for (const track of streamRef.current?.getTracks() ?? []) track.stop()
+    stopCamera(streamRef.current)
     streamRef.current = null
   }, [])
 
@@ -99,7 +84,6 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
       scanningRef.current = false
       navigator.vibrate?.(READ_VIBRATION_MS)
       videoRef.current?.pause()
-      setGtin(frame)
       setStatus('read')
       onRead(frame)
       return true
@@ -125,49 +109,63 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
     window.clearTimeout(timerRef.current)
     scanningRef.current = true
     unreadableFramesRef.current = 0
-    setGtin(null)
     setStatus('scanning')
     void scanFrame()
   }, [scanFrame])
 
-  const scan = useCallback(() => {
-    setGtin(null)
-    setStatus('scanning')
-    videoRef.current?.play().then(beginScan, () => fail('camera-failed'))
-  }, [beginScan, fail])
-
-  const start = useCallback(async () => {
-    setStatus('starting')
-    lastReadRef.current = null
-    setError(null)
+  const leaveCamera = useCallback(() => {
+    visitRef.current += 1
+    scanningRef.current = false
+    window.clearTimeout(timerRef.current)
     releaseCamera()
+  }, [releaseCamera])
+
+  const open = useCallback(async () => {
+    setError(null)
+    leaveCamera()
+    const visit = visitRef.current
     try {
       const engine = await pickEngine()
       detectorRef.current = await createDetector(engine)
-      streamRef.current = await openCamera(engine)
-      if (!mountedRef.current) {
-        releaseCamera()
+      const stream = await openBackCamera(PICTURE_SIZES[engine])
+      if (visit !== visitRef.current) {
+        stopCamera(stream)
         return
       }
+      streamRef.current = stream
       const video = videoRef.current
       if (video === null) throw new Error('The video element is not mounted.')
-      video.srcObject = streamRef.current
+      video.srcObject = stream
       await video.play()
-      beginScan()
+      if (visit === visitRef.current) beginScan()
     } catch (cause) {
-      fail(toScannerError(cause))
+      if (visit === visitRef.current) fail(toScannerError(cause))
     }
-  }, [beginScan, fail, releaseCamera])
+  }, [beginScan, fail, leaveCamera])
 
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-      scanningRef.current = false
-      window.clearTimeout(timerRef.current)
-      releaseCamera()
+  const start = useCallback(() => {
+    setStatus('starting')
+    lastReadRef.current = null
+    return open()
+  }, [open])
+
+  const scan = useCallback(() => {
+    if (streamRef.current === null) {
+      setStatus('resuming')
+      void open()
+      return
     }
-  }, [releaseCamera])
+    setStatus('scanning')
+    videoRef.current?.play().then(beginScan, () => fail('camera-failed'))
+  }, [beginScan, fail, open])
 
-  return { videoRef, status, error, gtin, start, scan }
+  const stop = useCallback(() => {
+    leaveCamera()
+    setError(null)
+    setStatus('stopped')
+  }, [leaveCamera])
+
+  useEffect(() => leaveCamera, [leaveCamera])
+
+  return { videoRef, status, error, start, scan, stop }
 }

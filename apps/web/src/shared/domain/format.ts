@@ -93,6 +93,8 @@ export function sizeOf(format: BeerFormat): BeerSize {
   return DESCRIPTIONS[format][1]
 }
 
+export const CENTILITERS_PER_LITER = 100
+
 export function volumeOf(format: BeerFormat): number {
   return DESCRIPTIONS[format][2]
 }

@@ -1,0 +1,80 @@
+import { useEffect, useState } from 'react'
+import { WhichFormat } from '@/features/beers/WhichFormat'
+import type { AdditionAnswer } from '@/shared/api/client'
+import type { BeerFormat } from '@/shared/domain/format'
+import type { Gtin } from '@/shared/domain/gtin'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { CheckEntry } from './CheckEntry'
+import { contentOf, EMPTY_DRAFT, type Draft } from './draft'
+import { TakePhoto } from './TakePhoto'
+import { useAddBeer } from './useAddBeer'
+
+type TakenPhoto = { readonly file: Blob; readonly address: string }
+
+type AddBeerProps = {
+  readonly gtin: Gtin
+  readonly scanId: string
+  readonly onSaved: (answer: AdditionAnswer) => void
+  readonly onAdded: (answer: AdditionAnswer, isNeverSeen: boolean) => void
+  readonly onCancel: () => void
+}
+
+export function AddBeer({ gtin, scanId, onSaved, onAdded, onCancel }: AddBeerProps) {
+  const { identify } = useTexts()
+  const [photo, setPhoto] = useState<TakenPhoto | null>(null)
+  const [draft, setDraft] = useState(EMPTY_DRAFT)
+  const [isChoosingFormat, setIsChoosingFormat] = useState(false)
+  const adding = useAddBeer(onSaved)
+
+  useEffect(
+    () => () => {
+      if (photo !== null) URL.revokeObjectURL(photo.address)
+    },
+    [photo],
+  )
+
+  const keepPhoto = (file: Blob) => setPhoto({ file, address: URL.createObjectURL(file) })
+  const change = (changed: Draft) => {
+    if (adding.isPending) return
+    setDraft(changed)
+    adding.reset()
+  }
+  const chooseFormat = (format: BeerFormat) => {
+    change({ ...draft, format })
+    setIsChoosingFormat(false)
+  }
+
+  if (photo === null) return <TakePhoto gtin={gtin} onPhoto={keepPhoto} onCancel={onCancel} />
+  if (isChoosingFormat) {
+    return (
+      <WhichFormat
+        text={identify.formatText}
+        initialFormat={draft.format}
+        onChoose={chooseFormat}
+        onBack={() => setIsChoosingFormat(false)}
+      />
+    )
+  }
+
+  const send = () => {
+    const content = contentOf(draft)
+    if (content === null) return
+    adding.mutate(
+      { gtin, scanId, photo: photo.file, ...content },
+      { onSuccess: (answer) => onAdded(answer, draft.knownBeer === null) },
+    )
+  }
+  return (
+    <CheckEntry
+      gtin={gtin}
+      photoAddress={photo.address}
+      draft={draft}
+      sending={adding.isPending}
+      error={adding.error}
+      onChange={change}
+      onChooseFormat={() => setIsChoosingFormat(!adding.isPending)}
+      onRetakePhoto={() => setPhoto(null)}
+      onSend={send}
+    />
+  )
+}

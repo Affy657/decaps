@@ -9,3 +9,13 @@
     drop-shadow(var(--shadow-beer));
   transform: rotate(var(--picture-tilt, 0deg));
 }
+
+.framed {
+  --frame-width: 100%;
+
+  width: min(
+    var(--framed-max-width, var(--picture-max-width)),
+    var(--picture-max-height) * 114 / 134
+  );
+  transform: rotate(var(--picture-tilt, 0deg));
+}
