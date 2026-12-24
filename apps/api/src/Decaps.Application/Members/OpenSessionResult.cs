@@ -15,4 +15,6 @@ public abstract record OpenSessionResult
     public sealed record WrongCode : OpenSessionResult;
 
     public sealed record ExpiredCode : OpenSessionResult;
+
+    public sealed record NotInvited : OpenSessionResult;
 }

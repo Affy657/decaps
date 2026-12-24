@@ -128,8 +128,7 @@ public sealed class SendLoginCodeTests
         DateTimeOffset? at = null) =>
         new SendLoginCode(
             _accounts,
-            _accounts,
-            _admins,
+            new PrivateBeta(_accounts, _admins, new SingleInvitation()),
             _accounts,
             new SingleInvitation(),
             _sender,
@@ -153,13 +152,6 @@ public sealed class SendLoginCodeTests
             delays.Add(dueTime);
             return System.CreateTimer(callback, state, TimeSpan.Zero, period);
         }
-    }
-
-    private sealed class KnownAdmins : IAdminList
-    {
-        public HashSet<EmailHash> Emails { get; } = [];
-
-        public bool Contains(EmailHash email) => Emails.Contains(email);
     }
 
     private sealed class SingleInvitation : IInvitationCheck

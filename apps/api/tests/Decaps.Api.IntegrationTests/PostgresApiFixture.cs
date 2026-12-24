@@ -8,6 +8,7 @@ using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
+using Decaps.Infrastructure.Members;
 using Decaps.Infrastructure.Persistence;
 using Decaps.Tests;
 using Microsoft.AspNetCore.Hosting;
@@ -41,6 +42,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         _factory ?? throw new InvalidOperationException("The fixture is not started.");
 
     public SentCodes Codes { get; } = new();
+
+    public FakeGoogle Google { get; } = new();
 
     internal InMemoryPhotoStore Photos { get; } = new();
 
@@ -262,10 +265,16 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
             host
                 .UseSetting("ConnectionStrings:Decaps", ConnectionString)
+                .UseSetting("Auth:Google:ClientId", FakeGoogle.ClientId)
+                .UseSetting("Auth:Google:ClientSecret", FakeGoogle.ClientSecret)
                 .UseSetting("Photos:Bucket", "decaps-member-photos")
-                .ConfigureTestServices(services => services
-                    .AddSingleton<ILoginCodeSender>(Codes)
-                    .AddSingleton<IPhotoStore>(Photos)));
+                .ConfigureTestServices(services =>
+                {
+                    services.AddSingleton<ILoginCodeSender>(Codes);
+                    services.AddSingleton<IPhotoStore>(Photos);
+                    services.AddHttpClient<IGoogleAccounts, GoogleAccounts>()
+                        .ConfigurePrimaryHttpMessageHandler(() => Google);
+                }));
 
         using var scope = _factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
@@ -305,6 +314,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             await _factory.DisposeAsync();
         }
 
+        Google.Dispose();
         await _database.DisposeAsync();
     }
 }

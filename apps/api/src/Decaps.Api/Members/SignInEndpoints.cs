@@ -68,21 +68,8 @@ public static class SignInEndpoints
             return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.WrongCode);
         }
 
-        switch (await openSession.ExecuteAsync(email, digits, cancellationToken))
-        {
-            case OpenSessionResult.SignedIn signedIn:
-                await ClosePreviousAsync(closeSession, context.Request, cancellationToken);
-                context.KeepSessionToken(signedIn.Token, signedIn.ExpiresAt);
-                return TypedResults.Ok(new SessionResponse(ProfileNeeded: false));
-            case OpenSessionResult.ProfileNeeded needed:
-                await ClosePreviousAsync(closeSession, context.Request, cancellationToken);
-                context.KeepSessionToken(needed.Token, needed.ExpiresAt);
-                return TypedResults.Ok(new SessionResponse(ProfileNeeded: true));
-            case OpenSessionResult.WrongCode:
-                return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.WrongCode);
-            default:
-                return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.ExpiredCode);
-        }
+        var result = await openSession.ExecuteAsync(email, digits, cancellationToken);
+        return await context.AnswerAsync(result, closeSession, cancellationToken);
     }
 
     private static async Task<NoContent> CloseSessionAsync(
@@ -90,14 +77,8 @@ public static class SignInEndpoints
         HttpContext context,
         CancellationToken cancellationToken)
     {
-        await ClosePreviousAsync(closeSession, context.Request, cancellationToken);
+        await context.ClosePreviousAsync(closeSession, cancellationToken);
         context.ForgetSessionToken();
         return TypedResults.NoContent();
     }
-
-    private static Task ClosePreviousAsync(
-        CloseSession closeSession,
-        HttpRequest request,
-        CancellationToken cancellationToken) =>
-        request.ReadSessionToken() is { } token ? closeSession.ExecuteAsync(token, cancellationToken) : Task.CompletedTask;
 }

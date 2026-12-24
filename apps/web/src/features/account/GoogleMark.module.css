@@ -1,0 +1,21 @@
+.mark {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.blue {
+  fill: var(--color-google-blue);
+}
+
+.green {
+  fill: var(--color-google-green);
+}
+
+.yellow {
+  fill: var(--color-google-yellow);
+}
+
+.red {
+  fill: var(--color-google-red);
+}

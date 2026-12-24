@@ -104,6 +104,7 @@ const errors: Record<ApiErrorCode, string> = {
   invalidUsername: '2 to 20 letters or digits, without spaces',
   usernameTaken: 'This username is already taken',
   signUpExpired: 'Sign in again to create your profile.',
+  notInvited: 'To sign up, open your invitation link first.',
   invalidPhoto: 'This photo does not work. Take it again.',
   invalidBeerName: 'Write the name of the beer, from 2 to 80 characters.',
   unknownBeer: 'This beer is no longer in the catalog. Write its name.',
@@ -159,10 +160,16 @@ export const en: Texts = {
   errors,
   home: {
     promise: 'Scan your beers and compare your collection with your friends’.',
+    signInWithGoogle: 'Continue with Google',
     signInByEmail: 'Get a code by email',
-    signIn: 'I already have an account',
     betaTitle: 'Private beta',
-    betaText: 'To sign up, open the invitation link you received.',
+    betaText: 'To sign up, open your invitation link. If you have an account, sign in.',
+    problems: {
+      refused: 'The Google sign-in did not go through. Try again, or get a code by email.',
+      notInvited: 'To sign up, open your invitation link first.',
+      unmanagedAddress:
+        'Google does not manage the address of this account. Get a code by email instead.',
+    },
     legal:
       'For adults aged 18 and over. Alcohol abuse is dangerous for your health, drink in moderation.',
   },
