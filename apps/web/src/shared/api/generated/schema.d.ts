@@ -36,7 +36,7 @@ export interface components {
         /** @enum {unknown} */
         BeerColor: "blonde" | "white" | "amber" | "red" | "brown" | "black";
         /** @enum {unknown} */
-        BeerContainer: "can33" | "can50" | "bottle25" | "bottle33" | "bottle75";
+        BeerFormat: "slimCan25" | "slimCan33" | "can33" | "can44" | "can50" | "can56" | "can100" | "bottle25" | "bottle33" | "stubbyBottle33" | "bottle37" | "bottle50" | "bottle65" | "bottle75" | "bottle100" | "magnum150" | "jeroboam300" | "keg500" | "keg600" | null;
         /** @enum {unknown} */
         BeerStyle: "lager" | "paleAle" | "ipa" | "abbey" | "trappist" | "tripel" | "farmhouse" | "stout" | "sour" | "fruit" | "radler" | null;
         /** @enum {unknown} */
@@ -51,11 +51,9 @@ export interface components {
             color: components["schemas"]["BeerColor"];
             /** Format: double */
             alcoholByVolume: null | number;
-            container: components["schemas"]["BeerContainer"];
+            format: null | components["schemas"]["BeerFormat"];
             /** Format: double */
             volumeCentiliters: null | number;
-            labelColor: string;
-            capColor: string;
         };
     };
     responses: never;

@@ -1,5 +1,5 @@
 import { describe, expectTypeOf, it } from 'vitest'
-import type { BeerColor, BeerStyle, Container } from '../domain/beer'
+import type { BeerColor, BeerFormat, BeerStyle } from '../domain/beer'
 import type { ApiErrorCode } from './errors'
 import type { components } from './generated/schema'
 
@@ -16,7 +16,7 @@ describe('API contract', () => {
     expectTypeOf<components['schemas']['ErrorCode']>().toEqualTypeOf<ApiErrorCode>()
   })
 
-  it('uses the same containers as the domain', () => {
-    expectTypeOf<components['schemas']['BeerContainer']>().toEqualTypeOf<Container>()
+  it('uses the same formats as the domain', () => {
+    expectTypeOf<NonNullable<components['schemas']['BeerFormat']>>().toEqualTypeOf<BeerFormat>()
   })
 })

@@ -34,16 +34,16 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
     {
         var beer = await ReadBeerAsync(await GetAsync($"/codes/{PostgresApiFixture.CanCode}"));
 
-        beer!.Container.Should().Be(BeerContainer.Can50);
+        beer!.Format.Should().Be(BeerFormat.Can50);
         beer.VolumeCentiliters.Should().Be(50);
     }
 
     [Fact]
-    public async Task Falls_back_on_the_default_format_of_the_beer()
+    public async Task Says_when_the_format_of_the_code_is_unknown()
     {
         var beer = await ReadBeerAsync(await GetAsync($"/codes/{PostgresApiFixture.KnownCode}"));
 
-        beer!.Container.Should().Be(BeerContainer.Bottle33);
+        beer!.Format.Should().BeNull();
         beer.VolumeCentiliters.Should().BeNull();
     }
 
@@ -55,10 +55,12 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
-    [Fact]
-    public async Task Answers_not_found_for_an_unknown_code()
+    [Theory]
+    [InlineData("02000000009902")]
+    [InlineData(PostgresApiFixture.PackCode)]
+    public async Task Answers_not_found_for_a_code_that_is_not_the_one_of_a_beer(string code)
     {
-        var response = await GetAsync("/codes/02000000009902");
+        var response = await GetAsync($"/codes/{code}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await ReadErrorCodeAsync(response)).Should().Be("unknownGtin");

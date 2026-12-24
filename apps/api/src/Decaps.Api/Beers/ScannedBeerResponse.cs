@@ -10,10 +10,8 @@ public sealed record ScannedBeerResponse(
     BeerStyle? Style,
     BeerColor Color,
     decimal? AlcoholByVolume,
-    BeerContainer Container,
-    decimal? VolumeCentiliters,
-    string LabelColor,
-    string CapColor)
+    BeerFormat? Format,
+    decimal? VolumeCentiliters)
 {
     public static ScannedBeerResponse From(ScannedBeer scanned) => new(
         scanned.Beer.Id.Value,
@@ -23,8 +21,6 @@ public sealed record ScannedBeerResponse(
         scanned.Beer.Style,
         scanned.Beer.Color,
         scanned.Beer.AlcoholByVolume,
-        scanned.Container,
-        scanned.VolumeCentiliters,
-        scanned.Beer.LabelColor,
-        scanned.Beer.CapColor);
+        scanned.Format,
+        scanned.VolumeCentiliters);
 }
