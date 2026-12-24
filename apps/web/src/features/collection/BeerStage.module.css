@@ -36,6 +36,7 @@
   position: relative;
   display: grid;
   flex: 0 1 var(--beer-place-width);
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   min-width: 0;
 }
