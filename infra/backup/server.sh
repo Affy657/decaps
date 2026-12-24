@@ -7,7 +7,8 @@ start_server() {
 }
 
 stop_server() {
-  gosu postgres pg_ctl stop --silent --mode=immediate --pgdata="$1"
+  local folder="$1"
+  gosu postgres pg_ctl stop --silent --mode=immediate --pgdata="$folder"
 }
 
 address_of() {

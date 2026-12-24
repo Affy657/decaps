@@ -1,7 +1,8 @@
 file="/backups/$1"
 
 query() {
-  psql "$DATABASE_URI" --no-psqlrc --tuples-only --no-align --set=ON_ERROR_STOP=1 --command="$1"
+  local command="$1"
+  psql "$DATABASE_URI" --no-psqlrc --tuples-only --no-align --set=ON_ERROR_STOP=1 --command="$command"
 }
 
 tables="$(query "select count(*) from pg_tables where schemaname not in ('pg_catalog', 'information_schema')")"

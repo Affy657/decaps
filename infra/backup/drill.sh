@@ -1,16 +1,19 @@
 source /scripts/server.sh
 
 fail() {
-  echo "$1" >&2
+  local reason="$1"
+  echo "$reason" >&2
   exit 1
 }
 
 query() {
-  psql "$1" --no-psqlrc --quiet --tuples-only --no-align --set=ON_ERROR_STOP=1 --command="$2"
+  local address="$1" command="$2"
+  psql "$address" --no-psqlrc --quiet --tuples-only --no-align --set=ON_ERROR_STOP=1 --command="$command"
 }
 
 create_database() {
-  gosu postgres createdb --host=/tmp --port=5500 "$1"
+  local name="$1"
+  gosu postgres createdb --host=/tmp --port=5500 "$name"
 }
 
 must_refuse() {
