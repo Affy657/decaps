@@ -6,47 +6,34 @@ const FEATURE_EDGES = {
 }
 
 const ALLOWED_DIRECTIVE = /^\s*(oxlint-|@ts-expect-error|\/ <reference)/
+const STRING_OR_COMMENT = new RegExp(
+  [
+    /"(?:\\[\s\S]|[^"\\])*"/,
+    /'(?:\\[\s\S]|[^'\\])*'/,
+    /`(?:\\[\s\S]|[^`\\])*`/,
+    /\/\/(?<comment>[^\n]*)/,
+    /\/\*(?<comment>[\s\S]*?)\*\//,
+  ]
+    .map(({ source }) => source)
+    .join('|'),
+  'g',
+)
 const LITERAL_COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla)\(/i
 const TOKEN_ONLY_PROPERTIES =
   /^(?:padding|margin|gap|row-gap|column-gap|font-size|font-weight|line-height|letter-spacing|font-family|border-radius|z-index|opacity|transition|animation)(?:-[a-z-]+)?$/
-const LITERAL_MEASURE = /(?<![\w.-])\d*\.?\d+(?:px|rem|em|ms|s)?\b/
+const LITERAL_MEASURE = /(?<![\w.-])(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|ms|s)?\b/g
 const ALLOWED_MEASURE = /^(?:0|0px|1px|2px|1|infinite)$/
 const JSX_LITERAL_TEXT = />\s*([\p{L}][^<>{}=()]*)</gu
 const JSX_LITERAL_LABEL =
   /\b(?:aria-label|ariaLabel|closeLabel|label|title|placeholder|alt|hint|description|error)="[^"]*\p{L}/gu
 const IMPORT_TARGET = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)'([^']+)'/g
 
+const lineAt = (source, index) => source.slice(0, index).split('\n').length
+
 export function findComments(source) {
-  const comments = []
-  let quote = null
-  let line = 1
-  for (let index = 0; index < source.length; index += 1) {
-    const character = source[index]
-    if (character === '\n') line += 1
-    if (quote !== null) {
-      if (character === '\\') index += 1
-      else if (character === quote) quote = null
-      continue
-    }
-    if (character === '"' || character === "'" || character === '`') {
-      quote = character
-      continue
-    }
-    const next = source[index + 1]
-    if (character === '/' && next === '/') {
-      const end = source.indexOf('\n', index)
-      const text = source.slice(index + 2, end === -1 ? undefined : end)
-      if (!ALLOWED_DIRECTIVE.test(text)) comments.push(line)
-      index = end === -1 ? source.length : end - 1
-    } else if (character === '/' && next === '*') {
-      const end = source.indexOf('*/', index)
-      const text = source.slice(index + 2, end)
-      if (!ALLOWED_DIRECTIVE.test(text)) comments.push(line)
-      line += text.split('\n').length - 1
-      index = end + 1
-    }
-  }
-  return comments
+  return [...source.matchAll(STRING_OR_COMMENT)]
+    .filter(({ groups }) => groups.comment !== undefined && !ALLOWED_DIRECTIVE.test(groups.comment))
+    .map(({ index }) => lineAt(source, index))
 }
 
 function layerOf(path) {
@@ -60,28 +47,41 @@ function resolveTarget(path, target) {
   return null
 }
 
+function isForbiddenImport(from, to) {
+  if (from.layer === 'app' || to.layer === 'shared') return false
+  if (from.layer === 'shared' || to.layer === 'app') return true
+  return from.feature !== to.feature && !FEATURE_EDGES[from.feature]?.includes(to.feature)
+}
+
 export function findImportViolations(path, source) {
   const from = layerOf(path)
   if (from === null) return []
-  const violations = []
-  for (const [, target] of source.matchAll(IMPORT_TARGET)) {
+  return [...source.matchAll(IMPORT_TARGET)].flatMap(([, target]) => {
     const resolved = resolveTarget(path, target)
     const to = resolved === null ? null : layerOf(resolved)
-    if (to === null) continue
-    if (from.layer === 'shared' && to.layer !== 'shared') {
-      violations.push(`shared must not import ${target}`)
-    }
-    if (from.layer === 'features' && to.layer === 'app') {
-      violations.push(`a feature must not import ${target}`)
-    }
-    if (from.layer === 'features' && to.layer === 'features' && from.feature !== to.feature) {
-      if (!(FEATURE_EDGES[from.feature] ?? []).includes(to.feature)) {
-        violations.push(`feature ${from.feature} must not import ${to.feature}`)
-      }
-    }
-  }
-  return violations
+    if (to === null || !isForbiddenImport(from, to)) return []
+    return [`${from.feature ?? from.layer} must not import ${target}`]
+  })
 }
+
+function hasLiteralMeasure(property, value) {
+  if (!TOKEN_ONLY_PROPERTIES.test(property)) return false
+  const measures = value.match(LITERAL_MEASURE) ?? []
+  return measures.some((measure) => !ALLOWED_MEASURE.test(measure))
+}
+
+function findDeclarationProblems(text) {
+  const [, property, rawValue] = text.trim().match(/^([a-z-]+):(.+)$/) ?? []
+  if (property === undefined) return []
+  const value = rawValue.replace(/;$/, '').replace(/var\(--[\w-]+\)/g, '')
+  return [
+    rawValue.includes('var(--p-') && 'primitive token',
+    LITERAL_COLOR.test(value) && 'literal color',
+    hasLiteralMeasure(property, value) && `literal value in ${property}`,
+  ].filter((problem) => problem !== false)
+}
+
+const count = (text, character) => text.split(character).length - 1
 
 export function findCssViolations(source) {
   const violations = []
@@ -93,26 +93,12 @@ export function findCssViolations(source) {
     if (/:hover/.test(text) && hoverMediaDepth === 0) {
       violations.push(`line ${line}: :hover must live in @media (hover: hover)`)
     }
-    depth += (text.match(/{/g) ?? []).length - (text.match(/}/g) ?? []).length
+    depth += count(text, '{') - count(text, '}')
     if (hoverMediaDepth > depth) hoverMediaDepth = 0
-
-    const declaration = text.match(/^\s*([a-z-]+)\s*:\s*(.+?);?\s*$/)
-    if (declaration === null) return
-    const [, property, rawValue] = declaration
-    const value = rawValue.replace(/var\(--[\w-]+\)/g, '')
-    if (rawValue.includes('var(--p-')) violations.push(`line ${line}: primitive token`)
-    if (LITERAL_COLOR.test(value)) violations.push(`line ${line}: literal color`)
-    if (TOKEN_ONLY_PROPERTIES.test(property)) {
-      const measures = value.match(new RegExp(LITERAL_MEASURE, 'g')) ?? []
-      if (measures.some((measure) => !ALLOWED_MEASURE.test(measure))) {
-        violations.push(`line ${line}: literal value in ${property}`)
-      }
-    }
+    for (const problem of findDeclarationProblems(text)) violations.push(`line ${line}: ${problem}`)
   })
   return violations
 }
-
-const lineAt = (source, index) => source.slice(0, index).split('\n').length
 
 export function findLiteralJsxText(source) {
   const lines = new Set()

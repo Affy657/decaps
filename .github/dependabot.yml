@@ -36,7 +36,7 @@ updates:
       api:
         patterns: ['*']
   - package-ecosystem: github-actions
-    directory: /
+    directories: ['/', '/.github/actions/*']
     schedule:
       interval: monthly
     cooldown:
@@ -59,3 +59,18 @@ updates:
     ignore:
       - dependency-name: 'dotnet/*'
         update-types: ['version-update:semver-major']
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    ignore:
+      - dependency-name: 'postgres'
+        update-types: ['version-update:semver-major']
+    groups:
+      containers:
+        patterns: ['*']

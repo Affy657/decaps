@@ -30,5 +30,3 @@ app.MapHealthChecks("/health");
 app.MapBeerEndpoints();
 
 await app.RunAsync();
-
-public partial class Program;

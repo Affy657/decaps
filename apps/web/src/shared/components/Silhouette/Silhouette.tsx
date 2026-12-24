@@ -1,5 +1,4 @@
 import { clsx } from 'clsx'
-import type { CSSProperties } from 'react'
 import type { BeerColor, Container } from '../../domain/beer'
 import styles from './Silhouette.module.css'
 
@@ -26,7 +25,7 @@ export function Silhouette({
     '--b': `var(--beer-${color})`,
     '--l': labelColor,
     '--a': capColor,
-  } as CSSProperties
+  }
 
   return (
     <svg

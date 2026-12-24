@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { ApiError, apiClient } from '@/shared/api/client'
 import type { Gtin } from '@/shared/domain/gtin'
 
@@ -17,8 +17,7 @@ async function fetchBeerByCode(gtin: Gtin) {
 export function useBeerByCode(gtin: Gtin | null) {
   return useQuery({
     queryKey: ['beer-by-code', gtin],
-    enabled: gtin !== null,
     staleTime: CATALOG_STALE_TIME_MS,
-    queryFn: () => fetchBeerByCode(gtin as Gtin),
+    queryFn: gtin === null ? skipToken : () => fetchBeerByCode(gtin),
   })
 }

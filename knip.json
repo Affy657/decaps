@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.test.mjs", "e2e/*.spec.ts"],
+      "project": ["scripts/**/*.mjs", "e2e/**/*.ts"]
+    },
+    "apps/web": {
+      "project": ["src/**/*.{ts,tsx}"],
+      "ignore": ["src/shared/api/generated/**"]
+    }
+  }
+}

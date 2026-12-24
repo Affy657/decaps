@@ -1,5 +1,4 @@
-import { BeerCard } from '@/features/beers/BeerCard'
-import { useBeerByCode } from '@/features/beers/useBeerByCode'
+import { ScannedBeerResult } from '@/features/beers/ScannedBeerResult'
 import { Button } from '@/shared/components/Button/Button'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { StateMessage } from '@/shared/components/StateMessage/StateMessage'
@@ -9,7 +8,6 @@ import { useBarcodeScanner } from './useBarcodeScanner'
 
 export function ScanPage() {
   const { videoRef, status, error, gtin, start, scan } = useBarcodeScanner()
-  const beer = useBeerByCode(gtin)
   const isAiming = status === 'scanning'
 
   return (
@@ -45,13 +43,7 @@ export function ScanPage() {
         )}
         {status === 'read' && (
           <>
-            {beer.isLoading && <Spinner ariaLabel={fr.common.loading} />}
-            {beer.isPending && beer.isPaused && (
-              <StateMessage title={fr.scan.offline} description={fr.scan.offlineHint} />
-            )}
-            {beer.isError && <StateMessage tone="error" title={fr.scan.serverDown} />}
-            {beer.data === null && <StateMessage title={fr.scan.unknownCode} />}
-            {beer.data !== undefined && beer.data !== null && <BeerCard beer={beer.data} />}
+            <ScannedBeerResult gtin={gtin} />
             <Button fullWidth onClick={scan}>
               {fr.scan.again}
             </Button>

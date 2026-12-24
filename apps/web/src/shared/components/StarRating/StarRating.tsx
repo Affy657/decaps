@@ -6,13 +6,12 @@ import {
   MIN_RATING,
   ratingAt,
   starFill,
-  STAR_COUNT,
   toRating,
   type Rating,
 } from '../../domain/rating'
 import styles from './StarRating.module.css'
 
-const STAR_POSITIONS = Array.from({ length: STAR_COUNT }, (_, index) => index + 1)
+const STAR_POSITIONS = Array.from({ length: MAX_RATING }, (_, index) => index + 1)
 const RANGE_STEP = 0.5
 
 type StarRatingProps = {

@@ -2,6 +2,7 @@ import type { Brand } from './brand'
 
 export type Gtin = Brand<string, 'Gtin'>
 
+const GTIN_LENGTH = 14
 const DIGITAL_LINK = /(?:^|\/)01\/(\d{8,14})(?:[/?#]|$)/
 const ELEMENT_STRING = /^(?:\(01\)|01)(\d{14})/
 
@@ -41,9 +42,13 @@ function pickDigits(rawValue: string, format: string): string | null {
   return value.match(DIGITAL_LINK)?.[1] ?? null
 }
 
+function isGtin(digits: string): digits is Gtin {
+  return digits.length === GTIN_LENGTH && hasValidCheckDigit(digits)
+}
+
 export function toGtin(rawValue: string, format: string): Gtin | null {
   const digits = pickDigits(rawValue, format)
   if (digits === null || ![8, 12, 13, 14].includes(digits.length)) return null
-  if (!hasValidCheckDigit(digits)) return null
-  return digits.padStart(14, '0') as Gtin
+  const padded = digits.padStart(GTIN_LENGTH, '0')
+  return isGtin(padded) ? padded : null
 }

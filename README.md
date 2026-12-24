@@ -46,6 +46,14 @@ Ouvre l'adresse `Network` affichée, sur le même Wi-Fi, et accepte le certifica
 
 ## Vérifier
 
+Les contrôles rapides, joués aussi avant chaque push :
+
+```bash
+pnpm run verify:quick
+```
+
+Tout, comme la CI :
+
 ```bash
 pnpm run verify:local
 ```

@@ -1,5 +1,4 @@
 import { clsx } from 'clsx'
-import type { CSSProperties } from 'react'
 import { initialOf } from '../../domain/player'
 import styles from './Avatar.module.css'
 
@@ -10,7 +9,7 @@ type AvatarProps = {
 }
 
 export function Avatar({ name, color, size = 'md' }: AvatarProps) {
-  const avatarColor = { '--avatar-color': color } as CSSProperties
+  const avatarColor = { '--avatar-color': color }
 
   return (
     <span

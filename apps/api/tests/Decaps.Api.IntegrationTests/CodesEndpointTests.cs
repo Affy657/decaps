@@ -11,14 +11,10 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
     [Fact]
     public async Task Returns_the_beer_of_a_known_code()
     {
-        var response = await api.CreateClient().GetAsync(
-            new Uri($"/codes/{PostgresApiFixture.KnownCode}", UriKind.Relative),
-            TestContext.Current.CancellationToken);
+        var response = await GetAsync($"/codes/{PostgresApiFixture.KnownCode}");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var beer = await response.Content.ReadFromJsonAsync<ScannedBeerResponse>(
-            ApiJson.Options,
-            TestContext.Current.CancellationToken);
+        var beer = await ReadBeerAsync(response);
         beer!.Name.Should().Be("Leffe Blonde");
         beer.Color.Should().Be(BeerColor.Blonde);
     }
@@ -26,13 +22,8 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
     [Fact]
     public async Task Returns_the_format_of_the_scanned_code()
     {
-        var response = await api.CreateClient().GetAsync(
-            new Uri($"/codes/{PostgresApiFixture.CanCode}", UriKind.Relative),
-            TestContext.Current.CancellationToken);
+        var beer = await ReadBeerAsync(await GetAsync($"/codes/{PostgresApiFixture.CanCode}"));
 
-        var beer = await response.Content.ReadFromJsonAsync<ScannedBeerResponse>(
-            ApiJson.Options,
-            TestContext.Current.CancellationToken);
         beer!.Container.Should().Be(BeerContainer.Can50);
         beer.VolumeCentiliters.Should().Be(50);
     }
@@ -40,13 +31,8 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
     [Fact]
     public async Task Falls_back_on_the_default_format_of_the_beer()
     {
-        var response = await api.CreateClient().GetAsync(
-            new Uri($"/codes/{PostgresApiFixture.KnownCode}", UriKind.Relative),
-            TestContext.Current.CancellationToken);
+        var beer = await ReadBeerAsync(await GetAsync($"/codes/{PostgresApiFixture.KnownCode}"));
 
-        var beer = await response.Content.ReadFromJsonAsync<ScannedBeerResponse>(
-            ApiJson.Options,
-            TestContext.Current.CancellationToken);
         beer!.Container.Should().Be(BeerContainer.Bottle33);
         beer.VolumeCentiliters.Should().BeNull();
     }
@@ -54,9 +40,7 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
     [Fact]
     public async Task Serves_the_same_route_under_the_api_prefix()
     {
-        var response = await api.CreateClient().GetAsync(
-            new Uri($"/api/codes/{PostgresApiFixture.KnownCode}", UriKind.Relative),
-            TestContext.Current.CancellationToken);
+        var response = await GetAsync($"/api/codes/{PostgresApiFixture.KnownCode}");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
@@ -64,9 +48,7 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
     [Fact]
     public async Task Answers_not_found_for_an_unknown_code()
     {
-        var response = await api.CreateClient().GetAsync(
-            new Uri("/codes/03324020003504", UriKind.Relative),
-            TestContext.Current.CancellationToken);
+        var response = await GetAsync("/codes/03324020003504");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
@@ -74,9 +56,7 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
     [Fact]
     public async Task Answers_bad_request_for_an_invalid_code()
     {
-        var response = await api.CreateClient().GetAsync(
-            new Uri("/codes/not-a-code", UriKind.Relative),
-            TestContext.Current.CancellationToken);
+        var response = await GetAsync("/codes/not-a-code");
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
@@ -85,10 +65,18 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
     [Fact]
     public async Task Reports_its_health()
     {
-        var response = await api.CreateClient().GetAsync(
-            new Uri("/health", UriKind.Relative),
-            TestContext.Current.CancellationToken);
+        var response = await GetAsync("/health");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
+
+    private static Task<ScannedBeerResponse?> ReadBeerAsync(HttpResponseMessage response) =>
+        response.Content.ReadFromJsonAsync<ScannedBeerResponse>(
+            ApiJson.Options,
+            TestContext.Current.CancellationToken);
+
+    private Task<HttpResponseMessage> GetAsync(string path) =>
+        api.CreateClient().GetAsync(
+            new Uri(path, UriKind.Relative),
+            TestContext.Current.CancellationToken);
 }

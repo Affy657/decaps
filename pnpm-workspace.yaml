@@ -3,3 +3,6 @@ packages:
 
 onlyBuiltDependencies:
   - simple-git-hooks
+
+overrides:
+  parse5: 8.1.1

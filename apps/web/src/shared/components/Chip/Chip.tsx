@@ -1,5 +1,5 @@
 import { clsx } from 'clsx'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import type { BeerColor } from '../../domain/beer'
 import styles from './Chip.module.css'
 
@@ -11,7 +11,7 @@ type ChipProps = {
 }
 
 export function Chip({ selected = false, beerColor, onClick, children }: ChipProps) {
-  const dotStyle = { '--dot-color': `var(--beer-${beerColor})` } as CSSProperties
+  const dotStyle = { '--dot-color': `var(--beer-${beerColor})` }
 
   return (
     <button

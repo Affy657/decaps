@@ -11,6 +11,12 @@ type NativeDetector = {
   getSupportedFormats: () => Promise<string[]>
 }
 
+declare global {
+  interface Window {
+    BarcodeDetector?: NativeDetector
+  }
+}
+
 type ZxingPass = {
   top: number
   height: number
@@ -46,8 +52,7 @@ function zxingPassAt(index: number): ZxingPass {
 }
 
 function nativeDetector(): NativeDetector | null {
-  const candidate = (window as unknown as { BarcodeDetector?: NativeDetector }).BarcodeDetector
-  return candidate ?? null
+  return window.BarcodeDetector ?? null
 }
 
 async function supportsNative(): Promise<boolean> {

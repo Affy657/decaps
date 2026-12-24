@@ -6,7 +6,7 @@
 
 - **L'étude est finie.** Le produit, la maquette, l'architecture et 19 décisions sont validés.
 - **L'étape 0 est finie** : dépôt rangé, mises à jour intégrées, version `0.1.0`.
-- **La suite est l'étape 1**, le [socle technique](PLAN-DEV.md#étape-1--le-socle-technique). Rien n'en est commencé.
+- **La suite est l'étape 1**, le [socle technique](PLAN-DEV.md#étape-1--le-socle-technique). Les règles de code, la CI et le hook rapide sont faits.
 
 **À lire, dans cet ordre** : [AGENTS.md](../AGENTS.md), [PLAN-DEV.md](PLAN-DEV.md), [les décisions](adr/README.md), puis [ARCHITECTURE.md](ARCHITECTURE.md). [PLAN.md](PLAN.md) et [DA.md](DA.md) servent dès qu'on touche au produit ou à un écran.
 
@@ -16,9 +16,6 @@ L'ordre est un conseil. Chaque ligne se livre seule.
 
 | Chantier | Ce qu'il faut savoir |
 |---|---|
-| Règles de code | `oxlint` tourne sans les types : ajouter `oxlint-tsgolint`. `SonarAnalyzer.CSharp`, Knip et jscpd ne sont pas installés. L'hexagone existe, sans test d'architecture. |
-| CI | Un seul job, `verify`, 4 à 5 minutes. SonarCloud analyse déjà chaque pull request tout seul. L'installation des paquets des navigateurs a déjà dépassé ses 5 minutes deux fois, sans que le code soit en cause : relancer le job, et rendre cette étape plus solide. |
-| Hook | `pre-push` rejoue tout, environ 3 minutes sur le PC. Il devient rapide quand la CI couvre tout. Mettre à jour `AGENTS.md` en même temps. |
 | Langues | `fr.ts` est importé directement par 6 fichiers. `Beer.Style` est un texte français. Les erreurs de l'API n'ont pas encore de code stable. |
 | Identifiants | `Beer.Id` est un nom, comme `1664-blanc`. |
 | Champs à retirer | `LabelColor` et `CapColor`, qui servaient aux bières dessinées. |

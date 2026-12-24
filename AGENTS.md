@@ -13,11 +13,15 @@ Règles du dépôt. **C'est la source unique** : `CLAUDE.md` ne fait que pointer
 - **Aucun commentaire dans le code.** Les noms portent l'intention. Exception : directives fonctionnelles (`@ts-expect-error`, `oxlint-disable-*`).
 - Commits au format Conventional Commits, `type(scope): subject`, à l'impératif. Le corps dit pourquoi.
 - Pas de `any`, pas d'assertion non nulle, exports nommés uniquement.
+- Pas de `as` qui force un type hors des tests : une fonction de garde (`value is Gtin`) le prouve.
+- Une fonction a une complexité de 10 au plus.
+- Côté API, une classe publique est `sealed`.
 
 ## Workflow
 
 - **Le test est écrit avant le code**, pour une fonctionnalité comme pour un correctif.
-- **`pnpm run verify:local` passe avant tout push.** Le hook `pre-push` et la CI jouent la même vérification. Ne jamais contourner le hook.
+- **La CI est la porte** : rien ne se publie tant qu'elle n'est pas verte. Le hook `pre-push` joue les contrôles rapides, `pnpm run verify:quick`, en moins d'une minute. Ne jamais contourner le hook.
+- **Un seuil ne se baisse jamais** pour faire passer un changement. Une exception à une règle se déclare dans la configuration de l'outil, avec sa raison dans le commit.
 - On pousse sur `master`. Pousser ne déploie rien.
 - **Un changement visible ajoute sa ligne** sous `## [Non publié]` de `CHANGELOG.md`, en français et sans jargon, sous `Ajouté`, `Modifié`, `Corrigé` ou `Retiré`.
 - **Publier une version** : `pnpm run release`, commit `chore(release): X.Y.Z`, push, puis `pnpm run release:publish` quand la CI est verte. Ne jamais créer un tag à la main.
@@ -69,7 +73,19 @@ Quatre projets dans `apps/api/src`, et les références entre projets imposent l
 
 ## Portes de qualité
 
-`pnpm run verify:local` enchaîne : règles d'architecture, formatage, lint, types, tests web avec seuils de couverture, build, formatage et build de l'API, contrat, tests de l'API sur un vrai Postgres, image Docker de l'API, tests navigateur sur Chromium et WebKit, en développement et sur le build final. Docker est requis.
+La CI joue cinq groupes en parallèle. `pnpm run verify <groupe>` lance le même groupe sur le poste, et `pnpm run verify:local` les enchaîne tous. Docker est requis.
+
+| Groupe | Vérifie |
+|---|---|
+| `rules` | architecture, formatage, lint avec les types, types, code mort (Knip), duplication (jscpd) |
+| `web` | tests avec seuils de couverture, build |
+| `api` | formatage, build avec les analyseurs, contrat, tests d'architecture, tests sur un vrai Postgres |
+| `browser` | Chromium et WebKit, en développement et sur le build final |
+| `security` | secrets oubliés, paquets vulnérables, image Docker de l'API |
+
+- `pnpm run check:workflows` contrôle les workflows. La CI le joue dans le groupe `security`.
+- Les étapes de chaque groupe sont dans `scripts/verify-groups.mjs`, et les outils de sécurité dans `compose.security.yaml`.
+- Dans un workflow, chaque action est épinglée sur l'empreinte exacte de sa version.
 
 Le lint et les types couvrent aussi `e2e`, `scripts` et `playwright.config.ts`.
 
