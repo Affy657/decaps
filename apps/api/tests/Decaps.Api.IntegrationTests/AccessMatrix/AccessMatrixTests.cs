@@ -12,18 +12,21 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     private const string AnyMethod = "ANY";
     private const string Allowed = "yes";
     private const string Visitor = "Visitor";
+    private const string Author = "Author";
 
     private static readonly HttpMethod[] EveryMethod =
         [HttpMethod.Get, HttpMethod.Post, HttpMethod.Put, HttpMethod.Patch, HttpMethod.Delete];
 
     private static readonly Dictionary<string, string> ParameterValues = new(StringComparer.Ordinal)
     {
+        ["beer"] = PostgresApiFixture.Blonde.Value.ToString(),
         ["documentName"] = "v1",
         ["gtin"] = PostgresApiFixture.KnownCode,
     };
 
     private static readonly Dictionary<string, object> Bodies = new(StringComparer.Ordinal)
     {
+        ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
         ["POST /me/scans"] = new { scanId = Guid.CreateVersion7(), gtin = PostgresApiFixture.CanCode, format = (string?)null },
     };
 
@@ -61,7 +64,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     [MemberData(nameof(Cells))]
     public async Task Answers_each_person_as_the_matrix_says(string route, string person, string answer)
     {
-        using var client = person == Visitor ? api.CreateClient() : await api.CreateMemberClientAsync();
+        using var client = await SignInAsync(person);
         var before = await api.ReadEveryRowAsync();
         foreach (var (method, path) in RequestsFor(route))
         {
@@ -82,6 +85,13 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             (await api.ReadEveryRowAsync()).Should().Be(before, "a refusal changes nothing");
         }
     }
+
+    private Task<HttpClient> SignInAsync(string person) => person switch
+    {
+        Visitor => Task.FromResult(api.CreateClient()),
+        Author => api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde),
+        _ => api.CreateMemberClientAsync(),
+    };
 
     private static IReadOnlyList<AccessMatrixRow> ReadMatrix() =>
         AccessMatrixDocument.Parse(File.ReadLines(Path.Combine(AppContext.BaseDirectory, "access-matrix.md")));

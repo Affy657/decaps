@@ -31,11 +31,11 @@ A cell changes when the rule changes, never to make the test pass.
 ## How the test replays a cell
 
 - The visitor calls without a session. Each other person calls with the session of a member created for the cell.
+- The author has the beer that the request targets in their collection. The member and the admin do not.
 - After a refusal, the test reads every row of the database again: a refusal must change nothing.
 
 ## What the test does not do yet
 
-- Tell the member from the author. No route shows the data of someone else yet. The first one gives the author the data that the request targets.
 - Tell the admin from the member. The admin list does not exist yet, so the admin is replayed as a member. The first admin route adds it.
 
 ## Public
@@ -53,3 +53,7 @@ A cell changes when the rule changes, never to make the test pass.
 |---|---|---|---|---|
 | `POST /me/scans` | 401 | yes | yes | yes |
 | `GET /me/collection` | 401 | yes | yes | yes |
+| `PUT /me/collection/{beer}/rating` | 401 | 404 | yes | 404 |
+| `DELETE /me/collection/{beer}/rating` | 401 | 404 | yes | 404 |
+| `PUT /me/collection/{beer}/like` | 401 | 404 | yes | 404 |
+| `DELETE /me/collection/{beer}/like` | 401 | 404 | yes | 404 |

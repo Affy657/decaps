@@ -26,6 +26,7 @@ builder.Services.RequireSessionByDefault();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<FindBeerByCode>();
 builder.Services.AddScoped<FindSignedInMember>();
+builder.Services.AddScoped<GiveOpinion>();
 builder.Services.AddScoped<ReadOwnedBeers>();
 builder.Services.AddScoped<RecordScan>();
 
@@ -51,5 +52,6 @@ app.MapOpenApi().AllowAnonymous();
 app.MapHealthEndpoints();
 app.MapBeerEndpoints();
 app.MapCollectionEndpoints();
+app.MapOpinionEndpoints();
 
 await app.RunAsync();

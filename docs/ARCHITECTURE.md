@@ -138,7 +138,7 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 | Scanning | `POST /me/scans` |
 | Unknown beer | `GET /beers?search=`, `POST /codes`, `POST /codes/{gtin}/claims`, `POST /beers/{beer}/change-requests` |
 | My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/restore` |
-| My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE .../like` |
+| My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}` |
 | Friends | `GET /members?username=`, `GET /members/{username}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `POST /members/{username}/reports` |
 | Admin | `GET /admin/reviews`, `GET`, `PUT`, `DELETE /admin/beers`, `POST /admin/beers/merge`, `PUT /admin/codes/{gtin}`, `POST /admin/reports/{id}/decision` |
