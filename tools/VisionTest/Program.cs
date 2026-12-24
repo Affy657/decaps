@@ -12,7 +12,7 @@ const string Unknown = "unknown";
 
 if (args.Length == 0)
 {
-    Console.Error.WriteLine("Usage: VisionTest <folder with bieres.json, manifest.json and the photos> [model] [limit]");
+    await Console.Error.WriteLineAsync("Usage: VisionTest <folder with bieres.json, manifest.json and the photos> [model] [limit]");
     return 1;
 }
 
