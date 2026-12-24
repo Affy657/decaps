@@ -83,7 +83,7 @@ Procedures are in `.claude/skills`: `dev-feature` to carry a feature from brief 
 
 ## Documents
 
-- **[Handover](docs/HANDOVER.md)**: where the project stands and what comes next.
-- [Development plan](docs/DEVELOPMENT-PLAN.md), [product plan](docs/PLAN.md), [backlog](docs/BACKLOG.md).
+- **[Development plan](docs/DEVELOPMENT-PLAN.md)**: where the project stands and what comes next.
+- [Product plan](docs/PLAN.md), [backlog](docs/BACKLOG.md).
 - [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/adr/README.md).
 - [Art direction](docs/ART-DIRECTION.md), [design system](docs/design-system.md) and [vocabulary](docs/VOCABULARY.md).
