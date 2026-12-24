@@ -3,6 +3,7 @@ locals {
   github_repository_id = "1447569190"
   backup_secret        = "backup-database-uri"
   api_secrets = toset([
+    "Admin__Emails",
     "Auth__EmailHashKey",
     "Beta__InvitationCode",
     "ConnectionStrings__Decaps",
