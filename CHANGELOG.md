@@ -6,6 +6,18 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
+- **For the admin**: everything members add waits in a list. Correct a beer page and approve it, delete it, or merge two pages, all from a phone.
+- **Blocking additions**: the admin can stop a member from creating beer pages, and undo it. That member still scans every beer of the catalog.
+
+### Changed
+
+- **A stronger protection of the site**: your browser refuses any program that Décaps' does not ship, and any call to an unknown address.
+- The admin creates their account with their address alone, without the invitation link.
+
+## [0.4.0] - 2026-12-24
+
+### Added
+
 - **Your friends**: find them by username, follow and unfollow them, and see who follows you.
 - **The leaderboard**: a pile of caps for you and each friend, in the colors of the beers. It counts different beers, never how many you drink.
 - **A member's page**: their beers by color, their average rating, their formats and their level.
@@ -23,8 +35,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - The Privacy page and the Legal notice, open to everyone.
 - **A beer the catalog does not know joins it**: take a photo, write its name, with suggestions as you type, and pick its format. It is in your collection right away, with your photo.
 - **No camera, no problem**: type the digits of the code, or read the code on a photo.
-- **For the admin**: everything members add waits in a list. Correct a beer page and approve it, delete it, or merge two pages, all from a phone.
-- **Blocking additions**: the admin can stop a member from creating beer pages, and undo it. That member still scans every beer of the catalog.
+- **A light to scan in the dark**, on the phones that allow it, and a hint when a barcode takes too long to read.
 
 ### Fixed
 

@@ -23,6 +23,7 @@ Run the `Deploy` workflow with the number of a release, such as `0.2.0`. It refu
 - The same number again starts a new revision, which reads the secrets again.
 - If a step fails, the version online keeps its traffic. Fix the cause, then run the same number again.
 - Between a deployment that failed and the next one, the traffic stays tied to one revision: a change applied by Terraform waits for that next deployment.
+- **Do not go back from 0.4.0 to an older version once a member has added a beer that the catalog did not know.** Such a beer has no brand and no color, and version 0.3.0 answers an error for every collection and leaderboard that holds one. Fix forward instead, with a new number. No data is lost either way.
 
 ## Save and restore the database
 
@@ -124,7 +125,7 @@ The values are typed in the [Secret Manager console](https://console.cloud.googl
 | Secret | Value |
 |---|---|
 | `ConnectionStrings__Decaps` | `Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull`, with the direct address of Neon, without `-pooler` and without the quotes that Neon copies around it |
-| `Admin__Emails` | the email addresses of the admins, separated by commas |
+| `Admin__Emails` | the email addresses of the admins, separated by commas. An admin creates their account without the invitation link |
 | `Auth__EmailHashKey` | 64 random characters, for example from `openssl rand -hex 32`. **Never change it**: every member would lose their account |
 | `Beta__InvitationCode` | at least 16 random letters and digits. The invitation is `https://SITE_NAME.web.app/?invitation=CODE`, and a new code switches off the old link |
 | `Email__ResendApiKey` | a key of Resend that can only send emails, on the account where the domain of `Email:From` in `appsettings.json` is verified |
