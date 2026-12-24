@@ -117,10 +117,10 @@ function BlockAdditions({ member: { username, blockedAt } }: MemberProps) {
 function BlockedBanner({ since }: { readonly since: string }) {
   const { admin } = useTexts()
   return (
-    <p className={styles.banner} role="status">
+    <output className={styles.banner}>
       <Ban className={pages.icon} aria-hidden="true" />
       {admin.blocked(new Date(since))}
-    </p>
+    </output>
   )
 }
 
