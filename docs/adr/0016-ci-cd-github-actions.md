@@ -15,7 +15,7 @@ A single verification exists today, in one block of 4 to 5 minutes. Movie Picker
 |---|---|
 | Rules | architecture, formatting, lint, types, dead code, duplication |
 | Web tests | components and logic, with a coverage floor |
-| API tests | domain, use cases, routes on a real Postgres, access matrix |
+| API tests | domain, use cases, routes on a real Postgres, access matrix, with a coverage floor for each project |
 | Contract | types up to date, and nothing removed compared with the online version |
 | Browser | Chromium and WebKit, accessibility, `/design` screenshots, app weight |
 | Security | forgotten secrets, vulnerable packages, Docker image, workflows |

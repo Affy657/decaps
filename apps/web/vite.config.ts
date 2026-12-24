@@ -67,7 +67,14 @@ export default defineConfig(({ mode }) => ({
         'src/shared/api/generated/**',
         'src/main.tsx',
       ],
-      thresholds: { statements: 85, branches: 80, functions: 85, lines: 85 },
+      reporter: ['text', 'lcov'],
+      thresholds: {
+        statements: 95,
+        branches: 90,
+        functions: 95,
+        lines: 95,
+        perFile: { statements: 80, functions: 80, lines: 80 },
+      },
     },
   },
 }))
