@@ -10,7 +10,7 @@ argument-hint: '[feature, stage of the plan or ticket]'
 
 ## Contract with Adrien
 
-Adrien steps in three times at most: the **brief** if it leaves a product choice open, the **mockup** if a new screen has none, the **result** if a member sees the change. Between these points, everything follows without asking "shall I continue?".
+Adrien steps in three times at most: the **brief** if it leaves a product choice open, the **mockup** if a new screen has none, the **result** if a member sees the change. On top of that come the [trials](../../../docs/DEVELOPMENT-PLAN.md#the-trials) of the plan, where they hold the app. Between these points, everything follows without asking "shall I continue?".
 
 - At a **STOP**, end the message with the question and wait. Meanwhile, work only on what the answer cannot change.
 - One message, one to three questions, the recommendation first.
@@ -19,7 +19,7 @@ Adrien steps in three times at most: the **brief** if it leaves a product choice
 ## 1. Prepare
 
 1. Read the piece with its "done when", `docs/HANDOVER.md` if it exists, the decisions of `docs/adr` that it names, and the matching part of `docs/ARCHITECTURE.md`.
-2. Check the open pull requests and branches, so as not to redo or cross someone's work.
+2. Check the open pull requests and branches, so as not to redo or cross someone's work. If a trial of the plan is waiting for Adrien's answer, do not start the screens that come after it.
 3. Start a branch from an up-to-date `origin/master`. Read the code of the area and the closest existing feature.
 
 In an online session, commit and push often: uncommitted work can disappear.
@@ -38,6 +38,7 @@ If the plan and the code settle everything, share the brief and continue. If a p
 ## 3. Mockup, if the screen changes
 
 - The approved mockup of `docs/ART-DIRECTION.md` is the reference. A screen that it covers needs nothing more.
+- The screens of version 0.1.0 predate this art direction. Never show them to Adrien as a result, and never copy their look.
 - For a missing screen, draw it at phone size from the real tokens and components, in light and dark, with its empty, loading and error states and its final texts. Show two or three options only when a choice is open. **STOP.**
 - Draw what was asked. An extra idea is one line in the message.
 
