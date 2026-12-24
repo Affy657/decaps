@@ -257,6 +257,24 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Takes_the_discovery_back_when_the_beer_was_already_in_the_catalog()
+    {
+        await AddToCatalogAsync(_lucas, SampleCodes.Next());
+        await FollowAsync(Lucas);
+        var duplicate = (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed"))[0].BeerId;
+        var kept = await api.AddBeerAsync();
+        using var admin = await api.CreateAdminClientAsync();
+        using var merged = await admin.PostAsJsonAsync(
+            new Uri("/admin/beers/merge", UriKind.Relative),
+            new { kept = kept.Value, duplicate },
+            TestContext.Current.CancellationToken);
+        merged.EnsureSuccessStatusCode();
+
+        (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed"))[0]
+            .Should().BeEquivalentTo(new { BeerId = kept.Value, Discovered = false });
+    }
+
+    [Fact]
     public async Task Shows_a_beer_with_the_friends_who_have_it()
     {
         var other = $"Zed{_suffix}";
