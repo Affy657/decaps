@@ -109,11 +109,18 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 - **The collection keeps its own link to the beer and the format.** If a member disputes a code, their collection is right immediately, and the code waits for the admin.
 - **Merging two entries** happens in a single transaction: codes, ratings, formats, favorites and photos move to the entry we keep.
 
-### A trap to defuse: loading the catalog
+### Loading the catalog
 
-Today, `Decaps.Seed` copies the repository files into the database. It overwrites the beers and **deletes the codes missing from the files**. Once the app is open, it would therefore erase the codes added by members and the admin's corrections.
+`Decaps.Seed` copies files into the database, and never deletes anything: members' collections refer to its beers and codes.
 
-**Rule**: development and test databases hold the invented beers of `catalogue/`. In production, our own files are used to fill an empty database. As soon as a member exists, the database becomes the only truth, and an import may only **add**.
+| Database | Invented beers | A beer or a code already there |
+|---|---|---|
+| Development, when `DOTNET_ENVIRONMENT` says `Development` | accepted | replaced by the file |
+| Production, in every other case | refused, and nothing is written | left as it is |
+
+Only in development does it also apply the migrations. In production, that is a step of the deployment.
+
+In production, our own files are used to fill an empty database. As soon as a member exists, the database becomes the only truth, and an import may only **add**: otherwise it would erase the codes added by members and the admin's corrections.
 
 ---
 

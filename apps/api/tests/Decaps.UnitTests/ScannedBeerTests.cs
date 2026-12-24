@@ -7,7 +7,7 @@ public sealed class ScannedBeerTests
 {
     private static readonly Beer Ipa = new()
     {
-        Id = "houblon-fictif-ipa",
+        Id = new BeerId(new Guid("019b4f00-0000-7000-8000-000000000001")),
         Name = "Houblon Fictif IPA",
         Brand = "Houblon Fictif",
         Variant = string.Empty,
