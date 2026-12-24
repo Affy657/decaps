@@ -1,3 +1,4 @@
+using Decaps.Application.Members;
 using Decaps.Domain.Members;
 
 namespace Decaps.Api.Members;
@@ -6,8 +7,9 @@ public sealed record ProfileResponse(
     string Username,
     BadgeColor BadgeColor,
     MemberLanguage Language,
-    DateTimeOffset MemberSince)
+    DateTimeOffset MemberSince,
+    bool IsAdmin)
 {
-    public static ProfileResponse From(Member member) =>
-        new(member.Username.Value, member.BadgeColor, member.Language, member.AdultConfirmedAt);
+    public static ProfileResponse From(Member member, IAdminList admins) =>
+        new(member.Username.Value, member.BadgeColor, member.Language, member.AdultConfirmedAt, admins.Contains(member.EmailHash));
 }

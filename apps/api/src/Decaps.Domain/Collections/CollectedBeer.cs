@@ -91,6 +91,43 @@ public sealed class CollectedBeer
 
     public bool Forget(DateTimeOffset until) => _formats.RemoveAll(format => format.RemovedAt <= until) > 0;
 
+    public CollectedBeer MoveTo(BeerId beer)
+    {
+        var moved = new CollectedBeer { MemberId = MemberId, BeerId = beer };
+        moved.CopyFrom(this);
+        return moved;
+    }
+
+    public void Absorb(CollectedBeer duplicate)
+    {
+        if (!duplicate.IsOwned)
+        {
+            return;
+        }
+
+        if (!IsOwned)
+        {
+            CopyFrom(duplicate);
+            return;
+        }
+
+        if (duplicate.AddedAt < AddedAt)
+        {
+            ScanId = duplicate.ScanId;
+            AddedAt = duplicate.AddedAt;
+        }
+
+        Rating ??= duplicate.Rating;
+        IsLiked |= duplicate.IsLiked;
+        foreach (var format in duplicate.Formats)
+        {
+            if (Find(format.Format) is not { RemovedAt: null } owned || format.AddedAt < owned.AddedAt)
+            {
+                Put(format);
+            }
+        }
+    }
+
     public BeerFormat? FormatOf(ScanId scan) => _formats.Find(known => known.ScanId == scan)?.Format;
 
     public ScanOutcome OutcomeOf(ScanId scan)
@@ -110,6 +147,28 @@ public sealed class CollectedBeer
         Rating = null;
         IsLiked = false;
         _formats.RemoveAll(removed => removed.Format != scan.Format);
+    }
+
+    private void CopyFrom(CollectedBeer other)
+    {
+        ScanId = other.ScanId;
+        AddedAt = other.AddedAt;
+        Rating = other.Rating;
+        IsLiked = other.IsLiked;
+        _formats.RemoveAll(format => other.Find(format.Format) is null);
+        other._formats.ForEach(Put);
+    }
+
+    private void Put(CollectedFormat format)
+    {
+        if (Find(format.Format) is { } known)
+        {
+            known.CopyFrom(format);
+        }
+        else
+        {
+            _formats.Add(format.Copy());
+        }
     }
 
     private CollectedFormat? Find(BeerFormat format) => _formats.Find(collected => collected.Format == format);

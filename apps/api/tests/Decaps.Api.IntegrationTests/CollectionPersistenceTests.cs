@@ -117,19 +117,6 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
     }
 
     [Fact]
-    public async Task Never_deletes_a_code_that_someone_scanned()
-    {
-        var member = Join("Adrien");
-        await AddAsync(member);
-        await AddAsync(CollectedBeer.Uncap(member.Id, PostgresApiFixture.Blonde, ScanOf(BeerFormat.Can50)));
-
-        var delete = () => database.InDatabaseAsync(
-            context => context.BeerCodes.ExecuteDeleteAsync(TestContext.Current.CancellationToken));
-
-        await delete.Should().ThrowAsync<PostgresException>();
-    }
-
-    [Fact]
     public async Task Never_deletes_a_beer_that_someone_collected()
     {
         var beer = new Beer

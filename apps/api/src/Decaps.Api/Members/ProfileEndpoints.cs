@@ -25,6 +25,7 @@ public static class ProfileEndpoints
     private static async Task<Results<Ok<ProfileResponse>, ProblemHttpResult>> CreateProfileAsync(
         NewProfileBody body,
         CreateProfile createProfile,
+        IAdminList admins,
         HttpContext context,
         CancellationToken cancellationToken)
     {
@@ -48,7 +49,7 @@ public static class ProfileEndpoints
         {
             case CreateProfileResult.Created created:
                 context.KeepSessionToken(created.Token, created.ExpiresAt);
-                return TypedResults.Ok(ProfileResponse.From(created.Member));
+                return TypedResults.Ok(ProfileResponse.From(created.Member, admins));
             case CreateProfileResult.UsernameTaken:
                 return ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.UsernameTaken);
             default:
@@ -59,6 +60,7 @@ public static class ProfileEndpoints
     private static async Task<Ok<ProfileResponse>> ReadProfileAsync(
         ClaimsPrincipal user,
         IMemberStore members,
+        IAdminList admins,
         CancellationToken cancellationToken) =>
-        TypedResults.Ok(ProfileResponse.From(await members.ReadAsync(user.GetMemberId(), cancellationToken)));
+        TypedResults.Ok(ProfileResponse.From(await members.ReadAsync(user.GetMemberId(), cancellationToken), admins));
 }

@@ -28,6 +28,5 @@ internal sealed class CollectedBeerConfiguration : IEntityTypeConfiguration<Coll
         formats.ToTable("collection_formats");
         formats.WithOwner().HasForeignKey(Member, Beer);
         formats.HasKey(Member, Beer, nameof(CollectedFormat.Format));
-        formats.HasOne<BeerCode>().WithMany().HasForeignKey(format => format.Code).OnDelete(DeleteBehavior.Restrict);
     }
 }
