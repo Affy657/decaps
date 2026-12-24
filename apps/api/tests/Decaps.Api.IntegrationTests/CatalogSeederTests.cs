@@ -10,10 +10,10 @@ namespace Decaps.Api.IntegrationTests;
 
 public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixture<PostgresApiFixture>, IAsyncLifetime
 {
-    private const string Leffe = "leffe-blonde";
-    private const string Kronenbourg = "kronenbourg";
-    private const string LeffeCode = "05410228142218";
-    private const string KronenbourgCode = "03080210003319";
+    private const string Blonde = "la-factice-blonde";
+    private const string Ipa = "houblon-fictif-ipa";
+    private const string BlondeCode = "02000000000015";
+    private const string IpaCode = "02000000000022";
     private const string InternalCodePrefix = "02";
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("decaps-catalog-");
@@ -35,13 +35,13 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
     [Fact]
     public async Task Loads_the_beers_and_codes_of_the_catalog()
     {
-        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde")], [CodeLine(LeffeCode, Leffe)]);
+        await WriteCatalog([BeerLine(Blonde, "La Factice Blonde")], [CodeLine(BlondeCode, Blonde)]);
 
         var summary = await SyncAsync();
 
         summary.Should().Be(new CatalogSyncSummary(1, 1));
-        (await BeerNamesAsync()).Should().Equal("Leffe Blonde");
-        (await CodesAsync()).Should().Equal(LeffeCode);
+        (await BeerNamesAsync()).Should().Equal("La Factice Blonde");
+        (await CodesAsync()).Should().Equal(BlondeCode);
     }
 
     [Fact]
@@ -58,87 +58,130 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
             "an invented beer must never answer to the code of a real product");
     }
 
+    [Theory]
+    [InlineData("Lager", BeerStyle.Lager)]
+    [InlineData("Garde", BeerStyle.Farmhouse)]
+    [InlineData("Lambic", BeerStyle.Sour)]
+    [InlineData("Aromatisée", BeerStyle.Fruit)]
+    [InlineData("Brune", null)]
+    [InlineData("Sans alcool", null)]
+    public async Task Turns_the_style_of_the_catalog_into_a_code(string style, BeerStyle? expected)
+    {
+        await WriteCatalog([BeerLine(Blonde, "La Factice Blonde", style: style)], [CodeLine(BlondeCode, Blonde)]);
+
+        await SyncAsync();
+
+        (await BeerStyleAsync()).Should().Be(expected);
+    }
+
     [Fact]
     public async Task Updates_a_beer_in_place()
     {
-        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde")], [CodeLine(LeffeCode, Leffe)]);
+        await WriteCatalog([BeerLine(Blonde, "La Factice Blonde")], [CodeLine(BlondeCode, Blonde)]);
         await SyncAsync();
 
-        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde corrigée")], [CodeLine(LeffeCode, Leffe)]);
+        await WriteCatalog([BeerLine(Blonde, "La Factice Blonde corrected")], [CodeLine(BlondeCode, Blonde)]);
         await SyncAsync();
 
-        (await BeerNamesAsync()).Should().Equal("Leffe Blonde corrigée");
+        (await BeerNamesAsync()).Should().Equal("La Factice Blonde corrected");
     }
 
     [Fact]
     public async Task Keeps_a_beer_that_left_the_catalog()
     {
         await WriteCatalog(
-            [BeerLine(Leffe, "Leffe Blonde"), BeerLine(Kronenbourg, "Kronenbourg")],
-            [CodeLine(LeffeCode, Leffe)]);
+            [BeerLine(Blonde, "La Factice Blonde"), BeerLine(Ipa, "Houblon Fictif IPA")],
+            [CodeLine(BlondeCode, Blonde)]);
         await SyncAsync();
 
-        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde")], [CodeLine(LeffeCode, Leffe)]);
+        await WriteCatalog([BeerLine(Blonde, "La Factice Blonde")], [CodeLine(BlondeCode, Blonde)]);
         await SyncAsync();
 
-        (await BeerNamesAsync()).Should().Equal("Kronenbourg", "Leffe Blonde");
+        (await BeerNamesAsync()).Should().Equal("Houblon Fictif IPA", "La Factice Blonde");
     }
 
     [Fact]
     public async Task Removes_a_code_that_left_the_catalog()
     {
         await WriteCatalog(
-            [BeerLine(Leffe, "Leffe Blonde")],
-            [CodeLine(LeffeCode, Leffe), CodeLine(KronenbourgCode, Leffe)]);
+            [BeerLine(Blonde, "La Factice Blonde")],
+            [CodeLine(BlondeCode, Blonde), CodeLine(IpaCode, Blonde)]);
         await SyncAsync();
 
-        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde")], [CodeLine(LeffeCode, Leffe)]);
+        await WriteCatalog([BeerLine(Blonde, "La Factice Blonde")], [CodeLine(BlondeCode, Blonde)]);
         await SyncAsync();
 
-        (await CodesAsync()).Should().Equal(LeffeCode);
+        (await CodesAsync()).Should().Equal(BlondeCode);
     }
 
     [Fact]
     public async Task Leaves_the_database_untouched_when_a_line_is_invalid()
     {
-        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde")], [CodeLine(LeffeCode, Leffe)]);
+        await WriteCatalog([BeerLine(Blonde, "La Factice Blonde")], [CodeLine(BlondeCode, Blonde)]);
         await SyncAsync();
 
-        await WriteCatalog([BeerLine(Leffe, "Nouveau nom")], [CodeLine("not-a-code", Leffe)]);
+        await WriteCatalog([BeerLine(Blonde, "New name")], [CodeLine("not-a-code", Blonde)]);
         var sync = SyncAsync;
 
         await sync.Should().ThrowAsync<InvalidDataException>();
-        (await BeerNamesAsync()).Should().Equal("Leffe Blonde");
-        (await CodesAsync()).Should().Equal(LeffeCode);
+        (await BeerNamesAsync()).Should().Equal("La Factice Blonde");
+        (await CodesAsync()).Should().Equal(BlondeCode);
     }
 
     [Fact]
     public async Task Leaves_the_database_untouched_when_a_code_has_no_beer()
     {
-        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde")], [CodeLine(LeffeCode, Leffe)]);
+        await WriteCatalog([BeerLine(Blonde, "La Factice Blonde")], [CodeLine(BlondeCode, Blonde)]);
         await SyncAsync();
 
-        await WriteCatalog([BeerLine(Leffe, "Nouveau nom")], [CodeLine(LeffeCode, "unknown-beer")]);
+        await WriteCatalog([BeerLine(Blonde, "New name")], [CodeLine(BlondeCode, "unknown-beer")]);
         var sync = SyncAsync;
 
         await sync.Should().ThrowAsync<DbUpdateException>();
-        (await BeerNamesAsync()).Should().Equal("Leffe Blonde");
-        (await CodesAsync()).Should().Equal(LeffeCode);
+        (await BeerNamesAsync()).Should().Equal("La Factice Blonde");
+        (await CodesAsync()).Should().Equal(BlondeCode);
     }
 
-    private static object BeerLine(string id, string name) => new
+    [Theory]
+    [InlineData("purple", "longneck", "Lager", "Unknown beer color: purple")]
+    [InlineData("blonde", "barrel", "Lager", "Unknown container: barrel")]
+    [InlineData("blonde", "longneck", "Unheard of", "Unknown beer style: Unheard of")]
+    public async Task Names_the_value_it_does_not_know(string color, string container, string style, string message)
     {
-        id,
-        nom = name,
-        marque = "Marque",
-        variante = "Variante",
-        style = "Lager",
-        couleur = "blonde",
-        degre = 5.5m,
-        contenant = "longneck",
-        etiquette = "#f4e7c8",
-        capsule = "#5a1520",
-    };
+        await WriteCatalog([BeerLine(Blonde, "La Factice Blonde", color, container, style)], []);
+        var sync = SyncAsync;
+
+        await sync.Should().ThrowAsync<InvalidDataException>().WithMessage(message);
+        (await BeerNamesAsync()).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Names_the_file_that_is_empty()
+    {
+        await WriteCatalog(null, []);
+        var sync = SyncAsync;
+
+        await sync.Should().ThrowAsync<InvalidDataException>().WithMessage("Empty catalog file: *bieres.json");
+    }
+
+    private static object BeerLine(
+        string id,
+        string name,
+        string color = "blonde",
+        string container = "longneck",
+        string style = "Lager") => new
+        {
+            id,
+            nom = name,
+            marque = "Brand",
+            variante = "Variant",
+            style,
+            couleur = color,
+            degre = 5.5m,
+            contenant = container,
+            etiquette = "#f4e7c8",
+            capsule = "#5a1520",
+        };
 
     private static object CodeLine(string gtin, string beerId) => new
     {
@@ -148,7 +191,7 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         contenant = "longneck",
     };
 
-    private async Task WriteCatalog(object[] beers, object[] codes)
+    private async Task WriteCatalog(object[]? beers, object[] codes)
     {
         await File.WriteAllTextAsync(
             Path.Combine(_folder.FullName, "bieres.json"),
@@ -177,6 +220,13 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
             .OrderBy(beer => beer.Name)
             .Select(beer => beer.Name)
             .ToListAsync(TestContext.Current.CancellationToken);
+    }
+
+    private async Task<BeerStyle?> BeerStyleAsync()
+    {
+        using var scope = database.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
+        return await context.Beers.Select(beer => beer.Style).SingleAsync(TestContext.Current.CancellationToken);
     }
 
     private async Task<List<BeerColor>> BeerColorsAsync()

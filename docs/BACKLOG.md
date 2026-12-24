@@ -1,49 +1,49 @@
-# Décaps' : backlog
+# Décaps': backlog
 
-> Idées gardées pour après le MVP. Rien ici n'est décidé.
+> Ideas kept for after the MVP. Nothing here is decided.
 
-## Espace Outils (idée du 06/11/2026)
+## Tools area (idea of 2026-11-06)
 
-Un endroit dans l'appli qui regroupe des petits outils. L'idée vient de l'ancien projet de bière : ce sont des calculs que les jeunes cherchent souvent à faire.
+A place in the app that gathers small tools. The idea comes from the old beer project: these are calculations young people often look for.
 
-- **Estimer son alcoolémie.** Je note ce que j'ai bu (une bière de ma collection, la quantité, l'heure) et l'appli estime mon taux d'alcool.
-- **Prévention.** Des repères et des conseils autour de ce calcul.
-- **Rapport qualité-cuite.** Comparer la rentabilité d'une bière : son prix par rapport à sa quantité d'alcool.
+- **Estimate your blood alcohol level.** I note what I drank (a beer from my collection, the quantity, the time) and the app estimates my alcohol level.
+- **Prevention.** Reference points and advice around this calculation.
+- **Booze for the buck.** Compare how cost-effective a beer is: its price against its amount of alcohol.
 
-À trancher avant de le construire :
+To be settled before building it:
 
-1. **Alcoolémie.** Le résultat reste une estimation. L'appli ne doit jamais laisser entendre qu'on peut conduire.
-2. **Rentabilité.** Ce calcul va contre la règle « rien qui pousse à boire ». La loi Évin encadre aussi la communication sur l'alcool. C'est une hypothèse à faire vérifier, pas un avis juridique.
-3. **Données.** Le poids et la consommation touchent à la santé. Hypothèse : le calcul reste sur le téléphone, sans rien envoyer au serveur.
-4. **Prix.** Le catalogue n'a pas de prix. Il faut les demander au membre, ou trouver une source.
+1. **Blood alcohol level.** The result remains an estimate. The app must never suggest that someone can drive.
+2. **Cost-effectiveness.** This calculation goes against the "nothing that encourages drinking" rule. The French Évin law also regulates communication about alcohol. This is an assumption to be checked, not legal advice.
+3. **Data.** Weight and consumption relate to health. Assumption: the calculation stays on the phone, and nothing is sent to the server.
+4. **Price.** The catalog has no prices. We have to ask the member, or find a source.
 
-## Inciter à enrichir le catalogue (idée du 06/11/2026)
+## Encouraging people to enrich the catalog (idea of 2026-11-06)
 
-> Le bonus de découverte et les corrections proposées par les membres sont passés dans le [plan](PLAN.md#2-décisions-prises) le 23/12/2026.
+> The discovery bonus and the corrections suggested by members moved to the [plan](PLAN.md#2-decisions-made) on 2026-12-23.
 
-Trouver un système qui donne envie d'ajouter de nouvelles bières au catalogue et d'y rentrer les bonnes informations.
+Find a system that makes people want to add new beers to the catalog and enter the right information.
 
-À trancher avant de le construire :
+To be settled before building it:
 
-1. **Qualité.** Il faut valoriser une fiche juste, pas seulement une fiche ajoutée, sinon on aura des fiches bâclées.
-2. **Contrôle.** Comment savoir qu'une fiche est juste : l'admin, ou la confirmation d'autres membres.
-3. **Règle de base.** Récompenser la variété, jamais la quantité bue.
+1. **Quality.** We must value a correct entry, not just an added one, otherwise we will get sloppy entries.
+2. **Control.** How to know that an entry is correct: the admin, or confirmation by other members.
+3. **Basic rule.** Reward variety, never the quantity drunk.
 
-## Succès (idée du 23/12/2026)
+## Achievements (idea of 2026-12-23)
 
-Donner de l'XP pour une première fois, comme le premier scan ou le premier ami suivi. Adrien n'est pas sûr de l'idée : à revoir après l'essai du barème. La règle reste la même, rien qui pousse à boire.
+Give XP for a first time, like the first scan or the first friend followed. Adrien is not sure about the idea: to be reconsidered after trying the scale. The rule stays the same, nothing that encourages drinking.
 
-## Stocker et modérer les photos de bières (décision du 23/12/2026)
+## Storing and moderating beer photos (decision of 2026-12-23)
 
-> Réglé le même jour : les photos du catalogue sont faites par nous, voir [ARCHITECTURE.md](ARCHITECTURE.md#7-les-photos).
+> Settled the same day: we make the catalog photos ourselves, see [ARCHITECTURE.md](ARCHITECTURE.md#7-the-photos).
 
-**Décidé** : l'appli montre de vraies photos de bières, celles du catalogue ou celles des membres. Il faut donc les stocker, alors que le plan prévoyait de ne garder aucune photo de bière.
+**Decided**: the app shows real beer photos, from the catalog or from members. So they have to be stored, although the plan was to keep no beer photo.
 
-Le format, la taille, le coût et la visibilité ont maintenant une réponse proposée dans [ARCHITECTURE.md](ARCHITECTURE.md#7-les-photos). La modération à grande échelle reste pour plus tard. Les questions de départ :
+The format, the size, the cost and the visibility now have a proposed answer in [ARCHITECTURE.md](ARCHITECTURE.md#7-the-photos). Large-scale moderation is left for later. The original questions:
 
-1. **Format et taille.** Choisir un format d'image, une taille maximale et le nombre de versions gardées (vignette, grande photo).
-2. **Coût.** Trouver un stockage qui coûte peu, avec une limite de dépense.
-3. **Tri du catalogue.** Les photos d'Open Food Facts sont inégales. Sur 141 bières regardées à l'œil, environ 4 sur 10 ont d'abord une photo de pack.
-4. **Modération.** Vérifier, signaler et retirer une photo de membre.
-5. **Visibilité.** Décider si les amis voient la photo du membre ou celle du catalogue.
-6. **Licence.** Plus rien d'Open Food Facts en production. Les logos et les étiquettes restent aux marques.
+1. **Format and size.** Choose an image format, a maximum size and the number of versions kept (thumbnail, large photo).
+2. **Cost.** Find storage that costs little, with a spending limit.
+3. **Sorting the catalog.** Settled: we start from zero with our own entries and photos.
+4. **Moderation.** Check, report and remove a member's photo.
+5. **Visibility.** Decide whether friends see the member's photo or the catalog's.
+6. **License.** Nothing from Open Food Facts any more. Logos and labels still belong to the brands.

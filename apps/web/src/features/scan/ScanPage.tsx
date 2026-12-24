@@ -2,11 +2,12 @@ import { ScannedBeerResult } from '@/features/beers/ScannedBeerResult'
 import { Button } from '@/shared/components/Button/Button'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { StateMessage } from '@/shared/components/StateMessage/StateMessage'
-import { fr } from '@/shared/i18n/fr'
+import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ScanPage.module.css'
 import { useBarcodeScanner } from './useBarcodeScanner'
 
 export function ScanPage() {
+  const texts = useTexts()
   const { videoRef, status, error, gtin, start, scan } = useBarcodeScanner()
   const isAiming = status === 'scanning'
 
@@ -16,27 +17,27 @@ export function ScanPage() {
       {isAiming && (
         <>
           <div className={styles.frame} aria-hidden="true" />
-          <p className={styles.hint}>{fr.scan.aim}</p>
+          <p className={styles.hint}>{texts.scan.aim}</p>
         </>
       )}
       <section className={styles.sheet}>
         {status === 'idle' && (
           <>
-            <h1 className={styles.title}>{fr.scan.title}</h1>
-            <p className={styles.intro}>{fr.scan.intro}</p>
+            <h1 className={styles.title}>{texts.scan.title}</h1>
+            <p className={styles.intro}>{texts.scan.intro}</p>
             <Button fullWidth onClick={() => void start()}>
-              {fr.scan.start}
+              {texts.scan.start}
             </Button>
           </>
         )}
-        {status === 'starting' && <Spinner ariaLabel={fr.common.loading} />}
+        {status === 'starting' && <Spinner ariaLabel={texts.common.loading} />}
         {status === 'error' && error !== null && (
           <StateMessage
             tone="error"
-            title={fr.scan.errors[error]}
+            title={texts.scan.errors[error]}
             action={
               <Button onClick={() => void start()} variant="secondary">
-                {fr.common.retry}
+                {texts.common.retry}
               </Button>
             }
           />
@@ -45,7 +46,7 @@ export function ScanPage() {
           <>
             <ScannedBeerResult gtin={gtin} />
             <Button fullWidth onClick={scan}>
-              {fr.scan.again}
+              {texts.scan.again}
             </Button>
           </>
         )}

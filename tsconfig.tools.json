@@ -15,5 +15,11 @@
     "noUnusedParameters": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["e2e", "scripts", "playwright.config.ts"]
+  "include": [
+    ".claude/skills/*/*.mjs",
+    "e2e",
+    "scripts",
+    "playwright.config.ts",
+    "eslint.config.mjs"
+  ]
 }

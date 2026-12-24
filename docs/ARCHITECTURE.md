@@ -1,23 +1,23 @@
-# Décaps' : architecture
+# Décaps': architecture
 
-> Relu avec Adrien les 23 et 24/12/2026. Les raisons de chaque choix sont dans [adr](adr/README.md). Le produit est dans [PLAN.md](PLAN.md), l'ordre de travail dans [PLAN-DEV.md](PLAN-DEV.md), la DA dans [DA.md](DA.md).
+> Reviewed with Adrien on 2026-12-23 and 2026-12-24. The reasons behind each choice are in [adr](adr/README.md). The product is in [PLAN.md](PLAN.md), the order of work in [DEVELOPMENT-PLAN.md](DEVELOPMENT-PLAN.md), the art direction in [ART-DIRECTION.md](ART-DIRECTION.md).
 
-**Les trois règles qui guident les choix**
+**The three rules that guide the choices**
 
-1. **Peu de pièces.** Une personne développe et exploite l'appli. Chaque service en plus doit se justifier.
-2. **Presque gratuit.** Et jamais de facture surprise : tout ce qui se paie a une limite.
-3. **Une seule vérité par donnée.** Pas de compteur recopié, pas de règle écrite deux fois.
+1. **Few parts.** One person develops and runs the app. Every extra service has to justify itself.
+2. **Almost free.** And never a surprise bill: everything that costs money has a limit.
+3. **One truth per piece of data.** No copied counter, no rule written twice.
 
 ---
 
-## 1. Vue d'ensemble
+## 1. Overview
 
 ```mermaid
 flowchart LR
-  phone["Téléphone, PWA React"]
+  phone["Phone, React PWA"]
   hosting["Firebase Hosting"]
-  auth["Google, connexion"]
-  api["API .NET 10, Cloud Run"]
+  auth["Google, sign-in"]
+  api[".NET 10 API, Cloud Run"]
   db[("Postgres, Neon")]
   photos["Photos, Cloud Storage"]
   mail["Resend, emails"]
@@ -31,377 +31,378 @@ flowchart LR
   api --> mail
 ```
 
-- La PWA et l'API sont sur **le même domaine** : pas de CORS, et une seule adresse à retenir.
-- **Aucune IA dans l'appli** (24/12/2026). Les fiches et les photos sont préparées dans nos sessions avec Claude.
+- The PWA and the API are on **the same domain**: no CORS, and a single address to remember.
+- **No AI in the app** (2026-12-24). Beer entries and photos are prepared in our sessions with Claude.
 
 ---
 
-## 2. Les technos
+## 2. The technologies
 
-| Brique | Choix | État | Pourquoi |
+| Building block | Choice | Status | Why |
 |---|---|---|---|
-| Front | React 19, Vite, TypeScript, CSS Modules, PWA | en place | Comme Movie Picker. |
-| Données du front | TanStack Query, client généré depuis l'OpenAPI | en place | Un seul contrat entre le front et l'API. |
-| Lecture du code-barres | `BarcodeDetector`, sinon ZXing | en place | Natif validé sur Android. Sur iPhone, ZXing, puis une photo du code, puis la saisie : voir [0001](adr/0001-pwa-plutot-qu-appli-native.md). |
-| API | ASP.NET Core .NET 10, hexagonale | en place | .NET 10 et .NET 11 perdent leur support le même jour, le 14/11/2028. Changer maintenant n'apporte rien. |
-| Base | Postgres sur Neon, EF Core | en place en local | Gratuit : 1 Go de stockage et 100 heures de calcul par mois. |
-| Connexion | Google et code par email, gérés par notre API | à faire | Même principe que Movie Picker. Resend envoie les codes, 100 emails par jour gratuits. Voir la [partie 8](#8-la-connexion). |
-| Photos | Cloud Storage, en Belgique | à faire | Même compte Google, environ 0,02 $ le Go par mois. |
-| Hébergement | Cloud Run et Firebase Hosting | à faire | Comme Movie Picker. |
-| Infrastructure | Terraform | à faire | Les modules de Movie Picker se reprennent. |
-| Erreurs | Sentry, front et API | à faire | Déjà pratiqué sur Movie Picker. |
-| Livraison | GitHub Actions | vérification en place | Il manque le déploiement. |
+| Front end | React 19, Vite, TypeScript, CSS Modules, PWA | in place | Same as Movie Picker. |
+| Front-end data | TanStack Query, client generated from OpenAPI | in place | A single contract between the front end and the API. |
+| Barcode reading | `BarcodeDetector`, otherwise ZXing | in place | Native reading validated on Android. On iPhone, ZXing, then a photo of the code, then typing: see [0001](adr/0001-pwa-rather-than-native-app.md). |
+| API | ASP.NET Core .NET 10, hexagonal | in place | .NET 10 and .NET 11 lose support on the same day, 2028-11-14. Changing now brings nothing. |
+| Database | Postgres on Neon, EF Core | in place locally | Free: 1 GB of storage and 100 compute hours per month. |
+| Sign-in | Google and email code, handled by our API | to do | Same principle as Movie Picker. Resend sends the codes, 100 free emails per day. See [section 8](#8-sign-in). |
+| Photos | Cloud Storage, in Belgium | to do | Same Google account, about $0.02 per GB per month. |
+| Hosting | Cloud Run and Firebase Hosting | to do | Same as Movie Picker. |
+| Infrastructure | Terraform | to do | The Movie Picker modules can be reused. |
+| Errors | Sentry, front end and API | to do | Already used on Movie Picker. |
+| Delivery | GitHub Actions | verification in place | Deployment is missing. |
 
-**Pourquoi ces choix** : chaque décision et ses alternatives sont dans [adr](adr/README.md). Les plus petites sont ici.
+**Why these choices**: each decision and its alternatives are in [adr](adr/README.md). The smaller ones are here.
 
-| Écarté | Raison |
+| Ruled out | Reason |
 |---|---|
-| Cloudflare R2 pour les photos | 10 Go gratuits, mais un compte de plus pour économiser moins de 1 $ par mois. |
-| Photos dans Postgres | Elles mangeraient le Go gratuit de Neon. |
-| Bibliothèque d'images sur le serveur | Le téléphone réduit la photo lui-même. |
-| File de messages, temps réel | Rien dans le MVP n'en a besoin. Une seule tâche tourne chaque nuit : la sauvegarde et le grand ménage. |
+| Cloudflare R2 for the photos | 10 GB free, but one more account to save less than $1 per month. |
+| Photos in Postgres | They would eat up Neon's free gigabyte. |
+| Image library on the server | The phone shrinks the photo itself. |
+| Message queue, real time | Nothing in the MVP needs it. A single job runs every night: the backup and the big cleanup. |
 
 ---
 
-## 3. Les règles métier
+## 3. The business rules
 
-- **Une bière** = marque et variante. Leffe Ruby est une bière.
-- **Un format** = un contenant et sa contenance, parmi 19.
-- **Un code-barres** désigne une bière et un format, ou un pack.
-- **Une collection** compte les bières différentes. Un nouveau format n'ajoute pas de bière.
-- **Le niveau** vient de l'XP, avec le [barème du plan](PLAN.md#lxp-et-les-niveaux). Passer du niveau N au suivant coûte 10 × (N + 1) XP. Le barème vit à un seul endroit du code. Le changer recalcule le niveau de tout le monde, donc on évite de baisser une valeur après l'ouverture.
-- **Un pack** ne compte pour rien.
-- **Rescanner** une bière déjà là ne rapporte rien.
+- **A beer** = brand and variant. Leffe Ruby is a beer.
+- **A format** = a container and its volume, among 19.
+- **A barcode** designates a beer and a format, or a pack.
+- **A collection** counts different beers. A new format does not add a beer.
+- **The level** comes from XP, with the [scale of the plan](PLAN.md#xp-and-levels). Going from level N to the next costs 10 × (N + 1) XP. The scale lives in a single place in the code. Changing it recomputes everyone's level, so we avoid lowering a value after opening.
+- **A pack** counts for nothing.
+- **Scanning again** a beer that is already there earns nothing.
 
-**Les 19 formats**
+**The 19 formats**
 
-| Groupe | Formats |
+| Group | Formats |
 |---|---|
-| Canettes | 25 cl fine, 33 cl fine, 33 cl, 44 cl, 50 cl, 56,8 cl, 1 L |
-| Bouteilles | 25 cl, 33 cl, 33 cl trapue, 37,5 cl, 50 cl, 65 cl, 75 cl, 1 L |
-| Grands formats | Magnum 1,5 L, Jéroboam 3 L, fût 5 L, fût 6 L |
+| Cans | 25 cl slim, 33 cl slim, 33 cl, 44 cl, 50 cl, 56.8 cl, 1 L |
+| Bottles | 25 cl, 33 cl, 33 cl stubby, 37.5 cl, 50 cl, 65 cl, 75 cl, 1 L |
+| Large formats | 1.5 L magnum, 3 L jeroboam, 5 L keg, 6 L keg |
 
-Une contenance rare, comme 35,5 cl, prend le format le plus proche. Le code garde sa contenance exacte, et c'est elle qu'on affiche.
+A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exact volume, and that is the one we display.
 
 ---
 
-## 4. Le modèle de données
+## 4. The data model
 
-| Table | Contenu | Règle importante |
+| Table | Content | Important rule |
 |---|---|---|
-| `beers` | marque, variante, style, degré, couleur, origine, statut de vérification, membre qui l'a ajoutée | L'identifiant ne change jamais, même si le nom est corrigé. |
-| `beer_codes` | code-barres, bière, format, contenance exacte, pack ou non | Un code normal a toujours une bière. Un code de pack peut ne pas en avoir. |
-| `code_claims` | code contesté, bière proposée, membre, statut | Créé par « Pas la bonne ? ». |
-| `change_requests` | bière, champ, nouvelle valeur, membre, statut | Créé par « Proposer un changement ». Une seule demande ouverte par membre et par fiche. |
-| `members` | empreinte de l'email, identifiant Google, langue, pseudo, pastille, description, date des 18 ans confirmés, ajouts bloqués ou non | Le pseudo est unique, sans tenir compte des accents ni des majuscules. |
-| `sessions`, `login_codes` | sessions ouvertes, codes envoyés | Effacés la nuit quand ils sont expirés. |
-| `follows` | qui suit qui | On ne peut pas se suivre soi-même. |
-| `collection_beers` | membre, bière, note, cœur, place dans les favoris, date | Une ligne par membre et par bière. |
-| `collection_formats` | membre, bière, format, code scanné, numéro du scan, date | Une ligne par membre, bière et format. |
-| `photos` | type (catalogue, à retoucher, profil), propriétaire, bière, format | Une photo de membre n'est jamais publiée telle quelle. |
-| `reports` | profil signalé, sujet, contenu signalé, membre qui signale, statut | Le nom de qui signale n'est jamais montré. |
+| `beers` | brand, variant, style, alcohol content, color, origin, check status, member who added it | The identifier never changes, even if the name is corrected. |
+| `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer. A pack code may have none. |
+| `code_claims` | disputed code, suggested beer, member, status | Created by "Not the right one?". |
+| `change_requests` | beer, field, new value, member, status | Created by "Suggest a change". A single open request per member and per beer. |
+| `members` | email hash, Google identifier, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not | The username is unique, ignoring accents and case. |
+| `sessions`, `login_codes` | open sessions, sent codes | Erased at night once expired. |
+| `follows` | who follows whom | You cannot follow yourself. |
+| `collection_beers` | member, beer, rating, heart, position in favorites, date | One row per member and per beer. |
+| `collection_formats` | member, beer, format, scanned code, scan number, date | One row per member, beer and format. |
+| `photos` | type (catalog, to retouch, profile), owner, beer, format | A member's photo is never published as is. |
+| `reports` | reported profile, subject, reported content, reporting member, status | The name of the reporter is never shown. |
 
-**Choix à retenir**
+**Choices to remember**
 
-- **Aucun compteur stocké.** Nombre de bières, XP, niveau et classement se calculent à la lecture, à partir de la collection et des ajouts vérifiés. Avec quelques milliers de lignes, c'est immédiat, et rien ne peut se désynchroniser.
-- **L'actualité n'a pas de table.** C'est la collection des amis, triée par date et regroupée par jour.
-- **Suppression avec « Annuler »** : la ligne est marquée supprimée, puis effacée pour de bon la nuit suivante. « Annuler » enlève la marque et rend tout : note, cœur, favori et dates.
-- **La collection garde son propre lien vers la bière et le format.** Si un membre conteste un code, sa collection est juste tout de suite, et le code attend l'admin.
-- **Fusionner deux fiches** se fait en une seule transaction : codes, notes, formats, favoris et photos passent sur la fiche gardée.
+- **No stored counter.** Number of beers, XP, level and leaderboard are computed on read, from the collection and the checked additions. With a few thousand rows it is immediate, and nothing can get out of sync.
+- **The activity feed has no table.** It is the friends' collections, sorted by date and grouped by day.
+- **Deletion with undo**: the row is marked as deleted, then erased for good the following night. Undo removes the mark and gives everything back: rating, heart, favorite and dates.
+- **The collection keeps its own link to the beer and the format.** If a member disputes a code, their collection is right immediately, and the code waits for the admin.
+- **Merging two entries** happens in a single transaction: codes, ratings, formats, favorites and photos move to the entry we keep.
 
-### Un piège à désamorcer : le chargement du catalogue
+### A trap to defuse: loading the catalog
 
-Aujourd'hui, `Decaps.Seed` recopie les fichiers du dépôt dans la base. Il écrase les bières et **supprime les codes absents des fichiers**. Une fois l'appli ouverte, il effacerait donc les codes ajoutés par les membres et les corrections de l'admin.
+Today, `Decaps.Seed` copies the repository files into the database. It overwrites the beers and **deletes the codes missing from the files**. Once the app is open, it would therefore erase the codes added by members and the admin's corrections.
 
-**Règle** : les fichiers d'Open Food Facts ne vont que dans les bases de développement et de test. En production, nos propres fichiers servent à remplir une base vide. Dès qu'un membre existe, la base devient la seule vérité, et un import peut seulement **ajouter**.
+**Rule**: development and test databases hold the invented beers of `catalogue/`. In production, our own files are used to fill an empty database. As soon as a member exists, the database becomes the only truth, and an import may only **add**.
 
 ---
 
-## 5. L'API
+## 5. The API
 
-Toutes les routes sont sous `/api`. Une route est **fermée par défaut** : il faut un compte, sauf celles de la liste publique.
+All routes are under `/api`. A route is **closed by default**: it requires an account, except those on the public list.
 
-| Domaine | Routes |
+| Area | Routes |
 |---|---|
-| Public | `GET /health`, `GET /health/ready`, `GET /profiles/{pseudo}` |
-| Connexion | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google` |
-| Mon compte | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites` |
-| Scanner | `POST /me/scans` |
-| Bière inconnue | `GET /beers?search=`, `POST /codes`, `POST /codes/{gtin}/claims`, `POST /beers/{beer}/change-requests` |
-| Ma collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/restore` |
-| Ma bière | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE .../like` |
-| Fiche | `GET /beers/{beer}` |
-| Amis | `GET /members?pseudo=`, `GET /members/{pseudo}`, `PUT`, `DELETE /me/following/{pseudo}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `POST /members/{pseudo}/reports` |
+| Public | `GET /health`, `GET /health/ready`, `GET /profiles/{username}` |
+| Sign-in | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google` |
+| My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites` |
+| Scanning | `POST /me/scans` |
+| Unknown beer | `GET /beers?search=`, `POST /codes`, `POST /codes/{gtin}/claims`, `POST /beers/{beer}/change-requests` |
+| My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/restore` |
+| My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE .../like` |
+| Beer page | `GET /beers/{beer}` |
+| Friends | `GET /members?username=`, `GET /members/{username}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `POST /members/{username}/reports` |
 | Admin | `GET /admin/reviews`, `GET`, `PUT`, `DELETE /admin/beers`, `POST /admin/beers/merge`, `PUT /admin/codes/{gtin}`, `POST /admin/reports/{id}/decision` |
 
-**Règles**
+**Rules**
 
-- **Un seul appel par scan.** Aujourd'hui, une route lit la bière. Demain, `POST /me/scans` lit le code, ajoute la bière et répond tout ce que l'écran affiche.
-- **Répéter un appel ne change rien.** Un réseau de bar coupe souvent. Chaque scan porte un numéro créé par le téléphone : renvoyé, il redonne la même réponse, sans doublon et sans perdre l'animation.
-- **La collection arrive en une fois.** Tri et filtres se font sur le téléphone, donc sans attente.
-- **Une version du front reste installée quelque temps.** L'API ajoute des champs, elle n'en retire pas d'un coup.
+- **A single call per scan.** Today, one route reads the beer. Tomorrow, `POST /me/scans` reads the code, adds the beer and returns everything the screen displays.
+- **Repeating a call changes nothing.** A bar's network often drops. Each scan carries a number created by the phone: when sent again, it gives the same answer, with no duplicate and without losing the animation.
+- **The collection arrives in one go.** Sorting and filters happen on the phone, so without waiting.
+- **A version of the front end stays installed for a while.** The API adds fields, it does not remove any abruptly.
 
-**Les réponses possibles à un scan**
+**The possible answers to a scan**
 
-| Réponse | Écran |
+| Answer | Screen |
 |---|---|
-| `new_beer` | Nouvelle bière, avec l'animation |
-| `new_format` | Nouveau format |
-| `already_owned` | Tu l'as déjà |
-| `format_needed` | Quel format ? |
-| `pack` | Les packs ne comptent pas |
-| `unknown_code` | Nouveau code, prends la bière en photo |
+| `new_beer` | New beer, with the animation |
+| `new_format` | New format |
+| `already_owned` | You already have it |
+| `format_needed` | Which format? |
+| `pack` | Packs do not count |
+| `unknown_code` | New code, take a photo of the beer |
 
-`POST /codes` utilise la même liste : les écrans d'arrivée sont donc les mêmes après une photo.
-
----
-
-## 6. Une bière inconnue
-
-**Côté membre**, trois gestes
-1. Il prend la bière entière en photo, avec un repère à l'écran.
-2. Il tape le nom. L'appli propose au fur et à mesure les bières déjà au catalogue : s'il en touche une, le code lui est rattaché.
-3. Il choisit le format.
-
-Style, degré et couleur ne lui sont pas demandés : ils sont sur l'étiquette, donc sur la photo.
-
-**Côté back-office**, par salves
-1. Une commande télécharge la file : photos, noms tapés, codes et formats.
-2. Dans une session, Claude lit l'étiquette, complète la fiche, repère les doublons et prépare la photo.
-3. Adrien valide la planche.
-4. Une commande publie les fiches et les photos, et l'XP de découverte arrive.
-
-**Limite** : 30 ajouts par membre et par jour.
+`POST /codes` uses the same list, so the screens that follow a photo are the same.
 
 ---
 
-## 7. Les photos
+## 6. An unknown beer
 
-**Trois sortes**
+**On the member's side**, three steps
+1. They take a photo of the whole beer, with a guide on screen.
+2. They type the name. The app suggests beers already in the catalog along the way: if they tap one, the code is linked to it.
+3. They pick the format.
 
-| Sorte | Qui la voit | Contrôle |
+They are not asked for the style, alcohol content or color: those are on the label, so on the photo.
+
+**On the back office side**, in batches
+1. A command downloads the queue: photos, typed names, codes and formats.
+2. In a session, Claude reads the label, completes the entry, spots duplicates and prepares the photo.
+3. Adrien approves the contact sheet.
+4. A command publishes the entries and the photos, and the discovery XP arrives.
+
+**Limit**: 30 additions per member per day.
+
+---
+
+## 7. The photos
+
+**Three kinds**
+
+| Kind | Who sees it | Control |
 |---|---|---|
-| Catalogue | tout le monde | Faite par nous |
-| Photo envoyée avec une bière inconnue | le membre qui l'a prise, puis l'admin | Elle sert de source, puis elle est remplacée par la nôtre |
-| Photo de profil | tous les membres | Signalement, puis retrait par l'admin |
+| Catalog | everyone | Made by us |
+| Photo sent with an unknown beer | the member who took it, then the admin | It serves as a source, then ours replaces it |
+| Profile picture | all members | Report, then removal by the admin |
 
-Un membre ne remplace pas la photo d'une fiche par la sienne. Il y a donc très peu à modérer.
+A member does not replace the photo of a beer page with their own. So there is very little to moderate.
 
-**Une bière inconnue, en attendant notre photo**
+**An unknown beer, while waiting for our photo**
 
-- Le membre voit sa photo dans le cadre.
-- Les autres voient un cadre crème avec la capsule Décaps', car la couleur n'est connue qu'après la vérification.
+- The member sees their own photo in the frame.
+- The others see a cream frame with the Décaps' cap, because the color is only known after the check.
 
-**Une salve de retouches**, dans une session avec Claude, sur le PC
+**A retouching batch**, in a session with Claude, on the PC
 
-1. Une commande télécharge les photos en attente et la liste des bières sans photo.
-2. On choisit la meilleure source, on la détoure, on la redresse et on corrige la lumière.
-3. Adrien regarde une planche et refuse ce qui n'est pas beau.
-4. Une commande publie les photos retenues en deux tailles : 320 px de haut pour la liste, 960 px pour la fiche, en WebP avec fond transparent.
+1. A command downloads the pending photos and the list of beers without a photo.
+2. We pick the best source, cut it out, straighten it and correct the light.
+3. Adrien looks at a contact sheet and rejects whatever does not look good.
+4. A command publishes the chosen photos in two sizes: 320 px high for the list, 960 px for the beer page, in WebP with a transparent background.
 
-L'original est gardé dans un espace privé, pour pouvoir refaire une photo plus tard.
+The original is kept in a private space, so that a photo can be redone later.
 
-**L'envoi depuis le téléphone**
+**Uploading from the phone**
 
-- La photo est réduite et redessinée sur le téléphone, donc sa position GPS disparaît.
-- Elle part en WebP si le navigateur sait l'écrire, sinon en JPEG, ce qui semble encore le cas de Safari.
-- L'API contrôle le type, les dimensions et le poids, puis range le fichier sous un nom impossible à deviner.
+- The photo is shrunk and redrawn on the phone, so its GPS position disappears.
+- It is sent as WebP if the browser can write it, otherwise as JPEG, which still seems to be the case for Safari.
+- The API checks the type, the dimensions and the weight, then stores the file under a name that cannot be guessed.
 
-**Coût** : moins de 100 Mo pour tout le catalogue publié, donc presque rien par mois.
+**Cost**: less than 100 MB for the whole published catalog, so almost nothing per month.
 
-**Droits** : photos prises par nous ou par des membres qui acceptent qu'on les utilise. Rien d'Open Food Facts en production, voir le [plan](PLAN.md#5-le-catalogue).
-
----
-
-## 8. La connexion
-
-**Validé le 24/12/2026** : deux façons de se connecter, sans mot de passe.
-
-| Façon | Comment |
-|---|---|
-| Google | Par notre API, comme sur Movie Picker |
-| Email | Un code à 6 chiffres à taper dans l'appli, envoyé par Resend. Il remplace le lien, qui s'ouvre dans Safari et pas dans l'appli installée sur iPhone |
-
-- **La session** reprend le principe de Movie Picker : un cookie `__session` illisible par la page, et la session en base, donc révocable tout de suite. Firebase Auth n'est donc pas utilisé.
-- **Le retour de Google** passe par un code à usage unique, que l'appli échange contre sa session. Voir [0008](adr/0008-connexion-geree-par-l-api.md).
-- **Le code** dure 10 minutes, accepte 5 essais, et n'est gardé que sous forme d'empreinte.
-- **L'adresse email n'est pas gardée en clair** : une empreinte faite avec une clé secrète suffit à retrouver le compte, que le membre passe par Google ou par le code.
-- **La bêta est privée** : un lien d'invitation secret, qu'Adrien peut couper. Sans lui, l'accueil affiche « Bêta privée ».
-- **Première connexion** : l'API répond « profil à créer », et l'appli ouvre l'écran.
-- **Admin** : une liste de comptes dans la configuration du serveur. Rien dans la base ne permet de devenir admin.
-
-**Le risque iPhone** : depuis une appli installée, Google s'ouvre dans une autre fenêtre, et la session peut ne pas revenir dans l'appli. À essayer sur un vrai iPhone avant la bêta. Si ça bloque, l'iPhone garde le code par email, qui n'a pas ce problème.
+**Rights**: photos taken by us, or by members who agree to their use. Nothing from Open Food Facts, see the [plan](PLAN.md#5-the-catalog).
 
 ---
 
-## 9. Le front
+## 8. Sign-in
 
-**Les adresses**
+**Approved on 2026-12-24**: two ways to sign in, without a password.
 
-| Adresse | Contenu |
+| Way | How |
 |---|---|
-| `/` | Accueil |
-| `/app/...` | Tous les écrans avec un compte |
-| `/adrien` | Le profil public d'un membre. L'API sert cette page, pour que WhatsApp affiche un aperçu |
-| `/privacy`, `/legal` | Pages publiques |
+| Google | Through our API, as on Movie Picker |
+| Email | A 6-digit code to type in the app, sent by Resend. It replaces the link, which opens in Safari and not in the app installed on an iPhone |
 
-Tout ranger sous `/app` évite qu'un pseudo prenne un jour l'adresse d'un écran. Il reste une très courte liste de pseudos interdits, vérifiée par un test.
+- **The session** follows the Movie Picker principle: a `__session` cookie the page cannot read, and the session in the database, so it can be revoked immediately. Firebase Auth is therefore not used.
+- **The return from Google** goes through a single-use code, which the app exchanges for its session. See [0008](adr/0008-sign-in-handled-by-the-api.md).
+- **The code** lasts 10 minutes, accepts 5 attempts, and is only kept as a hash.
+- **The email address is not kept in clear text**: a hash made with a secret key is enough to find the account, whether the member uses Google or the code.
+- **The beta is private**: a secret invitation link, which Adrien can switch off. Without it, the home screen shows "Bêta privée".
+- **First sign-in**: the API answers "profile to create", and the app opens the screen.
+- **Admin**: a list of accounts in the server configuration. Nothing in the database allows anyone to become an admin.
 
-**Les features**
+**The iPhone risk**: from an installed app, Google opens in another window, and the session may not come back to the app. To be tried on a real iPhone before the beta. If it blocks, the iPhone keeps the email code, which does not have this problem.
 
-| Feature | Contenu | Peut utiliser |
+---
+
+## 9. The front end
+
+**The addresses**
+
+| Address | Content |
+|---|---|
+| `/` | Home |
+| `/app/...` | All the screens that need an account |
+| `/adrien` | A member's public profile. The API serves this page, so that WhatsApp shows a preview |
+| `/privacy`, `/legal` | Public pages |
+
+Keeping everything under `/app` prevents a username from one day taking the address of a screen. A very short list of forbidden usernames remains, checked by a test.
+
+**The features**
+
+| Feature | Content | May use |
 |---|---|---|
-| `beers` | Cadre cranté, vignette, fiche | rien |
-| `collection` | Cartes, liste, tri, filtres, note, suppression | `beers` |
-| `scan` | Caméra, code à la main, résultats | `beers`, `collection` |
-| `identify` | Photo, nom, format | `beers`, `collection` |
-| `friends` | Amis, classement, actualité, profil d'un membre | `beers`, `profile` |
-| `profile` | Mon profil, favoris, partage | `beers`, `collection` |
-| `account` | Arrivée, connexion, réglages, suppression du compte | rien |
-| `admin` | À vérifier, corriger, fusionner, signalements | `beers` |
+| `beers` | Crimped frame, thumbnail, beer page | nothing |
+| `collection` | Cards, list, sorting, filters, rating, deletion | `beers` |
+| `scan` | Camera, code by hand, results | `beers`, `collection` |
+| `identify` | Photo, name, format | `beers`, `collection` |
+| `friends` | Friends, leaderboard, activity feed, a member's profile | `beers`, `profile` |
+| `profile` | My profile, favorites, sharing | `beers`, `collection` |
+| `account` | Arrival, sign-in, settings, account deletion | nothing |
+| `admin` | To check, correct, merge, reports | `beers` |
 
-**Règles**
+**Rules**
 
-- **Le mode sombre est prévu dès les premiers jetons.** L'ajouter après coup coûterait beaucoup plus.
-- **La mousse et les bords crantés sont des images exportées une fois**, pas des centaines de formes dessinées par le navigateur.
-- **Un contrôle de fluidité** : 200 bières à l'écran sur le OnePlus, sans saccade.
+- **Dark mode is planned from the very first tokens.** Adding it afterwards would cost much more.
+- **The foam and the crimped edges are images exported once**, not hundreds of shapes drawn by the browser.
+- **A smoothness check**: 200 beers on screen on the OnePlus, without stutter.
 
-**Les limites à tenir**
+**The limits to hold**
 
-| Mesure | Limite |
+| Measure | Limit |
 |---|---|
-| JavaScript au premier chargement | 200 Ko compressés, environ 110 aujourd'hui |
-| Réponse à un scan, serveur réveillé | moins d'une seconde |
-| Téléphones | iOS 17.5 et Chrome 123 au minimum, à cause de `light-dark()` |
+| JavaScript on first load | 200 KB compressed, about 110 today |
+| Answer to a scan, server awake | less than a second |
+| Phones | iOS 17.5 and Chrome 123 at least, because of `light-dark()` |
 
 ---
 
-## 10. Hébergement et livraison
+## 10. Hosting and delivery
 
-- **Deux environnements** : le poste, et la production. Pas de recette permanente.
-- **Pousser ne déploie rien.** On déploie à la main depuis GitHub Actions, quand la vérification est verte.
-- **Ordre d'un déploiement** : image Docker, migration de la base, nouvelle version de l'API sans trafic, contrôle, bascule, puis front.
-- **Chaque livraison a un numéro**, et revenir en arrière, c'est redéployer le numéro d'avant. Une migration reste donc compatible avec la version d'avant. Voir [0018](adr/0018-versions-numerotees.md).
-- **La CI et Terraform** : voir [0016](adr/0016-ci-cd-github-actions.md) et [0017](adr/0017-infrastructure-en-terraform.md).
-- **Aucune clé de compte** dans GitHub : fédération d'identité, comme sur Movie Picker.
-- **Région** : Cloud Run en Belgique (tarif le plus bas), Neon à Francfort.
+- **Two environments**: the workstation, and production. No permanent staging.
+- **Pushing deploys nothing.** We deploy by hand from GitHub Actions, when the verification is green.
+- **Order of a deployment**: Docker image, database migration, new API version without traffic, check, switch, then front end.
+- **Every delivery has a number**, and rolling back means redeploying the previous number. A migration therefore stays compatible with the previous version. See [0018](adr/0018-numbered-versions.md).
+- **CI and Terraform**: see [0016](adr/0016-ci-cd-github-actions.md) and [0017](adr/0017-infrastructure-in-terraform.md).
+- **No account key** in GitHub: identity federation, as on Movie Picker.
+- **Region**: Cloud Run in Belgium (lowest price), Neon in Frankfurt.
 
-**Quatre pièges relevés**
+**Four traps identified**
 
-| Piège | Parade |
+| Trap | Answer |
 |---|---|
-| Un contrôle de disponibilité toutes les 5 minutes garderait Neon réveillé : environ 180 heures de calcul par mois pour 100 gratuites, et la base se bloque. | `/health` ne touche pas la base. Seule l'ouverture de l'appli appelle `/health/ready`, qui la réveille. |
-| Sur l'offre gratuite, Neon ne sait revenir en arrière que de 6 heures. | Une sauvegarde par nuit dans Cloud Storage, gardée 30 jours, et **une restauration testée** avant l'ouverture. |
-| Les en-têtes de Movie Picker bloquent la caméra et la fenêtre de connexion Google. | Les adapter : caméra autorisée, `same-origin-allow-popups`. |
-| Le quota gratuit de Cloud Run est partagé par compte de facturation, donc avec Movie Picker. | 2 instances au plus, et une alerte de budget à 1 €. |
+| An availability check every 5 minutes would keep Neon awake: about 180 compute hours per month for 100 free ones, and the database gets blocked. | `/health` does not touch the database. Only opening the app calls `/health/ready`, which wakes it up. |
+| On the free plan, Neon can only go back 6 hours. | One backup per night in Cloud Storage, kept for 30 days, and **a tested restore** before opening. |
+| The Movie Picker headers block the camera and the Google sign-in window. | Adapt them: camera allowed, `same-origin-allow-popups`. |
+| The free Cloud Run quota is shared per billing account, so with Movie Picker. | 2 instances at most, and a budget alert at €1. |
 
 ---
 
-## 11. Sécurité et données personnelles
+## 11. Security and personal data
 
-- **Droits** : une matrice dit qui peut faire quoi, route par route, et les tests la rejouent. Voir [0019](adr/0019-matrice-des-droits.md).
-- **Limites** : nombre d'appels par membre, poids des photos, 30 ajouts par membre et par jour.
-- **Secrets** : dans Secret Manager en production, dans les secrets .NET sur le poste.
-- **Ce qu'on garde** : pseudo, description, photo, collection et notes. Pas d'adresse email en base, pas de lieu, pas de date de naissance.
-- **Supprimer son compte** efface la collection, les photos, les abonnements et les sessions. Les fiches ajoutées au catalogue restent, sans nom.
-- **Photos de bières** : elles passent par nos sessions avec Claude, donc chez Anthropic, pour préparer les fiches. À dire dans la page Confidentialité.
-- **Mesure d'usage** : des requêtes sur notre base, sans traceur. Donc pas de bandeau de cookies à prévoir pour ça.
-- **À écrire** : Confidentialité et Mentions légales. Je peux les rédiger, mais ce ne sera pas un avis juridique.
+- **Permissions**: a matrix says who can do what, route by route, and the tests replay it. See [0019](adr/0019-access-matrix.md).
+- **Limits**: number of calls per member, photo weight, 30 additions per member per day.
+- **Secrets**: in Secret Manager in production, in the .NET user secrets on the workstation.
+- **What we keep**: username, description, photo, collection and ratings. No email address in the database, no location, no date of birth.
+- **Deleting your account** erases the collection, the photos, the follows and the sessions. The entries added to the catalog stay, without a name.
+- **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries. To be stated on the Privacy page.
+- **Usage measurement**: queries on our own database, without a tracker. So no cookie banner to plan for that.
+- **To be written**: Privacy and Legal notice. Claude can draft them, but it will not be legal advice.
 
 ---
 
-## 12. Les tests
+## 12. The tests
 
-| Niveau | Ce qu'on vérifie |
+| Level | What we check |
 |---|---|
-| Domaine | Niveaux, formats, codes, règles de fusion |
-| API sur un vrai Postgres | Chaque route, les droits, les scans répétés, la fusion, la suppression annulée |
-| Composants | Chaque brique, en clair et en sombre, accessibilité comprise |
-| Navigateur | Six parcours : arrivée, nouvelle bière, bière inconnue, note et suppression, suivre un ami, admin |
-| Vrai téléphone | Obligatoire à la fin de chaque étape |
+| Domain | Levels, formats, codes, merge rules |
+| API on a real Postgres | Every route, permissions, repeated scans, merging, undone deletion |
+| Components | Every building block, in light and dark, accessibility included |
+| Browser | Six journeys: arrival, new beer, unknown beer, rating and deletion, following a friend, admin |
+| Real phone | Mandatory at the end of every stage |
 
-L'envoi d'emails est remplacé par une doublure dans les tests automatiques, qui ne dépendent donc pas du réseau.
+Email sending is replaced by a test double in the automated tests, which therefore do not depend on the network.
 
 ---
 
-## 13. Les outils à créer
+## 13. The tools to create
 
-| Outil | Rôle | Quand |
+| Tool | Role | When |
 |---|---|---|
-| Préparation du catalogue | Lire nos photos de codes-barres et d'étiquettes, écrire les fiches, signaler les doutes | Étape 1 |
-| Salves de photos | Télécharger la file d'attente, détourer, corriger, montrer une planche, publier en deux tailles | Étape 1, puis 4 pour la file |
-| Import par ajout | Ajouter des bières sans toucher à ce qui existe | Étape 4 |
-| Sauvegarde et restauration | Une commande pour chacune | Étape 3 |
-| Page d'admin | Vérifier, corriger, fusionner, traiter un signalement | Étapes 5 et 6 |
+| Catalog preparation | Read our photos of barcodes and labels, write the entries, flag doubts | Stage 1 |
+| Photo batches | Download the queue, cut out, correct, show a contact sheet, publish in two sizes | Stage 1, then 4 for the queue |
+| Additive import | Add beers without touching what exists | Stage 4 |
+| Backup and restore | One command for each | Stage 3 |
+| Admin page | Check, correct, merge, handle a report | Stages 5 and 6 |
 
 ---
 
-## 14. Les coûts
+## 14. The costs
 
-Estimation pour 100 membres actifs. Les prix ont été relevés le 23/12/2026.
+Estimate for 100 active members. Prices were recorded on 2026-12-23.
 
-| Poste | Par mois |
+| Item | Per month |
 |---|---|
-| Cloud Run, Neon, Firebase Hosting | 0 €, sous les quotas gratuits |
-| Photos : stockage et lecture | moins de 0,50 $ |
-| Emails de connexion | 0 €, sous le quota gratuit de Resend |
-| Nom de domaine | un paiement par an, prix à vérifier chez OVH |
+| Cloud Run, Neon, Firebase Hosting | €0, below the free quotas |
+| Photos: storage and reads | less than $0.50 |
+| Sign-in emails | €0, below Resend's free quota |
+| Domain name | one payment per year, price to be checked with OVH |
 
 ---
 
-## 15. Les langues
+## 15. Languages
 
-> Validé le 24/12/2026, voir [0009](adr/0009-plusieurs-langues-des-le-depart.md).
+> Approved on 2026-12-24, see [0009](adr/0009-several-languages-from-the-start.md).
 
-**La base et l'API rangent des codes. Seul le front parle une langue.**
+**The database and the API store codes. Only the front end speaks a language.**
 
-| Donnée | Rangée comme | Affichée par |
+| Data | Stored as | Displayed by |
 |---|---|---|
-| Nom et marque d'une bière | texte, jamais traduit | tel quel |
-| Style, couleur, format | code d'une liste fermée | le fichier de la langue |
-| Pays d'origine | code à deux lettres | `Intl.DisplayNames` |
-| Degré, contenance, dates | nombre, date UTC | `Intl` |
-| Erreur de l'API | code stable | le fichier de la langue |
-| Pseudo et description | texte du membre | tel quel |
+| Name and brand of a beer | text, never translated | as is |
+| Style, color, format | code from a closed list | the language file |
+| Country of origin | two-letter code | `Intl.DisplayNames` |
+| Alcohol content, volume, dates | number, UTC date | `Intl` |
+| API error | stable code | the language file |
+| Username and description | the member's text | as is |
 
-Deux textes sortent du serveur, dans la langue du membre : l'email du code et l'aperçu d'un lien de profil.
+Two texts leave the server, in the member's language: the email with the code and the preview of a profile link.
 
 ---
 
-## 16. Le poste, Claude et les variables
+## 16. The workstation, Claude and the variables
 
-> Validé le 24/12/2026, voir [0013](adr/0013-environnement-local-aspire.md) et [0014](adr/0014-projet-claude-code.md).
+> Approved on 2026-12-24, see [0013](adr/0013-local-environment-with-aspire.md) and [0014](adr/0014-claude-code-project.md).
 
-**Sur le poste et en ligne, rien n'est à remplir** : `pnpm dev` démarre avec des valeurs sans risque. Seul l'essai de la connexion Google demande un vrai identifiant, rangé dans les secrets .NET, hors du dépôt.
+**On the workstation and online, nothing has to be filled in**: `pnpm dev` starts with harmless values. Only trying Google sign-in requires a real identifier, kept in the .NET user secrets, outside the repository.
 
-| Variable | Sert à | Secret | En production |
+| Variable | Used for | Secret | In production |
 |---|---|---|---|
-| `ConnectionStrings__Decaps` | la base | oui | Secret Manager |
-| `Auth__Google__ClientId` | la connexion Google | non | Terraform |
-| `Auth__Google__ClientSecret` | la connexion Google | oui | Secret Manager |
-| `Auth__EmailHashKey` | l'empreinte des emails | oui | Secret Manager |
-| `Auth__AdminMemberIds` | la liste des admins | non | Terraform |
-| `Beta__InvitationCode` | le lien d'invitation | oui | Secret Manager |
-| `Email__ResendApiKey` | l'envoi des codes | oui | Secret Manager |
-| `Email__From` | l'expéditeur | non | Terraform |
-| `Photos__Bucket` | l'espace des photos | non | Terraform |
-| `App__PublicUrl` | l'adresse de l'appli | non | Terraform |
-| `Sentry__Dsn`, `VITE_SENTRY_DSN` | le suivi des erreurs | non | Terraform |
+| `ConnectionStrings__Decaps` | the database | yes | Secret Manager |
+| `Auth__Google__ClientId` | Google sign-in | no | Terraform |
+| `Auth__Google__ClientSecret` | Google sign-in | yes | Secret Manager |
+| `Auth__EmailHashKey` | the email hash | yes | Secret Manager |
+| `Auth__AdminMemberIds` | the list of admins | no | Terraform |
+| `Beta__InvitationCode` | the invitation link | yes | Secret Manager |
+| `Email__ResendApiKey` | sending the codes | yes | Secret Manager |
+| `Email__From` | the sender | no | Terraform |
+| `Photos__Bucket` | the photo storage | no | Terraform |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | the collector of traces and logs, optional, set by Aspire on the workstation | no | absent |
+| `App__PublicUrl` | the address of the app | no | Terraform |
+| `Sentry__Dsn`, `VITE_SENTRY_DSN` | error tracking | no | Terraform |
 
-**Règles**
+**Rules**
 
-- L'API vérifie ses variables au démarrage et refuse de partir si l'une manque.
-- Un secret ne passe jamais par le dépôt, une conversation avec Claude ou un environnement en ligne. Adrien le dépose lui-même.
-- Ajouter une variable, c'est ajouter sa ligne ici dans le même commit.
+- The API checks its variables at startup and refuses to start if one is missing.
+- A secret never goes through the repository, a conversation with Claude or an online environment. Adrien sets it himself.
+- Adding a variable means adding its line here in the same commit.
 
 ---
 
 ## Sources
 
-- Neon : [limites de l'offre gratuite](https://neon.com/faqs/free-plan-limits-and-quotas), [retour en arrière](https://neon.com/docs/introduction/history-window).
-- Google Cloud : [Cloud Run](https://cloud.google.com/run/pricing), [Cloud Storage](https://cloud.google.com/storage/pricing).
-- Firebase : [prix](https://firebase.google.com/pricing), [Hosting avec Cloud Run](https://firebase.google.com/docs/hosting/cloud-run).
-- Resend : [limites d'envoi](https://resend.com/docs/knowledge-base/resend-sending-limits).
-- .NET : [politique de support](https://dotnet.microsoft.com/platform/support/policy).
-- Navigateurs : [lecture des codes-barres](https://caniuse.com/mdn-api_barcodedetector), [écriture du WebP](https://caniuse.com/mdn-api_htmlcanvaselement_toblob_type_parameter_webp), [mémoire séparée des PWA sur iPhone](https://bugs.webkit.org/show_bug.cgi?id=181849), [lien par email dans une PWA](https://intercom.help/progressier/en/articles/10433517-can-you-use-magic-links-in-a-pwa).
-- Cloudflare R2 : [prix](https://developers.cloudflare.com/r2/pricing).
+- Neon: [free plan limits](https://neon.com/faqs/free-plan-limits-and-quotas), [history window](https://neon.com/docs/introduction/history-window).
+- Google Cloud: [Cloud Run](https://cloud.google.com/run/pricing), [Cloud Storage](https://cloud.google.com/storage/pricing).
+- Firebase: [pricing](https://firebase.google.com/pricing), [Hosting with Cloud Run](https://firebase.google.com/docs/hosting/cloud-run).
+- Resend: [sending limits](https://resend.com/docs/knowledge-base/resend-sending-limits).
+- .NET: [support policy](https://dotnet.microsoft.com/platform/support/policy).
+- Browsers: [barcode detection](https://caniuse.com/mdn-api_barcodedetector), [WebP encoding](https://caniuse.com/mdn-api_htmlcanvaselement_toblob_type_parameter_webp), [separate storage of PWAs on iPhone](https://bugs.webkit.org/show_bug.cgi?id=181849), [magic links in a PWA](https://intercom.help/progressier/en/articles/10433517-can-you-use-magic-links-in-a-pwa).
+- Cloudflare R2: [pricing](https://developers.cloudflare.com/r2/pricing).

@@ -1,6 +1,7 @@
 using System.Reflection;
 using Decaps.Api;
 using Decaps.Api.Beers;
+using Decaps.Api.Errors;
 using Decaps.Application.Beers;
 using Decaps.Infrastructure;
 
@@ -8,9 +9,10 @@ const string ContractGenerator = "GetDocument.Insider";
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddProblemDetails();
+builder.Services.AddApiProblems();
 builder.Services.AddOpenApi();
 builder.Services.ConfigureHttpJsonOptions(json => ApiJson.Configure(json.SerializerOptions));
+builder.Services.AddTelemetry(builder.Configuration);
 builder.Services.AddHealthChecks();
 builder.Services.AddInfrastructure();
 builder.Services.AddScoped<FindBeerByCode>();

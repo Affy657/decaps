@@ -1,19 +1,20 @@
 import type { ScannedBeer } from '@/shared/api/client'
 import { Card } from '@/shared/components/Card/Card'
 import { Silhouette } from '@/shared/components/Silhouette/Silhouette'
-import { fr } from '@/shared/i18n/fr'
+import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './BeerCard.module.css'
 
 type BeerCardProps = {
-  beer: ScannedBeer
+  readonly beer: ScannedBeer
 }
 
 export function BeerCard({ beer }: BeerCardProps) {
+  const texts = useTexts()
   const facts = [
-    fr.beer.colors[beer.color],
-    beer.style,
-    beer.alcoholByVolume === null ? null : fr.beer.alcohol(beer.alcoholByVolume),
-    beer.volumeCentiliters === null ? null : fr.beer.volume(beer.volumeCentiliters),
+    texts.beer.colors[beer.color],
+    beer.style === null ? null : texts.beer.styles[beer.style],
+    beer.alcoholByVolume === null ? null : texts.beer.alcohol(beer.alcoholByVolume),
+    beer.volumeCentiliters === null ? null : texts.beer.volume(beer.volumeCentiliters),
   ].filter((fact) => fact !== null)
 
   return (

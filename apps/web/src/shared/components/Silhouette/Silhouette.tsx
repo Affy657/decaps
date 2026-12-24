@@ -5,12 +5,12 @@ import styles from './Silhouette.module.css'
 const SPRITE_URL = '/silhouettes.svg'
 
 type SilhouetteProps = {
-  container: Container
-  color: BeerColor
-  labelColor: string
-  capColor: string
-  size?: 'sm' | 'md' | 'lg'
-  ariaLabel?: string
+  readonly container: Container
+  readonly color: BeerColor
+  readonly labelColor: string
+  readonly capColor: string
+  readonly size?: 'sm' | 'md' | 'lg'
+  readonly ariaLabel?: string
 }
 
 export function Silhouette({

@@ -1,16 +1,24 @@
 import { render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
+import type { Language } from '@/shared/i18n/languages'
+import { withTexts } from '@/shared/test/withTexts'
 import { routes } from './routes'
 
-function renderAt(path: string) {
-  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />)
+function renderAt(path: string, language?: Language) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  render(withTexts(<RouterProvider router={router} />, language))
 }
 
 describe('routes', () => {
   it('sends an unknown address to the not found page', async () => {
-    renderAt('/nulle-part')
+    renderAt('/nowhere')
     expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
+  })
+
+  it('keeps the same address in English', async () => {
+    renderAt('/nowhere', 'en')
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
   })
 
   it('replaces a crashed page with a way to reload', async () => {
@@ -28,7 +36,7 @@ describe('routes', () => {
         ],
       },
     ]
-    render(<RouterProvider router={createMemoryRouter(crashing)} />)
+    render(withTexts(<RouterProvider router={createMemoryRouter(crashing)} />))
     expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
     expect(screen.getByRole('button', { name: 'Recharger' })).toBeInTheDocument()
   })

@@ -2,10 +2,11 @@ const API_FORMATTING = ['api formatting', 'pnpm run format:api:check']
 const SECRETS = ['secrets', 'pnpm run check:secrets']
 
 const RULES = [
-  ['script tests', 'node --test "scripts/*.test.mjs"'],
+  ['script tests', 'pnpm run test:scripts'],
   ['architecture', 'pnpm run check:architecture'],
   ['formatting', 'pnpm run format:check'],
   ['lint', 'pnpm run lint'],
+  ['sonar rules', 'pnpm run check:sonar'],
   ['types', 'pnpm run typecheck'],
   ['dead code', 'pnpm run check:dead-code'],
   ['duplication', 'pnpm run check:duplication'],
@@ -27,7 +28,7 @@ export const GROUPS = {
       API_FORMATTING,
       ['api build and contract', 'dotnet build apps/api/Decaps.slnx -c Release'],
       ['api contract types', 'pnpm run openapi:types:check'],
-      ['api tests', 'pnpm run test:api'],
+      ['api tests', 'pnpm run test:api:coverage'],
     ],
   },
   browser: {

@@ -23,10 +23,13 @@ const TOKEN_ONLY_PROPERTIES =
   /^(?:padding|margin|gap|row-gap|column-gap|font-size|font-weight|line-height|letter-spacing|font-family|border-radius|z-index|opacity|transition|animation)(?:-[a-z-]+)?$/
 const LITERAL_MEASURE = /(?<![\w.-])(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|ms|s)?\b/g
 const ALLOWED_MEASURE = /^(?:0|0px|1px|2px|1|infinite)$/
-const JSX_LITERAL_TEXT = />\s*([\p{L}][^<>{}=()]*)</gu
+const JSX_LITERAL_TEXT = />\s*(\p{L}[^<>{}=()]*)</gu
 const JSX_LITERAL_LABEL =
   /\b(?:aria-label|ariaLabel|closeLabel|label|title|placeholder|alt|hint|description|error)="[^"]*\p{L}/gu
 const IMPORT_TARGET = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)'([^']+)'/g
+
+const LANGUAGE_FILE = /^src\/shared\/i18n\/[a-z]{2}$/
+const LANGUAGE_READERS = /^src\/shared\/(?:i18n|test)\//
 
 const lineAt = (source, index) => source.slice(0, index).split('\n').length
 
@@ -53,15 +56,23 @@ function isForbiddenImport(from, to) {
   return from.feature !== to.feature && !FEATURE_EDGES[from.feature]?.includes(to.feature)
 }
 
+function importProblem(path, from, target) {
+  const resolved = resolveTarget(path, target)
+  if (resolved === null) return null
+  if (LANGUAGE_FILE.test(resolved) && !LANGUAGE_READERS.test(path)) {
+    return `use useTexts() instead of ${target}`
+  }
+  const to = layerOf(resolved)
+  if (to === null || !isForbiddenImport(from, to)) return null
+  return `${from.feature ?? from.layer} must not import ${target}`
+}
+
 export function findImportViolations(path, source) {
   const from = layerOf(path)
   if (from === null) return []
-  return [...source.matchAll(IMPORT_TARGET)].flatMap(([, target]) => {
-    const resolved = resolveTarget(path, target)
-    const to = resolved === null ? null : layerOf(resolved)
-    if (to === null || !isForbiddenImport(from, to)) return []
-    return [`${from.feature ?? from.layer} must not import ${target}`]
-  })
+  return [...source.matchAll(IMPORT_TARGET)]
+    .map(([, target]) => importProblem(path, from, target))
+    .filter((problem) => problem !== null)
 }
 
 function hasLiteralMeasure(property, value) {
@@ -73,7 +84,7 @@ function hasLiteralMeasure(property, value) {
 function findDeclarationProblems(text) {
   const [, property, rawValue] = text.trim().match(/^([a-z-]+):(.+)$/) ?? []
   if (property === undefined) return []
-  const value = rawValue.replace(/;$/, '').replace(/var\(--[\w-]+\)/g, '')
+  const value = rawValue.replace(/;$/, '').replaceAll(/var\(--[\w-]+\)/g, '')
   return [
     rawValue.includes('var(--p-') && 'primitive token',
     LITERAL_COLOR.test(value) && 'literal color',

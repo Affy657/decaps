@@ -1,49 +1,49 @@
-# 0016 Une CI complète, et un déploiement par bouton
+# 0016 A full CI, and deployment by button
 
-- Statut : Acceptée
-- Date : 2026-12-24
+- Status: Accepted
+- Date: 2026-12-24
 
-## Contexte
+## Context
 
-Une seule vérification existe aujourd'hui, en un seul bloc de 4 à 5 minutes. Movie Picker montre où elle mène : une douzaine de workflows, dont un déploiement de plus de 1 000 lignes. On reprend ses leçons, pas son volume.
+A single verification exists today, in one block of 4 to 5 minutes. Movie Picker shows where that leads: a dozen workflows, including a deployment of more than 1,000 lines. We reuse its lessons, not its volume.
 
-## Décision
+## Decision
 
-**À chaque push et chaque pull request**, en parallèle :
+**On every push and every pull request**, in parallel:
 
-| Groupe | Vérifie |
+| Group | Checks |
 |---|---|
-| Règles | architecture, formatage, lint, types, code mort, duplication |
-| Tests web | composants et logique, avec un plancher de couverture |
-| Tests API | domaine, cas d'usage, routes sur un vrai Postgres, matrice des droits |
-| Contrat | types à jour, et rien de retiré par rapport à la version en ligne |
-| Navigateur | Chromium et WebKit, accessibilité, captures de `/design`, poids de l'appli |
-| Sécurité | secrets oubliés, paquets vulnérables, image Docker, workflows |
-| Infrastructure | formatage, validité et réglages dangereux de Terraform |
+| Rules | architecture, formatting, lint, types, dead code, duplication |
+| Web tests | components and logic, with a coverage floor |
+| API tests | domain, use cases, routes on a real Postgres, access matrix, with a coverage floor for each project |
+| Contract | types up to date, and nothing removed compared with the online version |
+| Browser | Chromium and WebKit, accessibility, `/design` screenshots, app weight |
+| Security | forgotten secrets, vulnerable packages, Docker image, workflows |
+| Infrastructure | formatting, validity and dangerous settings of Terraform |
 
-**Régulièrement**
+**Regularly**
 
-| Quand | Quoi |
+| When | What |
 |---|---|
-| Chaque nuit | Sauvegarde de la base, puis restauration d'essai |
-| Chaque semaine | Tests de mutation, analyse de ce qui est en ligne, écart entre Terraform et la réalité |
-| Chaque mois | Mises à jour groupées de Dependabot, jamais une version de moins de 7 jours |
+| Every night | Database backup, then a trial restore |
+| Every week | Mutation tests, scan of what is online, drift between Terraform and reality |
+| Every month | Grouped Dependabot updates, never a version less than 7 days old |
 
-**Par bouton** : déployer une version, revenir à une version, appliquer Terraform.
+**By button**: deploy a version, go back to a version, apply Terraform.
 
-- **Les mêmes commandes** sur le poste et en CI.
-- **Avant un push, seulement les contrôles rapides**, en moins d'une minute. La CI joue tout, et un déploiement exige qu'elle soit verte.
-- **Objectif : moins de 10 minutes** par push.
-- **Chaque action est épinglée** sur une empreinte exacte, et GitHub se connecte à Google Cloud sans clé.
+- **The same commands** on the workstation and in CI.
+- **Before a push, only the quick checks**, in less than a minute. The CI runs everything, and a deployment requires it to be green.
+- **Target: less than 10 minutes** per push.
+- **Every action is pinned** to an exact hash, and GitHub connects to Google Cloud without a key.
 
-## Alternatives écartées
+## Alternatives ruled out
 
-- **Garder toute la vérification dans le hook** : elle prend déjà 4 à 5 minutes en CI et va grossir, et on finirait par vouloir le contourner.
-- **Déployer à chaque push** : tu veux choisir le moment.
-- **Copier tout Movie Picker** : signature des images, inventaire des paquets, OpenSSF Scorecard, scan ZAP, recette permanente. Utile sur un gros projet public, trop lourd ici. Chaque pièce peut s'ajouter plus tard.
+- **Keeping the whole verification in the hook**: it already takes 4 to 5 minutes in CI and will grow, and we would end up wanting to bypass it.
+- **Deploying on every push**: you want to choose the moment.
+- **Copying all of Movie Picker**: image signing, package inventory, OpenSSF Scorecard, ZAP scan, permanent staging. Useful on a large public project, too heavy here. Each piece can be added later.
 
-## Conséquences
+## Consequences
 
-- La règle actuelle « `verify:local` passe avant tout push » change : elle devient « la CI est la porte ».
-- Le dépôt deviendra public. D'ici là : 2 000 minutes gratuites par mois, et pas de CodeQL. SonarQube Cloud est gratuit dans les deux cas à cette taille.
-- Les contrôles arrivent à l'étape 1, le déploiement à l'étape 3.
+- The current rule "`verify:local` passes before every push" changes: it becomes "the CI is the gate".
+- The repository will become public. Until then: 2,000 free minutes per month, and no CodeQL. SonarQube Cloud is free in both cases at this size.
+- The checks arrive in stage 1, the deployment in stage 3.

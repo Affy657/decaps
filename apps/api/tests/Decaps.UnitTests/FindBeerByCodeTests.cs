@@ -6,13 +6,13 @@ namespace Decaps.UnitTests;
 
 public sealed class FindBeerByCodeTests
 {
-    private static readonly Beer Leffe = new()
+    private static readonly Beer Blonde = new()
     {
-        Id = "leffe-blonde",
-        Name = "Leffe Blonde",
-        Brand = "Leffe",
+        Id = "la-factice-blonde",
+        Name = "La Factice Blonde",
+        Brand = "La Factice",
         Variant = "Blonde",
-        Style = "Abbaye",
+        Style = BeerStyle.Abbey,
         Color = BeerColor.Blonde,
         AlcoholByVolume = 6.6m,
         DefaultContainer = BeerContainer.Bottle33,
@@ -24,17 +24,17 @@ public sealed class FindBeerByCodeTests
     public async Task Returns_the_beer_matching_the_code()
     {
         var gtin = KnownGtin();
-        var useCase = new FindBeerByCode(new InMemoryBeerCatalog(gtin, Leffe));
+        var useCase = new FindBeerByCode(new InMemoryBeerCatalog(gtin, Blonde));
 
         var beer = await useCase.ExecuteAsync(gtin, TestContext.Current.CancellationToken);
 
-        beer!.Beer.Should().Be(Leffe);
+        beer!.Beer.Should().Be(Blonde);
     }
 
     [Fact]
     public async Task Returns_nothing_for_an_unknown_code()
     {
-        var useCase = new FindBeerByCode(new InMemoryBeerCatalog(default, Leffe));
+        var useCase = new FindBeerByCode(new InMemoryBeerCatalog(default, Blonde));
 
         var beer = await useCase.ExecuteAsync(KnownGtin(), TestContext.Current.CancellationToken);
 
@@ -43,7 +43,7 @@ public sealed class FindBeerByCodeTests
 
     private static Gtin KnownGtin()
     {
-        Gtin.TryCreate("05410228142218", out var gtin);
+        Gtin.TryCreate("02000000000015", out var gtin);
         return gtin;
     }
 

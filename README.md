@@ -1,61 +1,60 @@
 # Décaps'
 
-Une PWA entre amis : tu scannes le code-barres d'une bière, elle rejoint ta collection, tu la notes, et tu te compares aux gens que tu suis.
+A PWA between friends: you scan the barcode of a beer, it joins your collection, you rate it, and you compare yourself with the people you follow.
 
-## Prérequis
+## Requirements
 
-Node 24 ou plus, pnpm 10, le SDK .NET 10, Docker.
+Node 24 or later, pnpm 10, the .NET 10 SDK, Docker.
 
-## Démarrer
+## Getting started
 
-```bash
-pnpm install
-```
+Docker must be running. From a fresh clone, one command does the rest:
 
 ```bash
-docker compose up -d
+pnpm dev
 ```
 
-```bash
-dotnet run --project apps/api/src/Decaps.Seed
-```
+It installs the web packages, starts Postgres, loads the invented beers of the `catalogue` folder, then starts the API and the app. No variable, no secret and no account is needed. The first run also downloads [Aspire](https://aspire.dev), about 180 MB. Ctrl+C stops everything, and the data stays.
 
-```bash
-pnpm run dev:api
-```
+- App: <http://localhost:5183>.
+- Components: <http://localhost:5183/design>.
+- API: <http://localhost:5080>, contract at `/openapi/v1.json`.
+- Dashboard: <http://localhost:15183>, with the logs and every request down to its SQL. Open it with the link displayed at startup, which carries its access token.
 
-```bash
-pnpm run dev:web
-```
+**Several copies at once**: `pnpm dev --isolated` in another folder takes free ports and its own database. The dashboard displays the addresses.
 
-- Appli : <http://localhost:5183>.
-- Composants : <http://localhost:5183/design>.
-- API : <http://localhost:5080>, contrat sur `/openapi/v1.json`.
+**From another terminal**: `pnpm aspire logs api`, `pnpm aspire otel traces api` and `pnpm aspire stop`.
 
-La commande `Decaps.Seed` charge les bières inventées du dossier `catalogue`. Elle se relance sans risque : elle met le catalogue à jour et ne supprime aucune bière. Un autre dossier se donne en argument.
+**Another catalog**: while the app runs, `dotnet run --project apps/api/src/Decaps.Seed -- <folder>` loads it. The next start loads the invented beers again: the other beers stay, without their barcodes.
 
-## Tester sur un téléphone
+**The app does not come up**: the dashboard says what waits. If `postgres` stays unhealthy, another program holds port 5433, often the container of the former `compose.yaml`: `docker rm -f decaps-postgres-1`.
 
-La caméra demande HTTPS dès qu'on sort de `localhost`.
+**Starting from an empty database**: stop the app, then delete its Docker volume, `decaps.apphost-…-postgres-data`.
+
+The Aspire command line sends usage statistics to Microsoft, unless the variable `ASPIRE_CLI_TELEMETRY_OPTOUT` is `true`.
+
+## Testing on a phone
+
+The camera requires HTTPS outside `localhost`. While `pnpm dev` runs, in another terminal:
 
 ```bash
 pnpm run dev:phone
 ```
 
-Ouvre l'adresse `Network` affichée, sur le même Wi-Fi, et accepte le certificat local.
+Open the `Network` address displayed, on the same Wi-Fi, and accept the local certificate.
 
-## Vérifier
+## Verifying
 
-Les contrôles rapides, joués aussi avant chaque push :
+The quick checks, also run before every push:
 
 ```bash
 pnpm run verify:quick
 ```
 
-Tout, comme la CI :
+Everything, like the CI:
 
 ```bash
 pnpm run verify:local
 ```
 
-Les règles du dépôt sont dans [AGENTS.md](AGENTS.md), et le produit dans [docs/PLAN.md](docs/PLAN.md).
+The repository rules are in [AGENTS.md](AGENTS.md), and the product in [docs/PLAN.md](docs/PLAN.md).

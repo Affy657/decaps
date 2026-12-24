@@ -1,11 +1,15 @@
 import { Link } from 'react-router'
 import { StateMessage } from '@/shared/components/StateMessage/StateMessage'
-import { fr } from '@/shared/i18n/fr'
+import { useTexts } from '@/shared/i18n/useTexts'
 
 export function NotFoundPage() {
+  const texts = useTexts()
   return (
     <main>
-      <StateMessage title={fr.notFound.title} action={<Link to="/">{fr.notFound.action}</Link>} />
+      <StateMessage
+        title={texts.notFound.title}
+        action={<Link to="/">{texts.notFound.action}</Link>}
+      />
     </main>
   )
 }

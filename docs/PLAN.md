@@ -1,390 +1,388 @@
-# Décaps' : plan du produit
+# Décaps': product plan
 
-> Mis à jour le 23/12/2026, après la validation de la DA et de la maquette complète.
-> Nom retenu pour l'instant : **Décaps'**. Le domaine `decaps.app` était libre le 02/11/2026, à revérifier avant de le réserver chez OVH.
+> Updated on 2026-12-23, after the art direction and the full mockup were approved.
+> Name kept for now: **Décaps'**. The `decaps.app` domain was free on 2026-11-02, to be checked again before registering it with OVH.
 
-| Document | Contenu |
+| Document | Content |
 |---|---|
-| Ce plan | Le produit, ses règles et l'historique de l'étude |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Les technos, les données, l'API, l'hébergement, les coûts |
-| [PLAN-DEV.md](PLAN-DEV.md) | Les étapes de développement |
-| [DA.md](DA.md) | La direction artistique et la maquette |
-| [VOCABULAIRE.md](VOCABULAIRE.md) | Les mots de l'interface |
-| [BACKLOG.md](BACKLOG.md) | Les idées pour après |
+| This plan | The product, its rules and the history of the study |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | The technologies, the data, the API, the hosting, the costs |
+| [DEVELOPMENT-PLAN.md](DEVELOPMENT-PLAN.md) | The development stages |
+| [ART-DIRECTION.md](ART-DIRECTION.md) | The art direction and the mockup |
+| [VOCABULARY.md](VOCABULARY.md) | The words of the interface |
+| [BACKLOG.md](BACKLOG.md) | The ideas for later |
 
 ---
 
-## 1. Le concept
+## 1. The concept
 
-Une **PWA fun, entre amis**.
-Tu scannes le code-barres d'une bière industrielle, elle rejoint ta collection, tu peux la noter, et tu te compares aux amis que tu suis.
+A **fun PWA, between friends**.
+You scan the barcode of an industrial beer, it joins your collection, you can rate it, and you compare yourself with the friends you follow.
 
 ---
 
-## 2. Décisions prises
+## 2. Decisions made
 
-| Sujet | Décision |
+| Topic | Decision |
 |---|---|
-| Nom | **Décaps'** (pour l'instant). |
-| Public | Toi et tes amis, pas de stores au début. Réservé aux 18 ans et plus. |
-| Bières | Bières industrielles. |
-| Ajout | **Code-barres obligatoire**, lu par la caméra ou tapé à la main. Une **photo de la bière** est demandée seulement quand le code est inconnu. Pas de verres au bar. |
-| Catalogue | **À nous, fait par nous** (23/12/2026). Les données d'Open Food Facts servent aux tests, jamais en production. |
-| Nouvelle bière | Ajoutée **automatiquement** au catalogue, vérifiée après par l'admin. |
-| Visuels | **De vraies photos** (23/12/2026), dans un cadre cranté. Les silhouettes dessinées sont abandonnées. |
-| Photos de bières | **Gérées par nous** (23/12/2026) : choisies, détourées et optimisées par l'admin, en salves dans une session avec Claude. Aucun traitement automatique derrière l'appli. Une photo par bière pour commencer. Un membre ne met pas sa propre photo sur une fiche. |
-| Qualité du catalogue | **Peu de fiches, mais propres** (23/12/2026). On part des bières les plus courantes, et les membres de la bêta ajoutent le reste avec de bonnes photos. |
-| Back-office | Une file reçoit chaque nouvelle fiche. L'admin passe dessus avant qu'elle soit considérée comme propre. |
-| Erreurs du catalogue | Un membre propose un changement, l'admin décide. Voir [les règles](#bières-inconnues-abus-et-corrections). |
-| Une bière, une carte | Marque et variante. Les formats scannés sont rangés dans la même carte. |
-| Formats | 19 formats, en canettes, bouteilles et grands formats. **Les packs ne comptent pas.** |
-| Niveau | Il monte avec l'**XP** (23/12/2026), voir [le barème](#lxp-et-les-niveaux). |
-| Collection | Pas de cases vides : on montre ce qu'on a scanné. |
-| Suppression | Une bière entière ou un seul format, tout de suite, avec « Annuler » pendant 6 secondes. |
-| Amis | **On suit librement**, sans demande à accepter. On trouve quelqu'un par son pseudo ou son lien de profil. Suivre n'est **jamais réciproque d'office** (23/12/2026) : quelqu'un de très suivi n'a pas à suivre tout le monde. |
-| Qui me suit | Un compteur et une liste, avec un bouton Suivre. Rien dans Actualité, pour ne pas la noyer. |
-| Profil d'un membre | **Ses statistiques et ses favoris**, pas sa collection complète. Pas de lieu. |
-| Classement | Toi et tes amis, par nombre de bières différentes. |
-| Photo de profil | Une photo, ou une pastille de couleur avec l'initiale. |
-| Notes | De 0,5 à 5 étoiles, et un cœur, sur les bières de sa collection. |
-| Signalement | Un membre peut signaler un profil. Son nom n'est jamais montré. |
-| Coût | **Le moins cher possible**. |
-| Périmètre | **Simple et efficace**. Pas de rareté, pas de badges. La suite dépendra de l'usage. |
-| Plateforme | PWA (web installable). |
-| Technique | React, API .NET 10 sur Cloud Run, Postgres sur Neon, Firebase Hosting. **Aucune IA dans l'appli** (24/12/2026) : tout se prépare dans nos sessions. |
-| Connexion | **Google, ou un code à 6 chiffres par email** (24/12/2026). Le code remplace le lien. |
-| Bêta | Privée, avec un lien d'invitation secret qu'on peut couper. |
-| DA | **« Mousse et capsules »**, validée le 23/12/2026 avec ses 96 écrans. |
+| Name | **Décaps'** (for now). |
+| Audience | You and your friends, no app stores at first. Restricted to people aged 18 and over. |
+| Beers | Industrial beers. |
+| Adding | **Barcode required**, read by the camera or typed by hand. A **photo of the beer** is requested only when the code is unknown. No glasses served in bars. |
+| Catalog | **Ours, made by us from zero** (2026-12-23). Open Food Facts data is no longer used, not even for tests (2026-12-24). |
+| New beer | Added to the catalog **automatically**, checked afterwards by the admin. |
+| Visuals | **Real photos** (2026-12-23), in a crimped frame. The drawn silhouettes are dropped. |
+| Beer photos | **Managed by us** (2026-12-23): chosen, cut out and optimized by the admin, in batches, in a session with Claude. No automatic processing behind the app. One photo per beer to begin with. A member does not put their own photo on a beer page. |
+| Catalog quality | **Few entries, but clean ones** (2026-12-23). We start from the most common beers, and the beta members add the rest with good photos. |
+| Back office | A queue receives every new entry. The admin goes through it before it counts as clean. |
+| Catalog mistakes | A member suggests a change, the admin decides. See [the rules](#unknown-beers-abuse-and-corrections). |
+| One beer, one card | Brand and variant. The scanned formats are kept on the same card. |
+| Formats | 19 formats: cans, bottles and large formats. **Packs do not count.** |
+| Level | It rises with **XP** (2026-12-23), see [the scale](#xp-and-levels). |
+| Collection | No empty slots: we show what has been scanned. |
+| Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
+| Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
+| Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
+| A member's profile | **Their statistics and favorites**, not their full collection. No location. |
+| Leaderboard | You and your friends, by number of different beers. |
+| Profile picture | A photo, or a colored badge with the initial. |
+| Ratings | From 0.5 to 5 stars, and a heart, on the beers of your own collection. |
+| Reporting | A member can report a profile. Their name is never shown. |
+| Cost | **As cheap as possible**. |
+| Scope | **Simple and effective**. No rarity, no badges. What comes next depends on usage. |
+| Platform | PWA (installable web app). |
+| Technology | React, .NET 10 API on Cloud Run, Postgres on Neon, Firebase Hosting. **No AI in the app** (2026-12-24): everything is prepared in our sessions. |
+| Sign-in | **Google, or a 6-digit code by email** (2026-12-24). The code replaces the link. |
+| Beta | Private, with a secret invitation link that can be switched off. |
+| Art direction | **"Foam and caps"**, approved on 2026-12-23 with its 96 screens. |
 
-**Idées refusées, à ne pas reproposer** : mode rayon, mur de capsules, premier de la bande, à goûter, carnet de goût, bilan du mois.
+**Rejected ideas, not to be suggested again**: shelf mode, wall of caps, first of the group, to-taste list, tasting notebook, monthly recap.
 
-### L'XP et les niveaux
+### XP and levels
 
-Validé le 23/12/2026. Les valeurs seront ajustées à l'usage.
+Approved on 2026-12-23. The values will be adjusted with usage.
 
 | Action | XP |
 |---|---|
-| Nouvelle bière dans sa collection | 10 |
-| Nouveau format d'une bière déjà dans sa collection | 5 |
-| Bière encore absente du catalogue, une fois vérifiée | 20 de plus |
-| Nouveau code-barres pour une bière connue, une fois vérifié | 5 |
-| Correction du catalogue acceptée | 5 |
+| New beer in your collection | 10 |
+| New format of a beer already in your collection | 5 |
+| Beer still missing from the catalog, once checked | 20 more |
+| New barcode for a known beer, once checked | 5 |
+| Accepted catalog correction | 5 |
 
-- **Le but est d'enregistrer des bières**, et c'est ça qui récompense. Noter, aimer, suivre, rescanner ou revenir chaque jour ne rapporte rien.
-- **Chaque niveau coûte 10 XP de plus que le précédent.** Le niveau 1 demande 10 XP, le niveau 10 en demande 550, le niveau 20 en demande 2 100.
-- **Supprimer** une bière ou un format retire son XP. Celle gagnée en aidant le catalogue reste.
-- **Le classement** compte toujours les bières différentes, pas l'XP.
+- **The goal is to record beers**, and that is what gets rewarded. Rating, liking, following, scanning again or coming back every day earns nothing.
+- **Each level costs 10 XP more than the previous one.** Level 1 takes 10 XP, level 10 takes 550, level 20 takes 2,100.
+- **Deleting** a beer or a format removes its XP. The XP earned by helping the catalog stays.
+- **The leaderboard** always counts different beers, not XP.
 
-### Bières inconnues, abus et corrections
+### Unknown beers, abuse and corrections
 
-Validé le 23/12/2026.
+Approved on 2026-12-23.
 
-**Ajouter une bière inconnue**
-1. Le code est inconnu : l'appli demande une photo de la bière entière.
-2. Le membre tape le nom, avec les bières connues proposées au fur et à mesure, puis choisit le format. Le reste est complété par nous.
-3. La bière entre dans sa collection avec 10 XP. Les 20 XP de découverte arrivent après la vérification.
+**Adding an unknown beer**
+1. The code is unknown: the app asks for a photo of the whole beer.
+2. The member types the name, with known beers suggested along the way, then picks the format. We fill in the rest.
+3. The beer enters their collection with 10 XP. The 20 discovery XP arrive after the check.
 
-**Le back-office** : chaque nouvelle fiche arrive dans une file. Elle est traitée par salves, dans une session avec Claude qui prépare la fiche et la photo. L'admin valide, corrige, fusionne ou refuse.
+**The back office**: every new entry lands in a queue. It is processed in batches, in a session with Claude, who prepares the entry and the photo. The admin approves, corrects, merges or rejects.
 
-**Avant la vérification** : pendant la bêta, les amis voient la fiche tout de suite, sans la photo du membre. À l'ouverture au public, ils la verront seulement après la vérification.
+**Before the check**: during the beta, friends see the entry right away, without the member's photo. Once the app is open to the public, they will see it only after the check.
 
-**Contre les abus**
-- Le code-barres et la photo sont obligatoires pour créer une fiche.
-- Une fiche refusée quitte la collection, avec son XP.
-- 30 ajouts par membre et par jour au plus.
-- L'admin peut bloquer les ajouts d'un membre.
+**Against abuse**
+- The barcode and the photo are required to create an entry.
+- A rejected entry leaves the collection, along with its XP.
+- At most 30 additions per member per day.
+- The admin can block a member's additions.
 
-**Corriger une fiche** : « Proposer un changement » demande ce qui est faux et la bonne valeur. Rien ne change avant l'accord de l'admin. Pas de vote ni de discussion entre membres.
+**Correcting an entry**: "Suggest a change" asks what is wrong and what the right value is. Nothing changes before the admin agrees. No votes and no discussion between members.
 
-**Garde-fous**
-- **Variété, jamais quantité** : rescanner une bière ne rapporte rien, aucun défi du type « boire X », aucune série de jours.
-- **Nom et visuels à toi** : « Pokédex » et l'univers Pokémon sont des marques protégées.
-- **Suivre librement** : quelqu'un qui trouve ton pseudo voit tes statistiques. Choix assumé pour rester simple.
+**Safeguards**
+- **Variety, never quantity**: scanning a beer again earns nothing, no "drink X" challenge, no daily streak.
+- **A name and visuals of our own**: "Pokédex" and the Pokémon universe are protected trademarks.
+- **Free following**: someone who finds your username sees your statistics. A deliberate choice, to keep things simple.
 
 ---
 
-## 3. Ce qui existe déjà
+## 3. What already exists
 
-**Applis**
+**Apps**
 
-| Appli | Ce qu'elle fait |
+| App | What it does |
 |---|---|
-| Untappd | Le géant : réseau social de la bière, badges. |
-| BeerPassport, BeerCounter | Collections et badges. |
-| Sipstr | Scan du code-barres, XP sur 100 niveaux, quêtes quotidiennes. |
-| Hopgrail (sept. 2026, US) | Reconnaît une bière à partir d'une photo de l'étiquette. |
-| BeerSpin, BeerRate | Lecture d'étiquette par IA (option payante ou IA sur l'appareil). |
+| Untappd | The giant: a social network for beer, with badges. |
+| BeerPassport, BeerCounter | Collections and badges. |
+| Sipstr | Barcode scanning, XP over 100 levels, daily quests. |
+| Hopgrail (Sept. 2026, US) | Recognizes a beer from a photo of its label. |
+| BeerSpin, BeerRate | Label reading with AI (paid option, or AI on the device). |
 
-Aucune trouvée qui assume vraiment l'angle collection façon Pokédex (constat de recherche, pas une certitude).
+We found none that fully embraces the Pokédex-like collection angle (a research finding, not a certainty).
 
-**Sources de données**
+**Data sources**
 
-| Source | Intérêt | Limites |
+| Source | Value | Limits |
 |---|---|---|
-| Open Food Facts | Gratuit, export complet téléchargeable, avec les codes-barres. | Données inégales, licence ODbL. |
-| Untappd API | La meilleure base de bières. | 100 appels/h, inscription de nouvelles applis non confirmée. |
-| Open Brewery DB | Brasseries. | Pas de bières, surtout les US. |
+| Open Food Facts | Free, full export available for download, with barcodes. | Uneven data, ODbL license. Ruled out, see [decision 0020](adr/0020-no-open-food-facts-data.md). |
+| Untappd API | The best beer database. | 100 calls per hour, registration of new apps not confirmed. |
+| Open Brewery DB | Breweries. | No beers, mostly US. |
 
 ---
 
-## 4. Le scan
+## 4. Scanning
 
-**Un seul chemin** : la caméra cherche le code-barres en continu. Dès qu'il est lu, l'appli cherche le code dans le catalogue. C'est instantané, gratuit et exact. Le code peut aussi être tapé à la main.
+**A single path**: the camera looks for the barcode continuously. As soon as it is read, the app looks the code up in the catalog. It is instant, free and exact. The code can also be typed by hand.
 
-**Ce que l'appli répond**
+**What the app answers**
 
-| Cas | Réponse |
+| Case | Answer |
 |---|---|
-| Bière jamais scannée | Nouvelle bière, avec l'animation |
-| Bière connue, format nouveau | Nouveau format, ajouté à la même carte |
-| Bière et format déjà là | « Tu l'as déjà » |
-| Pack | Les packs ne comptent pas, scanne une bouteille ou une canette |
-| Code sans format connu | « Quel format ? » |
-| Code inconnu | Photo de la bière |
+| Beer never scanned | New beer, with the animation |
+| Known beer, new format | New format, added to the same card |
+| Beer and format already there | "You already have it" |
+| Pack | Packs do not count, scan a bottle or a can |
+| Code without a known format | "Which format?" |
+| Unknown code | Photo of the beer |
 
-**Le code-barres en PWA**
-- Formats lus : EAN-13, EAN-8, UPC, et QR **GS1 Digital Link**, qui contient le même numéro.
-- Android : lecture native, validée. iPhone : ZXing, **pas encore validé**.
+**Barcodes in a PWA**
+- Formats read: EAN-13, EAN-8, UPC, and the **GS1 Digital Link** QR code, which holds the same number.
+- Android: native reading, validated. iPhone: ZXing, **not validated yet**.
 
-**La photo d'une bière inconnue** sert à deux choses : lire l'étiquette et faire la photo du catalogue. Les deux se font dans nos sessions, pas dans l'appli.
+**The photo of an unknown beer** serves two purposes: reading the label and making the catalog photo. Both happen in our sessions, not in the app.
 
-**Points d'attention**
-- Doublons : l'appli propose les bières connues pendant que le membre tape, et la salve de vérification rattrape le reste.
-- Photo prise dans l'appli uniquement, pas d'import depuis la galerie.
-- Une photo d'écran reste possible : elle sera refusée à la vérification.
+**Points to watch**
+- Duplicates: the app suggests known beers while the member types, and the checking batch catches the rest.
+- Photos are taken in the app only, with no import from the gallery.
+- A photo of a screen is still possible: it will be rejected during the check.
 
 ---
 
-## 5. Le catalogue
+## 5. The catalog
 
-**Une bière = marque + variante** (Leffe + Ruby). Le contenant ne crée pas une nouvelle bière : c'est un format de la même bière. Une bière a souvent plusieurs codes-barres.
+**One beer = brand + variant** (Leffe + Ruby). The container does not create a new beer: it is a format of the same beer. A beer often has several barcodes.
 
-**Deux jeux de données séparés** (décidé le 23/12/2026)
+**Two separate data sets** (decided on 2026-12-23, without Open Food Facts since 2026-12-24)
 
-| Jeu | Contenu | Où |
+| Set | Content | Where |
 |---|---|---|
-| Test | Les 604 bières et 1 482 codes tirés d'Open Food Facts | Sur le poste et dans les tests, **jamais en production** |
-| Décaps' | Nos fiches, nos codes, nos photos | En production, dès le premier jour |
+| Test | Invented beers, with codes that start with `02` | In `catalogue/` and in the tests, **never in production** |
+| Décaps' | Our entries, our codes, our photos | In production, from day one |
 
-**Pourquoi** : le catalogue est à nous, sans mention à afficher, et chaque fiche a été vue par nous. Les données d'Open Food Facts contiennent trop d'erreurs : un quart des codes sont des packs, et au moins 8 codes sur les 128 photos regardées étaient rangés sous la mauvaise bière.
+**Why**: the catalog is ours, with no credit to display, and we have seen every entry ourselves. The Open Food Facts data holds too many mistakes: a quarter of the codes are packs, and at least 8 codes out of the 128 photos we looked at were filed under the wrong beer.
 
-**La règle pour rester indépendant** : une fiche Décaps' vient de l'étiquette, de notre photo ou de celle d'un membre. On ne recopie rien du jeu de test, ni nom, ni code, ni photo. Les 21 photos de l'essai du 23/12 restent donc des tests.
+**The rule for staying independent**: a Décaps' entry comes from the label, from our own photo or from a member's. Nothing comes from Open Food Facts: no name, no code, no photo. The 21 photos of the 2026-12-23 trial are not reused either.
 
-**Le départ** : les bières les plus courantes, prises en photo par Adrien. La bêta est réservée à Adrien et à son entourage, qui complètent le reste.
+**The starting point**: the most common beers, photographed by Adrien. The beta is reserved for Adrien and people close to him, who fill in the rest.
 
-**Nouvelle bière**
-- La fiche entre dans le catalogue marquée « à vérifier », et passe par la file du back-office.
-- Avant l'ajout, le nom est comparé au catalogue. Si une bière très proche existe, l'appli propose celle-là.
-- L'admin corrige, fusionne ou supprime. Les collections et les codes suivent.
-- Un membre accepte que Décaps' utilise la photo qu'il envoie.
+**New beer**
+- The entry joins the catalog marked "to check", and goes through the back office queue.
+- Before it is added, the name is compared with the catalog. If a very similar beer exists, the app suggests that one.
+- The admin corrects, merges or deletes. Collections and codes follow.
+- A member agrees that Décaps' may use the photo they send.
 
-**Essai des photos du 23/12/2026** : 21 bières détourées dans la session, avec un modèle libre (BiRefNet) qui tourne sur le PC. 14 sont bonnes sans retouche, 5 ont demandé une reprise des bords, 2 sont à refaire à cause de la photo d'origine. **Rendu validé par Adrien.** Les fichiers sont dans `data/essai-photos-2026-12-23`, hors du dépôt.
+**Photo trial of 2026-12-23**: 21 beers cut out during the session, with a free model (BiRefNet) running on the PC. 14 are good without retouching, 5 needed their edges reworked, 2 have to be redone because of the original photo. **Result approved by Adrien.** The files are in `data/essai-photos-2026-12-23`, outside the repository.
 
-**Si une donnée d'Open Food Facts arrivait un jour en production**, leur licence s'appliquerait : mention avec un lien, copie du catalogue sur demande, et photos retouchées sous la même licence. Ce résumé n'est pas un avis juridique.
-
-Le modèle de données complet est dans [ARCHITECTURE.md](ARCHITECTURE.md#4-le-modèle-de-données).
+The full data model is in [ARCHITECTURE.md](ARCHITECTURE.md#4-the-data-model).
 
 ---
 
-## 6. Les features du MVP
+## 6. The MVP features
 
-Chaque ligne a ses écrans dans la [maquette](DA.md).
+Each line has its screens in the [mockup](ART-DIRECTION.md).
 
-**Arrivée et compte**
-- Accueil, connexion avec Google ou un code par email, case 18 ans, création du profil.
-- Réglages, déconnexion, suppression du compte.
-- Installation sur l'écran d'accueil.
+**Arrival and account**
+- Home, sign-in with Google or an email code, 18+ checkbox, profile creation.
+- Settings, sign-out, account deletion.
+- Installation on the home screen.
 
-**Scanner**
-- Scan en continu, lampe, code tapé à la main.
-- Nouvelle bière, nouveau format, « Tu l'as déjà », pack refusé.
-- Code inconnu : photo, nom, format.
-- « Pas la bonne ? » pour contester une bière.
-- « Proposer un changement » sur une fiche.
+**Scanning**
+- Continuous scanning, flashlight, code typed by hand.
+- New beer, new format, "You already have it", pack refused.
+- Unknown code: photo, name, format.
+- "Not the right one?" to dispute a beer.
+- "Suggest a change" on a beer page.
 
 **Collection**
-- Compteur de bières, niveau et XP restante.
-- Cartes ou liste, tri et filtres.
-- Fiche : photo, formats, style, degré, note, cœur, et les amis qui l'ont.
-- Supprimer un format ou la bière, avec « Annuler ».
+- Beer counter, level and remaining XP.
+- Cards or list, sorting and filters.
+- Beer page: photo, formats, style, alcohol content, rating, heart, and the friends who have it.
+- Delete a format or the beer, with an undo.
 
-**Amis**
-- Chercher, suivre, ne plus suivre, partager son lien.
-- Classement et Actualité, avec une capsule spéciale quand un ami découvre une bière jamais enregistrée.
-- Voir qui me suit.
-- Profil d'un membre : description, favoris, statistiques.
-- Signaler un profil.
+**Friends**
+- Search, follow, unfollow, share your link.
+- Leaderboard and activity feed, with a special cap when a friend discovers a beer nobody had recorded.
+- See who follows me.
+- A member's profile: description, favorites, statistics.
+- Report a profile.
 
-**Mon profil**
-- Pseudo, photo ou pastille, description, statistiques, 4 favoris.
+**My profile**
+- Username, photo or badge, description, statistics, 4 favorites.
 
-**Admin (toi seul)**
-- File des nouvelles fiches : valider, corriger, fusionner, refuser.
-- Changements proposés par les membres, et blocage des ajouts d'un membre.
-- Traiter les signalements.
+**Admin (you only)**
+- Queue of new entries: approve, correct, merge, reject.
+- Changes suggested by members, and blocking a member's additions.
+- Handle reports.
 
-**Avant l'ouverture au public** : bloquer un membre.
+**Before opening to the public**: block a member.
 
-**Hors MVP** : notifications, avis écrits, badges, rareté, mode hors ligne, partage des cartes sur les réseaux, et tout le [backlog](BACKLOG.md).
+**Outside the MVP**: notifications, written reviews, badges, rarity, offline mode, sharing cards on social networks, and the whole [backlog](BACKLOG.md).
 
-**Idées en plus de la maquette** : la place de chacune est proposée dans le [plan de développement](PLAN-DEV.md#les-idées-en-plus-de-la-maquette).
-
----
-
-## 7. La DA
-
-**« Mousse et capsules »**, validée le 23/12/2026. Les règles, les couleurs et la maquette sont dans [DA.md](DA.md).
-
-**Pistes abandonnées**, gardées pour mémoire : la [fusion, version 2](maquettes/da-validee.html), validée le 04/11, la DA « Cartes », choisie le 06/11, et les [silhouettes dessinées](maquettes/silhouettes.html). Les idées repérées restent dans [IDEES-DA.md](IDEES-DA.md).
-
-**Logo** : l'icône et l'écran d'ouverture existent dans la page « Idées en plus » de la maquette.
+**Extra ideas from the mockup**: the place of each one is proposed in the [development plan](DEVELOPMENT-PLAN.md#the-extra-ideas-from-the-mockup).
 
 ---
 
-## 8. Technique
+## 7. The art direction
 
-Tout est dans [ARCHITECTURE.md](ARCHITECTURE.md). Les choix validés le 05/11/2026 ne changent pas : React et Vite, API .NET 10 sur Cloud Run, Postgres sur Neon, Firebase Hosting. Deux choses ont changé le 24/12/2026 : l'IA sort de l'appli, et notre API gère la connexion à la place de Firebase Auth.
+**"Foam and caps"**, approved on 2026-12-23. The rules, the colors and the mockup are in [ART-DIRECTION.md](ART-DIRECTION.md).
 
-**Hébergement, comparaison du 05/11/2026**
+**Dropped concepts**, kept for the record: the [merge, version 2](mockups/approved-art-direction.html), approved on 2026-11-04, the "Cards" art direction, chosen on 2026-11-06, and the [drawn silhouettes](mockups/silhouettes.html). The ideas we noted remain in [ART-DIRECTION-IDEAS.md](ART-DIRECTION-IDEAS.md).
 
-| Option | Prix par mois | Réveil après inactivité | À gérer |
+**Logo**: the icon and the launch screen exist on the "Extra ideas" page of the mockup.
+
+---
+
+## 8. Technology
+
+Everything is in [ARCHITECTURE.md](ARCHITECTURE.md). The choices approved on 2026-11-05 do not change: React and Vite, .NET 10 API on Cloud Run, Postgres on Neon, Firebase Hosting. Two things changed on 2026-12-24: AI leaves the app, and our API handles sign-in instead of Firebase Auth.
+
+**Hosting, comparison of 2026-11-05**
+
+| Option | Monthly price | Wake-up after inactivity | To manage |
 |---|---|---|---|
-| **Cloud Run et Neon** (retenu) | 0 € à ce volume | Oui, durée à mesurer | Presque rien |
-| VPS OVH payé pour Minecraft, avec Postgres dessus | 0 € de plus tant que Minecraft reste | Aucun | Sauvegardes, mises à jour, certificat, et 1,8 Go de mémoire libre seulement |
-| Azure Container Apps et Neon | 0 € à ce volume | Oui | Comme Cloud Run, sans avantage |
-| Hetzner CX23, avec Postgres dessus | Environ 6 € hors taxes | Aucun | Comme le VPS, en payant |
+| **Cloud Run and Neon** (chosen) | €0 at this volume | Yes, duration to be measured | Almost nothing |
+| OVH VPS paid for Minecraft, with Postgres on it | No extra cost as long as Minecraft stays | None | Backups, updates, certificate, and only 1.8 GB of free memory |
+| Azure Container Apps and Neon | €0 at this volume | Yes | Same as Cloud Run, with no advantage |
+| Hetzner CX23, with Postgres on it | About €6 before tax | None | Same as the VPS, but paid |
 
-- **Écartés** : Supabase, dont le projet gratuit se met en pause après une semaine sans activité, et Cloudflare Workers, parce qu'il faudrait abandonner .NET.
-- **Porte de sortie** : l'API reste un conteneur Docker et la base un Postgres standard. Passer sur le VPS resterait simple.
+- **Ruled out**: Supabase, whose free project pauses after a week without activity, and Cloudflare Workers, because it would mean giving up .NET.
+- **Way out**: the API stays a Docker container and the database a standard Postgres. Moving to the VPS would remain simple.
 
 ---
 
-## 9. Points ouverts
+## 9. Open points
 
-| Sujet | Proposition |
+| Topic | Proposal |
 |---|---|
-| iPhone, scan et connexion | On suppose que ça marche, avec trois filets, et on essaie avant la bêta. Voir [0001](adr/0001-pwa-plutot-qu-appli-native.md) |
-| Idées en plus de la maquette | Quatre dans le MVP, deux juste après |
-| Domaine | Plus tard, mais avant d'inviter les amis : changer d'adresse oblige à réinstaller l'appli |
-| Confidentialité et Mentions légales | Textes à écrire avant l'ouverture |
+| iPhone, scanning and sign-in | We assume it works, with three safety nets, and we try it before the beta. See [0001](adr/0001-pwa-rather-than-native-app.md) |
+| Extra ideas from the mockup | Four in the MVP, two right after |
+| Domain | Later, but before inviting friends: changing the address forces everyone to reinstall the app |
+| Privacy and Legal notice | Texts to be written before opening |
 
 ---
 
-## 10. Où on en est
+## 10. Where we stand
 
-1. Étude, POC du scan et test de l'IA : fait.
-2. [Socle du code](#12-le-socle) : fait le 06/11/2026.
-3. DA et maquette complète du MVP : fait le 23/12/2026.
-4. **Architecture et plan de développement** : proposés le 23/12/2026, relecture morceau par morceau en cours avec Adrien. Ce plan est une base : il changera pendant le développement, et c'est prévu.
-5. Développement : [PLAN-DEV.md](PLAN-DEV.md).
+1. Study, scan proof of concept and AI test: done.
+2. [Code foundation](#12-the-foundation): done on 2026-11-06.
+3. Art direction and full MVP mockup: done on 2026-12-23.
+4. **Architecture and development plan**: proposed on 2026-12-23, being reviewed piece by piece with Adrien. This plan is a base: it will change during development, and that is expected.
+5. Development: [DEVELOPMENT-PLAN.md](DEVELOPMENT-PLAN.md).
 
 ---
 
-## 11. Le POC
+## 11. The proof of concept
 
-> Historique. Le scan et l'IA ont été testés. Les écrans du POC ne seront pas faits à part : la maquette du MVP les remplace.
+> History. Scanning and AI were tested. The proof of concept screens will not be built separately: the MVP mockup replaces them.
 
-Contenu validé le 04/11/2026.
+Content approved on 2026-11-04.
 
-**But** : vérifier ce qui peut faire échouer le projet, avant de dessiner tout le MVP.
-1. Le code-barres se lit vite sur un vrai téléphone.
-2. L'IA reconnaît les étiquettes de façon fiable.
-3. Le catalogue connaît assez de bières.
+**Goal**: check what could make the project fail, before designing the whole MVP.
+1. The barcode reads quickly on a real phone.
+2. The AI recognizes labels reliably.
+3. The catalog knows enough beers.
 
-**Dedans**
-- Les 8 écrans de la [maquette](maquettes/poc.html), en clair ou en sombre selon le téléphone.
-- Le scan en continu, la photo de l'étiquette et le rattachement des codes inconnus.
-- Le catalogue issu d'Open Food Facts, nettoyé par Claude sans crédits d'API, relu une fois.
-- L'ajout automatique des nouvelles bières.
-- La collection sauvegardée sur le serveur, sans connexion : chaque téléphone a sa collection.
-- L'installation sur l'écran d'accueil.
-- Une limite de photos par jour, pour protéger le budget d'IA.
+**Included**
+- The 8 screens of the [mockup](mockups/poc.html), light or dark depending on the phone.
+- Continuous scanning, the photo of the label and the linking of unknown codes.
+- A catalog of beers, reviewed once.
+- Automatic addition of new beers.
+- The collection saved on the server, without sign-in: each phone has its own collection.
+- Installation on the home screen.
+- A daily photo limit, to protect the AI budget.
 
-**Dehors** : connexion et comptes, amis, classement, fil d'activité, filtres, notes, likes, favoris, profil, avatar, page d'admin (corrections directement dans la base), logo définitif.
+**Excluded**: sign-in and accounts, friends, leaderboard, activity feed, filters, ratings, likes, favorites, profile, avatar, admin page (corrections made directly in the database), final logo.
 
-**Technique** : les briques prévues pour la vraie appli (React, API .NET 10, Neon, GCP), pour réutiliser le code ensuite.
+**Technology**: the building blocks planned for the real app (React, .NET 10 API, Neon, GCP), so the code can be reused afterwards.
 
-**Ordre**
-1. Le scan seul, testé sur Android. S'il échoue, on s'arrête avant le reste.
-2. Le catalogue.
-3. Le test de l'IA, puis le choix du modèle.
-4. Le [socle du code](#12-le-socle).
-5. L'appli avec les 8 écrans.
-6. L'essai en vrai, en magasin ou à la maison.
+**Order**
+1. Scanning alone, tested on Android. If it fails, we stop before the rest.
+2. The catalog.
+3. The AI test, then the choice of the model.
+4. The [code foundation](#12-the-foundation).
+5. The app with the 8 screens.
+6. The real-life trial, in a shop or at home.
 
-**Critères de réussite** (à ajuster)
-- Code-barres lu en moins de 2 secondes.
-- 9 photos sur 10 bien reconnues, pour les bières du catalogue.
-- Réponse à une photo en moins de 3 secondes, hors premier réveil du serveur.
-- 8 bières scannées sur 10 déjà présentes dans le catalogue.
+**Success criteria** (to be adjusted)
+- Barcode read in under 2 seconds.
+- 9 photos out of 10 recognized correctly, for beers in the catalog.
+- Answer to a photo in under 3 seconds, not counting the first wake-up of the server.
+- 8 scanned beers out of 10 already in the catalog.
 
-**Résultats**
-- Scan natif : **validé** sur un OnePlus 13R le 04/11/2026, presque instantané et toujours sous 2 secondes, sur le code-barres d'une 3 Monts blonde 50 cl.
-- Moteur ZXing, prévu pour iPhone : ne lit toujours pas sur ce OnePlus 13R, même renforcé (04/11/2026). **Risque ouvert** : à régler et à tester sur un vrai iPhone avant d'ouvrir l'appli aux iPhone. Essai du 24/12/2026 sur photos : 20 codes lus sur 24.
+**Results**
+- Native scanning: **validated** on a OnePlus 13R on 2026-11-04, almost instant and always under 2 seconds, on the barcode of a 50 cl 3 Monts blonde.
+- ZXing engine, planned for iPhone: still does not read on this OnePlus 13R, even when reinforced (2026-11-04). **Open risk**: to be solved and tested on a real iPhone before opening the app to iPhones. Trial of 2026-12-24 on photos: 20 codes read out of 24.
 
-- Catalogue : 4 977 fiches extraites d'Open Food Facts, nettoyées par Claude en **604 bières de 138 marques et 1 482 codes-barres** (dans `data/catalogue`, hors du dépôt), dont **160 bières complètes** (655 codes) dans `complet` et 444 incomplètes (827 codes) dans `incomplet`. Les autres fiches (brasseries artisanales, fiches trop vagues) restent en réserve dans `data/reserve.jsonl`.
-- Test de l'IA (05/11/2026) : **Claude Haiku 5.5 retenu**, sur 165 photos d'Open Food Facts, avec le catalogue entier dans chaque requête et le mode de réflexion le plus léger.
+- Catalog, since dropped: 4,977 entries extracted from Open Food Facts, cleaned by Claude into **604 beers from 138 brands and 1,482 barcodes** (in `data/catalogue`, outside the repository), including **160 complete beers** (655 codes) in `complet` and 444 incomplete ones (827 codes) in `incomplet`. The other entries (craft breweries, entries too vague) stay in reserve in `data/reserve.jsonl`.
+- AI test (2026-11-05): **Claude Haiku 5.5 chosen**, on 165 photos from Open Food Facts, with the whole catalog in every request and the lightest thinking mode.
 
-| Modèle | Bières reconnues | Hors catalogue refusées | Temps médian | Prix par photo, cache actif |
+| Model | Beers recognized | Out-of-catalog beers refused | Median time | Price per photo, cache active |
 |---|---|---|---|---|
-| Haiku 5.5 | 134 sur 136 (98,5 %) | 23 sur 23 | 1,1 s | 0,0003 $ |
-| Sonnet 5.5 | 135 sur 136 (99,3 %) | 23 sur 23 | 1,5 s | 0,005 $ |
-| Opus 5.5 | 135 sur 136 (99,3 %) | 23 sur 23 | 2,1 s | 0,010 $ |
+| Haiku 5.5 | 134 out of 136 (98.5%) | 23 out of 23 | 1.1 s | $0.0003 |
+| Sonnet 5.5 | 135 out of 136 (99.3%) | 23 out of 23 | 1.5 s | $0.005 |
+| Opus 5.5 | 135 out of 136 (99.3%) | 23 out of 23 | 2.1 s | $0.010 |
 
-  - Le score brut était de 92 % pour les trois modèles. La plupart des ratés venaient de nos données : le tableau compte les photos relues, sans 6 photos qui n'avaient pas de bonne réponse possible (5 bières sans fiche, 1 dos de carton illisible). Cette correction a été faite après avoir vu les ratés, le chiffre est donc un peu flatteur.
-  - Le test a révélé 10 fiches fausses ou mal nommées sur 140 testées, soit 7 %, plus 2 bières restées en réserve. Elles sont corrigées, sauf une : le code `05410228223092` est une Crystal Hops dans Open Food Facts et une Mount Hood sur la photo. Les fiches complètes ne sont donc pas parfaites, et les codes non testés ont sans doute le même défaut.
-  - Après correction du catalogue, Haiku relancé seul : **136 sur 141 (96,5 %)**, 23 sur 23 refus, aucun identifiant inventé. Ses réponses varient d'un passage à l'autre sur les photos difficiles.
-  - **La confiance est fiable** : 129 réponses en confiance haute, toutes justes. Les 5 ratés étaient en confiance basse ou moyenne. Décision du 05/11/2026 : ajouter seulement en confiance haute, et ouvrir directement l'écran « C'est laquelle ? » sinon.
-  - Limites : photos de produits, pas de vraies photos de bar. Temps mesuré depuis le PC, sans l'envoi depuis le téléphone (Haiku : 90 % sous 1,8 s). Sans cache actif, donc avec peu de monde, une photo coûte environ 0,003 $.
-  - Coût du test : environ 2,55 $ sur les crédits.
+  - The raw score was 92% for all three models. Most misses came from our own data: the table counts the reviewed photos, without 6 photos that had no possible right answer (5 beers without an entry, 1 unreadable back of a carton). This correction was made after seeing the misses, so the figure is a little flattering.
+  - The test revealed 10 wrong or misnamed entries out of 140 tested, or 7%, plus 2 beers left in reserve. They are fixed, except one, whose name differed from its photo. So the complete entries are not perfect, and the untested codes probably have the same flaw.
+  - After the catalog was corrected, Haiku was run again alone: **136 out of 141 (96.5%)**, 23 refusals out of 23, no invented identifier. Its answers vary from one run to the next on difficult photos.
+  - **The confidence is reliable**: 129 high-confidence answers, all correct. The 5 misses had low or medium confidence. Decision of 2026-11-05: add only with high confidence, and open the "Which one is it?" screen directly otherwise.
+  - Limits: product photos, no real bar photos. Time measured from the PC, without the upload from the phone (Haiku: 90% under 1.8 s). Without an active cache, so with few users, a photo costs about $0.003.
+  - Cost of the test: about $2.55 of the credits.
 
-**Conditions de test**
-- Adrien teste seul, sur son Android. Il n'a pas d'iPhone.
-- Le moteur de lecture prévu pour iPhone (ZXing) peut être forcé sur Android. Cela teste la lecture, pas le comportement de Safari.
-- Photos : autant de bières qu'il peut, sans objectif de 50 ou 100. Des photos d'Open Food Facts complètent le test. Avec moins de 50 photos personnelles, le taux de réussite reste indicatif.
+**Test conditions**
+- Adrien tests alone, on his Android phone. He has no iPhone.
+- The reading engine planned for iPhone (ZXing) can be forced on Android. That tests the reading, not how Safari behaves.
+- Photos: as many beers as he can, with no target of 50 or 100. With fewer than 50 personal photos, the success rate remains indicative.
 
 ---
 
-## 12. Le socle
+## 12. The foundation
 
-> Historique. Ce qui change avec la nouvelle DA est listé dans [PLAN-DEV.md](PLAN-DEV.md#ce-qui-change-dans-le-socle).
+> History. What changes with the new art direction is listed in [DEVELOPMENT-PLAN.md](DEVELOPMENT-PLAN.md#what-changes-in-the-foundation).
 
-Décidé le 05/11/2026 : on construit une base de code solide **avant** le serveur et les écrans du POC. On part des règles de Movie Picker, adaptées à Décaps'.
+Decided on 2026-11-05: we build a solid code base **before** the server and the screens of the proof of concept. We start from the Movie Picker rules, adapted to Décaps'.
 
-**Terminé le 06/11/2026** : construit et poussé sur le dépôt privé `Affy657/decaps`. La chaîne complète (caméra, API, base, contrat généré, composants) est vérifiée sur le OnePlus 13R avec une 3 Monts. Les règles au quotidien sont dans [AGENTS.md](../AGENTS.md).
+**Finished on 2026-11-06**: built and pushed to the private repository `Affy657/decaps`. The full chain (camera, API, database, generated contract, components) is verified on the OnePlus 13R with a 3 Monts. The day-to-day rules are in [AGENTS.md](../AGENTS.md).
 
-**Dépôt**
-- Un dépôt avec `apps/web`, `apps/api`, `catalogue`, `tools` et `docs`, et un seul fichier de règles, `AGENTS.md`.
-- Code en anglais, textes de l'appli et documentation en français.
-- Commits au format Conventional Commits, aucun commentaire dans le code.
+**Repository**
+- One repository with `apps/web`, `apps/api`, `catalogue`, `tools` and `docs`, and a single rules file, `AGENTS.md`.
+- Code and documentation in English, app texts in French. The documentation was in French until 2026-12-24.
+- Commits in the Conventional Commits format, no comments in the code.
 
-**Jetons de design**
-- Couleurs sur deux niveaux, primitives et rôles, en clair et en sombre.
-- Espacement, typographie, rayons, ombres, mouvement, cibles tactiles de 44 px minimum.
-- Aucune valeur en dur dans les CSS, vérifié automatiquement.
+**Design tokens**
+- Colors on two levels, primitives and roles, in light and dark.
+- Spacing, typography, radii, shadows, motion, touch targets of at least 44 px.
+- No hard-coded value in the CSS, checked automatically.
 
 **Types**
-- TypeScript strict, sans `any`.
-- Types métier : GTIN, note par demi-étoile, couleur de bière, contenant.
-- Un seul contrat : l'API .NET publie son OpenAPI, et les types TypeScript en sont générés.
+- Strict TypeScript, without `any`.
+- Domain types: GTIN, half-star rating, beer color, container.
+- A single contract: the .NET API publishes its OpenAPI document, and the TypeScript types are generated from it.
 
-**Composants**
-- Primitives réutilisables : bouton, carte, pastille, feuille, champ, étoiles, silhouette, avatar, états vide, erreur et chargement.
-- Une page de démonstration avec chaque composant, en clair et en sombre.
-- Accessibilité testée, et textes de l'interface regroupés au même endroit.
+**Components**
+- Reusable primitives: button, card, chip, sheet, field, stars, silhouette, avatar, and the empty, error and loading states.
+- A demo page with every component, in light and dark.
+- Accessibility tested, and interface texts gathered in one place.
 
 **Architecture**
-- Front : `app`, `features` et `shared`, avec des frontières d'import vérifiées.
-- API : hexagonale comme Movie Picker, Postgres avec EF Core et migrations.
+- Front end: `app`, `features` and `shared`, with checked import boundaries.
+- API: hexagonal like Movie Picker, Postgres with EF Core and migrations.
 
-**Qualité**
-- Le test est écrit avant le code.
-- Tests unitaires, tests de l'API sur un vrai Postgres, tests navigateur sur Chromium et WebKit.
-- Lint, formatage, analyseurs .NET, avertissements traités comme des erreurs, versions verrouillées.
-- Une commande `verify:local`, et la même vérification sur GitHub Actions. Avant un push, seulement les contrôles rapides.
-- Couverture minimale de 85 %, image Docker de l'API construite, tests navigateur aussi sur le build final.
-- Dependabot suit les versions chaque semaine.
+**Quality**
+- The test is written before the code.
+- Unit tests, API tests on a real Postgres, browser tests on Chromium and WebKit.
+- Linting, formatting, .NET analyzers, warnings treated as errors, locked versions.
+- One command, `verify:local`, and the same verification on GitHub Actions. Before a push, only the quick checks.
+- Minimum coverage of 95% of lines and 90% of branches, on the front, the scripts and each API project, API Docker image built, browser tests on the final build too.
+- Dependabot follows versions every week.
 
-**Revue du 06/11/2026** : relecture complète du socle, 18 points corrigés. Les principaux : l'image Docker ne se construisait pas, le chargement du catalogue pouvait vider la base, et 30 % des codes affichaient le mauvais contenant.
+**Review of 2026-11-06**: full review of the foundation, 18 points fixed. The main ones: the Docker image did not build, loading the catalog could empty the database, and 30% of the codes showed the wrong container.
 
-**Terminé quand** : la vérification complète passe, et un écran d'exemple lit une donnée à travers toute la chaîne (API, contrat généré, composants, jetons) sur ton téléphone.
+**Finished when**: the full verification passes, and a sample screen reads data through the whole chain (API, generated contract, components, tokens) on your phone.
