@@ -18,6 +18,15 @@ public sealed class SeedCommandTests(PostgresApiFixture database) : IClassFixtur
     }
 
     [Fact]
+    public async Task Refuses_the_invented_beers_unless_told_that_this_is_development()
+    {
+        var (exitCode, _, error) = await RunAsync(Path.Combine(AppContext.BaseDirectory, "catalogue"), environment: null);
+
+        exitCode.Should().NotBe(0);
+        error.Should().Contain("Invented beer refused in production");
+    }
+
+    [Fact]
     public async Task Fails_when_the_folder_does_not_exist()
     {
         var (exitCode, _, error) = await RunAsync(Path.Combine(AppContext.BaseDirectory, "nowhere"));
@@ -33,7 +42,9 @@ public sealed class SeedCommandTests(PostgresApiFixture database) : IClassFixtur
         return Path.GetFullPath(Path.Combine(SeedProject, buildOutput, "Decaps.Seed.dll"), testProject);
     }
 
-    private async Task<(int ExitCode, string Output, string Error)> RunAsync(string catalogFolder)
+    private async Task<(int ExitCode, string Output, string Error)> RunAsync(
+        string catalogFolder,
+        string? environment = "Development")
     {
         var start = new ProcessStartInfo("dotnet", [CommandPath(), catalogFolder])
         {
@@ -41,6 +52,7 @@ public sealed class SeedCommandTests(PostgresApiFixture database) : IClassFixtur
             RedirectStandardOutput = true,
         };
         start.Environment["ConnectionStrings__Decaps"] = database.ConnectionString;
+        start.Environment["DOTNET_ENVIRONMENT"] = environment;
 
         using var process = Process.Start(start) ?? throw new InvalidOperationException("The command did not start.");
         var output = process.StandardOutput.ReadToEndAsync(TestContext.Current.CancellationToken);

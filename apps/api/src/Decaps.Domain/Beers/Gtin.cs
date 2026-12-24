@@ -3,10 +3,13 @@ namespace Decaps.Domain.Beers;
 public readonly record struct Gtin
 {
     private const int DigitCount = 14;
+    private const string InventedPrefix = "02";
 
     private Gtin(string value) => Value = value;
 
     public string Value { get; }
+
+    public bool IsInvented => Value.StartsWith(InventedPrefix, StringComparison.Ordinal);
 
     public static bool TryCreate(string? candidate, out Gtin gtin)
     {
