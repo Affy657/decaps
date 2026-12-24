@@ -14,6 +14,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - Help to put the app on the home screen, on Android and iPhone.
 - Deleting your account from the settings, with everything it holds.
 
+### Fixed
+
+- **A new version shows as soon as Décaps' opens**, instead of waiting for the next time.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
