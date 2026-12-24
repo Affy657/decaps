@@ -8,6 +8,8 @@ public interface IExpiredData
 
     Task EraseSignUpsAsync(DateTimeOffset until, CancellationToken cancellationToken);
 
+    Task EraseGoogleReturnsAsync(DateTimeOffset until, CancellationToken cancellationToken);
+
     Task EraseLoginCodesAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<PhotoName>> ReadUnusedPhotosAsync(CancellationToken cancellationToken);

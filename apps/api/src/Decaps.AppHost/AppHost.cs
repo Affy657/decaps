@@ -37,6 +37,8 @@ var seed = builder.AddDotnetProject("seed", "../Decaps.Seed/Decaps.Seed.csproj")
     .WithReference(database)
     .WaitFor(database);
 
+var google = builder.Configuration.GetSection("Auth:Google");
+
 var photos = builder.AddContainer("photos", "fsouza/fake-gcs-server", "1.55.0");
 photos
     .WithArgs("-scheme", "http")
@@ -47,6 +49,8 @@ photos
 
 var api = builder.AddDotnetProject("api", "../Decaps.Api/Decaps.Api.csproj")
     .WithReference(database)
+    .WithEnvironment("Auth__Google__ClientId", google["ClientId"])
+    .WithEnvironment("Auth__Google__ClientSecret", google["ClientSecret"])
     .WithEnvironment("Photos__Bucket", PhotoBucket)
     .WithEnvironment("Photos__EmulatorUrl", photos.GetEndpoint("http"))
     .WithHttpHealthCheck("/health")

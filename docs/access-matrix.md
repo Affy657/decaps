@@ -15,7 +15,7 @@ Who can do what, route by route. `AccessMatrixTests` reads the tables below and 
 
 | Cell | Meaning |
 |---|---|
-| `yes` | The request goes through. A redirection is not a `yes` |
+| `yes` | The request goes through. A redirection is not a `yes`, except for the two routes whose only answer is one, listed in `Redirections`, in `AccessMatrixTests` |
 | `401` | A session is needed |
 | `403` | The session is known, but this person does not have the right |
 | `404` | The answer does not tell whether the page or the data exists. This is what a non-admin gets on an admin route |
@@ -24,7 +24,7 @@ Who can do what, route by route. `AccessMatrixTests` reads the tables below and 
 
 1. Add its row **before** writing the route, with the intended rule and not the answer observed.
 2. Write the route as in the code, without the `/api` prefix. `ANY` stands for a route that accepts every method, and each of them is replayed.
-3. If its address has a new parameter, give it a value that exists in `ParameterValues`, in `AccessMatrixTests`. If it reads a body, add one to `Bodies`.
+3. If its address has a new parameter, give it a value that exists in `ParameterValues`, in `AccessMatrixTests`. If it reads a body, add one to `Bodies`, and if it needs a query, one to `Queries`.
 
 A cell changes when the rule changes, never to make the test pass.
 
@@ -50,13 +50,16 @@ A cell changes when the rule changes, never to make the test pass.
 
 ## Sign-in
 
-`POST /me` asks for the sign-up that `POST /auth/sessions` opens for someone new. None of the four people has one, so all are refused. `SignInEndpointsTests` covers the person who has just signed in.
+`POST /me` asks for the sign-up that `POST /auth/sessions` or `POST /auth/google/sessions` opens for someone new. None of the four people has one, so all are refused. `SignInEndpointsTests` covers the person who has just signed in.
 
 | Route | Visitor | Member | Author | Admin |
 |---|---|---|---|---|
 | `POST /auth/codes` | yes | yes | yes | yes |
 | `POST /auth/sessions` | yes | yes | yes | yes |
 | `DELETE /auth/sessions` | yes | yes | yes | yes |
+| `GET /auth/google` | yes | yes | yes | yes |
+| `GET /auth/google/return` | yes | yes | yes | yes |
+| `POST /auth/google/sessions` | yes | yes | yes | yes |
 | `POST /me` | 401 | 401 | 401 | 401 |
 
 ## Account

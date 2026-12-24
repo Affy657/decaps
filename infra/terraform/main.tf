@@ -5,6 +5,7 @@ locals {
   api_secrets = toset([
     "Admin__Emails",
     "Auth__EmailHashKey",
+    "Auth__Google__ClientSecret",
     "Beta__InvitationCode",
     "ConnectionStrings__Decaps",
     "Email__ResendApiKey",

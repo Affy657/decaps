@@ -116,7 +116,7 @@ An action on the current screen.
 
 ### ButtonLink
 
-The same look as a main button, for going to another address. A link opens a page, a button acts. `variant="ghost"` makes it the quiet exit next to a main button.
+The same look as a main or `secondary` button, for going to another address. A link opens a page, a button acts. `variant="ghost"` makes it the quiet exit next to a main button. `reloadDocument` leaves the app, as for the sign-in of Google.
 
 ### Chip
 

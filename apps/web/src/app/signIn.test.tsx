@@ -16,6 +16,7 @@ const NOW = new Date('2026-12-24T20:00:00Z')
 
 const accepted = () => new Response(null, { status: 202 })
 const profile = () => Response.json(SAMPLE_PROFILE)
+const opened = (profileNeeded: boolean) => () => Response.json({ profileNeeded })
 const serverDown = () => Promise.reject(new TypeError('Failed to fetch'))
 const aMinuteLater = () =>
   new Promise<Response>((resolve) => {
@@ -83,7 +84,7 @@ describe('the home', () => {
       'href',
       '/app/sign-in',
     )
-    expect(address()).toBe('/')
+    await waitFor(() => expect(address()).toBe('/'))
     expect(screen.getByText(/L’abus d’alcool est dangereux/)).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
@@ -92,7 +93,7 @@ describe('the home', () => {
     stubApi({ 'GET /me': visitor })
     openAt('/')
     expect(await screen.findByRole('heading', { name: 'Bêta privée' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'J’ai déjà un compte' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Recevoir un code par email' })).toBeInTheDocument()
   })
 
   it('takes an empty invitation for no invitation', async () => {
@@ -142,6 +143,89 @@ describe('the home', () => {
       await screen.findByRole('button', { name: 'Réessayer' }, { timeout: 9000 }),
     ).toBeInTheDocument()
   }, 12_000)
+})
+
+describe('Google', () => {
+  const KEY = 'google-screen-key'
+  const HASHED = '2c70e12b7a0646f92279f427c7b38e7334d8e5389cff167a1dc30e73f826b683'
+
+  it('leaves with a hash that this phone alone can explain, and never with the invitation', async () => {
+    localStorage.setItem('invitation', 'a secret')
+    stubVisitor({})
+    openAt('/')
+    const link = await screen.findByRole('link', { name: 'Continuer avec Google' })
+    const address = new URL(link.getAttribute('href') ?? '', 'https://decaps.example')
+    expect(address.pathname).toBe('/api/auth/google')
+    expect([...address.searchParams.keys()]).toEqual(['screen'])
+    expect(address.searchParams.get('screen')).toMatch(/^[\da-f]{64}$/)
+    expect(localStorage.getItem(KEY)).toMatch(/^[\da-f]{64}$/)
+  })
+
+  it('sends the hash of the key it keeps, the same when the home opens twice', async () => {
+    localStorage.setItem(KEY, 'key')
+    stubVisitor({})
+    openAt('/')
+    const link = await screen.findByRole('link', { name: 'Continuer avec Google' })
+    expect(link).toHaveAttribute('href', `/api/auth/google?screen=${HASHED}`)
+    expect(localStorage.getItem(KEY)).toBe('key')
+  })
+
+  it('comes back to the collection of a member', async () => {
+    localStorage.setItem(KEY, 'key')
+    localStorage.setItem('invitation', 'secret')
+    keepSignUp()
+    const requests = stubApi({ 'GET /me': profile, 'POST /auth/google/sessions': opened(false) })
+    const { address } = openAt('/app/sign-in/google?code=received')
+    await waitFor(() => expect(address()).toBe('/app/collection'))
+    expect(requests[0]).toEqual({
+      route: 'POST /auth/google/sessions',
+      body: { code: 'received', screenKey: 'key', invitation: 'secret' },
+    })
+    expect(Object.keys(localStorage)).toEqual(['invitation'])
+  })
+
+  it('comes back to a new profile', async () => {
+    localStorage.setItem(KEY, 'key')
+    stubVisitor({ 'POST /auth/google/sessions': opened(true) })
+    const { address } = openAt('/app/sign-in/google?code=received')
+    await waitFor(() => expect(address()).toBe('/app/new-profile'))
+  })
+
+  const FAILURE = 'La connexion Google n’a pas abouti. Réessaie, ou reçois un code par email.'
+
+  it.each([
+    ['?problem=refused', refusal(400, 'expiredCode'), FAILURE],
+    ['?problem=anything', refusal(400, 'expiredCode'), FAILURE],
+    [
+      '?problem=unmanagedAddress',
+      refusal(400, 'expiredCode'),
+      'Google ne gère pas l’adresse de ce compte. Reçois plutôt un code par email.',
+    ],
+    [
+      '?code=of-a-stranger',
+      refusal(403, 'notInvited'),
+      'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
+    ],
+    ['?code=expired', refusal(400, 'expiredCode'), FAILURE],
+    ['?code=lost', serverDown, FAILURE],
+  ])(
+    'explains a return with %s, and keeps the key for another try',
+    async (query, answer, message) => {
+      localStorage.setItem(KEY, 'key')
+      stubVisitor({ 'POST /auth/google/sessions': answer })
+      const { container } = openAt(`/app/sign-in/google${query}`)
+      expect(await screen.findByRole('alert')).toHaveTextContent(message)
+      expect(localStorage.getItem(KEY)).toBe('key')
+      expect(await axe(container)).toHaveNoViolations()
+    },
+  )
+
+  it('does not use a code that another phone asked for', async () => {
+    const requestsTo = stubVisitor({ 'POST /auth/google/sessions': opened(false) })
+    openAt('/app/sign-in/google?code=received-elsewhere')
+    expect(await screen.findByRole('alert')).toHaveTextContent(FAILURE)
+    expect(requestsTo('POST /auth/google/sessions')).toHaveLength(0)
+  })
 })
 
 describe('the address', () => {
@@ -198,13 +282,14 @@ describe('the address', () => {
     stubApi({ 'GET /me': visitor })
     const { address } = openAt('/app/sign-in')
     await user.click(await screen.findByRole('button', { name: 'Retour' }))
-    expect(address()).toBe('/')
+    await waitFor(() => expect(address()).toBe('/'))
   })
 })
 
 describe('the code', () => {
   it('opens the collection of a member at the sixth digit', async () => {
     keepPendingCode(EMAIL)
+    keepSignUp()
     let isSignedIn = false
     const requestsTo = stubVisitor({
       'GET /me': () => (isSignedIn ? profile() : visitor()),
@@ -221,7 +306,7 @@ describe('the code', () => {
     expect(requestsTo('POST /auth/sessions')).toEqual([
       { route: 'POST /auth/sessions', body: { email: EMAIL, code: '123456' } },
     ])
-    expect(localStorage.getItem('pending-code')).toBeNull()
+    expect(localStorage).toHaveLength(0)
   })
 
   it('leads someone new to their profile', async () => {
@@ -302,7 +387,7 @@ describe('the code', () => {
     const { address } = openAt('/app/sign-in/code')
     await user.type(await screen.findByLabelText('Code à 6 chiffres'), '123456')
     await user.click(await screen.findByRole('button', { name: 'Retour à l’accueil' }))
-    expect(address()).toBe('/')
+    await waitFor(() => expect(address()).toBe('/'))
   })
 
   it('changes the address, and asks for one when there is no code to wait for', async () => {
@@ -380,7 +465,7 @@ describe('the new profile', () => {
     keepSignUp()
     const { address } = openAt('/app/new-profile')
     await user.click(await screen.findByRole('button', { name: 'Retour' }))
-    expect(address()).toBe('/')
+    await waitFor(() => expect(address()).toBe('/'))
   })
 })
 

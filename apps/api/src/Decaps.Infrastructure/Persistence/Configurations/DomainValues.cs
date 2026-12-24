@@ -33,6 +33,7 @@ internal static class DomainValues
             .HaveConversion<ProfileDescriptionConverter>()
             .HaveMaxLength(ProfileDescription.MaximumLength);
         model.Properties<EmailHash>().HaveConversion<EmailHashConverter>().HaveMaxLength(HashLength);
+        model.Properties<ScreenHash>().HaveConversion<ScreenHashConverter>().HaveMaxLength(ScreenHash.Length);
         model.Properties<BeerId>().HaveConversion<BeerIdConverter>();
         model.Properties<MemberId>().HaveConversion<MemberIdConverter>();
         model.Properties<LoginCodeId>().HaveConversion<LoginCodeIdConverter>();
@@ -94,6 +95,9 @@ internal static class DomainValues
 
     private sealed class EmailHashConverter()
         : ValueConverter<EmailHash, string>(hash => hash.Value, value => new EmailHash(value));
+
+    private sealed class ScreenHashConverter()
+        : ValueConverter<ScreenHash, string>(hash => hash.Value, value => ScreenHash.Restore(value));
 
     private sealed class ScanIdConverter() : ValueConverter<ScanId, Guid>(id => id.Value, value => new ScanId(value));
 
