@@ -22,4 +22,4 @@ For Google, the return goes through a **single-use code**, which the app exchang
 ## Consequences
 
 - On iPhone, Google opens in another window and may not come back to the app. The email code does not have this flaw.
-- Without a verified domain name, Resend only writes to the address of the account. The domain is therefore needed before inviting friends.
+- Without a verified domain name, Resend only writes to the address of the account. Until Décaps' has its own, the codes leave from `decaps@movie-picker.fr`, a domain already verified on the same account.

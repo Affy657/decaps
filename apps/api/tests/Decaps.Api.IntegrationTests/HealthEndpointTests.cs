@@ -37,7 +37,7 @@ public sealed class HealthEndpointTests(PostgresApiFixture api) : IClassFixture<
     {
         await using var factory = StartWithoutDatabase();
         using var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Add("Cookie", $"{SessionAuthenticationHandler.CookieName}=any");
+        client.DefaultRequestHeaders.Add("Cookie", $"{SessionCookie.Name}=any");
 
         var (status, _) = await ReadAsync(client, path);
 

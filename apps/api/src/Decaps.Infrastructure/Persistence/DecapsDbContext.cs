@@ -14,6 +14,10 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
 
     public DbSet<Member> Members => Set<Member>();
 
+    public DbSet<LoginCode> LoginCodes => Set<LoginCode>();
+
+    public DbSet<SignUp> SignUps => Set<SignUp>();
+
     public DbSet<Session> Sessions => Set<Session>();
 
     public DbSet<CollectedBeer> CollectedBeers => Set<CollectedBeer>();

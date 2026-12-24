@@ -1,0 +1,12 @@
+using Decaps.Domain.Members;
+
+namespace Decaps.Application.Members;
+
+public interface IMemberStore
+{
+    Task<MemberId?> FindByEmailAsync(EmailHash email, CancellationToken cancellationToken);
+
+    Task<Member> ReadAsync(MemberId member, CancellationToken cancellationToken);
+
+    Task<JoinOutcome> TryJoinAsync(Member member, Session session, SignUp signUp, CancellationToken cancellationToken);
+}
