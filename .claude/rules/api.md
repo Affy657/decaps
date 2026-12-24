@@ -17,6 +17,8 @@ Four projects in `apps/api/src`. Project references and `Decaps.ArchitectureTest
 | `Decaps.Infrastructure` | EF Core, Postgres, adapters | `Application` |
 | `Decaps.Api` | HTTP routes, assembly | `Application`, `Infrastructure` |
 
+Two projects stay out of these layers: `Decaps.Seed` loads the catalog, and `Decaps.AppHost` describes the local environment that `pnpm dev` starts. A new service or variable of the environment is added to `AppHost.cs`.
+
 ## Code
 
 - A route holds no business rule: it translates HTTP to a use case.
@@ -32,6 +34,7 @@ Four projects in `apps/api/src`. Project references and `Decaps.ArchitectureTest
 ## Tests
 
 - Domain rules and use cases: `Decaps.UnitTests`, with an in-memory port.
+- The local environment: `Decaps.AppHost.IntegrationTests` starts it whole and reads a beer through the app.
 - Routes and queries: `Decaps.Api.IntegrationTests`, on a real Postgres started by Testcontainers. Never on an EF in-memory database.
 
 ## Schema

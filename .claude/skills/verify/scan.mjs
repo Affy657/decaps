@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { chromium, devices, webkit } from '@playwright/test'
 
-const APP_URL = 'http://localhost:5183/'
+const APP_URL = process.env.APP_URL ?? 'http://localhost:5183/'
 const KNOWN_CODE = '2000000000015'
 const RESULT_TIMEOUT_MS = 20_000
 const PHONES = [

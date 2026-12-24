@@ -42,7 +42,7 @@ export default defineConfig(({ mode }) => ({
   },
   server: {
     host: mode === PHONE_MODE,
-    port: 5183,
+    port: mode === PHONE_MODE ? 5185 : 5183,
     strictPort: true,
     proxy: {
       '/api': { target: API_ORIGIN, changeOrigin: true },

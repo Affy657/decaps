@@ -8,9 +8,10 @@
   },
   "scripts": {
     "prepare": "simple-git-hooks",
+    "aspire": "cd apps/api/src/Decaps.AppHost && dnx --yes aspire.cli --",
+    "dev": "pnpm run aspire run",
     "dev:web": "pnpm --filter web dev",
     "dev:phone": "pnpm --filter web dev:phone",
-    "dev:api": "dotnet run --project apps/api/src/Decaps.Api",
     "preview:web": "pnpm --filter web build && pnpm --filter web preview",
     "build": "pnpm --filter web build",
     "build:api-image": "docker build -f apps/api/src/Decaps.Api/Dockerfile -t decaps-api:verify .",
