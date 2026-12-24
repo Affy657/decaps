@@ -22,6 +22,7 @@ Two projects stay out of these layers: `Decaps.Seed` loads the catalog, and `Dec
 ## Code
 
 - A route holds no business rule: it translates HTTP to a use case.
+- **A new route starts with its row in `docs/access-matrix.md`**, with the intended rule. `AccessMatrixTests` replays it.
 - A port is an interface in `Application`, its adapter lives in `Infrastructure`.
 - An entity protects its own rules. Nobody changes its fields from outside.
 - An expected outcome is a type, a refusal is a business error, an exception is a real failure.

@@ -6,7 +6,7 @@
 
 - **The study is finished.** The product, the mockup, the architecture and 19 decisions are approved.
 - **Stage 0 is finished**: repository tidied up, updates merged, version `0.1.0`.
-- **Next is stage 1**, the [technical foundation](DEVELOPMENT-PLAN.md#stage-1-the-technical-foundation). The code rules, the CI, the quick hook, the move of the repository to English and the start in one command are done.
+- **Next is stage 1**, the [technical foundation](DEVELOPMENT-PLAN.md#stage-1-the-technical-foundation). The code rules, the CI, the quick hook, the move of the repository to English, the start in one command and the [access matrix](access-matrix.md) are done.
 
 **To read, in this order**: [AGENTS.md](../AGENTS.md), [DEVELOPMENT-PLAN.md](DEVELOPMENT-PLAN.md), [the decisions](adr/README.md), then [ARCHITECTURE.md](ARCHITECTURE.md). [PLAN.md](PLAN.md) and [ART-DIRECTION.md](ART-DIRECTION.md) are useful as soon as you touch the product or a screen.
 
