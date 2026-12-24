@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Photos;
+using Decaps.Tests;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -34,6 +35,9 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     {
         ["POST /codes"] = SampleForms.Addition(Guid.CreateVersion7(), "02000000000930", name: "Canular Cerise"),
         ["POST /me"] = new { username = "Newcomer", badgeColor = "green", language = "french", adultConfirmed = true },
+        ["PATCH /me"] = new { description = "Ambers first." },
+        ["PUT /me/photo"] = SampleForms.ProfilePhoto(SamplePhotos.Jpeg(480, 480)),
+        ["PUT /me/favorites"] = new { beers = new[] { PostgresApiFixture.Blonde.Value } },
         ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
         ["PUT /admin/beers/{beer}"] = new
         {
@@ -146,6 +150,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     {
         "addition" => (await api.AddAdditionAsync(beer)).Value,
         "claim" => (await api.AddClaimAsync(beer)).Value,
+        "profilePhoto" => await api.AddProfilePhotoAsync(),
         "changeRequest" => (await api.AddChangeRequestAsync(beer)).Value,
         _ => Guid.Empty,
     };
@@ -187,6 +192,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                 "beer" => beer.Value.ToString(),
                 "photo" => photo.Value,
                 "addition" or "claim" or "changeRequest" => contribution.ToString(),
+                "profilePhoto" => contribution.ToString("N"),
                 var name => ParameterValues[name],
             });
         var methods = method == AnyMethod ? EveryMethod : [HttpMethod.Parse(method)];

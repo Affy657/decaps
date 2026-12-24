@@ -6,6 +6,7 @@ using AwesomeAssertions;
 using Decaps.Api.Additions;
 using Decaps.Api.Beers;
 using Decaps.Api.Collections;
+using Decaps.Api.Photos;
 using Decaps.Application.Additions;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
@@ -262,7 +263,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
             Guid.CreateVersion7(),
             NextCode(),
             "Canular Cerise",
-            photo: SamplePhotos.Jpeg(1200, 1600, AdditionForm.MaximumWeight)));
+            photo: SamplePhotos.Jpeg(1200, 1600, SentPhotos.MaximumWeight)));
         using var cut = new StringContent("--b\r\nContent-Disposition: form-data; name=\"gtin\"\r\n\r\n02");
         cut.Headers.ContentType = MediaTypeHeaderValue.Parse("multipart/form-data; boundary=b");
         using var response = await _adrien.PostAsync(Codes, cut, TestContext.Current.CancellationToken);

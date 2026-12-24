@@ -19,6 +19,8 @@ const API_ERROR_CODES = [
   'cannotFollowYourself',
   'additionsBlocked',
   'beerToCheck',
+  'invalidDescription',
+  'invalidFavorites',
 ] as const
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number]
 
