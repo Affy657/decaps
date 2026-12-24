@@ -28,6 +28,9 @@ internal static class DomainValues
         model.Properties<PhotoName>().HaveConversion<PhotoNameConverter>().HaveMaxLength(PhotoNameLength);
         model.Properties<Gtin>().HaveConversion<GtinConverter>().HaveMaxLength(GtinLength);
         model.Properties<Username>().HaveConversion<UsernameConverter>().HaveMaxLength(Username.MaximumLength);
+        model.Properties<ProfileDescription>()
+            .HaveConversion<ProfileDescriptionConverter>()
+            .HaveMaxLength(ProfileDescription.MaximumLength);
         model.Properties<EmailHash>().HaveConversion<EmailHashConverter>().HaveMaxLength(HashLength);
         model.Properties<ScreenHash>().HaveConversion<ScreenHashConverter>().HaveMaxLength(ScreenHash.Length);
         model.Properties<BeerId>().HaveConversion<BeerIdConverter>();
@@ -51,6 +54,15 @@ internal static class DomainValues
     {
         private static Username ToUsername(string value) =>
             Username.TryCreate(value, out var username) ? username : throw Corrupted("username", value);
+    }
+
+    private sealed class ProfileDescriptionConverter()
+        : ValueConverter<ProfileDescription, string>(description => description.Value, value => ToDescription(value))
+    {
+        private static ProfileDescription ToDescription(string value) =>
+            ProfileDescription.TryCreate(value, out var description)
+                ? description
+                : throw Corrupted("profile description", value);
     }
 
     private sealed class BeerNameConverter() : ValueConverter<BeerName, string>(name => name.Value, value => ToBeerName(value))

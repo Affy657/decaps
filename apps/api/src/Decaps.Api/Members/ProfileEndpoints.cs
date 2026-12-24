@@ -22,6 +22,11 @@ public static class ProfileEndpoints
         routes.MapDelete("/me", DeleteAccountAsync)
             .WithName("DeleteAccount")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        routes.MapPatch("/me", EditProfileAsync)
+            .WithName("EditProfile")
+            .ProducesApiProblem(StatusCodes.Status400BadRequest)
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized)
+            .ProducesApiProblem(StatusCodes.Status409Conflict);
         return routes;
     }
 
@@ -76,5 +81,31 @@ public static class ProfileEndpoints
         await members.RemoveAsync(user.GetMemberId(), cancellationToken);
         context.ForgetSessionToken();
         return TypedResults.NoContent();
+    }
+
+    private static async Task<Results<Ok<ProfileResponse>, ProblemHttpResult>> EditProfileAsync(
+        ProfileChangesBody body,
+        ClaimsPrincipal user,
+        EditProfile editProfile,
+        IAdminList admins,
+        CancellationToken cancellationToken)
+    {
+        Username? username = Username.TryCreate(body.Username, out var chosen) ? chosen : null;
+        if (body.Username is not null && username is null)
+        {
+            return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.InvalidUsername);
+        }
+
+        if (!ProfileDescription.TryCreate(body.Description, out var written))
+        {
+            return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.InvalidDescription);
+        }
+
+        ProfileDescription? description = body.Description is null ? null : written;
+        var changes = new ProfileChanges(username, body.BadgeColor, body.Language, description);
+        return await editProfile.ExecuteAsync(user.GetMemberId(), changes, cancellationToken)
+            is EditProfileResult.Edited edited
+            ? TypedResults.Ok(ProfileResponse.From(edited.Member, admins))
+            : ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.UsernameTaken);
     }
 }

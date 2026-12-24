@@ -33,6 +33,9 @@ internal static class SampleForms
         return form;
     }
 
+    public static IReadOnlyDictionary<string, object> ProfilePhoto(byte[] photo) =>
+        new Dictionary<string, object>(StringComparer.Ordinal) { ["photo"] = photo };
+
     public static MultipartFormDataContent ContentOf(IReadOnlyDictionary<string, object> form)
     {
         var content = new MultipartFormDataContent();

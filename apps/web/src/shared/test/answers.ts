@@ -6,6 +6,8 @@ type Answer = () => Response | Promise<Response>
 export const SAMPLE_PROFILE: Profile = {
   username: 'Adrien',
   badgeColor: 'green',
+  photo: null,
+  description: '',
   language: 'french',
   memberSince: '2026-12-24T12:00:00Z',
   additionsBlocked: false,

@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Decaps.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(DecapsDbContext))]
-    [Migration("20261224175601_GoogleReturns")]
-    partial class GoogleReturns
+    [Migration("20261224160322_ProfilePhotos")]
+    partial class ProfilePhotos
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -194,6 +194,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("added_at");
 
+                    b.Property<int?>("FavoritePosition")
+                        .HasColumnType("integer")
+                        .HasColumnName("favorite_position");
+
                     b.Property<bool>("IsLiked")
                         .HasColumnType("boolean")
                         .HasColumnName("is_liked");
@@ -245,35 +249,6 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_follows_yourself", "follower_id <> followed_id");
                         });
-                });
-
-            modelBuilder.Entity("Decaps.Domain.Members.GoogleReturn", b =>
-                {
-                    b.Property<string>("CodeHash")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("code_hash");
-
-                    b.Property<string>("EmailHash")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("email_hash");
-
-                    b.Property<DateTimeOffset>("ExpiresAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("expires_at");
-
-                    b.Property<string>("Screen")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("screen");
-
-                    b.HasKey("CodeHash")
-                        .HasName("pk_google_returns");
-
-                    b.ToTable("google_returns", (string)null);
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.LoginCode", b =>
@@ -342,6 +317,12 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(120)")
                         .HasColumnName("badge_color");
 
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("description");
+
                     b.Property<string>("EmailHash")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -378,6 +359,27 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_members_username_key");
 
                     b.ToTable("members", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.ProfilePhoto", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid?>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.HasKey("Name")
+                        .HasName("pk_profile_photos");
+
+                    b.HasIndex("MemberId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_profile_photos_member_id");
+
+                    b.ToTable("profile_photos", (string)null);
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.Session", b =>
@@ -639,6 +641,15 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_follows_members_follower_id");
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Members.ProfilePhoto", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithOne("Photo")
+                        .HasForeignKey("Decaps.Domain.Members.ProfilePhoto", "MemberId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_profile_photos_members_member_id");
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.Session", b =>
                 {
                     b.HasOne("Decaps.Domain.Members.Member", null)
@@ -675,6 +686,11 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_code_claims_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.Member", b =>
+                {
+                    b.Navigation("Photo");
                 });
 #pragma warning restore 612, 618
         }

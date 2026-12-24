@@ -12,7 +12,7 @@ public interface IExpiredData
 
     Task EraseLoginCodesAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<PhotoName>> ReadRejectedPhotosAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<PhotoName>> ReadUnusedPhotosAsync(CancellationToken cancellationToken);
 
     Task ForgetPhotoAsync(PhotoName photo, CancellationToken cancellationToken);
 

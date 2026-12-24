@@ -11,6 +11,7 @@ public sealed record Photo
     {
         Content = content;
         Type = header.Type;
+        Width = header.Width;
         Height = header.Height;
         HasMetadata = header.HasMetadata;
     }
@@ -18,6 +19,8 @@ public sealed record Photo
     public ReadOnlyMemory<byte> Content { get; }
 
     public PhotoType Type { get; }
+
+    public int Width { get; }
 
     public int Height { get; }
 
@@ -34,6 +37,17 @@ public sealed record Photo
                 ? new Photo(content, header)
                 : null;
         return photo is not null;
+    }
+
+    public Photo? WithoutMetadata()
+    {
+        if (Type == PhotoType.Webp)
+        {
+            return HasMetadata ? null : this;
+        }
+
+        TryCreate(JpegMetadata.Remove(Content.Span), out var clean);
+        return clean;
     }
 
     private static bool IsReasonable(int side) => side is > 0 and <= LongestSide;

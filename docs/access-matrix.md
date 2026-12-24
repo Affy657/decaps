@@ -66,12 +66,16 @@ A cell changes when the rule changes, never to make the test pass.
 |---|---|---|---|---|
 | `GET /me` | 401 | yes | yes | yes |
 | `DELETE /me` | 401 | yes | yes | yes |
+| `PATCH /me` | 401 | yes | yes | yes |
+| `PUT /me/photo` | 401 | yes | yes | yes |
+| `DELETE /me/photo` | 401 | yes | yes | yes |
 | `POST /me/scans` | 401 | yes | yes | yes |
 | `GET /beers` | 401 | yes | yes | yes |
 | `POST /codes` | 401 | yes | yes | yes |
 | `POST /codes/{gtin}/claims` | 401 | 404 | yes | 404 |
 | `POST /beers/{beer}/change-requests` | 401 | yes | yes | yes |
 | `GET /me/collection` | 401 | yes | yes | yes |
+| `PUT /me/favorites` | 401 | 404 | yes | 404 |
 | `GET /me/collection/{beer}/photo` | 401 | 404 | yes | 404 |
 | `DELETE /me/collection/{beer}` | 401 | 404 | yes | 404 |
 | `POST /me/collection/{beer}/restore` | 401 | 404 | yes | 404 |
@@ -90,6 +94,7 @@ Any member may read the profile of any other, and follow without asking. A follo
 |---|---|---|---|---|
 | `GET /members` | 401 | yes | yes | yes |
 | `GET /members/{username}` | 401 | yes | yes | yes |
+| `GET /profile-photos/{profilePhoto}` | 401 | yes | yes | yes |
 | `PUT /me/following/{username}` | 401 | yes | yes | yes |
 | `DELETE /me/following/{username}` | 401 | yes | yes | yes |
 | `GET /me/following` | 401 | yes | yes | yes |

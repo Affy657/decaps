@@ -15,6 +15,7 @@ internal sealed class MemberConfiguration : IEntityTypeConfiguration<Member>
         builder.Property<string>(UsernameKey).HasComputedColumnSql(WithoutAccentsNorCase.Of("username"), stored: true);
         builder.HasIndex(UsernameKey).IsUnique().HasDatabaseName(UsernameIndex);
         builder.Property(member => member.AdditionsBlockedAt);
+        builder.Navigation(member => member.Photo).AutoInclude();
         builder.HasIndex(member => member.EmailHash).IsUnique();
     }
 }
