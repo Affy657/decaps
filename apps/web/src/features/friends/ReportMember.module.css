@@ -1,0 +1,5 @@
+.choices {
+  display: grid;
+  gap: var(--space-3);
+  border: 0;
+}

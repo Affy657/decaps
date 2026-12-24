@@ -13,6 +13,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Suggest a change**: when the name, the color, the style or the strength of a beer is wrong, say what it should be. We check before anything changes.
 - **Real photos**: a beer whose photo is in the catalog shows it everywhere, in your collection, on its page, after a scan and in the activity.
 - **Your profile link**: share it from your profile. Whoever opens it sees your badge and how many beers you have, and lands on your page once signed in, to follow you. During the test, a new member still needs the invitation link.
+- **Reporting a profile**: warn us about a photo, a username or a description. The member never learns that it comes from you.
+- **Reported profiles** open the list of the admin, who takes the content back or ignores the report. The member keeps their account and their collection.
 
 ### Fixed
 

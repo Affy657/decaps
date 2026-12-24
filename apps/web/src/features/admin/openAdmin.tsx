@@ -6,6 +6,7 @@ import { ChangePage } from './ChangePage'
 import { ClaimPage } from './ClaimPage'
 import { MemberAdditionsPage } from './MemberAdditionsPage'
 import { MergePage } from './MergePage'
+import { ReportPage } from './ReportPage'
 import { ReviewPage } from './ReviewPage'
 import { ReviewsPage } from './ReviewsPage'
 
@@ -14,6 +15,7 @@ const PAGES = [
   { path: `${PATHS.reviews}/:additionId`, Component: ReviewPage },
   { path: `${PATHS.claims}/:claimId`, Component: ClaimPage },
   { path: `${PATHS.changes}/:changeId`, Component: ChangePage },
+  { path: `${PATHS.reports}/:reportId`, Component: ReportPage },
   { path: PATHS.merge, Component: MergePage },
   { path: `${PATHS.memberAdditions}/:username`, Component: MemberAdditionsPage },
 ]

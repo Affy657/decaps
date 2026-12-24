@@ -1,8 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
-import { Check, Globe } from 'lucide-react'
+import { Globe } from 'lucide-react'
 import { useId, useState } from 'react'
-import { Cap } from '@/shared/components/Cap/Cap'
-import { Card } from '@/shared/components/Card/Card'
+import { ChoiceCard } from '@/shared/components/ChoiceCard/ChoiceCard'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import {
   LANGUAGE_CHOICES,
@@ -29,24 +28,10 @@ function LanguageOption({ group, option, chosen, onChoose }: LanguageOptionProps
   const { language } = useTexts()
   const spoken = languageOf(option)
   return (
-    <Card>
-      <label className={styles.option}>
-        <input
-          type="radio"
-          name={group}
-          className={styles.radio}
-          checked={chosen}
-          onChange={onChoose}
-        />
-        <span className={styles.name}>
-          {option === 'phone' ? language.phone : LANGUAGE_NAMES[spoken]}
-          {option === 'phone' && <small className={styles.today}>{language.today[spoken]}</small>}
-        </span>
-        <Cap tone={chosen ? 'brown' : 'open'}>
-          {chosen && <Check className={styles.check} aria-hidden="true" />}
-        </Cap>
-      </label>
-    </Card>
+    <ChoiceCard group={group} chosen={chosen} onChoose={onChoose}>
+      {option === 'phone' ? language.phone : LANGUAGE_NAMES[spoken]}
+      {option === 'phone' && <small className={styles.today}>{language.today[spoken]}</small>}
+    </ChoiceCard>
   )
 }
 
