@@ -32,6 +32,8 @@ async function scan(page: Page, answer: object) {
   await page.getByRole('button', { name: 'Lancer la caméra' }).click()
 }
 
+test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
 test('a member scans a beer, sees their new level, then their collection', async ({ page }) => {
   await scan(page, { ...gained, outcome: 'newBeer', beerCount: 20, progress: nextLevel })
   await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
@@ -43,7 +45,7 @@ test('a member scans a beer, sees their new level, then their collection', async
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`in the ${colorScheme} theme`, () => {
-    test.use({ colorScheme, contextOptions: { reducedMotion: 'reduce' } })
+    test.use({ colorScheme })
 
     for (const { heading, answer } of ANSWERS) {
       test(`every text of "${heading}" stands out from its background`, async ({ page }) => {

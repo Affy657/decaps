@@ -9,6 +9,7 @@ import { beerWith, collectionOf } from './testBeers'
 import { useOpinion, useUnsavedOpinion } from './useOpinion'
 
 const noContent = () => new Response(null, { status: 204 })
+const ONE_HOUR_MS = 3_600_000
 const PIPEAU = beerWith({ id: 'pipeau' })
 
 function open(beer = PIPEAU) {
@@ -25,6 +26,7 @@ function open(beer = PIPEAU) {
 
 describe('useOpinion', () => {
   afterEach(() => {
+    vi.useRealTimers()
     onlineManager.setOnline(true)
     vi.unstubAllGlobals()
   })
@@ -95,6 +97,20 @@ describe('useOpinion', () => {
     await waitFor(() => expect(elsewhere.current?.part).toBe('liked'))
   })
 
+  it('does not forget an unsaved rating with time', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    stubApi({ 'PUT /me/collection/pipeau/rating': refusal(500, 'unexpected') })
+    const { result, unmount, wrapper } = open()
+    act(() => result.current.rate(toRating(5)))
+    await waitFor(() => expect(result.current.unsaved?.part).toBe('rating'))
+    unmount()
+    const { result: elsewhere } = renderHook(useUnsavedOpinion, { wrapper })
+    act(() => {
+      vi.advanceTimersByTime(ONE_HOUR_MS)
+    })
+    expect(elsewhere.current?.part).toBe('rating')
+  })
+
   it('says it while there is no network, then saves by itself', async () => {
     onlineManager.setOnline(false)
     const requests = stubApi({ 'PUT /me/collection/pipeau/like': noContent })
@@ -118,6 +134,7 @@ describe('useOpinion', () => {
     act(() => result.current.rate(toRating(3.5)))
     await waitFor(() => expect(requests).toHaveLength(1))
     expect(result.current.rating).toBe(3.5)
+    expect(result.current.unsaved).toBeNull()
     first.release(noContent())
     await waitFor(() => expect(requests).toHaveLength(2))
     await waitFor(() => expect(kept()?.[0]?.rating).toBe(3.5))

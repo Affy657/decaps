@@ -46,6 +46,7 @@ function useSaveOpinion() {
   const { mutate } = useMutation({
     mutationKey: OPINION_KEY,
     scope: { id: 'opinion' },
+    gcTime: Infinity,
     mutationFn: ({ beer, ...change }: Change) =>
       change.part === 'rating' ? saveRating(beer, change.value) : saveLike(beer, change.value),
     onMutate: show,
@@ -76,8 +77,12 @@ export function useOpinion(beer: CollectedBeer) {
 
 type Attempt = Pick<MutationState, 'status' | 'isPaused'> & { readonly change: Change }
 
-const isUnsaved = ({ status, isPaused, change }: Attempt) =>
-  status === 'error' || isPaused || (status === 'pending' && change.isRepeated)
+const isBeingSent = ({ status, isPaused }: Attempt) => status === 'pending' && !isPaused
+
+function isUnsaved({ status, change }: Attempt, isOneBeingSent: boolean): boolean {
+  if (status === 'error') return true
+  return status === 'pending' && (change.isRepeated || !isOneBeingSent)
+}
 
 function lastAttempts(attempts: readonly Attempt[]): readonly Attempt[] {
   const last = new Map(
@@ -92,7 +97,8 @@ export function useUnsavedOpinion() {
   const attempts = states.flatMap(({ status, isPaused, variables }) =>
     isChange(variables) ? [{ status, isPaused, change: variables }] : [],
   )
-  const unsaved = lastAttempts(attempts).find(isUnsaved)
+  const isOneBeingSent = attempts.some(isBeingSent)
+  const unsaved = lastAttempts(attempts).find((attempt) => isUnsaved(attempt, isOneBeingSent))
   if (unsaved === undefined) return null
   const { status, change } = unsaved
   return {
