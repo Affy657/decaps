@@ -1,4 +1,17 @@
-const API_ERROR_CODES = ['unexpected', 'invalidGtin', 'unknownGtin'] as const
+const API_ERROR_CODES = [
+  'unexpected',
+  'invalidGtin',
+  'unknownGtin',
+  'invalidEmail',
+  'tooManyCodes',
+  'emailNotSent',
+  'wrongCode',
+  'expiredCode',
+  'adultsOnly',
+  'invalidUsername',
+  'usernameTaken',
+  'signUpExpired',
+] as const
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number]
 
 export class ApiError extends Error {

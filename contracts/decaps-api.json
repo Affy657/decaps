@@ -135,6 +135,198 @@
         }
       }
     },
+    "/auth/codes": {
+      "post": {
+        "tags": [
+          "SignInEndpoints"
+        ],
+        "operationId": "SendLoginCode",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginCodeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/sessions": {
+      "post": {
+        "tags": [
+          "SignInEndpoints"
+        ],
+        "operationId": "OpenSession",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "SignInEndpoints"
+        ],
+        "operationId": "CloseSession",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/me": {
+      "post": {
+        "tags": [
+          "ProfileEndpoints"
+        ],
+        "operationId": "CreateProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewProfileBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ProfileEndpoints"
+        ],
+        "operationId": "ReadProfile",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/collection/{beer}/rating": {
       "put": {
         "tags": [
@@ -402,6 +594,16 @@
           }
         }
       },
+      "BadgeColor": {
+        "enum": [
+          "black",
+          "blonde",
+          "amber",
+          "red",
+          "brown",
+          "green"
+        ]
+      },
       "BeerColor": {
         "enum": [
           "blonde",
@@ -472,8 +674,67 @@
         "enum": [
           "unexpected",
           "invalidGtin",
-          "unknownGtin"
+          "unknownGtin",
+          "invalidEmail",
+          "tooManyCodes",
+          "emailNotSent",
+          "wrongCode",
+          "expiredCode",
+          "adultsOnly",
+          "invalidUsername",
+          "usernameTaken",
+          "signUpExpired"
         ]
+      },
+      "LoginCodeBody": {
+        "required": [
+          "email",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "language": {
+            "$ref": "#/components/schemas/MemberLanguage"
+          },
+          "invitation": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MemberLanguage": {
+        "enum": [
+          "french",
+          "english"
+        ]
+      },
+      "NewProfileBody": {
+        "required": [
+          "username",
+          "badgeColor",
+          "language",
+          "adultConfirmed"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "language": {
+            "$ref": "#/components/schemas/MemberLanguage"
+          },
+          "adultConfirmed": {
+            "type": "boolean"
+          }
+        }
       },
       "OwnedBeerResponse": {
         "required": [
@@ -565,6 +826,30 @@
             "format": "double"
           },
           "addedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProfileResponse": {
+        "required": [
+          "username",
+          "badgeColor",
+          "language",
+          "memberSince"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "language": {
+            "$ref": "#/components/schemas/MemberLanguage"
+          },
+          "memberSince": {
             "type": "string",
             "format": "date-time"
           }
@@ -872,6 +1157,32 @@
             "format": "double"
           }
         }
+      },
+      "SessionBody": {
+        "required": [
+          "email",
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      },
+      "SessionResponse": {
+        "required": [
+          "profileNeeded"
+        ],
+        "type": "object",
+        "properties": {
+          "profileNeeded": {
+            "type": "boolean"
+          }
+        }
       }
     }
   },
@@ -881,6 +1192,12 @@
     },
     {
       "name": "CollectionEndpoints"
+    },
+    {
+      "name": "SignInEndpoints"
+    },
+    {
+      "name": "ProfileEndpoints"
     },
     {
       "name": "OpinionEndpoints"

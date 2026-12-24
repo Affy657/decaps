@@ -127,7 +127,7 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
     private static Member Join(string name)
     {
         Username.TryCreate(name, out var username);
-        return Member.Join(username, BeerColor.Amber, MemberLanguage.French, Now);
+        return Member.Join(username, new EmailHash(name), BadgeColor.Amber, MemberLanguage.French, Now);
     }
 
     private static BeerScan ScanOf(BeerFormat format)
