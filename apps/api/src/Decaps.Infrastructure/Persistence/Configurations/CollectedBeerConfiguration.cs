@@ -8,12 +8,15 @@ namespace Decaps.Infrastructure.Persistence.Configurations;
 
 internal sealed class CollectedBeerConfiguration : IEntityTypeConfiguration<CollectedBeer>
 {
+    public const string Version = "Version";
+
     public void Configure(EntityTypeBuilder<CollectedBeer> builder)
     {
         builder.ToTable("collection_beers");
         builder.HasKey(collected => new { collected.MemberId, collected.BeerId });
         builder.HasOne<Member>().WithMany().HasForeignKey(collected => collected.MemberId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<Beer>().WithMany().HasForeignKey(collected => collected.BeerId).OnDelete(DeleteBehavior.Restrict);
+        builder.Property<int>(Version).IsConcurrencyToken();
         builder.OwnsMany(collected => collected.Formats, ConfigureFormats);
     }
 

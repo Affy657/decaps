@@ -15,31 +15,48 @@ public sealed class CollectedBeer
 
     public BeerId BeerId { get; private init; }
 
-    public ScanId ScanId { get; private init; }
+    public ScanId ScanId { get; private set; }
 
-    public DateTimeOffset AddedAt { get; private init; }
+    public DateTimeOffset AddedAt { get; private set; }
 
     public Rating? Rating { get; private set; }
 
     public bool IsLiked { get; private set; }
 
-    public IReadOnlyList<CollectedFormat> Formats => _formats;
+    public bool IsOwned => Formats.Count > 0;
+
+    public bool IsForgotten => _formats.Count == 0;
+
+    public IReadOnlyList<CollectedFormat> Formats => _formats.FindAll(format => format.RemovedAt is null);
 
     public static CollectedBeer Uncap(MemberId member, BeerId beer, BeerScan scan)
     {
-        var collected = new CollectedBeer { MemberId = member, BeerId = beer, ScanId = scan.Id, AddedAt = scan.At };
-        collected._formats.Add(CollectedFormat.From(scan));
+        var collected = new CollectedBeer { MemberId = member, BeerId = beer };
+        collected.Add(scan);
         return collected;
     }
 
     public bool Add(BeerScan scan)
     {
-        if (_formats.Exists(owned => owned.Format == scan.Format || owned.ScanId == scan.Id))
+        if (_formats.Exists(known => known.ScanId == scan.Id) || Formats.Any(owned => owned.Format == scan.Format))
         {
             return false;
         }
 
-        _formats.Add(CollectedFormat.From(scan));
+        if (!IsOwned)
+        {
+            StartWith(scan);
+        }
+
+        if (Find(scan.Format) is { } removed)
+        {
+            removed.Renew(scan);
+        }
+        else
+        {
+            _formats.Add(CollectedFormat.From(scan));
+        }
+
         return true;
     }
 
@@ -47,7 +64,34 @@ public sealed class CollectedBeer
 
     public void Like(bool isLiked) => IsLiked = isLiked;
 
-    public BeerFormat? FormatOf(ScanId scan) => _formats.Find(owned => owned.ScanId == scan)?.Format;
+    public void Remove(DateTimeOffset at) => _formats.ForEach(format => format.Remove(at));
+
+    public void Restore()
+    {
+        if (!IsOwned)
+        {
+            var removal = _formats.Max(format => format.RemovedAt);
+            _formats.FindAll(format => format.RemovedAt == removal).ForEach(format => format.Restore());
+        }
+    }
+
+    public bool RemoveFormat(BeerFormat format, DateTimeOffset at)
+    {
+        var collected = Find(format);
+        collected?.Remove(at);
+        return collected is not null;
+    }
+
+    public bool RestoreFormat(BeerFormat format)
+    {
+        var collected = Find(format);
+        collected?.Restore();
+        return collected is not null;
+    }
+
+    public bool Forget(DateTimeOffset until) => _formats.RemoveAll(format => format.RemovedAt <= until) > 0;
+
+    public BeerFormat? FormatOf(ScanId scan) => _formats.Find(known => known.ScanId == scan)?.Format;
 
     public ScanOutcome OutcomeOf(ScanId scan)
     {
@@ -58,4 +102,15 @@ public sealed class CollectedBeer
 
         return FormatOf(scan) is null ? ScanOutcome.AlreadyOwned : ScanOutcome.NewFormat;
     }
+
+    private void StartWith(BeerScan scan)
+    {
+        ScanId = scan.Id;
+        AddedAt = scan.At;
+        Rating = null;
+        IsLiked = false;
+        _formats.RemoveAll(removed => removed.Format != scan.Format);
+    }
+
+    private CollectedFormat? Find(BeerFormat format) => _formats.Find(collected => collected.Format == format);
 }
