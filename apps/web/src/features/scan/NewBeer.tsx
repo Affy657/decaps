@@ -19,6 +19,7 @@ type NewBeerProps = {
   readonly answer: AnswerTo<'newBeer'>
   readonly isNeverSeen?: boolean
   readonly onSeeLevel?: (() => void) | undefined
+  readonly onDispute?: (() => void) | undefined
   readonly onScanAgain: () => void
 }
 
@@ -36,7 +37,13 @@ function Rank({ position }: { readonly position: number }) {
   )
 }
 
-export function NewBeer({ answer, isNeverSeen = false, onSeeLevel, onScanAgain }: NewBeerProps) {
+export function NewBeer({
+  answer,
+  isNeverSeen = false,
+  onSeeLevel,
+  onDispute,
+  onScanAgain,
+}: NewBeerProps) {
   const texts = useTexts()
   const { beer, format, beerCount, earnedExperience, progress } = answer
   const opinion = useOpinion(beer)
@@ -47,13 +54,7 @@ export function NewBeer({ answer, isNeverSeen = false, onSeeLevel, onScanAgain }
       foamy
       uncapping
       stage={
-        <StagedBeer
-          name={beer.name}
-          photo={beer.photo}
-          format={format}
-          cap={<Rank position={beerCount} />}
-          uncapping
-        />
+        <StagedBeer beer={beer} format={format} cap={<Rank position={beerCount} />} uncapping />
       }
     >
       <BeerWords beer={beer} />
@@ -74,7 +75,7 @@ export function NewBeer({ answer, isNeverSeen = false, onSeeLevel, onScanAgain }
       </Card>
       <UnsavedChange />
       <EarnedExperience experience={earnedExperience} progress={progress} />
-      <OutcomeActions onSeeLevel={onSeeLevel} onScanAgain={onScanAgain} />
+      <OutcomeActions onSeeLevel={onSeeLevel} onDispute={onDispute} onScanAgain={onScanAgain} />
     </OutcomeScreen>
   )
 }

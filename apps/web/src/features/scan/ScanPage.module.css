@@ -26,6 +26,6 @@
 .close {
   position: fixed;
   top: calc(var(--safe-top) + var(--space-3));
-  right: var(--space-3);
+  left: var(--space-3);
   z-index: var(--layer-content);
 }
