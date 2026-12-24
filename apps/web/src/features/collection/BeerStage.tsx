@@ -14,10 +14,11 @@ import { stagedFormats } from './stagedFormats'
 
 type BeerStageProps = {
   readonly beer: CollectedBeer
+  readonly liked: boolean
   readonly onLike: () => void
 }
 
-export function BeerStage({ beer, onLike }: BeerStageProps) {
+export function BeerStage({ beer, liked, onLike }: BeerStageProps) {
   const texts = useTexts()
   const goBack = useGoBack(PATHS.collection)
   const staged = stagedFormats(beer.formats)
@@ -37,16 +38,16 @@ export function BeerStage({ beer, onLike }: BeerStageProps) {
           icon={Heart}
           ariaLabel={texts.beer.like}
           variant="raised"
-          pressed={beer.liked}
+          pressed={liked}
           onClick={onLike}
         />
       </div>
       <ul className={clsx(styles.beers, staged.length === 1 && styles.alone)}>
-        {staged.map(({ format, volumeCentiliters, scale }) => (
+        {staged.map(({ format, scale }) => (
           <li key={format} className={styles.beer} style={{ '--scale': String(scale) }}>
             <BeerPicture name={beer.name} format={format} />
             <div className={styles.tag}>
-              <FormatTag format={format} volumeCentiliters={volumeCentiliters} />
+              <FormatTag format={format} />
             </div>
           </li>
         ))}

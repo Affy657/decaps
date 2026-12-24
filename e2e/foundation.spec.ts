@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openAsMember, openAsVisitor, PROFILE } from './account'
+import { answerCollection, openAsMember, openAsVisitor, PROFILE } from './account'
 import { collectConsoleErrors } from './console'
 
 test('the home greets a visitor', async ({ page }) => {
@@ -31,6 +31,7 @@ test('an invited person goes from the link to a new profile', async ({ page }) =
   await page.route(/\/api\/auth\/sessions$/, (route) =>
     route.fulfill({ json: { profileNeeded: true } }),
   )
+  await answerCollection(page)
   await page.goto('/?invitation=secret')
   await expect(page).toHaveURL('/')
   await page.getByRole('link', { name: 'Recevoir un code par email' }).click()

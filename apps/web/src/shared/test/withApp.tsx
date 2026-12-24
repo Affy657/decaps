@@ -3,10 +3,13 @@ import type { ReactNode } from 'react'
 import type { Language } from '../i18n/languages'
 import { withTexts } from './withTexts'
 
+export function withClient(client: QueryClient) {
+  return function Client({ children }: { readonly children: ReactNode }) {
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  }
+}
+
 export function withApp(children: ReactNode, language?: Language) {
-  return (
-    <QueryClientProvider client={new QueryClient()}>
-      {withTexts(children, language)}
-    </QueryClientProvider>
-  )
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return <QueryClientProvider client={client}>{withTexts(children, language)}</QueryClientProvider>
 }

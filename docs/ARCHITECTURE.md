@@ -148,7 +148,7 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 
 **Rules**
 
-- **A single call per scan.** `POST /me/scans` reads the code, adds the beer and returns everything the screen displays. `GET /codes/{gtin}`, which only reads the beer, stays open until the scan screen has an account to call the other one.
+- **A single call per scan.** `POST /me/scans` reads the code, adds the beer and returns everything the screen displays. `GET /codes/{gtin}`, which only reads the beer, is no longer called by the front and has to go.
 - **Repeating a call changes nothing.** A bar's network often drops. Each scan carries a number created by the phone: when sent again, it gives the same outcome, the same format and the same XP earned, with no duplicate and without losing the animation. The totals are those of the moment.
 - **The collection arrives in one go.** Sorting and filters happen on the phone, so without waiting.
 - **A version of the front end stays installed for a while.** The API adds fields, it does not remove any abruptly.

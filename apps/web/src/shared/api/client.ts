@@ -1,7 +1,10 @@
 import createClient from 'openapi-fetch'
 import type { components, paths } from './generated/schema'
 
-export type ScannedBeer = components['schemas']['ScannedBeerResponse']
+export type OwnedBeer = components['schemas']['OwnedBeerResponse']
+export type CollectionAnswer = components['schemas']['CollectionResponse']
+export type Progress = components['schemas']['ProgressResponse']
+export type ScanRequest = components['schemas']['ScanBody']
 export type Profile = components['schemas']['ProfileResponse']
 export type NewProfile = components['schemas']['NewProfileBody']
 export type BadgeColor = components['schemas']['BadgeColor']

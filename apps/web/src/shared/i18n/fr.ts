@@ -46,6 +46,8 @@ const formatKinds: Record<FormatKind, string> = {
   keg: 'Fût',
 }
 
+const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
+const withFirst = (date: string) => date.replace(/^1 /, '1er ')
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 
 const colorGroups: Record<BeerColor, string> = {
@@ -245,9 +247,40 @@ export const fr = {
     title: 'Nouvelle bière',
     level: (level: number) => `Niveau ${level}`,
     remaining: (experience: number) => `encore ${experience} XP`,
-    friendHasIt: (friend: string) => `${friend} l’a aussi`,
+    earned: (experience: number) => `+${experience} XP`,
     seeCollection: 'Voir ma collection',
     scanAnother: 'Scanner une autre',
+    seeBeer: 'Voir sa fiche',
+    seeLevel: 'Voir mon niveau',
+  },
+  newFormat: {
+    title: 'Nouveau format',
+    noun: 'formats',
+    text: 'Elle compte toujours pour une seule bière.',
+  },
+  alreadyOwned: {
+    title: 'Tu l’as déjà',
+    text: (date: Date) =>
+      `Scannée le ${withFirst(dateFormat.format(date))}. Rien ne change dans ta collection.`,
+  },
+  levelUp: {
+    title: 'Niveau gagné',
+    level: 'Niveau',
+    text: (level: number) => `Tu passes au niveau ${level}`,
+    next: (experience: number, level: number) =>
+      `Encore ${experience} XP avant le niveau ${level}.`,
+  },
+  whichFormat: {
+    title: 'Quel format ?',
+    text: (beer: string) =>
+      `Ce code de ${beer} n’a pas encore de format. Choisis ce que tu as en main.`,
+    groups: { can: 'Canettes', bottle: 'Bouteilles', large: 'Grands formats' },
+    confirm: 'Valider ce format',
+  },
+  pack: {
+    title: 'Les packs ne comptent pas',
+    text: 'Ce code-barres est celui du pack. Scanne plutôt une canette ou une bouteille.',
+    scanBeer: 'Scanner une bière',
   },
   collection: {
     beers: beersCount,
@@ -297,6 +330,7 @@ export const fr = {
     firstBeer: '1re bière',
     loadingTitle: 'On remplit',
     loadingText: 'Ta collection arrive, ça peut prendre quelques secondes.',
+    offlineHint: 'Ta collection s’affichera dès que la connexion reviendra.',
   },
   beerPage: {
     back: 'Retour à la collection',
@@ -305,7 +339,9 @@ export const fr = {
     rateHint: 'Retouche la même étoile pour une demie.',
     removeRating: 'Retirer',
     yourFormats: (count: number) => (count > 1 ? `Tes ${count} formats` : 'Ton format'),
-    scannedOn: (date: Date) => dayFormat.format(date),
+    scannedOn: (date: Date) => withFirst(dayFormat.format(date)),
+    unsavedRating: 'Ta note n’est pas enregistrée',
+    unsavedLike: 'Ton cœur n’est pas enregistré',
     missing: 'Cette bière n’est pas dans ta collection',
   },
   navigation: {

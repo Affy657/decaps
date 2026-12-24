@@ -131,6 +131,7 @@
   --font-size-4xl: 2.75rem;
   --font-size-sticker-md: clamp(1.625rem, 8.2vw, 2.125rem);
   --font-size-sticker-xl: clamp(3rem, 18.5vw, 4.75rem);
+  --font-size-level: min(27cqw, 24cqh);
   --font-size-sticker-lg: clamp(2rem, 10.5vw, 2.75rem);
   --font-weight-medium: 500;
   --font-weight-bold: 600;
