@@ -9,7 +9,7 @@ function renderAt(path: string) {
 
 describe('routes', () => {
   it('sends an unknown address to the not found page', async () => {
-    renderAt('/nulle-part')
+    renderAt('/nowhere')
     expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
   })
 

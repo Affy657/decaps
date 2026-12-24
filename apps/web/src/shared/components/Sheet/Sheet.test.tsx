@@ -3,23 +3,23 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { Sheet } from './Sheet'
 
-const TITLE = "C'est laquelle ?"
+const TITLE = 'Which one is it?'
 
 describe('Sheet', () => {
   it('shows its title and content when open', () => {
     render(
-      <Sheet open title={TITLE} closeLabel="Fermer" onClose={() => undefined}>
-        Choisis la bonne bière.
+      <Sheet open title={TITLE} closeLabel="Close" onClose={() => undefined}>
+        Pick the right beer.
       </Sheet>,
     )
     expect(screen.getByRole('dialog', { name: TITLE })).toBeInTheDocument()
-    expect(screen.getByText('Choisis la bonne bière.')).toBeInTheDocument()
+    expect(screen.getByText('Pick the right beer.')).toBeInTheDocument()
   })
 
   it('renders nothing visible when closed', () => {
     render(
-      <Sheet open={false} title={TITLE} closeLabel="Fermer" onClose={() => undefined}>
-        Contenu
+      <Sheet open={false} title={TITLE} closeLabel="Close" onClose={() => undefined}>
+        Content
       </Sheet>,
     )
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -28,19 +28,19 @@ describe('Sheet', () => {
   it('calls onClose when the scrim is pressed', async () => {
     const onClose = vi.fn()
     render(
-      <Sheet open title={TITLE} closeLabel="Fermer" onClose={onClose}>
-        Contenu
+      <Sheet open title={TITLE} closeLabel="Close" onClose={onClose}>
+        Content
       </Sheet>,
     )
-    await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(onClose).toHaveBeenCalledOnce()
   })
 
   it('reports a close coming from the browser', () => {
     const onClose = vi.fn()
     render(
-      <Sheet open title={TITLE} closeLabel="Fermer" onClose={onClose}>
-        Contenu
+      <Sheet open title={TITLE} closeLabel="Close" onClose={onClose}>
+        Content
       </Sheet>,
     )
     fireEvent(screen.getByRole('dialog'), new Event('close'))
@@ -50,8 +50,8 @@ describe('Sheet', () => {
   it('closes the native dialog without reporting it back', () => {
     const onClose = vi.fn()
     const sheet = (open: boolean) => (
-      <Sheet open={open} title={TITLE} closeLabel="Fermer" onClose={onClose}>
-        Contenu
+      <Sheet open={open} title={TITLE} closeLabel="Close" onClose={onClose}>
+        Content
       </Sheet>
     )
     const { rerender } = render(sheet(true))
@@ -63,11 +63,11 @@ describe('Sheet', () => {
   it('stays open when its content is pressed', async () => {
     const onClose = vi.fn()
     render(
-      <Sheet open title={TITLE} closeLabel="Fermer" onClose={onClose}>
-        Contenu
+      <Sheet open title={TITLE} closeLabel="Close" onClose={onClose}>
+        Content
       </Sheet>,
     )
-    await userEvent.click(screen.getByText('Contenu'))
+    await userEvent.click(screen.getByText('Content'))
     expect(onClose).not.toHaveBeenCalled()
   })
 })
