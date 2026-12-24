@@ -23,6 +23,17 @@ test('the build serves the home with no console error but the refusal of a visit
   expect(errors.filter((error) => !error.includes('401'))).toEqual([])
 })
 
+test('the site runs no script that it does not ship', async ({ page }) => {
+  await openAsVisitor(page, '/')
+  const ran = await page.evaluate(() => {
+    const script = document.createElement('script')
+    script.textContent = 'document.title = "Injected"'
+    document.head.append(script)
+    return document.title === 'Injected'
+  })
+  expect(ran).toBe(false)
+})
+
 test('the build leaves out the component gallery', async ({ page }) => {
   await page.goto('/design')
   await expect(page.getByRole('heading', { name: 'Page introuvable' })).toBeVisible()

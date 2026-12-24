@@ -1,9 +1,10 @@
 import type { Page } from '@playwright/test'
-import { drawBarcode } from './barcode'
+import { drawBarcodePicture } from './barcode'
 
 export async function showToCamera(page: Page, code: string): Promise<void> {
   await page.addInitScript(
-    (barcodeUrl) => {
+    (picture) => {
+      const barcodeUrl = URL.createObjectURL(new Blob([picture], { type: 'image/svg+xml' }))
       const getUserMedia = async () => {
         const barcode = new Image()
         barcode.src = barcodeUrl
@@ -23,6 +24,6 @@ export async function showToCamera(page: Page, code: string): Promise<void> {
       }
       Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia } })
     },
-    await drawBarcode(code, 'EAN13'),
+    await drawBarcodePicture(code, 'EAN13'),
   )
 }
