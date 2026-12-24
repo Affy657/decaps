@@ -1,0 +1,32 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+import type { Problem } from '@/shared/api/problem'
+import { withTexts } from '@/shared/test/withTexts'
+import { OutageScreen } from './OutageScreen'
+
+function open(problem: Problem) {
+  const onRetry = vi.fn<() => void>()
+  return { onRetry, ...render(withTexts(<OutageScreen problem={problem} onRetry={onRetry} />)) }
+}
+
+describe('OutageScreen', () => {
+  it('tells apart no network, a silent server and anything else', () => {
+    const { unmount } = open('offline')
+    expect(screen.getByRole('alert')).toHaveTextContent('Pas de réseau')
+    unmount()
+    const { unmount: leave } = open('serverDown')
+    expect(screen.getByRole('alert')).toHaveTextContent('Le serveur ne répond pas')
+    leave()
+    open('unexpected')
+    expect(screen.getByRole('alert')).toHaveTextContent('Un problème est survenu')
+  })
+
+  it.each(['offline', 'serverDown'] as const)('offers to try again when %s', async (problem) => {
+    const { container, onRetry } = open(problem)
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect(onRetry).toHaveBeenCalledOnce()
+  })
+})

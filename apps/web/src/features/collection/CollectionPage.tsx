@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { OutageScreen } from '@/features/outage/OutageScreen'
 import { Button } from '@/shared/components/Button/Button'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -10,7 +11,6 @@ import { filterBeers } from './collectionFilters'
 import { CollectionHeader } from './CollectionHeader'
 import { sortBeers } from './collectionOrder'
 import styles from './CollectionPage.module.css'
-import { CollectionProblem } from './CollectionProblem'
 import { CollectionToolbar } from './CollectionToolbar'
 import type { CollectionLayout } from './collectionView'
 import { EmptyCollection } from './EmptyCollection'
@@ -91,7 +91,7 @@ function CollectionScreen() {
   const texts = useTexts()
   const { collection, problem, retry } = useCollection()
   if (collection === undefined && problem !== null) {
-    return <CollectionProblem problem={problem} onRetry={retry} />
+    return <OutageScreen problem={problem} onRetry={retry} />
   }
   if (collection === undefined) {
     return (

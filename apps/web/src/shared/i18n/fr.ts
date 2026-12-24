@@ -302,7 +302,6 @@ export const fr = {
     firstBeer: '1re bière',
     loadingTitle: 'On remplit',
     loadingText: 'Ta collection arrive, ça peut prendre quelques secondes.',
-    offlineHint: 'Ta collection s’affichera dès que la connexion reviendra.',
   },
   beerPage: {
     back: 'Retour à la collection',
@@ -328,10 +327,17 @@ export const fr = {
     title: 'Cet écran arrive',
     description: 'Il viendra dans une prochaine version.',
   },
-  errorPage: {
-    title: 'Un problème est survenu',
-    description: 'Recharge la page pour reprendre.',
+  outage: {
+    title: 'Oups, ça a débordé',
+    offline: 'Vérifie ta connexion, puis réessaie. Ta collection revient toute seule.',
+    serverDown: 'Le serveur ne répond pas. Réessaie dans un instant.',
+    unexpected: 'Un problème est survenu. Réessaie dans un instant.',
+    broken: 'Un problème est survenu. Recharge la page pour reprendre.',
     reload: 'Recharger',
+  },
+  opening: {
+    motto: 'Une bière scannée, une capsule en plus',
+    slow: 'Le serveur se réveille, encore quelques secondes.',
   },
   notFound: {
     title: 'Page introuvable',

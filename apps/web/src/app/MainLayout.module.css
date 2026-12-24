@@ -1,4 +1,7 @@
 .content {
+  --screen-end: var(--space-10);
+  --screen-height: calc(100dvh - var(--bar-height) - var(--safe-bottom));
+
   padding-bottom: calc(var(--bar-height) + var(--safe-bottom));
 }
 

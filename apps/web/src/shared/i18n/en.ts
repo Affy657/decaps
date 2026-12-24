@@ -307,7 +307,6 @@ export const en: Texts = {
     firstBeer: '1st beer',
     loadingTitle: 'Filling up',
     loadingText: 'Your collection is on its way, it can take a few seconds.',
-    offlineHint: 'Your collection will show as soon as the connection is back.',
   },
   beerPage: {
     back: 'Back to the collection',
@@ -333,10 +332,17 @@ export const en: Texts = {
     title: 'This screen is on its way',
     description: 'It will come in a later version.',
   },
-  errorPage: {
-    title: 'Something went wrong',
-    description: 'Reload the page to continue.',
+  outage: {
+    title: 'Oops, it spilled over',
+    offline: 'Check your connection, then try again. Your collection comes back by itself.',
+    serverDown: 'The server is not answering. Try again in a moment.',
+    unexpected: 'Something went wrong. Try again in a moment.',
+    broken: 'Something went wrong. Reload the page to carry on.',
     reload: 'Reload',
+  },
+  opening: {
+    motto: 'One more beer scanned, one more cap',
+    slow: 'The server is waking up, just a few more seconds.',
   },
   notFound: {
     title: 'Page not found',

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { answerCollection, openAsMember, openAsVisitor, PROFILE } from './account'
+import { answerCollection, openAsMember, openAsVisitor, withoutNetwork, PROFILE } from './account'
 import { collectConsoleErrors } from './console'
 
 test('the home greets a visitor', async ({ page }) => {
@@ -12,6 +12,14 @@ test('the scan page greets the member', async ({ page }) => {
   await openAsMember(page, '/app/scan')
   await expect(page.getByRole('heading', { name: 'Autorise la caméra' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Lancer la caméra' })).toBeVisible()
+})
+
+test('the app says that there is no network, then opens once it is back', async ({ page }) => {
+  await withoutNetwork(page)
+  await openAsMember(page, '/app/collection')
+  await expect(page.getByRole('heading', { name: 'Pas de réseau' })).toBeVisible()
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
 })
 
 test('an unknown route offers a way back', async ({ page }) => {

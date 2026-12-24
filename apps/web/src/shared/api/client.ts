@@ -1,4 +1,5 @@
 import createClient from 'openapi-fetch'
+import { TooLongError } from './errors'
 import type { components, paths } from './generated/schema'
 
 export type OwnedBeer = components['schemas']['OwnedBeerResponse']
@@ -10,7 +11,19 @@ export type NewProfile = components['schemas']['NewProfileBody']
 export type BadgeColor = components['schemas']['BadgeColor']
 export type MemberLanguage = components['schemas']['MemberLanguage']
 
+const LONGEST_WAIT_MS = 20_000
+
+async function fetchInTime(request: Request): Promise<Response> {
+  const patience = AbortSignal.timeout(LONGEST_WAIT_MS)
+  try {
+    const signal = AbortSignal.any([request.signal, patience])
+    return await globalThis.fetch(request, { signal })
+  } catch (error) {
+    throw patience.aborted ? new TooLongError() : error
+  }
+}
+
 export const apiClient = createClient<paths>({
   baseUrl: new URL('/api', window.location.origin).href,
-  fetch: (request) => globalThis.fetch(request),
+  fetch: fetchInTime,
 })
