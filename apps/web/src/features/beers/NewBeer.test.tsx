@@ -95,7 +95,7 @@ describe('NewBeer', () => {
     const onScanAgain = renderNewBeer(blonde)
     expect(screen.getByRole('link', { name: 'Voir ma collection' })).toHaveAttribute(
       'href',
-      '/collection',
+      '/app/collection',
     )
     await userEvent.click(screen.getByRole('button', { name: 'Scanner une autre' }))
     expect(onScanAgain).toHaveBeenCalledOnce()

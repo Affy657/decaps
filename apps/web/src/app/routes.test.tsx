@@ -1,7 +1,9 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Language } from '@/shared/i18n/languages'
+import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { withTexts } from '@/shared/test/withTexts'
 import { routes } from './routes'
@@ -9,9 +11,47 @@ import { routes } from './routes'
 function renderAt(path: string, language?: Language) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(withApp(<RouterProvider router={router} />, language))
+  return () => router.state.location.pathname
 }
 
 describe('routes', () => {
+  beforeEach(() => {
+    stubApi({ 'GET /me': () => Response.json(SAMPLE_PROFILE) })
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    localStorage.clear()
+  })
+
+  it.each(['/app', '/app/scan', '/app/collection', '/app/profile', '/app/settings'])(
+    'sends a visitor from %s to the home',
+    async (path) => {
+      stubApi({ 'GET /me': visitor })
+      const address = renderAt(path)
+      await waitFor(() => expect(address()).toBe('/'))
+    },
+  )
+
+  it('takes a person back to the code they were waiting for', async () => {
+    stubApi({ 'GET /me': visitor })
+    localStorage.setItem(
+      'pending-code',
+      JSON.stringify({ email: 'prenom@exemple.fr', sentAt: Date.now() }),
+    )
+    const address = renderAt('/app')
+    await waitFor(() => expect(address()).toBe('/app/sign-in/code'))
+  })
+
+  it('asks the server again when it did not answer', async () => {
+    stubApi({ 'GET /me': refusal(400, 'unexpected') })
+    renderAt('/app')
+    const retry = await screen.findByRole('button', { name: 'Réessayer' }, { timeout: 10_000 })
+    stubApi({ 'GET /me': () => Response.json(SAMPLE_PROFILE) })
+    await userEvent.click(retry)
+    expect(await screen.findByRole('heading', { name: '19 bières' })).toBeInTheDocument()
+  }, 15_000)
+
   it('sends an unknown address to the not found page', async () => {
     renderAt('/nowhere')
     expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
@@ -23,19 +63,16 @@ describe('routes', () => {
   })
 
   it('leads to the collection', async () => {
-    renderAt('/collection')
+    renderAt('/app')
     expect(await screen.findByRole('heading', { name: '19 bières' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Collection' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('link', { name: 'Scanner' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Scanner' })).toHaveAttribute('href', '/app/scan')
   })
 
-  it.each(['/activity', '/friends', '/profile'])(
-    'announces the screen to come at %s',
-    async (path) => {
-      renderAt(path)
-      expect(await screen.findByRole('heading', { name: 'Cet écran arrive' })).toBeInTheDocument()
-    },
-  )
+  it.each(['/app/activity', '/app/friends'])('announces the screen to come at %s', async (path) => {
+    renderAt(path)
+    expect(await screen.findByRole('heading', { name: 'Cet écran arrive' })).toBeInTheDocument()
+  })
 
   it('replaces a crashed page with a way to reload', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)

@@ -5,7 +5,7 @@ import { BeerFrame } from '@/features/beers/BeerFrame'
 import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
 import { BEER_FORMATS } from '@/shared/domain/format'
 import { toRating, type Rating } from '@/shared/domain/rating'
-import { Avatar } from '@/shared/components/Avatar/Avatar'
+import { Badge } from '@/shared/components/Badge/Badge'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
@@ -13,11 +13,13 @@ import { Card } from '@/shared/components/Card/Card'
 import { Chip } from '@/shared/components/Chip/Chip'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { Field } from '@/shared/components/Field/Field'
+import { FoamBank } from '@/shared/components/Foam/FoamBank'
 import { FoamBand } from '@/shared/components/Foam/FoamBand'
 import { FoamCollar } from '@/shared/components/Foam/FoamCollar'
 import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
+import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { Rays } from '@/shared/components/Rays/Rays'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
@@ -25,12 +27,13 @@ import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import { photoOf } from '@/features/beers/beerPhotos'
+import { initialOf } from '@/shared/domain/member'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './DesignPage.module.css'
 
 const SAMPLE_PHOTO = photoOf({ name: 'La Factice Blonde', format: 'can50' })
 const SAMPLE_PROGRESS = 0.55
-const SAMPLE_AVATAR_COLOR = '#de8a2e'
+const BADGE_COLORS = ['black', 'blonde', 'amber', 'red', 'brown', 'green'] as const
 const INITIAL_RATING = toRating(3.5)
 
 function ComponentGallery() {
@@ -119,9 +122,17 @@ function ComponentGallery() {
         />
       </Card>
       <div className={styles.row}>
-        <Avatar name={texts.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} size="sm" />
-        <Avatar name={texts.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} />
-        <Avatar name={texts.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} size="lg" />
+        {BADGE_COLORS.map((badgeColor) => (
+          <Badge key={badgeColor} color={badgeColor}>
+            {initialOf(texts.design.sampleMember)}
+          </Badge>
+        ))}
+      </div>
+      <PageHeader title={texts.design.sampleMember}>
+        <IconButton icon={Funnel} ariaLabel={texts.collection.filter} variant="highlighted" />
+      </PageHeader>
+      <FoamBank />
+      <div className={styles.row}>
         <Spinner ariaLabel={texts.common.loading} />
         <Spinner size="lg" ariaLabel={texts.common.loading} />
       </div>

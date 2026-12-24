@@ -1,31 +1,16 @@
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router'
+import { keep, readKept } from '@/shared/storage'
 import type { FilterChange } from './collectionFilters'
-import {
-  DEFAULT_VIEW,
-  parseView,
-  serializeView,
-  type Arrangement,
-  type CollectionView,
-} from './collectionView'
+import { parseView, serializeView, type Arrangement, type CollectionView } from './collectionView'
 
 const REMEMBERED_VIEW = 'collection-view'
 
-function rememberedView(): CollectionView {
-  try {
-    return parseView(new URLSearchParams(localStorage.getItem(REMEMBERED_VIEW) ?? ''))
-  } catch {
-    return DEFAULT_VIEW
-  }
-}
+const rememberedView = (): CollectionView =>
+  parseView(new URLSearchParams(readKept(REMEMBERED_VIEW) ?? ''))
 
-function rememberView(view: CollectionView) {
-  try {
-    localStorage.setItem(REMEMBERED_VIEW, serializeView({ ...view, filters: [] }).toString())
-  } catch {
-    return
-  }
-}
+const rememberView = (view: CollectionView) =>
+  keep(REMEMBERED_VIEW, serializeView({ ...view, filters: [] }).toString())
 
 export function useCollectionView() {
   const [params, setParams] = useSearchParams()

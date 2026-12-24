@@ -1,17 +1,16 @@
 import { clsx } from 'clsx'
 import { ChevronLeft, Heart } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router'
 import { BeerPicture } from '@/features/beers/BeerPicture'
 import { FormatTag } from '@/features/beers/FormatTag'
 import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
+import { useGoBack } from '@/shared/useGoBack'
 import styles from './BeerStage.module.css'
 import type { CollectedBeer } from './collectedBeer'
 import { stagedFormats } from './stagedFormats'
-
-const FIRST_ENTRY = 'default'
 
 type BeerStageProps = {
   readonly beer: CollectedBeer
@@ -20,10 +19,8 @@ type BeerStageProps = {
 
 export function BeerStage({ beer, onLike }: BeerStageProps) {
   const texts = useTexts()
-  const navigate = useNavigate()
-  const { key } = useLocation()
+  const goBack = useGoBack(PATHS.collection)
   const staged = stagedFormats(beer.formats)
-  const goBack = () => (key === FIRST_ENTRY ? navigate('/collection') : navigate(-1))
 
   return (
     <div className={styles.stage}>
@@ -33,7 +30,7 @@ export function BeerStage({ beer, onLike }: BeerStageProps) {
           icon={ChevronLeft}
           ariaLabel={texts.beerPage.back}
           variant="raised"
-          onClick={() => void goBack()}
+          onClick={goBack}
         />
         <p className={styles.count}>{texts.collection.formats(beer.formats.length)}</p>
         <IconButton

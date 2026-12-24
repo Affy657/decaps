@@ -1,0 +1,21 @@
+.page {
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+
+.badge {
+  --cap-size: var(--badge-size-lg);
+  --cap-font-size: var(--badge-initial-size);
+
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: var(--space-8) var(--page-gutter);
+}
+
+.since {
+  position: relative;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}

@@ -19,7 +19,8 @@ export default defineConfig(({ mode }) => ({
         short_name: "Décaps'",
         lang: 'fr',
         display: 'standalone',
-        start_url: '/',
+        id: '/',
+        start_url: '/app',
         background_color: '#ffcb24',
         theme_color: '#ffcb24',
         icons: [

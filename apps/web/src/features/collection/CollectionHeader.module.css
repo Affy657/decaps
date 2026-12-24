@@ -4,28 +4,6 @@
   z-index: var(--layer-header);
 }
 
-.band {
-  position: relative;
-  z-index: var(--layer-content);
-  padding: calc(var(--safe-top) + var(--space-3)) var(--space-4) var(--space-5);
-  color: var(--color-text);
-}
-
-.summary {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  max-width: var(--page-max-width);
-  min-height: var(--round-button-size);
-  margin-inline: auto;
-}
-
-.title {
-  font: var(--font-heading);
-}
-
 .level {
   flex: none;
   padding: var(--space-1) var(--space-3) var(--space-1-5);

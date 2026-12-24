@@ -32,8 +32,8 @@ const refuse = () => {
   throw new DOMException('Refused', 'SecurityError')
 }
 
-function open(address = '/collection') {
-  const router = createMemoryRouter([{ path: '/collection', Component: CollectionPage }], {
+function open(address = '/app/collection') {
+  const router = createMemoryRouter([{ path: '/app/collection', Component: CollectionPage }], {
     initialEntries: [address],
   })
   return { router, ...render(withApp(<RouterProvider router={router} />)) }
@@ -57,7 +57,7 @@ describe('CollectionPage', () => {
     const card = screen.getByRole('link', {
       name: 'Rouge Test, Rouge, note 4,5 sur 5, aimée, 2 formats',
     })
-    expect(card).toHaveAttribute('href', '/collection/red')
+    expect(card).toHaveAttribute('href', '/app/collection/red')
   })
 
   it('keeps the beers of a tapped color, then shows them all again', async () => {
@@ -97,7 +97,7 @@ describe('CollectionPage', () => {
   })
 
   it('remembers the layout and the order, not the filters', async () => {
-    const { unmount } = open('/collection?filters=red')
+    const { unmount } = open('/app/collection?filters=red')
     await userEvent.click(screen.getByRole('button', { name: /^Affichage et tri/ }))
     await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
     await userEvent.click(screen.getByRole('radio', { name: 'Nom, de A à Z' }))
@@ -108,7 +108,7 @@ describe('CollectionPage', () => {
   })
 
   it('does not remember the layout of an address when only a color is tapped', async () => {
-    const { unmount } = open('/collection?layout=list')
+    const { unmount } = open('/app/collection?layout=list')
     await userEvent.click(screen.getByRole('button', { name: 'Rouges 1' }))
     unmount()
     open()
@@ -135,7 +135,7 @@ describe('CollectionPage', () => {
   })
 
   it('keeps a chosen color in sight when no beer has it any more', () => {
-    open('/collection?filters=red,light')
+    open('/app/collection?filters=red,light')
     expect(screen.getByRole('button', { name: 'Rouges 0' })).toHaveAttribute('aria-pressed', 'true')
   })
 
@@ -151,7 +151,7 @@ describe('CollectionPage', () => {
   })
 
   it('clears every filter from the sheet, which stays open', async () => {
-    open('/collection?filters=red,liked')
+    open('/app/collection?filters=red,liked')
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer, 2 filtres actifs' }))
     const sheet = within(screen.getByRole('dialog'))
     await userEvent.click(sheet.getByRole('button', { name: 'Tout effacer' }))
@@ -159,7 +159,7 @@ describe('CollectionPage', () => {
   })
 
   it('offers to clear filters that keep nothing', async () => {
-    open('/collection?filters=black')
+    open('/app/collection?filters=black')
     expect(screen.getByRole('heading', { name: 'Aucune bière ne correspond' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Tout effacer' }))
     expect(shownBeers()).toHaveLength(2)
@@ -178,7 +178,7 @@ describe('CollectionPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Ta collection arrive')
   })
 
-  it.each(['/collection', '/collection?layout=list', '/collection?filters=black'])(
+  it.each(['/app/collection', '/app/collection?layout=list', '/app/collection?filters=black'])(
     'is accessible at %s',
     async (address) => {
       const { container } = open(address)

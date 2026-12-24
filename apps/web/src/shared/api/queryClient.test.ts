@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from './errors'
-import { createQueryClient, shouldRetry } from './queryClient'
+import { createQueryClient, PROFILE_KEY, shouldRetry } from './queryClient'
 
 describe('shouldRetry', () => {
   it('gives up at once on a refused request', () => {
@@ -23,5 +23,17 @@ describe('shouldRetry', () => {
 describe('createQueryClient', () => {
   it('does not fetch again when the app comes back to the foreground', () => {
     expect(createQueryClient().getDefaultOptions().queries?.refetchOnWindowFocus).toBe(false)
+  })
+
+  it.each([
+    [401, true],
+    [500, false],
+  ])('after a %i, asks who is signed in: %s', async (status, isAskedAgain) => {
+    const client = createQueryClient()
+    client.setQueryData(PROFILE_KEY, 'a member')
+    const refuse = () => Promise.reject(new ApiError(status))
+    const refused = client.query({ queryKey: ['beers'], queryFn: refuse, retry: false })
+    await expect(refused).rejects.toThrow(ApiError)
+    expect(client.getQueryState(PROFILE_KEY)?.isInvalidated).toBe(isAskedAgain)
   })
 })

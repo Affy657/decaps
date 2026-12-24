@@ -8,6 +8,7 @@ import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
 import { BarcodeCard } from './BarcodeCard'
 import { ScanOutcome } from './ScanOutcome'
 import styles from './ScanPage.module.css'
@@ -111,7 +112,7 @@ export function ScanPage() {
             icon={X}
             ariaLabel={texts.common.close}
             variant="raised"
-            onClick={() => void navigate('/collection')}
+            onClick={() => void navigate(PATHS.collection)}
           />
         </div>
       )}

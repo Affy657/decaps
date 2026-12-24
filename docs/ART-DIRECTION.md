@@ -131,7 +131,7 @@ The outlines of the mockup are Python functions, in `mockups/foam-and-caps/sourc
 | Foam band | `band` in `foam.py` | `FoamBand`, above a list |
 | Foam panel | `panel` in `foam.py` | `FoamEdge`, the bumps on top of a detail or a sheet |
 | Foam collar | `collar` in `foam.py` | `FoamCollar`, behind a beer just scanned |
-| Foam bank and spill | `bank` and `spill` in `foam.py` | new, one exported drawing each |
+| Foam bank and spill | `bank` and `spill` in `foam.py` | `FoamBank` draws the bank. The spill is new, one exported drawing |
 | Foam that fills a frame | `filling` in `foam.py` | `CrimpedFrame` with the `filling` look |
 | Heart | `heart` in `common.py`, with a thick white outline | `Heart`, a sticker next to the rating cap |
 | Format icons | "Quel format ?" in the navigable mockup | `FormatIcon`, one drawing for each of the 19 formats |

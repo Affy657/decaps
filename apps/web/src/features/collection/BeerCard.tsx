@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { BeerFrame } from '@/features/beers/BeerFrame'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
 import styles from './BeerCard.module.css'
 import { beerLabel } from './beerLabel'
 import type { CollectedBeer } from './collectedBeer'
@@ -11,7 +12,11 @@ export function BeerCard({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
   const { id, name, color, formats, liked, rating } = beer
   return (
-    <Link className={styles.card} to={`/collection/${id}`} aria-label={beerLabel(beer, texts)}>
+    <Link
+      className={styles.card}
+      to={`${PATHS.collection}/${id}`}
+      aria-label={beerLabel(beer, texts)}
+    >
       <span className={styles.picture}>
         <BeerFrame name={name} color={color} format={formats[0].format} />
         {formats.length > 1 && (
