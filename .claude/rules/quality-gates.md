@@ -13,6 +13,7 @@ paths:
   - '.sonarcloud.properties'
   - 'compose.security.yaml'
   - 'compose.infrastructure.yaml'
+  - 'compose.backup.yaml'
   - 'infra/**'
 ---
 
@@ -27,7 +28,7 @@ The CI plays six groups in parallel. Their steps are in `scripts/verify-groups.m
 | `api` | formatting, build with analyzers, contract, architecture tests, tests on a real Postgres with coverage thresholds |
 | `browser` | Chromium and WebKit, in development and on the final build |
 | `security` | forgotten secrets, vulnerable packages, Docker image of the API |
-| `infrastructure` | formatting, validity and tests of Terraform, dangerous settings |
+| `infrastructure` | formatting, validity and tests of Terraform, dangerous settings, a backup restored for real |
 
 - `pnpm run check:workflows` checks the workflows. The CI runs it with `security`.
 - A new check joins a group, so that it runs the same way on a computer and in the CI. The `quick` group stays under a minute.
