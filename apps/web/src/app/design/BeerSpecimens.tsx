@@ -1,0 +1,86 @@
+import { clsx } from 'clsx'
+import { Heart } from 'lucide-react'
+import { BeerFrame } from '@/features/beers/BeerFrame'
+import { photoOf } from '@/features/beers/beerPhotos'
+import { Cap } from '@/shared/components/Cap/Cap'
+import { Card } from '@/shared/components/Card/Card'
+import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
+import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
+import { BEER_COLORS } from '@/shared/domain/beer'
+import { BEER_FORMATS } from '@/shared/domain/format'
+import { useTexts } from '@/shared/i18n/useTexts'
+import styles from './BeerSpecimens.module.css'
+import { Row, Specimen } from './Specimen'
+
+const SAMPLE_PHOTO = photoOf({ name: 'La Factice Blonde', format: 'can50' })
+
+function CapSpecimen() {
+  const texts = useTexts()
+  return (
+    <Specimen name="Cap">
+      <Row>
+        <Cap>{texts.common.appName}</Cap>
+        <Cap tone="red">
+          <Heart aria-hidden="true" />
+        </Cap>
+        <Cap tone="open">{texts.beerPage.unrated}</Cap>
+        <Cap tone="accent">{texts.navigation.scan}</Cap>
+      </Row>
+    </Specimen>
+  )
+}
+
+function CrimpedFrameSpecimen() {
+  const texts = useTexts()
+  return (
+    <Specimen name="CrimpedFrame">
+      <div className={styles.squares}>
+        <CrimpedFrame photo={SAMPLE_PHOTO} />
+        <CrimpedFrame muted photo={SAMPLE_PHOTO} />
+        <CrimpedFrame />
+      </div>
+      <div className={styles.portraits}>
+        {BEER_COLORS.map((beerColor) => (
+          <CrimpedFrame
+            key={beerColor}
+            shape="portrait"
+            photo={SAMPLE_PHOTO}
+            beerColor={beerColor}
+          />
+        ))}
+        <CrimpedFrame shape="portrait" look="filling" />
+        <CrimpedFrame shape="portrait" look="strongGhost">
+          <span className={styles.inside}>{texts.collection.firstBeer}</span>
+        </CrimpedFrame>
+        <CrimpedFrame shape="portrait" look="ghost" />
+      </div>
+    </Specimen>
+  )
+}
+
+function FormatIconSpecimen() {
+  const icons = BEER_FORMATS.map((format) => <FormatIcon key={format} format={format} />)
+  return (
+    <Specimen name="FormatIcon">
+      <Card className={styles.icons}>{icons}</Card>
+      <div className={clsx(styles.icons, styles.chosen)}>{icons}</div>
+    </Specimen>
+  )
+}
+
+export function BeerSpecimens() {
+  const texts = useTexts()
+  return (
+    <>
+      <CapSpecimen />
+      <CrimpedFrameSpecimen />
+      <Specimen name="BeerFrame">
+        <div className={styles.portraits}>
+          <BeerFrame name={texts.design.sampleBeer} color="blonde" format="can50" />
+          <BeerFrame name={texts.design.sampleBeer} color="blonde" format="keg500" />
+        </div>
+      </Specimen>
+      <FormatIconSpecimen />
+    </>
+  )
+}

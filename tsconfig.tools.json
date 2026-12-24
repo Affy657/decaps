@@ -20,6 +20,7 @@
     "e2e",
     "scripts",
     "playwright.config.ts",
+    "playwright.design.config.ts",
     "eslint.config.mjs"
   ]
 }

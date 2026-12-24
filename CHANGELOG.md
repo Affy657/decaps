@@ -11,6 +11,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - Your profile: a username, a badge color, and a check that you are 18 or over.
 - The profile tab and the settings, where you sign out.
 
+### Fixed
+
+- **Small visual flaws**: a thin line under the title of a sheet on iPhone, and the words of the first empty place, hard to read in the dark theme.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added
