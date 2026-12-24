@@ -1,3 +1,4 @@
+using Decaps.Application.Additions;
 using Decaps.Application.Beers;
 using Decaps.Application.Collections;
 using Decaps.Application.Maintenance;
@@ -32,6 +33,7 @@ public static class ServiceCollectionExtensions
                 .UseSnakeCaseNamingConvention())
             .AddScoped<IBeerCatalog, EfBeerCatalog>()
             .AddScoped<ICollectionStore, EfCollectionStore>()
+            .AddScoped<IAdditionStore, EfAdditionStore>()
             .AddScoped<IExpiredData, EfExpiredData>();
     }
 

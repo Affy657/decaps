@@ -1,3 +1,4 @@
+using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
@@ -11,6 +12,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
     public DbSet<Beer> Beers => Set<Beer>();
 
     public DbSet<BeerCode> BeerCodes => Set<BeerCode>();
+
+    public DbSet<Addition> Additions => Set<Addition>();
 
     public DbSet<Member> Members => Set<Member>();
 

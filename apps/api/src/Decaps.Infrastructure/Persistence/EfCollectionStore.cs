@@ -4,7 +4,6 @@ using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Decaps.Infrastructure.Persistence;
 
@@ -15,7 +14,7 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
             collected => collected.MemberId == member && collected.BeerId == beer,
             cancellationToken);
 
-    public async Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
+    public Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
     {
         var entry = context.Entry(collected);
         if (entry.State == EntityState.Detached)
@@ -29,16 +28,7 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
             context.Remove(collected);
         }
 
-        try
-        {
-            await context.SaveChangesAsync(cancellationToken);
-            return true;
-        }
-        catch (DbUpdateException failure) when (IsConflict(failure))
-        {
-            context.ChangeTracker.Clear();
-            return false;
-        }
+        return context.TrySaveChangesAsync(cancellationToken);
     }
 
     public async Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken)
@@ -54,10 +44,12 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
             .Where(code => codes.Contains(code.Gtin))
             .ToDictionaryAsync(code => code.Gtin, code => code.VolumeCentiliters, cancellationToken);
 
-        return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(owned.beer, owned.collected, volumes))]);
-    }
+        var photographed = await context.PhotosOf(member).Select(addition => addition.BeerId).ToHashSetAsync(cancellationToken);
 
-    private static bool IsConflict(DbUpdateException failure) =>
-        failure is DbUpdateConcurrencyException
-        || failure.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
+        return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(
+            owned.beer,
+            owned.collected,
+            photographed.Contains(owned.beer.Id),
+            volumes))]);
+    }
 }

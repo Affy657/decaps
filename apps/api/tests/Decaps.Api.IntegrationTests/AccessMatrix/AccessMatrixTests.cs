@@ -27,6 +27,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
 
     private static readonly Dictionary<string, object> Bodies = new(StringComparer.Ordinal)
     {
+        ["POST /codes"] = SampleForms.Addition(Guid.CreateVersion7(), "02000000000930", name: "Canular Cerise"),
         ["POST /me"] = new { username = "Newcomer", badgeColor = "green", language = "french", adultConfirmed = true },
         ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
         ["POST /me/scans"] = new { scanId = Guid.CreateVersion7(), gtin = PostgresApiFixture.CanCode, format = (string?)null },
@@ -71,7 +72,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         foreach (var (method, path) in RequestsFor(route))
         {
             using var request = new HttpRequestMessage(method, path);
-            request.Content = await BodyForAsync(route) is { } body ? JsonContent.Create(body) : null;
+            request.Content = await BodyForAsync(route) is { } body ? ContentOf(body) : null;
             using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
             AnswerOf(response).Should().Be(
@@ -114,9 +115,14 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     private Task<HttpClient> SignInAsync(string person) => person switch
     {
         Visitor => Task.FromResult(api.CreateClient()),
-        Author => api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde),
+        Author => api.CreateMemberClientAsync(
+            collected: PostgresApiFixture.Blonde,
+            photographed: PostgresApiFixture.Blonde),
         _ => api.CreateMemberClientAsync(),
     };
+
+    private static HttpContent ContentOf(object body) =>
+        body is IReadOnlyDictionary<string, object> form ? SampleForms.ContentOf(form) : JsonContent.Create(body);
 
     private static IReadOnlyList<AccessMatrixRow> ReadMatrix() =>
         AccessMatrixDocument.Parse(File.ReadLines(Path.Combine(AppContext.BaseDirectory, "access-matrix.md")));

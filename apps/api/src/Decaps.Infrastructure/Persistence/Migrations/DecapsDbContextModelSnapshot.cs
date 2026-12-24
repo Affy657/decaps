@@ -22,6 +22,65 @@ namespace Decaps.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Decaps.Domain.Additions.Addition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.Property<Guid?>("BeerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beer_id");
+
+                    b.Property<string>("Format")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("format");
+
+                    b.Property<string>("Gtin")
+                        .IsRequired()
+                        .HasMaxLength(14)
+                        .HasColumnType("character varying(14)")
+                        .HasColumnName("gtin");
+
+                    b.Property<Guid?>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Photo")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("photo");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_additions");
+
+                    b.HasIndex("BeerId")
+                        .HasDatabaseName("ix_additions_beer_id");
+
+                    b.HasIndex("MemberId", "AddedAt")
+                        .HasDatabaseName("ix_additions_member_id_added_at");
+
+                    b.ToTable("additions", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Beers.Beer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -34,13 +93,11 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnName("alcohol_by_volume");
 
                     b.Property<string>("Brand")
-                        .IsRequired()
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)")
                         .HasColumnName("brand");
 
                     b.Property<string>("Color")
-                        .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)")
                         .HasColumnName("color");
@@ -51,13 +108,18 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(160)")
                         .HasColumnName("name");
 
+                    b.Property<string>("NameKey")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text")
+                        .HasColumnName("name_key")
+                        .HasComputedColumnSql("lower(regexp_replace(normalize(name, NFD), '[\\u0300-\\u036F]', '', 'g'))", true);
+
                     b.Property<string>("Style")
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)")
                         .HasColumnName("style");
 
                     b.Property<string>("Variant")
-                        .IsRequired()
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)")
                         .HasColumnName("variant");
@@ -291,6 +353,21 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasName("pk_sign_ups");
 
                     b.ToTable("sign_ups", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Additions.Addition", b =>
+                {
+                    b.HasOne("Decaps.Domain.Beers.Beer", null)
+                        .WithMany()
+                        .HasForeignKey("BeerId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_additions_beers_beer_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_additions_members_member_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Beers.BeerCode", b =>
