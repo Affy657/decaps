@@ -81,6 +81,8 @@ flowchart LR
 | Bottles | 25 cl, 33 cl, 33 cl stubby, 37.5 cl, 50 cl, 65 cl, 75 cl, 1 L |
 | Large formats | 1.5 L magnum, 3 L jeroboam, 5 L keg, 6 L keg |
 
+In the code and in the contract, a format is named after its container and its volume in centiliters, without the decimal: `slimCan33`, `can56`, `stubbyBottle33`, `magnum150`, `keg500`.
+
 A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exact volume, and that is the one we display.
 
 ---
@@ -90,7 +92,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | Table | Content | Important rule |
 |---|---|---|
 | `beers` | brand, variant, style, alcohol content, color, origin, check status, member who added it | The identifier never changes, even if the name is corrected. |
-| `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer. A pack code may have none. |
+| `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown. A pack code may have no beer, and never has a format. |
 | `code_claims` | disputed code, suggested beer, member, status | Created by "Not the right one?". |
 | `change_requests` | beer, field, new value, member, status | Created by "Suggest a change". A single open request per member and per beer. |
 | `members` | email hash, Google identifier, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not | The username is unique, ignoring accents and case. |
@@ -297,7 +299,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 
 | Trap | Answer |
 |---|---|
-| An availability check every 5 minutes would keep Neon awake: about 180 compute hours per month for 100 free ones, and the database gets blocked. | `/health` does not touch the database. Only opening the app calls `/health/ready`, which wakes it up. |
+| An availability check every 5 minutes would keep Neon awake: about 180 compute hours per month for 100 free ones, and the database gets blocked. | `/health` does not touch the database. Only opening the app calls `/health/ready`, which wakes it up. A connection that Neon closed while asleep is opened again, two attempts at most, so that an outage is said in seconds. |
 | On the free plan, Neon can only go back 6 hours. | One backup per night in Cloud Storage, kept for 30 days, and **a tested restore** before opening. |
 | The Movie Picker headers block the camera and the Google sign-in window. | Adapt them: camera allowed, `same-origin-allow-popups`. |
 | The free Cloud Run quota is shared per billing account, so with Movie Picker. | 2 instances at most, and a budget alert at €1. |

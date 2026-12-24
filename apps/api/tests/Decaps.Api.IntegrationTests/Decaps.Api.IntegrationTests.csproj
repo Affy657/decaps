@@ -9,6 +9,7 @@
   <ItemGroup>
     <None Include="../../../../catalogue/*.json" LinkBase="catalogue" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../../docs/access-matrix.md" Link="access-matrix.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../package.json" Link="package.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Decaps.Api/Decaps.Api.csproj" />

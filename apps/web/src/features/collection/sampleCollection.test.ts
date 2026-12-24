@@ -5,7 +5,7 @@ import { SAMPLE_COLLECTION } from './sampleCollection'
 describe('SAMPLE_COLLECTION', () => {
   it('has a photo for every format', () => {
     const missing = SAMPLE_COLLECTION.beers.flatMap(({ name, formats }) =>
-      formats.filter(({ format }) => photoOf(name, format) === undefined).map(() => name),
+      formats.filter(({ format }) => photoOf({ name, format }) === undefined).map(() => name),
     )
     expect(missing).toEqual([])
   })

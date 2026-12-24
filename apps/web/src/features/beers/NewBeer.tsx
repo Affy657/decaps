@@ -28,7 +28,6 @@ type NewBeerProps = {
 
 function RankCap() {
   const texts = useTexts()
-  const { rank } = SAMPLE_ADDITION
   return (
     <div className={styles.cap}>
       <Cap>
@@ -36,7 +35,8 @@ function RankCap() {
           {texts.common.appName}
         </span>
         <span className={clsx(styles.face, styles.rankFace)}>
-          <span className={styles.rank}>{texts.beer.rank(rank)}</span> {texts.beer.noun}
+          <span className={styles.rank}>{texts.beer.rank(SAMPLE_ADDITION.rank)}</span>{' '}
+          {texts.beer.noun}
         </span>
       </Cap>
     </div>
@@ -77,12 +77,12 @@ export function NewBeer({ beer, onScanAgain }: NewBeerProps) {
         </div>
         <div className={styles.beer}>
           <div className={styles.slap}>
-            <BeerPicture name={beer.name} format={beer.container} />
+            <BeerPicture name={beer.name} format={beer.format} />
           </div>
         </div>
         <RankCap />
         <div className={styles.format}>
-          <FormatTag format={beer.container} volumeCentiliters={beer.volumeCentiliters} />
+          <FormatTag format={beer.format} volumeCentiliters={beer.volumeCentiliters} />
         </div>
       </div>
       <div className={styles.details}>

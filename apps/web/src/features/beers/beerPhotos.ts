@@ -1,4 +1,4 @@
-import type { BeerFormat } from '@/shared/domain/format'
+import type { ScannedBeer } from '@/shared/api/client'
 
 const PHOTO_URLS = import.meta.glob<string>('./sample-photos/*.webp', {
   eager: true,
@@ -8,7 +8,11 @@ const PHOTO_URLS = import.meta.glob<string>('./sample-photos/*.webp', {
 
 const COMBINING_MARKS = /\p{Mn}/gu
 
-export function photoOf(name: string, format: BeerFormat): string | undefined {
+function photoNameOf({ name, format }: Pick<ScannedBeer, 'name' | 'format'>): string {
   const slug = name.normalize('NFD').replaceAll(COMBINING_MARKS, '').toLowerCase()
-  return PHOTO_URLS[`./sample-photos/${slug.replaceAll(' ', '-')}-${format}.webp`]
+  return `${slug.replaceAll(' ', '-')}-${format}`
+}
+
+export function photoOf(beer: Pick<ScannedBeer, 'name' | 'format'>): string | undefined {
+  return PHOTO_URLS[`./sample-photos/${photoNameOf(beer)}.webp`]
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { toGtin, type Gtin } from '@/shared/domain/gtin'
+import { firstGtin, type Gtin } from '@/shared/domain/gtin'
 import { createDetector, pickEngine, type Detector, type Engine } from './detector'
 
 declare global {
@@ -43,12 +43,7 @@ async function openCamera(engine: Engine): Promise<MediaStream> {
 
 async function readFrame(video: HTMLVideoElement, detector: Detector): Promise<Frame> {
   try {
-    const codes = await detector.detect(video)
-    for (const code of codes) {
-      const gtin = toGtin(code.rawValue, code.format)
-      if (gtin !== null) return gtin
-    }
-    return null
+    return firstGtin(await detector.detect(video))
   } catch {
     return UNREADABLE_FRAME
   }

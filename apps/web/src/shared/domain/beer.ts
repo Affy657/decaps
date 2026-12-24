@@ -15,6 +15,3 @@ export const BEER_STYLES = [
   'radler',
 ] as const
 export type BeerStyle = (typeof BEER_STYLES)[number]
-
-export const CONTAINERS = ['can33', 'can50', 'bottle25', 'bottle33', 'bottle75'] as const
-export type Container = (typeof CONTAINERS)[number]

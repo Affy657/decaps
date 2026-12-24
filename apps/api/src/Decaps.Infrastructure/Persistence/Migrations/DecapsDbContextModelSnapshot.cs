@@ -39,29 +39,11 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(160)")
                         .HasColumnName("brand");
 
-                    b.Property<string>("CapColor")
-                        .IsRequired()
-                        .HasMaxLength(7)
-                        .HasColumnType("character varying(7)")
-                        .HasColumnName("cap_color");
-
                     b.Property<string>("Color")
                         .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)")
                         .HasColumnName("color");
-
-                    b.Property<string>("DefaultContainer")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)")
-                        .HasColumnName("default_container");
-
-                    b.Property<string>("LabelColor")
-                        .IsRequired()
-                        .HasMaxLength(7)
-                        .HasColumnType("character varying(7)")
-                        .HasColumnName("label_color");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -93,14 +75,18 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(14)")
                         .HasColumnName("gtin");
 
-                    b.Property<Guid>("BeerId")
+                    b.Property<Guid?>("BeerId")
                         .HasColumnType("uuid")
                         .HasColumnName("beer_id");
 
-                    b.Property<string>("Container")
+                    b.Property<string>("Format")
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)")
-                        .HasColumnName("container");
+                        .HasColumnName("format");
+
+                    b.Property<bool>("IsPack")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_pack");
 
                     b.Property<decimal?>("VolumeCentiliters")
                         .HasPrecision(5, 1)
@@ -113,7 +99,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.HasIndex("BeerId")
                         .HasDatabaseName("ix_beer_codes_beer_id");
 
-                    b.ToTable("beer_codes", (string)null);
+                    b.ToTable("beer_codes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_beer_codes_beer_or_pack", "CASE WHEN is_pack THEN format IS NULL AND volume_centiliters IS NULL ELSE beer_id IS NOT NULL END");
+                        });
                 });
 
             modelBuilder.Entity("Decaps.Domain.Beers.BeerCode", b =>
@@ -121,8 +110,7 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.HasOne("Decaps.Domain.Beers.Beer", null)
                         .WithMany()
                         .HasForeignKey("BeerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
+                        .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_beer_codes_beers_beer_id");
                 });
 #pragma warning restore 612, 618

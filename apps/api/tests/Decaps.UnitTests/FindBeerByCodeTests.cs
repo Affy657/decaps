@@ -15,9 +15,6 @@ public sealed class FindBeerByCodeTests
         Style = BeerStyle.Abbey,
         Color = BeerColor.Blonde,
         AlcoholByVolume = 6.6m,
-        DefaultContainer = BeerContainer.Bottle33,
-        LabelColor = "#f4e7c8",
-        CapColor = "#5a1520",
     };
 
     [Fact]
@@ -50,6 +47,6 @@ public sealed class FindBeerByCodeTests
     private sealed class InMemoryBeerCatalog(Gtin knownCode, Beer beer) : IBeerCatalog
     {
         public Task<ScannedBeer?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
-            Task.FromResult(gtin == knownCode ? new ScannedBeer(beer, beer.DefaultContainer, null) : null);
+            Task.FromResult(gtin == knownCode ? new ScannedBeer(beer, BeerFormat.Bottle33, 33) : null);
     }
 }

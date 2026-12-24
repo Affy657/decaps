@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Decaps.Domain.Beers;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -7,13 +8,14 @@ namespace Decaps.Seed;
 
 public static class CatalogSeeder
 {
-    private const string BeersFile = "bieres.json";
+    private const string BeersFile = "beers.json";
     private const string CodesFile = "codes.json";
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         RespectNullableAnnotations = true,
         RespectRequiredConstructorParameters = true,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
     };
 
     public static async Task<CatalogSyncSummary> SyncAsync(
@@ -41,10 +43,10 @@ public static class CatalogSeeder
     private static void RequireKnownBeers(List<CatalogBeer> beers, List<CatalogCode> codes)
     {
         var known = beers.Select(beer => beer.Id).ToHashSet(StringComparer.Ordinal);
-        var orphan = codes.Find(code => !known.Contains(code.BeerId));
+        var orphan = codes.Find(code => code.Beer is not null && !known.Contains(code.Beer));
         if (orphan is not null)
         {
-            throw new InvalidDataException($"Unknown beer: {orphan.BeerId}");
+            throw new InvalidDataException($"Unknown beer: {orphan.Beer}");
         }
     }
 
