@@ -1,0 +1,82 @@
+import { useId, useState } from 'react'
+import { Problem } from '@/features/account/Problem'
+import type { EntryCode, WholeEntry } from '@/shared/api/client'
+import { Button } from '@/shared/components/Button/Button'
+import { Card } from '@/shared/components/Card/Card'
+import { BEER_FORMATS } from '@/shared/domain/format'
+import { useTexts } from '@/shared/i18n/useTexts'
+import styles from './AdminPages.module.css'
+import { ConfirmedAction } from './ConfirmedAction'
+import codeStyles from './EntryCodes.module.css'
+import { SelectField } from './SelectField'
+import { shownCode } from './shownCode'
+import { useCorrectCode, useDetachCode, type CodeUse } from './useAdmin'
+import { useFormatName } from './useFormatName'
+
+const CODE_USES = [...BEER_FORMATS, 'pack'] as const
+
+type CodeProps = {
+  readonly beer: string
+  readonly code: EntryCode
+}
+
+function Code({ beer, code }: CodeProps) {
+  const { admin, identify } = useTexts()
+  const formatName = useFormatName()
+  const titleId = useId()
+  const known: CodeUse = code.isPack ? 'pack' : code.format
+  const [use, setUse] = useState(known)
+  const correction = useCorrectCode(beer, code.gtin)
+  const detaching = useDetachCode(code.gtin)
+  return (
+    <li aria-labelledby={titleId}>
+      <Card>
+        <div className={styles.details}>
+          <h3 id={titleId}>{identify.code(shownCode(code.gtin))}</h3>
+          <SelectField
+            label={admin.format}
+            choices={CODE_USES}
+            value={use}
+            nameOf={(choice) => (choice === 'pack' ? admin.pack : formatName(choice))}
+            onChange={setUse}
+          />
+          <Problem error={correction.error} />
+          {use !== known && (
+            <Button
+              variant="secondary"
+              fullWidth
+              loading={correction.isPending}
+              onClick={() => correction.mutate(use)}
+            >
+              {admin.saveCode}
+            </Button>
+          )}
+          <ConfirmedAction
+            texts={admin.detachCode}
+            change={detaching}
+            variant="ghostDanger"
+            onConfirm={() => detaching.mutate()}
+          />
+        </div>
+      </Card>
+    </li>
+  )
+}
+
+export function EntryCodes({ entry }: { readonly entry: WholeEntry }) {
+  const { admin } = useTexts()
+  return (
+    <section className={styles.details}>
+      <h2 className={styles.heading}>{admin.codes}</h2>
+      {entry.codes.length === 0 ? (
+        <p className={styles.text}>{admin.noCode}</p>
+      ) : (
+        <ul className={codeStyles.codes}>
+          {entry.codes.map((code) => (
+            <Code key={code.gtin} beer={entry.id} code={code} />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}

@@ -27,6 +27,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **No camera, no problem**: type the digits of the code, or read the code on a photo.
 - **For the admin**: everything members add waits in a list. Correct a beer page and approve it, delete it, or merge two pages, all from a phone.
 - **Disputed codes and suggested changes** wait in that same list. The admin gives the code to the right beer, or changes the beer page, in one tap.
+- **Correcting any beer page**: the admin finds a beer by its name, then changes its facts, its photo and its barcodes. A barcode can become a pack, or leave the beer it was wrongly given to.
 - **Blocking additions**: the admin can stop a member from creating beer pages, and undo it. That member still scans every beer of the catalog.
 
 ### Fixed

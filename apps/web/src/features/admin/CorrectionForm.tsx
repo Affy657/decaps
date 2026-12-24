@@ -1,18 +1,19 @@
-import { Check, Merge } from 'lucide-react'
+import { Barcode, Check, Merge } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import { Problem } from '@/features/account/Problem'
 import type { AdditionToCheck } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
-import { BEER_FORMATS, FORMAT_KINDS, volumeOf } from '@/shared/domain/format'
+import { BEER_FORMATS } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { mergePath } from './adminPaths'
+import { entryPath, mergePath } from './adminPaths'
 import { BeerFields } from './BeerFields'
 import { correctionOf, draftOf } from './correction'
 import styles from './CorrectionForm.module.css'
 import { RejectAddition } from './RejectAddition'
 import { SelectField } from './SelectField'
 import { useApprove } from './useAdmin'
+import { useFormatName } from './useFormatName'
 
 type CorrectionFormProps = {
   readonly addition: AdditionToCheck
@@ -20,9 +21,11 @@ type CorrectionFormProps = {
 }
 
 export function CorrectionForm({ addition, onHandled }: CorrectionFormProps) {
-  const { admin, beer } = useTexts()
+  const { admin } = useTexts()
+  const formatName = useFormatName()
   const approval = useApprove(addition)
   const [draft, setDraft] = useState(() => draftOf(addition.beer))
+  const [format, setFormat] = useState(addition.beer.format)
   const [isRefused, setIsRefused] = useState(false)
   const isBeer = addition.kind === 'newBeer'
   const correction = isBeer ? correctionOf(draft) : null
@@ -32,7 +35,7 @@ export function CorrectionForm({ addition, onHandled }: CorrectionFormProps) {
     event.preventDefault()
     setIsRefused(incomplete)
     if (incomplete || approval.isPending) return
-    approval.mutate({ correction, format: draft.format }, { onSuccess: onHandled })
+    approval.mutate({ correction, format }, { onSuccess: onHandled })
   }
 
   return (
@@ -41,11 +44,9 @@ export function CorrectionForm({ addition, onHandled }: CorrectionFormProps) {
       <SelectField
         label={admin.format}
         choices={BEER_FORMATS}
-        value={draft.format}
-        nameOf={(format) =>
-          admin.formatName(beer.formatKinds[FORMAT_KINDS[format]], beer.volume(volumeOf(format)))
-        }
-        onChange={(format) => setDraft({ ...draft, format })}
+        value={format}
+        nameOf={formatName}
+        onChange={setFormat}
       />
       {isRefused && incomplete && (
         <p role="alert" className={styles.hint}>
@@ -58,10 +59,16 @@ export function CorrectionForm({ addition, onHandled }: CorrectionFormProps) {
         {isBeer ? admin.approveBeer : admin.approveCode}
       </Button>
       {isBeer && (
-        <ButtonLink to={mergePath(addition.beer)} variant="ghost">
-          <Merge className={styles.icon} aria-hidden="true" />
-          {admin.mergeThis}
-        </ButtonLink>
+        <>
+          <ButtonLink to={entryPath(addition.beer.id)} variant="ghost">
+            <Barcode className={styles.icon} aria-hidden="true" />
+            {admin.photoAndCodes}
+          </ButtonLink>
+          <ButtonLink to={mergePath(addition.beer)} variant="ghost">
+            <Merge className={styles.icon} aria-hidden="true" />
+            {admin.mergeThis}
+          </ButtonLink>
+        </>
       )}
       <RejectAddition addition={addition} onHandled={onHandled} />
     </form>
