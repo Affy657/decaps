@@ -387,7 +387,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         var code = SampleCodes.Next();
         var submission = new Submission(latest.MemberId!.Value, code, latest.Format, latest.Photo, DateTimeOffset.UtcNow);
         var addition = Addition.OfNewCode(submission, beer);
-        var limit = new AdditionLimit(AddUnknownBeer.DailyLimit, DateTimeOffset.UtcNow.AddDays(-1));
+        var limit = new AdditionLimit(submission.Member, AddUnknownBeer.DailyLimit, DateTimeOffset.UtcNow.AddDays(-1));
         var store = new EfAdditionStore(context);
         var outcomes = new AdditionOutcome[times];
         for (var attempt = 0; attempt < times; attempt++)

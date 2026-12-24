@@ -15,8 +15,6 @@ internal static class SampleCodes
     public static Gtin Next()
     {
         var body = (FirstBody + Interlocked.Increment(ref _last)).ToString("D13", CultureInfo.InvariantCulture);
-        return Enumerable.Range(0, 10)
-            .Select(check => Gtin.TryCreate($"{body}{check}", out var code) ? code : (Gtin?)null)
-            .First(code => code is not null)!.Value;
+        return Of(Enumerable.Range(0, 10).Select(check => $"{body}{check}").First(digits => Gtin.TryCreate(digits, out _)));
     }
 }

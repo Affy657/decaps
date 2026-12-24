@@ -26,14 +26,14 @@ public sealed class EfAdditionStore(DecapsDbContext context) : IAdditionStore
                 context.ChangeTracker.Clear();
                 await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
                 await context.Database.ExecuteSqlAsync(
-                    $"SELECT 1 FROM members WHERE id = {addition.MemberId!.Value.Value} FOR NO KEY UPDATE",
+                    $"SELECT 1 FROM members WHERE id = {limit.Member.Value} FOR NO KEY UPDATE",
                     cancelled);
                 if (await context.Additions.AnyAsync(saved => saved.Id == addition.Id, cancelled))
                 {
                     return AdditionOutcome.Added;
                 }
 
-                if (await CountSinceAsync(addition.MemberId.Value, limit.Since, cancelled) >= limit.Count)
+                if (await CountSinceAsync(limit.Member, limit.Since, cancelled) >= limit.Count)
                 {
                     return AdditionOutcome.TooMany;
                 }

@@ -55,7 +55,7 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
             return Task.FromResult(AdditionOutcome.CodeTaken);
         }
 
-        if (_additions.Count(other => other.MemberId == addition.MemberId && other.AddedAt > limit.Since) >= limit.Count)
+        if (_additions.Count(other => other.MemberId == limit.Member && other.AddedAt > limit.Since) >= limit.Count)
         {
             return Task.FromResult(AdditionOutcome.TooMany);
         }

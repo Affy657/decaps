@@ -33,8 +33,8 @@ public sealed class AddUnknownBeer(
         }
 
         var now = time.GetUtcNow();
-        var limit = new AdditionLimit(DailyLimit, now - Day);
-        if (await additions.CountSinceAsync(request.Member, limit.Since, cancellationToken) >= limit.Count
+        var limit = new AdditionLimit(request.Member, DailyLimit, now - Day);
+        if (await additions.CountSinceAsync(limit.Member, limit.Since, cancellationToken) >= limit.Count
             || await SaveToTheEndAsync(request, now, limit) == AdditionOutcome.TooMany)
         {
             return new AdditionResult.TooManyAdditions();
