@@ -969,7 +969,7 @@ export interface components {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
             photo: null | string;
-            formats: unknown[];
+            formats: components["schemas"]["BeerFormat"][];
             /** Format: double */
             rating: null | number;
         };
