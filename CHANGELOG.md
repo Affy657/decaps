@@ -14,6 +14,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Real photos**: a beer whose photo is in the catalog shows it everywhere, in your collection, on its page, after a scan and in the activity.
 - **Who has it too**: a beer page names your friends who have the beer, with their ratings.
 - **Your friends' beers open** from the activity, even when you do not have them.
+- **Never seen before**: a special cap in the activity marks the beers a friend was the first to add.
 
 ## [0.5.0] - 2026-12-24
 
