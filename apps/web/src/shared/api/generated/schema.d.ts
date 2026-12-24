@@ -628,13 +628,17 @@ export interface components {
             invitation?: null | string;
         };
         MemberAdditionResponse: {
+            /** Format: uuid */
+            id: string;
             beerName: null | string;
             status: components["schemas"]["AdditionStatus"];
             /** Format: date-time */
             addedAt: string;
+            photo: null | string;
         };
         MemberAdditionsResponse: {
             username: string;
+            badgeColor: components["schemas"]["BadgeColor"];
             /** Format: date-time */
             memberSince: string;
             /** Format: date-time */

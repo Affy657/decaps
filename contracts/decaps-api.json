@@ -2400,12 +2400,18 @@
       },
       "MemberAdditionResponse": {
         "required": [
+          "id",
           "beerName",
           "status",
-          "addedAt"
+          "addedAt",
+          "photo"
         ],
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
           "beerName": {
             "type": [
               "null",
@@ -2418,12 +2424,19 @@
           "addedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
       "MemberAdditionsResponse": {
         "required": [
           "username",
+          "badgeColor",
           "memberSince",
           "blockedAt",
           "addedCount",
@@ -2434,6 +2447,9 @@
         "properties": {
           "username": {
             "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
           },
           "memberSince": {
             "type": "string",

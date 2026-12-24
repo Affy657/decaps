@@ -1,26 +1,33 @@
-import type { BeerColor, BeerStyle } from '@/shared/domain/beer'
-import type { BeerFormat } from '@/shared/domain/format'
-import type { Rating } from '@/shared/domain/rating'
+import type { OwnedBeer, Progress } from '@/shared/api/client'
+import { toRating, type Rating } from '@/shared/domain/rating'
 
-export type CollectedFormat = {
-  readonly format: BeerFormat
-  readonly volumeCentiliters: number
-  readonly scannedAt: string
-}
+export type CollectedFormat = Pick<OwnedBeer['formats'][number], 'format' | 'addedAt'>
 
-export type CollectedBeer = {
-  readonly id: string
-  readonly name: string
-  readonly color: BeerColor
-  readonly style: BeerStyle | null
-  readonly alcoholByVolume: number | null
+export type CollectedBeer = Readonly<
+  Pick<OwnedBeer, 'id' | 'name' | 'color' | 'style' | 'alcoholByVolume' | 'addedAt' | 'liked'>
+> & {
   readonly rating: Rating | null
-  readonly liked: boolean
   readonly formats: readonly [CollectedFormat, ...CollectedFormat[]]
 }
 
 export type Collection = {
-  readonly level: number
-  readonly remainingExperience: number
   readonly beers: readonly CollectedBeer[]
+  readonly progress: Progress
+}
+
+export function toCollectedBeer(beer: OwnedBeer): CollectedBeer {
+  const { id, name, color, style, alcoholByVolume, addedAt, liked, rating, formats } = beer
+  const [firstFormat, ...otherFormats] = formats
+  if (firstFormat === undefined) throw new Error(`${name} has no format.`)
+  return {
+    id,
+    name,
+    color,
+    style,
+    alcoholByVolume,
+    addedAt,
+    liked,
+    rating: rating === null ? null : toRating(rating),
+    formats: [firstFormat, ...otherFormats],
+  }
 }

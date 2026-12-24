@@ -227,8 +227,6 @@ They are all kept. What remains is choosing when.
 | 5 containers | 19 formats | 4 |
 | A code without a format takes the beer's default container | The app asks the first member | 4 |
 | Loading the catalog deletes the codes missing from the files | It only adds, as soon as a member exists | 4 |
-| Rank, level and friend shown after a scan are samples | They come from the member's collection | 4 |
-| The stars, the heart and the collection after a scan are only shown, nothing is kept | They are saved in the member's collection | 4 |
 | Photos of the invented beers are bundled with the front | The API gives the address of each photo | 4 |
 | `/health` only | `/health/ready` as well, which wakes the database | 3 |
-| `GET /codes/{gtin}` | `POST /me/scans` | 4 |
+| `GET /codes/{gtin}` | `POST /me/scans` alone: the front no longer calls the first one | 4 |

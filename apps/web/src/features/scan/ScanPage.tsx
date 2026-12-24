@@ -1,12 +1,10 @@
 import { Camera, CameraOff, CircleHelp, X } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { photoOf } from '@/features/beers/beerPhotos'
-import { useBeerByCode } from '@/features/beers/useBeerByCode'
 import { Button } from '@/shared/components/Button/Button'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
-import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { BarcodeCard } from './BarcodeCard'
@@ -14,6 +12,7 @@ import { ScanOutcome } from './ScanOutcome'
 import styles from './ScanPage.module.css'
 import { ScanPicture } from './ScanPicture'
 import { useBarcodeScanner, type ScannerError, type ScannerStatus } from './useBarcodeScanner'
+import { useScan } from './useScan'
 import { Viewfinder } from './Viewfinder'
 
 const HERO_PHOTO = photoOf({ name: 'La Factice Blonde', format: 'can50' })
@@ -82,28 +81,28 @@ const BEFORE_CAMERA: ReadonlySet<ScannerStatus> = new Set(['idle', 'starting'])
 export function ScanPage() {
   const texts = useTexts()
   const navigate = useNavigate()
-  const { videoRef, status, error, gtin, start, scan } = useBarcodeScanner()
-  const lookup = useBeerByCode(gtin)
+  const scan = useScan()
+  const { videoRef, status, error, gtin, start, scan: aim } = useBarcodeScanner(scan.record)
   const isAiming = status === 'scanning'
-  const isFilming = isAiming || lookup.isLooking
+  const isRecording = gtin !== null && scan.result === null
+  const isFilming = isAiming || isRecording
   const startCamera = () => void start()
+  const scanAgain = () => {
+    scan.forget()
+    aim()
+  }
 
   return (
     <main className={styles.page}>
       <video ref={videoRef} className={styles.video} muted playsInline />
-      {!isFilming && <div className={styles.curtain} />}
-      {isFilming && (
-        <Viewfinder aiming={isAiming}>
-          {lookup.isLooking && <Spinner size="lg" ariaLabel={texts.common.loading} />}
-        </Viewfinder>
-      )}
+      {isFilming ? <Viewfinder aiming={isAiming} /> : <div className={styles.curtain} />}
       <div className={styles.screen}>
         {BEFORE_CAMERA.has(status) && (
           <CameraRequest busy={status === 'starting'} onStart={startCamera} />
         )}
         {error !== null && <CameraProblem error={error} onRetry={startCamera} />}
         {gtin !== null && !isFilming && (
-          <ScanOutcome gtin={gtin} lookup={lookup} onScanAgain={scan} />
+          <ScanOutcome gtin={gtin} scan={scan} onScanAgain={scanAgain} />
         )}
       </div>
       {gtin === null && (

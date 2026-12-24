@@ -35,8 +35,10 @@ function detectInOrder(...frames: DetectedCode[][]) {
   return detect
 }
 
+const onRead = vi.fn()
+
 function renderScanner(element = fakeVideo()) {
-  const rendered = renderHook(() => useBarcodeScanner())
+  const rendered = renderHook(() => useBarcodeScanner(onRead))
   rendered.result.current.videoRef.current = element
   return rendered
 }
@@ -66,6 +68,12 @@ describe('useBarcodeScanner', () => {
   it('starts idle', () => {
     detectInOrder()
     expect(renderScanner().result.current.status).toBe('idle')
+  })
+
+  it('reports each code once', async () => {
+    detectInOrder([{ rawValue: '2000000000015', format: 'ean_13' }])
+    await readOneCode()
+    expect(onRead).toHaveBeenCalledExactlyOnceWith('02000000000015')
   })
 
   it('reads a code and normalizes it to a GTIN', async () => {
@@ -138,7 +146,7 @@ describe('useBarcodeScanner', () => {
 
   it('fails when the page has no video element', async () => {
     detectInOrder()
-    const { result } = renderHook(() => useBarcodeScanner())
+    const { result } = renderHook(() => useBarcodeScanner(onRead))
     await act(() => result.current.start())
     expect(result.current.error).toBe('camera-failed')
     expect(stopTrack).toHaveBeenCalledOnce()
