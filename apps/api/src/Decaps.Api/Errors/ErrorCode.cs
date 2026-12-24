@@ -14,4 +14,5 @@ public enum ErrorCode
     InvalidUsername,
     UsernameTaken,
     SignUpExpired,
+    NotInvited,
 }

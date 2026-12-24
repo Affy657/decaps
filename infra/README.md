@@ -115,11 +115,18 @@ The values are typed in the [Secret Manager console](https://console.cloud.googl
 |---|---|
 | `ConnectionStrings__Decaps` | `Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull`, with the direct address of Neon, without `-pooler` and without the quotes that Neon copies around it |
 | `Auth__EmailHashKey` | 64 random characters, for example from `openssl rand -hex 32`. **Never change it**: every member would lose their account |
+| `Auth__Google__ClientSecret` | the secret of the OAuth client, see below |
 | `Beta__InvitationCode` | at least 16 random letters and digits. The invitation is `https://SITE_NAME.web.app/?invitation=CODE`, and a new code switches off the old link |
 | `Email__ResendApiKey` | a key of Resend that can only send emails, on the account where the domain of `Email:From` in `appsettings.json` is verified |
 | `backup-database-uri` | `postgresql://...?sslmode=verify-full&sslrootcert=system`, with a role that only reads |
 
-The last one uses an account that can only read. An account created from the Neon console could also write, so it comes from the SQL editor of Neon, on the database of the app:
+The OAuth client of `Auth__Google__ClientSecret` is created by hand, because Terraform cannot, in the [Google Auth Platform](https://console.cloud.google.com/auth/overview) of the project:
+
+1. **Branding**: the name of the app and the address of support. No logo: with one, Google asks to verify the app.
+2. **Audience**: external, then "Publish app". In test mode, only the people of a list can sign in.
+3. **Clients**: a client of the kind "Web application", whose only redirect address is `https://SITE_NAME.web.app/api/auth/google/return`. Its identifier is not a secret and goes to `Auth:Google:ClientId` in `appsettings.json`.
+
+`backup-database-uri` uses an account that can only read. An account created from the Neon console could also write, so it comes from the SQL editor of Neon, on the database of the app:
 
 1. Once the first version is deployed, run [`backup/account.sql`](backup/account.sql), with `HOST` replaced by the direct address of Neon, and [`backup/reader.sql`](backup/reader.sql).
 2. The answer of `account.sql` is the whole value of `backup-database-uri`. Its password is drawn by the database and shown only once.

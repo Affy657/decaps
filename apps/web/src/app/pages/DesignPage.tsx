@@ -141,6 +141,9 @@ function ComponentGallery() {
         {texts.design.sheetOpen}
       </Button>
       <ButtonLink to="/">{texts.notFound.action}</ButtonLink>
+      <ButtonLink to="/" variant="secondary">
+        {texts.notFound.action}
+      </ButtonLink>
       <Button fullWidth variant="ghost">
         {texts.design.ghost}
       </Button>

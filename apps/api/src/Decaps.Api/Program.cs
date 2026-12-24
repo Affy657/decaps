@@ -33,11 +33,15 @@ builder.Services.AddScoped<EraseExpired>();
 builder.Services.AddScoped<FindBeerByCode>();
 builder.Services.AddScoped<FindSignedInMember>();
 builder.Services.AddScoped<GiveOpinion>();
+builder.Services.AddScoped<OpenGoogleSession>();
 builder.Services.AddScoped<OpenSession>();
 builder.Services.AddScoped<ReadOwnedBeers>();
 builder.Services.AddScoped<RecordScan>();
 builder.Services.AddScoped<RemoveCollected>();
+builder.Services.AddScoped<ReceiveGoogleReturn>();
 builder.Services.AddScoped<SendLoginCode>();
+builder.Services.AddScoped<StartGoogleSignIn>();
+builder.Services.AddScoped<WelcomePerson>();
 
 if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
 {
@@ -70,6 +74,7 @@ app.MapHealthEndpoints();
 app.MapBeerEndpoints();
 app.MapCollectionEndpoints();
 app.MapSignInEndpoints();
+app.MapGoogleEndpoints();
 app.MapProfileEndpoints();
 app.MapOpinionEndpoints();
 app.MapRemovalEndpoints();

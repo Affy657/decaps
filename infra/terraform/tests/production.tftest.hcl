@@ -29,7 +29,7 @@ run "gives_every_workflow_its_own_account" {
 
 run "lets_the_api_read_its_secrets_and_not_the_one_of_the_backup" {
   assert {
-    condition     = local.api_secrets == toset(["Auth__EmailHashKey", "Beta__InvitationCode", "ConnectionStrings__Decaps", "Email__ResendApiKey"])
+    condition     = local.api_secrets == toset(["Auth__EmailHashKey", "Auth__Google__ClientSecret", "Beta__InvitationCode", "ConnectionStrings__Decaps", "Email__ResendApiKey"])
     error_message = "The API refuses to start without each of these variables."
   }
 }

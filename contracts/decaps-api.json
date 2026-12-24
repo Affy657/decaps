@@ -239,6 +239,115 @@
         }
       }
     },
+    "/auth/google": {
+      "get": {
+        "tags": [
+          "GoogleEndpoints"
+        ],
+        "operationId": "StartGoogleSignIn",
+        "parameters": [
+          {
+            "name": "screen",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/google/return": {
+      "get": {
+        "tags": [
+          "GoogleEndpoints"
+        ],
+        "operationId": "ReceiveGoogleReturn",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/auth/google/sessions": {
+      "post": {
+        "tags": [
+          "GoogleEndpoints"
+        ],
+        "operationId": "OpenGoogleSession",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleSessionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me": {
       "post": {
         "tags": [
@@ -915,8 +1024,31 @@
           "adultsOnly",
           "invalidUsername",
           "usernameTaken",
-          "signUpExpired"
+          "signUpExpired",
+          "notInvited"
         ]
+      },
+      "GoogleSessionBody": {
+        "required": [
+          "code",
+          "screenKey",
+          "invitation"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "screenKey": {
+            "type": "string"
+          },
+          "invitation": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "LoginCodeBody": {
         "required": [
@@ -1427,6 +1559,9 @@
     },
     {
       "name": "SignInEndpoints"
+    },
+    {
+      "name": "GoogleEndpoints"
     },
     {
       "name": "ProfileEndpoints"

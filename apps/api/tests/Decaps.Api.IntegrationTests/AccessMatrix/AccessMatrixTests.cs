@@ -1,7 +1,9 @@
 using System.Globalization;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
+using Decaps.Domain.Members;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -23,6 +25,14 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         ["documentName"] = "v1",
         ["format"] = "can50",
         ["gtin"] = PostgresApiFixture.KnownCode,
+    };
+
+    private static readonly HashSet<string> Redirections =
+        new(StringComparer.Ordinal) { "GET /auth/google", "GET /auth/google/return" };
+
+    private static readonly Dictionary<string, string> Queries = new(StringComparer.Ordinal)
+    {
+        ["GET /auth/google"] = $"?screen={ScreenHash.Of("key").Value}",
     };
 
     private static readonly Dictionary<string, object> Bodies = new(StringComparer.Ordinal)
@@ -74,7 +84,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             request.Content = await BodyForAsync(route) is { } body ? JsonContent.Create(body) : null;
             using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
-            AnswerOf(response).Should().Be(
+            AnswerOf(route, response).Should().Be(
                 answer,
                 "docs/access-matrix.md says so for {0} on {1}, called with {2}",
                 person,
@@ -106,9 +116,28 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                     return new { email, code = api.Codes.For(email) };
                 }
 
+            case "POST /auth/google/sessions":
+                return await ReceiveFromGoogleAsync();
             default:
                 return Bodies.GetValueOrDefault(route);
         }
+    }
+
+    private async Task<object> ReceiveFromGoogleAsync()
+    {
+        const string screenKey = "key";
+        var code = ReturnCode.Generate();
+        var received = GoogleReturn.ReceiveAt(
+            TimeProvider.System.GetUtcNow(),
+            new EmailHash(code.Value),
+            ScreenHash.Of(screenKey),
+            code);
+        await api.InDatabaseAsync(context =>
+        {
+            context.Add(received);
+            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        return new { code = code.Value, screenKey, invitation = PostgresApiFixture.Invitation };
     }
 
     private Task<HttpClient> SignInAsync(string person) => person switch
@@ -132,13 +161,14 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     {
         var separator = route.IndexOf(' ', StringComparison.Ordinal);
         var method = route[..separator];
-        var path = Parameter().Replace(route[(separator + 1)..], match => ParameterValues[match.Groups["name"].Value]);
+        var path = Parameter().Replace(route[(separator + 1)..], match => ParameterValues[match.Groups["name"].Value])
+            + Queries.GetValueOrDefault(route);
         var methods = method == AnyMethod ? EveryMethod : [HttpMethod.Parse(method)];
         return methods.Select(verb => (verb, new Uri(path, UriKind.Relative)));
     }
 
-    private static string AnswerOf(HttpResponseMessage response) =>
-        response.IsSuccessStatusCode
+    private static string AnswerOf(string route, HttpResponseMessage response) =>
+        response.IsSuccessStatusCode || (Redirections.Contains(route) && response.StatusCode == HttpStatusCode.Redirect)
             ? Allowed
             : ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture);
 

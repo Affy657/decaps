@@ -34,8 +34,12 @@ var seed = builder.AddDotnetProject("seed", "../Decaps.Seed/Decaps.Seed.csproj")
     .WithReference(database)
     .WaitFor(database);
 
+var google = builder.Configuration.GetSection("Auth:Google");
+
 var api = builder.AddDotnetProject("api", "../Decaps.Api/Decaps.Api.csproj")
     .WithReference(database)
+    .WithEnvironment("Auth__Google__ClientId", google["ClientId"])
+    .WithEnvironment("Auth__Google__ClientSecret", google["ClientSecret"])
     .WithHttpHealthCheck("/health")
     .WaitForCompletion(seed);
 

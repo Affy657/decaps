@@ -12,6 +12,7 @@ public sealed class EraseExpired(IExpiredData expired, ICollectionStore collecti
         var now = time.GetUtcNow();
         await expired.EraseSessionsAsync(now, cancellationToken);
         await expired.EraseSignUpsAsync(now, cancellationToken);
+        await expired.EraseGoogleReturnsAsync(now, cancellationToken);
         await expired.EraseLoginCodesAsync(now - LoginCodeLimits.Memory, cancellationToken);
 
         var until = now - TimeToUndo;

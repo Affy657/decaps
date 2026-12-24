@@ -29,6 +29,10 @@
   --p-stout-1000: #0e0401;
   --p-red-500: #d92b1e;
   --p-red-700: #a61b12;
+  --p-google-blue: #4285f4;
+  --p-google-green: #34a853;
+  --p-google-yellow: #fbbc05;
+  --p-google-red: #ea4335;
 
   --beer-blonde: #ffd23f;
   --beer-white: #fff1cc;
@@ -105,6 +109,10 @@
   --color-alert: var(--p-red-500);
   --color-on-alert: var(--p-white);
   --color-danger: var(--p-red-700);
+  --color-google-blue: var(--p-google-blue);
+  --color-google-green: var(--p-google-green);
+  --color-google-yellow: var(--p-google-yellow);
+  --color-google-red: var(--p-google-red);
   --color-shadow: light-dark(rgb(120 52 0 / 38%), rgb(8 2 0 / 38%));
 
   --color-camera: var(--p-ink);

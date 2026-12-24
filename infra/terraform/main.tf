@@ -4,6 +4,7 @@ locals {
   backup_secret        = "backup-database-uri"
   api_secrets = toset([
     "Auth__EmailHashKey",
+    "Auth__Google__ClientSecret",
     "Beta__InvitationCode",
     "ConnectionStrings__Decaps",
     "Email__ResendApiKey",

@@ -11,6 +11,7 @@ const API_ERROR_CODES = [
   'invalidUsername',
   'usernameTaken',
   'signUpExpired',
+  'notInvited',
 ] as const
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number]
 

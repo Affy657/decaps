@@ -17,4 +17,16 @@ describe('ButtonLink', () => {
     )
     expect(await axe(container)).toHaveNoViolations()
   })
+
+  it('takes the look of a secondary button, without any accessibility violation', async () => {
+    const { container } = render(
+      <MemoryRouter>
+        <ButtonLink to="/collection" variant="secondary">
+          See the collection
+        </ButtonLink>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link').className).toContain('secondary')
+    expect(await axe(container)).toHaveNoViolations()
+  })
 })

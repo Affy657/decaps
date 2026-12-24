@@ -87,6 +87,7 @@ const errors: Record<ApiErrorCode, string> = {
   invalidUsername: 'De 2 à 20 lettres ou chiffres, sans espace',
   usernameTaken: 'Ce pseudo est déjà pris',
   signUpExpired: 'Reconnecte-toi pour créer ton profil.',
+  notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -129,10 +130,16 @@ export const fr = {
   errors,
   home: {
     promise: 'Scanne tes bières et compare ta collection à celle de tes amis.',
+    signInWithGoogle: 'Continuer avec Google',
     signInByEmail: 'Recevoir un code par email',
-    signIn: 'J’ai déjà un compte',
     betaTitle: 'Bêta privée',
-    betaText: 'Pour t’inscrire, ouvre le lien d’invitation que tu as reçu.',
+    betaText: 'Pour t’inscrire, ouvre ton lien d’invitation. Si tu as un compte, connecte-toi.',
+    problems: {
+      refused: 'La connexion Google n’a pas abouti. Réessaie, ou reçois un code par email.',
+      notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
+      unmanagedAddress:
+        'Google ne gère pas l’adresse de ce compte. Reçois plutôt un code par email.',
+    },
     legal:
       'Réservé aux 18 ans et plus. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.',
   },

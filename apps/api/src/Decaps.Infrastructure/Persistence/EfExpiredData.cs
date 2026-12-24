@@ -11,6 +11,9 @@ public sealed class EfExpiredData(DecapsDbContext context) : IExpiredData
     public Task EraseSignUpsAsync(DateTimeOffset until, CancellationToken cancellationToken) =>
         context.SignUps.Where(signUp => signUp.ExpiresAt <= until).ExecuteDeleteAsync(cancellationToken);
 
+    public Task EraseGoogleReturnsAsync(DateTimeOffset until, CancellationToken cancellationToken) =>
+        context.GoogleReturns.Where(received => received.ExpiresAt <= until).ExecuteDeleteAsync(cancellationToken);
+
     public Task EraseLoginCodesAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken) =>
         context.LoginCodes.Where(code => code.SentAt <= sentUntil).ExecuteDeleteAsync(cancellationToken);
 

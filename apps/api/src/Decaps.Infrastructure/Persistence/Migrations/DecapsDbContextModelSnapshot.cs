@@ -146,6 +146,35 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("collection_beers", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Members.GoogleReturn", b =>
+                {
+                    b.Property<string>("CodeHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("code_hash");
+
+                    b.Property<string>("EmailHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("email_hash");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("Screen")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("screen");
+
+                    b.HasKey("CodeHash")
+                        .HasName("pk_google_returns");
+
+                    b.ToTable("google_returns", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.LoginCode", b =>
                 {
                     b.Property<Guid>("Id")

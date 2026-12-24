@@ -1,5 +1,6 @@
 import { replace, type RouteObject } from 'react-router'
-import { receiveInvitation } from '@/features/account/invitation'
+import { receiveGoogleReturn } from '@/features/account/googleSignIn'
+import { openHome } from '@/features/account/openHome'
 import { readPendingCode } from '@/features/account/pendingCode'
 import { isSigningUp } from '@/features/account/signUp'
 import { PATHS } from '@/shared/paths'
@@ -13,7 +14,7 @@ import { VisitorRoute } from './VisitorRoute'
 const visitorRoutes: RouteObject[] = [
   {
     path: PATHS.home,
-    loader: receiveInvitation,
+    loader: openHome,
     lazy: async () => ({ Component: (await import('@/features/account/HomePage')).HomePage }),
   },
   {
@@ -25,6 +26,7 @@ const visitorRoutes: RouteObject[] = [
     loader: () => readPendingCode() ?? replace(PATHS.signIn),
     lazy: async () => ({ Component: (await import('@/features/account/CodePage')).CodePage }),
   },
+  { path: PATHS.googleReturn, loader: receiveGoogleReturn, Component: LoadingPage },
   {
     path: PATHS.newProfile,
     loader: () => (isSigningUp() ? null : replace(PATHS.signIn)),

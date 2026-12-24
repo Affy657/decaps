@@ -88,6 +88,9 @@ public sealed class EraseExpiredTests
 
         public Task EraseSignUpsAsync(DateTimeOffset until, CancellationToken cancellationToken) => Task.CompletedTask;
 
+        public Task EraseGoogleReturnsAsync(DateTimeOffset until, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+
         public Task EraseLoginCodesAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken) =>
             Task.CompletedTask;
 

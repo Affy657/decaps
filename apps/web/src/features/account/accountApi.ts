@@ -23,6 +23,17 @@ export async function openSession(email: string, code: string): Promise<boolean>
   return profileNeeded
 }
 
+export async function openGoogleSession(
+  code: string,
+  screenKey: string,
+  invitation: string | null,
+): Promise<boolean> {
+  const { profileNeeded } = dataOf(
+    await apiClient.POST('/auth/google/sessions', { body: { code, screenKey, invitation } }),
+  )
+  return profileNeeded
+}
+
 export async function createProfile(profile: NewProfile): Promise<Profile> {
   return dataOf(await apiClient.POST('/me', { body: profile }))
 }

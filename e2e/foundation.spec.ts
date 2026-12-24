@@ -47,6 +47,27 @@ test('an invited person goes from the link to a new profile', async ({ page }) =
   await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
 })
 
+test('a member comes back from Google to the collection', async ({ page }) => {
+  let isSignedIn = false
+  await page.route(/\/api\/me$/, (route) =>
+    isSignedIn ? route.fulfill({ json: PROFILE }) : route.fulfill({ status: 401, json: {} }),
+  )
+  await page.route(/\/api\/auth\/google\?/, (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<script>location.replace("/app/sign-in/google?code=received")</script>',
+    }),
+  )
+  await page.route(/\/api\/auth\/google\/sessions$/, (route) => {
+    isSignedIn = true
+    return route.fulfill({ json: { profileNeeded: false } })
+  })
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Continuer avec Google' }).click()
+  await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
+  await expect(page).toHaveURL('/app/collection')
+})
+
 test('the design page renders both themes without any console error', async ({ page }) => {
   const errors = collectConsoleErrors(page)
   await page.goto('/design')
