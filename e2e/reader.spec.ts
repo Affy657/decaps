@@ -1,44 +1,72 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type JSHandle, type Page } from '@playwright/test'
 import { drawBarcode } from './barcode'
 
 const INVENTED_CODE = '2000000000015'
+const CAMERA = { width: 1080, height: 1920 }
+const PHOTO = { width: 3024, height: 4032 }
 const LIVE_ATTEMPTS = 6
 
-type Scene = { barcodeUrl: string; tilt: number; qrCodeUrl?: string }
+type Size = { width: number; height: number }
+type PlacedCode = Size & { url: string; x: number; y: number; tilt: number }
 
-async function readLive(page: Page, scene: Scene): Promise<string[]> {
-  return page.evaluate(
-    async ({ barcodeUrl, qrCodeUrl, tilt, attempts }) => {
-      const detectorPath = '/src/features/scan/detector.ts'
-      const { createDetector } = await import(detectorPath)
-      const load = async (url: string) => {
-        const image = new Image()
-        image.src = url
-        await image.decode()
-        return image
-      }
+async function drawPicture(
+  page: Page,
+  size: Size,
+  codes: PlacedCode[],
+): Promise<JSHandle<HTMLCanvasElement>> {
+  return page.evaluateHandle(
+    async ({ width, height, placedCodes }) => {
       const canvas = document.createElement('canvas')
-      canvas.width = 1080
-      canvas.height = 1920
+      canvas.width = width
+      canvas.height = height
       const context = canvas.getContext('2d')
       if (context === null) throw new Error('The browser cannot draw on a canvas.')
       context.fillStyle = 'white'
-      context.fillRect(0, 0, canvas.width, canvas.height)
-      if (qrCodeUrl !== undefined) context.drawImage(await load(qrCodeUrl), 440, 600, 200, 200)
-      context.translate(540, 960)
-      context.rotate((tilt * Math.PI) / 180)
-      context.drawImage(await load(barcodeUrl), -240, -70, 480, 140)
-      const frame = Object.assign(canvas, { videoWidth: 1080, videoHeight: 1920 })
-      const detector = await createDetector('zxing')
-      const values: string[] = []
-      for (let attempt = 0; attempt < attempts; attempt += 1) {
-        const codes: { rawValue: string }[] = await detector.detect(frame)
-        values.push(...codes.map((code) => code.rawValue))
+      context.fillRect(0, 0, width, height)
+      const draw = async (code: PlacedCode) => {
+        const image = new Image()
+        image.src = code.url
+        await image.decode()
+        context.save()
+        context.translate(code.x, code.y)
+        context.rotate((code.tilt * Math.PI) / 180)
+        context.drawImage(image, -code.width / 2, -code.height / 2, code.width, code.height)
+        context.restore()
       }
-      return [...new Set(values)]
+      await Promise.all(placedCodes.map(draw))
+      return canvas
     },
-    { ...scene, attempts: LIVE_ATTEMPTS },
+    { ...size, placedCodes: codes },
   )
+}
+
+async function readLive(page: Page, codes: PlacedCode[]): Promise<string[]> {
+  const picture = await drawPicture(page, CAMERA, codes)
+  return page.evaluate(
+    async ({ canvas, attempts }) => {
+      const detectorPath = '/src/features/scan/detector.ts'
+      const { createDetector } = await import(detectorPath)
+      const detector = await createDetector('zxing')
+      const video = Object.assign(canvas, { videoWidth: canvas.width, videoHeight: canvas.height })
+      const frames: { rawValue: string }[][] = await Promise.all(
+        Array.from({ length: attempts }, () => detector.detect(video)),
+      )
+      return [...new Set(frames.flat().map((code) => code.rawValue))]
+    },
+    { canvas: picture, attempts: LIVE_ATTEMPTS },
+  )
+}
+
+async function readPhotoOf(page: Page, codes: PlacedCode[]): Promise<string | null> {
+  const picture = await drawPicture(page, PHOTO, codes)
+  return page.evaluate(async (canvas) => {
+    const readPhotoPath = '/src/features/scan/readPhoto.ts'
+    const { readPhoto } = await import(readPhotoPath)
+    const photo = await new Promise((resolve) => {
+      canvas.toBlob(resolve, 'image/jpeg', 0.8)
+    })
+    return readPhoto(photo)
+  }, picture)
 }
 
 test.beforeEach(async ({ page }) => {
@@ -47,13 +75,30 @@ test.beforeEach(async ({ page }) => {
 
 for (const tilt of [0, -20, 20, -35, 35]) {
   test(`the camera reads a barcode tilted by ${tilt} degrees`, async ({ page }) => {
-    const barcodeUrl = await drawBarcode(INVENTED_CODE, 'EAN13')
-    expect(await readLive(page, { barcodeUrl, tilt })).toEqual([INVENTED_CODE])
+    const url = await drawBarcode(INVENTED_CODE, 'EAN13')
+    const barcode = { url, x: 540, y: 960, width: 480, height: 140, tilt }
+    expect(await readLive(page, [barcode])).toEqual([INVENTED_CODE])
   })
 }
 
 test('the camera reads a barcode next to a QR code', async ({ page }) => {
   const barcodeUrl = await drawBarcode(INVENTED_CODE, 'EAN13')
   const qrCodeUrl = await drawBarcode('https://example.com/beer', 'QRCode')
-  expect(await readLive(page, { barcodeUrl, qrCodeUrl, tilt: 0 })).toContain(INVENTED_CODE)
+  const codes = [
+    { url: barcodeUrl, x: 540, y: 960, width: 480, height: 140, tilt: 0 },
+    { url: qrCodeUrl, x: 540, y: 700, width: 200, height: 200, tilt: 0 },
+  ]
+  expect(await readLive(page, codes)).toContain(INVENTED_CODE)
+})
+
+for (const tilt of [0, 25, 90]) {
+  test(`a photo gives the barcode tilted by ${tilt} degrees`, async ({ page }) => {
+    const url = await drawBarcode(INVENTED_CODE, 'EAN13')
+    const barcode = { url, x: 1900, y: 2900, width: 1000, height: 300, tilt }
+    expect(await readPhotoOf(page, [barcode])).toBe(`0${INVENTED_CODE}`)
+  })
+}
+
+test('a photo without a barcode gives nothing', async ({ page }) => {
+  expect(await readPhotoOf(page, [])).toBeNull()
 })
