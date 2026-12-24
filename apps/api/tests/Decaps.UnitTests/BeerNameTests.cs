@@ -22,6 +22,9 @@ public sealed class BeerNameTests
     [InlineData(" a ")]
     [InlineData("!?-")]
     [InlineData("Canular\u0007Cerise")]
+    [InlineData("Canular\u202ECerise")]
+    [InlineData("Canular\u200BCerise")]
+    [InlineData("Canular\uE000Cerise")]
     public void Refuses_what_cannot_name_a_beer(string? typed) =>
         BeerName.TryCreate(typed, out _).Should().BeFalse();
 

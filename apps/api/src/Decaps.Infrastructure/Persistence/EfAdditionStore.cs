@@ -14,16 +14,45 @@ public sealed class EfAdditionStore(DecapsDbContext context) : IAdditionStore
             addition => addition.MemberId == member && addition.AddedAt > since,
             cancellationToken);
 
-    public Task<bool> TryAddAsync(Addition addition, BeerCode code, Beer? newBeer, CancellationToken cancellationToken)
-    {
-        if (newBeer is not null)
-        {
-            context.Add(newBeer);
-        }
+    public Task<AdditionOutcome> AddUnlessTooManyAsync(
+        Addition addition,
+        BeerCode code,
+        Beer? newBeer,
+        AdditionLimit limit,
+        CancellationToken cancellationToken) =>
+        context.Database.CreateExecutionStrategy().ExecuteAsync(
+            async cancelled =>
+            {
+                context.ChangeTracker.Clear();
+                await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
+                await context.Database.ExecuteSqlAsync(
+                    $"SELECT 1 FROM members WHERE id = {addition.MemberId!.Value.Value} FOR NO KEY UPDATE",
+                    cancelled);
+                if (await context.Additions.AnyAsync(saved => saved.Id == addition.Id, cancelled))
+                {
+                    return AdditionOutcome.Added;
+                }
 
-        context.AddRange(code, addition);
-        return context.TrySaveChangesAsync(cancellationToken);
-    }
+                if (await CountSinceAsync(addition.MemberId.Value, limit.Since, cancelled) >= limit.Count)
+                {
+                    return AdditionOutcome.TooMany;
+                }
+
+                if (newBeer is not null)
+                {
+                    context.Add(newBeer);
+                }
+
+                context.AddRange(code, addition);
+                if (!await context.TrySaveChangesAsync(cancelled))
+                {
+                    return AdditionOutcome.CodeTaken;
+                }
+
+                await transaction.CommitAsync(cancelled);
+                return AdditionOutcome.Added;
+            },
+            cancellationToken);
 
     public Task<PhotoName?> FindPhotoAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
         context.PhotosOf(member)

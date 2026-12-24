@@ -19,7 +19,8 @@ public static class PhotoServices
         services.AddOptions<PhotoOptions>()
             .Configure<IConfiguration>((options, configuration) => configuration.GetSection(Section).Bind(options));
         services.AddSingleton(new Lazy<ITokenAccess>(
-            () => GoogleCredential.GetApplicationDefault().CreateScoped(StorageAccess)));
+            () => GoogleCredential.GetApplicationDefault().CreateScoped(StorageAccess),
+            LazyThreadSafetyMode.PublicationOnly));
         services.AddTransient<CloudAccessHandler>();
         services.AddHttpClient<IPhotoStore, CloudPhotoStore>((provider, http) =>
         {

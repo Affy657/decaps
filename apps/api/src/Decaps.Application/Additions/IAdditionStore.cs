@@ -9,7 +9,12 @@ public interface IAdditionStore
 {
     Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken);
 
-    Task<bool> TryAddAsync(Addition addition, BeerCode code, Beer? newBeer, CancellationToken cancellationToken);
+    Task<AdditionOutcome> AddUnlessTooManyAsync(
+        Addition addition,
+        BeerCode code,
+        Beer? newBeer,
+        AdditionLimit limit,
+        CancellationToken cancellationToken);
 
     Task<PhotoName?> FindPhotoAsync(MemberId member, BeerId beer, CancellationToken cancellationToken);
 }

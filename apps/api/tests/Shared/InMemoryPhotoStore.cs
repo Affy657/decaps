@@ -30,6 +30,7 @@ internal sealed class InMemoryPhotoStore : IPhotoStore
 
     public Task EraseAsync(PhotoName name, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         _photos.TryRemove(name, out _);
         return Task.CompletedTask;
     }

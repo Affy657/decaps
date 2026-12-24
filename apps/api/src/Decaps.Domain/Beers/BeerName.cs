@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Decaps.Domain.Beers;
 
 public readonly record struct BeerName
@@ -14,7 +16,7 @@ public readonly record struct BeerName
     {
         name = default;
         var kept = string.Join(' ', (candidate ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        if (kept.Length is < MinimumLength or > MaximumLength || !kept.Any(char.IsLetterOrDigit) || kept.Any(char.IsControl))
+        if (kept.Length is < MinimumLength or > MaximumLength || !kept.Any(char.IsLetterOrDigit) || kept.Any(IsInvisible))
         {
             return false;
         }
@@ -24,4 +26,10 @@ public readonly record struct BeerName
     }
 
     public override string ToString() => Value;
+
+    private static bool IsInvisible(char character) =>
+        char.GetUnicodeCategory(character) is UnicodeCategory.Control
+            or UnicodeCategory.Format
+            or UnicodeCategory.PrivateUse
+            or UnicodeCategory.OtherNotAssigned;
 }

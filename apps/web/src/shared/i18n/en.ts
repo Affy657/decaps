@@ -100,7 +100,7 @@ const errors: Record<ApiErrorCode, string> = {
   invalidPhoto: 'This photo does not work. Take it again.',
   invalidBeerName: 'Write the name of the beer, from 2 to 80 characters.',
   unknownBeer: 'This beer is no longer in the catalog. Write its name.',
-  tooManyAdditions: 'You added 30 beers today. Come back tomorrow.',
+  tooManyAdditions: 'You added 30 beers within a day. Try again in a few hours.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {

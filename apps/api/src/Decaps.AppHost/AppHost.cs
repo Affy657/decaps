@@ -37,10 +37,11 @@ var seed = builder.AddDotnetProject("seed", "../Decaps.Seed/Decaps.Seed.csproj")
     .WithReference(database)
     .WaitFor(database);
 
-var photos = builder.AddContainer("photos", "fsouza/fake-gcs-server", "1.55.0")
+var photos = builder.AddContainer("photos", "fsouza/fake-gcs-server", "1.55.0");
+photos
     .WithArgs("-scheme", "http")
     .WithContainerFiles("/data", [new ContainerDirectory { Name = PhotoBucket }])
-    .WithVolume("decaps-photos", "/storage")
+    .WithVolume(VolumeNameGenerator.Generate(photos, "photos"), "/storage")
     .WithHttpEndpoint(PhotosPort, targetPort: 4443)
     .WithHttpHealthCheck($"/storage/v1/b/{PhotoBucket}");
 

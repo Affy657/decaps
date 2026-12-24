@@ -113,9 +113,50 @@ public sealed class AddUnknownBeerTests
     }
 
     [Fact]
+    public async Task Finishes_the_addition_when_the_phone_leaves_before_the_answer()
+    {
+        using var phone = new CancellationTokenSource();
+        _catalog.BeforeAdding = phone.Cancel;
+
+        await AddAsync(RequestOf(Named("Canular Cerise")), phone.Token);
+
+        _photos.Photos.Should().ContainKey(_catalog.Additions.Should().ContainSingle().Subject.Photo);
+    }
+
+    [Fact]
+    public async Task Erases_the_useless_photo_even_when_the_phone_leaves()
+    {
+        using var phone = new CancellationTokenSource();
+        _catalog.BeforeAdding = () =>
+        {
+            _catalog.Add(BeerCode.Of(NewCode, SampleBeers.Blonde.Id, BeerFormat.Can50, 50));
+            phone.Cancel();
+        };
+
+        await AddAsync(RequestOf(Named("Canular Cerise")), phone.Token);
+
+        NothingIsKept();
+    }
+
+    [Fact]
+    public async Task Stops_when_another_phone_of_the_member_reaches_the_limit_a_moment_before()
+    {
+        _catalog.BeforeAdding = () =>
+        {
+            _catalog.BeforeAdding = null;
+            FillTheDay(Adrien, Now);
+        };
+
+        var result = await AddAsync(RequestOf(Named("Canular Cerise")));
+
+        result.Should().Be(new AdditionResult.TooManyAdditions());
+        _photos.Photos.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Stops_after_thirty_additions_in_a_day()
     {
-        await FillTheDayAsync(Adrien, Now.AddDays(-1).AddSeconds(1));
+        FillTheDay(Adrien, Now.AddDays(-1).AddSeconds(1));
 
         var result = await AddAsync(RequestOf(Named("Canular Cerise")));
 
@@ -126,8 +167,8 @@ public sealed class AddUnknownBeerTests
     [Fact]
     public async Task Counts_neither_the_day_before_nor_the_other_members()
     {
-        await FillTheDayAsync(Adrien, Now.AddDays(-1));
-        await FillTheDayAsync(new MemberId(Guid.CreateVersion7()), Now);
+        FillTheDay(Adrien, Now.AddDays(-1));
+        FillTheDay(new MemberId(Guid.CreateVersion7()), Now);
 
         (await CollectAsync(RequestOf(Named("Canular Cerise")))).Outcome.Should().Be(ScanOutcome.NewBeer);
     }
@@ -155,17 +196,13 @@ public sealed class AddUnknownBeerTests
         _photos.Photos.Should().BeEmpty();
     }
 
-    private async Task FillTheDayAsync(MemberId member, DateTimeOffset at)
+    private void FillTheDay(MemberId member, DateTimeOffset at)
     {
         foreach (var _ in Enumerable.Range(0, AddUnknownBeer.DailyLimit))
         {
             var code = SampleCodes.Next();
             var submission = new Submission(member, code, BeerFormat.Can33, PhotoName.Generate(), at);
-            await _catalog.TryAddAsync(
-                Addition.OfNewCode(submission, SampleBeers.Blonde.Id),
-                BeerCode.Of(code, SampleBeers.Blonde.Id, BeerFormat.Can33, volumeCentiliters: null),
-                newBeer: null,
-                TestContext.Current.CancellationToken);
+            _catalog.Add(Addition.OfNewCode(submission, SampleBeers.Blonde.Id));
         }
     }
 
@@ -173,10 +210,10 @@ public sealed class AddUnknownBeerTests
         (await AddAsync(request)).Should().BeOfType<AdditionResult.Scanned>()
             .Which.Scan.Should().BeOfType<ScanResult.Collected>().Subject;
 
-    private Task<AdditionResult> AddAsync(AdditionRequest request)
+    private Task<AdditionResult> AddAsync(AdditionRequest request, CancellationToken? cancellationToken = null)
     {
         var time = new FixedTime(Now);
         return new AddUnknownBeer(new RecordScan(_catalog, _collections, time), _catalog, _catalog, _photos, time)
-            .ExecuteAsync(request, TestContext.Current.CancellationToken);
+            .ExecuteAsync(request, cancellationToken ?? TestContext.Current.CancellationToken);
     }
 }

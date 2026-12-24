@@ -33,44 +33,50 @@ public sealed class AddUnknownBeer(
         }
 
         var now = time.GetUtcNow();
-        if (await additions.CountSinceAsync(request.Member, now - Day, cancellationToken) >= DailyLimit)
+        var limit = new AdditionLimit(DailyLimit, now - Day);
+        if (await additions.CountSinceAsync(request.Member, limit.Since, cancellationToken) >= limit.Count
+            || await SaveToTheEndAsync(request, now, limit) == AdditionOutcome.TooMany)
         {
             return new AdditionResult.TooManyAdditions();
         }
 
-        await SaveAsync(request, now, cancellationToken);
         return new AdditionResult.Scanned(await recordScan.ExecuteAsync(scan, cancellationToken));
     }
 
-    private async Task SaveAsync(AdditionRequest request, DateTimeOffset now, CancellationToken cancellationToken)
+    private async Task<AdditionOutcome> SaveToTheEndAsync(AdditionRequest request, DateTimeOffset now, AdditionLimit limit)
     {
         var photo = PhotoName.Generate();
-        await photos.SaveAsync(photo, request.Photo, cancellationToken);
+        await photos.SaveAsync(photo, request.Photo, CancellationToken.None);
         var submission = new Submission(request.Member, request.Code, request.Format, photo, now);
-        if (!await TryAddAsync(submission, request.Beer, cancellationToken))
+        var outcome = await AddAsync(submission, request.Beer, limit);
+        if (outcome != AdditionOutcome.Added)
         {
-            await photos.EraseAsync(photo, cancellationToken);
+            await photos.EraseAsync(photo, CancellationToken.None);
         }
+
+        return outcome;
     }
 
-    private Task<bool> TryAddAsync(Submission submission, BeerChoice choice, CancellationToken cancellationToken)
+    private Task<AdditionOutcome> AddAsync(Submission submission, BeerChoice choice, AdditionLimit limit)
     {
         if (choice is BeerChoice.Known { Beer: var known })
         {
-            return additions.TryAddAsync(
+            return additions.AddUnlessTooManyAsync(
                 Addition.OfNewCode(submission, known),
                 CodeOf(submission, known),
                 newBeer: null,
-                cancellationToken);
+                limit,
+                CancellationToken.None);
         }
 
         var name = ((BeerChoice.Named)choice).Name;
         var beer = new Beer { Id = new BeerId(Guid.CreateVersion7(submission.At)), Name = name.Value };
-        return additions.TryAddAsync(
+        return additions.AddUnlessTooManyAsync(
             Addition.OfNewBeer(submission, beer.Id, name),
             CodeOf(submission, beer.Id),
             beer,
-            cancellationToken);
+            limit,
+            CancellationToken.None);
     }
 
     private static BeerCode CodeOf(Submission submission, BeerId beer) =>

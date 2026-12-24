@@ -19,6 +19,8 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
 
     public void Add(Beer beer) => _beers.Add(beer);
 
+    public void Add(Addition addition) => _additions.Add(addition);
+
     public void Add(BeerCode code) =>
         _matches.Add(code.Gtin, new CatalogMatch(code, _beers.Find(beer => beer.Id == code.BeerId)));
 
@@ -37,12 +39,23 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
     public Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
         Task.FromResult(_additions.Count(addition => addition.MemberId == member && addition.AddedAt > since));
 
-    public Task<bool> TryAddAsync(Addition addition, BeerCode code, Beer? newBeer, CancellationToken cancellationToken)
+    public Task<AdditionOutcome> AddUnlessTooManyAsync(
+        Addition addition,
+        BeerCode code,
+        Beer? newBeer,
+        AdditionLimit limit,
+        CancellationToken cancellationToken)
     {
         BeforeAdding?.Invoke();
+        cancellationToken.ThrowIfCancellationRequested();
         if (_matches.ContainsKey(code.Gtin))
         {
-            return Task.FromResult(false);
+            return Task.FromResult(AdditionOutcome.CodeTaken);
+        }
+
+        if (_additions.Count(other => other.MemberId == addition.MemberId && other.AddedAt > limit.Since) >= limit.Count)
+        {
+            return Task.FromResult(AdditionOutcome.TooMany);
         }
 
         if (newBeer is not null)
@@ -52,7 +65,7 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
 
         _additions.Add(addition);
         Add(code);
-        return Task.FromResult(true);
+        return Task.FromResult(AdditionOutcome.Added);
     }
 
     public Task<PhotoName?> FindPhotoAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>

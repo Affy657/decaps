@@ -1,5 +1,6 @@
 using System.Net.Mime;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using Decaps.Api.Collections;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
@@ -9,12 +10,13 @@ using Decaps.Domain.Collections;
 using Decaps.Domain.Photos;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Net.Http.Headers;
 
 namespace Decaps.Api.Additions;
 
 public static class AdditionEndpoints
 {
-    private const string KeptByThePhoneForADay = "private, max-age=86400";
+    private const string CheckedAtEachReading = "private, no-cache";
 
     public static IEndpointRouteBuilder MapAdditionEndpoints(this IEndpointRouteBuilder routes)
     {
@@ -81,10 +83,13 @@ public static class AdditionEndpoints
             return ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.Unexpected);
         }
 
-        context.Response.Headers.CacheControl = KeptByThePhoneForADay;
+        context.Response.Headers.CacheControl = CheckedAtEachReading;
         context.Response.Headers.XContentTypeOptions = "nosniff";
-        return TypedResults.Bytes(photo.Content, photo.MediaType);
+        return TypedResults.Bytes(photo.Content, photo.MediaType, entityTag: TagOf(photo));
     }
+
+    private static EntityTagHeaderValue TagOf(Photo photo) =>
+        new($"\"{Convert.ToHexString(SHA256.HashData(photo.Content.Span))}\"");
 
     private static ProblemHttpResult Refuse(ErrorCode code) => ApiProblems.Problem(StatusCodes.Status400BadRequest, code);
 
@@ -100,8 +105,9 @@ public static class AdditionEndpoints
 
     private static async Task<Photo?> ReadAsync(IFormFile file, CancellationToken cancellationToken)
     {
-        using var content = new MemoryStream();
-        await file.CopyToAsync(content, cancellationToken);
-        return Photo.TryCreate(content.ToArray(), out var photo) ? photo : null;
+        var content = new byte[file.Length];
+        await using var sent = file.OpenReadStream();
+        await sent.ReadExactlyAsync(content, cancellationToken);
+        return Photo.TryCreate(content, out var photo) ? photo : null;
     }
 }

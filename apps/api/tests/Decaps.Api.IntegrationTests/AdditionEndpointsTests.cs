@@ -8,6 +8,7 @@ using Decaps.Api.Beers;
 using Decaps.Api.Collections;
 using Decaps.Application.Additions;
 using Decaps.Domain.Additions;
+using Decaps.Domain.Beers;
 using Decaps.Infrastructure.Persistence;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
@@ -60,9 +61,41 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         using var theirs = await lucas.GetAsync(new Uri(address!, UriKind.Relative), TestContext.Current.CancellationToken);
 
         mine.Content.Headers.ContentType!.MediaType.Should().Be("image/webp");
-        mine.Headers.CacheControl!.Private.Should().BeTrue();
+        mine.Headers.CacheControl!.ToString().Should().Be("no-cache, private");
         (await mine.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken)).Should().Equal(photo);
         theirs.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Sends_the_photo_again_only_when_it_changed()
+    {
+        var added = await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
+        var beer = added.GetProperty("beer").GetProperty("id").GetGuid();
+        var address = new Uri(added.GetProperty("beer").GetProperty("photo").GetString()!, UriKind.Relative);
+        using var first = await _adrien.GetAsync(address, TestContext.Current.CancellationToken);
+
+        using var unchanged = await AskAgainAsync(address, first.Headers.ETag!);
+        var newer = SamplePhotos.LossyWebp(900, 1600);
+        await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), beerId: beer, photo: newer));
+        using var changed = await AskAgainAsync(address, first.Headers.ETag!);
+
+        unchanged.StatusCode.Should().Be(HttpStatusCode.NotModified);
+        changed.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await changed.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken)).Should().Equal(newer);
+    }
+
+    [Fact]
+    public async Task Hides_the_photo_of_a_rejected_addition()
+    {
+        var added = await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
+        var beer = new BeerId(added.GetProperty("beer").GetProperty("id").GetGuid());
+        await InDatabaseAsync(context => context.Additions
+            .Where(addition => addition.BeerId == beer)
+            .ExecuteUpdateAsync(
+                update => update.SetProperty(addition => addition.Status, AdditionStatus.Rejected),
+                TestContext.Current.CancellationToken));
+
+        (await ReadCollectionAsync()).Beers.Should().ContainSingle().Which.Photo.Should().BeNull();
     }
 
     [Fact]
@@ -101,6 +134,42 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
 
         JsonElement.DeepEquals(second, first).Should().BeTrue();
         (await ReadCollectionAsync()).Beers.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Keeps_a_single_addition_when_the_phone_sends_it_twice_at_once()
+    {
+        var form = SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise");
+
+        var answers = await Task.WhenAll(AddAsync(form), AddAsync(form));
+
+        answers.Select(answer => answer.GetProperty("outcome").GetString()).Should().Equal("newBeer", "newBeer");
+        (await ReadCollectionAsync()).Beers.Should().ContainSingle().Which.Photo.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task Recognizes_its_own_addition_when_the_database_answer_got_lost()
+    {
+        await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
+        var code = SampleCodes.Next();
+        var limit = new AdditionLimit(AddUnknownBeer.DailyLimit, DateTimeOffset.UtcNow.AddDays(-1));
+
+        var outcomes = await InDatabaseAsync(async context =>
+        {
+            var latest = await LatestAsync(context);
+            var submission = new Submission(latest.MemberId!.Value, code, latest.Format, latest.Photo, DateTimeOffset.UtcNow);
+            var addition = Addition.OfNewCode(submission, PostgresApiFixture.Blonde);
+            var store = new EfAdditionStore(context);
+            Task<AdditionOutcome> AddAgainAsync() => store.AddUnlessTooManyAsync(
+                addition,
+                BeerCode.Of(code, PostgresApiFixture.Blonde, latest.Format, volumeCentiliters: null),
+                newBeer: null,
+                limit,
+                TestContext.Current.CancellationToken);
+            return new[] { await AddAgainAsync(), await AddAgainAsync() };
+        });
+
+        outcomes.Should().Equal(AdditionOutcome.Added, AdditionOutcome.Added);
     }
 
     [Fact]
@@ -203,18 +272,25 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     public async Task Stops_after_thirty_additions_in_a_day()
     {
         await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
-        await InDatabaseAsync(async context =>
-        {
-            var first = await context.Additions.OrderBy(addition => addition.AddedAt).LastAsync(TestContext.Current.CancellationToken);
-            var submission = new Submission(first.MemberId!.Value, first.Gtin, first.Format, first.Photo, first.AddedAt);
-            context.Additions.AddRange(Enumerable.Range(1, AddUnknownBeer.DailyLimit - 1)
-                .Select(_ => Addition.OfNewCode(submission, PostgresApiFixture.Blonde)));
-            return await context.SaveChangesAsync(TestContext.Current.CancellationToken);
-        });
+        await FillTheDayAsync(AddUnknownBeer.DailyLimit - 1);
 
         using var response = await SendAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), "Canular Cerise"));
 
         await ShouldRefuseAsync(response, HttpStatusCode.TooManyRequests, "tooManyAdditions");
+    }
+
+    [Fact]
+    public async Task Waits_for_the_other_addition_of_the_member_before_counting()
+    {
+        await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
+        await FillTheDayAsync(AddUnknownBeer.DailyLimit - 2);
+        var photos = api.Photos.Photos.Count;
+
+        using var response = await SendDuringAnotherAdditionAsync(
+            SampleForms.Addition(Guid.CreateVersion7(), NextCode(), "Canular Cerise"));
+
+        await ShouldRefuseAsync(response, HttpStatusCode.TooManyRequests, "tooManyAdditions");
+        api.Photos.Photos.Count.Should().Be(photos);
     }
 
     [Theory]
@@ -246,6 +322,28 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         (await SearchAsync("zythos")).Select(beer => beer.Name).Should().Equal("Zythos Blonde", "La Zythos");
     }
 
+    private static Task<Addition> LatestAsync(DecapsDbContext context) =>
+        context.Additions.OrderBy(addition => addition.AddedAt).LastAsync(TestContext.Current.CancellationToken);
+
+    private static Addition AnotherOf(Addition addition) => Addition.OfNewCode(
+        new Submission(addition.MemberId!.Value, addition.Gtin, addition.Format, addition.Photo, addition.AddedAt),
+        PostgresApiFixture.Blonde);
+
+    private Task<int> FillTheDayAsync(int count) =>
+        InDatabaseAsync(async context =>
+        {
+            var latest = await LatestAsync(context);
+            context.Additions.AddRange(Enumerable.Range(0, count).Select(_ => AnotherOf(latest)));
+            return await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+
+    private async Task<HttpResponseMessage> AskAgainAsync(Uri address, EntityTagHeaderValue known)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, address);
+        request.Headers.IfNoneMatch.Add(known);
+        return await _adrien.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
     private static string NextCode() => SampleCodes.Next().Value;
 
     private static async Task ShouldRefuseAsync(HttpResponseMessage response, HttpStatusCode status, string code)
@@ -272,6 +370,23 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         using var content = SampleForms.ContentOf(form);
         return await (client ?? _adrien).PostAsync(Codes, content, TestContext.Current.CancellationToken);
     }
+
+    private Task<HttpResponseMessage> SendDuringAnotherAdditionAsync(IReadOnlyDictionary<string, object> form) =>
+        InDatabaseAsync(context => context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var transaction = await context.Database.BeginTransactionAsync(TestContext.Current.CancellationToken);
+            var latest = await LatestAsync(context);
+            await context.Database.ExecuteSqlAsync(
+                $"SELECT 1 FROM members WHERE id = {latest.MemberId!.Value.Value} FOR NO KEY UPDATE",
+                TestContext.Current.CancellationToken);
+            context.Add(AnotherOf(latest));
+            await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+
+            var sending = SendAsync(form);
+            await Task.WhenAny(sending, Task.Delay(TimeSpan.FromSeconds(1), TestContext.Current.CancellationToken));
+            await transaction.CommitAsync(TestContext.Current.CancellationToken);
+            return await sending;
+        }));
 
     private async Task<JsonElement> AddAsync(IReadOnlyDictionary<string, object> form, HttpClient? client = null)
     {
