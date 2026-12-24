@@ -17,7 +17,7 @@ L'ordre est un conseil. Chaque ligne se livre seule.
 | Chantier | Ce qu'il faut savoir |
 |---|---|
 | Règles de code | `oxlint` tourne sans les types : ajouter `oxlint-tsgolint`. `SonarAnalyzer.CSharp`, Knip et jscpd ne sont pas installés. L'hexagone existe, sans test d'architecture. |
-| CI | Un seul job, `verify`, 4 à 5 minutes. SonarCloud analyse déjà chaque pull request tout seul. L'installation des navigateurs a déjà dépassé son temps une fois. |
+| CI | Un seul job, `verify`, 4 à 5 minutes. SonarCloud analyse déjà chaque pull request tout seul. L'installation des paquets des navigateurs a déjà dépassé ses 5 minutes deux fois, sans que le code soit en cause : relancer le job, et rendre cette étape plus solide. |
 | Hook | `pre-push` rejoue tout, environ 3 minutes sur le PC. Il devient rapide quand la CI couvre tout. Mettre à jour `AGENTS.md` en même temps. |
 | Langues | `fr.ts` est importé directement par 6 fichiers. `Beer.Style` est un texte français. Les erreurs de l'API n'ont pas encore de code stable. |
 | Identifiants | `Beer.Id` est un nom, comme `1664-blanc`. |
@@ -28,7 +28,7 @@ L'ordre est un conseil. Chaque ligne se livre seule.
 
 ## Ce qui attend Adrien
 
-1. **Choisir comment rendre le dépôt public.** L'historique de `master` est propre depuis le 24/12/2026 : ni email personnel, ni catalogue d'Open Food Facts. Mais les anciens commits restent lisibles par les anciennes pull requests, dans des références `refs/pull` [en lecture seule](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository). **Ne pas rendre ce dépôt public tel quel** : pousser l'historique propre dans un dépôt neuf, et garder l'ancien privé.
+1. **Rendre le dépôt public**, quand il le décide. Il garde ce dépôt-ci, en sachant que les anciennes pull requests montrent encore l'historique d'avant le nettoyage : ne pas relancer le sujet. Chercher un secret oublié juste avant.
 2. **Valider la liste des styles de bière.** Il y en a 24 aujourd'hui, dont des couleurs. Lui proposer une liste courte.
 3. **Prendre une dizaine de bières en photo**, quand il veut.
 
