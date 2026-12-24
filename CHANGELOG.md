@@ -4,8 +4,6 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-24
-
 ### Added
 
 - The home screen, and the private beta: joining takes an invitation link.
