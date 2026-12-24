@@ -7,7 +7,7 @@ public sealed record ScannedBeerResponse(
     string Name,
     string Brand,
     string Variant,
-    string Style,
+    BeerStyle? Style,
     BeerColor Color,
     decimal? AlcoholByVolume,
     BeerContainer Container,

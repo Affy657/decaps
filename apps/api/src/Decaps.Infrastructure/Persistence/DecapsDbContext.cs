@@ -23,7 +23,7 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
             beer.Property(b => b.Name).HasMaxLength(NameLength);
             beer.Property(b => b.Brand).HasMaxLength(NameLength);
             beer.Property(b => b.Variant).HasMaxLength(NameLength);
-            beer.Property(b => b.Style).HasMaxLength(NameLength);
+            beer.Property(b => b.Style).HasConversion<string>().HasMaxLength(NameLength);
             beer.Property(b => b.Color).HasConversion<string>().HasMaxLength(IdLength);
             beer.Property(b => b.AlcoholByVolume).HasPrecision(4, 1);
             beer.Property(b => b.DefaultContainer).HasConversion<string>().HasMaxLength(IdLength);

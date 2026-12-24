@@ -6,8 +6,8 @@ namespace Decaps.UnitTests;
 public sealed class GtinTests
 {
     [Theory]
-    [InlineData("03324020003504")]
-    [InlineData("05410228142218")]
+    [InlineData("02000000000022")]
+    [InlineData("02000000000015")]
     public void Accepts_a_fourteen_digit_code_with_a_valid_check_digit(string candidate)
     {
         var created = Gtin.TryCreate(candidate, out var gtin);
@@ -19,9 +19,9 @@ public sealed class GtinTests
     [Theory]
     [InlineData(null)]
     [InlineData("")]
-    [InlineData("3324020003504")]
-    [InlineData("0332402000350A")]
-    [InlineData("03324020003505")]
+    [InlineData("2000000000022")]
+    [InlineData("0200000000002A")]
+    [InlineData("02000000000023")]
     public void Rejects_anything_else(string? candidate)
     {
         Gtin.TryCreate(candidate, out _).Should().BeFalse();
@@ -30,8 +30,8 @@ public sealed class GtinTests
     [Fact]
     public void Reads_as_its_digits()
     {
-        Gtin.TryCreate("05410228142218", out var gtin);
+        Gtin.TryCreate("02000000000015", out var gtin);
 
-        gtin.ToString().Should().Be("05410228142218");
+        gtin.ToString().Should().Be("02000000000015");
     }
 }

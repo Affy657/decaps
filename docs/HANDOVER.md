@@ -16,7 +16,6 @@ The order is a suggestion. Each line ships on its own.
 
 | Task | What you need to know |
 |---|---|
-| Languages | `fr.ts` is imported directly by 6 files. `Beer.Style` is a French text. The API errors have no stable code yet. |
 | Identifiers | `Beer.Id` is a name, like `1664-blanc`. |
 | Fields to remove | `LabelColor` and `CapColor`, which were used by the drawn beers. |
 | Vocabulary | `shared/domain/player.ts` becomes `member`. "Potes" remains in a text of the `/design` page. The keys and the color codes of `catalogue/` are still in French, like the seeder and the tools that read them. |
@@ -25,8 +24,7 @@ The order is a suggestion. Each line ships on its own.
 ## What is waiting for Adrien
 
 1. **Making the repository public**, when he decides. He keeps this very repository, knowing that the old pull requests still show the history from before the cleanup: do not raise the subject again. Search for a forgotten secret right before.
-2. **Approving the list of beer styles.** There are 24 today, including some colors. Suggest a short list to him.
-3. **Photographing about ten beers**, whenever he likes.
+2. **Photographing about ten beers**, whenever he likes.
 
 Not to be raised again: the domain name, to be settled before stage 6, and the iPhone trial, right before the beta.
 
@@ -50,9 +48,8 @@ The `data/` folder, ignored by Git. An online conversation cannot see it.
 |---|---|
 | `data/essai-photos-2026-12-23` | The trial of the 21 cut-out photos, whose result Adrien approved, and its scripts |
 | `data/essai-lecteur-2026-12-24` | The scripts that compared the barcode readers |
-| `data/catalogue` | The 604 beers taken from Open Food Facts, to try locally with `dotnet run --project apps/api/src/Decaps.Seed -- data/catalogue` |
 | `data/sauvegarde-historique` | The full copy of the history from before the cleanup of 2026-12-24. **Never to be pushed** |
-| `data/off-bieres.jsonl`, `data/reserve.jsonl` | The raw Open Food Facts data, for the tests |
+| `data/catalogue`, `data/photos-off`, `data/off-bieres.jsonl`, `data/reserve.jsonl` | Old Open Food Facts data. **No longer used, not even for tests**: Adrien can delete it |
 
 **The photo method**, to be reused for the batches: cutting out with BiRefNet lite, a free model that runs on the PC, about 22 seconds per photo. A finger on the beer damages the edge: we rebuild it with a convex hull or a vertical copy, otherwise we retake the photo. A beer weighs 95 KB in two sizes.
 

@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest'
+import { en } from './en'
+import { fr } from './fr'
+import { LANGUAGES } from './languages'
+import { loadTexts } from './texts'
+
+const FORBIDDEN_TYPOGRAPHY = /[\u2013\u2014\u00b7\u2190-\u21ff]/
+
+function sentencesOf(value: unknown): string[] {
+  if (typeof value === 'string') return [value]
+  if (typeof value === 'function') return [String(value(1.5))]
+  return Object.values(value as object).flatMap(sentencesOf)
+}
+
+describe('loadTexts', () => {
+  it('loads the texts of the chosen language', async () => {
+    expect(await loadTexts('fr')).toBe(fr)
+    expect(await loadTexts('en')).toBe(en)
+  })
+})
+
+describe.each(LANGUAGES)('texts in %s', (language) => {
+  it('leaves no text empty and follows the typography rules', async () => {
+    const sentences = sentencesOf(await loadTexts(language))
+    expect(sentences.filter((sentence) => sentence.trim() === '')).toEqual([])
+    expect(sentences.filter((sentence) => FORBIDDEN_TYPOGRAPHY.test(sentence))).toEqual([])
+  })
+})
+
+describe('numbers', () => {
+  it('writes them the French way', () => {
+    expect(fr.beer.alcohol(6.6)).toBe('6,6 %')
+    expect(fr.beer.volume(37.5)).toBe('37,5 cl')
+    expect(fr.beer.ratingValue(3.5)).toBe('3,5 sur 5')
+  })
+
+  it('writes them the English way', () => {
+    expect(en.beer.alcohol(6.6)).toBe('6.6%')
+    expect(en.beer.volume(37.5)).toBe('37.5 cl')
+    expect(en.beer.ratingValue(3.5)).toBe('3.5 out of 5')
+  })
+})

@@ -5,13 +5,13 @@ namespace Decaps.UnitTests;
 
 public sealed class ScannedBeerTests
 {
-    private static readonly Beer Kronenbourg = new()
+    private static readonly Beer Ipa = new()
     {
-        Id = "kronenbourg",
-        Name = "Kronenbourg",
-        Brand = "Kronenbourg",
+        Id = "houblon-fictif-ipa",
+        Name = "Houblon Fictif IPA",
+        Brand = "Houblon Fictif",
         Variant = string.Empty,
-        Style = "Lager",
+        Style = BeerStyle.Lager,
         Color = BeerColor.Blonde,
         DefaultContainer = BeerContainer.Bottle25,
         LabelColor = "#f4e7c8",
@@ -21,7 +21,7 @@ public sealed class ScannedBeerTests
     [Fact]
     public void Uses_the_format_of_the_code()
     {
-        var scanned = ScannedBeer.From(Kronenbourg, CodeOf(BeerContainer.Can50, 50));
+        var scanned = ScannedBeer.From(Ipa, CodeOf(BeerContainer.Can50, 50));
 
         scanned.Container.Should().Be(BeerContainer.Can50);
         scanned.VolumeCentiliters.Should().Be(50);
@@ -30,7 +30,7 @@ public sealed class ScannedBeerTests
     [Fact]
     public void Falls_back_on_the_default_format_of_the_beer()
     {
-        var scanned = ScannedBeer.From(Kronenbourg, CodeOf(null, null));
+        var scanned = ScannedBeer.From(Ipa, CodeOf(null, null));
 
         scanned.Container.Should().Be(BeerContainer.Bottle25);
         scanned.VolumeCentiliters.Should().BeNull();
@@ -38,11 +38,11 @@ public sealed class ScannedBeerTests
 
     private static BeerCode CodeOf(BeerContainer? container, decimal? volume)
     {
-        Gtin.TryCreate("05410228142218", out var gtin);
+        Gtin.TryCreate("02000000000015", out var gtin);
         return new BeerCode
         {
             Gtin = gtin,
-            BeerId = Kronenbourg.Id,
+            BeerId = Ipa.Id,
             Container = container,
             VolumeCentiliters = volume,
         };

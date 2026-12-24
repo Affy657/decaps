@@ -5,6 +5,7 @@ test('the scan page greets the player', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Scanner une bière' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Lancer la caméra' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
 })
 
 test('an unknown route offers a way back', async ({ page }) => {
@@ -41,4 +42,14 @@ test('a sheet opens, closes on the scrim and gives the focus back', async ({ pag
   await page.getByRole('button', { name: 'Fermer' }).click({ position: { x: 20, y: 20 } })
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(opener).toBeFocused()
+})
+
+test.describe('on an English phone', () => {
+  test.use({ locale: 'en-GB' })
+
+  test('the scan page speaks English', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'Scan a beer' })).toBeVisible()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  })
 })

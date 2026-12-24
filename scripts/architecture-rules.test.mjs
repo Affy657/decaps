@@ -62,6 +62,24 @@ describe('findImportViolations', () => {
     assert.equal(findImportViolations('src/features/scan/a.ts', source).length, 1)
   })
 
+  it('refuses a component that reads one language directly', () => {
+    const source = "import { fr } from '@/shared/i18n/fr'"
+    assert.deepEqual(findImportViolations('src/app/pages/A.tsx', source), [
+      'use useTexts() instead of @/shared/i18n/fr',
+    ])
+  })
+
+  it('refuses a language read from another folder of shared', () => {
+    const source = "import { en } from '../i18n/en'"
+    assert.equal(findImportViolations('src/shared/api/a.ts', source).length, 1)
+  })
+
+  it('lets the language loader and the tests read a language', () => {
+    const source = "import { fr } from './fr'\nimport { en } from '../i18n/en'"
+    assert.deepEqual(findImportViolations('src/shared/i18n/texts.ts', source), [])
+    assert.deepEqual(findImportViolations('src/shared/test/withTexts.tsx', source), [])
+  })
+
   it('accepts a relative import inside a layer', () => {
     const source = "import { x } from '../../domain/rating'"
     assert.deepEqual(findImportViolations('src/shared/components/A/A.tsx', source), [])

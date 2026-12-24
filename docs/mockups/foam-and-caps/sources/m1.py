@@ -29,7 +29,7 @@ def cell(k,w=114,h=134):
     b=B[k];n=f'{b["f"]} formats' if b['f']>1 else ''
     lab=f'{b["n"]}, note {fr(b["r"])} sur 5'+(', aimée' if b['h'] else '')+(f', {n}' if n else '')
     return f'<a href="{P}-Fiche.dc.html" aria-label="{lab}" style="position:relative;display:block;width:{w}px;color:{ST}"><span style="position:relative;display:block">{sticker(k,w,h)}{pill(n,"left:-4px;top:-9px") if n else ""}<span style="position:absolute;right:-6px;bottom:-9px">{note(k)}</span></span><span style="display:block;margin-top:9px;text-align:center;font-weight:700;font-size:15px;line-height:17px">{b["n"]}</span></a>'
-ORD=['leffe','chouffe','grim','monts','blanc','despe','guin','kro','kwak','pel','cerise','carls']
+ORD=[]
 def grid(f,y0,rh,cw,gap,ks=ORD): return ''.join(f'<div style="position:absolute;left:{(390-3*cw-2*gap)/2+(i%3)*(cw+gap):.0f}px;top:{y0+(i//3)*rh}px">{f(k)}</div>' for i,k in enumerate(ks))
 def chips(y):
     o=''.join(f'<button type="button" class="btn" style="height:44px;border-radius:22px;border:4px solid {W};padding:0 13px;background:{bg};color:{fg};display:flex;align-items:center;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 3px 0 rgba(120,52,0,.38)">{n} {c}</button>' for n,c,bg,fg in [('Toutes',47,ST,W)]+[(p,c,*CC[s]) for s,p,c in COL])

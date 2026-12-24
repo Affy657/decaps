@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using AwesomeAssertions;
 using Decaps.Api.Beers;
 using Decaps.Domain.Beers;
@@ -15,8 +16,17 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var beer = await ReadBeerAsync(response);
-        beer!.Name.Should().Be("Leffe Blonde");
+        beer!.Name.Should().Be("La Factice Blonde");
         beer.Color.Should().Be(BeerColor.Blonde);
+        beer.Style.Should().Be(BeerStyle.Abbey);
+    }
+
+    [Fact]
+    public async Task Writes_the_style_as_a_code()
+    {
+        using var body = await ReadJsonAsync(await GetAsync($"/codes/{PostgresApiFixture.KnownCode}"));
+
+        body.RootElement.GetProperty("style").GetString().Should().Be("abbey");
     }
 
     [Fact]
@@ -48,9 +58,10 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
     [Fact]
     public async Task Answers_not_found_for_an_unknown_code()
     {
-        var response = await GetAsync("/codes/03324020003504");
+        var response = await GetAsync("/codes/02000000009902");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await ReadErrorCodeAsync(response)).Should().Be("unknownGtin");
     }
 
     [Fact]
@@ -60,6 +71,16 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
+        (await ReadErrorCodeAsync(response)).Should().Be("invalidGtin");
+    }
+
+    [Fact]
+    public async Task Gives_a_code_to_an_error_without_its_own()
+    {
+        var response = await GetAsync("/nowhere");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await ReadErrorCodeAsync(response)).Should().Be("unexpected");
     }
 
     [Fact]
@@ -74,6 +95,17 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
         response.Content.ReadFromJsonAsync<ScannedBeerResponse>(
             ApiJson.Options,
             TestContext.Current.CancellationToken);
+
+    private static async Task<JsonDocument> ReadJsonAsync(HttpResponseMessage response) =>
+        await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken),
+            cancellationToken: TestContext.Current.CancellationToken);
+
+    private static async Task<string?> ReadErrorCodeAsync(HttpResponseMessage response)
+    {
+        using var body = await ReadJsonAsync(response);
+        return body.RootElement.GetProperty("code").GetString();
+    }
 
     private Task<HttpResponseMessage> GetAsync(string path) =>
         api.CreateClient().GetAsync(
