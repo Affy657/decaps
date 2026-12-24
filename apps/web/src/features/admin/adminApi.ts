@@ -77,6 +77,18 @@ export async function rejectChange(changeRequest: string): Promise<void> {
   )
 }
 
+export async function approveReport(report: string): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/admin/reports/{report}/approval', { params: { path: { report } } }),
+  )
+}
+
+export async function rejectReport(report: string): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/admin/reports/{report}/rejection', { params: { path: { report } } }),
+  )
+}
+
 export async function approve(addition: string): Promise<void> {
   checkAnswer(
     await apiClient.PUT('/admin/additions/{addition}/approval', { params: { path: { addition } } }),

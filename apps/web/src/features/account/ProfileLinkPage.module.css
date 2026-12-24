@@ -1,0 +1,50 @@
+.unknown {
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+
+.screen {
+  position: relative;
+  display: grid;
+  grid-template: 1fr auto / minmax(0, 1fr);
+  max-width: var(--page-max-width);
+  min-height: 100dvh;
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template: auto auto 1fr / minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-3);
+  padding: calc(var(--safe-top) + var(--space-6)) var(--space-4) 0;
+}
+
+.badge {
+  --cap-size: var(--member-badge-size);
+  --cap-font-size: var(--badge-initial-size);
+
+  transform: rotate(-6deg);
+}
+
+.beers {
+  --frame-width: 100%;
+
+  display: grid;
+  grid-row: 3;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-self: end;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 0 var(--space-2);
+  margin-bottom: calc(var(--space-10) + var(--space-4));
+}
+
+.foam {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}

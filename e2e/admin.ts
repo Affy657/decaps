@@ -40,6 +40,15 @@ const CHANGE = {
   member: 'Lucas',
   requestedAt: NOW,
 }
+const REPORT = {
+  id: 'reported-description',
+  subject: 'description',
+  username: 'Hugo',
+  badgeColor: 'blonde',
+  photo: null,
+  description: 'Une description à revoir',
+  reportedAt: NOW,
+}
 const ENTRIES = [
   {
     id: 'la-factice',
@@ -72,7 +81,7 @@ const ANSWERS = {
     additions: [ADDITION, { ...ADDITION, id: 'new-code', kind: 'newCode' }],
     claims: [CLAIM, { ...CLAIM, id: 'typed-name', right: null, name: 'Factice' }],
     changeRequests: [CHANGE],
-    reports: [],
+    reports: [REPORT],
   },
   '/api/admin/beers': ENTRIES,
   '/api/admin/beers/la-factice': {
@@ -106,6 +115,7 @@ export const ADMIN_SCREENS = [
   '/app/admin/claims/typed-name',
   '/app/admin/changes/other-color',
   '/app/admin/beers/la-factice',
+  '/app/admin/reports/reported-description',
   '/app/admin/merge?beer=la-factice&name=La+Factice&other=factice&otherName=Factice',
   '/app/admin/members/Lucas',
 ]

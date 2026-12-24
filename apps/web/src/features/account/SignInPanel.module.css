@@ -1,0 +1,38 @@
+.panel {
+  position: relative;
+  display: grid;
+  gap: var(--space-3-5);
+  padding: var(--space-3) var(--page-gutter) calc(var(--space-5) + var(--safe-bottom));
+  background: var(--color-foam);
+  color: var(--color-text);
+  text-align: center;
+}
+
+.words {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  text-wrap: balance;
+}
+
+.words h2 {
+  font: var(--font-heading-sm);
+}
+
+.legal {
+  font-size: var(--font-size-sm);
+  text-wrap: balance;
+}
+
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--space-6);
+  font-size: var(--font-size-sm);
+}
+
+.about a {
+  display: grid;
+  align-items: center;
+  min-height: var(--tap-target-min);
+}

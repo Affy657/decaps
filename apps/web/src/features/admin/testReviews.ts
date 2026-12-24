@@ -5,6 +5,7 @@ import type {
   ClaimToCheck,
   MemberAddition,
   MemberAdditions,
+  ReportToCheck,
   Reviews,
   WholeEntry,
 } from '@/shared/api/client'
@@ -61,6 +62,19 @@ export function changeWith(facts: Partial<ChangeToCheck> = {}): ChangeToCheck {
     value: 'red',
     member: 'Lucas',
     requestedAt: new Date().toISOString(),
+    ...facts,
+  }
+}
+
+export function reportWith(facts: Partial<ReportToCheck> = {}): ReportToCheck {
+  return {
+    id: 'report-1',
+    subject: 'description',
+    username: 'Hugo',
+    badgeColor: 'blonde',
+    photo: null,
+    description: 'Une description à revoir',
+    reportedAt: new Date().toISOString(),
     ...facts,
   }
 }

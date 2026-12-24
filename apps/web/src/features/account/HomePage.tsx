@@ -1,16 +1,11 @@
-import { Link, useLoaderData } from 'react-router'
 import { photoOf } from '@/features/beers/beerPhotos'
-import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { FoamBank } from '@/shared/components/Foam/FoamBank'
 import { Rays } from '@/shared/components/Rays/Rays'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { PATHS } from '@/shared/paths'
-import { GoogleFailure } from './GoogleFailure'
-import { GoogleMark } from './GoogleMark'
 import styles from './HomePage.module.css'
 import { readInvitation } from './invitation'
-import type { HomeData } from './openHome'
+import { SignInPanel } from './SignInPanel'
 
 const BEERS = [
   { place: 'left', photo: photoOf({ name: 'La Factice Blanche', format: 'bottle33' }) },
@@ -20,18 +15,17 @@ const BEERS = [
 
 function Welcome() {
   const { home } = useTexts()
-  if (readInvitation() !== null) return <p className={styles.promise}>{home.promise}</p>
+  if (readInvitation() !== null) return <p>{home.promise}</p>
   return (
-    <div className={styles.beta}>
-      <h2 className={styles.betaTitle}>{home.betaTitle}</h2>
+    <>
+      <h2>{home.betaTitle}</h2>
       <p>{home.betaText}</p>
-    </div>
+    </>
   )
 }
 
 export function HomePage() {
-  const { about, common, home } = useTexts()
-  const { googleAddress, problem } = useLoaderData<HomeData>()
+  const { common } = useTexts()
 
   return (
     <main className={styles.screen}>
@@ -47,19 +41,9 @@ export function HomePage() {
           <FoamBank />
         </div>
       </div>
-      <div className={styles.panel} data-surface="light">
-        {problem === null ? <Welcome /> : <GoogleFailure problem={problem} />}
-        <ButtonLink to={googleAddress} variant="secondary" reloadDocument>
-          <GoogleMark />
-          {home.signInWithGoogle}
-        </ButtonLink>
-        <ButtonLink to={PATHS.signIn}>{home.signInByEmail}</ButtonLink>
-        <p className={styles.legal}>{home.legal}</p>
-        <nav className={styles.about} aria-label={about.title}>
-          <Link to={PATHS.privacy}>{about.privacy}</Link>
-          <Link to={PATHS.legalNotice}>{about.legalNotice}</Link>
-        </nav>
-      </div>
+      <SignInPanel>
+        <Welcome />
+      </SignInPanel>
     </main>
   )
 }

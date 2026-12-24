@@ -14,6 +14,7 @@ import { Loaded } from './Loaded'
 import { LoadingMembers } from './MemberList'
 import styles from './MemberPage.module.css'
 import { MemberDetails } from './MemberDetails'
+import { ReportMember } from './ReportMember'
 import { useMember } from './useFriends'
 
 function MissingMember() {
@@ -49,6 +50,7 @@ export function MemberPage() {
           variant="raised"
           onClick={goBack}
         />
+        {member.data && <ReportMember member={member.data} />}
       </div>
       <Loaded query={member} loading={<LoadingMembers />}>
         {(profile) => <MemberDetails member={profile} />}

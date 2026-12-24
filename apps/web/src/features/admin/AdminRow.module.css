@@ -22,6 +22,7 @@
 }
 
 .picture {
+  --cap-size: var(--row-frame-width);
   --frame-width: var(--row-frame-width);
 
   flex: none;

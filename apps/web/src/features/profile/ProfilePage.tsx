@@ -14,6 +14,7 @@ import { EmptyProfile } from './EmptyProfile'
 import { LoadingProfile } from './LoadingProfile'
 import { MyStatistics } from './MyStatistics'
 import styles from './ProfilePage.module.css'
+import { ShareProfile } from './ShareProfile'
 
 type ProfileScreenProps = {
   readonly profile: Profile
@@ -52,6 +53,7 @@ function ProfileScreen({ profile, loading, children }: ProfileScreenProps) {
           loading ? <output>{texts.profile.loading}</output> : <Introduction profile={profile} />
         }
       >
+        <ShareProfile username={profile.username} />
         <IconButton
           icon={Settings2}
           ariaLabel={texts.settings.title}

@@ -30,8 +30,9 @@ function CodeEntry({ pending }: { readonly pending: PendingCode }) {
     opening.mutate(
       { email, code },
       {
-        onSuccess: (isProfileNeeded) =>
-          void navigate(isProfileNeeded ? PATHS.newProfile : PATHS.collection, { replace: true }),
+        onSuccess: (isProfileNeeded) => {
+          if (isProfileNeeded) void navigate(PATHS.newProfile, { replace: true })
+        },
       },
     )
 

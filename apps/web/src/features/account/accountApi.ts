@@ -5,6 +5,7 @@ import {
   type NewProfile,
   type Profile,
   type ProfileChanges,
+  type PublicProfile,
 } from '@/shared/api/client'
 
 const UNAUTHORIZED = 401
@@ -18,6 +19,10 @@ function photoForm({ photo }: { readonly photo: Blob }): FormData {
 export async function readProfile(): Promise<Profile | null> {
   const answer = await apiClient.GET('/me')
   return answer.response.status === UNAUTHORIZED ? null : dataOf(answer)
+}
+
+export async function readPublicProfile(username: string): Promise<PublicProfile> {
+  return dataOf(await apiClient.GET('/profiles/{username}', { params: { path: { username } } }))
 }
 
 export async function sendCode(
