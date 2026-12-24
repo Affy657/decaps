@@ -17,3 +17,14 @@ export async function openAsVisitor(page: Page, address: string): Promise<void> 
   await page.route(API_REQUEST, (route) => route.fulfill({ status: 401, json: {} }))
   await page.goto(address)
 }
+
+export async function startSigningIn(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const now = Date.now()
+    localStorage.setItem(
+      'pending-code',
+      JSON.stringify({ email: 'prenom@exemple.fr', sentAt: now }),
+    )
+    localStorage.setItem('sign-up', String(now))
+  })
+}

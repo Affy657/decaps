@@ -1,0 +1,169 @@
+# The design system
+
+What exists in the code, and when to use it. The intent is in the [art direction](ART-DIRECTION.md), the reasons in [decision 0010](adr/0010-design-system-in-the-code.md).
+
+- **See them all**: `/design`, in development only, with every component in light and dark. It follows the language of the browser.
+- **Tokens**: `apps/web/src/styles/tokens.css`. A screen uses the roles (`--color-*`), never the primitives (`--p-*`).
+- **Components**: `apps/web/src/shared/components`. A screen assembles them and does not restyle them.
+- **Surfaces**: what sits on foam or on a white card carries `data-surface="light"`, so that its accents stay brown in the dark theme. `Card`, `Sheet` and `MessageScreen` already do.
+
+## Add or change a component
+
+1. Look for one below. Prefer a variant to a new component.
+2. Show it in `apps/web/src/app/design`, in its own `Specimen`, in all its states and with a long text.
+3. Describe it here, under a heading that carries its exact name.
+4. Take its reference screenshots with `pnpm run test:design --update-snapshots`, and look at each picture that changed before you commit it.
+
+## What the checks refuse
+
+| Check | Command | Refuses |
+|---|---|---|
+| Presence | `pnpm run check:architecture` | a shared component that a screen uses and that is missing from `/design` or from this page |
+| Values | `pnpm run check:architecture` | a color or a size written by hand in a style sheet |
+| Contrast | `pnpm run test:e2e contrast` | a text under 4.5 to 1, or under 3 to 1 when it is large, in light or dark. A text that no pixel shows is refused too |
+| Look | `pnpm run test:design` | more than 20 different pixels compared with the pictures of `e2e/design-screenshots`, and a picture whose component is gone |
+
+- **The contrast is measured on the pixels**, behind the letters themselves. That covers the gradients, the photos and the caps, which the usual tools skip.
+- **It covers** `/design`, the home screen, the collection as cards and as a list, its sorting sheet, a beer page, the waiting page and the unknown address. The camera, "New beer" and the other sheets are not measured: look at them in the app.
+- **The reference screenshots come from the Docker image of the CI**, so they are the same on every computer. The Android ones are in French, the iPhone ones in English. Each component is photographed alone, so a change only moves its own picture.
+- On Windows, the container of the browsers stays up after a run. `docker compose -f compose.browser.yaml down` stops it, and has to be run after an update of Playwright.
+- A screenshot shows a finished animation. The movement itself is judged in the app.
+
+## Scenery
+
+### StickerTitle
+
+The title of a big moment, tilted, with its white outline. Sizes `lg` and `md`. It is the `h1` of the screen and can take the focus. One per screen, never in a list.
+
+### Rays
+
+This drawing and the four below are hidden from screen readers. The rays and the bubbles fill the parent, behind a big moment or a message. `moving` turns them, except when the phone asks for less motion.
+
+### Bubbles
+
+The bubbles alone, on a beer without rays, as on the beer page.
+
+### FoamCollar
+
+The foam that rises behind a beer just scanned: three rows of bumps, on a base.
+
+### FoamBand
+
+The flat foam at the top of a list, under its title.
+
+### FoamBank
+
+The tall foam that covers the bottom of a scene, as on the home screen. The panel follows right below, as with `FoamEdge`.
+
+### FoamEdge
+
+The bumps on top of a foam panel. The panel follows right below, in `--color-foam`. Both are in the same grid, so that the panel covers the underside of the bumps.
+
+## Beers
+
+`BeerFrame`, in `features/beers`, picks the photo of a beer and shows the cap of the app when there is none. A list uses it rather than `CrimpedFrame`.
+
+### Cap
+
+A round cap for a figure, a word or an icon, never the photo of a beer.
+
+| Tone | Use |
+|---|---|
+| `brown` | default |
+| `red` | an error |
+| `open` | something not chosen or not done yet, such as a beer to rate |
+| `accent` | the scan button of the bottom bar, yellow in the dark theme |
+
+`--cap-size` and `--cap-font-size` change its size. The text has to stay short, two words at most.
+
+### CrimpedFrame
+
+The frame of a beer. `portrait` in a list. `square` for a big moment without a cut-out photo: with one, the photo stands on its own, without a frame.
+
+| Look | Use |
+|---|---|
+| `photo` | default. With `beerColor`, the cut-out photo stands on the color of the beer. Without, the photo fills the frame |
+| `filling` | loading, the frame fills with beer |
+| `ghost`, `strongGhost` | an empty place, and the first one to fill |
+
+`muted` turns a photo gray. What sits inside the frame needs `position: relative`, otherwise the frame covers it. The photo has no alternative text: the name of the beer is written next to it.
+
+### FormatIcon
+
+The drawing of one of the 19 formats. Always next to its name, because it is hidden from screen readers.
+
+## Actions
+
+Every target is at least 44 px. The focus shows as a thick ring.
+
+### Button
+
+An action on the current screen.
+
+| Variant | Use |
+|---|---|
+| `primary` | the main action, one per screen |
+| `secondary` | the other choice |
+| `ghost` | a quiet exit, underlined |
+
+`loading` says the button is busy and ignores `onClick`, but keeps the focus. It does not stop a form from being sent. `fullWidth` at the bottom of a screen or a sheet. A long text takes two lines.
+
+### ButtonLink
+
+The same look as a main button, for going to another address. A link opens a page, a button acts.
+
+### Chip
+
+A choice among a few, that stays visible once made. `selected` is announced as a pressed button. `beerColor` adds a dot, and `filled` paints the whole chip. The text stays on one line: a row of chips wraps or scrolls.
+
+### IconButton
+
+An action that an icon is enough to understand. `ariaLabel` is required. `pressed` makes it a switch, for the heart.
+
+| Variant | Use |
+|---|---|
+| `plain` | on a card |
+| `raised` | on the beer or on the foam |
+| `highlighted` | the way out of a sheet, or a filter that is on |
+
+## Input
+
+### Field
+
+The label, the control and its help. It gives the control its identifier, its link to the help and its invalid state. An error replaces the hint, in words: the color alone is not enough. The control keeps 16 px, otherwise Safari zooms in.
+
+### StarRating
+
+A rating from half a star to five. A tap gives a whole star, a second tap on the same star takes a half off. For a keyboard or a screen reader it is a slider. Without `onChange`, it is a picture that reads the rating aloud. No rating is said as such, never as zero.
+
+## Content
+
+### Card
+
+A white panel for details. `as` picks the right tag, such as `li` in a list. Its text is always dark, in both themes.
+
+### Badge
+
+The cap of a member: their initial, on the color that they picked. Empty while the username is not typed yet. Screen readers skip it, so the username is written next to it.
+
+### ProgressBar
+
+A share that is known, such as the level. `ratio` goes from 0 to 1, and `ariaLabel` says of what.
+
+### Spinner
+
+A wait with an unknown end, under a second or two. A list that loads fills its frames instead, with the `filling` look.
+
+## Screens
+
+### PageHeader
+
+The title of a page, on its band of foam. `start` holds the back arrow, and the children are the actions on the right.
+
+### Sheet
+
+A question or a few settings, above the current screen. It is a real modal window: the page behind does not move, Escape and a tap outside close it, the title takes the focus, then the button that opened it gets it back. The main action goes into `footer`, which stays visible when the content scrolls.
+
+### MessageScreen
+
+A whole screen for one message: an error, a permission, a page that does not exist. A picture on the beer, the words and the actions on the foam. `tone="error"` has the message read aloud at once.

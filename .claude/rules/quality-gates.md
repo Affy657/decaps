@@ -11,6 +11,7 @@ paths:
   - '.oxlintrc.sonar.json'
   - 'eslint.config.mjs'
   - '.sonarcloud.properties'
+  - 'compose.browser.yaml'
   - 'compose.security.yaml'
   - 'compose.infrastructure.yaml'
   - 'compose.backup.yaml'
@@ -19,14 +20,15 @@ paths:
 
 # Quality gates
 
-The CI plays six groups in parallel. Their steps are in `scripts/verify-groups.mjs`:
+The CI plays seven groups in parallel. Their steps are in `scripts/verify-groups.mjs`:
 
 | Group | Checks |
 |---|---|
 | `rules` | script tests with coverage thresholds, architecture, formatting, typed lint, Sonar rules, types, dead code (Knip), duplication (jscpd) |
 | `web` | tests with coverage thresholds, build |
 | `api` | formatting, build with analyzers, contract, architecture tests, tests on a real Postgres with coverage thresholds |
-| `browser` | Chromium and WebKit, in development and on the final build |
+| `browser` | Chromium and WebKit, in development and on the final build, contrast of the texts |
+| `design` | reference screenshots of `/design` |
 | `security` | forgotten secrets, vulnerable packages, Docker image of the API |
 | `infrastructure` | formatting, validity and tests of Terraform, dangerous settings, a backup restored for real |
 
@@ -37,7 +39,7 @@ The CI plays six groups in parallel. Their steps are in `scripts/verify-groups.m
 - **Fix the cause, not the gate.** Never lower a threshold, skip a test or widen an ignore list to turn a check green.
 - A rule in `scripts` is a pure function in a `*-rules.mjs` file, with its `node --test` next to it.
 - In a workflow, each action is pinned to the exact commit of its version, with the version in a comment.
-- The Playwright version is written in `package.json` and in the image of `ci.yml`. They change together, `ci-browsers.test.mjs` checks it.
+- The Playwright version is written in `package.json`, in the image of `ci.yml` and in `compose.browser.yaml`. They change together, `ci-browsers.test.mjs` checks it. The reference screenshots are taken again in the same pull request.
 - A dependency needs a reason in its commit. Look first at what the browser, .NET or an installed package already does.
 - No secret in the repository, in a log or in an environment variable of an online session.
 
