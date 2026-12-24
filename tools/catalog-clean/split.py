@@ -10,6 +10,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / 'data' / 'catalogue'
+BEERS_FILE = 'bieres.json'
 
 
 def missing_fields(beer, codes):
@@ -23,7 +24,7 @@ def missing_fields(beer, codes):
     return items
 
 
-beers = json.loads((CATALOG / 'bieres.json').read_text(encoding='utf-8'))
+beers = json.loads((CATALOG / BEERS_FILE).read_text(encoding='utf-8'))
 codes = json.loads((CATALOG / 'codes.json').read_text(encoding='utf-8'))
 codes_by_beer = collections.defaultdict(list)
 for code in codes:
@@ -39,7 +40,7 @@ def write_catalog(folder, items):
     target = CATALOG / folder
     target.mkdir(exist_ok=True)
     kept = [c for b in items for c in codes_by_beer[b['id']]]
-    (target / 'bieres.json').write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding='utf-8')
+    (target / BEERS_FILE).write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding='utf-8')
     (target / 'codes.json').write_text(json.dumps(kept, ensure_ascii=False, indent=1), encoding='utf-8')
     return len(kept)
 
@@ -48,4 +49,4 @@ print('complete', len(complete), 'codes', write_catalog('complet', complete))
 print('incomplete', len(incomplete), 'codes', write_catalog('incomplet', incomplete))
 print('missing', collections.Counter(m for b in incomplete for m in b['manquants']))
 print('complete brands', sorted({b['marque'] for b in complete}))
-(CATALOG / 'bieres.json').write_text(json.dumps(beers, ensure_ascii=False, indent=1), encoding='utf-8')
+(CATALOG / BEERS_FILE).write_text(json.dumps(beers, ensure_ascii=False, indent=1), encoding='utf-8')

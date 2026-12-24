@@ -1,11 +1,11 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Anthropic;
 using Anthropic.Exceptions;
 using Anthropic.Models.Messages;
 using Microsoft.Extensions.Configuration;
+using VisionTest;
 
 const int Concurrency = 4;
 const string Unknown = "unknown";
@@ -148,30 +148,4 @@ static string FindRoot()
     }
 
     return folder?.FullName ?? throw new InvalidOperationException("Project folder not found.");
-}
-
-record Beer(
-    string Id,
-    [property: JsonPropertyName("nom")] string Name,
-    [property: JsonPropertyName("couleur")] string Color,
-    string Style);
-
-record TestCase(string Id, string Expected, string Name, string File);
-
-record Answer(string Id, string Confidence, List<string> Others);
-
-record CaseResult(
-    string Id, string Name, string Expected, string Answer, string Confidence, List<string> Others,
-    bool Top1, bool Top3, bool IsIdValid, long Ms,
-    long Input, long Output, long CacheRead, long CacheWrite, string? Error);
-
-record ModelPrice(double Input, double Output)
-{
-    public static ModelPrice For(string model) => model switch
-    {
-        "claude-haiku-5-5" => new ModelPrice(0.10, 0.50),
-        "claude-sonnet-5-5" => new ModelPrice(2, 10),
-        "claude-opus-5-5" => new ModelPrice(4, 20),
-        _ => new ModelPrice(0, 0),
-    };
 }
