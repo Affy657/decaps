@@ -7,6 +7,7 @@ import {
   findLiteralJsxText,
   findMissingSpecimens,
   findUndocumentedComponents,
+  findUnknownTokens,
 } from './architecture-rules.mjs'
 
 const WEB_ROOT = 'apps/web'
@@ -26,6 +27,7 @@ function* walk(folder) {
 const toPosix = (path) => path.split(sep).join('/')
 const problems = []
 const webCode = []
+const styledSources = []
 const report = (path, message) => problems.push(`${toPosix(path)}: ${message}`)
 
 for (const path of walk(join(WEB_ROOT, 'src'))) {
@@ -35,6 +37,7 @@ for (const path of walk(join(WEB_ROOT, 'src'))) {
   const isTest = /\.test\.tsx?$/.test(path)
 
   if (isCode || path.endsWith('.css')) {
+    if (!isTest) styledSources.push({ path, source })
     for (const line of findComments(source)) report(path, `line ${line}: comment`)
   }
   if (isCode) {
@@ -49,6 +52,7 @@ for (const path of walk(join(WEB_ROOT, 'src'))) {
   }
 }
 
+for (const { path, message } of findUnknownTokens(styledSources)) report(path, message)
 for (const name of findMissingSpecimens(webCode)) {
   report(WEB_ROOT, `${name} is missing from the /design page`)
 }
