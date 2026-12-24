@@ -1,5 +1,5 @@
-import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
-import { ApiError } from './errors'
+import { MutationCache, onlineManager, QueryCache, QueryClient } from '@tanstack/react-query'
+import { ApiError, TooLongError } from './errors'
 
 const MAX_RETRIES = 2
 const FIRST_SERVER_ERROR = 500
@@ -8,11 +8,13 @@ const UNAUTHORIZED = 401
 export const PROFILE_KEY = ['profile']
 
 export function shouldRetry(failureCount: number, error: unknown): boolean {
+  if (error instanceof TooLongError) return false
   if (error instanceof ApiError && error.status < FIRST_SERVER_ERROR) return false
   return failureCount < MAX_RETRIES
 }
 
 export function createQueryClient(): QueryClient {
+  onlineManager.setOnline(navigator.onLine)
   const askWhoIsSignedIn = (error: unknown) => {
     if (error instanceof ApiError && error.status === UNAUTHORIZED) {
       void client.invalidateQueries({ queryKey: PROFILE_KEY })

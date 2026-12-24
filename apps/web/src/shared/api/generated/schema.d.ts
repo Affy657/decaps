@@ -621,7 +621,7 @@ export interface components {
             addedAt: string;
         };
         /** Format: binary */
-        IFormFile: string;
+        IFormFile: Blob;
         LoginCodeBody: {
             email: string;
             language: components["schemas"]["MemberLanguage"];

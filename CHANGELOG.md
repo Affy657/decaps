@@ -13,11 +13,16 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Your collection is kept**: a scanned beer joins it, with your rating and your heart, and you find them on any phone.
 - **Every scan has its answer**: a new beer, a new format of a beer you have, a beer already there, or a pack, which does not count.
 - **Which format?** When the format of a code is not known, you pick it among 19.
+- **Remove a beer, or one of its formats**, from its page. You have six seconds to undo, and everything comes back: rating, heart and dates. The app says when you lose a level.
+- **An opening screen**, which says so when the server takes a few seconds to wake up.
+- **No network, or a server that does not answer**: each has its own picture, and a button to try again.
 - **Experience and levels**: each new beer and each new format earns some, and a level gained has its own screen.
 - Choosing the language of the app in the settings, whatever the one of the phone.
 - Help to put the app on the home screen, on Android and iPhone.
 - Deleting your account from the settings, with everything it holds.
 - The Privacy page and the Legal notice, open to everyone.
+- **A beer the catalog does not know joins it**: take a photo, write its name, with suggestions as you type, and pick its format. It is in your collection right away, with your photo.
+- **No camera, no problem**: type the digits of the code, or read the code on a photo.
 
 ### Fixed
 

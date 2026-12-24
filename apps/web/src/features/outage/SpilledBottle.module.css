@@ -1,0 +1,43 @@
+.scene {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 390 / 456;
+}
+
+.bottle {
+  position: absolute;
+  top: 35.1%;
+  left: 52.8%;
+  width: 30.4%;
+  height: auto;
+  filter: drop-shadow(var(--shadow-spilled));
+  transform: rotate(-97deg);
+  transform-origin: 50.6% 53.1%;
+}
+
+.spill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.shadow {
+  fill: var(--color-foam-shadow);
+  opacity: var(--opacity-foam-shadow);
+}
+
+.back {
+  fill: var(--color-foam-shade);
+}
+
+.middle {
+  fill: var(--color-foam-middle);
+}
+
+.front {
+  fill: var(--color-foam);
+}

@@ -7,19 +7,27 @@ import { BrandCap } from './BrandCap'
 
 type BeerPictureProps = {
   readonly name: string
+  readonly photo: string | null
   readonly format: BeerFormat
 }
 
-export function BeerPicture({ name, format }: BeerPictureProps) {
+export function BeerPicture({ name, photo, format }: BeerPictureProps) {
   const texts = useTexts()
-  const photo = photoOf({ name, format })
-  if (photo === undefined) {
+  const catalogPhoto = photoOf({ name, format })
+  const alt = texts.beer.photo(texts.beer.formatKinds[FORMAT_KINDS[format]], name)
+  if (catalogPhoto !== undefined) {
+    return <img className={styles.photo} src={catalogPhoto} alt={alt} />
+  }
+  if (photo !== null) {
     return (
-      <CrimpedFrame>
-        <BrandCap />
-      </CrimpedFrame>
+      <span className={styles.framed} role="img" aria-label={alt}>
+        <CrimpedFrame shape="portrait" photo={photo} />
+      </span>
     )
   }
-  const alt = texts.beer.photo(texts.beer.formatKinds[FORMAT_KINDS[format]], name)
-  return <img className={styles.photo} src={photo} alt={alt} />
+  return (
+    <CrimpedFrame>
+      <BrandCap />
+    </CrimpedFrame>
+  )
 }

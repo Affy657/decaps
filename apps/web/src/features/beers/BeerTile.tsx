@@ -8,17 +8,18 @@ import { RatingCap } from './RatingCap'
 
 type BeerTileProps = {
   readonly name: string
+  readonly photo?: string | null
   readonly color: BeerColor | null
   readonly format: BeerFormat
   readonly rating: Rating | null
   readonly children?: ReactNode
 }
 
-export function BeerTile({ name, color, format, rating, children }: BeerTileProps) {
+export function BeerTile({ name, photo = null, color, format, rating, children }: BeerTileProps) {
   return (
     <span aria-hidden="true">
       <span className={styles.picture}>
-        <BeerFrame name={name} color={color} format={format} />
+        <BeerFrame name={name} photo={photo} color={color} format={format} />
         {children}
         {rating !== null && (
           <span className={styles.rating}>

@@ -76,12 +76,6 @@ describe('useBarcodeScanner', () => {
     expect(onRead).toHaveBeenCalledExactlyOnceWith('02000000000015')
   })
 
-  it('reads a code and normalizes it to a GTIN', async () => {
-    detectInOrder([VALID_CODE])
-    const result = await readOneCode()
-    expect(result.current.gtin).toBe('02000000000015')
-  })
-
   it('keeps scanning past an invalid code', async () => {
     const detect = detectInOrder([WRONG_CODE], [VALID_CODE])
     await readOneCode()
@@ -94,8 +88,8 @@ describe('useBarcodeScanner', () => {
       .mockRejectedValueOnce(new Error('Not ready'))
       .mockResolvedValue([VALID_CODE])
     vi.mocked(createDetector).mockResolvedValue({ detect })
-    const result = await readOneCode()
-    expect(result.current.gtin).toBe('02000000000015')
+    await readOneCode()
+    expect(onRead).toHaveBeenLastCalledWith('02000000000015')
   })
 
   it.each([
@@ -185,7 +179,7 @@ describe('useBarcodeScanner', () => {
     detectInOrder([VALID_CODE], [OTHER_CODE])
     const result = await readOneCode()
     act(() => result.current.scan())
-    await waitFor(() => expect(result.current.gtin).toBe('02000000000022'))
+    await waitFor(() => expect(onRead).toHaveBeenLastCalledWith('02000000000022'))
   })
 
   it('waits for the picture to move before it reads again', async () => {
@@ -222,11 +216,10 @@ describe('useBarcodeScanner', () => {
     await waitFor(() => expect(result.current.error).toBe('camera-failed'))
   })
 
-  it('forgets the last code when scanning again', async () => {
+  it('films again on the next scan', async () => {
     detectInOrder([VALID_CODE])
     const result = await readOneCode()
     act(() => result.current.scan())
-    expect(result.current.gtin).toBeNull()
     expect(result.current.status).toBe('scanning')
   })
 
@@ -241,6 +234,31 @@ describe('useBarcodeScanner', () => {
     await act(() => result.current.start())
     expect(result.current.status).toBe('error')
     expect(result.current.error).toBe(expected)
+  })
+
+  it('lets go of the camera, then opens it again on the next scan', async () => {
+    detectInOrder([VALID_CODE], [VALID_CODE], [OTHER_CODE])
+    const result = await readOneCode()
+    act(() => result.current.stop())
+    expect(stopTrack).toHaveBeenCalled()
+    expect(result.current.status).toBe('stopped')
+    act(() => result.current.scan())
+    expect(result.current.status).toBe('resuming')
+    await waitFor(() => expect(onRead).toHaveBeenLastCalledWith('02000000000022'))
+    expect(onRead).toHaveBeenCalledTimes(2)
+    expect(getUserMedia).toHaveBeenCalledTimes(2)
+  })
+
+  it('stays stopped when the camera opens too late', async () => {
+    detectInOrder([VALID_CODE])
+    const { result } = renderScanner()
+    await act(async () => {
+      const starting = result.current.start()
+      result.current.stop()
+      await starting
+    })
+    expect(stopTrack).toHaveBeenCalled()
+    expect(result.current.status).toBe('stopped')
   })
 
   it('explains that the camera needs https', async () => {
