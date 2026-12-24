@@ -75,6 +75,21 @@ A cell changes when the rule changes, never to make the test pass.
 | `PUT /me/collection/{beer}/like` | 401 | 404 | yes | 404 |
 | `DELETE /me/collection/{beer}/like` | 401 | 404 | yes | 404 |
 
+## Friends
+
+Any member may read the profile of any other, and follow without asking. A follow belongs to the one who follows.
+
+| Route | Visitor | Member | Author | Admin |
+|---|---|---|---|---|
+| `GET /members` | 401 | yes | yes | yes |
+| `GET /members/{username}` | 401 | yes | yes | yes |
+| `PUT /me/following/{username}` | 401 | yes | yes | yes |
+| `DELETE /me/following/{username}` | 401 | yes | yes | yes |
+| `GET /me/following` | 401 | yes | yes | yes |
+| `GET /me/followers` | 401 | yes | yes | yes |
+| `GET /me/leaderboard` | 401 | yes | yes | yes |
+| `GET /me/feed` | 401 | yes | yes | yes |
+
 ## Admin
 
 | Route | Visitor | Member | Author | Admin |

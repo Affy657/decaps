@@ -98,6 +98,8 @@ const errors: Record<ApiErrorCode, string> = {
   usernameTaken: 'This username is already taken',
   signUpExpired: 'Sign in again to create your profile.',
   notInvited: 'To sign up, open your invitation link first.',
+  unknownMember: 'This member does not exist, or no longer does.',
+  cannotFollowYourself: 'You cannot follow yourself.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {

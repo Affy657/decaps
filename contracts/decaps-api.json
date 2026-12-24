@@ -658,6 +658,324 @@
         }
       }
     },
+    "/members": {
+      "get": {
+        "tags": [
+          "MemberEndpoints"
+        ],
+        "operationId": "SearchMembers",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemberSummaryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/members/{username}": {
+      "get": {
+        "tags": [
+          "MemberEndpoints"
+        ],
+        "operationId": "ReadMember",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberProfileResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/following/{username}": {
+      "put": {
+        "tags": [
+          "FriendEndpoints"
+        ],
+        "operationId": "FollowMember",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "FriendEndpoints"
+        ],
+        "operationId": "UnfollowMember",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/following": {
+      "get": {
+        "tags": [
+          "FriendEndpoints"
+        ],
+        "operationId": "ReadFollowing",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemberSummaryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/followers": {
+      "get": {
+        "tags": [
+          "FriendEndpoints"
+        ],
+        "operationId": "ReadFollowers",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemberSummaryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/leaderboard": {
+      "get": {
+        "tags": [
+          "FriendEndpoints"
+        ],
+        "operationId": "ReadLeaderboard",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PileResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/feed": {
+      "get": {
+        "tags": [
+          "FriendEndpoints"
+        ],
+        "operationId": "ReadFeed",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FriendBeerResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/collection/{beer}": {
       "delete": {
         "tags": [
@@ -1323,6 +1641,22 @@
           }
         }
       },
+      "ColorCountResponse": {
+        "required": [
+          "color",
+          "beerCount"
+        ],
+        "type": "object",
+        "properties": {
+          "color": {
+            "$ref": "#/components/schemas/BeerColor"
+          },
+          "beerCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ErrorCode": {
         "enum": [
           "unexpected",
@@ -1337,8 +1671,55 @@
           "invalidUsername",
           "usernameTaken",
           "signUpExpired",
-          "notInvited"
+          "notInvited",
+          "unknownMember",
+          "cannotFollowYourself"
         ]
+      },
+      "FriendBeerResponse": {
+        "required": [
+          "username",
+          "badgeColor",
+          "beerId",
+          "beerName",
+          "beerColor",
+          "format",
+          "rating",
+          "addedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "beerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "beerName": {
+            "type": "string"
+          },
+          "beerColor": {
+            "$ref": "#/components/schemas/BeerColor"
+          },
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          },
+          "rating": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       },
       "GoogleSessionBody": {
         "required": [
@@ -1388,6 +1769,84 @@
           "french",
           "english"
         ]
+      },
+      "MemberProfileResponse": {
+        "required": [
+          "username",
+          "badgeColor",
+          "memberSince",
+          "followed",
+          "beerCount",
+          "colors",
+          "formatCount",
+          "averageRating",
+          "level"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "memberSince": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "followed": {
+            "type": "boolean"
+          },
+          "beerCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "colors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ColorCountResponse"
+            }
+          },
+          "formatCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageRating": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MemberSummaryResponse": {
+        "required": [
+          "username",
+          "badgeColor",
+          "beerCount",
+          "followed"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "beerCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "followed": {
+            "type": "boolean"
+          }
+        }
       },
       "MergeBody": {
         "required": [
@@ -1521,6 +1980,37 @@
           "addedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "PileResponse": {
+        "required": [
+          "username",
+          "badgeColor",
+          "isYou",
+          "beerCount",
+          "colors"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "isYou": {
+            "type": "boolean"
+          },
+          "beerCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "colors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ColorCountResponse"
+            }
           }
         }
       },
@@ -1901,6 +2391,12 @@
     },
     {
       "name": "OpinionEndpoints"
+    },
+    {
+      "name": "MemberEndpoints"
+    },
+    {
+      "name": "FriendEndpoints"
     },
     {
       "name": "RemovalEndpoints"

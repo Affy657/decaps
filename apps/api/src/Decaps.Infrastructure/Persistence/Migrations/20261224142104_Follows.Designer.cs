@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Decaps.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(DecapsDbContext))]
-    [Migration("20261224133736_GoogleReturns")]
-    partial class GoogleReturns
+    [Migration("20261224142104_Follows")]
+    partial class Follows
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -79,6 +79,7 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnName("gtin");
 
                     b.Property<Guid?>("BeerId")
+                        .IsConcurrencyToken()
                         .HasColumnType("uuid")
                         .HasColumnName("beer_id");
 
@@ -149,33 +150,30 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("collection_beers", (string)null);
                 });
 
-            modelBuilder.Entity("Decaps.Domain.Members.GoogleReturn", b =>
+            modelBuilder.Entity("Decaps.Domain.Members.Follow", b =>
                 {
-                    b.Property<string>("CodeHash")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("code_hash");
+                    b.Property<Guid>("FollowerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("follower_id");
 
-                    b.Property<string>("EmailHash")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("email_hash");
+                    b.Property<Guid>("FollowedId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("followed_id");
 
-                    b.Property<DateTimeOffset>("ExpiresAt")
+                    b.Property<DateTimeOffset>("Since")
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("expires_at");
+                        .HasColumnName("since");
 
-                    b.Property<string>("Screen")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("screen");
+                    b.HasKey("FollowerId", "FollowedId")
+                        .HasName("pk_follows");
 
-                    b.HasKey("CodeHash")
-                        .HasName("pk_google_returns");
+                    b.HasIndex("FollowedId")
+                        .HasDatabaseName("ix_follows_followed_id");
 
-                    b.ToTable("google_returns", (string)null);
+                    b.ToTable("follows", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_follows_yourself", "follower_id <> followed_id");
+                        });
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.LoginCode", b =>
@@ -386,17 +384,7 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                             b1.HasKey("MemberId", "BeerId", "Format")
                                 .HasName("pk_collection_formats");
 
-                            b1.HasIndex("Code")
-                                .HasDatabaseName("ix_collection_formats_code");
-
                             b1.ToTable("collection_formats", (string)null);
-
-                            b1.HasOne("Decaps.Domain.Beers.BeerCode", null)
-                                .WithMany()
-                                .HasForeignKey("Code")
-                                .OnDelete(DeleteBehavior.Restrict)
-                                .IsRequired()
-                                .HasConstraintName("fk_collection_formats_beer_codes_code");
 
                             b1.WithOwner()
                                 .HasForeignKey("MemberId", "BeerId")
@@ -404,6 +392,23 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Formats");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.Follow", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("FollowedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_follows_members_followed_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("FollowerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_follows_members_follower_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.Session", b =>

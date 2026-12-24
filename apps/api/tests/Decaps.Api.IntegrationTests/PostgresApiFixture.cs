@@ -22,6 +22,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     public const string CanCode = "02000000000022";
     public const string PackCode = "02000000000169";
     public const string LonePackCode = "02000000000176";
+    public const string KnownMember = "Zoé";
     public const string Invitation = "development-invitation";
     public const string AdminEmail = "admin@example.com";
 
@@ -52,10 +53,11 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
     public async Task<HttpClient> CreateMemberClientAsync(
         TimeSpan? sessionLength = null,
-        BeerId? collected = null)
+        BeerId? collected = null,
+        string? name = null)
     {
         var now = TimeProvider.System.GetUtcNow();
-        Username.TryCreate($"member{Interlocked.Increment(ref _memberCount)}", out var username);
+        Username.TryCreate(name ?? $"member{Interlocked.Increment(ref _memberCount)}", out var username);
         var member = Member.Join(
             username,
             new EmailHash(username.Value),
@@ -194,6 +196,13 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         context.BeerCodes.Add(BeerCode.Of(canGtin, Blonde, BeerFormat.Can50, 50));
         context.BeerCodes.Add(BeerCode.OfPack(packGtin, Blonde));
         context.BeerCodes.Add(BeerCode.OfPack(lonePackGtin, beer: null));
+        Username.TryCreate(KnownMember, out var knownMember);
+        context.Members.Add(Member.Join(
+            knownMember,
+            new EmailHash(KnownMember),
+            BadgeColor.Green,
+            MemberLanguage.French,
+            TimeProvider.System.GetUtcNow()));
         await context.SaveChangesAsync();
     }
 

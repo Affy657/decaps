@@ -15,4 +15,6 @@ public enum ErrorCode
     UsernameTaken,
     SignUpExpired,
     NotInvited,
+    UnknownMember,
+    CannotFollowYourself,
 }
