@@ -1,3 +1,4 @@
+using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 
 namespace Decaps.Application.Friends;
@@ -24,6 +25,8 @@ public interface IFriendStore
     Task<PublicProfile?> ReadPublicProfileAsync(Username username, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken);
+
+    Task<BeerAmongFriends?> ReadBeerAsync(MemberId member, BeerId beer, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<FriendBeer>> ReadLatestBeersAsync(MemberId member, CancellationToken cancellationToken);
 }

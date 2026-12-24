@@ -11,4 +11,5 @@ public sealed record FriendBeer(
     Beer Beer,
     BeerFormat Format,
     Rating? Rating,
-    DateTimeOffset AddedAt);
+    DateTimeOffset AddedAt,
+    bool IsDiscovery);

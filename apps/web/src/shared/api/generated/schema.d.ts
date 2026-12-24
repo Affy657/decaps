@@ -372,6 +372,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/beers/{beer}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadBeer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/codes/{gtin}/claims": {
         parameters: {
             query?: never;
@@ -793,6 +809,19 @@ export interface components {
         BeerField: "name" | "brand" | "variant" | "style" | "color" | "alcoholByVolume";
         /** @enum {unknown} */
         BeerFormat: "slimCan25" | "slimCan33" | "can33" | "can44" | "can50" | "can56" | "can100" | "bottle25" | "bottle33" | "stubbyBottle33" | "bottle37" | "bottle50" | "bottle65" | "bottle75" | "bottle100" | "magnum150" | "jeroboam300" | "keg500" | "keg600";
+        BeerResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            brand: null | string;
+            variant: null | string;
+            style: null | components["schemas"]["BeerStyle"];
+            color: null | components["schemas"]["BeerColor"];
+            /** Format: double */
+            alcoholByVolume: null | number;
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            friends: components["schemas"]["FriendWithBeerResponse"][];
+        };
         /** @enum {unknown} */
         BeerStyle: "lager" | "paleAle" | "ipa" | "abbey" | "trappist" | "tripel" | "farmhouse" | "stout" | "sour" | "fruit" | "radler";
         BeerSuggestionResponse: {
@@ -891,6 +920,15 @@ export interface components {
             rating: null | number;
             /** Format: date-time */
             addedAt: string;
+            discovered: boolean;
+        };
+        FriendWithBeerResponse: {
+            username: string;
+            badgeColor: components["schemas"]["BadgeColor"];
+            photo: null | string;
+            formats: unknown[];
+            /** Format: double */
+            rating: null | number;
         };
         /** Format: binary */
         IFormFile: string;
@@ -2323,6 +2361,46 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadBeer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeerResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
