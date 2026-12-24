@@ -5,14 +5,14 @@ import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ArrangeSheet.module.css'
 import { COLLECTION_ORDERS } from './collectionOrder'
-import { COLLECTION_LAYOUTS, type CollectionView } from './collectionView'
+import { COLLECTION_LAYOUTS, type Arrangement } from './collectionView'
 
 const LAYOUT_ICONS = { cards: LayoutGrid, list: List }
 
 type ArrangeSheetProps = {
   readonly open: boolean
-  readonly view: CollectionView
-  readonly onChange: (change: Partial<CollectionView>) => void
+  readonly view: Arrangement
+  readonly onChange: (change: Partial<Arrangement>) => void
   readonly onClose: () => void
 }
 

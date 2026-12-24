@@ -36,6 +36,7 @@
 }
 
 .beer {
+  --brand-lift: var(--space-10);
   --frame-width: 100%;
   --picture-max-width: 100%;
   --picture-max-height: calc(var(--beer-photo-height) * var(--scale));
@@ -62,6 +63,7 @@
 .tag {
   position: absolute;
   bottom: calc(-1 * var(--space-5));
+  max-width: 100%;
 }
 
 .foam {

@@ -22,6 +22,11 @@ describe('CrimpedFrame', () => {
     expect(container.querySelector('image')).toHaveAttribute('preserveAspectRatio', 'xMidYMid meet')
   })
 
+  it('keeps the color of the beer without a photo', () => {
+    const { container } = render(<CrimpedFrame shape="portrait" beerColor="red" />)
+    expect(container.querySelector('.window')).toHaveClass('filled')
+  })
+
   it.each(['ghost', 'strongGhost', 'filling'] as const)('is accessible as a %s', async (look) => {
     const { container } = render(<CrimpedFrame shape="portrait" look={look} />)
     expect(await axe(container)).toHaveNoViolations()

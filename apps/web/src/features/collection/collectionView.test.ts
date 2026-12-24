@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_VIEW, parseView, serializeView, type CollectionView } from './collectionView'
 
 describe('the view of the collection in the address', () => {
-  it('is empty by default', () => {
-    expect(serializeView(DEFAULT_VIEW).toString()).toBe('')
+  it('writes the default choices too, so that they win over the remembered ones', () => {
+    expect(serializeView(DEFAULT_VIEW).toString()).toBe('layout=cards&order=newest')
     expect(parseView(new URLSearchParams())).toEqual(DEFAULT_VIEW)
   })
 

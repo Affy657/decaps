@@ -87,7 +87,7 @@ export function CrimpedFrame({
         </clipPath>
         <path className={styles.edge} d={edge} />
         <path
-          className={clsx(styles.window, photo !== undefined && styles.filled)}
+          className={clsx(styles.window, (photo ?? beerColor) !== undefined && styles.filled)}
           d={opening}
           style={colorStyle}
         />

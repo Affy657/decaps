@@ -1,7 +1,7 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { toRating } from '@/shared/domain/rating'
 import { withApp } from '@/shared/test/withApp'
@@ -28,6 +28,10 @@ const collect = (beers: readonly CollectedBeer[] | null) => {
   vi.mocked(useCollection).mockReturnValue({ data } as ReturnType<typeof useCollection>)
 }
 
+const refuse = () => {
+  throw new DOMException('Refused', 'SecurityError')
+}
+
 function open(address = '/collection') {
   const router = createMemoryRouter([{ path: '/collection', Component: CollectionPage }], {
     initialEntries: [address],
@@ -44,6 +48,8 @@ describe('CollectionPage', () => {
     collect([BLONDE, RED])
   })
 
+  afterEach(() => vi.restoreAllMocks())
+
   it('announces the count, the level, and what each card shows', () => {
     open()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2 bières')
@@ -58,7 +64,7 @@ describe('CollectionPage', () => {
     const { router } = open()
     await userEvent.click(screen.getByRole('button', { name: 'Rouges 1' }))
     expect(shownBeers()).toEqual(['Rouge Test'])
-    expect(router.state.location.search).toBe('?filters=red')
+    expect(router.state.location.search).toBe('?layout=cards&order=newest&filters=red')
     await userEvent.click(screen.getByRole('button', { name: 'Toutes 2' }))
     expect(shownBeers()).toHaveLength(2)
   })
@@ -99,6 +105,23 @@ describe('CollectionPage', () => {
     open()
     expect(screen.getByText('Blonde, 1 format')).toBeInTheDocument()
     expect(shownBeers()).toEqual(['Blonde Test', 'Rouge Test'])
+  })
+
+  it('does not remember the layout of an address when only a color is tapped', async () => {
+    const { unmount } = open('/collection?layout=list')
+    await userEvent.click(screen.getByRole('button', { name: 'Rouges 1' }))
+    unmount()
+    open()
+    expect(screen.queryByText('Rouge, 2 formats')).not.toBeInTheDocument()
+  })
+
+  it('still works when the browser refuses to remember', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(refuse)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(refuse)
+    open()
+    await userEvent.click(screen.getByRole('button', { name: 'Affichage et tri' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
+    expect(screen.getByText('Rouge, 2 formats')).toBeInTheDocument()
   })
 
   it('goes back to the cards after the list was remembered', async () => {

@@ -7,10 +7,10 @@
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
   text-align: center;
-  white-space: nowrap;
 }
 
 .volume {
+  white-space: nowrap;
   font-family: var(--font-family-title);
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-title);

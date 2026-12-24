@@ -4,9 +4,12 @@ import { COLLECTION_ORDERS, type CollectionOrder } from './collectionOrder'
 export const COLLECTION_LAYOUTS = ['cards', 'list'] as const
 export type CollectionLayout = (typeof COLLECTION_LAYOUTS)[number]
 
-export type CollectionView = {
+export type Arrangement = {
   readonly layout: CollectionLayout
   readonly order: CollectionOrder
+}
+
+export type CollectionView = Arrangement & {
   readonly filters: readonly CollectionFilter[]
 }
 
@@ -28,9 +31,7 @@ export function parseView(params: URLSearchParams, fallback = DEFAULT_VIEW): Col
 }
 
 export function serializeView({ layout, order, filters }: CollectionView): URLSearchParams {
-  const params = new URLSearchParams()
-  if (layout !== DEFAULT_VIEW.layout) params.set('layout', layout)
-  if (order !== DEFAULT_VIEW.order) params.set('order', order)
+  const params = new URLSearchParams({ layout, order })
   if (filters.length > 0) params.set('filters', filters.join(FILTER_SEPARATOR))
   return params
 }
