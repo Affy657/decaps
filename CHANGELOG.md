@@ -15,6 +15,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Your profile link**: share it from your profile. Whoever opens it sees your badge and how many beers you have, and lands on your page once signed in, to follow you. During the test, a new member still needs the invitation link.
 - **Reporting a profile**: warn us about a photo, a username or a description. The member never learns that it comes from you.
 - **Reported profiles** open the list of the admin, who takes the content back or ignores the report. The member keeps their account and their collection.
+- **Who has it too**: a beer page names your friends who have the beer, with their ratings.
+- **Your friends' beers open** from the activity, even when you do not have them.
 
 ### Fixed
 

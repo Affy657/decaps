@@ -791,7 +791,6 @@ export const fr = {
   },
   beerPage: {
     title: 'Fiche de la bière',
-    back: 'Retour à la collection',
     unrated: 'À noter',
     rate: 'Ta note',
     rateHint: 'Retouche la même étoile pour une demie.',
@@ -800,7 +799,12 @@ export const fr = {
     scannedOn: (date: Date) => withFirst(dayFormat.format(date)),
     unsavedRating: 'Ta note n’est pas enregistrée',
     unsavedLike: 'Ton cœur n’est pas enregistré',
-    missing: 'Cette bière n’est pas dans ta collection',
+    friendsHaveIt: (count: number) =>
+      count > 1 ? `${count} amis l’ont aussi` : 'Un ami l’a aussi',
+    atFriends: 'Chez tes amis',
+    notYours: 'Pas dans ta collection',
+    scanToRate: 'Scanne-la pour la noter.',
+    missing: 'Cette bière n’est plus au catalogue',
   },
   removal: {
     open: 'Supprimer un format ou la bière',

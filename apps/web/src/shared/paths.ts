@@ -27,6 +27,8 @@ export const PATHS = {
   memberAdditions: '/app/admin/members',
 } as const
 
+export const beerPath = (beer: string) => `${PATHS.collection}/${beer}`
+
 export const memberPath = (username: string) => `${PATHS.members}/${encodeURIComponent(username)}`
 
 export const profileLinkPath = (username: string) => `/${encodeURIComponent(username)}`

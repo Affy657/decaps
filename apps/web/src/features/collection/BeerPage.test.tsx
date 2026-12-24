@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -7,7 +7,7 @@ import type { BeerFormat } from '@/shared/domain/format'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { BeerPage } from './BeerPage'
-import { collectionOf, ownedBeer } from './testBeers'
+import { catalogBeerWith, collectionOf, friendWithBeer, ownedBeer } from './testBeers'
 
 function open(address: string) {
   const router = createMemoryRouter(
@@ -99,19 +99,105 @@ describe('BeerPage', () => {
   it('goes back to the same view of the collection', async () => {
     const { router } = open('/app/collection?filters=red')
     await act(() => router.navigate('/app/collection/pipeau'))
-    await userEvent.click(await screen.findByRole('button', { name: 'Retour à la collection' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Retour' }))
     expect(router.state.location.search).toBe('?filters=red')
   })
 
   it('goes to the collection when the address was opened directly', async () => {
     const { router } = open('/app/collection/pipeau')
-    await userEvent.click(await screen.findByRole('button', { name: 'Retour à la collection' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Retour' }))
     expect(router.state.location.pathname).toBe('/app/collection')
   })
 
-  it('offers the collection when the beer is not in it', async () => {
+  it('tells which friends have the beer too, with their ratings', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/pipeau': () =>
+        Response.json(
+          catalogBeerWith({
+            friends: [
+              friendWithBeer({ username: 'Lucas', rating: 4 }),
+              friendWithBeer({ username: 'Inès', rating: null }),
+            ],
+          }),
+        ),
+    })
+    const { container } = open('/app/collection/pipeau')
+    const friends = within(await screen.findByRole('list', { name: '2 amis l’ont aussi' }))
+    expect(friends.getAllByRole('link').map((link) => link.getAttribute('aria-label'))).toEqual([
+      'Lucas, note 4 sur 5',
+      'Inès, pas encore notée',
+    ])
+    expect(friends.getAllByRole('link')[1]).toHaveAttribute('href', '/app/members/In%C3%A8s')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('stays quiet when no friend has the beer', async () => {
+    const requests = stubApi({
+      ...ANSWERS,
+      'GET /beers/pipeau': () => Response.json(catalogBeerWith()),
+    })
+    open('/app/collection/pipeau')
+    await screen.findByRole('heading', { name: 'Ta note' })
+    await waitFor(() => expect(requests.map(({ route }) => route)).toContain('GET /beers/pipeau'))
+    expect(screen.queryByText(/aussi/)).not.toBeInTheDocument()
+  })
+
+  it('shows a beer that only the friends have, and leads to the scan', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/sornette': () =>
+        Response.json(
+          catalogBeerWith({
+            id: 'sornette',
+            name: 'Sornette',
+            friends: [
+              friendWithBeer({ username: 'Lucas', rating: 4.5, formats: ['bottle33'] }),
+              friendWithBeer({ username: 'Inès', rating: 4, formats: ['can50', 'bottle33'] }),
+            ],
+          }),
+        ),
+    })
+    const { container } = open('/app/collection/sornette')
+    expect(await screen.findByRole('heading', { name: 'Sornette', level: 1 })).toHaveFocus()
+    expect(screen.getByText('Ambrée, 7,8 %')).toBeInTheDocument()
+    expect(screen.getByText('33 cl')).toBeInTheDocument()
+    expect(screen.getByText('50 cl')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Pas dans ta collection/ })).toHaveAttribute(
+      'href',
+      '/app/scan',
+    )
+    const friends = within(screen.getByRole('list', { name: 'Chez tes amis' }))
+    expect(friends.getAllByRole('link')).toHaveLength(2)
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('shows a beer that nobody around has', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/sornette': () => Response.json(catalogBeerWith({ name: 'Sornette' })),
+    })
+    open('/app/collection/sornette')
+    expect(await screen.findByRole('heading', { name: 'Sornette' })).toBeInTheDocument()
+    expect(screen.queryByText('Chez tes amis')).not.toBeInTheDocument()
+  })
+
+  it('shows a beer of the friends after a second try', async () => {
+    let answer = refusal(500, 'unexpected')
+    stubApi({ ...ANSWERS, 'GET /beers/sornette': () => answer() })
+    open('/app/collection/sornette')
+    const retry = await screen.findByRole('button', { name: 'Réessayer' })
+    answer = () => Response.json(catalogBeerWith({ name: 'Sornette' }))
+    await userEvent.click(retry)
+    expect(await screen.findByRole('heading', { name: 'Sornette' })).toBeInTheDocument()
+  })
+
+  it('offers the collection when the beer left the catalog', async () => {
+    stubApi({ ...ANSWERS, 'GET /beers/unknown': refusal(404, 'unexpected') })
     open('/app/collection/unknown')
     expect(await screen.findByRole('link', { name: 'Voir ma collection' })).toBeInTheDocument()
+    expect(screen.getByText('Cette bière n’est plus au catalogue')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
   })
 
