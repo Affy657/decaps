@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "local": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ConnectionStrings__Decaps": "Host=localhost;Port=5433;Database=decaps;Username=decaps;Password=decaps"
+      }
+    }
+  }
+}
