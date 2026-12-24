@@ -1,0 +1,48 @@
+import { FoamBand } from '@/shared/components/Foam/FoamBand'
+import { FoamCollar } from '@/shared/components/Foam/FoamCollar'
+import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
+import { Bubbles } from '@/shared/components/Rays/Bubbles'
+import { Rays } from '@/shared/components/Rays/Rays'
+import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
+import { useTexts } from '@/shared/i18n/useTexts'
+import styles from './SceneSpecimens.module.css'
+import { Specimen } from './Specimen'
+
+export function SceneSpecimens() {
+  const texts = useTexts()
+  return (
+    <>
+      <Specimen name="StickerTitle">
+        <StickerTitle size="lg">{texts.newBeer.title}</StickerTitle>
+        <StickerTitle>{texts.scan.aim}</StickerTitle>
+        <StickerTitle>{texts.design.longBeer}</StickerTitle>
+      </Specimen>
+      <Specimen name="Rays">
+        <div className={styles.stage}>
+          <Rays moving />
+        </div>
+      </Specimen>
+      <Specimen name="Bubbles">
+        <div className={styles.stage}>
+          <Bubbles moving />
+        </div>
+      </Specimen>
+      <Specimen name="FoamCollar">
+        <div className={styles.collar}>
+          <FoamCollar />
+        </div>
+      </Specimen>
+      <Specimen name="FoamBand">
+        <div className={styles.band}>
+          <FoamBand />
+        </div>
+      </Specimen>
+      <Specimen name="FoamEdge">
+        <div className={styles.edge}>
+          <FoamEdge />
+          <div className={styles.panel} />
+        </div>
+      </Specimen>
+    </>
+  )
+}

@@ -5,6 +5,8 @@ import {
   findCssViolations,
   findImportViolations,
   findLiteralJsxText,
+  findMissingSpecimens,
+  findUndocumentedComponents,
 } from './architecture-rules.mjs'
 
 describe('findComments', () => {
@@ -153,5 +155,59 @@ describe('findLiteralJsxText', () => {
   it('ignores generics', () => {
     const source = 'const a = useRef<HTMLDivElement>(null)\nconst b = useState<string>(value)\n'
     assert.deepEqual(findLiteralJsxText(source), [])
+  })
+})
+
+const SHOWN_BUTTON = {
+  path: 'src/app/design/ActionSpecimens.tsx',
+  source: "import { Button } from '@/shared/components/Button/Button'",
+}
+
+const screenUsing = (name) => ({
+  path: 'src/features/scan/ScanScreen.tsx',
+  source: `import { ${name} } from '@/shared/components/${name}/${name}'`,
+})
+
+describe('findMissingSpecimens', () => {
+  it('accepts a component that a screen uses and the design page shows', () => {
+    assert.deepEqual(findMissingSpecimens([SHOWN_BUTTON, screenUsing('Button')]), [])
+  })
+
+  it('refuses a component that the design page does not show', () => {
+    assert.deepEqual(findMissingSpecimens([SHOWN_BUTTON, screenUsing('Cap')]), ['Cap'])
+  })
+
+  it('ignores a part that only shared components use', () => {
+    const sheet = {
+      path: 'src/shared/components/Sheet/Sheet.tsx',
+      source: "import { FoamEdge } from '../Foam/FoamEdge'",
+    }
+    assert.deepEqual(findMissingSpecimens([sheet]), [])
+  })
+
+  it('ignores what is not a component', () => {
+    const screen = {
+      path: 'src/features/scan/ScanScreen.tsx',
+      source: "import { BAND } from '@/shared/components/Foam/foamShapes'",
+    }
+    assert.deepEqual(findMissingSpecimens([screen]), [])
+  })
+})
+
+describe('findUndocumentedComponents', () => {
+  it('accepts a guide with one heading for each component shown', () => {
+    assert.deepEqual(findUndocumentedComponents([SHOWN_BUTTON], '# Guide\n\n### Button\n'), [])
+  })
+
+  it('refuses a component without its heading', () => {
+    assert.deepEqual(findUndocumentedComponents([SHOWN_BUTTON], '# Guide\n\nButton'), [
+      'Button is missing',
+    ])
+  })
+
+  it('refuses the heading of a component that is gone', () => {
+    assert.deepEqual(findUndocumentedComponents([SHOWN_BUTTON], '### Button\n\n### Toast\n'), [
+      'Toast is no longer shown on /design',
+    ])
   })
 })

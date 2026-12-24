@@ -229,6 +229,10 @@ export const fr = {
     dark: 'Sombre',
     sampleBeer: 'La Factice Blonde',
     sampleStyle: 'Blonde, lager',
+    longBeer: 'La Grande Factice Triple Houblonnée des Abbayes',
+    longLabel: 'Garder tous mes choix pour la prochaine fois',
+    longText:
+      'Un texte plus long, pour vérifier que rien ne dépasse quand une autre langue prend plus de place.',
     samplePlayer: 'Lucas',
     primary: 'Bouton principal',
     secondary: 'Bouton secondaire',

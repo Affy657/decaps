@@ -1,0 +1,32 @@
+.stage,
+.collar,
+.band,
+.edge {
+  position: relative;
+}
+
+.stage,
+.collar {
+  overflow: hidden;
+}
+
+.stage {
+  height: var(--stage-min-height);
+}
+
+.collar {
+  aspect-ratio: 390 / 528;
+}
+
+.band {
+  height: var(--foam-band-height);
+}
+
+.edge {
+  padding-top: var(--space-8);
+}
+
+.panel {
+  height: var(--space-8);
+  background: var(--color-foam);
+}

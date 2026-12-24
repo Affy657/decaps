@@ -1,0 +1,17 @@
+.page {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+}
+
+.theme {
+  min-width: 0;
+  padding: var(--space-6) var(--page-gutter);
+  background: var(--gradient-beer);
+  color: var(--color-on-beer);
+}
+
+.title {
+  padding-bottom: var(--space-4);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-heavy);
+}

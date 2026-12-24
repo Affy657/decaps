@@ -18,8 +18,8 @@ Three levels: the **tokens** (`tokens.css`), the **components** (`shared/compone
 What the verification refuses:
 
 - a hard-coded value in a style sheet;
-- a component missing from `/design`;
-- too weak a contrast between a text and its background, in light or dark;
+- a component missing from `/design` or from `docs/design-system.md`;
+- too weak a contrast between a text and its background, in light or dark, measured on the pixels because `axe` skips the gradients and the photos;
 - a difference from the reference screenshots of `/design`, taken in a Docker image so that they are identical everywhere.
 
 ## Alternatives ruled out

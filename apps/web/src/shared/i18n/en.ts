@@ -238,6 +238,10 @@ export const en: Texts = {
     dark: 'Dark',
     sampleBeer: 'La Factice Blonde',
     sampleStyle: 'Blonde, lager',
+    longBeer: 'La Grande Factice Triple Houblonnée des Abbayes',
+    longLabel: 'Keep all my choices for the next time I come back',
+    longText:
+      'A longer text, to check that nothing overflows when another language takes more room.',
     samplePlayer: 'Lucas',
     primary: 'Main button',
     secondary: 'Secondary button',

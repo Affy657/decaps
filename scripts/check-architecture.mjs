@@ -5,10 +5,13 @@ import {
   findCssViolations,
   findImportViolations,
   findLiteralJsxText,
+  findMissingSpecimens,
+  findUndocumentedComponents,
 } from './architecture-rules.mjs'
 
 const WEB_ROOT = 'apps/web'
 const API_ROOT = 'apps/api'
+const DESIGN_GUIDE = 'docs/design-system.md'
 const IGNORED_FOLDERS = new Set(['bin', 'obj', 'node_modules', 'dist', 'generated', 'Migrations'])
 
 function* walk(folder) {
@@ -22,6 +25,7 @@ function* walk(folder) {
 
 const toPosix = (path) => path.split(sep).join('/')
 const problems = []
+const webCode = []
 const report = (path, message) => problems.push(`${toPosix(path)}: ${message}`)
 
 for (const path of walk(join(WEB_ROOT, 'src'))) {
@@ -34,6 +38,7 @@ for (const path of walk(join(WEB_ROOT, 'src'))) {
     for (const line of findComments(source)) report(path, `line ${line}: comment`)
   }
   if (isCode) {
+    if (!isTest) webCode.push({ path: fromWebRoot.replace(/\.tsx?$/, ''), source })
     for (const message of findImportViolations(fromWebRoot, source)) report(path, message)
   }
   if (path.endsWith('.tsx') && !isTest) {
@@ -42,6 +47,13 @@ for (const path of walk(join(WEB_ROOT, 'src'))) {
   if (path.endsWith('.module.css')) {
     for (const message of findCssViolations(source)) report(path, message)
   }
+}
+
+for (const name of findMissingSpecimens(webCode)) {
+  report(WEB_ROOT, `${name} is missing from the /design page`)
+}
+for (const message of findUndocumentedComponents(webCode, readFileSync(DESIGN_GUIDE, 'utf8'))) {
+  report(DESIGN_GUIDE, message)
 }
 
 for (const path of walk(API_ROOT)) {

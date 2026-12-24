@@ -14,10 +14,15 @@ const renderDesignPage = () =>
     ),
   )
 
-const lightTheme = () =>
-  within(screen.getByRole('heading', { name: 'Clair' }).parentElement as HTMLElement)
+const lightTheme = () => within(screen.getByRole('region', { name: 'Clair' }))
 
 describe('DesignPage', () => {
+  it('shows each component in its own section, in both themes', () => {
+    renderDesignPage()
+    expect(screen.getAllByRole('region', { name: 'StarRating' })).toHaveLength(2)
+    expect(lightTheme().getAllByRole('region', { name: 'StarRating' })).toHaveLength(1)
+  })
+
   it('selects one beer color at a time', async () => {
     renderDesignPage()
     const theme = lightTheme()
@@ -37,7 +42,9 @@ describe('DesignPage', () => {
     renderDesignPage()
     await userEvent.click(lightTheme().getByRole('button', { name: 'Ouvrir la feuille' }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Fermer' }),
+    )
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

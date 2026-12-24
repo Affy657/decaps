@@ -23,6 +23,7 @@
     "test:api:coverage": "cd apps/api && dotnet tool restore && dotnet dotnet-coverage collect --settings coverage.xml --output-format cobertura --output coverage/cobertura.xml \"dotnet test --solution Decaps.slnx -c Release\" && node ../../scripts/check-api-coverage.mjs",
     "test:scripts": "node --test --experimental-test-coverage --test-coverage-include=\"scripts/verify-groups.mjs\" --test-coverage-include=\"scripts/*-rules.mjs\" --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=95 \"scripts/*.test.mjs\"",
     "test:e2e": "playwright test",
+    "test:design": "playwright test --config playwright.design.config.ts",
     "format": "prettier --write --cache .",
     "format:check": "prettier --check --cache .",
     "format:api": "dotnet format apps/api/Decaps.slnx",
@@ -44,7 +45,7 @@
     "terraform": "docker compose -f compose.infrastructure.yaml run --rm terraform",
     "verify": "node scripts/verify.mjs",
     "verify:quick": "node scripts/verify.mjs quick",
-    "verify:local": "node scripts/verify.mjs rules web api browser security infrastructure"
+    "verify:local": "node scripts/verify.mjs rules web api browser design security infrastructure"
   },
   "simple-git-hooks": {
     "pre-push": "pnpm run verify:quick"
