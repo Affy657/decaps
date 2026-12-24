@@ -150,7 +150,7 @@ Useful so that we do not come back to it.
 
 ## Screens added after the canvas
 
-Drawn on 2026-12-24 in the navigable mockup, with the same building blocks. Waiting for approval.
+Drawn on 2026-12-24 in the navigable mockup, with the same building blocks. Approved by Adrien the same day.
 
 | Screen | What it does |
 |---|---|
