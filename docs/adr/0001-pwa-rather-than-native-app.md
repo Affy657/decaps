@@ -33,5 +33,5 @@ Three safety nets, in order:
 - In an installed app, the iPhone asks for camera access again every time it opens ([WebKit 327237](https://bugs.webkit.org/show_bug.cgi?id=327237), opened on 2026-10-12).
 - Changing address has long cut off this permission ([WebKit 215884](https://bugs.webkit.org/show_bug.cgi?id=215884)). The scan screen therefore keeps the same address and the same camera from one beer to the next.
 - **The attempts were chosen by measure**, on 270 synthetic pictures of invented codes, tilted by 0 to 40 degrees, blurred, short or wrapped around a can: about 155 read in six frames, against 80 before, and no wrong code. A tilted attempt on the camera picture at its real size reads more than a straight one on an enlarged picture, for less time.
-- **ZXing does not look for UPC-E**, the short code of some American cans. For about one EAN-13 in ten, the left half alone reads as a valid UPC-E, which would give the code of another product. These cans are typed by hand on iPhone.
+- **ZXing does not look for UPC-E**, the short code of some American cans. For about one EAN-13 in ten, the left half alone reads as a valid UPC-E, which would give the code of another product. On iPhone, these cans go through the code typed by hand.
 - A second free engine, ZBar, reads one more code on these photos and misses four. We only add it if ZXing is not enough.
