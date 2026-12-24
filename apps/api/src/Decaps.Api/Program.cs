@@ -7,11 +7,13 @@ using Decaps.Api.Health;
 using Decaps.Api.Members;
 using Decaps.Application.Beers;
 using Decaps.Application.Collections;
+using Decaps.Application.Maintenance;
 using Decaps.Application.Members;
 using Decaps.Infrastructure;
 
 const string ContractGenerator = "GetDocument.Insider";
 const string MigrateCommand = "migrate";
+const string EraseExpiredCommand = "erase-expired";
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,12 +29,14 @@ builder.Services.RequireSessionByDefault();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<CloseSession>();
 builder.Services.AddScoped<CreateProfile>();
+builder.Services.AddScoped<EraseExpired>();
 builder.Services.AddScoped<FindBeerByCode>();
 builder.Services.AddScoped<FindSignedInMember>();
 builder.Services.AddScoped<GiveOpinion>();
 builder.Services.AddScoped<OpenSession>();
 builder.Services.AddScoped<ReadOwnedBeers>();
 builder.Services.AddScoped<RecordScan>();
+builder.Services.AddScoped<RemoveCollected>();
 builder.Services.AddScoped<SendLoginCode>();
 
 if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
@@ -49,6 +53,13 @@ if (args is [MigrateCommand])
     return;
 }
 
+if (args is [EraseExpiredCommand])
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<EraseExpired>().ExecuteAsync(CancellationToken.None);
+    return;
+}
+
 app.UsePathBase("/api");
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -61,5 +72,6 @@ app.MapCollectionEndpoints();
 app.MapSignInEndpoints();
 app.MapProfileEndpoints();
 app.MapOpinionEndpoints();
+app.MapRemovalEndpoints();
 
 await app.RunAsync();

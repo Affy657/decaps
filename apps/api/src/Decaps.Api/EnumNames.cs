@@ -13,16 +13,25 @@ internal sealed class EnumNames : JsonConverterFactory
 
     public static string Of(Enum value) => JsonNamingPolicy.CamelCase.ConvertName(value.ToString());
 
+    public static bool TryRead<TEnum>(string? name, out TEnum value)
+        where TEnum : struct, Enum
+    {
+        value = default;
+        return name is not null && Names<TEnum>.Values.TryGetValue(name, out value);
+    }
+
+    private static class Names<TEnum>
+        where TEnum : struct, Enum
+    {
+        public static readonly FrozenDictionary<string, TEnum> Values =
+            Enum.GetValues<TEnum>().ToFrozenDictionary(value => Of(value), StringComparer.Ordinal);
+    }
+
     private sealed class EnumNameConverter<TEnum> : JsonConverter<TEnum>
         where TEnum : struct, Enum
     {
-        private static readonly FrozenDictionary<string, TEnum> Values =
-            Enum.GetValues<TEnum>().ToFrozenDictionary(value => Of(value), StringComparer.Ordinal);
-
         public override TEnum Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-            reader.TokenType == JsonTokenType.String
-            && reader.GetString() is { } name
-            && Values.TryGetValue(name, out var value)
+            reader.TokenType == JsonTokenType.String && TryRead<TEnum>(reader.GetString(), out var value)
                 ? value
                 : throw new JsonException($"This is not a {typeof(TEnum).Name}.");
 

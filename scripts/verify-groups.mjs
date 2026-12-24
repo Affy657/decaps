@@ -54,6 +54,7 @@ export const GROUPS = {
     steps: [
       ['terraform', 'pnpm run check:terraform'],
       ['terraform settings', 'pnpm run check:infrastructure'],
+      ['backup and restore', 'pnpm run check:backup'],
     ],
   },
 }

@@ -14,6 +14,7 @@ paths:
   - 'compose.browser.yaml'
   - 'compose.security.yaml'
   - 'compose.infrastructure.yaml'
+  - 'compose.backup.yaml'
   - 'infra/**'
 ---
 
@@ -29,7 +30,7 @@ The CI plays seven groups in parallel. Their steps are in `scripts/verify-groups
 | `browser` | Chromium and WebKit, in development and on the final build, contrast of the texts |
 | `design` | reference screenshots of `/design` |
 | `security` | forgotten secrets, vulnerable packages, Docker image of the API |
-| `infrastructure` | formatting, validity and tests of Terraform, dangerous settings |
+| `infrastructure` | formatting, validity and tests of Terraform, dangerous settings, a backup restored for real |
 
 - `pnpm run check:workflows` checks the workflows. The CI runs it with `security`.
 - A new check joins a group, so that it runs the same way on a computer and in the CI. The `quick` group stays under a minute.
