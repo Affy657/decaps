@@ -1,8 +1,17 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import type { NewProfile, Profile } from '@/shared/api/client'
+import type { NewProfile, Profile, ProfileChanges } from '@/shared/api/client'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
-import { closeSession, createProfile, deleteAccount, readProfile } from './accountApi'
+import {
+  closeSession,
+  createProfile,
+  deleteAccount,
+  editProfile,
+  readProfile,
+  removePhoto,
+  replacePhoto,
+} from './accountApi'
 import { forgetSignUp } from './signUp'
+import { squarePhoto } from './squarePhoto'
 
 function forgetLastMember(queryClient: QueryClient): void {
   queryClient.getMutationCache().clear()
@@ -31,6 +40,44 @@ export function useCreateProfile() {
       forgetLastMember(queryClient)
       queryClient.setQueryData<Profile | null>(PROFILE_KEY, profile)
     },
+  })
+}
+
+function useShowProfile() {
+  const queryClient = useQueryClient()
+  return (change: (profile: Profile) => Profile) => {
+    queryClient.setQueryData<Profile | null>(PROFILE_KEY, (profile) => profile && change(profile))
+    return queryClient.invalidateQueries({
+      predicate: ({ queryKey }) => queryKey[0] !== PROFILE_KEY[0],
+      refetchType: 'none',
+    })
+  }
+}
+
+export function useEditProfile() {
+  const show = useShowProfile()
+  return useMutation({
+    networkMode: 'always',
+    mutationFn: (changes: ProfileChanges) => editProfile(changes),
+    onSuccess: (edited) => show(() => edited),
+  })
+}
+
+export function useReplacePhoto() {
+  const show = useShowProfile()
+  return useMutation({
+    networkMode: 'always',
+    mutationFn: async (picture: Blob) => replacePhoto(await squarePhoto(picture)),
+    onSuccess: (edited) => show(() => edited),
+  })
+}
+
+export function useRemovePhoto() {
+  const show = useShowProfile()
+  return useMutation({
+    networkMode: 'always',
+    mutationFn: removePhoto,
+    onSuccess: () => show((profile) => ({ ...profile, photo: null })),
   })
 }
 

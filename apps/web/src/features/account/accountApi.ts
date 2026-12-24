@@ -1,7 +1,19 @@
 import { checkAnswer, dataOf } from '@/shared/api/answers'
-import { apiClient, type MemberLanguage, type NewProfile, type Profile } from '@/shared/api/client'
+import {
+  apiClient,
+  type MemberLanguage,
+  type NewProfile,
+  type Profile,
+  type ProfileChanges,
+} from '@/shared/api/client'
 
 const UNAUTHORIZED = 401
+
+function photoForm({ photo }: { readonly photo: Blob }): FormData {
+  const form = new FormData()
+  form.append('photo', photo)
+  return form
+}
 
 export async function readProfile(): Promise<Profile | null> {
   const answer = await apiClient.GET('/me')
@@ -36,6 +48,18 @@ export async function openGoogleSession(
 
 export async function createProfile(profile: NewProfile): Promise<Profile> {
   return dataOf(await apiClient.POST('/me', { body: profile }))
+}
+
+export async function editProfile(changes: ProfileChanges): Promise<Profile> {
+  return dataOf(await apiClient.PATCH('/me', { body: changes }))
+}
+
+export async function replacePhoto(photo: Blob): Promise<Profile> {
+  return dataOf(await apiClient.PUT('/me/photo', { body: { photo }, bodySerializer: photoForm }))
+}
+
+export async function removePhoto(): Promise<void> {
+  checkAnswer(await apiClient.DELETE('/me/photo'))
 }
 
 export async function deleteAccount(): Promise<void> {

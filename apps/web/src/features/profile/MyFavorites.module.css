@@ -1,0 +1,38 @@
+.beer {
+  display: block;
+  border-radius: var(--radius-lg);
+  color: inherit;
+  text-decoration: none;
+}
+
+.places {
+  display: grid;
+  grid-column: span var(--places);
+  grid-template-columns: subgrid;
+}
+
+.link {
+  --frame-width: 100%;
+
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+  border-radius: var(--radius-lg);
+  color: inherit;
+}
+
+.plus {
+  position: relative;
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
+
+.change {
+  display: grid;
+  align-items: center;
+  min-height: var(--tap-target-min);
+  color: inherit;
+  font-weight: var(--font-weight-bold);
+  text-underline-offset: 0.2em;
+}

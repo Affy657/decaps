@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { memberAdditionsPath } from '@/features/friends/memberPath'
+import { memberAdditionsPath } from '@/shared/paths'
 import { printedCode, toGtin } from '@/shared/domain/gtin'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ReviewFacts.module.css'

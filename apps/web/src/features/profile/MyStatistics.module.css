@@ -1,0 +1,45 @@
+.statistics {
+  display: flex;
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.formats {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  padding-bottom: var(--space-1-5);
+  font: var(--font-section);
+}
+
+.list {
+  list-style: none;
+}
+
+.format {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+  border-top: 2px dashed var(--color-line);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.number {
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-title);
+}
+
+.level {
+  padding: var(--space-5) 0 var(--space-1-5);
+  font-weight: var(--font-weight-bold);
+}
+
+.levelNumber {
+  font-weight: var(--font-weight-heavy);
+}

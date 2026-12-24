@@ -1,16 +1,15 @@
 import { Link } from 'react-router'
 import type { MemberSummary } from '@/shared/api/client'
-import { Badge } from '@/shared/components/Badge/Badge'
+import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
-import { initialOf } from '@/shared/domain/member'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { memberPath } from '@/shared/paths'
 import { FollowButton } from './FollowButton'
 import styles from './MemberList.module.css'
-import { memberPath } from './memberPath'
 
 function MemberRow({ member }: { readonly member: MemberSummary }) {
   const texts = useTexts()
-  const { username, badgeColor, beerCount } = member
+  const { username, beerCount } = member
   return (
     <li className={styles.row}>
       <Link
@@ -18,7 +17,7 @@ function MemberRow({ member }: { readonly member: MemberSummary }) {
         to={memberPath(username)}
         aria-label={texts.friends.pile(username, beerCount)}
       >
-        <Badge color={badgeColor}>{initialOf(username)}</Badge>
+        <MemberBadge member={member} />
         <span className={styles.words}>
           <span className={styles.name}>{username}</span>
           <span className={styles.count}>{texts.collection.beers(beerCount)}</span>

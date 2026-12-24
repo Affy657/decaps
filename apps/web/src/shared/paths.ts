@@ -14,6 +14,8 @@ export const PATHS = {
   followers: '/app/friends/followers',
   members: '/app/members',
   profile: '/app/profile',
+  editProfile: '/app/profile/edit',
+  favorites: '/app/profile/favorites',
   settings: '/app/settings',
   privacy: '/privacy',
   legalNotice: '/legal',
@@ -23,3 +25,8 @@ export const PATHS = {
   merge: '/app/admin/merge',
   memberAdditions: '/app/admin/members',
 } as const
+
+export const memberPath = (username: string) => `${PATHS.members}/${encodeURIComponent(username)}`
+
+export const memberAdditionsPath = (username: string) =>
+  `${PATHS.memberAdditions}/${encodeURIComponent(username)}`

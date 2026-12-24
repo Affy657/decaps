@@ -1,0 +1,62 @@
+.title {
+  position: relative;
+  padding: 0 var(--page-gutter);
+  font: var(--font-section);
+}
+
+.colors {
+  --cap-size: var(--row-cap-size);
+  --cap-shadow: var(--shadow-hard);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-3) var(--page-gutter) var(--space-6);
+  list-style: none;
+}
+
+.colors li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.color {
+  font-weight: var(--font-weight-bold);
+}
+
+.blonde {
+  --cap-color: var(--beer-blonde);
+  --color-on-cap: var(--color-text);
+}
+
+.white {
+  --cap-color: var(--beer-white);
+  --color-on-cap: var(--color-text);
+}
+
+.amber {
+  --cap-color: var(--beer-amber);
+  --color-on-cap: var(--color-text);
+}
+
+.red {
+  --cap-color: var(--beer-red);
+  --color-on-cap: var(--color-on-dark-badge);
+}
+
+.brown {
+  --cap-color: var(--beer-brown);
+  --color-on-cap: var(--color-on-dark-badge);
+}
+
+.black {
+  --cap-color: var(--beer-black);
+  --color-on-cap: var(--color-on-dark-badge);
+}
+
+.uncolored {
+  --cap-color: var(--beer-uncolored);
+  --color-on-cap: var(--color-text);
+}

@@ -1,0 +1,69 @@
+import { ChevronLeft } from 'lucide-react'
+import type { ReactNode, SubmitEvent } from 'react'
+import type { BadgeColor } from '@/shared/api/client'
+import { Badge } from '@/shared/components/Badge/Badge'
+import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
+import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
+import { Bubbles } from '@/shared/components/Rays/Bubbles'
+import { initialOf } from '@/shared/domain/member'
+import { useTexts } from '@/shared/i18n/useTexts'
+import styles from './ProfileFormScreen.module.css'
+
+type ProfileFormScreenProps = {
+  readonly title: string
+  readonly username: string
+  readonly badgeColor: BadgeColor
+  readonly photo?: string | null
+  readonly photoSetting?: ReactNode
+  readonly onBack: () => void
+  readonly onSubmit: () => void
+  readonly children: ReactNode
+}
+
+export function ProfileFormScreen({
+  title,
+  username,
+  badgeColor,
+  photo = null,
+  photoSetting,
+  onBack,
+  onSubmit,
+  children,
+}: ProfileFormScreenProps) {
+  const texts = useTexts()
+  const submit = (event: SubmitEvent) => {
+    event.preventDefault()
+    onSubmit()
+  }
+  return (
+    <main className={styles.page}>
+      <PageHeader
+        title={title}
+        start={
+          <IconButton
+            icon={ChevronLeft}
+            ariaLabel={texts.common.back}
+            variant="highlighted"
+            onClick={onBack}
+          />
+        }
+      />
+      <div className={styles.badge}>
+        <Bubbles />
+        <div className={styles.picture}>
+          <Badge color={badgeColor} photo={photo}>
+            {username.trim() !== '' && initialOf(username)}
+          </Badge>
+          {photoSetting}
+        </div>
+      </div>
+      <div className={styles.foam} data-surface="light">
+        <FoamEdge />
+        <form className={styles.form} noValidate onSubmit={submit}>
+          {children}
+        </form>
+      </div>
+    </main>
+  )
+}

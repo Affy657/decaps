@@ -116,5 +116,6 @@ function toBeer([name, color, style, alcoholByVolume, rating, liked, scans]: Sam
 
 export const SAMPLE_COLLECTION = {
   beers: SAMPLES.map(toBeer),
+  favorites: ['postiche', 'la-factice-ambree', 'trois-bobards'],
   progress: { experience: 235, level: 5, levelProgress: 0.6, remainingExperience: 20 },
 }

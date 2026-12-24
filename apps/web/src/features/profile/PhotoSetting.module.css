@@ -1,0 +1,61 @@
+.setting {
+  position: absolute;
+  right: calc(-1 * var(--space-2));
+  bottom: 0;
+}
+
+.text {
+  padding-bottom: var(--space-4);
+}
+
+.options {
+  display: grid;
+  gap: var(--space-3);
+  border: 0;
+}
+
+.option,
+.remove {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--tap-target-min);
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-bold);
+  text-align: start;
+  cursor: pointer;
+}
+
+.remove {
+  color: var(--color-danger);
+}
+
+.options:disabled {
+  opacity: var(--opacity-busy);
+}
+
+.option:has(:focus-visible) {
+  box-shadow: var(--shadow-focus);
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.pending {
+  display: grid;
+  justify-items: center;
+  padding-top: var(--space-4);
+}

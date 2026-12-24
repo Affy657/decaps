@@ -23,6 +23,7 @@ export type CollectedBeer = Readonly<
 
 export type Collection = {
   readonly beers: readonly CollectedBeer[]
+  readonly favorites: readonly string[]
   readonly progress: Progress
 }
 

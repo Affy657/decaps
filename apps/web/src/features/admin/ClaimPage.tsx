@@ -1,7 +1,7 @@
 import { Check, ChevronRight } from 'lucide-react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { Problem } from '@/features/account/Problem'
-import { FoamPanel } from '@/features/friends/FoamPanel'
+import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
 import type { BeerSuggestion, ClaimToCheck } from '@/shared/api/client'
