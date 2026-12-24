@@ -44,8 +44,7 @@ export function AlreadyOwned({ answer, onDispute, onScanAgain }: AlreadyOwnedPro
       title={texts.alreadyOwned.title}
       stage={
         <StagedBeer
-          name={beer.name}
-          photo={beer.photo}
+          beer={beer}
           format={format}
           {...(beer.rating !== null && { cap: <GivenRating rating={beer.rating} /> })}
         />

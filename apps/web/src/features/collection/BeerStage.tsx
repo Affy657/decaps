@@ -45,7 +45,7 @@ export function BeerStage({ beer, liked, onLike }: BeerStageProps) {
       <ul className={clsx(styles.beers, staged.length === 1 && styles.alone)}>
         {staged.map(({ format, scale }) => (
           <li key={format} className={styles.beer} style={{ '--scale': String(scale) }}>
-            <BeerPicture name={beer.name} photo={beer.photo} format={format} />
+            <BeerPicture beer={beer} format={format} />
             <div className={styles.tag}>
               <FormatTag format={format} />
             </div>

@@ -54,13 +54,7 @@ export function NewBeer({
       foamy
       uncapping
       stage={
-        <StagedBeer
-          name={beer.name}
-          photo={beer.photo}
-          format={format}
-          cap={<Rank position={beerCount} />}
-          uncapping
-        />
+        <StagedBeer beer={beer} format={format} cap={<Rank position={beerCount} />} uncapping />
       }
     >
       <BeerWords beer={beer} />

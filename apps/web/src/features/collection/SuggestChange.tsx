@@ -37,14 +37,7 @@ export function SuggestChange({ beer }: { readonly beer: CollectedBeer }) {
   const suggestion = useSuggestChange(beer.id)
   const problem = draft === null ? suggestChange.nothingChosen : problemOf(draft, beer, texts)
   const shownProblem = isChecked ? problem : undefined
-  const frame = (
-    <BeerFrame
-      name={beer.name}
-      photo={beer.photo}
-      color={beer.color}
-      format={beer.formats[0].format}
-    />
-  )
+  const frame = <BeerFrame beer={beer} format={beer.formats[0].format} />
 
   if (suggestion.isSuccess) {
     return (

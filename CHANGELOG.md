@@ -26,6 +26,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **A light to scan in the dark**, on the phones that allow it, and a hint when a barcode takes too long to read.
 - **Not the right one?** When a code gives the wrong beer, say which one you have in your hand. If the catalog knows it, your collection is right at once.
 - **Suggest a change**: when the name, the color, the style or the strength of a beer is wrong, say what it should be. We check before anything changes.
+- **Real photos**: a beer whose photo is in the catalog shows it everywhere, in your collection, on its page, after a scan and in the activity.
 
 ### Fixed
 
