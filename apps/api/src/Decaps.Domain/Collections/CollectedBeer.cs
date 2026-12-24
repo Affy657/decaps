@@ -19,6 +19,10 @@ public sealed class CollectedBeer
 
     public DateTimeOffset AddedAt { get; private init; }
 
+    public Rating? Rating { get; private set; }
+
+    public bool IsLiked { get; private set; }
+
     public IReadOnlyList<CollectedFormat> Formats => _formats;
 
     public static CollectedBeer Uncap(MemberId member, BeerId beer, BeerScan scan)
@@ -38,6 +42,10 @@ public sealed class CollectedBeer
         _formats.Add(CollectedFormat.From(scan));
         return true;
     }
+
+    public void Rate(Rating? rating) => Rating = rating;
+
+    public void Like(bool isLiked) => IsLiked = isLiked;
 
     public BeerFormat? FormatOf(ScanId scan) => _formats.Find(owned => owned.ScanId == scan)?.Format;
 

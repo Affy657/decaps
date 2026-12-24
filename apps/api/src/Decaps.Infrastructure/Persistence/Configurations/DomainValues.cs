@@ -1,3 +1,4 @@
+using System.Globalization;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
@@ -19,6 +20,7 @@ internal static class DomainValues
         model.Properties<BeerId>().HaveConversion<BeerIdConverter>();
         model.Properties<MemberId>().HaveConversion<MemberIdConverter>();
         model.Properties<ScanId>().HaveConversion<ScanIdConverter>();
+        model.Properties<Rating>().HaveConversion<RatingConverter>().HavePrecision(2, 1);
     }
 
     private static InvalidOperationException Corrupted(string kind, string value) =>
@@ -42,4 +44,12 @@ internal static class DomainValues
     private sealed class MemberIdConverter() : ValueConverter<MemberId, Guid>(id => id.Value, value => new MemberId(value));
 
     private sealed class ScanIdConverter() : ValueConverter<ScanId, Guid>(id => id.Value, value => new ScanId(value));
+
+    private sealed class RatingConverter() : ValueConverter<Rating, decimal>(rating => rating.Stars, value => ToRating(value))
+    {
+        private static Rating ToRating(decimal value) =>
+            Rating.TryCreate(value, out var rating)
+                ? rating
+                : throw Corrupted("rating", value.ToString(CultureInfo.InvariantCulture));
+    }
 }
