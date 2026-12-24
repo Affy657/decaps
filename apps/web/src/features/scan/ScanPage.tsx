@@ -26,12 +26,21 @@ const isFilming = (status: ScannerStatus) =>
   status === 'resuming' || status === 'scanning' || status === 'read'
 
 function Aiming({ camera, scan, onType }: AimingProps) {
-  const { status, error } = camera
+  const { status, error, light, toggleLight } = camera
   const isSending = scan.request !== null
   const start = () => {
     if (!isSending) void camera.start()
   }
-  if (isFilming(status)) return <Viewfinder aiming={status === 'scanning'} onType={onType} />
+  if (isFilming(status)) {
+    return (
+      <Viewfinder
+        aiming={status === 'scanning'}
+        light={light}
+        onToggleLight={toggleLight}
+        onType={onType}
+      />
+    )
+  }
   if (error !== null) {
     return (
       <CameraProblem

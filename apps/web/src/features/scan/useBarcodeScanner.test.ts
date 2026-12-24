@@ -14,6 +14,19 @@ const stream = {
   getVideoTracks: () => [],
   getTracks: () => [{ stop: stopTrack }],
 } as unknown as MediaStream
+
+function streamOf(
+  capabilities: MediaTrackCapabilities | undefined,
+  applyConstraints = vi.fn(() => Promise.resolve()),
+) {
+  const track = {
+    applyConstraints,
+    stop: stopTrack,
+    ...(capabilities !== undefined && { getCapabilities: () => capabilities }),
+  }
+  return { getVideoTracks: () => [track], getTracks: () => [track] } as unknown as MediaStream
+}
+
 const getUserMedia = vi.fn<() => Promise<MediaStream>>()
 
 function fakeVideo({
@@ -118,6 +131,76 @@ describe('useBarcodeScanner', () => {
     detectInOrder([VALID_CODE])
     await readOneCode()
     expect(applyConstraints).toHaveBeenCalledWith({ advanced: [{ focusMode: 'continuous' }] })
+  })
+
+  describe('with a light', () => {
+    const applyConstraints = vi.fn(() => Promise.resolve())
+
+    beforeEach(() => {
+      getUserMedia.mockResolvedValue(streamOf({ torch: true }, applyConstraints))
+    })
+
+    async function filmWithLight() {
+      detectInOrder()
+      const { result } = renderScanner()
+      await act(() => result.current.start())
+      applyConstraints.mockClear()
+      return result
+    }
+
+    it('starts with the light off', async () => {
+      const result = await filmWithLight()
+      expect(result.current.light).toBe('off')
+    })
+
+    it('turns the light on, then off, and keeps the focus', async () => {
+      const result = await filmWithLight()
+      await act(async () => result.current.toggleLight())
+      expect(result.current.light).toBe('on')
+      expect(applyConstraints).toHaveBeenLastCalledWith({
+        advanced: [{ focusMode: 'continuous' }, { torch: true }],
+      })
+      await act(async () => result.current.toggleLight())
+      expect(result.current.light).toBe('off')
+      expect(applyConstraints).toHaveBeenLastCalledWith({
+        advanced: [{ focusMode: 'continuous' }, { torch: false }],
+      })
+    })
+
+    it('says that the light is off when the phone refuses it', async () => {
+      const result = await filmWithLight()
+      applyConstraints.mockRejectedValueOnce(new Error('Too hot'))
+      await act(async () => result.current.toggleLight())
+      expect(result.current.light).toBe('off')
+    })
+
+    it('rests the light once a code is read, and lights the next scan', async () => {
+      const detect = detectInOrder()
+      const { result } = renderScanner()
+      await act(() => result.current.start())
+      await act(async () => result.current.toggleLight())
+      detect.mockResolvedValueOnce([VALID_CODE])
+      await waitFor(() => expect(result.current.status).toBe('read'))
+      expect(applyConstraints).toHaveBeenLastCalledWith({
+        advanced: [{ focusMode: 'continuous' }, { torch: false }],
+      })
+      await act(async () => result.current.scan())
+      expect(result.current.light).toBe('on')
+      expect(applyConstraints).toHaveBeenLastCalledWith({
+        advanced: [{ focusMode: 'continuous' }, { torch: true }],
+      })
+    })
+  })
+
+  it.each([
+    ['has none', streamOf({})],
+    ['does not say', streamOf(undefined)],
+  ])('offers no light when the camera %s', async (_, camera) => {
+    getUserMedia.mockResolvedValue(camera)
+    detectInOrder()
+    const { result } = renderScanner()
+    await act(() => result.current.start())
+    expect(result.current.light).toBe('absent')
   })
 
   it('waits for the first image before reading', async () => {
