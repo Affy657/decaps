@@ -1,0 +1,7 @@
+{
+  "pattern": "{apps/web/src,apps/api/src,apps/api/tests,e2e,scripts}/**/*.{ts,tsx,css,cs,mjs}",
+  "ignore": ["**/bin/**", "**/obj/**", "**/generated/**", "**/Migrations/**"],
+  "minTokens": 50,
+  "threshold": 0.5,
+  "reporters": ["console"]
+}

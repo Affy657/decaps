@@ -381,7 +381,7 @@ Décidé le 05/11/2026 : on construit une base de code solide **avant** le serve
 - Le test est écrit avant le code.
 - Tests unitaires, tests de l'API sur un vrai Postgres, tests navigateur sur Chromium et WebKit.
 - Lint, formatage, analyseurs .NET, avertissements traités comme des erreurs, versions verrouillées.
-- Une commande `verify:local`, et la même vérification sur GitHub Actions.
+- Une commande `verify:local`, et la même vérification sur GitHub Actions. Avant un push, seulement les contrôles rapides.
 - Couverture minimale de 85 %, image Docker de l'API construite, tests navigateur aussi sur le build final.
 - Dependabot suit les versions chaque semaine.
 
