@@ -55,7 +55,9 @@ describe('FindFriendPage', () => {
     stubApi({ 'GET /members': () => Response.json([]) })
     const { container } = openFriends('/app/friends/search?username=zoee')
     expect(await screen.findByRole('heading', { name: 'Personne avec ce pseudo' })).toBeVisible()
-    expect(screen.getByRole('status')).toHaveTextContent('Vérifie l’orthographe')
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent(
+      'Vérifie l’orthographe',
+    )
     expect(await axe(container)).toHaveNoViolations()
   })
 

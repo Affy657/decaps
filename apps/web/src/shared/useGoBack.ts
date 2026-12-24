@@ -8,6 +8,10 @@ export function useGoBack(fallback: string): () => void {
   const { key } = useLocation()
   const openedFirst = useRef(key === FIRST_ENTRY)
   return () => {
-    void (openedFirst.current ? navigate(fallback) : navigate(-1))
+    if (openedFirst.current) {
+      void navigate(fallback)
+    } else {
+      void navigate(-1)
+    }
   }
 }

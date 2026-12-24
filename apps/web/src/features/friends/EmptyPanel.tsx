@@ -17,7 +17,7 @@ export function EmptyPanel(props: EmptyPanelProps) {
       <div className={styles.picture}>{picture}</div>
       <FoamPanel>
         <div className={styles.message}>
-          <div role={announced ? 'status' : undefined}>
+          <div aria-live={announced ? 'polite' : undefined}>
             <h2 className={styles.title}>{title}</h2>
             <p className={styles.text}>{text}</p>
           </div>
