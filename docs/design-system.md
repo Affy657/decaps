@@ -105,6 +105,8 @@ An action on the current screen.
 | `primary` | the main action, one per screen |
 | `secondary` | the other choice |
 | `ghost` | a quiet exit, underlined |
+| `danger` | erases for good, always after a question |
+| `ghostDanger` | the quiet way to that question |
 
 `loading` says the button is busy and ignores `onClick`, but keeps the focus. It does not stop a form from being sent. `fullWidth` at the bottom of a screen or a sheet. A long text takes two lines.
 
@@ -158,7 +160,7 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### PageHeader
 
-The title of a page, on its band of foam. `start` holds the back arrow, and the children are the actions on the right.
+The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right.
 
 ### Sheet
 

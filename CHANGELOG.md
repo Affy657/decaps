@@ -6,10 +6,25 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
+- **Your friends**: find them by username, follow and unfollow them, and see who follows you.
+- **The leaderboard**: a pile of caps for you and each friend, in the colors of the beers. It counts different beers, never how many you drink.
+- **A member's page**: their beers by color, their average rating, their formats and their level.
+- **Activity**: the latest beers of your friends, day by day, with their ratings.
 - **Your collection is kept**: a scanned beer joins it, with your rating and your heart, and you find them on any phone.
 - **Every scan has its answer**: a new beer, a new format of a beer you have, a beer already there, or a pack, which does not count.
 - **Which format?** When the format of a code is not known, you pick it among 19.
 - **Experience and levels**: each new beer and each new format earns some, and a level gained has its own screen.
+- Choosing the language of the app in the settings, whatever the one of the phone.
+- Help to put the app on the home screen, on Android and iPhone.
+- Deleting your account from the settings, with everything it holds.
+- The Privacy page and the Legal notice, open to everyone.
+
+### Fixed
+
+- **Signing in without an account**: the app now says that a first account needs the invitation link, instead of announcing a code that never comes.
+- A long title fits next to the back arrow on a small screen.
+- A long email address no longer pushes the page of the code off a small screen.
+- **A new version shows as soon as Décaps' opens**, instead of waiting for the next time.
 
 ## [0.3.0] - 2026-12-24
 

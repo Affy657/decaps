@@ -274,9 +274,9 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `collection` | Cards, list, sorting, filters, rating, deletion | `beers` |
 | `scan` | Camera, code by hand, results | `beers`, `collection` |
 | `identify` | Photo, name, format | `beers`, `collection` |
-| `friends` | Friends, leaderboard, activity feed, a member's profile | `beers`, `profile` |
+| `friends` | Friends, leaderboard, activity feed, a member's profile | `beers`, `account` |
 | `profile` | My profile, favorites, sharing | `beers`, `collection`, `account` |
-| `account` | Arrival, sign-in, settings, account deletion | `beers` |
+| `account` | Arrival, sign-in, settings, language, installation, account deletion | `beers` |
 | `admin` | To check, correct, merge, reports | `beers` |
 
 **Rules**
@@ -322,11 +322,11 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 - **Limits**: number of calls per member, photo weight, 30 additions per member per day.
 - **Secrets**: in Secret Manager in production, in the .NET user secrets on the workstation.
 - **What we keep**: username, description, photo, collection and ratings. No email address in the database, no location, no date of birth.
-- **Deleting your account** erases the collection, the photos, the follows and the sessions. The entries added to the catalog stay, without a name.
-- **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries. To be stated on the Privacy page.
+- **Deleting your account** erases the collection, the photos, the follows, the sessions and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
+- **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries.
 - **Usage measurement**: queries on our own database, without a tracker. So no cookie banner to plan for that.
-- **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text and no parameter of an address, and nothing leaves while the app works. To be stated on the Privacy page.
-- **To be written**: Privacy and Legal notice. Claude can draft them, but it will not be legal advice.
+- **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text and no parameter of an address, and nothing leaves while the app works.
+- **Privacy and Legal notice**: two public pages, linked from the home and the settings. They name every service that receives data, so a new service, or a new kind of data, changes the Privacy page in the same pull request. Claude drafted them and Adrien approved them, but it is not legal advice.
 
 ---
 
@@ -384,7 +384,7 @@ Estimate for 100 active members. Prices were recorded on 2026-12-23.
 | API error | stable code | the language file |
 | Username and description | the member's text | as is |
 
-Two texts leave the server, in the member's language: the email with the code and the preview of a profile link.
+Two texts leave the server: the email with the code, in the language that the app asks for, and the preview of a profile link, in the one that the member had when they joined.
 
 ---
 

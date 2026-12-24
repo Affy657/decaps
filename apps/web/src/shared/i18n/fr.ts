@@ -2,6 +2,7 @@ import type { BadgeColor } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import type { BeerSize, ContainerKind, FormatKind } from '../domain/format'
+import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import { pluralsIn } from './plurals'
 
@@ -154,6 +155,9 @@ export const fr = {
     sendCode: 'Recevoir le code',
     codeTitle: 'Vérifie tes emails',
     codeText: (email: string) => `On a envoyé un code à ${email}. Il dure 10 minutes.`,
+    codeTextIfMember: (email: string) =>
+      `Si un compte existe pour ${email}, un code vient de partir. Il dure 10 minutes.`,
+    noAccount: 'Pas encore de compte ? Ouvre d’abord le lien d’invitation que tu as reçu.',
     code: 'Code à 6 chiffres',
     openSession: 'Me connecter',
     resend: 'Renvoyer un code',
@@ -177,12 +181,218 @@ export const fr = {
   },
   profile: {
     memberSince: (date: Date) => `Membre depuis ${monthFormat.format(date)}`,
+    averageRating: 'Note moyenne',
+    noRating: 'Pas encore de note',
+    uncolored: 'À préciser',
+    formatsHint: 'canettes, bouteilles et fûts',
+    levelHint: 'avec ses bières et ses formats',
+    missing: 'Ce membre n’existe pas',
+    seeFriends: 'Voir mes amis',
+  },
+  friends: {
+    title: 'Amis',
+    leaderboard: 'Classement',
+    leaderboardRule: 'On compte les bières différentes, jamais la quantité.',
+    you: 'Toi',
+    following: (count: number) => countOf(count, 'ami', 'amis'),
+    followers: (count: number) => countOf(count, 'te suit', 'te suivent'),
+    pile: (name: string, count: number) => `${name}, ${beersCount(count)}`,
+    stacking: 'On empile les capsules',
+    aloneTitle: 'Ta pile s’ennuie',
+    aloneText: 'Trouve tes amis par leur pseudo pour comparer vos collections.',
+    find: 'Trouver un ami',
+    findByUsername: 'Trouver un ami par son pseudo',
+    tooShort: 'Tape au moins 2 lettres de son pseudo.',
+    nobodyTitle: 'Personne avec ce pseudo',
+    nobodyText: 'Vérifie l’orthographe, ou tape seulement le début.',
+    follow: 'Suivre',
+    unfollow: 'Ne plus suivre',
+    followMember: (name: string) => `Suivre ${name}`,
+    unfollowMember: (name: string) => `Ne plus suivre ${name}`,
+    followingHint:
+      'Tu vois leurs nouvelles bières dans Actualité, et leur pile dans le classement.',
+    noFollowingTitle: 'Tu ne suis personne',
+    followersHint: 'Pour voir leurs bières, suis-les à ton tour.',
+    noFollowersTitle: 'Personne ne te suit encore',
+    noFollowersText: 'Donne ton pseudo à tes amis pour qu’ils te trouvent.',
+  },
+  activity: {
+    title: 'Actualité',
+    uncapped: (count: number) => `a décapsulé ${beersCount(count)}`,
+    day: dayNamesIn('fr-FR'),
+    more: (count: number) => (count > 1 ? `Voir les ${count} autres` : 'Voir l’autre'),
+    loading: 'Les dernières bières de tes amis arrivent.',
+    emptyTitle: 'Rien de neuf',
+    emptyText: 'Suis tes amis pour voir leurs dernières bières ici.',
   },
   settings: {
     title: 'Réglages',
     account: 'Compte',
     signedInAs: (username: string) => `Tu utilises le compte ${username}`,
     signOut: 'Se déconnecter',
+    deleteAccount: 'Supprimer mon compte',
+    deleteAccountQuestion: 'Supprimer ton compte ?',
+    deleteAccountText: (username: string) =>
+      `Le compte ${username}, sa collection, ses notes et ses favoris seront effacés. C’est définitif.`,
+    keepAccount: 'Garder mon compte',
+  },
+  language: {
+    title: 'Langue',
+    scope: 'Elle vaut aussi pour les emails.',
+    phone: 'Celle du téléphone',
+    today: { fr: 'Français aujourd’hui', en: 'Anglais aujourd’hui' },
+    limits: 'Le nom des bières et les textes des membres ne sont pas traduits.',
+  },
+  about: {
+    title: 'À propos',
+    privacy: 'Confidentialité',
+    legalNotice: 'Mentions légales',
+  },
+  privacy: {
+    summary:
+      'Décaps’ garde ce qu’il faut pour ta collection, et rien pour la publicité. Tu peux tout effacer depuis les réglages.',
+    owner: {
+      title: 'Qui s’occupe de tes données',
+      text: (name: string) =>
+        `${name}, qui a créé Décaps’. Pour toute question, écris à cette adresse :`,
+    },
+    sections: [
+      {
+        title: 'Ce que Décaps’ garde',
+        paragraphs: [
+          'Ces données servent à te fournir l’app. Sans elles, tu ne peux pas avoir de compte. Tu confirmes aussi avoir 18 ans ou plus, sans donner ta date de naissance.',
+        ],
+        entries: [
+          {
+            name: 'Ton profil',
+            text: 'Ton pseudo, ta couleur de pastille, ta langue et ta date d’arrivée, jusqu’à la suppression du compte.',
+          },
+          {
+            name: 'Une empreinte de ton adresse email',
+            text: 'Elle sert à te reconnaître et ne permet pas de relire l’adresse. Elle reste jusqu’à la suppression du compte.',
+          },
+          {
+            name: 'Ta collection',
+            text: 'Tes bières scannées, tes notes et tes cœurs, jusqu’à ce que tu les retires ou que tu supprimes ton compte.',
+          },
+          {
+            name: 'Les amis que tu suis',
+            text: 'Pour le classement et l’actualité, jusqu’à ce que tu arrêtes de les suivre ou que tu supprimes ton compte.',
+          },
+          {
+            name: 'Les bières que tu ajoutes au catalogue',
+            text: 'Leur nom et ta photo, qui sert à préparer la fiche et que les autres membres ne voient pas. Tout reste, sans ton nom, après la suppression du compte.',
+          },
+          {
+            name: 'Tes connexions et les codes envoyés',
+            text: 'Pour la sécurité. Ils sont effacés dans la nuit une fois expirés, un jour plus tard pour les codes.',
+          },
+        ],
+      },
+      {
+        title: 'Ce que voient les autres membres',
+        paragraphs: [
+          'Ton pseudo, ta pastille, ta collection et tes notes. Jamais ton adresse email.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'La caméra',
+        paragraphs: [
+          'Elle lit le code-barres directement sur ton téléphone. L’image du scan n’est pas envoyée.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Qui d’autre reçoit des données',
+        paragraphs: [
+          'Pour Resend, l’envoi vers les États-Unis est encadré par les clauses types de la Commission européenne.',
+        ],
+        entries: [
+          {
+            name: 'Google Cloud et Firebase',
+            text: 'L’app, les photos et les journaux techniques, avec ton adresse IP, gardés 30 jours. En Belgique, et sur le réseau mondial de Google pour afficher les pages.',
+          },
+          { name: 'Neon', text: 'La base de données, en Allemagne.' },
+          {
+            name: 'Resend',
+            text: 'Ton adresse email et le code envoyé, gardés 30 jours aux États-Unis.',
+          },
+          {
+            name: 'Sentry',
+            text: 'Les rapports d’erreurs, sans ton identité ni ton adresse IP, gardés 90 jours au plus, en Allemagne.',
+          },
+          {
+            name: 'Google, si tu te connectes avec',
+            text: 'Le fait que tu te connectes à Décaps’, selon les règles de Google.',
+          },
+          {
+            name: 'Anthropic',
+            text: 'Les photos de bières que tu proposes, pour préparer leur fiche. Elles sont gardées aux États-Unis.',
+          },
+        ],
+      },
+      {
+        title: 'Pas de publicité, pas de suivi',
+        paragraphs: [
+          'Décaps’ n’utilise aucun outil de mesure d’audience ni de publicité. Le seul cookie sert à te garder connecté. Ton téléphone retient aussi quelques choix, comme la langue.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Les sauvegardes',
+        paragraphs: [
+          'Une copie de la base est faite chaque nuit et gardée 30 jours. Après la suppression de ton compte, tes données disparaissent donc des sauvegardes au bout de 30 jours.',
+        ],
+        entries: [],
+      },
+    ],
+    rights: {
+      title: 'Tes droits',
+      paragraphs: [
+        'Tu peux demander à voir tes données, à les corriger, à les récupérer, à limiter leur usage ou à les effacer. Tu effaces ton compte toi-même dans les réglages. Pour le reste, écris à l’adresse plus haut.',
+        'La sécurité et les journaux techniques reposent sur notre intérêt légitime à protéger l’app.',
+        'Si la réponse ne te convient pas, tu peux t’adresser à la CNIL.',
+      ],
+      complaint: 'Écrire à la CNIL',
+    },
+  },
+  legalNotice: {
+    publisher: 'Éditeur',
+    publisherText: (name: string) => `${name}, à titre personnel et non professionnel.`,
+    host: 'Hébergeur',
+    sections: [
+      {
+        title: 'Contenu',
+        paragraphs: [
+          'Les noms et les marques de bières appartiennent à leurs propriétaires. Décaps’ n’a aucun lien avec les brasseries et ne vend rien.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Alcool',
+        paragraphs: [
+          'L’app est réservée aux personnes de 18 ans et plus. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.',
+        ],
+        entries: [],
+      },
+    ],
+  },
+  installation: {
+    open: 'Installer l’appli',
+    title: 'Installer Décaps’',
+    ways: {
+      offer: 'Elle s’ouvre en plein écran depuis ton écran d’accueil.',
+      safari: 'Sur iPhone, ça se passe dans Safari.',
+      menu: 'Ouvre le menu de ton navigateur, puis choisis « Installer » ou « Ajouter à l’écran d’accueil ». Dans Safari sur Mac, c’est « Ajouter au Dock ».',
+    },
+    steps: [
+      'Touche Partager, parfois rangé derrière les trois points',
+      'Choisis « Sur l’écran d’accueil »',
+    ],
+    install: 'Installer',
+    later: 'Plus tard',
+    understood: 'Compris',
   },
   scan: {
     title: 'Autorise la caméra',
@@ -325,10 +535,6 @@ export const fr = {
     scan: 'Scanner',
     friends: 'Amis',
     profile: 'Profil',
-  },
-  comingSoon: {
-    title: 'Cet écran arrive',
-    description: 'Il viendra dans une prochaine version.',
   },
   errorPage: {
     title: 'Un problème est survenu',

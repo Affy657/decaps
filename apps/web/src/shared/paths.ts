@@ -8,6 +8,12 @@ export const PATHS = {
   collection: '/app/collection',
   activity: '/app/activity',
   friends: '/app/friends',
+  findFriend: '/app/friends/search',
+  following: '/app/friends/following',
+  followers: '/app/friends/followers',
+  members: '/app/members',
   profile: '/app/profile',
   settings: '/app/settings',
+  privacy: '/privacy',
+  legalNotice: '/legal',
 } as const
