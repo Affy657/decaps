@@ -2,6 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { toGtin, type Gtin } from '@/shared/domain/gtin'
 import { createDetector, pickEngine, type Detector, type Engine } from './detector'
 
+declare global {
+  interface MediaTrackConstraintSet {
+    focusMode?: 'continuous'
+  }
+}
+
 export type ScannerStatus = 'idle' | 'starting' | 'scanning' | 'read' | 'error'
 export type ScannerError =
   'camera-denied' | 'camera-missing' | 'insecure-context' | 'camera-failed' | 'reader-failed'
@@ -10,6 +16,8 @@ const SCAN_INTERVAL_MS = 100
 const READ_VIBRATION_MS = 60
 const MAX_UNREADABLE_FRAMES = 10
 const UNREADABLE_FRAME = Symbol('unreadable frame')
+
+type Frame = Gtin | null | typeof UNREADABLE_FRAME
 
 function toScannerError(cause: unknown): ScannerError {
   if (navigator.mediaDevices === undefined) return 'insecure-context'
@@ -28,16 +36,11 @@ async function openCamera(engine: Engine): Promise<MediaStream> {
     },
   })
   const [track] = stream.getVideoTracks()
-  await track
-    ?.applyConstraints({ advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet] })
-    .catch(() => undefined)
+  await track?.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => undefined)
   return stream
 }
 
-async function readFrame(
-  video: HTMLVideoElement,
-  detector: Detector,
-): Promise<Gtin | null | typeof UNREADABLE_FRAME> {
+async function readFrame(video: HTMLVideoElement, detector: Detector): Promise<Frame> {
   try {
     const codes = await detector.detect(video)
     for (const code of codes) {
@@ -77,6 +80,25 @@ export function useBarcodeScanner() {
     [releaseCamera],
   )
 
+  const settle = useCallback(
+    (frame: Frame): boolean => {
+      if (frame === UNREADABLE_FRAME) {
+        unreadableFramesRef.current += 1
+        const isBroken = unreadableFramesRef.current >= MAX_UNREADABLE_FRAMES
+        if (isBroken) fail('reader-failed')
+        return isBroken
+      }
+      unreadableFramesRef.current = 0
+      if (frame === null) return false
+      scanningRef.current = false
+      navigator.vibrate?.(READ_VIBRATION_MS)
+      setGtin(frame)
+      setStatus('read')
+      return true
+    },
+    [fail],
+  )
+
   const scanFrame = useCallback(
     async function tick(): Promise<void> {
       const video = videoRef.current
@@ -84,27 +106,11 @@ export function useBarcodeScanner() {
       if (!scanningRef.current || video === null || detector === null) return
       if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
         const frame = await readFrame(video, detector)
-        if (!scanningRef.current) return
-        if (frame === UNREADABLE_FRAME) {
-          unreadableFramesRef.current += 1
-          if (unreadableFramesRef.current >= MAX_UNREADABLE_FRAMES) {
-            fail('reader-failed')
-            return
-          }
-        } else {
-          unreadableFramesRef.current = 0
-        }
-        if (frame !== UNREADABLE_FRAME && frame !== null) {
-          scanningRef.current = false
-          navigator.vibrate?.(READ_VIBRATION_MS)
-          setGtin(frame)
-          setStatus('read')
-          return
-        }
+        if (!scanningRef.current || settle(frame)) return
       }
       timerRef.current = window.setTimeout(() => void tick(), SCAN_INTERVAL_MS)
     },
-    [fail],
+    [settle],
   )
 
   const scan = useCallback(() => {

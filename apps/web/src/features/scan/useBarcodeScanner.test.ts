@@ -15,11 +15,13 @@ const stream = {
 } as unknown as MediaStream
 const getUserMedia = vi.fn<() => Promise<MediaStream>>()
 
-const video = {
-  readyState: HTMLMediaElement.HAVE_ENOUGH_DATA,
-  play: () => Promise.resolve(),
-  srcObject: null,
-} as unknown as HTMLVideoElement
+function fakeVideo(play = () => Promise.resolve()) {
+  return {
+    readyState: HTMLMediaElement.HAVE_ENOUGH_DATA,
+    play,
+    srcObject: null,
+  } as unknown as HTMLVideoElement
+}
 
 function detectInOrder(...frames: DetectedCode[][]) {
   const detect = vi.fn(() => Promise.resolve(frames.shift() ?? []))
@@ -27,10 +29,17 @@ function detectInOrder(...frames: DetectedCode[][]) {
   return detect
 }
 
-function renderScanner(element = video) {
+function renderScanner(element = fakeVideo()) {
   const rendered = renderHook(() => useBarcodeScanner())
   rendered.result.current.videoRef.current = element
   return rendered
+}
+
+async function readOneCode() {
+  const { result } = renderScanner()
+  await act(() => result.current.start())
+  await waitFor(() => expect(result.current.status).toBe('read'))
+  return result
 }
 
 describe('useBarcodeScanner', () => {
@@ -54,17 +63,13 @@ describe('useBarcodeScanner', () => {
 
   it('reads a code and normalizes it to a GTIN', async () => {
     detectInOrder([VALID_CODE])
-    const { result } = renderScanner()
-    await act(() => result.current.start())
-    await waitFor(() => expect(result.current.status).toBe('read'))
+    const result = await readOneCode()
     expect(result.current.gtin).toBe('05410228142218')
   })
 
   it('keeps scanning past an invalid code', async () => {
     const detect = detectInOrder([WRONG_CODE], [VALID_CODE])
-    const { result } = renderScanner()
-    await act(() => result.current.start())
-    await waitFor(() => expect(result.current.status).toBe('read'))
+    await readOneCode()
     expect(detect).toHaveBeenCalledTimes(2)
   })
 
@@ -74,16 +79,13 @@ describe('useBarcodeScanner', () => {
       .mockRejectedValueOnce(new Error('Not ready'))
       .mockResolvedValue([VALID_CODE])
     vi.mocked(createDetector).mockResolvedValue({ detect })
-    const { result } = renderScanner()
-    await act(() => result.current.start())
-    await waitFor(() => expect(result.current.status).toBe('read'))
+    const result = await readOneCode()
+    expect(result.current.gtin).toBe('05410228142218')
   })
 
   it('forgets the last code when scanning again', async () => {
     detectInOrder([VALID_CODE])
-    const { result } = renderScanner()
-    await act(() => result.current.start())
-    await waitFor(() => expect(result.current.status).toBe('read'))
+    const result = await readOneCode()
     act(() => result.current.scan())
     expect(result.current.gtin).toBeNull()
     expect(result.current.status).toBe('scanning')
@@ -123,8 +125,7 @@ describe('useBarcodeScanner', () => {
 
   it('stops the camera when the video cannot play', async () => {
     detectInOrder()
-    const stuckVideo = { ...video, play: () => Promise.reject(new Error('Blocked')) }
-    const { result } = renderScanner(stuckVideo as unknown as HTMLVideoElement)
+    const { result } = renderScanner(fakeVideo(() => Promise.reject(new Error('Blocked'))))
     await act(() => result.current.start())
     expect(result.current.error).toBe('camera-failed')
     expect(stopTrack).toHaveBeenCalledOnce()

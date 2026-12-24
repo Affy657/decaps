@@ -1,12 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { collectConsoleErrors } from './console'
 
 const REQUIRED_ICON_SIZES = ['192x192', '512x512']
 
 test('the build serves the scan page without any console error', async ({ page }) => {
-  const errors: string[] = []
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text())
-  })
+  const errors = collectConsoleErrors(page)
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'Scanner une bière' })).toBeVisible()
   expect(errors).toEqual([])

@@ -5,24 +5,25 @@ export type StarFill = 'full' | 'half' | 'empty'
 
 const RATING_STEP = 0.5
 
-export const STAR_COUNT = 5
+export const MIN_RATING = RATING_STEP
+export const MAX_RATING = 5
+
+function isRating(value: number): value is Rating {
+  return value >= MIN_RATING && value <= MAX_RATING && Number.isInteger(value / RATING_STEP)
+}
 
 export const RATING_VALUES: readonly Rating[] = Array.from(
-  { length: STAR_COUNT / RATING_STEP },
-  (_, index) => ((index + 1) * RATING_STEP) as Rating,
-)
-
-export const MIN_RATING = RATING_STEP
-export const MAX_RATING = STAR_COUNT
+  { length: MAX_RATING / RATING_STEP },
+  (_, index) => (index + 1) * RATING_STEP,
+).filter(isRating)
 
 export function toRating(value: number): Rating | null {
-  return RATING_VALUES.find((rating) => rating === value) ?? null
+  return isRating(value) ? value : null
 }
 
 export function ratingAt(ratio: number): Rating {
-  const steps = Math.ceil(ratio * RATING_VALUES.length)
-  const index = Math.min(Math.max(steps, 1), RATING_VALUES.length) - 1
-  return RATING_VALUES[index] as Rating
+  const touched = ratio * MAX_RATING
+  return RATING_VALUES.reduce((reached, rating) => (reached >= touched ? reached : rating))
 }
 
 export function starFill(rating: Rating | null, position: number): StarFill {

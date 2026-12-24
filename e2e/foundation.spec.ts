@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { collectConsoleErrors } from './console'
 
 test('the scan page greets the player', async ({ page }) => {
   await page.goto('/')
@@ -14,10 +15,7 @@ test('an unknown route offers a way back', async ({ page }) => {
 })
 
 test('the design page renders both themes without any console error', async ({ page }) => {
-  const errors: string[] = []
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text())
-  })
+  const errors = collectConsoleErrors(page)
   await page.goto('/design')
   await expect(page.getByRole('heading', { name: 'Clair' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Sombre' })).toBeVisible()
