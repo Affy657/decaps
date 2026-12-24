@@ -6,6 +6,8 @@
 - **Images** : une planche par page dans [maquettes/mousse-et-capsules](maquettes/mousse-et-capsules).
 - **Tracés exacts** (bord cranté, mousse, icônes) : `maquettes/mousse-et-capsules/sources`, surtout `lib4.py`, `foam.py` et `s0.py`.
 
+- **Navigable mockup**: [clickable prototype](https://claude.ai/artifact/QBsk8vRQ9qbtBGmqYxTxKx), every screen linked and animated, in light and dark. It adds seven screens to the canvas, listed under [Screens added after the canvas](#screens-added-after-the-canvas).
+
 ## L'idée
 
 L'écran est un verre de bière. La mousse porte le titre, la bière porte la collection, la capsule signe l'appli.
@@ -27,9 +29,34 @@ L'écran est un verre de bière. La mousse porte le titre, la bière porte la co
 | Blanches | `#FFF1CC` |
 | Rouges | `#C9281E` |
 | Brunes | `#5A2A14` |
-| Noires | à fixer, la maquette les montre dans les formulaires |
+| Noires | `#1A0A04` |
+| Approved, kept, one of the profile colours | `#1F7A55` |
 
 Jamais de rose ni de bleu en fond.
+
+### Dark theme
+
+The beer becomes a stout and the foam turns beige. Bottles, white cards, stickers and beer type colours stay the same.
+
+| Role | Light | Dark |
+|---|---|---|
+| Screen background | the beer gradients above | gradient from `#45200F` to `#1C0A04` |
+| Foam | `#FFF7E3` | `#EBCF9C` |
+| Foam shading | `#F6DDA6`, `#FFE3A1` | `#D3AE72`, `#D6B277` |
+| Line under the foam | `#E98F00` | `#160703` |
+| Text laid on the beer | `#2E1207` | `#FFE9C2` |
+| Text on foam, on a card or on yellow | `#2E1207` | `#2E1207` |
+| Destructive link laid on the beer | `#7E130C` | `#FFA595` |
+| Main button laid on the beer | `#2E1207`, text `#FFC414` | `#FFC414`, text `#2E1207` |
+| Main button on foam | `#2E1207`, text `#FFC414` | unchanged |
+| Bottom bar | `#FFFFFF`, text `#2E1207` | `#3A1A0C`, text `#FFE9C2` |
+| Scan capsule in the bottom bar | `#2E1207`, icon `#FFC414` | `#FFC414`, icon `#2E1207` |
+| Rays behind a big moment | `#FFD84F` | `#5A2C16` |
+| Progress track | `#D98A00` | `#6B3A20` |
+| Loading shapes | `#FFE27D`, `#FFD75E` | `#6B3A20`, `#7A4526` |
+| Shadows | `rgb(120 52 0)` | `rgb(8 2 0)` |
+
+The camera picture itself is never tinted.
 
 ## Lettres
 
@@ -95,6 +122,20 @@ Utile pour ne pas y revenir.
 - Une collection **penchée ou en désordre** : elle reste droite et bien rangée.
 - Des **capsules à la place des photos** : on n'y reconnaît plus les bières.
 - Une **mousse molle** derrière la bière : elle fait « sauce ».
+
+## Screens added after the canvas
+
+Drawn on 24/12/2026 in the navigable mockup, with the same building blocks. Waiting for approval.
+
+| Screen | What it does |
+|---|---|
+| Settings, language | A row shows the current language. A sheet offers the phone's language (default), French and English |
+| Settings, in English | Shows how the screen holds in the second language |
+| A member's additions (admin) | Opened from the name on "Corriger la fiche". Lists their entries: to review, approved or rejected |
+| Block additions (admin) | A confirmation sheet, then a banner and an unblock button. Blocking only prevents creating new entries |
+| Additions blocked (member) | What a blocked member sees on an unknown code. Known beers still scan |
+
+"Du jamais vu" now reads « Elle n'était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche. », because an entry is reviewed before everyone sees it.
 
 ## Ce qui manque à la maquette
 
