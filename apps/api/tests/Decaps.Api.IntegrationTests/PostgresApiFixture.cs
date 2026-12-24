@@ -92,6 +92,12 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
     public IServiceScope CreateScope() => Factory.Services.CreateScope();
 
+    public async Task<TResult> InDatabaseAsync<TResult>(Func<DecapsDbContext, Task<TResult>> act)
+    {
+        using var scope = CreateScope();
+        return await act(scope.ServiceProvider.GetRequiredService<DecapsDbContext>());
+    }
+
     public Task CloseConnectionsAsync() =>
         _database.ExecScriptAsync(
             "select pg_terminate_backend(pid) from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()",

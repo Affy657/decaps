@@ -15,7 +15,7 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
 
     public async ValueTask InitializeAsync() =>
-        await InDatabaseAsync(context => context.Members.ExecuteDeleteAsync(TestContext.Current.CancellationToken));
+        await database.InDatabaseAsync(context => context.Members.ExecuteDeleteAsync(TestContext.Current.CancellationToken));
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
@@ -26,7 +26,7 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
 
         await AddAsync(adrien);
 
-        var stored = await InDatabaseAsync(context => context.Members.SingleAsync(TestContext.Current.CancellationToken));
+        var stored = await database.InDatabaseAsync(context => context.Members.SingleAsync(TestContext.Current.CancellationToken));
         stored.Should().BeEquivalentTo(adrien);
     }
 
@@ -53,7 +53,7 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
 
         await AddAsync(collected);
 
-        var stored = await InDatabaseAsync(
+        var stored = await database.InDatabaseAsync(
             context => context.CollectedBeers.SingleAsync(TestContext.Current.CancellationToken));
         stored.Should().BeEquivalentTo(collected);
     }
@@ -76,15 +76,43 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
     }
 
     [Fact]
+    public async Task Refuses_a_change_to_a_beer_that_another_request_changed()
+    {
+        var changed = await ChangeAfterAsync(RaiseVersionAsync, collected => collected.Like(true));
+
+        changed.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Does_not_erase_a_beer_that_another_request_changed()
+    {
+        var erased = await ChangeAfterAsync(RaiseVersionAsync, collected => collected.Forget(Now));
+
+        erased.Should().BeFalse();
+        (await database.InDatabaseAsync(context => context.CollectedBeers.CountAsync(TestContext.Current.CancellationToken)))
+            .Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Refuses_a_change_to_a_beer_that_was_just_erased()
+    {
+        var changed = await ChangeAfterAsync(
+            collected => collected.ExecuteDeleteAsync(TestContext.Current.CancellationToken),
+            collected => collected.Like(true));
+
+        changed.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Erases_the_collection_with_its_member()
     {
         var member = Join("Adrien");
         await AddAsync(member);
         await AddAsync(CollectedBeer.Uncap(member.Id, PostgresApiFixture.Blonde, ScanOf(BeerFormat.Can50)));
 
-        await InDatabaseAsync(context => context.Members.ExecuteDeleteAsync(TestContext.Current.CancellationToken));
+        await database.InDatabaseAsync(context => context.Members.ExecuteDeleteAsync(TestContext.Current.CancellationToken));
 
-        (await InDatabaseAsync(context => context.CollectedBeers.CountAsync(TestContext.Current.CancellationToken)))
+        (await database.InDatabaseAsync(context => context.CollectedBeers.CountAsync(TestContext.Current.CancellationToken)))
             .Should().Be(0);
     }
 
@@ -95,7 +123,7 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
         await AddAsync(member);
         await AddAsync(CollectedBeer.Uncap(member.Id, PostgresApiFixture.Blonde, ScanOf(BeerFormat.Can50)));
 
-        var delete = () => InDatabaseAsync(
+        var delete = () => database.InDatabaseAsync(
             context => context.BeerCodes.ExecuteDeleteAsync(TestContext.Current.CancellationToken));
 
         await delete.Should().ThrowAsync<PostgresException>();
@@ -117,11 +145,27 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
         await AddAsync(member);
         await AddAsync(CollectedBeer.Uncap(member.Id, beer.Id, ScanOf(BeerFormat.Can50)));
 
-        var delete = () => InDatabaseAsync(context => context.Beers
+        var delete = () => database.InDatabaseAsync(context => context.Beers
             .Where(candidate => candidate.Id == beer.Id)
             .ExecuteDeleteAsync(TestContext.Current.CancellationToken));
 
         (await delete.Should().ThrowAsync<PostgresException>()).Which.TableName.Should().Be("collection_beers");
+    }
+
+    [Fact]
+    public async Task Does_not_bring_back_a_removed_beer_when_the_schema_goes_back()
+    {
+        var member = Join("Adrien");
+        var collected = CollectedBeer.Uncap(member.Id, PostgresApiFixture.Blonde, ScanOf(BeerFormat.Can50));
+        collected.Remove(Now);
+        await AddAsync(member);
+        await AddAsync(collected);
+
+        await database.MigrateAsync("SignIn");
+        await database.MigrateAsync();
+
+        (await database.InDatabaseAsync(context => context.CollectedBeers.CountAsync(TestContext.Current.CancellationToken)))
+            .Should().Be(0);
     }
 
     private static Member Join(string name)
@@ -136,15 +180,36 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
         return new BeerScan(new ScanId(Guid.CreateVersion7()), code, format, Now);
     }
 
-    private Task<int> AddAsync(object entity) => InDatabaseAsync(context =>
+    private static Task RaiseVersionAsync(IQueryable<CollectedBeer> collected) => collected.ExecuteUpdateAsync(
+        change => change.SetProperty(beer => EF.Property<int>(beer, "Version"), beer => EF.Property<int>(beer, "Version") + 1),
+        TestContext.Current.CancellationToken);
+
+    private async Task<bool> ChangeAfterAsync(
+        Func<IQueryable<CollectedBeer>, Task> interfere,
+        Action<CollectedBeer> change)
+    {
+        var member = Join("Adrien");
+        await AddAsync(member);
+        var stored = CollectedBeer.Uncap(member.Id, PostgresApiFixture.Blonde, ScanOf(BeerFormat.Can50));
+        stored.Remove(Now);
+        await AddAsync(stored);
+        using var scope = database.CreateScope();
+        var store = scope.ServiceProvider.GetRequiredService<ICollectionStore>();
+        var collected = await store.FindAsync(member.Id, PostgresApiFixture.Blonde, TestContext.Current.CancellationToken)
+            ?? throw new InvalidOperationException("The beer is missing.");
+        await database.InDatabaseAsync(async context =>
+        {
+            await interfere(context.CollectedBeers);
+            return true;
+        });
+
+        change(collected);
+        return await store.TrySaveAsync(collected, TestContext.Current.CancellationToken);
+    }
+
+    private Task<int> AddAsync(object entity) => database.InDatabaseAsync(context =>
     {
         context.Add(entity);
         return context.SaveChangesAsync(TestContext.Current.CancellationToken);
     });
-
-    private async Task<TResult> InDatabaseAsync<TResult>(Func<DecapsDbContext, Task<TResult>> act)
-    {
-        using var scope = database.CreateScope();
-        return await act(scope.ServiceProvider.GetRequiredService<DecapsDbContext>());
-    }
 }

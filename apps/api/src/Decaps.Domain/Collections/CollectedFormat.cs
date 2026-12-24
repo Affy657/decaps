@@ -10,12 +10,30 @@ public sealed class CollectedFormat
 
     public BeerFormat Format { get; private init; }
 
-    public Gtin Code { get; private init; }
+    public Gtin Code { get; private set; }
 
-    public ScanId ScanId { get; private init; }
+    public ScanId ScanId { get; private set; }
 
-    public DateTimeOffset AddedAt { get; private init; }
+    public DateTimeOffset AddedAt { get; private set; }
 
-    internal static CollectedFormat From(BeerScan scan) =>
-        new() { Format = scan.Format, Code = scan.Code, ScanId = scan.Id, AddedAt = scan.At };
+    public DateTimeOffset? RemovedAt { get; private set; }
+
+    internal static CollectedFormat From(BeerScan scan)
+    {
+        var collected = new CollectedFormat { Format = scan.Format };
+        collected.Renew(scan);
+        return collected;
+    }
+
+    internal void Renew(BeerScan scan)
+    {
+        Code = scan.Code;
+        ScanId = scan.Id;
+        AddedAt = scan.At;
+        RemovedAt = null;
+    }
+
+    internal void Remove(DateTimeOffset at) => RemovedAt ??= at;
+
+    internal void Restore() => RemovedAt = null;
 }
