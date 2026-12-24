@@ -24,6 +24,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - The Privacy page and the Legal notice, open to everyone.
 - **A beer the catalog does not know joins it**: take a photo, write its name, with suggestions as you type, and pick its format. It is in your collection right away, with your photo.
 - **No camera, no problem**: type the digits of the code, or read the code on a photo.
+- **A light to scan in the dark**, on the phones that allow it, and a hint when a barcode takes too long to read.
+- **Not the right one?** When a code gives the wrong beer, say which one you have in your hand. If the catalog knows it, your collection is right at once.
+- **Suggest a change**: when the name, the color, the style or the strength of a beer is wrong, say what it should be. We check before anything changes.
+- **Real photos**: a beer whose photo is in the catalog shows it everywhere, in your collection, on its page, after a scan and in the activity.
 
 ### Fixed
 

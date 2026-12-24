@@ -2,6 +2,7 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
+  color-scheme: dark;
 }
 
 .window {
@@ -28,9 +29,18 @@
   bottom: calc(var(--space-5) + var(--safe-bottom));
   left: 0;
   z-index: var(--layer-content);
+  display: grid;
+  gap: var(--space-3);
   max-width: var(--page-max-width);
   margin-inline: auto;
   padding: 0 var(--page-gutter);
+}
+
+.light {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--space-3));
+  right: var(--space-3);
+  z-index: var(--layer-content);
 }
 
 .hint {

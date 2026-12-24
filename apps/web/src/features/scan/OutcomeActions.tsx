@@ -8,10 +8,16 @@ import styles from './OutcomeActions.module.css'
 type OutcomeActionsProps = {
   readonly beerId?: string
   readonly onSeeLevel?: (() => void) | undefined
+  readonly onDispute?: (() => void) | undefined
   readonly onScanAgain: () => void
 }
 
-export function OutcomeActions({ beerId, onSeeLevel, onScanAgain }: OutcomeActionsProps) {
+export function OutcomeActions({
+  beerId,
+  onSeeLevel,
+  onDispute,
+  onScanAgain,
+}: OutcomeActionsProps) {
   const texts = useTexts()
   return (
     <div className={styles.actions}>
@@ -26,6 +32,11 @@ export function OutcomeActions({ beerId, onSeeLevel, onScanAgain }: OutcomeActio
         <Button variant="ghost" onClick={onScanAgain}>
           {texts.newBeer.scanAnother}
         </Button>
+        {onDispute !== undefined && (
+          <Button variant="ghost" onClick={onDispute}>
+            {texts.wrongBeer.title}
+          </Button>
+        )}
         {beerId !== undefined && (
           <ButtonLink variant="ghost" to={beerPath(beerId)}>
             {texts.newBeer.seeBeer}

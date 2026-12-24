@@ -1,0 +1,141 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
+import { withApp } from '@/shared/test/withApp'
+import { SuggestChangePage } from './SuggestChangePage'
+import { collectionOf, ownedBeer } from './testBeers'
+
+const CHANGES = 'POST /beers/postiche/change-requests'
+const COLLECTION = 'GET /me/collection'
+const noContent = () => new Response(null, { status: 204 })
+
+function answerWith(answer: () => Response | Promise<Response>) {
+  return stubApi({
+    [COLLECTION]: () => Response.json(collectionOf(ownedBeer({ style: null }))),
+    [CHANGES]: answer,
+  })
+}
+
+async function open() {
+  const router = createMemoryRouter(
+    [
+      { path: '/app/collection/:beerId', element: 'The beer page' },
+      { path: '/app/collection/:beerId/change', Component: SuggestChangePage },
+    ],
+    { initialEntries: ['/app/collection/postiche/change'] },
+  )
+  const page = render(withApp(<RouterProvider router={router} />))
+  await screen.findByRole('heading', { name: 'Proposer un changement' })
+  return page
+}
+
+const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+const sentChanges = (requests: ReturnType<typeof stubApi>) =>
+  requests.filter(({ route }) => route === CHANGES).map(({ body }) => body)
+
+describe('SuggestChangePage', () => {
+  beforeEach(() => {
+    answerWith(noContent)
+  })
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('asks what is wrong about this beer', async () => {
+    const { container } = await open()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+    expect(screen.getByText('Postiche')).toBeInTheDocument()
+    await press('Envoyer')
+    expect(screen.getByRole('alert')).toHaveTextContent('Choisis ce qui est faux')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('sends the right color, then goes back to the beer', async () => {
+    const requests = answerWith(noContent)
+    const { container } = await open()
+    await press('Couleur')
+    expect(screen.getByText('Sur sa fiche : Blonde')).toBeInTheDocument()
+    await press('Ambrée')
+    expect(screen.getByRole('button', { name: 'Ambrée' })).toHaveAttribute('aria-pressed', 'true')
+    expect(await axe(container)).toHaveNoViolations()
+    await press('Envoyer')
+    expect(await screen.findByRole('heading', { name: 'Merci' })).toHaveFocus()
+    expect(sentChanges(requests)).toEqual([{ field: 'color', value: 'amber' }])
+    await press('Retour à la fiche')
+    expect(await screen.findByText('The beer page')).toBeInTheDocument()
+  })
+
+  it('sends the right strength with a comma', async () => {
+    const requests = answerWith(noContent)
+    await open()
+    await press('Degré')
+    expect(screen.getByText('Sur sa fiche : 5 %')).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Le bon degré'), '5,5')
+    await press('Envoyer')
+    await screen.findByRole('heading', { name: 'Merci' })
+    expect(sentChanges(requests)).toEqual([{ field: 'alcoholByVolume', value: '5.5' }])
+  })
+
+  it('starts from the name of the beer', async () => {
+    const requests = answerWith(noContent)
+    await open()
+    await press('Nom')
+    expect(screen.getByLabelText('Le bon nom')).toHaveValue('Postiche')
+    await press('Envoyer')
+    expect(screen.getByRole('alert')).toHaveTextContent('C’est déjà ce que dit sa fiche')
+    await userEvent.type(screen.getByLabelText('Le bon nom'), ' Soleil')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    await press('Envoyer')
+    await screen.findByRole('heading', { name: 'Merci' })
+    expect(sentChanges(requests)).toEqual([{ field: 'name', value: 'Postiche Soleil' }])
+  })
+
+  it('asks for a style that the beer page lacks', async () => {
+    await open()
+    await press('Style')
+    expect(screen.getByText('Sa fiche ne le dit pas encore.')).toBeInTheDocument()
+    await press('Envoyer')
+    expect(screen.getByRole('alert')).toHaveTextContent('Choisis son style')
+  })
+
+  it('refuses a strength that is not a number', async () => {
+    const requests = answerWith(noContent)
+    await open()
+    await press('Degré')
+    await userEvent.type(screen.getByLabelText('Le bon degré'), 'fort')
+    await press('Envoyer')
+    expect(screen.getByLabelText('Le bon degré')).toBeInvalid()
+    expect(sentChanges(requests)).toEqual([])
+  })
+
+  it('keeps the change when the server refuses', async () => {
+    answerWith(refusal(500, 'unexpected'))
+    await open()
+    await press('Couleur')
+    await press('Ambrée')
+    await press('Envoyer')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(screen.getByRole('button', { name: 'Ambrée' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('keeps the change as it was sent until the answer arrives', async () => {
+    const { promise } = heldAnswer()
+    const requests = answerWith(() => promise)
+    await open()
+    await press('Couleur')
+    await press('Ambrée')
+    await press('Envoyer')
+    await press('Rouge')
+    await press('Envoyer')
+    expect(screen.getByRole('button', { name: 'Ambrée' })).toHaveAttribute('aria-pressed', 'true')
+    expect(sentChanges(requests)).toHaveLength(1)
+  })
+
+  it('goes back to the beer without sending anything', async () => {
+    await open()
+    await press('Retour à la fiche')
+    expect(await screen.findByText('The beer page')).toBeInTheDocument()
+  })
+})

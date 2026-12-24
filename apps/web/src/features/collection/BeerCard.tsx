@@ -9,10 +9,10 @@ import { Heart } from './Heart'
 
 export function BeerCard({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
-  const { id, name, photo, color, formats, liked, rating } = beer
+  const { id, formats, liked, rating } = beer
   return (
     <Link className={styles.card} to={beerPath(id)} aria-label={beerLabel(beer, texts)}>
-      <BeerTile name={name} photo={photo} color={color} format={formats[0].format} rating={rating}>
+      <BeerTile beer={beer} format={formats[0].format} rating={rating}>
         {formats.length > 1 && (
           <span className={styles.formats}>{texts.collection.formats(formats.length)}</span>
         )}

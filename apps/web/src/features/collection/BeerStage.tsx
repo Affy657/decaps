@@ -2,6 +2,7 @@ import { clsx } from 'clsx'
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { BrandCap } from '@/features/beers/BrandCap'
+import type { BeerFrameProps } from '@/features/beers/BeerFrame'
 import { BeerPicture } from '@/features/beers/BeerPicture'
 import { FormatTag } from '@/features/beers/FormatTag'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
@@ -16,13 +17,12 @@ import styles from './BeerStage.module.css'
 import { stagedFormats } from './stagedFormats'
 
 type BeerStageProps = {
-  readonly name: string
-  readonly photo: string | null
+  readonly beer: BeerFrameProps['beer']
   readonly formats: readonly { readonly format: BeerFormat }[]
   readonly children?: ReactNode
 }
 
-export function BeerStage({ name, photo, formats, children }: BeerStageProps) {
+export function BeerStage({ beer, formats, children }: BeerStageProps) {
   const texts = useTexts()
   const goBack = useGoBack(PATHS.collection)
   const staged = stagedFormats(formats)
@@ -42,7 +42,7 @@ export function BeerStage({ name, photo, formats, children }: BeerStageProps) {
       <ul className={clsx(styles.beers, staged.length <= 1 && styles.alone)}>
         {staged.map(({ format, scale }) => (
           <li key={format} className={styles.beer} style={{ '--scale': String(scale) }}>
-            <BeerPicture name={name} photo={photo} format={format} />
+            <BeerPicture beer={beer} format={format} />
             <div className={styles.tag}>
               <FormatTag format={format} />
             </div>
@@ -50,8 +50,8 @@ export function BeerStage({ name, photo, formats, children }: BeerStageProps) {
         ))}
         {staged.length === 0 && (
           <li className={styles.beer}>
-            <CrimpedFrame shape="portrait" photo={photo ?? undefined}>
-              {photo === null && <BrandCap />}
+            <CrimpedFrame shape="portrait" photo={beer.catalogPhoto?.large} cutOut>
+              {beer.catalogPhoto === null && <BrandCap />}
             </CrimpedFrame>
           </li>
         )}

@@ -12,15 +12,11 @@ import { BeerStage } from './BeerStage'
 
 export function UnownedBeer({ beer }: { readonly beer: CatalogBeer }) {
   const texts = useTexts()
-  const { name, catalogPhoto, friends } = beer
+  const { name, friends } = beer
   const formats = new Set(friends.flatMap((friend) => friend.formats))
   return (
     <main className={styles.page}>
-      <BeerStage
-        name={name}
-        photo={catalogPhoto?.large ?? null}
-        formats={[...formats].map((format) => ({ format }))}
-      />
+      <BeerStage beer={beer} formats={[...formats].map((format) => ({ format }))} />
       <div className={styles.panel} data-surface="light">
         <div className={styles.details}>
           <h1 ref={focusOnMount} tabIndex={-1} className={styles.name}>

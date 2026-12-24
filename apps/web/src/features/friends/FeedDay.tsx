@@ -22,9 +22,7 @@ function FeedBeer({ beer }: { readonly beer: FriendBeer }) {
     <li>
       <Link className={styles.beer} to={beerPath(beerId)} aria-label={label}>
         <BeerTile
-          name={beerName}
-          photo={catalogPhoto?.small ?? null}
-          color={beerColor}
+          beer={{ name: beerName, color: beerColor, catalogPhoto }}
           format={format}
           rating={rating}
         />

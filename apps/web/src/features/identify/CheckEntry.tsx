@@ -1,24 +1,19 @@
 import { clsx } from 'clsx'
-import { ChevronLeft } from 'lucide-react'
-import { useRef, useState, type Ref, type SubmitEvent } from 'react'
-import type { BeerSuggestion } from '@/shared/api/client'
+import { useRef, useState, type Ref } from 'react'
+import { BeerForm } from '@/features/beers/BeerForm'
 import { ApiError } from '@/shared/api/errors'
 import { problemText } from '@/shared/api/problem'
-import { Button } from '@/shared/components/Button/Button'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { Field } from '@/shared/components/Field/Field'
-import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
 import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
-import { IconButton } from '@/shared/components/IconButton/IconButton'
-import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
+import { isBeerName } from '@/shared/domain/beer'
 import { FORMAT_KINDS, volumeOf, type BeerFormat } from '@/shared/domain/format'
 import { printedCode, type Gtin } from '@/shared/domain/gtin'
-import { focusOnMount } from '@/shared/focusOnMount'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { BeerNameField } from './BeerNameField'
 import styles from './CheckEntry.module.css'
 import type { Draft } from './draft'
-import { Suggestions } from './Suggestions'
 
 type CheckEntryProps = {
   readonly gtin: Gtin
@@ -98,85 +93,48 @@ export function CheckEntry({
   const formatRef = useRef<HTMLButtonElement>(null)
   const [isChecked, setIsChecked] = useState(false)
   const problem = problemOfEntry(error, texts)
-  const isNameMissing = isChecked && draft.name.trim() === ''
+  const isNameMissing = isChecked && !isBeerName(draft.name)
 
-  const send = (event: SubmitEvent) => {
-    event.preventDefault()
+  const send = () => {
     setIsChecked(true)
     if (!sending) onSend()
   }
-  const choose = ({ id, name }: BeerSuggestion) => {
-    onChange({ ...draft, name, knownBeer: id })
-    formatRef.current?.focus()
-  }
 
   return (
-    <div className={styles.page}>
-      <PageHeader
-        title={identify.checkTitle}
-        titleRef={focusOnMount}
-        start={
-          <IconButton
-            icon={ChevronLeft}
-            ariaLabel={identify.retakePhoto}
-            variant="highlighted"
-            onClick={onRetakePhoto}
-          />
-        }
-      />
-      <div className={styles.photo}>
+    <BeerForm
+      title={identify.checkTitle}
+      backLabel={identify.retakePhoto}
+      sendLabel={identify.add}
+      picture={
         <div role="img" aria-label={identify.photo}>
           <CrimpedFrame photo={photoAddress} />
         </div>
-        <div>
+      }
+      intro={
+        <>
           <p>{identify.checkText}</p>
           <p className={styles.code}>{identify.code(printedCode(gtin))}</p>
-        </div>
-      </div>
-      <div className={styles.foam} data-surface="light">
-        <FoamEdge />
-        <form className={styles.form} noValidate onSubmit={send}>
-          <div>
-            <Field
-              label={identify.name}
-              hint={draft.knownBeer === null ? identify.nameHint : identify.knownBeer}
-              error={isNameMissing ? texts.errors.invalidBeerName : problem.name}
-            >
-              {(control) => (
-                <input
-                  {...control}
-                  type="text"
-                  name="beer"
-                  autoComplete="off"
-                  autoCapitalize="words"
-                  spellCheck={false}
-                  maxLength={80}
-                  readOnly={sending}
-                  value={draft.name}
-                  onChange={(event) =>
-                    onChange({ ...draft, name: event.target.value, knownBeer: null })
-                  }
-                />
-              )}
-            </Field>
-            {draft.knownBeer === null && <Suggestions typed={draft.name} onChoose={choose} />}
-          </div>
-          <FormatRow
-            ref={formatRef}
-            format={draft.format}
-            isMissing={isChecked && draft.format === null}
-            onChoose={onChooseFormat}
-          />
-          {problem.general !== undefined && (
-            <p role="alert" className={styles.problem}>
-              {problem.general}
-            </p>
-          )}
-          <Button type="submit" fullWidth loading={sending} className={styles.send}>
-            {identify.add}
-          </Button>
-        </form>
-      </div>
-    </div>
+        </>
+      }
+      problem={problem.general}
+      sending={sending}
+      onBack={onRetakePhoto}
+      onSend={send}
+    >
+      <BeerNameField
+        beer={draft}
+        knownHint={identify.knownBeer}
+        error={isNameMissing ? texts.errors.invalidBeerName : problem.name}
+        readOnly={sending}
+        onChange={(beer) => onChange({ ...draft, ...beer })}
+        onChosen={() => formatRef.current?.focus()}
+      />
+      <FormatRow
+        ref={formatRef}
+        format={draft.format}
+        isMissing={isChecked && draft.format === null}
+        onChoose={onChooseFormat}
+      />
+    </BeerForm>
   )
 }

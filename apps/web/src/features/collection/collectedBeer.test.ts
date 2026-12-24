@@ -8,6 +8,11 @@ describe('toCollectedBeer', () => {
     expect(toCollectedBeer(ownedBeer({ rating: null })).rating).toBeNull()
   })
 
+  it('keeps the photo of the catalog', () => {
+    const catalogPhoto = { small: '/api/photos/a/small', large: '/api/photos/a/large' }
+    expect(toCollectedBeer(ownedBeer({ catalogPhoto })).catalogPhoto).toEqual(catalogPhoto)
+  })
+
   it('refuses a beer without a format, which cannot be in a collection', () => {
     expect(() => toCollectedBeer(ownedBeer({ formats: [] }))).toThrow('Postiche has no format')
   })

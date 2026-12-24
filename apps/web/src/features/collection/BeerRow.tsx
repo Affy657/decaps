@@ -10,13 +10,13 @@ import { RatingCap } from '@/features/beers/RatingCap'
 
 export function BeerRow({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
-  const { id, name, photo, color, formats, liked, rating } = beer
+  const { id, name, color, formats, liked, rating } = beer
   const count = texts.collection.formats(formats.length)
   const summary = color === null ? count : `${texts.beer.colors[color]}, ${count}`
   return (
     <Link className={styles.row} to={beerPath(id)} aria-label={beerLabel(beer, texts)}>
       <span className={styles.picture}>
-        <BeerFrame name={name} photo={photo} color={color} format={formats[0].format} />
+        <BeerFrame beer={beer} format={formats[0].format} />
       </span>
       <span className={styles.words}>
         <span className={styles.name}>{name}</span>
