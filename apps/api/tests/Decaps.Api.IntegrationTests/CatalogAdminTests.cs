@@ -107,7 +107,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     public async Task Moves_a_code_to_its_beer_and_leaves_the_collections_alone()
     {
         var (wrong, right) = (await api.AddBeerAsync(), await api.AddBeerAsync());
-        var code = await AddCodeAsync(wrong);
+        var code = await api.AddCodeAsync(wrong);
         using var member = await api.CreateMemberClientAsync();
         await ScanAsync(member, code);
 
@@ -126,7 +126,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     public async Task Shows_the_whole_entry_with_its_codes()
     {
         var beer = await api.AddBeerAsync();
-        var (first, pack) = (await AddCodeAsync(beer), await AddCodeAsync(beer));
+        var (first, pack) = (await api.AddCodeAsync(beer), await api.AddCodeAsync(beer));
         await SendAsync(
             HttpMethod.Put,
             $"/admin/codes/{pack}",
@@ -189,7 +189,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     public async Task Detaches_a_code_and_leaves_the_collections_alone()
     {
         var beer = await api.AddBeerAsync();
-        var code = await AddCodeAsync(beer);
+        var code = await api.AddCodeAsync(beer);
         using var member = await api.CreateMemberClientAsync();
         await ScanAsync(member, code);
 
@@ -238,7 +238,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     [Fact]
     public async Task Turns_a_code_into_a_pack()
     {
-        var code = await AddCodeAsync(await api.AddBeerAsync());
+        var code = await api.AddCodeAsync(await api.AddBeerAsync());
 
         var answer = await SendAsync(
             HttpMethod.Put,
@@ -258,7 +258,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     public async Task Refuses_a_code_that_cannot_exist(bool isPack, string? format, double? volumeCentiliters)
     {
         var beer = await api.AddBeerAsync();
-        var code = await AddCodeAsync(beer);
+        var code = await api.AddCodeAsync(beer);
         var target = isPack || format is not null ? beer.Value : (Guid?)null;
 
         var answer = await SendAsync(
@@ -286,7 +286,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     public async Task Merges_two_beers_without_losing_the_beer_of_anyone()
     {
         var (kept, duplicate) = (await api.AddBeerAsync(), await api.AddBeerAsync());
-        var (keptCode, duplicateCode) = (await AddCodeAsync(kept), await AddCodeAsync(duplicate));
+        var (keptCode, duplicateCode) = (await api.AddCodeAsync(kept), await api.AddCodeAsync(duplicate));
         using var both = await api.CreateMemberClientAsync();
         await ScanAsync(both, keptCode);
         await ScanAsync(both, duplicateCode, "bottle33");
@@ -308,7 +308,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     public async Task Merges_while_members_scan_the_duplicate()
     {
         var (kept, duplicate) = (await api.AddBeerAsync(), await api.AddBeerAsync());
-        var code = await AddCodeAsync(duplicate);
+        var code = await api.AddCodeAsync(duplicate);
         using var member = await api.CreateMemberClientAsync();
 
         var scans = Enumerable.Range(0, 8).Select(_ => ScanAsync(member, code));
@@ -333,7 +333,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     public async Task Deletes_a_beer_with_its_codes_and_from_the_collections()
     {
         var beer = await api.AddBeerAsync();
-        var code = await AddCodeAsync(beer);
+        var code = await api.AddCodeAsync(beer);
         using var member = await api.CreateMemberClientAsync();
         await ScanAsync(member, code);
 
@@ -351,7 +351,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         for (var round = 0; round < 20; round++)
         {
             var (deleted, kept) = (await api.AddBeerAsync(), await api.AddBeerAsync());
-            var code = await AddCodeAsync(deleted);
+            var code = await api.AddCodeAsync(deleted);
 
             var move = MoveCodeAsync(code, kept);
             var deletion = SendAsync(HttpMethod.Delete, $"/admin/beers/{deleted.Value}");
@@ -366,7 +366,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     public async Task Counts_a_scan_once_when_its_code_moves_before_it_is_sent_again()
     {
         var (first, second) = (await api.AddBeerAsync(), await api.AddBeerAsync());
-        var code = await AddCodeAsync(first);
+        var code = await api.AddCodeAsync(first);
         using var member = await api.CreateMemberClientAsync();
         var scan = Guid.CreateVersion7();
         await ScanAsync(member, code, scan: scan);
@@ -382,7 +382,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     public async Task Deletes_a_beer_whose_code_was_scanned_when_it_belonged_to_another()
     {
         var (other, beer) = (await api.AddBeerAsync(), await api.AddBeerAsync());
-        var code = await AddCodeAsync(other);
+        var code = await api.AddCodeAsync(other);
         using var member = await api.CreateMemberClientAsync();
         await ScanAsync(member, code);
         await MoveCodeAsync(code, beer);
@@ -409,7 +409,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         (await MergeAsync(unknown, beer)).Should().Be(HttpStatusCode.NotFound);
         var body = new { beer = unknown.Value, isPack = false, format = "can50", volumeCentiliters = 50 };
         (await SendAsync(HttpMethod.Put, $"/admin/codes/{NextCode()}", body)).Should().Be(HttpStatusCode.NotFound);
-        var code = await AddCodeAsync(beer);
+        var code = await api.AddCodeAsync(beer);
         (await SendAsync(HttpMethod.Put, $"/admin/codes/{code}", body)).Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -436,17 +436,6 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
             new { scanId = scan ?? Guid.CreateVersion7(), gtin = code.Value, format },
             TestContext.Current.CancellationToken);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-    }
-
-    private async Task<Gtin> AddCodeAsync(BeerId beer)
-    {
-        var code = NextCode();
-        await api.InDatabaseAsync(context =>
-        {
-            context.BeerCodes.Add(BeerCode.Of(code, beer, format: null, volumeCentiliters: null));
-            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
-        });
-        return code;
     }
 
     private async Task<HttpStatusCode> SendPhotoAsync(BeerId beer, byte[] small, byte[] large)

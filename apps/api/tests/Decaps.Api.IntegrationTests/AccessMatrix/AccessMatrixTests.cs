@@ -28,7 +28,6 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     {
         ["documentName"] = "v1",
         ["format"] = "can50",
-        ["gtin"] = PostgresApiFixture.CanCode,
         ["size"] = "small",
         ["username"] = PostgresApiFixture.KnownMember,
     };
@@ -109,13 +108,13 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     public async Task Answers_each_person_as_the_matrix_says(string route, string person, string answer)
     {
         using var client = await SignInAsync(person);
-        var beer = route.Contains(AdminRoutes, StringComparison.Ordinal)
-            ? await api.AddBeerAsync()
-            : PostgresApiFixture.Blonde;
+        var (beer, code) = route.Contains(AdminRoutes, StringComparison.Ordinal)
+            ? await AddEntryAsync()
+            : (PostgresApiFixture.Blonde, PostgresApiFixture.CanCode);
         var photo = await api.PhotographAsync(PostgresApiFixture.Blonde);
         var contribution = await AddContributionAsync(route, beer);
         var before = await api.ReadEveryRowAsync();
-        foreach (var (method, path) in RequestsFor(route, beer, photo, contribution))
+        foreach (var (method, path) in RequestsFor(route, beer, code, photo, contribution))
         {
             using var request = new HttpRequestMessage(method, path);
             request.Content = await BodyForAsync(route, beer) is { } body ? ContentOf(body) : null;
@@ -133,6 +132,12 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         {
             (await api.ReadEveryRowAsync()).Should().Be(before, "a refusal changes nothing");
         }
+    }
+
+    private async Task<(BeerId Beer, string Code)> AddEntryAsync()
+    {
+        var beer = await api.AddBeerAsync();
+        return (beer, (await api.AddCodeAsync(beer)).Value);
     }
 
     private async Task<object?> BodyForAsync(string route, BeerId beer)
@@ -217,6 +222,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     private static IEnumerable<(HttpMethod Method, Uri Path)> RequestsFor(
         string route,
         BeerId beer,
+        string code,
         PhotoName photo,
         Guid contribution)
     {
@@ -226,6 +232,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             match.Groups["name"].Value switch
             {
                 "beer" => beer.Value.ToString(),
+                "gtin" => code,
                 "photo" => photo.Value,
                 "addition" or "claim" or "changeRequest" or "report" => contribution.ToString(),
                 "profilePhoto" => contribution.ToString("N"),
