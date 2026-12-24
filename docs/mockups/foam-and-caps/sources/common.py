@@ -1,18 +1,5 @@
 import re,json,os,math
-B={
-'leffe':dict(n='Leffe Ruby',b='Leffe',c='Rouge',s='Abbaye aux fruits rouges',a='5 %',f=['b75'],r=4.5,h=0,e='5410228195825'),
-'chouffe':dict(n='Chouffe',b="Brasserie d'Achouffe",c='Blonde',s='Blonde forte belge',a='8 %',f=['b33','b75','c50'],r=4.5,h=1,e='5410769100081'),
-'guinness':dict(n='Guinness Draught',b='Guinness',c='Brune',s='Stout',a='4,2 %',f=['c50'],r=4.5,h=1,e='5000213002339'),
-'heineken':dict(n='Heineken',b='Heineken',c='Blonde',s='Lager',a='5 %',f=['b33','c50'],r=3,h=0,e='3119780015184'),
-'blanc':dict(n='1664 Blanc',b='1664',c='Blanche',s='Bière blanche',a='5 %',f=['b33','c50'],r=4,h=1,e='3080216015507'),
-'monts':dict(n='3 Monts',b='Saint-Sylvestre',c='Blonde',s='Bière de garde',a='8,5 %',f=['b75'],r=4,h=1,e='3324020003337'),
-'goudale':dict(n='La Goudale Ambrée',b='La Goudale',c='Ambrée',s='Bière de garde',a='7,2 %',f=['b75'],r=3.5,h=0,e='3261570004196'),
-'despe':dict(n='Desperados Red',b='Desperados',c='Rouge',s='Aromatisée',a='5,9 %',f=['c50'],r=3,h=0,e='3119780248186'),
-'grim':dict(n='Grimbergen Blonde',b='Grimbergen',c='Blonde',s="Bière d'abbaye",a='6,7 %',f=['b33','b75'],r=3.5,h=0,e='3080210007829'),
-'jenlain':dict(n='Jenlain Ténébreuse',b='Jenlain',c='Brune',s='Brune',a='',f=['c50'],r=3.5,h=0,e='3271918500501'),
-'kro':dict(n='Kronenbourg',b='Kronenbourg',c='Blonde',s='Lager',a='4,2 %',f=['c33','c50'],r=2.5,h=0,e='3080210000547'),
-'carls':dict(n='Carlsberg',b='Carlsberg',c='Blonde',s='Pilsner',a='5 %',f=['b33'],r=3,h=0,e='3080210001360'),
-}
+B={}
 FN={'b33':'Bouteille 33 cl','b75':'Bouteille 75 cl','c33':'Canette 33 cl','c50':'Canette 50 cl'}
 FT={'b33':27,'c50':16,'c33':11,'b75':7}
 COL=[('Blonde','Blondes',22),('Ambrée','Ambrées',8),('Blanche','Blanches',6),('Rouge','Rouges',6),('Brune','Brunes',5)]

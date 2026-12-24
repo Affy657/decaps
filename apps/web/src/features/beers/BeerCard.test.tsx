@@ -5,10 +5,10 @@ import type { Language } from '@/shared/i18n/languages'
 import { withTexts } from '@/shared/test/withTexts'
 import { BeerCard } from './BeerCard'
 
-const leffe: ScannedBeer = {
-  id: 'leffe-blonde',
-  name: 'Leffe Blonde',
-  brand: 'Leffe',
+const blonde: ScannedBeer = {
+  id: 'la-factice-blonde',
+  name: 'La Factice Blonde',
+  brand: 'La Factice',
   variant: 'Blonde',
   style: 'abbey',
   color: 'blonde',
@@ -24,34 +24,34 @@ const renderCard = (beer: ScannedBeer, language?: Language) =>
 
 describe('BeerCard', () => {
   it('shows the name and the facts in French', () => {
-    renderCard(leffe)
-    expect(screen.getByRole('heading', { name: 'Leffe Blonde' })).toBeInTheDocument()
+    renderCard(blonde)
+    expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
     expect(screen.getByText('Blonde, bière d’abbaye, 6,6 %, 33 cl')).toBeInTheDocument()
   })
 
   it('shows the name as is and the facts in English', () => {
-    renderCard(leffe, 'en')
-    expect(screen.getByRole('heading', { name: 'Leffe Blonde' })).toBeInTheDocument()
+    renderCard(blonde, 'en')
+    expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
     expect(screen.getByText('Blonde, abbey beer, 6.6%, 33 cl')).toBeInTheDocument()
   })
 
   it('leaves out a missing style', () => {
-    renderCard({ ...leffe, style: null })
+    renderCard({ ...blonde, style: null })
     expect(screen.getByText('Blonde, 6,6 %, 33 cl')).toBeInTheDocument()
   })
 
   it('leaves out an unknown alcohol level', () => {
-    renderCard({ ...leffe, alcoholByVolume: null })
+    renderCard({ ...blonde, alcoholByVolume: null })
     expect(screen.getByText('Blonde, bière d’abbaye, 33 cl')).toBeInTheDocument()
   })
 
   it('leaves out an unknown volume', () => {
-    renderCard({ ...leffe, volumeCentiliters: null })
+    renderCard({ ...blonde, volumeCentiliters: null })
     expect(screen.getByText('Blonde, bière d’abbaye, 6,6 %')).toBeInTheDocument()
   })
 
   it('draws the format of the scanned code', () => {
-    const { container } = renderCard({ ...leffe, container: 'can50' })
+    const { container } = renderCard({ ...blonde, container: 'can50' })
     expect(container.querySelector('use')).toHaveAttribute('href', '/silhouettes.svg#can50')
   })
 })

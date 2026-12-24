@@ -18,4 +18,4 @@ Faced with an unknown beer, the member provides a photo, a name and a format. Th
 ## Consequences
 
 - The member types a little more. The app suggests known beers while they write.
-- The trial stays in `tools/VisionTest` if typing becomes tedious.
+- The trial stays in `tools/VisionTest` if typing becomes tedious. It reads a folder given as an argument, with our own entries and photos.

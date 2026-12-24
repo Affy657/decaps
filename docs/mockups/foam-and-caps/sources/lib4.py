@@ -8,23 +8,7 @@ D={k:tuple(v) for k,v in json.load(open('dims.json')).items()}
 YE='#FFC414';AM='#FF9F1C';FO='#FFF7E3';FO2='#FFE3A1';ST='#2E1207';W='#FFFFFF';RE='#D92B1E'
 CC={'Blonde':('#FFD23F',ST),'Ambrée':('#F28A1E',ST),'Blanche':('#FFF1CC',ST),'Rouge':('#C9281E',W),'Brune':('#5A2A14',W)}
 TC={'Blonde':'#FFE27D','Ambrée':'#F79A35','Blanche':'#FFF4D6','Rouge':'#F0705A','Brune':'#80482A'}
-B={
-'leffe':dict(n='Leffe Ruby',c='Rouge',r=4,h=0,f=1,d='d_ruby-own',p='a_ruby-own'),
-'chouffe':dict(n='Chouffe',c='Blonde',r=4.5,h=1,f=2,p='a_chouffe-own'),
-'grim':dict(n='Grimbergen Ambrée',c='Ambrée',r=4.5,h=1,f=3,d='d_grim-longneck',p='a_grim-abbaye'),
-'monts':dict(n='3 Monts',c='Blonde',r=4,h=1,f=2,p='a_monts-own'),
-'blanc':dict(n='1664 Blanc',c='Blanche',r=4,h=1,f=2,d='d_blanc-own',p='a_blanc-can33'),
-'despe':dict(n='Desperados',c='Blonde',r=3,h=0,f=1,p='a_desperados-longneck'),
-'guin':dict(n='Guinness Draught',c='Brune',r=3.5,h=0,f=1,d='d_guinness-can33',p='a_guinness-can33'),
-'kwak':dict(n='Kwak',c='Ambrée',r=3.5,h=0,f=2,p='a_kwak-longneck'),
-'kro':dict(n='Kronenbourg',c='Blonde',r=2.5,h=0,f=4,d='d_kro-stubby',p='a_kro-can50'),
-'pel':dict(n='Pelforth Brune',c='Brune',r=3,h=0,f=1,p='a_pelforth-can50'),
-'cerise':dict(n='Meteor Cerise',c='Rouge',r=3,h=0,f=1,p='a_cerise'),
-'carls':dict(n='Carlsberg',c='Blonde',r=3,h=0,f=2,d='d_carlsberg-can33',p='a_chimay'),
-'chimay':dict(n='Chimay Bleue',c='Brune',r=4.5,h=0,f=1,p='a_chimay'),
-'soleil':dict(n='Chouffe Soleil',c='Blonde',r=4,h=0,f=1,p='a_soleil'),
-'duvel':dict(n='Duvel',c='Blonde',r=4,h=0,f=1,p='a_duvel'),
-}
+B={}
 COL=[('Blonde','Blondes',22),('Ambrée','Ambrées',8),('Blanche','Blanches',6),('Rouge','Rouges',6),('Brune','Brunes',5)]
 FMT=[('Bouteille 33 cl',24),('Canette 50 cl',16),('Canette 33 cl',9),('Bouteille 75 cl',7),('Bouteille 25 cl',5)]
 SH='filter:drop-shadow(0 3px 0 rgba(120,52,0,.38))'

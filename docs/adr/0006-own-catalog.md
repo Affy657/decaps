@@ -1,6 +1,6 @@
 # 0006 A catalog of our own, Open Food Facts only for tests
 
-- Status: Accepted
+- Status: Replaced by [0020](0020-no-open-food-facts-data.md)
 - Date: 2026-12-23
 
 ## Context
