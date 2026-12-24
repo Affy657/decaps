@@ -3,17 +3,24 @@ import { reloadOnUpdate } from './reloadOnUpdate'
 
 const CONTROLLER = {} as ServiceWorker
 
-type Opening = { readonly controller?: ServiceWorker | null }
+type Opening = { readonly controller?: ServiceWorker | null; readonly isTouched?: boolean }
 
-function openPage({ controller = CONTROLLER }: Opening = {}) {
+function openPage({ controller = CONTROLLER, isTouched = false }: Opening = {}) {
   const serviceWorker = Object.assign(new EventTarget(), { controller })
-  const userActivation = { hasBeenActive: false }
+  const isBusy = vi.fn(() => false)
   const reload = vi.fn()
-  reloadOnUpdate({ serviceWorker, userActivation }, reload)
+  const onPageChange = vi.fn<Parameters<typeof reloadOnUpdate>[1]['onPageChange']>()
+  reloadOnUpdate(
+    { serviceWorker, userActivation: { hasBeenActive: isTouched } },
+    { onPageChange, isBusy, reload },
+  )
   return {
+    isBusy,
     reload,
-    userActivation,
     receiveVersion: () => serviceWorker.dispatchEvent(new Event('controllerchange')),
+    changePage: (isBroken = false) => {
+      for (const [listener] of onPageChange.mock.calls) listener(isBroken)
+    },
   }
 }
 
@@ -25,30 +32,59 @@ describe('reloadOnUpdate', () => {
     expect(reload).toHaveBeenCalledOnce()
   })
 
-  it('leaves a member who is already using the page alone', () => {
-    const { reload, receiveVersion, userActivation } = openPage()
-    userActivation.hasBeenActive = true
+  it('waits for the next page when a member is already using the app', () => {
+    const { reload, receiveVersion, changePage } = openPage({ isTouched: true })
+    changePage()
     receiveVersion()
     expect(reload).not.toHaveBeenCalled()
+    changePage()
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('waits until the work of the member is saved', () => {
+    const { reload, receiveVersion, changePage, isBusy } = openPage({ isTouched: true })
+    receiveVersion()
+    isBusy.mockReturnValueOnce(true)
+    changePage()
+    expect(reload).not.toHaveBeenCalled()
+    changePage()
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('does not leave a member on a page that the old version can no longer open', () => {
+    const { reload, receiveVersion, changePage, isBusy } = openPage({ isTouched: true })
+    receiveVersion()
+    isBusy.mockReturnValue(true)
+    changePage(true)
+    expect(reload).toHaveBeenCalledOnce()
   })
 
   it('does not reload the very first visit, which already has the last version', () => {
-    const { reload, receiveVersion } = openPage({ controller: null })
+    const { reload, receiveVersion, changePage } = openPage({ controller: null })
     receiveVersion()
+    changePage()
     expect(reload).not.toHaveBeenCalled()
   })
 
-  it('never interrupts a browser that cannot tell whether the page was touched', () => {
+  it('takes the version that comes later during the first visit', () => {
+    const { reload, receiveVersion, changePage } = openPage({ controller: null, isTouched: true })
+    receiveVersion()
+    receiveVersion()
+    changePage()
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('waits for the next page in a browser that cannot tell whether the page was touched', () => {
     const serviceWorker = Object.assign(new EventTarget(), { controller: CONTROLLER })
     const reload = vi.fn()
-    reloadOnUpdate({ serviceWorker }, reload)
+    reloadOnUpdate({ serviceWorker }, { onPageChange: vi.fn(), isBusy: () => false, reload })
     serviceWorker.dispatchEvent(new Event('controllerchange'))
     expect(reload).not.toHaveBeenCalled()
   })
 
   it('does nothing in a browser without service workers', () => {
-    const reload = vi.fn()
-    reloadOnUpdate({}, reload)
-    expect(reload).not.toHaveBeenCalled()
+    const onPageChange = vi.fn()
+    reloadOnUpdate({}, { onPageChange, isBusy: () => false, reload: vi.fn() })
+    expect(onPageChange).not.toHaveBeenCalled()
   })
 })

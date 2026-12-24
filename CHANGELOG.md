@@ -4,6 +4,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-24
+
 ### Added
 
 - **Signing in with Google**, next to the code by email.
@@ -16,6 +18,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Fixed
 
+- **Décaps' moves to a new version by itself while you use it**, on the next page you open. Before, a phone could keep an old version until you closed the app twice.
 - **With a screen reader or a keyboard**: each screen has its own name, the reading starts at its title, and the search for a friend shows when it has the focus.
 - In the activity, the whole line of a friend opens their page, not only their name.
 
