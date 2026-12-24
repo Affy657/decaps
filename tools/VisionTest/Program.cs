@@ -19,7 +19,7 @@ AnthropicClient client = new() { ApiKey = apiKey };
 
 var root = FindRoot();
 var photosFolder = Path.Combine(root, "data", "photos-off");
-var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, RespectRequiredConstructorParameters = true };
 var beers = JsonSerializer.Deserialize<List<Beer>>(File.ReadAllText(Path.Combine(root, "data", "catalogue", "bieres.json")), jsonOptions)!;
 var cases = JsonSerializer.Deserialize<List<TestCase>>(File.ReadAllText(Path.Combine(photosFolder, "manifest.json")), jsonOptions)!;
 cases = cases.Take(limit).ToList();
