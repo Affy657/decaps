@@ -111,16 +111,13 @@ The values are typed in the [Secret Manager console](https://console.cloud.googl
 
 | Secret | Value |
 |---|---|
-| `ConnectionStrings__Decaps` | `Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull`, with the direct address of Neon, without `-pooler` |
+| `ConnectionStrings__Decaps` | `Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull`, with the direct address of Neon, without `-pooler` and without the quotes that Neon copies around it |
 | `backup-database-uri` | `postgresql://...?sslmode=verify-full&sslrootcert=system`, with a role that only reads |
 
-The second one uses an account that can only read. In the SQL editor of Neon, on the database of the app:
+The second one uses an account that can only read. An account created from the Neon console could also write, so it comes from the SQL editor of Neon, on the database of the app:
 
-```sql
-create role decaps_backup login password 'A_LONG_RANDOM_PASSWORD';
-```
-
-then the content of [`backup/reader.sql`](backup/reader.sql). An account created from the Neon console could also write.
+1. Once the first version is deployed, run [`backup/account.sql`](backup/account.sql), with `HOST` replaced by the direct address of Neon, and [`backup/reader.sql`](backup/reader.sql).
+2. The answer of `account.sql` is the whole value of `backup-database-uri`. Its password is drawn by the database and shown only once.
 
 ### 4. Create the rest
 
