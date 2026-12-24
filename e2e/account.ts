@@ -31,6 +31,20 @@ export async function openAsVisitor(page: Page, address: string): Promise<void> 
   await page.goto(address)
 }
 
+export async function openWithoutServer(page: Page, address: string): Promise<void> {
+  await page.route(API_REQUEST, (route) => route.abort())
+  await page.goto(address)
+}
+
+export async function withoutNetwork(page: Page): Promise<void> {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'onLine', { value: false }))
+}
+
+export async function openWithoutNetwork(page: Page, address: string): Promise<void> {
+  await withoutNetwork(page)
+  await page.goto(address)
+}
+
 export async function startSigningIn(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const now = Date.now()

@@ -47,7 +47,7 @@
 .note {
   margin-top: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-bold);
   text-wrap: pretty;
 }
 

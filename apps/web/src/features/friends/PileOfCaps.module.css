@@ -19,15 +19,15 @@
 }
 
 .ghost {
-  opacity: var(--opacity-ghost);
   filter: none;
 }
 
 .ghost .edge {
-  fill: var(--color-foam);
-  stroke: var(--color-foam);
+  fill: var(--color-ghost);
+  stroke: var(--color-ghost);
 }
 
 .ghost .cap {
   fill: none;
+  stroke: var(--color-ghost-line);
 }

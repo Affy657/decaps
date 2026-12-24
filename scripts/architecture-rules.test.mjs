@@ -7,6 +7,7 @@ import {
   findLiteralJsxText,
   findMissingSpecimens,
   findUndocumentedComponents,
+  findUnknownTokens,
 } from './architecture-rules.mjs'
 
 describe('findComments', () => {
@@ -208,6 +209,31 @@ describe('findUndocumentedComponents', () => {
   it('refuses the heading of a component that is gone', () => {
     assert.deepEqual(findUndocumentedComponents([SHOWN_BUTTON], '### Button\n\n### Toast\n'), [
       'Toast is no longer shown on /design',
+    ])
+  })
+})
+
+describe('findUnknownTokens', () => {
+  const tokens = { path: 'tokens.css', source: ':root {\n  --space-1: 0.25rem;\n}' }
+
+  it('accepts a token of the theme and a property set by a component', () => {
+    const component = { path: 'Scan.tsx', source: "style={{ '--scale': '2' }}" }
+    const style = { path: 'Scan.module.css', source: 'gap: var(--space-1);\nscale: var(--scale);' }
+    assert.deepEqual(findUnknownTokens([tokens, component, style]), [])
+  })
+
+  it('accepts a name that the code completes', () => {
+    const component = { path: 'Chip.tsx', source: '`var(--beer-${beerColor})`' }
+    assert.deepEqual(findUnknownTokens([component]), [])
+  })
+
+  it('refuses a token that nothing defines, even with a fallback', () => {
+    const style = {
+      path: 'Scan.module.css',
+      source: 'gap: var(--space-1);\nmargin: var(--space-12, 0);',
+    }
+    assert.deepEqual(findUnknownTokens([tokens, style]), [
+      { path: 'Scan.module.css', message: 'line 2: --space-12 is not defined' },
     ])
   })
 })

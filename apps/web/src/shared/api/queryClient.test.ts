@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { ApiError } from './errors'
+import { onlineManager } from '@tanstack/react-query'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ApiError, TooLongError } from './errors'
 import { createQueryClient, PROFILE_KEY, shouldRetry } from './queryClient'
 
 describe('shouldRetry', () => {
@@ -15,12 +16,27 @@ describe('shouldRetry', () => {
     expect(shouldRetry(1, new TypeError('Failed to fetch'))).toBe(true)
   })
 
+  it('does not wait again for a server that took too long', () => {
+    expect(shouldRetry(0, new TooLongError())).toBe(false)
+  })
+
   it('stops after two more tries', () => {
     expect(shouldRetry(2, new ApiError(503))).toBe(false)
   })
 })
 
 describe('createQueryClient', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    onlineManager.setOnline(true)
+  })
+
+  it('knows that there is no network when the app opens', () => {
+    vi.stubGlobal('navigator', { onLine: false })
+    createQueryClient()
+    expect(onlineManager.isOnline()).toBe(false)
+  })
+
   it('does not fetch again when the app comes back to the foreground', () => {
     expect(createQueryClient().getDefaultOptions().queries?.refetchOnWindowFocus).toBe(false)
   })
