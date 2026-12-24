@@ -3,6 +3,15 @@ import type { BeerColor, BeerStyle, Container } from '../domain/beer'
 import type { Texts } from './texts'
 
 const decimalFormat = new Intl.NumberFormat('en-US')
+const ordinalRules = new Intl.PluralRules('en-US', { type: 'ordinal' })
+const ordinalSuffixes: Record<Intl.LDMLPluralRule, string> = {
+  zero: 'th',
+  one: 'st',
+  two: 'nd',
+  few: 'rd',
+  many: 'th',
+  other: 'th',
+}
 
 const beerColors: Record<BeerColor, string> = {
   blonde: 'Blonde',
@@ -27,12 +36,12 @@ const beerStyles: Record<BeerStyle, string> = {
   radler: 'radler',
 }
 
-const containers: Record<Container, string> = {
-  can33: '33 cl can',
-  can50: '50 cl can',
-  bottle25: '25 cl bottle',
-  bottle33: '33 cl bottle',
-  bottle75: '75 cl bottle',
+const containerKinds: Record<Container, string> = {
+  can33: 'Can',
+  can50: 'Can',
+  bottle25: 'Bottle',
+  bottle33: 'Bottle',
+  bottle75: 'Bottle',
 }
 
 const errors: Record<ApiErrorCode, string> = {
@@ -51,30 +60,61 @@ export const en: Texts = {
   beer: {
     colors: beerColors,
     styles: beerStyles,
-    containers,
+    containerKinds,
     alcohol: (percent) => `${decimalFormat.format(percent)}%`,
     volume: (centiliters) => `${decimalFormat.format(centiliters)} cl`,
+    photo: (kind, name) => `${kind} of ${name}`,
+    rank: (position) => `${position}${ordinalSuffixes[ordinalRules.select(position)]}`,
+    noun: 'beer',
     ratingLabel: 'Your rating',
     ratingValue: (stars) => `${decimalFormat.format(stars)} out of 5`,
     like: 'Like this beer',
   },
   errors,
   scan: {
-    title: 'Scan a beer',
-    intro: 'Start the camera and aim at the barcode.',
+    title: 'Allow the camera',
+    intro: 'It reads the barcode of your beers.',
     start: 'Start the camera',
     aim: 'Aim at the barcode',
+    aimHint: 'It reads by itself',
     again: 'Scan another beer',
     serverDown: 'The server is not responding',
     offline: 'No connection',
     offlineHint: 'The beer will show up as soon as you are back online.',
     errors: {
-      'camera-denied': 'Allow the camera to scan.',
-      'camera-missing': 'No camera found.',
-      'insecure-context': 'The camera needs an https address.',
-      'camera-failed': 'The camera does not start.',
-      'reader-failed': 'This phone cannot read barcodes.',
+      'camera-denied': {
+        title: 'The camera is blocked',
+        description: 'Open the settings of your phone, then allow the camera for Décaps’.',
+      },
+      'camera-missing': {
+        title: 'No camera found',
+        description: 'Open Décaps’ on your phone to scan.',
+      },
+      'insecure-context': {
+        title: 'Address not secure',
+        description: 'Open Décaps’ from its usual link.',
+      },
+      'camera-failed': {
+        title: 'The camera does not start',
+        description: 'Close the other apps that use it, then try again.',
+      },
+      'reader-failed': {
+        title: 'Cannot read codes',
+        description: 'Update your phone, then try again.',
+      },
     },
+  },
+  newBeer: {
+    title: 'New beer',
+    level: (level) => `Level ${level}`,
+    remaining: (experience) => `${experience} XP to go`,
+    friendHasIt: (friend) => `${friend} has it too`,
+    seeCollection: 'See my collection',
+    scanAnother: 'Scan another',
+  },
+  collection: {
+    title: 'Your collection is coming',
+    description: 'The beers you scan will show up here.',
   },
   errorPage: {
     title: 'Something went wrong',
@@ -90,7 +130,7 @@ export const en: Texts = {
     light: 'Light',
     dark: 'Dark',
     sampleBeer: 'La Factice Blonde',
-    sampleStyle: 'Blonde, abbey beer',
+    sampleStyle: 'Blonde, lager',
     samplePlayer: 'Lucas',
     primary: 'Main button',
     secondary: 'Secondary button',

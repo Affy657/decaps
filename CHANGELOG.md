@@ -10,6 +10,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Changed
 
+- **A new look, foam and caps**: beer yellow, foam, bottle caps and big rounded letters, in light and dark.
+- **A scanned beer makes an entrance**: a cap pops, the foam rises and the beer lands on it, with its stars and its heart right below.
+- **The scan screens say what to do**: camera blocked, no network, unknown beer, each has its own picture and its button.
+- **Rate with one tap**: a tap gives a whole star, a second tap on the same star gives the half. The rating is not kept yet.
 - **Shorter list of beer styles**: 11 instead of 24. A style no longer repeats the color or the alcohol level.
 
 ## [0.1.0] - 2026-12-24

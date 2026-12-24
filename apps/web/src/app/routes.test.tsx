@@ -21,6 +21,11 @@ describe('routes', () => {
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
   })
 
+  it('leads to the collection', async () => {
+    renderAt('/collection')
+    expect(await screen.findByRole('heading', { name: 'Ta collection arrive' })).toBeInTheDocument()
+  })
+
   it('replaces a crashed page with a way to reload', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const crashing: RouteObject[] = [

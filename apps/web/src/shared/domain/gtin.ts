@@ -52,3 +52,12 @@ export function toGtin(rawValue: string, format: string): Gtin | null {
   const padded = digits.padStart(GTIN_LENGTH, '0')
   return isGtin(padded) ? padded : null
 }
+
+const EAN_8_PADDING = '000000'
+const HALF_LENGTH = 6
+
+export function printedCode(gtin: Gtin): string {
+  if (gtin.startsWith(EAN_8_PADDING)) return `${gtin.slice(6, 10)} ${gtin.slice(10)}`
+  const lead = gtin.slice(0, -2 * HALF_LENGTH).replace(/^0/, '')
+  return `${lead} ${gtin.slice(-2 * HALF_LENGTH, -HALF_LENGTH)} ${gtin.slice(-HALF_LENGTH)}`
+}

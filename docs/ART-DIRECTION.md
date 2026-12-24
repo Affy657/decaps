@@ -81,7 +81,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 |---|---|---|
 | Band | At the top, under the title | Flat cream, with a slow wave of about 3 px as its lower edge |
 | Panel | At the bottom, for the detail or a question | Cream with a row of bumps on top, 13 to 31 px in radius |
-| Head | After a scan or a level gained, behind the beer and settling on it | Three rows of bumps, 9 to 41 px in radius, rising in the middle |
+| Collar | After a scan or a level gained, behind the beer and settling on it | Three rows of bumps, 9 to 41 px in radius, rising in the middle |
 | Bank | On the home screen, in front of the beers | The same three rows, across the full width |
 | Spill | On the error page, running out of a tilted bottle | The same three rows, along a slope |
 | Filling | In a frame, while loading | Small bumps on top of the beer that rises |
@@ -100,7 +100,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 
 ## Straight or tilted
 
-Lists are always straight. Only one thing tilts per screen, by 8 degrees at most.
+Lists are always straight. Only one thing tilts per screen, by 8 degrees at most. The scan and "New beer" are the exception: their stickers tilt as in the mockup.
 
 ## To avoid
 
@@ -125,14 +125,16 @@ The outlines of the mockup are Python functions, in `mockups/foam-and-caps/sourc
 | Building block | Where its outline is | In the code |
 |---|---|---|
 | Colors, shadows, outlines | `lib4.py` | `tokens.css`, a single `light-dark()` per role |
-| Titan One and Rubik | header of `lib4.py` | to be hosted with the app |
-| Crimped frame | `crownrect` and `frame` in `lib4.py` | new, one mask reused everywhere |
-| Cap | `crown` and `cap` in `lib4.py` | new, base of the badges and counters |
-| Foam band and panel | `band` and `panel` in `foam.py` | new, one stretched drawing each |
-| Foam head, bank and spill | `head`, `bank` and `spill` in `foam.py` | new, one exported drawing per screen that uses it |
+| Titan One and Rubik | header of `lib4.py` | `@fontsource`, hosted with the app |
+| Crimped frame | `crownrect` and `frame` in `lib4.py` | `CrimpedFrame` |
+| Cap | `crown` and `cap` in `lib4.py` | `Cap`, base of the badges and counters |
+| Foam band | `band` in `foam.py` | new, one stretched drawing |
+| Foam panel | `panel` in `foam.py` | `FoamEdge`, the bumps on top of the panel |
+| Foam collar | `collar` in `foam.py` | `FoamCollar`, behind a beer just scanned |
+| Foam bank and spill | `bank` and `spill` in `foam.py` | new, one exported drawing each |
 | Foam that fills a frame | `filling` in `foam.py` | new, one drawing reused by every loading frame |
 | Heart | `heart` in `common.py`, with a thick white outline | new, a sticker next to the rating cap |
-| Buttons, fields, sheet, stars | `cta`, `field`, `sheet` | evolve `Button`, `Field`, `Sheet`, `StarRating` |
+| Buttons, fields, sheet, stars | `cta`, `field`, `sheet` | `Button`, `Field`, `Sheet`, `StarRating` |
 
 ## What was rejected along the way
 

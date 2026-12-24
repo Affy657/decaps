@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 import { toRating, type Rating } from '../../domain/rating'
 import { StarRating } from './StarRating'
@@ -54,33 +55,24 @@ describe('StarRating', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
-  it('ignores a press before the stars are laid out', () => {
+  it('gives a whole star on a tap, then half a star on the next one', async () => {
     const onChange = vi.fn()
-    render(
+    const { container, rerender } = render(
       <StarRating value={null} ariaLabel="Ta note" formatValue={formatValue} onChange={onChange} />,
     )
-    fireEvent.pointerDown(screen.getByRole('slider'), { clientX: 10 })
-    expect(onChange).not.toHaveBeenCalled()
-  })
-
-  it('follows the finger by half stars', () => {
-    const onChange = vi.fn()
-    render(
+    const fourthStar = () => container.querySelectorAll('[data-star]')[3] as HTMLElement
+    await userEvent.click(fourthStar())
+    expect(onChange).toHaveBeenLastCalledWith(4)
+    rerender(
       <StarRating
-        value={rating(1)}
+        value={rating(4)}
         ariaLabel="Ta note"
         formatValue={formatValue}
         onChange={onChange}
       />,
     )
-    const stars = screen.getByRole('slider').parentElement as HTMLElement
-    vi.spyOn(stars, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 100 } as DOMRect)
-    fireEvent.pointerDown(stars, { clientX: 72 })
-    expect(onChange).toHaveBeenLastCalledWith(4)
-    fireEvent.pointerMove(stars, { clientX: 95, buttons: 1 })
-    expect(onChange).toHaveBeenLastCalledWith(5)
-    fireEvent.pointerMove(stars, { clientX: 10, buttons: 0 })
-    expect(onChange).toHaveBeenCalledTimes(2)
+    await userEvent.click(fourthStar())
+    expect(onChange).toHaveBeenLastCalledWith(3.5)
   })
 
   it('has no accessibility violation', async () => {

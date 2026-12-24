@@ -15,6 +15,7 @@ export type ScannerError =
 const SCAN_INTERVAL_MS = 100
 const READ_VIBRATION_MS = 60
 const MAX_UNREADABLE_FRAMES = 10
+const EMPTY_FRAMES_AFTER_LEAVING = 5
 const UNREADABLE_FRAME = Symbol('unreadable frame')
 
 type Frame = Gtin | null | typeof UNREADABLE_FRAME
@@ -60,10 +61,20 @@ export function useBarcodeScanner() {
   const timerRef = useRef<number | undefined>(undefined)
   const scanningRef = useRef(false)
   const mountedRef = useRef(false)
+  const lastReadRef = useRef<Gtin | null>(null)
+  const emptyFramesRef = useRef(0)
   const unreadableFramesRef = useRef(0)
   const [status, setStatus] = useState<ScannerStatus>('idle')
   const [error, setError] = useState<ScannerError | null>(null)
   const [gtin, setGtin] = useState<Gtin | null>(null)
+
+  const isNewBeer = useCallback((frame: Gtin | null): frame is Gtin => {
+    emptyFramesRef.current = frame === null ? emptyFramesRef.current + 1 : 0
+    if (emptyFramesRef.current >= EMPTY_FRAMES_AFTER_LEAVING) lastReadRef.current = null
+    if (frame === null || frame === lastReadRef.current) return false
+    lastReadRef.current = frame
+    return true
+  }, [])
 
   const releaseCamera = useCallback(() => {
     for (const track of streamRef.current?.getTracks() ?? []) track.stop()
@@ -89,14 +100,15 @@ export function useBarcodeScanner() {
         return isBroken
       }
       unreadableFramesRef.current = 0
-      if (frame === null) return false
+      if (!isNewBeer(frame)) return false
       scanningRef.current = false
       navigator.vibrate?.(READ_VIBRATION_MS)
+      videoRef.current?.pause()
       setGtin(frame)
       setStatus('read')
       return true
     },
-    [fail],
+    [fail, isNewBeer],
   )
 
   const scanFrame = useCallback(
@@ -113,7 +125,7 @@ export function useBarcodeScanner() {
     [settle],
   )
 
-  const scan = useCallback(() => {
+  const beginScan = useCallback(() => {
     window.clearTimeout(timerRef.current)
     scanningRef.current = true
     unreadableFramesRef.current = 0
@@ -122,8 +134,15 @@ export function useBarcodeScanner() {
     void scanFrame()
   }, [scanFrame])
 
+  const scan = useCallback(() => {
+    setGtin(null)
+    setStatus('scanning')
+    videoRef.current?.play().then(beginScan, () => fail('camera-failed'))
+  }, [beginScan, fail])
+
   const start = useCallback(async () => {
     setStatus('starting')
+    lastReadRef.current = null
     setError(null)
     releaseCamera()
     try {
@@ -138,11 +157,11 @@ export function useBarcodeScanner() {
       if (video === null) throw new Error('The video element is not mounted.')
       video.srcObject = streamRef.current
       await video.play()
-      scan()
+      beginScan()
     } catch (cause) {
       fail(toScannerError(cause))
     }
-  }, [fail, releaseCamera, scan])
+  }, [beginScan, fail, releaseCamera])
 
   useEffect(() => {
     mountedRef.current = true

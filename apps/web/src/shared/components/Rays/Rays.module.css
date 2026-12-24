@@ -1,0 +1,55 @@
+.rays {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--gradient-halo);
+}
+
+.burst {
+  position: absolute;
+  top: 36%;
+  left: 50%;
+  width: 144vmax;
+  height: 144vmax;
+  margin: -72vmax 0 0 -72vmax;
+  background: repeating-conic-gradient(var(--color-ray) 0 15deg, transparent 15deg 30deg);
+  opacity: var(--opacity-rays);
+}
+
+.bubble {
+  position: absolute;
+  bottom: var(--bottom);
+  left: var(--left);
+  width: var(--size);
+  height: var(--size);
+  border-radius: var(--radius-full);
+  background: radial-gradient(
+    circle at 35% 35%,
+    var(--color-outline) 0 16%,
+    var(--color-bubble) 17% 100%
+  );
+}
+
+.moving .burst {
+  animation: turn var(--duration-rays) linear infinite;
+}
+
+.moving .bubble {
+  animation: rise var(--duration) linear var(--delay) infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(50vh);
+  }
+
+  to {
+    transform: translateY(-100vh);
+  }
+}

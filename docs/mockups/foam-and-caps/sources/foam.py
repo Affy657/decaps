@@ -8,7 +8,7 @@ LINE_OPACITY = ' opacity=".28"'
 SCREEN_WIDTH = 390
 SCREEN_BOTTOM = 900
 PANEL_TOP = 44
-HEAD_RADII = [9, 13, 18, 24, 31, 37]
+COLLAR_RADII = [9, 13, 18, 24, 31, 37]
 PANEL_RADII = [13, 17, 21, 26, 31]
 
 
@@ -129,7 +129,7 @@ def panel(height, width=SCREEN_WIDTH, seed=5):
     )
 
 
-def head(peak, edge, bottom, seed=4, center=195, spread=135, tilt=-26, offsets=(26, 96), radii=HEAD_RADII):
+def collar(peak, edge, bottom, seed=4, center=195, spread=135, tilt=-26, offsets=(26, 96), radii=COLLAR_RADII):
     def outline(share, offset=0, lean=1):
         return lambda x: (
             edge
@@ -148,9 +148,9 @@ def bank(y, seed=6, bottom=SCREEN_BOTTOM, offsets=(0, 26, 56), swell=7):
     def outline(offset, phase):
         return lambda x: y + offset + math.sin(x / 58 + phase) * swell
 
-    back = bumps(outline(offsets[0], 0), seed, HEAD_RADII, spacing=1.16)
-    middle = bumps(outline(offsets[1], 2), seed + 5, HEAD_RADII)
-    front = bumps(outline(offsets[2], 4), seed + 9, enlarged(HEAD_RADII), spacing=1.2)
+    back = bumps(outline(offsets[0], 0), seed, COLLAR_RADII, spacing=1.16)
+    middle = bumps(outline(offsets[1], 2), seed + 5, COLLAR_RADII)
+    front = bumps(outline(offsets[2], 4), seed + 9, enlarged(COLLAR_RADII), spacing=1.2)
     return three_rows(back, middle, front, bottom)
 
 
