@@ -54,8 +54,8 @@ Décaps' is a PWA for friends: scan the barcode of a beer, add it to your collec
 | Command | Use |
 |---|---|
 | `pnpm run verify:quick` | Fast checks, also run by the `pre-push` hook |
-| `pnpm run verify <group>` | One group of the CI: `rules`, `web`, `api`, `browser`, `security` or `infrastructure` |
-| `pnpm run verify:local` | All six groups |
+| `pnpm run verify <group>` | One group of the CI: `rules`, `web`, `api`, `browser`, `design`, `security` or `infrastructure` |
+| `pnpm run verify:local` | All seven groups |
 
 While working, run the groups that the change touches. After a failure, run again only what failed. The CI runs them all, and `green` is only said of a run seen green.
 
@@ -86,4 +86,4 @@ Procedures are in `.claude/skills`: `dev-feature` to carry a feature from brief 
 - **[Handover](docs/HANDOVER.md)**: where the project stands and what comes next.
 - [Development plan](docs/DEVELOPMENT-PLAN.md), [product plan](docs/PLAN.md), [backlog](docs/BACKLOG.md).
 - [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/adr/README.md).
-- [Art direction](docs/ART-DIRECTION.md) and [vocabulary](docs/VOCABULARY.md).
+- [Art direction](docs/ART-DIRECTION.md), [design system](docs/design-system.md) and [vocabulary](docs/VOCABULARY.md).

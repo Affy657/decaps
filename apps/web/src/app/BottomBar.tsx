@@ -3,6 +3,7 @@ import { LayoutGrid, Newspaper, ScanBarcode, User, Users, type LucideIcon } from
 import { Link, NavLink } from 'react-router'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
 import styles from './BottomBar.module.css'
 
 type TabProps = {
@@ -25,22 +26,22 @@ export function BottomBar() {
   return (
     <nav className={styles.bar} aria-label={navigation.label}>
       <div className={styles.tabs}>
-        <Tab to="/collection" icon={LayoutGrid}>
+        <Tab to={PATHS.collection} icon={LayoutGrid}>
           {navigation.collection}
         </Tab>
-        <Tab to="/activity" icon={Newspaper}>
+        <Tab to={PATHS.activity} icon={Newspaper}>
           {navigation.activity}
         </Tab>
-        <Link to="/" className={styles.scan}>
+        <Link to={PATHS.scan} className={styles.scan}>
           <Cap tone="accent">
             <ScanBarcode className={styles.scanIcon} aria-hidden="true" />
             <span className={styles.scanLabel}>{navigation.scan}</span>
           </Cap>
         </Link>
-        <Tab to="/friends" icon={Users}>
+        <Tab to={PATHS.friends} icon={Users}>
           {navigation.friends}
         </Tab>
-        <Tab to="/profile" icon={User}>
+        <Tab to={PATHS.profile} icon={User}>
           {navigation.profile}
         </Tab>
       </div>

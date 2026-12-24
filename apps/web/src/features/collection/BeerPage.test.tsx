@@ -9,8 +9,8 @@ import { BeerPage } from './BeerPage'
 function open(address: string) {
   const router = createMemoryRouter(
     [
-      { path: '/collection', element: null },
-      { path: '/collection/:beerId', Component: BeerPage },
+      { path: '/app/collection', element: null },
+      { path: '/app/collection/:beerId', Component: BeerPage },
     ],
     { initialEntries: [address] },
   )
@@ -19,7 +19,7 @@ function open(address: string) {
 
 describe('BeerPage', () => {
   it('shows the beer with every format and its date', async () => {
-    const { container } = open('/collection/la-factice-ambree')
+    const { container } = open('/app/collection/la-factice-ambree')
     expect(await screen.findByRole('heading', { name: 'La Factice Ambrée' })).toHaveFocus()
     expect(screen.getByText('Ambrée, 6 %')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Tes 3 formats' })).toBeInTheDocument()
@@ -28,7 +28,7 @@ describe('BeerPage', () => {
   })
 
   it('rates, refines to a half, then removes the rating', async () => {
-    open('/collection/pipeau')
+    open('/app/collection/pipeau')
     const rating = await screen.findByRole('slider', { name: 'Ta note' })
     expect(screen.getByText('À noter')).toBeInTheDocument()
     expect(rating).toHaveAttribute('aria-valuetext', 'pas encore notée')
@@ -43,27 +43,27 @@ describe('BeerPage', () => {
   })
 
   it('likes the beer', async () => {
-    open('/collection/pipeau')
+    open('/app/collection/pipeau')
     const like = await screen.findByRole('button', { name: 'Aimer cette bière' })
     await userEvent.click(like)
     expect(like).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('goes back to the same view of the collection', async () => {
-    const { router } = open('/collection?filters=red')
-    await act(() => router.navigate('/collection/pipeau'))
+    const { router } = open('/app/collection?filters=red')
+    await act(() => router.navigate('/app/collection/pipeau'))
     await userEvent.click(await screen.findByRole('button', { name: 'Retour à la collection' }))
     expect(router.state.location.search).toBe('?filters=red')
   })
 
   it('goes to the collection when the address was opened directly', async () => {
-    const { router } = open('/collection/pipeau')
+    const { router } = open('/app/collection/pipeau')
     await userEvent.click(await screen.findByRole('button', { name: 'Retour à la collection' }))
-    expect(router.state.location.pathname).toBe('/collection')
+    expect(router.state.location.pathname).toBe('/app/collection')
   })
 
   it('offers the collection when the beer is not in it', async () => {
-    open('/collection/unknown')
+    open('/app/collection/unknown')
     expect(await screen.findByRole('link', { name: 'Voir ma collection' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
   })

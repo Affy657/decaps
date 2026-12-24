@@ -1,0 +1,11 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 0 var(--space-4);
+}

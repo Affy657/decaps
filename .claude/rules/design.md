@@ -6,12 +6,13 @@ paths:
 
 # Design
 
-The intent is in `docs/ART-DIRECTION.md`. The mockup is the reference for a screen that is not built yet. Once a component exists, the code is.
+The intent is in `docs/ART-DIRECTION.md`. Each component, its variants and its checks are in `docs/design-system.md`. The mockup is the reference for a screen that is not built yet. Once a component exists, the code is.
 
 ## Components
 
 - **Look in `shared/components` before writing a component.** Reuse it, else add a variant, and only then create one.
-- Every shared component appears on `/design`, in all its states, in light and dark, with a long text.
+- Every shared component appears on `/design`, in all its states, in light and dark, with a long text, and in `docs/design-system.md`.
+- An intended change of look updates the reference screenshots in the same pull request: `pnpm run test:design --update-snapshots`, then look at each changed picture.
 - A screen assembles components. It does not restyle them.
 - A component holds a text 40% longer than the French one.
 

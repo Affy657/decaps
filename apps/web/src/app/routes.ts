@@ -1,30 +1,73 @@
-import type { RouteObject } from 'react-router'
+import { replace, type RouteObject } from 'react-router'
+import { receiveInvitation } from '@/features/account/invitation'
+import { readPendingCode } from '@/features/account/pendingCode'
+import { isSigningUp } from '@/features/account/signUp'
+import { PATHS } from '@/shared/paths'
 import { MainLayout } from './MainLayout'
+import { MemberRoute } from './MemberRoute'
 import { ErrorPage } from './pages/ErrorPage'
 import { LoadingPage } from './pages/LoadingPage'
 import { RootLayout } from './RootLayout'
+import { VisitorRoute } from './VisitorRoute'
 
-const productionRoutes: RouteObject[] = [
+const visitorRoutes: RouteObject[] = [
   {
-    path: '/',
+    path: PATHS.home,
+    loader: receiveInvitation,
+    lazy: async () => ({ Component: (await import('@/features/account/HomePage')).HomePage }),
+  },
+  {
+    path: PATHS.signIn,
+    lazy: async () => ({ Component: (await import('@/features/account/EmailPage')).EmailPage }),
+  },
+  {
+    path: PATHS.code,
+    loader: () => readPendingCode() ?? replace(PATHS.signIn),
+    lazy: async () => ({ Component: (await import('@/features/account/CodePage')).CodePage }),
+  },
+  {
+    path: PATHS.newProfile,
+    loader: () => (isSigningUp() ? null : replace(PATHS.signIn)),
+    lazy: async () => ({
+      Component: (await import('@/features/account/NewProfilePage')).NewProfilePage,
+    }),
+  },
+]
+
+const memberRoutes: RouteObject[] = [
+  { path: PATHS.app, loader: () => replace(PATHS.collection) },
+  {
+    path: PATHS.scan,
     lazy: async () => ({ Component: (await import('@/features/scan/ScanPage')).ScanPage }),
+  },
+  {
+    path: PATHS.settings,
+    lazy: async () => ({
+      Component: (await import('@/features/account/SettingsPage')).SettingsPage,
+    }),
   },
   {
     Component: MainLayout,
     children: [
       {
-        path: '/collection',
+        path: PATHS.collection,
         lazy: async () => ({
           Component: (await import('@/features/collection/CollectionPage')).CollectionPage,
         }),
       },
       {
-        path: '/collection/:beerId',
+        path: `${PATHS.collection}/:beerId`,
         lazy: async () => ({
           Component: (await import('@/features/collection/BeerPage')).BeerPage,
         }),
       },
-      ...['/activity', '/friends', '/profile'].map((path) => ({
+      {
+        path: PATHS.profile,
+        lazy: async () => ({
+          Component: (await import('@/features/profile/ProfilePage')).ProfilePage,
+        }),
+      },
+      ...[PATHS.activity, PATHS.friends].map((path) => ({
         path,
         lazy: async () => ({
           Component: (await import('./pages/ComingSoonPage')).ComingSoonPage,
@@ -32,6 +75,11 @@ const productionRoutes: RouteObject[] = [
       })),
     ],
   },
+]
+
+const productionRoutes: RouteObject[] = [
+  { Component: VisitorRoute, children: visitorRoutes },
+  { Component: MemberRoute, children: memberRoutes },
   {
     path: '*',
     lazy: async () => ({
@@ -43,7 +91,7 @@ const productionRoutes: RouteObject[] = [
 const developmentRoutes: RouteObject[] = [
   {
     path: '/design',
-    lazy: async () => ({ Component: (await import('./pages/DesignPage')).DesignPage }),
+    lazy: async () => ({ Component: (await import('./design/DesignPage')).DesignPage }),
   },
 ]
 

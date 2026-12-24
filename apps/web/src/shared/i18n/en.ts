@@ -1,6 +1,8 @@
+import type { BadgeColor } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import type { BeerSize, ContainerKind, FormatKind } from '../domain/format'
+import { MEMBER_LANGUAGES } from './languages'
 import { pluralsIn } from './plurals'
 import type { Texts } from './texts'
 
@@ -99,8 +101,22 @@ const errors: Record<ApiErrorCode, string> = {
   cannotFollowYourself: 'You cannot follow yourself.',
 }
 
+const badgeColors: Record<BadgeColor, string> = {
+  black: 'Black',
+  blonde: 'Blonde',
+  amber: 'Amber',
+  red: 'Red',
+  brown: 'Brown',
+  green: 'Green',
+}
+
+const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' })
+
 export const en: Texts = {
+  memberLanguage: MEMBER_LANGUAGES.en,
   common: {
+    back: 'Back',
+    unreachable: 'The server is not answering. Check your connection, then try again.',
     appName: "Décaps'",
     close: 'Close',
     loading: 'Loading',
@@ -123,6 +139,53 @@ export const en: Texts = {
     like: 'Like this beer',
   },
   errors,
+  home: {
+    promise: 'Scan your beers and compare your collection with your friends’.',
+    signInByEmail: 'Get a code by email',
+    signIn: 'I already have an account',
+    betaTitle: 'Private beta',
+    betaText: 'To sign up, open the invitation link you received.',
+    legal:
+      'For adults aged 18 and over. Alcohol abuse is dangerous for your health, drink in moderation.',
+  },
+  signIn: {
+    emailTitle: 'Your email address',
+    emailText: 'We send you a code to sign in, without a password.',
+    email: 'Email',
+    emailExample: 'name@example.com',
+    sendCode: 'Get the code',
+    codeTitle: 'Check your email',
+    codeText: (email) => `We sent a code to ${email}. It lasts 10 minutes.`,
+    code: '6-digit code',
+    openSession: 'Sign in',
+    resend: 'Send a new code',
+    resent: 'New code sent',
+    resendIn: (seconds) => `Send again in ${seconds} s`,
+    changeEmail: 'Change address',
+    expiredTitle: 'This code has expired',
+    expiredText: 'It is no longer valid. Ask for a new code to sign in.',
+    newCode: 'Get a new code',
+    backHome: 'Back to home',
+  },
+  newProfile: {
+    title: 'Create your profile',
+    username: 'Username',
+    usernameHint: 'Visible to your friends',
+    badgeColor: 'Color of your badge',
+    badgeColors,
+    adult: 'I am 18 or over',
+    adultHint: 'Tick the box to continue.',
+    create: 'Create my profile',
+  },
+  profile: {
+    memberSince: (date) => `Member since ${monthFormat.format(date)}`,
+  },
+  settings: {
+    title: 'Settings',
+    account: 'Account',
+    signedInAs: (username) => `Signed in as ${username}`,
+    signOut: 'Sign out',
+  },
   scan: {
     title: 'Allow the camera',
     intro: 'It reads the barcode of your beers.',
@@ -241,7 +304,7 @@ export const en: Texts = {
   },
   notFound: {
     title: 'Page not found',
-    action: 'Back to scanning',
+    action: 'Back to home',
   },
   design: {
     title: 'Components',
@@ -249,13 +312,16 @@ export const en: Texts = {
     dark: 'Dark',
     sampleBeer: 'La Factice Blonde',
     sampleStyle: 'Blonde, lager',
-    samplePlayer: 'Lucas',
+    longBeer: 'La Grande Factice Triple Houblonnée des Abbayes',
+    longLabel: 'Keep all my choices for the next time I come back',
+    longText:
+      'A longer text, to check that nothing overflows when another language takes more room.',
+    sampleMember: 'Lucas',
     primary: 'Main button',
     secondary: 'Secondary button',
     ghost: 'Quiet button',
     sheetOpen: 'Open the sheet',
     sheetTitle: 'Which one is it?',
-    sheetText: 'Pick the right beer.',
     fieldLabel: 'Username',
     fieldHint: 'Visible to your friends',
     fieldError: 'This username is already taken',

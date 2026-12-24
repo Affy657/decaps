@@ -1,0 +1,47 @@
+.choice {
+  border: 0;
+}
+
+.legend {
+  padding-bottom: var(--space-2-5);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-heavy);
+}
+
+.colors {
+  display: flex;
+  justify-content: space-between;
+}
+
+.color {
+  --cap-size: var(--badge-choice-size);
+  --cap-shadow: var(--shadow-hard);
+
+  position: relative;
+  display: grid;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.color:has(:focus-visible) {
+  box-shadow: var(--shadow-focus);
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-content);
+  opacity: 0;
+  cursor: inherit;
+}
+
+.check {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  stroke-width: 4;
+  visibility: hidden;
+}
+
+.chosen {
+  visibility: visible;
+}
