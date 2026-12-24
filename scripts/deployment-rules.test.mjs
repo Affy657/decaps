@@ -127,6 +127,10 @@ describe('finalizedWebVersion', () => {
 describe('names shared with Terraform', () => {
   const cloudRun = readFileSync('infra/terraform/modules/cloud-run-api/main.tf', 'utf8')
   const hosting = JSON.parse(readFileSync('infra/firebase-hosting.json', 'utf8'))
+  const servedBy = (address) => {
+    const rewrite = hosting.rewrites.find(({ glob }) => matchesGlob(address, glob))
+    return rewrite?.run?.serviceId ?? rewrite?.path
+  }
 
   it('are the same on both sides', () => {
     assert.match(
@@ -153,10 +157,6 @@ describe('names shared with Terraform', () => {
   })
 
   it('let the API serve the page of a member, and nothing else outside /api', () => {
-    const servedBy = (address) => {
-      const rewrite = hosting.rewrites.find(({ glob }) => matchesGlob(address, glob))
-      return rewrite?.run?.serviceId ?? rewrite?.path
-    }
     for (const address of ['/adrien', '/Zo%C3%A9', '/jean.michel']) {
       assert.equal(servedBy(address), API_SERVICE, address)
     }

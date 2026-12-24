@@ -42,7 +42,7 @@ public sealed class FavoriteEndpointsTests(PostgresApiFixture api) : IClassFixtu
         await ChooseAsync(_beers[4], _beers[2]);
 
         (await ReadFavoritesAsync()).Should().Equal(_beers[4], _beers[2]);
-        var profile = await ReadAsync<MemberProfileResponse>(lucas, $"/members/{_name}");
+        var profile = await lucas.ReadAsync<MemberProfileResponse>($"/members/{_name}");
         profile.Favorites.Select(favorite => new BeerId(favorite.BeerId)).Should().Equal(_beers[4], _beers[2]);
         profile.Favorites[0].Should().BeEquivalentTo(
             new { BeerName = "Postiche Lune", BeerColor = BeerColor.Brown, Format = BeerFormat.Can50 });
@@ -107,14 +107,8 @@ public sealed class FavoriteEndpointsTests(PostgresApiFixture api) : IClassFixtu
         (await ReadFavoritesAsync()).Should().Equal(_beers[0]);
     }
 
-    private static async Task<T> ReadAsync<T>(HttpClient reader, string path) =>
-        (await reader.GetFromJsonAsync<T>(
-            new Uri(path, UriKind.Relative),
-            ApiJson.Options,
-            TestContext.Current.CancellationToken))!;
-
     private async Task<IEnumerable<BeerId>> ReadFavoritesAsync() =>
-        (await ReadAsync<CollectionResponse>(_adrien, "/me/collection")).Favorites.Select(beer => new BeerId(beer));
+        (await _adrien.ReadAsync<CollectionResponse>("/me/collection")).Favorites.Select(beer => new BeerId(beer));
 
     private async Task ChooseAsync(params BeerId[] beers)
     {

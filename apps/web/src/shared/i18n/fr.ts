@@ -96,6 +96,7 @@ const errors: Record<ApiErrorCode, string> = {
   tooManyAdditions: 'Tu as ajouté 30 bières en un jour. Réessaie dans quelques heures.',
   unknownMember: 'Ce membre n’existe pas, ou plus.',
   cannotFollowYourself: 'Tu ne peux pas te suivre toi-même.',
+  cannotReportYourself: 'Tu ne peux pas te signaler toi-même.',
   additionsBlocked: 'Tes ajouts sont bloqués. Les bières du catalogue se scannent toujours.',
   beerToCheck: 'Cette fiche est encore à vérifier. Valide-la d’abord.',
   invalidDescription: 'Écris 80 caractères au plus.',
@@ -290,6 +291,10 @@ export const fr = {
             text: 'Ce que tu proposes, jusqu’à ce que tu proposes autre chose. Tout reste, sans ton nom, après la suppression du compte.',
           },
           {
+            name: 'Les profils que tu signales',
+            text: 'Ce que tu signales, pour que l’admin décide. Le membre signalé ne sait jamais que c’est toi. Le signalement reste, sans ton nom, après la suppression du compte.',
+          },
+          {
             name: 'Tes connexions et les codes envoyés',
             text: 'Pour la sécurité. Ils sont effacés dans la nuit une fois expirés, un jour plus tard pour les codes.',
           },
@@ -299,6 +304,7 @@ export const fr = {
         title: 'Ce que voient les autres membres',
         paragraphs: [
           'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
+          'Sans compte, le lien de ton profil montre seulement ton pseudo, ta pastille et combien de bières et de formats tu as.',
         ],
         entries: [],
       },

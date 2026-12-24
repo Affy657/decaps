@@ -197,6 +197,16 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return request.Id;
     }
 
+    public async Task<ReportId> AddReportAsync()
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        var reporter = JoinMember(now);
+        var reported = JoinMember(now);
+        var report = Report.Open(reporter.Id, reported, ReportSubject.Username, now)!;
+        await SaveAsync(reporter, reported, report);
+        return report.Id;
+    }
+
     private Task<int> SaveAsync(params object[] entities) => InDatabaseAsync(context =>
     {
         context.AddRange(entities);
@@ -240,6 +250,16 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     {
         using var scope = CreateScope();
         return await act(scope.ServiceProvider.GetRequiredService<DecapsDbContext>());
+    }
+
+    public async Task WaitForABlockedRequestAsync()
+    {
+        while (!await InDatabaseAsync(context => context.Database
+            .SqlQuery<bool>($"SELECT EXISTS (SELECT FROM pg_locks WHERE NOT granted) AS \"Value\"")
+            .SingleAsync(TestContext.Current.CancellationToken)))
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
     }
 
     public Task CloseConnectionsAsync() =>

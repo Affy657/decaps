@@ -16,6 +16,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
 
     public DbSet<CodeClaim> CodeClaims => Set<CodeClaim>();
 
+    public DbSet<Report> Reports => Set<Report>();
+
     public DbSet<BeerCode> BeerCodes => Set<BeerCode>();
 
     public DbSet<Addition> Additions => Set<Addition>();

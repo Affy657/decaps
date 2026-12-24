@@ -37,6 +37,15 @@ public sealed class ProfilePreviewTests
             .Should().Be("https://example.com/Zo%C3%A9");
     }
 
+    [Fact]
+    public void Finds_its_place_in_the_page_of_the_app()
+    {
+        var page = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "index.html"));
+
+        ProfilePreview.For(ProfileOf("Lucas", MemberLanguage.French), App).WriteInto(page)
+            .Should().Contain("<title>La collection de Lucas</title>").And.Contain("og:title");
+    }
+
     private static PublicProfile ProfileOf(string name, MemberLanguage language, int beers = 0, int formats = 0)
     {
         Username.TryCreate(name, out var username);

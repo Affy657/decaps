@@ -29,6 +29,7 @@ builder.Services.AddApiProblems();
 builder.Services.AddOpenApi(options => options
     .AddSchemaTransformer<EnumSchemas>()
     .AddDocumentTransformer<RequiredDiscriminators>());
+builder.Services.Configure<RouteOptions>(options => options.SetParameterPolicy<OutsideTheApi>(OutsideTheApi.Name));
 builder.Services.ConfigureHttpJsonOptions(json => ApiJson.Configure(json.SerializerOptions));
 builder.Services.AddTelemetry(builder.Configuration);
 builder.Services.AddInfrastructure();
@@ -107,5 +108,6 @@ app.MapContributorEndpoints();
 app.MapCorrectionEndpoints();
 app.MapRemovalEndpoints();
 app.MapReviewEndpoints();
+app.MapReportEndpoints();
 
 await app.RunAsync();

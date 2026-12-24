@@ -4,6 +4,9 @@ using AwesomeAssertions;
 using Decaps.Api.Errors;
 using Decaps.Api.Friends;
 using Decaps.Domain.Members;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.Routing.Patterns;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -75,12 +78,41 @@ public sealed class PublicProfileEndpointsTests(PostgresApiFixture api) : IClass
     }
 
     [Fact]
+    public async Task Asks_the_database_nothing_about_a_file_that_the_app_does_not_have()
+    {
+        using var member = await api.CreateMemberClientAsync(name: "favicon.ico");
+
+        var (status, _, html) = await OpenAsync("/favicon.ico");
+
+        status.Should().Be(HttpStatusCode.NotFound);
+        html.Should().Be(SampleWebPage.Html);
+    }
+
+    [Fact]
     public async Task Serves_no_page_under_the_address_of_the_api()
     {
-        var problem = await ReadAsync<ApiProblem>($"/api/{PostgresApiFixture.KnownMember}", HttpStatusCode.NotFound);
+        var problem = await ReadAsync<ApiProblem>($"/api/{PostgresApiFixture.KnownMember}", HttpStatusCode.Unauthorized);
 
         problem.Code.Should().Be(ErrorCode.Unexpected);
     }
+
+    [Fact]
+    public void Keeps_the_first_word_of_its_routes_out_of_the_usernames()
+    {
+        using var scope = api.CreateScope();
+        var firstWords = scope.ServiceProvider.GetRequiredService<EndpointDataSource>()
+            .Endpoints.OfType<RouteEndpoint>()
+            .SelectMany(endpoint => endpoint.RoutePattern.PathSegments.Take(1))
+            .Select(segment => segment.Parts[0])
+            .OfType<RoutePatternLiteralPart>()
+            .Select(word => word.Content)
+            .Distinct();
+
+        firstWords.Should().Contain("me").And.OnlyContain(word => IsKept(word));
+    }
+
+    private static bool IsKept(string word) =>
+        Username.TryCreate(word, out var username) && username.IsAddressOfTheApp;
 
     private async Task<T> ReadAsync<T>(string path, HttpStatusCode expected)
     {

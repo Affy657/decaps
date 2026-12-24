@@ -24,6 +24,7 @@ internal static class DomainValues
         model.Properties<AdditionId>().HaveConversion<AdditionIdConverter>();
         model.Properties<ChangeRequestId>().HaveConversion<ChangeRequestIdConverter>();
         model.Properties<CodeClaimId>().HaveConversion<CodeClaimIdConverter>();
+        model.Properties<ReportId>().HaveConversion<ReportIdConverter>();
         model.Properties<BeerName>().HaveConversion<BeerNameConverter>().HaveMaxLength(BeerName.MaximumLength);
         model.Properties<PhotoName>().HaveConversion<PhotoNameConverter>().HaveMaxLength(PhotoNameLength);
         model.Properties<Gtin>().HaveConversion<GtinConverter>().HaveMaxLength(GtinLength);
@@ -81,6 +82,8 @@ internal static class DomainValues
 
     private sealed class CodeClaimIdConverter()
         : ValueConverter<CodeClaimId, Guid>(id => id.Value, value => new CodeClaimId(value));
+
+    private sealed class ReportIdConverter() : ValueConverter<ReportId, Guid>(id => id.Value, value => new ReportId(value));
 
     private sealed class BeerIdConverter() : ValueConverter<BeerId, Guid>(id => id.Value, value => new BeerId(value));
 
