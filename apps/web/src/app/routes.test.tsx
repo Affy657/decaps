@@ -9,6 +9,7 @@ import {
   claimWith,
   memberAdditionsWith,
   reviewsWith,
+  wholeEntryWith,
 } from '@/features/admin/testReviews'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
@@ -145,11 +146,14 @@ describe('routes', () => {
   it.each([
     { path: '/app/admin/claims/claim-1', title: 'Vérifier le code' },
     { path: '/app/admin/changes/change-1', title: 'Changement proposé' },
+    { path: '/app/admin/beers', title: 'Corriger une fiche' },
+    { path: '/app/admin/beers/canular-cerise', title: 'Corriger la fiche' },
   ])('shows the admin $path', async ({ path, title }) => {
     stubApi({
       ...MEMBER,
       'GET /admin/reviews': () =>
         Response.json(reviewsWith({ claims: [claimWith()], changeRequests: [changeWith()] })),
+      'GET /admin/beers/canular-cerise': () => Response.json(wholeEntryWith()),
     })
     renderAt(path)
     expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()
