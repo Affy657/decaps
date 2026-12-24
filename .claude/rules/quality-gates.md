@@ -42,8 +42,8 @@ The CI plays five groups in parallel. Their steps are in `scripts/verify-groups.
 Sonar findings are fixed before the push, not after the CI has found them:
 
 - **Web app, `scripts`, `e2e` and the scripts of the skills**: `pnpm run check:sonar` runs the SonarJS rules with types, and `pnpm run lint` the rules that Sonar borrows from other tools, listed in `.oxlintrc.sonar.json`. Both are in the `rules` group and the `pre-push` hook.
-- **API**: `SonarAnalyzer.CSharp` runs in `dotnet build apps/api/Decaps.slnx -c Release`, where a warning is an error. The hook does not run it, so run it before pushing a change to the API.
-- **Only SonarCloud sees** Dockerfiles, CSS, HTML, YAML, Python, the C# under `tools`, and an ARIA role used in place of a tag (S6819).
+- **API**: `SonarAnalyzer.CSharp` runs in `dotnet build apps/api/Decaps.slnx -c Release`, where a warning is an error. The hook does not run it, so run it before pushing a change to the API. `dotnet build tools/VisionTest -c Release` does the same for the C# under `tools`.
+- **Only SonarCloud sees** Dockerfiles, CSS, HTML, YAML, Python, and an ARIA role used in place of a tag (S6819).
 - After the push, read the `SonarCloud Code Analysis` check, and its findings with `gh api repos/Affy657/decaps/check-runs/<id>/annotations`. An online session cannot reach sonarcloud.io.
 - Only `docs/mockups` is left out of the analysis, in `.sonarcloud.properties`.
 - A finding is fixed in the code. It is never closed in the SonarCloud interface, and a red SonarCloud blocks the merge like any other check.
