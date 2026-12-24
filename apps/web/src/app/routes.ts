@@ -93,7 +93,7 @@ const productionRoutes: RouteObject[] = [
 const developmentRoutes: RouteObject[] = [
   {
     path: '/design',
-    lazy: async () => ({ Component: (await import('./pages/DesignPage')).DesignPage }),
+    lazy: async () => ({ Component: (await import('./design/DesignPage')).DesignPage }),
   },
 ]
 

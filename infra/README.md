@@ -28,6 +28,8 @@ Run the `Deploy` workflow with the number of a release, such as `0.2.0`. It refu
 
 Every night, the `Backup` workflow saves the database, restores the file in a throwaway Postgres, and only then keeps it for 30 days in the `PROJECT_ID-backups` bucket. A backup that does not restore turns the workflow red.
 
+Then it starts the `erase-expired` command of the API, which erases for good what a member deleted and the sessions that ended. Nothing is erased on a night without a backup.
+
 To go back to a backup:
 
 1. In Neon, create an empty database. A restore refuses a database that already holds tables, so it never writes over data.
@@ -55,9 +57,9 @@ GitHub connects without a key. An account belongs to one workflow file, on `mast
 | Account | Workflow | Rights |
 |---|---|---|
 | `github-infrastructure` | `infrastructure.yml` | manages the resources described here, and the budget of this project only |
-| `github-deploy` | `deploy.yml` | pushes an image, updates the API and its migration job, publishes the web app |
-| `github-backup` | `backup.yml` | reads one secret, adds a file to the backups, cannot read or erase one |
-| `decaps-api` | none, the API runs under it | reads the secrets of the API |
+| `github-deploy` | `deploy.yml` | pushes an image, updates the API and its commands, publishes the web app |
+| `github-backup` | `backup.yml` | reads one secret, adds a file to the backups, cannot read or erase one, starts the nightly erasure |
+| `decaps-api` | none, the API runs under it | reads the secrets of the API, adds, reads and erases the photos of the members |
 
 ## Set it up, once
 
@@ -114,6 +116,7 @@ The values are typed in the [Secret Manager console](https://console.cloud.googl
 | Secret | Value |
 |---|---|
 | `ConnectionStrings__Decaps` | `Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull`, with the direct address of Neon, without `-pooler` and without the quotes that Neon copies around it |
+| `Admin__Emails` | the email addresses of the admins, separated by commas |
 | `Auth__EmailHashKey` | 64 random characters, for example from `openssl rand -hex 32`. **Never change it**: every member would lose their account |
 | `Auth__Google__ClientSecret` | the secret of the OAuth client, see below |
 | `Beta__InvitationCode` | at least 16 random letters and digits. The invitation is `https://SITE_NAME.web.app/?invitation=CODE`, and a new code switches off the old link |

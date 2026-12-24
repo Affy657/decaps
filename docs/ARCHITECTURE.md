@@ -211,6 +211,8 @@ A member does not replace the photo of a beer page with their own. So there is v
 
 The original is kept in a private space, so that a photo can be redone later.
 
+**A photo of a member stays private**: only the API reads it. Once erased or replaced, it can still be found for a week, then nothing of it is left.
+
 **Uploading from the phone**
 
 - The photo is shrunk and redrawn on the phone, so its GPS position disappears.

@@ -34,6 +34,11 @@ const IMPORT_TARGET = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)'([^']+)'/g
 const LANGUAGE_FILE = /^src\/shared\/i18n\/[a-z]{2}$/
 const LANGUAGE_READERS = /^src\/shared\/(?:i18n|test)\//
 
+const DESIGN_PAGE = /^src\/app\/design\//
+const SCREENS = /^src\/(?:app|features)\//
+const SHARED_COMPONENT = /^src\/shared\/components\/\w+\/([A-Z]\w+)$/
+const GUIDE_HEADING = /^### (\w+)$/gm
+
 const lineAt = (source, index) => source.slice(0, index).split('\n').length
 
 export function findComments(source) {
@@ -76,6 +81,33 @@ export function findImportViolations(path, source) {
   return [...source.matchAll(IMPORT_TARGET)]
     .map(([, target]) => importProblem(path, from, target))
     .filter((problem) => problem !== null)
+}
+
+function sharedComponentsUsedIn(area, sources) {
+  const names = sources
+    .filter(({ path }) => area.test(path))
+    .flatMap(({ path, source }) =>
+      [...source.matchAll(IMPORT_TARGET)].map(([, target]) => resolveTarget(path, target) ?? ''),
+    )
+    .map((target) => SHARED_COMPONENT.exec(target)?.[1])
+    .filter((name) => name !== undefined)
+  return [...new Set(names)].toSorted((first, second) => first.localeCompare(second))
+}
+
+export function findMissingSpecimens(sources) {
+  const shown = sharedComponentsUsedIn(DESIGN_PAGE, sources)
+  return sharedComponentsUsedIn(SCREENS, sources).filter((name) => !shown.includes(name))
+}
+
+export function findUndocumentedComponents(sources, guide) {
+  const shown = sharedComponentsUsedIn(DESIGN_PAGE, sources)
+  const documented = [...guide.matchAll(GUIDE_HEADING)].map(([, name]) => name)
+  return [
+    ...shown.filter((name) => !documented.includes(name)).map((name) => `${name} is missing`),
+    ...documented
+      .filter((name) => !shown.includes(name))
+      .map((name) => `${name} is no longer shown on /design`),
+  ]
 }
 
 function hasLiteralMeasure(property, value) {

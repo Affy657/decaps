@@ -1,0 +1,109 @@
+import { Funnel, Heart } from 'lucide-react'
+import { useState } from 'react'
+import { Button } from '@/shared/components/Button/Button'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
+import { Card } from '@/shared/components/Card/Card'
+import { Chip } from '@/shared/components/Chip/Chip'
+import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { Row, Specimen } from './Specimen'
+
+function ButtonSpecimen() {
+  const texts = useTexts()
+  return (
+    <Specimen name="Button">
+      <Button fullWidth>{texts.design.primary}</Button>
+      <Button fullWidth variant="secondary">
+        {texts.design.secondary}
+      </Button>
+      <Button fullWidth variant="ghost">
+        {texts.design.ghost}
+      </Button>
+      <Button fullWidth loading>
+        {texts.common.loading}
+      </Button>
+      <Button fullWidth>{texts.design.longLabel}</Button>
+      <Row>
+        <Button>{texts.common.close}</Button>
+      </Row>
+    </Specimen>
+  )
+}
+
+function ChipSpecimen() {
+  const texts = useTexts()
+  const [color, setColor] = useState<BeerColor>('blonde')
+  return (
+    <Specimen name="Chip">
+      <Row>
+        {BEER_COLORS.map((beerColor) => (
+          <Chip
+            key={beerColor}
+            beerColor={beerColor}
+            selected={beerColor === color}
+            onClick={() => setColor(beerColor)}
+          >
+            {texts.beer.colors[beerColor]}
+          </Chip>
+        ))}
+      </Row>
+      <Row>
+        <Chip filled selected>
+          {texts.collection.filter}
+        </Chip>
+        {BEER_COLORS.map((beerColor) => (
+          <Chip key={beerColor} filled beerColor={beerColor}>
+            {texts.collection.colorGroups[beerColor]}
+          </Chip>
+        ))}
+      </Row>
+      <Row>
+        <Chip>{texts.design.emptyTitle}</Chip>
+      </Row>
+    </Specimen>
+  )
+}
+
+function IconButtonSpecimen() {
+  const texts = useTexts()
+  const [liked, setLiked] = useState(false)
+  return (
+    <Specimen name="IconButton">
+      <Row>
+        <IconButton icon={Funnel} ariaLabel={texts.collection.filter} variant="raised" />
+        <IconButton icon={Heart} ariaLabel={texts.collection.liked} variant="raised" pressed />
+        <IconButton icon={Funnel} ariaLabel={texts.collection.filter} variant="highlighted" />
+      </Row>
+      <Card>
+        <Row>
+          <IconButton
+            icon={Heart}
+            ariaLabel={texts.beer.like}
+            pressed={liked}
+            onClick={() => setLiked(!liked)}
+          />
+          <IconButton icon={Heart} ariaLabel={texts.collection.liked} pressed />
+        </Row>
+      </Card>
+    </Specimen>
+  )
+}
+
+export function ActionSpecimens() {
+  const texts = useTexts()
+  return (
+    <>
+      <ButtonSpecimen />
+      <Specimen name="ButtonLink">
+        <ButtonLink to="/">{texts.notFound.action}</ButtonLink>
+        <ButtonLink to="/" variant="secondary">
+          {texts.design.secondary}
+        </ButtonLink>
+        <ButtonLink to="/">{texts.design.longLabel}</ButtonLink>
+      </Specimen>
+      <ChipSpecimen />
+      <IconButtonSpecimen />
+    </>
+  )
+}

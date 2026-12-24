@@ -3,6 +3,7 @@ locals {
   github_repository_id = "1447569190"
   backup_secret        = "backup-database-uri"
   api_secrets = toset([
+    "Admin__Emails",
     "Auth__EmailHashKey",
     "Auth__Google__ClientSecret",
     "Beta__InvitationCode",
@@ -81,9 +82,21 @@ module "api" {
   location        = local.region
   service_account = google_service_account.api
   deployer        = module.github_identity.members["deploy"]
+  nightly_runner  = module.github_identity.members["backup"]
   secrets         = local.api_secrets
+  settings        = { Photos__Bucket = module.photos.members }
 
   depends_on = [module.secrets]
+}
+
+module "photos" {
+  source = "./modules/photos"
+
+  project_id = var.project_id
+  location   = local.region
+  api        = google_service_account.api.member
+
+  depends_on = [google_project_service.this]
 }
 
 module "web" {
