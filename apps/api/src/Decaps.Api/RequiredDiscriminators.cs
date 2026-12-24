@@ -21,12 +21,17 @@ internal sealed class RequiredDiscriminators : IOpenApiDocumentTransformer
 
     private static void Require(OpenApiDiscriminator discriminator, IDictionary<string, IOpenApiSchema> schemas)
     {
-        foreach (var reference in discriminator.Mapping?.Values ?? [])
+        if (discriminator is not { PropertyName: { } property, Mapping: { } answers })
+        {
+            return;
+        }
+
+        foreach (var reference in answers.Values)
         {
             if (reference.Reference.Id is { } name && schemas[name] is OpenApiSchema schema)
             {
                 schema.Required ??= new HashSet<string>(StringComparer.Ordinal);
-                schema.Required.Add(discriminator.PropertyName!);
+                schema.Required.Add(property);
             }
         }
     }

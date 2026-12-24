@@ -8,10 +8,10 @@ internal sealed class EnumNames : JsonConverterFactory
 {
     public override bool CanConvert(Type typeToConvert) => typeToConvert.IsEnum;
 
-    public override JsonConverter CreateConverter(Type typeToConvert, JsonSerializerOptions options) =>
-        (JsonConverter)Activator.CreateInstance(typeof(EnumNameConverter<>).MakeGenericType(typeToConvert))!;
+    public override JsonConverter? CreateConverter(Type typeToConvert, JsonSerializerOptions options) =>
+        (JsonConverter?)Activator.CreateInstance(typeof(EnumNameConverter<>).MakeGenericType(typeToConvert));
 
-    public static string Of(object value) => JsonNamingPolicy.CamelCase.ConvertName(value.ToString()!);
+    public static string Of(Enum value) => JsonNamingPolicy.CamelCase.ConvertName(value.ToString());
 
     private sealed class EnumNameConverter<TEnum> : JsonConverter<TEnum>
         where TEnum : struct, Enum
@@ -20,7 +20,9 @@ internal sealed class EnumNames : JsonConverterFactory
             Enum.GetValues<TEnum>().ToFrozenDictionary(value => Of(value), StringComparer.Ordinal);
 
         public override TEnum Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-            reader.TokenType == JsonTokenType.String && Values.TryGetValue(reader.GetString()!, out var value)
+            reader.TokenType == JsonTokenType.String
+            && reader.GetString() is { } name
+            && Values.TryGetValue(name, out var value)
                 ? value
                 : throw new JsonException($"This is not a {typeof(TEnum).Name}.");
 

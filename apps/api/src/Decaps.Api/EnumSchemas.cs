@@ -14,7 +14,7 @@ internal sealed class EnumSchemas : IOpenApiSchemaTransformer
         var type = context.JsonTypeInfo.Type;
         if ((Nullable.GetUnderlyingType(type) ?? type) is { IsEnum: true } values)
         {
-            schema.Enum = [.. Enum.GetValues(values).Cast<object>().Select(value => (JsonNode)EnumNames.Of(value))];
+            schema.Enum = [.. Enum.GetValues(values).Cast<Enum>().Select(value => (JsonNode)EnumNames.Of(value))];
         }
 
         return Task.CompletedTask;
