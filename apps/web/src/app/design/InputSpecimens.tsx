@@ -40,7 +40,7 @@ export function InputSpecimens() {
     <>
       <Specimen name="Field">
         <Field label={texts.design.fieldLabel} hint={texts.design.fieldHint}>
-          {(control) => <input {...control} defaultValue={texts.design.samplePlayer} />}
+          {(control) => <input {...control} defaultValue={texts.design.sampleMember} />}
         </Field>
         <Field label={texts.design.fieldLabel} error={texts.design.fieldError}>
           {(control) => <input {...control} />}

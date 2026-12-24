@@ -1,0 +1,32 @@
+import { checkAnswer, dataOf } from '@/shared/api/answers'
+import { apiClient, type MemberLanguage, type NewProfile, type Profile } from '@/shared/api/client'
+
+const UNAUTHORIZED = 401
+
+export async function readProfile(): Promise<Profile | null> {
+  const answer = await apiClient.GET('/me')
+  return answer.response.status === UNAUTHORIZED ? null : dataOf(answer)
+}
+
+export async function sendCode(
+  email: string,
+  language: MemberLanguage,
+  invitation: string | null,
+): Promise<void> {
+  checkAnswer(await apiClient.POST('/auth/codes', { body: { email, language, invitation } }))
+}
+
+export async function openSession(email: string, code: string): Promise<boolean> {
+  const { profileNeeded } = dataOf(
+    await apiClient.POST('/auth/sessions', { body: { email, code } }),
+  )
+  return profileNeeded
+}
+
+export async function createProfile(profile: NewProfile): Promise<Profile> {
+  return dataOf(await apiClient.POST('/me', { body: profile }))
+}
+
+export async function closeSession(): Promise<void> {
+  checkAnswer(await apiClient.DELETE('/auth/sessions'))
+}

@@ -1,18 +1,43 @@
+import { ChevronLeft, Funnel } from 'lucide-react'
 import { useState } from 'react'
-import { Avatar } from '@/shared/components/Avatar/Avatar'
+import { Badge } from '@/shared/components/Badge/Badge'
 import { Button } from '@/shared/components/Button/Button'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
+import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
+import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
+import { initialOf } from '@/shared/domain/member'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './FeedbackSpecimens.module.css'
 import { Row, Specimen } from './Specimen'
 
-const SAMPLE_AVATAR_COLOR = '#de8a2e'
+const BADGE_COLORS = ['black', 'blonde', 'amber', 'red', 'brown', 'green'] as const
 const SAMPLE_RATIOS = [0, 0.55, 1]
+
+function PageHeaderSpecimen() {
+  const texts = useTexts()
+  return (
+    <Specimen name="PageHeader">
+      <div className={styles.screenTop}>
+        <PageHeader title={texts.design.sampleMember}>
+          <IconButton icon={Funnel} ariaLabel={texts.collection.filter} variant="highlighted" />
+        </PageHeader>
+      </div>
+      <div className={styles.screenTop}>
+        <PageHeader
+          title={texts.design.longBeer}
+          start={
+            <IconButton icon={ChevronLeft} ariaLabel={texts.common.back} variant="highlighted" />
+          }
+        />
+      </div>
+    </Specimen>
+  )
+}
 
 function SheetSpecimen() {
   const texts = useTexts()
@@ -78,11 +103,14 @@ export function FeedbackSpecimens() {
           <p className={styles.cardText}>{texts.design.longText}</p>
         </Card>
       </Specimen>
-      <Specimen name="Avatar">
+      <Specimen name="Badge">
         <Row>
-          <Avatar name={texts.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} size="sm" />
-          <Avatar name={texts.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} />
-          <Avatar name={texts.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} size="lg" />
+          {BADGE_COLORS.map((color) => (
+            <Badge key={color} color={color}>
+              {initialOf(texts.design.sampleMember)}
+            </Badge>
+          ))}
+          <Badge color="amber" />
         </Row>
       </Specimen>
       <Specimen name="ProgressBar">
@@ -96,6 +124,7 @@ export function FeedbackSpecimens() {
           <Spinner size="lg" ariaLabel={texts.common.loading} />
         </Row>
       </Specimen>
+      <PageHeaderSpecimen />
       <SheetSpecimen />
       <MessageScreenSpecimen />
     </>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { FoamBand } from '@/shared/components/Foam/FoamBand'
+import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { useTexts } from '@/shared/i18n/useTexts'
 import type { Collection } from './collectedBeer'
 import styles from './CollectionHeader.module.css'
@@ -14,18 +14,14 @@ export function CollectionHeader({ title, progress, children }: CollectionHeader
   const texts = useTexts()
   return (
     <header className={styles.header}>
-      <div className={styles.band}>
-        <FoamBand />
-        <div className={styles.summary}>
-          <h1 className={styles.title}>{title}</h1>
-          {progress !== undefined && (
-            <p className={styles.level}>
-              <strong>{texts.newBeer.level(progress.level)}</strong>
-              {texts.collection.remaining(progress.remainingExperience)}
-            </p>
-          )}
-        </div>
-      </div>
+      <PageHeader title={title}>
+        {progress !== undefined && (
+          <p className={styles.level}>
+            <strong>{texts.newBeer.level(progress.level)}</strong>
+            {texts.collection.remaining(progress.remainingExperience)}
+          </p>
+        )}
+      </PageHeader>
       {children}
     </header>
   )

@@ -48,7 +48,7 @@ function renderPage(language?: Language) {
         <MemoryRouter>
           <Routes>
             <Route path="/" element={<ScanPage />} />
-            <Route path="/collection" element="The collection" />
+            <Route path="/app/collection" element="The collection" />
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>,

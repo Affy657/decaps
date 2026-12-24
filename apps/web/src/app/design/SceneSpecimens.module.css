@@ -28,6 +28,6 @@
 }
 
 .panel {
-  height: var(--space-8);
+  height: var(--space-10);
   background: var(--color-foam);
 }

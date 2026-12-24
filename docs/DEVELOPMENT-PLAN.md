@@ -230,6 +230,5 @@ They are all kept. What remains is choosing when.
 | Rank, level and friend shown after a scan are samples | They come from the member's collection | 4 |
 | The stars, the heart and the collection after a scan are only shown, nothing is kept | They are saved in the member's collection | 4 |
 | Photos of the invented beers are bundled with the front | The API gives the address of each photo | 4 |
-| `/` opens the scan | `/` is the home screen, the scan moves under `/app` | 3 |
 | `/health` only | `/health/ready` as well, which wakes the database | 3 |
 | `GET /codes/{gtin}` | `POST /me/scans` | 4 |

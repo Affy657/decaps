@@ -51,6 +51,10 @@ The foam that rises behind a beer just scanned: three rows of bumps, on a base.
 
 The flat foam at the top of a list, under its title.
 
+### FoamBank
+
+The tall foam that covers the bottom of a scene, as on the home screen. The panel follows right below, as with `FoamEdge`.
+
 ### FoamEdge
 
 The bumps on top of a foam panel. The panel follows right below, in `--color-foam`. Both are in the same grid, so that the panel covers the underside of the bumps.
@@ -138,9 +142,9 @@ A rating from half a star to five. A tap gives a whole star, a second tap on the
 
 A white panel for details. `as` picks the right tag, such as `li` in a list. Its text is always dark, in both themes.
 
-### Avatar
+### Badge
 
-The initial of a member on their color. Sizes `sm`, `md` and `lg`. Its name is read aloud.
+The cap of a member: their initial, on the color that they picked. Empty while the username is not typed yet. Screen readers skip it, so the username is written next to it.
 
 ### ProgressBar
 
@@ -151,6 +155,10 @@ A share that is known, such as the level. `ratio` goes from 0 to 1, and `ariaLab
 A wait with an unknown end, under a second or two. A list that loads fills its frames instead, with the `filling` look.
 
 ## Screens
+
+### PageHeader
+
+The title of a page, on its band of foam. `start` holds the back arrow, and the children are the actions on the right.
 
 ### Sheet
 

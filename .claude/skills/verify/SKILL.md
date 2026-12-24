@@ -29,9 +29,10 @@ It installs the packages, starts Postgres, loads the invented beers, then the AP
 | Route or response | `curl` the success and each error, through `http://localhost:5183/api` |
 | Component | `/design`, in light and dark |
 | Screen | The path of a user, in Chromium and WebKit, at phone size |
+| Sign-in | The invitation is `/?invitation=development-invitation`. No email leaves: `pnpm --silent aspire logs api --non-interactive --format Json` shows `Sign-in code: 123456` |
 | Scan | The script below |
 
-**Scan without a camera**: the script replaces the camera with a drawn barcode, goes through the real reader and the real API, and takes a screenshot in both browsers.
+**Scan without a camera**: the script replaces the camera with a drawn barcode, goes through the real reader and the real API, and takes a screenshot in both browsers. It plays a member who is already signed in: only the answer of `/api/me` is made up.
 
 ```bash
 node .claude/skills/verify/scan.mjs <screenshot folder>

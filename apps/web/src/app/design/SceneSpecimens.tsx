@@ -1,3 +1,4 @@
+import { FoamBank } from '@/shared/components/Foam/FoamBank'
 import { FoamBand } from '@/shared/components/Foam/FoamBand'
 import { FoamCollar } from '@/shared/components/Foam/FoamCollar'
 import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
@@ -35,6 +36,12 @@ export function SceneSpecimens() {
       <Specimen name="FoamBand">
         <div className={styles.band}>
           <FoamBand />
+        </div>
+      </Specimen>
+      <Specimen name="FoamBank">
+        <div className={styles.edge}>
+          <FoamBank />
+          <div className={styles.panel} />
         </div>
       </Specimen>
       <Specimen name="FoamEdge">

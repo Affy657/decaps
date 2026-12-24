@@ -1,13 +1,21 @@
 import { expect, test } from '@playwright/test'
+import { openAsMember, openAsVisitor, startSigningIn } from './account'
 import { findWeakTexts, showWholePage } from './contrast'
 
 const SCREENS = [
-  '/',
-  '/collection',
-  '/collection?layout=list&order=name',
-  '/collection/sornette',
-  '/friends',
-  '/nowhere',
+  ...['/', '/app/sign-in', '/app/sign-in/code', '/app/new-profile', '/nowhere'].map((address) => ({
+    address,
+    open: openAsVisitor,
+  })),
+  ...[
+    '/app/collection',
+    '/app/collection?layout=list&order=name',
+    '/app/collection/sornette',
+    '/app/friends',
+    '/app/profile',
+    '/app/settings',
+    '/app/scan',
+  ].map((address) => ({ address, open: openAsMember })),
 ]
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
@@ -56,15 +64,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
     })
 
     test('every text of an open sheet stands out from its background', async ({ page }) => {
-      await page.goto('/collection')
+      await openAsMember(page, '/app/collection')
       await page.getByRole('button', { name: 'Affichage et tri' }).click()
       await expect(page.getByRole('dialog')).toBeVisible()
       expect(await findWeakTexts(page, 'dialog[open]')).toEqual([])
     })
 
-    for (const screen of SCREENS) {
-      test(`every text of ${screen} stands out from its background`, async ({ page }) => {
-        await page.goto(screen)
+    for (const { address, open } of SCREENS) {
+      test(`every text of ${address} stands out from its background`, async ({ page }) => {
+        await startSigningIn(page)
+        await open(page, address)
+        await expect(page).toHaveURL(address)
         await expect(page.getByRole('heading').first()).toBeVisible()
         await page.waitForLoadState('networkidle')
         await showWholePage(page)

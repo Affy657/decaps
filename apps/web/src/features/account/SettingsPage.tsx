@@ -1,0 +1,57 @@
+import { ChevronLeft, LogOut } from 'lucide-react'
+import { Button } from '@/shared/components/Button/Button'
+import { Card } from '@/shared/components/Card/Card'
+import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
+import { useGoBack } from '@/shared/useGoBack'
+import { Problem } from './Problem'
+import styles from './SettingsPage.module.css'
+import { useProfile, useSignOut } from './useProfile'
+
+export function SettingsPage() {
+  const texts = useTexts()
+  const goBack = useGoBack(PATHS.profile)
+  const { data: profile } = useProfile()
+  const signingOut = useSignOut()
+
+  return (
+    <main className={styles.page}>
+      <PageHeader
+        title={texts.settings.title}
+        start={
+          <IconButton
+            icon={ChevronLeft}
+            ariaLabel={texts.common.back}
+            variant="highlighted"
+            onClick={goBack}
+          />
+        }
+      />
+      <div className={styles.content}>
+        <section className={styles.section}>
+          <h2 className={styles.heading}>{texts.settings.account}</h2>
+          <Card className={styles.row}>
+            {profile && texts.settings.signedInAs(profile.username)}
+          </Card>
+        </section>
+        {signingOut.error !== null && (
+          <Card>
+            <Problem error={signingOut.error} />
+          </Card>
+        )}
+        <Button
+          variant="secondary"
+          fullWidth
+          loading={signingOut.isPending}
+          onClick={() => signingOut.mutate()}
+        >
+          <LogOut className={styles.icon} aria-hidden="true" />
+          {texts.settings.signOut}
+        </Button>
+        <p className={styles.legal}>{texts.home.legal}</p>
+      </div>
+    </main>
+  )
+}

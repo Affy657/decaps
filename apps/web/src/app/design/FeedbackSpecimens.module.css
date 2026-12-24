@@ -1,3 +1,7 @@
+.screenTop {
+  overflow: hidden;
+}
+
 .cardTitle {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-heavy);

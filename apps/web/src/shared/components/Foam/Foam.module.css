@@ -19,7 +19,7 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  height: var(--foam-band-height);
+  height: max(var(--foam-band-height), 100%);
 }
 
 .foam {
@@ -28,6 +28,10 @@
 
 .shade {
   fill: var(--color-foam-shade);
+}
+
+.bankMiddle {
+  fill: var(--color-foam-middle);
 }
 
 .shadow {
