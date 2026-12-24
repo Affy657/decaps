@@ -6,12 +6,22 @@ const FEATURE_EDGES = {
 }
 
 const ALLOWED_DIRECTIVE = /^\s*(oxlint-|@ts-expect-error|\/ <reference)/
-const STRING_OR_COMMENT =
-  /(["'`])(?:\\[\s\S]|(?!\1)[^\\])*\1|\/\/(?<comment>[^\n]*)|\/\*(?<comment>[\s\S]*?)\*\//g
+const STRING_OR_COMMENT = new RegExp(
+  [
+    /"(?:\\[\s\S]|[^"\\])*"/,
+    /'(?:\\[\s\S]|[^'\\])*'/,
+    /`(?:\\[\s\S]|[^`\\])*`/,
+    /\/\/(?<comment>[^\n]*)/,
+    /\/\*(?<comment>[\s\S]*?)\*\//,
+  ]
+    .map(({ source }) => source)
+    .join('|'),
+  'g',
+)
 const LITERAL_COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla)\(/i
 const TOKEN_ONLY_PROPERTIES =
   /^(?:padding|margin|gap|row-gap|column-gap|font-size|font-weight|line-height|letter-spacing|font-family|border-radius|z-index|opacity|transition|animation)(?:-[a-z-]+)?$/
-const LITERAL_MEASURE = /(?<![\w.-])\d*\.?\d+(?:px|rem|em|ms|s)?\b/g
+const LITERAL_MEASURE = /(?<![\w.-])(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|ms|s)?\b/g
 const ALLOWED_MEASURE = /^(?:0|0px|1px|2px|1|infinite)$/
 const JSX_LITERAL_TEXT = />\s*([\p{L}][^<>{}=()]*)</gu
 const JSX_LITERAL_LABEL =
@@ -61,9 +71,9 @@ function hasLiteralMeasure(property, value) {
 }
 
 function findDeclarationProblems(text) {
-  const [, property, rawValue] = text.match(/^\s*([a-z-]+)\s*:\s*(.+?);?\s*$/) ?? []
+  const [, property, rawValue] = text.trim().match(/^([a-z-]+):(.+)$/) ?? []
   if (property === undefined) return []
-  const value = rawValue.replace(/var\(--[\w-]+\)/g, '')
+  const value = rawValue.replace(/;$/, '').replace(/var\(--[\w-]+\)/g, '')
   return [
     rawValue.includes('var(--p-') && 'primitive token',
     LITERAL_COLOR.test(value) && 'literal color',

@@ -1,14 +1,16 @@
 using Decaps.Infrastructure.Persistence;
 using Decaps.Seed;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
-const string ConnectionVariable = "ConnectionStrings__Decaps";
-
+var configuration = new ConfigurationBuilder()
+    .SetBasePath(AppContext.BaseDirectory)
+    .AddJsonFile("appsettings.Development.json")
+    .AddEnvironmentVariables()
+    .Build();
 var catalogFolder = args.Length > 0 ? args[0] : "catalogue";
-var connection = Environment.GetEnvironmentVariable(ConnectionVariable)
-    ?? throw new InvalidOperationException($"{ConnectionVariable} is missing.");
 var options = new DbContextOptionsBuilder<DecapsDbContext>()
-    .UseNpgsql(connection)
+    .UseNpgsql(configuration.GetConnectionString("Decaps"))
     .UseSnakeCaseNamingConvention()
     .Options;
 
