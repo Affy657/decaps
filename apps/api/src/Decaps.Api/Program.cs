@@ -29,6 +29,7 @@ builder.Services.AddScoped<CloseSession>();
 builder.Services.AddScoped<CreateProfile>();
 builder.Services.AddScoped<FindBeerByCode>();
 builder.Services.AddScoped<FindSignedInMember>();
+builder.Services.AddScoped<GiveOpinion>();
 builder.Services.AddScoped<OpenSession>();
 builder.Services.AddScoped<ReadOwnedBeers>();
 builder.Services.AddScoped<RecordScan>();
@@ -59,5 +60,6 @@ app.MapBeerEndpoints();
 app.MapCollectionEndpoints();
 app.MapSignInEndpoints();
 app.MapProfileEndpoints();
+app.MapOpinionEndpoints();
 
 await app.RunAsync();

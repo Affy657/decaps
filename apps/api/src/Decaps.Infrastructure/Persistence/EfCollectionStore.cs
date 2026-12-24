@@ -50,6 +50,8 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
         return new OwnedBeers([.. beers.Select(owned => new OwnedBeer(
             owned.beer,
             owned.collected.AddedAt,
+            owned.collected.Rating,
+            owned.collected.IsLiked,
             [.. owned.collected.Formats
                 .OrderBy(format => format.AddedAt)
                 .Select(format => new OwnedFormat(format.Format, volumes[format.Code], format.AddedAt))]))]);

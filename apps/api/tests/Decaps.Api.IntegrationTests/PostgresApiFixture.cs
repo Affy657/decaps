@@ -1,6 +1,7 @@
 using Decaps.Api.Members;
 using Decaps.Application.Members;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
@@ -45,7 +46,9 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return client;
     }
 
-    public async Task<HttpClient> CreateMemberClientAsync(TimeSpan? sessionLength = null)
+    public async Task<HttpClient> CreateMemberClientAsync(
+        TimeSpan? sessionLength = null,
+        BeerId? collected = null)
     {
         var now = TimeProvider.System.GetUtcNow();
         Username.TryCreate($"member{Interlocked.Increment(ref _memberCount)}", out var username);
@@ -61,6 +64,13 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
         context.Members.Add(member);
         context.Sessions.Add(Session.Open(member.Id, token, now + (sessionLength ?? TimeSpan.FromHours(1))));
+        if (collected is { } beer)
+        {
+            Gtin.TryCreate(CanCode, out var code);
+            var scan = new BeerScan(new ScanId(Guid.CreateVersion7()), code, BeerFormat.Can50, now);
+            context.CollectedBeers.Add(CollectedBeer.Uncap(member.Id, beer, scan));
+        }
+
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         return CreateClientWithSession(token.Value);
     }
