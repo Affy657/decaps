@@ -134,6 +134,7 @@ export const en: Texts = {
     close: 'Close',
     loading: 'Loading',
     retry: 'Try again',
+    send: 'Send',
   },
   beer: {
     colors: beerColors,
@@ -504,6 +505,17 @@ export const en: Texts = {
   alreadyOwned: {
     title: 'You have it',
     text: (date) => `Scanned on ${dateFormat.format(date)}. Your collection stays the same.`,
+  },
+  wrongBeer: {
+    title: 'Not the right one?',
+    text: (beer) => `This code gives ${beer}. Tell us which beer you have in your hand.`,
+    knownBeer: 'It is in the catalog. We put it in your collection right away.',
+    same: 'This code already gives this beer.',
+    correctedTitle: 'It is corrected',
+    correctedText: (beer) =>
+      `${beer} is in your collection. We check this code for the other members.`,
+    notedTitle: 'We have it',
+    notedText: 'We check this code. Your collection stays the same until then.',
   },
   levelUp: {
     title: 'Level gained',

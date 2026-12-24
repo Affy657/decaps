@@ -13,6 +13,7 @@ import type { AnswerTo } from './useScan'
 
 type AlreadyOwnedProps = {
   readonly answer: AnswerTo<'alreadyOwned'>
+  readonly onDispute: () => void
   readonly onScanAgain: () => void
 }
 
@@ -35,7 +36,7 @@ function additionOf({ formats, addedAt }: CollectedBeer, format: string): Date {
   return new Date(formats.find((owned) => owned.format === format)?.addedAt ?? addedAt)
 }
 
-export function AlreadyOwned({ answer, onScanAgain }: AlreadyOwnedProps) {
+export function AlreadyOwned({ answer, onDispute, onScanAgain }: AlreadyOwnedProps) {
   const texts = useTexts()
   const { beer, format } = answer
   return (
@@ -52,7 +53,7 @@ export function AlreadyOwned({ answer, onScanAgain }: AlreadyOwnedProps) {
     >
       <BeerWords beer={beer} />
       <Card className={screenStyles.note}>{texts.alreadyOwned.text(additionOf(beer, format))}</Card>
-      <OutcomeActions beerId={beer.id} onScanAgain={onScanAgain} />
+      <OutcomeActions onDispute={onDispute} onScanAgain={onScanAgain} />
     </OutcomeScreen>
   )
 }

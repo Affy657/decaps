@@ -125,6 +125,7 @@ export const fr = {
     close: 'Fermer',
     loading: 'Chargement',
     retry: 'Réessayer',
+    send: 'Envoyer',
   },
   beer: {
     colors: beerColors,
@@ -503,6 +504,17 @@ export const fr = {
     title: 'Tu l’as déjà',
     text: (date: Date) =>
       `Scannée le ${withFirst(dateFormat.format(date))}. Rien ne change dans ta collection.`,
+  },
+  wrongBeer: {
+    title: 'Pas la bonne ?',
+    text: (beer: string) => `Ce code donne ${beer}. Dis-nous quelle bière tu as en main.`,
+    knownBeer: 'Elle est au catalogue. On la met tout de suite dans ta collection.',
+    same: 'Ce code donne déjà cette bière.',
+    correctedTitle: 'C’est corrigé',
+    correctedText: (beer: string) =>
+      `${beer} est dans ta collection. On vérifie ce code pour les autres membres.`,
+    notedTitle: 'C’est noté',
+    notedText: 'On vérifie ce code. Ta collection ne change pas en attendant.',
   },
   levelUp: {
     title: 'Niveau gagné',
