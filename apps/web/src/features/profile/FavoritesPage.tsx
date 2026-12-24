@@ -31,7 +31,7 @@ type FavoriteOptionProps = {
 
 function FavoriteOption({ beer, position, onTap }: FavoriteOptionProps) {
   const texts = useTexts()
-  const { name, color, formats } = beer
+  const { name, formats } = beer
   const isChosen = position !== NOT_CHOSEN
   const place = position + 1
   return (
@@ -47,7 +47,7 @@ function FavoriteOption({ beer, position, onTap }: FavoriteOptionProps) {
           <Cap tone="accent">{place}</Cap>
         </span>
       )}
-      <BeerTile name={name} color={color} format={formats[0].format} rating={null} />
+      <BeerTile beer={beer} format={formats[0].format} rating={null} />
     </button>
   )
 }

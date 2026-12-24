@@ -1,27 +1,26 @@
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { FORMAT_KINDS, type BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { photoOf } from './beerPhotos'
+import { cutOutOf, type PicturedBeer } from './beerPhotos'
 import styles from './BeerPicture.module.css'
 import { BrandCap } from './BrandCap'
 
 type BeerPictureProps = {
-  readonly name: string
-  readonly photo: string | null
+  readonly beer: PicturedBeer
   readonly format: BeerFormat
 }
 
-export function BeerPicture({ name, photo, format }: BeerPictureProps) {
+export function BeerPicture({ beer, format }: BeerPictureProps) {
   const texts = useTexts()
-  const catalogPhoto = photoOf({ name, format })
-  const alt = texts.beer.photo(texts.beer.formatKinds[FORMAT_KINDS[format]], name)
-  if (catalogPhoto !== undefined) {
-    return <img className={styles.photo} src={catalogPhoto} alt={alt} />
+  const cutOut = cutOutOf(beer, format, 'large')
+  const alt = texts.beer.photo(texts.beer.formatKinds[FORMAT_KINDS[format]], beer.name)
+  if (cutOut !== undefined) {
+    return <img className={styles.photo} src={cutOut} alt={alt} />
   }
-  if (photo !== null) {
+  if (typeof beer.photo === 'string') {
     return (
       <span className={styles.framed} role="img" aria-label={alt}>
-        <CrimpedFrame shape="portrait" photo={photo} />
+        <CrimpedFrame shape="portrait" photo={beer.photo} />
       </span>
     )
   }

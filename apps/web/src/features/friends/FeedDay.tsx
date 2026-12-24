@@ -12,13 +12,17 @@ import type { FeedGroup } from './groupFeed'
 const FOLDED_BEERS = 6
 
 function FeedBeer({ beer }: { readonly beer: FriendBeer }) {
-  const { beerName, beerColor, format } = beer
+  const { beerName, beerColor, catalogPhoto, format } = beer
   const texts = useTexts()
   const rating = beer.rating === null ? null : toRating(beer.rating)
   const label = rating === null ? beerName : `${beerName}, ${texts.collection.rating(rating)}`
   return (
     <li aria-label={label}>
-      <BeerTile name={beerName} color={beerColor} format={format} rating={rating} />
+      <BeerTile
+        beer={{ name: beerName, color: beerColor, catalogPhoto }}
+        format={format}
+        rating={rating}
+      />
     </li>
   )
 }

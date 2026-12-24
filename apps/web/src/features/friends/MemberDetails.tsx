@@ -34,9 +34,13 @@ export function MemberDetails({ member }: { readonly member: MemberProfile }) {
       </div>
       {favorites.length > 0 && (
         <FavoriteTiles title={texts.profile.theirFavorites}>
-          {favorites.map(({ beerId, beerName, beerColor, format }) => (
+          {favorites.map(({ beerId, beerName, beerColor, catalogPhoto, format }) => (
             <li key={beerId} aria-label={beerName}>
-              <BeerTile name={beerName} color={beerColor} format={format} rating={null} />
+              <BeerTile
+                beer={{ name: beerName, color: beerColor, catalogPhoto }}
+                format={format}
+                rating={null}
+              />
             </li>
           ))}
         </FavoriteTiles>

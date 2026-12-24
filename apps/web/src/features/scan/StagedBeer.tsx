@@ -1,5 +1,6 @@
 import { clsx } from 'clsx'
 import type { ReactNode } from 'react'
+import type { PicturedBeer } from '@/features/beers/beerPhotos'
 import { BeerPicture } from '@/features/beers/BeerPicture'
 import { FormatTag } from '@/features/beers/FormatTag'
 import { Cap } from '@/shared/components/Cap/Cap'
@@ -8,32 +9,24 @@ import slapStyles from './slap.module.css'
 import styles from './StagedBeer.module.css'
 
 type StagedBeerProps = {
-  readonly name: string
-  readonly photo: string | null
+  readonly beer: PicturedBeer
   readonly format: BeerFormat
   readonly otherFormat?: BeerFormat | undefined
   readonly cap?: ReactNode
   readonly uncapping?: boolean
 }
 
-export function StagedBeer({
-  name,
-  photo,
-  format,
-  otherFormat,
-  cap,
-  uncapping = false,
-}: StagedBeerProps) {
+export function StagedBeer({ beer, format, otherFormat, cap, uncapping = false }: StagedBeerProps) {
   return (
     <>
       <div className={clsx(styles.beer, otherFormat !== undefined && styles.pair)}>
         {otherFormat !== undefined && (
           <div className={styles.other}>
-            <BeerPicture name={name} photo={photo} format={otherFormat} />
+            <BeerPicture beer={beer} format={otherFormat} />
           </div>
         )}
         <div className={clsx(slapStyles.slap, styles.front)}>
-          <BeerPicture name={name} photo={photo} format={format} />
+          <BeerPicture beer={beer} format={format} />
         </div>
       </div>
       {cap !== undefined && (

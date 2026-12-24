@@ -26,6 +26,7 @@ type FrameShape = keyof typeof SHAPES
 type CrimpedFrameProps = {
   readonly shape?: FrameShape
   readonly photo?: string | undefined
+  readonly cutOut?: boolean
   readonly beerColor?: BeerColor | undefined
   readonly muted?: boolean
   readonly look?: 'photo' | 'ghost' | 'strongGhost' | 'filling'
@@ -34,20 +35,21 @@ type CrimpedFrameProps = {
 
 type PhotoProps = {
   readonly shape: FrameShape
-  readonly source: string
-  readonly standing: boolean
+  readonly source: string | undefined
+  readonly cutOut: boolean
 }
 
-function Photo({ shape, source, standing }: PhotoProps) {
+function Photo({ shape, source, cutOut }: PhotoProps) {
+  if (source === undefined) return null
   const { width, height } = SHAPES[shape]
-  const margin = standing ? height * STANDING_MARGIN : 0
+  const margin = cutOut ? height * STANDING_MARGIN : 0
   return (
     <image
       href={source}
       y={margin}
       width={width}
       height={height - 2 * margin}
-      preserveAspectRatio={standing ? 'xMidYMid meet' : 'xMidYMid slice'}
+      preserveAspectRatio={cutOut ? 'xMidYMid meet' : 'xMidYMid slice'}
     />
   )
 }
@@ -66,6 +68,7 @@ function Pour({ shape }: { readonly shape: FrameShape }) {
 export function CrimpedFrame({
   shape = 'square',
   photo,
+  cutOut = false,
   beerColor,
   muted = false,
   look = 'photo',
@@ -93,9 +96,7 @@ export function CrimpedFrame({
         />
         <g clipPath={`url(#${windowId})`}>
           {look === 'filling' && <Pour shape={shape} />}
-          {photo !== undefined && (
-            <Photo shape={shape} source={photo} standing={beerColor !== undefined} />
-          )}
+          <Photo shape={shape} source={photo} cutOut={cutOut} />
         </g>
       </svg>
       {children}

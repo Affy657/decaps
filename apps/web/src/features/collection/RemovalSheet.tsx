@@ -29,7 +29,7 @@ function FormatChoices({ beer, onRemoveFormat }: FormatChoicesProps) {
           const name = formatName(format, texts)
           return (
             <li key={format} className={styles.format}>
-              <BeerFrame name={beer.name} color={beer.color} format={format} />
+              <BeerFrame beer={beer} format={format} />
               <p className={styles.words}>
                 <strong className={styles.name}>{name}</strong>
                 {texts.removal.scannedOn(new Date(addedAt))}

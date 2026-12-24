@@ -137,6 +137,7 @@ export const en: Texts = {
     close: 'Close',
     loading: 'Loading',
     retry: 'Try again',
+    send: 'Send',
   },
   beer: {
     colors: beerColors,
@@ -658,6 +659,17 @@ export const en: Texts = {
     title: 'You have it',
     text: (date) => `Scanned on ${dateFormat.format(date)}. Your collection stays the same.`,
   },
+  wrongBeer: {
+    title: 'Not the right one?',
+    text: (beer) => `This code gives ${beer}. Tell us which beer you have in your hand.`,
+    knownBeer: 'It is in the catalog. We put it in your collection right away.',
+    same: 'This code already gives this beer.',
+    correctedTitle: 'It is corrected',
+    correctedText: (beer) =>
+      `${beer} is in your collection. We check this code for the other members.`,
+    notedTitle: 'We have it',
+    notedText: 'We check this code. Your collection stays the same until then.',
+  },
   levelUp: {
     title: 'Level gained',
     level: 'Level',
@@ -754,6 +766,31 @@ export const en: Texts = {
     beerNotRemoved: (name) => `${name} is not removed`,
     formatNotRemoved: (format) => `Format not removed: ${format}`,
     notGivenBack: 'The undo is not saved',
+  },
+  suggestChange: {
+    title: 'Suggest a change',
+    text: 'Nothing changes before we have checked.',
+    wrong: 'What is wrong?',
+    nothingChosen: 'Choose what is wrong.',
+    fields: { name: 'Name', color: 'Color', style: 'Style', alcoholByVolume: 'Strength' },
+    right: {
+      name: 'The right name',
+      color: 'The right color',
+      style: 'The right style',
+      alcoholByVolume: 'The right strength',
+    },
+    written: (fact) => `On its page: ${fact}`,
+    unwritten: 'Its page does not say it yet.',
+    invalid: {
+      name: errors.invalidBeerName,
+      color: 'Choose its color.',
+      style: 'Choose its style.',
+      alcoholByVolume: 'Write the strength on the label, such as 5.5.',
+    },
+    same: 'Its page already says that.',
+    thanksTitle: 'Thank you',
+    thanksText: 'We check, then change its page if you are right.',
+    back: 'Back to the beer',
   },
   navigation: {
     label: 'Navigation',

@@ -25,8 +25,7 @@ export function NewFormat({ answer, onSeeLevel, onScanAgain }: NewFormatProps) {
       foamy
       stage={
         <StagedBeer
-          name={beer.name}
-          photo={beer.photo}
+          beer={beer}
           format={format}
           otherFormat={other?.format}
           cap={<CountCap count={beer.formats.length} noun={texts.newFormat.noun} />}

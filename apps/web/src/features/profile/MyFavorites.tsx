@@ -37,10 +37,14 @@ export function MyFavorites({ favorites }: { readonly favorites: readonly Collec
         )
       }
     >
-      {favorites.map(({ id, name, color, formats }) => (
-        <li key={id}>
-          <Link className={styles.beer} to={`${PATHS.collection}/${id}`} aria-label={name}>
-            <BeerTile name={name} color={color} format={formats[0].format} rating={null} />
+      {favorites.map((beer) => (
+        <li key={beer.id}>
+          <Link
+            className={styles.beer}
+            to={`${PATHS.collection}/${beer.id}`}
+            aria-label={beer.name}
+          >
+            <BeerTile beer={beer} format={beer.formats[0].format} rating={null} />
           </Link>
         </li>
       ))}

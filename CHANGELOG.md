@@ -9,6 +9,9 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Your profile**: your beers by color, your average rating, your formats and your level.
 - **Your favorites**: put four beers of your collection forward on your profile, in the order you like.
 - **Your words and your photo**: change your username, your badge and your description, and show a photo instead of your badge. Your friends see it in their lists.
+- **Not the right one?** When a code gives the wrong beer, say which one you have in your hand. If the catalog knows it, your collection is right at once.
+- **Suggest a change**: when the name, the color, the style or the strength of a beer is wrong, say what it should be. We check before anything changes.
+- **Real photos**: a beer whose photo is in the catalog shows it everywhere, in your collection, on its page, after a scan and in the activity.
 
 ## [0.5.0] - 2026-12-24
 
