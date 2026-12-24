@@ -25,7 +25,7 @@ L'ordre est un conseil. Chaque ligne se livre seule.
 
 ## Ce qui attend Adrien
 
-1. **Choisir comment rendre le dépôt public.** L'historique de `master` est propre depuis le 24/12/2026 : ni email personnel, ni catalogue d'Open Food Facts. Mais les anciens commits restent lisibles par les anciennes pull requests, dans des références `refs/pull` [en lecture seule](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository). **Ne pas rendre ce dépôt public tel quel** : pousser l'historique propre dans un dépôt neuf, et garder l'ancien privé.
+1. **Rendre le dépôt public**, quand il le décide. Il garde ce dépôt-ci, en sachant que les anciennes pull requests montrent encore l'historique d'avant le nettoyage : ne pas relancer le sujet. Chercher un secret oublié juste avant.
 2. **Valider la liste des styles de bière.** Il y en a 24 aujourd'hui, dont des couleurs. Lui proposer une liste courte.
 3. **Prendre une dizaine de bières en photo**, quand il veut.
 
