@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query'
 import { checkAnswer } from '@/shared/api/answers'
 import { apiClient } from '@/shared/api/client'
+import { ApiError } from '@/shared/api/errors'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Rating } from '@/shared/domain/rating'
 import type { CollectedBeer } from './collectedBeer'
@@ -25,12 +26,17 @@ type RemovalChange = {
 type Sent = { readonly beer: CollectedBeer; readonly isRepeated: boolean }
 export type Removal = Sent & RemovalChange
 export type Change = (Sent & (RatingChange | LikeChange)) | Removal
-export type Attempt = Pick<MutationState, 'status' | 'isPaused' | 'submittedAt'> & {
+export type Attempt = Pick<MutationState, 'status' | 'isPaused' | 'submittedAt' | 'error'> & {
   readonly change: Change
 }
 
 const isChange = (value: unknown): value is Change =>
   typeof value === 'object' && value !== null && 'beer' in value && 'part' in value
+
+const NOT_FOUND = 404
+
+export const hasLeftCollection = (error: Error | null) =>
+  error instanceof ApiError && error.status === NOT_FOUND
 
 const isRemoval = (change: Change) => change.part === 'removed'
 
@@ -100,7 +106,11 @@ export function useChangeCollection() {
     onSuccess: async (_, change) => {
       if (isLast(change)) await show(queryClient, change)
     },
-    onError: async (_, change) => {
+    onError: async (error, change) => {
+      if (hasLeftCollection(error)) {
+        void readAgain(queryClient)
+        return
+      }
       if (isRemoval(change) && isLast(change)) {
         await show(queryClient, { ...change, value: !change.value })
       }
@@ -114,7 +124,7 @@ export function useChangeCollection() {
 
 export function useAttempts(): readonly Attempt[] {
   const states = useMutationState({ filters: { mutationKey: CHANGE_KEY } })
-  return states.flatMap(({ status, isPaused, submittedAt, variables }) =>
-    isChange(variables) ? [{ status, isPaused, submittedAt, change: variables }] : [],
+  return states.flatMap(({ status, isPaused, submittedAt, error, variables }) =>
+    isChange(variables) ? [{ status, isPaused, submittedAt, error, change: variables }] : [],
   )
 }

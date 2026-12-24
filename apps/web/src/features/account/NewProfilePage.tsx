@@ -25,6 +25,11 @@ export function NewProfilePage() {
   const [badgeColor, setBadgeColor] = useState<BadgeColor>('black')
   const [adultConfirmed, setAdultConfirmed] = useState(false)
 
+  const confirmAdult = (confirmed: boolean) => {
+    if (creation.isPending) return
+    setAdultConfirmed(confirmed)
+    creation.reset()
+  }
   const create = () => {
     if (creation.isPending) return
     creation.mutate({
@@ -45,7 +50,7 @@ export function NewProfilePage() {
     >
       <UsernameField value={username} error={creation.error} onChange={setUsername} />
       <BadgeChoice value={badgeColor} onChange={setBadgeColor} />
-      <AdultCheck checked={adultConfirmed} onChange={setAdultConfirmed} />
+      <AdultCheck checked={adultConfirmed} onChange={confirmAdult} />
       <Problem error={isAboutUsername(creation.error) ? null : creation.error} />
       {isSignUpExpired(creation.error) ? (
         <ButtonLink to={PATHS.signIn}>{texts.signIn.newCode}</ButtonLink>

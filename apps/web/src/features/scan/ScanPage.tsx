@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { BackStep } from '@/shared/BackStep'
 import { PATHS } from '@/shared/paths'
 import { CameraProblem } from './CameraProblem'
 import { CameraRequest } from './CameraRequest'
@@ -100,11 +101,14 @@ export function ScanPage() {
       <div className={styles.screen}>
         {isAiming && <Aiming camera={camera} scan={scan} onType={type} />}
         {isTyping && !isSettled && (
-          <TypeCode sending={scan.request !== null} onCode={scan.record} onBack={leaveTyping} />
+          <>
+            <BackStep onBack={leaveTyping} />
+            <TypeCode sending={scan.request !== null} onCode={scan.record} onBack={leaveTyping} />
+          </>
         )}
         <ScanOutcome scan={scan} onIdentify={camera.stop} onScanAgain={scanAgain} />
       </div>
-      {isAiming && scan.request === null && <CloseButton />}
+      {(isAiming || scan.result?.kind === 'failed') && <CloseButton />}
     </main>
   )
 }

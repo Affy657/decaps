@@ -22,7 +22,8 @@ function open(beer = PIPEAU) {
       ?.beers.map(({ rating, liked }) => ({ rating, liked }))
   const wrapper = withClient(client)
   const useBoth = () => ({ ...useOpinion(beer), unsaved: useUnsavedChange() })
-  return { kept, wrapper, ...renderHook(useBoth, { wrapper }) }
+  const isOutdated = () => client.getQueryState(COLLECTION_KEY)?.isInvalidated
+  return { kept, isOutdated, wrapper, ...renderHook(useBoth, { wrapper }) }
 }
 
 describe('useOpinion', () => {
@@ -84,6 +85,14 @@ describe('useOpinion', () => {
     act(() => result.current.unsaved?.saveAgain())
     await waitFor(() => expect(result.current.unsaved).toBeNull())
     expect(requests).toEqual([{ route: 'PUT /me/collection/pipeau/rating', body: { rating: 5 } }])
+  })
+
+  it('reads the collection again when the beer has left it', async () => {
+    stubApi({ 'PUT /me/collection/pipeau/rating': refusal(404, 'unknownBeer') })
+    const { result, isOutdated } = open()
+    act(() => result.current.rate(toRating(5)))
+    await waitFor(() => expect(isOutdated()).toBe(true))
+    expect(result.current.unsaved).toBeNull()
   })
 
   it('still tells about an unsaved heart once the beer has left the screen', async () => {

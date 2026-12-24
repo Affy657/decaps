@@ -18,6 +18,7 @@ import { BeerStage } from './BeerStage'
 import type { CollectedBeer } from './collectedBeer'
 import { FriendsWithBeer } from './FriendsWithBeer'
 import { RemovalSheet } from './RemovalSheet'
+import { useCollectionBehind } from './shownCollection'
 import { useBeer } from './useBeer'
 import { useOpinion } from './useOpinion'
 import { useRemoval } from './useRemoval'
@@ -106,13 +107,14 @@ function Removal({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
   const navigate = useNavigate()
   const remove = useRemoval()
+  const search = useCollectionBehind()
   const [isOpen, setIsOpen] = useState(false)
   const removeFormat = (format: BeerFormat) => {
     setIsOpen(false)
     remove(beer, format)
   }
   const removeBeer = async () => {
-    await navigate(PATHS.collection, { replace: true })
+    await navigate({ pathname: PATHS.collection, search }, { replace: true })
     remove(beer, null)
   }
   return (

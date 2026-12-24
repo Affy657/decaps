@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         globPatterns: [
-          '**/*.{js,css,html,svg,png,woff2}',
+          '**/*.{js,css,html,svg,png,wasm,woff2}',
           '**/la-factice-blonde-{can50,bottle25}-*.webp',
         ],
         navigateFallbackDenylist: [/^\/api\//],

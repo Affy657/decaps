@@ -225,9 +225,12 @@ export const en: Texts = {
     title: (name: string) => `${name} invites you`,
     beers: (count: number) => `${beersCount(count)}, and you?`,
     text: 'Scan your beers and compare your collection with theirs.',
+    needsInvitation: (name: string) =>
+      `To sign up, also ask ${name} for the invitation link. If you have an account, sign in.`,
     share: 'Share my profile',
     sheetTitle: 'Your profile link',
-    sheetText: 'Send it to your friends so that they follow you.',
+    sheetText:
+      'Send it to your friends so that they follow you. If they have no account, send them your invitation link too.',
     copy: 'Copy the link',
     copied: 'Link copied',
     notCopied: 'The copy did not work. Press and hold the link to copy it.',
@@ -643,7 +646,7 @@ export const en: Texts = {
     again: 'Scan another beer',
     serverDown: 'The server is not responding',
     offline: 'No connection',
-    offlineHint: 'The beer will show up as soon as you are back online.',
+    offlineHint: 'Stay on this screen: the beer will show up as soon as you are back online.',
     errors: {
       'camera-denied': {
         title: 'The camera is blocked',
@@ -660,6 +663,10 @@ export const en: Texts = {
       'camera-failed': {
         title: 'The camera does not start',
         description: 'Close the other apps that use it, then try again.',
+      },
+      'reader-not-loaded': {
+        title: 'The reader did not load',
+        description: 'Check your connection, then try again. You can also type the code by hand.',
       },
       'reader-failed': {
         title: 'Cannot read codes',

@@ -20,6 +20,7 @@ function streamOf(
   applyConstraints = vi.fn(() => Promise.resolve()),
 ) {
   const track = {
+    addEventListener: vi.fn(),
     applyConstraints,
     stop: stopTrack,
     ...(capabilities !== undefined && { getCapabilities: () => capabilities }),
@@ -125,7 +126,7 @@ describe('useBarcodeScanner', () => {
   it('keeps scanning when the camera refuses continuous focus', async () => {
     const applyConstraints = vi.fn(() => Promise.reject(new Error('Not supported')))
     getUserMedia.mockResolvedValue({
-      getVideoTracks: () => [{ applyConstraints }],
+      getVideoTracks: () => [{ applyConstraints, addEventListener: vi.fn() }],
       getTracks: () => [],
     } as unknown as MediaStream)
     detectInOrder([VALID_CODE])
@@ -361,6 +362,32 @@ describe('useBarcodeScanner', () => {
     await waitFor(() => expect(result.current.status).toBe('error'), { timeout: 3000 })
     expect(result.current.error).toBe('reader-failed')
     expect(stopTrack).toHaveBeenCalledOnce()
+  })
+
+  it('says when the reader did not load, and blames neither the phone nor its camera', async () => {
+    vi.mocked(createDetector).mockRejectedValue(new TypeError('Failed to fetch'))
+    const { result } = renderScanner()
+    await act(() => result.current.start())
+    expect(result.current.error).toBe('reader-not-loaded')
+    expect(getUserMedia).not.toHaveBeenCalled()
+  })
+
+  it('says when the phone takes the camera back', async () => {
+    detectInOrder()
+    const track = Object.assign(new EventTarget(), {
+      stop: stopTrack,
+      applyConstraints: vi.fn(() => Promise.resolve()),
+    })
+    getUserMedia.mockResolvedValue({
+      getVideoTracks: () => [track],
+      getTracks: () => [track],
+    } as unknown as MediaStream)
+    const { result } = renderScanner()
+    await act(() => result.current.start())
+    act(() => {
+      track.dispatchEvent(new Event('ended'))
+    })
+    expect(result.current.error).toBe('camera-failed')
   })
 
   it('stops the camera when the video cannot play', async () => {

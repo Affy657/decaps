@@ -91,7 +91,9 @@ export function ProfileLinkPage() {
       <SignInPanel>
         {profile && profile.beerCount > 0 && <h2>{profileLink.beers(profile.beerCount)}</h2>}
         <p>{profileLink.text}</p>
-        {readInvitation() === null && <p>{home.betaText}</p>}
+        {readInvitation() === null && (
+          <p>{profile ? profileLink.needsInvitation(profile.username) : home.betaText}</p>
+        )}
       </SignInPanel>
     </main>
   )

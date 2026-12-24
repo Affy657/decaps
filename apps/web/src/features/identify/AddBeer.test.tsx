@@ -1,6 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { ApiError, type ApiErrorCode } from '@/shared/api/errors'
@@ -8,6 +7,7 @@ import type { AdditionAnswer } from '@/shared/api/client'
 import { toGtin } from '@/shared/domain/gtin'
 import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
+import { withRouter } from '@/shared/test/withRouter'
 import { AddBeer } from './AddBeer'
 import { addBeer, searchBeers } from './additionApi'
 import { shrinkPhoto } from './shrinkPhoto'
@@ -44,19 +44,16 @@ const onSaved = vi.fn()
 const onCancel = vi.fn()
 function renderPage() {
   if (GTIN === null) throw new Error('The sample code is wrong.')
-  return render(
-    withApp(
-      <MemoryRouter>
-        <AddBeer
-          gtin={GTIN}
-          scanId={SCAN_ID}
-          onSaved={onSaved}
-          onAdded={onAdded}
-          onCancel={onCancel}
-        />
-      </MemoryRouter>,
-    ),
+  const { router, screen: page } = withRouter(
+    <AddBeer
+      gtin={GTIN}
+      scanId={SCAN_ID}
+      onSaved={onSaved}
+      onAdded={onAdded}
+      onCancel={onCancel}
+    />,
   )
+  return { router, ...render(withApp(page)) }
 }
 
 const sent = () => vi.mocked(addBeer).mock.lastCall?.[0]
@@ -183,6 +180,17 @@ describe('AddBeer', () => {
     )
   })
 
+  it('stays on the entry when I go back while it is being sent', async () => {
+    vi.mocked(addBeer).mockReturnValue(new Promise(() => undefined))
+    const { router } = await reachEntry()
+    await typeName('Canular Cerise')
+    await chooseBottle()
+    await press('Ajouter au catalogue')
+    await act(() => router.navigate(-1))
+    expect(screen.getByRole('heading', { name: 'Vérifie la fiche' })).toBeInTheDocument()
+    expect(onCancel).not.toHaveBeenCalled()
+  })
+
   it('saves the beer even when the member left before the answer', async () => {
     const answers: ((answer: AdditionAnswer) => void)[] = []
     vi.mocked(addBeer).mockReturnValue(new Promise((resolve) => answers.push(resolve)))
@@ -247,6 +255,19 @@ describe('AddBeer', () => {
     await press('Reprendre la photo')
     await press('Prendre la photo')
     expect(await screen.findByLabelText('Nom de la bière')).toHaveValue('Canular Cerise')
+  })
+
+  it('goes back one step with the back button of the phone, and keeps the name', async () => {
+    const { router } = await reachEntry()
+    await typeName('Canular')
+    await press(/Format/)
+    await act(() => router.navigate(-1))
+    expect(screen.getByLabelText('Nom de la bière')).toHaveValue('Canular')
+    await act(() => router.navigate(-1))
+    expect(await screen.findByRole('button', { name: 'Prendre la photo' })).toBeInTheDocument()
+    expect(onCancel).not.toHaveBeenCalled()
+    await act(() => router.navigate(-1))
+    expect(onCancel).toHaveBeenCalledOnce()
   })
 
   it('takes a photo of the phone when the camera does not start', async () => {

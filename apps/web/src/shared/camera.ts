@@ -39,6 +39,11 @@ export async function switchLight(stream: MediaStream, isOn: boolean): Promise<v
   await track?.applyConstraints({ advanced: [SHARP, { torch: isOn }] })
 }
 
+export function onCameraLost(stream: MediaStream, listener: () => void): void {
+  const [track] = stream.getVideoTracks()
+  track?.addEventListener('ended', listener, { once: true })
+}
+
 export function stopCamera(stream: MediaStream | null): void {
   for (const track of stream?.getTracks() ?? []) track.stop()
 }

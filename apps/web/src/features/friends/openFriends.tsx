@@ -17,14 +17,16 @@ const PAGES = [
   { path: PATHS.followers, Component: FollowersPage },
   { path: `${PATHS.members}/:username`, Component: MemberPage },
   { path: PATHS.activity, Component: ActivityPage },
+  { path: PATHS.profile, element: 'My profile' },
 ]
 
 export function openFriends(address: string) {
   const router = createMemoryRouter(PAGES, { initialEntries: [address] })
+  const client = createQueryClient()
   const app = (
-    <QueryClientProvider client={createQueryClient()}>
+    <QueryClientProvider client={client}>
       <RouterProvider router={router} />
     </QueryClientProvider>
   )
-  return { router, ...render(withTexts(app)) }
+  return { router, client, ...render(withTexts(app)) }
 }

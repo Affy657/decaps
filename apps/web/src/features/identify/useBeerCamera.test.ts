@@ -1,8 +1,11 @@
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useBeerCamera } from './useBeerCamera'
 
-const track = { stop: vi.fn(), applyConstraints: vi.fn().mockResolvedValue(undefined) }
+const track = Object.assign(new EventTarget(), {
+  stop: vi.fn(),
+  applyConstraints: vi.fn().mockResolvedValue(undefined),
+})
 const stream = { getTracks: () => [track], getVideoTracks: () => [track] }
 
 function plugCamera(getUserMedia: () => Promise<unknown>) {
@@ -38,6 +41,16 @@ describe('useBeerCamera', () => {
     plugCamera(() => Promise.reject(new DOMException('denied', 'NotAllowedError')))
     const { result } = openCamera()
     await waitFor(() => expect(result.current.status).toBe('failed'))
+  })
+
+  it('offers another way when the phone takes the camera back', async () => {
+    plugCamera(() => Promise.resolve(stream))
+    const { result } = openCamera()
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    act(() => {
+      track.dispatchEvent(new Event('ended'))
+    })
+    expect(result.current.status).toBe('failed')
   })
 
   it('releases a camera that cannot play', async () => {

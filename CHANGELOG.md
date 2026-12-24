@@ -25,6 +25,12 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - Changing the language in the settings changes the one of your emails too, as the screen says.
 - **Not the right one?** also works when you already had the beer from another code. When you type the name of a beer, your collection follows once we have corrected the code.
 - Finding a beer by its name works whichever apostrophe your phone types.
+- **The back button of the phone** goes back one step while you add a beer, and keeps what you typed. The back arrow also works after you open a shared link.
+- **Without a connection**: **Try again** works again, you can leave a scan that waits, and the app says when the barcode reader did not load instead of blaming your phone.
+- Activity and the leaderboard are up to date when you come back to the app.
+- Removing a beer keeps the filters of your collection.
+- A photo that does not load gives way to a cap.
+- The link of a profile says how to join when you have no account.
 - **Signing in by email**: going back from the code no longer blocks you, and the app says when no more code can leave today.
 - **For the admin**: a name corrected by a member stays when the beer page is saved again, correcting the format of a code also corrects it in the collections, and a pack stays known after its beer page is deleted.
 
