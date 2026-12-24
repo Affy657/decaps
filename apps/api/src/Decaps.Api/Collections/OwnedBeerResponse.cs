@@ -14,6 +14,8 @@ public sealed record OwnedBeerResponse(
     BeerColor Color,
     decimal? AlcoholByVolume,
     DateTimeOffset AddedAt,
+    decimal? Rating,
+    bool Liked,
     IReadOnlyList<OwnedFormatResponse> Formats)
 {
     public static OwnedBeerResponse From(OwnedBeer owned) => new(
@@ -25,6 +27,8 @@ public sealed record OwnedBeerResponse(
         owned.Beer.Color,
         owned.Beer.AlcoholByVolume,
         owned.AddedAt,
+        owned.Rating?.Stars,
+        owned.IsLiked,
         [.. owned.Formats.Select(format =>
             new OwnedFormatResponse(format.Format, format.VolumeCentiliters, format.AddedAt))]);
 }
