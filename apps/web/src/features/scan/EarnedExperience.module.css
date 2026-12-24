@@ -1,0 +1,11 @@
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  padding: var(--space-2-5) 0 var(--space-1-5);
+}
+
+.words strong {
+  font-weight: var(--font-weight-heavy);
+}

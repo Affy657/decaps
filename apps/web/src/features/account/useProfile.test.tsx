@@ -4,7 +4,7 @@ import type { PropsWithChildren } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { useOpenSession } from './useOpenSession'
-import { useSignOut } from './useProfile'
+import { useCreateProfile, useSignOut } from './useProfile'
 
 const COLLECTION_KEY = ['collection']
 
@@ -42,6 +42,16 @@ describe('what the phone knows of a member', () => {
     const { result } = renderHook(useOpenSession, { wrapper })
     act(() => result.current.mutate({ email: 'prenom@exemple.fr', code: '123456' }))
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(client.getQueryData(COLLECTION_KEY)).toBeUndefined()
+  })
+
+  it('goes away when a new member creates a profile', async () => {
+    stubApi({ 'POST /me': () => Response.json(SAMPLE_PROFILE) })
+    const { client, wrapper } = clientOfTheLastMember()
+    const { result } = renderHook(useCreateProfile, { wrapper })
+    const { username, badgeColor, language } = SAMPLE_PROFILE
+    act(() => result.current.mutate({ username, badgeColor, language, adultConfirmed: true }))
+    await waitFor(() => expect(client.getQueryData(['profile'])).toEqual(SAMPLE_PROFILE))
     expect(client.getQueryData(COLLECTION_KEY)).toBeUndefined()
   })
 })

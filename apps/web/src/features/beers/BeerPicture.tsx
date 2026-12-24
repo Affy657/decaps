@@ -7,13 +7,13 @@ import { BrandCap } from './BrandCap'
 
 type BeerPictureProps = {
   readonly name: string
-  readonly format: BeerFormat | null
+  readonly format: BeerFormat
 }
 
 export function BeerPicture({ name, format }: BeerPictureProps) {
   const texts = useTexts()
   const photo = photoOf({ name, format })
-  if (photo === undefined || format === null) {
+  if (photo === undefined) {
     return (
       <CrimpedFrame>
         <BrandCap />

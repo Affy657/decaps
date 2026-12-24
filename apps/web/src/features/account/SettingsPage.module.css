@@ -19,11 +19,15 @@
 }
 
 .row {
-  padding: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--round-button-size);
   font-weight: var(--font-weight-bold);
 }
 
 .icon {
+  flex: none;
   width: var(--icon-size);
   height: var(--icon-size);
 }

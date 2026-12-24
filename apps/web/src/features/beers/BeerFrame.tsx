@@ -13,7 +13,7 @@ type BeerFrameProps = {
 export function BeerFrame({ name, color, format }: BeerFrameProps) {
   const photo = photoOf({ name, format })
   return (
-    <CrimpedFrame shape="portrait" photo={photo} {...(color !== null && { beerColor: color })}>
+    <CrimpedFrame shape="portrait" photo={photo} beerColor={color ?? undefined}>
       {photo === undefined && <BrandCap />}
     </CrimpedFrame>
   )

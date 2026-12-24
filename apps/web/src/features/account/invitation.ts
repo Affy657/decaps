@@ -4,11 +4,16 @@ import { keep, readKept } from '@/shared/storage'
 
 const INVITATION = 'invitation'
 
-export const readInvitation = () => readKept(INVITATION)
+const isEmpty = (code: string) => code.trim() === ''
+
+export function readInvitation(): string | null {
+  const code = readKept(INVITATION)
+  return code === null || isEmpty(code) ? null : code
+}
 
 export function receiveInvitation({ request }: LoaderFunctionArgs) {
   const code = new URL(request.url).searchParams.get(INVITATION)
   if (code === null) return null
-  keep(INVITATION, code)
+  if (!isEmpty(code)) keep(INVITATION, code)
   return replace(PATHS.home)
 }

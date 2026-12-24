@@ -47,6 +47,8 @@ const formatKinds: Record<FormatKind, string> = {
   keg: 'Fût',
 }
 
+const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
+const withFirst = (date: string) => date.replace(/^1 /, '1er ')
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 
 const colorGroups: Record<BeerColor, string> = {
@@ -151,6 +153,9 @@ export const fr = {
     sendCode: 'Recevoir le code',
     codeTitle: 'Vérifie tes emails',
     codeText: (email: string) => `On a envoyé un code à ${email}. Il dure 10 minutes.`,
+    codeTextIfMember: (email: string) =>
+      `Si un compte existe pour ${email}, un code vient de partir. Il dure 10 minutes.`,
+    noAccount: 'Pas encore de compte ? Ouvre d’abord le lien d’invitation que tu as reçu.',
     code: 'Code à 6 chiffres',
     openSession: 'Me connecter',
     resend: 'Renvoyer un code',
@@ -223,6 +228,169 @@ export const fr = {
     account: 'Compte',
     signedInAs: (username: string) => `Tu utilises le compte ${username}`,
     signOut: 'Se déconnecter',
+    deleteAccount: 'Supprimer mon compte',
+    deleteAccountQuestion: 'Supprimer ton compte ?',
+    deleteAccountText: (username: string) =>
+      `Le compte ${username}, sa collection, ses notes et ses favoris seront effacés. C’est définitif.`,
+    keepAccount: 'Garder mon compte',
+  },
+  language: {
+    title: 'Langue',
+    scope: 'Elle vaut aussi pour les emails.',
+    phone: 'Celle du téléphone',
+    today: { fr: 'Français aujourd’hui', en: 'Anglais aujourd’hui' },
+    limits: 'Le nom des bières et les textes des membres ne sont pas traduits.',
+  },
+  about: {
+    title: 'À propos',
+    privacy: 'Confidentialité',
+    legalNotice: 'Mentions légales',
+  },
+  privacy: {
+    summary:
+      'Décaps’ garde ce qu’il faut pour ta collection, et rien pour la publicité. Tu peux tout effacer depuis les réglages.',
+    owner: {
+      title: 'Qui s’occupe de tes données',
+      text: (name: string) =>
+        `${name}, qui a créé Décaps’. Pour toute question, écris à cette adresse :`,
+    },
+    sections: [
+      {
+        title: 'Ce que Décaps’ garde',
+        paragraphs: [
+          'Ces données servent à te fournir l’app. Sans elles, tu ne peux pas avoir de compte. Tu confirmes aussi avoir 18 ans ou plus, sans donner ta date de naissance.',
+        ],
+        entries: [
+          {
+            name: 'Ton profil',
+            text: 'Ton pseudo, ta couleur de pastille, ta langue et ta date d’arrivée, jusqu’à la suppression du compte.',
+          },
+          {
+            name: 'Une empreinte de ton adresse email',
+            text: 'Elle sert à te reconnaître et ne permet pas de relire l’adresse. Elle reste jusqu’à la suppression du compte.',
+          },
+          {
+            name: 'Ta collection',
+            text: 'Tes bières scannées, tes notes et tes cœurs, jusqu’à ce que tu les retires ou que tu supprimes ton compte.',
+          },
+          {
+            name: 'Les amis que tu suis',
+            text: 'Pour le classement et l’actualité, jusqu’à ce que tu arrêtes de les suivre ou que tu supprimes ton compte.',
+          },
+          {
+            name: 'Les bières que tu ajoutes au catalogue',
+            text: 'Leur nom et ta photo, qui sert à préparer la fiche et que les autres membres ne voient pas. Tout reste, sans ton nom, après la suppression du compte.',
+          },
+          {
+            name: 'Tes connexions et les codes envoyés',
+            text: 'Pour la sécurité. Ils sont effacés dans la nuit une fois expirés, un jour plus tard pour les codes.',
+          },
+        ],
+      },
+      {
+        title: 'Ce que voient les autres membres',
+        paragraphs: [
+          'Ton pseudo, ta pastille, ta collection et tes notes. Jamais ton adresse email.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'La caméra',
+        paragraphs: [
+          'Elle lit le code-barres directement sur ton téléphone. L’image du scan n’est pas envoyée.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Qui d’autre reçoit des données',
+        paragraphs: [
+          'Pour Resend, l’envoi vers les États-Unis est encadré par les clauses types de la Commission européenne.',
+        ],
+        entries: [
+          {
+            name: 'Google Cloud et Firebase',
+            text: 'L’app, les photos et les journaux techniques, avec ton adresse IP, gardés 30 jours. En Belgique, et sur le réseau mondial de Google pour afficher les pages.',
+          },
+          { name: 'Neon', text: 'La base de données, en Allemagne.' },
+          {
+            name: 'Resend',
+            text: 'Ton adresse email et le code envoyé, gardés 30 jours aux États-Unis.',
+          },
+          {
+            name: 'Sentry',
+            text: 'Les rapports d’erreurs, sans ton identité ni ton adresse IP, gardés 90 jours au plus, en Allemagne.',
+          },
+          {
+            name: 'Google, si tu te connectes avec',
+            text: 'Le fait que tu te connectes à Décaps’, selon les règles de Google.',
+          },
+          {
+            name: 'Anthropic',
+            text: 'Les photos de bières que tu proposes, pour préparer leur fiche. Elles sont gardées aux États-Unis.',
+          },
+        ],
+      },
+      {
+        title: 'Pas de publicité, pas de suivi',
+        paragraphs: [
+          'Décaps’ n’utilise aucun outil de mesure d’audience ni de publicité. Le seul cookie sert à te garder connecté. Ton téléphone retient aussi quelques choix, comme la langue.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Les sauvegardes',
+        paragraphs: [
+          'Une copie de la base est faite chaque nuit et gardée 30 jours. Après la suppression de ton compte, tes données disparaissent donc des sauvegardes au bout de 30 jours.',
+        ],
+        entries: [],
+      },
+    ],
+    rights: {
+      title: 'Tes droits',
+      paragraphs: [
+        'Tu peux demander à voir tes données, à les corriger, à les récupérer, à limiter leur usage ou à les effacer. Tu effaces ton compte toi-même dans les réglages. Pour le reste, écris à l’adresse plus haut.',
+        'La sécurité et les journaux techniques reposent sur notre intérêt légitime à protéger l’app.',
+        'Si la réponse ne te convient pas, tu peux t’adresser à la CNIL.',
+      ],
+      complaint: 'Écrire à la CNIL',
+    },
+  },
+  legalNotice: {
+    publisher: 'Éditeur',
+    publisherText: (name: string) => `${name}, à titre personnel et non professionnel.`,
+    host: 'Hébergeur',
+    sections: [
+      {
+        title: 'Contenu',
+        paragraphs: [
+          'Les noms et les marques de bières appartiennent à leurs propriétaires. Décaps’ n’a aucun lien avec les brasseries et ne vend rien.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Alcool',
+        paragraphs: [
+          'L’app est réservée aux personnes de 18 ans et plus. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.',
+        ],
+        entries: [],
+      },
+    ],
+  },
+  installation: {
+    open: 'Installer l’appli',
+    title: 'Installer Décaps’',
+    ways: {
+      offer: 'Elle s’ouvre en plein écran depuis ton écran d’accueil.',
+      safari: 'Sur iPhone, ça se passe dans Safari.',
+      menu: 'Ouvre le menu de ton navigateur, puis choisis « Installer » ou « Ajouter à l’écran d’accueil ». Dans Safari sur Mac, c’est « Ajouter au Dock ».',
+    },
+    steps: [
+      'Touche Partager, parfois rangé derrière les trois points',
+      'Choisis « Sur l’écran d’accueil »',
+    ],
+    install: 'Installer',
+    later: 'Plus tard',
+    understood: 'Compris',
   },
   scan: {
     title: 'Autorise la caméra',
@@ -261,9 +429,40 @@ export const fr = {
     title: 'Nouvelle bière',
     level: (level: number) => `Niveau ${level}`,
     remaining: (experience: number) => `encore ${experience} XP`,
-    friendHasIt: (friend: string) => `${friend} l’a aussi`,
+    earned: (experience: number) => `+${experience} XP`,
     seeCollection: 'Voir ma collection',
     scanAnother: 'Scanner une autre',
+    seeBeer: 'Voir sa fiche',
+    seeLevel: 'Voir mon niveau',
+  },
+  newFormat: {
+    title: 'Nouveau format',
+    noun: 'formats',
+    text: 'Elle compte toujours pour une seule bière.',
+  },
+  alreadyOwned: {
+    title: 'Tu l’as déjà',
+    text: (date: Date) =>
+      `Scannée le ${withFirst(dateFormat.format(date))}. Rien ne change dans ta collection.`,
+  },
+  levelUp: {
+    title: 'Niveau gagné',
+    level: 'Niveau',
+    text: (level: number) => `Tu passes au niveau ${level}`,
+    next: (experience: number, level: number) =>
+      `Encore ${experience} XP avant le niveau ${level}.`,
+  },
+  whichFormat: {
+    title: 'Quel format ?',
+    text: (beer: string) =>
+      `Ce code de ${beer} n’a pas encore de format. Choisis ce que tu as en main.`,
+    groups: { can: 'Canettes', bottle: 'Bouteilles', large: 'Grands formats' },
+    confirm: 'Valider ce format',
+  },
+  pack: {
+    title: 'Les packs ne comptent pas',
+    text: 'Ce code-barres est celui du pack. Scanne plutôt une canette ou une bouteille.',
+    scanBeer: 'Scanner une bière',
   },
   collection: {
     beers: beersCount,
@@ -313,6 +512,7 @@ export const fr = {
     firstBeer: '1re bière',
     loadingTitle: 'On remplit',
     loadingText: 'Ta collection arrive, ça peut prendre quelques secondes.',
+    offlineHint: 'Ta collection s’affichera dès que la connexion reviendra.',
   },
   beerPage: {
     back: 'Retour à la collection',
@@ -321,7 +521,9 @@ export const fr = {
     rateHint: 'Retouche la même étoile pour une demie.',
     removeRating: 'Retirer',
     yourFormats: (count: number) => (count > 1 ? `Tes ${count} formats` : 'Ton format'),
-    scannedOn: (date: Date) => dayFormat.format(date),
+    scannedOn: (date: Date) => withFirst(dayFormat.format(date)),
+    unsavedRating: 'Ta note n’est pas enregistrée',
+    unsavedLike: 'Ton cœur n’est pas enregistré',
     missing: 'Cette bière n’est pas dans ta collection',
   },
   navigation: {
