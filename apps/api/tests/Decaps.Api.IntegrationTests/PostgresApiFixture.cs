@@ -16,7 +16,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     public const string CanCode = "02000000000022";
     public const string PackCode = "02000000000169";
 
-    private static readonly BeerId Blonde = new(new Guid("019b4f00-0000-7000-8000-000000000001"));
+    public static readonly BeerId Blonde = new(new Guid("019b4f00-0000-7000-8000-000000000001"));
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:18-alpine").Build();
     private WebApplicationFactory<Program>? _factory;
