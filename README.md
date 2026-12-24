@@ -21,6 +21,8 @@ It installs the web packages, starts Postgres, loads the invented beers of the `
 - API: <http://localhost:5080>, contract at `/openapi/v1.json`.
 - Dashboard: <http://localhost:15183>, with the logs and every request down to its SQL. Open it with the link displayed at startup, which carries its access token.
 
+**The first start stays on the certificates**: Aspire has the local development certificate of .NET trusted, and Windows can ask to confirm it in a window. The start waits for the answer.
+
 **Several copies at once**: `pnpm dev --isolated` in another folder takes free ports and its own database. The dashboard displays the addresses.
 
 **From another terminal**: `pnpm aspire logs api`, `pnpm aspire otel traces api` and `pnpm aspire stop`.
