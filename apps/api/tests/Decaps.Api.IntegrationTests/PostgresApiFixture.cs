@@ -3,6 +3,8 @@ using Decaps.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
 
@@ -27,6 +29,20 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     public IServiceScope CreateScope() => Factory.Services.CreateScope();
+
+    public async Task MigrateAsync(string? target = null)
+    {
+        using var scope = CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
+        await context.Database.GetService<IMigrator>().MigrateAsync(target, TestContext.Current.CancellationToken);
+    }
+
+    public async Task<IEnumerable<string>> PendingMigrationsAsync()
+    {
+        using var scope = CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
+        return await context.Database.GetPendingMigrationsAsync(TestContext.Current.CancellationToken);
+    }
 
     public async ValueTask InitializeAsync()
     {

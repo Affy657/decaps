@@ -20,7 +20,11 @@ var options = new DbContextOptionsBuilder<DecapsDbContext>()
     .Options;
 
 await using var context = new DecapsDbContext(options);
-await context.Database.MigrateAsync();
+if (target == CatalogTarget.Development)
+{
+    await context.Database.MigrateAsync();
+}
+
 var catalog = await CatalogSeeder.SyncAsync(context, catalogFolder, target, CancellationToken.None);
 
 Console.WriteLine($"{catalog.Beers} beers, {catalog.Codes} codes");

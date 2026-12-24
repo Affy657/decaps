@@ -118,6 +118,8 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | Development, when `DOTNET_ENVIRONMENT` says `Development` | accepted | replaced by the file |
 | Production, in every other case | refused, and nothing is written | left as it is |
 
+Only in development does it also apply the migrations. In production, that is a step of the deployment.
+
 In production, our own files are used to fill an empty database. As soon as a member exists, the database becomes the only truth, and an import may only **add**: otherwise it would erase the codes added by members and the admin's corrections.
 
 ---

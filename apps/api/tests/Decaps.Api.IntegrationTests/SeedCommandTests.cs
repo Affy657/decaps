@@ -27,6 +27,17 @@ public sealed class SeedCommandTests(PostgresApiFixture database) : IClassFixtur
     }
 
     [Fact]
+    public async Task Leaves_the_schema_of_production_to_the_deployment()
+    {
+        await database.MigrateAsync("BeerStyleCodes");
+
+        await RunAsync(Path.Combine(AppContext.BaseDirectory, "catalogue"), environment: null);
+
+        (await database.PendingMigrationsAsync()).Should().NotBeEmpty();
+        await database.MigrateAsync();
+    }
+
+    [Fact]
     public async Task Fails_when_the_folder_does_not_exist()
     {
         var (exitCode, _, error) = await RunAsync(Path.Combine(AppContext.BaseDirectory, "nowhere"));

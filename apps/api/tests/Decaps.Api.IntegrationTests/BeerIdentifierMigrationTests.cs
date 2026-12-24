@@ -1,8 +1,6 @@
 using AwesomeAssertions;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Decaps.Api.IntegrationTests;
@@ -17,8 +15,7 @@ public sealed class BeerIdentifierMigrationTests(PostgresApiFixture database) : 
     {
         using var scope = database.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
-        var migrator = context.Database.GetService<IMigrator>();
-        await migrator.MigrateAsync(BeforeTheNeutralIdentifiers, TestContext.Current.CancellationToken);
+        await database.MigrateAsync(BeforeTheNeutralIdentifiers);
         await context.Database.ExecuteSqlAsync(
             $"""
             INSERT INTO beers (id, name, brand, variant, color, default_container, label_color, cap_color)
@@ -27,7 +24,7 @@ public sealed class BeerIdentifierMigrationTests(PostgresApiFixture database) : 
             """,
             TestContext.Current.CancellationToken);
 
-        await migrator.MigrateAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await database.MigrateAsync();
 
         var identifiers = await context.Database
             .SqlQuery<Guid>(
