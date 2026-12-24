@@ -14,6 +14,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 {
     public const string KnownCode = "02000000000015";
     public const string CanCode = "02000000000022";
+    public const string PackCode = "02000000000169";
 
     private static readonly BeerId Blonde = new(new Guid("019b4f00-0000-7000-8000-000000000001"));
 
@@ -60,6 +61,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         await context.Database.MigrateAsync();
         Gtin.TryCreate(KnownCode, out var gtin);
         Gtin.TryCreate(CanCode, out var canGtin);
+        Gtin.TryCreate(PackCode, out var packGtin);
         context.Beers.Add(new Beer
         {
             Id = Blonde,
@@ -69,18 +71,10 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             Style = BeerStyle.Abbey,
             Color = BeerColor.Blonde,
             AlcoholByVolume = 6.6m,
-            DefaultContainer = BeerContainer.Bottle33,
-            LabelColor = "#f4e7c8",
-            CapColor = "#5a1520",
         });
-        context.BeerCodes.Add(new BeerCode { Gtin = gtin, BeerId = Blonde });
-        context.BeerCodes.Add(new BeerCode
-        {
-            Gtin = canGtin,
-            BeerId = Blonde,
-            Container = BeerContainer.Can50,
-            VolumeCentiliters = 50,
-        });
+        context.BeerCodes.Add(BeerCode.Of(gtin, Blonde, format: null, volumeCentiliters: null));
+        context.BeerCodes.Add(BeerCode.Of(canGtin, Blonde, BeerFormat.Can50, 50));
+        context.BeerCodes.Add(BeerCode.OfPack(packGtin, Blonde));
         await context.SaveChangesAsync();
     }
 

@@ -8,11 +8,11 @@ const PHOTO_URLS = import.meta.glob<string>('./sample-photos/*.webp', {
 
 const COMBINING_MARKS = /\p{Mn}/gu
 
-function photoNameOf({ name, container }: Pick<ScannedBeer, 'name' | 'container'>): string {
+function photoNameOf({ name, format }: Pick<ScannedBeer, 'name' | 'format'>): string {
   const slug = name.normalize('NFD').replaceAll(COMBINING_MARKS, '').toLowerCase()
-  return `${slug.replaceAll(' ', '-')}-${container}`
+  return `${slug.replaceAll(' ', '-')}-${format}`
 }
 
-export function photoOf(beer: Pick<ScannedBeer, 'name' | 'container'>): string | undefined {
+export function photoOf(beer: Pick<ScannedBeer, 'name' | 'format'>): string | undefined {
   return PHOTO_URLS[`./sample-photos/${photoNameOf(beer)}.webp`]
 }

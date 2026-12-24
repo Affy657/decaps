@@ -16,8 +16,7 @@ The order is a suggestion. Each line ships on its own.
 
 | Task | What you need to know |
 |---|---|
-| Fields to remove | `LabelColor` and `CapColor`, which were used by the drawn beers. |
-| Vocabulary | `shared/domain/player.ts` becomes `member`. "Potes" remains in a text of the `/design` page. The keys and the color codes of `catalogue/` are still in French, like the seeder and the tools that read them. |
+| Vocabulary | `shared/domain/player.ts` becomes `member`. "Potes" remains in a text of the `/design` page. `tools/VisionTest` still reads files with French keys. |
 
 ## What is waiting for Adrien
 

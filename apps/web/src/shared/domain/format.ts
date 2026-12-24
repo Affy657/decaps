@@ -38,6 +38,29 @@ export const BEER_FORMATS = [
 ] as const
 export type BeerFormat = (typeof BEER_FORMATS)[number]
 
+export const FORMAT_KINDS = {
+  slimCan25: 'slimCan',
+  slimCan33: 'slimCan',
+  can33: 'can',
+  can44: 'can',
+  can50: 'can',
+  can56: 'can',
+  can100: 'can',
+  bottle25: 'bottle',
+  bottle33: 'bottle',
+  stubbyBottle33: 'stubbyBottle',
+  bottle37: 'bottle',
+  bottle50: 'bottle',
+  bottle65: 'bottle',
+  bottle75: 'bottle',
+  bottle100: 'bottle',
+  magnum150: 'magnum',
+  jeroboam300: 'jeroboam',
+  keg500: 'keg',
+  keg600: 'keg',
+} as const satisfies Record<BeerFormat, string>
+export type FormatKind = (typeof FORMAT_KINDS)[BeerFormat]
+
 type FormatDescription = readonly [ContainerKind, BeerSize, number]
 
 const DESCRIPTIONS: Record<BeerFormat, FormatDescription> = {

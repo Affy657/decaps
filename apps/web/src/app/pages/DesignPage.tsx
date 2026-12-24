@@ -26,7 +26,7 @@ import { photoOf } from '@/features/beers/beerPhotos'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './DesignPage.module.css'
 
-const SAMPLE_PHOTO = photoOf({ name: 'La Factice Blonde', container: 'can50' })
+const SAMPLE_PHOTO = photoOf({ name: 'La Factice Blonde', format: 'can50' })
 const SAMPLE_PROGRESS = 0.55
 const SAMPLE_AVATAR_COLOR = '#de8a2e'
 const INITIAL_RATING = toRating(3.5)

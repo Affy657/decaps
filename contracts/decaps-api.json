@@ -110,13 +110,28 @@
           "black"
         ]
       },
-      "BeerContainer": {
+      "BeerFormat": {
         "enum": [
+          "slimCan25",
+          "slimCan33",
           "can33",
+          "can44",
           "can50",
+          "can56",
+          "can100",
           "bottle25",
           "bottle33",
-          "bottle75"
+          "stubbyBottle33",
+          "bottle37",
+          "bottle50",
+          "bottle65",
+          "bottle75",
+          "bottle100",
+          "magnum150",
+          "jeroboam300",
+          "keg500",
+          "keg600",
+          null
         ]
       },
       "BeerStyle": {
@@ -151,10 +166,8 @@
           "style",
           "color",
           "alcoholByVolume",
-          "container",
-          "volumeCentiliters",
-          "labelColor",
-          "capColor"
+          "format",
+          "volumeCentiliters"
         ],
         "type": "object",
         "properties": {
@@ -191,8 +204,15 @@
             ],
             "format": "double"
           },
-          "container": {
-            "$ref": "#/components/schemas/BeerContainer"
+          "format": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerFormat"
+              }
+            ]
           },
           "volumeCentiliters": {
             "type": [
@@ -200,12 +220,6 @@
               "number"
             ],
             "format": "double"
-          },
-          "labelColor": {
-            "type": "string"
-          },
-          "capColor": {
-            "type": "string"
           }
         }
       }

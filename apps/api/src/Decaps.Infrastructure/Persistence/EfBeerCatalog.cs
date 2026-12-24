@@ -9,11 +9,11 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
     public async Task<ScannedBeer?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken)
     {
         var match = await context.BeerCodes
-            .Where(code => code.Gtin == gtin)
-            .Join(context.Beers, code => code.BeerId, beer => beer.Id, (code, beer) => new { Code = code, Beer = beer })
+            .Where(code => code.Gtin == gtin && !code.IsPack)
+            .Join(context.Beers, code => code.BeerId, beer => (BeerId?)beer.Id, (code, beer) => new { Code = code, Beer = beer })
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 
-        return match is null ? null : ScannedBeer.From(match.Beer, match.Code);
+        return match is null ? null : new ScannedBeer(match.Beer, match.Code.Format, match.Code.VolumeCentiliters);
     }
 }

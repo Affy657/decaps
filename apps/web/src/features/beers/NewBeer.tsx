@@ -13,6 +13,7 @@ import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { Rays } from '@/shared/components/Rays/Rays'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
+import { FORMAT_KINDS } from '@/shared/domain/format'
 import type { Rating } from '@/shared/domain/rating'
 import { focusOnMount } from '@/shared/focusOnMount'
 import type { Texts } from '@/shared/i18n/texts'
@@ -39,14 +40,14 @@ function factsOf(beer: ScannedBeer, texts: Texts): string {
 function BeerPicture({ beer }: { readonly beer: ScannedBeer }) {
   const texts = useTexts()
   const photo = photoOf(beer)
-  if (photo === undefined) {
+  if (photo === undefined || beer.format === null) {
     return (
       <CrimpedFrame>
         <Cap>{texts.common.appName}</Cap>
       </CrimpedFrame>
     )
   }
-  const alt = texts.beer.photo(texts.beer.containerKinds[beer.container], beer.name)
+  const alt = texts.beer.photo(texts.beer.formatKinds[FORMAT_KINDS[beer.format]], beer.name)
   return <img className={styles.photo} src={photo} alt={alt} />
 }
 
@@ -109,7 +110,7 @@ export function NewBeer({ beer, onScanAgain }: NewBeerProps) {
           {beer.volumeCentiliters !== null && (
             <p className={styles.volume}>{texts.beer.volume(beer.volumeCentiliters)}</p>
           )}
-          <p>{texts.beer.containerKinds[beer.container]}</p>
+          {beer.format !== null && <p>{texts.beer.formatKinds[FORMAT_KINDS[beer.format]]}</p>}
         </div>
       </div>
       <div className={styles.details}>

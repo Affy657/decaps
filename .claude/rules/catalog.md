@@ -10,7 +10,7 @@ paths:
 
 ## Data
 
-- **A beer is a brand and a variant.** The container is a format of that beer, not another beer. One beer often has several barcodes.
+- **A beer is a brand and a variant.** The container is a format of that beer, not another beer. One beer often has several barcodes. The 19 formats are in `BeerFormat`.
 - **Nothing from Open Food Facts, not even for a test or a mockup**: no name, code or photo, see `docs/adr/0020-*`.
 - A production entry comes from the label, our photo or the photo of a member.
 - `catalogue/` holds invented beers only, with codes that start with `02`, which no real product uses. A beer in a test follows the same rule.
@@ -18,7 +18,8 @@ paths:
 ## Codes
 
 - A barcode is always a `Gtin`: 14 digits, padded with zeros, check digit included. The front converts what the camera reads, the API only accepts the final form.
-- The code of a pack is not the code of a beer.
+- The code of a pack is not the code of a beer: `"pack": true` in the file, without a format.
+- A code whose format is unknown has `"format": null`. The member will choose it.
 
 ## Seed
 
