@@ -44,13 +44,13 @@ flowchart LR
 | Front-end data | TanStack Query, client generated from OpenAPI | in place | A single contract between the front end and the API. |
 | Barcode reading | `BarcodeDetector`, otherwise ZXing | in place | Native reading validated on Android. On iPhone, ZXing, then a photo of the code, then typing: see [0001](adr/0001-pwa-rather-than-native-app.md). |
 | API | ASP.NET Core .NET 10, hexagonal | in place | .NET 10 and .NET 11 lose support on the same day, 2028-11-14. Changing now brings nothing. |
-| Database | Postgres on Neon, EF Core | in place locally | Free: 1 GB of storage and 100 compute hours per month. |
-| Sign-in | Google and email code, handled by our API | in place locally | Same principle as Movie Picker. Resend sends the codes, 100 free emails per day. See [section 8](#8-sign-in). |
-| Photos | Cloud Storage, in Belgium | in place for the photos of members, in the code | Same Google account, about $0.02 per GB per month. |
-| Hosting | Cloud Run and Firebase Hosting | to do | Same as Movie Picker. |
-| Infrastructure | Terraform | written, not applied | See [infra](../infra/README.md). |
-| Errors | Sentry, front end and API | in place, to be connected | Already used on Movie Picker. |
-| Delivery | GitHub Actions | verification in place, deployment written | See [infra](../infra/README.md). |
+| Database | Postgres on Neon, EF Core | in place | Free: 1 GB of storage and 100 compute hours per month. |
+| Sign-in | Google and email code, handled by our API | in place | Same principle as Movie Picker. Resend sends the codes, 100 free emails per day. See [section 8](#8-sign-in). |
+| Photos | Cloud Storage, in Belgium | in place for the photos of members | Same Google account, about $0.02 per GB per month. |
+| Hosting | Cloud Run and Firebase Hosting | in place | Same as Movie Picker. |
+| Infrastructure | Terraform | in place | See [infra](../infra/README.md). |
+| Errors | Sentry, front end and API | in place, the front end checked online | Already used on Movie Picker. |
+| Delivery | GitHub Actions | in place | See [infra](../infra/README.md). |
 
 **Why these choices**: each decision and its alternatives are in [adr](adr/README.md). The smaller ones are here.
 
@@ -298,6 +298,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 |---|---|
 | JavaScript on first load | 200 KB compressed, about 110 today |
 | Answer to a scan, server awake | less than a second |
+| Wake-up when the app opens | about a second: 0.8 and 0.9 seconds measured online after a pause, 0.09 once awake |
 | Wait for an answer of the server | 20 seconds, or a minute when a photo is sent, then the app says that it does not answer and offers to try again |
 | Phones | iOS 17.5 and Chrome 123 at least, because of `light-dark()` |
 
