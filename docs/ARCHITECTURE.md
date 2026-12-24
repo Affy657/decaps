@@ -93,7 +93,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 |---|---|---|
 | `beers` | name, brand, variant, style, alcohol content, color, photo, origin | The identifier never changes, even if the name is corrected. One photo per beer, whatever its formats. A beer added by a member only has a name until the check. |
 | `additions` | code, beer, typed name, format, photo, member, date, decision date, status: to check, approved or rejected | One row per code added by a member, kept after the decision and after the member leaves. Without a typed name, the code was linked to a known beer. |
-| `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown. A pack code may have no beer, and never has a format. |
+| `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown: the first member who scans it picks it, for everyone. A pack code may have no beer, and never has a format. |
 | `code_claims` | disputed code, right beer or its typed name, member, status, dates | Created by "Not the right one?". A single open claim per member and per code: a new one replaces it. |
 | `change_requests` | beer, field, new value, member, status, dates | Created by "Suggest a change". A single open request per member and per beer: a new one replaces it. |
 | `members` | email hash, Google identifier, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not | The username is unique, ignoring accents and case. It only takes Latin letters, so that no lookalike letter lets a member pass for another. |
@@ -189,7 +189,7 @@ They are not asked for the style, alcohol content or color: those are on the lab
 
 `publish` applies the whole batch in a single transaction: a wrong line publishes nothing. It replaces an entry by the one of the batch, so a correction made in the app since `fetch`, or a format that a member picked for a code, is lost. A photo of a batch that failed may stay in the storage, where nothing refers to it.
 
-**Limit**: 30 additions per member over the last 24 hours, whatever became of them. The admin can block the additions of a member, who still scans the beers of the catalog.
+**Limit**: 30 additions per member over the last 24 hours, whatever became of them. The admin can block the additions of a member, who still scans the beers of the catalog and picks the format of a code that has none.
 
 ---
 

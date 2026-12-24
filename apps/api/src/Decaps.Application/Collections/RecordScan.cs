@@ -37,9 +37,18 @@ public sealed class RecordScan(
         }
 
         var beer = await corrections.FindClaimedBeerAsync(request.Member, request.Code, cancellationToken) ?? match.Beer;
-        return (match.Code.Format ?? request.ChosenFormat) is { } format
-            ? await TryCollectAsync(request, beer, match.Code.VolumeCentiliters, format, cancellationToken)
-            : new ScanResult.FormatNeeded(beer);
+        if ((match.Code.Format ?? request.ChosenFormat) is not { } format)
+        {
+            return new ScanResult.FormatNeeded(beer);
+        }
+
+        var result = await TryCollectAsync(request, beer, match.Code.VolumeCentiliters, format, cancellationToken);
+        if (result is not null && match.Code.Format is null)
+        {
+            await catalog.FillFormatAsync(request.Code, result.Format, cancellationToken);
+        }
+
+        return result;
     }
 
     private async Task<ScanResult.Collected?> TryCollectAsync(

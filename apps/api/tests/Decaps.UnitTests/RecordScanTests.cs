@@ -94,6 +94,14 @@ public sealed class RecordScanTests
     }
 
     [Fact]
+    public async Task Asks_the_first_member_only_for_the_format_of_a_code()
+    {
+        await CollectAsync(UnsortedCode, BeerFormat.Magnum150);
+
+        (await CollectAsync(UnsortedCode)).Format.Should().Be(BeerFormat.Magnum150);
+    }
+
+    [Fact]
     public async Task Believes_the_catalog_rather_than_the_member()
     {
         (await CollectAsync(CanCode, BeerFormat.Magnum150)).Format.Should().Be(BeerFormat.Can33);

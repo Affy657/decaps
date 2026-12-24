@@ -19,7 +19,7 @@ paths:
 
 - A barcode is always a `Gtin`: 14 digits, padded with zeros, check digit included. The front converts what the camera reads, the API only accepts the final form.
 - The code of a pack is not the code of a beer: `"pack": true` in the file, without a format.
-- A code whose format is unknown has `"format": null`. The member will choose it.
+- A code whose format is unknown has `"format": null`. The first member who scans it chooses it, for everyone after them, and an admin can correct it.
 
 ## Seed
 
