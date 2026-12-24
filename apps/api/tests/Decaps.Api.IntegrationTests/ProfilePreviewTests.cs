@@ -1,0 +1,45 @@
+using AwesomeAssertions;
+using Decaps.Api.Friends;
+using Decaps.Application.Friends;
+using Decaps.Domain.Members;
+
+namespace Decaps.Api.IntegrationTests;
+
+public sealed class ProfilePreviewTests
+{
+    private static readonly Uri App = new("https://example.com");
+
+    [Theory]
+    [InlineData("Lucas", "La collection de Lucas")]
+    [InlineData("Yann", "La collection de Yann")]
+    [InlineData("adrien", "La collection d'adrien")]
+    [InlineData("Éloïse", "La collection d'Éloïse")]
+    public void Names_the_collection_in_french(string name, string title)
+    {
+        ProfilePreview.For(ProfileOf(name, MemberLanguage.French), App).Title.Should().Be(title);
+    }
+
+    [Theory]
+    [InlineData(MemberLanguage.French, 0, 0, "Scanne tes bières et compare ta collection à la sienne.")]
+    [InlineData(MemberLanguage.French, 1, 1, "1 bière, 1 format. Et toi ?")]
+    [InlineData(MemberLanguage.French, 47, 61, "47 bières, 61 formats. Et toi ?")]
+    [InlineData(MemberLanguage.English, 0, 0, "Scan your beers and compare your collection with theirs.")]
+    [InlineData(MemberLanguage.English, 1, 2, "1 beer, 2 formats. What about you?")]
+    public void Counts_the_beers_and_the_formats(MemberLanguage language, int beers, int formats, string description)
+    {
+        ProfilePreview.For(ProfileOf("Lucas", language, beers, formats), App).Description.Should().Be(description);
+    }
+
+    [Fact]
+    public void Writes_an_address_that_every_conversation_can_open()
+    {
+        ProfilePreview.For(ProfileOf("Zoé", MemberLanguage.French), App).Address.AbsoluteUri
+            .Should().Be("https://example.com/Zo%C3%A9");
+    }
+
+    private static PublicProfile ProfileOf(string name, MemberLanguage language, int beers = 0, int formats = 0)
+    {
+        Username.TryCreate(name, out var username);
+        return new PublicProfile(username, BadgeColor.Amber, language, beers, formats);
+    }
+}

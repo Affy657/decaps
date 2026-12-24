@@ -45,6 +45,8 @@ A cell changes when the rule changes, never to make the test pass.
 | `GET /openapi/{documentName}.json` | yes | yes | yes | yes |
 | `GET /codes/{gtin}` | yes | yes | yes | yes |
 | `GET /photos/{photo}/{size}` | yes | yes | yes | yes |
+| `GET /profiles/{username}` | yes | yes | yes | yes |
+| `GET /{username}` | yes | yes | yes | yes |
 
 ## Sign-in
 

@@ -412,7 +412,7 @@ Two texts leave the server: the email with the code, in the language that the ap
 | `Photos__Bucket` | the photo storage | no | Terraform |
 | `Photos__EmulatorUrl` | the emulator of the photo storage, on the workstation | no | absent |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | the collector of traces and logs, optional, set by Aspire on the workstation | no | absent |
-| `App__PublicUrl` | the address of the app | no | Terraform |
+| `App__PublicUrl` | the address of the app, for the page of a profile link | no | `appsettings.json` |
 | `Sentry__Dsn` | error tracking of the API, off without it | no | Terraform |
 | `VITE_SENTRY_DSN` | error tracking of the front end, off without it | no | GitHub variable, read by `Deploy` |
 

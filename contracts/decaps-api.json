@@ -603,6 +603,46 @@
         }
       }
     },
+    "/profiles/{username}": {
+      "get": {
+        "tags": [
+          "PublicProfileEndpoints"
+        ],
+        "operationId": "ReadPublicProfile",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProfileResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/collection/{beer}/rating": {
       "put": {
         "tags": [
@@ -3767,6 +3807,31 @@
           }
         }
       },
+      "PublicProfileResponse": {
+        "required": [
+          "username",
+          "badgeColor",
+          "beerCount",
+          "formatCount"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "beerCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "formatCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "RatingBody": {
         "required": [
           "rating"
@@ -4148,6 +4213,9 @@
     },
     {
       "name": "ProfilePhotoEndpoints"
+    },
+    {
+      "name": "PublicProfileEndpoints"
     },
     {
       "name": "OpinionEndpoints"

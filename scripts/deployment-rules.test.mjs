@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { matchesGlob } from 'node:path'
+import { matchesGlob } from 'node:path/posix'
 import { describe, it } from 'node:test'
 import {
   API_SERVICE,
@@ -150,6 +150,20 @@ describe('names shared with Terraform', () => {
   it('lead the web app to the API', () => {
     const [api] = hosting.rewrites
     assert.deepEqual(api, { glob: '/api/**', run: { serviceId: API_SERVICE, region: REGION } })
+  })
+
+  it('let the API serve the page of a member, and nothing else outside /api', () => {
+    const servedBy = (address) => {
+      const rewrite = hosting.rewrites.find(({ glob }) => matchesGlob(address, glob))
+      return rewrite?.run?.serviceId ?? rewrite?.path
+    }
+    for (const address of ['/adrien', '/Zo%C3%A9', '/jean.michel']) {
+      assert.equal(servedBy(address), API_SERVICE, address)
+    }
+    for (const address of ['/app', '/app/collection/1', '/design', '/legal', '/privacy', '/a/b']) {
+      assert.equal(servedBy(address), '/index.html', address)
+    }
+    assert.equal(servedBy('/assets/gone.js'), undefined)
   })
 })
 
