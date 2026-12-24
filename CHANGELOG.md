@@ -12,6 +12,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Not the right one?** When a code gives the wrong beer, say which one you have in your hand. If the catalog knows it, your collection is right at once.
 - **Suggest a change**: when the name, the color, the style or the strength of a beer is wrong, say what it should be. We check before anything changes.
 - **Real photos**: a beer whose photo is in the catalog shows it everywhere, in your collection, on its page, after a scan and in the activity.
+- **Who has it too**: a beer page names your friends who have the beer, with their ratings.
+- **Your friends' beers open** from the activity, even when you do not have them.
 
 ## [0.5.0] - 2026-12-24
 

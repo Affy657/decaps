@@ -17,7 +17,7 @@ describe('ActivityPage', () => {
   it('tells who uncapped what, and when', async () => {
     answerWith([
       friendBeerWith({ beerName: 'La Factice Blonde', rating: 4.5, addedAt: today }),
-      friendBeerWith({ beerName: 'Simili Brune', addedAt: today }),
+      friendBeerWith({ beerId: 'simili-brune', beerName: 'Simili Brune', addedAt: today }),
       friendBeerWith({ username: 'Lucas', addedAt: '2024-05-02T12:00:00' }),
     ])
     const { container } = openFriends('/app/activity')
@@ -31,9 +31,14 @@ describe('ActivityPage', () => {
     )
     expect(
       within(first)
-        .getAllByRole('listitem')
+        .getAllByRole('link')
+        .slice(1)
         .map((beer) => beer.getAttribute('aria-label')),
     ).toEqual(['La Factice Blonde, note 4,5 sur 5', 'Simili Brune'])
+    expect(within(first).getByRole('link', { name: 'Simili Brune' })).toHaveAttribute(
+      'href',
+      '/app/collection/simili-brune',
+    )
     expect(within(second).getByText('2 mai 2024')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
@@ -42,7 +47,7 @@ describe('ActivityPage', () => {
     const catalogPhoto = { small: '/api/photos/canular/small', large: '/api/photos/canular/large' }
     answerWith([friendBeerWith({ beerName: 'Bobard Ambré', catalogPhoto, addedAt: today })])
     openFriends('/app/activity')
-    const beer = await screen.findByRole('listitem', { name: 'Bobard Ambré' })
+    const beer = await screen.findByRole('link', { name: 'Bobard Ambré' })
     expect(beer.querySelector('image')).toHaveAttribute('href', catalogPhoto.small)
   })
 
