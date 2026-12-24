@@ -11,6 +11,9 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     private const string AnyMethod = "ANY";
     private const string Allowed = "yes";
 
+    private static readonly HttpMethod[] EveryMethod =
+        [HttpMethod.Get, HttpMethod.Post, HttpMethod.Put, HttpMethod.Patch, HttpMethod.Delete];
+
     private static readonly Dictionary<string, string> ParameterValues = new(StringComparer.Ordinal)
     {
         ["documentName"] = "v1",
@@ -51,10 +54,19 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     [MemberData(nameof(Cells))]
     public async Task Answers_each_person_as_the_matrix_says(string route, string person, string answer)
     {
-        using var request = RequestFor(route);
-        using var response = await api.CreateClient().SendAsync(request, TestContext.Current.CancellationToken);
+        using var client = api.CreateClient();
+        foreach (var (method, path) in RequestsFor(route))
+        {
+            using var request = new HttpRequestMessage(method, path);
+            using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
-        AnswerOf(response).Should().Be(answer, "docs/access-matrix.md says so for {0} on {1}", person, route);
+            AnswerOf(response).Should().Be(
+                answer,
+                "docs/access-matrix.md says so for {0} on {1}, called with {2}",
+                person,
+                route,
+                method);
+        }
     }
 
     private static IReadOnlyList<AccessMatrixRow> ReadMatrix() =>
@@ -67,13 +79,13 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         return methods.DefaultIfEmpty(AnyMethod).Select(method => $"{method} {path}");
     }
 
-    private static HttpRequestMessage RequestFor(string route)
+    private static IEnumerable<(HttpMethod Method, Uri Path)> RequestsFor(string route)
     {
-        var (method, pattern) = route.Split(' ') is [var verb, var rest] ? (verb, rest) : throw new FormatException(route);
-        var path = Parameter().Replace(pattern, match => ParameterValues[match.Groups["name"].Value]);
-        return new HttpRequestMessage(
-            method == AnyMethod ? HttpMethod.Get : HttpMethod.Parse(method),
-            new Uri(path, UriKind.Relative));
+        var separator = route.IndexOf(' ', StringComparison.Ordinal);
+        var method = route[..separator];
+        var path = Parameter().Replace(route[(separator + 1)..], match => ParameterValues[match.Groups["name"].Value]);
+        var methods = method == AnyMethod ? EveryMethod : [HttpMethod.Parse(method)];
+        return methods.Select(verb => (verb, new Uri(path, UriKind.Relative)));
     }
 
     private static string AnswerOf(HttpResponseMessage response) =>

@@ -19,7 +19,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     private WebApplicationFactory<Program> Factory =>
         _factory ?? throw new InvalidOperationException("The fixture is not started.");
 
-    public HttpClient CreateClient() => Factory.CreateClient();
+    public HttpClient CreateClient() =>
+        Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     public IServiceScope CreateScope() => Factory.Services.CreateScope();
 
