@@ -1,0 +1,5 @@
+using Decaps.Domain.Members;
+
+namespace Decaps.Application.Friends;
+
+public sealed record MemberProfile(Member Member, bool IsFollowed, CollectionStatistics Statistics);

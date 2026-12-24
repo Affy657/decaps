@@ -1,0 +1,27 @@
+using Decaps.Domain.Members;
+
+namespace Decaps.Application.Friends;
+
+public interface IFriendStore
+{
+    Task<MemberId?> FindAsync(Username username, CancellationToken cancellationToken);
+
+    Task AddAsync(Follow follow, CancellationToken cancellationToken);
+
+    Task RemoveAsync(MemberId follower, MemberId followed, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<MemberSummary>> SearchAsync(
+        MemberId reader,
+        Username beginning,
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<MemberSummary>> ReadFollowingAsync(MemberId member, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<MemberSummary>> ReadFollowersAsync(MemberId member, CancellationToken cancellationToken);
+
+    Task<MemberProfile?> ReadProfileAsync(MemberId reader, Username username, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<FriendBeer>> ReadLatestBeersAsync(MemberId member, CancellationToken cancellationToken);
+}
