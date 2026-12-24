@@ -1,6 +1,8 @@
+import type { BadgeColor } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import type { BeerSize, ContainerKind, FormatKind } from '../domain/format'
+import { MEMBER_LANGUAGES } from './languages'
 import { pluralsIn } from './plurals'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
@@ -87,8 +89,22 @@ const errors: Record<ApiErrorCode, string> = {
   signUpExpired: 'Reconnecte-toi pour créer ton profil.',
 }
 
+const badgeColors: Record<BadgeColor, string> = {
+  black: 'Noire',
+  blonde: 'Blonde',
+  amber: 'Ambrée',
+  red: 'Rouge',
+  brown: 'Brune',
+  green: 'Verte',
+}
+
+const monthFormat = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'numeric' })
+
 export const fr = {
+  memberLanguage: MEMBER_LANGUAGES.fr,
   common: {
+    back: 'Retour',
+    unreachable: 'Le serveur ne répond pas. Vérifie ta connexion, puis réessaie.',
     appName: "Décaps'",
     close: 'Fermer',
     loading: 'Chargement',
@@ -111,6 +127,53 @@ export const fr = {
     like: 'Aimer cette bière',
   },
   errors,
+  home: {
+    promise: 'Scanne tes bières et compare ta collection à celle de tes amis.',
+    signInByEmail: 'Recevoir un code par email',
+    signIn: 'J’ai déjà un compte',
+    betaTitle: 'Bêta privée',
+    betaText: 'Pour t’inscrire, ouvre le lien d’invitation que tu as reçu.',
+    legal:
+      'Réservé aux 18 ans et plus. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.',
+  },
+  signIn: {
+    emailTitle: 'Ton adresse email',
+    emailText: 'On t’envoie un code pour te connecter, sans mot de passe.',
+    email: 'Email',
+    emailExample: 'prenom@exemple.fr',
+    sendCode: 'Recevoir le code',
+    codeTitle: 'Vérifie tes emails',
+    codeText: (email: string) => `On a envoyé un code à ${email}. Il dure 10 minutes.`,
+    code: 'Code à 6 chiffres',
+    openSession: 'Me connecter',
+    resend: 'Renvoyer un code',
+    resent: 'Nouveau code envoyé',
+    resendIn: (seconds: number) => `Renvoyer dans ${seconds} s`,
+    changeEmail: 'Changer d’adresse',
+    expiredTitle: 'Ce code a expiré',
+    expiredText: 'Il n’est plus valable. Demande un nouveau code pour te connecter.',
+    newCode: 'Recevoir un nouveau code',
+    backHome: 'Retour à l’accueil',
+  },
+  newProfile: {
+    title: 'Crée ton profil',
+    username: 'Pseudo',
+    usernameHint: 'Visible par tes amis',
+    badgeColor: 'Couleur de ta pastille',
+    badgeColors,
+    adult: 'J’ai 18 ans ou plus',
+    adultHint: 'Coche la case pour continuer.',
+    create: 'Créer mon profil',
+  },
+  profile: {
+    memberSince: (date: Date) => `Membre depuis ${monthFormat.format(date)}`,
+  },
+  settings: {
+    title: 'Réglages',
+    account: 'Compte',
+    signedInAs: (username: string) => `Tu utilises le compte ${username}`,
+    signOut: 'Se déconnecter',
+  },
   scan: {
     title: 'Autorise la caméra',
     intro: 'Elle sert à lire le code-barres de tes bières.',
@@ -230,7 +293,7 @@ export const fr = {
   },
   notFound: {
     title: 'Page introuvable',
-    action: 'Retour au scan',
+    action: 'Retour à l’accueil',
   },
   design: {
     title: 'Composants',
@@ -238,7 +301,7 @@ export const fr = {
     dark: 'Sombre',
     sampleBeer: 'La Factice Blonde',
     sampleStyle: 'Blonde, lager',
-    samplePlayer: 'Lucas',
+    sampleMember: 'Lucas',
     primary: 'Bouton principal',
     secondary: 'Bouton secondaire',
     ghost: 'Bouton discret',

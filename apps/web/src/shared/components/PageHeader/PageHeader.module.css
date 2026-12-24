@@ -1,0 +1,22 @@
+.band {
+  position: relative;
+  z-index: var(--layer-content);
+  padding: calc(var(--safe-top) + var(--space-3)) var(--space-4) var(--space-5);
+  color: var(--color-text);
+}
+
+.content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: var(--page-max-width);
+  min-height: var(--round-button-size);
+  margin-inline: auto;
+}
+
+.title {
+  flex: 1;
+  font: var(--font-heading);
+  overflow-wrap: anywhere;
+}

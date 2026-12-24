@@ -5,6 +5,7 @@ import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
 import { BeerDetails } from './BeerDetails'
 import styles from './BeerPage.module.css'
 import { useCollection } from './useCollection'
@@ -29,7 +30,7 @@ export function BeerPage() {
           titleRef={focusOnMount}
           picture={<Cap>{texts.common.appName}</Cap>}
         >
-          <ButtonLink to="/collection">{texts.newBeer.seeCollection}</ButtonLink>
+          <ButtonLink to={PATHS.collection}>{texts.newBeer.seeCollection}</ButtonLink>
         </MessageScreen>
       </main>
     )

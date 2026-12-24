@@ -1,0 +1,47 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, renderHook, waitFor } from '@testing-library/react'
+import type { PropsWithChildren } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { useOpenSession } from './useOpenSession'
+import { useSignOut } from './useProfile'
+
+const COLLECTION_KEY = ['collection']
+
+function clientOfTheLastMember() {
+  const client = new QueryClient()
+  client.setQueryData(COLLECTION_KEY, ['a beer'])
+  const wrapper = ({ children }: PropsWithChildren) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  )
+  return { client, wrapper }
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  localStorage.clear()
+})
+
+describe('what the phone knows of a member', () => {
+  it('goes away when they sign out', async () => {
+    stubApi({ 'DELETE /auth/sessions': () => new Response(null, { status: 204 }) })
+    const { client, wrapper } = clientOfTheLastMember()
+    const { result } = renderHook(useSignOut, { wrapper })
+    act(() => result.current.mutate())
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(client.getQueryData(COLLECTION_KEY)).toBeUndefined()
+    expect(client.getQueryData(['profile'])).toBeNull()
+  })
+
+  it('goes away when someone else signs in', async () => {
+    stubApi({
+      'POST /auth/sessions': () => Response.json({ profileNeeded: false }),
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+    })
+    const { client, wrapper } = clientOfTheLastMember()
+    const { result } = renderHook(useOpenSession, { wrapper })
+    act(() => result.current.mutate({ email: 'prenom@exemple.fr', code: '123456' }))
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(client.getQueryData(COLLECTION_KEY)).toBeUndefined()
+  })
+})
