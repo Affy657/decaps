@@ -16,6 +16,8 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
         var before = await api.ReadEveryRowAsync();
         using var phone = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde);
         using var tablet = await SignInAgainAndLeaveASignUpAsync(phone);
+        await FollowAsync(phone, other);
+        await FollowAsync(other, phone);
 
         using var deleted = await phone.DeleteAsync(Me, Cancelled);
 
@@ -37,10 +39,19 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
         return answer.StatusCode;
     }
 
+    private static async Task<string?> UsernameOfAsync(HttpClient client) =>
+        (await client.GetFromJsonAsync<JsonElement>(Me, Cancelled)).GetProperty("username").GetString();
+
+    private static async Task FollowAsync(HttpClient follower, HttpClient followed)
+    {
+        var path = new Uri($"/me/following/{await UsernameOfAsync(followed)}", UriKind.Relative);
+        using var answer = await follower.PutAsync(path, content: null, Cancelled);
+        answer.EnsureSuccessStatusCode();
+    }
+
     private async Task<HttpClient> SignInAgainAndLeaveASignUpAsync(HttpClient client)
     {
-        var username = (await client.GetFromJsonAsync<JsonElement>(Me, Cancelled)).GetProperty("username").GetString();
-        Username.TryCreate(username, out var known);
+        Username.TryCreate(await UsernameOfAsync(client), out var known);
         var token = SessionToken.Generate();
         await api.InDatabaseAsync(async context =>
         {
