@@ -1,5 +1,6 @@
 import type {
   AdditionToCheck,
+  CatalogBeer,
   CatalogEntry,
   ChangeToCheck,
   ClaimToCheck,
@@ -9,6 +10,7 @@ import type {
 } from '@/shared/api/client'
 
 type AddedBeer = AdditionToCheck['beer']
+type CatalogCode = CatalogBeer['codes'][number]
 
 export function addedBeerWith(facts: Partial<AddedBeer> = {}): AddedBeer {
   return {
@@ -77,6 +79,32 @@ export function entryWith(facts: Partial<CatalogEntry> = {}): CatalogEntry {
     codeCount: 2,
     toCheck: false,
     ...facts,
+  }
+}
+
+export function codeWith(facts: Partial<CatalogCode> = {}): CatalogCode {
+  return {
+    gtin: '02000000000909',
+    isPack: false,
+    format: 'bottle33',
+    volumeCentiliters: 33,
+    ...facts,
+  }
+}
+
+export function catalogBeerWith(codes: CatalogCode[]): CatalogBeer {
+  return {
+    id: 'canular-cerise',
+    name: 'Canular Cerise',
+    brand: null,
+    variant: null,
+    style: null,
+    color: 'red',
+    alcoholByVolume: null,
+    catalogPhoto: null,
+    memberCount: 9,
+    toCheck: false,
+    codes,
   }
 }
 

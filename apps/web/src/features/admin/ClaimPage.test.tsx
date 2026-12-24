@@ -5,7 +5,7 @@ import { axe } from 'vitest-axe'
 import type { ClaimToCheck } from '@/shared/api/client'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { openAdmin } from './openAdmin'
-import { addedBeerWith, claimWith, entryWith, reviewsWith } from './testReviews'
+import { catalogBeerWith, claimWith, codeWith, entryWith, reviewsWith } from './testReviews'
 
 const noContent = () => new Response(null, { status: 204 })
 
@@ -15,8 +15,13 @@ const ANSWERS = {
       entryWith(),
       entryWith({ id: 'canular-cerise', name: 'Canular Cerise', color: 'red' }),
     ]),
-  'GET /codes/02000000000909': () =>
-    Response.json(addedBeerWith({ format: 'can50', volumeCentiliters: 50 })),
+  'GET /admin/beers/canular-cerise': () =>
+    Response.json(
+      catalogBeerWith([
+        codeWith({ gtin: '02000000000916' }),
+        codeWith({ format: 'can50', volumeCentiliters: 50 }),
+      ]),
+    ),
   'PUT /admin/codes/02000000000909': noContent,
   'PUT /admin/claims/claim-1/approval': noContent,
   'PUT /admin/claims/claim-1/rejection': noContent,
@@ -129,6 +134,17 @@ describe('ClaimPage', () => {
     await clickButton('Corriger le code')
     expect(await screen.findByRole('alert')).toHaveTextContent('encore à vérifier')
     expect(changes().map(({ route }) => route)).toEqual(['PUT /admin/codes/02000000000909'])
+    expect(address()).toBe('/app/admin/claims/claim-1')
+  })
+
+  it('moves nothing when the disputed beer no longer has the code', async () => {
+    const { changes, address } = review(TYPED, {
+      'GET /admin/beers/canular-cerise': () => Response.json(catalogBeerWith([])),
+    })
+    await userEvent.click(await screen.findByRole('link', { name: /La Factice Ambrée/ }))
+    await clickButton('Corriger le code')
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(changes()).toEqual([])
     expect(address()).toBe('/app/admin/claims/claim-1')
   })
 

@@ -3,10 +3,12 @@ import {
   apiClient,
   type BeerCorrection,
   type CatalogEntry,
+  type ClaimToCheck,
   type MemberAdditions,
   type Reviews,
   type ScannedBeer,
 } from '@/shared/api/client'
+import { ApiError } from '@/shared/api/errors'
 
 export async function readReviews(): Promise<Reviews> {
   return dataOf(await apiClient.GET('/admin/reviews'))
@@ -32,10 +34,16 @@ export async function correctCode({ gtin, ...code }: DescribedCode): Promise<voi
   )
 }
 
-export async function giveCodeTo(beer: string, gtin: string): Promise<void> {
-  const { format, volumeCentiliters } = dataOf(
-    await apiClient.GET('/codes/{gtin}', { params: { path: { gtin } } }),
+export async function giveCodeTo(
+  beer: string,
+  { gtin, disputed }: Pick<ClaimToCheck, 'gtin' | 'disputed'>,
+): Promise<void> {
+  const { codes } = dataOf(
+    await apiClient.GET('/admin/beers/{beer}', { params: { path: { beer: disputed.id } } }),
   )
+  const code = codes.find((candidate) => candidate.gtin === gtin)
+  if (code === undefined) throw new ApiError(404)
+  const { format, volumeCentiliters } = code
   await correctCode({ gtin, beer, format, volumeCentiliters })
 }
 
