@@ -1,5 +1,6 @@
 import type { ApiErrorCode } from '../api/errors'
-import type { BeerColor, BeerStyle, FormatKind } from '../domain/beer'
+import type { BeerColor, BeerStyle } from '../domain/beer'
+import type { FormatKind } from '../domain/format'
 import type { Texts } from './texts'
 
 const decimalFormat = new Intl.NumberFormat('en-US')
