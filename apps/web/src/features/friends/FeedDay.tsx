@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { beerPath } from '@/features/beers/beerPath'
 import { BeerTile } from '@/features/beers/BeerTile'
 import type { FriendBeer } from '@/shared/api/client'
 import { Badge } from '@/shared/components/Badge/Badge'
@@ -13,13 +14,21 @@ import { memberPath } from './memberPath'
 const FOLDED_BEERS = 6
 
 function FeedBeer({ beer }: { readonly beer: FriendBeer }) {
-  const { beerName, beerColor, format } = beer
+  const { beerId, beerName, catalogPhoto, beerColor, format } = beer
   const texts = useTexts()
   const rating = beer.rating === null ? null : toRating(beer.rating)
   const label = rating === null ? beerName : `${beerName}, ${texts.collection.rating(rating)}`
   return (
-    <li aria-label={label}>
-      <BeerTile name={beerName} color={beerColor} format={format} rating={rating} />
+    <li>
+      <Link className={styles.beer} to={beerPath(beerId)} aria-label={label}>
+        <BeerTile
+          name={beerName}
+          photo={catalogPhoto?.small ?? null}
+          color={beerColor}
+          format={format}
+          rating={rating}
+        />
+      </Link>
     </li>
   )
 }

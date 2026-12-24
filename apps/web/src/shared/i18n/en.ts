@@ -575,7 +575,6 @@ export const en: Texts = {
     loadingText: 'Your collection is on its way, it can take a few seconds.',
   },
   beerPage: {
-    back: 'Back to the collection',
     unrated: 'Rate it',
     rate: 'Your rating',
     rateHint: 'Tap the same star again for a half.',
@@ -584,7 +583,11 @@ export const en: Texts = {
     scannedOn: (date) => dayFormat.format(date),
     unsavedRating: 'Your rating is not saved',
     unsavedLike: 'Your heart is not saved',
-    missing: 'This beer is not in your collection',
+    friendsHaveIt: (count) => (count > 1 ? `${count} friends have it too` : 'A friend has it too'),
+    atFriends: 'With your friends',
+    notYours: 'Not in your collection',
+    scanToRate: 'Scan it to rate it.',
+    missing: 'This beer is no longer in the catalog',
   },
   removal: {
     open: 'Remove a format or the beer',

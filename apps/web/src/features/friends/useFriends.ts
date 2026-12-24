@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type { MemberProfile, MemberSummary } from '@/shared/api/client'
 import {
   follow,
+  readBeer,
   readFeed,
   readFollowers,
   readFollowing,
@@ -50,6 +51,10 @@ export function useMember(username: string) {
     queryKey: [...PROFILES_KEY, username],
     queryFn: () => readMember(username),
   })
+}
+
+export function useBeer(beer: string) {
+  return useQuery({ queryKey: [...FRIENDS_KEY, 'beers', beer], queryFn: () => readBeer(beer) })
 }
 
 export function useToggleFollow({ username, followed }: Followable) {

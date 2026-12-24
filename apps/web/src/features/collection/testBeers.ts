@@ -1,4 +1,4 @@
-import type { CollectionAnswer, OwnedBeer } from '@/shared/api/client'
+import type { CatalogBeer, CollectionAnswer, FriendWithBeer, OwnedBeer } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import { toCollectedBeer, type CollectedBeer, type CollectedFormat } from './collectedBeer'
 
@@ -18,6 +18,32 @@ export function ownedBeer(changes: Partial<OwnedBeer> = {}): OwnedBeer {
     liked: false,
     formats: [{ format: 'bottle33', volumeCentiliters: 33, addedAt: '2026-12-01T20:00:00Z' }],
     ...changes,
+  }
+}
+
+export function friendWithBeer(facts: Partial<FriendWithBeer> = {}): FriendWithBeer {
+  return {
+    username: 'Lucas',
+    badgeColor: 'green',
+    photo: null,
+    formats: ['bottle33'],
+    rating: null,
+    ...facts,
+  }
+}
+
+export function catalogBeerWith(facts: Partial<CatalogBeer> = {}): CatalogBeer {
+  return {
+    id: 'pipeau',
+    name: 'Pipeau',
+    brand: 'Pipeau',
+    variant: '',
+    style: null,
+    color: 'amber',
+    alcoholByVolume: 7.8,
+    catalogPhoto: null,
+    friends: [],
+    ...facts,
   }
 }
 

@@ -1,6 +1,7 @@
 import { checkAnswer, dataOf } from '@/shared/api/answers'
 import {
   apiClient,
+  type CatalogBeer,
   type FriendBeer,
   type MemberProfile,
   type MemberSummary,
@@ -29,6 +30,10 @@ export async function readMember(username: string): Promise<MemberProfile> {
 
 export async function readFeed(): Promise<readonly FriendBeer[]> {
   return dataOf(await apiClient.GET('/me/feed'))
+}
+
+export async function readBeer(beer: string): Promise<CatalogBeer> {
+  return dataOf(await apiClient.GET('/beers/{beer}', { params: { path: { beer } } }))
 }
 
 export async function follow(username: string): Promise<void> {

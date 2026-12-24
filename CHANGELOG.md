@@ -9,7 +9,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Your friends**: find them by username, follow and unfollow them, and see who follows you.
 - **The leaderboard**: a pile of caps for you and each friend, in the colors of the beers. It counts different beers, never how many you drink.
 - **A member's page**: their beers by color, their average rating, their formats and their level.
-- **Activity**: the latest beers of your friends, day by day, with their ratings.
+- **Activity**: the latest beers of your friends, day by day, with their ratings. Touch one to open its page, even when you do not have it.
+- **Who has it too**: a beer page names your friends who have the beer, with their ratings.
 - **Your collection is kept**: a scanned beer joins it, with your rating and your heart, and you find them on any phone.
 - **Every scan has its answer**: a new beer, a new format of a beer you have, a beer already there, or a pack, which does not count.
 - **Which format?** When the format of a code is not known, you pick it among 19.

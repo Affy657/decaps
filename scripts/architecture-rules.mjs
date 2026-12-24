@@ -3,7 +3,7 @@ import { posix } from 'node:path'
 const FEATURE_EDGES = {
   account: ['beers'],
   beers: [],
-  collection: ['beers', 'outage'],
+  collection: ['beers', 'friends', 'outage'],
   friends: ['account', 'beers'],
   outage: ['beers'],
   profile: ['account'],

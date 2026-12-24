@@ -1,27 +1,31 @@
 import { clsx } from 'clsx'
-import { ChevronLeft, Heart } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { BrandCap } from '@/features/beers/BrandCap'
 import { BeerPicture } from '@/features/beers/BeerPicture'
 import { FormatTag } from '@/features/beers/FormatTag'
+import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
+import type { BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './BeerStage.module.css'
-import type { CollectedBeer } from './collectedBeer'
 import { stagedFormats } from './stagedFormats'
 
 type BeerStageProps = {
-  readonly beer: CollectedBeer
-  readonly liked: boolean
-  readonly onLike: () => void
+  readonly name: string
+  readonly photo: string | null
+  readonly formats: readonly { readonly format: BeerFormat }[]
+  readonly children?: ReactNode
 }
 
-export function BeerStage({ beer, liked, onLike }: BeerStageProps) {
+export function BeerStage({ name, photo, formats, children }: BeerStageProps) {
   const texts = useTexts()
   const goBack = useGoBack(PATHS.collection)
-  const staged = stagedFormats(beer.formats)
+  const staged = stagedFormats(formats)
 
   return (
     <div className={styles.stage}>
@@ -29,28 +33,28 @@ export function BeerStage({ beer, liked, onLike }: BeerStageProps) {
       <div className={styles.toolbar}>
         <IconButton
           icon={ChevronLeft}
-          ariaLabel={texts.beerPage.back}
+          ariaLabel={texts.common.back}
           variant="raised"
           onClick={goBack}
         />
-        <p className={styles.count}>{texts.collection.formats(beer.formats.length)}</p>
-        <IconButton
-          icon={Heart}
-          ariaLabel={texts.beer.like}
-          variant="raised"
-          pressed={liked}
-          onClick={onLike}
-        />
+        {children}
       </div>
-      <ul className={clsx(styles.beers, staged.length === 1 && styles.alone)}>
+      <ul className={clsx(styles.beers, staged.length <= 1 && styles.alone)}>
         {staged.map(({ format, scale }) => (
           <li key={format} className={styles.beer} style={{ '--scale': String(scale) }}>
-            <BeerPicture name={beer.name} photo={beer.photo} format={format} />
+            <BeerPicture name={name} photo={photo} format={format} />
             <div className={styles.tag}>
               <FormatTag format={format} />
             </div>
           </li>
         ))}
+        {staged.length === 0 && (
+          <li className={styles.beer}>
+            <CrimpedFrame shape="portrait" photo={photo ?? undefined}>
+              {photo === null && <BrandCap />}
+            </CrimpedFrame>
+          </li>
+        )}
       </ul>
       <div className={styles.foam}>
         <FoamEdge />

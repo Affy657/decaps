@@ -1,10 +1,13 @@
-import { Trash2 } from 'lucide-react'
+import { Heart, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { BeerFrame } from '@/features/beers/BeerFrame'
 import { factsOf } from '@/features/beers/beerFacts'
+import { FriendsWithBeer } from '@/features/friends/FriendsWithBeer'
+import { useBeer } from '@/features/friends/useFriends'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
+import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { volumeOf, type BeerFormat } from '@/shared/domain/format'
 import type { Rating } from '@/shared/domain/rating'
@@ -38,6 +41,12 @@ function BigRating({ rating }: { readonly rating: Rating | null }) {
       )}
     </div>
   )
+}
+
+function FriendsToo({ beer }: { readonly beer: string }) {
+  const texts = useTexts()
+  const { data: { friends } = { friends: [] } } = useBeer(beer)
+  return <FriendsWithBeer title={texts.beerPage.friendsHaveIt(friends.length)} friends={friends} />
 }
 
 type OpinionProps = {
@@ -127,7 +136,16 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
   const { rating, liked, rate, toggleLike } = useOpinion(beer)
   return (
     <main className={styles.page}>
-      <BeerStage beer={beer} liked={liked} onLike={toggleLike} />
+      <BeerStage name={beer.name} photo={beer.photo} formats={beer.formats}>
+        <p className={styles.count}>{texts.collection.formats(beer.formats.length)}</p>
+        <IconButton
+          icon={Heart}
+          ariaLabel={texts.beer.like}
+          variant="raised"
+          pressed={liked}
+          onClick={toggleLike}
+        />
+      </BeerStage>
       <div className={styles.panel} data-surface="light">
         <div className={styles.details}>
           <BigRating rating={rating} />
@@ -135,6 +153,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
             {beer.name}
           </h1>
           <p className={styles.facts}>{factsOf(beer, texts)}</p>
+          <FriendsToo beer={beer.id} />
           <Opinion rating={rating} onRate={rate} />
           <Formats beer={beer} />
           <Removal beer={beer} />
