@@ -104,6 +104,9 @@ export function ActionSpecimens() {
       <ButtonSpecimen />
       <Specimen name="ButtonLink">
         <ButtonLink to="/">{texts.notFound.action}</ButtonLink>
+        <ButtonLink to="/" variant="secondary">
+          {texts.design.secondary}
+        </ButtonLink>
         <ButtonLink to="/">{texts.design.longLabel}</ButtonLink>
         <ButtonLink to="/" variant="ghost">
           {texts.design.ghost}

@@ -4,6 +4,12 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **Signing in with Google**, next to the code by email.
+- **For the admin**: everything members add waits in a list. Correct a beer page and approve it, delete it, or merge two pages, all from a phone.
+- **Blocking additions**: the admin can stop a member from creating beer pages, and undo it. That member still scans every beer of the catalog.
+
 ### Fixed
 
 - **Décaps' moves to a new version by itself while you use it**, on the next page you open. Before, a phone could keep an old version until you closed the app twice.

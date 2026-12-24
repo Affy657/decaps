@@ -1,0 +1,60 @@
+.choice {
+  min-width: 0;
+  border: 0;
+}
+
+.legend {
+  padding-bottom: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-heavy);
+}
+
+.colors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-1);
+}
+
+.color {
+  --cap-size: var(--badge-choice-size);
+  --cap-shadow: var(--shadow-hard);
+  --color-on-cap: var(--color-text);
+
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.color:has(:focus-visible) {
+  box-shadow: var(--shadow-focus);
+}
+
+.red,
+.brown,
+.black {
+  --color-on-cap: var(--color-on-dark-badge);
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-content);
+  opacity: 0;
+  cursor: inherit;
+}
+
+.check {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  stroke-width: 4;
+  visibility: hidden;
+}
+
+.chosen {
+  visibility: visible;
+}

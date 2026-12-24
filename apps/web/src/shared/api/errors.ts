@@ -11,6 +11,7 @@ const API_ERROR_CODES = [
   'invalidUsername',
   'usernameTaken',
   'signUpExpired',
+  'notInvited',
   'invalidPhoto',
   'invalidBeerName',
   'unknownBeer',

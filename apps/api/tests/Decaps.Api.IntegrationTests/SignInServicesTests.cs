@@ -15,6 +15,9 @@ public sealed class SignInServicesTests
     private static readonly Dictionary<string, string?> Complete = new(StringComparer.Ordinal)
     {
         ["Auth:EmailHashKey"] = "a key of sixteen",
+        ["Auth:Google:ClientId"] = "client",
+        ["Auth:Google:ClientSecret"] = "secret",
+        ["Auth:Google:ReturnAddress"] = "https://example.com/return",
         ["Beta:InvitationCode"] = "a code of sixteen",
         ["Email:ResendApiKey"] = "key",
         ["Email:From"] = "codes@example.com",
@@ -23,6 +26,9 @@ public sealed class SignInServicesTests
     [Theory]
     [InlineData("Auth:EmailHashKey", "")]
     [InlineData("Auth:EmailHashKey", "too short")]
+    [InlineData("Auth:Google:ClientId", null)]
+    [InlineData("Auth:Google:ClientSecret", null)]
+    [InlineData("Auth:Google:ReturnAddress", null)]
     [InlineData("Beta:InvitationCode", null)]
     [InlineData("Email:ResendApiKey", null)]
     [InlineData("Email:From", null)]
@@ -50,9 +56,16 @@ public sealed class SignInServicesTests
     }
 
     [Fact]
-    public async Task Writes_the_code_in_the_log_on_a_workstation_without_a_key()
+    public async Task Writes_the_code_in_the_log_on_a_workstation_without_any_key()
     {
-        using var host = BuildHost(Environments.Development, new(Complete) { ["Email:ResendApiKey"] = null });
+        using var host = BuildHost(
+            Environments.Development,
+            new(Complete)
+            {
+                ["Auth:Google:ClientId"] = null,
+                ["Auth:Google:ClientSecret"] = null,
+                ["Email:ResendApiKey"] = null,
+            });
         await host.StartAsync(TestContext.Current.CancellationToken);
         LoginDigits.TryCreate("012345", out var digits);
 
@@ -97,7 +110,7 @@ public sealed class SignInServicesTests
     {
         var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = environment });
         builder.Configuration.AddInMemoryCollection(configuration);
-        builder.Services.AddLogging();
+        builder.Services.AddLogging().AddSingleton(TimeProvider.System);
         builder.Services.AddSignIn().RequireSignInOnStart();
         return builder.Build();
     }

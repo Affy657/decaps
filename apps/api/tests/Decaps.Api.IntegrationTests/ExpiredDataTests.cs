@@ -52,6 +52,19 @@ public sealed class ExpiredDataTests(PostgresApiFixture database) : IClassFixtur
     }
 
     [Fact]
+    public async Task Erases_the_returns_from_google_that_expired()
+    {
+        var screen = ScreenHash.Of("screen");
+        var waiting = GoogleReturn.ReceiveAt(Now.AddDays(1), Email, screen, ReturnCode.Generate());
+        await AddAsync(GoogleReturn.ReceiveAt(Yesterday, Email, screen, ReturnCode.Generate()), waiting);
+
+        await EraseAsync();
+
+        var left = await database.InDatabaseAsync(context => context.GoogleReturns.ToListAsync(TestContext.Current.CancellationToken));
+        left.Should().ContainSingle().Which.CodeHash.Should().Be(waiting.CodeHash);
+    }
+
+    [Fact]
     public async Task Leaves_the_login_codes_that_still_count_in_the_limit_of_the_day()
     {
         var counted = LoginCode.Send(Email, "counted", Yesterday.AddHours(1), isEmailed: true);

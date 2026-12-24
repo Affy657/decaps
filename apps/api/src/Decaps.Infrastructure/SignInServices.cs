@@ -12,19 +12,25 @@ namespace Decaps.Infrastructure;
 public static class SignInServices
 {
     private const string EmailHashKey = "Auth:EmailHashKey";
+    private const string GoogleClientId = "Auth:Google:ClientId";
+    private const string GoogleClientSecret = "Auth:Google:ClientSecret";
+    private const string GoogleReturnAddress = "Auth:Google:ReturnAddress";
     private const string InvitationCode = "Beta:InvitationCode";
     private const string ResendApiKey = "Email:ResendApiKey";
     private const string EmailSender = "Email:From";
     private const string AdminEmails = "Admin:Emails";
     private const int ShortestSecret = 16;
 
-    private static readonly TimeSpan SendingTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan AnswerTimeout = TimeSpan.FromSeconds(10);
 
     public static IServiceCollection AddSignIn(this IServiceCollection services)
     {
         services.AddOptions<SignInOptions>().Configure<IConfiguration>((options, configuration) =>
         {
             options.EmailHashKey = configuration[EmailHashKey] ?? string.Empty;
+            options.GoogleClientId = configuration[GoogleClientId] ?? string.Empty;
+            options.GoogleClientSecret = configuration[GoogleClientSecret] ?? string.Empty;
+            options.GoogleReturnAddress = configuration[GoogleReturnAddress] ?? string.Empty;
             options.InvitationCode = configuration[InvitationCode] ?? string.Empty;
             options.ResendApiKey = configuration[ResendApiKey] ?? string.Empty;
             options.EmailSender = configuration[EmailSender] ?? string.Empty;
@@ -34,10 +40,17 @@ public static class SignInServices
         services.AddHttpClient<ResendLoginCodeSender>(http =>
         {
             http.BaseAddress = ResendLoginCodeSender.Address;
-            http.Timeout = SendingTimeout;
+            http.Timeout = AnswerTimeout;
+        });
+        services.AddHttpClient<IGoogleAccounts, GoogleAccounts>(http =>
+        {
+            http.BaseAddress = GoogleAccounts.Address;
+            http.Timeout = AnswerTimeout;
         });
 
         return services
+            .AddSingleton<KeyedHash>()
+            .AddSingleton<IGoogleStateSeal, HmacGoogleStateSeal>()
             .AddSingleton<IIdentityHasher, HmacIdentityHasher>()
             .AddSingleton<IAdminList, ConfiguredAdminList>()
             .AddSingleton<IInvitationCheck, SecretInvitationCheck>()
@@ -45,6 +58,7 @@ public static class SignInServices
             .AddTransient<ILoginCodeSender>(provider => WritesCodesInTheLog(provider)
                 ? provider.GetRequiredService<ConsoleLoginCodeSender>()
                 : provider.GetRequiredService<ResendLoginCodeSender>())
+            .AddScoped<IGoogleReturnStore, EfGoogleReturnStore>()
             .AddScoped<ILoginCodeStore, EfLoginCodeStore>()
             .AddScoped<IMemberStore, EfMemberStore>()
             .AddScoped<ISessionStore, EfSessionStore>()
@@ -62,12 +76,21 @@ public static class SignInServices
             .Validate(options => options.EmailHashKey.Length >= ShortestSecret, TooShort(EmailHashKey))
             .Validate(options => options.InvitationCode.Length >= ShortestSecret, TooShort(InvitationCode))
             .Validate(options => options.EmailSender.Length > 0, $"{EmailSender} is missing.")
-            .Validate<IHostEnvironment>(
-                (options, host) => options.ResendApiKey.Length > 0 || host.IsDevelopment(),
-                $"{ResendApiKey} is missing.")
+            .Validate(options => options.GoogleReturnAddress.Length > 0, $"{GoogleReturnAddress} is missing.")
+            .RequireOnline(options => options.GoogleClientId, GoogleClientId)
+            .RequireOnline(options => options.GoogleClientSecret, GoogleClientSecret)
+            .RequireOnline(options => options.ResendApiKey, ResendApiKey)
             .ValidateOnStart();
         return services;
     }
+
+    private static OptionsBuilder<SignInOptions> RequireOnline(
+        this OptionsBuilder<SignInOptions> builder,
+        Func<SignInOptions, string> read,
+        string name) =>
+        builder.Validate<IHostEnvironment>(
+            (options, host) => read(options).Length > 0 || host.IsDevelopment(),
+            $"{name} is missing.");
 
     private static string TooShort(string name) => $"{name} is missing or has fewer than {ShortestSecret} characters.";
 

@@ -1,4 +1,5 @@
 import { ChevronLeft, CircleUserRound, Info, Lock, LogOut } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
@@ -14,7 +15,7 @@ import styles from './SettingsPage.module.css'
 import { SettingsLink } from './SettingsRow'
 import { useProfile, useSignOut } from './useProfile'
 
-export function SettingsPage() {
+export function SettingsPage({ children }: { readonly children?: ReactNode }) {
   const texts = useTexts()
   const goBack = useGoBack(PATHS.profile)
   const { data: profile } = useProfile()
@@ -43,6 +44,7 @@ export function SettingsPage() {
             </p>
             <LanguageSetting />
             <InstallApp />
+            {children}
           </Card>
         </section>
         <section className={styles.section}>

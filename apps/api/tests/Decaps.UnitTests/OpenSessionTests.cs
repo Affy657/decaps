@@ -97,7 +97,11 @@ public sealed class OpenSessionTests
         _accounts.Codes.Add(LoginCode.Send(_hash, _accounts.Hash(_hash, Digits(value)), sentAt ?? Now, isEmailed: true));
 
     private Task<OpenSessionResult> OpenAsync(string value) =>
-        new OpenSession(_accounts, _accounts, _accounts, _accounts, _accounts, new FixedTime(Now))
+        new OpenSession(
+                _accounts,
+                new WelcomePerson(_accounts, _accounts, _accounts, new FixedTime(Now)),
+                _accounts,
+                new FixedTime(Now))
             .ExecuteAsync(_email, Digits(value), TestContext.Current.CancellationToken);
 
     private static LoginDigits Digits(string value)
