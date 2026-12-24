@@ -19,43 +19,65 @@ public static class CatalogSeeder
     public static async Task<CatalogSyncSummary> SyncAsync(
         DecapsDbContext context,
         string catalogFolder,
+        CatalogTarget target,
         CancellationToken cancellationToken)
     {
         var beerLines = await ReadLinesAsync<CatalogBeer>(Path.Combine(catalogFolder, BeersFile), cancellationToken);
         var codeLines = await ReadLinesAsync<CatalogCode>(Path.Combine(catalogFolder, CodesFile), cancellationToken);
+        RequireKnownBeers(beerLines, codeLines);
         var beers = beerLines.Select(CatalogMapper.ToBeer).ToList();
         var codes = codeLines.Select(CatalogMapper.ToBeerCode).ToList();
-
-        var knownBeers = await context.Beers.ToDictionaryAsync(beer => beer.Id, cancellationToken);
-        var knownCodes = await context.BeerCodes.ToDictionaryAsync(code => code.Gtin, cancellationToken);
-
-        foreach (var beer in beers)
+        if (target == CatalogTarget.Production)
         {
-            if (knownBeers.TryGetValue(beer.Id, out var knownBeer))
-            {
-                context.Entry(knownBeer).CurrentValues.SetValues(beer);
-            }
-            else
-            {
-                context.Beers.Add(beer);
-            }
+            RefuseInventedBeers(codes);
         }
 
-        foreach (var code in codes)
-        {
-            if (knownCodes.Remove(code.Gtin, out var knownCode))
-            {
-                context.Entry(knownCode).CurrentValues.SetValues(code);
-            }
-            else
-            {
-                context.BeerCodes.Add(code);
-            }
-        }
-
-        context.BeerCodes.RemoveRange(knownCodes.Values);
+        await MergeAsync(context, beers, beer => beer.Id, target, cancellationToken);
+        await MergeAsync(context, codes, code => code.Gtin, target, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
         return new CatalogSyncSummary(beers.Count, codes.Count);
+    }
+
+    private static void RequireKnownBeers(List<CatalogBeer> beers, List<CatalogCode> codes)
+    {
+        var known = beers.Select(beer => beer.Id).ToHashSet(StringComparer.Ordinal);
+        var orphan = codes.Find(code => !known.Contains(code.BeerId));
+        if (orphan is not null)
+        {
+            throw new InvalidDataException($"Unknown beer: {orphan.BeerId}");
+        }
+    }
+
+    private static void RefuseInventedBeers(List<BeerCode> codes)
+    {
+        var invented = codes.Find(code => code.Gtin.IsInvented);
+        if (invented is not null)
+        {
+            throw new InvalidDataException($"Invented beer refused in production: {invented.Gtin}");
+        }
+    }
+
+    private static async Task MergeAsync<TEntity, TKey>(
+        DecapsDbContext context,
+        List<TEntity> lines,
+        Func<TEntity, TKey> keyOf,
+        CatalogTarget target,
+        CancellationToken cancellationToken)
+        where TEntity : class
+        where TKey : notnull
+    {
+        var known = await context.Set<TEntity>().ToDictionaryAsync(keyOf, cancellationToken);
+        foreach (var line in lines)
+        {
+            if (!known.TryGetValue(keyOf(line), out var stored))
+            {
+                context.Add(line);
+            }
+            else if (target == CatalogTarget.Development)
+            {
+                context.Entry(stored).CurrentValues.SetValues(line);
+            }
+        }
     }
 
     private static async Task<List<TLine>> ReadLinesAsync<TLine>(string path, CancellationToken cancellationToken)

@@ -27,7 +27,7 @@ It installs the web packages, starts Postgres, loads the invented beers of the `
 
 **From another terminal**: `pnpm aspire logs api`, `pnpm aspire otel traces api` and `pnpm aspire stop`.
 
-**Another catalog**: while the app runs, `dotnet run --project apps/api/src/Decaps.Seed -- <folder>` loads it. The next start loads the invented beers again: the other beers stay, without their barcodes.
+**Another catalog**: while the app runs, `dotnet run --project apps/api/src/Decaps.Seed -- <folder>` loads it. The next start loads the invented beers again, next to the others.
 
 **The start stops on a port already in use**: the message names it. On port 5433, it is often the container of the former `compose.yaml`: `docker stop decaps-postgres-1`.
 

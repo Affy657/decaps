@@ -34,4 +34,15 @@ public sealed class GtinTests
 
         gtin.ToString().Should().Be("02000000000015");
     }
+
+    [Theory]
+    [InlineData("02000000000015", true)]
+    [InlineData("00000000000017", false)]
+    [InlineData("00200000000004", false)]
+    public void Recognizes_the_range_of_the_invented_beers(string candidate, bool expected)
+    {
+        Gtin.TryCreate(candidate, out var gtin).Should().BeTrue();
+
+        gtin.IsInvented.Should().Be(expected);
+    }
 }

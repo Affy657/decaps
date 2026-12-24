@@ -3,6 +3,8 @@ using Decaps.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
 
@@ -12,6 +14,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 {
     public const string KnownCode = "02000000000015";
     public const string CanCode = "02000000000022";
+
+    private static readonly BeerId Blonde = new(new Guid("019b4f00-0000-7000-8000-000000000001"));
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:18-alpine").Build();
     private WebApplicationFactory<Program>? _factory;
@@ -26,6 +30,20 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
     public IServiceScope CreateScope() => Factory.Services.CreateScope();
 
+    public async Task MigrateAsync(string? target = null)
+    {
+        using var scope = CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
+        await context.Database.GetService<IMigrator>().MigrateAsync(target, TestContext.Current.CancellationToken);
+    }
+
+    public async Task<IEnumerable<string>> PendingMigrationsAsync()
+    {
+        using var scope = CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
+        return await context.Database.GetPendingMigrationsAsync(TestContext.Current.CancellationToken);
+    }
+
     public async ValueTask InitializeAsync()
     {
         await _database.StartAsync();
@@ -39,7 +57,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         Gtin.TryCreate(CanCode, out var canGtin);
         context.Beers.Add(new Beer
         {
-            Id = "la-factice-blonde",
+            Id = Blonde,
             Name = "La Factice Blonde",
             Brand = "La Factice",
             Variant = "Blonde",
@@ -50,11 +68,11 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             LabelColor = "#f4e7c8",
             CapColor = "#5a1520",
         });
-        context.BeerCodes.Add(new BeerCode { Gtin = gtin, BeerId = "la-factice-blonde" });
+        context.BeerCodes.Add(new BeerCode { Gtin = gtin, BeerId = Blonde });
         context.BeerCodes.Add(new BeerCode
         {
             Gtin = canGtin,
-            BeerId = "la-factice-blonde",
+            BeerId = Blonde,
             Container = BeerContainer.Can50,
             VolumeCentiliters = 50,
         });

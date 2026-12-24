@@ -23,5 +23,5 @@ paths:
 ## Seed
 
 - `Decaps.Seed` validates everything, then applies the differences in a single save.
-- **It never deletes a beer**: the data of members refers to it.
-- It still deletes the codes missing from the files. This must change to add only before the first member exists.
+- **It never deletes a beer or a code**: the data of members refers to them.
+- **It believes it is in production unless `DOTNET_ENVIRONMENT` says `Development`**: there it refuses the invented beers, and only adds. In development, the files replace what is already there.

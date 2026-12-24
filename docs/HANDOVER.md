@@ -16,7 +16,6 @@ The order is a suggestion. Each line ships on its own.
 
 | Task | What you need to know |
 |---|---|
-| Identifiers | `Beer.Id` is a name, like `1664-blanc`. |
 | Fields to remove | `LabelColor` and `CapColor`, which were used by the drawn beers. |
 | Vocabulary | `shared/domain/player.ts` becomes `member`. "Potes" remains in a text of the `/design` page. The keys and the color codes of `catalogue/` are still in French, like the seeder and the tools that read them. |
 
@@ -58,6 +57,5 @@ The `data/` folder, ignored by Git. An online conversation cannot see it.
 
 - `verify:local` requires Docker Desktop to be running.
 - The ZXing reader did not read video on the OnePlus on 2026-11-04, although it reads 20 codes out of 24 on photos. The details are in [decision 0001](adr/0001-pwa-rather-than-native-app.md).
-- `Decaps.Seed` deletes the codes missing from the files: to be fixed before a member exists.
 - A .NET update suggested by Dependabot mixed .NET 10 and .NET 11. Major versions are now ignored.
 - Movie Picker is the model for the CI, Terraform, sign-in and versions. We reuse its lessons, not its volume.

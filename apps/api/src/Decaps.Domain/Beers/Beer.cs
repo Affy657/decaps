@@ -2,7 +2,7 @@ namespace Decaps.Domain.Beers;
 
 public sealed record Beer
 {
-    public required string Id { get; init; }
+    public required BeerId Id { get; init; }
 
     public required string Name { get; init; }
 
