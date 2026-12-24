@@ -24,27 +24,29 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @enum {unknown} */
-        BeerColor: "blonde" | "white" | "amber" | "red" | "brown" | "black";
-        /** @enum {unknown} */
-        BeerContainer: "can33" | "can50" | "bottle25" | "bottle33" | "bottle75";
-        HttpValidationProblemDetails: {
+        ApiProblem: {
             type?: null | string;
             title?: null | string;
             /** Format: int32 */
             status?: null | number;
             detail?: null | string;
             instance?: null | string;
-            errors?: {
-                [key: string]: string[];
-            };
+            code: components["schemas"]["ErrorCode"];
         };
+        /** @enum {unknown} */
+        BeerColor: "blonde" | "white" | "amber" | "red" | "brown" | "black";
+        /** @enum {unknown} */
+        BeerContainer: "can33" | "can50" | "bottle25" | "bottle33" | "bottle75";
+        /** @enum {unknown} */
+        BeerStyle: "lager" | "paleAle" | "ipa" | "abbey" | "trappist" | "tripel" | "farmhouse" | "stout" | "sour" | "fruit" | "radler" | null;
+        /** @enum {unknown} */
+        ErrorCode: "unexpected" | "invalidGtin" | "unknownGtin";
         ScannedBeerResponse: {
             id: string;
             name: string;
             brand: string;
             variant: string;
-            style: string;
+            style: null | components["schemas"]["BeerStyle"];
             color: components["schemas"]["BeerColor"];
             /** Format: double */
             alcoholByVolume: null | number;
@@ -89,7 +91,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                    "application/problem+json": components["schemas"]["ApiProblem"];
                 };
             };
             /** @description Not Found */
@@ -97,7 +99,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
             };
         };
     };

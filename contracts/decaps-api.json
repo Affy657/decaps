@@ -32,15 +32,22 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found"
-          },
           "400": {
             "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
                 }
               }
             }
@@ -51,26 +58,10 @@
   },
   "components": {
     "schemas": {
-      "BeerColor": {
-        "enum": [
-          "blonde",
-          "white",
-          "amber",
-          "red",
-          "brown",
-          "black"
-        ]
-      },
-      "BeerContainer": {
-        "enum": [
-          "can33",
-          "can50",
-          "bottle25",
-          "bottle33",
-          "bottle75"
-        ]
-      },
-      "HttpValidationProblemDetails": {
+      "ApiProblem": {
+        "required": [
+          "code"
+        ],
         "type": "object",
         "properties": {
           "type": {
@@ -104,16 +95,52 @@
               "string"
             ]
           },
-          "errors": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
           }
         }
+      },
+      "BeerColor": {
+        "enum": [
+          "blonde",
+          "white",
+          "amber",
+          "red",
+          "brown",
+          "black"
+        ]
+      },
+      "BeerContainer": {
+        "enum": [
+          "can33",
+          "can50",
+          "bottle25",
+          "bottle33",
+          "bottle75"
+        ]
+      },
+      "BeerStyle": {
+        "enum": [
+          "lager",
+          "paleAle",
+          "ipa",
+          "abbey",
+          "trappist",
+          "tripel",
+          "farmhouse",
+          "stout",
+          "sour",
+          "fruit",
+          "radler",
+          null
+        ]
+      },
+      "ErrorCode": {
+        "enum": [
+          "unexpected",
+          "invalidGtin",
+          "unknownGtin"
+        ]
       },
       "ScannedBeerResponse": {
         "required": [
@@ -144,7 +171,14 @@
             "type": "string"
           },
           "style": {
-            "type": "string"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerStyle"
+              }
+            ]
           },
           "color": {
             "$ref": "#/components/schemas/BeerColor"
