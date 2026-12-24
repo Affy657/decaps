@@ -7,7 +7,7 @@ const { ignorePatterns } = JSON.parse(
   readFileSync(new URL('.oxlintrc.json', import.meta.url), 'utf8'),
 )
 
-export default [
+const config = [
   { ignores: ignorePatterns },
   {
     files: ['**/*.{ts,tsx,mjs}'],
@@ -26,3 +26,5 @@ export default [
     },
   },
 ]
+
+export default config

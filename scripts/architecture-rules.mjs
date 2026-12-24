@@ -73,7 +73,7 @@ function hasLiteralMeasure(property, value) {
 function findDeclarationProblems(text) {
   const [, property, rawValue] = text.trim().match(/^([a-z-]+):(.+)$/) ?? []
   if (property === undefined) return []
-  const value = rawValue.replace(/;$/, '').replace(/var\(--[\w-]+\)/g, '')
+  const value = rawValue.replace(/;$/, '').replaceAll(/var\(--[\w-]+\)/g, '')
   return [
     rawValue.includes('var(--p-') && 'primitive token',
     LITERAL_COLOR.test(value) && 'literal color',
