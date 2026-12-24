@@ -23,7 +23,9 @@ Décaps' is a PWA for friends: scan the barcode of a beer, add it to your collec
 ## Workflow
 
 - **The test comes before the code.** For a bug, it shows the problem before the fix.
-- **One subject, one branch, one pull request.** Merging into `master` is Adrien's decision. Pushing deploys nothing.
+- **One subject, one branch, one pull request.** A large piece is cut into slices that each work on their own.
+- **Claude reviews its own pull request, then merges it** when the review is clean and the CI is green, with the `finish-pr` skill. A pull request that changes what a member sees waits for Adrien's approval of the result.
+- Merging deploys nothing.
 - **Commits** follow Conventional Commits, `type(scope): subject`, in the imperative. The body says why.
 - **Every commit is signed**, and GitHub shows it as `Verified`. The CI refuses it otherwise. Merge a pull request with `Squash and merge`, which GitHub signs. `Rebase and merge` does not sign.
 - **The CI is the gate**: nothing is released until it is green. Never bypass the `pre-push` hook.
@@ -53,7 +55,7 @@ The [README](README.md) explains how to start the app. Docker is required.
 | `pnpm run verify <group>` | One group of the CI: `rules`, `web`, `api`, `browser` or `security` |
 | `pnpm run verify:local` | All five groups |
 
-While working, run the groups that the change touches. The CI runs them all.
+While working, run the groups that the change touches. After a failure, run again only what failed. The CI runs them all, and `green` is only said of a run seen green.
 
 ## Rules by area
 
@@ -68,7 +70,14 @@ Claude loads each file when it opens a matching file. **Another tool, or a chang
 | [catalogue.md](.claude/rules/catalogue.md) | beers, codes, photos, the seed |
 | [quality-gates.md](.claude/rules/quality-gates.md) | scripts, CI, tool configuration, dependencies |
 
-Procedures are in `.claude/skills`: `deliver-step` to carry a piece of the plan, `verify` to try the app for real, `photo-batch` to prepare catalogue photos.
+Procedures are in `.claude/skills`: `deliver-step` to carry a piece of the plan, `verify` to try the app for real, `finish-pr` to review and merge, `photo-batch` to prepare catalogue photos.
+
+## Keeping these files right
+
+- A rule is written once, in the most precise place, in the present tense, with its reason.
+- What a check already refuses with a clear message does not need a rule.
+- A trap that cost a round trip goes to [pitfalls.md](.claude/skills/finish-pr/references/pitfalls.md). It leaves when a local check catches it.
+- This file stays under 150 lines.
 
 ## Documents
 

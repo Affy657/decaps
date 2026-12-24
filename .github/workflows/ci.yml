@@ -23,6 +23,11 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/setup-web
       - run: pnpm run verify rules
+      - run: node scripts/check-signatures.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
 
   web:
     name: Web tests
