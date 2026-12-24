@@ -18,14 +18,15 @@ type TextArea = Area & {
   readonly minimum: number
 }
 
-type Pixel = {
-  readonly behind: Color
-  readonly marked: Color
+type Shade = {
+  readonly color: Color
+  readonly pixels: number
 }
 
 type PaintedText = Pick<TextArea, 'text' | 'opacity' | 'minimum'> & {
   readonly color: TextColor
-  readonly pixels: readonly Pixel[]
+  readonly shadesBehind: readonly Shade[]
+  readonly mostMarked: Color
 }
 
 type Pictures = {
@@ -141,13 +142,28 @@ async function readColors({ areas, background, marked }: Pictures): Promise<Pain
   const marks = areas.map(colorsIn)
   context.drawImage(backgroundImage, 0, 0)
 
-  return areas.map((area, index) => ({
-    ...area,
-    color: textColors[index] ?? [0, 0, 0, 0],
-    pixels: colorsIn(area)
+  return areas.map((area, index) => {
+    const pixels = colorsIn(area)
       .map((behind, pixel) => ({ behind, marked: marks[index]?.[pixel] ?? behind }))
-      .filter(({ behind, marked: mark }) => behind.join() !== mark.join()),
-  }))
+      .map(({ behind, marked: mark }) => ({
+        behind,
+        marked: mark,
+        distance: Math.hypot(mark[0] - behind[0], mark[1] - behind[1], mark[2] - behind[2]),
+      }))
+      .filter(({ distance }) => distance > 0)
+    const shades = new Map<string, Shade>()
+    for (const { behind } of pixels) {
+      const shade = shades.get(behind.join())
+      shades.set(behind.join(), { color: behind, pixels: (shade?.pixels ?? 0) + 1 })
+    }
+    const [mostMarked] = pixels.toSorted((a, b) => b.distance - a.distance)
+    return {
+      ...area,
+      color: textColors[index] ?? [0, 0, 0, 0],
+      shadesBehind: [...shades.values()],
+      mostMarked: mostMarked?.marked ?? [0, 0, 0],
+    }
+  })
 }
 
 function channel(value: number): number {
@@ -169,28 +185,30 @@ function mix(first: Color, second: Color, share: number): Color {
   return [at(0), at(1), at(2)]
 }
 
-function distance({ behind, marked }: Pixel): number {
-  return Math.hypot(marked[0] - behind[0], marked[1] - behind[1], marked[2] - behind[2])
-}
-
-function colorInFadedGroup({ color, opacity, pixels }: PaintedText): Color {
-  const { marked } = pixels.reduce((most, pixel) =>
-    distance(pixel) > distance(most) ? pixel : most,
-  )
+function colorInFadedGroup({ color, opacity, mostMarked }: PaintedText): Color {
   const at = (position: 0 | 1 | 2) =>
-    Math.min(Math.max(marked[position] + opacity * (color[position] - MARK[position]), 0), 255)
+    Math.min(Math.max(mostMarked[position] + opacity * (color[position] - MARK[position]), 0), 255)
   return [at(0), at(1), at(2)]
 }
 
 function worstContrast(painted: PaintedText): number {
-  const { color, opacity, pixels } = painted
-  if (pixels.length < FEWEST_PIXELS) return 0
+  const { color, opacity, shadesBehind } = painted
+  const pixels = shadesBehind.reduce((total, shade) => total + shade.pixels, 0)
+  if (pixels < FEWEST_PIXELS) return 0
   const [red, green, blue, alpha] = color
   const text: Color = opacity === 1 ? [red, green, blue] : colorInFadedGroup(painted)
-  const contrasts = pixels
-    .map(({ behind }) => contrastBetween(mix(text, behind, alpha), behind))
-    .toSorted((a, b) => a - b)
-  return contrasts[Math.floor(contrasts.length * IGNORED_SHARE)] ?? 0
+  const contrasts = shadesBehind
+    .map((shade) => ({
+      contrast: contrastBetween(mix(text, shade.color, alpha), shade.color),
+      pixels: shade.pixels,
+    }))
+    .toSorted((a, b) => a.contrast - b.contrast)
+  let ignored = Math.floor(pixels * IGNORED_SHARE)
+  const worst = contrasts.find((shade) => {
+    ignored -= shade.pixels
+    return ignored < 0
+  })
+  return worst?.contrast ?? 0
 }
 
 async function photograph(page: Page, textColor: string): Promise<string> {
