@@ -1,13 +1,14 @@
+using Decaps.Api.Reviews;
 using Decaps.Application.Additions;
-using Decaps.Domain.Additions;
 using Decaps.Domain.Members;
+using Decaps.Domain.Reviews;
 
 namespace Decaps.Api.Additions;
 
 public sealed record MemberAdditionResponse(
     Guid Id,
     string? BeerName,
-    AdditionStatus Status,
+    ReviewStatus Status,
     DateTimeOffset AddedAt,
     string? Photo)
 {

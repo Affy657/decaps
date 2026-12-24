@@ -390,6 +390,115 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("sign_ups", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Reviews.ChangeRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("BeerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beer_id");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("Field")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("field");
+
+                    b.Property<Guid?>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_at");
+
+                    b.Property<string>("Status")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_change_requests");
+
+                    b.HasIndex("BeerId")
+                        .HasDatabaseName("ix_change_requests_beer_id");
+
+                    b.HasIndex("MemberId", "BeerId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_change_requests_member_id_beer_id")
+                        .HasFilter("status = 'ToCheck'");
+
+                    b.ToTable("change_requests", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Reviews.CodeClaim", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("BeerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beer_id");
+
+                    b.Property<DateTimeOffset>("ClaimedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("claimed_at");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("Gtin")
+                        .IsRequired()
+                        .HasMaxLength(14)
+                        .HasColumnType("character varying(14)")
+                        .HasColumnName("gtin");
+
+                    b.Property<Guid?>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Status")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_code_claims");
+
+                    b.HasIndex("BeerId")
+                        .HasDatabaseName("ix_code_claims_beer_id");
+
+                    b.HasIndex("MemberId", "Gtin")
+                        .IsUnique()
+                        .HasDatabaseName("ix_code_claims_member_id_gtin")
+                        .HasFilter("status = 'ToCheck'");
+
+                    b.ToTable("code_claims", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Additions.Addition", b =>
                 {
                     b.HasOne("Decaps.Domain.Beers.Beer", null)
@@ -501,6 +610,34 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_sessions_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Reviews.ChangeRequest", b =>
+                {
+                    b.HasOne("Decaps.Domain.Beers.Beer", null)
+                        .WithMany()
+                        .HasForeignKey("BeerId")
+                        .HasConstraintName("fk_change_requests_beers_beer_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_change_requests_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Reviews.CodeClaim", b =>
+                {
+                    b.HasOne("Decaps.Domain.Beers.Beer", null)
+                        .WithMany()
+                        .HasForeignKey("BeerId")
+                        .HasConstraintName("fk_code_claims_beers_beer_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_code_claims_members_member_id");
                 });
 #pragma warning restore 612, 618
         }

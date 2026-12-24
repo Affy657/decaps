@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Decaps.Application.Beers;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Reviews;
 using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Infrastructure.Persistence;
@@ -22,7 +23,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                     collected.BeerId == beer.Id && collected.Formats.Any(format => format.RemovedAt == null)),
                 Codes = context.BeerCodes.Count(code => code.BeerId == beer.Id),
                 IsToCheck = context.Additions.Any(addition =>
-                    addition.BeerId == beer.Id && addition.Status == AdditionStatus.ToCheck && addition.Name != null),
+                    addition.BeerId == beer.Id && addition.Status == ReviewStatus.ToCheck && addition.Name != null),
             })
             .ToDictionaryAsync(counted => counted.Id, cancellationToken);
         return [.. beers
@@ -63,6 +64,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                 await MoveCodesAsync(kept, duplicate, cancellationToken);
                 await MoveCollectedAsync(kept, duplicate, cancellationToken);
                 await MoveAdditionsAsync(kept, duplicate, cancellationToken);
+                await MoveCorrectionsAsync(kept, duplicate, cancellationToken);
                 return CatalogChange.Done;
             },
             cancellationToken);
@@ -104,6 +106,31 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             .Where(addition => addition.BeerId == duplicate)
             .ToListAsync(cancellationToken);
         additions.ForEach(addition => addition.FollowTo(kept, now));
+    }
+
+    private async Task MoveCorrectionsAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
+    {
+        var claims = await context.CodeClaims.Where(claim => claim.BeerId == duplicate).ToListAsync(cancellationToken);
+        claims.ForEach(claim => claim.FollowTo(kept));
+
+        var requests = await context.ChangeRequests
+            .Where(request => request.BeerId == kept || request.BeerId == duplicate)
+            .ToListAsync(cancellationToken);
+        var busy = requests
+            .Where(request => request.BeerId == kept && request.Status == ReviewStatus.ToCheck)
+            .Select(request => request.MemberId)
+            .ToHashSet();
+        foreach (var request in requests.Where(request => request.BeerId == duplicate))
+        {
+            if (request is { Status: ReviewStatus.ToCheck, MemberId: not null } && busy.Contains(request.MemberId))
+            {
+                context.Remove(request);
+            }
+            else
+            {
+                request.FollowTo(kept);
+            }
+        }
     }
 
     private async Task MoveCollectedAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)

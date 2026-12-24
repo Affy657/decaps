@@ -1054,6 +1054,133 @@
         }
       }
     },
+    "/codes/{gtin}/claims": {
+      "post": {
+        "tags": [
+          "CorrectionEndpoints"
+        ],
+        "operationId": "ClaimCode",
+        "parameters": [
+          {
+            "name": "gtin",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/beers/{beer}/change-requests": {
+      "post": {
+        "tags": [
+          "CorrectionEndpoints"
+        ],
+        "operationId": "SuggestChange",
+        "parameters": [
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/collection/{beer}": {
       "delete": {
         "tags": [
@@ -1935,6 +2062,232 @@
           }
         }
       }
+    },
+    "/admin/claims/{claim}/approval": {
+      "put": {
+        "tags": [
+          "ReviewEndpoints"
+        ],
+        "operationId": "ApproveClaim",
+        "parameters": [
+          {
+            "name": "claim",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/claims/{claim}/rejection": {
+      "put": {
+        "tags": [
+          "ReviewEndpoints"
+        ],
+        "operationId": "RejectClaim",
+        "parameters": [
+          {
+            "name": "claim",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/change-requests/{changeRequest}/approval": {
+      "put": {
+        "tags": [
+          "ReviewEndpoints"
+        ],
+        "operationId": "ApproveChange",
+        "parameters": [
+          {
+            "name": "changeRequest",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/change-requests/{changeRequest}/rejection": {
+      "put": {
+        "tags": [
+          "ReviewEndpoints"
+        ],
+        "operationId": "RejectChange",
+        "parameters": [
+          {
+            "name": "changeRequest",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1980,13 +2333,6 @@
         "enum": [
           "newBeer",
           "newCode"
-        ]
-      },
-      "AdditionStatus": {
-        "enum": [
-          "toCheck",
-          "approved",
-          "rejected"
         ]
       },
       "AdditionToCheckResponse": {
@@ -2133,6 +2479,16 @@
           "black"
         ]
       },
+      "BeerField": {
+        "enum": [
+          "name",
+          "brand",
+          "variant",
+          "style",
+          "color",
+          "alcoholByVolume"
+        ]
+      },
       "BeerFormat": {
         "enum": [
           "slimCan25",
@@ -2236,6 +2592,125 @@
           },
           "toCheck": {
             "type": "boolean"
+          }
+        }
+      },
+      "ChangeRequestBody": {
+        "required": [
+          "field",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/BeerField"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "ChangeToCheckResponse": {
+        "required": [
+          "id",
+          "beer",
+          "field",
+          "value",
+          "member",
+          "requestedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "beer": {
+            "$ref": "#/components/schemas/ScannedBeerResponse"
+          },
+          "field": {
+            "$ref": "#/components/schemas/BeerField"
+          },
+          "value": {
+            "type": "string"
+          },
+          "member": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ClaimBody": {
+        "type": "object",
+        "properties": {
+          "beerId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ClaimToCheckResponse": {
+        "required": [
+          "id",
+          "gtin",
+          "disputed",
+          "right",
+          "name",
+          "member",
+          "claimedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gtin": {
+            "type": "string"
+          },
+          "disputed": {
+            "$ref": "#/components/schemas/BeerSuggestionResponse"
+          },
+          "right": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerSuggestionResponse"
+              }
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "member": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "claimedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -2440,7 +2915,7 @@
             ]
           },
           "status": {
-            "$ref": "#/components/schemas/AdditionStatus"
+            "$ref": "#/components/schemas/ReviewStatus"
           },
           "addedAt": {
             "type": "string",
@@ -2840,9 +3315,18 @@
           }
         }
       },
+      "ReviewStatus": {
+        "enum": [
+          "toCheck",
+          "approved",
+          "rejected"
+        ]
+      },
       "ReviewsResponse": {
         "required": [
-          "additions"
+          "additions",
+          "claims",
+          "changeRequests"
         ],
         "type": "object",
         "properties": {
@@ -2850,6 +3334,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AdditionToCheckResponse"
+            }
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClaimToCheckResponse"
+            }
+          },
+          "changeRequests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChangeToCheckResponse"
             }
           }
         }
@@ -3183,6 +3679,9 @@
     },
     {
       "name": "FriendEndpoints"
+    },
+    {
+      "name": "CorrectionEndpoints"
     },
     {
       "name": "RemovalEndpoints"

@@ -7,6 +7,7 @@ using Decaps.Api.Errors;
 using Decaps.Api.Friends;
 using Decaps.Api.Health;
 using Decaps.Api.Members;
+using Decaps.Api.Reviews;
 using Decaps.Application.Additions;
 using Decaps.Application.Beers;
 using Decaps.Application.Collections;
@@ -92,6 +93,7 @@ app.MapAdditionEndpoints();
 app.MapMemberEndpoints();
 app.MapFriendEndpoints();
 app.MapContributorEndpoints();
+app.MapCorrectionEndpoints();
 app.MapRemovalEndpoints();
 app.MapReviewEndpoints();
 

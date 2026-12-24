@@ -3,6 +3,7 @@ using Decaps.Application.Beers;
 using Decaps.Application.Collections;
 using Decaps.Application.Friends;
 using Decaps.Application.Maintenance;
+using Decaps.Application.Reviews;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -39,6 +40,8 @@ public static class ServiceCollectionExtensions
             .AddScoped<IFriendStore, EfFriendStore>()
             .AddScoped<IAdditionReview, EfAdditionReview>()
             .AddScoped<IContributors, EfContributors>()
+            .AddScoped<ICorrections, EfCorrections>()
+            .AddScoped<ICorrectionReview, EfCorrectionReview>()
             .AddScoped<IExpiredData, EfExpiredData>();
     }
 

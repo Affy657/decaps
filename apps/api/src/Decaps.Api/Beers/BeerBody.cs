@@ -10,10 +10,8 @@ public sealed record BeerBody(
     BeerColor Color,
     decimal? AlcoholByVolume)
 {
-    private const decimal StrongestBeer = 100;
-
     private bool HasValidAlcohol =>
-        AlcoholByVolume is not { } alcohol || (alcohol is >= 0 and <= StrongestBeer && OneDecimal.Fits(alcohol));
+        AlcoholByVolume is not { } alcohol || AlcoholContent.IsValid(alcohol);
 
     public Beer? ToBeer(BeerId id) =>
         BeerText.TryCreate(Name, out var name)

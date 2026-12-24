@@ -1,0 +1,99 @@
+using Decaps.Api.Additions;
+using Decaps.Api.Errors;
+using Decaps.Api.Members;
+using Decaps.Application.Additions;
+using Decaps.Application.Reviews;
+using Decaps.Domain.Additions;
+using Decaps.Domain.Reviews;
+using Microsoft.AspNetCore.Http.HttpResults;
+
+namespace Decaps.Api.Reviews;
+
+public static class ReviewEndpoints
+{
+    private const int QueueLimit = 100;
+
+    public static IEndpointRouteBuilder MapReviewEndpoints(this IEndpointRouteBuilder routes)
+    {
+        var admin = routes.MapAdminGroup();
+        admin.MapGet("/reviews", ReadAsync)
+            .WithName("ReadReviews")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized)
+            .ProducesApiProblem(StatusCodes.Status404NotFound);
+        admin.MapGet("/additions/{addition}/photo", ReadPhotoAsync).WithName("ReadAdditionPhoto").ProducesPhoto();
+        admin.MapPut("/additions/{addition}/approval", ApproveAsync)
+            .WithName("ApproveAddition")
+            .ProducesApiProblem(StatusCodes.Status409Conflict)
+            .ProducesChangeProblems();
+        admin.MapPut("/additions/{addition}/rejection", RejectAsync).WithName("RejectAddition").ProducesChangeProblems();
+        admin.MapPut("/claims/{claim}/approval", ApproveClaimAsync)
+            .WithName("ApproveClaim")
+            .ProducesApiProblem(StatusCodes.Status409Conflict)
+            .ProducesChangeProblems();
+        admin.MapPut("/claims/{claim}/rejection", RejectClaimAsync).WithName("RejectClaim").ProducesChangeProblems();
+        admin.MapPut("/change-requests/{changeRequest}/approval", ApproveChangeAsync)
+            .WithName("ApproveChange")
+            .ProducesChangeProblems();
+        admin.MapPut("/change-requests/{changeRequest}/rejection", RejectChangeAsync)
+            .WithName("RejectChange")
+            .ProducesChangeProblems();
+        return routes;
+    }
+
+    private static async Task<Ok<ReviewsResponse>> ReadAsync(
+        IAdditionReview review,
+        ICorrectionReview corrections,
+        CancellationToken cancellationToken)
+    {
+        var additions = await review.ReadQueueAsync(QueueLimit, cancellationToken);
+        var claims = await corrections.ReadClaimsAsync(QueueLimit, cancellationToken);
+        var changes = await corrections.ReadChangesAsync(QueueLimit, cancellationToken);
+        return TypedResults.Ok(new ReviewsResponse(
+            [.. additions.Select(AdditionToCheckResponse.From)],
+            [.. claims.Select(ClaimToCheckResponse.From)],
+            [.. changes.Select(ChangeToCheckResponse.From)]));
+    }
+
+    private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> ReadPhotoAsync(
+        Guid addition,
+        ReadAdditionPhoto readAdditionPhoto,
+        HttpContext context,
+        CancellationToken cancellationToken) =>
+        context.Show(await readAdditionPhoto.ExecuteAsync(new AdditionId(addition), cancellationToken));
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> ApproveAsync(
+        Guid addition,
+        IAdditionReview review,
+        CancellationToken cancellationToken) =>
+        ApiAnswers.AnswerOf(await review.ApproveAsync(new AdditionId(addition), cancellationToken));
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> RejectAsync(
+        Guid addition,
+        IAdditionReview review,
+        CancellationToken cancellationToken) =>
+        ApiAnswers.AnswerOf(await review.RejectAsync(new AdditionId(addition), cancellationToken));
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> ApproveClaimAsync(
+        Guid claim,
+        ICorrectionReview corrections,
+        CancellationToken cancellationToken) =>
+        ApiAnswers.AnswerOf(await corrections.ApproveAsync(new CodeClaimId(claim), cancellationToken));
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> RejectClaimAsync(
+        Guid claim,
+        ICorrectionReview corrections,
+        CancellationToken cancellationToken) =>
+        ApiAnswers.AnswerOf(await corrections.RejectAsync(new CodeClaimId(claim), cancellationToken));
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> ApproveChangeAsync(
+        Guid changeRequest,
+        ICorrectionReview corrections,
+        CancellationToken cancellationToken) =>
+        ApiAnswers.AnswerOf(await corrections.ApproveAsync(new ChangeRequestId(changeRequest), cancellationToken));
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> RejectChangeAsync(
+        Guid changeRequest,
+        ICorrectionReview corrections,
+        CancellationToken cancellationToken) =>
+        ApiAnswers.AnswerOf(await corrections.RejectAsync(new ChangeRequestId(changeRequest), cancellationToken));
+}

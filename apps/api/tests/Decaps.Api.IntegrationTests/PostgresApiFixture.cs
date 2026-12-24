@@ -5,6 +5,7 @@ using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Reviews;
 using Decaps.Infrastructure.Persistence;
 using Decaps.Tests;
 using Microsoft.AspNetCore.Hosting;
@@ -133,13 +134,34 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             Photos.Add(SamplePhotos.Jpeg(1200, 1600)),
             now);
         var addition = Addition.OfNewCode(submission, beer);
-        await InDatabaseAsync(context =>
-        {
-            context.AddRange(member, addition);
-            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
-        });
+        await SaveAsync(member, addition);
         return addition.Id;
     }
+
+    public async Task<CodeClaimId> AddClaimAsync(BeerId right)
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        var member = JoinMember(now);
+        var code = BeerCode.Of(SampleCodes.Next(), Blonde, BeerFormat.Can50, 50);
+        var claim = CodeClaim.Open(member.Id, code.Gtin, new RightBeer.Known(right), now);
+        await SaveAsync(member, code, claim);
+        return claim.Id;
+    }
+
+    public async Task<ChangeRequestId> AddChangeRequestAsync(BeerId beer)
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        var member = JoinMember(now);
+        var request = ChangeRequest.Open(member.Id, beer, BeerCorrection.TryCreate(BeerField.Color, "amber")!, now);
+        await SaveAsync(member, request);
+        return request.Id;
+    }
+
+    private Task<int> SaveAsync(params object[] entities) => InDatabaseAsync(context =>
+    {
+        context.AddRange(entities);
+        return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+    });
 
     private Member JoinMember(DateTimeOffset now, string? name = null)
     {

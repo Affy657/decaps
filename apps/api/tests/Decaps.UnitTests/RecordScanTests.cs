@@ -19,6 +19,7 @@ public sealed class RecordScanTests
     private static readonly Gtin LonePackCode = SampleCodes.Of("02000000000053");
 
     private readonly InMemoryCatalog _catalog = CatalogOfBlonde();
+    private readonly InMemoryClaims _claims = new();
     private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde);
 
     [Fact]
@@ -108,6 +109,16 @@ public sealed class RecordScanTests
     }
 
     [Fact]
+    public async Task Believes_the_member_who_disputed_the_code_until_the_check()
+    {
+        _claims.Claimed = SampleBeers.Blonde with { Id = new BeerId(Guid.CreateVersion7()) };
+
+        await CollectAsync(CanCode);
+
+        _collections.Stored!.BeerId.Should().Be(_claims.Claimed.Id);
+    }
+
+    [Fact]
     public async Task Says_when_the_code_is_unknown()
     {
         (await ScanAsync(SampleCodes.Of("02000000009902"))).Should().Be(new ScanResult.UnknownCode());
@@ -155,7 +166,7 @@ public sealed class RecordScanTests
         (await ScanAsync(code, chosen)).Should().BeOfType<ScanResult.Collected>().Subject;
 
     private Task<ScanResult> ScanAsync(Gtin code, BeerFormat? chosen = null, ScanId? scan = null) =>
-        new RecordScan(_catalog, _collections, new FixedTime(Now)).ExecuteAsync(
+        new RecordScan(_catalog, _collections, _claims, new FixedTime(Now)).ExecuteAsync(
             new ScanRequest(Adrien, scan ?? new ScanId(Guid.CreateVersion7()), code, chosen),
             TestContext.Current.CancellationToken);
 
