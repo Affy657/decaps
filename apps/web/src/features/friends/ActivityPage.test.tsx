@@ -38,6 +38,14 @@ describe('ActivityPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('shows the catalog photo of a beer', async () => {
+    const catalogPhoto = { small: '/api/photos/canular/small', large: '/api/photos/canular/large' }
+    answerWith([friendBeerWith({ beerName: 'Bobard Ambré', catalogPhoto, addedAt: today })])
+    openFriends('/app/activity')
+    const beer = await screen.findByRole('listitem', { name: 'Bobard Ambré' })
+    expect(beer.querySelector('image')).toHaveAttribute('href', catalogPhoto.small)
+  })
+
   it('folds a long day after six beers', async () => {
     answerWith(Array.from({ length: 9 }, () => friendBeerWith({ addedAt: today })))
     openFriends('/app/activity')

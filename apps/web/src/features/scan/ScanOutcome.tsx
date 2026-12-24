@@ -1,5 +1,5 @@
 import { CircleHelp, WifiOff } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Activity, useEffect, useState } from 'react'
 import { WhichFormat } from '@/features/beers/WhichFormat'
 import { hasGainedLevel } from '@/features/collection/progress'
 import { AddBeer } from '@/features/identify/AddBeer'
@@ -17,14 +17,16 @@ import { NewFormat } from './NewFormat'
 import { PackRefused } from './PackRefused'
 import { ScanPicture } from './ScanPicture'
 import type { AnswerTo, ScanAnswer, useScan } from './useScan'
+import { WrongBeer } from './WrongBeer'
 
 type AdditionProps = {
   readonly answer: AnswerTo<'newBeer' | 'newFormat'>
   readonly isNeverSeen: boolean
+  readonly onDispute: () => void
   readonly onScanAgain: () => void
 }
 
-function Addition({ answer, isNeverSeen, onScanAgain }: AdditionProps) {
+function Addition({ answer, isNeverSeen, onDispute, onScanAgain }: AdditionProps) {
   const [isLevelShown, setIsLevelShown] = useState(false)
   if (isLevelShown) return <LevelUp progress={answer.progress} onScanAgain={onScanAgain} />
   const onSeeLevel = hasGainedLevel(answer.progress, answer.earnedExperience)
@@ -35,10 +37,42 @@ function Addition({ answer, isNeverSeen, onScanAgain }: AdditionProps) {
       answer={answer}
       isNeverSeen={isNeverSeen}
       onSeeLevel={onSeeLevel}
+      onDispute={isNeverSeen ? undefined : onDispute}
       onScanAgain={onScanAgain}
     />
   ) : (
     <NewFormat answer={answer} onSeeLevel={onSeeLevel} onScanAgain={onScanAgain} />
+  )
+}
+
+type CollectedProps = {
+  readonly gtin: Gtin
+  readonly answer: AnswerTo<'newBeer' | 'newFormat' | 'alreadyOwned'>
+  readonly isNeverSeen: boolean
+  readonly onScanAgain: () => void
+}
+
+function Collected({ gtin, answer, isNeverSeen, onScanAgain }: CollectedProps) {
+  const [isDisputed, setIsDisputed] = useState(false)
+  const actions = { onDispute: () => setIsDisputed(true), onScanAgain }
+  return (
+    <>
+      <Activity mode={isDisputed ? 'hidden' : 'visible'}>
+        {answer.outcome === 'alreadyOwned' ? (
+          <AlreadyOwned answer={answer} {...actions} />
+        ) : (
+          <Addition answer={answer} isNeverSeen={isNeverSeen} {...actions} />
+        )}
+      </Activity>
+      {isDisputed && (
+        <WrongBeer
+          gtin={gtin}
+          beer={answer.beer}
+          onBack={() => setIsDisputed(false)}
+          onScanAgain={onScanAgain}
+        />
+      )}
+    </>
   )
 }
 
@@ -97,18 +131,16 @@ function UnknownCode({ scan, onIdentify, onScanAgain }: ScanOutcomeProps) {
 }
 
 type AnsweredProps = ScanOutcomeProps & {
+  readonly gtin: Gtin
   readonly answer: ScanAnswer
   readonly isNeverSeen: boolean
 }
 
-function Answered({ answer, isNeverSeen, ...outcome }: AnsweredProps) {
+function Answered({ gtin, answer, isNeverSeen, ...outcome }: AnsweredProps) {
   const texts = useTexts()
   const { scan, onScanAgain } = outcome
   if (answer.outcome === 'unknownCode') return <UnknownCode {...outcome} />
   if (answer.outcome === 'pack') return <PackRefused onScanAgain={onScanAgain} />
-  if (answer.outcome === 'alreadyOwned') {
-    return <AlreadyOwned answer={answer} onScanAgain={onScanAgain} />
-  }
   if (answer.outcome === 'formatNeeded') {
     return (
       <WhichFormat
@@ -119,7 +151,9 @@ function Answered({ answer, isNeverSeen, ...outcome }: AnsweredProps) {
       />
     )
   }
-  return <Addition answer={answer} isNeverSeen={isNeverSeen} onScanAgain={onScanAgain} />
+  return (
+    <Collected gtin={gtin} answer={answer} isNeverSeen={isNeverSeen} onScanAgain={onScanAgain} />
+  )
 }
 
 export function ScanOutcome(props: ScanOutcomeProps) {
@@ -127,7 +161,14 @@ export function ScanOutcome(props: ScanOutcomeProps) {
   const { request, result } = scan
   if (request === null || result === null) return null
   if (result.kind === 'answered') {
-    return <Answered {...props} answer={result.answer} isNeverSeen={result.isNeverSeen === true} />
+    return (
+      <Answered
+        {...props}
+        gtin={request.gtin}
+        answer={result.answer}
+        isNeverSeen={result.isNeverSeen === true}
+      />
+    )
   }
   return (
     <ScanProblem

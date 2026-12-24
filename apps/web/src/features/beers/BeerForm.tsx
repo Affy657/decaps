@@ -1,0 +1,78 @@
+import { ChevronLeft } from 'lucide-react'
+import type { ReactNode, Ref } from 'react'
+import { Button } from '@/shared/components/Button/Button'
+import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
+import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
+import { focusOnMount } from '@/shared/focusOnMount'
+import styles from './BeerForm.module.css'
+
+type BeerFormProps = {
+  readonly title: string
+  readonly backLabel: string
+  readonly sendLabel: string
+  readonly sendRef?: Ref<HTMLButtonElement>
+  readonly picture?: ReactNode
+  readonly intro: ReactNode
+  readonly problem?: string | undefined
+  readonly sending: boolean
+  readonly onBack: () => void
+  readonly onSend: () => void
+  readonly children: ReactNode
+}
+
+export function BeerForm({
+  title,
+  backLabel,
+  sendLabel,
+  sendRef,
+  picture,
+  intro,
+  problem,
+  sending,
+  onBack,
+  onSend,
+  children,
+}: BeerFormProps) {
+  return (
+    <div className={styles.page}>
+      <PageHeader
+        title={title}
+        titleRef={focusOnMount}
+        start={
+          <IconButton
+            icon={ChevronLeft}
+            ariaLabel={backLabel}
+            variant="highlighted"
+            onClick={onBack}
+          />
+        }
+      />
+      <div className={styles.intro}>
+        {picture}
+        <div>{intro}</div>
+      </div>
+      <div className={styles.foam} data-surface="light">
+        <FoamEdge />
+        <form
+          className={styles.form}
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            onSend()
+          }}
+        >
+          {children}
+          {problem !== undefined && (
+            <p role="alert" className={styles.problem}>
+              {problem}
+            </p>
+          )}
+          <Button ref={sendRef} type="submit" fullWidth loading={sending} className={styles.send}>
+            {sendLabel}
+          </Button>
+        </form>
+      </div>
+    </div>
+  )
+}

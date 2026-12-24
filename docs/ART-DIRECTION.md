@@ -164,6 +164,13 @@ Drawn on 2026-12-24 in the navigable mockup, with the same building blocks. Appr
 
 "Du jamais vu" now reads “Elle n'était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche.”, because an entry is reviewed before everyone sees it.
 
+Two more were built without a drawing, from the same blocks as "Vérifie la fiche".
+
+| Screen | What it does |
+|---|---|
+| "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |
+| "Proposer un changement" | Opened from the bottom of a beer page. Asks what is wrong, then the right value |
+
 ## What the mockup lacks
 
 Noted on 2026-12-23 by comparing the screens with the data model. Nothing blocking, to be designed when the stage concerned comes.
@@ -177,7 +184,6 @@ Noted on 2026-12-23 by comparing the screens with the data model. Nothing blocki
 | "Lien envoyé" and "Lien expiré" | A field to type the 6-digit code |
 | Nothing for the private beta | A message on the home screen |
 | The photo of an unknown beer frames the label | Frame the whole beer, so that it can be cut out |
-| A member cannot suggest a change on a beer page | A "Proposer un changement" button |
 | The admin cannot change the photo of a beer page | A button on "Corriger la fiche" |
 | The admin cannot say that a code belongs to a pack, nor detach it from a beer | A list of the codes on "Corriger la fiche" |
 | "Pas la bonne ?" leads nowhere on the admin side | A "Codes contestés" section on "À vérifier" |
