@@ -4,7 +4,6 @@ using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Decaps.Infrastructure.Persistence;
 
@@ -14,6 +13,17 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
         context.CollectedBeers.SingleOrDefaultAsync(
             collected => collected.MemberId == member && collected.BeerId == beer,
             cancellationToken);
+
+    public Task<CollectedBeer?> FindForScanAsync(
+        MemberId member,
+        BeerId beer,
+        ScanId scan,
+        CancellationToken cancellationToken) =>
+        context.CollectedBeers
+            .Where(collected => collected.MemberId == member)
+            .Where(collected => collected.BeerId == beer || collected.Formats.Any(format => format.ScanId == scan))
+            .OrderByDescending(collected => collected.Formats.Any(format => format.ScanId == scan))
+            .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
     {
@@ -29,16 +39,7 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
             context.Remove(collected);
         }
 
-        try
-        {
-            await context.SaveChangesAsync(cancellationToken);
-            return true;
-        }
-        catch (DbUpdateException failure) when (IsConflict(failure))
-        {
-            context.ChangeTracker.Clear();
-            return false;
-        }
+        return await context.TrySaveChangesAsync(cancellationToken);
     }
 
     public async Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken)
@@ -56,8 +57,4 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
 
         return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(owned.beer, owned.collected, volumes))]);
     }
-
-    private static bool IsConflict(DbUpdateException failure) =>
-        failure is DbUpdateConcurrencyException
-        || failure.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
 }

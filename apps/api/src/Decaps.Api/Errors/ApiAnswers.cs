@@ -1,14 +1,16 @@
-using Decaps.Api.Errors;
 using Microsoft.AspNetCore.Http.HttpResults;
 
-namespace Decaps.Api.Collections;
+namespace Decaps.Api.Errors;
 
-internal static class CollectionAnswers
+internal static class ApiAnswers
 {
     public static Results<NoContent, ProblemHttpResult> DoneOrNotFound(bool isFound) =>
         isFound
             ? TypedResults.NoContent()
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.Unexpected);
+
+    public static Results<NoContent, ProblemHttpResult> BadRequest() =>
+        ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.Unexpected);
 
     public static void ProducesChangeProblems(this RouteHandlerBuilder route) =>
         route
