@@ -5,7 +5,7 @@ import { axe } from 'vitest-axe'
 import type { AdditionToCheck } from '@/shared/api/client'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { openAdmin } from './openAdmin'
-import { addedBeerWith, additionWith } from './testReviews'
+import { addedBeerWith, additionWith, reviewsWith } from './testReviews'
 
 const noContent = () => new Response(null, { status: 204 })
 
@@ -19,7 +19,7 @@ const ANSWERS = {
 function review(addition: AdditionToCheck = additionWith(), answers = {}) {
   const requests = stubApi({
     ...ANSWERS,
-    'GET /admin/reviews': () => Response.json({ additions: [addition] }),
+    'GET /admin/reviews': () => Response.json(reviewsWith({ additions: [addition] })),
     ...answers,
   })
   const page = openAdmin('/app/admin/reviews/addition-1')
@@ -150,9 +150,7 @@ describe('ReviewPage', () => {
 
   it('says when the addition is already handled', async () => {
     review(additionWith({ id: 'another' }))
-    expect(
-      await screen.findByRole('heading', { name: 'Cet ajout est déjà traité' }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'C’est déjà traité' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voir la liste' })).toHaveAttribute(
       'href',
       '/app/admin/reviews',

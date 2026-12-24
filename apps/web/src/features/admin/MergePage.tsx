@@ -5,14 +5,10 @@ import { Screen } from '@/features/friends/Screen'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
-import { mergePath } from './adminPaths'
+import { chosenBeer, mergePath } from './adminPaths'
 import { ChooseEntry, NoEntry } from './ChooseEntry'
 import { ConfirmMerge } from './ConfirmMerge'
 import { useChosenEntries, type ChosenBeer } from './useAdmin'
-
-function chosenBeer(id: string | null, name: string | null): ChosenBeer | null {
-  return id === null || name === null ? null : { id, name }
-}
 
 type BothChosenProps = {
   readonly beer: ChosenBeer
@@ -20,7 +16,7 @@ type BothChosenProps = {
 }
 
 function BothChosen({ beer, other }: BothChosenProps) {
-  const search = useChosenEntries(beer, other)
+  const search = useChosenEntries([beer, other])
   return (
     <Loaded query={search} loading={<LoadingMembers />}>
       {([first, second]) =>

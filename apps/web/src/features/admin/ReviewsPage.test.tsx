@@ -1,27 +1,30 @@
 import { screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import type { Reviews } from '@/shared/api/client'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { openAdmin } from './openAdmin'
-import { addedBeerWith, additionWith } from './testReviews'
+import { addedBeerWith, additionWith, changeWith, claimWith, reviewsWith } from './testReviews'
 
-const answerWith = (additions: readonly unknown[]) =>
-  stubApi({ 'GET /admin/reviews': () => Response.json({ additions }) })
+const answerWith = (reviews: Partial<Reviews>) =>
+  stubApi({ 'GET /admin/reviews': () => Response.json(reviewsWith(reviews)) })
 
 describe('ReviewsPage', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('lists the new beers, then the new barcodes, each leading to its review', async () => {
-    answerWith([
-      additionWith({
-        id: 'code-1',
-        kind: 'newCode',
-        member: 'Inès',
-        beer: addedBeerWith({ name: 'Toc Pils' }),
-      }),
-      additionWith({ id: 'beer-1' }),
-      additionWith({ id: 'beer-2', member: null, beer: addedBeerWith({ name: 'Pipeau' }) }),
-    ])
+    answerWith({
+      additions: [
+        additionWith({
+          id: 'code-1',
+          kind: 'newCode',
+          member: 'Inès',
+          beer: addedBeerWith({ name: 'Toc Pils' }),
+        }),
+        additionWith({ id: 'beer-1' }),
+        additionWith({ id: 'beer-2', member: null, beer: addedBeerWith({ name: 'Pipeau' }) }),
+      ],
+    })
     const { container } = openAdmin('/app/admin/reviews')
     const beers = within(await screen.findByRole('list', { name: 'Nouvelles fiches' }))
     expect(beers.getAllByRole('link').map((link) => link.textContent)).toEqual([
@@ -38,15 +41,42 @@ describe('ReviewsPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('keeps a kind without an addition out of the page', async () => {
-    answerWith([additionWith()])
+  it('lists the disputed barcodes and the suggested changes', async () => {
+    answerWith({ claims: [claimWith()], changeRequests: [changeWith({ member: null })] })
+    const { container } = openAdmin('/app/admin/reviews')
+    const claims = within(await screen.findByRole('list', { name: 'Codes contestés' }))
+    expect(claims.getByRole('link')).toHaveTextContent('Canular CeriseAujourd’hui, par Lucas')
+    expect(claims.getByRole('link')).toHaveAttribute('href', '/app/admin/claims/claim-1')
+    const changes = within(screen.getByRole('list', { name: 'Changements proposés' }))
+    expect(changes.getByRole('link')).toHaveTextContent(
+      'Canular CeriseAujourd’hui, compte suppriméCouleur',
+    )
+    expect(changes.getByRole('link')).toHaveAttribute('href', '/app/admin/changes/change-1')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('counts everything that waits', async () => {
+    answerWith({
+      additions: [additionWith()],
+      claims: [claimWith()],
+      changeRequests: [changeWith()],
+    })
+    openAdmin('/app/admin/reviews')
+    await screen.findByRole('list', { name: 'Codes contestés' })
+    expect(screen.getByText('3')).toBeInTheDocument()
+  })
+
+  it('keeps a kind without anything to check out of the page', async () => {
+    answerWith({ additions: [additionWith()] })
     openAdmin('/app/admin/reviews')
     await screen.findByRole('list', { name: 'Nouvelles fiches' })
-    expect(screen.queryByText('Nouveaux codes-barres')).not.toBeInTheDocument()
+    for (const title of ['Nouveaux codes-barres', 'Codes contestés', 'Changements proposés']) {
+      expect(screen.queryByText(title)).not.toBeInTheDocument()
+    }
   })
 
   it('says when everything is checked', async () => {
-    answerWith([])
+    answerWith({})
     openAdmin('/app/admin/reviews')
     expect(await screen.findByRole('heading', { name: 'Tout est vérifié' })).toBeInTheDocument()
   })
