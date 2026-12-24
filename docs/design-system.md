@@ -53,7 +53,7 @@ The flat foam at the top of a list, under its title.
 
 ### FoamEdge
 
-The bumps on top of a foam panel. The panel follows right below, in `--color-foam`.
+The bumps on top of a foam panel. The panel follows right below, in `--color-foam`. Both are in the same grid, so that the panel covers the underside of the bumps.
 
 ## Beers
 

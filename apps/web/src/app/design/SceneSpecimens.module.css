@@ -23,6 +23,7 @@
 }
 
 .edge {
+  display: grid;
   padding-top: var(--space-8);
 }
 
