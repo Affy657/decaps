@@ -79,6 +79,7 @@ test('a member comes back from Google to the collection', async ({ page }) => {
     isSignedIn = true
     return route.fulfill({ json: { profileNeeded: false } })
   })
+  await answerCollection(page)
   await page.goto('/')
   await page.getByRole('link', { name: 'Continuer avec Google' }).click()
   await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
