@@ -215,6 +215,9 @@ export const en: Texts = {
   },
   friends: {
     title: 'Friends',
+    followingTitle: 'My friends',
+    followersTitle: 'Who follows you',
+    memberTitle: 'Member profile',
     leaderboard: 'Leaderboard',
     leaderboardRule: 'We count different beers, never how many you drink.',
     you: 'You',
@@ -578,6 +581,7 @@ export const en: Texts = {
     loadingText: 'Your collection is on its way, it can take a few seconds.',
   },
   beerPage: {
+    title: 'Beer',
     back: 'Back to the collection',
     unrated: 'Rate it',
     rate: 'Your rating',
