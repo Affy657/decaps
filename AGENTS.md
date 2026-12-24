@@ -22,6 +22,7 @@ Règles du dépôt. **C'est la source unique** : `CLAUDE.md` ne fait que pointer
 - **Le test est écrit avant le code**, pour une fonctionnalité comme pour un correctif.
 - **La CI est la porte** : rien ne se publie tant qu'elle n'est pas verte. Le hook `pre-push` joue les contrôles rapides, `pnpm run verify:quick`, en moins d'une minute. Ne jamais contourner le hook.
 - **Un seuil ne se baisse jamais** pour faire passer un changement. Une exception à une règle se déclare dans la configuration de l'outil, avec sa raison dans le commit.
+- **Chaque commit est signé**, et GitHub le montre comme `Verified`. La CI le refuse sinon. Une pull request se fusionne avec `Squash and merge`, que GitHub signe. `Rebase and merge` ne signe pas.
 - On pousse sur `master`. Pousser ne déploie rien.
 - **Un changement visible ajoute sa ligne** sous `## [Non publié]` de `CHANGELOG.md`, en français et sans jargon, sous `Ajouté`, `Modifié`, `Corrigé` ou `Retiré`.
 - **Publier une version** : `pnpm run release`, commit `chore(release): X.Y.Z`, push, puis `pnpm run release:publish` quand la CI est verte. Ne jamais créer un tag à la main.
