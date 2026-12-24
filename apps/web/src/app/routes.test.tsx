@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { MemberProfile } from '@/shared/api/client'
 import type { Language } from '@/shared/i18n/languages'
 import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
@@ -12,6 +13,18 @@ function renderAt(path: string, language?: Language) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(withApp(<RouterProvider router={router} />, language))
   return () => router.state.location.pathname
+}
+
+const LUCAS: MemberProfile = {
+  username: 'Lucas',
+  badgeColor: 'red',
+  memberSince: '2026-12-24T12:00:00Z',
+  followed: false,
+  beerCount: 0,
+  colors: [],
+  formatCount: 0,
+  averageRating: null,
+  level: 1,
 }
 
 describe('routes', () => {
@@ -69,9 +82,24 @@ describe('routes', () => {
     expect(screen.getByRole('link', { name: 'Scanner' })).toHaveAttribute('href', '/app/scan')
   })
 
-  it.each(['/app/activity', '/app/friends'])('announces the screen to come at %s', async (path) => {
+  it.each([
+    ['/app/friends', 'Amis'],
+    ['/app/friends/search', 'Trouver un ami'],
+    ['/app/friends/following', '0 ami'],
+    ['/app/friends/followers', '0 te suit'],
+    ['/app/members/Lucas', 'Lucas'],
+    ['/app/activity', 'Actualité'],
+  ])('opens %s', async (path, title) => {
+    stubApi({
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+      'GET /me/leaderboard': () => Response.json([]),
+      'GET /me/following': () => Response.json([]),
+      'GET /me/followers': () => Response.json([]),
+      'GET /me/feed': () => Response.json([]),
+      'GET /members/Lucas': () => Response.json(LUCAS),
+    })
     renderAt(path)
-    expect(await screen.findByRole('heading', { name: 'Cet écran arrive' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()
   })
 
   it('replaces a crashed page with a way to reload', async () => {

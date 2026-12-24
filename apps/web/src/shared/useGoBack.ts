@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 const FIRST_ENTRY = 'default'
@@ -5,7 +6,8 @@ const FIRST_ENTRY = 'default'
 export function useGoBack(fallback: string): () => void {
   const navigate = useNavigate()
   const { key } = useLocation()
+  const openedFirst = useRef(key === FIRST_ENTRY)
   return () => {
-    void (key === FIRST_ENTRY ? navigate(fallback) : navigate(-1))
+    void (openedFirst.current ? navigate(fallback) : navigate(-1))
   }
 }

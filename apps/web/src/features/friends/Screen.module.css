@@ -1,0 +1,24 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.aboveBar {
+  min-height: calc(100dvh - var(--bar-height) - var(--safe-bottom));
+}
+
+.bubbles {
+  position: fixed;
+  inset: 0;
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}

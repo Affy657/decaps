@@ -2,6 +2,14 @@ import { expect, test } from '@playwright/test'
 import { openAsMember, openAsVisitor, PROFILE } from './account'
 import { collectConsoleErrors } from './console'
 
+const pile = (username: string, isYou: boolean, beerCount: number) => ({
+  username,
+  badgeColor: 'green',
+  isYou,
+  beerCount,
+  colors: [{ color: 'blonde', beerCount }],
+})
+
 test('the home greets a visitor', async ({ page }) => {
   await openAsVisitor(page, '/')
   await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()
@@ -123,6 +131,33 @@ test('a filter narrows the collection, and a rating given on the page shows on t
   await expect(
     page.getByRole('link', { name: 'Pipeau, Ambrée, note 4 sur 5, 1 format' }),
   ).toBeVisible()
+})
+
+test('a member finds a friend, follows them, and sees them in the leaderboard', async ({
+  page,
+}) => {
+  let followed = false
+  const lucas = () => ({ username: 'Lucas', badgeColor: 'green', beerCount: 41, followed })
+  await page.route(/\/api\/me$/, (route) => route.fulfill({ json: PROFILE }))
+  await page.route(/\/api\/me\/followers$/, (route) => route.fulfill({ json: [] }))
+  await page.route(/\/api\/members\?username=luc$/, (route) => route.fulfill({ json: [lucas()] }))
+  await page.route(/\/api\/me\/leaderboard$/, (route) =>
+    route.fulfill({
+      json: [...(followed ? [pile('Lucas', false, 41)] : []), pile('Adrien', true, 5)],
+    }),
+  )
+  await page.route(/\/api\/me\/following\/Lucas$/, (route) => {
+    followed = route.request().method() === 'PUT'
+    return route.fulfill({ status: 204 })
+  })
+  await page.goto('/app/friends')
+  await page.getByRole('link', { name: 'Trouver un ami' }).click()
+  await page.getByRole('searchbox').fill('luc')
+  await page.getByRole('button', { name: 'Suivre Lucas' }).click()
+  await expect(page.getByRole('button', { name: 'Ne plus suivre Lucas' })).toBeVisible()
+  await page.getByRole('button', { name: 'Retour' }).click()
+  await expect(page.getByRole('link', { name: 'Lucas, 41 bières' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Toi, 5 bières' })).toBeVisible()
 })
 
 test.describe('on an English phone', () => {

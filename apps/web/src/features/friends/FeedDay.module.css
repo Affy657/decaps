@@ -1,0 +1,44 @@
+.header {
+  --cap-size: var(--round-button-size);
+  --cap-shadow: var(--shadow-hard);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.member {
+  font-weight: var(--font-weight-heavy);
+  text-decoration: none;
+}
+
+.beers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+  padding-top: var(--space-3);
+  list-style: none;
+}
+
+.more {
+  display: block;
+  min-height: var(--tap-target-min);
+  margin: var(--space-2) auto 0;
+  padding: 0 var(--space-4);
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}

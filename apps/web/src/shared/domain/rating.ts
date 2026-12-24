@@ -21,6 +21,10 @@ export function toRating(value: number): Rating | null {
   return isRating(value) ? value : null
 }
 
+export function nearestRating(average: number): Rating | null {
+  return toRating(Math.round(average / RATING_STEP) * RATING_STEP)
+}
+
 export function ratingAfterTap(current: Rating | null, position: number): Rating | null {
   const wholeStar = toRating(position)
   return current === wholeStar ? toRating(position - RATING_STEP) : wholeStar

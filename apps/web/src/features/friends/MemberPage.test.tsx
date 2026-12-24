@@ -1,0 +1,63 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+import { refusal, stubApi } from '@/shared/test/answers'
+import { openFriends } from './openFriends'
+import { profileWith } from './testFriends'
+
+const answerWith = (profile: unknown) =>
+  stubApi({
+    'GET /members/Lucas': () => Response.json(profile),
+    'PUT /me/following/Lucas': () => new Response(null, { status: 204 }),
+  })
+
+describe('MemberPage', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('shows the statistics of a member, every color included', async () => {
+    answerWith(profileWith())
+    const { container } = openFriends('/app/members/Lucas')
+    expect(await screen.findByRole('heading', { name: 'Lucas', level: 1 })).toBeInTheDocument()
+    expect(screen.getByText('Membre depuis oct. 2026')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '3 bières' })).toBeInTheDocument()
+    const colors = within(screen.getByRole('list', { name: '3 bières' })).getAllByRole('listitem')
+    expect(colors.map((color) => color.textContent)).toEqual([
+      '2Blondes',
+      '0Blanches',
+      '0Ambrées',
+      '0Rouges',
+      '0Brunes',
+      '1Noires',
+    ])
+    expect(screen.getByText('3,8')).toBeInTheDocument()
+    expect(screen.getByText('4 formats')).toBeInTheDocument()
+    expect(screen.getByText('Niveau 2')).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('follows the member', async () => {
+    answerWith(profileWith())
+    openFriends('/app/members/Lucas')
+    await userEvent.click(await screen.findByRole('button', { name: 'Suivre Lucas' }))
+    expect(await screen.findByRole('button', { name: 'Ne plus suivre Lucas' })).toBeInTheDocument()
+  })
+
+  it('says when a member has rated nothing', async () => {
+    answerWith(profileWith({ averageRating: null }))
+    openFriends('/app/members/Lucas')
+    expect(await screen.findByText('Pas encore de note')).toBeInTheDocument()
+  })
+
+  it('leads back to my friends when the member does not exist', async () => {
+    stubApi({ 'GET /members/Lucas': refusal(404, 'unknownMember') })
+    openFriends('/app/members/Lucas')
+    expect(
+      await screen.findByRole('heading', { name: 'Ce membre n’existe pas' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir mes amis' })).toHaveAttribute(
+      'href',
+      '/app/friends',
+    )
+  })
+})

@@ -170,9 +170,7 @@ Noted on 2026-12-23 by comparing the screens with the data model. Nothing blocki
 
 | Gap | Default choice |
 |---|---|
-| The profile has 5 color caps, without the black beers | Add a sixth cap |
 | The screens count the level in formats ("encore 5 formats") | "Encore 40 XP", and "+10 XP" after a scan |
-| No screen shows who follows me | A counter and a list, modeled on the followed members |
 | The activity feed does not single out a discovery | A special cap on the beer |
 | "Mettre ma photo" on the beer page | To be removed, we manage the photos ourselves |
 | The "Analyse", "C'est laquelle ?", "Photo non reconnue" and "Limite de photos" screens assume an AI in the app | To be removed. "Vérifie la fiche" only keeps the name and the format |

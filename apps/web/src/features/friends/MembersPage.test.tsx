@@ -1,0 +1,58 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+import { stubApi } from '@/shared/test/answers'
+import { openFriends } from './openFriends'
+import { memberWith } from './testFriends'
+
+const title = () => screen.findByRole('heading', { level: 1 })
+
+describe('FollowingPage', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('keeps a member in sight after unfollowing, so that a slip can be undone', async () => {
+    stubApi({
+      'GET /me/following': () => Response.json([memberWith(), memberWith({ username: 'Manon' })]),
+      'DELETE /me/following/Manon': () => new Response(null, { status: 204 }),
+    })
+    const { container } = openFriends('/app/friends/following')
+    await userEvent.click(await screen.findByRole('button', { name: 'Ne plus suivre Manon' }))
+    expect(await screen.findByRole('button', { name: 'Suivre Manon' })).toBeInTheDocument()
+    expect(await title()).toHaveTextContent('1 ami')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('leads to the search when I follow nobody', async () => {
+    stubApi({ 'GET /me/following': () => Response.json([]) })
+    openFriends('/app/friends/following')
+    expect(await screen.findByRole('heading', { name: 'Tu ne suis personne' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Trouver un ami' })).toBeInTheDocument()
+  })
+})
+
+describe('FollowersPage', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('counts who follows me and lets me follow them back', async () => {
+    const requests = stubApi({
+      'GET /me/followers': () =>
+        Response.json([memberWith({ followed: false }), memberWith({ username: 'Manon' })]),
+      'PUT /me/following/Lucas': () => new Response(null, { status: 204 }),
+    })
+    const { container } = openFriends('/app/friends/followers')
+    await userEvent.click(await screen.findByRole('button', { name: 'Suivre Lucas' }))
+    expect(await screen.findByRole('button', { name: 'Ne plus suivre Lucas' })).toBeInTheDocument()
+    expect(await title()).toHaveTextContent('2 te suivent')
+    expect(requests.at(-1)?.route).toBe('PUT /me/following/Lucas')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('says how to be found when nobody follows me', async () => {
+    stubApi({ 'GET /me/followers': () => Response.json([]) })
+    openFriends('/app/friends/followers')
+    expect(
+      await screen.findByRole('heading', { name: 'Personne ne te suit encore' }),
+    ).toBeInTheDocument()
+  })
+})

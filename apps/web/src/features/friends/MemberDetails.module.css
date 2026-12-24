@@ -1,0 +1,133 @@
+.head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5) var(--space-4);
+  padding: var(--space-4) var(--page-gutter) var(--space-6);
+}
+
+.badge {
+  --cap-size: var(--member-badge-size);
+  --cap-font-size: var(--font-size-4xl);
+
+  transform: rotate(-6deg);
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.name {
+  font: var(--font-heading);
+  overflow-wrap: anywhere;
+}
+
+.sectionTitle {
+  position: relative;
+  padding: 0 var(--page-gutter);
+  font: var(--font-section);
+}
+
+.colors {
+  --cap-size: var(--row-cap-size);
+  --cap-shadow: var(--shadow-hard);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-3) var(--page-gutter) var(--space-6);
+  list-style: none;
+}
+
+.colors li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.color {
+  font-weight: var(--font-weight-bold);
+}
+
+.blonde {
+  --cap-color: var(--beer-blonde);
+  --color-on-cap: var(--color-text);
+}
+
+.white {
+  --cap-color: var(--beer-white);
+  --color-on-cap: var(--color-text);
+}
+
+.amber {
+  --cap-color: var(--beer-amber);
+  --color-on-cap: var(--color-text);
+}
+
+.red {
+  --cap-color: var(--beer-red);
+  --color-on-cap: var(--color-on-dark-badge);
+}
+
+.brown {
+  --cap-color: var(--beer-brown);
+  --color-on-cap: var(--color-on-dark-badge);
+}
+
+.black {
+  --cap-color: var(--beer-black);
+  --color-on-cap: var(--color-on-dark-badge);
+}
+
+.statistics {
+  display: flex;
+  align-items: start;
+  gap: var(--space-5);
+}
+
+.average {
+  --cap-size: var(--average-cap-size);
+
+  flex: none;
+}
+
+.averageLabel {
+  max-width: 5em;
+  font-size: var(--font-size-sm);
+}
+
+.averageNumber {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-title);
+}
+
+.stars {
+  --color-text: var(--color-on-cap);
+  --star-size: var(--space-4);
+}
+
+.unrated {
+  max-width: 6em;
+  font-size: var(--font-size-lg);
+}
+
+.figures {
+  flex: 1;
+  min-width: 0;
+  list-style: none;
+}
+
+.figures li {
+  padding-block: var(--space-3);
+  border-bottom: 2px dashed var(--color-line);
+  font-weight: var(--font-weight-bold);
+}
+
+.figure {
+  display: block;
+  font: var(--font-section);
+}

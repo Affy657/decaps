@@ -1,0 +1,26 @@
+.frames {
+  --frame-width: 100%;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+}
+
+.bottle {
+  position: relative;
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+  color: var(--color-veil-icon);
+  stroke-width: 1.8;
+}
+
+.name {
+  display: block;
+  width: 65%;
+  height: var(--space-3-5);
+  margin: var(--space-3) auto 0;
+  border-radius: var(--radius-full);
+  background: var(--color-loading);
+}

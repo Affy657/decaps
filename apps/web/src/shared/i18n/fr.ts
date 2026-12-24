@@ -2,6 +2,7 @@ import type { BadgeColor } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import type { BeerSize, ContainerKind, FormatKind } from '../domain/format'
+import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import { pluralsIn } from './plurals'
 
@@ -169,6 +170,48 @@ export const fr = {
   },
   profile: {
     memberSince: (date: Date) => `Membre depuis ${monthFormat.format(date)}`,
+    averageRating: 'Note moyenne',
+    noRating: 'Pas encore de note',
+    formatsHint: 'canettes, bouteilles et fûts',
+    levelHint: 'avec ses bières et ses formats',
+    missing: 'Ce membre n’existe pas',
+    seeFriends: 'Voir mes amis',
+  },
+  friends: {
+    title: 'Amis',
+    leaderboard: 'Classement',
+    leaderboardRule: 'On compte les bières différentes, jamais la quantité.',
+    you: 'Toi',
+    following: (count: number) => countOf(count, 'ami', 'amis'),
+    followers: (count: number) => countOf(count, 'te suit', 'te suivent'),
+    pile: (name: string, count: number) => `${name}, ${beersCount(count)}`,
+    stacking: 'On empile les capsules',
+    aloneTitle: 'Ta pile s’ennuie',
+    aloneText: 'Trouve tes amis par leur pseudo pour comparer vos collections.',
+    find: 'Trouver un ami',
+    findByUsername: 'Trouver un ami par son pseudo',
+    tooShort: 'Tape au moins 2 lettres de son pseudo.',
+    nobodyTitle: 'Personne avec ce pseudo',
+    nobodyText: 'Vérifie l’orthographe, ou tape seulement le début.',
+    follow: 'Suivre',
+    unfollow: 'Ne plus suivre',
+    followMember: (name: string) => `Suivre ${name}`,
+    unfollowMember: (name: string) => `Ne plus suivre ${name}`,
+    followingHint:
+      'Tu vois leurs nouvelles bières dans Actualité, et leur pile dans le classement.',
+    noFollowingTitle: 'Tu ne suis personne',
+    followersHint: 'Pour voir leurs bières, suis-les à ton tour.',
+    noFollowersTitle: 'Personne ne te suit encore',
+    noFollowersText: 'Donne ton pseudo à tes amis pour qu’ils te trouvent.',
+  },
+  activity: {
+    title: 'Actualité',
+    uncapped: (count: number) => `a décapsulé ${beersCount(count)}`,
+    day: dayNamesIn('fr-FR'),
+    more: (count: number) => (count > 1 ? `Voir les ${count} autres` : 'Voir l’autre'),
+    loading: 'Les dernières bières de tes amis arrivent.',
+    emptyTitle: 'Rien de neuf',
+    emptyText: 'Suis tes amis pour voir leurs dernières bières ici.',
   },
   settings: {
     title: 'Réglages',
@@ -283,10 +326,6 @@ export const fr = {
     scan: 'Scanner',
     friends: 'Amis',
     profile: 'Profil',
-  },
-  comingSoon: {
-    title: 'Cet écran arrive',
-    description: 'Il viendra dans une prochaine version.',
   },
   errorPage: {
     title: 'Un problème est survenu',
