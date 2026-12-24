@@ -1,56 +1,107 @@
-import { ScannedBeerResult } from '@/features/beers/ScannedBeerResult'
+import { Camera, CameraOff, CircleHelp } from 'lucide-react'
+import { photoOf } from '@/features/beers/beerPhotos'
+import { useBeerByCode } from '@/features/beers/useBeerByCode'
 import { Button } from '@/shared/components/Button/Button'
+import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
+import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
-import { StateMessage } from '@/shared/components/StateMessage/StateMessage'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { BarcodeCard } from './BarcodeCard'
+import { ScanOutcome } from './ScanOutcome'
 import styles from './ScanPage.module.css'
-import { useBarcodeScanner } from './useBarcodeScanner'
+import { ScanPicture } from './ScanPicture'
+import { useBarcodeScanner, type ScannerError, type ScannerStatus } from './useBarcodeScanner'
+import { Viewfinder } from './Viewfinder'
+
+const HERO_PHOTO = photoOf({ name: 'La Factice Blonde', container: 'can50' })
+
+function HeroFrame({ muted = false }: { readonly muted?: boolean }) {
+  return <CrimpedFrame muted={muted} {...(HERO_PHOTO !== undefined && { photo: HERO_PHOTO })} />
+}
+
+function CameraRequest({
+  busy,
+  onStart,
+}: {
+  readonly busy: boolean
+  readonly onStart: () => void
+}) {
+  const texts = useTexts()
+  return (
+    <MessageScreen
+      title={texts.scan.title}
+      description={texts.scan.intro}
+      picture={
+        <ScanPicture icon={Camera}>
+          <HeroFrame />
+        </ScanPicture>
+      }
+    >
+      <Button fullWidth loading={busy} onClick={onStart}>
+        {texts.scan.start}
+      </Button>
+    </MessageScreen>
+  )
+}
+
+type CameraProblemProps = {
+  readonly error: ScannerError
+  readonly onRetry: () => void
+}
+
+function CameraProblem({ error, onRetry }: CameraProblemProps) {
+  const texts = useTexts()
+  const isReader = error === 'reader-failed'
+  return (
+    <MessageScreen
+      tone="error"
+      title={texts.scan.errors[error].title}
+      description={texts.scan.errors[error].description}
+      picture={
+        <ScanPicture
+          icon={isReader ? CircleHelp : CameraOff}
+          tone="red"
+          capPosition={isReader ? 'below' : 'corner'}
+        >
+          {isReader ? <BarcodeCard /> : <HeroFrame muted />}
+        </ScanPicture>
+      }
+    >
+      <Button fullWidth onClick={onRetry}>
+        {texts.common.retry}
+      </Button>
+    </MessageScreen>
+  )
+}
+
+const BEFORE_CAMERA: ReadonlySet<ScannerStatus> = new Set(['idle', 'starting'])
 
 export function ScanPage() {
   const texts = useTexts()
   const { videoRef, status, error, gtin, start, scan } = useBarcodeScanner()
+  const lookup = useBeerByCode(gtin)
   const isAiming = status === 'scanning'
+  const isFilming = isAiming || lookup.isLooking
+  const startCamera = () => void start()
 
   return (
     <main className={styles.page}>
       <video ref={videoRef} className={styles.video} muted playsInline />
-      {isAiming && (
-        <>
-          <div className={styles.frame} aria-hidden="true" />
-          <p className={styles.hint}>{texts.scan.aim}</p>
-        </>
+      {!isFilming && <div className={styles.curtain} />}
+      {isFilming && (
+        <Viewfinder aiming={isAiming}>
+          {lookup.isLooking && <Spinner size="lg" ariaLabel={texts.common.loading} />}
+        </Viewfinder>
       )}
-      <section className={styles.sheet}>
-        {status === 'idle' && (
-          <>
-            <h1 className={styles.title}>{texts.scan.title}</h1>
-            <p className={styles.intro}>{texts.scan.intro}</p>
-            <Button fullWidth onClick={() => void start()}>
-              {texts.scan.start}
-            </Button>
-          </>
+      <div className={styles.screen}>
+        {BEFORE_CAMERA.has(status) && (
+          <CameraRequest busy={status === 'starting'} onStart={startCamera} />
         )}
-        {status === 'starting' && <Spinner ariaLabel={texts.common.loading} />}
-        {status === 'error' && error !== null && (
-          <StateMessage
-            tone="error"
-            title={texts.scan.errors[error]}
-            action={
-              <Button onClick={() => void start()} variant="secondary">
-                {texts.common.retry}
-              </Button>
-            }
-          />
+        {error !== null && <CameraProblem error={error} onRetry={startCamera} />}
+        {gtin !== null && !isFilming && (
+          <ScanOutcome gtin={gtin} lookup={lookup} onScanAgain={scan} />
         )}
-        {status === 'read' && (
-          <>
-            <ScannedBeerResult gtin={gtin} />
-            <Button fullWidth onClick={scan}>
-              {texts.scan.again}
-            </Button>
-          </>
-        )}
-      </section>
+      </div>
     </main>
   )
 }

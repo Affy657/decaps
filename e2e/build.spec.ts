@@ -6,7 +6,7 @@ const REQUIRED_ICON_SIZES = ['192x192', '512x512']
 test('the build serves the scan page without any console error', async ({ page }) => {
   const errors = collectConsoleErrors(page)
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Scanner une bière' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Autorise la caméra' })).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -40,7 +40,7 @@ test('the first load only fetches the texts of the phone', async ({ page }) => {
   const scripts: string[] = []
   page.on('request', (request) => scripts.push(new URL(request.url()).pathname))
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Scanner une bière' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Autorise la caméra' })).toBeVisible()
   expect(scripts.filter((path) => /\/fr-[^/]+\.js$/.test(path))).toHaveLength(1)
   expect(scripts.filter((path) => /\/en-[^/]+\.js$/.test(path))).toEqual([])
 })

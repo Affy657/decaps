@@ -1,0 +1,42 @@
+import { clsx } from 'clsx'
+import styles from './Rays.module.css'
+
+const BUBBLES = [
+  { left: 4, bottom: 65, size: 12, duration: 4.4, delay: -2.8 },
+  { left: 9, bottom: 75, size: 8, duration: 5.2, delay: -1.2 },
+  { left: 15, bottom: 58, size: 8, duration: 4.8, delay: -3.8 },
+  { left: 88, bottom: 60, size: 10, duration: 6.9, delay: -1.8 },
+  { left: 92, bottom: 90, size: 12, duration: 6.8, delay: -1.4 },
+  { left: 96, bottom: 56, size: 12, duration: 6.2, delay: -5.1 },
+  { left: 6, bottom: 48, size: 8, duration: 7, delay: -2.4 },
+  { left: 94, bottom: 46, size: 20, duration: 4.9, delay: -1.7 },
+  { left: 12, bottom: 44, size: 16, duration: 6.1, delay: -3 },
+  { left: 86, bottom: 74, size: 10, duration: 5.1, delay: -5.7 },
+  { left: 23, bottom: 88, size: 8, duration: 4.2, delay: -4.4 },
+  { left: 77, bottom: 60, size: 20, duration: 5.9, delay: -3.3 },
+]
+
+type RaysProps = {
+  readonly moving?: boolean
+}
+
+export function Rays({ moving = false }: RaysProps) {
+  return (
+    <div className={clsx(styles.rays, moving && styles.moving)} aria-hidden="true">
+      <div className={styles.burst} />
+      {BUBBLES.map(({ left, bottom, size, duration, delay }) => (
+        <span
+          key={`${left}-${bottom}`}
+          className={styles.bubble}
+          style={{
+            '--left': `${left}%`,
+            '--bottom': `${bottom}%`,
+            '--size': `${size / 16}rem`,
+            '--duration': `${duration}s`,
+            '--delay': `${delay}s`,
+          }}
+        />
+      ))}
+    </div>
+  )
+}

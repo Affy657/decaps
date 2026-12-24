@@ -270,7 +270,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 **Rules**
 
 - **Dark mode is planned from the very first tokens.** Adding it afterwards would cost much more.
-- **The foam and the crimped edges are images exported once**, not hundreds of shapes drawn by the browser.
+- **The foam and the crimped edges are single SVG outlines written in the page**, not hundreds of shapes. They take the colors of the theme, which an exported image cannot do.
 - **A smoothness check**: 200 beers on screen on the OnePlus, without stutter.
 
 **The limits to hold**

@@ -13,8 +13,8 @@ html {
 
 body {
   min-height: 100dvh;
-  background: var(--color-surface);
-  color: var(--color-text);
+  background: var(--gradient-beer) fixed;
+  color: var(--color-on-beer);
   font-family: var(--font-family);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
@@ -46,10 +46,15 @@ a {
   box-shadow: var(--shadow-focus);
 }
 
+[tabindex='-1']:focus-visible {
+  box-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;

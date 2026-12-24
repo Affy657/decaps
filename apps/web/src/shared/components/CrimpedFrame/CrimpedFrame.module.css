@@ -1,0 +1,32 @@
+.frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--frame-width, var(--frame-size));
+  aspect-ratio: 244 / 240;
+}
+
+.shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(var(--shadow-hard-lg));
+}
+
+.edge {
+  fill: var(--color-outline);
+}
+
+.window {
+  fill: var(--color-foam);
+}
+
+.filled {
+  fill: var(--beer-blonde);
+}
+
+.muted {
+  filter: grayscale(1) drop-shadow(var(--shadow-hard-lg));
+}

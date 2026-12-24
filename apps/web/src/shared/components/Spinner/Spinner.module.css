@@ -1,11 +1,19 @@
 .spinner {
   display: inline-block;
-  width: var(--spinner-size);
-  height: var(--spinner-size);
-  border: var(--spinner-stroke) solid var(--color-line);
-  border-top-color: var(--color-accent);
+  border: var(--spinner-stroke) solid var(--color-outline);
+  border-top-color: var(--color-highlight);
   border-radius: var(--radius-full);
   animation: spin var(--duration-spin) linear infinite;
+}
+
+.md {
+  width: var(--spinner-size);
+  height: var(--spinner-size);
+}
+
+.lg {
+  width: var(--spinner-size-lg);
+  height: var(--spinner-size-lg);
 }
 
 @keyframes spin {

@@ -9,5 +9,9 @@ type CardProps = {
 }
 
 export function Card({ as: Element = 'div', className, children }: CardProps) {
-  return <Element className={clsx(styles.card, className)}>{children}</Element>
+  return (
+    <Element className={clsx(styles.card, className)} data-surface="light">
+      {children}
+    </Element>
+  )
 }
