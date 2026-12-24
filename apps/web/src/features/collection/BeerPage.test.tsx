@@ -183,10 +183,14 @@ describe('BeerPage', () => {
     expect(screen.queryByText('Chez tes amis')).not.toBeInTheDocument()
   })
 
-  it('offers to try again when a beer of the friends cannot be read', async () => {
-    stubApi({ ...ANSWERS, 'GET /beers/sornette': refusal(500, 'unexpected') })
+  it('shows a beer of the friends after a second try', async () => {
+    let answer = refusal(500, 'unexpected')
+    stubApi({ ...ANSWERS, 'GET /beers/sornette': () => answer() })
     open('/app/collection/sornette')
-    expect(await screen.findByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
+    const retry = await screen.findByRole('button', { name: 'Réessayer' })
+    answer = () => Response.json(catalogBeerWith({ name: 'Sornette' }))
+    await userEvent.click(retry)
+    expect(await screen.findByRole('heading', { name: 'Sornette' })).toBeInTheDocument()
   })
 
   it('offers the collection when the beer left the catalog', async () => {
