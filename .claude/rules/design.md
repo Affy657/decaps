@@ -31,6 +31,6 @@ The intent is in `docs/ART-DIRECTION.md`. The mockup is the reference for a scre
 
 ## Never
 
-- Lists are straight. One element per screen may tilt, by 8 degrees at most.
+- Lists are straight. One element per screen may tilt, by 8 degrees at most. The scan and "New beer" follow the tilted stickers of the mockup.
 - No pink or blue background, no drawn beers in place of photos, no text drawn inside an image.
 - Nothing encourages drinking. After a scan, the main action is seeing the collection, not scanning again.

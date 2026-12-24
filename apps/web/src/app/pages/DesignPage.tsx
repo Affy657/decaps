@@ -1,23 +1,30 @@
 import { Heart } from 'lucide-react'
 import { useState } from 'react'
-import { BEER_COLORS, CONTAINERS, type BeerColor } from '@/shared/domain/beer'
+import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
 import { toRating, type Rating } from '@/shared/domain/rating'
 import { Avatar } from '@/shared/components/Avatar/Avatar'
 import { Button } from '@/shared/components/Button/Button'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
+import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
 import { Chip } from '@/shared/components/Chip/Chip'
+import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { Field } from '@/shared/components/Field/Field'
+import { FoamCollar } from '@/shared/components/Foam/FoamCollar'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
+import { Rays } from '@/shared/components/Rays/Rays'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
-import { Silhouette } from '@/shared/components/Silhouette/Silhouette'
+import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
-import { StateMessage } from '@/shared/components/StateMessage/StateMessage'
+import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
+import { photoOf } from '@/features/beers/beerPhotos'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './DesignPage.module.css'
 
-const SAMPLE_LABEL_COLOR = '#f4e7c8'
-const SAMPLE_CAP_COLOR = '#5a1520'
+const SAMPLE_PHOTO = photoOf({ name: 'La Factice Blonde', container: 'can50' })
+const SAMPLE_PROGRESS = 0.55
 const SAMPLE_AVATAR_COLOR = '#de8a2e'
 const INITIAL_RATING = toRating(3.5)
 
@@ -30,18 +37,26 @@ function ComponentGallery() {
 
   return (
     <div className={styles.gallery}>
-      <div className={styles.row}>
-        {CONTAINERS.map((container) => (
-          <Silhouette
-            key={container}
-            container={container}
-            color={color}
-            labelColor={SAMPLE_LABEL_COLOR}
-            capColor={SAMPLE_CAP_COLOR}
-            ariaLabel={texts.beer.containers[container]}
-          />
-        ))}
+      <StickerTitle size="lg">{texts.newBeer.title}</StickerTitle>
+      <StickerTitle>{texts.scan.aim}</StickerTitle>
+      <div className={styles.stage}>
+        <Rays moving />
+        <FoamCollar />
       </div>
+      <div className={styles.row}>
+        <Cap>{texts.common.appName}</Cap>
+        <Cap tone="red">
+          <Heart aria-hidden="true" />
+        </Cap>
+      </div>
+      <div className={styles.row}>
+        <CrimpedFrame {...(SAMPLE_PHOTO !== undefined && { photo: SAMPLE_PHOTO })} />
+        <CrimpedFrame muted {...(SAMPLE_PHOTO !== undefined && { photo: SAMPLE_PHOTO })} />
+        <CrimpedFrame>
+          <Cap>{texts.common.appName}</Cap>
+        </CrimpedFrame>
+      </div>
+      <ProgressBar ratio={SAMPLE_PROGRESS} ariaLabel={texts.newBeer.level(1)} />
       <div className={styles.row}>
         {BEER_COLORS.map((beerColor) => (
           <Chip
@@ -58,7 +73,7 @@ function ComponentGallery() {
         <p className={styles.cardTitle}>{texts.design.sampleBeer}</p>
         <p className={styles.cardText}>{texts.design.sampleStyle}</p>
       </Card>
-      <div className={styles.row}>
+      <Card className={styles.row}>
         <StarRating
           value={rating}
           ariaLabel={texts.beer.ratingLabel}
@@ -71,17 +86,19 @@ function ComponentGallery() {
           pressed={liked}
           onClick={() => setLiked(!liked)}
         />
-      </div>
+      </Card>
       <div className={styles.row}>
         <Avatar name={texts.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} size="sm" />
         <Avatar name={texts.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} />
         <Avatar name={texts.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} size="lg" />
         <Spinner ariaLabel={texts.common.loading} />
+        <Spinner size="lg" ariaLabel={texts.common.loading} />
       </div>
       <Button fullWidth>{texts.design.primary}</Button>
       <Button fullWidth variant="secondary" onClick={() => setSheetOpen(true)}>
         {texts.design.sheetOpen}
       </Button>
+      <ButtonLink to="/">{texts.notFound.action}</ButtonLink>
       <Button fullWidth variant="ghost">
         {texts.design.ghost}
       </Button>
@@ -91,7 +108,16 @@ function ComponentGallery() {
       <Field label={texts.design.fieldLabel} error={texts.design.fieldError}>
         {(control) => <input {...control} />}
       </Field>
-      <StateMessage title={texts.design.emptyTitle} description={texts.design.emptyText} />
+      <MessageScreen
+        title={texts.design.emptyTitle}
+        description={texts.design.emptyText}
+        picture={<Cap>{texts.common.appName}</Cap>}
+      >
+        <Button fullWidth>{texts.design.primary}</Button>
+        <Button fullWidth variant="secondary">
+          {texts.design.secondary}
+        </Button>
+      </MessageScreen>
       <Sheet
         open={sheetOpen}
         title={texts.design.sheetTitle}

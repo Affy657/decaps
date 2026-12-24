@@ -26,12 +26,12 @@ const beerStyles: Record<BeerStyle, string> = {
   radler: 'panaché',
 }
 
-const containers: Record<Container, string> = {
-  can33: 'Canette 33 cl',
-  can50: 'Canette 50 cl',
-  bottle25: 'Bouteille 25 cl',
-  bottle33: 'Bouteille 33 cl',
-  bottle75: 'Bouteille 75 cl',
+const containerKinds: Record<Container, string> = {
+  can33: 'Canette',
+  can50: 'Canette',
+  bottle25: 'Bouteille',
+  bottle33: 'Bouteille',
+  bottle75: 'Bouteille',
 }
 
 const errors: Record<ApiErrorCode, string> = {
@@ -50,30 +50,61 @@ export const fr = {
   beer: {
     colors: beerColors,
     styles: beerStyles,
-    containers,
+    containerKinds,
     alcohol: (percent: number) => `${decimalFormat.format(percent)} %`,
     volume: (centiliters: number) => `${decimalFormat.format(centiliters)} cl`,
+    photo: (kind: string, name: string) => `${kind} de ${name}`,
+    rank: (position: number) => (position === 1 ? '1re' : `${position}e`),
+    noun: 'bière',
     ratingLabel: 'Ta note',
     ratingValue: (stars: number) => `${decimalFormat.format(stars)} sur 5`,
     like: 'Aimer cette bière',
   },
   errors,
   scan: {
-    title: 'Scanner une bière',
-    intro: 'Lance la caméra et vise le code-barres.',
+    title: 'Autorise la caméra',
+    intro: 'Elle sert à lire le code-barres de tes bières.',
     start: 'Lancer la caméra',
     aim: 'Vise le code-barres',
+    aimHint: 'Il se lit tout seul',
     again: 'Scanner une autre bière',
     serverDown: 'Le serveur ne répond pas',
     offline: 'Pas de réseau',
     offlineHint: 'La fiche s’affichera dès que la connexion reviendra.',
     errors: {
-      'camera-denied': 'Autorise la caméra pour scanner.',
-      'camera-missing': 'Aucune caméra trouvée.',
-      'insecure-context': 'La caméra demande une adresse en https.',
-      'camera-failed': 'La caméra ne démarre pas.',
-      'reader-failed': 'Ce téléphone n’arrive pas à lire les codes-barres.',
+      'camera-denied': {
+        title: 'La caméra est bloquée',
+        description: 'Ouvre les réglages de ton téléphone, puis autorise la caméra pour Décaps’.',
+      },
+      'camera-missing': {
+        title: 'Aucune caméra trouvée',
+        description: 'Ouvre Décaps’ sur ton téléphone pour scanner.',
+      },
+      'insecure-context': {
+        title: 'Adresse non sécurisée',
+        description: 'Ouvre Décaps’ depuis son lien habituel.',
+      },
+      'camera-failed': {
+        title: 'La caméra ne démarre pas',
+        description: 'Ferme les autres applis qui s’en servent, puis réessaie.',
+      },
+      'reader-failed': {
+        title: 'Lecture impossible',
+        description: 'Mets ton téléphone à jour, puis réessaie.',
+      },
     },
+  },
+  newBeer: {
+    title: 'Nouvelle bière',
+    level: (level: number) => `Niveau ${level}`,
+    remaining: (experience: number) => `encore ${experience} XP`,
+    friendHasIt: (friend: string) => `${friend} l’a aussi`,
+    seeCollection: 'Voir ma collection',
+    scanAnother: 'Scanner une autre',
+  },
+  collection: {
+    title: 'Ta collection arrive',
+    description: 'Tes bières scannées s’afficheront ici.',
   },
   errorPage: {
     title: 'Un problème est survenu',
@@ -89,7 +120,7 @@ export const fr = {
     light: 'Clair',
     dark: 'Sombre',
     sampleBeer: 'La Factice Blonde',
-    sampleStyle: 'Blonde, bière d’abbaye',
+    sampleStyle: 'Blonde, lager',
     samplePlayer: 'Lucas',
     primary: 'Bouton principal',
     secondary: 'Bouton secondaire',

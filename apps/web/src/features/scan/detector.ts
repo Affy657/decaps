@@ -26,9 +26,10 @@ type ZxingPass = {
 
 const NATIVE_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code']
 
+const AIMING_AREA = { top: 0.3, height: 0.4 }
+
 const ZXING_FIRST_PASS: ZxingPass = {
-  top: 0.08,
-  height: 0.44,
+  ...AIMING_AREA,
   scale: 2,
   binarizer: 'LocalAverage',
 }
@@ -43,7 +44,7 @@ const ZXING_FORMAT_NAMES: Record<string, string> = {
 
 const ZXING_PASSES = [
   ZXING_FIRST_PASS,
-  { top: 0.08, height: 0.44, scale: 3, binarizer: 'FixedThreshold' },
+  { ...AIMING_AREA, scale: 3, binarizer: 'FixedThreshold' },
   { top: 0, height: 1, scale: 1, binarizer: 'LocalAverage' },
 ] satisfies ZxingPass[]
 

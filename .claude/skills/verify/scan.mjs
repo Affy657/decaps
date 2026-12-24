@@ -44,10 +44,20 @@ async function drawBarcode(code) {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
+async function waitForStillScreen() {
+  await document.fonts.ready
+  await Promise.all([...document.images].map((image) => image.decode()))
+  await Promise.all(document.getAnimations().map((animation) => animation.finished))
+}
+
 async function scan({ name, browserType, device }, { code, barcodeUrl, folder }) {
   const browser = await browserType.launch()
   try {
-    const context = await browser.newContext({ ...devices[device], serviceWorkers: 'block' })
+    const context = await browser.newContext({
+      ...devices[device],
+      reducedMotion: 'reduce',
+      serviceWorkers: 'block',
+    })
     const page = await context.newPage()
     const problems = []
     page.on('console', (message) => {
@@ -62,6 +72,7 @@ async function scan({ name, browserType, device }, { code, barcodeUrl, folder })
     await page.getByRole('button').first().click()
     const response = await answer
     await page.getByRole('heading').first().waitFor()
+    await page.evaluate(waitForStillScreen)
     const screenshot = join(folder, `scan-${code}-${name}.png`)
     await page.screenshot({ path: screenshot })
     const heading = await page.getByRole('heading').first().textContent()

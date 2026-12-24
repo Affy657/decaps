@@ -21,9 +21,9 @@ export function toRating(value: number): Rating | null {
   return isRating(value) ? value : null
 }
 
-export function ratingAt(ratio: number): Rating {
-  const touched = ratio * MAX_RATING
-  return RATING_VALUES.reduce((reached, rating) => (reached >= touched ? reached : rating))
+export function ratingAfterTap(current: Rating | null, position: number): Rating | null {
+  const wholeStar = toRating(position)
+  return current === wholeStar ? toRating(position - RATING_STEP) : wholeStar
 }
 
 export function starFill(rating: Rating | null, position: number): StarFill {

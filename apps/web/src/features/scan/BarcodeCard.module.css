@@ -1,0 +1,16 @@
+.card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard-lg);
+  color: var(--color-text);
+  letter-spacing: var(--tracking-wide);
+}
+
+.bars {
+  width: var(--barcode-width);
+  height: var(--barcode-height);
+}

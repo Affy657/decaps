@@ -35,7 +35,7 @@ internal static class CatalogMapper
 
     public static Beer ToBeer(CatalogBeer beer) => new()
     {
-        Id = beer.Id,
+        Id = CatalogIdentifier.Of(beer.Id),
         Name = beer.Name,
         Brand = beer.Brand,
         Variant = beer.Variant,
@@ -50,7 +50,7 @@ internal static class CatalogMapper
     public static BeerCode ToBeerCode(CatalogCode code) => new()
     {
         Gtin = Gtin.TryCreate(code.Gtin, out var gtin) ? gtin : throw new InvalidDataException($"Invalid GTIN: {code.Gtin}"),
-        BeerId = code.BeerId,
+        BeerId = CatalogIdentifier.Of(code.BeerId),
         VolumeCentiliters = code.VolumeCentiliters,
         Container = code.Container is null ? null : ToContainer(code.Container),
     };

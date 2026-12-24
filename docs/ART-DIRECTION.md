@@ -78,7 +78,7 @@ The camera picture itself is never tinted.
 
 ## Straight or tilted
 
-Lists are always straight. Only one thing tilts per screen, by 8 degrees at most.
+Lists are always straight. Only one thing tilts per screen, by 8 degrees at most. The scan and "New beer" are the exception: their stickers tilt as in the mockup.
 
 ## To avoid
 
@@ -103,12 +103,12 @@ The outlines of the mockup are Python functions, in `mockups/foam-and-caps/sourc
 | Building block | Where its outline is | In the code |
 |---|---|---|
 | Colors, shadows, outlines | `lib4.py` | `tokens.css`, a single `light-dark()` per role |
-| Titan One and Rubik | header of `lib4.py` | to be hosted with the app |
-| Crimped frame | `crownrect` and `frame` in `lib4.py` | new, one mask reused everywhere |
-| Cap | `crown` and `cap` in `lib4.py` | new, base of the badges and counters |
-| Foam band | `foam` and `foamup` in `lib4.py` | new, one stretched drawing |
-| Foam in bubbles | `foam.py` | new, a single exported drawing |
-| Buttons, fields, sheet, stars | `cta`, `field`, `sheet` | evolve `Button`, `Field`, `Sheet`, `StarRating` |
+| Titan One and Rubik | header of `lib4.py` | `@fontsource`, hosted with the app |
+| Crimped frame | `crownrect` and `frame` in `lib4.py` | `CrimpedFrame` |
+| Cap | `crown` and `cap` in `lib4.py` | `Cap`, base of the badges and counters |
+| Foam band | `foam` and `foamup` in `lib4.py` | `FoamEdge` |
+| Foam in bubbles | `foam.py` | `FoamCollar`, behind a beer just scanned |
+| Buttons, fields, sheet, stars | `cta`, `field`, `sheet` | `Button`, `Field`, `Sheet`, `StarRating` |
 
 ## What was rejected along the way
 

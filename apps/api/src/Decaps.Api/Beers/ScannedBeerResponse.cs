@@ -3,7 +3,7 @@ using Decaps.Domain.Beers;
 namespace Decaps.Api.Beers;
 
 public sealed record ScannedBeerResponse(
-    string Id,
+    Guid Id,
     string Name,
     string Brand,
     string Variant,
@@ -16,7 +16,7 @@ public sealed record ScannedBeerResponse(
     string CapColor)
 {
     public static ScannedBeerResponse From(ScannedBeer scanned) => new(
-        scanned.Beer.Id,
+        scanned.Beer.Id.Value,
         scanned.Beer.Name,
         scanned.Beer.Brand,
         scanned.Beer.Variant,

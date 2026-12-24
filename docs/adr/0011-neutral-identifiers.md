@@ -19,4 +19,4 @@ Every beer receives a meaningless identifier (UUID version 7), which never chang
 ## Consequences
 
 - To be done now: the production catalog does not exist yet, so the change is free.
-- The test files keep their readable name, converted on loading.
+- The test files keep their readable name. The loader computes the identifier from it (UUID version 8), so that loading them again finds the same beer.

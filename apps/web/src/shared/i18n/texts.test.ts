@@ -40,3 +40,13 @@ describe('numbers', () => {
     expect(en.beer.ratingValue(3.5)).toBe('3.5 out of 5')
   })
 })
+
+describe('the rank of a beer', () => {
+  it('is an ordinal in French', () => {
+    expect([1, 2, 47].map(fr.beer.rank)).toEqual(['1re', '2e', '47e'])
+  })
+
+  it('is an ordinal in English', () => {
+    expect([1, 2, 3, 11, 47].map(en.beer.rank)).toEqual(['1st', '2nd', '3rd', '11th', '47th'])
+  })
+})
