@@ -36,6 +36,6 @@ public sealed class BeerFormatMigrationTests(PostgresApiFixture database) : ICla
         Gtin.TryCreate(storedCode, out var gtin);
         var catalog = scope.ServiceProvider.GetRequiredService<IBeerCatalog>();
         var scanned = await catalog.FindByCodeAsync(gtin, TestContext.Current.CancellationToken);
-        scanned!.Format.Should().Be(expected);
+        scanned!.Code.Format.Should().Be(expected);
     }
 }

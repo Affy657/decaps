@@ -1,9 +1,13 @@
 using System.Reflection;
 using Decaps.Api;
 using Decaps.Api.Beers;
+using Decaps.Api.Collections;
 using Decaps.Api.Errors;
 using Decaps.Api.Health;
+using Decaps.Api.Members;
 using Decaps.Application.Beers;
+using Decaps.Application.Collections;
+using Decaps.Application.Members;
 using Decaps.Infrastructure;
 
 const string ContractGenerator = "GetDocument.Insider";
@@ -12,11 +16,18 @@ const string MigrateCommand = "migrate";
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApiProblems();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options
+    .AddSchemaTransformer<EnumSchemas>()
+    .AddDocumentTransformer<RequiredDiscriminators>());
 builder.Services.ConfigureHttpJsonOptions(json => ApiJson.Configure(json.SerializerOptions));
 builder.Services.AddTelemetry(builder.Configuration);
 builder.Services.AddInfrastructure();
+builder.Services.RequireSessionByDefault();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<FindBeerByCode>();
+builder.Services.AddScoped<FindSignedInMember>();
+builder.Services.AddScoped<ReadOwnedBeers>();
+builder.Services.AddScoped<RecordScan>();
 
 if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
 {
@@ -34,8 +45,11 @@ if (args is [MigrateCommand])
 app.UsePathBase("/api");
 app.UseExceptionHandler();
 app.UseStatusCodePages();
-app.MapOpenApi();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapOpenApi().AllowAnonymous();
 app.MapHealthEndpoints();
 app.MapBeerEndpoints();
+app.MapCollectionEndpoints();
 
 await app.RunAsync();

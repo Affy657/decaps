@@ -1,0 +1,195 @@
+using AwesomeAssertions;
+using Decaps.Application.Beers;
+using Decaps.Application.Collections;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
+using Decaps.Domain.Members;
+
+namespace Decaps.UnitTests;
+
+public sealed class RecordScanTests
+{
+    private static readonly MemberId Adrien = new(Guid.CreateVersion7());
+    private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
+    private static readonly Gtin CanCode = CodeOf("02000000000015");
+    private static readonly Gtin BottleCode = CodeOf("02000000000022");
+    private static readonly Gtin UnsortedCode = CodeOf("02000000000039");
+    private static readonly Gtin PackCode = CodeOf("02000000000046");
+    private static readonly Gtin LonePackCode = CodeOf("02000000000053");
+
+    private static readonly Beer Blonde = new()
+    {
+        Id = new BeerId(Guid.CreateVersion7()),
+        Name = "La Factice Blonde",
+        Brand = "La Factice",
+        Variant = "Blonde",
+        Color = BeerColor.Blonde,
+    };
+
+    private readonly InMemoryCollectionStore _collections = new();
+
+    [Fact]
+    public async Task Adds_a_beer_never_scanned()
+    {
+        var collected = await CollectAsync(CanCode);
+
+        collected.Outcome.Should().Be(ScanOutcome.NewBeer);
+        collected.Format.Should().Be(BeerFormat.Can33);
+        collected.Beer.AddedAt.Should().Be(Now);
+        collected.Collection.Progress.Experience.Should().Be(10);
+    }
+
+    [Fact]
+    public async Task Adds_a_new_format_to_the_same_beer()
+    {
+        await CollectAsync(CanCode);
+
+        var collected = await CollectAsync(BottleCode);
+
+        collected.Outcome.Should().Be(ScanOutcome.NewFormat);
+        collected.Beer.Formats.Select(format => format.Format).Should().Equal(BeerFormat.Can33, BeerFormat.Bottle33);
+        collected.Collection.Beers.Should().ContainSingle();
+        collected.Collection.Progress.Experience.Should().Be(15);
+    }
+
+    [Fact]
+    public async Task Earns_nothing_for_a_format_already_there()
+    {
+        await CollectAsync(CanCode);
+
+        var collected = await CollectAsync(CanCode);
+
+        collected.Outcome.Should().Be(ScanOutcome.AlreadyOwned);
+        collected.Collection.Progress.Experience.Should().Be(10);
+    }
+
+    [Fact]
+    public async Task Gives_the_same_answer_when_a_scan_is_sent_again()
+    {
+        var scan = new ScanId(Guid.CreateVersion7());
+        var first = await ScanAsync(CanCode, scan: scan);
+
+        var second = await ScanAsync(CanCode, scan: scan);
+
+        second.Should().BeEquivalentTo(first, options => options.PreferringRuntimeMemberTypes());
+    }
+
+    [Fact]
+    public async Task Keeps_the_first_format_when_the_same_scan_comes_back_with_another()
+    {
+        var scan = new ScanId(Guid.CreateVersion7());
+        await ScanAsync(UnsortedCode, BeerFormat.Can33, scan);
+
+        var again = await ScanAsync(UnsortedCode, BeerFormat.Can50, scan);
+
+        again.Should().BeOfType<ScanResult.Collected>().Which.Format.Should().Be(BeerFormat.Can33);
+    }
+
+    [Fact]
+    public async Task Asks_for_the_format_that_the_code_does_not_tell()
+    {
+        (await ScanAsync(UnsortedCode)).Should().Be(new ScanResult.FormatNeeded(Blonde));
+
+        _collections.IsEmpty.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Takes_the_format_that_the_member_chose()
+    {
+        (await CollectAsync(UnsortedCode, BeerFormat.Magnum150)).Format.Should().Be(BeerFormat.Magnum150);
+    }
+
+    [Fact]
+    public async Task Believes_the_catalog_rather_than_the_member()
+    {
+        (await CollectAsync(CanCode, BeerFormat.Magnum150)).Format.Should().Be(BeerFormat.Can33);
+    }
+
+    [Fact]
+    public async Task Does_not_count_a_pack()
+    {
+        (await ScanAsync(PackCode)).Should().Be(new ScanResult.Pack());
+        (await ScanAsync(LonePackCode)).Should().Be(new ScanResult.Pack());
+
+        _collections.IsEmpty.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Says_when_the_code_is_unknown()
+    {
+        (await ScanAsync(CodeOf("02000000009902"))).Should().Be(new ScanResult.UnknownCode());
+    }
+
+    [Fact]
+    public async Task Adds_a_beer_once_when_two_scans_cross()
+    {
+        var other = new BeerScan(new ScanId(Guid.CreateVersion7()), BottleCode, BeerFormat.Bottle33, Now);
+        _collections.SavedMeanwhile = CollectedBeer.Uncap(Adrien, Blonde.Id, other);
+
+        var collected = await CollectAsync(CanCode);
+
+        collected.Outcome.Should().Be(ScanOutcome.NewFormat);
+        collected.Beer.Formats.Select(format => format.Format).Should().Equal(BeerFormat.Bottle33, BeerFormat.Can33);
+    }
+
+    private static Gtin CodeOf(string digits)
+    {
+        Gtin.TryCreate(digits, out var code);
+        return code;
+    }
+
+    private async Task<ScanResult.Collected> CollectAsync(Gtin code, BeerFormat? chosen = null) =>
+        (await ScanAsync(code, chosen)).Should().BeOfType<ScanResult.Collected>().Subject;
+
+    private Task<ScanResult> ScanAsync(Gtin code, BeerFormat? chosen = null, ScanId? scan = null) =>
+        new RecordScan(new InMemoryBeerCatalog(), _collections, new FixedTime(Now)).ExecuteAsync(
+            new ScanRequest(Adrien, scan ?? new ScanId(Guid.CreateVersion7()), code, chosen),
+            TestContext.Current.CancellationToken);
+
+    private sealed class InMemoryBeerCatalog : IBeerCatalog
+    {
+        private static readonly CatalogMatch[] Matches =
+        [
+            new(BeerCode.Of(CanCode, Blonde.Id, BeerFormat.Can33, 33), Blonde),
+            new(BeerCode.Of(BottleCode, Blonde.Id, BeerFormat.Bottle33, 33), Blonde),
+            new(BeerCode.Of(UnsortedCode, Blonde.Id, format: null, volumeCentiliters: null), Blonde),
+            new(BeerCode.OfPack(PackCode, Blonde.Id), Blonde),
+            new(BeerCode.OfPack(LonePackCode, beer: null), Beer: null),
+        ];
+
+        public Task<CatalogMatch?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
+            Task.FromResult(Array.Find(Matches, match => match.Code.Gtin == gtin));
+    }
+
+    private sealed class InMemoryCollectionStore : ICollectionStore
+    {
+        private CollectedBeer? _stored;
+
+        public CollectedBeer? SavedMeanwhile { get; set; }
+
+        public bool IsEmpty => _stored is null;
+
+        public Task<CollectedBeer?> FindAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
+            Task.FromResult(_stored);
+
+        public Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
+        {
+            var isFree = SavedMeanwhile is null;
+            _stored = SavedMeanwhile ?? collected;
+            SavedMeanwhile = null;
+            return Task.FromResult(isFree);
+        }
+
+        public Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken)
+        {
+            var owned = _stored is null ? [] : new[] { View(_stored) };
+            return Task.FromResult(new OwnedBeers(owned));
+        }
+
+        private static OwnedBeer View(CollectedBeer collected) => new(
+            Blonde,
+            collected.AddedAt,
+            [.. collected.Formats.Select(format =>
+                new OwnedFormat(format.Format, VolumeCentiliters: null, format.AddedAt))]);
+    }
+}

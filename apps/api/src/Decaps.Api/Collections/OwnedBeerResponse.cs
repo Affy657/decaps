@@ -1,0 +1,30 @@
+using Decaps.Application.Collections;
+using Decaps.Domain.Beers;
+
+namespace Decaps.Api.Collections;
+
+public sealed record OwnedFormatResponse(BeerFormat Format, decimal? VolumeCentiliters, DateTimeOffset AddedAt);
+
+public sealed record OwnedBeerResponse(
+    Guid Id,
+    string Name,
+    string Brand,
+    string Variant,
+    BeerStyle? Style,
+    BeerColor Color,
+    decimal? AlcoholByVolume,
+    DateTimeOffset AddedAt,
+    IReadOnlyList<OwnedFormatResponse> Formats)
+{
+    public static OwnedBeerResponse From(OwnedBeer owned) => new(
+        owned.Beer.Id.Value,
+        owned.Beer.Name,
+        owned.Beer.Brand,
+        owned.Beer.Variant,
+        owned.Beer.Style,
+        owned.Beer.Color,
+        owned.Beer.AlcoholByVolume,
+        owned.AddedAt,
+        [.. owned.Formats.Select(format =>
+            new OwnedFormatResponse(format.Format, format.VolumeCentiliters, format.AddedAt))]);
+}

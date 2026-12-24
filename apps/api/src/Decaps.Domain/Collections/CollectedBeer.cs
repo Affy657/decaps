@@ -39,6 +39,8 @@ public sealed class CollectedBeer
         return true;
     }
 
+    public BeerFormat? FormatOf(ScanId scan) => _formats.Find(owned => owned.ScanId == scan)?.Format;
+
     public ScanOutcome OutcomeOf(ScanId scan)
     {
         if (scan == ScanId)
@@ -46,6 +48,6 @@ public sealed class CollectedBeer
             return ScanOutcome.NewBeer;
         }
 
-        return _formats.Exists(owned => owned.ScanId == scan) ? ScanOutcome.NewFormat : ScanOutcome.AlreadyOwned;
+        return FormatOf(scan) is null ? ScanOutcome.AlreadyOwned : ScanOutcome.NewFormat;
     }
 }

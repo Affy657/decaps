@@ -79,7 +79,10 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
     [Fact]
     public async Task Gives_a_code_to_an_error_without_its_own()
     {
-        var response = await GetAsync("/nowhere");
+        using var member = await api.CreateMemberClientAsync();
+        var response = await member.GetAsync(
+            new Uri("/nowhere", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await ReadErrorCodeAsync(response)).Should().Be("unexpected");

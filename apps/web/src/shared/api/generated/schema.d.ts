@@ -20,6 +20,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/scans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RecordScan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/collection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadCollection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -36,11 +68,94 @@ export interface components {
         /** @enum {unknown} */
         BeerColor: "blonde" | "white" | "amber" | "red" | "brown" | "black";
         /** @enum {unknown} */
-        BeerFormat: "slimCan25" | "slimCan33" | "can33" | "can44" | "can50" | "can56" | "can100" | "bottle25" | "bottle33" | "stubbyBottle33" | "bottle37" | "bottle50" | "bottle65" | "bottle75" | "bottle100" | "magnum150" | "jeroboam300" | "keg500" | "keg600" | null;
+        BeerFormat: "slimCan25" | "slimCan33" | "can33" | "can44" | "can50" | "can56" | "can100" | "bottle25" | "bottle33" | "stubbyBottle33" | "bottle37" | "bottle50" | "bottle65" | "bottle75" | "bottle100" | "magnum150" | "jeroboam300" | "keg500" | "keg600";
         /** @enum {unknown} */
-        BeerStyle: "lager" | "paleAle" | "ipa" | "abbey" | "trappist" | "tripel" | "farmhouse" | "stout" | "sour" | "fruit" | "radler" | null;
+        BeerStyle: "lager" | "paleAle" | "ipa" | "abbey" | "trappist" | "tripel" | "farmhouse" | "stout" | "sour" | "fruit" | "radler";
+        CollectionResponse: {
+            beers: components["schemas"]["OwnedBeerResponse"][];
+            progress: components["schemas"]["ProgressResponse"];
+        };
         /** @enum {unknown} */
         ErrorCode: "unexpected" | "invalidGtin" | "unknownGtin";
+        OwnedBeerResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            brand: string;
+            variant: string;
+            style: null | components["schemas"]["BeerStyle"];
+            color: components["schemas"]["BeerColor"];
+            /** Format: double */
+            alcoholByVolume: null | number;
+            /** Format: date-time */
+            addedAt: string;
+            formats: components["schemas"]["OwnedFormatResponse"][];
+        };
+        OwnedFormatResponse: {
+            format: components["schemas"]["BeerFormat"];
+            /** Format: double */
+            volumeCentiliters: null | number;
+            /** Format: date-time */
+            addedAt: string;
+        };
+        ProgressResponse: {
+            /** Format: int32 */
+            experience: number;
+            /** Format: int32 */
+            level: number;
+            /** Format: double */
+            levelProgress: number;
+            /** Format: int32 */
+            remainingExperience: number;
+        };
+        ScanBody: {
+            /** Format: uuid */
+            scanId: string;
+            gtin: string;
+            format: null | components["schemas"]["BeerFormat"];
+        };
+        ScanResponse: components["schemas"]["ScanResponseNewBeer"] | components["schemas"]["ScanResponseNewFormat"] | components["schemas"]["ScanResponseAlreadyOwned"] | components["schemas"]["ScanResponseFormatNeeded"] | components["schemas"]["ScanResponsePack"] | components["schemas"]["ScanResponseUnknownCode"];
+        ScanResponseAlreadyOwned: {
+            /** @enum {string} */
+            outcome: "alreadyOwned";
+            beer: components["schemas"]["OwnedBeerResponse"];
+            format: components["schemas"]["BeerFormat"];
+        };
+        ScanResponseFormatNeeded: {
+            /** @enum {string} */
+            outcome: "formatNeeded";
+            /** Format: uuid */
+            beerId: string;
+            beerName: string;
+        };
+        ScanResponseNewBeer: {
+            /** @enum {string} */
+            outcome: "newBeer";
+            beer: components["schemas"]["OwnedBeerResponse"];
+            format: components["schemas"]["BeerFormat"];
+            /** Format: int32 */
+            beerCount: number;
+            /** Format: int32 */
+            earnedExperience: number;
+            progress: components["schemas"]["ProgressResponse"];
+        };
+        ScanResponseNewFormat: {
+            /** @enum {string} */
+            outcome: "newFormat";
+            beer: components["schemas"]["OwnedBeerResponse"];
+            format: components["schemas"]["BeerFormat"];
+            /** Format: int32 */
+            earnedExperience: number;
+            progress: components["schemas"]["ProgressResponse"];
+        };
+        ScanResponsePack: {
+            /** @enum {string} */
+            outcome: "pack";
+        };
+        ScanResponseUnknownCode: {
+            /** @enum {string} */
+            outcome: "unknownCode";
+        };
         ScannedBeerResponse: {
             /** Format: uuid */
             id: string;
@@ -95,6 +210,77 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    RecordScan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScanBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CollectionResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
