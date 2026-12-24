@@ -1,0 +1,10 @@
+.words {
+  font-size: var(--font-size-md);
+  transform: rotate(-10deg);
+}
+
+.count {
+  display: block;
+  font-size: var(--font-size-3xl);
+  line-height: 1;
+}

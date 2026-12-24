@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
+import styles from './Button.module.css'
 import { ButtonLink } from './ButtonLink'
 
 describe('ButtonLink', () => {
@@ -16,5 +17,18 @@ describe('ButtonLink', () => {
       '/collection',
     )
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('is a quiet exit next to a main button', () => {
+    render(
+      <MemoryRouter>
+        <ButtonLink to="/collection" variant="ghost">
+          Later
+        </ButtonLink>
+      </MemoryRouter>,
+    )
+    const link = screen.getByRole('link', { name: 'Later' })
+    expect(link).toHaveClass(styles.ghost ?? '')
+    expect(link).not.toHaveClass(styles.primary ?? '')
   })
 })

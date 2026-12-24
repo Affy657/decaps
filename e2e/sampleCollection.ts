@@ -1,13 +1,8 @@
-import type { BeerColor, BeerStyle } from '@/shared/domain/beer'
-import { volumeOf, type BeerFormat } from '@/shared/domain/format'
-import { toRating } from '@/shared/domain/rating'
-import type { CollectedBeer, CollectedFormat, Collection } from './collectedBeer'
-
-type Scan = readonly [BeerFormat, string]
+type Scan = readonly [string, string]
 type SampleBeer = readonly [
   string,
-  BeerColor,
-  BeerStyle | null,
+  string,
+  string | null,
   number | null,
   number | null,
   boolean,
@@ -96,26 +91,30 @@ const SAMPLES: readonly SampleBeer[] = [
 
 const COMBINING_MARKS = /\p{Mn}/gu
 
-function toFormat([format, day]: Scan): CollectedFormat {
-  return { format, volumeCentiliters: volumeOf(format), scannedAt: `${day}T12:00:00Z` }
-}
+const toFormat = ([format, day]: Scan) => ({
+  format,
+  volumeCentiliters: null,
+  addedAt: `${day}T12:00:00Z`,
+})
 
-function toBeer([name, color, style, strength, stars, liked, scans]: SampleBeer): CollectedBeer {
-  const [firstScan, ...otherScans] = scans
+function toBeer([name, color, style, alcoholByVolume, rating, liked, scans]: SampleBeer) {
+  const formats = scans.map(toFormat)
   return {
     id: name.normalize('NFD').replaceAll(COMBINING_MARKS, '').toLowerCase().replaceAll(' ', '-'),
     name,
+    brand: name,
+    variant: '',
     color,
     style,
-    alcoholByVolume: strength,
-    rating: stars === null ? null : toRating(stars),
+    alcoholByVolume,
+    addedAt: formats[0]?.addedAt,
+    rating,
     liked,
-    formats: [toFormat(firstScan), ...otherScans.map(toFormat)],
+    formats,
   }
 }
 
-export const SAMPLE_COLLECTION: Collection = {
-  level: 5,
-  remainingExperience: 20,
+export const SAMPLE_COLLECTION = {
   beers: SAMPLES.map(toBeer),
+  progress: { experience: 235, level: 5, levelProgress: 0.6, remainingExperience: 20 },
 }

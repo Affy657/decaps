@@ -56,6 +56,7 @@ const formatKinds: Record<FormatKind, string> = {
   keg: 'Keg',
 }
 
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
 const dayFormat = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long' })
 
 const colorGroups: Record<BeerColor, string> = {
@@ -227,9 +228,37 @@ export const en: Texts = {
     title: 'New beer',
     level: (level) => `Level ${level}`,
     remaining: (experience) => `${experience} XP to go`,
-    friendHasIt: (friend) => `${friend} has it too`,
+    earned: (experience) => `+${experience} XP`,
     seeCollection: 'See my collection',
     scanAnother: 'Scan another',
+    seeBeer: 'See the beer',
+    seeLevel: 'See my level',
+  },
+  newFormat: {
+    title: 'New format',
+    noun: 'formats',
+    text: 'It still counts as one beer.',
+  },
+  alreadyOwned: {
+    title: 'You have it',
+    text: (date) => `Scanned on ${dateFormat.format(date)}. Your collection stays the same.`,
+  },
+  levelUp: {
+    title: 'Level gained',
+    level: 'Level',
+    text: (level) => `You reached level ${level}`,
+    next: (experience, level) => `${experience} XP to go before level ${level}.`,
+  },
+  whichFormat: {
+    title: 'Which format?',
+    text: (beer) => `This code of ${beer} has no format yet. Choose what you have in your hand.`,
+    groups: { can: 'Cans', bottle: 'Bottles', large: 'Large formats' },
+    confirm: 'Confirm this format',
+  },
+  pack: {
+    title: 'Packs do not count',
+    text: 'This barcode belongs to the pack. Scan a can or a bottle instead.',
+    scanBeer: 'Scan a beer',
   },
   collection: {
     beers: beersCount,
@@ -278,6 +307,7 @@ export const en: Texts = {
     firstBeer: '1st beer',
     loadingTitle: 'Filling up',
     loadingText: 'Your collection is on its way, it can take a few seconds.',
+    offlineHint: 'Your collection will show as soon as the connection is back.',
   },
   beerPage: {
     back: 'Back to the collection',
@@ -287,6 +317,8 @@ export const en: Texts = {
     removeRating: 'Remove',
     yourFormats: (count) => (count === 1 ? 'Your format' : `Your ${count} formats`),
     scannedOn: (date) => dayFormat.format(date),
+    unsavedRating: 'Your rating is not saved',
+    unsavedLike: 'Your heart is not saved',
     missing: 'This beer is not in your collection',
   },
   navigation: {

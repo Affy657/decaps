@@ -1,31 +1,40 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import type { ScannedBeer } from '@/shared/api/client'
+import type { CollectedBeer } from '@/features/collection/collectedBeer'
+import { beerWith, formatWith } from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
-import { withTexts } from '@/shared/test/withTexts'
+import { refusal, stubApi } from '@/shared/test/answers'
+import { withApp } from '@/shared/test/withApp'
 import { NewBeer } from './NewBeer'
 
-const blonde: ScannedBeer = {
+const PROGRESS = { experience: 185, level: 5, levelProgress: 0.55, remainingExperience: 20 }
+const blonde = beerWith({
   id: 'la-factice-blonde',
   name: 'La Factice Blonde',
-  brand: 'La Factice',
-  variant: 'Blonde',
-  style: 'lager',
-  color: 'blonde',
   alcoholByVolume: 5.5,
-  format: 'can50',
-  volumeCentiliters: 50,
-}
+  formats: [formatWith('can50')],
+})
+const noContent = () => new Response(null, { status: 204 })
 
-function renderNewBeer(beer: ScannedBeer, language?: Language, onScanAgain = vi.fn()) {
+function renderNewBeer(beer: CollectedBeer, language?: Language, onScanAgain = vi.fn()) {
   render(
-    withTexts(
+    withApp(
       <MemoryRouter>
         <main>
-          <NewBeer beer={beer} onScanAgain={onScanAgain} />
+          <NewBeer
+            answer={{
+              outcome: 'newBeer',
+              beer,
+              format: beer.formats[0].format,
+              beerCount: 19,
+              earnedExperience: 10,
+              progress: PROGRESS,
+            }}
+            onScanAgain={onScanAgain}
+          />
         </main>
       </MemoryRouter>,
       language,
@@ -35,6 +44,8 @@ function renderNewBeer(beer: ScannedBeer, language?: Language, onScanAgain = vi.
 }
 
 describe('NewBeer', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
   it('celebrates the beer with its name and its facts', () => {
     renderNewBeer(blonde)
     expect(screen.getByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
@@ -51,17 +62,16 @@ describe('NewBeer', () => {
   })
 
   it('leaves out the facts it does not know', () => {
-    renderNewBeer({ ...blonde, style: null, alcoholByVolume: null, volumeCentiliters: null })
+    renderNewBeer({ ...blonde, style: null, alcoholByVolume: null })
     expect(screen.getByText('Blonde')).toBeInTheDocument()
-    expect(screen.queryByText(/cl$/)).not.toBeInTheDocument()
-    expect(screen.getByText('Canette')).toBeInTheDocument()
   })
 
-  it('names the beer even when the format of its code is unknown', () => {
-    renderNewBeer({ ...blonde, format: null, volumeCentiliters: null })
-    expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
-    expect(screen.queryByText('Canette')).not.toBeInTheDocument()
-    expect(screen.queryByRole('img', { name: /Factice/ })).not.toBeInTheDocument()
+  it('counts the beers and the XP of the member', () => {
+    renderNewBeer(blonde)
+    expect(screen.getByText('19e')).toBeInTheDocument()
+    expect(screen.getByText('Niveau 5')).toBeInTheDocument()
+    expect(screen.getByText(/encore 20 XP/)).toBeInTheDocument()
+    expect(screen.getByText('+10 XP')).toBeInTheDocument()
   })
 
   it('shows the photo of the scanned format', () => {
@@ -78,7 +88,11 @@ describe('NewBeer', () => {
     expect(screen.getByRole('heading', { name: 'Sans Photo' })).toBeInTheDocument()
   })
 
-  it('takes a rating and a heart right away', async () => {
+  it('saves a rating and a heart right away', async () => {
+    const requests = stubApi({
+      'PUT /me/collection/la-factice-blonde/like': noContent,
+      'PUT /me/collection/la-factice-blonde/rating': noContent,
+    })
     renderNewBeer(blonde)
     const heart = screen.getByRole('button', { name: 'Aimer cette bière' })
     await userEvent.click(heart)
@@ -89,6 +103,17 @@ describe('NewBeer', () => {
       'aria-valuetext',
       '3 sur 5',
     )
+    expect(requests).toHaveLength(2)
+  })
+
+  it('says when the rating is not saved', async () => {
+    stubApi({ 'PUT /me/collection/la-factice-blonde/rating': refusal(500, 'unexpected') })
+    renderNewBeer(blonde)
+    await userEvent.click(document.querySelectorAll('[data-star]')[2] as HTMLElement)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ta note n’est pas enregistrée')
+    stubApi({ 'PUT /me/collection/la-factice-blonde/rating': noContent })
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
   })
 
   it('puts the collection first and another scan second', async () => {
