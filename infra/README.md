@@ -3,6 +3,7 @@
 | Path | Content |
 |---|---|
 | `terraform` | everything that Décaps' uses on Google Cloud, see [0017](../docs/adr/0017-infrastructure-in-terraform.md) |
+| `backup` | how the database is saved and restored |
 | `firebase-hosting.json` | the addresses and the headers of the web app, sent with each version |
 
 **Terraform describes the shape, the deployment ships the version.** No version number, image or secret value is written here.
@@ -22,6 +23,20 @@ Run the `Deploy` workflow with the number of a release, such as `0.2.0`. It refu
 - The same number again starts a new revision, which reads the secrets again.
 - If a step fails, the version online keeps its traffic. Fix the cause, then run the same number again.
 - Between a deployment that failed and the next one, the traffic stays tied to one revision: a change applied by Terraform waits for that next deployment.
+
+## Save and restore the database
+
+Every night, the `Backup` workflow saves the database, restores the file in a throwaway Postgres, and only then keeps it for 30 days in the `PROJECT_ID-backups` bucket. A backup that does not restore turns the workflow red.
+
+To go back to a backup:
+
+1. In Neon, create an empty database. A restore refuses a database that already holds tables, so it never writes over data.
+2. Download the file from the bucket into `backups` at the root of the repository, which git ignores.
+3. Put the address of the empty database in `DATABASE_URI`, in `postgresql://` form, and run `pnpm run database:restore <file>`.
+4. Give the new address to `ConnectionStrings__Decaps` and `backup-database-uri`, then run `Deploy` with the version online, so that the API reads it.
+5. Run `backup/reader.sql` on the new database, then delete the file from the computer: it holds the data of the members.
+
+`pnpm run database:backup` saves the database of `DATABASE_URI` in the same folder, for instance before a risky migration.
 
 ## Change something
 
@@ -98,6 +113,14 @@ The values are typed in the [Secret Manager console](https://console.cloud.googl
 |---|---|
 | `ConnectionStrings__Decaps` | `Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull`, with the direct address of Neon, without `-pooler` |
 | `backup-database-uri` | `postgresql://...?sslmode=verify-full&sslrootcert=system`, with a role that only reads |
+
+The second one uses an account that can only read. In the SQL editor of Neon, on the database of the app:
+
+```sql
+create role decaps_backup login password 'A_LONG_RANDOM_PASSWORD';
+```
+
+then the content of [`backup/reader.sql`](backup/reader.sql). An account created from the Neon console could also write.
 
 ### 4. Create the rest
 

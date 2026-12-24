@@ -1,0 +1,58 @@
+source /scripts/server.sh
+
+fail() {
+  echo "$1" >&2
+  exit 1
+}
+
+query() {
+  psql "$1" --no-psqlrc --quiet --tuples-only --no-align --set=ON_ERROR_STOP=1 --command="$2"
+}
+
+create_database() {
+  gosu postgres createdb --host=/tmp --port=5500 "$1"
+}
+
+must_refuse() {
+  local reason="$1" script="$2" address="$3"
+  shift 3
+  local answer
+  if answer="$(DATABASE_URI="$address" bash -euo pipefail "/scripts/$script" "$@" 2>&1)"; then
+    fail "$script accepted what it must refuse: $reason"
+  fi
+  [[ "$answer" == *"$reason"* ]] || fail "$script refused for another reason: $answer"
+}
+
+mkdir -p /backups
+start_server /tmp/drill 5500
+create_database decaps
+create_database restored
+create_database occupied
+owner="$(address_of postgres 5500 decaps)"
+reader="$(address_of decaps_backup 5500 decaps)"
+restored="$(address_of postgres 5500 restored)"
+occupied="$(address_of postgres 5500 occupied)"
+
+query "$owner" 'create role decaps_backup login'
+query "$owner" 'create table "__EFMigrationsHistory" (migration_id text primary key)'
+psql "$owner" --quiet --set=ON_ERROR_STOP=1 --file=/scripts/reader.sql
+query "$owner" 'create table added_later (id serial primary key, name text)'
+query "$owner" "insert into added_later (name) values ('Bière d''été')"
+query "$occupied" 'create table something (id int)'
+
+if query "$reader" "insert into added_later (name) values ('No')" 2>/dev/null; then
+  fail 'The account of the backup can write.'
+fi
+
+must_refuse 'holds no migration' backup.sh "$reader"
+[[ -z "$(ls /backups)" ]] || fail 'A backup that does not restore was kept.'
+
+query "$owner" "insert into \"__EFMigrationsHistory\" values ('First')"
+DATABASE_URI="$reader" bash -euo pipefail /scripts/backup.sh
+file="$(ls /backups)"
+
+must_refuse 'already holds 1 tables' restore.sh "$occupied" "$file"
+DATABASE_URI="$restored" bash -euo pipefail /scripts/restore.sh "$file"
+[[ "$(query "$restored" 'select name from added_later')" == "Bière d'été" ]] || fail 'The data did not come back.'
+
+echo 'Saved with a reading account, restored, and refused what it must refuse.'

@@ -300,7 +300,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | Trap | Answer |
 |---|---|
 | An availability check every 5 minutes would keep Neon awake: about 180 compute hours per month for 100 free ones, and the database gets blocked. | `/health` does not touch the database. Only opening the app calls `/health/ready`, which wakes it up. A connection that Neon closed while asleep is opened again, two attempts at most, so that an outage is said in seconds. |
-| On the free plan, Neon can only go back 6 hours. | One backup per night in Cloud Storage, kept for 30 days, and **a tested restore** before opening. |
+| On the free plan, Neon can only go back 6 hours. | One backup per night in Cloud Storage, restored elsewhere before it is kept for 30 days. Restoring is one command, see [infra](../infra/README.md). |
 | The Movie Picker headers block the camera and the Google sign-in window. | Adapt them: camera allowed, `same-origin-allow-popups`. |
 | The free Cloud Run quota is shared per billing account, so with Movie Picker. | 2 instances at most, and a budget alert at €1. |
 
