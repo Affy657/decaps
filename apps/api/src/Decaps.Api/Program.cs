@@ -73,6 +73,7 @@ if (args is [EraseExpiredCommand])
 }
 
 app.UsePathBase(ApiAddress.Base);
+app.UseNoCacheByDefault();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseAuthentication();
