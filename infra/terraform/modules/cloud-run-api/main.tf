@@ -4,12 +4,17 @@ variable "location" {
 }
 
 variable "service_account" {
-  description = "Account the API and its migrations run under."
+  description = "Account the API and its commands run under."
   type        = object({ email = string, name = string })
 }
 
 variable "deployer" {
   description = "IAM member that ships the versions."
+  type        = string
+}
+
+variable "nightly_runner" {
+  description = "IAM member that starts the nightly erasure."
   type        = string
 }
 
@@ -25,6 +30,7 @@ variable "settings" {
 
 locals {
   image_before_the_first_deployment = "us-docker.pkg.dev/cloudrun/container/hello"
+  commands                          = toset(["migrate", "erase-expired"])
 }
 
 resource "google_cloud_run_v2_service" "this" {
@@ -109,8 +115,15 @@ resource "google_cloud_run_v2_service_iam_member" "public" {
   member   = "allUsers"
 }
 
-resource "google_cloud_run_v2_job" "migrate" {
-  name                = "decaps-migrate"
+moved {
+  from = google_cloud_run_v2_job.migrate
+  to   = google_cloud_run_v2_job.command["migrate"]
+}
+
+resource "google_cloud_run_v2_job" "command" {
+  for_each = local.commands
+
+  name                = "decaps-${each.key}"
   location            = var.location
   deletion_protection = true
 
@@ -122,7 +135,7 @@ resource "google_cloud_run_v2_job" "migrate" {
 
       containers {
         image = local.image_before_the_first_deployment
-        args  = ["migrate"]
+        args  = [each.key]
 
         dynamic "env" {
           for_each = var.secrets
@@ -163,7 +176,7 @@ resource "google_cloud_run_v2_job" "migrate" {
 resource "google_project_iam_custom_role" "deployer" {
   role_id     = "apiDeployer"
   title       = "Ships the versions of the API"
-  description = "Updates the API and its migration job, and runs that job."
+  description = "Updates the API and its commands, and runs those commands."
   permissions = [
     "run.jobs.get",
     "run.jobs.run",
@@ -180,11 +193,25 @@ resource "google_cloud_run_v2_service_iam_member" "deployer" {
   member   = var.deployer
 }
 
+moved {
+  from = google_cloud_run_v2_job_iam_member.deployer
+  to   = google_cloud_run_v2_job_iam_member.deployer["migrate"]
+}
+
 resource "google_cloud_run_v2_job_iam_member" "deployer" {
-  name     = google_cloud_run_v2_job.migrate.name
+  for_each = google_cloud_run_v2_job.command
+
+  name     = each.value.name
   location = var.location
   role     = google_project_iam_custom_role.deployer.id
   member   = var.deployer
+}
+
+resource "google_cloud_run_v2_job_iam_member" "nightly_runner" {
+  name     = google_cloud_run_v2_job.command["erase-expired"].name
+  location = var.location
+  role     = "roles/run.invoker"
+  member   = var.nightly_runner
 }
 
 resource "google_service_account_iam_member" "deployer" {

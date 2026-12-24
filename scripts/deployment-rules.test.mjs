@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import {
   API_SERVICE,
+  ERASURE_JOB,
   IMAGE_REPOSITORY,
   MIGRATION_JOB,
   REGION,
@@ -12,7 +13,7 @@ import {
   publishedVersion,
   webLabel,
   withCandidate,
-  withMigrations,
+  withImage,
 } from './deployment-rules.mjs'
 
 const LATEST = 'TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST'
@@ -66,17 +67,17 @@ describe('withCandidate', () => {
   })
 })
 
-describe('withMigrations', () => {
+const jobOf = (image) => ({
+  labels: { app: 'decaps' },
+  template: {
+    taskCount: 1,
+    template: { maxRetries: 0, containers: [{ args: ['migrate'], image }] },
+  },
+})
+
+describe('withImage', () => {
   it('changes the image only', () => {
-    const container = { args: ['migrate'], image: 'api:0.2.0' }
-    const job = { template: { taskCount: 1, template: { maxRetries: 0, containers: [container] } } }
-
-    const { template } = withMigrations(job, 'api:0.3.0')
-
-    assert.deepEqual(template, {
-      taskCount: 1,
-      template: { maxRetries: 0, containers: [{ args: ['migrate'], image: 'api:0.3.0' }] },
-    })
+    assert.deepEqual(withImage(jobOf('api:0.2.0'), 'api:0.3.0'), jobOf('api:0.3.0'))
   })
 })
 
@@ -131,10 +132,10 @@ describe('names shared with Terraform', () => {
       cloudRun,
       new RegExp(`"google_cloud_run_v2_service" "this" {\\s+name += "${API_SERVICE}"`),
     )
-    assert.match(
-      cloudRun,
-      new RegExp(`"google_cloud_run_v2_job" "migrate" {\\s+name += "${MIGRATION_JOB}"`),
-    )
+    for (const job of [MIGRATION_JOB, ERASURE_JOB]) {
+      const command = job.replace('decaps-', '')
+      assert.match(cloudRun, new RegExp(`commands += toset\\(\\[.*"${command}".*\\]\\)`))
+    }
     assert.match(
       readFileSync('infra/terraform/modules/artifact-registry/main.tf', 'utf8'),
       new RegExp(`repository_id = "${IMAGE_REPOSITORY}"`),

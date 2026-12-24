@@ -80,6 +80,7 @@ module "api" {
   location        = local.region
   service_account = google_service_account.api
   deployer        = module.github_identity.members["deploy"]
+  nightly_runner  = module.github_identity.members["backup"]
   secrets         = local.api_secrets
   settings        = { Photos__Bucket = module.photos.members }
 

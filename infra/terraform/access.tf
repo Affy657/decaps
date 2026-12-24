@@ -4,6 +4,12 @@ resource "google_project_iam_member" "deployment_follow_up" {
   member  = module.github_identity.members["deploy"]
 }
 
+resource "google_project_iam_member" "backup_follow_up" {
+  project = var.project_id
+  role    = "roles/run.viewer"
+  member  = module.github_identity.members["backup"]
+}
+
 resource "google_project_iam_member" "deployment_publishes" {
   project = var.project_id
   role    = "roles/firebasehosting.admin" # NOSONAR

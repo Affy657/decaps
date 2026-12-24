@@ -11,6 +11,7 @@ variables {
   service_account = { email = "decaps-api@decaps-test.iam.gserviceaccount.com", name = "projects/decaps-test/serviceAccounts/decaps-api@decaps-test.iam.gserviceaccount.com" }
   deployer        = "serviceAccount:github-deploy@example.com"
   secrets         = ["ConnectionStrings__Decaps"]
+  nightly_runner  = "serviceAccount:github-backup@example.com"
   settings        = { Photos__Bucket = "decaps-test-member-photos" }
 }
 
@@ -46,17 +47,18 @@ run "never_wakes_the_database_to_start" {
   }
 }
 
-run "gives_the_same_environment_to_the_api_and_its_migrations" {
+run "gives_the_same_environment_to_the_api_and_its_commands" {
   module {
     source = "./modules/cloud-run-api"
   }
 
   assert {
-    condition = (
-      [for env in google_cloud_run_v2_service.this.template[0].containers[0].env : env.name] ==
-      [for env in google_cloud_run_v2_job.migrate.template[0].template[0].containers[0].env : env.name]
-    )
-    error_message = "The migration job reads the same database as the API."
+    condition = alltrue([
+      for command in google_cloud_run_v2_job.command :
+      [for env in command.template[0].template[0].containers[0].env : env.name] ==
+      [for env in google_cloud_run_v2_service.this.template[0].containers[0].env : env.name]
+    ])
+    error_message = "A command starts like the API, with the same database."
   }
 
   assert {
@@ -85,14 +87,36 @@ run "lets_the_deployment_ship_and_nothing_more" {
     condition = google_project_iam_custom_role.deployer.permissions == toset([
       "run.jobs.get", "run.jobs.run", "run.jobs.update", "run.services.get", "run.services.update",
     ])
-    error_message = "The deployment updates the API and its migrations. It cannot erase them or open them to someone."
+    error_message = "The deployment updates the API and its commands. It cannot erase them or open them to someone."
   }
 
   assert {
     condition = alltrue([
-      for access in [google_cloud_run_v2_service_iam_member.deployer, google_cloud_run_v2_job_iam_member.deployer] :
+      for access in concat([google_cloud_run_v2_service_iam_member.deployer], values(google_cloud_run_v2_job_iam_member.deployer)) :
       access.role == google_project_iam_custom_role.deployer.id
     ])
     error_message = "The deployment has no other right on Cloud Run."
+  }
+}
+
+run "erases_what_expired_every_night" {
+  module {
+    source = "./modules/cloud-run-api"
+  }
+
+  assert {
+    condition = alltrue([
+      for name, command in google_cloud_run_v2_job.command :
+      command.name == "decaps-${name}" && command.template[0].template[0].containers[0].args == tolist([name])
+    ])
+    error_message = "Without the exact command, the image starts the API and never stops."
+  }
+
+  assert {
+    condition = (
+      google_cloud_run_v2_job_iam_member.nightly_runner.name == "decaps-erase-expired" &&
+      google_cloud_run_v2_job_iam_member.nightly_runner.role == "roles/run.invoker"
+    )
+    error_message = "The nightly workflow starts the erasure. It cannot change it, nor start the migrations."
   }
 }

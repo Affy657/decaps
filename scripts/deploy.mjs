@@ -27,7 +27,9 @@ const steps = {
     appendFileSync(GITHUB_OUTPUT, `image=${image}\nweb=${web}\n`)
   },
   ship: () => deployment.ship(VERSION, readBuild(WEB_BUILD)),
+  'erase-expired': () => deployment.eraseExpired(),
 }
 
-if (!Object.hasOwn(steps, step)) throw new Error('Usage: node scripts/deploy.mjs plan|ship')
+if (!Object.hasOwn(steps, step))
+  throw new Error('Usage: node scripts/deploy.mjs plan|ship|erase-expired')
 await steps[step]()

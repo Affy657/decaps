@@ -28,6 +28,8 @@ Run the `Deploy` workflow with the number of a release, such as `0.2.0`. It refu
 
 Every night, the `Backup` workflow saves the database, restores the file in a throwaway Postgres, and only then keeps it for 30 days in the `PROJECT_ID-backups` bucket. A backup that does not restore turns the workflow red.
 
+Then it starts the `erase-expired` command of the API, which erases for good what a member deleted and the sessions that ended. Nothing is erased on a night without a backup.
+
 To go back to a backup:
 
 1. In Neon, create an empty database. A restore refuses a database that already holds tables, so it never writes over data.
@@ -55,8 +57,8 @@ GitHub connects without a key. An account belongs to one workflow file, on `mast
 | Account | Workflow | Rights |
 |---|---|---|
 | `github-infrastructure` | `infrastructure.yml` | manages the resources described here, and the budget of this project only |
-| `github-deploy` | `deploy.yml` | pushes an image, updates the API and its migration job, publishes the web app |
-| `github-backup` | `backup.yml` | reads one secret, adds a file to the backups, cannot read or erase one |
+| `github-deploy` | `deploy.yml` | pushes an image, updates the API and its commands, publishes the web app |
+| `github-backup` | `backup.yml` | reads one secret, adds a file to the backups, cannot read or erase one, starts the nightly erasure |
 | `decaps-api` | none, the API runs under it | reads the secrets of the API, adds, reads and erases the photos of the members |
 
 ## Set it up, once
