@@ -7,7 +7,7 @@ namespace Decaps.Api.Health;
 public static class HealthEndpoints
 {
     private static readonly string Version = typeof(HealthEndpoints).Assembly
-        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+        .GetCustomAttributes<AssemblyInformationalVersionAttribute>().Single().InformationalVersion;
 
     public static IEndpointRouteBuilder MapHealthEndpoints(this IEndpointRouteBuilder routes)
     {
