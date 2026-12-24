@@ -15,9 +15,11 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
 
     public IReadOnlyList<Addition> Additions => _additions;
 
-    public Action? BeforeAdding { get; set; }
-
     public int ReadsLeft { get; set; } = int.MaxValue;
+
+    public MemberId? Blocked { get; set; }
+
+    public Action? BeforeAdding { get; set; }
 
     public void Add(Beer beer) => _beers.Add(beer);
 
@@ -37,6 +39,9 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
     public Task<IReadOnlyList<Beer>> SearchAsync(string words, int limit, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Beer>>(
             [.. _beers.Where(beer => beer.Name.Contains(words, StringComparison.Ordinal)).Take(limit)]);
+
+    public Task<bool> IsBlockedAsync(MemberId member, CancellationToken cancellationToken) =>
+        Task.FromResult(member == Blocked);
 
     public Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
         Task.FromResult(_additions.Count(addition => addition.MemberId == member && addition.AddedAt > since));

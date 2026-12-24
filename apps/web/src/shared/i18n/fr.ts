@@ -101,6 +101,8 @@ const errors: Record<ApiErrorCode, string> = {
   tooManyAdditions: 'Tu as ajouté 30 bières en un jour. Réessaie dans quelques heures.',
   unknownMember: 'Ce membre n’existe pas, ou plus.',
   cannotFollowYourself: 'Tu ne peux pas te suivre toi-même.',
+  additionsBlocked: 'Tes ajouts sont bloqués. Les bières du catalogue se scannent toujours.',
+  beerToCheck: 'Cette fiche est encore à vérifier. Valide-la d’abord.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
