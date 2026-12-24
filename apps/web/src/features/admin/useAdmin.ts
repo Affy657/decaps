@@ -127,10 +127,10 @@ export function useReject(addition: AdditionToCheck) {
   return useReviewChange(() => reject(addition.id))
 }
 
-export function useApproveClaim({ id, gtin }: ClaimToCheck) {
+export function useApproveClaim(claim: ClaimToCheck) {
   return useReviewChange(async (chosenBeer: string | null) => {
-    if (chosenBeer !== null) await giveCodeTo(chosenBeer, gtin)
-    await approveClaim(id)
+    if (chosenBeer !== null) await giveCodeTo(chosenBeer, claim)
+    await approveClaim(claim.id)
   })
 }
 
