@@ -53,18 +53,25 @@ describe('createDetector', () => {
 
 const readResult = (result: Partial<ReadResult>) => result as ReadResult
 
-const binarizersUsed = () =>
-  vi.mocked(readBarcodes).mock.calls.map(([, options]) => options?.binarizer)
+const optionsUsed = () => vi.mocked(readBarcodes).mock.calls.map(([, options]) => options)
 
 describe('the zxing detector', () => {
   const context = {
+    translate: vi.fn(),
+    rotate: vi.fn(),
+    scale: vi.fn(),
     drawImage: vi.fn(),
-    getImageData: vi.fn(() => ({ data: new Uint8ClampedArray(4), width: 1, height: 1 })),
+    getImageData: vi.fn<(...area: [number, number, number, number]) => object>(() => ({})),
   }
   const video = { videoWidth: 1000, videoHeight: 500 } as HTMLVideoElement
+  const photo = { width: 3000, height: 4000 } as ImageBitmap
 
-  const areasRead = () =>
-    context.drawImage.mock.calls.map(([, , top, , height, , , width]) => ({ top, height, width }))
+  const attempts = () =>
+    context.getImageData.mock.calls.map(([, , width, height], index) => ({
+      width,
+      height,
+      tilt: Math.round(((context.rotate.mock.calls[index]?.[0] ?? 0) * 180) / Math.PI),
+    }))
 
   beforeEach(() => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
@@ -98,21 +105,80 @@ describe('the zxing detector', () => {
     await expect(detector.detect(video)).resolves.toEqual([])
   })
 
-  it('reads the aiming area twice, then the whole image, and starts again', async () => {
+  it('tilts the picture from one frame to the next, then starts again', async () => {
     const detector = await createDetector('zxing')
-    await Promise.all(Array.from({ length: 4 }, () => detector.detect(video)))
-    expect(areasRead()).toEqual([
-      { top: 150, height: 200, width: 2000 },
-      { top: 150, height: 200, width: 3000 },
-      { top: 0, height: 500, width: 1000 },
-      { top: 150, height: 200, width: 2000 },
+    await Promise.all(Array.from({ length: 7 }, () => detector.detect(video)))
+    expect(attempts()).toEqual([
+      { width: 1500, height: 300, tilt: 0 },
+      { width: 1000, height: 200, tilt: -15 },
+      { width: 1000, height: 200, tilt: 15 },
+      { width: 1000, height: 500, tilt: 0 },
+      { width: 1000, height: 200, tilt: -30 },
+      { width: 1000, height: 200, tilt: 30 },
+      { width: 1500, height: 300, tilt: 0 },
     ])
-    expect(binarizersUsed()).toEqual([
-      'LocalAverage',
-      'FixedThreshold',
-      'LocalAverage',
-      'LocalAverage',
+  })
+
+  it('turns the picture around the middle of the aiming area', async () => {
+    const detector = await createDetector('zxing')
+    await detector.detect(video)
+    expect(context.translate).toHaveBeenCalledWith(750, 150)
+    expect(context.scale).toHaveBeenCalledWith(1.5, 1.5)
+    expect(context.drawImage).toHaveBeenCalledWith(video, -500, -250)
+  })
+
+  it('tries a photo again, smaller, larger and tilted, until it reads a beer code', async () => {
+    const detector = await createDetector('zxing')
+    await expect(detector.detect(photo)).resolves.toEqual([])
+    expect(attempts()).toEqual([
+      { width: 1800, height: 2400, tilt: 0 },
+      { width: 1200, height: 1600, tilt: -30 },
+      { width: 1200, height: 1600, tilt: 30 },
+      { width: 3000, height: 4000, tilt: 0 },
+      { width: 1200, height: 1600, tilt: -15 },
+      { width: 1200, height: 1600, tilt: 15 },
+      { width: 1800, height: 2400, tilt: -20 },
+      { width: 1800, height: 2400, tilt: 20 },
     ])
+  })
+
+  it('stops at the first attempt that reads a beer code on a photo', async () => {
+    const qrCode = readResult({ isValid: true, text: 'https://example.com', format: 'QRCode' })
+    const barcode = readResult({ isValid: true, text: '2000000000015', format: 'EAN13' })
+    vi.mocked(readBarcodes).mockResolvedValueOnce([qrCode]).mockResolvedValueOnce([barcode])
+    const detector = await createDetector('zxing')
+    await expect(detector.detect(photo)).resolves.toEqual([
+      { rawValue: '2000000000015', format: 'ean_13' },
+    ])
+    expect(readBarcodes).toHaveBeenCalledTimes(2)
+  })
+
+  it('never enlarges a small photo', async () => {
+    const detector = await createDetector('zxing')
+    await detector.detect({ width: 800, height: 600 } as ImageBitmap)
+    expect(attempts()[0]).toEqual({ width: 800, height: 600, tilt: 0 })
+  })
+
+  it('leaves the page free to move between two attempts on a photo', async () => {
+    const detector = await createDetector('zxing')
+    let attemptsBeforeTheTimer = 0
+    setTimeout(() => {
+      attemptsBeforeTheTimer = attempts().length
+    })
+    await detector.detect(photo)
+    expect(attemptsBeforeTheTimer).toBe(1)
+  })
+
+  it('looks past a first code, since a QR code often sits next to the barcode', async () => {
+    const detector = await createDetector('zxing')
+    await detector.detect(video)
+    expect(optionsUsed()[0]?.maxNumberOfSymbols).toBeGreaterThan(1)
+  })
+
+  it('leaves out UPC-E, which half an EAN-13 can pass for', async () => {
+    const detector = await createDetector('zxing')
+    await detector.detect(video)
+    expect(optionsUsed()[0]?.formats).toEqual(['EAN13', 'EAN8', 'UPCA', 'QRCode'])
   })
 
   it('loads the reader from the app, not from a public server', async () => {

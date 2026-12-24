@@ -32,5 +32,5 @@ A new dependency between features is declared in `FEATURE_EDGES`, in `scripts/ar
 
 - A unit test sits next to its file. Query by role and visible name, as a user would.
 - A shared component that you add or change has an accessibility test with `vitest-axe`. Some older ones still lack it.
-- `foundation.spec.ts` runs on the development server, `build.spec.ts` on the final build. `/design` only exists in development.
-- jsdom has no camera, no layout and no barcode reader. Anything that depends on them is checked in a browser, with the `verify` skill.
+- `foundation.spec.ts` and `reader.spec.ts` run on the development server, `build.spec.ts` on the final build. `/design` only exists in development.
+- jsdom has no camera, no layout and no barcode reader. Anything that depends on them is checked in a browser, with the `verify` skill. `reader.spec.ts` gives drawn barcodes to the real reader.

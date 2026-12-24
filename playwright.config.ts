@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 const DEV_URL = 'http://localhost:5183'
 const BUILD_URL = 'http://localhost:5184'
-const FOUNDATION_TESTS = 'foundation.spec.ts'
+const DEV_TESTS = ['foundation.spec.ts', 'reader.spec.ts']
 const BUILD_TESTS = 'build.spec.ts'
 const reuseExistingServer = process.env.CI === undefined
 
@@ -19,12 +19,12 @@ export default defineConfig({
   projects: [
     {
       name: 'android',
-      testMatch: FOUNDATION_TESTS,
+      testMatch: DEV_TESTS,
       use: { ...devices['Pixel 7'], baseURL: DEV_URL },
     },
     {
       name: 'iphone',
-      testMatch: FOUNDATION_TESTS,
+      testMatch: DEV_TESTS,
       use: { ...devices['iPhone 15'], baseURL: DEV_URL },
     },
     {

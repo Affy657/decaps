@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { expandUpcE, hasValidCheckDigit, printedCode, toGtin, type Gtin } from './gtin'
+import { expandUpcE, firstGtin, hasValidCheckDigit, printedCode, toGtin, type Gtin } from './gtin'
 
 describe('hasValidCheckDigit', () => {
   it('accepts a valid EAN-13', () => {
@@ -62,6 +62,20 @@ describe('toGtin', () => {
 
   it('rejects a code with a wrong check digit', () => {
     expect(toGtin('4006381333932', 'ean_13')).toBeNull()
+  })
+})
+
+describe('firstGtin', () => {
+  it('skips the codes that are not a GTIN', () => {
+    const codes = [
+      { rawValue: 'https://example.com/promo', format: 'qr_code' },
+      { rawValue: '4006381333931', format: 'ean_13' },
+    ]
+    expect(firstGtin(codes)).toBe('04006381333931')
+  })
+
+  it('finds nothing without a GTIN', () => {
+    expect(firstGtin([{ rawValue: '4006381333932', format: 'ean_13' }])).toBeNull()
   })
 })
 
