@@ -46,8 +46,8 @@ async function openSessionWith(code: string, screenKey: string) {
     }
     forgetSignUp()
     return replace(PATHS.collection)
-  } catch (failure) {
-    return backHome(toGoogleProblem(failure instanceof ApiError ? failure.code : null))
+  } catch (error) {
+    return backHome(toGoogleProblem(error instanceof ApiError ? error.code : null))
   }
 }
 
