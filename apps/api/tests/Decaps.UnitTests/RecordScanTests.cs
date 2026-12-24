@@ -189,6 +189,8 @@ public sealed class RecordScanTests
         private static OwnedBeer View(CollectedBeer collected) => new(
             Blonde,
             collected.AddedAt,
+            collected.Rating,
+            collected.IsLiked,
             [.. collected.Formats.Select(format =>
                 new OwnedFormat(format.Format, VolumeCentiliters: null, format.AddedAt))]);
     }
