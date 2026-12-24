@@ -1,13 +1,15 @@
 import { replace, type RouteObject } from 'react-router'
 import { receiveGoogleReturn } from '@/features/account/googleSignIn'
-import { openHome } from '@/features/account/openHome'
+import { forgetInviter } from '@/features/account/inviter'
 import { readPendingCode } from '@/features/account/pendingCode'
+import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
 import { PATHS } from '@/shared/paths'
 import { MainLayout } from './MainLayout'
 import { MemberRoute } from './MemberRoute'
 import { ErrorPage } from './pages/ErrorPage'
 import { LoadingPage } from './pages/LoadingPage'
+import { ProfileLinkRoute } from './ProfileLinkRoute'
 import { RootLayout } from './RootLayout'
 import type { NamedScreen } from './useScreenChange'
 import { VisitorRoute } from './VisitorRoute'
@@ -19,7 +21,7 @@ const named = (title: NamedScreen['title']): { readonly handle: NamedScreen } =>
 const visitorRoutes: RouteObject[] = [
   {
     path: PATHS.home,
-    loader: openHome,
+    loader: receiveVisitor,
     lazy: async () => ({ Component: (await import('@/features/account/HomePage')).HomePage }),
   },
   {
@@ -91,6 +93,21 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/admin/ChangePage')).ChangePage }),
   },
   {
+    path: PATHS.catalog,
+    ...named(({ admin }) => admin.correctOne),
+    lazy: async () => ({ Component: (await import('@/features/admin/CatalogPage')).CatalogPage }),
+  },
+  {
+    path: `${PATHS.catalog}/:beerId`,
+    ...named(({ admin }) => admin.correctBeer),
+    lazy: async () => ({ Component: (await import('@/features/admin/EntryPage')).EntryPage }),
+  },
+  {
+    path: `${PATHS.reports}/:reportId`,
+    ...named(({ admin }) => admin.reportTitle),
+    lazy: async () => ({ Component: (await import('@/features/admin/ReportPage')).ReportPage }),
+  },
+  {
     path: PATHS.merge,
     ...named(({ admin }) => admin.mergeTwo),
     lazy: async () => ({ Component: (await import('@/features/admin/MergePage')).MergePage }),
@@ -140,6 +157,10 @@ const memberRoutes: RouteObject[] = [
   {
     path: `${PATHS.members}/:username`,
     ...named(({ friends }) => friends.memberTitle),
+    loader: () => {
+      forgetInviter()
+      return null
+    },
     lazy: async () => ({ Component: (await import('@/features/friends/MemberPage')).MemberPage }),
   },
   {
@@ -201,6 +222,19 @@ const productionRoutes: RouteObject[] = [
   ...publicRoutes,
   { Component: VisitorRoute, children: visitorRoutes },
   { Component: MemberRoute, children: memberRoutes },
+  {
+    Component: ProfileLinkRoute,
+    children: [
+      {
+        path: '/:username',
+        ...named(({ friends }) => friends.memberTitle),
+        loader: receiveVisitor,
+        lazy: async () => ({
+          Component: (await import('@/features/account/ProfileLinkPage')).ProfileLinkPage,
+        }),
+      },
+    ],
+  },
   {
     path: '*',
     ...named(({ notFound }) => notFound.title),

@@ -1,16 +1,16 @@
 import type {
   AdditionToCheck,
-  CatalogBeer,
   CatalogEntry,
   ChangeToCheck,
   ClaimToCheck,
   MemberAddition,
   MemberAdditions,
+  ReportToCheck,
   Reviews,
+  WholeEntry,
 } from '@/shared/api/client'
 
 type AddedBeer = AdditionToCheck['beer']
-type CatalogCode = CatalogBeer['codes'][number]
 
 export function addedBeerWith(facts: Partial<AddedBeer> = {}): AddedBeer {
   return {
@@ -66,6 +66,19 @@ export function changeWith(facts: Partial<ChangeToCheck> = {}): ChangeToCheck {
   }
 }
 
+export function reportWith(facts: Partial<ReportToCheck> = {}): ReportToCheck {
+  return {
+    id: 'report-1',
+    subject: 'description',
+    username: 'Hugo',
+    badgeColor: 'blonde',
+    photo: null,
+    description: 'Une description à revoir',
+    reportedAt: new Date().toISOString(),
+    ...facts,
+  }
+}
+
 export function reviewsWith(facts: Partial<Reviews> = {}): Reviews {
   return { additions: [], claims: [], changeRequests: [], reports: [], ...facts }
 }
@@ -82,29 +95,23 @@ export function entryWith(facts: Partial<CatalogEntry> = {}): CatalogEntry {
   }
 }
 
-export function codeWith(facts: Partial<CatalogCode> = {}): CatalogCode {
-  return {
-    gtin: '02000000000909',
-    isPack: false,
-    format: 'bottle33',
-    volumeCentiliters: 33,
-    ...facts,
-  }
-}
-
-export function catalogBeerWith(codes: CatalogCode[]): CatalogBeer {
+export function wholeEntryWith(facts: Partial<WholeEntry> = {}): WholeEntry {
   return {
     id: 'canular-cerise',
     name: 'Canular Cerise',
-    brand: null,
-    variant: null,
-    style: null,
+    brand: 'Canular',
+    variant: 'Cerise',
+    style: 'fruit',
     color: 'red',
-    alcoholByVolume: null,
+    alcoholByVolume: 5,
     catalogPhoto: null,
     memberCount: 9,
     toCheck: false,
-    codes,
+    codes: [
+      { gtin: '02000000000909', isPack: false, format: 'bottle33', volumeCentiliters: 33 },
+      { gtin: '02000000000169', isPack: true, format: null, volumeCentiliters: null },
+    ],
+    ...facts,
   }
 }
 

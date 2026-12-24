@@ -11,19 +11,24 @@ import {
   approve,
   approveChange,
   approveClaim,
+  approveReport,
   blockAdditions,
   correctBeer,
   correctCode,
+  detachCode,
   giveCodeTo,
   merge,
+  readEntry,
   readMemberAdditions,
   readReviews,
   reject,
   rejectChange,
   rejectClaim,
+  rejectReport,
   searchCatalog,
   unblockAdditions,
 } from './adminApi'
+import { replaceCatalogPhoto } from './photoApi'
 
 const ADMIN_KEY = ['admin']
 const SHORTEST_NAME = 2
@@ -41,8 +46,8 @@ export function useReviews(enabled = true) {
   return useQuery({ queryKey: [...ADMIN_KEY, 'reviews'], queryFn: readReviews, enabled })
 }
 
-export const countReviews = ({ additions, claims, changeRequests }: Reviews) =>
-  additions.length + claims.length + changeRequests.length
+export const countReviews = ({ additions, claims, changeRequests, reports }: Reviews) =>
+  additions.length + claims.length + changeRequests.length + reports.length
 
 export function useCatalogSearch(name: string) {
   return useQuery({
@@ -51,6 +56,10 @@ export function useCatalogSearch(name: string) {
     enabled: isSearchable(name),
     placeholderData: keepPreviousData,
   })
+}
+
+export function useEntry(beer: string) {
+  return useQuery({ queryKey: [...ADMIN_KEY, 'entry', beer], queryFn: () => readEntry(beer) })
 }
 
 export function useChosenEntries(beers: readonly ChosenBeer[]) {
@@ -69,7 +78,7 @@ export function useMemberAdditions(username: string) {
   })
 }
 
-function useCatalogChange<Change>(change: (facts: Change) => Promise<void>) {
+function useReviewChange<Change>(change: (facts: Change) => Promise<void>) {
   const queryClient = useQueryClient()
   return useMutation({
     networkMode: 'always',
@@ -81,7 +90,7 @@ function useCatalogChange<Change>(change: (facts: Change) => Promise<void>) {
 }
 
 export function useApprove(addition: AdditionToCheck) {
-  return useCatalogChange(async ({ correction, format }: CheckedAddition) => {
+  return useReviewChange(async ({ correction, format }: CheckedAddition) => {
     if (correction !== null) await correctBeer(addition.beer.id, correction)
     if (format !== null && format !== addition.beer.format) {
       const { beer, gtin } = addition
@@ -91,27 +100,58 @@ export function useApprove(addition: AdditionToCheck) {
   })
 }
 
+export function useCorrectBeer(beer: string) {
+  return useReviewChange((correction: BeerCorrection) => correctBeer(beer, correction))
+}
+
+export function useReplacePhoto(beer: string) {
+  return useReviewChange((photo: File) => replaceCatalogPhoto(beer, photo))
+}
+
+export type CodeUse = BeerFormat | 'pack' | null
+
+export function useCorrectCode(beer: string, gtin: string) {
+  return useReviewChange((use: CodeUse) => {
+    const isPack = use === 'pack'
+    const format = isPack ? null : use
+    const volumeCentiliters = format === null ? null : volumeOf(format)
+    return correctCode({ gtin, beer, isPack, format, volumeCentiliters })
+  })
+}
+
+export function useDetachCode(gtin: string) {
+  return useReviewChange(() => detachCode(gtin))
+}
+
 export function useReject(addition: AdditionToCheck) {
-  return useCatalogChange(() => reject(addition.id))
+  return useReviewChange(() => reject(addition.id))
 }
 
 export function useApproveClaim(claim: ClaimToCheck) {
-  return useCatalogChange(async (chosenBeer: string | null) => {
+  return useReviewChange(async (chosenBeer: string | null) => {
     if (chosenBeer !== null) await giveCodeTo(chosenBeer, claim)
     await approveClaim(claim.id)
   })
 }
 
 export function useRejectClaim(claim: string) {
-  return useCatalogChange(() => rejectClaim(claim))
+  return useReviewChange(() => rejectClaim(claim))
 }
 
 export function useApproveChange(change: string) {
-  return useCatalogChange(() => approveChange(change))
+  return useReviewChange(() => approveChange(change))
 }
 
 export function useRejectChange(change: string) {
-  return useCatalogChange(() => rejectChange(change))
+  return useReviewChange(() => rejectChange(change))
+}
+
+export function useApproveReport(report: string) {
+  return useReviewChange(() => approveReport(report))
+}
+
+export function useRejectReport(report: string) {
+  return useReviewChange(() => rejectReport(report))
 }
 
 type MergedBeers = {
@@ -120,7 +160,7 @@ type MergedBeers = {
 }
 
 export function useMerge() {
-  return useCatalogChange(({ kept, duplicate }: MergedBeers) => merge(kept, duplicate))
+  return useReviewChange(({ kept, duplicate }: MergedBeers) => merge(kept, duplicate))
 }
 
 export function useAdditionBlock(username: string) {

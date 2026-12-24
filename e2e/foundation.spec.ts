@@ -31,7 +31,7 @@ test('the app says that there is no network, then opens once it is back', async 
 })
 
 test('an unknown route offers a way back', async ({ page }) => {
-  await openAsVisitor(page, '/nowhere')
+  await openAsVisitor(page, '/nowhere/else')
   await expect(page.getByRole('heading', { name: 'Page introuvable' })).toBeVisible()
   await page.getByRole('link', { name: 'Retour à l’accueil' }).click()
   await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()
@@ -134,7 +134,7 @@ test('the collection keeps its view and its place after a beer page', async ({ p
   await page.getByRole('link', { name: /^Sornette,/ }).click()
   await expect(page.getByRole('heading', { name: 'Sornette', exact: true })).toBeVisible()
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
-  await page.getByRole('button', { name: 'Retour à la collection' }).click()
+  await page.getByRole('button', { name: 'Retour' }).click()
   await expect(page).toHaveURL('/app/collection?layout=list&order=name')
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(place)
 })

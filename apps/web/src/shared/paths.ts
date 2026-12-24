@@ -22,11 +22,17 @@ export const PATHS = {
   reviews: '/app/admin/reviews',
   claims: '/app/admin/claims',
   changes: '/app/admin/changes',
+  catalog: '/app/admin/beers',
+  reports: '/app/admin/reports',
   merge: '/app/admin/merge',
   memberAdditions: '/app/admin/members',
 } as const
 
+export const beerPath = (beer: string) => `${PATHS.collection}/${beer}`
+
 export const memberPath = (username: string) => `${PATHS.members}/${encodeURIComponent(username)}`
+
+export const profileLinkPath = (username: string) => `/${encodeURIComponent(username)}`
 
 export const memberAdditionsPath = (username: string) =>
   `${PATHS.memberAdditions}/${encodeURIComponent(username)}`

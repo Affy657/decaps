@@ -1,9 +1,13 @@
-import type { AdditionToCheck, BeerCorrection } from '@/shared/api/client'
+import type { BeerCorrection, WholeEntry } from '@/shared/api/client'
 import type { BeerColor, BeerStyle } from '@/shared/domain/beer'
-import type { BeerFormat } from '@/shared/domain/format'
 
 const ONE_DECIMAL_AT_MOST = /^\d{1,3}(?:[.,]\d)?$/
 const STRONGEST_BEER = 100
+
+export type KnownFacts = Pick<
+  WholeEntry,
+  'name' | 'brand' | 'variant' | 'style' | 'color' | 'alcoholByVolume'
+>
 
 export type CorrectionDraft = {
   readonly brand: string
@@ -11,10 +15,9 @@ export type CorrectionDraft = {
   readonly style: BeerStyle | null
   readonly color: BeerColor | null
   readonly strength: string
-  readonly format: BeerFormat | null
 }
 
-export function draftOf(beer: AdditionToCheck['beer']): CorrectionDraft {
+export function draftOf(beer: KnownFacts): CorrectionDraft {
   const words = beer.name.split(' ')
   const lastWord = words.length > 1 ? words.at(-1) : undefined
   const firstWords = lastWord === undefined ? beer.name : words.slice(0, -1).join(' ')
@@ -24,7 +27,6 @@ export function draftOf(beer: AdditionToCheck['beer']): CorrectionDraft {
     style: beer.style,
     color: beer.color,
     strength: beer.alcoholByVolume?.toString() ?? '',
-    format: beer.format,
   }
 }
 

@@ -7,11 +7,16 @@ import {
   type MemberAdditions,
   type Reviews,
   type ScannedBeer,
+  type WholeEntry,
 } from '@/shared/api/client'
 import { ApiError } from '@/shared/api/errors'
 
 export async function readReviews(): Promise<Reviews> {
   return dataOf(await apiClient.GET('/admin/reviews'))
+}
+
+export async function readEntry(beer: string): Promise<WholeEntry> {
+  return dataOf(await apiClient.GET('/admin/beers/{beer}', { params: { path: { beer } } }))
 }
 
 export async function correctBeer(beer: string, correction: BeerCorrection): Promise<void> {
@@ -23,28 +28,30 @@ export async function correctBeer(beer: string, correction: BeerCorrection): Pro
 type DescribedCode = Pick<ScannedBeer, 'format' | 'volumeCentiliters'> & {
   readonly gtin: string
   readonly beer: string
+  readonly isPack?: boolean
 }
 
-export async function correctCode({ gtin, ...code }: DescribedCode): Promise<void> {
+export async function correctCode({ gtin, isPack = false, ...code }: DescribedCode): Promise<void> {
   checkAnswer(
     await apiClient.PUT('/admin/codes/{gtin}', {
       params: { path: { gtin } },
-      body: { ...code, isPack: false },
+      body: { ...code, isPack },
     }),
   )
+}
+
+export async function detachCode(gtin: string): Promise<void> {
+  checkAnswer(await apiClient.DELETE('/admin/codes/{gtin}', { params: { path: { gtin } } }))
 }
 
 export async function giveCodeTo(
   beer: string,
   { gtin, disputed }: Pick<ClaimToCheck, 'gtin' | 'disputed'>,
 ): Promise<void> {
-  const { codes } = dataOf(
-    await apiClient.GET('/admin/beers/{beer}', { params: { path: { beer: disputed.id } } }),
-  )
+  const { codes } = await readEntry(disputed.id)
   const code = codes.find((candidate) => candidate.gtin === gtin)
   if (code === undefined) throw new ApiError(404)
-  const { format, volumeCentiliters } = code
-  await correctCode({ gtin, beer, format, volumeCentiliters })
+  await correctCode({ ...code, beer })
 }
 
 export async function approveClaim(claim: string): Promise<void> {
@@ -72,6 +79,18 @@ export async function rejectChange(changeRequest: string): Promise<void> {
     await apiClient.PUT('/admin/change-requests/{changeRequest}/rejection', {
       params: { path: { changeRequest } },
     }),
+  )
+}
+
+export async function approveReport(report: string): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/admin/reports/{report}/approval', { params: { path: { report } } }),
+  )
+}
+
+export async function rejectReport(report: string): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/admin/reports/{report}/rejection', { params: { path: { report } } }),
   )
 }
 

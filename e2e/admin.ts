@@ -40,6 +40,15 @@ const CHANGE = {
   member: 'Lucas',
   requestedAt: NOW,
 }
+const REPORT = {
+  id: 'reported-description',
+  subject: 'description',
+  username: 'Hugo',
+  badgeColor: 'blonde',
+  photo: null,
+  description: 'Une description à revoir',
+  reportedAt: NOW,
+}
 const ENTRIES = [
   {
     id: 'la-factice',
@@ -72,9 +81,21 @@ const ANSWERS = {
     additions: [ADDITION, { ...ADDITION, id: 'new-code', kind: 'newCode' }],
     claims: [CLAIM, { ...CLAIM, id: 'typed-name', right: null, name: 'Factice' }],
     changeRequests: [CHANGE],
-    reports: [],
+    reports: [REPORT],
   },
   '/api/admin/beers': ENTRIES,
+  '/api/admin/beers/la-factice': {
+    ...BEER,
+    id: 'la-factice',
+    name: 'La Factice',
+    color: 'blonde',
+    memberCount: 9,
+    toCheck: false,
+    codes: [
+      { gtin: '02000000000909', isPack: false, format: 'bottle33', volumeCentiliters: 33 },
+      { gtin: '02000000000169', isPack: true, format: null, volumeCentiliters: null },
+    ],
+  },
   '/api/admin/members/Lucas/additions': {
     username: 'Lucas',
     badgeColor: 'green',
@@ -93,6 +114,8 @@ export const ADMIN_SCREENS = [
   '/app/admin/claims/disputed-code',
   '/app/admin/claims/typed-name',
   '/app/admin/changes/other-color',
+  '/app/admin/beers/la-factice',
+  '/app/admin/reports/reported-description',
   '/app/admin/merge?beer=la-factice&name=La+Factice&other=factice&otherName=Factice',
   '/app/admin/members/Lucas',
 ]

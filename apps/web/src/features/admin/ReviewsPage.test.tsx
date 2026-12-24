@@ -4,7 +4,14 @@ import { axe } from 'vitest-axe'
 import type { Reviews } from '@/shared/api/client'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { openAdmin } from './openAdmin'
-import { addedBeerWith, additionWith, changeWith, claimWith, reviewsWith } from './testReviews'
+import {
+  addedBeerWith,
+  additionWith,
+  changeWith,
+  claimWith,
+  reportWith,
+  reviewsWith,
+} from './testReviews'
 
 const answerWith = (reviews: Partial<Reviews>) =>
   stubApi({ 'GET /admin/reviews': () => Response.json(reviewsWith(reviews)) })
@@ -34,6 +41,10 @@ describe('ReviewsPage', () => {
     expect(beers.getAllByRole('link')[0]).toHaveAttribute('href', '/app/admin/reviews/beer-1')
     const codes = within(screen.getByRole('list', { name: 'Nouveaux codes-barres' }))
     expect(codes.getByRole('link')).toHaveTextContent('Toc PilsAujourd’hui, par Inès')
+    expect(screen.getByRole('link', { name: 'Corriger une fiche' })).toHaveAttribute(
+      'href',
+      '/app/admin/beers',
+    )
     expect(screen.getByRole('link', { name: 'Fusionner deux fiches' })).toHaveAttribute(
       'href',
       '/app/admin/merge',
@@ -55,22 +66,49 @@ describe('ReviewsPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('lists the reported profiles before the beers, each leading to its review', async () => {
+    answerWith({
+      additions: [additionWith()],
+      reports: [
+        reportWith(),
+        reportWith({ id: 'report-2', username: 'Zoé', subject: 'username' }),
+        reportWith({ id: 'report-3', username: 'Sam', subject: 'photo', photo: '/api/one' }),
+      ],
+    })
+    const { container } = openAdmin('/app/admin/reviews')
+    const reports = within(await screen.findByRole('list', { name: 'Profils signalés' }))
+    expect(reports.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'HHugoAujourd’hui, description signalée',
+      'ZZoéAujourd’hui, pseudo signalé',
+      'SamAujourd’hui, photo signalée',
+    ])
+    expect(reports.getAllByRole('link')[0]).toHaveAttribute('href', '/app/admin/reports/report-1')
+    expect(screen.getAllByRole('list')[0]).toHaveAccessibleName('Profils signalés')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
   it('counts everything that waits', async () => {
     answerWith({
       additions: [additionWith()],
       claims: [claimWith()],
       changeRequests: [changeWith()],
+      reports: [reportWith()],
     })
     openAdmin('/app/admin/reviews')
     await screen.findByRole('list', { name: 'Codes contestés' })
-    expect(screen.getByText('3')).toBeInTheDocument()
+    expect(screen.getByText('4')).toBeInTheDocument()
   })
 
   it('keeps a kind without anything to check out of the page', async () => {
     answerWith({ additions: [additionWith()] })
     openAdmin('/app/admin/reviews')
     await screen.findByRole('list', { name: 'Nouvelles fiches' })
-    for (const title of ['Nouveaux codes-barres', 'Codes contestés', 'Changements proposés']) {
+    for (const title of [
+      'Profils signalés',
+      'Nouveaux codes-barres',
+      'Codes contestés',
+      'Changements proposés',
+    ]) {
       expect(screen.queryByText(title)).not.toBeInTheDocument()
     }
   })

@@ -15,14 +15,6 @@
   padding: calc(var(--safe-top) + var(--space-3)) var(--space-3) var(--space-3);
 }
 
-.count {
-  color: var(--color-text);
-  filter: drop-shadow(var(--shadow-hard));
-  font: var(--font-heading-sm);
-  -webkit-text-stroke: var(--sticker-stroke) var(--color-outline);
-  paint-order: stroke fill;
-}
-
 .beers {
   position: relative;
   display: flex;
@@ -44,6 +36,7 @@
   position: relative;
   display: grid;
   flex: 0 1 var(--beer-place-width);
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   min-width: 0;
 }
@@ -57,6 +50,7 @@
 }
 
 .alone .beer {
+  --frame-width: 170%;
   --framed-max-width: 150%;
   --picture-tilt: 0deg;
 }

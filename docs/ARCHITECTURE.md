@@ -278,13 +278,13 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | Feature | Content | May use |
 |---|---|---|
 | `beers` | Crimped frame, thumbnail, beer page | nothing |
-| `collection` | Cards, list, sorting, filters, rating, deletion | `beers` |
+| `collection` | Cards, list, sorting, filters, rating, deletion, a beer that only friends have | `beers`, `outage` |
 | `scan` | Camera, code by hand, results | `beers`, `collection` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile | `beers`, `account`, `profile` |
 | `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `outage` |
 | `account` | Arrival, sign-in, settings, language, installation, account deletion | `beers` |
-| `admin` | To check, correct, merge, a member's additions, reports | `beers`, `account`, `friends` |
+| `admin` | To check, correct, merge, a member's additions, reports | `beers`, `account`, `friends`, `identify` |
 
 **Rules**
 

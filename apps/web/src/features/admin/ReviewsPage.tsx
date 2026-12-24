@@ -1,10 +1,17 @@
-import { Check, Merge } from 'lucide-react'
+import { Check, Merge, Pencil } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
-import type { AdditionToCheck, ChangeToCheck, ClaimToCheck, Reviews } from '@/shared/api/client'
+import type {
+  AdditionToCheck,
+  ChangeToCheck,
+  ClaimToCheck,
+  ReportToCheck,
+  Reviews,
+} from '@/shared/api/client'
+import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -37,10 +44,14 @@ function ReviewSection<Review>({ title, reviews, children }: ReviewSectionProps<
   )
 }
 
-function MergeTwo() {
+function CatalogActions() {
   const { admin } = useTexts()
   return (
     <div className={styles.actions}>
+      <ButtonLink to={PATHS.catalog} variant="ghost">
+        <Pencil className={styles.icon} aria-hidden="true" />
+        {admin.correctOne}
+      </ButtonLink>
       <ButtonLink to={PATHS.merge} variant="ghost">
         <Merge className={styles.icon} aria-hidden="true" />
         {admin.mergeTwo}
@@ -61,7 +72,7 @@ function NothingToCheck() {
       title={admin.nothingTitle}
       text={admin.nothingText}
     >
-      <MergeTwo />
+      <CatalogActions />
     </EmptyPanel>
   )
 }
@@ -74,8 +85,17 @@ type WaitingProps = {
 function Waiting({ reviews, readAt }: WaitingProps) {
   const { admin } = useTexts()
   const dayName = useDayName(readAt)
-  const { additions, claims, changeRequests } = reviews
+  const { additions, claims, changeRequests, reports } = reviews
 
+  const report = (reported: ReportToCheck) => (
+    <AdminRow
+      key={reported.id}
+      picture={<MemberBadge member={reported} />}
+      title={reported.username}
+      detail={admin.reported[reported.subject](dayName(reported.reportedAt))}
+      to={`${PATHS.reports}/${reported.id}`}
+    />
+  )
   const addition = ({ id, photo, beer, member, addedAt }: AdditionToCheck) => (
     <AdminRow
       key={id}
@@ -108,6 +128,9 @@ function Waiting({ reviews, readAt }: WaitingProps) {
 
   return (
     <>
+      <ReviewSection title={admin.reportedProfiles} reviews={reports}>
+        {report}
+      </ReviewSection>
       <ReviewSection
         title={admin.newBeers}
         reviews={additions.filter(({ kind }) => kind === 'newBeer')}
@@ -126,7 +149,7 @@ function Waiting({ reviews, readAt }: WaitingProps) {
       <ReviewSection title={admin.suggestedChanges} reviews={changeRequests}>
         {change}
       </ReviewSection>
-      <MergeTwo />
+      <CatalogActions />
     </>
   )
 }

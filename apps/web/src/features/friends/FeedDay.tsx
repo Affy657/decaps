@@ -1,28 +1,47 @@
+import { Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { BeerTile } from '@/features/beers/BeerTile'
 import type { FriendBeer } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
+import { Cap } from '@/shared/components/Cap/Cap'
 import { toRating } from '@/shared/domain/rating'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { memberPath } from '@/shared/paths'
+import { beerPath, memberPath } from '@/shared/paths'
 import styles from './FeedDay.module.css'
 import type { FeedGroup } from './groupFeed'
 
 const FOLDED_BEERS = 6
 
 function FeedBeer({ beer }: { readonly beer: FriendBeer }) {
-  const { beerName, beerColor, catalogPhoto, format } = beer
+  const { beerId, beerName, catalogPhoto, beerColor, format, discovered } = beer
   const texts = useTexts()
   const rating = beer.rating === null ? null : toRating(beer.rating)
-  const label = rating === null ? beerName : `${beerName}, ${texts.collection.rating(rating)}`
+  const label = [
+    beerName,
+    discovered && texts.activity.discovered.toLowerCase(),
+    rating !== null && texts.collection.rating(rating),
+  ]
+    .filter(Boolean)
+    .join(', ')
   return (
-    <li aria-label={label}>
-      <BeerTile
-        beer={{ name: beerName, color: beerColor, catalogPhoto }}
-        format={format}
-        rating={rating}
-      />
+    <li>
+      <Link className={styles.beer} to={beerPath(beerId)} aria-label={label}>
+        <BeerTile
+          beer={{ name: beerName, color: beerColor, catalogPhoto }}
+          format={format}
+          rating={rating}
+        >
+          {discovered && (
+            <span className={styles.discovery}>
+              <Cap tone="accent">
+                <Sparkles className={styles.sparkles} aria-hidden="true" />
+              </Cap>
+            </span>
+          )}
+        </BeerTile>
+        {discovered && <span className={styles.discovered}>{texts.activity.discovered}</span>}
+      </Link>
     </li>
   )
 }
