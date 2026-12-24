@@ -4,46 +4,8 @@
   border: 0;
 }
 
-.option {
-  --cap-size: var(--option-cap-size);
-  --cap-shadow: 0 0 0 transparent;
-
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: var(--tap-target-min);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-}
-
-.option:has(:focus-visible) {
-  box-shadow: var(--shadow-focus);
-}
-
-.radio {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: inherit;
-}
-
-.name {
-  display: grid;
-  font-weight: var(--font-weight-bold);
-}
-
 .today,
 .note {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-}
-
-.check {
-  width: var(--space-4);
-  height: var(--space-4);
-  stroke-width: 4;
 }

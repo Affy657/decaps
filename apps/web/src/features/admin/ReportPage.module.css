@@ -1,0 +1,23 @@
+.badge {
+  --cap-size: var(--badge-size-lg);
+  --cap-font-size: var(--badge-initial-size);
+
+  display: grid;
+  justify-items: center;
+  padding: var(--space-4) var(--page-gutter) var(--space-5);
+}
+
+.badge > * {
+  transform: rotate(-6deg);
+}
+
+.name {
+  font: var(--font-heading-sm);
+  overflow-wrap: anywhere;
+}
+
+.description {
+  font-weight: var(--font-weight-bold);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

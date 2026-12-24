@@ -1,19 +1,20 @@
 import { replace, type LoaderFunctionArgs } from 'react-router'
-import { PATHS } from '@/shared/paths'
 import { googleAddress, toGoogleProblem, type GoogleProblem } from './googleSignIn'
 import { keepInvitation } from './invitation'
 
-export type HomeData = {
+export type VisitorData = {
   readonly googleAddress: string
   readonly problem: GoogleProblem | null
 }
 
-export async function openHome({ request }: LoaderFunctionArgs): Promise<HomeData | Response> {
-  const { searchParams } = new URL(request.url)
+export async function receiveVisitor({
+  request,
+}: LoaderFunctionArgs): Promise<VisitorData | Response> {
+  const { pathname, searchParams } = new URL(request.url)
   const invitation = searchParams.get('invitation')
   if (invitation !== null) {
     keepInvitation(invitation)
-    return replace(PATHS.home)
+    return replace(pathname)
   }
   const problem = searchParams.get('problem')
   return {

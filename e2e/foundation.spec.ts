@@ -31,7 +31,7 @@ test('the app says that there is no network, then opens once it is back', async 
 })
 
 test('an unknown route offers a way back', async ({ page }) => {
-  await openAsVisitor(page, '/nowhere')
+  await openAsVisitor(page, '/nowhere/else')
   await expect(page.getByRole('heading', { name: 'Page introuvable' })).toBeVisible()
   await page.getByRole('link', { name: 'Retour à l’accueil' }).click()
   await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()

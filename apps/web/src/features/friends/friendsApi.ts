@@ -5,6 +5,7 @@ import {
   type MemberProfile,
   type MemberSummary,
   type Pile,
+  type ReportSubject,
 } from '@/shared/api/client'
 
 export async function readLeaderboard(): Promise<readonly Pile[]> {
@@ -38,5 +39,14 @@ export async function follow(username: string): Promise<void> {
 export async function unfollow(username: string): Promise<void> {
   checkAnswer(
     await apiClient.DELETE('/me/following/{username}', { params: { path: { username } } }),
+  )
+}
+
+export async function reportMember(username: string, subject: ReportSubject): Promise<void> {
+  checkAnswer(
+    await apiClient.POST('/members/{username}/reports', {
+      params: { path: { username } },
+      body: { subject },
+    }),
   )
 }

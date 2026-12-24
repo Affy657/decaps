@@ -6,6 +6,7 @@ import type { MemberProfile } from '@/shared/api/client'
 import {
   additionWith,
   changeWith,
+  reportWith,
   claimWith,
   memberAdditionsWith,
   reviewsWith,
@@ -145,11 +146,18 @@ describe('routes', () => {
   it.each([
     { path: '/app/admin/claims/claim-1', title: 'Vérifier le code' },
     { path: '/app/admin/changes/change-1', title: 'Changement proposé' },
+    { path: '/app/admin/reports/report-1', title: 'Profil signalé' },
   ])('shows the admin $path', async ({ path, title }) => {
     stubApi({
       ...MEMBER,
       'GET /admin/reviews': () =>
-        Response.json(reviewsWith({ claims: [claimWith()], changeRequests: [changeWith()] })),
+        Response.json(
+          reviewsWith({
+            claims: [claimWith()],
+            changeRequests: [changeWith()],
+            reports: [reportWith()],
+          }),
+        ),
     })
     renderAt(path)
     expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()
@@ -159,7 +167,7 @@ describe('routes', () => {
     ['/app/collection', "Collection | Décaps'"],
     ['/app/scan', "Scanner | Décaps'"],
     ['/app/settings', "Réglages | Décaps'"],
-    ['/nowhere', "Page introuvable | Décaps'"],
+    ['/nowhere/else', "Page introuvable | Décaps'"],
   ])('names the window at %s', async (path, title) => {
     renderAt(path)
     await waitFor(() => expect(document.title).toBe(title))
