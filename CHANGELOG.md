@@ -13,6 +13,13 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - Choosing the language of the app in the settings, whatever the one of the phone.
 - Help to put the app on the home screen, on Android and iPhone.
 - Deleting your account from the settings, with everything it holds.
+- The Privacy page and the Legal notice, open to everyone.
+
+### Fixed
+
+- **Signing in without an account**: the app now says that a first account needs the invitation link, instead of announcing a code that never comes.
+- A long title fits next to the back arrow on a small screen.
+- A long email address no longer pushes the page of the code off a small screen.
 
 ## [0.3.0] - 2026-12-24
 
