@@ -43,7 +43,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             Name = "Leffe Blonde",
             Brand = "Leffe",
             Variant = "Blonde",
-            Style = "Abbaye",
+            Style = BeerStyle.Abbey,
             Color = BeerColor.Blonde,
             AlcoholByVolume = 6.6m,
             DefaultContainer = BeerContainer.Bottle33,

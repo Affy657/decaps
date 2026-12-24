@@ -11,11 +11,12 @@ The app starts in French, but must be able to speak other languages without a re
 
 **The rule: the database and the API store codes, never sentences. Only the front end speaks a language.**
 
-- **French and English from the very first screen.** A language is a file of texts, typed after the French one: a missing text does not compile. The phone only loads its own.
+- **French and English from the very first screen.** A language is a file of texts, typed after the French one: a missing text does not compile. The first visit only loads the one of the phone. The service worker then keeps both, so that changing the phone's language works offline.
 - **Style, color, format and country** become closed lists of codes. The name and the brand of a beer are not translated.
-- **Errors**: the API returns a stable code, the front end translates it. A test checks that every code has its text in every language.
+- **A style repeats neither the color nor the alcohol level**, which the beer page already shows. A beer without a precise style has none. The list: lager, pale ale, IPA, abbey, trappist, tripel, farmhouse, stout, sour, fruit, radler.
+- **Errors**: the API returns a stable code in the `code` field of its `ProblemDetails`, the front end translates it. A code without its text in every language does not compile.
 - **Numbers, dates, plurals and country names** go through `Intl`, provided by the browser. Dates are in UTC in the database.
-- **The language** is that of the phone, then the one chosen in the settings. It is stored with the profile, for the emails and the link preview.
+- **The language** is the first one of the phone that we speak, otherwise English, then the one chosen in the settings. It is stored with the profile, for the emails and the link preview.
 - **The addresses** are in English and do not change with the language: `/privacy`, `/legal`.
 - **No text drawn in an image**, and every component supports a text 40% longer.
 
@@ -29,5 +30,5 @@ The app starts in French, but must be able to speak other languages without a re
 
 - Every text is written twice. Claude writes the English at the same time.
 - Titan One covers all European languages in the Latin alphabet, but not Greek, Cyrillic or Arabic.
-- The list of styles needs cleaning up: 24 today, including "Blonde" or "Brune", which are colors.
+- A component reads its texts with `useTexts()`. `check:architecture` refuses the direct import of a language.
 - The legal age depends on the country, not on the language. The rule stays 18.

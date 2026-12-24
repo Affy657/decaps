@@ -8,6 +8,7 @@ paths:
 # Interface text
 
 - **No text in a component.** Every string comes from `apps/web/src/shared/i18n`, labels for screen readers included. `check:architecture` refuses a literal.
+- A component reads its texts with `useTexts()`, never from `fr.ts` or `en.ts`. A new text is written in both files at the same time.
 - **The database and the API store codes, never sentences.** Only the front speaks a language, see `docs/adr/0009-*`.
 - Numbers, dates, plurals and country names go through `Intl`.
 - Routes are in English and do not change with the language.

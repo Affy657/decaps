@@ -32,8 +32,6 @@
 |---|---|
 | Commit the documents, handle Dependabot | Stage 0 |
 | Number the current foundation `0.1.0` | Stage 0 |
-| Settle the list of beer styles, 24 today including some colors | Stage 1, you approve a short list |
-| Settle the English vocabulary of the app | Stage 1, with [VOCABULARY.md](VOCABULARY.md) |
 | Take the Open Food Facts data out of the repository, and test with invented beers | Stage 1 |
 | The screens missing from the mockup | When their stage comes, directly in the code. The list is in [ART-DIRECTION.md](ART-DIRECTION.md#what-the-mockup-lacks) |
 | Make the repository public: the `master` history has been clean since 2026-12-24, a forgotten secret remains to be searched for right before | End of stage 1 |

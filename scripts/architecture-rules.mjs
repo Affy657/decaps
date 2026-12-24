@@ -28,6 +28,9 @@ const JSX_LITERAL_LABEL =
   /\b(?:aria-label|ariaLabel|closeLabel|label|title|placeholder|alt|hint|description|error)="[^"]*\p{L}/gu
 const IMPORT_TARGET = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)'([^']+)'/g
 
+const LANGUAGE_FILE = /^src\/shared\/i18n\/[a-z]{2}$/
+const LANGUAGE_READERS = /^src\/shared\/(?:i18n|test)\//
+
 const lineAt = (source, index) => source.slice(0, index).split('\n').length
 
 export function findComments(source) {
@@ -53,15 +56,23 @@ function isForbiddenImport(from, to) {
   return from.feature !== to.feature && !FEATURE_EDGES[from.feature]?.includes(to.feature)
 }
 
+function importProblem(path, from, target) {
+  const resolved = resolveTarget(path, target)
+  if (resolved === null) return null
+  if (LANGUAGE_FILE.test(resolved) && !LANGUAGE_READERS.test(path)) {
+    return `use useTexts() instead of ${target}`
+  }
+  const to = layerOf(resolved)
+  if (to === null || !isForbiddenImport(from, to)) return null
+  return `${from.feature ?? from.layer} must not import ${target}`
+}
+
 export function findImportViolations(path, source) {
   const from = layerOf(path)
   if (from === null) return []
-  return [...source.matchAll(IMPORT_TARGET)].flatMap(([, target]) => {
-    const resolved = resolveTarget(path, target)
-    const to = resolved === null ? null : layerOf(resolved)
-    if (to === null || !isForbiddenImport(from, to)) return []
-    return [`${from.feature ?? from.layer} must not import ${target}`]
-  })
+  return [...source.matchAll(IMPORT_TARGET)]
+    .map(([, target]) => importProblem(path, from, target))
+    .filter((problem) => problem !== null)
 }
 
 function hasLiteralMeasure(property, value) {

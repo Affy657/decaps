@@ -10,7 +10,7 @@ public sealed record Beer
 
     public required string Variant { get; init; }
 
-    public required string Style { get; init; }
+    public BeerStyle? Style { get; init; }
 
     public required BeerColor Color { get; init; }
 

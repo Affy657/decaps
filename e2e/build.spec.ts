@@ -35,3 +35,12 @@ test('the manifest offers icons that exist', async ({ page, request }) => {
   const responses = await Promise.all(icons.map((icon) => request.get(icon.src)))
   expect(responses.every((response) => response.ok())).toBe(true)
 })
+
+test('the first load only fetches the texts of the phone', async ({ page }) => {
+  const scripts: string[] = []
+  page.on('request', (request) => scripts.push(new URL(request.url()).pathname))
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Scanner une bière' })).toBeVisible()
+  expect(scripts.filter((path) => /\/fr-[^/]+\.js$/.test(path))).toHaveLength(1)
+  expect(scripts.filter((path) => /\/en-[^/]+\.js$/.test(path))).toEqual([])
+})
