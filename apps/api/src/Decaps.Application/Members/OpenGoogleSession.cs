@@ -4,8 +4,7 @@ namespace Decaps.Application.Members;
 
 public sealed class OpenGoogleSession(
     IGoogleReturnStore returns,
-    IMemberStore members,
-    IInvitationCheck invitations,
+    PrivateBeta beta,
     WelcomePerson welcomePerson,
     TimeProvider time)
 {
@@ -21,9 +20,7 @@ public sealed class OpenGoogleSession(
             return new OpenSessionResult.ExpiredCode();
         }
 
-        var isWelcome = invitations.Accepts(invitation)
-            || await members.FindByEmailAsync(received.EmailHash, cancellationToken) is not null;
-        return isWelcome
+        return await beta.WelcomesAsync(received.EmailHash, invitation, cancellationToken)
             ? await welcomePerson.ExecuteAsync(received.EmailHash, cancellationToken)
             : new OpenSessionResult.NotInvited();
     }

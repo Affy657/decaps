@@ -13,7 +13,7 @@
 | Scanning on iPhone | Never tried on a real one. Its engine reads 20 codes out of 24 on photos |
 | Catalog | Ours is to be created from zero, in parallel with the code. The tests use invented beers |
 | Going online (stage 3) | Online at [decaps.web.app](https://decaps.web.app), with numbered deployments, a nightly backup restored for real, and error tracking |
-| Accounts (stage 3) | Sign-in by email code, on invitation. Google sign-in is written, and waits for Google to publish the app |
+| Accounts (stage 3) | Sign-in with Google or with an email code, on invitation |
 | Scan, collection, unknown beer (stage 4) | Built. Trials 4 and 5 are to be done |
 | Back office (stage 5) | The API reviews entries and blocks a member. The screens are to be built |
 | Friends, leaderboard, activity (stage 6) | Built, without profile pictures, profile links or reports. Trial 7 is to be done |

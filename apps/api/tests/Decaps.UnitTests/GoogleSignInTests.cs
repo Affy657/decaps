@@ -10,13 +10,16 @@ public sealed class GoogleSignInTests
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
 
     private readonly InMemoryAccounts _accounts = new();
+    private readonly KnownAdmins _admins = new();
+    private readonly EmailHash _email;
     private readonly InMemoryGoogle _google;
 
     public GoogleSignInTests()
     {
         EmailAddress.TryCreate("prenom@gmail.com", out var email);
         _google = new InMemoryGoogle(email);
-        _accounts.Members.Add(SampleMembers.Of("Adrien", _accounts.Hash(email)));
+        _email = _accounts.Hash(email);
+        _accounts.Members.Add(SampleMembers.Of("Adrien", _email));
     }
 
     [Fact]
@@ -38,6 +41,22 @@ public sealed class GoogleSignInTests
         (await OpenAsync(received.Code, Now.AddSeconds(seconds))).Should().BeOfType(expected);
     }
 
+    [Fact]
+    public async Task Only_lets_an_admin_create_their_account_without_an_invitation()
+    {
+        _accounts.Members.Clear();
+
+        (await SignInAsync()).Should().BeOfType<OpenSessionResult.NotInvited>();
+        _admins.Emails.Add(_email);
+        (await SignInAsync()).Should().BeOfType<OpenSessionResult.ProfileNeeded>();
+    }
+
+    private async Task<OpenSessionResult> SignInAsync()
+    {
+        var received = (GoogleReturnResult.Accepted)await ReturnAsync(Start(), Now);
+        return await OpenAsync(received.Code, Now);
+    }
+
     private string Start() =>
         new StartGoogleSignIn(_google, _google, new FixedTime(Now))
             .Execute(ScreenHash.Of(ScreenKey))
@@ -50,8 +69,7 @@ public sealed class GoogleSignInTests
     private Task<OpenSessionResult> OpenAsync(ReturnCode code, DateTimeOffset now) =>
         new OpenGoogleSession(
                 _google,
-                _accounts,
-                new NoInvitation(),
+                new PrivateBeta(_accounts, _admins, new NoInvitation()),
                 new WelcomePerson(_accounts, _accounts, _accounts, new FixedTime(now)),
                 new FixedTime(now))
             .ExecuteAsync(code, ScreenKey, invitation: null, TestContext.Current.CancellationToken);

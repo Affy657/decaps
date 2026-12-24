@@ -9,6 +9,7 @@ public sealed class SendLoginCodeTests
     private const string Invitation = "invitation";
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
     private readonly InMemoryAccounts _accounts = new();
+    private readonly KnownAdmins _admins = new();
     private readonly List<TimeSpan> _delays = [];
     private readonly RecordingSender _sender = new();
 
@@ -50,6 +51,17 @@ public sealed class SendLoginCodeTests
         (await SendAsync(invitation: null)).Should().BeOfType<SendLoginCodeResult.Sent>();
 
         _sender.Sent.Should().HaveCount(isBroken ? 0 : 1);
+        _delays.Should().Equal(TimeSpan.FromSeconds(2));
+    }
+
+    [Fact]
+    public async Task Sends_an_admin_who_has_no_account_yet_a_code_without_an_invitation()
+    {
+        _admins.Emails.Add(_accounts.Hash(Email("prenom@exemple.fr")));
+
+        (await SendAsync(invitation: null)).Should().BeOfType<SendLoginCodeResult.Sent>();
+
+        _sender.Sent.Should().ContainSingle();
         _delays.Should().Equal(TimeSpan.FromSeconds(2));
     }
 
@@ -114,7 +126,13 @@ public sealed class SendLoginCodeTests
         string email = "prenom@exemple.fr",
         string? invitation = Invitation,
         DateTimeOffset? at = null) =>
-        new SendLoginCode(_accounts, _accounts, _accounts, new SingleInvitation(), _sender, new HurriedTime(at ?? Now, _delays))
+        new SendLoginCode(
+            _accounts,
+            new PrivateBeta(_accounts, _admins, new SingleInvitation()),
+            _accounts,
+            new SingleInvitation(),
+            _sender,
+            new HurriedTime(at ?? Now, _delays))
             .ExecuteAsync(
                 new LoginCodeRequest(Email(email), MemberLanguage.English, invitation),
                 TestContext.Current.CancellationToken);

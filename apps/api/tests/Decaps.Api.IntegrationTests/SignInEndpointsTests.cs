@@ -142,6 +142,18 @@ public sealed class SignInEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Opens_the_account_of_an_admin_without_an_invitation()
+    {
+        using var phone = api.CreateClient();
+
+        (await SignInAsync(phone, invitation: null, PostgresApiFixture.AdminEmail)).Should().BeTrue("the admin is new");
+        using var created = await CreateProfileAsync(phone, "Patronne");
+
+        created.StatusCode.Should().Be(HttpStatusCode.OK);
+        await ShouldBeProfileAsync(phone, "Patronne");
+    }
+
+    [Fact]
     public async Task Refuses_a_profile_that_breaks_a_rule_and_lets_the_person_correct_it()
     {
         using var lucas = api.CreateClient();

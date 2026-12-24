@@ -4,7 +4,7 @@ namespace Decaps.Application.Members;
 
 public sealed class SendLoginCode(
     ILoginCodeStore codes,
-    IMemberStore members,
+    PrivateBeta beta,
     IIdentityHasher hasher,
     IInvitationCheck invitations,
     ILoginCodeSender sender,
@@ -16,9 +16,9 @@ public sealed class SendLoginCode(
     {
         var email = hasher.Hash(request.Email);
         var isInvited = invitations.Accepts(request.Invitation);
-        var isMember = await members.FindByEmailAsync(email, cancellationToken) is not null;
+        var isWelcome = await beta.WelcomesAsync(email, request.Invitation, cancellationToken);
         var digits = LoginDigits.Generate();
-        var code = LoginCode.Send(email, hasher.Hash(email, digits), time.GetUtcNow(), isInvited || isMember);
+        var code = LoginCode.Send(email, hasher.Hash(email, digits), time.GetUtcNow(), isWelcome);
         var wait = await codes.AddUnlessTooManyAsync(code, cancellationToken);
         if (wait > TimeSpan.Zero)
         {
