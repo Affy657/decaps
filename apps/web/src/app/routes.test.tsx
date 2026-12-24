@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MemberProfile } from '@/shared/api/client'
+import { additionWith, memberAdditionsWith } from '@/features/admin/testReviews'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
 import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
@@ -106,6 +107,24 @@ describe('routes', () => {
     })
     renderAt(path)
     expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()
+  })
+
+  it('leads the admin from the settings to each admin page', async () => {
+    stubApi({
+      ...MEMBER,
+      'GET /me': () => Response.json({ ...SAMPLE_PROFILE, isAdmin: true }),
+      'GET /admin/reviews': () => Response.json({ additions: [additionWith()] }),
+      'GET /admin/members/Lucas/additions': () => Response.json(memberAdditionsWith()),
+    })
+    const address = renderAt('/app/settings')
+    await userEvent.click(await screen.findByRole('button', { name: /À vérifier/ }))
+    await userEvent.click(await screen.findByRole('link', { name: /Canular Cerise/ }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Voir les ajouts de Lucas' }))
+    await screen.findByRole('heading', { name: 'Ses ajouts' })
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Fusionner avec une autre' }))
+    expect(await screen.findByRole('heading', { name: 'Fusionner avec' })).toBeInTheDocument()
+    expect(address()).toBe('/app/admin/merge')
   })
 
   it('replaces a crashed page with a way to reload', async () => {

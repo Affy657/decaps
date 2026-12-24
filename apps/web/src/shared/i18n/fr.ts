@@ -1,14 +1,13 @@
 import type { BadgeColor } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
-import type { BeerSize, ContainerKind, FormatKind } from '../domain/format'
-import { dayNamesIn } from './days'
 import {
   CENTILITERS_PER_LITER,
   type BeerSize,
   type ContainerKind,
   type FormatKind,
 } from '../domain/format'
+import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import { pluralsIn } from './plurals'
 
@@ -242,6 +241,79 @@ export const fr = {
       `Le compte ${username}, sa collection, ses notes et ses favoris seront effacés. C’est définitif.`,
     keepAccount: 'Garder mon compte',
   },
+  admin: {
+    title: 'À vérifier',
+    visibility: 'Visible par toi seul',
+    newBeers: 'Nouvelles fiches',
+    newCodes: 'Nouveaux codes-barres',
+    addedBy: (day: string, member: string | null) =>
+      member === null ? `${day}, compte supprimé` : `${day}, par ${member}`,
+    seeAdditions: (member: string) => `Voir les ajouts de ${member}`,
+    nothingTitle: 'Tout est vérifié',
+    nothingText: 'Les prochains ajouts des membres arriveront ici.',
+    handledTitle: 'Cet ajout est déjà traité',
+    handledText: 'Il n’est plus dans la liste.',
+    seeReviews: 'Voir la liste',
+    correctBeer: 'Corriger la fiche',
+    checkCode: 'Vérifier le code',
+    brand: 'Marque',
+    variant: 'Variante',
+    style: 'Style',
+    strength: 'Degré',
+    color: 'Couleur de la bière',
+    format: 'Format',
+    unknown: 'À préciser',
+    formatName: (kind: string, volume: string) => `${kind} ${volume}`,
+    incomplete:
+      'Il faut une marque, une variante, une couleur, et un degré comme 5,5 s’il est connu.',
+    approveBeer: 'Valider la fiche',
+    approveCode: 'Valider le code-barres',
+    rejectBeer: {
+      action: 'Supprimer la fiche',
+      question: 'Supprimer cette fiche ?',
+      text: 'Elle quitte le catalogue avec son code-barres. Les membres qui l’ont la perdent de leur collection.',
+      keep: 'Garder la fiche',
+    },
+    rejectCode: {
+      action: 'Refuser le code-barres',
+      question: 'Refuser ce code-barres ?',
+      text: 'Il quitte le catalogue. La fiche de la bière reste.',
+      keep: 'Garder le code-barres',
+    },
+    mergeThis: 'Fusionner avec une autre',
+    mergeTwo: 'Fusionner deux fiches',
+    mergeWith: 'Fusionner avec',
+    merge: 'Fusionner',
+    searchBeer: 'Chercher une fiche',
+    tooShort: 'Tape au moins 2 lettres de son nom.',
+    noBeerTitle: 'Aucune fiche avec ce nom',
+    noBeerText: 'Vérifie l’orthographe, ou tape seulement le début.',
+    entryFacts: (members: number, codes: number) =>
+      `${countOf(members, 'membre', 'membres')}, ${countOf(codes, 'code-barres', 'codes-barres')}`,
+    kept: 'On garde',
+    removed: 'Disparaît',
+    mergeText:
+      'Les codes-barres et les notes passent sur la fiche gardée. Personne ne perd sa bière.',
+    confirmMerge: 'Fusionner les fiches',
+    swap: 'Inverser les deux',
+    additions: 'Ses ajouts',
+    additionCount: (added: number, rejected: number) =>
+      `${countOf(added, 'fiche ajoutée', 'fiches ajoutées')}, ${countOf(rejected, 'refusée', 'refusées')}`,
+    latest: 'Ses derniers ajouts',
+    noAddition: 'Aucun ajout pour l’instant.',
+    deletedBeer: 'Fiche supprimée',
+    statuses: { toCheck: 'À vérifier', approved: 'Validée', rejected: 'Refusée' },
+    block: 'Bloquer ses ajouts',
+    blockHint: 'Bloquer empêche seulement de créer de nouvelles fiches.',
+    blockQuestion: (member: string) => `Bloquer les ajouts de ${member} ?`,
+    blockText:
+      'Plus aucune nouvelle fiche de sa part. Son compte, sa collection et ses notes restent. Ses fiches à vérifier restent dans la liste, et tu peux débloquer quand tu veux.',
+    cancel: 'Annuler',
+    blocked: (date: Date) =>
+      `Ses ajouts sont bloqués depuis le ${withFirst(dayFormat.format(date))}`,
+    blockedHint: 'Les bières déjà au catalogue se scannent toujours.',
+    unblock: 'Débloquer ses ajouts',
+  },
   language: {
     title: 'Langue',
     scope: 'Elle vaut aussi pour les emails.',
@@ -323,6 +395,9 @@ export const fr = {
     add: 'Ajouter au catalogue',
     neverSeen: 'Du jamais vu',
     thanks: 'Merci, elle n’était pas au catalogue. On vérifie sa fiche.',
+    blockedTitle: 'Tes ajouts sont bloqués',
+    blockedText:
+      'Cette bière n’est pas au catalogue, et tu ne peux plus créer de fiche. Les autres bières se scannent toujours.',
   },
   typeCode: {
     title: 'Taper le code',

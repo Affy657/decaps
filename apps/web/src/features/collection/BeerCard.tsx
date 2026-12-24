@@ -16,9 +16,7 @@ export function BeerCard({ beer }: { readonly beer: CollectedBeer }) {
       to={`${PATHS.collection}/${id}`}
       aria-label={beerLabel(beer, texts)}
     >
-      <BeerTile name={name} color={color} format={formats[0].format} rating={rating}>
-      <span className={styles.picture}>
-        <BeerFrame name={name} photo={photo} color={color} format={formats[0].format} />
+      <BeerTile name={name} photo={photo} color={color} format={formats[0].format} rating={rating}>
         {formats.length > 1 && (
           <span className={styles.formats}>{texts.collection.formats(formats.length)}</span>
         )}

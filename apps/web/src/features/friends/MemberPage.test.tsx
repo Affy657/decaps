@@ -2,12 +2,13 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { refusal, stubApi } from '@/shared/test/answers'
+import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
 import { profileWith } from './testFriends'
 
-const answerWith = (profile: unknown) =>
+const answerWith = (profile: unknown, isAdmin = false) =>
   stubApi({
+    'GET /me': () => Response.json({ ...SAMPLE_PROFILE, isAdmin }),
     'GET /members/Lucas': () => Response.json(profile),
     'PUT /me/following/Lucas': () => new Response(null, { status: 204 }),
   })
@@ -54,6 +55,23 @@ describe('MemberPage', () => {
     answerWith(profileWith({ averageRating: null }))
     openFriends('/app/members/Lucas')
     expect(await screen.findByText('Pas encore de note')).toBeInTheDocument()
+  })
+
+  it('leads the admin alone to what the member added', async () => {
+    answerWith(profileWith(), true)
+    openFriends('/app/members/Lucas')
+    expect(await screen.findByRole('link', { name: 'Voir les ajouts de Lucas' })).toHaveAttribute(
+      'href',
+      '/app/admin/members/Lucas',
+    )
+  })
+
+  it('hides the additions from the other members', async () => {
+    const requests = answerWith(profileWith())
+    openFriends('/app/members/Lucas')
+    await screen.findByRole('heading', { name: 'Lucas', level: 1 })
+    await vi.waitFor(() => expect(requests).toHaveLength(2))
+    expect(screen.queryByRole('link', { name: /Voir les ajouts/ })).not.toBeInTheDocument()
   })
 
   it('leads back to my friends when the member does not exist', async () => {

@@ -10,10 +10,11 @@ import styles from './Screen.module.css'
 type ScreenProps = {
   readonly title: string
   readonly onBack?: () => void
+  readonly aside?: ReactNode
   readonly children: ReactNode
 }
 
-export function Screen({ title, onBack, children }: ScreenProps) {
+export function Screen({ title, onBack, aside, children }: ScreenProps) {
   const texts = useTexts()
   return (
     <main className={clsx(styles.screen, onBack === undefined && styles.aboveBar)}>
@@ -32,7 +33,9 @@ export function Screen({ title, onBack, children }: ScreenProps) {
             />
           )
         }
-      />
+      >
+        {aside}
+      </PageHeader>
       <div className={styles.content}>{children}</div>
     </main>
   )

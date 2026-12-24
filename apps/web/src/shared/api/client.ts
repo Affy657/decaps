@@ -15,6 +15,12 @@ export type Pile = components['schemas']['PileResponse']
 export type FriendBeer = components['schemas']['FriendBeerResponse']
 export type BeerSuggestion = components['schemas']['BeerSuggestionResponse']
 export type AdditionAnswer = components['schemas']['ScanResponse']
+export type AdditionToCheck = components['schemas']['AdditionToCheckResponse']
+export type AdditionStatus = components['schemas']['AdditionStatus']
+export type BeerCorrection = components['schemas']['BeerBody']
+export type CatalogEntry = components['schemas']['CatalogEntryResponse']
+export type MemberAddition = components['schemas']['MemberAdditionResponse']
+export type MemberAdditions = components['schemas']['MemberAdditionsResponse']
 
 export const apiClient = createClient<paths>({
   baseUrl: new URL('/api', window.location.origin).href,

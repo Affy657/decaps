@@ -1,0 +1,22 @@
+.tag {
+  flex: none;
+  padding: var(--space-1) var(--space-2-5);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-heavy);
+}
+
+.good {
+  background: var(--badge-green);
+  color: var(--color-on-dark-badge);
+}
+
+.bad {
+  background: var(--color-alert);
+  color: var(--color-on-alert);
+}
+
+.waiting {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
