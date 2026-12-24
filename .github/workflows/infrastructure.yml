@@ -32,7 +32,7 @@ jobs:
       COMPOSE_FILE: compose.infrastructure.yaml
       PLAN: /root/.terraform.d/production.tfplan
       TF_VAR_project_id: ${{ vars.GCP_PROJECT_ID }}
-      TF_VAR_state_bucket: ${{ vars.TF_STATE_BUCKET }}
+      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
       TF_VAR_web_site: ${{ vars.WEB_SITE }}
       TF_VAR_billing_account: ${{ secrets.BILLING_ACCOUNT }}
       TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}

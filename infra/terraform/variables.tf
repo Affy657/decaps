@@ -3,11 +3,6 @@ variable "project_id" {
   type        = string
 }
 
-variable "state_bucket" {
-  description = "Bucket that holds the Terraform state, created by hand."
-  type        = string
-}
-
 variable "billing_account" {
   description = "Billing account that pays for the project, where the budget alert lives."
   type        = string

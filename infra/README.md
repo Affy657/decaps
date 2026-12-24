@@ -18,7 +18,7 @@ GitHub connects without a key. An account belongs to one workflow file, on `mast
 
 | Account | Workflow | Rights |
 |---|---|---|
-| `github-infrastructure` | `infrastructure.yml` | manages the resources described here, and the budget |
+| `github-infrastructure` | `infrastructure.yml` | manages the resources described here, and the budget of this project only |
 | `github-deploy` | `deploy.yml` | pushes an image, updates the API and its migration job, publishes the web app |
 | `github-backup` | `backup.yml` | reads one secret, adds a file to the backups, cannot read or erase one |
 | `decaps-api` | none, the API runs under it | reads the secret of the database |
@@ -46,7 +46,7 @@ In `.env` at the root of the repository, which git ignores:
 
 ```
 TF_VAR_project_id=PROJECT_ID
-TF_VAR_state_bucket=STATE_BUCKET
+TF_STATE_BUCKET=STATE_BUCKET
 TF_VAR_web_site=SITE_NAME
 TF_VAR_billing_account=000000-000000-000000
 TF_VAR_alert_email=someone@example.com

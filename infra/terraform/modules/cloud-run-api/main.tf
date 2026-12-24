@@ -137,17 +137,30 @@ resource "google_cloud_run_v2_job" "migrate" {
   }
 }
 
+resource "google_project_iam_custom_role" "deployer" {
+  role_id     = "apiDeployer"
+  title       = "Ships the versions of the API"
+  description = "Updates the API and its migration job, and runs that job."
+  permissions = [
+    "run.jobs.get",
+    "run.jobs.run",
+    "run.jobs.update",
+    "run.services.get",
+    "run.services.update",
+  ]
+}
+
 resource "google_cloud_run_v2_service_iam_member" "deployer" {
   name     = google_cloud_run_v2_service.this.name
   location = var.location
-  role     = "roles/run.developer"
+  role     = google_project_iam_custom_role.deployer.id
   member   = var.deployer
 }
 
 resource "google_cloud_run_v2_job_iam_member" "deployer" {
   name     = google_cloud_run_v2_job.migrate.name
   location = var.location
-  role     = "roles/run.developer"
+  role     = google_project_iam_custom_role.deployer.id
   member   = var.deployer
 }
 

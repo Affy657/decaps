@@ -22,6 +22,11 @@ run "keeps_the_backups_private_for_a_month" {
   }
 
   assert {
+    condition     = google_storage_bucket.this.logging[0].log_bucket == "decaps-test-backups"
+    error_message = "Who reads or erases a backup is written down."
+  }
+
+  assert {
     condition     = one(one(google_storage_bucket.this.lifecycle_rule).condition).age == 30
     error_message = "A backup is kept for 30 days."
   }

@@ -23,6 +23,11 @@ resource "google_storage_bucket" "this" {
     enabled = true
   }
 
+  logging {
+    log_bucket        = var.name
+    log_object_prefix = "access-logs/"
+  }
+
   lifecycle_rule {
     action {
       type = "Delete"
@@ -37,4 +42,10 @@ resource "google_storage_bucket_iam_member" "writer" {
   bucket = google_storage_bucket.this.name
   role   = "roles/storage.objectCreator"
   member = var.writer
+}
+
+resource "google_storage_bucket_iam_member" "access_logs" {
+  bucket = google_storage_bucket.this.name
+  role   = "roles/storage.objectCreator"
+  member = "group:cloud-storage-analytics@google.com"
 }

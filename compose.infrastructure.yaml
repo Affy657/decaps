@@ -25,9 +25,8 @@ services:
     <<: *terraform
     environment:
       TF_DATA_DIR: /root/.terraform.d/production
-      TF_CLI_ARGS_init: -lockfile=readonly -backend-config=bucket=${TF_VAR_state_bucket:-}
+      TF_CLI_ARGS_init: -lockfile=readonly -backend-config=bucket=${TF_STATE_BUCKET:-}
       TF_VAR_project_id:
-      TF_VAR_state_bucket:
       TF_VAR_billing_account:
       TF_VAR_alert_email:
       TF_VAR_web_site:

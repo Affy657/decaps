@@ -1,4 +1,10 @@
-mock_provider "google" {}
+mock_provider "google" {
+  mock_resource "google_project_iam_custom_role" {
+    defaults = {
+      id = "projects/decaps-test/roles/apiDeployer"
+    }
+  }
+}
 
 variables {
   location        = "europe-west1"
@@ -57,5 +63,26 @@ run "gives_the_same_secrets_to_the_api_and_its_migrations" {
       for env in google_cloud_run_v2_service.this.template[0].containers[0].env : length(env.value_source) == 1
     ])
     error_message = "A secret comes from Secret Manager, never from a value written here."
+  }
+}
+
+run "lets_the_deployment_ship_and_nothing_more" {
+  module {
+    source = "./modules/cloud-run-api"
+  }
+
+  assert {
+    condition = google_project_iam_custom_role.deployer.permissions == toset([
+      "run.jobs.get", "run.jobs.run", "run.jobs.update", "run.services.get", "run.services.update",
+    ])
+    error_message = "The deployment updates the API and its migrations. It cannot erase them or open them to someone."
+  }
+
+  assert {
+    condition = alltrue([
+      for access in [google_cloud_run_v2_service_iam_member.deployer, google_cloud_run_v2_job_iam_member.deployer] :
+      access.role == google_project_iam_custom_role.deployer.id
+    ])
+    error_message = "The deployment has no other right on Cloud Run."
   }
 }
