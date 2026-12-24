@@ -85,7 +85,6 @@ module "web" {
 
   project_id = var.project_id
   site_id    = var.web_site
-  publisher  = module.github_identity.members["deploy"]
 
   depends_on = [google_project_service.this]
 }

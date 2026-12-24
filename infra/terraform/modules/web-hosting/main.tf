@@ -16,11 +16,6 @@ variable "site_id" {
   type        = string
 }
 
-variable "publisher" {
-  description = "IAM member that publishes the web app."
-  type        = string
-}
-
 resource "google_firebase_project" "this" {
   provider = google-beta
 
@@ -32,12 +27,6 @@ resource "google_firebase_hosting_site" "this" {
 
   project = google_firebase_project.this.project
   site_id = var.site_id
-}
-
-resource "google_project_iam_member" "publisher" {
-  project = var.project_id
-  role    = "roles/firebasehosting.admin"
-  member  = var.publisher
 }
 
 output "host" {

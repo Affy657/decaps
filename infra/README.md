@@ -19,7 +19,7 @@ GitHub connects without a key. An account belongs to one workflow file, on `mast
 | Account | Workflow | Rights |
 |---|---|---|
 | `github-infrastructure` | `infrastructure.yml` | manages the resources described here, and the budget of this project only |
-| `github-deploy` | `deploy.yml` | pushes an image, updates the API and its migration job, publishes the web app |
+| `github-deploy` | `deploy.yml` | pushes an image, updates the API and its migration job |
 | `github-backup` | `backup.yml` | reads one secret, adds a file to the backups, cannot read or erase one |
 | `decaps-api` | none, the API runs under it | reads the secret of the database |
 
