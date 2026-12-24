@@ -1,15 +1,26 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { AdditionToCheck, BeerCorrection, CatalogEntry } from '@/shared/api/client'
-import type { BeerFormat } from '@/shared/domain/format'
+import type {
+  AdditionToCheck,
+  BeerCorrection,
+  CatalogEntry,
+  ClaimToCheck,
+  Reviews,
+} from '@/shared/api/client'
+import { volumeOf, type BeerFormat } from '@/shared/domain/format'
 import {
   approve,
+  approveChange,
+  approveClaim,
   blockAdditions,
   correctBeer,
-  correctFormat,
+  correctCode,
+  giveCodeTo,
   merge,
   readMemberAdditions,
   readReviews,
   reject,
+  rejectChange,
+  rejectClaim,
   searchCatalog,
   unblockAdditions,
 } from './adminApi'
@@ -30,6 +41,9 @@ export function useReviews(enabled = true) {
   return useQuery({ queryKey: [...ADMIN_KEY, 'reviews'], queryFn: readReviews, enabled })
 }
 
+export const countReviews = ({ additions, claims, changeRequests }: Reviews) =>
+  additions.length + claims.length + changeRequests.length
+
 export function useCatalogSearch(name: string) {
   return useQuery({
     queryKey: [...ADMIN_KEY, 'catalog', name],
@@ -39,12 +53,12 @@ export function useCatalogSearch(name: string) {
   })
 }
 
-export function useChosenEntries(beer: ChosenBeer, other: ChosenBeer) {
+export function useChosenEntries(beers: readonly ChosenBeer[]) {
   const entryOf = async ({ id, name }: ChosenBeer) =>
     (await searchCatalog(name)).find((entry) => entry.id === id)
   return useQuery({
-    queryKey: [...ADMIN_KEY, 'chosen', beer.id, other.id],
-    queryFn: () => Promise.all([entryOf(beer), entryOf(other)]),
+    queryKey: [...ADMIN_KEY, 'chosen', ...beers.map(({ id }) => id)],
+    queryFn: () => Promise.all(beers.map(entryOf)),
   })
 }
 
@@ -69,13 +83,35 @@ function useCatalogChange<Change>(change: (facts: Change) => Promise<void>) {
 export function useApprove(addition: AdditionToCheck) {
   return useCatalogChange(async ({ correction, format }: CheckedAddition) => {
     if (correction !== null) await correctBeer(addition.beer.id, correction)
-    if (format !== null && format !== addition.beer.format) await correctFormat(addition, format)
+    if (format !== null && format !== addition.beer.format) {
+      const { beer, gtin } = addition
+      await correctCode({ gtin, beer: beer.id, format, volumeCentiliters: volumeOf(format) })
+    }
     await approve(addition.id)
   })
 }
 
 export function useReject(addition: AdditionToCheck) {
   return useCatalogChange(() => reject(addition.id))
+}
+
+export function useApproveClaim({ id, gtin }: ClaimToCheck) {
+  return useCatalogChange(async (chosenBeer: string | null) => {
+    if (chosenBeer !== null) await giveCodeTo(chosenBeer, gtin)
+    await approveClaim(id)
+  })
+}
+
+export function useRejectClaim(claim: string) {
+  return useCatalogChange(() => rejectClaim(claim))
+}
+
+export function useApproveChange(change: string) {
+  return useCatalogChange(() => approveChange(change))
+}
+
+export function useRejectChange(change: string) {
+  return useCatalogChange(() => rejectChange(change))
 }
 
 type MergedBeers = {

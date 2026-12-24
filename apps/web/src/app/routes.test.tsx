@@ -3,7 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MemberProfile } from '@/shared/api/client'
-import { additionWith, memberAdditionsWith } from '@/features/admin/testReviews'
+import {
+  additionWith,
+  changeWith,
+  claimWith,
+  memberAdditionsWith,
+  reviewsWith,
+} from '@/features/admin/testReviews'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
 import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
@@ -113,7 +119,7 @@ describe('routes', () => {
     stubApi({
       ...MEMBER,
       'GET /me': () => Response.json({ ...SAMPLE_PROFILE, isAdmin: true }),
-      'GET /admin/reviews': () => Response.json({ additions: [additionWith()] }),
+      'GET /admin/reviews': () => Response.json(reviewsWith({ additions: [additionWith()] })),
       'GET /admin/members/Lucas/additions': () => Response.json(memberAdditionsWith()),
     })
     const address = renderAt('/app/settings')
@@ -125,6 +131,19 @@ describe('routes', () => {
     await userEvent.click(await screen.findByRole('link', { name: 'Fusionner avec une autre' }))
     expect(await screen.findByRole('heading', { name: 'Fusionner avec' })).toBeInTheDocument()
     expect(address()).toBe('/app/admin/merge')
+  })
+
+  it.each([
+    { path: '/app/admin/claims/claim-1', title: 'Vérifier le code' },
+    { path: '/app/admin/changes/change-1', title: 'Changement proposé' },
+  ])('shows the admin $path', async ({ path, title }) => {
+    stubApi({
+      ...MEMBER,
+      'GET /admin/reviews': () =>
+        Response.json(reviewsWith({ claims: [claimWith()], changeRequests: [changeWith()] })),
+    })
+    renderAt(path)
+    expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()
   })
 
   it('replaces a crashed page with a way to reload', async () => {
