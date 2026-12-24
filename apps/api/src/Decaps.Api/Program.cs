@@ -29,11 +29,13 @@ builder.Services.AddApiProblems();
 builder.Services.AddOpenApi(options => options
     .AddSchemaTransformer<EnumSchemas>()
     .AddDocumentTransformer<RequiredDiscriminators>());
+builder.Services.Configure<RouteOptions>(options => options.SetParameterPolicy<OutsideTheApi>(OutsideTheApi.Name));
 builder.Services.ConfigureHttpJsonOptions(json => ApiJson.Configure(json.SerializerOptions));
 builder.Services.AddTelemetry(builder.Configuration);
 builder.Services.AddInfrastructure();
 builder.Services.AddSignIn();
 builder.Services.AddPhotos();
+builder.Services.AddWebPage();
 builder.Services.RequireSessionByDefault();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<AddUnknownBeer>();
@@ -68,6 +70,7 @@ if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
     builder.Services.RequireDatabaseOnStart();
     builder.Services.RequireSignInOnStart();
     builder.Services.RequirePhotosOnStart();
+    builder.Services.RequireWebPageOnStart();
 }
 
 var app = builder.Build();
@@ -101,6 +104,7 @@ app.MapGoogleEndpoints();
 app.MapPhotoEndpoints();
 app.MapProfileEndpoints();
 app.MapProfilePhotoEndpoints();
+app.MapPublicProfileEndpoints();
 app.MapOpinionEndpoints();
 app.MapFavoriteEndpoints();
 app.MapAdditionEndpoints();
@@ -110,5 +114,6 @@ app.MapContributorEndpoints();
 app.MapCorrectionEndpoints();
 app.MapRemovalEndpoints();
 app.MapReviewEndpoints();
+app.MapReportEndpoints();
 
 await app.RunAsync();

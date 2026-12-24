@@ -65,7 +65,7 @@ export function changeWith(facts: Partial<ChangeToCheck> = {}): ChangeToCheck {
 }
 
 export function reviewsWith(facts: Partial<Reviews> = {}): Reviews {
-  return { additions: [], claims: [], changeRequests: [], ...facts }
+  return { additions: [], claims: [], changeRequests: [], reports: [], ...facts }
 }
 
 export function entryWith(facts: Partial<CatalogEntry> = {}): CatalogEntry {

@@ -22,6 +22,9 @@ internal sealed class InMemoryFriendStore : IFriendStore
         return Task.CompletedTask;
     }
 
+    public Task<PublicProfile?> ReadPublicProfileAsync(Username username, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
     public Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken) =>
         Task.FromResult(Piles);
 

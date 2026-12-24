@@ -12,9 +12,6 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
     private const int SearchLimit = 20;
     private const int LatestBeersLimit = 100;
 
-    private static readonly string MembersNamed =
-        $"SELECT * FROM members WHERE username_key = {WithoutAccentsNorCase.Of("{0}")}";
-
     private static readonly string MembersStartingWith =
         $"SELECT * FROM members WHERE starts_with(username_key, {WithoutAccentsNorCase.Of("{0}")})";
 
@@ -22,7 +19,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
         context.CollectedBeers.AsNoTracking().Where(collected => collected.Formats.Any(format => format.RemovedAt == null));
 
     public Task<MemberId?> FindAsync(Username username, CancellationToken cancellationToken) =>
-        Named(username).Select(member => (MemberId?)member.Id).SingleOrDefaultAsync(cancellationToken);
+        context.MembersNamed(username).Select(member => (MemberId?)member.Id).SingleOrDefaultAsync(cancellationToken);
 
     public Task AddAsync(Follow follow, CancellationToken cancellationToken)
     {
@@ -74,7 +71,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
         Username username,
         CancellationToken cancellationToken)
     {
-        if (await Named(username).AsNoTracking().SingleOrDefaultAsync(cancellationToken) is not { } member)
+        if (await context.MembersNamed(username).AsNoTracking().SingleOrDefaultAsync(cancellationToken) is not { } member)
         {
             return null;
         }
@@ -111,6 +108,19 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             .ToListAsync(cancellationToken);
         return new MemberProfile(member, isFollowed, favorites, new CollectionStatistics(beers, await context.ReadHelpAsync(member.Id, cancellationToken)));
     }
+
+    public Task<PublicProfile?> ReadPublicProfileAsync(Username username, CancellationToken cancellationToken) =>
+        context.MembersNamed(username)
+            .Select(member => new PublicProfile(
+                member.Username,
+                member.BadgeColor,
+                member.Language,
+                Collected.Count(collected => collected.MemberId == member.Id),
+                context.CollectedBeers
+                    .Where(collected => collected.MemberId == member.Id)
+                    .SelectMany(collected => collected.Formats)
+                    .Count(format => format.RemovedAt == null)))
+            .SingleOrDefaultAsync(cancellationToken);
 
     public async Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken)
     {
@@ -171,8 +181,6 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                 added.collected.Rating,
                 added.collected.AddedAt))
             .ToListAsync(cancellationToken);
-
-    private IQueryable<Member> Named(Username username) => context.Members.FromSqlRaw(MembersNamed, username.Value);
 
     private IQueryable<Member> FollowedBy(MemberId member) =>
         context.Members.Where(candidate =>

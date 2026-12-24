@@ -44,15 +44,18 @@ public static class ReviewEndpoints
     private static async Task<Ok<ReviewsResponse>> ReadAsync(
         IAdditionReview review,
         ICorrectionReview corrections,
+        IReportReview reportReview,
         CancellationToken cancellationToken)
     {
         var additions = await review.ReadQueueAsync(QueueLimit, cancellationToken);
         var claims = await corrections.ReadClaimsAsync(QueueLimit, cancellationToken);
         var changes = await corrections.ReadChangesAsync(QueueLimit, cancellationToken);
+        var reports = await reportReview.ReadReportsAsync(QueueLimit, cancellationToken);
         return TypedResults.Ok(new ReviewsResponse(
             [.. additions.Select(AdditionToCheckResponse.From)],
             [.. claims.Select(ClaimToCheckResponse.From)],
-            [.. changes.Select(ChangeToCheckResponse.From)]));
+            [.. changes.Select(ChangeToCheckResponse.From)],
+            [.. reports.Select(ReportToCheckResponse.From)]));
     }
 
     private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> ReadPhotoAsync(

@@ -1,9 +1,11 @@
 using Decaps.Api.Additions;
 using Decaps.Api.Beers;
+using Decaps.Api.Members;
 using Decaps.Application.Additions;
 using Decaps.Application.Reviews;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
 
 namespace Decaps.Api.Reviews;
@@ -72,7 +74,27 @@ public sealed record ChangeToCheckResponse(
         toCheck.Request.RequestedAt);
 }
 
+public sealed record ReportToCheckResponse(
+    Guid Id,
+    ReportSubject Subject,
+    string Username,
+    BadgeColor BadgeColor,
+    string? Photo,
+    string Description,
+    DateTimeOffset ReportedAt)
+{
+    public static ReportToCheckResponse From(ReportToCheck toCheck) => new(
+        toCheck.Report.Id.Value,
+        toCheck.Report.Subject,
+        toCheck.Reported.Username.Value,
+        toCheck.Reported.BadgeColor,
+        ProfilePhotoEndpoints.AddressOf(toCheck.Reported.Photo?.Name),
+        toCheck.Reported.Description.Value,
+        toCheck.Report.ReportedAt);
+}
+
 public sealed record ReviewsResponse(
     IReadOnlyList<AdditionToCheckResponse> Additions,
     IReadOnlyList<ClaimToCheckResponse> Claims,
-    IReadOnlyList<ChangeToCheckResponse> ChangeRequests);
+    IReadOnlyList<ChangeToCheckResponse> ChangeRequests,
+    IReadOnlyList<ReportToCheckResponse> Reports);
