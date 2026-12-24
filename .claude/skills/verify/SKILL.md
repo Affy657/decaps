@@ -9,25 +9,18 @@ The tests prove the rules. This proves that the app works and looks right.
 
 ## 1. Start
 
-Docker must be running. From the root:
+Docker must be running. From the root, in the background:
 
 ```bash
-pnpm install
-docker compose up -d --wait
-dotnet run --project apps/api/src/Decaps.Seed
+pnpm dev
 ```
 
-The seed applies the migrations and loads the invented beers. Then start these two in the background and wait for both addresses to answer:
+It installs the packages, starts Postgres, loads the invented beers, then the API and the app. Wait until <http://localhost:5183/api/codes/02000000000015> answers 200: that goes through all of them.
 
-```bash
-pnpm run dev:api
-pnpm run dev:web
-```
+- <http://localhost:5183> serves the app, and forwards `/api` to the API, on <http://localhost:5080>.
+- `pnpm aspire describe --format Json --non-interactive` gives the state and the address of each part. `pnpm aspire logs <part>` and `pnpm aspire otel traces api` take the same options.
 
-- <http://localhost:5080/health> answers `Healthy`.
-- <http://localhost:5183> serves the app, and forwards `/api` to the API.
-
-The ports are fixed. If one is taken, another copy of the project is running: do not stop a process you did not start.
+**If another copy of the project is running**, do not stop a process you did not start. Start yours with `pnpm dev --isolated`, from its own folder, and read its addresses with `describe`. The scan script takes the one of the app in the variable `APP_URL`.
 
 ## 2. Look at what changed
 
@@ -51,6 +44,6 @@ The first reads a beer of the catalog. The second reads a code that is not in it
 
 ## 3. Stop and report
 
-Stop the two servers you started, then `docker compose stop`. The data stays.
+`pnpm aspire stop` stops the environment of this folder. The data stays.
 
 Say what was tried, in which browsers, and what was not. This does not replace a real phone: the camera, its focus, the vibration and the installed app can only be judged there.
