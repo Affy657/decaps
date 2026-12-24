@@ -45,6 +45,7 @@ function CrimpedFrameSpecimen() {
             key={beerColor}
             shape="portrait"
             photo={SAMPLE_PHOTO}
+            cutOut
             beerColor={beerColor}
           />
         ))}
