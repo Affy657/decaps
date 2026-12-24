@@ -163,7 +163,9 @@ export function createDeployment({
 
   async function migrate(version) {
     log(`Database: migrations of ${version}`)
-    await update(job, withMigrations(await google.request('GET', job), imageOf(version)))
+    const current = await google.request('GET', job)
+    const next = { ...current, ...withMigrations(current, imageOf(version)) }
+    await google.settle(await google.request('PATCH', job, next))
     await google.settle(await google.request('POST', `${job}:run`, {}))
   }
 
