@@ -4,7 +4,7 @@ import { Problem } from '@/features/account/Problem'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
-import type { AdditionStatus, MemberAddition, MemberAdditions } from '@/shared/api/client'
+import type { ReviewStatus, MemberAddition, MemberAdditions } from '@/shared/api/client'
 import { Badge } from '@/shared/components/Badge/Badge'
 import { Button } from '@/shared/components/Button/Button'
 import { initialOf } from '@/shared/domain/member'
@@ -24,7 +24,7 @@ const TONES = {
   toCheck: 'waiting',
   approved: 'good',
   rejected: 'bad',
-} as const satisfies Record<AdditionStatus, string>
+} as const satisfies Record<ReviewStatus, string>
 
 type MemberProps = {
   readonly member: MemberAdditions

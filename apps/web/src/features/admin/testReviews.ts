@@ -18,6 +18,7 @@ export function addedBeerWith(facts: Partial<AddedBeer> = {}): AddedBeer {
     alcoholByVolume: null,
     format: 'bottle33',
     volumeCentiliters: 33,
+    catalogPhoto: null,
     ...facts,
   }
 }
