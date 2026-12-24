@@ -1,0 +1,12 @@
+.page {
+  position: relative;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+
+.back {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--space-3));
+  left: var(--space-3);
+  z-index: var(--layer-content);
+}

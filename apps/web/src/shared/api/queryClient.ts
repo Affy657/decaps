@@ -1,8 +1,11 @@
-import { QueryClient } from '@tanstack/react-query'
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { ApiError } from './errors'
 
 const MAX_RETRIES = 2
 const FIRST_SERVER_ERROR = 500
+const UNAUTHORIZED = 401
+
+export const PROFILE_KEY = ['profile']
 
 export function shouldRetry(failureCount: number, error: unknown): boolean {
   if (error instanceof ApiError && error.status < FIRST_SERVER_ERROR) return false
@@ -10,7 +13,15 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
 }
 
 export function createQueryClient(): QueryClient {
-  return new QueryClient({
+  const askWhoIsSignedIn = (error: unknown) => {
+    if (error instanceof ApiError && error.status === UNAUTHORIZED) {
+      void client.invalidateQueries({ queryKey: PROFILE_KEY })
+    }
+  }
+  const client = new QueryClient({
+    queryCache: new QueryCache({ onError: askWhoIsSignedIn }),
+    mutationCache: new MutationCache({ onError: askWhoIsSignedIn }),
     defaultOptions: { queries: { retry: shouldRetry, refetchOnWindowFocus: false } },
   })
+  return client
 }

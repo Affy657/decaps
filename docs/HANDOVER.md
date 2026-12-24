@@ -16,7 +16,7 @@ The order is a suggestion. Each line ships on its own.
 
 | Task | What you need to know |
 |---|---|
-| Vocabulary | `shared/domain/player.ts` becomes `member`. "Potes" remains in a text of the `/design` page. `tools/VisionTest` still reads files with French keys. |
+| Vocabulary | "Potes" remains in a text of the `/design` page. `tools/VisionTest` still reads files with French keys. |
 
 ## What is waiting for Adrien
 

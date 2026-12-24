@@ -37,6 +37,13 @@
   --beer-brown: #5a2a14;
   --beer-black: #1a0a04;
 
+  --badge-black: #2e1207;
+  --badge-blonde: #ffd23f;
+  --badge-amber: #f28a1e;
+  --badge-red: #c9281e;
+  --badge-brown: #80482a;
+  --badge-green: #1f7a55;
+
   --frame-blonde: #ffe27d;
   --frame-white: #fff4d6;
   --frame-amber: #f79a35;
@@ -89,6 +96,7 @@
   --color-glass: light-dark(var(--p-yellow-200), var(--p-stout-400));
   --color-pour: light-dark(var(--p-amber-500), var(--p-stout-900));
   --color-loading: light-dark(var(--p-amber-700), var(--p-stout-300));
+  --color-on-dark-badge: var(--p-white);
   --color-cap: var(--p-ink);
   --color-on-cap: var(--p-yellow-500);
   --color-format: var(--p-amber-400);
@@ -119,6 +127,7 @@
   --font-size-3xl: 2.25rem;
   --font-size-4xl: 2.75rem;
   --font-size-sticker-md: clamp(1.625rem, 8.2vw, 2.125rem);
+  --font-size-sticker-xl: clamp(3rem, 18.5vw, 4.75rem);
   --font-size-sticker-lg: clamp(2rem, 10.5vw, 2.75rem);
   --font-weight-medium: 500;
   --font-weight-bold: 600;
@@ -232,9 +241,14 @@
   --beer-cap-size: 7.625rem;
   --beer-cap-rise: -3.5rem;
   --progress-height: 0.75rem;
-  --avatar-size-sm: 2rem;
-  --avatar-size-md: 2.75rem;
-  --avatar-size-lg: 4rem;
+  --badge-size-lg: clamp(6rem, 17dvh, 9.125rem);
+  --badge-initial-size: clamp(2.5rem, 7.5dvh, 4rem);
+  --badge-choice-size: min(3.25rem, 13.5vw);
+  --check-size: 1.625rem;
+  --envelope-width: min(68vw, 16.625rem);
+  --envelope-seal: calc(var(--envelope-width) * 0.35);
+  --envelope-brand: calc(var(--envelope-width) * 0.066);
+  --home-stage-min-height: 20rem;
   --cap-size-md: 7.5rem;
   --frame-size: 15rem;
   --spinner-size: 1.5rem;

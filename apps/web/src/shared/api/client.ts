@@ -2,6 +2,10 @@ import createClient from 'openapi-fetch'
 import type { components, paths } from './generated/schema'
 
 export type ScannedBeer = components['schemas']['ScannedBeerResponse']
+export type Profile = components['schemas']['ProfileResponse']
+export type NewProfile = components['schemas']['NewProfileBody']
+export type BadgeColor = components['schemas']['BadgeColor']
+export type MemberLanguage = components['schemas']['MemberLanguage']
 
 export const apiClient = createClient<paths>({
   baseUrl: new URL('/api', window.location.origin).href,

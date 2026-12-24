@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { openAsVisitor } from './account'
 import { collectConsoleErrors } from './console'
 
 type ManifestIcon = { src: string; sizes: string; purpose?: string }
@@ -6,18 +7,20 @@ type ManifestIcon = { src: string; sizes: string; purpose?: string }
 const REQUIRED_ICON_SIZES = ['192x192', '512x512']
 
 async function openManifestIcons(page: Page): Promise<ManifestIcon[]> {
-  await page.goto('/')
+  await openAsVisitor(page, '/')
   const manifestUrl = await page.locator('link[rel="manifest"]').getAttribute('href')
   if (manifestUrl === null) throw new Error('The page has no manifest.')
   const manifest = await (await page.request.get(manifestUrl)).json()
   return manifest.icons
 }
 
-test('the build serves the scan page without any console error', async ({ page }) => {
+test('the build serves the home with no console error but the refusal of a visitor', async ({
+  page,
+}) => {
   const errors = collectConsoleErrors(page)
-  await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Autorise la caméra' })).toBeVisible()
-  expect(errors).toEqual([])
+  await openAsVisitor(page, '/')
+  await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()
+  expect(errors.filter((error) => !error.includes('401'))).toEqual([])
 })
 
 test('the build leaves out the component gallery', async ({ page }) => {
@@ -27,7 +30,7 @@ test('the build leaves out the component gallery', async ({ page }) => {
 
 test('the build registers its service worker', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Playwright drives service workers on Chromium only')
-  await page.goto('/')
+  await openAsVisitor(page, '/')
   const scope = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.ready
     return registration.scope
@@ -75,8 +78,8 @@ test('only the icons that a phone crops fill their square', async ({ page }) => 
 test('the first load only fetches the texts of the phone', async ({ page }) => {
   const scripts: string[] = []
   page.on('request', (request) => scripts.push(new URL(request.url()).pathname))
-  await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Autorise la caméra' })).toBeVisible()
+  await openAsVisitor(page, '/')
+  await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()
   expect(scripts.filter((path) => /\/fr-[^/]+\.js$/.test(path))).toHaveLength(1)
   expect(scripts.filter((path) => /\/en-[^/]+\.js$/.test(path))).toEqual([])
 })

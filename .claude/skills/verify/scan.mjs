@@ -4,6 +4,12 @@ import { join } from 'node:path'
 import { chromium, devices, webkit } from '@playwright/test'
 
 const APP_URL = process.env.APP_URL ?? 'http://localhost:5183/'
+const MEMBER = {
+  username: 'Trial',
+  badgeColor: 'green',
+  language: 'french',
+  memberSince: '2026-12-24T12:00:00Z',
+}
 const KNOWN_CODE = '2000000000015'
 const RESULT_TIMEOUT_MS = 20_000
 const PHONES = [
@@ -65,7 +71,8 @@ async function scan({ name, browserType, device }, { code, barcodeUrl, folder })
     })
     page.on('pageerror', (error) => problems.push(error.message))
     await page.addInitScript(installFakeCamera, barcodeUrl)
-    await page.goto(APP_URL)
+    await page.route(/\/api\/me$/, (route) => route.fulfill({ json: MEMBER }))
+    await page.goto(new URL('/app/scan', APP_URL).href)
     const answer = page.waitForResponse((response) => response.url().includes('/api/codes/'), {
       timeout: RESULT_TIMEOUT_MS,
     })

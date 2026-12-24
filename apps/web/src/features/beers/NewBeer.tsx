@@ -15,6 +15,7 @@ import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import type { Rating } from '@/shared/domain/rating'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
 import { factsOf } from './beerFacts'
 import { BeerPicture } from './BeerPicture'
 import { FormatTag } from './FormatTag'
@@ -104,7 +105,7 @@ export function NewBeer({ beer, onScanAgain }: NewBeerProps) {
         </Card>
         <Level />
         <div className={styles.actions}>
-          <ButtonLink to="/collection">{texts.newBeer.seeCollection}</ButtonLink>
+          <ButtonLink to={PATHS.collection}>{texts.newBeer.seeCollection}</ButtonLink>
           <Button variant="ghost" onClick={onScanAgain}>
             {texts.newBeer.scanAnother}
           </Button>

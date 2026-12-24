@@ -1,0 +1,31 @@
+.badge {
+  --color-on-cap: var(--color-on-dark-badge);
+
+  display: inline-grid;
+}
+
+.black {
+  --cap-color: var(--badge-black);
+}
+
+.blonde {
+  --cap-color: var(--badge-blonde);
+  --color-on-cap: var(--color-text);
+}
+
+.amber {
+  --cap-color: var(--badge-amber);
+  --color-on-cap: var(--color-text);
+}
+
+.red {
+  --cap-color: var(--badge-red);
+}
+
+.brown {
+  --cap-color: var(--badge-brown);
+}
+
+.green {
+  --cap-color: var(--badge-green);
+}

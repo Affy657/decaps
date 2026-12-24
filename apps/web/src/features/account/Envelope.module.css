@@ -1,0 +1,52 @@
+.envelope {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--envelope-width);
+  transform: rotate(-5deg);
+}
+
+.paper {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(var(--shadow-hard-lg));
+}
+
+.back {
+  fill: var(--color-surface-raised);
+}
+
+.fold,
+.flap {
+  stroke: var(--color-line);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fold {
+  fill: none;
+}
+
+.flap {
+  fill: var(--color-surface);
+}
+
+.seal {
+  --cap-size: var(--envelope-seal);
+
+  position: absolute;
+  top: 27%;
+}
+
+.brand {
+  font-size: var(--envelope-brand);
+  transform: rotate(-8deg);
+}
+
+.cross {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+  stroke-width: 4;
+}

@@ -1,0 +1,52 @@
+.box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--button-height);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.box:has(:focus-visible) {
+  box-shadow: var(--shadow-focus);
+}
+
+.mark {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--check-size);
+  height: var(--check-size);
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-sm);
+  appearance: none;
+  cursor: inherit;
+}
+
+.input:focus-visible {
+  box-shadow: none;
+}
+
+.check {
+  position: relative;
+  width: 80%;
+  height: 80%;
+  stroke-width: 4;
+  pointer-events: none;
+}
+
+.hint {
+  padding-top: var(--space-2);
+  font-size: var(--font-size-sm);
+}
