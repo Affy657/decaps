@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
+using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,13 +16,14 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     private const string Allowed = "yes";
     private const string Visitor = "Visitor";
     private const string Author = "Author";
+    private const string Admin = "Admin";
+    private const string AdminRoutes = " /admin/";
 
     private static readonly HttpMethod[] EveryMethod =
         [HttpMethod.Get, HttpMethod.Post, HttpMethod.Put, HttpMethod.Patch, HttpMethod.Delete];
 
     private static readonly Dictionary<string, string> ParameterValues = new(StringComparer.Ordinal)
     {
-        ["beer"] = PostgresApiFixture.Blonde.Value.ToString(),
         ["documentName"] = "v1",
         ["format"] = "can50",
         ["gtin"] = PostgresApiFixture.KnownCode,
@@ -39,6 +41,22 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     {
         ["POST /me"] = new { username = "Newcomer", badgeColor = "green", language = "french", adultConfirmed = true },
         ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
+        ["PUT /admin/beers/{beer}"] = new
+        {
+            name = "Postiche Soleil",
+            brand = "Postiche",
+            variant = "Soleil",
+            style = (string?)null,
+            color = "blonde",
+            alcoholByVolume = 5,
+        },
+        ["PUT /admin/codes/{gtin}"] = new
+        {
+            beer = PostgresApiFixture.Blonde.Value,
+            isPack = false,
+            format = (string?)null,
+            volumeCentiliters = (decimal?)null,
+        },
         ["POST /me/scans"] = new { scanId = Guid.CreateVersion7(), gtin = PostgresApiFixture.CanCode, format = (string?)null },
     };
 
@@ -77,11 +95,14 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     public async Task Answers_each_person_as_the_matrix_says(string route, string person, string answer)
     {
         using var client = await SignInAsync(person);
+        var beer = route.Contains(AdminRoutes, StringComparison.Ordinal)
+            ? await api.AddBeerAsync()
+            : PostgresApiFixture.Blonde;
         var before = await api.ReadEveryRowAsync();
-        foreach (var (method, path) in RequestsFor(route))
+        foreach (var (method, path) in RequestsFor(route, beer))
         {
             using var request = new HttpRequestMessage(method, path);
-            request.Content = await BodyForAsync(route) is { } body ? JsonContent.Create(body) : null;
+            request.Content = await BodyForAsync(route, beer) is { } body ? JsonContent.Create(body) : null;
             using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
             AnswerOf(route, response).Should().Be(
@@ -98,7 +119,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         }
     }
 
-    private async Task<object?> BodyForAsync(string route)
+    private async Task<object?> BodyForAsync(string route, BeerId beer)
     {
         var email = $"{Guid.CreateVersion7():N}@example.com";
         var request = new { email, language = "french", invitation = PostgresApiFixture.Invitation };
@@ -118,6 +139,10 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
 
             case "POST /auth/google/sessions":
                 return await ReceiveFromGoogleAsync();
+
+            case "POST /admin/beers/merge":
+                return new { kept = PostgresApiFixture.Blonde.Value, duplicate = beer.Value };
+
             default:
                 return Bodies.GetValueOrDefault(route);
         }
@@ -143,6 +168,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     private Task<HttpClient> SignInAsync(string person) => person switch
     {
         Visitor => Task.FromResult(api.CreateClient()),
+        Admin => api.CreateAdminClientAsync(),
         Author => api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde),
         _ => api.CreateMemberClientAsync(),
     };
@@ -157,11 +183,12 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         return methods.DefaultIfEmpty(AnyMethod).Select(method => $"{method} {path}");
     }
 
-    private static IEnumerable<(HttpMethod Method, Uri Path)> RequestsFor(string route)
+    private static IEnumerable<(HttpMethod Method, Uri Path)> RequestsFor(string route, BeerId beer)
     {
         var separator = route.IndexOf(' ', StringComparison.Ordinal);
         var method = route[..separator];
-        var path = Parameter().Replace(route[(separator + 1)..], match => ParameterValues[match.Groups["name"].Value])
+        var path = Parameter().Replace(route[(separator + 1)..], match =>
+            match.Groups["name"].Value is var name && name == "beer" ? beer.Value.ToString() : ParameterValues[name])
             + Queries.GetValueOrDefault(route);
         var methods = method == AnyMethod ? EveryMethod : [HttpMethod.Parse(method)];
         return methods.Select(verb => (verb, new Uri(path, UriKind.Relative)));

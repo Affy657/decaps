@@ -32,6 +32,7 @@ public sealed class SignInServicesTests
     [InlineData("Beta:InvitationCode", null)]
     [InlineData("Email:ResendApiKey", null)]
     [InlineData("Email:From", null)]
+    [InlineData("Admin:Emails", "admin@example.com,adrien")]
     public async Task Refuses_to_start_without_a_complete_configuration(string name, string? value)
     {
         using var host = BuildHost(Environments.Production, new(Complete) { [name] = value });
@@ -39,6 +40,19 @@ public sealed class SignInServicesTests
         var start = () => host.StartAsync(TestContext.Current.CancellationToken);
 
         (await start.Should().ThrowAsync<OptionsValidationException>()).WithMessage($"*{name}*");
+    }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("adrien@example.com", false)]
+    [InlineData("adrien@example.com, Admin@Example.com", true)]
+    public void Knows_the_admins_by_their_email(string? emails, bool isAdmin)
+    {
+        using var host = BuildHost(Environments.Production, new(Complete) { ["Admin:Emails"] = emails });
+        EmailAddress.TryCreate("admin@example.com", out var email);
+        var hash = host.Services.GetRequiredService<IIdentityHasher>().Hash(email);
+
+        host.Services.GetRequiredService<IAdminList>().Contains(hash).Should().Be(isAdmin);
     }
 
     [Fact]

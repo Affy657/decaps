@@ -6,7 +6,7 @@ namespace Decaps.Infrastructure.Persistence.Configurations;
 
 internal sealed class BeerConfiguration : IEntityTypeConfiguration<Beer>
 {
-    private const int NameLength = 160;
+    private const int NameLength = BeerText.MaximumLength;
 
     public void Configure(EntityTypeBuilder<Beer> builder)
     {

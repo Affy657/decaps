@@ -110,7 +110,8 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 - **Deletion with undo**: the format is marked as deleted, then erased for good the following night by the `erase-expired` command of the API, which also erases expired sessions, codes and sign-ups. The command leaves alone what was deleted less than an hour before. A beer is deleted when all its formats are, so it never stays without a format. Undo removes the mark and gives everything back: rating, heart, favorite and dates.
 - **Undo names what it gives back**, the beer or one format. So undoing one deletion never brings back another. A deleted beer that is scanned again starts from zero, but the scan that added it, sent again by a bad network, does not bring it back as long as the night has not passed.
 - **The collection keeps its own link to the beer and the format.** If a member disputes a code, their collection is right immediately, and the code waits for the admin.
-- **Merging two entries** happens in a single transaction: codes, ratings, formats, favorites and photos move to the entry we keep.
+- **Merging two entries** happens in a single transaction: codes, ratings, formats, favorites and photos move to the entry we keep. A member who has both keeps the rating of the entry we keep, the heart of either, and the older date.
+- **Deleting an entry** also deletes its codes and takes the beer out of the collections. A beer scanned with a code that has since moved to another entry stays: the collection does not need the code any more.
 
 ### Loading the catalog
 
@@ -142,7 +143,7 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}` |
 | Friends | `GET /members?username=`, `GET /members/{username}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `POST /members/{username}/reports` |
-| Admin | `GET /admin/reviews`, `GET`, `PUT`, `DELETE /admin/beers`, `POST /admin/beers/merge`, `PUT /admin/codes/{gtin}`, `POST /admin/reports/{id}/decision` |
+| Admin | `GET /admin/reviews`, `GET /admin/beers`, `PUT`, `DELETE /admin/beers/{beer}`, `POST /admin/beers/merge`, `PUT /admin/codes/{gtin}`, `POST /admin/reports/{id}/decision` |
 
 **Rules**
 
@@ -241,7 +242,7 @@ The original is kept in a private space, so that a photo can be redone later.
 - **The email address is not kept in clear text**: a hash made with a secret key is enough to find the account, whether the member uses Google or the code.
 - **The beta is private**: a secret invitation link, `/?invitation=<code>`, which Adrien switches off by changing the code. Without it, the home screen shows "Bêta privée". Members still sign in without it. A stranger gets the same answer as a member, after the same 2 seconds, but no email, so that nobody can find out who has an account. For the same reason, a member without the link is not told when the email could not leave.
 - **First sign-in**: the API answers "profile to create", and the app opens the screen. The person has 30 minutes to finish it. Until then the cookie carries a sign-up, which opens nothing else. The session replaces it once the profile exists, and lasts 180 days.
-- **Admin**: a list of accounts in the server configuration. Nothing in the database allows anyone to become an admin.
+- **Admin**: a list of email addresses in the server configuration, `Admin__Emails`, compared by their hash. Nothing in the database allows anyone to become an admin.
 
 **The iPhone risk**: from an installed app, Google opens in another window, and the session may not come back to the app. To be tried on a real iPhone before the beta. If it blocks, the iPhone keeps the email code, which does not have this problem.
 
@@ -394,7 +395,7 @@ Two texts leave the server, in the member's language: the email with the code an
 | `Auth__Google__ReturnAddress` | where Google sends the person back | no | `appsettings.json` |
 | `Auth__Google__ClientSecret` | Google sign-in | yes | Secret Manager |
 | `Auth__EmailHashKey` | the email hash | yes | Secret Manager |
-| `Auth__AdminMemberIds` | the list of admins | no | Terraform |
+| `Admin__Emails` | the email addresses of the admins, separated by commas | yes | Secret Manager |
 | `Beta__InvitationCode` | the invitation link | yes | Secret Manager |
 | `Email__ResendApiKey` | sending the codes | yes | Secret Manager |
 | `Email__From` | the sender, on a domain that Resend has verified | no | `appsettings.json` |

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Decaps.Api.Errors;
 using Decaps.Api.Members;
 using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
@@ -25,7 +26,7 @@ public static class RemovalEndpoints
         ClaimsPrincipal user,
         RemoveCollected removeCollected,
         CancellationToken cancellationToken) =>
-        CollectionAnswers.DoneOrNotFound(
+        ApiAnswers.DoneOrNotFound(
             await removeCollected.RemoveBeerAsync(user.GetMemberId(), new BeerId(beer), cancellationToken));
 
     private static async Task<Results<NoContent, ProblemHttpResult>> RestoreBeerAsync(
@@ -33,7 +34,7 @@ public static class RemovalEndpoints
         ClaimsPrincipal user,
         RemoveCollected removeCollected,
         CancellationToken cancellationToken) =>
-        CollectionAnswers.DoneOrNotFound(
+        ApiAnswers.DoneOrNotFound(
             await removeCollected.RestoreBeerAsync(user.GetMemberId(), new BeerId(beer), cancellationToken));
 
     private static async Task<Results<NoContent, ProblemHttpResult>> RemoveFormatAsync(
@@ -42,7 +43,7 @@ public static class RemovalEndpoints
         ClaimsPrincipal user,
         RemoveCollected removeCollected,
         CancellationToken cancellationToken) =>
-        CollectionAnswers.DoneOrNotFound(
+        ApiAnswers.DoneOrNotFound(
             EnumNames.TryRead<BeerFormat>(format, out var owned)
             && await removeCollected.RemoveFormatAsync(user.GetMemberId(), new BeerId(beer), owned, cancellationToken));
 
@@ -52,7 +53,7 @@ public static class RemovalEndpoints
         ClaimsPrincipal user,
         RemoveCollected removeCollected,
         CancellationToken cancellationToken) =>
-        CollectionAnswers.DoneOrNotFound(
+        ApiAnswers.DoneOrNotFound(
             EnumNames.TryRead<BeerFormat>(format, out var owned)
             && await removeCollected.RestoreFormatAsync(user.GetMemberId(), new BeerId(beer), owned, cancellationToken));
 }
