@@ -71,7 +71,7 @@ Claude loads each file when it opens a matching file. **Another tool, or a chang
 | [catalogue.md](.claude/rules/catalogue.md) | beers, codes, photos, the seed |
 | [quality-gates.md](.claude/rules/quality-gates.md) | scripts, CI, tool configuration, dependencies |
 
-Procedures are in `.claude/skills`: `deliver-step` to carry a piece of the plan, `verify` to try the app for real, `finish-pr` to review and merge, `photo-batch` to prepare catalogue photos.
+Procedures are in `.claude/skills`: `dev-feature` to carry a feature from brief to merge, `verify` to try the app for real, `finish-pr` to review and merge, `photo-batch` to prepare catalogue photos.
 
 ## Keeping these files right
 
