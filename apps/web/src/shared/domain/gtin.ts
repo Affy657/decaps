@@ -53,6 +53,16 @@ export function toGtin(rawValue: string, format: string): Gtin | null {
   return isGtin(padded) ? padded : null
 }
 
+export function firstGtin(
+  codes: readonly { readonly rawValue: string; readonly format: string }[],
+): Gtin | null {
+  for (const { rawValue, format } of codes) {
+    const gtin = toGtin(rawValue, format)
+    if (gtin !== null) return gtin
+  }
+  return null
+}
+
 const EAN_8_PADDING = '000000'
 const HALF_LENGTH = 6
 
