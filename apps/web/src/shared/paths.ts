@@ -22,6 +22,7 @@ export const PATHS = {
   reviews: '/app/admin/reviews',
   claims: '/app/admin/claims',
   changes: '/app/admin/changes',
+  catalog: '/app/admin/beers',
   merge: '/app/admin/merge',
   memberAdditions: '/app/admin/members',
 } as const

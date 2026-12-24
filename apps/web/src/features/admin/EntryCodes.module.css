@@ -1,0 +1,5 @@
+.codes {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+}

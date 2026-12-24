@@ -6,10 +6,15 @@ import {
   type MemberAdditions,
   type Reviews,
   type ScannedBeer,
+  type WholeEntry,
 } from '@/shared/api/client'
 
 export async function readReviews(): Promise<Reviews> {
   return dataOf(await apiClient.GET('/admin/reviews'))
+}
+
+export async function readEntry(beer: string): Promise<WholeEntry> {
+  return dataOf(await apiClient.GET('/admin/beers/{beer}', { params: { path: { beer } } }))
 }
 
 export async function correctBeer(beer: string, correction: BeerCorrection): Promise<void> {
@@ -21,15 +26,20 @@ export async function correctBeer(beer: string, correction: BeerCorrection): Pro
 type DescribedCode = Pick<ScannedBeer, 'format' | 'volumeCentiliters'> & {
   readonly gtin: string
   readonly beer: string
+  readonly isPack?: boolean
 }
 
-export async function correctCode({ gtin, ...code }: DescribedCode): Promise<void> {
+export async function correctCode({ gtin, isPack = false, ...code }: DescribedCode): Promise<void> {
   checkAnswer(
     await apiClient.PUT('/admin/codes/{gtin}', {
       params: { path: { gtin } },
-      body: { ...code, isPack: false },
+      body: { ...code, isPack },
     }),
   )
+}
+
+export async function detachCode(gtin: string): Promise<void> {
+  checkAnswer(await apiClient.DELETE('/admin/codes/{gtin}', { params: { path: { gtin } } }))
 }
 
 export async function giveCodeTo(beer: string, gtin: string): Promise<void> {

@@ -3,6 +3,7 @@ import { fittedSize, shrinkPhoto } from './shrinkPhoto'
 
 const picture = { width: 4000, height: 3000, close: vi.fn() }
 const drawImage = vi.fn()
+const fillRect = vi.fn()
 
 function encodeAs(...supported: readonly string[]) {
   HTMLCanvasElement.prototype.toBlob = function toBlob(callback, type = 'image/png') {
@@ -24,7 +25,10 @@ describe('fittedSize', () => {
 describe('shrinkPhoto', () => {
   beforeEach(() => {
     vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(picture))
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage } as never)
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage,
+      fillRect,
+    } as never)
   })
 
   afterEach(() => {
@@ -38,11 +42,13 @@ describe('shrinkPhoto', () => {
     expect(photo.type).toBe('image/webp')
     expect(drawImage).toHaveBeenCalledWith(picture, 0, 0, 1600, 1200)
     expect(picture.close).toHaveBeenCalled()
+    expect(fillRect).not.toHaveBeenCalled()
   })
 
   it('writes a JPEG where the browser cannot write a WebP', async () => {
     encodeAs('image/jpeg')
     expect((await shrinkPhoto(new Blob())).type).toBe('image/jpeg')
+    expect(fillRect).toHaveBeenCalledWith(0, 0, 1600, 1200)
   })
 
   it('refuses what the browser cannot draw', async () => {

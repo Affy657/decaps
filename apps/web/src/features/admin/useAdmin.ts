@@ -14,8 +14,10 @@ import {
   blockAdditions,
   correctBeer,
   correctCode,
+  detachCode,
   giveCodeTo,
   merge,
+  readEntry,
   readMemberAdditions,
   readReviews,
   reject,
@@ -24,6 +26,7 @@ import {
   searchCatalog,
   unblockAdditions,
 } from './adminApi'
+import { replaceCatalogPhoto } from './photoApi'
 
 const ADMIN_KEY = ['admin']
 const SHORTEST_NAME = 2
@@ -51,6 +54,10 @@ export function useCatalogSearch(name: string) {
     enabled: isSearchable(name),
     placeholderData: keepPreviousData,
   })
+}
+
+export function useEntry(beer: string) {
+  return useQuery({ queryKey: [...ADMIN_KEY, 'entry', beer], queryFn: () => readEntry(beer) })
 }
 
 export function useChosenEntries(beers: readonly ChosenBeer[]) {
@@ -89,6 +96,29 @@ export function useApprove(addition: AdditionToCheck) {
     }
     await approve(addition.id)
   })
+}
+
+export function useCorrectBeer(beer: string) {
+  return useCatalogChange((correction: BeerCorrection) => correctBeer(beer, correction))
+}
+
+export function useReplacePhoto(beer: string) {
+  return useCatalogChange((photo: File) => replaceCatalogPhoto(beer, photo))
+}
+
+export type CodeUse = BeerFormat | 'pack' | null
+
+export function useCorrectCode(beer: string, gtin: string) {
+  return useCatalogChange((use: CodeUse) => {
+    const isPack = use === 'pack'
+    const format = isPack ? null : use
+    const volumeCentiliters = format === null ? null : volumeOf(format)
+    return correctCode({ gtin, beer, isPack, format, volumeCentiliters })
+  })
+}
+
+export function useDetachCode(gtin: string) {
+  return useCatalogChange(() => detachCode(gtin))
 }
 
 export function useReject(addition: AdditionToCheck) {

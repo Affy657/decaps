@@ -15,6 +15,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Who has it too**: a beer page names your friends who have the beer, with their ratings.
 - **Your friends' beers open** from the activity, even when you do not have them.
 - **Never seen before**: a special cap in the activity marks the beers a friend was the first to add.
+- **Correcting any beer page**: the admin finds a beer by its name, then changes its facts, its photo and its barcodes. A barcode can become a pack, or leave the beer it was wrongly given to.
 
 ## [0.5.0] - 2026-12-24
 
