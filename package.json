@@ -19,6 +19,8 @@
     "test": "pnpm --filter web test",
     "test:coverage": "pnpm --filter web test:coverage",
     "test:api": "dotnet test --solution apps/api/Decaps.slnx -c Release",
+    "test:api:coverage": "node scripts/test-api-coverage.mjs",
+    "test:scripts": "node --test --experimental-test-coverage --test-coverage-include=\"scripts/verify-groups.mjs\" --test-coverage-include=\"scripts/*-rules.mjs\" --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=95 \"scripts/*.test.mjs\"",
     "test:e2e": "playwright test",
     "format": "prettier --write --cache .",
     "format:check": "prettier --check --cache .",

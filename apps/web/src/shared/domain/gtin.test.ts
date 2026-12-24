@@ -12,8 +12,14 @@ describe('hasValidCheckDigit', () => {
 })
 
 describe('expandUpcE', () => {
-  it('expands a UPC-E into a UPC-A', () => {
-    expect(expandUpcE('04252614')).toBe('042100005264')
+  it.each([
+    ['04252614', '042100005264'],
+    ['01234531', '012300000451'],
+    ['01234543', '012340000053'],
+    ['01234558', '012345000058'],
+    ['01234596', '012345000096'],
+  ])('expands %s into %s', (upcE, upcA) => {
+    expect(expandUpcE(upcE)).toBe(upcA)
   })
 })
 

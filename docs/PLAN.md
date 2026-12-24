@@ -382,7 +382,7 @@ Decided on 2026-11-05: we build a solid code base **before** the server and the 
 - Unit tests, API tests on a real Postgres, browser tests on Chromium and WebKit.
 - Linting, formatting, .NET analyzers, warnings treated as errors, locked versions.
 - One command, `verify:local`, and the same verification on GitHub Actions. Before a push, only the quick checks.
-- Minimum coverage of 85%, API Docker image built, browser tests on the final build too.
+- Minimum coverage of 95% of lines and 90% of branches, on the front, the scripts and each API project, API Docker image built, browser tests on the final build too.
 - Dependabot follows versions every week.
 
 **Review of 2026-11-06**: full review of the foundation, 18 points fixed. The main ones: the Docker image did not build, loading the catalog could empty the database, and 30% of the codes showed the wrong container.
