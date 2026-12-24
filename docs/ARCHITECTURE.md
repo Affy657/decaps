@@ -102,7 +102,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | `collection_beers` | member, beer, rating, heart, position in favorites, date | One row per member and per beer. |
 | `collection_formats` | member, beer, format, scanned code, scan number, date, deletion date | One row per member, beer and format. |
 | `profile_photos` | profile picture, owner | One per member. Without an owner any more, because it was replaced or the member left, it is hidden at once and erased the following night. The photo of a beer is on its entry, and a member's photo of a beer is on its addition, never published as is. |
-| `reports` | reported profile, subject, reported content, reporting member, status | The name of the reporter is never shown. |
+| `reports` | reported profile, subject, reported content, reporting member, status, dates | A single open report per reporter, member and subject: a new one replaces it. The admin sees the same content once, only while the member still shows it, and answers every report about it together. The name of the reporter is never shown. |
 
 **Choices to remember**
 
@@ -135,7 +135,7 @@ In production, our own files are used to fill an empty database. As soon as a me
 
 ## 5. The API
 
-All routes are under `/api`. A route is **closed by default**: it requires an account, except those on the public list. An address that does not exist answers a visitor like a closed route.
+All routes are under `/api`, except the page of a profile link, `GET /{username}`. A username never takes the first word of a route. A route is **closed by default**: it requires an account, except those on the public list. An address that does not exist answers a visitor like a closed route.
 
 | Area | Routes |
 |---|---|
@@ -148,7 +148,7 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}` |
 | Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `POST /members/{username}/reports` |
-| Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `GET /admin/beers`, `PUT`, `DELETE /admin/beers/{beer}`, `POST /admin/beers/merge`, `PUT /admin/codes/{gtin}`, `POST /admin/reports/{id}/decision` |
+| Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `GET /admin/beers`, `PUT`, `DELETE /admin/beers/{beer}`, `POST /admin/beers/merge`, `PUT /admin/codes/{gtin}`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection` |
 
 **Rules**
 

@@ -15,7 +15,7 @@ public static class PublicProfileEndpoints
             .WithName("ReadPublicProfile")
             .AllowAnonymous()
             .ProducesApiProblem(StatusCodes.Status404NotFound);
-        routes.MapGet("/{username}", OpenPageAsync)
+        routes.MapGet($"/{{username:{OutsideTheApi.Name}}}", OpenPageAsync)
             .ExcludeFromDescription()
             .AllowAnonymous();
         return routes;
@@ -29,18 +29,12 @@ public static class PublicProfileEndpoints
             ? TypedResults.Ok(PublicProfileResponse.From(profile))
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.UnknownMember);
 
-    private static async Task<Results<ContentHttpResult, ProblemHttpResult>> OpenPageAsync(
+    private static async Task<ContentHttpResult> OpenPageAsync(
         string username,
-        HttpRequest request,
         IFriendStore friends,
         IWebPage webPage,
         CancellationToken cancellationToken)
     {
-        if (request.PathBase.HasValue)
-        {
-            return ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.Unexpected);
-        }
-
         var profile = await FindAsync(username, friends, cancellationToken);
         var page = await webPage.ReadAsync(cancellationToken);
         return profile is null
@@ -52,7 +46,7 @@ public static class PublicProfileEndpoints
         string username,
         IFriendStore friends,
         CancellationToken cancellationToken) =>
-        Username.TryCreate(username, out var known)
+        Username.TryCreate(username, out var known) && !known.IsAddressOfTheApp
             ? await friends.ReadPublicProfileAsync(known, cancellationToken)
             : null;
 

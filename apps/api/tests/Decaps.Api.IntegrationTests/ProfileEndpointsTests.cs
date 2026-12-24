@@ -41,7 +41,7 @@ public sealed class ProfileEndpointsTests(PostgresApiFixture api) : IClassFixtur
         var expected = new { Username = renamed, BadgeColor = BadgeColor.Green, Description = "Ambers first." };
         edited.Should().BeEquivalentTo(expected);
         edited.Language.Should().Be(MemberLanguage.English);
-        (await ReadAsync<MemberProfileResponse>(lucas, $"/members/{renamed}")).Should().BeEquivalentTo(expected);
+        (await lucas.ReadAsync<MemberProfileResponse>($"/members/{renamed}")).Should().BeEquivalentTo(expected);
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public sealed class ProfileEndpointsTests(PostgresApiFixture api) : IClassFixtur
 
         await EditAsync(new { badgeColor = "green" });
 
-        (await ReadAsync<ProfileResponse>(_adrien, "/me")).Should().BeEquivalentTo(
+        (await _adrien.ReadAsync<ProfileResponse>("/me")).Should().BeEquivalentTo(
             new { Username = Adrien, BadgeColor = BadgeColor.Green, Description = "Ambers first." });
         (await EditAsync(new { description = string.Empty })).Description.Should().BeEmpty();
     }
@@ -80,12 +80,6 @@ public sealed class ProfileEndpointsTests(PostgresApiFixture api) : IClassFixtur
             ErrorCode.InvalidDescription);
     }
 
-    private static async Task<T> ReadAsync<T>(HttpClient reader, string path) =>
-        (await reader.GetFromJsonAsync<T>(
-            new Uri(path, UriKind.Relative),
-            ApiJson.Options,
-            TestContext.Current.CancellationToken))!;
-
     private async Task<ProfileResponse> EditAsync(object changes)
     {
         using var response = await SendAsync(changes);
@@ -101,7 +95,7 @@ public sealed class ProfileEndpointsTests(PostgresApiFixture api) : IClassFixtur
         response.StatusCode.Should().Be(status);
         (await response.Content.ReadFromJsonAsync<ApiProblem>(ApiJson.Options, TestContext.Current.CancellationToken))!
             .Code.Should().Be(code);
-        (await ReadAsync<ProfileResponse>(_adrien, "/me")).Username.Should().Be(Adrien);
+        (await _adrien.ReadAsync<ProfileResponse>("/me")).Username.Should().Be(Adrien);
     }
 
     private Task<HttpResponseMessage> SendAsync(object changes) => _adrien.PatchAsJsonAsync(

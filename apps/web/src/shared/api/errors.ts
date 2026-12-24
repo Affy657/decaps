@@ -17,6 +17,7 @@ const API_ERROR_CODES = [
   'tooManyAdditions',
   'unknownMember',
   'cannotFollowYourself',
+  'cannotReportYourself',
   'additionsBlocked',
   'beerToCheck',
   'invalidDescription',

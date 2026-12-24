@@ -42,11 +42,11 @@ public sealed class ProfilePhotoEndpointsTests(PostgresApiFixture api) : IClassF
         var photo = (await SendPhotoAsync(Portrait)).Photo;
 
         photo.Should().NotBeNull();
-        (await ReadAsync<ProfileResponse>(_adrien, "/me")).Photo.Should().Be(photo);
-        (await ReadAsync<MemberProfileResponse>(_lucas, $"/members/{_name}")).Photo.Should().Be(photo);
-        (await ReadAsync<MemberSummaryResponse[]>(_lucas, "/me/following")).Should().ContainSingle().Which.Photo.Should().Be(photo);
-        (await ReadAsync<FriendBeerResponse[]>(_lucas, "/me/feed")).Should().ContainSingle().Which.MemberPhoto.Should().Be(photo);
-        (await ReadAsync<PileResponse[]>(_lucas, "/me/leaderboard")).Select(pile => pile.Photo)
+        (await _adrien.ReadAsync<ProfileResponse>("/me")).Photo.Should().Be(photo);
+        (await _lucas.ReadAsync<MemberProfileResponse>($"/members/{_name}")).Photo.Should().Be(photo);
+        (await _lucas.ReadAsync<MemberSummaryResponse[]>("/me/following")).Should().ContainSingle().Which.Photo.Should().Be(photo);
+        (await _lucas.ReadAsync<FriendBeerResponse[]>("/me/feed")).Should().ContainSingle().Which.MemberPhoto.Should().Be(photo);
+        (await _lucas.ReadAsync<PileResponse[]>("/me/leaderboard")).Select(pile => pile.Photo)
             .Should().BeEquivalentTo(photo, null);
     }
 
@@ -87,7 +87,7 @@ public sealed class ProfilePhotoEndpointsTests(PostgresApiFixture api) : IClassF
         await RemoveAsync();
         await RemoveAsync();
 
-        (await ReadAsync<ProfileResponse>(_adrien, "/me")).Photo.Should().BeNull();
+        (await _adrien.ReadAsync<ProfileResponse>("/me")).Photo.Should().BeNull();
         (await StatusOfAsync(photo)).Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -111,7 +111,7 @@ public sealed class ProfilePhotoEndpointsTests(PostgresApiFixture api) : IClassF
     {
         await Task.WhenAll(Enumerable.Range(0, 6).Select(_ => SendPhotoAsync(Portrait)));
 
-        (await StatusOfAsync((await ReadAsync<ProfileResponse>(_adrien, "/me")).Photo!)).Should().Be(HttpStatusCode.OK);
+        (await StatusOfAsync((await _adrien.ReadAsync<ProfileResponse>("/me")).Photo!)).Should().Be(HttpStatusCode.OK);
     }
 
     [Fact]
@@ -128,12 +128,6 @@ public sealed class ProfilePhotoEndpointsTests(PostgresApiFixture api) : IClassF
 
         (await StatusOfAsync("/api/profile-photos/unknown")).Should().Be(HttpStatusCode.NotFound);
     }
-
-    private static async Task<T> ReadAsync<T>(HttpClient reader, string path) =>
-        (await reader.GetFromJsonAsync<T>(
-            new Uri(path, UriKind.Relative),
-            ApiJson.Options,
-            TestContext.Current.CancellationToken))!;
 
     private static Task<HttpResponseMessage> GetAsync(HttpClient reader, string photo) =>
         reader.GetAsync(new Uri(photo, UriKind.Relative), TestContext.Current.CancellationToken);

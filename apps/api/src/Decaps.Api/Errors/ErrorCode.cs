@@ -20,6 +20,7 @@ public enum ErrorCode
     TooManyAdditions,
     UnknownMember,
     CannotFollowYourself,
+    CannotReportYourself,
     AdditionsBlocked,
     BeerToCheck,
     InvalidDescription,
