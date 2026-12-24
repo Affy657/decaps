@@ -1,11 +1,12 @@
-import { useMutation, useQueryClient, type Mutation } from '@tanstack/react-query'
-import { useCallback, useState } from 'react'
+import { useMutation, useQueryClient, type Mutation, type QueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect, useState } from 'react'
 import { toCollectedBeer } from '@/features/collection/collectedBeer'
 import { addToCollection } from '@/features/collection/collectionCache'
 import { dataOf } from '@/shared/api/answers'
 import { apiClient, type AdditionAnswer, type ScanRequest } from '@/shared/api/client'
 import { problemOf, type Problem } from '@/shared/api/problem'
 import { shouldRetry } from '@/shared/api/queryClient'
+import { findNetwork } from '@/shared/api/wakeServer'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Gtin } from '@/shared/domain/gtin'
 
@@ -42,6 +43,13 @@ function resultOf(
 
 const isWaitingForNetwork = ({ state }: Mutation) => state.isPaused
 
+function dropWaitingScans(queryClient: QueryClient): void {
+  const mutations = queryClient.getMutationCache()
+  mutations
+    .findAll({ mutationKey: SCAN_KEY, predicate: isWaitingForNetwork })
+    .forEach((waiting) => mutations.remove(waiting))
+}
+
 async function recordScan(request: CodeScan): Promise<ScanAnswer> {
   return toScanAnswer(dataOf(await apiClient.POST('/me/scans', { body: request })))
 }
@@ -67,6 +75,8 @@ export function useScan() {
   })
   const latest = resultOf(data, error, isPaused)
 
+  useEffect(() => () => dropWaitingScans(queryClient), [queryClient])
+
   const record = useCallback(
     (gtin: Gtin) => {
       setPrevious(null)
@@ -75,9 +85,7 @@ export function useScan() {
     [mutate],
   )
   const forget = () => {
-    const mutations = queryClient.getMutationCache()
-    const waiting = mutations.find({ mutationKey: SCAN_KEY, predicate: isWaitingForNetwork })
-    if (waiting !== undefined) mutations.remove(waiting)
+    dropWaitingScans(queryClient)
     setPrevious(null)
     setAdded(null)
     reset()
@@ -98,7 +106,7 @@ export function useScan() {
     forget,
     keep: (addition: AdditionAnswer) => collect(toScanAnswer(addition)),
     settle,
-    retry: () => sendAgain({}),
+    retry: () => (isPaused ? void findNetwork() : sendAgain({})),
     chooseFormat: (format: BeerFormat) => sendAgain({ format }),
   }
 }

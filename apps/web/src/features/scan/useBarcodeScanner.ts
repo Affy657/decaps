@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { openBackCamera, stopCamera } from '@/shared/camera'
+import { onCameraLost, openBackCamera, stopCamera } from '@/shared/camera'
 import { firstGtin, type Gtin } from '@/shared/domain/gtin'
 import { createDetector, pickEngine, type Detector, type Engine } from './detector'
 import { useLight } from './useLight'
@@ -7,7 +7,12 @@ import { useLight } from './useLight'
 export type ScannerStatus =
   'idle' | 'starting' | 'resuming' | 'scanning' | 'stopped' | 'read' | 'error'
 export type ScannerError =
-  'camera-denied' | 'camera-missing' | 'insecure-context' | 'camera-failed' | 'reader-failed'
+  | 'camera-denied'
+  | 'camera-missing'
+  | 'insecure-context'
+  | 'camera-failed'
+  | 'reader-failed'
+  | 'reader-not-loaded'
 
 const SCAN_INTERVAL_MS = 100
 const READ_VIBRATION_MS = 60
@@ -21,7 +26,18 @@ const UNREADABLE_FRAME = Symbol('unreadable frame')
 
 type Frame = Gtin | null | typeof UNREADABLE_FRAME
 
+class ReaderNotLoaded extends Error {}
+
+async function loadDetector(engine: Engine): Promise<Detector> {
+  try {
+    return await createDetector(engine)
+  } catch (cause) {
+    throw new ReaderNotLoaded('The reader did not load.', { cause })
+  }
+}
+
 function toScannerError(cause: unknown): ScannerError {
+  if (cause instanceof ReaderNotLoaded) return 'reader-not-loaded'
   if (!('mediaDevices' in navigator)) return 'insecure-context'
   if (cause instanceof DOMException && cause.name === 'NotAllowedError') return 'camera-denied'
   if (cause instanceof DOMException && cause.name === 'NotFoundError') return 'camera-missing'
@@ -128,7 +144,7 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
     const visit = visitRef.current
     try {
       const engine = await pickEngine()
-      detectorRef.current = await createDetector(engine)
+      detectorRef.current = await loadDetector(engine)
       const stream = await openBackCamera(PICTURE_SIZES[engine])
       if (visit !== visitRef.current) {
         stopCamera(stream)
@@ -136,6 +152,9 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
       }
       streamRef.current = stream
       connectLight(stream)
+      onCameraLost(stream, () => {
+        if (stream === streamRef.current) fail('camera-failed')
+      })
       const video = videoRef.current
       if (video === null) throw new Error('The video element is not mounted.')
       video.srcObject = stream

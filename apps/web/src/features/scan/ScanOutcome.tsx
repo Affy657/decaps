@@ -4,6 +4,7 @@ import { WhichFormat } from '@/features/beers/WhichFormat'
 import { hasGainedLevel } from '@/features/collection/progress'
 import { AddBeer } from '@/features/identify/AddBeer'
 import { problemTitle, type Problem } from '@/shared/api/problem'
+import { BackStep } from '@/shared/BackStep'
 import { Button } from '@/shared/components/Button/Button'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import type { Gtin } from '@/shared/domain/gtin'
@@ -54,6 +55,7 @@ type CollectedProps = {
 
 function Collected({ gtin, answer, isNeverSeen, onScanAgain }: CollectedProps) {
   const [isDisputed, setIsDisputed] = useState(false)
+  const giveUp = () => setIsDisputed(false)
   const actions = { onDispute: () => setIsDisputed(true), onScanAgain }
   return (
     <>
@@ -65,12 +67,7 @@ function Collected({ gtin, answer, isNeverSeen, onScanAgain }: CollectedProps) {
         )}
       </Activity>
       {isDisputed && (
-        <WrongBeer
-          gtin={gtin}
-          beer={answer.beer}
-          onBack={() => setIsDisputed(false)}
-          onScanAgain={onScanAgain}
-        />
+        <WrongBeer gtin={gtin} beer={answer.beer} onBack={giveUp} onScanAgain={onScanAgain} />
       )}
     </>
   )
@@ -143,12 +140,15 @@ function Answered({ gtin, answer, isNeverSeen, ...outcome }: AnsweredProps) {
   if (answer.outcome === 'pack') return <PackRefused onScanAgain={onScanAgain} />
   if (answer.outcome === 'formatNeeded') {
     return (
-      <WhichFormat
-        text={texts.whichFormat.text(answer.beerName)}
-        isSending={scan.isSendingAgain}
-        onChoose={scan.chooseFormat}
-        onBack={onScanAgain}
-      />
+      <>
+        <BackStep onBack={onScanAgain} />
+        <WhichFormat
+          text={texts.whichFormat.text(answer.beerName)}
+          isSending={scan.isSendingAgain}
+          onChoose={scan.chooseFormat}
+          onBack={onScanAgain}
+        />
+      </>
     )
   }
   return (

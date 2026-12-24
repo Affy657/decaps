@@ -21,11 +21,19 @@ type Followable = Pick<MemberSummary, 'username' | 'followed'>
 export const isSearchable = (username: string) => username.length >= SHORTEST_USERNAME
 
 export function useLeaderboard() {
-  return useQuery({ queryKey: [...FRIENDS_KEY, 'leaderboard'], queryFn: readLeaderboard })
+  return useQuery({
+    queryKey: [...FRIENDS_KEY, 'leaderboard'],
+    queryFn: readLeaderboard,
+    refetchOnWindowFocus: true,
+  })
 }
 
 export function useFeed() {
-  return useQuery({ queryKey: [...FRIENDS_KEY, 'feed'], queryFn: readFeed })
+  return useQuery({
+    queryKey: [...FRIENDS_KEY, 'feed'],
+    queryFn: readFeed,
+    refetchOnWindowFocus: true,
+  })
 }
 
 export function useFollowing() {
@@ -60,7 +68,9 @@ export function useToggleFollow({ username, followed }: Followable) {
   return useMutation({
     networkMode: 'always',
     mutationFn: () => (followed ? unfollow(username) : follow(username)),
-    onSuccess: () => {
+    onSuccess: async () => {
+      const isReading = queryClient.isFetching({ queryKey: FRIENDS_KEY }) > 0
+      await queryClient.cancelQueries({ queryKey: FRIENDS_KEY })
       queryClient.setQueriesData<readonly MemberSummary[]>({ queryKey: LISTS_KEY }, (members) =>
         members?.map(toggled),
       )
@@ -68,7 +78,10 @@ export function useToggleFollow({ username, followed }: Followable) {
         { queryKey: PROFILES_KEY },
         (member) => member && toggled(member),
       )
-      return queryClient.invalidateQueries({ queryKey: FRIENDS_KEY, refetchType: 'none' })
+      return queryClient.invalidateQueries({
+        queryKey: FRIENDS_KEY,
+        refetchType: isReading ? 'active' : 'none',
+      })
     },
   })
 }

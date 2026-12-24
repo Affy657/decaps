@@ -1,5 +1,6 @@
 import { Sparkles } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link } from 'react-router'
 import { BeerTile } from '@/features/beers/BeerTile'
 import type { FriendBeer } from '@/shared/api/client'
@@ -55,6 +56,11 @@ export function FeedDay({ group, today }: FeedDayProps) {
   const texts = useTexts()
   const { username, latest, beers } = group
   const [unfolded, setUnfolded] = useState(beers.length <= FOLDED_BEERS)
+  const listRef = useRef<HTMLUListElement>(null)
+  const unfold = () => {
+    flushSync(() => setUnfolded(true))
+    listRef.current?.querySelectorAll('a').item(FOLDED_BEERS).focus()
+  }
   const shown = unfolded ? beers : beers.slice(0, FOLDED_BEERS)
   return (
     <article>
@@ -70,13 +76,13 @@ export function FeedDay({ group, today }: FeedDayProps) {
           <p>{texts.activity.day(latest, today)}</p>
         </div>
       </header>
-      <ul className={styles.beers}>
+      <ul ref={listRef} className={styles.beers}>
         {shown.map((beer) => (
           <FeedBeer key={beer.beerId} beer={beer} />
         ))}
       </ul>
       {!unfolded && (
-        <button type="button" className={styles.more} onClick={() => setUnfolded(true)}>
+        <button type="button" className={styles.more} onClick={unfold}>
           {texts.activity.more(beers.length - FOLDED_BEERS)}
         </button>
       )}

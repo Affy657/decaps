@@ -1,5 +1,6 @@
 import { ChevronLeft } from 'lucide-react'
-import { useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
+import { useProfile } from '@/features/account/useProfile'
 import { ApiError } from '@/shared/api/errors'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
@@ -37,6 +38,10 @@ export function MemberPage() {
   const goBack = useGoBack(PATHS.friends)
   const { username = '' } = useParams()
   const member = useMember(username)
+  const { data: me } = useProfile()
+  if (me?.username.toLowerCase() === username.toLowerCase()) {
+    return <Navigate to={PATHS.profile} replace />
+  }
   if (member.error instanceof ApiError && member.error.code === 'unknownMember') {
     return <MissingMember />
   }

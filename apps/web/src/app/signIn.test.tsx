@@ -459,7 +459,20 @@ describe('the new profile', () => {
     keepSignUp()
     openAt('/app/new-profile')
     await user.click(await screen.findByRole('button', { name: 'Créer mon profil' }))
-    expect(await screen.findByText('Décaps’ est réservé aux 18 ans et plus.')).toBeInTheDocument()
+    const refused = await screen.findByText('Décaps’ est réservé aux 18 ans et plus.')
+    await user.click(screen.getByRole('checkbox', { name: 'J’ai 18 ans ou plus' }))
+    expect(refused).not.toBeInTheDocument()
+  })
+
+  it('waits for the answer even when the box changes meanwhile', async () => {
+    const requestsTo = stubVisitor({ 'POST /me': () => new Promise(() => undefined) })
+    keepSignUp()
+    openAt('/app/new-profile')
+    const create = await screen.findByRole('button', { name: 'Créer mon profil' })
+    await user.click(create)
+    await user.click(screen.getByRole('checkbox', { name: 'J’ai 18 ans ou plus' }))
+    await user.click(create)
+    expect(requestsTo('POST /me')).toHaveLength(1)
   })
 
   it('asks for another code when the time to finish has passed', async () => {
@@ -541,6 +554,14 @@ describe('the profile and the settings', () => {
     await user.click(screen.getByRole('radio', { name: /^Same as phone/ }))
     expect(await screen.findByRole('dialog', { name: 'Langue' })).toBeInTheDocument()
     expect(localStorage).toHaveLength(0)
+  })
+
+  it('says when the language of the account is not saved', async () => {
+    stubApi({ 'GET /me': profile, 'PATCH /me': refusal(500, 'unexpected') })
+    openAt('/app/settings')
+    await user.click(await screen.findByRole('button', { name: /^Langue/ }))
+    await user.click(screen.getByRole('radio', { name: 'English' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong')
   })
 
   it('asks before deleting the account, and lets the person keep it', async () => {

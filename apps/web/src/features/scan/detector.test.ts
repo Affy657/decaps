@@ -188,6 +188,14 @@ describe('the zxing detector', () => {
     expect(locateFile?.('worker.js', '/assets/')).toBe('/assets/worker.js')
   })
 
+  it('fails right away when the reader does not load', async () => {
+    vi.mocked(prepareZXingModule).mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    await expect(createDetector('zxing')).rejects.toThrow('Failed to fetch')
+    expect(prepareZXingModule).toHaveBeenCalledWith(
+      expect.objectContaining({ fireImmediately: true }),
+    )
+  })
+
   it('fails when the browser cannot read pixels', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
     await expect(createDetector('zxing')).rejects.toThrow('canvas pixels')

@@ -1,0 +1,30 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { withTexts } from '@/shared/test/withTexts'
+import { BeerFrame } from './BeerFrame'
+import { BeerPicture } from './BeerPicture'
+
+const ADDRESS = '/api/photos/pipeau/large'
+const PIPEAU = {
+  name: 'Pipeau',
+  color: 'blonde',
+  catalogPhoto: { small: '/api/photos/pipeau/small', large: ADDRESS },
+} as const
+
+describe('the photo of a beer', () => {
+  it('gives way to the cap when it does not load', () => {
+    render(withTexts(<BeerPicture beer={PIPEAU} format="can50" />))
+    fireEvent.error(screen.getByRole('img', { name: /Pipeau/ }))
+    expect(screen.queryByRole('img', { name: /Pipeau/ })).not.toBeInTheDocument()
+    expect(screen.getByText(/Décaps/)).toBeInTheDocument()
+  })
+
+  it('gives way to the cap in a frame too', () => {
+    const { container } = render(withTexts(<BeerFrame beer={PIPEAU} format="can50" />))
+    const photo = container.querySelector('image')
+    expect(photo).toHaveAttribute('href', PIPEAU.catalogPhoto.small)
+    if (photo !== null) fireEvent.error(photo)
+    expect(container.querySelector('image')).toBeNull()
+    expect(screen.getByText(/Décaps/)).toBeInTheDocument()
+  })
+})

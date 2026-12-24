@@ -4,6 +4,7 @@ import { BeerForm } from '@/features/beers/BeerForm'
 import { BeerNameField } from '@/features/identify/BeerNameField'
 import { beerOf, UNNAMED, type NamedBeer } from '@/features/identify/draft'
 import { problemText } from '@/shared/api/problem'
+import { BackStep } from '@/shared/BackStep'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
@@ -86,25 +87,28 @@ export function WrongBeer({ gtin, beer, onBack, onScanAgain }: WrongBeerProps) {
     if (nameProblem === undefined && !dispute.isPending) dispute.mutate(beerOf(right))
   }
   return (
-    <BeerForm
-      title={wrongBeer.title}
-      backLabel={common.back}
-      sendLabel={common.send}
-      sendRef={sendRef}
-      intro={<p>{wrongBeer.text(beer.name)}</p>}
-      problem={problemText(dispute.error, texts)}
-      sending={dispute.isPending}
-      onBack={onBack}
-      onSend={send}
-    >
-      <BeerNameField
-        beer={right}
-        knownHint={wrongBeer.knownBeer}
-        error={isChecked ? nameProblem : undefined}
-        readOnly={dispute.isPending}
-        onChange={change}
-        onChosen={() => sendRef.current?.focus()}
-      />
-    </BeerForm>
+    <>
+      <BackStep onBack={onBack} />
+      <BeerForm
+        title={wrongBeer.title}
+        backLabel={common.back}
+        sendLabel={common.send}
+        sendRef={sendRef}
+        intro={<p>{wrongBeer.text(beer.name)}</p>}
+        problem={problemText(dispute.error, texts)}
+        sending={dispute.isPending}
+        onBack={onBack}
+        onSend={send}
+      >
+        <BeerNameField
+          beer={right}
+          knownHint={wrongBeer.knownBeer}
+          error={isChecked ? nameProblem : undefined}
+          readOnly={dispute.isPending}
+          onChange={change}
+          onChosen={() => sendRef.current?.focus()}
+        />
+      </BeerForm>
+    </>
   )
 }

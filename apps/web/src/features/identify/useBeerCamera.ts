@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { openBackCamera, stopCamera } from '@/shared/camera'
+import { onCameraLost, openBackCamera, stopCamera } from '@/shared/camera'
 
 const PICTURE_SIZE = { width: 1920, height: 1440 }
 
@@ -24,6 +24,10 @@ export function useBeerCamera() {
     }
 
     opening
+      .then((stream) => {
+        onCameraLost(stream, () => settle('failed'))
+        return stream
+      })
       .then((stream) => (visit.signal.aborted ? undefined : film(videoRef.current, stream)))
       .then(
         () => settle('ready'),

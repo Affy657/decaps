@@ -53,6 +53,7 @@ const formatKinds: Record<FormatKind, string> = {
 }
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
+const frenchDayName = dayNamesIn('fr-FR')
 const withFirst = (date: string) => date.replace(/^1 /, '1er ')
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 
@@ -217,9 +218,12 @@ export const fr = {
     title: (name: string) => `${name} t’invite`,
     beers: (count: number) => `${beersCount(count)}, et toi ?`,
     text: 'Scanne tes bières et compare ta collection à la sienne.',
+    needsInvitation: (name: string) =>
+      `Pour t’inscrire, demande aussi le lien d’invitation à ${name}. Si tu as un compte, connecte-toi.`,
     share: 'Partager mon profil',
     sheetTitle: 'Ton lien de profil',
-    sheetText: 'Envoie-le à tes amis pour qu’ils te suivent.',
+    sheetText:
+      'Envoie-le à tes amis pour qu’ils te suivent. S’ils n’ont pas de compte, envoie-leur aussi ton lien d’invitation.',
     copy: 'Copier le lien',
     copied: 'Lien copié',
     notCopied: 'La copie n’a pas marché. Appuie longtemps sur le lien pour le copier.',
@@ -303,7 +307,7 @@ export const fr = {
     title: 'Actualité',
     uncapped: (count: number) => `a décapsulé ${beersCount(count)}`,
     discovered: 'Du jamais vu',
-    day: dayNamesIn('fr-FR'),
+    day: (date: Date, now: Date) => withFirst(frenchDayName(date, now)),
     more: (count: number) => (count > 1 ? `Voir les ${count} autres` : 'Voir l’autre'),
     loading: 'Les dernières bières de tes amis arrivent.',
     emptyTitle: 'Rien de neuf',
@@ -641,7 +645,7 @@ export const fr = {
     again: 'Scanner une autre bière',
     serverDown: 'Le serveur ne répond pas',
     offline: 'Pas de réseau',
-    offlineHint: 'La fiche s’affichera dès que la connexion reviendra.',
+    offlineHint: 'Reste sur cet écran : la fiche s’affichera dès que la connexion reviendra.',
     errors: {
       'camera-denied': {
         title: 'La caméra est bloquée',
@@ -658,6 +662,10 @@ export const fr = {
       'camera-failed': {
         title: 'La caméra ne démarre pas',
         description: 'Ferme les autres applis qui s’en servent, puis réessaie.',
+      },
+      'reader-not-loaded': {
+        title: 'Le lecteur n’a pas pu se charger',
+        description: 'Vérifie ta connexion, puis réessaie. Tu peux aussi taper le code à la main.',
       },
       'reader-failed': {
         title: 'Lecture impossible',

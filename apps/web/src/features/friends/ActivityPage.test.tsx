@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -72,6 +72,17 @@ describe('ActivityPage', () => {
     await userEvent.click(more)
     expect(screen.getAllByRole('listitem')).toHaveLength(9)
     expect(more).not.toBeInTheDocument()
+    expect(screen.getAllByRole('listitem').at(6)?.querySelector('a')).toHaveFocus()
+  })
+
+  it('reads the news again when the member comes back to the app', async () => {
+    const requests = answerWith([])
+    openFriends('/app/activity')
+    await screen.findByRole('heading', { name: 'Rien de neuf' })
+    act(() => {
+      window.dispatchEvent(new Event('visibilitychange'))
+    })
+    await waitFor(() => expect(requests).toHaveLength(2))
   })
 
   it('leads to the search when there is nothing new', async () => {

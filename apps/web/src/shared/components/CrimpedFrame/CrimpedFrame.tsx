@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
 import { useId, type ReactNode } from 'react'
 import type { BeerColor } from '../../domain/beer'
+import { useBrokenPhoto } from '../../useBrokenPhoto'
 import styles from './CrimpedFrame.module.css'
 
 const SQUARE_EDGE =
@@ -29,6 +30,7 @@ type CrimpedFrameProps = {
   readonly cutOut?: boolean
   readonly beerColor?: BeerColor | undefined
   readonly muted?: boolean
+  readonly fallback?: ReactNode
   readonly look?: 'photo' | 'ghost' | 'strongGhost' | 'filling'
   readonly children?: ReactNode
 }
@@ -36,15 +38,17 @@ type CrimpedFrameProps = {
 type PhotoProps = {
   readonly shape: FrameShape
   readonly source: string | undefined
+  readonly watch: (photo: Element | null) => (() => void) | undefined
   readonly cutOut: boolean
 }
 
-function Photo({ shape, source, cutOut }: PhotoProps) {
+function Photo({ shape, source, watch, cutOut }: PhotoProps) {
   if (source === undefined) return null
   const { width, height } = SHAPES[shape]
   const margin = cutOut ? height * STANDING_MARGIN : 0
   return (
     <image
+      ref={watch}
       href={source}
       y={margin}
       width={width}
@@ -65,19 +69,31 @@ function Pour({ shape }: { readonly shape: FrameShape }) {
   )
 }
 
+type WindowProps = {
+  readonly opening: string
+  readonly beerColor: BeerColor | undefined
+  readonly filled: boolean
+}
+
+function FrameWindow({ opening, beerColor, filled }: WindowProps) {
+  const color = beerColor && { '--frame-color': `var(--frame-${beerColor})` }
+  return <path className={clsx(styles.window, filled && styles.filled)} d={opening} style={color} />
+}
+
 export function CrimpedFrame({
   shape = 'square',
   photo,
   cutOut = false,
   beerColor,
   muted = false,
+  fallback,
   look = 'photo',
   children,
 }: CrimpedFrameProps) {
   const windowId = useId()
+  const { isBroken, watch } = useBrokenPhoto(photo)
+  const source = isBroken ? undefined : photo
   const { width, height, edge, opening } = SHAPES[shape]
-  const colorStyle =
-    beerColor === undefined ? undefined : { '--frame-color': `var(--frame-${beerColor})` }
   return (
     <span className={clsx(styles.frame, styles[shape], styles[look])}>
       <svg
@@ -89,16 +105,17 @@ export function CrimpedFrame({
           <path d={opening} />
         </clipPath>
         <path className={styles.edge} d={edge} />
-        <path
-          className={clsx(styles.window, (photo ?? beerColor) !== undefined && styles.filled)}
-          d={opening}
-          style={colorStyle}
+        <FrameWindow
+          opening={opening}
+          beerColor={beerColor}
+          filled={(source ?? beerColor) !== undefined}
         />
         <g clipPath={`url(#${windowId})`}>
           {look === 'filling' && <Pour shape={shape} />}
-          <Photo shape={shape} source={photo} cutOut={cutOut} />
+          <Photo shape={shape} source={source} watch={watch} cutOut={cutOut} />
         </g>
       </svg>
+      {source === undefined && fallback}
       {children}
     </span>
   )

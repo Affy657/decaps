@@ -41,7 +41,7 @@ describe('the link of a profile', () => {
     openAt('/lucas')
     expect(await screen.findByRole('heading', { name: 'Lucas t’invite' })).toBeInTheDocument()
     expect(screen.queryByText(/et toi/)).not.toBeInTheDocument()
-    expect(screen.getByText(/ouvre ton lien d’invitation/)).toBeInTheDocument()
+    expect(screen.getByText(/demande aussi le lien d’invitation à Lucas/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Continuer avec Google' })).toBeInTheDocument()
   })
 
