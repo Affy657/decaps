@@ -11,9 +11,7 @@ export function LoadingCollection() {
   const texts = useTexts()
   return (
     <>
-      <p className={styles.text} role="status">
-        {texts.collection.loadingText}
-      </p>
+      <output className={styles.text}>{texts.collection.loadingText}</output>
       <div className={styles.frames} aria-hidden="true">
         {FRAMES.map(({ id, style }) => (
           <div key={id} style={style}>

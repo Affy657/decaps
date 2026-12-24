@@ -1,10 +1,11 @@
 import { Button } from '@/shared/components/Button/Button'
 import { Chip } from '@/shared/components/Chip/Chip'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
-import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
+import { BEER_COLORS } from '@/shared/domain/beer'
 import { BEER_SIZES, CONTAINER_KINDS } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import {
+  isColor,
   OPINION_FILTERS,
   STRENGTH_FILTERS,
   toggleFilter,
@@ -20,9 +21,6 @@ type FilterGroupProps<Filter extends CollectionFilter> = {
   readonly filters: readonly CollectionFilter[]
   readonly onFilter: (change: FilterChange) => void
 }
-
-const isColor = (filter: CollectionFilter): filter is BeerColor =>
-  BEER_COLORS.some((color) => color === filter)
 
 function FilterGroup<Filter extends CollectionFilter>({
   title,

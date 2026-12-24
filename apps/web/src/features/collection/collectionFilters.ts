@@ -19,6 +19,12 @@ export const COLLECTION_FILTERS: readonly CollectionFilter[] = [
   ...FORMAT_FILTER_GROUPS.flat(),
 ]
 
+const COLOR_FILTERS: readonly CollectionFilter[] = BEER_COLORS
+
+export function isColor(filter: CollectionFilter): filter is BeerColor {
+  return COLOR_FILTERS.includes(filter)
+}
+
 export type FilterChange = (filters: readonly CollectionFilter[]) => readonly CollectionFilter[]
 
 const MEDIUM_STRENGTH = { from: 5, to: 7 }
@@ -96,5 +102,5 @@ export function countByColor(
 }
 
 export function withoutColors(filters: readonly CollectionFilter[]): readonly CollectionFilter[] {
-  return filters.filter((filter) => !BEER_COLORS.some((color) => color === filter))
+  return filters.filter((filter) => !isColor(filter))
 }

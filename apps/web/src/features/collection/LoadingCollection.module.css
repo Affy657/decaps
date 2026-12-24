@@ -1,4 +1,5 @@
 .text {
+  display: block;
   padding: var(--space-3) var(--space-4) var(--space-2);
   font-weight: var(--font-weight-bold);
 }
