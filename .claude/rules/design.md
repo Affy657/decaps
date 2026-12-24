@@ -1,0 +1,36 @@
+---
+paths:
+  - 'apps/web/src/**/*.css'
+  - 'apps/web/src/**/*.tsx'
+---
+
+# Design
+
+The intent is in `docs/ART-DIRECTION.md`. The mockup is the reference for a screen that is not built yet. Once a component exists, the code is.
+
+## Components
+
+- **Look in `shared/components` before writing a component.** Reuse it, else add a variant, and only then create one.
+- Every shared component appears on `/design`, in all its states, in light and dark, with a long text.
+- A screen assembles components. It does not restyle them.
+- A component holds a text 40% longer than the French one.
+
+## Styles
+
+- **No literal value in CSS modules**: everything goes through `apps/web/src/styles/tokens.css`. Only 1px and 2px strokes are allowed.
+- **Two levels of colors**: `--p-*` primitives never leave `tokens.css`, modules use the roles (`--color-*`).
+- A role is declared once, with `light-dark()`. The theme follows the phone.
+- `:hover` lives inside `@media (hover: hover)`.
+
+## Phone
+
+- A touch target is at least `--tap-target-min`.
+- An input keeps `--font-size-input`, otherwise Safari zooms in.
+- An animation has a version for `prefers-reduced-motion`, where the screen arrives finished.
+- Fixed elements respect `--safe-top` and `--safe-bottom`.
+
+## Never
+
+- Lists are straight. One element per screen may tilt, by 8 degrees at most.
+- No pink or blue background, no drawn beers in place of photos, no text drawn inside an image.
+- Nothing encourages drinking. After a scan, the main action is seeing the collection, not scanning again.
