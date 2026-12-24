@@ -11,7 +11,7 @@
 | Code foundation (repository, quality, tests, one route, one scan screen) | Done on 2026-11-06 |
 | Scanning on Android | Validated |
 | Scanning on iPhone | Never tried on a real one. Its engine reads 20 codes out of 24 on photos |
-| Catalog | Ours is to be created, in parallel with the code. The 604 Open Food Facts beers are used for tests |
+| Catalog | Ours is to be created from zero, in parallel with the code. The tests use invented beers |
 | Going online, accounts, collection, friends, admin | Nothing |
 
 ## How we move forward
@@ -34,7 +34,7 @@
 | Number the current foundation `0.1.0` | Stage 0 |
 | Settle the list of beer styles, 24 today including some colors | Stage 1, you approve a short list |
 | Settle the English vocabulary of the app | Stage 1, with [VOCABULARY.md](VOCABULARY.md) |
-| Take the Open Food Facts data out of the repository, and test with invented beers | Stage 1 |
+| Take the Open Food Facts data out of the repository, and test with invented beers | Done on 2026-12-24 |
 | The screens missing from the mockup | When their stage comes, directly in the code. The list is in [ART-DIRECTION.md](ART-DIRECTION.md#what-the-mockup-lacks) |
 | Make the repository public: the `master` history has been clean since 2026-12-24, a forgotten secret remains to be searched for right before | End of stage 1 |
 | Google Cloud, Neon, Resend, Sentry accounts | Stage 3 |
@@ -101,7 +101,7 @@
 
 This is the heart of the app. Adding an unknown beer is part of it, because the catalog starts almost empty.
 
-1. Database: 19 formats, packs, members, collection, XP. The Open Food Facts data stays on the workstation, and the loader refuses to send it to production.
+1. Database: 19 formats, packs, members, collection, XP.
 2. Scanning, with the three iPhone safety nets: attempts on the tilted image, photo of the code, code typed by hand. All the answers: new beer, new format, already there, pack, which format. You also try the iPhone engine on your Android phone.
 3. Unknown beer: photo, name with suggestions, format.
 4. The queue of new entries, and the two commands of our batches: fetch, publish.

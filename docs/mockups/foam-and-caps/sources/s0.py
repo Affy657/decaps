@@ -105,7 +105,7 @@ def msg(f,t,hero,h1,txt,btns,top=500,close=None,bg=None,js=None,size=32,extra=''
     hero=f'<div style="position:absolute;left:0;top:{top-452+16}px;width:390px;height:0">{hero}</div>'
     x+=f'<div style="position:absolute;left:20px;right:20px;bottom:30px;display:flex;flex-direction:column;align-items:center;gap:10px">{btns}</div>{extra}'
     scr(f,t,f'{rays(250)}{bubbles([(30,130,8),(356,170,10),(24,380,6),(372,360,7),(320,110,5)])}{hero}{pan(top,b)}{x}',js=js,**({'root':bg} if bg else {}))
-def barcode(w=212,h=108,code='5410228195825',rot=0,style=''):
+def barcode(w=212,h=108,code='2000000000015',rot=0,style=''):
     bars=''.join(f'<rect x="{x}" y="0" width="{q}" height="62"></rect>' for x,q in common.runs(common.ean(code)))
     return f'<span style="display:flex;width:{w}px;height:{h}px;border-radius:12px;background:{W};flex-direction:column;align-items:center;justify-content:center;gap:5px;transform:rotate({rot}deg);{SHX};{style}"><svg width="{w*.85:.0f}" height="{h*.62:.0f}" viewBox="0 0 95 62" preserveAspectRatio="none" aria-hidden="true" style="display:block">{bars}</svg><span style="font-size:15px;line-height:17px;letter-spacing:.1em;font-weight:600">{code[0]} {code[1:7]} {code[7:]}</span></span>'
 def toast(t,act=None,href='Fiche',bottom=112,bg=ST,fg=W,af=YE,ic='',progress=True):

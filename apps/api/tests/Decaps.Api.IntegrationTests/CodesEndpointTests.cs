@@ -15,7 +15,7 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var beer = await ReadBeerAsync(response);
-        beer!.Name.Should().Be("Leffe Blonde");
+        beer!.Name.Should().Be("La Factice Blonde");
         beer.Color.Should().Be(BeerColor.Blonde);
     }
 
@@ -48,7 +48,7 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
     [Fact]
     public async Task Answers_not_found_for_an_unknown_code()
     {
-        var response = await GetAsync("/codes/03324020003504");
+        var response = await GetAsync("/codes/02000000009902");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }

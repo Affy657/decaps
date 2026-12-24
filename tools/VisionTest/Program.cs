@@ -18,9 +18,9 @@ var apiKey = configuration["Anthropic:ApiKey"] ?? throw new InvalidOperationExce
 AnthropicClient client = new() { ApiKey = apiKey };
 
 var root = FindRoot();
-var photosFolder = Path.Combine(root, "data", "photos-off");
+var photosFolder = Path.Combine(root, "data", "photos");
 var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, RespectRequiredConstructorParameters = true };
-var beers = JsonSerializer.Deserialize<List<Beer>>(await File.ReadAllTextAsync(Path.Combine(root, "data", "catalogue", "bieres.json")), jsonOptions)!;
+var beers = JsonSerializer.Deserialize<List<Beer>>(await File.ReadAllTextAsync(Path.Combine(root, "catalogue", "bieres.json")), jsonOptions)!;
 var cases = JsonSerializer.Deserialize<List<TestCase>>(await File.ReadAllTextAsync(Path.Combine(photosFolder, "manifest.json")), jsonOptions)!;
 cases = cases.Take(limit).ToList();
 

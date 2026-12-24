@@ -50,9 +50,8 @@ The `data/` folder, ignored by Git. An online conversation cannot see it.
 |---|---|
 | `data/essai-photos-2026-12-23` | The trial of the 21 cut-out photos, whose result Adrien approved, and its scripts |
 | `data/essai-lecteur-2026-12-24` | The scripts that compared the barcode readers |
-| `data/catalogue` | The 604 beers taken from Open Food Facts, to try locally with `dotnet run --project apps/api/src/Decaps.Seed -- data/catalogue` |
 | `data/sauvegarde-historique` | The full copy of the history from before the cleanup of 2026-12-24. **Never to be pushed** |
-| `data/off-bieres.jsonl`, `data/reserve.jsonl` | The raw Open Food Facts data, for the tests |
+| `data/catalogue`, `data/photos-off`, `data/off-bieres.jsonl`, `data/reserve.jsonl` | Old Open Food Facts data. **No longer used, not even for tests**: Adrien can delete it |
 
 **The photo method**, to be reused for the batches: cutting out with BiRefNet lite, a free model that runs on the PC, about 22 seconds per photo. A finger on the beer damages the edge: we rebuild it with a convex hull or a vertical copy, otherwise we retake the photo. A beer weighs 95 KB in two sizes.
 

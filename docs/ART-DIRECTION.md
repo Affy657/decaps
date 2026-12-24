@@ -3,15 +3,13 @@
 > "Foam and caps", approved by Adrien on 2026-12-23 with the full mockup: "absolutely everything is worth keeping".
 
 - **Mockup**: [online canvas](https://claude.ai/artifact/5ZpGLjLFhgGCCZb4V1RyKc), 96 screens. It is the reference for the screens.
-- **Images**: one contact sheet per page in [mockups/foam-and-caps](mockups/foam-and-caps).
+- **Images**: the contact sheets are being redrawn with invented beers, see [mockups/foam-and-caps](mockups/foam-and-caps).
 - **Exact outlines** (crimped edge, foam, icons): `mockups/foam-and-caps/sources`, mainly `lib4.py`, `foam.py` and `s0.py`.
 - **Navigable mockup**: [clickable prototype](https://claude.ai/artifact/QBsk8vRQ9qbtBGmqYxTxKx), every screen linked and animated, in light and dark. It adds seven screens to the canvas, listed under [Screens added after the canvas](#screens-added-after-the-canvas).
 
 ## The idea
 
 The screen is a glass of beer. The foam carries the title, the beer carries the collection, the cap signs the app.
-
-![The rules of the art direction](mockups/foam-and-caps/rules.webp)
 
 ## Colors
 
@@ -147,7 +145,6 @@ Noted on 2026-12-23 by comparing the screens with the data model. Nothing blocki
 | No screen shows who follows me | A counter and a list, modeled on the followed members |
 | The activity feed does not single out a discovery | A special cap on the beer |
 | "Mettre ma photo" on the beer page | To be removed, we manage the photos ourselves |
-| The "Données bières" screen credits Open Food Facts | To be removed, the catalog is ours |
 | The "Analyse", "C'est laquelle ?", "Photo non reconnue" and "Limite de photos" screens assume an AI in the app | To be removed. "Vérifie la fiche" only keeps the name and the format |
 | "Lien envoyé" and "Lien expiré" | A field to type the 6-digit code |
 | Nothing for the private beta | A message on the home screen |
