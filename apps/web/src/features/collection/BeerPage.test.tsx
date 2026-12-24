@@ -1,10 +1,13 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import type { BeerFormat } from '@/shared/domain/format'
+import { refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { BeerPage } from './BeerPage'
+import { collectionOf, ownedBeer } from './testBeers'
 
 function open(address: string) {
   const router = createMemoryRouter(
@@ -17,7 +20,36 @@ function open(address: string) {
   return { router, ...render(withApp(<RouterProvider router={router} />)) }
 }
 
+const formats = (...list: readonly (readonly [BeerFormat, number, string])[]) =>
+  list.map(([format, volumeCentiliters, day]) => ({
+    format,
+    volumeCentiliters,
+    addedAt: `2026-12-${day}T20:00:00Z`,
+  }))
+const AMBER = ownedBeer({
+  id: 'la-factice-ambree',
+  name: 'La Factice Ambrée',
+  color: 'amber',
+  style: null,
+  alcoholByVolume: 6,
+  rating: 4.5,
+  formats: formats(['bottle33', 33, '14'], ['bottle25', 25, '16'], ['bottle75', 75, '19']),
+})
+const noContent = () => new Response(null, { status: 204 })
+const ANSWERS = {
+  'GET /me/collection': () => Response.json(collectionOf(AMBER, ownedBeer({ id: 'pipeau' }))),
+  'PUT /me/collection/pipeau/rating': noContent,
+  'DELETE /me/collection/pipeau/rating': noContent,
+  'PUT /me/collection/pipeau/like': noContent,
+}
+
 describe('BeerPage', () => {
+  beforeEach(() => {
+    stubApi(ANSWERS)
+  })
+
+  afterEach(() => vi.unstubAllGlobals())
+
   it('shows the beer with every format and its date', async () => {
     const { container } = open('/app/collection/la-factice-ambree')
     expect(await screen.findByRole('heading', { name: 'La Factice Ambrée' })).toHaveFocus()
@@ -66,5 +98,24 @@ describe('BeerPage', () => {
     open('/app/collection/unknown')
     expect(await screen.findByRole('link', { name: 'Voir ma collection' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+  })
+
+  it('says when the rating is not saved, and saves it again', async () => {
+    stubApi({ ...ANSWERS, 'PUT /me/collection/pipeau/rating': refusal(500, 'unexpected') })
+    const { container } = open('/app/collection/pipeau')
+    await screen.findByRole('slider', { name: 'Ta note' })
+    await userEvent.click(document.querySelector('[data-star="4"]') as Element)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ta note n’est pas enregistrée')
+    expect(await axe(container)).toHaveNoViolations()
+    stubApi(ANSWERS)
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+    expect(screen.getByRole('slider', { name: 'Ta note' })).toHaveValue('4')
+  })
+
+  it('says when the collection cannot be read', async () => {
+    stubApi({ 'GET /me/collection': refusal(500, 'unexpected') })
+    open('/app/collection/pipeau')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
   })
 })

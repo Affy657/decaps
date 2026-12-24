@@ -1,0 +1,36 @@
+import { Button } from '@/shared/components/Button/Button'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
+import styles from './OutcomeActions.module.css'
+
+type OutcomeActionsProps = {
+  readonly beerId?: string
+  readonly onSeeLevel?: (() => void) | undefined
+  readonly onScanAgain: () => void
+}
+
+export function OutcomeActions({ beerId, onSeeLevel, onScanAgain }: OutcomeActionsProps) {
+  const texts = useTexts()
+  return (
+    <div className={styles.actions}>
+      {onSeeLevel === undefined ? (
+        <ButtonLink to={PATHS.collection}>{texts.newBeer.seeCollection}</ButtonLink>
+      ) : (
+        <Button fullWidth onClick={onSeeLevel}>
+          {texts.newBeer.seeLevel}
+        </Button>
+      )}
+      <div className={styles.others}>
+        <Button variant="ghost" onClick={onScanAgain}>
+          {texts.newBeer.scanAnother}
+        </Button>
+        {beerId !== undefined && (
+          <ButtonLink variant="ghost" to={`${PATHS.collection}/${beerId}`}>
+            {texts.newBeer.seeBeer}
+          </ButtonLink>
+        )}
+      </div>
+    </div>
+  )
+}

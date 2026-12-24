@@ -1,0 +1,50 @@
+.face {
+  grid-area: 1 / 1;
+  transform: rotate(-10deg);
+}
+
+.brandFace {
+  animation: hide-brand var(--reveal-cap) linear both;
+}
+
+.rankFace {
+  animation: show-rank var(--reveal-cap) linear both;
+}
+
+.rank {
+  display: block;
+  font-size: var(--font-size-3xl);
+  line-height: 1;
+}
+
+.opinion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+}
+
+@keyframes hide-brand {
+  0%,
+  45.9% {
+    opacity: 1;
+  }
+
+  46%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes show-rank {
+  0%,
+  45.9% {
+    opacity: 0;
+  }
+
+  46%,
+  100% {
+    opacity: 1;
+  }
+}

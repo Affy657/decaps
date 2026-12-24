@@ -7,7 +7,7 @@ import { toRating } from '@/shared/domain/rating'
 import { withApp } from '@/shared/test/withApp'
 import type { CollectedBeer } from './collectedBeer'
 import { CollectionPage } from './CollectionPage'
-import { beerWith, formatWith } from './testBeers'
+import { beerWith, collectionOf, formatWith } from './testBeers'
 import { useCollection } from './useCollection'
 
 vi.mock('./useCollection')
@@ -23,10 +23,13 @@ const RED = beerWith({
   formats: [formatWith('can50'), formatWith('bottle75')],
 })
 
-const collect = (beers: readonly CollectedBeer[] | null) => {
-  const data = beers === null ? undefined : { level: 5, remainingExperience: 20, beers }
-  vi.mocked(useCollection).mockReturnValue({ data } as ReturnType<typeof useCollection>)
-}
+const reading = (state: Partial<ReturnType<typeof useCollection>>) =>
+  vi
+    .mocked(useCollection)
+    .mockReturnValue({ collection: undefined, problem: null, isReading: false, retry, ...state })
+const collect = (beers: readonly CollectedBeer[]) =>
+  reading({ collection: { beers, progress: collectionOf().progress } })
+const retry = vi.fn()
 
 const refuse = () => {
   throw new DOMException('Refused', 'SecurityError')
@@ -173,9 +176,27 @@ describe('CollectionPage', () => {
   })
 
   it('says that it is loading', () => {
-    collect(null)
+    reading({ isReading: true })
     open()
     expect(screen.getByRole('status')).toHaveTextContent('Ta collection arrive')
+  })
+
+  it('says when there is no network, and reads again on demand', async () => {
+    reading({ problem: 'offline' })
+    const { container } = open()
+    expect(screen.getByRole('alert')).toHaveTextContent('Pas de réseau')
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect(retry).toHaveBeenCalledOnce()
+  })
+
+  it('keeps the beers it already has when the network goes away', () => {
+    reading({
+      collection: { beers: [BLONDE], progress: collectionOf().progress },
+      problem: 'offline',
+    })
+    open()
+    expect(screen.getByRole('heading', { name: '1 bière' })).toBeInTheDocument()
   })
 
   it.each(['/app/collection', '/app/collection?layout=list', '/app/collection?filters=black'])(

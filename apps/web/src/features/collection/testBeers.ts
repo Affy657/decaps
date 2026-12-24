@@ -1,24 +1,39 @@
-import { volumeOf, type BeerFormat } from '@/shared/domain/format'
-import type { CollectedBeer, CollectedFormat } from './collectedBeer'
+import type { CollectionAnswer, OwnedBeer } from '@/shared/api/client'
+import type { BeerFormat } from '@/shared/domain/format'
+import { toCollectedBeer, type CollectedBeer, type CollectedFormat } from './collectedBeer'
 
-export function beerWith(changes: Partial<CollectedBeer> = {}): CollectedBeer {
+export function ownedBeer(changes: Partial<OwnedBeer> = {}): OwnedBeer {
   return {
     id: 'postiche',
     name: 'Postiche',
+    brand: 'Postiche',
+    variant: '',
     color: 'blonde',
     style: 'lager',
     alcoholByVolume: 5,
+    addedAt: '2026-12-01T20:00:00Z',
     rating: null,
     liked: false,
-    formats: [{ format: 'bottle33', volumeCentiliters: 33, scannedAt: '2026-12-01T20:00:00Z' }],
+    formats: [{ format: 'bottle33', volumeCentiliters: 33, addedAt: '2026-12-01T20:00:00Z' }],
     ...changes,
   }
 }
 
-export function formatWith(format: BeerFormat, day = '01'): CollectedFormat {
+export function collectionOf(...beers: readonly OwnedBeer[]): CollectionAnswer {
   return {
-    format,
-    volumeCentiliters: volumeOf(format),
-    scannedAt: `2026-12-${day}T20:00:00Z`,
+    beers: [...beers],
+    progress: { experience: 120, level: 5, levelProgress: 0.6, remainingExperience: 20 },
   }
+}
+
+export function beerWith(changes: Partial<CollectedBeer> = {}): CollectedBeer {
+  const beer = { ...toCollectedBeer(ownedBeer()), ...changes }
+  const [first] = beer.formats
+    .map(({ addedAt }) => addedAt)
+    .toSorted((one, other) => one.localeCompare(other))
+  return { ...beer, addedAt: changes.addedAt ?? first ?? beer.addedAt }
+}
+
+export function formatWith(format: BeerFormat, day = '01'): CollectedFormat {
+  return { format, addedAt: `2026-12-${day}T20:00:00Z` }
 }

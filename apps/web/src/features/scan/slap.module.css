@@ -1,0 +1,27 @@
+.slap {
+  animation: slap var(--slap-duration) ease-out var(--slap-at) both;
+}
+
+@keyframes slap {
+  0% {
+    opacity: 0;
+    transform: scale(2) rotate(-16deg);
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  55% {
+    transform: scale(0.93) rotate(2deg);
+  }
+
+  78% {
+    transform: scale(1.03);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
