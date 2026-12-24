@@ -7,7 +7,9 @@ paths:
   - 'knip.json'
   - '.jscpd.json'
   - '.oxlintrc.json'
+  - '.oxlintrc.sonar.json'
   - 'eslint.config.mjs'
+  - '.sonarcloud.properties'
   - 'compose.security.yaml'
 ---
 
@@ -37,8 +39,10 @@ The CI plays five groups in parallel. Their steps are in `scripts/verify-groups.
 
 Sonar findings are fixed before the push, not after the CI has found them:
 
-- `pnpm run check:sonar` runs the SonarJS rules on the web app, `scripts` and `e2e`. It is part of the `rules` group and of the `pre-push` hook.
-- `SonarAnalyzer.CSharp` runs in the build of the API, where a warning is an error.
-- **Only SonarCloud sees** Dockerfiles, CSS, HTML, YAML, Python, and the C# under `tools`. After a change there, read its report on the pull request.
+- **Web app, `scripts` and `e2e`**: `pnpm run check:sonar` runs the SonarJS rules with types, and `pnpm run lint` the rules that Sonar borrows from other tools, listed in `.oxlintrc.sonar.json`. Both are in the `rules` group and the `pre-push` hook.
+- **API**: `SonarAnalyzer.CSharp` runs in `dotnet build apps/api/Decaps.slnx -c Release`, where a warning is an error. The hook does not run it, so run it before pushing a change to the API.
+- **Only SonarCloud sees** Dockerfiles, CSS, HTML, YAML, Python, the C# under `tools`, and an ARIA role used in place of a tag (S6819).
+- After the push, read the `SonarCloud Code Analysis` check, and its findings with `gh api repos/Affy657/decaps/check-runs/<id>/annotations`. An online session cannot reach sonarcloud.io.
+- Only `docs/mockups` is left out of the analysis, in `.sonarcloud.properties`.
 - A finding is fixed in the code. It is never closed in the SonarCloud interface, and a red SonarCloud blocks the merge like any other check.
 - Renaming or moving an old file makes SonarCloud count its old findings as new.
