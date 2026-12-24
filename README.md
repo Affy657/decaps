@@ -8,35 +8,34 @@ Node 24 or later, pnpm 10, the .NET 10 SDK, Docker.
 
 ## Getting started
 
-```bash
-pnpm install
-```
+Docker must be running. From a fresh clone, one command does the rest:
 
 ```bash
-docker compose up -d
+pnpm dev
 ```
 
-```bash
-dotnet run --project apps/api/src/Decaps.Seed
-```
-
-```bash
-pnpm run dev:api
-```
-
-```bash
-pnpm run dev:web
-```
+It installs the web packages, starts Postgres, loads the invented beers of the `catalogue` folder, then starts the API and the app. No variable, no secret and no account is needed. The first run also downloads [Aspire](https://aspire.dev), about 180 MB. Ctrl+C stops everything, and the data stays.
 
 - App: <http://localhost:5183>.
 - Components: <http://localhost:5183/design>.
 - API: <http://localhost:5080>, contract at `/openapi/v1.json`.
+- Dashboard: <http://localhost:15183>, with the logs and every request down to its SQL. Open it with the link displayed at startup, which carries its access token.
 
-The `Decaps.Seed` command loads the invented beers of the `catalogue` folder. It is safe to run again: it updates the catalog and deletes no beer. Another folder can be given as an argument.
+**Several copies at once**: `pnpm dev --isolated` in another folder takes free ports and its own database. The dashboard displays the addresses.
+
+**From another terminal**: `pnpm aspire logs api`, `pnpm aspire otel traces api` and `pnpm aspire stop`.
+
+**Another catalog**: while the app runs, `dotnet run --project apps/api/src/Decaps.Seed -- <folder>` loads it. The next start loads the invented beers again: the other beers stay, without their barcodes.
+
+**The app does not come up**: the dashboard says what waits. If `postgres` stays unhealthy, another program holds port 5433, often the container of the former `compose.yaml`: `docker rm -f decaps-postgres-1`.
+
+**Starting from an empty database**: stop the app, then delete its Docker volume, `decaps.apphost-…-postgres-data`.
+
+The Aspire command line sends usage statistics to Microsoft, unless the variable `ASPIRE_CLI_TELEMETRY_OPTOUT` is `true`.
 
 ## Testing on a phone
 
-The camera requires HTTPS outside `localhost`.
+The camera requires HTTPS outside `localhost`. While `pnpm dev` runs, in another terminal:
 
 ```bash
 pnpm run dev:phone

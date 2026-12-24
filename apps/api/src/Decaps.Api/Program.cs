@@ -12,6 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApiProblems();
 builder.Services.AddOpenApi();
 builder.Services.ConfigureHttpJsonOptions(json => ApiJson.Configure(json.SerializerOptions));
+builder.Services.AddTelemetry(builder.Configuration);
 builder.Services.AddHealthChecks();
 builder.Services.AddInfrastructure();
 builder.Services.AddScoped<FindBeerByCode>();

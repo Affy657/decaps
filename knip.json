@@ -4,7 +4,8 @@
   "workspaces": {
     ".": {
       "entry": ["scripts/*.test.mjs", "e2e/*.spec.ts"],
-      "project": ["scripts/**/*.mjs", "e2e/**/*.ts"]
+      "project": ["scripts/**/*.mjs", "e2e/**/*.ts"],
+      "ignoreBinaries": ["dnx"]
     },
     "apps/web": {
       "project": ["src/**/*.{ts,tsx}"],

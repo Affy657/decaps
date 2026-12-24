@@ -6,7 +6,7 @@
 
 - **The study is finished.** The product, the mockup, the architecture and 19 decisions are approved.
 - **Stage 0 is finished**: repository tidied up, updates merged, version `0.1.0`.
-- **Next is stage 1**, the [technical foundation](DEVELOPMENT-PLAN.md#stage-1-the-technical-foundation). The code rules, the CI, the quick hook and the move of the repository to English are done.
+- **Next is stage 1**, the [technical foundation](DEVELOPMENT-PLAN.md#stage-1-the-technical-foundation). The code rules, the CI, the quick hook, the move of the repository to English and the start in one command are done.
 
 **To read, in this order**: [AGENTS.md](../AGENTS.md), [DEVELOPMENT-PLAN.md](DEVELOPMENT-PLAN.md), [the decisions](adr/README.md), then [ARCHITECTURE.md](ARCHITECTURE.md). [PLAN.md](PLAN.md) and [ART-DIRECTION.md](ART-DIRECTION.md) are useful as soon as you touch the product or a screen.
 
@@ -19,7 +19,6 @@ The order is a suggestion. Each line ships on its own.
 | Identifiers | `Beer.Id` is a name, like `1664-blanc`. |
 | Fields to remove | `LabelColor` and `CapColor`, which were used by the drawn beers. |
 | Vocabulary | `shared/domain/player.ts` becomes `member`. "Potes" remains in a text of the `/design` page. The keys and the color codes of `catalogue/` are still in French, like the seeder and the tools that read them. |
-| Startup | Reuse the Aspire AppHost of Movie Picker, in a simpler form. Try `--isolated` with two copies of the repository. |
 
 ## What is waiting for Adrien
 
