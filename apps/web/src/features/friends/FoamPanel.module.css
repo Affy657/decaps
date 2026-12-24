@@ -1,0 +1,13 @@
+.foam {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.panel {
+  flex: 1;
+  padding: var(--space-1) var(--page-gutter) calc(var(--space-8) + var(--safe-bottom));
+  background: var(--color-foam);
+  color: var(--color-text);
+}

@@ -2,6 +2,7 @@ import type { BadgeColor } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import type { BeerSize, ContainerKind, FormatKind } from '../domain/format'
+import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import { pluralsIn } from './plurals'
 import type { Texts } from './texts'
@@ -187,6 +188,48 @@ export const en: Texts = {
   },
   profile: {
     memberSince: (date) => `Member since ${monthFormat.format(date)}`,
+    averageRating: 'Average rating',
+    noRating: 'No rating yet',
+    uncolored: 'To be set',
+    formatsHint: 'cans, bottles and kegs',
+    levelHint: 'from their beers and formats',
+    missing: 'This member does not exist',
+    seeFriends: 'See my friends',
+  },
+  friends: {
+    title: 'Friends',
+    leaderboard: 'Leaderboard',
+    leaderboardRule: 'We count different beers, never how many you drink.',
+    you: 'You',
+    following: (count) => countOf(count, 'friend', 'friends'),
+    followers: (count) => countOf(count, 'follows you', 'follow you'),
+    pile: (name, count) => `${name}, ${beersCount(count)}`,
+    stacking: 'Stacking the caps',
+    aloneTitle: 'Your pile is lonely',
+    aloneText: 'Find your friends by username to compare your collections.',
+    find: 'Find a friend',
+    findByUsername: 'Find a friend by username',
+    tooShort: 'Type at least 2 letters of their username.',
+    nobodyTitle: 'Nobody with that username',
+    nobodyText: 'Check the spelling, or type only the beginning.',
+    follow: 'Follow',
+    unfollow: 'Unfollow',
+    followMember: (name) => `Follow ${name}`,
+    unfollowMember: (name) => `Unfollow ${name}`,
+    followingHint: 'You see their new beers in Activity, and their pile in the leaderboard.',
+    noFollowingTitle: 'You follow nobody',
+    followersHint: 'To see their beers, follow them back.',
+    noFollowersTitle: 'Nobody follows you yet',
+    noFollowersText: 'Give your username to your friends so they can find you.',
+  },
+  activity: {
+    title: 'Activity',
+    uncapped: (count) => `uncapped ${beersCount(count)}`,
+    day: dayNamesIn('en-US'),
+    more: (count) => (count > 1 ? `See the ${count} others` : 'See the other one'),
+    loading: 'Your friends’ latest beers are on their way.',
+    emptyTitle: 'Nothing new',
+    emptyText: 'Follow your friends to see their latest beers here.',
   },
   settings: {
     title: 'Settings',
@@ -508,10 +551,6 @@ export const en: Texts = {
     scan: 'Scan',
     friends: 'Friends',
     profile: 'Profile',
-  },
-  comingSoon: {
-    title: 'This screen is on its way',
-    description: 'It will come in a later version.',
   },
   outage: {
     title: 'Oops, it spilled over',

@@ -1,0 +1,12 @@
+.row {
+  --button-font-size: var(--font-size-md);
+  --button-height: var(--round-button-size);
+
+  flex: none;
+  width: var(--follow-width);
+}
+
+.profile,
+.problem {
+  flex-basis: 100%;
+}

@@ -1,0 +1,64 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+import { stubApi } from '@/shared/test/answers'
+import { openFriends } from './openFriends'
+import { friendBeerWith } from './testFriends'
+
+const today = new Date().toISOString()
+
+const answerWith = (feed: readonly unknown[]) =>
+  stubApi({ 'GET /me/feed': () => Response.json(feed) })
+
+describe('ActivityPage', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('tells who uncapped what, and when', async () => {
+    answerWith([
+      friendBeerWith({ beerName: 'La Factice Blonde', rating: 4.5, addedAt: today }),
+      friendBeerWith({ beerName: 'Simili Brune', addedAt: today }),
+      friendBeerWith({ username: 'Lucas', addedAt: '2024-05-02T12:00:00' }),
+    ])
+    const { container } = openFriends('/app/activity')
+    const [first, second] = await screen.findAllByRole('article')
+    if (first === undefined || second === undefined) throw new Error('Two groups expected')
+    expect(within(first).getByRole('heading')).toHaveTextContent('Inès a décapsulé 2 bières')
+    expect(within(first).getByText('Aujourd’hui')).toBeInTheDocument()
+    expect(within(first).getByRole('link', { name: 'Inès' })).toHaveAttribute(
+      'href',
+      '/app/members/In%C3%A8s',
+    )
+    expect(
+      within(first)
+        .getAllByRole('listitem')
+        .map((beer) => beer.getAttribute('aria-label')),
+    ).toEqual(['La Factice Blonde, note 4,5 sur 5', 'Simili Brune'])
+    expect(within(second).getByText('2 mai 2024')).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('folds a long day after six beers', async () => {
+    answerWith(Array.from({ length: 9 }, () => friendBeerWith({ addedAt: today })))
+    openFriends('/app/activity')
+    const more = await screen.findByRole('button', { name: 'Voir les 3 autres' })
+    expect(screen.getAllByRole('listitem')).toHaveLength(6)
+    await userEvent.click(more)
+    expect(screen.getAllByRole('listitem')).toHaveLength(9)
+    expect(more).not.toBeInTheDocument()
+  })
+
+  it('leads to the search when there is nothing new', async () => {
+    answerWith([])
+    const { container } = openFriends('/app/activity')
+    expect(await screen.findByRole('heading', { name: 'Rien de neuf' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Trouver un ami' })).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('says that the beers are coming', () => {
+    stubApi({ 'GET /me/feed': () => new Promise<Response>(() => undefined) })
+    openFriends('/app/activity')
+    expect(screen.getByRole('status')).toHaveTextContent('Les dernières bières de tes amis')
+  })
+})
