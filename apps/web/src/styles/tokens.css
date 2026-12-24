@@ -254,7 +254,7 @@
   --check-size: 1.625rem;
   --envelope-width: min(68vw, 16.625rem);
   --envelope-seal: calc(var(--envelope-width) * 0.35);
-  --envelope-brand: calc(var(--envelope-width) * 0.066);
+  --envelope-brand: calc(var(--envelope-width) * 0.06);
   --home-stage-min-height: 20rem;
   --cap-size-md: 7.5rem;
   --frame-size: 15rem;

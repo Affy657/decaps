@@ -10,4 +10,6 @@ export const PATHS = {
   friends: '/app/friends',
   profile: '/app/profile',
   settings: '/app/settings',
+  privacy: '/privacy',
+  legalNotice: '/legal',
 } as const

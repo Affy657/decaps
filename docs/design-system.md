@@ -161,7 +161,7 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### PageHeader
 
-The title of a page, on its band of foam. `start` holds the back arrow, and the children are the actions on the right.
+The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right.
 
 ### Sheet
 

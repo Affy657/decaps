@@ -9,11 +9,15 @@ import {
 import { findWeakTexts, showWholePage } from './contrast'
 
 const SCREENS = [
-  ...['/', '/app/sign-in', '/app/sign-in/code', '/app/new-profile', '/nowhere'].map((address) => ({
-    address,
-    name: address,
-    open: openAsVisitor,
-  })),
+  ...[
+    '/',
+    '/privacy',
+    '/legal',
+    '/app/sign-in',
+    '/app/sign-in/code',
+    '/app/new-profile',
+    '/nowhere',
+  ].map((address) => ({ address, name: address, open: openAsVisitor })),
   ...[
     '/app/collection',
     '/app/collection?layout=list&order=name',
