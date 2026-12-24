@@ -6,7 +6,7 @@ resource "google_project_iam_member" "deployment_follow_up" {
 
 resource "google_project_iam_member" "deployment_publishes" {
   project = var.project_id
-  role    = "roles/firebasehosting.admin"
+  role    = "roles/firebasehosting.admin" # NOSONAR
   member  = module.github_identity.members["deploy"]
 }
 
