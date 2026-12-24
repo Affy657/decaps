@@ -3,17 +3,17 @@ import { useId } from 'react'
 import styles from './Field.module.css'
 
 type ControlProps = {
-  id: string
-  className: string | undefined
-  'aria-describedby': string | undefined
-  'aria-invalid': true | undefined
+  readonly id: string
+  readonly className: string | undefined
+  readonly 'aria-describedby': string | undefined
+  readonly 'aria-invalid': true | undefined
 }
 
 type FieldProps = {
-  label: string
-  hint?: string
-  error?: string
-  children: (control: ControlProps) => ReactNode
+  readonly label: string
+  readonly hint?: string
+  readonly error?: string
+  readonly children: (control: ControlProps) => ReactNode
 }
 
 export function Field({ label, hint, error, children }: FieldProps) {

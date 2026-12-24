@@ -23,7 +23,7 @@ const TOKEN_ONLY_PROPERTIES =
   /^(?:padding|margin|gap|row-gap|column-gap|font-size|font-weight|line-height|letter-spacing|font-family|border-radius|z-index|opacity|transition|animation)(?:-[a-z-]+)?$/
 const LITERAL_MEASURE = /(?<![\w.-])(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|ms|s)?\b/g
 const ALLOWED_MEASURE = /^(?:0|0px|1px|2px|1|infinite)$/
-const JSX_LITERAL_TEXT = />\s*([\p{L}][^<>{}=()]*)</gu
+const JSX_LITERAL_TEXT = />\s*(\p{L}[^<>{}=()]*)</gu
 const JSX_LITERAL_LABEL =
   /\b(?:aria-label|ariaLabel|closeLabel|label|title|placeholder|alt|hint|description|error)="[^"]*\p{L}/gu
 const IMPORT_TARGET = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)'([^']+)'/g
@@ -84,7 +84,7 @@ function hasLiteralMeasure(property, value) {
 function findDeclarationProblems(text) {
   const [, property, rawValue] = text.trim().match(/^([a-z-]+):(.+)$/) ?? []
   if (property === undefined) return []
-  const value = rawValue.replace(/;$/, '').replace(/var\(--[\w-]+\)/g, '')
+  const value = rawValue.replace(/;$/, '').replaceAll(/var\(--[\w-]+\)/g, '')
   return [
     rawValue.includes('var(--p-') && 'primitive token',
     LITERAL_COLOR.test(value) && 'literal color',

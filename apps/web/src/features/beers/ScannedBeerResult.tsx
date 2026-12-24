@@ -8,7 +8,7 @@ import { BeerCard } from './BeerCard'
 import { useBeerByCode } from './useBeerByCode'
 
 type ScannedBeerResultProps = {
-  gtin: Gtin | null
+  readonly gtin: Gtin | null
 }
 
 function errorTitle(error: Error, texts: Texts): string {
