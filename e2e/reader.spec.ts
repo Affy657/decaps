@@ -1,4 +1,5 @@
 import { expect, test, type JSHandle, type Page } from '@playwright/test'
+import { openAsVisitor } from './account'
 import { drawBarcode } from './barcode'
 
 const INVENTED_CODE = '2000000000015'
@@ -70,7 +71,7 @@ async function readPhotoOf(page: Page, codes: PlacedCode[]): Promise<string | nu
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/')
+  await openAsVisitor(page, '/')
 })
 
 for (const tilt of [0, -20, 20, -35, 35]) {

@@ -27,6 +27,7 @@ describe('Field', () => {
     const input = screen.getByLabelText('Username')
     expect(input).toBeInvalid()
     expect(input).toHaveAccessibleDescription('This username is already taken')
+    expect(screen.getByRole('alert')).toHaveTextContent('This username is already taken')
     expect(screen.queryByText('Visible to your friends')).not.toBeInTheDocument()
   })
 

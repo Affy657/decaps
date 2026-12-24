@@ -27,7 +27,7 @@
 }
 
 .face {
-  fill: var(--color-cap);
+  fill: var(--cap-color, var(--color-cap));
 }
 
 .red .face {

@@ -252,8 +252,8 @@ The original is kept in a private space, so that a photo can be redone later.
 
 | Address | Content |
 |---|---|
-| `/` | Home |
-| `/app/...` | All the screens that need an account |
+| `/` | Home. A signed-in member goes straight to their collection |
+| `/app/...` | All the screens that need an account, and the ones that lead to it: email, code, new profile |
 | `/adrien` | A member's public profile. The API serves this page, so that WhatsApp shows a preview |
 | `/privacy`, `/legal` | Public pages |
 
@@ -268,8 +268,8 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `scan` | Camera, code by hand, results | `beers`, `collection` |
 | `identify` | Photo, name, format | `beers`, `collection` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile | `beers`, `profile` |
-| `profile` | My profile, favorites, sharing | `beers`, `collection` |
-| `account` | Arrival, sign-in, settings, account deletion | nothing |
+| `profile` | My profile, favorites, sharing | `beers`, `collection`, `account` |
+| `account` | Arrival, sign-in, settings, account deletion | `beers` |
 | `admin` | To check, correct, merge, reports | `beers` |
 
 **Rules**

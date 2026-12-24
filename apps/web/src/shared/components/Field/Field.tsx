@@ -11,8 +11,8 @@ type ControlProps = {
 
 type FieldProps = {
   readonly label: string
-  readonly hint?: string
-  readonly error?: string
+  readonly hint?: string | undefined
+  readonly error?: string | undefined
   readonly children: (control: ControlProps) => ReactNode
 }
 
@@ -33,7 +33,11 @@ export function Field({ label, hint, error, children }: FieldProps) {
         'aria-invalid': error === undefined ? undefined : true,
       })}
       {description !== undefined && (
-        <p id={descriptionId} className={error === undefined ? styles.hint : styles.error}>
+        <p
+          id={descriptionId}
+          role={error === undefined ? undefined : 'alert'}
+          className={error === undefined ? styles.hint : styles.error}
+        >
           {description}
         </p>
       )}

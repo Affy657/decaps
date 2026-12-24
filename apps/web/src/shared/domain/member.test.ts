@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { initialOf } from './player'
+import { initialOf } from './member'
 
 describe('initialOf', () => {
   it('takes the first letter in upper case', () => {

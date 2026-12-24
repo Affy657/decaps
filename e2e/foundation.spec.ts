@@ -1,18 +1,50 @@
 import { expect, test } from '@playwright/test'
+import { openAsMember, openAsVisitor, PROFILE } from './account'
 import { collectConsoleErrors } from './console'
 
-test('the scan page greets the player', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Autorise la caméra' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Lancer la caméra' })).toBeVisible()
+test('the home greets a visitor', async ({ page }) => {
+  await openAsVisitor(page, '/')
+  await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
 })
 
-test('an unknown route offers a way back', async ({ page }) => {
-  await page.goto('/nowhere')
-  await expect(page.getByRole('heading', { name: 'Page introuvable' })).toBeVisible()
-  await page.getByRole('link', { name: 'Retour au scan' }).click()
+test('the scan page greets the member', async ({ page }) => {
+  await openAsMember(page, '/app/scan')
   await expect(page.getByRole('heading', { name: 'Autorise la caméra' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Lancer la caméra' })).toBeVisible()
+})
+
+test('an unknown route offers a way back', async ({ page }) => {
+  await openAsVisitor(page, '/nowhere')
+  await expect(page.getByRole('heading', { name: 'Page introuvable' })).toBeVisible()
+  await page.getByRole('link', { name: 'Retour à l’accueil' }).click()
+  await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()
+})
+
+test('an invited person goes from the link to a new profile', async ({ page }) => {
+  await page.route(/\/api\/me$/, (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({ json: PROFILE })
+      : route.fulfill({ status: 401, json: {} }),
+  )
+  await page.route(/\/api\/auth\/codes$/, (route) => route.fulfill({ status: 202 }))
+  await page.route(/\/api\/auth\/sessions$/, (route) =>
+    route.fulfill({ json: { profileNeeded: true } }),
+  )
+  await page.goto('/?invitation=secret')
+  await expect(page).toHaveURL('/')
+  await page.getByRole('link', { name: 'Recevoir un code par email' }).click()
+  await page.getByLabel('Email').fill('prenom@exemple.fr')
+  await page.getByRole('button', { name: 'Recevoir le code' }).click()
+  await expect(page.getByRole('heading', { name: 'Vérifie tes emails' })).toBeVisible()
+  await page.reload()
+  await page.getByLabel('Code à 6 chiffres').pressSequentially('123456')
+  await page.getByLabel('Pseudo').fill('Adrien')
+  await page.getByText('J’ai 18 ans ou plus').click()
+  await expect(page.getByRole('checkbox')).toBeChecked()
+  await page.getByRole('radio', { name: 'Verte' }).check()
+  await page.getByRole('button', { name: 'Créer mon profil' }).click()
+  await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
 })
 
 test('the design page renders both themes without any console error', async ({ page }) => {
@@ -49,7 +81,7 @@ test('a sheet opens, closes on the scrim and gives the focus back', async ({ pag
 })
 
 test('the collection keeps its view and its place after a beer page', async ({ page }) => {
-  await page.goto('/collection')
+  await openAsMember(page, '/app/collection')
   await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
   await page.getByRole('button', { name: 'Affichage et tri' }).click()
   await page.getByText('Liste', { exact: true }).click()
@@ -64,16 +96,16 @@ test('the collection keeps its view and its place after a beer page', async ({ p
   await expect(page.getByRole('heading', { name: 'Sornette', exact: true })).toBeVisible()
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
   await page.getByRole('button', { name: 'Retour à la collection' }).click()
-  await expect(page).toHaveURL('/collection?layout=list&order=name')
+  await expect(page).toHaveURL('/app/collection?layout=list&order=name')
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(place)
 })
 
 test('a page opened by its address starts at the top', async ({ page }) => {
-  await page.goto('/collection')
+  await openAsMember(page, '/app/collection')
   await page
     .getByRole('link', { name: /^Sornette,/ })
     .evaluate((link) => link.scrollIntoView({ block: 'center' }))
-  await page.goto('/collection/pipeau')
+  await openAsMember(page, '/app/collection/pipeau')
   await expect(page.getByRole('heading', { name: 'Pipeau' })).toBeVisible()
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
 })
@@ -81,7 +113,7 @@ test('a page opened by its address starts at the top', async ({ page }) => {
 test('a filter narrows the collection, and a rating given on the page shows on the card', async ({
   page,
 }) => {
-  await page.goto('/collection')
+  await openAsMember(page, '/app/collection')
   await page.getByRole('button', { name: 'Filtrer' }).click()
   await page.getByRole('button', { name: 'Pas notées' }).click()
   await page.getByRole('button', { name: 'Voir 1 bière' }).click()
@@ -97,7 +129,7 @@ test.describe('on an English phone', () => {
   test.use({ locale: 'en-GB' })
 
   test('the scan page speaks English', async ({ page }) => {
-    await page.goto('/')
+    await openAsMember(page, '/app/scan')
     await expect(page.getByRole('heading', { name: 'Allow the camera' })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   })

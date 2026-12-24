@@ -30,6 +30,10 @@
   fill: var(--color-foam-shade);
 }
 
+.bankMiddle {
+  fill: var(--color-foam-middle);
+}
+
 .shadow {
   fill: var(--color-foam-shadow);
   opacity: var(--opacity-foam-shadow);

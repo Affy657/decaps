@@ -2,6 +2,7 @@ import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { FoamBand } from './FoamBand'
+import { FoamBank } from './FoamBank'
 import { FoamCollar } from './FoamCollar'
 import { FoamEdge } from './FoamEdge'
 
@@ -10,6 +11,7 @@ describe('Foam', () => {
     const { container } = render(
       <>
         <FoamBand />
+        <FoamBank />
         <FoamCollar />
         <FoamEdge />
       </>,

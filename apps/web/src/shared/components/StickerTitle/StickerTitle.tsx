@@ -3,7 +3,7 @@ import type { Ref } from 'react'
 import styles from './StickerTitle.module.css'
 
 type StickerTitleProps = {
-  readonly size?: 'md' | 'lg'
+  readonly size?: 'md' | 'lg' | 'xl'
   readonly ref?: Ref<HTMLHeadingElement>
   readonly children: string
 }
