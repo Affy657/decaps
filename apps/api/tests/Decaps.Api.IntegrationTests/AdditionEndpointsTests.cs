@@ -325,6 +325,16 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     public async Task Suggests_nothing_when_nothing_matches(string typed) =>
         (await SearchAsync(typed)).Should().BeEmpty();
 
+    [Theory]
+    [InlineData("kloug d’orge", "Kloug d'Orge")]
+    [InlineData("vloum d'orge", "Vloum d’Orge")]
+    public async Task Finds_a_beer_whatever_its_apostrophe(string typed, string name)
+    {
+        await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: name));
+
+        (await SearchAsync(typed)).Select(beer => beer.Name).Should().Equal(name);
+    }
+
     [Fact]
     public async Task Suggests_first_the_beer_that_starts_with_what_is_typed()
     {

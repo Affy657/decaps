@@ -7,6 +7,7 @@ public enum ErrorCode
     UnknownGtin,
     InvalidEmail,
     TooManyCodes,
+    NoMoreCodesForNow,
     EmailNotSent,
     WrongCode,
     ExpiredCode,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dayNamesIn } from './days'
+import { fr } from './fr'
 
 const NOW = new Date('2026-12-24T09:00:00')
 const french = dayNamesIn('fr-FR')
@@ -16,5 +17,9 @@ describe('dayNamesIn', () => {
   ])('names %s', (date, inFrench, inEnglish) => {
     expect(french(new Date(date), NOW)).toBe(inFrench)
     expect(english(new Date(date), NOW)).toBe(inEnglish)
+  })
+
+  it('names the first of a month as the French do', () => {
+    expect(fr.activity.day(new Date('2026-12-01T12:00:00'), NOW)).toBe('1er décembre')
   })
 })

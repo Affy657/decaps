@@ -1,10 +1,11 @@
 import { ChevronLeft } from 'lucide-react'
-import { useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
+import { useProfile } from '@/features/account/useProfile'
 import { ApiError } from '@/shared/api/errors'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
-import { Cap } from '@/shared/components/Cap/Cap'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
+import { MissingFrame } from '@/shared/components/MessageScreen/MissingFrame'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -24,7 +25,8 @@ function MissingMember() {
       <MessageScreen
         title={texts.profile.missing}
         titleRef={focusOnMount}
-        picture={<Cap>{texts.common.appName}</Cap>}
+        description={texts.profile.missingText}
+        picture={<MissingFrame />}
       >
         <ButtonLink to={PATHS.friends}>{texts.profile.seeFriends}</ButtonLink>
       </MessageScreen>
@@ -37,6 +39,10 @@ export function MemberPage() {
   const goBack = useGoBack(PATHS.friends)
   const { username = '' } = useParams()
   const member = useMember(username)
+  const { data: me } = useProfile()
+  if (me?.username.toLowerCase() === username.toLowerCase()) {
+    return <Navigate to={PATHS.profile} replace />
+  }
   if (member.error instanceof ApiError && member.error.code === 'unknownMember') {
     return <MissingMember />
   }

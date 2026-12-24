@@ -97,6 +97,7 @@ const errors: Record<ApiErrorCode, string> = {
   unknownGtin: 'This beer is not in the catalog yet',
   invalidEmail: 'Check your email address.',
   tooManyCodes: 'Wait a little before asking for another code.',
+  noMoreCodesForNow: 'No more codes by email for now. Continue with Google, or try again tomorrow.',
   emailNotSent: 'The email did not leave. Try again in a moment.',
   wrongCode: 'This is not the right code',
   expiredCode: 'This code no longer works. Ask for a new one.',
@@ -224,9 +225,12 @@ export const en: Texts = {
     title: (name: string) => `${name} invites you`,
     beers: (count: number) => `${beersCount(count)}, and you?`,
     text: 'Scan your beers and compare your collection with theirs.',
+    needsInvitation: (name: string) =>
+      `To sign up, also ask ${name} for the invitation link. If you have an account, sign in.`,
     share: 'Share my profile',
     sheetTitle: 'Your profile link',
-    sheetText: 'Send it to your friends so that they follow you.',
+    sheetText:
+      'Send it to your friends so that they follow you. If they have no account, send them your invitation link too.',
     copy: 'Copy the link',
     copied: 'Link copied',
     notCopied: 'The copy did not work. Press and hold the link to copy it.',
@@ -241,6 +245,7 @@ export const en: Texts = {
     formatsHint: 'cans, bottles and kegs',
     levelHint: 'from scanning and helping the catalog',
     missing: 'This member does not exist',
+    missingText: 'This profile no longer exists, or the link is incomplete.',
     seeFriends: 'See my friends',
     favorites: 'Favorites',
     theirFavorites: 'Favorites',
@@ -289,12 +294,16 @@ export const en: Texts = {
     pile: (name, count) => `${name}, ${beersCount(count)}`,
     stacking: 'Stacking the caps',
     aloneTitle: 'Your pile is lonely',
-    aloneText: 'Find your friends by username to compare your collections.',
+    aloneText: 'Invite your friends with your link, or search for their username.',
+    share: 'Share',
+    search: 'Search',
+    shareMyLink: 'Share my link',
+    backToFriends: 'Back to friends',
     find: 'Find a friend',
     findByUsername: 'Find a friend by username',
     tooShort: 'Type at least 2 letters of their username.',
     nobodyTitle: 'Nobody with that username',
-    nobodyText: 'Check the spelling, or type only the beginning.',
+    nobodyText: 'Check the spelling, or send them your link.',
     follow: 'Follow',
     unfollow: 'Unfollow',
     followMember: (name) => `Follow ${name}`,
@@ -303,7 +312,7 @@ export const en: Texts = {
     noFollowingTitle: 'You follow nobody',
     followersHint: 'To see their beers, follow them back.',
     noFollowersTitle: 'Nobody follows you yet',
-    noFollowersText: 'Give your username to your friends so they can find you.',
+    noFollowersText: 'Send your link to your friends so that they follow you.',
   },
   activity: {
     title: 'Activity',
@@ -642,7 +651,7 @@ export const en: Texts = {
     again: 'Scan another beer',
     serverDown: 'The server is not responding',
     offline: 'No connection',
-    offlineHint: 'The beer will show up as soon as you are back online.',
+    offlineHint: 'Stay on this screen: the beer will show up as soon as you are back online.',
     errors: {
       'camera-denied': {
         title: 'The camera is blocked',
@@ -659,6 +668,10 @@ export const en: Texts = {
       'camera-failed': {
         title: 'The camera does not start',
         description: 'Close the other apps that use it, then try again.',
+      },
+      'reader-not-loaded': {
+        title: 'The reader did not load',
+        description: 'Check your connection, then try again. You can also type the code by hand.',
       },
       'reader-failed': {
         title: 'Cannot read codes',
@@ -689,7 +702,8 @@ export const en: Texts = {
     formatMissing: 'Choose its format.',
     add: 'Add to the catalog',
     neverSeen: 'Never seen before',
-    thanks: 'Thank you, it was not in the catalog. We are checking its entry.',
+    thanks:
+      'It was not in the catalog, thank you! It joins your collection, and we are checking its entry.',
     blockedTitle: 'Your additions are blocked',
     blockedText:
       'This beer is not in the catalog, and you can no longer create a beer page. The other beers can still be scanned.',
@@ -813,7 +827,10 @@ export const en: Texts = {
     scannedOn: (date) => dayFormat.format(date),
     unsavedRating: 'Your rating is not saved',
     unsavedLike: 'Your heart is not saved',
-    friendsHaveIt: (count) => (count > 1 ? `${count} friends have it too` : 'A friend has it too'),
+    friendsHaveIt: (friends) =>
+      friends.length > 1
+        ? `${friends.length} friends have it too`
+        : `${friends[0]?.username} has it too`,
     atFriends: 'With your friends',
     notYours: 'Not in your collection',
     scanToRate: 'Scan it to rate it.',
@@ -885,7 +902,9 @@ export const en: Texts = {
   },
   notFound: {
     title: 'Page not found',
+    text: 'This page no longer exists, or the link is incomplete.',
     action: 'Back to home',
+    toCollection: 'Back to my collection',
   },
   design: {
     title: 'Components',

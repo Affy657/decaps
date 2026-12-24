@@ -390,14 +390,32 @@ describe('the code', () => {
     await waitFor(() => expect(address()).toBe('/'))
   })
 
-  it('changes the address, and asks for one when there is no code to wait for', async () => {
-    keepPendingCode(EMAIL)
+  it('asks for an address when there is no code to wait for', async () => {
     stubVisitor({})
     const { address } = openAt('/app/sign-in/code')
-    await user.click(await screen.findByRole('button', { name: 'Changer d’adresse' }))
-    expect(address()).toBe('/app/sign-in')
-    const again = openAt('/app/sign-in/code')
-    await waitFor(() => expect(again.address()).toBe('/app/sign-in'))
+    await waitFor(() => expect(address()).toBe('/app/sign-in'))
+  })
+
+  it.each(['Changer d’adresse', 'Retour'])('still takes the code after "%s"', async (name) => {
+    keepPendingCode(EMAIL)
+    const requestsTo = stubVisitor({ 'POST /auth/codes': accepted })
+    const { address } = openAt('/app/sign-in/code')
+    await user.click(await screen.findByRole('button', { name }))
+    await user.type(await screen.findByLabelText('Email'), 'Prenom@exemple.fr')
+    await user.click(button('Recevoir le code'))
+    expect(await screen.findByLabelText('Code à 6 chiffres')).toBeVisible()
+    expect(address()).toBe('/app/sign-in/code')
+    expect(requestsTo('POST /auth/codes')).toEqual([])
+  })
+
+  it('sends a code to another address', async () => {
+    keepPendingCode(EMAIL)
+    const requestsTo = stubVisitor({ 'POST /auth/codes': accepted })
+    openAt('/app/sign-in')
+    await user.type(await screen.findByLabelText('Email'), 'autre@exemple.fr')
+    await user.click(button('Recevoir le code'))
+    expect(await screen.findByLabelText('Code à 6 chiffres')).toBeVisible()
+    expect(requestsTo('POST /auth/codes')).toHaveLength(1)
   })
 })
 
@@ -441,7 +459,20 @@ describe('the new profile', () => {
     keepSignUp()
     openAt('/app/new-profile')
     await user.click(await screen.findByRole('button', { name: 'Créer mon profil' }))
-    expect(await screen.findByText('Décaps’ est réservé aux 18 ans et plus.')).toBeInTheDocument()
+    const refused = await screen.findByText('Décaps’ est réservé aux 18 ans et plus.')
+    await user.click(screen.getByRole('checkbox', { name: 'J’ai 18 ans ou plus' }))
+    expect(refused).not.toBeInTheDocument()
+  })
+
+  it('waits for the answer even when the box changes meanwhile', async () => {
+    const requestsTo = stubVisitor({ 'POST /me': () => new Promise(() => undefined) })
+    keepSignUp()
+    openAt('/app/new-profile')
+    const create = await screen.findByRole('button', { name: 'Créer mon profil' })
+    await user.click(create)
+    await user.click(screen.getByRole('checkbox', { name: 'J’ai 18 ans ou plus' }))
+    await user.click(create)
+    expect(requestsTo('POST /me')).toHaveLength(1)
   })
 
   it('asks for another code when the time to finish has passed', async () => {
@@ -523,6 +554,14 @@ describe('the profile and the settings', () => {
     await user.click(screen.getByRole('radio', { name: /^Same as phone/ }))
     expect(await screen.findByRole('dialog', { name: 'Langue' })).toBeInTheDocument()
     expect(localStorage).toHaveLength(0)
+  })
+
+  it('says when the language of the account is not saved', async () => {
+    stubApi({ 'GET /me': profile, 'PATCH /me': refusal(500, 'unexpected') })
+    openAt('/app/settings')
+    await user.click(await screen.findByRole('button', { name: /^Langue/ }))
+    await user.click(screen.getByRole('radio', { name: 'English' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong')
   })
 
   it('asks before deleting the account, and lets the person keep it', async () => {

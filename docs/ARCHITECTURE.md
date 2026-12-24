@@ -21,17 +21,20 @@ flowchart LR
   db[("Postgres, Neon")]
   photos["Photos, Cloud Storage"]
   mail["Resend, emails"]
+  errors["Sentry, errors"]
 
   phone --> hosting
   api --> auth
   hosting -- "/api" --> api
-  phone -- "images" --> photos
   api --> db
   api --> photos
   api --> mail
+  phone --> errors
+  api --> errors
 ```
 
 - The PWA and the API are on **the same domain**: no CORS, and a single address to remember.
+- The photos go through the API, which alone reads the storage. A photo of the catalog is kept by Hosting and by the phone.
 - **No AI in the app** (2026-12-24). Beer entries and photos are prepared in our sessions with Claude.
 
 ---
@@ -44,13 +47,13 @@ flowchart LR
 | Front-end data | TanStack Query, client generated from OpenAPI | in place | A single contract between the front end and the API. |
 | Barcode reading | `BarcodeDetector`, otherwise ZXing | in place | Native reading validated on Android. On iPhone, ZXing, then a photo of the code, then typing: see [0001](adr/0001-pwa-rather-than-native-app.md). |
 | API | ASP.NET Core .NET 10, hexagonal | in place | .NET 10 and .NET 11 lose support on the same day, 2028-11-14. Changing now brings nothing. |
-| Database | Postgres on Neon, EF Core | in place locally | Free: 1 GB of storage and 100 compute hours per month. |
-| Sign-in | Google and email code, handled by our API | in place locally | Same principle as Movie Picker. Resend sends the codes, 100 free emails per day. See [section 8](#8-sign-in). |
-| Photos | Cloud Storage, in Belgium | in place for the photos of members, in the code | Same Google account, about $0.02 per GB per month. |
-| Hosting | Cloud Run and Firebase Hosting | to do | Same as Movie Picker. |
-| Infrastructure | Terraform | written, not applied | See [infra](../infra/README.md). |
-| Errors | Sentry, front end and API | in place, to be connected | Already used on Movie Picker. |
-| Delivery | GitHub Actions | verification in place, deployment written | See [infra](../infra/README.md). |
+| Database | Postgres on Neon, EF Core | in place | Free: 1 GB of storage and 100 compute hours per month. |
+| Sign-in | Google and email code, handled by our API | in place | Same principle as Movie Picker. Resend sends the codes, 100 free emails per day. See [section 8](#8-sign-in). |
+| Photos | Cloud Storage, in Belgium | in place | Same Google account, about $0.02 per GB per month. |
+| Hosting | Cloud Run and Firebase Hosting | in place | Same as Movie Picker. |
+| Infrastructure | Terraform | in place | See [infra](../infra/README.md). |
+| Errors | Sentry, front end and API | in place, the front end checked online | Already used on Movie Picker. |
+| Delivery | GitHub Actions | in place | See [infra](../infra/README.md). |
 
 **Why these choices**: each decision and its alternatives are in [adr](adr/README.md). The smaller ones are here.
 
@@ -102,7 +105,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | `collection_beers` | member, beer, rating, heart, position in favorites, date | One row per member and per beer. |
 | `collection_formats` | member, beer, format, scanned code, scan number, date, deletion date | One row per member, beer and format. |
 | `profile_photos` | profile picture, owner | One per member. Without an owner any more, because it was replaced or the member left, it is hidden at once and erased the following night. The photo of a beer is on its entry, and a member's photo of a beer is on its addition, never published as is. |
-| `reports` | reported profile, subject, reported content, reporting member, status, dates | A single open report per reporter, member and subject: a new one replaces it. The admin sees the same content once, only while the member still shows it, and answers every report about it together. The name of the reporter is never shown. |
+| `reports` | reported profile, subject, reported content, reporting member, status, dates | A single open report per reporter, member and subject: a new one replaces it. The admin sees the same content once, only while the member still shows it, and answers every report about it together. The name of the reporter is never shown. Erased the night after the member stops showing the content. |
 
 **Choices to remember**
 
@@ -110,14 +113,14 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 - **The activity feed has no table.** It is the friends' collections, sorted by date and limited to the last 100 beers. The front groups them by member and by day, because only the phone knows its time zone.
 - **Deletion with undo**: the format is marked as deleted, then erased for good the following night by the `erase-expired` command of the API, which also erases expired sessions, codes and sign-ups. The command leaves alone what was deleted less than an hour before. A beer is deleted when all its formats are, so it never stays without a format. Undo removes the mark and gives everything back: rating, heart, favorite and dates.
 - **Undo names what it gives back**, the beer or one format. So undoing one deletion never brings back another. A deleted beer that is scanned again starts from zero, but the scan that added it, sent again by a bad network, does not bring it back as long as the night has not passed.
-- **The collection keeps its own link to the beer and the format.** If a member disputes a code, their collection is right immediately, their next scans of that code too, and the code waits for the admin. A format that the right beer already had stays as it was. Naming the beer that the code already gives takes the claim back.
-- **An approved correction applies itself**: the code moves to the right beer, or the field takes its new value. When the right beer only has a typed name, the admin corrects the code by hand. Deleting a beer or a code rejects what was still to check about it.
-- **A decision is taken once.** Approving an addition keeps the entry and gives its XP. Rejecting a new beer deletes its entry, rejecting a new code deletes the code and the formats scanned with it. A member who scanned that format again with the right code scans it once more. The photo of a rejected addition is erased the following night.
-- **A beer still to check receives nothing**: neither another beer by a merge, nor an approved code. Rejecting it would delete them.
+- **The collection keeps its own link to the beer and the format.** If a member disputes a code, their collection is right immediately, their next scans of that code too, and the code waits for the admin. A format that the right beer already had stays as it was. Naming the beer that the code already gives takes the claim back. A member who owned the disputed beer through another code keeps it, and receives the right one besides.
+- **An approved correction applies itself**: the code moves to the right beer, or the field takes its new value. When the right beer only has a typed name, the admin corrects the code by hand, and the approval then moves the beer of the member who claimed. Deleting a beer or a code rejects what was still to check about it.
+- **A decision is taken once.** Approving an addition keeps the entry and gives its XP. Rejecting a new beer deletes its entry, rejecting a new code deletes the code and the formats scanned with it. A member who scanned that format again with the right code scans it once more. The photo of an addition that is rejected, or whose beer is deleted, is erased the following night.
+- **A beer still to check receives nothing**: neither another beer by a merge, nor an approved or corrected code. Rejecting it would delete them.
 - **Merging a beer to check** into one we already had approves the addition as a new code: the member helped, but discovered nothing. The activity feed marks a beer as discovered by the friend who added its entry, from the first day. A merge before the check takes the mark away, a merge after it does not, as for the XP.
-- **Merging two entries** happens in a single transaction: codes, ratings, formats, favorites and photos move to the entry we keep. A member who has both keeps the rating of the entry we keep, the heart of either, and the older date.
-- **Detaching a code** makes it unknown again and rejects the claims and the new code that waited on it. A new beer still to check stays in the queue, without its code. The collections stay as they are, as when a code moves to another entry.
-- **Deleting an entry** also deletes its codes and takes the beer out of the collections. A beer scanned with a code that has since moved to another entry stays: the collection does not need the code any more.
+- **Merging two entries** happens in a single transaction: codes, ratings, formats, favorites and photos move to the entry we keep. A member who has both keeps the rating of the entry we keep, the heart of either, and the older date. A claim between the two entries is settled.
+- **Detaching a code** makes it unknown again and rejects the claims and the new code that waited on it. A new beer still to check stays in the queue, without its code. The collections stay as they are, as when a code moves to another entry. Correcting the format of a code corrects it in the collections that this code filled.
+- **Deleting an entry** also deletes its codes, except those of packs, which stay known as packs, and takes the beer out of the collections. A beer scanned with a code that has since moved to another entry stays: the collection does not need the code any more.
 
 ### Loading the catalog
 
@@ -250,7 +253,7 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 - **The session** follows the Movie Picker principle: a `__session` cookie the page cannot read, and the session in the database, so it can be revoked immediately. Firebase Auth is therefore not used.
 - **The return from Google** goes through a single-use code, valid for 2 minutes, which the app exchanges for its session. The home screen keeps a random key and only sends its hash to Google, so nobody else can use that code. See [0008](adr/0008-sign-in-handled-by-the-api.md).
 - **Google is only believed about addresses it manages**: Gmail, and organizations hosted by Google. For any other address, its owner may have changed since Google checked it, so the person uses the email code.
-- **The code** lasts 10 minutes, accepts 5 attempts, works once, and is only kept as a hash. An address receives one code every 30 seconds and 5 per hour at most. The whole app sends 50 a day, because the free offer of Resend gives 100, shared with Movie Picker.
+- **The code** lasts 10 minutes, accepts 5 attempts, works once, and is only kept as a hash. An address receives one code every 30 seconds, 5 per hour and 10 per day at most. The whole app sends 50 a day, because the free offer of Resend gives 100, shared with Movie Picker. When the wait exceeds an hour, the app says so and points to Google. A code that no email carried opens nothing.
 - **The email address is not kept in clear text**: a hash made with a secret key is enough to find the account, whether the member uses Google or the code.
 - **The beta is private**: a secret invitation link, `/?invitation=<code>`, which Adrien switches off by changing the code. Without it, the home screen shows "Bêta privée". Members still sign in without it, and an admin creates their account without it. A stranger gets the same answer as a member, after the same 2 seconds, but no email, so that nobody can find out who has an account. For the same reason, a member without the link is not told when the email could not leave.
 - **First sign-in**: the API answers "profile to create", and the app opens the screen. The person has 30 minutes to finish it. Until then the cookie carries a sign-up, which opens nothing else. The session replaces it once the profile exists, and lasts 180 days.
@@ -298,6 +301,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 |---|---|
 | JavaScript on first load | 200 KB compressed, about 110 today |
 | Answer to a scan, server awake | less than a second |
+| Wake-up when the app opens | about a second: 0.8 and 0.9 seconds measured online after a pause, 0.09 once awake |
 | Wait for an answer of the server | 20 seconds, or a minute when a photo is sent, then the app says that it does not answer and offers to try again |
 | Phones | iOS 17.5 and Chrome 123 at least, because of `light-dark()` |
 
@@ -333,7 +337,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 - **Deleting your account** erases the collection, the photos, the follows, the sessions and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
 - **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries.
 - **Usage measurement**: queries on our own database, without a tracker. So no cookie banner to plan for that.
-- **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text and no parameter of an address, and nothing leaves while the app works.
+- **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text, no parameter of an address and no username: an address that holds one says `someone` instead, and nothing leaves while the app works.
 - **Privacy and Legal notice**: two public pages, linked from the home and the settings. They name every service that receives data, so a new service, or a new kind of data, changes the Privacy page in the same pull request. Claude drafted them and Adrien approved them, but it is not legal advice.
 
 ---

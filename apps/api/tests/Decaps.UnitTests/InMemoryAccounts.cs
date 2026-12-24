@@ -40,7 +40,7 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
         }
 
         typeof(LoginCode).GetProperty(nameof(LoginCode.AttemptsLeft))!.SetValue(latest, latest.AttemptsLeft - 1);
-        return Task.FromResult<LoginAttempt?>(new LoginAttempt(latest.Id, latest.CodeHash, latest.AttemptsLeft));
+        return Task.FromResult<LoginAttempt?>(new LoginAttempt(latest.Id, latest.CodeHash, latest.IsEmailed, latest.AttemptsLeft));
     }
 
     public Task<bool> TryUseAsync(LoginCodeId code, DateTimeOffset now, CancellationToken cancellationToken)

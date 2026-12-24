@@ -5,6 +5,7 @@ using AwesomeAssertions;
 using Decaps.Api.Additions;
 using Decaps.Api.Beers;
 using Decaps.Api.Collections;
+using Decaps.Api.Photos;
 using Decaps.Api.Reviews;
 using Decaps.Application.Maintenance;
 using Decaps.Domain.Additions;
@@ -163,6 +164,9 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
 
         (await MergeAsync(newBeer.Beer.Id, PostgresApiFixture.Blonde.Value)).Should().Be(HttpStatusCode.Conflict);
         (await DecideAsync(newCode, "approval")).Should().Be(HttpStatusCode.Conflict);
+        (await GiveCodeToAsync(await api.AddCodeAsync(PostgresApiFixture.Blonde), newBeer.Beer.Id))
+            .Should().Be(HttpStatusCode.Conflict);
+        (await GiveCodeToAsync(SampleCodes.Of(newBeer.Gtin), newBeer.Beer.Id)).Should().Be(HttpStatusCode.NoContent);
         await DecideAsync(newBeer, "approval");
 
         (await DecideAsync(newCode, "approval")).Should().Be(HttpStatusCode.NoContent);
@@ -226,10 +230,29 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Erases_at_night_the_photo_of_an_addition_whose_beer_is_deleted()
+    {
+        var addition = await AddAsync(name: "Canular Cerise");
+        var photo = (await FindAsync(addition))!.Photo!.Value;
+        await DecideAsync(addition, "approval");
+        using var deletion = await _admin.DeleteAsync(
+            new Uri($"/admin/beers/{addition.Beer.Id}", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+
+        using (var scope = api.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<EraseExpired>().ExecuteAsync(TestContext.Current.CancellationToken);
+        }
+
+        api.Photos.Photos.Should().NotContainKey(photo);
+    }
+
+    [Fact]
     public async Task Shows_which_entries_are_used_before_a_merge()
     {
         var addition = await AddAsync(name: "Pipeau Doré");
         await ScanAsync(_lucas, addition.Gtin);
+        var photo = await api.PhotographAsync(new BeerId(addition.Beer.Id));
 
         var entries = await _admin.GetFromJsonAsync<List<CatalogEntryResponse>>(
             new Uri("/admin/beers?search=pipeau dore", UriKind.Relative),
@@ -237,7 +260,15 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
             TestContext.Current.CancellationToken);
 
         entries.Should().ContainSingle().Which.Should().BeEquivalentTo(
-            new { addition.Beer.Id, Name = "Pipeau Doré", MemberCount = 1, CodeCount = 1, ToCheck = true });
+            new
+            {
+                addition.Beer.Id,
+                Name = "Pipeau Doré",
+                CatalogPhoto = CatalogPhotoResponse.From(photo),
+                MemberCount = 1,
+                CodeCount = 1,
+                ToCheck = true,
+            });
     }
 
     private async Task<AdditionToCheckResponse> AddAsync(string? name = null, BeerId? beer = null, string? gtin = null)
@@ -266,6 +297,15 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         using var response = await _admin.PutAsync(
             new Uri($"/admin/additions/{addition.Id}/{decision}", UriKind.Relative),
             content: null,
+            TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
+    private async Task<HttpStatusCode> GiveCodeToAsync(Gtin code, Guid beer)
+    {
+        using var response = await _admin.PutAsJsonAsync(
+            new Uri($"/admin/codes/{code}", UriKind.Relative),
+            new { beer, isPack = false, format = "can50", volumeCentiliters = 50 },
             TestContext.Current.CancellationToken);
         return response.StatusCode;
     }

@@ -8,13 +8,14 @@ import { BeerFields } from './BeerFields'
 import { correctionOf, draftOf, type CorrectionDraft } from './correction'
 import styles from './CorrectionForm.module.css'
 import { useCorrectBeer } from './useAdmin'
+import { useKeptDraft } from './useKeptDraft'
 
 export function EntryForm({ entry }: { readonly entry: WholeEntry }) {
   const { admin } = useTexts()
   const saving = useCorrectBeer(entry.id)
-  const [draft, setDraft] = useState(() => draftOf(entry))
+  const [draft, setDraft] = useKeptDraft(`${entry.id} facts`, draftOf(entry))
   const [isRefused, setIsRefused] = useState(false)
-  const correction = correctionOf(draft)
+  const correction = correctionOf(draft, entry)
 
   const change = (changed: CorrectionDraft) => {
     setDraft(changed)

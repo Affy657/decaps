@@ -53,6 +53,7 @@ const formatKinds: Record<FormatKind, string> = {
 }
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
+const frenchDayName = dayNamesIn('fr-FR')
 const withFirst = (date: string) => date.replace(/^1 /, '1er ')
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 
@@ -88,6 +89,8 @@ const errors: Record<ApiErrorCode, string> = {
   unknownGtin: 'Cette bière n’est pas encore au catalogue',
   invalidEmail: 'Vérifie ton adresse email.',
   tooManyCodes: 'Attends un peu avant de demander un autre code.',
+  noMoreCodesForNow:
+    'Plus de code par email pour l’instant. Continue avec Google, ou réessaie demain.',
   emailNotSent: 'L’email n’est pas parti. Réessaie dans un instant.',
   wrongCode: 'Ce n’est pas le bon code',
   expiredCode: 'Ce code n’est plus valable. Demandes-en un nouveau.',
@@ -136,7 +139,7 @@ export const fr = {
     styles: beerStyles,
     containerKinds,
     formatKinds,
-    alcohol: (percent: number) => `${decimalFormat.format(percent)} %`,
+    alcohol: (percent: number) => `${decimalFormat.format(percent)}\u00a0%`,
     volume: (centiliters: number) =>
       centiliters < CENTILITERS_PER_LITER
         ? `${decimalFormat.format(centiliters)} cl`
@@ -215,9 +218,12 @@ export const fr = {
     title: (name: string) => `${name} t’invite`,
     beers: (count: number) => `${beersCount(count)}, et toi ?`,
     text: 'Scanne tes bières et compare ta collection à la sienne.',
+    needsInvitation: (name: string) =>
+      `Pour t’inscrire, demande aussi le lien d’invitation à ${name}. Si tu as un compte, connecte-toi.`,
     share: 'Partager mon profil',
     sheetTitle: 'Ton lien de profil',
-    sheetText: 'Envoie-le à tes amis pour qu’ils te suivent.',
+    sheetText:
+      'Envoie-le à tes amis pour qu’ils te suivent. S’ils n’ont pas de compte, envoie-leur aussi ton lien d’invitation.',
     copy: 'Copier le lien',
     copied: 'Lien copié',
     notCopied: 'La copie n’a pas marché. Appuie longtemps sur le lien pour le copier.',
@@ -232,6 +238,7 @@ export const fr = {
     formatsHint: 'canettes, bouteilles et fûts',
     levelHint: 'en scannant et en aidant le catalogue',
     missing: 'Ce membre n’existe pas',
+    missingText: 'Ce profil n’existe plus, ou le lien est incomplet.',
     seeFriends: 'Voir mes amis',
     favorites: 'Favoris',
     theirFavorites: 'Ses favoris',
@@ -280,12 +287,16 @@ export const fr = {
     pile: (name: string, count: number) => `${name}, ${beersCount(count)}`,
     stacking: 'On empile les capsules',
     aloneTitle: 'Ta pile s’ennuie',
-    aloneText: 'Trouve tes amis par leur pseudo pour comparer vos collections.',
+    aloneText: 'Invite tes amis avec ton lien, ou cherche leur pseudo.',
+    share: 'Partager',
+    search: 'Chercher',
+    shareMyLink: 'Partager mon lien',
+    backToFriends: 'Retour aux amis',
     find: 'Trouver un ami',
     findByUsername: 'Trouver un ami par son pseudo',
     tooShort: 'Tape au moins 2 lettres de son pseudo.',
     nobodyTitle: 'Personne avec ce pseudo',
-    nobodyText: 'Vérifie l’orthographe, ou tape seulement le début.',
+    nobodyText: 'Vérifie l’orthographe, ou envoie-lui ton lien.',
     follow: 'Suivre',
     unfollow: 'Ne plus suivre',
     followMember: (name: string) => `Suivre ${name}`,
@@ -295,13 +306,13 @@ export const fr = {
     noFollowingTitle: 'Tu ne suis personne',
     followersHint: 'Pour voir leurs bières, suis-les à ton tour.',
     noFollowersTitle: 'Personne ne te suit encore',
-    noFollowersText: 'Donne ton pseudo à tes amis pour qu’ils te trouvent.',
+    noFollowersText: 'Envoie ton lien à tes amis pour qu’ils te suivent.',
   },
   activity: {
     title: 'Actualité',
     uncapped: (count: number) => `a décapsulé ${beersCount(count)}`,
     discovered: 'Du jamais vu',
-    day: dayNamesIn('fr-FR'),
+    day: (date: Date, now: Date) => withFirst(frenchDayName(date, now)),
     more: (count: number) => (count > 1 ? `Voir les ${count} autres` : 'Voir l’autre'),
     loading: 'Les dernières bières de tes amis arrivent.',
     emptyTitle: 'Rien de neuf',
@@ -639,7 +650,7 @@ export const fr = {
     again: 'Scanner une autre bière',
     serverDown: 'Le serveur ne répond pas',
     offline: 'Pas de réseau',
-    offlineHint: 'La fiche s’affichera dès que la connexion reviendra.',
+    offlineHint: 'Reste sur cet écran : la fiche s’affichera dès que la connexion reviendra.',
     errors: {
       'camera-denied': {
         title: 'La caméra est bloquée',
@@ -656,6 +667,10 @@ export const fr = {
       'camera-failed': {
         title: 'La caméra ne démarre pas',
         description: 'Ferme les autres applis qui s’en servent, puis réessaie.',
+      },
+      'reader-not-loaded': {
+        title: 'Le lecteur n’a pas pu se charger',
+        description: 'Vérifie ta connexion, puis réessaie. Tu peux aussi taper le code à la main.',
       },
       'reader-failed': {
         title: 'Lecture impossible',
@@ -687,7 +702,8 @@ export const fr = {
     formatMissing: 'Choisis son format.',
     add: 'Ajouter au catalogue',
     neverSeen: 'Du jamais vu',
-    thanks: 'Merci, elle n’était pas au catalogue. On vérifie sa fiche.',
+    thanks:
+      'Elle n’était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche.',
     blockedTitle: 'Tes ajouts sont bloqués',
     blockedText:
       'Cette bière n’est pas au catalogue, et tu ne peux plus créer de fiche. Les autres bières se scannent toujours.',
@@ -816,8 +832,10 @@ export const fr = {
     scannedOn: (date: Date) => withFirst(dayFormat.format(date)),
     unsavedRating: 'Ta note n’est pas enregistrée',
     unsavedLike: 'Ton cœur n’est pas enregistré',
-    friendsHaveIt: (count: number) =>
-      count > 1 ? `${count} amis l’ont aussi` : 'Un ami l’a aussi',
+    friendsHaveIt: (friends: readonly { readonly username: string }[]) =>
+      friends.length > 1
+        ? `${friends.length} amis l’ont aussi`
+        : `${friends[0]?.username} l’a aussi`,
     atFriends: 'Chez tes amis',
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
@@ -889,7 +907,9 @@ export const fr = {
   },
   notFound: {
     title: 'Page introuvable',
+    text: 'Cette page n’existe plus, ou le lien est incomplet.',
     action: 'Retour à l’accueil',
+    toCollection: 'Retour à ma collection',
   },
   design: {
     title: 'Composants',

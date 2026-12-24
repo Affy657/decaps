@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest'
+import { withoutName } from './withoutNames'
+
+describe('withoutName', () => {
+  it.each([
+    ['https://decaps.example/camille', 'https://decaps.example/someone'],
+    ['/camille', '/someone'],
+    ['/camille/', '/someone'],
+    ['/app/members/camille', '/app/members/someone'],
+    ['/app/admin/members/camille', '/app/admin/members/someone'],
+    ['/api/members/camille/reports', '/api/members/someone/reports'],
+    ['/api/me/following/camille', '/api/me/following/someone'],
+    ['/api/profiles/camille', '/api/profiles/someone'],
+  ])('hides the member in %s', (address, hidden) => {
+    expect(withoutName(address)).toBe(hidden)
+  })
+
+  it.each([
+    '/',
+    '/app',
+    '/app/',
+    '/privacy',
+    '/legal/',
+    '/app/friends/following',
+    '/app/collection/pipeau',
+  ])('keeps %s', (address) => {
+    expect(withoutName(address)).toBe(address)
+  })
+})

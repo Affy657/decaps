@@ -50,7 +50,9 @@ public sealed class EfLoginCodeStore(DecapsDbContext context) : ILoginCodeStore
                 RETURNING attempts_left
                 """)
             .ToListAsync(cancellationToken);
-        return taken is [var attemptsLeft] ? new LoginAttempt(latest.Id, latest.CodeHash, attemptsLeft) : null;
+        return taken is [var attemptsLeft]
+            ? new LoginAttempt(latest.Id, latest.CodeHash, latest.IsEmailed, attemptsLeft)
+            : null;
     }
 
     public async Task<bool> TryUseAsync(LoginCodeId code, DateTimeOffset now, CancellationToken cancellationToken) =>

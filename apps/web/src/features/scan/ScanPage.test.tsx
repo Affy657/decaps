@@ -1,7 +1,7 @@
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { useEffect } from 'react'
@@ -67,20 +67,19 @@ const newBeer = {
 
 function renderPage(language?: Language) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const router = createMemoryRouter([
+    { path: '/', Component: ScanPage },
+    { path: '/app/collection', element: 'The collection' },
+  ])
   const page = render(
     withTexts(
       <QueryClientProvider client={client}>
-        <MemoryRouter>
-          <Routes>
-            <Route path="/" element={<ScanPage />} />
-            <Route path="/app/collection" element="The collection" />
-          </Routes>
-        </MemoryRouter>
+        <RouterProvider router={router} />
       </QueryClientProvider>,
       language,
     ),
   )
-  return { client, ...page }
+  return { client, router, ...page }
 }
 
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
@@ -100,6 +99,8 @@ describe('ScanPage', () => {
     vi.mocked(useBeerCamera).mockReturnValue({
       videoRef: { current: document.createElement('video') },
       status: 'ready',
+      light: 'absent',
+      toggleLight: vi.fn(),
     })
   })
 
@@ -262,6 +263,52 @@ describe('ScanPage', () => {
     onlineManager.setOnline(true)
     await client.resumePausedMutations()
     expect(requests).toEqual([])
+  })
+
+  it('drops every try of a waiting scan', async () => {
+    readCode()
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    onlineManager.setOnline(false)
+    const { client } = renderPage()
+    await userEvent.click(await screen.findByRole('button', { name: 'Réessayer' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
+    expect(screen.getByText('The collection')).toBeInTheDocument()
+    expect(
+      client
+        .getMutationCache()
+        .getAll()
+        .filter(({ state }) => state.isPaused),
+    ).toEqual([])
+  })
+
+  it('finds the network again when the phone wrongly says there is none', async () => {
+    readCode()
+    onlineManager.setOnline(false)
+    stubApi({
+      'GET /health/ready': () => new Response(null),
+      [SCANS]: () => Response.json(newBeer),
+    })
+    const { client } = renderPage()
+    client.mount()
+    await userEvent.click(await screen.findByRole('button', { name: 'Réessayer' }))
+    expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
+    client.unmount()
+  })
+
+  it('leaves the screen while it waits for the server', async () => {
+    readCode()
+    neverAnswer()
+    renderPage()
+    await press('Fermer')
+    expect(screen.getByText('The collection')).toBeInTheDocument()
+  })
+
+  it('returns to the camera with the back button of the phone', async () => {
+    const { router } = renderPage()
+    await press('Taper le code')
+    await act(() => router.navigate(-1))
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Lancer la caméra' })).toBeInTheDocument()
   })
 
   it('asks again with the same scan, so that the beer is added once', async () => {
@@ -447,7 +494,7 @@ describe('ScanPage', () => {
     await press('Valider ce format')
     await press('Ajouter au catalogue')
     expect(await screen.findByRole('heading', { name: 'Du jamais vu' })).toHaveFocus()
-    expect(screen.getByText(/Merci, elle n’était pas au catalogue/)).toBeInTheDocument()
+    expect(screen.getByText(/pas au catalogue, merci/)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Bouteille de Canular Cerise' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Pas la bonne ?' })).not.toBeInTheDocument()
     expect(scans[0]?.body).toMatchObject({

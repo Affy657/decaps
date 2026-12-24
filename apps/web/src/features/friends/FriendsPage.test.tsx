@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { refusal, stubApi } from '@/shared/test/answers'
+import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
 import { memberWith, pileWith } from './testFriends'
 
@@ -14,6 +14,7 @@ const PILES = [
 
 function answerWith(piles: readonly unknown[], followers: readonly unknown[] = []) {
   return stubApi({
+    'GET /me': () => Response.json(SAMPLE_PROFILE),
     'GET /me/leaderboard': () => Response.json(piles),
     'GET /me/followers': () => Response.json(followers),
   })
@@ -56,11 +57,24 @@ describe('FriendsPage', () => {
     answerWith([pileWith({ isYou: true, beerCount: 47 })], [memberWith()])
     openFriends('/app/friends')
     expect(await screen.findByRole('heading', { name: 'Ta pile s’ennuie' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Trouver un ami' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Chercher' })).toHaveAttribute(
       'href',
       '/app/friends/search',
     )
     expect(await screen.findByRole('link', { name: '1 te suit' })).toBeInTheDocument()
+  })
+
+  it.each([
+    { piles: PILES, button: 'Partager mon profil' },
+    { piles: [pileWith({ isYou: true })], button: 'Partager' },
+  ])('shares my link from the button « $button »', async ({ piles, button }) => {
+    answerWith(piles)
+    openFriends('/app/friends')
+    await userEvent.click(await screen.findByRole('button', { name: button }))
+    const sheet = within(screen.getByRole('dialog', { name: 'Ton lien de profil' }))
+    expect(sheet.getByText(new RegExp(`/${SAMPLE_PROFILE.username}$`))).toBeInTheDocument()
+    await userEvent.click(sheet.getByRole('button', { name: 'Retour aux amis' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('says that it is stacking, and lets me search, while the piles arrive', () => {

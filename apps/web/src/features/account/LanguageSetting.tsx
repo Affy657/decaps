@@ -38,7 +38,7 @@ function LanguageOption({ group, option, chosen, onChoose }: LanguageOptionProps
 export function LanguageSetting() {
   const { common, language } = useTexts()
   const { choice, choose } = useLanguageChoice()
-  const { mutate: editProfile } = useEditProfile()
+  const { mutate: editProfile, error: unsaved } = useEditProfile()
   const change = useMutation({
     networkMode: 'always',
     mutationFn: choose,
@@ -73,7 +73,7 @@ export function LanguageSetting() {
               onChoose={() => change.mutate(option)}
             />
           ))}
-          <Problem error={change.error} />
+          <Problem error={change.error ?? unsaved} />
           <p className={styles.note}>{language.limits}</p>
         </fieldset>
       </Sheet>

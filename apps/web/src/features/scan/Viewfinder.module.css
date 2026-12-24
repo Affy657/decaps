@@ -36,13 +36,6 @@
   padding: 0 var(--page-gutter);
 }
 
-.light {
-  position: absolute;
-  top: calc(var(--safe-top) + var(--space-3));
-  right: var(--space-3);
-  z-index: var(--layer-content);
-}
-
 .hint {
   padding-top: var(--space-3);
   font-size: var(--font-size-lg);

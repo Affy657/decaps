@@ -45,7 +45,9 @@ describe('draftOf', () => {
 
 describe('correctionOf', () => {
   it('names the beer after its brand and its variant', () => {
-    expect(correctionOf({ ...complete, brand: ' Canular ', variant: ' Cerise ' })).toEqual({
+    expect(
+      correctionOf({ ...complete, brand: ' Canular ', variant: ' Cerise ' }, addedBeerWith()),
+    ).toEqual({
       name: 'Canular Cerise',
       brand: 'Canular',
       variant: 'Cerise',
@@ -55,8 +57,22 @@ describe('correctionOf', () => {
     })
   })
 
+  it('keeps a name that a member corrected, unless the admin changes the brand or the variant', () => {
+    const beer = addedBeerWith({
+      name: 'Canular Cerise Bio',
+      brand: 'Canular',
+      variant: 'Cerise',
+      color: 'red',
+    })
+    const draft = { ...draftOf(beer), strength: '6' }
+    expect(correctionOf(draft, beer)?.name).toBe('Canular Cerise Bio')
+    expect(correctionOf({ ...draft, variant: 'Griotte' }, beer)?.name).toBe('Canular Griotte')
+  })
+
   it('accepts a beer whose strength is not known', () => {
-    expect(correctionOf({ ...complete, strength: ' ' })?.alcoholByVolume).toBeNull()
+    expect(
+      correctionOf({ ...complete, strength: ' ' }, addedBeerWith())?.alcoholByVolume,
+    ).toBeNull()
   })
 
   it.each([
@@ -67,6 +83,6 @@ describe('correctionOf', () => {
     ['strength with two decimals', { strength: '5,55' }],
     ['strength over 100', { strength: '101' }],
   ])('waits for a valid %s', (_, change) => {
-    expect(correctionOf({ ...complete, ...change })).toBeNull()
+    expect(correctionOf({ ...complete, ...change }, addedBeerWith())).toBeNull()
   })
 })

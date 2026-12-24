@@ -21,9 +21,13 @@ function CodeEntry({ pending }: { readonly pending: PendingCode }) {
   const expired = isExpired(opening.error)
   const codeText = readInvitation() === null ? texts.signIn.codeTextIfMember : texts.signIn.codeText
 
-  const leaveTo = (path: string) => {
+  const changeEmail = () => {
+    if (expired) forgetPendingCode()
+    void navigate(PATHS.signIn, { replace: true })
+  }
+  const leave = () => {
     forgetPendingCode()
-    void navigate(path, { replace: true })
+    void navigate(PATHS.home, { replace: true })
   }
   const resend = () => sending.mutate(email, { onSuccess: () => opening.reset() })
   const open = (code: string) =>
@@ -41,10 +45,10 @@ function CodeEntry({ pending }: { readonly pending: PendingCode }) {
       title={expired ? texts.signIn.expiredTitle : texts.signIn.codeTitle}
       description={expired ? texts.signIn.expiredText : codeText(email)}
       expired={expired}
-      onBack={() => leaveTo(PATHS.signIn)}
+      onBack={changeEmail}
     >
       {expired ? (
-        <ExpiredCode sending={sending} onResend={resend} onLeave={() => leaveTo(PATHS.home)} />
+        <ExpiredCode sending={sending} onResend={resend} onLeave={leave} />
       ) : (
         <CodeForm
           key={sentAt}
@@ -54,7 +58,7 @@ function CodeEntry({ pending }: { readonly pending: PendingCode }) {
           sending={sending}
           onOpen={open}
           onResend={resend}
-          onChangeEmail={() => leaveTo(PATHS.signIn)}
+          onChangeEmail={changeEmail}
         />
       )}
     </ArrivalScreen>

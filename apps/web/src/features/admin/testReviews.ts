@@ -45,8 +45,8 @@ export function claimWith(facts: Partial<ClaimToCheck> = {}): ClaimToCheck {
   return {
     id: 'claim-1',
     gtin: '02000000000909',
-    disputed: { id: 'canular-cerise', name: 'Canular Cerise', color: 'red' },
-    right: { id: 'canular-brune', name: 'Canular Brune', color: 'brown' },
+    disputed: { id: 'canular-cerise', name: 'Canular Cerise', color: 'red', catalogPhoto: null },
+    right: { id: 'canular-brune', name: 'Canular Brune', color: 'brown', catalogPhoto: null },
     name: null,
     member: 'Lucas',
     claimedAt: new Date().toISOString(),
@@ -88,6 +88,7 @@ export function entryWith(facts: Partial<CatalogEntry> = {}): CatalogEntry {
     id: 'la-factice-ambree',
     name: 'La Factice Ambrée',
     color: 'amber',
+    catalogPhoto: null,
     memberCount: 9,
     codeCount: 2,
     toCheck: false,

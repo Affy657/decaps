@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -84,6 +84,14 @@ describe('EntryPage', () => {
     ])
     await userEvent.type(strength, '1')
     expect(screen.queryByText('C’est enregistré.')).not.toBeInTheDocument()
+  })
+
+  it('keeps what I typed during a detour', async () => {
+    const { router } = correct(wholeEntryWith(), { 'GET /admin/beers': () => Response.json([]) })
+    await userEvent.type(await screen.findByLabelText('Variante'), ' Rouge')
+    await act(() => router.navigate('/app/admin/merge?beer=canular-cerise&name=Canular'))
+    await act(() => router.navigate(-1))
+    expect(await screen.findByLabelText('Variante')).toHaveValue('Cerise Rouge')
   })
 
   it('says what is missing instead of saving', async () => {

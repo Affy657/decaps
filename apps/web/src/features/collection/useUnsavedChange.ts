@@ -1,4 +1,5 @@
 import {
+  hasLeftCollection,
   isSameSubject,
   isWholeRemoval,
   useAttempts,
@@ -9,8 +10,8 @@ import {
 
 const isBeingSent = ({ status, isPaused }: Attempt) => status === 'pending' && !isPaused
 
-function isUnsaved({ status, change }: Attempt, isOneBeingSent: boolean): boolean {
-  if (status === 'error') return true
+function isUnsaved({ status, error, change }: Attempt, isOneBeingSent: boolean): boolean {
+  if (status === 'error') return !hasLeftCollection(error)
   return status === 'pending' && (change.isRepeated || !isOneBeingSent)
 }
 

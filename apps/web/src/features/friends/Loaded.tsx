@@ -1,6 +1,7 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { ReactElement, ReactNode } from 'react'
 import { Problem } from '@/features/account/Problem'
+import { findNetwork } from '@/shared/api/wakeServer'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -17,12 +18,16 @@ export function Loaded<Data>({ query, loading, children }: LoadedProps<Data>) {
   const { data, error, isPaused, refetch } = query
   if (data !== undefined) return <>{children(data)}</>
   if (error === null && !isPaused) return loading
+  const retry = () => {
+    if (isPaused) void findNetwork()
+    else void refetch()
+  }
   return (
     <div className={styles.failure}>
       <Card>
         <Problem error={error ?? new Error('Offline')} />
       </Card>
-      <Button onClick={() => void refetch()}>{texts.common.retry}</Button>
+      <Button onClick={retry}>{texts.common.retry}</Button>
     </div>
   )
 }

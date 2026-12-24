@@ -1,6 +1,7 @@
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { FORMAT_KINDS, type BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { useBrokenPhoto } from '@/shared/useBrokenPhoto'
 import { cutOutOf, type PicturedBeer } from './beerPhotos'
 import styles from './BeerPicture.module.css'
 import { BrandCap } from './BrandCap'
@@ -13,20 +14,17 @@ type BeerPictureProps = {
 export function BeerPicture({ beer, format }: BeerPictureProps) {
   const texts = useTexts()
   const cutOut = cutOutOf(beer, format, 'large')
+  const { isBroken, watch } = useBrokenPhoto(cutOut)
   const alt = texts.beer.photo(texts.beer.formatKinds[FORMAT_KINDS[format]], beer.name)
-  if (cutOut !== undefined) {
-    return <img className={styles.photo} src={cutOut} alt={alt} />
+  if (cutOut !== undefined && !isBroken) {
+    return <img ref={watch} className={styles.photo} src={cutOut} alt={alt} />
   }
   if (typeof beer.photo === 'string') {
     return (
       <span className={styles.framed} role="img" aria-label={alt}>
-        <CrimpedFrame shape="portrait" photo={beer.photo} />
+        <CrimpedFrame shape="portrait" photo={beer.photo} fallback={<BrandCap />} />
       </span>
     )
   }
-  return (
-    <CrimpedFrame>
-      <BrandCap />
-    </CrimpedFrame>
-  )
+  return <CrimpedFrame fallback={<BrandCap />} />
 }

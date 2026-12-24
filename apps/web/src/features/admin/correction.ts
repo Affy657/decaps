@@ -38,11 +38,16 @@ function strengthOf(typed: string): number | null | undefined {
   return strength <= STRONGEST_BEER ? strength : undefined
 }
 
-export function correctionOf(draft: CorrectionDraft): BeerCorrection | null {
+function nameOf(brand: string, variant: string, beer: KnownFacts): string {
+  const isUntouched = brand === beer.brand && variant === beer.variant
+  return isUntouched ? beer.name : `${brand} ${variant}`
+}
+
+export function correctionOf(draft: CorrectionDraft, beer: KnownFacts): BeerCorrection | null {
   const { style, color } = draft
   const brand = draft.brand.trim()
   const variant = draft.variant.trim()
   const alcoholByVolume = strengthOf(draft.strength)
   if (brand === '' || variant === '' || color === null || alcoholByVolume === undefined) return null
-  return { name: `${brand} ${variant}`, brand, variant, style, color, alcoholByVolume }
+  return { name: nameOf(brand, variant, beer), brand, variant, style, color, alcoholByVolume }
 }

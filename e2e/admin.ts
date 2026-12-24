@@ -26,8 +26,8 @@ const ADDITION = {
 const CLAIM = {
   id: 'disputed-code',
   gtin: '02000000000909',
-  disputed: { id: BEER.id, name: BEER.name, color: 'red' },
-  right: { id: 'factice', name: 'Factice', color: 'black' },
+  disputed: { id: BEER.id, name: BEER.name, color: 'red', catalogPhoto: null },
+  right: { id: 'factice', name: 'Factice', color: 'black', catalogPhoto: null },
   name: null,
   member: 'Lucas',
   claimedAt: NOW,
@@ -57,6 +57,7 @@ const ENTRIES = [
     memberCount: 9,
     codeCount: 2,
     toCheck: false,
+    catalogPhoto: null,
   },
   {
     id: 'factice',
@@ -65,6 +66,7 @@ const ENTRIES = [
     memberCount: 2,
     codeCount: 1,
     toCheck: false,
+    catalogPhoto: null,
   },
 ]
 const LATEST = ['toCheck', 'approved', 'rejected'].map((status) => ({
@@ -91,6 +93,7 @@ const ANSWERS = {
     color: 'blonde',
     memberCount: 9,
     toCheck: false,
+    catalogPhoto: null,
     codes: [
       { gtin: '02000000000909', isPack: false, format: 'bottle33', volumeCentiliters: 33 },
       { gtin: '02000000000169', isPack: true, format: null, volumeCentiliters: null },

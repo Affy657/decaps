@@ -3,6 +3,7 @@ import { Camera, ImageOff, X } from 'lucide-react'
 import { AimFrame } from '@/shared/components/AimFrame/AimFrame'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { LightButton } from '@/shared/components/LightButton/LightButton'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import { printedCode, type Gtin } from '@/shared/domain/gtin'
@@ -21,7 +22,7 @@ type TakePhotoProps = {
 
 export function TakePhoto({ gtin, onPhoto, onCancel }: TakePhotoProps) {
   const texts = useTexts()
-  const { videoRef, status } = useBeerCamera()
+  const { videoRef, status, light, toggleLight } = useBeerCamera()
   const shrinking = useMutation({ networkMode: 'always', mutationFn: shrinkPhoto })
   const { isPending, isError: isRefused } = shrinking
 
@@ -57,6 +58,7 @@ export function TakePhoto({ gtin, onPhoto, onCancel }: TakePhotoProps) {
               <StickerTitle ref={focusOnMount}>{texts.identify.photoTitle}</StickerTitle>
               <p role={isRefused ? 'alert' : undefined}>{refusal ?? texts.identify.photoText}</p>
             </div>
+            <LightButton light={light} onToggle={toggleLight} />
             <AimFrame shape="beer" />
             <p className={styles.code}>{printedCode(gtin)}</p>
             <button

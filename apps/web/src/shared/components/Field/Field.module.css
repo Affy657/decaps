@@ -49,7 +49,16 @@ textarea.control {
 }
 
 .error {
-  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--color-danger-on-beer);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
+}
+
+.icon {
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-4);
 }

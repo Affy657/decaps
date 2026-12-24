@@ -1,8 +1,8 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
 import { profileWith } from './testFriends'
 
@@ -100,6 +100,40 @@ describe('MemberPage', () => {
     openFriends('/app/members/Lucas')
     await userEvent.click(await screen.findByRole('button', { name: 'Suivre Lucas' }))
     expect(await screen.findByRole('button', { name: 'Ne plus suivre Lucas' })).toBeInTheDocument()
+  })
+
+  it('keeps the choice when an older answer arrives after it', async () => {
+    const older = heldAnswer()
+    const answers = [Promise.resolve(Response.json(profileWith())), older.promise]
+    const server = { followed: false }
+    stubApi({
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+      'GET /members/Lucas': () => answers.shift() ?? Response.json(profileWith(server)),
+      'PUT /me/following/Lucas': () => {
+        server.followed = true
+        return new Response(null, { status: 204 })
+      },
+    })
+    const { client } = openFriends('/app/members/Lucas')
+    const follow = await screen.findByRole('button', { name: 'Suivre Lucas' })
+    act(() => void client.refetchQueries({ queryKey: ['friends'] }))
+    await userEvent.click(follow)
+    const followed = { name: 'Ne plus suivre Lucas' }
+    expect(await screen.findByRole('button', followed)).toBeInTheDocument()
+    await act(async () => {
+      older.release(Response.json(profileWith()))
+      await older.promise
+    })
+    expect(screen.getByRole('button', followed)).toBeInTheDocument()
+  })
+
+  it('sends the member to their own profile', async () => {
+    stubApi({
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+      'GET /members/adrien': () => Response.json(profileWith()),
+    })
+    const { router } = openFriends('/app/members/adrien')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/profile'))
   })
 
   it('says when a member has rated nothing', async () => {

@@ -23,11 +23,13 @@
   max-width: var(--page-max-width);
   margin-inline: auto;
   padding: 0 var(--page-gutter) var(--space-10);
+  container-type: inline-size;
 }
 
 .cap {
   --cap-size: var(--beer-cap-size);
   --star-size: var(--space-4);
+  --star-outline: var(--color-star);
 
   float: right;
   margin: var(--beer-cap-rise) calc(-1 * var(--space-2)) 0 var(--space-2);
@@ -44,7 +46,16 @@
 }
 
 .name {
+  --beside-title: var(--beer-cap-size);
+
   font: var(--font-heading);
+  font-size: min(
+    var(--font-size-2xl),
+    max(
+      var(--font-size-md),
+      calc((100cqi - var(--beside-title, 0px)) / (var(--longest-word) * var(--title-letter)))
+    )
+  );
   overflow-wrap: break-word;
 }
 

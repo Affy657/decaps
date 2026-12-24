@@ -1,12 +1,12 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { searchBeers } from '@/features/identify/additionApi'
 import { toGtin } from '@/shared/domain/gtin'
 import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
+import { withRouter } from '@/shared/test/withRouter'
 import { WrongBeer } from './WrongBeer'
 
 vi.mock('@/features/identify/additionApi')
@@ -14,7 +14,7 @@ vi.mock('@/features/identify/additionApi')
 const GTIN = toGtin('2000000000015', 'ean_13')
 const CLAIMS = 'POST /codes/02000000000015/claims'
 const DISPUTED = { id: 'factice', name: 'La Factice Blonde' }
-const CERISE = { id: 'cerise', name: 'Canular Cerise', color: 'red' } as const
+const CERISE = { id: 'cerise', name: 'Canular Cerise', color: 'red', catalogPhoto: null } as const
 const noContent = () => new Response(null, { status: 204 })
 
 const onBack = vi.fn()
@@ -22,13 +22,10 @@ const onScanAgain = vi.fn()
 
 function renderPage() {
   if (GTIN === null) throw new Error('The sample code is wrong.')
-  return render(
-    withApp(
-      <MemoryRouter>
-        <WrongBeer gtin={GTIN} beer={DISPUTED} onBack={onBack} onScanAgain={onScanAgain} />
-      </MemoryRouter>,
-    ),
+  const { screen: page } = withRouter(
+    <WrongBeer gtin={GTIN} beer={DISPUTED} onBack={onBack} onScanAgain={onScanAgain} />,
   )
+  return render(withApp(page))
 }
 
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))

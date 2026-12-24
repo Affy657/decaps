@@ -9,16 +9,21 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
 {
     private static readonly string Search =
         $$"""
-        WITH typed AS (SELECT {{WithoutAccentsNorCase.Of("{0}")}} AS words)
+        WITH typed AS (SELECT {{WithOneApostrophe(WithoutAccentsNorCase.Of("{0}"))}} AS words),
+        named AS (SELECT id, {{WithOneApostrophe("name_key")}} AS name_key FROM beers)
         SELECT beers.*
-        FROM beers, typed
+        FROM beers
+        JOIN named USING (id)
+        CROSS JOIN typed
         WHERE NOT EXISTS (
             SELECT 1
             FROM regexp_split_to_table(typed.words, ' ') AS word
-            WHERE strpos(beers.name_key, word) = 0)
-        ORDER BY strpos(beers.name_key, typed.words) = 1 DESC, length(beers.name), beers.name
+            WHERE strpos(named.name_key, word) = 0)
+        ORDER BY strpos(named.name_key, typed.words) = 1 DESC, length(beers.name), beers.name
         LIMIT {1}
         """;
+
+    private static string WithOneApostrophe(string expression) => $"translate({expression}, '’', '''')";
 
     public Task<CatalogMatch?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
         context.BeerCodes

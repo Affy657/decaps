@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { stubApi } from '@/shared/test/answers'
+import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
 import { memberWith } from './testFriends'
 
@@ -49,10 +49,14 @@ describe('FollowersPage', () => {
   })
 
   it('says how to be found when nobody follows me', async () => {
-    stubApi({ 'GET /me/followers': () => Response.json([]) })
+    stubApi({
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+      'GET /me/followers': () => Response.json([]),
+    })
     openFriends('/app/friends/followers')
     expect(
       await screen.findByRole('heading', { name: 'Personne ne te suit encore' }),
     ).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Partager mon lien' })).toBeInTheDocument()
   })
 })

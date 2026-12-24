@@ -36,8 +36,8 @@ export function ConfirmMerge({ first, second }: ConfirmMergeProps) {
   return (
     <>
       <PairFrames
-        left={{ color: kept.color, tone: 'good', tag: admin.kept }}
-        right={{ color: duplicate.color, tone: 'bad', tag: admin.removed }}
+        left={{ beer: kept, tone: 'good', tag: admin.kept }}
+        right={{ beer: duplicate, tone: 'bad', tag: admin.removed }}
         direction={ChevronLeft}
       />
       <FoamPanel>

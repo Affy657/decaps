@@ -4,9 +4,11 @@ using AwesomeAssertions;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
 using Decaps.Api.Reviews;
+using Decaps.Application.Maintenance;
 using Decaps.Domain.Members;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
 namespace Decaps.Api.IntegrationTests;
@@ -73,6 +75,27 @@ public sealed class ReportEndpointsTests(PostgresApiFixture api) : IClassFixture
         (await DecideAsync(report, "rejection")).Should().Be(HttpStatusCode.NotFound);
         await DescribeAsync("Ambers first.");
         (await ReadReportsAsync()).Should().BeEmpty("both reports were answered together");
+    }
+
+    [Fact]
+    public async Task Forgets_at_night_what_the_member_no_longer_shows()
+    {
+        var typed = $"Ambers first, {_suffix}.";
+        await DescribeAsync(typed);
+        await ReportAsync(_lucas, ReportSubject.Description);
+        await ReportAsync(_lucas, ReportSubject.Username);
+        await DescribeAsync("Something else.");
+
+        using (var scope = api.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<EraseExpired>().ExecuteAsync(TestContext.Current.CancellationToken);
+        }
+
+        var kept = await api.InDatabaseAsync(context => context.Reports
+            .Where(report => report.Content == typed || report.Content == Hugo)
+            .Select(report => report.Content)
+            .ToListAsync(TestContext.Current.CancellationToken));
+        kept.Should().Equal(Hugo);
     }
 
     [Fact]

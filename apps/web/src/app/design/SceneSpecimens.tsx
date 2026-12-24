@@ -1,15 +1,28 @@
+import { useState } from 'react'
 import { AimFrame } from '@/shared/components/AimFrame/AimFrame'
 import { FoamBank } from '@/shared/components/Foam/FoamBank'
 import { FoamBand } from '@/shared/components/Foam/FoamBand'
 import { FoamCollar } from '@/shared/components/Foam/FoamCollar'
 import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
+import { LightButton } from '@/shared/components/LightButton/LightButton'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { Rays } from '@/shared/components/Rays/Rays'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './SceneSpecimens.module.css'
 import { Specimen } from './Specimen'
+
+const LIGHTS = ['off', 'on'] as const
+
+function Lamp({ startsWith }: { readonly startsWith: (typeof LIGHTS)[number] }) {
+  const [light, setLight] = useState(startsWith)
+  return (
+    <div className={styles.camera}>
+      <LightButton light={light} onToggle={() => setLight(light === 'on' ? 'off' : 'on')} />
+    </div>
+  )
+}
 
 export function SceneSpecimens() {
   const texts = useTexts()
@@ -64,6 +77,11 @@ export function SceneSpecimens() {
         <div className={styles.camera}>
           <AimFrame shape="beer" />
         </div>
+      </Specimen>
+      <Specimen name="LightButton">
+        {LIGHTS.map((light) => (
+          <Lamp key={light} startsWith={light} />
+        ))}
       </Specimen>
     </>
   )

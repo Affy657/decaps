@@ -100,6 +100,17 @@ describe('removing from the collection', () => {
     expect(page.sent()).toEqual(['DELETE /me/collection/ambree/formats/bottle75'])
   })
 
+  it('keeps the filters of the collection', async () => {
+    const page = open('pipeau', {
+      'DELETE /me/collection/pipeau': () => page.nowHolds(AMBER),
+    })
+    await act(() => page.router.navigate('/app/collection?layout=list&filters=blonde'))
+    await userEvent.click(await screen.findByRole('link', { name: /^Pipeau/ }))
+    await removePipeau()
+    await waitFor(() => expect(page.router.state.location.pathname).toBe('/app/collection'))
+    expect(page.router.state.location.search).toBe('?layout=list&filters=blonde')
+  })
+
   it('gives the format back', async () => {
     const page = open('ambree', {
       'DELETE /me/collection/ambree/formats/bottle75': () =>

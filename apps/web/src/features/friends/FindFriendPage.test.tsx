@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { refusal, stubApi } from '@/shared/test/answers'
+import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
 import { memberWith } from './testFriends'
 
@@ -52,12 +52,16 @@ describe('FindFriendPage', () => {
   })
 
   it('says when nobody has that username', async () => {
-    stubApi({ 'GET /members': () => Response.json([]) })
+    stubApi({
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+      'GET /members': () => Response.json([]),
+    })
     const { container } = openFriends('/app/friends/search?username=zoee')
     expect(await screen.findByRole('heading', { name: 'Personne avec ce pseudo' })).toBeVisible()
     expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent(
       'Vérifie l’orthographe',
     )
+    expect(await screen.findByRole('button', { name: 'Partager mon lien' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 

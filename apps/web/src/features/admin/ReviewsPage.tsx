@@ -108,7 +108,7 @@ function Waiting({ reviews, readAt }: WaitingProps) {
   const claim = ({ id, disputed, member, claimedAt }: ClaimToCheck) => (
     <AdminRow
       key={id}
-      picture={<EntryFrame color={disputed.color} />}
+      picture={<EntryFrame beer={disputed} />}
       title={disputed.name}
       detail={admin.addedBy(dayName(claimedAt), member)}
       to={`${PATHS.claims}/${id}`}
@@ -117,7 +117,7 @@ function Waiting({ reviews, readAt }: WaitingProps) {
   const change = ({ id, beer, field, member, requestedAt }: ChangeToCheck) => (
     <AdminRow
       key={id}
-      picture={<EntryFrame color={beer.color} />}
+      picture={<EntryFrame beer={beer} />}
       title={beer.name}
       detail={admin.addedBy(dayName(requestedAt), member)}
       to={`${PATHS.changes}/${id}`}

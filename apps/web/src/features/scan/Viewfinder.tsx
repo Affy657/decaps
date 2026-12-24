@@ -1,11 +1,11 @@
 import { Flashlight, FlashlightOff, Keyboard } from 'lucide-react'
 import { AimFrame } from '@/shared/components/AimFrame/AimFrame'
 import { Button } from '@/shared/components/Button/Button'
-import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { LightButton } from '@/shared/components/LightButton/LightButton'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import { useTexts } from '@/shared/i18n/useTexts'
-import type { Light } from './useLight'
+import type { Light } from '@/shared/useLight'
 import { useNeedsHelp } from './useNeedsHelp'
 import styles from './Viewfinder.module.css'
 
@@ -16,26 +16,12 @@ type ViewfinderProps = {
   readonly onType: () => void
 }
 
-type LightButtonProps = {
+type WideLightProps = {
   readonly isLit: boolean
   readonly onToggle: () => void
 }
 
-function CornerLight({ isLit, onToggle }: LightButtonProps) {
-  const texts = useTexts()
-  return (
-    <div className={styles.light}>
-      <IconButton
-        icon={isLit ? FlashlightOff : Flashlight}
-        ariaLabel={isLit ? texts.scan.lightOff : texts.scan.lightOn}
-        variant={isLit ? 'highlighted' : 'raised'}
-        onClick={onToggle}
-      />
-    </div>
-  )
-}
-
-function WideLight({ isLit, onToggle }: LightButtonProps) {
+function WideLight({ isLit, onToggle }: WideLightProps) {
   const texts = useTexts()
   const Icon = isLit ? FlashlightOff : Flashlight
   return (
@@ -62,7 +48,7 @@ export function Viewfinder({ aiming, light, onToggleLight, onType }: ViewfinderP
           {!aiming && <Spinner size="lg" ariaLabel={texts.common.loading} />}
         </AimFrame>
       </div>
-      {canLight && <CornerLight isLit={isLit} onToggle={onToggleLight} />}
+      {canLight && <LightButton light={light} onToggle={onToggleLight} />}
       {aiming && (
         <div className={styles.actions}>
           {needsHelp && canLight && <WideLight isLit={isLit} onToggle={onToggleLight} />}

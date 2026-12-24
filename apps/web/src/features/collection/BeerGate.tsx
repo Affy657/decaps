@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { useParams } from 'react-router'
-import { BeerOutage, LeftCatalog, WaitingBeer } from './BeerMessages'
+import { BeerOutage, LeftCatalog } from './BeerMessages'
+import { LoadingBeer } from './LoadingBeer'
 import type { CollectedBeer } from './collectedBeer'
 import { useCollection } from './useCollection'
 
@@ -13,7 +14,7 @@ export function BeerGate({ unowned, children }: BeerGateProps) {
   const { beerId } = useParams()
   const { collection, problem, retry } = useCollection()
   if (collection === undefined) {
-    return problem === null ? <WaitingBeer /> : <BeerOutage problem={problem} onRetry={retry} />
+    return problem === null ? <LoadingBeer /> : <BeerOutage problem={problem} onRetry={retry} />
   }
   const beer = collection.beers.find(({ id }) => id === beerId)
   return beer === undefined ? (unowned ?? <LeftCatalog />) : children(beer)

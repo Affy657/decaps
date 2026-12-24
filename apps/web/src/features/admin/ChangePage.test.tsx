@@ -44,7 +44,13 @@ describe('ChangePage', () => {
     { field: 'brand', value: 'Canular', title: 'Marque', before: 'À préciser' },
     { field: 'variant', value: 'Griotte', title: 'Variante', before: 'À préciser' },
     { field: 'style', value: 'Fruit', title: 'Style', before: 'À préciser', after: 'Fruitée' },
-    { field: 'alcoholByVolume', value: '5.5', title: 'Degré', before: '4,5 %', after: '5,5 %' },
+    {
+      field: 'alcoholByVolume',
+      value: '5.5',
+      title: 'Degré',
+      before: '4,5\u00a0%',
+      after: '5,5\u00a0%',
+    },
   ] as const)('writes a change of $field like the beer page', async (change) => {
     const { field, value, title, before } = change
     review(changeWith({ field, value }))

@@ -17,7 +17,7 @@
 .removal {
   position: relative;
   overflow: hidden;
-  background: var(--color-chosen);
+  background: var(--color-dark-notice);
   color: var(--color-on-dark-badge);
 }
 

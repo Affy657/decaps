@@ -219,6 +219,24 @@ public sealed class SignInEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Says_when_no_code_can_leave_before_a_long_time()
+    {
+        using var phone = api.CreateClient();
+        using var asked = await AskCodeAsync(phone);
+        await api.InDatabaseAsync(async context =>
+        {
+            var sent = await context.LoginCodes.OrderBy(code => code.SentAt).LastAsync(Cancelled);
+            context.AddRange(Enumerable.Range(2, 9).Select(hours =>
+                LoginCode.Send(sent.EmailHash, sent.CodeHash, sent.SentAt.AddHours(-hours), isEmailed: true)));
+            return await context.SaveChangesAsync(Cancelled);
+        });
+
+        using var refused = await AskCodeAsync(phone);
+
+        await ShouldRefuseAsync(refused, HttpStatusCode.TooManyRequests, "noMoreCodesForNow");
+    }
+
+    [Fact]
     public async Task Opens_nothing_with_an_older_code_once_the_last_one_was_used()
     {
         using var phone = api.CreateClient();

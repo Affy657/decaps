@@ -97,6 +97,24 @@ public sealed class CollectedBeer
 
     public void Discard(Gtin code) => _formats.RemoveAll(format => format.Code == code);
 
+    public void CorrectFormat(Gtin code, BeerFormat wrong, BeerFormat right)
+    {
+        if (_formats.Find(format => format.Format == wrong && format.Code == code) is not { } corrected)
+        {
+            return;
+        }
+
+        _formats.Remove(corrected);
+        if (Find(right) is not { } known)
+        {
+            _formats.Add(corrected.As(right));
+        }
+        else if (corrected.RemovedAt is null && known.RemovedAt is not null)
+        {
+            known.CopyFrom(corrected);
+        }
+    }
+
     public CollectedBeer TakeOut(Gtin code)
     {
         var taken = new CollectedBeer { MemberId = MemberId, BeerId = BeerId };

@@ -3410,7 +3410,8 @@
         "required": [
           "id",
           "name",
-          "color"
+          "color",
+          "catalogPhoto"
         ],
         "type": "object",
         "properties": {
@@ -3428,6 +3429,16 @@
               },
               {
                 "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
           }
@@ -3559,6 +3570,7 @@
           "id",
           "name",
           "color",
+          "catalogPhoto",
           "memberCount",
           "codeCount",
           "toCheck"
@@ -3579,6 +3591,16 @@
               },
               {
                 "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
           },
@@ -3838,6 +3860,7 @@
           "unknownGtin",
           "invalidEmail",
           "tooManyCodes",
+          "noMoreCodesForNow",
           "emailNotSent",
           "wrongCode",
           "expiredCode",

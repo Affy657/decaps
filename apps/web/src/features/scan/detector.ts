@@ -110,11 +110,12 @@ async function createZxingDetector(): Promise<Detector> {
     import('zxing-wasm/reader'),
     import('zxing-wasm/reader/zxing_reader.wasm?url'),
   ])
-  prepareZXingModule({
+  await prepareZXingModule({
     overrides: {
       locateFile: (path: string, prefix: string) =>
         path.endsWith('.wasm') ? wasmUrl : prefix + path,
     },
+    fireImmediately: true,
   })
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('2d', { willReadFrequently: true })

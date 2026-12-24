@@ -1,0 +1,26 @@
+.beer {
+  fill: var(--color-bottled);
+}
+
+.foam {
+  fill: var(--color-foam);
+}
+
+.foamShade {
+  fill: var(--color-foam-shade);
+}
+
+.pour {
+  transform: translateY(140px);
+  animation: pour var(--duration-pour) ease-in-out infinite alternate;
+}
+
+@keyframes pour {
+  from {
+    transform: translateY(230px);
+  }
+
+  to {
+    transform: translateY(120px);
+  }
+}

@@ -6,9 +6,9 @@ import type { PublicProfile } from '@/shared/api/client'
 import { ApiError } from '@/shared/api/errors'
 import { Badge } from '@/shared/components/Badge/Badge'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
-import { Cap } from '@/shared/components/Cap/Cap'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { FoamBank } from '@/shared/components/Foam/FoamBank'
+import { MissingFrame } from '@/shared/components/MessageScreen/MissingFrame'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { Rays } from '@/shared/components/Rays/Rays'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
@@ -35,7 +35,11 @@ function UnknownMember() {
   const texts = useTexts()
   return (
     <main className={styles.unknown}>
-      <MessageScreen title={texts.profile.missing} picture={<Cap>{texts.common.appName}</Cap>}>
+      <MessageScreen
+        title={texts.profile.missing}
+        description={texts.profile.missingText}
+        picture={<MissingFrame />}
+      >
         <ButtonLink to={PATHS.home}>{texts.notFound.action}</ButtonLink>
       </MessageScreen>
     </main>
@@ -81,7 +85,7 @@ export function ProfileLinkPage() {
         {profile ? <Inviter profile={profile} /> : <NobodyYet failed={error !== null} />}
         <div className={styles.beers}>
           {BEERS.map(({ color, photo }) => (
-            <CrimpedFrame key={color} shape="portrait" beerColor={color} photo={photo} />
+            <CrimpedFrame key={color} shape="portrait" beerColor={color} photo={photo} cutOut />
           ))}
         </div>
         <div className={styles.foam}>
@@ -91,7 +95,9 @@ export function ProfileLinkPage() {
       <SignInPanel>
         {profile && profile.beerCount > 0 && <h2>{profileLink.beers(profile.beerCount)}</h2>}
         <p>{profileLink.text}</p>
-        {readInvitation() === null && <p>{home.betaText}</p>}
+        {readInvitation() === null && (
+          <p>{profile ? profileLink.needsInvitation(profile.username) : home.betaText}</p>
+        )}
       </SignInPanel>
     </main>
   )

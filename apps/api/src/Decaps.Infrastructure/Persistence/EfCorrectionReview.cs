@@ -43,14 +43,9 @@ public sealed class EfCorrectionReview(DecapsDbContext context, TimeProvider tim
             async () =>
             {
                 var approved = await FindAsync(claim, cancellationToken);
-                if (approved is not { Status: ReviewStatus.ToCheck, BeerId: { } beer })
+                if (approved is not { Status: ReviewStatus.ToCheck })
                 {
                     return CatalogChanges.AnswerOf(approved?.Approve(time.GetUtcNow()));
-                }
-
-                if (await context.IsToCheckAsync(beer, cancellationToken))
-                {
-                    return CatalogChange.BeerToCheck;
                 }
 
                 var code = await context.BeerCodes.SingleOrDefaultAsync(
@@ -59,6 +54,17 @@ public sealed class EfCorrectionReview(DecapsDbContext context, TimeProvider tim
                 if (code is null)
                 {
                     return CatalogChange.NotFound;
+                }
+
+                if (approved.BeerId is not { } beer)
+                {
+                    await FollowCodeAsync(approved.MemberId, code, cancellationToken);
+                    return CatalogChanges.AnswerOf(approved.Approve(time.GetUtcNow()));
+                }
+
+                if (await context.IsToCheckAsync(beer, cancellationToken))
+                {
+                    return CatalogChange.BeerToCheck;
                 }
 
                 context.Entry(code).Property(stored => stored.BeerId).CurrentValue = beer;
@@ -94,6 +100,15 @@ public sealed class EfCorrectionReview(DecapsDbContext context, TimeProvider tim
             async () => CatalogChanges.AnswerOf(
                 (await FindAsync(request, cancellationToken))?.Reject(time.GetUtcNow())),
             cancellationToken);
+
+    private async Task FollowCodeAsync(MemberId? claimant, BeerCode code, CancellationToken cancellationToken)
+    {
+        if (claimant is { } member && code.BeerId is { } beer)
+        {
+            var filled = await context.ReadFilledByAsync(code.Gtin, member, cancellationToken);
+            await context.MoveCodeAsync(filled, code.Gtin, beer, cancellationToken);
+        }
+    }
 
     private Task<CodeClaim?> FindAsync(CodeClaimId claim, CancellationToken cancellationToken) =>
         context.CodeClaims.SingleOrDefaultAsync(candidate => candidate.Id == claim, cancellationToken);

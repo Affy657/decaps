@@ -12,11 +12,15 @@ export type BeerFrameProps = {
 export function BeerFrame({ beer, format }: BeerFrameProps) {
   const cutOut = cutOutOf(beer, format, 'small')
   if (cutOut === undefined && typeof beer.photo === 'string') {
-    return <CrimpedFrame shape="portrait" photo={beer.photo} />
+    return <CrimpedFrame shape="portrait" photo={beer.photo} fallback={<BrandCap />} />
   }
   return (
-    <CrimpedFrame shape="portrait" photo={cutOut} cutOut beerColor={beer.color ?? undefined}>
-      {cutOut === undefined && <BrandCap />}
-    </CrimpedFrame>
+    <CrimpedFrame
+      shape="portrait"
+      photo={cutOut}
+      cutOut
+      beerColor={beer.color ?? undefined}
+      fallback={<BrandCap />}
+    />
   )
 }

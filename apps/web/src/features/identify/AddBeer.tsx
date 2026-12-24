@@ -5,6 +5,7 @@ import type { AdditionAnswer } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Gtin } from '@/shared/domain/gtin'
 import { ApiError } from '@/shared/api/errors'
+import { BackStep } from '@/shared/BackStep'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { AdditionsBlocked } from './AdditionsBlocked'
 import { CheckEntry } from './CheckEntry'
@@ -51,15 +52,26 @@ function Addition({ gtin, scanId, onSaved, onAdded, onCancel }: AddBeerProps) {
   }
 
   if (isBlocked(adding.error)) return <AdditionsBlocked onScanAgain={onCancel} />
-  if (photo === null) return <TakePhoto gtin={gtin} onPhoto={keepPhoto} onCancel={onCancel} />
-  if (isChoosingFormat) {
+  if (photo === null) {
     return (
-      <WhichFormat
-        text={identify.formatText}
-        initialFormat={draft.format}
-        onChoose={chooseFormat}
-        onBack={() => setIsChoosingFormat(false)}
-      />
+      <>
+        <BackStep onBack={onCancel} />
+        <TakePhoto gtin={gtin} onPhoto={keepPhoto} onCancel={onCancel} />
+      </>
+    )
+  }
+  if (isChoosingFormat) {
+    const keepFormat = () => setIsChoosingFormat(false)
+    return (
+      <>
+        <BackStep onBack={keepFormat} />
+        <WhichFormat
+          text={identify.formatText}
+          initialFormat={draft.format}
+          onChoose={chooseFormat}
+          onBack={keepFormat}
+        />
+      </>
     )
   }
 
@@ -71,18 +83,24 @@ function Addition({ gtin, scanId, onSaved, onAdded, onCancel }: AddBeerProps) {
       { onSuccess: (answer) => onAdded(answer, draft.knownBeer === null) },
     )
   }
+  const retakePhoto = () => {
+    if (!adding.isPending) setPhoto(null)
+  }
   return (
-    <CheckEntry
-      gtin={gtin}
-      photoAddress={photo.address}
-      draft={draft}
-      sending={adding.isPending}
-      error={adding.error}
-      onChange={change}
-      onChooseFormat={() => setIsChoosingFormat(!adding.isPending)}
-      onRetakePhoto={() => setPhoto(null)}
-      onSend={send}
-    />
+    <>
+      <BackStep onBack={retakePhoto} />
+      <CheckEntry
+        gtin={gtin}
+        photoAddress={photo.address}
+        draft={draft}
+        sending={adding.isPending}
+        error={adding.error}
+        onChange={change}
+        onChooseFormat={() => setIsChoosingFormat(!adding.isPending)}
+        onRetakePhoto={retakePhoto}
+        onSend={send}
+      />
+    </>
   )
 }
 
