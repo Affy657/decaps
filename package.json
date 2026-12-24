@@ -36,12 +36,15 @@
     "check:packages": "pnpm audit --audit-level high",
     "check:image": "docker compose -f compose.security.yaml run --rm image",
     "check:sonar": "eslint --max-warnings 0 .",
+    "check:infrastructure": "docker compose -f compose.security.yaml run --rm infrastructure",
+    "check:terraform": "docker compose -f compose.infrastructure.yaml run --rm check",
     "check:workflows": "docker compose -f compose.security.yaml run --rm workflows",
     "release": "node scripts/release.mjs",
     "release:publish": "node scripts/publish-release.mjs",
+    "terraform": "docker compose -f compose.infrastructure.yaml run --rm terraform",
     "verify": "node scripts/verify.mjs",
     "verify:quick": "node scripts/verify.mjs quick",
-    "verify:local": "node scripts/verify.mjs rules web api browser security"
+    "verify:local": "node scripts/verify.mjs rules web api browser security infrastructure"
   },
   "simple-git-hooks": {
     "pre-push": "pnpm run verify:quick"

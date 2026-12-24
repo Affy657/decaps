@@ -1,0 +1,71 @@
+name: Infrastructure
+run-name: ${{ github.event_name == 'schedule' && 'Weekly comparison' || format('Terraform {0}', inputs.action) }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Read the plan first, then apply
+        type: choice
+        options: [plan, apply]
+        default: plan
+  schedule:
+    - cron: '23 5 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infrastructure
+  cancel-in-progress: false
+
+jobs:
+  terraform:
+    name: Terraform
+    if: vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      COMPOSE_FILE: compose.infrastructure.yaml
+      PLAN: /root/.terraform.d/production.tfplan
+      TF_VAR_project_id: ${{ vars.GCP_PROJECT_ID }}
+      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+      TF_VAR_web_site: ${{ vars.WEB_SITE }}
+      TF_VAR_billing_account: ${{ secrets.BILLING_ACCOUNT }}
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: google
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_IDENTITY_PROVIDER }}
+          service_account: github-infrastructure@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+          token_format: access_token
+          create_credentials_file: false
+      - name: Plan
+        id: plan
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+        run: |
+          docker compose run --rm -T terraform init -input=false
+          code=0
+          docker compose run --rm -T terraform plan -input=false -no-color -detailed-exitcode -out="$PLAN" > plan.txt || code=$?
+          cat plan.txt
+          { echo '```'; head -c 900000 plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          test "$code" = 0 || test "$code" = 2
+      - name: Refuse a difference between Terraform and reality
+        if: github.event_name == 'schedule' && steps.plan.outputs.code == '2'
+        run: |
+          echo '::error::What is online differs from infra/terraform. Read the plan, then describe the change or apply again.'
+          exit 1
+      - name: Apply
+        if: inputs.action == 'apply' && steps.plan.outputs.code == '2'
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+        run: docker compose run --rm -T terraform apply -input=false -no-color "$PLAN"

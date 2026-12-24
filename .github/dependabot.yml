@@ -71,3 +71,15 @@ updates:
     groups:
       containers:
         patterns: ['*']
+  - package-ecosystem: terraform
+    directory: /infra/terraform
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      providers:
+        patterns: ['*']

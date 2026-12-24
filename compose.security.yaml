@@ -8,11 +8,17 @@ services:
       - .:/repo:ro
 
   image:
-    image: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    image: &trivy aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
     command: image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --quiet decaps-api:verify
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - trivy:/root/.cache
+
+  infrastructure:
+    image: *trivy
+    command: config --severity MEDIUM,HIGH,CRITICAL --skip-check-update --exit-code 1 --quiet /repo/infra
+    volumes:
+      - .:/repo:ro
 
   workflows:
     image: ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516

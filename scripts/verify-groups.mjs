@@ -45,6 +45,13 @@ export const GROUPS = {
       ['api image scan', 'pnpm run check:image'],
     ],
   },
+  infrastructure: {
+    parallel: true,
+    steps: [
+      ['terraform', 'pnpm run check:terraform'],
+      ['terraform settings', 'pnpm run check:infrastructure'],
+    ],
+  },
 }
 
 export function selectGroups(names) {
