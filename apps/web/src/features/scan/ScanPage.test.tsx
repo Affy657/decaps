@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toGtin } from '@/shared/domain/gtin'
+import type { Language } from '@/shared/i18n/languages'
+import { withTexts } from '@/shared/test/withTexts'
 import { ScanPage } from './ScanPage'
 import { useBarcodeScanner } from './useBarcodeScanner'
 
@@ -37,12 +39,15 @@ const answerWith = (status: number, body: unknown) =>
     ),
   )
 
-function renderPage() {
+function renderPage(language?: Language) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    <QueryClientProvider client={client}>
-      <ScanPage />
-    </QueryClientProvider>,
+    withTexts(
+      <QueryClientProvider client={client}>
+        <ScanPage />
+      </QueryClientProvider>,
+      language,
+    ),
   )
 }
 
@@ -61,6 +66,12 @@ describe('ScanPage', () => {
     renderPage()
     await userEvent.click(screen.getByRole('button', { name: 'Lancer la caméra' }))
     expect(scanner.start).toHaveBeenCalledOnce()
+  })
+
+  it('speaks English on an English phone', () => {
+    renderPage('en')
+    expect(screen.getByRole('heading', { name: 'Scan a beer' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Start the camera' })).toBeInTheDocument()
   })
 
   it('explains a camera error', () => {

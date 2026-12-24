@@ -76,7 +76,7 @@ export const fr = {
     sheetTitle: "C'est laquelle ?",
     sheetText: 'Choisis la bonne bière.',
     fieldLabel: 'Pseudo',
-    fieldHint: 'Visible par tes potes',
+    fieldHint: 'Visible par tes amis',
     fieldError: 'Ce pseudo est déjà pris',
     emptyTitle: 'Ta collection est vide',
     emptyText: 'Scanne ta première bière.',

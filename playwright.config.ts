@@ -13,6 +13,7 @@ export default defineConfig({
   retries: process.env.CI === undefined ? 0 : 1,
   reporter: 'line',
   use: {
+    locale: 'fr-FR',
     trace: 'on-first-retry',
   },
   projects: [

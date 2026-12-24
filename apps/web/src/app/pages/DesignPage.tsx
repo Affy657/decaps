@@ -13,7 +13,7 @@ import { Silhouette } from '@/shared/components/Silhouette/Silhouette'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { StateMessage } from '@/shared/components/StateMessage/StateMessage'
-import { fr } from '@/shared/i18n/fr'
+import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './DesignPage.module.css'
 
 const SAMPLE_LABEL_COLOR = '#f4e7c8'
@@ -22,6 +22,7 @@ const SAMPLE_AVATAR_COLOR = '#de8a2e'
 const INITIAL_RATING = toRating(3.5)
 
 function ComponentGallery() {
+  const texts = useTexts()
   const [rating, setRating] = useState<Rating | null>(INITIAL_RATING)
   const [liked, setLiked] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -37,7 +38,7 @@ function ComponentGallery() {
             color={color}
             labelColor={SAMPLE_LABEL_COLOR}
             capColor={SAMPLE_CAP_COLOR}
-            ariaLabel={fr.beer.containers[container]}
+            ariaLabel={texts.beer.containers[container]}
           />
         ))}
       </div>
@@ -49,69 +50,70 @@ function ComponentGallery() {
             selected={beerColor === color}
             onClick={() => setColor(beerColor)}
           >
-            {fr.beer.colors[beerColor]}
+            {texts.beer.colors[beerColor]}
           </Chip>
         ))}
       </div>
       <Card>
-        <p className={styles.cardTitle}>{fr.design.sampleBeer}</p>
-        <p className={styles.cardText}>{fr.design.sampleStyle}</p>
+        <p className={styles.cardTitle}>{texts.design.sampleBeer}</p>
+        <p className={styles.cardText}>{texts.design.sampleStyle}</p>
       </Card>
       <div className={styles.row}>
         <StarRating
           value={rating}
-          ariaLabel={fr.beer.ratingLabel}
-          formatValue={fr.beer.ratingValue}
+          ariaLabel={texts.beer.ratingLabel}
+          formatValue={texts.beer.ratingValue}
           onChange={setRating}
         />
         <IconButton
           icon={Heart}
-          ariaLabel={fr.beer.like}
+          ariaLabel={texts.beer.like}
           pressed={liked}
           onClick={() => setLiked(!liked)}
         />
       </div>
       <div className={styles.row}>
-        <Avatar name={fr.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} size="sm" />
-        <Avatar name={fr.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} />
-        <Avatar name={fr.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} size="lg" />
-        <Spinner ariaLabel={fr.common.loading} />
+        <Avatar name={texts.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} size="sm" />
+        <Avatar name={texts.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} />
+        <Avatar name={texts.design.samplePlayer} color={SAMPLE_AVATAR_COLOR} size="lg" />
+        <Spinner ariaLabel={texts.common.loading} />
       </div>
-      <Button fullWidth>{fr.design.primary}</Button>
+      <Button fullWidth>{texts.design.primary}</Button>
       <Button fullWidth variant="secondary" onClick={() => setSheetOpen(true)}>
-        {fr.design.sheetOpen}
+        {texts.design.sheetOpen}
       </Button>
       <Button fullWidth variant="ghost">
-        {fr.design.ghost}
+        {texts.design.ghost}
       </Button>
-      <Field label={fr.design.fieldLabel} hint={fr.design.fieldHint}>
+      <Field label={texts.design.fieldLabel} hint={texts.design.fieldHint}>
         {(control) => <input {...control} />}
       </Field>
-      <Field label={fr.design.fieldLabel} error={fr.design.fieldError}>
+      <Field label={texts.design.fieldLabel} error={texts.design.fieldError}>
         {(control) => <input {...control} />}
       </Field>
-      <StateMessage title={fr.design.emptyTitle} description={fr.design.emptyText} />
+      <StateMessage title={texts.design.emptyTitle} description={texts.design.emptyText} />
       <Sheet
         open={sheetOpen}
-        title={fr.design.sheetTitle}
-        closeLabel={fr.common.close}
+        title={texts.design.sheetTitle}
+        closeLabel={texts.common.close}
         onClose={() => setSheetOpen(false)}
       >
-        <p>{fr.design.sheetText}</p>
+        <p>{texts.design.sheetText}</p>
       </Sheet>
     </div>
   )
 }
 
 export function DesignPage() {
+  const texts = useTexts()
   return (
     <main className={styles.page}>
       <section data-theme="light" className={styles.theme}>
-        <h1 className={styles.title}>{fr.design.light}</h1>
+        <h1 className={styles.title}>{texts.design.light}</h1>
         <ComponentGallery />
       </section>
       <section data-theme="dark" className={styles.theme}>
-        <h1 className={styles.title}>{fr.design.dark}</h1>
+        <h1 className={styles.title}>{texts.design.dark}</h1>
         <ComponentGallery />
       </section>
     </main>

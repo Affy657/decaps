@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { ScannedBeer } from '@/shared/api/client'
+import type { Language } from '@/shared/i18n/languages'
+import { withTexts } from '@/shared/test/withTexts'
 import { BeerCard } from './BeerCard'
 
 const leffe: ScannedBeer = {
@@ -17,25 +19,28 @@ const leffe: ScannedBeer = {
   capColor: '#5a1520',
 }
 
+const renderCard = (beer: ScannedBeer, language?: Language) =>
+  render(withTexts(<BeerCard beer={beer} />, language))
+
 describe('BeerCard', () => {
   it('shows the name and the facts in French', () => {
-    render(<BeerCard beer={leffe} />)
+    renderCard(leffe)
     expect(screen.getByRole('heading', { name: 'Leffe Blonde' })).toBeInTheDocument()
     expect(screen.getByText('Blonde, Abbaye, 6,6 %, 33 cl')).toBeInTheDocument()
   })
 
   it('leaves out an unknown alcohol level', () => {
-    render(<BeerCard beer={{ ...leffe, alcoholByVolume: null }} />)
+    renderCard({ ...leffe, alcoholByVolume: null })
     expect(screen.getByText('Blonde, Abbaye, 33 cl')).toBeInTheDocument()
   })
 
   it('leaves out an unknown volume', () => {
-    render(<BeerCard beer={{ ...leffe, volumeCentiliters: null }} />)
+    renderCard({ ...leffe, volumeCentiliters: null })
     expect(screen.getByText('Blonde, Abbaye, 6,6 %')).toBeInTheDocument()
   })
 
   it('draws the format of the scanned code', () => {
-    const { container } = render(<BeerCard beer={{ ...leffe, container: 'can50' }} />)
+    const { container } = renderCard({ ...leffe, container: 'can50' })
     expect(container.querySelector('use')).toHaveAttribute('href', '/silhouettes.svg#can50')
   })
 })
