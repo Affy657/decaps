@@ -14,8 +14,13 @@ public readonly record struct ScreenHash
 
     public static bool TryCreate(string? text, out ScreenHash hash)
     {
-        var isHash = text is { Length: Length } && text.All(char.IsAsciiHexDigitLower);
-        hash = isHash ? new ScreenHash(text!) : default;
-        return isHash;
+        if (text is not { Length: Length } || !text.All(char.IsAsciiHexDigitLower))
+        {
+            hash = default;
+            return false;
+        }
+
+        hash = new ScreenHash(text);
+        return true;
     }
 }
