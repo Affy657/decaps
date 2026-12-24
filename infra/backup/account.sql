@@ -1,6 +1,6 @@
-create role decaps_backup login;
-select set_config('decaps.backup_password', gen_random_uuid()::text || gen_random_uuid()::text, false) is not null as password_ready;
 do $$ begin
+  create role decaps_backup login;
+  perform set_config('decaps.backup_password', gen_random_uuid()::text || gen_random_uuid()::text, false);
   execute format('alter role decaps_backup password %L', current_setting('decaps.backup_password'));
 end $$;
 select format(
