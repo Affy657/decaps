@@ -43,11 +43,13 @@ builder.Services.AddScoped<FollowMember>();
 builder.Services.AddScoped<GiveOpinion>();
 builder.Services.AddScoped<OpenSession>();
 builder.Services.AddScoped<ReadLeaderboard>();
+builder.Services.AddScoped<ReadAdditionPhoto>();
 builder.Services.AddScoped<ReadOwnedBeers>();
 builder.Services.AddScoped<ReadOwnPhoto>();
 builder.Services.AddScoped<RecordScan>();
 builder.Services.AddScoped<RemoveCollected>();
 builder.Services.AddScoped<SearchBeers>();
+builder.Services.AddScoped<SearchCatalogEntries>();
 builder.Services.AddScoped<SendLoginCode>();
 
 if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
@@ -89,6 +91,8 @@ app.MapOpinionEndpoints();
 app.MapAdditionEndpoints();
 app.MapMemberEndpoints();
 app.MapFriendEndpoints();
+app.MapContributorEndpoints();
 app.MapRemovalEndpoints();
+app.MapReviewEndpoints();
 
 await app.RunAsync();

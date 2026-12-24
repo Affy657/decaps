@@ -57,7 +57,7 @@ public sealed class AddUnknownBeerTests
             Status = AdditionStatus.ToCheck,
             AddedAt = Now,
         });
-        _photos.Photos[addition.Photo].Should().Be(request.Photo);
+        _photos.Photos[addition.Photo!.Value].Should().Be(request.Photo);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public sealed class AddUnknownBeerTests
 
         await AddAsync(RequestOf(Named("Canular Cerise")), phone.Token);
 
-        _photos.Photos.Should().ContainKey(_catalog.Additions.Should().ContainSingle().Subject.Photo);
+        _photos.Photos.Should().ContainKey(_catalog.Additions.Should().ContainSingle().Subject.Photo!.Value);
     }
 
     [Fact]
@@ -162,6 +162,26 @@ public sealed class AddUnknownBeerTests
 
         result.Should().Be(new AdditionResult.TooManyAdditions());
         _photos.Photos.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Refuses_the_additions_of_a_blocked_member()
+    {
+        _catalog.Blocked = Adrien;
+
+        var result = await AddAsync(RequestOf(Named("Canular Cerise")));
+
+        result.Should().Be(new AdditionResult.Blocked());
+        NothingIsKept();
+    }
+
+    [Fact]
+    public async Task Still_records_a_known_code_for_a_blocked_member()
+    {
+        _catalog.Blocked = Adrien;
+        _catalog.Add(BeerCode.Of(NewCode, SampleBeers.Blonde.Id, BeerFormat.Can50, 50));
+
+        (await CollectAsync(RequestOf(Named("Canular Cerise")))).Beer.Beer.Should().Be(SampleBeers.Blonde);
     }
 
     [Fact]

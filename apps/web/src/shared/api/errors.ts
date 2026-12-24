@@ -17,6 +17,8 @@ const API_ERROR_CODES = [
   'tooManyAdditions',
   'unknownMember',
   'cannotFollowYourself',
+  'additionsBlocked',
+  'beerToCheck',
 ] as const
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number]
 
