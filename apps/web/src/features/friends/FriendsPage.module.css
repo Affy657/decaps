@@ -14,6 +14,10 @@
   text-decoration: none;
 }
 
+.search:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
 .icon {
   flex: none;
   color: var(--color-text);

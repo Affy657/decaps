@@ -4,6 +4,11 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Fixed
+
+- **With a screen reader or a keyboard**: each screen has its own name, the reading starts at its title, and the search for a friend shows when it has the focus.
+- In the activity, the whole line of a friend opens their page, not only their name.
+
 ## [0.4.1] - 2026-12-24
 
 ### Changed

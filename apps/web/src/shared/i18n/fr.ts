@@ -199,6 +199,9 @@ export const fr = {
   },
   friends: {
     title: 'Amis',
+    followingTitle: 'Mes amis',
+    followersTitle: 'Qui te suit',
+    memberTitle: 'Profil d’un membre',
     leaderboard: 'Classement',
     leaderboardRule: 'On compte les bières différentes, jamais la quantité.',
     you: 'Toi',
@@ -573,6 +576,7 @@ export const fr = {
     loadingText: 'Ta collection arrive, ça peut prendre quelques secondes.',
   },
   beerPage: {
+    title: 'Fiche de la bière',
     back: 'Retour à la collection',
     unrated: 'À noter',
     rate: 'Ta note',

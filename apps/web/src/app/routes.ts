@@ -8,7 +8,12 @@ import { MemberRoute } from './MemberRoute'
 import { ErrorPage } from './pages/ErrorPage'
 import { LoadingPage } from './pages/LoadingPage'
 import { RootLayout } from './RootLayout'
+import type { NamedScreen } from './useScreenChange'
 import { VisitorRoute } from './VisitorRoute'
+
+const named = (title: NamedScreen['title']): { readonly handle: NamedScreen } => ({
+  handle: { title },
+})
 
 const visitorRoutes: RouteObject[] = [
   {
@@ -18,15 +23,18 @@ const visitorRoutes: RouteObject[] = [
   },
   {
     path: PATHS.signIn,
+    ...named(({ signIn }) => signIn.emailTitle),
     lazy: async () => ({ Component: (await import('@/features/account/EmailPage')).EmailPage }),
   },
   {
     path: PATHS.code,
+    ...named(({ signIn }) => signIn.codeTitle),
     loader: () => readPendingCode() ?? replace(PATHS.signIn),
     lazy: async () => ({ Component: (await import('@/features/account/CodePage')).CodePage }),
   },
   {
     path: PATHS.newProfile,
+    ...named(({ newProfile }) => newProfile.title),
     loader: () => (isSigningUp() ? null : replace(PATHS.signIn)),
     lazy: async () => ({
       Component: (await import('@/features/account/NewProfilePage')).NewProfilePage,
@@ -38,34 +46,40 @@ const memberRoutes: RouteObject[] = [
   { path: PATHS.app, loader: () => replace(PATHS.collection) },
   {
     path: PATHS.scan,
+    ...named(({ navigation }) => navigation.scan),
     lazy: async () => ({ Component: (await import('@/features/scan/ScanPage')).ScanPage }),
   },
   {
     path: PATHS.settings,
+    ...named(({ settings }) => settings.title),
     lazy: async () => ({
       Component: (await import('@/features/account/SettingsPage')).SettingsPage,
     }),
   },
   {
     path: PATHS.findFriend,
+    ...named(({ friends }) => friends.find),
     lazy: async () => ({
       Component: (await import('@/features/friends/FindFriendPage')).FindFriendPage,
     }),
   },
   {
     path: PATHS.following,
+    ...named(({ friends }) => friends.followingTitle),
     lazy: async () => ({
       Component: (await import('@/features/friends/MembersPage')).FollowingPage,
     }),
   },
   {
     path: PATHS.followers,
+    ...named(({ friends }) => friends.followersTitle),
     lazy: async () => ({
       Component: (await import('@/features/friends/MembersPage')).FollowersPage,
     }),
   },
   {
     path: `${PATHS.members}/:username`,
+    ...named(({ friends }) => friends.memberTitle),
     lazy: async () => ({ Component: (await import('@/features/friends/MemberPage')).MemberPage }),
   },
   {
@@ -73,30 +87,35 @@ const memberRoutes: RouteObject[] = [
     children: [
       {
         path: PATHS.collection,
+        ...named(({ navigation }) => navigation.collection),
         lazy: async () => ({
           Component: (await import('@/features/collection/CollectionPage')).CollectionPage,
         }),
       },
       {
         path: `${PATHS.collection}/:beerId`,
+        ...named(({ beerPage }) => beerPage.title),
         lazy: async () => ({
           Component: (await import('@/features/collection/BeerPage')).BeerPage,
         }),
       },
       {
         path: PATHS.profile,
+        ...named(({ navigation }) => navigation.profile),
         lazy: async () => ({
           Component: (await import('@/features/profile/ProfilePage')).ProfilePage,
         }),
       },
       {
         path: PATHS.friends,
+        ...named(({ friends }) => friends.title),
         lazy: async () => ({
           Component: (await import('@/features/friends/FriendsPage')).FriendsPage,
         }),
       },
       {
         path: PATHS.activity,
+        ...named(({ activity }) => activity.title),
         lazy: async () => ({
           Component: (await import('@/features/friends/ActivityPage')).ActivityPage,
         }),
@@ -108,10 +127,12 @@ const memberRoutes: RouteObject[] = [
 const publicRoutes: RouteObject[] = [
   {
     path: PATHS.privacy,
+    ...named(({ about }) => about.privacy),
     lazy: async () => ({ Component: (await import('./pages/PrivacyPage')).PrivacyPage }),
   },
   {
     path: PATHS.legalNotice,
+    ...named(({ about }) => about.legalNotice),
     lazy: async () => ({ Component: (await import('./pages/LegalNoticePage')).LegalNoticePage }),
   },
 ]
@@ -122,6 +143,7 @@ const productionRoutes: RouteObject[] = [
   { Component: MemberRoute, children: memberRoutes },
   {
     path: '*',
+    ...named(({ notFound }) => notFound.title),
     lazy: async () => ({
       Component: (await import('./pages/NotFoundPage')).NotFoundPage,
     }),
