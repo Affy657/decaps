@@ -1,0 +1,36 @@
+using Decaps.Api.Photos;
+using Decaps.Application.Beers;
+using Decaps.Domain.Beers;
+
+namespace Decaps.Api.Beers;
+
+public sealed record CatalogBeerResponse(
+    Guid Id,
+    string Name,
+    string? Brand,
+    string? Variant,
+    BeerStyle? Style,
+    BeerColor? Color,
+    decimal? AlcoholByVolume,
+    CatalogPhotoResponse? CatalogPhoto,
+    int MemberCount,
+    bool ToCheck,
+    IReadOnlyList<CatalogCodeResponse> Codes)
+{
+    public static CatalogBeerResponse From(CatalogBeer known)
+    {
+        var beer = known.Entry.Beer;
+        return new CatalogBeerResponse(
+            beer.Id.Value,
+            beer.Name,
+            beer.Brand,
+            beer.Variant,
+            beer.Style,
+            beer.Color,
+            beer.AlcoholByVolume,
+            CatalogPhotoResponse.From(beer.Photo),
+            known.Entry.MemberCount,
+            known.Entry.IsToCheck,
+            [.. known.Codes.Select(CatalogCodeResponse.From)]);
+    }
+}

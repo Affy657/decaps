@@ -16,7 +16,8 @@ public sealed record FriendBeerResponse(
     BeerFormat Format,
     CatalogPhotoResponse? CatalogPhoto,
     decimal? Rating,
-    DateTimeOffset AddedAt)
+    DateTimeOffset AddedAt,
+    bool Discovered)
 {
     public static FriendBeerResponse From(FriendBeer added) => new(
         added.Username.Value,
@@ -28,5 +29,6 @@ public sealed record FriendBeerResponse(
         added.Format,
         CatalogPhotoResponse.From(added.Beer.Photo),
         added.Rating?.Stars,
-        added.AddedAt);
+        added.AddedAt,
+        added.IsDiscovery);
 }

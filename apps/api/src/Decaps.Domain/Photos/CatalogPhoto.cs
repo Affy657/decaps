@@ -18,10 +18,12 @@ public sealed record CatalogPhoto
 
     public static bool TryCreate(Photo small, Photo large, [NotNullWhen(true)] out CatalogPhoto? photo)
     {
-        photo = Fits(small, PhotoSize.Small) && Fits(large, PhotoSize.Large) ? new CatalogPhoto(small, large) : null;
+        photo = Prepare(small, PhotoSize.Small) is { } preparedSmall && Prepare(large, PhotoSize.Large) is { } preparedLarge
+            ? new CatalogPhoto(preparedSmall, preparedLarge)
+            : null;
         return photo is not null;
     }
 
-    private static bool Fits(Photo photo, PhotoSize size) =>
-        photo is { Type: PhotoType.Webp, HasMetadata: false } && photo.Height == HeightOf(size);
+    private static Photo? Prepare(Photo photo, PhotoSize size) =>
+        photo.Height == HeightOf(size) ? photo.WithoutMetadata() : null;
 }
