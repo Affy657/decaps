@@ -23,4 +23,5 @@ public enum ErrorCode
     AdditionsBlocked,
     BeerToCheck,
     InvalidDescription,
+    InvalidFavorites,
 }

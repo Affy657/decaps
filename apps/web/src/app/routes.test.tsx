@@ -22,6 +22,7 @@ const LUCAS: MemberProfile = {
   description: '',
   memberSince: '2026-12-24T12:00:00Z',
   followed: false,
+  favorites: [],
   beerCount: 0,
   colors: [],
   formatCount: 0,

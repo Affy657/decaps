@@ -107,6 +107,21 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return CreateClientWithSession(token.Value);
     }
 
+    public Task CollectAsync(string member, IEnumerable<BeerId> beers) => InDatabaseAsync(async context =>
+    {
+        Username.TryCreate(member, out var username);
+        Gtin.TryCreate(CanCode, out var code);
+        var now = TimeProvider.System.GetUtcNow();
+        var owner = await context.Members.SingleAsync(
+            candidate => candidate.Username == username,
+            TestContext.Current.CancellationToken);
+        context.AddRange(beers.Select(beer => CollectedBeer.Uncap(
+            owner.Id,
+            beer,
+            new BeerScan(new ScanId(Guid.CreateVersion7()), code, BeerFormat.Can50, now))));
+        return await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+    });
+
     public async Task<BeerId> AddBeerAsync()
     {
         var beer = new Beer

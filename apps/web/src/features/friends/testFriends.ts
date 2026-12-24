@@ -38,6 +38,7 @@ export function profileWith(facts: Partial<MemberProfile> = {}): MemberProfile {
     description: '',
     memberSince: '2026-10-12T12:00:00Z',
     followed: false,
+    favorites: [],
     beerCount: 3,
     colors: [
       { color: 'blonde', beerCount: 2 },

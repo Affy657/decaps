@@ -94,6 +94,7 @@ app.MapSignInEndpoints();
 app.MapPhotoEndpoints();
 app.MapProfileEndpoints();
 app.MapOpinionEndpoints();
+app.MapFavoriteEndpoints();
 app.MapAdditionEndpoints();
 app.MapMemberEndpoints();
 app.MapFriendEndpoints();
