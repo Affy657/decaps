@@ -1,0 +1,68 @@
+.bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--layer-bar);
+  height: calc(var(--bar-height) + var(--safe-bottom));
+  background: var(--color-bar);
+  box-shadow: 0 calc(-1 * var(--aim-line)) 0 var(--color-separator);
+  color: var(--color-on-beer);
+}
+
+.tabs {
+  display: flex;
+  align-items: start;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding: var(--space-1) var(--space-1) 0;
+}
+
+.tab {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  height: var(--button-height);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-tab);
+  line-height: var(--line-height-tight);
+  text-decoration: none;
+}
+
+.current {
+  font-weight: var(--font-weight-bold);
+}
+
+.icon {
+  width: var(--bar-icon-size);
+  height: var(--bar-icon-size);
+  stroke-width: 1.8;
+}
+
+.current .icon {
+  stroke-width: 2.7;
+}
+
+.scan {
+  --cap-size: var(--bar-cap-size);
+  --cap-shadow: var(--shadow-hard);
+
+  flex: none;
+  margin: var(--bar-cap-rise) calc(-1 * var(--space-1-5)) 0;
+  border-radius: var(--radius-full);
+  text-decoration: none;
+}
+
+.scanIcon {
+  width: var(--space-8);
+  height: var(--space-8);
+}
+
+.scanLabel {
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}

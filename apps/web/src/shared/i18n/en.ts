@@ -1,6 +1,7 @@
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
-import type { FormatKind } from '../domain/format'
+import type { BeerSize, ContainerKind, FormatKind } from '../domain/format'
+import { pluralsIn } from './plurals'
 import type { Texts } from './texts'
 
 const decimalFormat = new Intl.NumberFormat('en-US')
@@ -37,6 +38,12 @@ const beerStyles: Record<BeerStyle, string> = {
   radler: 'radler',
 }
 
+const containerKinds: Record<ContainerKind, string> = {
+  bottle: 'Bottle',
+  can: 'Can',
+  keg: 'Keg',
+}
+
 const formatKinds: Record<FormatKind, string> = {
   slimCan: 'Slim can',
   can: 'Can',
@@ -46,6 +53,34 @@ const formatKinds: Record<FormatKind, string> = {
   jeroboam: 'Jeroboam',
   keg: 'Keg',
 }
+
+const dayFormat = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long' })
+
+const colorGroups: Record<BeerColor, string> = {
+  blonde: 'Blonde',
+  white: 'White',
+  amber: 'Amber',
+  red: 'Red',
+  brown: 'Brown',
+  black: 'Black',
+}
+
+const beerSizes: Record<BeerSize, string> = {
+  cl25: '25 cl',
+  cl33: '33 cl',
+  cl37: '37.5 cl',
+  cl44: '44 cl',
+  cl50: '50 cl',
+  cl56: '56.8 cl',
+  cl65: '65 cl',
+  cl75: '75 cl',
+  cl100: '1 L',
+  moreThanOneLiter: 'Over 1 L',
+}
+
+const countOf = pluralsIn('en-US')
+const beersCount = (count: number) => countOf(count, 'beer', 'beers')
+const formatsCount = (count: number) => countOf(count, 'format', 'formats')
 
 const errors: Record<ApiErrorCode, string> = {
   unexpected: 'Something went wrong on our side. Try again later.',
@@ -63,6 +98,7 @@ export const en: Texts = {
   beer: {
     colors: beerColors,
     styles: beerStyles,
+    containerKinds,
     formatKinds,
     alcohol: (percent) => `${decimalFormat.format(percent)}%`,
     volume: (centiliters) => `${decimalFormat.format(centiliters)} cl`,
@@ -70,7 +106,9 @@ export const en: Texts = {
     rank: (position) => `${position}${ordinalSuffixes[ordinalRules.select(position)]}`,
     noun: 'beer',
     ratingLabel: 'Your rating',
-    ratingValue: (stars) => `${decimalFormat.format(stars)} out of 5`,
+    ratingNumber: (stars) => decimalFormat.format(stars),
+    ratingValue: (stars) =>
+      stars === null ? 'not rated yet' : `${decimalFormat.format(stars)} out of 5`,
     like: 'Like this beer',
   },
   errors,
@@ -116,8 +154,74 @@ export const en: Texts = {
     scanAnother: 'Scan another',
   },
   collection: {
-    title: 'Your collection is coming',
-    description: 'The beers you scan will show up here.',
+    beers: beersCount,
+    formats: formatsCount,
+    rating: (stars) => `rated ${decimalFormat.format(stars)} out of 5`,
+    liked: 'liked',
+    remaining: (experience) => `${experience} XP to go`,
+    arrange: 'Display and sort',
+    filter: 'Filter',
+    activeFilters: (count) => `Filter, ${countOf(count, 'active filter', 'active filters')}`,
+    colors: 'Colors',
+    all: (count) => `All ${count}`,
+    colorGroups,
+    layout: 'Display',
+    layouts: { cards: 'Cards', list: 'List' },
+    order: 'Sort by',
+    orders: {
+      newest: 'Newest',
+      oldest: 'Oldest',
+      bestRated: 'Best rated',
+      name: 'Name, A to Z',
+      strongest: 'Strongest',
+      lightest: 'Lightest',
+      largestFormat: 'Largest format',
+    },
+    filterGroups: {
+      color: 'Color',
+      container: 'Container',
+      size: 'Size',
+      opinion: 'Your rating',
+      strength: 'Alcohol',
+    },
+    sizes: beerSizes,
+    opinions: {
+      liked: 'Liked',
+      fourStars: '4 stars and up',
+      threeStars: '3 stars and up',
+      unrated: 'Not rated',
+    },
+    strengths: { light: 'Under 5%', medium: '5 to 7%', strong: 'Over 7%' },
+    clear: 'Clear all',
+    show: (count) => `See ${beersCount(count)}`,
+    noMatchTitle: 'No beer matches',
+    emptyTitle: 'Your collection is empty',
+    emptyText: 'Tap Scan to uncap your first beer.',
+    firstBeer: '1st beer',
+    loadingTitle: 'Filling up',
+    loadingText: 'Your collection is on its way, it can take a few seconds.',
+  },
+  beerPage: {
+    back: 'Back to the collection',
+    unrated: 'Rate it',
+    rate: 'Your rating',
+    rateHint: 'Tap the same star again for a half.',
+    removeRating: 'Remove',
+    yourFormats: (count) => (count === 1 ? 'Your format' : `Your ${count} formats`),
+    scannedOn: (date) => dayFormat.format(date),
+    missing: 'This beer is not in your collection',
+  },
+  navigation: {
+    label: 'Navigation',
+    collection: 'Collection',
+    activity: 'Activity',
+    scan: 'Scan',
+    friends: 'Friends',
+    profile: 'Profile',
+  },
+  comingSoon: {
+    title: 'This screen is on its way',
+    description: 'It will come in a later version.',
   },
   errorPage: {
     title: 'Something went wrong',

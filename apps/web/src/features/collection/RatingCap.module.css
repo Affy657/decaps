@@ -1,0 +1,17 @@
+.cap {
+  --cap-shadow: var(--shadow-hard);
+
+  flex: none;
+}
+
+.card {
+  --cap-size: var(--card-cap-size);
+}
+
+.row {
+  --cap-size: var(--row-cap-size);
+}
+
+.number {
+  font-size: var(--font-size-md);
+}

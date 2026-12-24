@@ -1,0 +1,11 @@
+.photo {
+  display: block;
+  max-width: var(--picture-max-width, 100%);
+  max-height: var(--picture-max-height, 100%);
+  filter: drop-shadow(var(--cutout-width) 1px 0 var(--color-outline))
+    drop-shadow(calc(-1 * var(--cutout-width)) -1px 0 var(--color-outline))
+    drop-shadow(-1px var(--cutout-width) 0 var(--color-outline))
+    drop-shadow(1px calc(-1 * var(--cutout-width)) 0 var(--color-outline))
+    drop-shadow(var(--shadow-beer));
+  transform: rotate(var(--picture-tilt, 0deg));
+}

@@ -20,6 +20,21 @@
   gap: var(--space-4);
 }
 
+.frames {
+  --frame-width: 100%;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  color: var(--color-on-beer);
+  text-align: center;
+}
+
+.band {
+  position: relative;
+  height: var(--foam-band-height);
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

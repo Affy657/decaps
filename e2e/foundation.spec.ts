@@ -40,9 +40,57 @@ test('a sheet opens, closes on the scrim and gives the focus back', async ({ pag
   await opener.focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog', { name: "C'est laquelle ?" })).toBeVisible()
-  await page.getByRole('button', { name: 'Fermer' }).click({ position: { x: 20, y: 20 } })
+  await expect(page.getByRole('heading', { name: "C'est laquelle ?" })).toBeFocused()
+  await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden')
+  await page.mouse.click(20, 20)
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(opener).toBeFocused()
+  await expect(page.locator('html')).toHaveCSS('overflow-y', 'visible')
+})
+
+test('the collection keeps its view and its place after a beer page', async ({ page }) => {
+  await page.goto('/collection')
+  await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
+  await page.getByRole('button', { name: 'Affichage et tri' }).click()
+  await page.getByText('Liste', { exact: true }).click()
+  await page.getByText('Nom, de A à Z').click()
+  await page.getByRole('button', { name: 'Fermer' }).click()
+  await page
+    .getByRole('link', { name: /^Sornette,/ })
+    .evaluate((link) => link.scrollIntoView({ block: 'center' }))
+  const place = await page.evaluate(() => window.scrollY)
+  expect(place).toBeGreaterThan(0)
+  await page.getByRole('link', { name: /^Sornette,/ }).click()
+  await expect(page.getByRole('heading', { name: 'Sornette', exact: true })).toBeVisible()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  await page.getByRole('button', { name: 'Retour à la collection' }).click()
+  await expect(page).toHaveURL('/collection?layout=list&order=name')
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(place)
+})
+
+test('a page opened by its address starts at the top', async ({ page }) => {
+  await page.goto('/collection')
+  await page
+    .getByRole('link', { name: /^Sornette,/ })
+    .evaluate((link) => link.scrollIntoView({ block: 'center' }))
+  await page.goto('/collection/pipeau')
+  await expect(page.getByRole('heading', { name: 'Pipeau' })).toBeVisible()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
+
+test('a filter narrows the collection, and a rating given on the page shows on the card', async ({
+  page,
+}) => {
+  await page.goto('/collection')
+  await page.getByRole('button', { name: 'Filtrer' }).click()
+  await page.getByRole('button', { name: 'Pas notées' }).click()
+  await page.getByRole('button', { name: 'Voir 1 bière' }).click()
+  await page.getByRole('link', { name: /^Pipeau/ }).click()
+  await page.locator('[data-star="4"]').click()
+  await page.getByRole('link', { name: 'Collection' }).click()
+  await expect(
+    page.getByRole('link', { name: 'Pipeau, Ambrée, note 4 sur 5, 1 format' }),
+  ).toBeVisible()
 })
 
 test.describe('on an English phone', () => {

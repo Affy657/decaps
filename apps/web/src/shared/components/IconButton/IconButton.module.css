@@ -18,6 +18,31 @@
   height: var(--icon-size-lg);
 }
 
+.raised,
+.highlighted {
+  flex: none;
+  width: var(--round-button-size);
+  height: var(--round-button-size);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+}
+
+.highlighted {
+  background: var(--color-highlight);
+}
+
+.raised:focus-visible,
+.highlighted:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.raised .icon,
+.highlighted .icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  stroke-width: 2.6;
+}
+
 .pressed .icon {
   fill: var(--color-heart);
 }

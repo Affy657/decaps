@@ -15,6 +15,23 @@ describe('CrimpedFrame', () => {
     expect(container.querySelector('image')).toBeNull()
   })
 
+  it('stands the photo whole on the color of the beer', () => {
+    const { container } = render(
+      <CrimpedFrame shape="portrait" photo="/beer.webp" beerColor="red" />,
+    )
+    expect(container.querySelector('image')).toHaveAttribute('preserveAspectRatio', 'xMidYMid meet')
+  })
+
+  it('keeps the color of the beer without a photo', () => {
+    const { container } = render(<CrimpedFrame shape="portrait" beerColor="red" />)
+    expect(container.querySelector('.window')).toHaveClass('filled')
+  })
+
+  it.each(['ghost', 'strongGhost', 'filling'] as const)('is accessible as a %s', async (look) => {
+    const { container } = render(<CrimpedFrame shape="portrait" look={look} />)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
   it('has no accessibility violation', async () => {
     const { container } = render(<CrimpedFrame muted photo="/beer.webp" />)
     expect(await axe(container)).toHaveNoViolations()

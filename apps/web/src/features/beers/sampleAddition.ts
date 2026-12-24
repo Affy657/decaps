@@ -1,7 +1,7 @@
 export const SAMPLE_ADDITION = {
-  rank: 47,
-  level: 10,
+  rank: 19,
+  level: 5,
   levelProgress: 0.55,
-  remainingExperience: 40,
+  remainingExperience: 20,
   friend: 'Théo',
 }

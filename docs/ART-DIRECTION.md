@@ -61,7 +61,7 @@ The camera picture itself is never tinted.
 ## Lettering
 
 - **Titan One**: titles, figures, buttons.
-- **Rubik**: everything else, never below 14 px.
+- **Rubik**: everything else, never below 14 px. The labels of the bottom bar are the exception: they shrink to 11 px on the narrowest phones, where five of them share the width.
 - The big title of a highlight has a white outline and a shadow, like a sticker.
 
 ## The building blocks
@@ -126,14 +126,14 @@ The outlines of the mockup are Python functions, in `mockups/foam-and-caps/sourc
 |---|---|---|
 | Colors, shadows, outlines | `lib4.py` | `tokens.css`, a single `light-dark()` per role |
 | Titan One and Rubik | header of `lib4.py` | `@fontsource`, hosted with the app |
-| Crimped frame | `crownrect` and `frame` in `lib4.py` | `CrimpedFrame` |
+| Crimped frame | `crownrect` and `frame` in `lib4.py` | `CrimpedFrame`, square for a highlight, portrait in a list. It also draws an empty place and the loader |
 | Cap | `crown` and `cap` in `lib4.py` | `Cap`, base of the badges and counters |
-| Foam band | `band` in `foam.py` | new, one stretched drawing |
-| Foam panel | `panel` in `foam.py` | `FoamEdge`, the bumps on top of the panel |
+| Foam band | `band` in `foam.py` | `FoamBand`, above a list |
+| Foam panel | `panel` in `foam.py` | `FoamEdge`, the bumps on top of a detail or a sheet |
 | Foam collar | `collar` in `foam.py` | `FoamCollar`, behind a beer just scanned |
 | Foam bank and spill | `bank` and `spill` in `foam.py` | new, one exported drawing each |
-| Foam that fills a frame | `filling` in `foam.py` | new, one drawing reused by every loading frame |
-| Heart | `heart` in `common.py`, with a thick white outline | new, a sticker next to the rating cap |
+| Foam that fills a frame | `filling` in `foam.py` | `CrimpedFrame` with the `filling` look |
+| Heart | `heart` in `common.py`, with a thick white outline | `Heart`, a sticker next to the rating cap |
 | Format icons | "Quel format ?" in the navigable mockup | `FormatIcon`, one drawing for each of the 19 formats |
 | App icon | "Icône de l'appli" in the navigable mockup | `icon.svg` in `apps/web/public`. The PNG files are drawn from it. The maskable one and the one for iPhone have square corners, because the phone rounds them itself |
 | Buttons, fields, sheet, stars | `cta`, `field`, `sheet` | `Button`, `Field`, `Sheet`, `StarRating` |
