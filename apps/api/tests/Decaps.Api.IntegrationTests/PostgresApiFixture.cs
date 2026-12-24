@@ -1,4 +1,6 @@
+using Decaps.Api.Members;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -15,11 +17,13 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     public const string KnownCode = "02000000000015";
     public const string CanCode = "02000000000022";
     public const string PackCode = "02000000000169";
+    public const string LonePackCode = "02000000000176";
 
     public static readonly BeerId Blonde = new(new Guid("019b4f00-0000-7000-8000-000000000001"));
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:18-alpine").Build();
     private WebApplicationFactory<Program>? _factory;
+    private int _memberCount;
 
     private WebApplicationFactory<Program> Factory =>
         _factory ?? throw new InvalidOperationException("The fixture is not started.");
@@ -28,6 +32,43 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
     public HttpClient CreateClient() =>
         Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+    public HttpClient CreateClientWithSession(string token)
+    {
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Add("Cookie", $"{SessionAuthenticationHandler.CookieName}={token}");
+        return client;
+    }
+
+    public async Task<HttpClient> CreateMemberClientAsync(TimeSpan? sessionLength = null)
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        Username.TryCreate($"member{Interlocked.Increment(ref _memberCount)}", out var username);
+        var member = Member.Join(username, BeerColor.Amber, MemberLanguage.French, now);
+        var token = SessionToken.Generate();
+
+        using var scope = CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
+        context.Members.Add(member);
+        context.Sessions.Add(Session.Open(member.Id, token, now + (sessionLength ?? TimeSpan.FromHours(1))));
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return CreateClientWithSession(token.Value);
+    }
+
+    public async Task<string> ReadEveryRowAsync()
+    {
+        using var scope = CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<DecapsDbContext>().Database
+            .SqlQuery<string>(
+                $"""
+                SELECT string_agg(
+                    table_name || query_to_xml(format('SELECT * FROM %I AS r ORDER BY r::text', table_name), true, false, '')::text,
+                    '' ORDER BY table_name) AS "Value"
+                FROM information_schema.tables
+                WHERE table_schema = 'public'
+                """)
+            .SingleAsync(TestContext.Current.CancellationToken);
+    }
 
     public IServiceScope CreateScope() => Factory.Services.CreateScope();
 
@@ -62,6 +103,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         Gtin.TryCreate(KnownCode, out var gtin);
         Gtin.TryCreate(CanCode, out var canGtin);
         Gtin.TryCreate(PackCode, out var packGtin);
+        Gtin.TryCreate(LonePackCode, out var lonePackGtin);
         context.Beers.Add(new Beer
         {
             Id = Blonde,
@@ -75,6 +117,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         context.BeerCodes.Add(BeerCode.Of(gtin, Blonde, format: null, volumeCentiliters: null));
         context.BeerCodes.Add(BeerCode.Of(canGtin, Blonde, BeerFormat.Can50, 50));
         context.BeerCodes.Add(BeerCode.OfPack(packGtin, Blonde));
+        context.BeerCodes.Add(BeerCode.OfPack(lonePackGtin, beer: null));
         await context.SaveChangesAsync();
     }
 

@@ -54,6 +54,86 @@
           }
         }
       }
+    },
+    "/me/scans": {
+      "post": {
+        "tags": [
+          "CollectionEndpoints"
+        ],
+        "operationId": "RecordScan",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/collection": {
+      "get": {
+        "tags": [
+          "CollectionEndpoints"
+        ],
+        "operationId": "ReadCollection",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -130,8 +210,7 @@
           "magnum150",
           "jeroboam300",
           "keg500",
-          "keg600",
-          null
+          "keg600"
         ]
       },
       "BeerStyle": {
@@ -146,9 +225,26 @@
           "stout",
           "sour",
           "fruit",
-          "radler",
-          null
+          "radler"
         ]
+      },
+      "CollectionResponse": {
+        "required": [
+          "beers",
+          "progress"
+        ],
+        "type": "object",
+        "properties": {
+          "beers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnedBeerResponse"
+            }
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ProgressResponse"
+          }
+        }
       },
       "ErrorCode": {
         "enum": [
@@ -156,6 +252,314 @@
           "invalidGtin",
           "unknownGtin"
         ]
+      },
+      "OwnedBeerResponse": {
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "variant",
+          "style",
+          "color",
+          "alcoholByVolume",
+          "addedAt",
+          "formats"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string"
+          },
+          "style": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerStyle"
+              }
+            ]
+          },
+          "color": {
+            "$ref": "#/components/schemas/BeerColor"
+          },
+          "alcoholByVolume": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnedFormatResponse"
+            }
+          }
+        }
+      },
+      "OwnedFormatResponse": {
+        "required": [
+          "format",
+          "volumeCentiliters",
+          "addedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          },
+          "volumeCentiliters": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProgressResponse": {
+        "required": [
+          "experience",
+          "level",
+          "levelProgress",
+          "remainingExperience"
+        ],
+        "type": "object",
+        "properties": {
+          "experience": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "levelProgress": {
+            "type": "number",
+            "format": "double"
+          },
+          "remainingExperience": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ScanBody": {
+        "required": [
+          "scanId",
+          "gtin",
+          "format"
+        ],
+        "type": "object",
+        "properties": {
+          "scanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gtin": {
+            "type": "string"
+          },
+          "format": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerFormat"
+              }
+            ]
+          }
+        }
+      },
+      "ScanResponse": {
+        "required": [
+          "outcome"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ScanResponseNewBeer"
+          },
+          {
+            "$ref": "#/components/schemas/ScanResponseNewFormat"
+          },
+          {
+            "$ref": "#/components/schemas/ScanResponseAlreadyOwned"
+          },
+          {
+            "$ref": "#/components/schemas/ScanResponseFormatNeeded"
+          },
+          {
+            "$ref": "#/components/schemas/ScanResponsePack"
+          },
+          {
+            "$ref": "#/components/schemas/ScanResponseUnknownCode"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "outcome",
+          "mapping": {
+            "newBeer": "#/components/schemas/ScanResponseNewBeer",
+            "newFormat": "#/components/schemas/ScanResponseNewFormat",
+            "alreadyOwned": "#/components/schemas/ScanResponseAlreadyOwned",
+            "formatNeeded": "#/components/schemas/ScanResponseFormatNeeded",
+            "pack": "#/components/schemas/ScanResponsePack",
+            "unknownCode": "#/components/schemas/ScanResponseUnknownCode"
+          }
+        }
+      },
+      "ScanResponseAlreadyOwned": {
+        "required": [
+          "beer",
+          "format",
+          "outcome"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "alreadyOwned"
+            ],
+            "type": "string"
+          },
+          "beer": {
+            "$ref": "#/components/schemas/OwnedBeerResponse"
+          },
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          }
+        }
+      },
+      "ScanResponseFormatNeeded": {
+        "required": [
+          "beerId",
+          "beerName",
+          "outcome"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "formatNeeded"
+            ],
+            "type": "string"
+          },
+          "beerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "beerName": {
+            "type": "string"
+          }
+        }
+      },
+      "ScanResponseNewBeer": {
+        "required": [
+          "beer",
+          "format",
+          "beerCount",
+          "earnedExperience",
+          "progress",
+          "outcome"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "newBeer"
+            ],
+            "type": "string"
+          },
+          "beer": {
+            "$ref": "#/components/schemas/OwnedBeerResponse"
+          },
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          },
+          "beerCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "earnedExperience": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ProgressResponse"
+          }
+        }
+      },
+      "ScanResponseNewFormat": {
+        "required": [
+          "beer",
+          "format",
+          "earnedExperience",
+          "progress",
+          "outcome"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "newFormat"
+            ],
+            "type": "string"
+          },
+          "beer": {
+            "$ref": "#/components/schemas/OwnedBeerResponse"
+          },
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          },
+          "earnedExperience": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/ProgressResponse"
+          }
+        }
+      },
+      "ScanResponsePack": {
+        "required": [
+          "outcome"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "pack"
+            ],
+            "type": "string"
+          }
+        }
+      },
+      "ScanResponseUnknownCode": {
+        "required": [
+          "outcome"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "unknownCode"
+            ],
+            "type": "string"
+          }
+        }
       },
       "ScannedBeerResponse": {
         "required": [
@@ -228,6 +632,9 @@
   "tags": [
     {
       "name": "BeerEndpoints"
+    },
+    {
+      "name": "CollectionEndpoints"
     }
   ]
 }

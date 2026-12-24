@@ -1,0 +1,61 @@
+using System.Text.Json.Serialization;
+using Decaps.Application.Collections;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
+
+namespace Decaps.Api.Collections;
+
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "outcome")]
+[JsonDerivedType(typeof(NewBeer), "newBeer")]
+[JsonDerivedType(typeof(NewFormat), "newFormat")]
+[JsonDerivedType(typeof(AlreadyOwned), "alreadyOwned")]
+[JsonDerivedType(typeof(FormatNeeded), "formatNeeded")]
+[JsonDerivedType(typeof(Pack), "pack")]
+[JsonDerivedType(typeof(UnknownCode), "unknownCode")]
+public abstract record ScanResponse
+{
+    public static ScanResponse From(ScanResult result) => result switch
+    {
+        ScanResult.UnknownCode => new UnknownCode(),
+        ScanResult.Pack => new Pack(),
+        ScanResult.FormatNeeded needed => new FormatNeeded(needed.Beer.Id.Value, needed.Beer.Name),
+        ScanResult.Collected collected => From(collected),
+        _ => throw new InvalidOperationException($"Unknown scan result: {result}"),
+    };
+
+    private static ScanResponse From(ScanResult.Collected collected)
+    {
+        var beer = OwnedBeerResponse.From(collected.Beer);
+        var beerCount = collected.Collection.Beers.Count;
+        var progress = ProgressResponse.From(collected.Collection.Progress);
+        return collected.Outcome switch
+        {
+            ScanOutcome.NewBeer =>
+                new NewBeer(beer, collected.Format, beerCount, Progress.NewBeerExperience, progress),
+            ScanOutcome.NewFormat =>
+                new NewFormat(beer, collected.Format, Progress.NewFormatExperience, progress),
+            _ => new AlreadyOwned(beer, collected.Format),
+        };
+    }
+}
+
+public sealed record NewBeer(
+    OwnedBeerResponse Beer,
+    BeerFormat Format,
+    int BeerCount,
+    int EarnedExperience,
+    ProgressResponse Progress) : ScanResponse;
+
+public sealed record NewFormat(
+    OwnedBeerResponse Beer,
+    BeerFormat Format,
+    int EarnedExperience,
+    ProgressResponse Progress) : ScanResponse;
+
+public sealed record AlreadyOwned(OwnedBeerResponse Beer, BeerFormat Format) : ScanResponse;
+
+public sealed record FormatNeeded(Guid BeerId, string BeerName) : ScanResponse;
+
+public sealed record Pack : ScanResponse;
+
+public sealed record UnknownCode : ScanResponse;

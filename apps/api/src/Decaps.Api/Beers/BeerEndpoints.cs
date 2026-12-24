@@ -11,6 +11,7 @@ public static class BeerEndpoints
     {
         routes.MapGet("/codes/{gtin}", FindByCodeAsync)
             .WithName("FindBeerByCode")
+            .AllowAnonymous()
             .ProducesApiProblem(StatusCodes.Status400BadRequest)
             .ProducesApiProblem(StatusCodes.Status404NotFound);
         return routes;

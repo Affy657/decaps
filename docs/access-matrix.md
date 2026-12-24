@@ -24,14 +24,19 @@ Who can do what, route by route. `AccessMatrixTests` reads the tables below and 
 
 1. Add its row **before** writing the route, with the intended rule and not the answer observed.
 2. Write the route as in the code, without the `/api` prefix. `ANY` stands for a route that accepts every method, and each of them is replayed.
-3. If its address has a new parameter, give it a value that exists in `ParameterValues`, in `AccessMatrixTests`.
+3. If its address has a new parameter, give it a value that exists in `ParameterValues`, in `AccessMatrixTests`. If it reads a body, add one to `Bodies`.
 
 A cell changes when the rule changes, never to make the test pass.
 
+## How the test replays a cell
+
+- The visitor calls without a session. Each other person calls with the session of a member created for the cell.
+- After a refusal, the test reads every row of the database again: a refusal must change nothing.
+
 ## What the test does not do yet
 
-- Sign in. Until sessions exist, every person is replayed without one, so a row whose cells differ fails. The first route that needs an account teaches the test to open a session for the member, the author and the admin, on every row.
-- Compare the database before and after a refusal. The first route that writes adds it: a refusal must change nothing.
+- Tell the member from the author. No route shows the data of someone else yet. The first one gives the author the data that the request targets.
+- Tell the admin from the member. The admin list does not exist yet, so the admin is replayed as a member. The first admin route adds it.
 
 ## Public
 
@@ -41,3 +46,10 @@ A cell changes when the rule changes, never to make the test pass.
 | `ANY /health/ready` | yes | yes | yes | yes |
 | `GET /openapi/{documentName}.json` | yes | yes | yes | yes |
 | `GET /codes/{gtin}` | yes | yes | yes | yes |
+
+## Account
+
+| Route | Visitor | Member | Author | Admin |
+|---|---|---|---|---|
+| `POST /me/scans` | 401 | yes | yes | yes |
+| `GET /me/collection` | 401 | yes | yes | yes |

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Microsoft.AspNetCore.Routing;
@@ -10,6 +11,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
 {
     private const string AnyMethod = "ANY";
     private const string Allowed = "yes";
+    private const string Visitor = "Visitor";
 
     private static readonly HttpMethod[] EveryMethod =
         [HttpMethod.Get, HttpMethod.Post, HttpMethod.Put, HttpMethod.Patch, HttpMethod.Delete];
@@ -18,6 +20,11 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     {
         ["documentName"] = "v1",
         ["gtin"] = PostgresApiFixture.KnownCode,
+    };
+
+    private static readonly Dictionary<string, object> Bodies = new(StringComparer.Ordinal)
+    {
+        ["POST /me/scans"] = new { scanId = Guid.CreateVersion7(), gtin = PostgresApiFixture.CanCode, format = (string?)null },
     };
 
     public static TheoryData<string, string, string> Cells
@@ -54,10 +61,12 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     [MemberData(nameof(Cells))]
     public async Task Answers_each_person_as_the_matrix_says(string route, string person, string answer)
     {
-        using var client = api.CreateClient();
+        using var client = person == Visitor ? api.CreateClient() : await api.CreateMemberClientAsync();
+        var before = await api.ReadEveryRowAsync();
         foreach (var (method, path) in RequestsFor(route))
         {
             using var request = new HttpRequestMessage(method, path);
+            request.Content = Bodies.TryGetValue(route, out var body) ? JsonContent.Create(body) : null;
             using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
             AnswerOf(response).Should().Be(
@@ -66,6 +75,11 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                 person,
                 route,
                 method);
+        }
+
+        if (answer != Allowed)
+        {
+            (await api.ReadEveryRowAsync()).Should().Be(before, "a refusal changes nothing");
         }
     }
 
