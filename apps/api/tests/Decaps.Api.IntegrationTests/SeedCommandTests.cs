@@ -42,12 +42,55 @@ public sealed class SeedCommandTests(PostgresApiFixture database) : IClassFixtur
         error.Should().Contain(nameof(DirectoryNotFoundException));
     }
 
+    [Theory]
+    [InlineData("fetch")]
+    [InlineData("publish")]
+    public async Task Asks_where_the_photos_are_before_a_batch(string command)
+    {
+        var (exitCode, _, error) = await CommandLine.RunAsync("Decaps.Seed", [command, "nowhere"], database.ConnectionString);
+
+        exitCode.Should().NotBe(0);
+        error.Should().Contain("Photos:Bucket is missing");
+    }
+
+    [Theory]
+    [InlineData("publish", "data/my", "batch")]
+    [InlineData("fetch", "data/my", "batch")]
+    public async Task Refuses_an_order_that_it_does_not_understand(params string[] arguments)
+    {
+        var (exitCode, _, error) = await CommandLine.RunAsync("Decaps.Seed", arguments, database.ConnectionString);
+
+        exitCode.Should().NotBe(0);
+        error.Should().Contain("Expected <folder>, fetch <folder> or publish <folder>");
+    }
+
+    [Fact]
+    public async Task Fetches_the_queue_then_publishes_the_batch()
+    {
+        var folder = Directory.CreateTempSubdirectory("decaps-batch-").FullName;
+        await File.WriteAllTextAsync(
+            Path.Combine(folder, "publication.json"),
+            """{"beers":[],"codes":[],"photos":[],"duplicates":[],"approved":[],"rejected":[]}""",
+            TestContext.Current.CancellationToken);
+
+        var fetched = await RunBatchAsync("fetch", folder);
+        var published = await RunBatchAsync("publish", folder);
+
+        fetched.Output.Should().StartWith("0 additions to check", fetched.Error);
+        published.Output.Should().StartWith("0 beers completed", published.Error);
+        File.Exists(Path.Combine(folder, "queue.json")).Should().BeTrue();
+        Directory.Delete(folder, recursive: true);
+    }
+
+    private Task<(int ExitCode, string Output, string Error)> RunBatchAsync(string command, string folder) =>
+        CommandLine.RunAsync("Decaps.Seed", [command, folder], database.ConnectionString, photoBucket: "decaps-member-photos");
+
     private Task<(int ExitCode, string Output, string Error)> RunAsync(
         string catalogFolder,
         string? environment = "Development") =>
         CommandLine.RunAsync(
             "Decaps.Seed",
-            Path.Combine(AppContext.BaseDirectory, catalogFolder),
+            [Path.Combine(AppContext.BaseDirectory, catalogFolder)],
             database.ConnectionString,
             environment);
 }

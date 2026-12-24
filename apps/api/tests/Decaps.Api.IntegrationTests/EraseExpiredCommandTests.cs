@@ -14,7 +14,7 @@ public sealed class EraseExpiredCommandTests(PostgresApiFixture database) : ICla
 
         var (exitCode, _, error) = await CommandLine.RunAsync(
             "Decaps.Api",
-            "erase-expired",
+            ["erase-expired"],
             database.ConnectionString,
             photoBucket: "decaps-member-photos");
 
