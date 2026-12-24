@@ -194,7 +194,7 @@ export const en: Texts = {
     noRating: 'No rating yet',
     uncolored: 'To be set',
     formatsHint: 'cans, bottles and kegs',
-    levelHint: 'from their beers and formats',
+    levelHint: 'from scanning and helping the catalog',
     missing: 'This member does not exist',
     seeFriends: 'See my friends',
   },
