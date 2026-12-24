@@ -4,6 +4,7 @@ import {
   useAttempts,
   useChangeCollection,
   type Attempt,
+  type Change,
 } from './collectionChanges'
 
 const isBeingSent = ({ status, isPaused }: Attempt) => status === 'pending' && !isPaused
@@ -13,8 +14,7 @@ function isUnsaved({ status, change }: Attempt, isOneBeingSent: boolean): boolea
   return status === 'pending' && (change.isRepeated || !isOneBeingSent)
 }
 
-function isStillWanted({ change }: Attempt, index: number, attempts: readonly Attempt[]): boolean {
-  const later = attempts.slice(index + 1).map((attempt) => attempt.change)
+function isStillWanted({ change }: Attempt, later: readonly Change[]): boolean {
   const isReplaced = later.some((other) => isSameSubject(other, change))
   const lastOfBeer = later.findLast(
     (other) =>
@@ -25,8 +25,12 @@ function isStillWanted({ change }: Attempt, index: number, attempts: readonly At
 
 export function useUnsavedAttempts(): readonly Attempt[] {
   const attempts = useAttempts()
-  const isOneBeingSent = attempts.some(isBeingSent)
-  return attempts.filter(isStillWanted).filter((attempt) => isUnsaved(attempt, isOneBeingSent))
+  const changes = attempts.map(({ change }) => change)
+  const isOneBeingSent = attempts.some((attempt) => isBeingSent(attempt))
+  return attempts.filter(
+    (attempt, index) =>
+      isUnsaved(attempt, isOneBeingSent) && isStillWanted(attempt, changes.slice(index + 1)),
+  )
 }
 
 export function useUnsavedChange() {

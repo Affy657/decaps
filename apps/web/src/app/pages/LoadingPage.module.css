@@ -33,6 +33,7 @@
 
 .words {
   position: relative;
+  display: block;
   align-self: end;
   padding: var(--space-4) var(--page-gutter) calc(var(--space-10) + var(--safe-bottom));
   font-weight: var(--font-weight-bold);

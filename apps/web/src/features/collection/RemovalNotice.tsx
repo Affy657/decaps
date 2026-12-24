@@ -35,9 +35,9 @@ function UndoNotice({ removal, onUndo }: UndoNoticeProps) {
   }, [timeLeft])
   if (timeLeft === 0) return null
   return (
-    <div role="status" className={clsx(styles.notice, styles.removal)}>
+    <output className={clsx(styles.notice, styles.removal)}>
       <Trash2 className={styles.icon} aria-hidden="true" />
-      <p className={styles.text}>{text}</p>
+      <span className={styles.text}>{text}</span>
       <button type="button" className={styles.action} onClick={onUndo}>
         {texts.removal.undo}
       </button>
@@ -46,7 +46,7 @@ function UndoNotice({ removal, onUndo }: UndoNoticeProps) {
         style={{ '--undo-time': `${timeLeft}ms` }}
         aria-hidden="true"
       />
-    </div>
+    </output>
   )
 }
 

@@ -25,13 +25,13 @@ export function LoadingPage() {
       <div className={styles.cap} aria-hidden="true">
         <Cap>{texts.common.appName}</Cap>
       </div>
-      <div className={styles.words} role="status" aria-label={texts.common.loading}>
+      <output className={styles.words} aria-label={texts.common.loading}>
         {isSlow ? (
-          <p className={styles.slow}>{texts.opening.slow}</p>
+          <span className={styles.slow}>{texts.opening.slow}</span>
         ) : (
-          <p>{texts.opening.motto}</p>
+          <span>{texts.opening.motto}</span>
         )}
-      </div>
+      </output>
     </main>
   )
 }

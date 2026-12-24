@@ -22,7 +22,7 @@ export function useLastRemoval() {
     change.part === 'removed' ? [{ removal: change, submittedAt }] : [],
   )
   const last = removals.at(-1)
-  if (last === undefined || !last.removal.value) return null
+  if (!last?.removal.value) return null
   const { removal, submittedAt } = last
   if (unsaved.some(({ change }) => change === removal)) return null
   return {
