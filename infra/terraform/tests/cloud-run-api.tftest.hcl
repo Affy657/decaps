@@ -1,0 +1,61 @@
+mock_provider "google" {}
+
+variables {
+  location        = "europe-west1"
+  service_account = { email = "decaps-api@decaps-test.iam.gserviceaccount.com", name = "projects/decaps-test/serviceAccounts/decaps-api@decaps-test.iam.gserviceaccount.com" }
+  deployer        = "serviceAccount:github-deploy@example.com"
+  secrets         = ["ConnectionStrings__Decaps"]
+}
+
+run "keeps_the_api_within_the_free_quota" {
+  module {
+    source = "./modules/cloud-run-api"
+  }
+
+  assert {
+    condition     = google_cloud_run_v2_service.this.template[0].scaling[0].max_instance_count == 2
+    error_message = "Two instances at most: the free quota is shared with the other projects of the billing account."
+  }
+
+  assert {
+    condition     = try(google_cloud_run_v2_service.this.template[0].scaling[0].min_instance_count, null) == null
+    error_message = "No instance stays up without a request, since it would be billed."
+  }
+
+  assert {
+    condition     = google_cloud_run_v2_service.this.template[0].containers[0].resources[0].cpu_idle
+    error_message = "The processor is billed during the requests only."
+  }
+}
+
+run "never_wakes_the_database_to_start" {
+  module {
+    source = "./modules/cloud-run-api"
+  }
+
+  assert {
+    condition     = google_cloud_run_v2_service.this.template[0].containers[0].startup_probe[0].http_get[0].path == "/health"
+    error_message = "The startup probe stays away from /health/ready, which wakes Neon."
+  }
+}
+
+run "gives_the_same_secrets_to_the_api_and_its_migrations" {
+  module {
+    source = "./modules/cloud-run-api"
+  }
+
+  assert {
+    condition = (
+      [for env in google_cloud_run_v2_service.this.template[0].containers[0].env : env.name] ==
+      [for env in google_cloud_run_v2_job.migrate.template[0].template[0].containers[0].env : env.name]
+    )
+    error_message = "The migration job reads the same database as the API."
+  }
+
+  assert {
+    condition = alltrue([
+      for env in google_cloud_run_v2_service.this.template[0].containers[0].env : length(env.value_source) == 1
+    ])
+    error_message = "A secret comes from Secret Manager, never from a value written here."
+  }
+}

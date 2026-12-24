@@ -1,0 +1,113 @@
+locals {
+  region               = "europe-west1"
+  github_repository_id = "1447569190"
+  database_secret      = "ConnectionStrings__Decaps"
+  backup_secret        = "backup-database-uri"
+}
+
+resource "google_project_service" "this" {
+  for_each = toset([
+    "artifactregistry.googleapis.com",
+    "billingbudgets.googleapis.com",
+    "cloudbilling.googleapis.com",
+    "cloudresourcemanager.googleapis.com",
+    "firebase.googleapis.com",
+    "firebasehosting.googleapis.com",
+    "iam.googleapis.com",
+    "iamcredentials.googleapis.com",
+    "monitoring.googleapis.com",
+    "run.googleapis.com",
+    "secretmanager.googleapis.com",
+    "serviceusage.googleapis.com",
+    "storage.googleapis.com",
+    "sts.googleapis.com",
+  ])
+
+  service            = each.value
+  disable_on_destroy = false
+}
+
+resource "google_service_account" "api" {
+  account_id   = "decaps-api"
+  display_name = "API"
+  description  = "Runs the API and its migrations. Reads the secrets of the API and nothing else."
+
+  depends_on = [google_project_service.this]
+}
+
+module "github_identity" {
+  source = "./modules/github-identity"
+
+  repository_id = local.github_repository_id
+  branch        = "master"
+  accounts = {
+    deploy         = "Ships a version: image, migration, API and web app."
+    backup         = "Reads the database with a read-only account and adds a file to the backups."
+    infrastructure = "Plans and applies infra/terraform."
+  }
+
+  depends_on = [google_project_service.this]
+}
+
+module "images" {
+  source = "./modules/artifact-registry"
+
+  location = local.region
+  writer   = module.github_identity.members["deploy"]
+
+  depends_on = [google_project_service.this]
+}
+
+module "secrets" {
+  source = "./modules/secrets"
+
+  readers = {
+    (local.database_secret) = google_service_account.api.member
+    (local.backup_secret)   = module.github_identity.members["backup"]
+  }
+
+  depends_on = [google_project_service.this]
+}
+
+module "api" {
+  source = "./modules/cloud-run-api"
+
+  location        = local.region
+  service_account = google_service_account.api
+  deployer        = module.github_identity.members["deploy"]
+  secrets         = [local.database_secret]
+
+  depends_on = [module.secrets]
+}
+
+module "web" {
+  source = "./modules/web-hosting"
+
+  project_id = var.project_id
+  site_id    = var.web_site
+  publisher  = module.github_identity.members["deploy"]
+
+  depends_on = [google_project_service.this]
+}
+
+module "backups" {
+  source = "./modules/backups"
+
+  name     = "${var.project_id}-backups"
+  location = local.region
+  writer   = module.github_identity.members["backup"]
+
+  depends_on = [google_project_service.this]
+}
+
+module "monitoring" {
+  source = "./modules/monitoring"
+
+  project_id      = var.project_id
+  billing_account = var.billing_account
+  alert_email     = var.alert_email
+  host            = module.web.host
+  api_name        = module.api.name
+
+  depends_on = [google_project_service.this]
+}

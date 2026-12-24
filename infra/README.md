@@ -1,0 +1,105 @@
+# Hosting
+
+`terraform` describes everything that Décaps' uses on Google Cloud. Why it is built this way is in [0017](../docs/adr/0017-infrastructure-in-terraform.md).
+
+**Terraform describes the shape, the deployment ships the version.** No version number, image or secret value is written here.
+
+## Change something
+
+1. Change the code, run `pnpm run verify infrastructure`, open a pull request.
+2. Once it is on `master`, run the `Infrastructure` workflow with `plan` and read what it is about to do.
+3. Run it again with `apply`.
+
+Every Monday the workflow compares Terraform with what is online, and turns red if someone changed something by hand.
+
+## Who can do what
+
+GitHub connects without a key. An account belongs to one workflow file, on `master`, in this repository only.
+
+| Account | Workflow | Rights |
+|---|---|---|
+| `github-infrastructure` | `infrastructure.yml` | manages the resources described here, and the budget |
+| `github-deploy` | `deploy.yml` | pushes an image, updates the API and its migration job, publishes the web app |
+| `github-backup` | `backup.yml` | reads one secret, adds a file to the backups, cannot read or erase one |
+| `decaps-api` | none, the API runs under it | reads the secret of the database |
+
+## Set it up, once
+
+Done by the owner of the project, on their own computer, with Docker and `gcloud`. It creates resources and can cost money, so it needs Adrien's agreement.
+
+### 1. Create by hand
+
+- **A Google Cloud project** for Décaps' alone, linked to the billing account.
+- **A Neon project** in Frankfurt, on the free plan, with Postgres 18.
+- **The bucket of the Terraform state**, which cannot describe itself:
+
+```bash
+gcloud storage buckets create gs://STATE_BUCKET --project=PROJECT_ID --location=europe-west1 --uniform-bucket-level-access --public-access-prevention
+gcloud storage buckets update gs://STATE_BUCKET --versioning
+```
+
+- **The terms of Firebase**: open the project once in the [Firebase console](https://console.firebase.google.com) and accept them. The API refuses to turn Firebase on before that.
+
+### 2. Describe the project to Terraform
+
+In `.env` at the root of the repository, which git ignores:
+
+```
+TF_VAR_project_id=PROJECT_ID
+TF_VAR_state_bucket=STATE_BUCKET
+TF_VAR_web_site=SITE_NAME
+TF_VAR_billing_account=000000-000000-000000
+TF_VAR_alert_email=someone@example.com
+```
+
+`SITE_NAME` gives the address of the app, `https://SITE_NAME.web.app`. It is unique in the world, and different from `PROJECT_ID`, which Firebase takes for the site it creates by itself.
+
+Terraform signs in with a token of the owner, valid for an hour:
+
+```bash
+gcloud auth login
+gcloud services enable cloudresourcemanager.googleapis.com serviceusage.googleapis.com --project=PROJECT_ID
+export GOOGLE_OAUTH_ACCESS_TOKEN="$(gcloud auth print-access-token)"
+```
+
+In PowerShell, the last line is `$env:GOOGLE_OAUTH_ACCESS_TOKEN = gcloud auth print-access-token`.
+
+### 3. Create the locations of the secrets, then their values
+
+Cloud Run refuses a secret without a value, so the secrets come first:
+
+```bash
+pnpm run terraform init
+pnpm run terraform apply -target=module.secrets
+```
+
+The values are typed in the [Secret Manager console](https://console.cloud.google.com/security/secret-manager), with "New version". They never go through a file, a chat or a command line:
+
+| Secret | Value |
+|---|---|
+| `ConnectionStrings__Decaps` | `Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull`, with the direct address of Neon, without `-pooler` |
+| `backup-database-uri` | `postgresql://...?sslmode=verify-full&sslrootcert=system`, with a role that only reads |
+
+### 4. Create the rest
+
+```bash
+pnpm run terraform apply
+pnpm run terraform output
+```
+
+A right given to an account takes a minute or two to work. If `apply` stops on a 403, run it again.
+
+### 5. Connect GitHub
+
+In the settings of the repository, under "Secrets and variables", then "Actions":
+
+| Kind | Name | Value |
+|---|---|---|
+| Variable | `GCP_PROJECT_ID` | the project |
+| Variable | `GCP_IDENTITY_PROVIDER` | the `identity_provider` output |
+| Variable | `TF_STATE_BUCKET` | the bucket of the state |
+| Variable | `WEB_SITE` | the site |
+| Secret | `BILLING_ACCOUNT` | the billing account |
+| Secret | `ALERT_EMAIL` | the address of the alerts |
+
+Until `GCP_PROJECT_ID` exists, the workflow does nothing.

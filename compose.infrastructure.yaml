@@ -1,0 +1,37 @@
+name: decaps-infrastructure
+
+x-terraform: &terraform
+  image: hashicorp/terraform:1.16.5@sha256:c7926feace05d0f7e73542842bf3945924e955a1f782cf000ccbb8d18fa42d77
+  working_dir: /repository/infra/terraform
+  volumes:
+    - .:/repository
+    - terraform:/root/.terraform.d
+
+services:
+  check:
+    <<: *terraform
+    entrypoint: [sh, -ec]
+    command:
+      - |
+        terraform fmt -check -diff -recursive
+        terraform init -backend=false -lockfile=readonly
+        terraform validate
+        terraform test
+    environment:
+      TF_DATA_DIR: /root/.terraform.d/check
+      TF_IN_AUTOMATION: '1'
+
+  terraform:
+    <<: *terraform
+    environment:
+      TF_DATA_DIR: /root/.terraform.d/production
+      TF_CLI_ARGS_init: -lockfile=readonly -backend-config=bucket=${TF_VAR_state_bucket:-}
+      TF_VAR_project_id:
+      TF_VAR_state_bucket:
+      TF_VAR_billing_account:
+      TF_VAR_alert_email:
+      TF_VAR_web_site:
+      GOOGLE_OAUTH_ACCESS_TOKEN:
+
+volumes:
+  terraform:

@@ -12,11 +12,13 @@ paths:
   - 'eslint.config.mjs'
   - '.sonarcloud.properties'
   - 'compose.security.yaml'
+  - 'compose.infrastructure.yaml'
+  - 'infra/**'
 ---
 
 # Quality gates
 
-The CI plays five groups in parallel. Their steps are in `scripts/verify-groups.mjs`:
+The CI plays six groups in parallel. Their steps are in `scripts/verify-groups.mjs`:
 
 | Group | Checks |
 |---|---|
@@ -25,6 +27,7 @@ The CI plays five groups in parallel. Their steps are in `scripts/verify-groups.
 | `api` | formatting, build with analyzers, contract, architecture tests, tests on a real Postgres with coverage thresholds |
 | `browser` | Chromium and WebKit, in development and on the final build |
 | `security` | forgotten secrets, vulnerable packages, Docker image of the API |
+| `infrastructure` | formatting, validity and tests of Terraform, dangerous settings |
 
 - `pnpm run check:workflows` checks the workflows. The CI runs it with `security`.
 - A new check joins a group, so that it runs the same way on a computer and in the CI. The `quick` group stays under a minute.
