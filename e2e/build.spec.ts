@@ -35,8 +35,12 @@ test('the site runs no script that it does not ship', async ({ page }) => {
 })
 
 test('the build leaves out the component gallery', async ({ page }) => {
+  await page.route(/\/api\/me$/, (route) => route.fulfill({ status: 401, json: {} }))
+  await page.route(/\/api\/profiles\/design$/, (route) =>
+    route.fulfill({ status: 404, json: { code: 'unknownMember' } }),
+  )
   await page.goto('/design')
-  await expect(page.getByRole('heading', { name: 'Page introuvable' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ce membre n’existe pas' })).toBeVisible()
 })
 
 test('the build registers its service worker', async ({ page, browserName }) => {

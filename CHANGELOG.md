@@ -12,8 +12,15 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Not the right one?** When a code gives the wrong beer, say which one you have in your hand. If the catalog knows it, your collection is right at once.
 - **Suggest a change**: when the name, the color, the style or the strength of a beer is wrong, say what it should be. We check before anything changes.
 - **Real photos**: a beer whose photo is in the catalog shows it everywhere, in your collection, on its page, after a scan and in the activity.
+- **Your profile link**: share it from your profile. Whoever opens it sees your badge and how many beers you have, and lands on your page once signed in, to follow you. During the test, a new member still needs the invitation link.
+- **Reporting a profile**: warn us about a photo, a username or a description. The member never learns that it comes from you.
+- **Reported profiles** open the list of the admin, who takes the content back or ignores the report. The member keeps their account and their collection.
 - **Who has it too**: a beer page names your friends who have the beer, with their ratings.
 - **Your friends' beers open** from the activity, even when you do not have them.
+
+### Fixed
+
+- Changing the language in the settings changes the one of your emails too, as the screen says.
 
 ## [0.5.0] - 2026-12-24
 
