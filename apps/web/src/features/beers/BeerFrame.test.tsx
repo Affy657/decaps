@@ -49,3 +49,20 @@ describe.each([
     expect(photoIn(show(beer))).toBeUndefined()
   })
 })
+
+describe('BeerFrame', () => {
+  it('stands a cut-out photo whole, even for a beer without a color', () => {
+    const beer = { name: 'Bobard Ambré', color: null, catalogPhoto: CATALOG_PHOTO }
+    const { container } = render(withTexts(<BeerFrame beer={beer} format="bottle33" />))
+    expect(container.querySelector('image')).toHaveAttribute('preserveAspectRatio', 'xMidYMid meet')
+  })
+
+  it('fills the frame with the photo of the member', () => {
+    const beer = { name: 'Bobard Ambré', color: null, photo: OWN_PHOTO, catalogPhoto: null }
+    const { container } = render(withTexts(<BeerFrame beer={beer} format="bottle33" />))
+    expect(container.querySelector('image')).toHaveAttribute(
+      'preserveAspectRatio',
+      'xMidYMid slice',
+    )
+  })
+})

@@ -15,7 +15,7 @@ export function BeerFrame({ beer, format }: BeerFrameProps) {
     return <CrimpedFrame shape="portrait" photo={beer.photo} />
   }
   return (
-    <CrimpedFrame shape="portrait" photo={cutOut} beerColor={beer.color ?? undefined}>
+    <CrimpedFrame shape="portrait" photo={cutOut} cutOut beerColor={beer.color ?? undefined}>
       {cutOut === undefined && <BrandCap />}
     </CrimpedFrame>
   )

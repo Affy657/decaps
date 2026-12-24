@@ -88,7 +88,7 @@ The frame of a beer. `portrait` in a list. `square` for a big moment without a c
 
 | Look | Use |
 |---|---|
-| `photo` | default. With `beerColor`, the cut-out photo stands on the color of the beer. Without, the photo fills the frame |
+| `photo` | default. With `cutOut`, the photo stands whole on the color of the beer, blonde when it is unknown. Without, the photo fills the frame |
 | `filling` | loading, the frame fills with beer |
 | `ghost`, `strongGhost` | an empty place, and the first one to fill |
 
