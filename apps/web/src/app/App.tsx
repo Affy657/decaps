@@ -1,16 +1,14 @@
-import { QueryClientProvider } from '@tanstack/react-query'
-import { createBrowserRouter, RouterProvider } from 'react-router'
-import { createQueryClient } from '@/shared/api/queryClient'
-import { routes } from './routes'
-
-const queryClient = createQueryClient()
-const router = createBrowserRouter(routes)
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
+import type { ComponentProps } from 'react'
+import { RouterProvider } from 'react-router'
 
 type AppProps = {
+  readonly queryClient: QueryClient
+  readonly router: ComponentProps<typeof RouterProvider>['router']
   readonly onError: (error: unknown) => void
 }
 
-export function App({ onError }: AppProps) {
+export function App({ queryClient, router, onError }: AppProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} onError={(error) => onError(error)} />
