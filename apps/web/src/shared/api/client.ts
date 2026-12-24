@@ -2,6 +2,7 @@ import createClient from 'openapi-fetch'
 import { TooLongError } from './errors'
 import type { components, paths } from './generated/schema'
 
+export type CatalogPhoto = components['schemas']['CatalogPhotoResponse']
 export type OwnedBeer = components['schemas']['OwnedBeerResponse']
 export type CollectionAnswer = components['schemas']['CollectionResponse']
 export type Progress = components['schemas']['ProgressResponse']

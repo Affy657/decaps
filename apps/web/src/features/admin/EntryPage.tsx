@@ -56,6 +56,7 @@ function Entry({ entry }: { readonly entry: WholeEntry }) {
               shape="portrait"
               photo={catalogPhoto.small}
               beerColor={color ?? undefined}
+              cutOut
             />
           )
         }

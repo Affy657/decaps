@@ -1,3 +1,4 @@
+import type { CatalogPhoto } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 
 const PHOTO_URLS = import.meta.glob<string>('./sample-photos/*.webp', {
@@ -8,6 +9,12 @@ const PHOTO_URLS = import.meta.glob<string>('./sample-photos/*.webp', {
 
 type PhotographedBeer = { readonly name: string; readonly format: BeerFormat }
 
+export type PicturedBeer = {
+  readonly name: string
+  readonly photo?: string | null
+  readonly catalogPhoto: CatalogPhoto | null
+}
+
 const COMBINING_MARKS = /\p{Mn}/gu
 
 function photoNameOf({ name, format }: PhotographedBeer): string {
@@ -17,4 +24,12 @@ function photoNameOf({ name, format }: PhotographedBeer): string {
 
 export function photoOf(beer: PhotographedBeer): string | undefined {
   return PHOTO_URLS[`./sample-photos/${photoNameOf(beer)}.webp`]
+}
+
+export function cutOutOf(
+  { name, catalogPhoto }: PicturedBeer,
+  format: BeerFormat,
+  size: keyof CatalogPhoto,
+): string | undefined {
+  return catalogPhoto?.[size] ?? photoOf({ name, format })
 }

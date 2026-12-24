@@ -1,0 +1,24 @@
+.group {
+  min-width: 0;
+  border: 0;
+}
+
+.legend {
+  padding-bottom: var(--space-2);
+  font-weight: var(--font-weight-heavy);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.help {
+  padding-top: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.problem {
+  font-weight: var(--font-weight-bold);
+}

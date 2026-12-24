@@ -33,6 +33,8 @@ const scanner = {
   videoRef: { current: null },
   status: 'idle',
   error: null,
+  light: 'absent',
+  toggleLight: vi.fn(),
   start: vi.fn(),
   scan: vi.fn(),
   stop: vi.fn(),
@@ -211,6 +213,13 @@ describe('ScanPage', () => {
     expect(screen.getByText('Vise le code-barres')).toBeInTheDocument()
   })
 
+  it('turns on the light of the phone', async () => {
+    vi.mocked(useBarcodeScanner).mockReturnValue({ ...scanner, status: 'scanning', light: 'off' })
+    renderPage()
+    await press('Allumer la lampe')
+    expect(scanner.toggleLight).toHaveBeenCalledOnce()
+  })
+
   it('hides the camera once the beer is there', async () => {
     readCode()
     answerWith(404, null)
@@ -311,6 +320,45 @@ describe('ScanPage', () => {
       screen.getByText('Scannée le 12 novembre 2026. Rien ne change dans ta collection.'),
     ).toBeInTheDocument()
     expect(screen.getByText('2,5')).toBeInTheDocument()
+    await press('Pas la bonne ?')
+    expect(screen.getByText(/Ce code donne La Factice Blonde/)).toBeInTheDocument()
+  })
+
+  it('lets the member dispute the beer of the code', async () => {
+    vi.mocked(searchBeers).mockResolvedValue([])
+    readCode()
+    stubApi({
+      [SCANS]: () => Response.json(newBeer),
+      'POST /codes/02000000000015/claims': () => new Response(null, { status: 204 }),
+    })
+    const { client } = renderPage()
+    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    await screen.findByRole('heading', { name: 'Nouvelle bière' })
+    await press('Pas la bonne ?')
+    expect(screen.queryByRole('heading', { name: 'Nouvelle bière' })).not.toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Nom de la bière'), 'Bobard Triple')
+    await press('Envoyer')
+    await screen.findByRole('heading', { name: 'C’est noté' })
+    expect(client.getQueryState(COLLECTION_KEY)?.isInvalidated).toBe(true)
+    await press('Scanner une autre')
+    expect(scanner.scan).toHaveBeenCalledOnce()
+  })
+
+  it('keeps the rating given before a dispute that is given up', async () => {
+    readCode()
+    stubApi({
+      [SCANS]: () => Response.json(newBeer),
+      'PUT /me/collection/factice/like': () => new Response(null, { status: 204 }),
+    })
+    renderPage()
+    await userEvent.click(await screen.findByRole('button', { name: 'Aimer cette bière' }))
+    await press('Pas la bonne ?')
+    await press('Retour')
+    expect(screen.getByRole('heading', { name: 'Nouvelle bière' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Aimer cette bière' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
   })
 
   it('refuses a pack', async () => {
@@ -401,6 +449,7 @@ describe('ScanPage', () => {
     expect(await screen.findByRole('heading', { name: 'Du jamais vu' })).toHaveFocus()
     expect(screen.getByText(/Merci, elle n’était pas au catalogue/)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Bouteille de Canular Cerise' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pas la bonne ?' })).not.toBeInTheDocument()
     expect(scans[0]?.body).toMatchObject({
       scanId: vi.mocked(addBeer).mock.lastCall?.[0].scanId,
     })

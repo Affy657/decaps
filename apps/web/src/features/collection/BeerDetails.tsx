@@ -5,6 +5,7 @@ import { BeerFrame } from '@/features/beers/BeerFrame'
 import { factsOf } from '@/features/beers/beerFacts'
 import { FriendsWithBeer } from '@/features/friends/FriendsWithBeer'
 import { useBeer } from '@/features/friends/useFriends'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
@@ -91,7 +92,7 @@ function Formats({ beer }: { readonly beer: CollectedBeer }) {
       <ul className={styles.formats}>
         {beer.formats.map(({ format, addedAt }) => (
           <li key={format}>
-            <BeerFrame name={beer.name} photo={beer.photo} color={beer.color} format={format} />
+            <BeerFrame beer={beer} format={format} />
             <strong className={styles.volume}>{texts.beer.volume(volumeOf(format))}</strong>
             <span className={styles.date}>{texts.beerPage.scannedOn(new Date(addedAt))}</span>
           </li>
@@ -136,7 +137,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
   const { rating, liked, rate, toggleLike } = useOpinion(beer)
   return (
     <main className={styles.page}>
-      <BeerStage name={beer.name} photo={beer.photo} formats={beer.formats}>
+      <BeerStage beer={beer} formats={beer.formats}>
         <p className={styles.count}>{texts.collection.formats(beer.formats.length)}</p>
         <IconButton
           icon={Heart}
@@ -156,6 +157,11 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
           <FriendsToo beer={beer.id} />
           <Opinion rating={rating} onRate={rate} />
           <Formats beer={beer} />
+          <div className={styles.section}>
+            <ButtonLink variant="ghost" to={`${PATHS.collection}/${beer.id}/change`}>
+              {texts.suggestChange.title}
+            </ButtonLink>
+          </div>
           <Removal beer={beer} />
         </div>
       </div>

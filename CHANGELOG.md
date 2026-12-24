@@ -29,6 +29,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Disputed codes and suggested changes** wait in that same list. The admin gives the code to the right beer, or changes the beer page, in one tap.
 - **Correcting any beer page**: the admin finds a beer by its name, then changes its facts, its photo and its barcodes. A barcode can become a pack, or leave the beer it was wrongly given to.
 - **Blocking additions**: the admin can stop a member from creating beer pages, and undo it. That member still scans every beer of the catalog.
+- **A light to scan in the dark**, on the phones that allow it, and a hint when a barcode takes too long to read.
+- **Not the right one?** When a code gives the wrong beer, say which one you have in your hand. If the catalog knows it, your collection is right at once.
+- **Suggest a change**: when the name, the color, the style or the strength of a beer is wrong, say what it should be. We check before anything changes.
+- **Real photos**: a beer whose photo is in the catalog shows it everywhere, in your collection, on its page, after a scan and in the activity.
 
 ### Fixed
 

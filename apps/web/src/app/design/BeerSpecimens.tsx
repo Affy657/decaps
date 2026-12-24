@@ -45,6 +45,7 @@ function CrimpedFrameSpecimen() {
             key={beerColor}
             shape="portrait"
             photo={SAMPLE_PHOTO}
+            cutOut
             beerColor={beerColor}
           />
         ))}
@@ -70,14 +71,15 @@ function FormatIconSpecimen() {
 
 export function BeerSpecimens() {
   const texts = useTexts()
+  const sample = { name: texts.design.sampleBeer, color: 'blonde', catalogPhoto: null } as const
   return (
     <>
       <CapSpecimen />
       <CrimpedFrameSpecimen />
       <Specimen name="BeerFrame">
         <div className={styles.portraits}>
-          <BeerFrame name={texts.design.sampleBeer} color="blonde" format="can50" />
-          <BeerFrame name={texts.design.sampleBeer} color="blonde" format="keg500" />
+          <BeerFrame beer={sample} format="can50" />
+          <BeerFrame beer={sample} format="keg500" />
         </div>
       </Specimen>
       <FormatIconSpecimen />

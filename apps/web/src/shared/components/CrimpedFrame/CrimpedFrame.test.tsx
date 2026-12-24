@@ -15,10 +15,8 @@ describe('CrimpedFrame', () => {
     expect(container.querySelector('image')).toBeNull()
   })
 
-  it('stands the photo whole on the color of the beer', () => {
-    const { container } = render(
-      <CrimpedFrame shape="portrait" photo="/beer.webp" beerColor="red" />,
-    )
+  it('stands a cut-out photo whole', () => {
+    const { container } = render(<CrimpedFrame shape="portrait" photo="/beer.webp" cutOut />)
     expect(container.querySelector('image')).toHaveAttribute('preserveAspectRatio', 'xMidYMid meet')
   })
 

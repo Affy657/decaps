@@ -128,6 +128,7 @@ export const fr = {
     close: 'Fermer',
     loading: 'Chargement',
     retry: 'Réessayer',
+    send: 'Envoyer',
   },
   beer: {
     colors: beerColors,
@@ -543,6 +544,10 @@ export const fr = {
     start: 'Lancer la caméra',
     aim: 'Vise le code-barres',
     aimHint: 'Il se lit tout seul',
+    closer: 'Rapproche-toi',
+    closerHint: 'Le code doit remplir le cadre',
+    lightOn: 'Allumer la lampe',
+    lightOff: 'Éteindre la lampe',
     again: 'Scanner une autre bière',
     serverDown: 'Le serveur ne répond pas',
     offline: 'Pas de réseau',
@@ -633,6 +638,17 @@ export const fr = {
     title: 'Tu l’as déjà',
     text: (date: Date) =>
       `Scannée le ${withFirst(dateFormat.format(date))}. Rien ne change dans ta collection.`,
+  },
+  wrongBeer: {
+    title: 'Pas la bonne ?',
+    text: (beer: string) => `Ce code donne ${beer}. Dis-nous quelle bière tu as en main.`,
+    knownBeer: 'Elle est au catalogue. On la met tout de suite dans ta collection.',
+    same: 'Ce code donne déjà cette bière.',
+    correctedTitle: 'C’est corrigé',
+    correctedText: (beer: string) =>
+      `${beer} est dans ta collection. On vérifie ce code pour les autres membres.`,
+    notedTitle: 'C’est noté',
+    notedText: 'On vérifie ce code. Ta collection ne change pas en attendant.',
   },
   levelUp: {
     title: 'Niveau gagné',
@@ -736,6 +752,31 @@ export const fr = {
     beerNotRemoved: (name: string) => `${name} n’est pas supprimée`,
     formatNotRemoved: (format: string) => `Format non supprimé : ${format}`,
     notGivenBack: 'L’annulation n’est pas enregistrée',
+  },
+  suggestChange: {
+    title: 'Proposer un changement',
+    text: 'Rien ne change avant qu’on ait vérifié.',
+    wrong: 'Qu’est-ce qui est faux ?',
+    nothingChosen: 'Choisis ce qui est faux.',
+    fields: { name: 'Nom', color: 'Couleur', style: 'Style', alcoholByVolume: 'Degré' },
+    right: {
+      name: 'Le bon nom',
+      color: 'La bonne couleur',
+      style: 'Le bon style',
+      alcoholByVolume: 'Le bon degré',
+    },
+    written: (fact: string) => `Sur sa fiche : ${fact}`,
+    unwritten: 'Sa fiche ne le dit pas encore.',
+    invalid: {
+      name: errors.invalidBeerName,
+      color: 'Choisis sa couleur.',
+      style: 'Choisis son style.',
+      alcoholByVolume: 'Écris le degré lu sur l’étiquette, comme 5,5.',
+    },
+    same: 'C’est déjà ce que dit sa fiche.',
+    thanksTitle: 'Merci',
+    thanksText: 'On vérifie, puis on change sa fiche si tu as raison.',
+    back: 'Retour à la fiche',
   },
   navigation: {
     label: 'Navigation',
