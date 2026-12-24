@@ -4,6 +4,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
 ### Added
 
 - **Your friends**: find them by username, follow and unfollow them, and see who follows you.
@@ -23,6 +25,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - The Privacy page and the Legal notice, open to everyone.
 - **A beer the catalog does not know joins it**: take a photo, write its name, with suggestions as you type, and pick its format. It is in your collection right away, with your photo.
 - **No camera, no problem**: type the digits of the code, or read the code on a photo.
+- **A light to scan in the dark**, on the phones that allow it, and a hint when a barcode takes too long to read.
 
 ### Fixed
 

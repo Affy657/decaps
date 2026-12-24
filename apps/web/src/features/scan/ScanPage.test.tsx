@@ -30,6 +30,8 @@ const scanner = {
   videoRef: { current: null },
   status: 'idle',
   error: null,
+  light: 'absent',
+  toggleLight: vi.fn(),
   start: vi.fn(),
   scan: vi.fn(),
   stop: vi.fn(),
@@ -206,6 +208,13 @@ describe('ScanPage', () => {
     vi.mocked(useBarcodeScanner).mockReturnValue({ ...scanner, status: 'scanning' })
     renderPage()
     expect(screen.getByText('Vise le code-barres')).toBeInTheDocument()
+  })
+
+  it('turns on the light of the phone', async () => {
+    vi.mocked(useBarcodeScanner).mockReturnValue({ ...scanner, status: 'scanning', light: 'off' })
+    renderPage()
+    await press('Allumer la lampe')
+    expect(scanner.toggleLight).toHaveBeenCalledOnce()
   })
 
   it('hides the camera once the beer is there', async () => {

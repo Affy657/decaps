@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { openBackCamera, stopCamera } from '@/shared/camera'
 import { firstGtin, type Gtin } from '@/shared/domain/gtin'
 import { createDetector, pickEngine, type Detector, type Engine } from './detector'
+import { useLight } from './useLight'
 
 export type ScannerStatus =
   'idle' | 'starting' | 'resuming' | 'scanning' | 'stopped' | 'read' | 'error'
@@ -47,6 +48,7 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
   const unreadableFramesRef = useRef(0)
   const [status, setStatus] = useState<ScannerStatus>('idle')
   const [error, setError] = useState<ScannerError | null>(null)
+  const { light, connect: connectLight, toggle: toggleLight } = useLight(status === 'scanning')
 
   const isNewBeer = useCallback((frame: Gtin | null): frame is Gtin => {
     emptyFramesRef.current = frame === null ? emptyFramesRef.current + 1 : 0
@@ -133,6 +135,7 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
         return
       }
       streamRef.current = stream
+      connectLight(stream)
       const video = videoRef.current
       if (video === null) throw new Error('The video element is not mounted.')
       video.srcObject = stream
@@ -141,7 +144,7 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
     } catch (cause) {
       if (visit === visitRef.current) fail(toScannerError(cause))
     }
-  }, [beginScan, fail, leaveCamera])
+  }, [beginScan, connectLight, fail, leaveCamera])
 
   const start = useCallback(() => {
     setStatus('starting')
@@ -167,5 +170,5 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
 
   useEffect(() => leaveCamera, [leaveCamera])
 
-  return { videoRef, status, error, start, scan, stop }
+  return { videoRef, status, error, light, toggleLight, start, scan, stop }
 }
