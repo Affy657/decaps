@@ -2,6 +2,7 @@
   --cap-size: var(--round-button-size);
   --cap-shadow: var(--shadow-hard);
 
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -22,6 +23,12 @@
 .member {
   font-weight: var(--font-weight-heavy);
   text-decoration: none;
+}
+
+.member::after {
+  position: absolute;
+  inset: 0;
+  content: '';
 }
 
 .beers {
