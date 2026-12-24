@@ -8,7 +8,7 @@
   },
   "scripts": {
     "prepare": "simple-git-hooks",
-    "aspire": "cd apps/api/src/Decaps.AppHost && dnx --yes aspire.cli --",
+    "aspire": "cd apps/api/src/Decaps.AppHost && dnx --yes aspire.cli@17.0.2 --",
     "dev": "pnpm run aspire run",
     "dev:web": "pnpm --filter web dev",
     "dev:phone": "pnpm --filter web dev:phone",

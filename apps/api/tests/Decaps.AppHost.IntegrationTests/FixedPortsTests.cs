@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using Aspire.Hosting.Testing;
 using AwesomeAssertions;
 
 namespace Decaps.AppHost.IntegrationTests;
@@ -27,5 +28,32 @@ public sealed class FixedPortsTests
         other.Dispose();
 
         FixedPorts.FindProblem(new Dictionary<string, int> { ["postgres"] = port }).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task A_taken_port_stops_the_start_with_its_name()
+    {
+        using var other = HoldDatabasePort();
+
+        var start = () => DistributedApplicationTestingBuilder.CreateAsync<Projects.Decaps_AppHost>(
+            ["--DcpPublisher:RandomizePorts=false"],
+            TestContext.Current.CancellationToken);
+
+        (await start.Should().ThrowAsync<InvalidOperationException>()).WithMessage("*5433 (postgres)*");
+    }
+
+    private static TcpListener HoldDatabasePort()
+    {
+        var other = new TcpListener(IPAddress.Loopback, 5433);
+        try
+        {
+            other.Start();
+        }
+        catch (SocketException alreadyHeld) when (alreadyHeld.SocketErrorCode == SocketError.AddressAlreadyInUse)
+        {
+            other.Stop();
+        }
+
+        return other;
     }
 }

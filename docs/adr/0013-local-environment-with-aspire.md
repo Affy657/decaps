@@ -23,6 +23,6 @@ The API does not know Aspire: it sends its traces and logs to the collector name
 
 - Same choice as Movie Picker, so nothing new to learn.
 - `pnpm dev --isolated` starts several copies, each in its own folder, with free ports and its own database. Tried with two copies on 2026-12-24.
-- The Aspire command line has its own tool manifest in the folder of the project, run with `dnx`: in the shared one, it breaks the restore of the other tools on an empty cache. A test keeps its version equal to the one of the packages.
+- `dnx` runs the Aspire command line, whose version is pinned in `package.json`. A test keeps it equal to the one of the packages. No tool manifest declares it: the .NET SDK 10.0.201 then refuses to run it before a restore, and in the shared one it breaks the restore of the other tools.
 - A test starts the whole environment and reads a beer through the app, in the CI too. It has its own disposable database, like the others.
 - Vite refuses a second server in the same folder. The orchestrated one skips this check: a quick restart and the launch test would trip on it, and Aspire already stops the previous run of the same folder.
