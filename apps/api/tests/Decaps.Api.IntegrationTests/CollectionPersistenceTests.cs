@@ -94,6 +94,28 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
     }
 
     [Fact]
+    public async Task Holds_no_format_while_it_waits_for_the_beer()
+    {
+        var connectionString = await database.InDatabaseAsync(context => Task.FromResult(context.Database.GetConnectionString()));
+        await using var other = new NpgsqlConnection(connectionString);
+        await other.OpenAsync(TestContext.Current.CancellationToken);
+        await using var transaction = await other.BeginTransactionAsync(TestContext.Current.CancellationToken);
+
+        var erasure = await ChangeAfterAsync(
+            _ => ExecuteAsync(new NpgsqlCommand("UPDATE collection_beers SET version = version + 1", other, transaction)),
+            collected => collected.Forget(Now),
+            async save =>
+            {
+                await WaitForABlockedRequestAsync();
+                await ExecuteAsync(new NpgsqlCommand("SELECT 1 FROM collection_formats FOR UPDATE NOWAIT", other, transaction));
+                await transaction.CommitAsync(TestContext.Current.CancellationToken);
+                return await save;
+            });
+
+        erasure.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Refuses_a_change_to_a_beer_that_was_just_erased()
     {
         var changed = await ChangeAfterAsync(
@@ -173,7 +195,8 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
 
     private async Task<bool> ChangeAfterAsync(
         Func<IQueryable<CollectedBeer>, Task> interfere,
-        Action<CollectedBeer> change)
+        Action<CollectedBeer> change,
+        Func<Task<bool>, Task<bool>>? meanwhile = null)
     {
         var member = Join("Adrien");
         await AddAsync(member);
@@ -191,7 +214,26 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
         });
 
         change(collected);
-        return await store.TrySaveAsync(collected, TestContext.Current.CancellationToken);
+        var save = store.TrySaveAsync(collected, TestContext.Current.CancellationToken);
+        return await (meanwhile is null ? save : meanwhile(save));
+    }
+
+    private static async Task ExecuteAsync(NpgsqlCommand command)
+    {
+        await using (command)
+        {
+            await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+        }
+    }
+
+    private async Task WaitForABlockedRequestAsync()
+    {
+        while (!await database.InDatabaseAsync(context => context.Database
+            .SqlQuery<bool>($"SELECT EXISTS (SELECT FROM pg_locks WHERE NOT granted) AS \"Value\"")
+            .SingleAsync(TestContext.Current.CancellationToken)))
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
     }
 
     private Task<int> AddAsync(object entity) => database.InDatabaseAsync(context =>
