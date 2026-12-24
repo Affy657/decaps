@@ -89,7 +89,7 @@ export const en: Texts = {
     title: 'Components',
     light: 'Light',
     dark: 'Dark',
-    sampleBeer: 'Leffe Blonde',
+    sampleBeer: 'La Factice Blonde',
     sampleStyle: 'Blonde, abbey beer',
     samplePlayer: 'Lucas',
     primary: 'Main button',

@@ -11,7 +11,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0003](0003-postgres-on-neon.md) | Postgres on Neon | Accepted |
 | [0004](0004-cloud-run-and-firebase-hosting.md) | Cloud Run and Firebase Hosting, on the same address | Accepted |
 | [0005](0005-generated-openapi-contract.md) | A generated OpenAPI contract, never written by hand | Accepted |
-| [0006](0006-own-catalog.md) | A catalog of our own, Open Food Facts only for tests | Accepted |
+| [0006](0006-own-catalog.md) | A catalog of our own, Open Food Facts only for tests | Replaced by 0020 |
 | [0007](0007-no-ai-in-the-app.md) | No AI in the app | Accepted |
 | [0008](0008-sign-in-handled-by-the-api.md) | Google or an email code, with a session handled by the API | Accepted |
 | [0009](0009-several-languages-from-the-start.md) | Several languages from the start | Accepted |
@@ -25,6 +25,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0017](0017-infrastructure-in-terraform.md) | All the infrastructure in Terraform | Accepted |
 | [0018](0018-numbered-versions.md) | A number for every version, from the start | Accepted |
 | [0019](0019-access-matrix.md) | An access matrix replayed by the tests | Accepted |
+| [0020](0020-no-open-food-facts-data.md) | A catalog made from zero, without Open Food Facts anywhere | Accepted |
 
 ## Format
 

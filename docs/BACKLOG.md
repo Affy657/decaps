@@ -43,7 +43,7 @@ The format, the size, the cost and the visibility now have a proposed answer in 
 
 1. **Format and size.** Choose an image format, a maximum size and the number of versions kept (thumbnail, large photo).
 2. **Cost.** Find storage that costs little, with a spending limit.
-3. **Sorting the catalog.** The Open Food Facts photos are uneven. Out of 141 beers looked at by eye, about 4 in 10 first have a photo of a pack.
+3. **Sorting the catalog.** Settled: we start from zero with our own entries and photos.
 4. **Moderation.** Check, report and remove a member's photo.
 5. **Visibility.** Decide whether friends see the member's photo or the catalog's.
-6. **License.** Nothing from Open Food Facts in production any more. Logos and labels still belong to the brands.
+6. **License.** Nothing from Open Food Facts any more. Logos and labels still belong to the brands.

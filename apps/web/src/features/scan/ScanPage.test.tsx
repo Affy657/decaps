@@ -23,7 +23,7 @@ const readCode = () =>
   vi.mocked(useBarcodeScanner).mockReturnValue({
     ...scanner,
     status: 'read',
-    gtin: toGtin('5410228142218', 'ean_13'),
+    gtin: toGtin('2000000000015', 'ean_13'),
   })
 
 const answerWith = (status: number, body: unknown) =>
@@ -118,9 +118,9 @@ describe('ScanPage', () => {
   it('shows the beer of a known code', async () => {
     readCode()
     answerWith(200, {
-      id: 'leffe-blonde',
-      name: 'Leffe Blonde',
-      brand: 'Leffe',
+      id: 'la-factice-blonde',
+      name: 'La Factice Blonde',
+      brand: 'La Factice',
       variant: 'Blonde',
       style: 'abbey',
       color: 'blonde',
@@ -131,7 +131,7 @@ describe('ScanPage', () => {
       capColor: '#5a1520',
     })
     renderPage()
-    expect(await screen.findByRole('heading', { name: 'Leffe Blonde' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
   })
 
   it('says when a code is not in the catalog', async () => {

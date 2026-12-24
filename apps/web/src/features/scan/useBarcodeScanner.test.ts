@@ -5,8 +5,8 @@ import { useBarcodeScanner } from './useBarcodeScanner'
 
 vi.mock('./detector')
 
-const VALID_CODE: DetectedCode = { rawValue: '5410228142218', format: 'ean_13' }
-const WRONG_CODE: DetectedCode = { rawValue: '5410228142219', format: 'ean_13' }
+const VALID_CODE: DetectedCode = { rawValue: '2000000000015', format: 'ean_13' }
+const WRONG_CODE: DetectedCode = { rawValue: '2000000000016', format: 'ean_13' }
 
 const stopTrack = vi.fn()
 const stream = {
@@ -68,7 +68,7 @@ describe('useBarcodeScanner', () => {
   it('reads a code and normalizes it to a GTIN', async () => {
     detectInOrder([VALID_CODE])
     const result = await readOneCode()
-    expect(result.current.gtin).toBe('05410228142218')
+    expect(result.current.gtin).toBe('02000000000015')
   })
 
   it('keeps scanning past an invalid code', async () => {
@@ -84,7 +84,7 @@ describe('useBarcodeScanner', () => {
       .mockResolvedValue([VALID_CODE])
     vi.mocked(createDetector).mockResolvedValue({ detect })
     const result = await readOneCode()
-    expect(result.current.gtin).toBe('05410228142218')
+    expect(result.current.gtin).toBe('02000000000015')
   })
 
   it.each([

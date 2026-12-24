@@ -35,7 +35,7 @@ It installs the packages, starts Postgres, loads the invented beers, then the AP
 
 ```bash
 node .claude/skills/verify/scan.mjs <screenshot folder>
-node .claude/skills/verify/scan.mjs <screenshot folder> 3324020003504
+node .claude/skills/verify/scan.mjs <screenshot folder> 2000000009902
 ```
 
 The first reads a beer of the catalog. The second reads a code that is not in it: the 404 in the console is expected. Any other EAN-13 code works. Keep the screenshots out of the repository.
