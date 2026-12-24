@@ -1,11 +1,12 @@
 import { Spinner } from '@/shared/components/Spinner/Spinner'
-import { fr } from '@/shared/i18n/fr'
+import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './LoadingPage.module.css'
 
 export function LoadingPage() {
+  const texts = useTexts()
   return (
     <main className={styles.page}>
-      <Spinner ariaLabel={fr.common.loading} />
+      <Spinner ariaLabel={texts.common.loading} />
     </main>
   )
 }
