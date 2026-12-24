@@ -1,0 +1,291 @@
+using System.Text.Json;
+using AwesomeAssertions;
+using Decaps.Domain.Additions;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Photos;
+using Decaps.Domain.Reviews;
+using Decaps.Seed;
+using Decaps.Tests;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Decaps.Api.IntegrationTests;
+
+public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>, IDisposable
+{
+    private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("decaps-batch-");
+
+    public void Dispose() => _folder.Delete(recursive: true);
+
+    [Fact]
+    public async Task Downloads_what_the_members_added_with_its_photo_and_the_catalog()
+    {
+        var addition = await AddNewBeerAsync("Canular Cerise");
+        var photographed = await api.AddBeerAsync();
+        await api.PhotographAsync(photographed);
+
+        var summary = await FetchAsync(_folder.FullName);
+
+        using var queue = JsonDocument.Parse(await File.ReadAllTextAsync(
+            Path.Combine(_folder.FullName, "queue.json"),
+            TestContext.Current.CancellationToken));
+        var queued = Find(queue, "additions", addition.Id.Value);
+        queued.GetProperty("typedName").GetString().Should().Be("Canular Cerise");
+        queued.GetProperty("beer").GetGuid().Should().Be(addition.BeerId!.Value.Value);
+        queued.GetProperty("gtin").GetString().Should().Be(addition.Gtin.Value);
+        queued.GetProperty("format").GetString().Should().Be("can50");
+        (await File.ReadAllBytesAsync(
+            Path.Combine(_folder.FullName, queued.GetProperty("photo").GetString()!),
+            TestContext.Current.CancellationToken)).Should().Equal(SamplePhotos.Jpeg(1200, 1600));
+        Find(queue, "beers", photographed.Value).GetProperty("hasPhoto").GetBoolean().Should().BeTrue();
+        var known = Find(queue, "beers", PostgresApiFixture.Blonde.Value);
+        known.GetProperty("hasPhoto").GetBoolean().Should().BeFalse();
+        known.GetProperty("codes").EnumerateArray().Select(code => code.GetProperty("gtin").GetString())
+            .Should().Contain(PostgresApiFixture.CanCode);
+        summary.Should().Contain("additions to check");
+    }
+
+    [Fact]
+    public async Task Never_writes_who_added_a_beer()
+    {
+        await AddNewBeerAsync("Canular Cerise");
+
+        await FetchAsync(_folder.FullName);
+
+        (await File.ReadAllTextAsync(Path.Combine(_folder.FullName, "queue.json"), TestContext.Current.CancellationToken))
+            .Should().NotContain("member");
+    }
+
+    [Fact]
+    public async Task Publishes_the_entries_the_photos_and_the_decisions()
+    {
+        var added = await AddNewBeerAsync("canular");
+        var duplicate = await AddNewBeerAsync("La Factice blonde");
+        var unwanted = await AddNewBeerAsync("My shoe");
+        var newCode = await AddNewCodeAsync(added.BeerId!.Value);
+        var beer = added.BeerId.Value;
+        await WritePhotosAsync();
+
+        var summary = await PublishAsync(new
+        {
+            beers = new[] { Completed(beer) },
+            codes = new[] { new { gtin = added.Gtin.Value, beer = beer.Value, format = "bottle33", volumeCentiliters = 33 } },
+            photos = new[] { new { beer = beer.Value, small = "small.webp", large = "large.webp" } },
+            duplicates = new[] { new { beer = duplicate.BeerId!.Value.Value, kept = beer.Value } },
+            approved = new[] { newCode.Id.Value, added.Id.Value },
+            rejected = new[] { unwanted.Id.Value },
+        });
+
+        summary.Should().Be("1 beers completed, 1 photos published, 1 duplicates merged, 2 additions approved, 1 rejected");
+        var stored = (await FindBeerAsync(beer))!;
+        stored.Name.Should().Be("Canular Cerise");
+        stored.Color.Should().Be(BeerColor.Red);
+        api.Photos.Photos.Keys.Should().Contain(stored.Photo!.Value.InCatalog(PhotoSize.Small));
+        (await FindBeerAsync(duplicate.BeerId.Value)).Should().BeNull();
+        (await FindBeerAsync(unwanted.BeerId!.Value)).Should().BeNull();
+        (await FindCodeAsync(added.Gtin)).Should().Be(BeerCode.Of(added.Gtin, beer, BeerFormat.Bottle33, 33));
+        (await StatusAsync(added, newCode, duplicate, unwanted)).Should().Equal(
+            ReviewStatus.Approved,
+            ReviewStatus.Approved,
+            ReviewStatus.Approved,
+            ReviewStatus.Rejected);
+    }
+
+    [Fact]
+    public async Task Changes_nothing_when_one_line_cannot_be_applied()
+    {
+        var added = await AddNewBeerAsync("canular");
+        var missing = Guid.CreateVersion7();
+        var publish = () => PublishAsync(new
+        {
+            beers = new[] { Completed(added.BeerId!.Value) },
+            codes = Array.Empty<object>(),
+            photos = Array.Empty<object>(),
+            duplicates = Array.Empty<object>(),
+            approved = new[] { added.Id.Value },
+            rejected = new[] { missing },
+        });
+
+        await publish.Should().ThrowAsync<InvalidDataException>().WithMessage($"Nothing published, NotFound: {missing}");
+
+        (await FindBeerAsync(added.BeerId!.Value))!.Name.Should().Be("canular");
+        (await StatusAsync(added)).Should().Equal(ReviewStatus.ToCheck);
+    }
+
+    [Fact]
+    public async Task Approves_a_code_added_to_a_duplicate_once_it_has_moved()
+    {
+        var duplicate = await AddNewBeerAsync("La Factice blonde");
+        var newCode = await AddNewCodeAsync(duplicate.BeerId!.Value);
+
+        await PublishAsync(Decisions(
+            approved: [newCode.Id.Value],
+            duplicates: [new { beer = duplicate.BeerId.Value.Value, kept = PostgresApiFixture.Blonde.Value }]));
+
+        (await StatusAsync(newCode)).Should().Equal(ReviewStatus.Approved);
+        (await FindCodeAsync(newCode.Gtin))!.BeerId.Should().Be(PostgresApiFixture.Blonde);
+    }
+
+    [Fact]
+    public async Task Refuses_to_approve_as_a_new_beer_what_is_a_duplicate()
+    {
+        var duplicate = await AddNewBeerAsync("La Factice blonde");
+        var publish = () => PublishAsync(Decisions(
+            approved: [duplicate.Id.Value],
+            duplicates: [new { beer = duplicate.BeerId!.Value.Value, kept = PostgresApiFixture.Blonde.Value }]));
+
+        await publish.Should().ThrowAsync<InvalidDataException>()
+            .WithMessage($"Nothing published, approved as a new beer and merged: {duplicate.Id.Value}");
+
+        (await StatusAsync(duplicate)).Should().Equal(ReviewStatus.ToCheck);
+    }
+
+    [Fact]
+    public async Task Never_merges_a_beer_into_itself()
+    {
+        var beer = await api.AddBeerAsync();
+        var publish = () => PublishAsync(Decisions(duplicates: [new { beer = beer.Value, kept = beer.Value }]));
+
+        await publish.Should().ThrowAsync<InvalidDataException>().WithMessage($"Nothing published, NotFound: {beer.Value}");
+
+        (await FindBeerAsync(beer)).Should().NotBeNull();
+    }
+
+    [Theory]
+    [InlineData("../small.webp")]
+    [InlineData("/tmp/small.webp")]
+    public async Task Only_reads_the_photos_of_its_folder(string small)
+    {
+        await WritePhotosAsync();
+        var publish = () => PublishAsync(new
+        {
+            beers = Array.Empty<object>(),
+            codes = Array.Empty<object>(),
+            photos = new[] { new { beer = PostgresApiFixture.Blonde.Value, small, large = "large.webp" } },
+            duplicates = Array.Empty<object>(),
+            approved = Array.Empty<Guid>(),
+            rejected = Array.Empty<Guid>(),
+        });
+
+        await publish.Should().ThrowAsync<InvalidDataException>().WithMessage($"Not a file of the batch: {small}");
+    }
+
+    [Theory]
+    [InlineData("", "02000000000015", "large.webp", "Invalid beer: ")]
+    [InlineData("Canular", "123", "large.webp", "Invalid code: 123")]
+    [InlineData("Canular", "02000000000015", "small.webp", "Expected a WebP*: small.webp, small.webp")]
+    public async Task Points_at_the_line_that_is_wrong(string name, string gtin, string large, string message)
+    {
+        await WritePhotosAsync();
+        var beer = PostgresApiFixture.Blonde.Value;
+        var publish = () => PublishAsync(new
+        {
+            beers = new[] { new { id = beer, name, brand = "Canular", variant = "Cerise", style = (string?)null, color = "red", alcoholByVolume = 5 } },
+            codes = new[] { new { gtin, beer, format = "can50", volumeCentiliters = 50 } },
+            photos = new[] { new { beer, small = "small.webp", large } },
+            duplicates = Array.Empty<object>(),
+            approved = Array.Empty<Guid>(),
+            rejected = Array.Empty<Guid>(),
+        });
+
+        await publish.Should().ThrowAsync<InvalidDataException>().WithMessage(message);
+    }
+
+    private static object Decisions(Guid[]? approved = null, object[]? duplicates = null) => new
+    {
+        beers = Array.Empty<object>(),
+        codes = Array.Empty<object>(),
+        photos = Array.Empty<object>(),
+        duplicates = duplicates ?? [],
+        approved = approved ?? [],
+        rejected = Array.Empty<Guid>(),
+    };
+
+    private static object Completed(BeerId beer) => new
+    {
+        id = beer.Value,
+        name = "Canular Cerise",
+        brand = "Canular",
+        variant = "Cerise",
+        style = "fruit",
+        color = "red",
+        alcoholByVolume = 4.5,
+    };
+
+    private static JsonElement Find(JsonDocument queue, string list, Guid id) =>
+        queue.RootElement.GetProperty(list).EnumerateArray().Single(line => line.GetProperty("id").GetGuid() == id);
+
+    private async Task WritePhotosAsync()
+    {
+        await File.WriteAllBytesAsync(
+            Path.Combine(_folder.FullName, "small.webp"),
+            SamplePhotos.ExtendedWebp(120, 320),
+            TestContext.Current.CancellationToken);
+        await File.WriteAllBytesAsync(
+            Path.Combine(_folder.FullName, "large.webp"),
+            SamplePhotos.ExtendedWebp(360, 960),
+            TestContext.Current.CancellationToken);
+    }
+
+    private async Task<string> FetchAsync(string folder)
+    {
+        using var scope = api.CreateScope();
+        return await ActivatorUtilities.CreateInstance<QueueDownload>(scope.ServiceProvider)
+            .ExecuteAsync(folder, TestContext.Current.CancellationToken);
+    }
+
+    private async Task<string> PublishAsync(object publication)
+    {
+        await File.WriteAllTextAsync(
+            Path.Combine(_folder.FullName, "publication.json"),
+            JsonSerializer.Serialize(publication),
+            TestContext.Current.CancellationToken);
+        using var scope = api.CreateScope();
+        return await ActivatorUtilities.CreateInstance<BatchPublication>(scope.ServiceProvider)
+            .ExecuteAsync(_folder.FullName, TestContext.Current.CancellationToken);
+    }
+
+    private async Task<Addition> AddNewBeerAsync(string typed)
+    {
+        BeerName.TryCreate(typed, out var name);
+        var beer = new Beer { Id = new BeerId(Guid.CreateVersion7()), Name = typed };
+        var submission = await SubmitAsync();
+        var addition = Addition.OfNewBeer(submission, beer.Id, name);
+        await SaveAsync(beer, BeerCode.Of(submission.Code, beer.Id, submission.Format, null), addition);
+        return addition;
+    }
+
+    private async Task<Addition> AddNewCodeAsync(BeerId beer)
+    {
+        var submission = await SubmitAsync();
+        var addition = Addition.OfNewCode(submission, beer);
+        await SaveAsync(BeerCode.Of(submission.Code, beer, submission.Format, null), addition);
+        return addition;
+    }
+
+    private async Task<Submission> SubmitAsync() => new(
+        await api.JoinAsync(),
+        SampleCodes.Next(),
+        BeerFormat.Can50,
+        api.Photos.Add(SamplePhotos.Jpeg(1200, 1600)),
+        TimeProvider.System.GetUtcNow());
+
+    private Task<int> SaveAsync(params object[] entities) => api.InDatabaseAsync(context =>
+    {
+        context.AddRange(entities);
+        return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+    });
+
+    private Task<Beer?> FindBeerAsync(BeerId id) => api.InDatabaseAsync(context =>
+        context.Beers.AsNoTracking().SingleOrDefaultAsync(beer => beer.Id == id, TestContext.Current.CancellationToken));
+
+    private Task<BeerCode?> FindCodeAsync(Gtin gtin) => api.InDatabaseAsync(context =>
+        context.BeerCodes.AsNoTracking().SingleOrDefaultAsync(code => code.Gtin == gtin, TestContext.Current.CancellationToken));
+
+    private async Task<IEnumerable<ReviewStatus>> StatusAsync(params Addition[] additions)
+    {
+        var stored = await api.InDatabaseAsync(context =>
+            context.Additions.AsNoTracking().ToListAsync(TestContext.Current.CancellationToken));
+        return additions.Select(addition => stored.Single(candidate => candidate.Id == addition.Id).Status);
+    }
+}

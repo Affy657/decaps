@@ -3,10 +3,12 @@ using System.Net.Http.Json;
 using AwesomeAssertions;
 using Decaps.Api.Additions;
 using Decaps.Api.Members;
+using Decaps.Api.Reviews;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
+using Decaps.Domain.Reviews;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
 
@@ -49,9 +51,9 @@ public sealed class ContributorEndpointsTests(PostgresApiFixture api) : IClassFi
         additions.BadgeColor.Should().Be(BadgeColor.Amber);
         additions.BlockedAt.Should().BeNull();
         additions.Latest.Select(addition => (addition.BeerName, addition.Status)).Should().Equal(
-            ("Postiche Soleil", AdditionStatus.ToCheck),
-            ("Pipeau", AdditionStatus.Approved),
-            ("Canular Cerise", AdditionStatus.Rejected));
+            ("Postiche Soleil", ReviewStatus.ToCheck),
+            ("Pipeau", ReviewStatus.Approved),
+            ("Canular Cerise", ReviewStatus.Rejected));
     }
 
     [Fact]

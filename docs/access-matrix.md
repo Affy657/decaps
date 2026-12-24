@@ -44,6 +44,7 @@ A cell changes when the rule changes, never to make the test pass.
 | `ANY /health/ready` | yes | yes | yes | yes |
 | `GET /openapi/{documentName}.json` | yes | yes | yes | yes |
 | `GET /codes/{gtin}` | yes | yes | yes | yes |
+| `GET /photos/{photo}/{size}` | yes | yes | yes | yes |
 
 ## Sign-in
 
@@ -65,6 +66,8 @@ A cell changes when the rule changes, never to make the test pass.
 | `POST /me/scans` | 401 | yes | yes | yes |
 | `GET /beers` | 401 | yes | yes | yes |
 | `POST /codes` | 401 | yes | yes | yes |
+| `POST /codes/{gtin}/claims` | 401 | 404 | yes | 404 |
+| `POST /beers/{beer}/change-requests` | 401 | yes | yes | yes |
 | `GET /me/collection` | 401 | yes | yes | yes |
 | `GET /me/collection/{beer}/photo` | 401 | 404 | yes | 404 |
 | `DELETE /me/collection/{beer}` | 401 | 404 | yes | 404 |
@@ -99,6 +102,10 @@ Any member may read the profile of any other, and follow without asking. A follo
 | `GET /admin/additions/{addition}/photo` | 401 | 404 | 404 | yes |
 | `PUT /admin/additions/{addition}/approval` | 401 | 404 | 404 | yes |
 | `PUT /admin/additions/{addition}/rejection` | 401 | 404 | 404 | yes |
+| `PUT /admin/claims/{claim}/approval` | 401 | 404 | 404 | yes |
+| `PUT /admin/claims/{claim}/rejection` | 401 | 404 | 404 | yes |
+| `PUT /admin/change-requests/{changeRequest}/approval` | 401 | 404 | 404 | yes |
+| `PUT /admin/change-requests/{changeRequest}/rejection` | 401 | 404 | 404 | yes |
 | `GET /admin/members/{username}/additions` | 401 | 404 | 404 | yes |
 | `PUT /admin/members/{username}/addition-block` | 401 | 404 | 404 | yes |
 | `DELETE /admin/members/{username}/addition-block` | 401 | 404 | 404 | yes |

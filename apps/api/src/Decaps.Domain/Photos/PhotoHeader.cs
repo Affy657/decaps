@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 
 namespace Decaps.Domain.Photos;
 
-internal readonly record struct PhotoHeader(PhotoType Type, int Width, int Height)
+internal readonly record struct PhotoHeader(PhotoType Type, int Width, int Height, bool HasMetadata = false)
 {
     private const byte JpegMarker = 0xFF;
     private const byte FirstJpegFrame = 0xC0;
@@ -11,6 +11,8 @@ internal readonly record struct PhotoHeader(PhotoType Type, int Width, int Heigh
     private const int JpegFrameLength = 9;
     private const int WebpChunk = 12;
     private const int WebpLength = 30;
+    private const int WebpFlags = 20;
+    private const byte WebpMetadata = 0x0C;
     private const int WebpSideMask = 0x3FFF;
 
     public static PhotoHeader? Read(ReadOnlySpan<byte> content)
@@ -64,7 +66,10 @@ internal readonly record struct PhotoHeader(PhotoType Type, int Width, int Heigh
         }
 
         return chunk.StartsWith("VP8X"u8)
-            ? Webp(ReadUInt24(content[24..]) + 1, ReadUInt24(content[27..]) + 1)
+            ? Webp(ReadUInt24(content[24..]) + 1, ReadUInt24(content[27..]) + 1) with
+            {
+                HasMetadata = (content[WebpFlags] & WebpMetadata) != 0,
+            }
             : null;
     }
 

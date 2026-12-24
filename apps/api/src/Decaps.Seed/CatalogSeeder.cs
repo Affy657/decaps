@@ -1,5 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Decaps.Domain.Beers;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -11,21 +9,14 @@ public static class CatalogSeeder
     private const string BeersFile = "beers.json";
     private const string CodesFile = "codes.json";
 
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
-    {
-        RespectNullableAnnotations = true,
-        RespectRequiredConstructorParameters = true,
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) },
-    };
-
     public static async Task<CatalogSyncSummary> SyncAsync(
         DecapsDbContext context,
         string catalogFolder,
         CatalogTarget target,
         CancellationToken cancellationToken)
     {
-        var beerLines = await ReadLinesAsync<CatalogBeer>(Path.Combine(catalogFolder, BeersFile), cancellationToken);
-        var codeLines = await ReadLinesAsync<CatalogCode>(Path.Combine(catalogFolder, CodesFile), cancellationToken);
+        var beerLines = await CatalogFile.ReadAsync<List<CatalogBeer>>(Path.Combine(catalogFolder, BeersFile), cancellationToken);
+        var codeLines = await CatalogFile.ReadAsync<List<CatalogCode>>(Path.Combine(catalogFolder, CodesFile), cancellationToken);
         RequireKnownBeers(beerLines, codeLines);
         var beers = beerLines.Select(CatalogMapper.ToBeer).ToList();
         var codes = codeLines.Select(CatalogMapper.ToBeerCode).ToList();
@@ -34,8 +25,8 @@ public static class CatalogSeeder
             RefuseInventedBeers(codes);
         }
 
-        await MergeAsync(context, beers, beer => beer.Id, target, cancellationToken);
-        await MergeAsync(context, codes, code => code.Gtin, target, cancellationToken);
+        await MergeAsync(context, beers, beer => beer.Id, (stored, line) => line with { Photo = stored.Photo }, target, cancellationToken);
+        await MergeAsync(context, codes, code => code.Gtin, (_, line) => line, target, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
         return new CatalogSyncSummary(beers.Count, codes.Count);
     }
@@ -63,6 +54,7 @@ public static class CatalogSeeder
         DecapsDbContext context,
         List<TEntity> lines,
         Func<TEntity, TKey> keyOf,
+        Func<TEntity, TEntity, TEntity> correct,
         CatalogTarget target,
         CancellationToken cancellationToken)
         where TEntity : class
@@ -77,15 +69,8 @@ public static class CatalogSeeder
             }
             else if (target == CatalogTarget.Development)
             {
-                context.Entry(stored).CurrentValues.SetValues(line);
+                context.Entry(stored).CurrentValues.SetValues(correct(stored, line));
             }
         }
-    }
-
-    private static async Task<List<TLine>> ReadLinesAsync<TLine>(string path, CancellationToken cancellationToken)
-    {
-        await using var file = File.OpenRead(path);
-        return await JsonSerializer.DeserializeAsync<List<TLine>>(file, JsonOptions, cancellationToken)
-            ?? throw new InvalidDataException($"Empty catalog file: {path}");
     }
 }
