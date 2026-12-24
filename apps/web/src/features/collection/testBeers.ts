@@ -8,6 +8,7 @@ export function ownedBeer(changes: Partial<OwnedBeer> = {}): OwnedBeer {
     name: 'Postiche',
     brand: 'Postiche',
     variant: '',
+    photo: null,
     color: 'blonde',
     style: 'lager',
     alcoholByVolume: 5,

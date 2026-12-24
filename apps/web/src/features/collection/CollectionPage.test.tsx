@@ -63,6 +63,14 @@ describe('CollectionPage', () => {
     expect(card).toHaveAttribute('href', '/app/collection/red')
   })
 
+  it.each(['cards', 'list'])('shows a beer whose color nobody knows yet, as %s', (layout) => {
+    collect([beerWith({ id: 'new', name: 'Nouvelle Test', color: null })])
+    open(`/app/collection?layout=${layout}`)
+    const beer = screen.getByRole('link', { name: 'Nouvelle Test, 1 format' })
+    expect(beer).not.toHaveTextContent('undefined')
+    expect(screen.queryByRole('button', { name: /^Blondes/ })).not.toBeInTheDocument()
+  })
+
   it('keeps the beers of a tapped color, then shows them all again', async () => {
     const { router } = open()
     await userEvent.click(screen.getByRole('button', { name: 'Rouges 1' }))

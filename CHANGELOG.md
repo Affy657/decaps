@@ -4,6 +4,13 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **Your collection is kept**: a scanned beer joins it, with your rating and your heart, and you find them on any phone.
+- **Every scan has its answer**: a new beer, a new format of a beer you have, a beer already there, or a pack, which does not count.
+- **Which format?** When the format of a code is not known, you pick it among 19.
+- **Experience and levels**: each new beer and each new format earns some, and a level gained has its own screen.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
@@ -12,10 +19,6 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - Signing in with an email address and a six-digit code, without a password.
 - Your profile: a username, a badge color, and a check that you are 18 or over.
 - The profile tab and the settings, where you sign out.
-- **Your collection is kept**: a scanned beer joins it, with your rating and your heart, and you find them on any phone.
-- **Every scan has its answer**: a new beer, a new format of a beer you have, a beer already there, or a pack, which does not count.
-- **Which format?** When the format of a code is not known, you pick it among 19.
-- **Experience and levels**: each new beer and each new format earns some, and a level gained has its own screen.
 
 ### Fixed
 
