@@ -1,7 +1,7 @@
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { PATHS } from '@/shared/paths'
+import { beerPath, PATHS } from '@/shared/paths'
 import styles from './OutcomeActions.module.css'
 
 type OutcomeActionsProps = {
@@ -37,7 +37,7 @@ export function OutcomeActions({
           </Button>
         )}
         {beerId !== undefined && (
-          <ButtonLink variant="ghost" to={`${PATHS.collection}/${beerId}`}>
+          <ButtonLink variant="ghost" to={beerPath(beerId)}>
             {texts.newBeer.seeBeer}
           </ButtonLink>
         )}
