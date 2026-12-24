@@ -60,12 +60,13 @@ function Entries({ entries, pathOf }: EntriesProps) {
 
 type ChooseEntryProps = {
   readonly except: string | null
+  readonly startWith?: string
   readonly pathOf: (entry: CatalogEntry) => string
 }
 
-export function ChooseEntry({ except, pathOf }: ChooseEntryProps) {
+export function ChooseEntry({ except, startWith = '', pathOf }: ChooseEntryProps) {
   const { admin } = useTexts()
-  const [text, setText] = useState('')
+  const [text, setText] = useState(startWith)
   const name = text.trim()
   const search = useCatalogSearch(useSettled(name))
   return (

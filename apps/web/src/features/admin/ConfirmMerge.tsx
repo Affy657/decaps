@@ -5,25 +5,13 @@ import { Problem } from '@/features/account/Problem'
 import { FoamPanel } from '@/features/friends/FoamPanel'
 import type { CatalogEntry } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
-import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
-import styles from './ConfirmMerge.module.css'
-import { EntryFrame } from './EntryFrame'
+import styles from './AdminPages.module.css'
 import { mergeOrder } from './mergeOrder'
-import { StatusTag } from './StatusTag'
+import { PairFrames, PairNames } from './PairOfBeers'
 import { useMerge } from './useAdmin'
-
-function EntryWords({ entry }: { readonly entry: CatalogEntry }) {
-  const { admin } = useTexts()
-  return (
-    <div className={styles.words}>
-      <h2 className={styles.name}>{entry.name}</h2>
-      <p>{admin.entryFacts(entry.memberCount, entry.codeCount)}</p>
-    </div>
-  )
-}
 
 type ConfirmMergeProps = {
   readonly first: CatalogEntry
@@ -36,6 +24,8 @@ export function ConfirmMerge({ first, second }: ConfirmMergeProps) {
   const merging = useMerge()
   const [order, setOrder] = useState(() => mergeOrder(first, second))
   const { kept, duplicate } = order
+  const factsOf = ({ memberCount, codeCount }: CatalogEntry) =>
+    admin.entryFacts(memberCount, codeCount)
 
   const confirm = () =>
     merging.mutate(
@@ -45,27 +35,17 @@ export function ConfirmMerge({ first, second }: ConfirmMergeProps) {
 
   return (
     <>
-      <div className={styles.frames}>
-        <div className={styles.entry}>
-          <EntryFrame color={kept.color} />
-          <StatusTag tone="good">{admin.kept}</StatusTag>
-        </div>
-        <span className={styles.direction}>
-          <Cap>
-            <ChevronLeft className={styles.icon} aria-hidden="true" />
-          </Cap>
-        </span>
-        <div className={styles.entry}>
-          <EntryFrame color={duplicate.color} />
-          <StatusTag tone="bad">{admin.removed}</StatusTag>
-        </div>
-      </div>
+      <PairFrames
+        left={{ color: kept.color, tone: 'good', tag: admin.kept }}
+        right={{ color: duplicate.color, tone: 'bad', tag: admin.removed }}
+        direction={ChevronLeft}
+      />
       <FoamPanel>
         <div className={styles.details}>
-          <div className={styles.pair}>
-            <EntryWords entry={kept} />
-            <EntryWords entry={duplicate} />
-          </div>
+          <PairNames
+            left={{ name: kept.name, detail: factsOf(kept) }}
+            right={{ name: duplicate.name, detail: factsOf(duplicate) }}
+          />
           <Card>
             <p className={styles.text}>{admin.mergeText}</p>
           </Card>

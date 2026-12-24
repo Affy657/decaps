@@ -12,6 +12,7 @@ const BEER = {
   alcoholByVolume: null,
   format: 'bottle33',
   volumeCentiliters: 33,
+  catalogPhoto: null,
 }
 const ADDITION = {
   id: 'new-beer',
@@ -21,6 +22,23 @@ const ADDITION = {
   member: 'Lucas',
   addedAt: NOW,
   photo: '/api/admin/additions/new-beer/photo',
+}
+const CLAIM = {
+  id: 'disputed-code',
+  gtin: '02000000000909',
+  disputed: { id: BEER.id, name: BEER.name, color: 'red' },
+  right: { id: 'factice', name: 'Factice', color: 'black' },
+  name: null,
+  member: 'Lucas',
+  claimedAt: NOW,
+}
+const CHANGE = {
+  id: 'other-color',
+  beer: { ...BEER, color: 'blonde' },
+  field: 'color',
+  value: 'red',
+  member: 'Lucas',
+  requestedAt: NOW,
 }
 const ENTRIES = [
   {
@@ -52,6 +70,8 @@ const ANSWERS = {
   '/api/me': { ...PROFILE, additionsBlocked: false, isAdmin: true },
   '/api/admin/reviews': {
     additions: [ADDITION, { ...ADDITION, id: 'new-code', kind: 'newCode' }],
+    claims: [CLAIM, { ...CLAIM, id: 'typed-name', right: null, name: 'Factice' }],
+    changeRequests: [CHANGE],
   },
   '/api/admin/beers': ENTRIES,
   '/api/admin/members/Lucas/additions': {
@@ -69,6 +89,9 @@ export const ADMIN_SCREENS = [
   '/app/settings',
   '/app/admin/reviews',
   '/app/admin/reviews/new-beer',
+  '/app/admin/claims/disputed-code',
+  '/app/admin/claims/typed-name',
+  '/app/admin/changes/other-color',
   '/app/admin/merge?beer=la-factice&name=La+Factice&other=factice&otherName=Factice',
   '/app/admin/members/Lucas',
 ]
