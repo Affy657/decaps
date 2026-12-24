@@ -11,6 +11,7 @@ variables {
   service_account = { email = "decaps-api@decaps-test.iam.gserviceaccount.com", name = "projects/decaps-test/serviceAccounts/decaps-api@decaps-test.iam.gserviceaccount.com" }
   deployer        = "serviceAccount:github-deploy@example.com"
   secrets         = ["ConnectionStrings__Decaps"]
+  settings        = { Photos__Bucket = "decaps-test-member-photos" }
 }
 
 run "keeps_the_api_within_the_free_quota" {
@@ -45,7 +46,7 @@ run "never_wakes_the_database_to_start" {
   }
 }
 
-run "gives_the_same_secrets_to_the_api_and_its_migrations" {
+run "gives_the_same_environment_to_the_api_and_its_migrations" {
   module {
     source = "./modules/cloud-run-api"
   }
@@ -59,8 +60,17 @@ run "gives_the_same_secrets_to_the_api_and_its_migrations" {
   }
 
   assert {
+    condition = anytrue([
+      for env in google_cloud_run_v2_service.this.template[0].containers[0].env :
+      env.name == "Photos__Bucket" && env.value == "decaps-test-member-photos"
+    ])
+    error_message = "The API refuses to start without its settings."
+  }
+
+  assert {
     condition = alltrue([
-      for env in google_cloud_run_v2_service.this.template[0].containers[0].env : length(env.value_source) == 1
+      for env in google_cloud_run_v2_service.this.template[0].containers[0].env :
+      length(env.value_source) == 1 if contains(var.secrets, env.name)
     ])
     error_message = "A secret comes from Secret Manager, never from a value written here."
   }

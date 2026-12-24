@@ -18,6 +18,11 @@ variable "secrets" {
   type        = set(string)
 }
 
+variable "settings" {
+  description = "Values given to the API as they are, by name of variable. Nothing secret."
+  type        = map(string)
+}
+
 locals {
   image_before_the_first_deployment = "us-docker.pkg.dev/cloudrun/container/hello"
 }
@@ -75,6 +80,15 @@ resource "google_cloud_run_v2_service" "this" {
           }
         }
       }
+
+      dynamic "env" {
+        for_each = var.settings
+
+        content {
+          name  = env.key
+          value = env.value
+        }
+      }
     }
   }
 
@@ -122,6 +136,15 @@ resource "google_cloud_run_v2_job" "migrate" {
                 version = "latest"
               }
             }
+          }
+        }
+
+        dynamic "env" {
+          for_each = var.settings
+
+          content {
+            name  = env.key
+            value = env.value
           }
         }
       }

@@ -81,8 +81,19 @@ module "api" {
   service_account = google_service_account.api
   deployer        = module.github_identity.members["deploy"]
   secrets         = local.api_secrets
+  settings        = { Photos__Bucket = module.photos.members }
 
   depends_on = [module.secrets]
+}
+
+module "photos" {
+  source = "./modules/photos"
+
+  project_id = var.project_id
+  location   = local.region
+  api        = google_service_account.api.member
+
+  depends_on = [google_project_service.this]
 }
 
 module "web" {
