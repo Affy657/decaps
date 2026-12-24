@@ -15,8 +15,8 @@
 | Going online (stage 3) | Online at [decaps.web.app](https://decaps.web.app), with numbered deployments, a nightly backup restored for real, and error tracking |
 | Accounts (stage 3) | Sign-in with Google or with an email code, on invitation |
 | Scan, collection, unknown beer (stage 4) | Built. Trials 4 and 5 are to be done |
-| Back office (stage 5) | The API reviews entries and blocks a member. The screens are to be built |
-| Friends, leaderboard, activity (stage 6) | Built, without the screens of the reports. Trial 7 is to be done |
+| Back office (stage 5) | Built. Trial 6 is to be done |
+| Friends, leaderboard, activity (stage 6) | Built. Trial 7 is to be done |
 | Beta (stage 7) | Settings, installation, account deletion, Privacy and Legal notice are built. The full pass and the rehearsal are to be done |
 
 ## How we move forward

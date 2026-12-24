@@ -207,6 +207,19 @@ export const en: Texts = {
     adultHint: 'Tick the box to continue.',
     create: 'Create my profile',
   },
+  report: {
+    open: (name: string) => `Report ${name}`,
+    title: 'What do you want to report?',
+    text: (name: string) => `${name} will not know that it comes from you.`,
+    subjects: {
+      photo: 'Their profile picture',
+      username: 'Their username',
+      description: 'Their description',
+    },
+    send: 'Send the report',
+    sentTitle: 'Report sent',
+    sentText: 'Thank you. We will look at this profile as soon as we can.',
+  },
   profileLink: {
     title: (name: string) => `${name} invites you`,
     beers: (count: number) => `${beersCount(count)}, and you?`,
@@ -316,6 +329,7 @@ export const en: Texts = {
     title: 'To check',
     oneAddition: 'Addition to check',
     visibility: 'Only you can see this',
+    reportedProfiles: 'Reported profiles',
     newBeers: 'New beer pages',
     newCodes: 'New barcodes',
     disputedCodes: 'Disputed codes',
@@ -385,6 +399,24 @@ export const en: Texts = {
       text: 'The page stays as it is.',
       keep: 'Keep the suggestion',
     },
+    reportTitle: 'Reported profile',
+    reported: {
+      photo: (day) => `${day}, photo reported`,
+      username: (day) => `${day}, username reported`,
+      description: (day) => `${day}, description reported`,
+    },
+    removeContent: {
+      action: 'Remove this content',
+      question: 'Remove this content?',
+      keep: 'Keep this content',
+    },
+    removalEffects: {
+      photo: 'Their photo is erased. The member keeps their account and collection.',
+      username:
+        'A neutral username takes its place. The member keeps their account and collection.',
+      description: 'Their description is erased. The member keeps their account and collection.',
+    },
+    ignoreReport: 'Ignore the report',
     mergeThis: 'Merge with another',
     mergeTwo: 'Merge two beer pages',
     mergeWith: 'Merge with',

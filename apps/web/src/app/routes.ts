@@ -93,6 +93,11 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/admin/ChangePage')).ChangePage }),
   },
   {
+    path: `${PATHS.reports}/:reportId`,
+    ...named(({ admin }) => admin.reportTitle),
+    lazy: async () => ({ Component: (await import('@/features/admin/ReportPage')).ReportPage }),
+  },
+  {
     path: PATHS.merge,
     ...named(({ admin }) => admin.mergeTwo),
     lazy: async () => ({ Component: (await import('@/features/admin/MergePage')).MergePage }),

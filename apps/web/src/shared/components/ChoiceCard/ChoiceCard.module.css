@@ -1,0 +1,42 @@
+.choice {
+  --cap-size: var(--option-cap-size);
+  --cap-shadow: 0 0 0 transparent;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--tap-target-min);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.choice:has(:focus-visible) {
+  box-shadow: var(--shadow-focus);
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.icon {
+  flex: none;
+}
+
+.name {
+  flex: 1;
+  display: grid;
+  font-weight: var(--font-weight-bold);
+}
+
+.check {
+  width: var(--space-4);
+  height: var(--space-4);
+  stroke-width: 4;
+}

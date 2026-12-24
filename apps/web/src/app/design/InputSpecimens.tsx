@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { Palette } from 'lucide-react'
+import { useId, useState } from 'react'
 import { Card } from '@/shared/components/Card/Card'
+import { ChoiceCard } from '@/shared/components/ChoiceCard/ChoiceCard'
 import { Field } from '@/shared/components/Field/Field'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { MAX_RATING, MIN_RATING, toRating, type Rating } from '@/shared/domain/rating'
@@ -34,6 +36,29 @@ function StarRatingSpecimen() {
   )
 }
 
+const BADGES = ['green', 'amber'] as const
+
+function ChoiceCardSpecimen() {
+  const texts = useTexts()
+  const group = useId()
+  const [chosen, setChosen] = useState<(typeof BADGES)[number]>('green')
+  return (
+    <Specimen name="ChoiceCard">
+      {BADGES.map((badge) => (
+        <ChoiceCard
+          key={badge}
+          icon={Palette}
+          group={group}
+          chosen={badge === chosen}
+          onChoose={() => setChosen(badge)}
+        >
+          {texts.newProfile.badgeColors[badge]}
+        </ChoiceCard>
+      ))}
+    </Specimen>
+  )
+}
+
 export function InputSpecimens() {
   const texts = useTexts()
   return (
@@ -49,6 +74,7 @@ export function InputSpecimens() {
           {(control) => <input {...control} defaultValue={texts.design.longBeer} />}
         </Field>
       </Specimen>
+      <ChoiceCardSpecimen />
       <StarRatingSpecimen />
     </>
   )

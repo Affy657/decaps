@@ -54,6 +54,40 @@ describe('MemberPage', () => {
     expect(pipeau.querySelector('image')).toHaveAttribute('href', catalogPhoto.small)
   })
 
+  it('reports a member, without a word to them', async () => {
+    const requests = stubApi({
+      'GET /members/Lucas': () => Response.json(profileWith({ description: 'Bonjour' })),
+      'POST /members/Lucas/reports': () => new Response(null, { status: 204 }),
+    })
+    const { container } = openFriends('/app/members/Lucas')
+    await userEvent.click(await screen.findByRole('button', { name: 'Signaler Lucas' }))
+    const sheet = within(screen.getByRole('dialog', { name: /signaler/ }))
+    const choices = sheet.getAllByRole('radio').map((radio) => radio.closest('label')?.textContent)
+    expect(choices).toEqual(['Son pseudo', 'Sa description'])
+    expect(sheet.getByText('Lucas ne saura pas que ça vient de toi.')).toBeInTheDocument()
+    expect(sheet.getByRole('radio', { name: 'Son pseudo' })).toBeChecked()
+    await userEvent.click(sheet.getByRole('radio', { name: 'Sa description' }))
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(sheet.getByRole('button', { name: 'Envoyer le signalement' }))
+    expect(await screen.findByRole('dialog', { name: 'Signalement envoyé' })).toBeInTheDocument()
+    expect(requests.at(-1)).toEqual({
+      route: 'POST /members/Lucas/reports',
+      body: { subject: 'description' },
+    })
+  })
+
+  it('offers to report a photo, and says when the report is not sent', async () => {
+    stubApi({
+      'GET /members/Lucas': () => Response.json(profileWith({ photo: '/photos/lucas.jpg' })),
+      'POST /members/Lucas/reports': refusal(404, 'unknownMember'),
+    })
+    openFriends('/app/members/Lucas')
+    await userEvent.click(await screen.findByRole('button', { name: 'Signaler Lucas' }))
+    expect(screen.getByRole('radio', { name: 'Sa photo de profil' })).toBeChecked()
+    await userEvent.click(screen.getByRole('button', { name: 'Envoyer le signalement' }))
+    expect(await screen.findByText('Ce membre n’existe pas, ou plus.')).toBeInTheDocument()
+  })
+
   it('counts the beers whose color is not known yet', async () => {
     answerWith(profileWith({ colors: [{ color: null, beerCount: 3 }] }))
     openFriends('/app/members/Lucas')
