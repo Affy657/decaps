@@ -1,0 +1,32 @@
+using Decaps.Application.Collections;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
+using Decaps.Domain.Members;
+
+namespace Decaps.UnitTests;
+
+internal sealed class InMemoryCollectionStore(Beer entry) : ICollectionStore
+{
+    public CollectedBeer? Stored { get; set; }
+
+    public CollectedBeer? SavedMeanwhile { get; set; }
+
+    public bool IsEmpty => Stored is null;
+
+    public Task<CollectedBeer?> FindAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
+        Task.FromResult(Stored);
+
+    public Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
+    {
+        var isFree = SavedMeanwhile is null;
+        Stored = SavedMeanwhile ?? (collected.IsForgotten ? null : collected);
+        SavedMeanwhile = null;
+        return Task.FromResult(isFree);
+    }
+
+    public Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken) =>
+        Task.FromResult(new OwnedBeers(Stored is { IsOwned: true } owned ? [View(owned)] : []));
+
+    private OwnedBeer View(CollectedBeer collected) =>
+        OwnedBeer.From(entry, collected, new Dictionary<Gtin, decimal?>());
+}

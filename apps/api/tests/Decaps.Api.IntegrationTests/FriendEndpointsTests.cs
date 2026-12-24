@@ -211,6 +211,31 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         (await ReadAsync<FriendBeerResponse[]>(_lucas, "/me/feed")).Should().BeEmpty("the feed leaves out your own beers");
     }
 
+    [Fact]
+    public async Task Leaves_out_a_removed_format_then_a_removed_beer()
+    {
+        await FollowAsync(Lucas);
+        using var scanned = await _lucas.PostAsJsonAsync(
+            new Uri("/me/scans", UriKind.Relative),
+            new { scanId = Guid.CreateVersion7(), gtin = PostgresApiFixture.KnownCode, format = "bottle33" },
+            TestContext.Current.CancellationToken);
+        (await ReadAsync<MemberProfileResponse>(_adrien, $"/members/{Lucas}")).FormatCount.Should().Be(2);
+
+        await RemoveAsync("/formats/can50");
+
+        (await ReadAsync<MemberProfileResponse>(_adrien, $"/members/{Lucas}")).FormatCount.Should().Be(1);
+        (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed")).Should().ContainSingle()
+            .Which.Format.Should().Be(BeerFormat.Bottle33);
+
+        await RemoveAsync();
+
+        (await ReadAsync<MemberProfileResponse>(_adrien, $"/members/{Lucas}"))
+            .Should().BeEquivalentTo(new { BeerCount = 0, FormatCount = 0, Level = 0 });
+        (await ReadMembersAsync(_adrien, "/me/following")).Should().ContainSingle().Which.BeerCount.Should().Be(0);
+        (await ReadAsync<PileResponse[]>(_adrien, "/me/leaderboard")).Should().OnlyContain(pile => pile.BeerCount == 0);
+        (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed")).Should().BeEmpty();
+    }
+
     private static Task<MemberSummaryResponse[]> ReadMembersAsync(HttpClient reader, string path) =>
         ReadAsync<MemberSummaryResponse[]>(reader, path);
 
@@ -242,6 +267,14 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         using var response = await (follower ?? _adrien).SendAsync(request, TestContext.Current.CancellationToken);
         response.StatusCode.Should().Be(expected);
         return response.IsSuccessStatusCode ? null : await ReadCodeAsync(response);
+    }
+
+    private async Task RemoveAsync(string format = "")
+    {
+        using var response = await _lucas.DeleteAsync(
+            new Uri($"/me/collection/{PostgresApiFixture.Blonde.Value}{format}", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
     private async Task RateAsync(decimal rating)

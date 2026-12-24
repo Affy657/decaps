@@ -21,6 +21,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     {
         ["beer"] = PostgresApiFixture.Blonde.Value.ToString(),
         ["documentName"] = "v1",
+        ["format"] = "can50",
         ["gtin"] = PostgresApiFixture.KnownCode,
         ["username"] = PostgresApiFixture.KnownMember,
     };

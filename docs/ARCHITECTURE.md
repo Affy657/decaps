@@ -99,7 +99,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | `sessions`, `login_codes`, `sign_ups` | open sessions, sent codes, people who signed in and have no profile yet | Erased at night once expired, one day later for a code, because the limits count them. A code, a session or a sign-up is only kept as a hash. |
 | `follows` | who follows whom | You cannot follow yourself. |
 | `collection_beers` | member, beer, rating, heart, position in favorites, date | One row per member and per beer. |
-| `collection_formats` | member, beer, format, scanned code, scan number, date | One row per member, beer and format. |
+| `collection_formats` | member, beer, format, scanned code, scan number, date, deletion date | One row per member, beer and format. |
 | `photos` | type (catalog, to retouch, profile), owner, beer, format | A member's photo is never published as is. |
 | `reports` | reported profile, subject, reported content, reporting member, status | The name of the reporter is never shown. |
 
@@ -107,7 +107,8 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 
 - **No stored counter.** Number of beers, XP, level and leaderboard are computed on read, from the collection and the checked additions. With a few thousand rows it is immediate, and nothing can get out of sync.
 - **The activity feed has no table.** It is the friends' collections, sorted by date and limited to the last 100 beers. The front groups them by member and by day, because only the phone knows its time zone.
-- **Deletion with undo**: the row is marked as deleted, then erased for good the following night. Undo removes the mark and gives everything back: rating, heart, favorite and dates.
+- **Deletion with undo**: the format is marked as deleted, then erased for good the following night by the `erase-expired` command of the API, which also erases expired sessions, codes and sign-ups. The command leaves alone what was deleted less than an hour before. A beer is deleted when all its formats are, so it never stays without a format. Undo removes the mark and gives everything back: rating, heart, favorite and dates.
+- **Undo names what it gives back**, the beer or one format. So undoing one deletion never brings back another. A deleted beer that is scanned again starts from zero, but the scan that added it, sent again by a bad network, does not bring it back as long as the night has not passed.
 - **The collection keeps its own link to the beer and the format.** If a member disputes a code, their collection is right immediately, and the code waits for the admin.
 - **Merging two entries** happens in a single transaction: codes, ratings, formats, favorites and photos move to the entry we keep.
 
@@ -137,7 +138,7 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 | My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites` |
 | Scanning | `POST /me/scans` |
 | Unknown beer | `GET /beers?search=`, `POST /codes`, `POST /codes/{gtin}/claims`, `POST /beers/{beer}/change-requests` |
-| My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/restore` |
+| My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `POST /me/collection/{beer}/restore`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/formats/{format}/restore` |
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}` |
 | Friends | `GET /members?username=`, `GET /members/{username}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `POST /members/{username}/reports` |
@@ -300,7 +301,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | Trap | Answer |
 |---|---|
 | An availability check every 5 minutes would keep Neon awake: about 180 compute hours per month for 100 free ones, and the database gets blocked. | `/health` does not touch the database. Only opening the app calls `/health/ready`, which wakes it up. A connection that Neon closed while asleep is opened again, two attempts at most, so that an outage is said in seconds. |
-| On the free plan, Neon can only go back 6 hours. | One backup per night in Cloud Storage, kept for 30 days, and **a tested restore** before opening. |
+| On the free plan, Neon can only go back 6 hours. | One backup per night in Cloud Storage, restored elsewhere before it is kept for 30 days. Restoring is one command, see [infra](../infra/README.md). |
 | The Movie Picker headers block the camera and the Google sign-in window. | Adapt them: camera allowed, `same-origin-allow-popups`. |
 | The free Cloud Run quota is shared per billing account, so with Movie Picker. | 2 instances at most, and a budget alert at €1. |
 

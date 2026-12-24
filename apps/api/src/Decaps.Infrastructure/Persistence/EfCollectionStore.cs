@@ -2,6 +2,7 @@ using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
@@ -16,9 +17,16 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
 
     public async Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
     {
-        if (context.Entry(collected).State == EntityState.Detached)
+        var entry = context.Entry(collected);
+        if (entry.State == EntityState.Detached)
         {
             context.Add(collected);
+        }
+
+        entry.Property<int>(CollectedBeerConfiguration.Version).CurrentValue++;
+        if (collected.IsForgotten)
+        {
+            context.Remove(collected);
         }
 
         try
@@ -26,8 +34,7 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
             await context.SaveChangesAsync(cancellationToken);
             return true;
         }
-        catch (DbUpdateException conflict)
-            when (conflict.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException failure) when (IsConflict(failure))
         {
             context.ChangeTracker.Clear();
             return false;
@@ -36,24 +43,21 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
 
     public async Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken)
     {
-        var mine = context.CollectedBeers.AsNoTracking().Where(collected => collected.MemberId == member);
-        var beers = await mine
+        var beers = await context.CollectedBeers
+            .AsNoTracking()
+            .Where(collected => collected.MemberId == member && collected.Formats.Any(format => format.RemovedAt == null))
             .OrderByDescending(collected => collected.AddedAt)
             .Join(context.Beers, collected => collected.BeerId, beer => beer.Id, (collected, beer) => new { collected, beer })
             .ToListAsync(cancellationToken);
-        var volumes = await mine
-            .SelectMany(collected => collected.Formats)
-            .Join(context.BeerCodes, format => format.Code, code => code.Gtin, (_, code) => new { code.Gtin, code.VolumeCentiliters })
-            .Distinct()
+        var codes = beers.SelectMany(owned => owned.collected.Formats).Select(format => format.Code).ToHashSet();
+        var volumes = await context.BeerCodes
+            .Where(code => codes.Contains(code.Gtin))
             .ToDictionaryAsync(code => code.Gtin, code => code.VolumeCentiliters, cancellationToken);
 
-        return new OwnedBeers([.. beers.Select(owned => new OwnedBeer(
-            owned.beer,
-            owned.collected.AddedAt,
-            owned.collected.Rating,
-            owned.collected.IsLiked,
-            [.. owned.collected.Formats
-                .OrderBy(format => format.AddedAt)
-                .Select(format => new OwnedFormat(format.Format, volumes[format.Code], format.AddedAt))]))]);
+        return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(owned.beer, owned.collected, volumes))]);
     }
+
+    private static bool IsConflict(DbUpdateException failure) =>
+        failure is DbUpdateConcurrencyException
+        || failure.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
 }

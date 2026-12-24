@@ -130,7 +130,7 @@ This is the heart of the app. Adding an unknown beer is part of it, because the 
 3. Unknown beer: photo, name with suggestions, format.
 4. The queue of new entries, and the two commands of our batches: fetch, publish.
 5. Collection connected to the real data, sorting, filters, XP and level. **Trial 4** as soon as a scanned beer stays in it.
-6. Beer page connected to the real data, rating, heart, deletion with undo.
+6. Beer page connected to the real data, rating, heart, deletion with undo. The nightly job then also erases for good what was deleted the day before.
 
 **Finished when**: you fill your real collection, in production, with beers we did not know. **Trial 5.**
 

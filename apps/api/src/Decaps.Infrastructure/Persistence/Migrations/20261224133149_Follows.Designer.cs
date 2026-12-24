@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Decaps.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(DecapsDbContext))]
-    [Migration("20261224132535_Follows")]
+    [Migration("20261224133149_Follows")]
     partial class Follows
     {
         /// <inheritdoc />
@@ -134,6 +134,11 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("ScanId")
                         .HasColumnType("uuid")
                         .HasColumnName("scan_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
 
                     b.HasKey("MemberId", "BeerId")
                         .HasName("pk_collection_beers");
@@ -366,6 +371,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                                 .HasMaxLength(14)
                                 .HasColumnType("character varying(14)")
                                 .HasColumnName("code");
+
+                            b1.Property<DateTimeOffset?>("RemovedAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("removed_at");
 
                             b1.Property<Guid>("ScanId")
                                 .HasColumnType("uuid")

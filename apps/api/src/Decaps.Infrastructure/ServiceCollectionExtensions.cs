@@ -1,6 +1,7 @@
 using Decaps.Application.Beers;
 using Decaps.Application.Collections;
 using Decaps.Application.Friends;
+using Decaps.Application.Maintenance;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -32,6 +33,7 @@ public static class ServiceCollectionExtensions
                 .UseSnakeCaseNamingConvention())
             .AddScoped<IBeerCatalog, EfBeerCatalog>()
             .AddScoped<ICollectionStore, EfCollectionStore>()
+            .AddScoped<IExpiredData, EfExpiredData>()
             .AddScoped<IFriendStore, EfFriendStore>();
     }
 

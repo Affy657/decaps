@@ -20,20 +20,22 @@ public sealed class RecordScan(IBeerCatalog catalog, ICollectionStore collection
         }
 
         return (match.Code.Format ?? request.ChosenFormat) is { } format
-            ? await CollectAsync(request, match.Beer, format, cancellationToken)
+            ? await CollectAsync(request, match.Beer, match.Code.VolumeCentiliters, format, cancellationToken)
             : new ScanResult.FormatNeeded(match.Beer);
     }
 
     private async Task<ScanResult.Collected> CollectAsync(
         ScanRequest request,
         Beer beer,
+        decimal? volume,
         BeerFormat format,
         CancellationToken cancellationToken)
     {
         var scan = new BeerScan(request.Scan, request.Code, format, time.GetUtcNow());
         var collected = await SaveAsync(request, beer.Id, scan, cancellationToken);
         var collection = await collections.ReadAsync(request.Member, cancellationToken);
-        var owned = collection.Beers.Single(candidate => candidate.Beer.Id == beer.Id);
+        var owned = collection.Beers.FirstOrDefault(candidate => candidate.Beer.Id == beer.Id)
+            ?? OwnedBeer.From(beer, collected, new Dictionary<Gtin, decimal?> { [request.Code] = volume });
         return new ScanResult.Collected(
             collected.OutcomeOf(scan.Id),
             owned,

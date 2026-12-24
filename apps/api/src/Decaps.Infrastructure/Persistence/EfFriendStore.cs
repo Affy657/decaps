@@ -18,7 +18,8 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
     private static readonly string MembersStartingWith =
         $"SELECT * FROM members WHERE starts_with(username_key, {MemberConfiguration.KeyOf("{0}")})";
 
-    private IQueryable<CollectedBeer> Collected => context.CollectedBeers.AsNoTracking();
+    private IQueryable<CollectedBeer> Collected =>
+        context.CollectedBeers.AsNoTracking().Where(collected => collected.Formats.Any(format => format.RemovedAt == null));
 
     public Task<MemberId?> FindAsync(Username username, CancellationToken cancellationToken) =>
         Named(username).Select(member => (MemberId?)member.Id).SingleOrDefaultAsync(cancellationToken);
@@ -95,7 +96,10 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                 context.Beers,
                 collected => collected.BeerId,
                 beer => beer.Id,
-                (collected, beer) => new CollectedBeerFacts(beer.Color, collected.Rating, collected.Formats.Count))
+                (collected, beer) => new CollectedBeerFacts(
+                    beer.Color,
+                    collected.Rating,
+                    collected.Formats.Count(format => format.RemovedAt == null)))
             .ToListAsync(cancellationToken);
         return new MemberProfile(member, isFollowed, new CollectionStatistics(beers));
     }
@@ -149,7 +153,11 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                 added.friend.Username,
                 added.friend.BadgeColor,
                 added.beer,
-                added.collected.Formats.OrderBy(format => format.AddedAt).Select(format => format.Format).First(),
+                added.collected.Formats
+                    .Where(format => format.RemovedAt == null)
+                    .OrderBy(format => format.AddedAt)
+                    .Select(format => format.Format)
+                    .First(),
                 added.collected.Rating,
                 added.collected.AddedAt))
             .ToListAsync(cancellationToken);
