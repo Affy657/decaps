@@ -21,6 +21,13 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **No camera, no problem**: type the digits of the code, or read the code on a photo.
 - **For the admin**: everything members add waits in a list. Correct a beer page and approve it, delete it, or merge two pages, all from a phone.
 - **Blocking additions**: the admin can stop a member from creating beer pages, and undo it. That member still scans every beer of the catalog.
+- The Privacy page and the Legal notice, open to everyone.
+
+### Fixed
+
+- **Signing in without an account**: the app now says that a first account needs the invitation link, instead of announcing a code that never comes.
+- A long title fits next to the back arrow on a small screen.
+- A long email address no longer pushes the page of the code off a small screen.
 
 ## [0.3.0] - 2026-12-24
 
