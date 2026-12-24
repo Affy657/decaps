@@ -10,6 +10,7 @@
   --p-yellow-600: #ffb400;
   --p-yellow-200: #ffe9ae;
   --p-amber-300: #ffb02e;
+  --p-amber-400: #f79a35;
   --p-amber-500: #f59a00;
   --p-amber-600: #f2851a;
   --p-amber-700: #d98a00;
@@ -88,6 +89,7 @@
   --color-loading: light-dark(var(--p-amber-700), var(--p-stout-300));
   --color-cap: var(--p-ink);
   --color-on-cap: var(--p-yellow-500);
+  --color-format: var(--p-amber-400);
   --color-star: var(--p-yellow-500);
   --color-heart: var(--p-red-500);
   --color-alert: var(--p-red-500);
