@@ -33,6 +33,13 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
     public Task<CatalogMatch?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
         Task.FromResult(ReadsLeft-- > 0 ? _matches.GetValueOrDefault(gtin) : null);
 
+    public Task FillFormatAsync(Gtin gtin, BeerFormat format, CancellationToken cancellationToken)
+    {
+        var (code, beer) = _matches[gtin];
+        _matches[gtin] = new CatalogMatch(BeerCode.Of(gtin, code.BeerId!.Value, code.Format ?? format, code.VolumeCentiliters), beer);
+        return Task.CompletedTask;
+    }
+
     public Task<bool> HasAsync(BeerId beer, CancellationToken cancellationToken) =>
         Task.FromResult(_beers.Exists(known => known.Id == beer));
 

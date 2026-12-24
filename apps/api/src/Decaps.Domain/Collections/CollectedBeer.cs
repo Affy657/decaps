@@ -93,11 +93,42 @@ public sealed class CollectedBeer
 
     public void Discard(Gtin code) => _formats.RemoveAll(format => format.Code == code);
 
+    public CollectedBeer TakeOut(Gtin code)
+    {
+        var taken = new CollectedBeer { MemberId = MemberId, BeerId = BeerId };
+        taken._formats.AddRange(_formats.FindAll(format => format.Code == code).Select(format => format.Copy()));
+        Discard(code);
+        if (IsOwned)
+        {
+            var first = taken._formats.OrderBy(format => format.AddedAt).First();
+            (taken.ScanId, taken.AddedAt) = (first.ScanId, first.AddedAt);
+        }
+        else
+        {
+            (taken.ScanId, taken.AddedAt, taken.Rating, taken.IsLiked) = (ScanId, AddedAt, Rating, IsLiked);
+        }
+
+        return taken;
+    }
+
     public CollectedBeer MoveTo(BeerId beer)
     {
         var moved = new CollectedBeer { MemberId = MemberId, BeerId = beer };
         moved.CopyFrom(this);
         return moved;
+    }
+
+    public void Join(CollectedBeer moved)
+    {
+        if (!IsOwned)
+        {
+            CopyFrom(moved);
+            return;
+        }
+
+        Rating ??= moved.Rating;
+        IsLiked |= moved.IsLiked;
+        moved._formats.FindAll(format => Find(format.Format) is not { RemovedAt: null }).ForEach(Put);
     }
 
     public void Absorb(CollectedBeer duplicate)

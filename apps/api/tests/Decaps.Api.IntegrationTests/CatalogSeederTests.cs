@@ -112,6 +112,18 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
     }
 
     [Fact]
+    public async Task Leaves_the_photo_of_a_beer_that_it_updates()
+    {
+        await WriteCatalog([BeerLine(Blonde, "La Factice Blonde")], [CodeLine(BlondeCode, Blonde)]);
+        await SyncAsync();
+        var photo = await database.PhotographAsync((await BeerIdsAsync()).Single());
+
+        await SyncAsync();
+
+        (await ScannedBeerAsync(BlondeCode))!.Beer.Photo.Should().Be(photo);
+    }
+
+    [Fact]
     public async Task Keeps_a_beer_that_left_the_catalog()
     {
         await WriteCatalog(

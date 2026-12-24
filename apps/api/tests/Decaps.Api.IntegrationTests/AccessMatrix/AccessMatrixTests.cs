@@ -3,9 +3,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
-using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -27,7 +27,8 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     {
         ["documentName"] = "v1",
         ["format"] = "can50",
-        ["gtin"] = PostgresApiFixture.KnownCode,
+        ["gtin"] = PostgresApiFixture.CanCode,
+        ["size"] = "small",
         ["username"] = PostgresApiFixture.KnownMember,
     };
 
@@ -60,6 +61,8 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             format = (string?)null,
             volumeCentiliters = (decimal?)null,
         },
+        ["POST /codes/{gtin}/claims"] = new { beerId = PostgresApiFixture.Blonde.Value },
+        ["POST /beers/{beer}/change-requests"] = new { field = "color", value = "amber" },
         ["POST /me/scans"] = new { scanId = Guid.CreateVersion7(), gtin = PostgresApiFixture.CanCode, format = (string?)null },
     };
 
@@ -101,11 +104,10 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         var beer = route.Contains(AdminRoutes, StringComparison.Ordinal)
             ? await api.AddBeerAsync()
             : PostgresApiFixture.Blonde;
-        var addition = route.Contains("{addition}", StringComparison.Ordinal)
-            ? await api.AddAdditionAsync(beer)
-            : default;
+        var photo = await api.PhotographAsync(PostgresApiFixture.Blonde);
+        var contribution = await AddContributionAsync(route, beer);
         var before = await api.ReadEveryRowAsync();
-        foreach (var (method, path) in RequestsFor(route, beer, addition))
+        foreach (var (method, path) in RequestsFor(route, beer, photo, contribution))
         {
             using var request = new HttpRequestMessage(method, path);
             request.Content = await BodyForAsync(route, beer) is { } body ? ContentOf(body) : null;
@@ -171,6 +173,14 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         return new { code = code.Value, screenKey, invitation = PostgresApiFixture.Invitation };
     }
 
+    private async Task<Guid> AddContributionAsync(string route, BeerId beer) => Parameter().Match(route).Groups["name"].Value switch
+    {
+        "addition" => (await api.AddAdditionAsync(beer)).Value,
+        "claim" => (await api.AddClaimAsync(beer)).Value,
+        "changeRequest" => (await api.AddChangeRequestAsync(beer)).Value,
+        _ => Guid.Empty,
+    };
+
     private Task<HttpClient> SignInAsync(string person) => person switch
     {
         Visitor => Task.FromResult(api.CreateClient()),
@@ -194,7 +204,11 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         return methods.DefaultIfEmpty(AnyMethod).Select(method => $"{method} {path}");
     }
 
-    private static IEnumerable<(HttpMethod Method, Uri Path)> RequestsFor(string route, BeerId beer, AdditionId addition)
+    private static IEnumerable<(HttpMethod Method, Uri Path)> RequestsFor(
+        string route,
+        BeerId beer,
+        PhotoName photo,
+        Guid contribution)
     {
         var separator = route.IndexOf(' ', StringComparison.Ordinal);
         var method = route[..separator];
@@ -202,7 +216,8 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             match.Groups["name"].Value switch
             {
                 "beer" => beer.Value.ToString(),
-                "addition" => addition.Value.ToString(),
+                "photo" => photo.Value,
+                "addition" or "claim" or "changeRequest" => contribution.ToString(),
                 var name => ParameterValues[name],
             }) + Queries.GetValueOrDefault(route);
         var methods = method == AnyMethod ? EveryMethod : [HttpMethod.Parse(method)];

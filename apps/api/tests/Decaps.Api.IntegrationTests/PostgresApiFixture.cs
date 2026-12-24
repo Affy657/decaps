@@ -1,10 +1,13 @@
 using Decaps.Api.Members;
+using Decaps.Application.Beers;
 using Decaps.Application.Members;
 using Decaps.Application.Photos;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
+using Decaps.Domain.Reviews;
 using Decaps.Infrastructure.Members;
 using Decaps.Infrastructure.Persistence;
 using Decaps.Tests;
@@ -125,6 +128,18 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return beer.Id;
     }
 
+    public async Task<PhotoName> PhotographAsync(BeerId beer)
+    {
+        Photo.TryCreate(SamplePhotos.ExtendedWebp(120, 320), out var small);
+        Photo.TryCreate(SamplePhotos.ExtendedWebp(360, 960), out var large);
+        CatalogPhoto.TryCreate(small!, large!, out var photo);
+        var name = await Photos.PublishAsync(photo!, TestContext.Current.CancellationToken);
+        using var scope = CreateScope();
+        await scope.ServiceProvider.GetRequiredService<ICatalogEditor>()
+            .PhotographAsync(beer, name, TestContext.Current.CancellationToken);
+        return name;
+    }
+
     public async Task<AdditionId> AddAdditionAsync(BeerId beer)
     {
         var now = TimeProvider.System.GetUtcNow();
@@ -136,12 +151,40 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             Photos.Add(SamplePhotos.Jpeg(1200, 1600)),
             now);
         var addition = Addition.OfNewCode(submission, beer);
-        await InDatabaseAsync(context =>
-        {
-            context.AddRange(member, addition);
-            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
-        });
+        await SaveAsync(member, addition);
         return addition.Id;
+    }
+
+    public async Task<CodeClaimId> AddClaimAsync(BeerId right)
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        var member = JoinMember(now);
+        var code = BeerCode.Of(SampleCodes.Next(), Blonde, BeerFormat.Can50, 50);
+        var claim = CodeClaim.Open(member.Id, code.Gtin, new RightBeer.Known(right), now);
+        await SaveAsync(member, code, claim);
+        return claim.Id;
+    }
+
+    public async Task<ChangeRequestId> AddChangeRequestAsync(BeerId beer)
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        var member = JoinMember(now);
+        var request = ChangeRequest.Open(member.Id, beer, BeerCorrection.TryCreate(BeerField.Color, "amber")!, now);
+        await SaveAsync(member, request);
+        return request.Id;
+    }
+
+    private Task<int> SaveAsync(params object[] entities) => InDatabaseAsync(context =>
+    {
+        context.AddRange(entities);
+        return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+    });
+
+    public async Task<MemberId> JoinAsync()
+    {
+        var member = JoinMember(TimeProvider.System.GetUtcNow());
+        await SaveAsync(member);
+        return member.Id;
     }
 
     private Member JoinMember(DateTimeOffset now, string? name = null)

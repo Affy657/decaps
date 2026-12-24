@@ -24,8 +24,8 @@ internal static class SamplePhotos
         return Webp("VP8L", [0x2F, .. size, 0x00, 0x00, 0x00, 0x00, 0x00]);
     }
 
-    public static byte[] ExtendedWebp(int width, int height) =>
-        Webp("VP8X", [0x00, 0x00, 0x00, 0x00, .. LittleEndian(width - 1), 0x00, .. LittleEndian(height - 1), 0x00]);
+    public static byte[] ExtendedWebp(int width, int height, byte flags = 0) =>
+        Webp("VP8X", [flags, 0x00, 0x00, 0x00, .. LittleEndian(width - 1), 0x00, .. LittleEndian(height - 1), 0x00]);
 
     private static byte[] Webp(string chunk, byte[] data) =>
         [.. "RIFF"u8, 0, 0, 0, 0, .. "WEBP"u8, .. Encoding.ASCII.GetBytes(chunk), 0, 0, 0, 0, .. data];

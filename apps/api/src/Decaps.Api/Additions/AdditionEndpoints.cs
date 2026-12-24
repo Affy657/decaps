@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Decaps.Api.Collections;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
+using Decaps.Api.Photos;
 using Decaps.Application.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
@@ -27,7 +28,7 @@ public static class AdditionEndpoints
             .ProducesApiProblem(StatusCodes.Status429TooManyRequests);
         routes.MapGet("/me/collection/{beer}/photo", ReadPhotoAsync)
             .WithName("ReadOwnPhoto")
-            .ProducesPhoto();
+            .ProducesPhoto().ProducesApiProblem(StatusCodes.Status401Unauthorized);
         return routes;
     }
 
