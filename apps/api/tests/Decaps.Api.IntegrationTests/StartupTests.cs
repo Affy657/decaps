@@ -9,7 +9,7 @@ public sealed class StartupTests
     {
         var (exitCode, _, error) = await CommandLine.RunAsync(
             "Decaps.Api",
-            "--urls=http://127.0.0.1:0",
+            ["--urls=http://127.0.0.1:0"],
             connectionString: string.Empty);
 
         exitCode.Should().NotBe(0);

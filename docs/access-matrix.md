@@ -44,6 +44,7 @@ A cell changes when the rule changes, never to make the test pass.
 | `ANY /health/ready` | yes | yes | yes | yes |
 | `GET /openapi/{documentName}.json` | yes | yes | yes | yes |
 | `GET /codes/{gtin}` | yes | yes | yes | yes |
+| `GET /photos/{photo}/{size}` | yes | yes | yes | yes |
 
 ## Sign-in
 

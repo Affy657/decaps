@@ -1,3 +1,4 @@
+using Decaps.Api.Photos;
 using Decaps.Application.Friends;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
@@ -11,6 +12,7 @@ public sealed record FriendBeerResponse(
     string BeerName,
     BeerColor? BeerColor,
     BeerFormat Format,
+    CatalogPhotoResponse? CatalogPhoto,
     decimal? Rating,
     DateTimeOffset AddedAt)
 {
@@ -21,6 +23,7 @@ public sealed record FriendBeerResponse(
         added.Beer.Name,
         added.Beer.Color,
         added.Format,
+        CatalogPhotoResponse.From(added.Beer.Photo),
         added.Rating?.Stars,
         added.AddedAt);
 }

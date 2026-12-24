@@ -100,6 +100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/photos/{photo}/{size}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadCatalogPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me": {
         parameters: {
             query?: never;
@@ -684,6 +700,10 @@ export interface components {
             codeCount: number;
             toCheck: boolean;
         };
+        CatalogPhotoResponse: {
+            small: string;
+            large: string;
+        };
         ChangeRequestBody: {
             field: components["schemas"]["BeerField"];
             value: string;
@@ -741,6 +761,7 @@ export interface components {
             beerName: string;
             beerColor: null | components["schemas"]["BeerColor"];
             format: components["schemas"]["BeerFormat"];
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
             /** Format: double */
             rating: null | number;
             /** Format: date-time */
@@ -828,6 +849,7 @@ export interface components {
             rating: null | number;
             liked: boolean;
             photo: null | string;
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
             formats: components["schemas"]["OwnedFormatResponse"][];
         };
         OwnedFormatResponse: {
@@ -936,6 +958,7 @@ export interface components {
             format: null | components["schemas"]["BeerFormat"];
             /** Format: double */
             volumeCentiliters: null | number;
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
         };
         SessionBody: {
             email: string;
@@ -1192,6 +1215,36 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    ReadCatalogPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photo: string;
+                size: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
             };
         };
     };

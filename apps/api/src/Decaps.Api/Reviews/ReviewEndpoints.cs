@@ -1,6 +1,7 @@
 using Decaps.Api.Additions;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
+using Decaps.Api.Photos;
 using Decaps.Application.Additions;
 using Decaps.Application.Reviews;
 using Decaps.Domain.Additions;
@@ -20,7 +21,7 @@ public static class ReviewEndpoints
             .WithName("ReadReviews")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized)
             .ProducesApiProblem(StatusCodes.Status404NotFound);
-        admin.MapGet("/additions/{addition}/photo", ReadPhotoAsync).WithName("ReadAdditionPhoto").ProducesPhoto();
+        admin.MapGet("/additions/{addition}/photo", ReadPhotoAsync).WithName("ReadAdditionPhoto").ProducesPhoto().ProducesApiProblem(StatusCodes.Status401Unauthorized);
         admin.MapPut("/additions/{addition}/approval", ApproveAsync)
             .WithName("ApproveAddition")
             .ProducesApiProblem(StatusCodes.Status409Conflict)

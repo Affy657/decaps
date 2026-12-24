@@ -232,6 +232,19 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Shows_the_catalog_photo_of_a_beer_in_the_feed()
+    {
+        var beer = await api.AddBeerAsync();
+        var name = $"Zoé{_suffix}";
+        using var zoe = await api.CreateMemberClientAsync(collected: beer, name: name);
+        await FollowAsync(name);
+        await api.PhotographAsync(beer);
+
+        (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed")).Should().ContainSingle()
+            .Which.CatalogPhoto.Should().NotBeNull();
+    }
+
+    [Fact]
     public async Task Leaves_out_a_removed_format_then_a_removed_beer()
     {
         await FollowAsync(Lucas);

@@ -26,3 +26,9 @@ paths:
 - `Decaps.Seed` validates everything, then applies the differences in a single save.
 - **It never deletes a beer or a code**: the data of members refers to them.
 - **It believes it is in production unless `DOTNET_ENVIRONMENT` says `Development`**: there it refuses the invented beers, and only adds. In development, the files replace what is already there.
+
+## Batches
+
+- `Decaps.Seed fetch <folder>` writes `queue.json` and the photos of the members, `Decaps.Seed publish <folder>` reads `publication.json`. The `photo-batch` skill describes both files.
+- **`publish` applies everything or nothing**, in the order that the rules of the admin need: entries, codes, photos, new beers approved, duplicates merged, new codes approved, rejections.
+- A catalog photo is a WebP in two heights, 320 and 960 px, without metadata, which could tell where it was taken. `CatalogPhoto` refuses anything else.

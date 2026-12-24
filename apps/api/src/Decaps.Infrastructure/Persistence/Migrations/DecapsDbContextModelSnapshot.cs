@@ -118,6 +118,11 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnName("name_key")
                         .HasComputedColumnSql("lower(regexp_replace(normalize(name, NFD), '[\\u0300-\\u036F]', '', 'g'))", true);
 
+                    b.Property<string>("Photo")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("photo");
+
                     b.Property<string>("Style")
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)")

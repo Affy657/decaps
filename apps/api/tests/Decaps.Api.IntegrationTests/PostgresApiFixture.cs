@@ -1,10 +1,12 @@
 using Decaps.Api.Members;
+using Decaps.Application.Beers;
 using Decaps.Application.Members;
 using Decaps.Application.Photos;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
 using Decaps.Infrastructure.Persistence;
 using Decaps.Tests;
@@ -123,6 +125,18 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return beer.Id;
     }
 
+    public async Task<PhotoName> PhotographAsync(BeerId beer)
+    {
+        Photo.TryCreate(SamplePhotos.ExtendedWebp(120, 320), out var small);
+        Photo.TryCreate(SamplePhotos.ExtendedWebp(360, 960), out var large);
+        CatalogPhoto.TryCreate(small!, large!, out var photo);
+        var name = await Photos.PublishAsync(photo!, TestContext.Current.CancellationToken);
+        using var scope = CreateScope();
+        await scope.ServiceProvider.GetRequiredService<ICatalogEditor>()
+            .PhotographAsync(beer, name, TestContext.Current.CancellationToken);
+        return name;
+    }
+
     public async Task<AdditionId> AddAdditionAsync(BeerId beer)
     {
         var now = TimeProvider.System.GetUtcNow();
@@ -162,6 +176,13 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         context.AddRange(entities);
         return context.SaveChangesAsync(TestContext.Current.CancellationToken);
     });
+
+    public async Task<MemberId> JoinAsync()
+    {
+        var member = JoinMember(TimeProvider.System.GetUtcNow());
+        await SaveAsync(member);
+        return member.Id;
+    }
 
     private Member JoinMember(DateTimeOffset now, string? name = null)
     {

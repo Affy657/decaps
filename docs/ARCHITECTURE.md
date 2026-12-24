@@ -91,7 +91,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 
 | Table | Content | Important rule |
 |---|---|---|
-| `beers` | name, brand, variant, style, alcohol content, color, origin | The identifier never changes, even if the name is corrected. A beer added by a member only has a name until the check. |
+| `beers` | name, brand, variant, style, alcohol content, color, photo, origin | The identifier never changes, even if the name is corrected. One photo per beer, whatever its formats. A beer added by a member only has a name until the check. |
 | `additions` | code, beer, typed name, format, photo, member, date, decision date, status: to check, approved or rejected | One row per code added by a member, kept after the decision and after the member leaves. Without a typed name, the code was linked to a known beer. |
 | `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown. A pack code may have no beer, and never has a format. |
 | `code_claims` | disputed code, right beer or its typed name, member, status, dates | Created by "Not the right one?". A single open claim per member and per code: a new one replaces it. |
@@ -101,7 +101,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | `follows` | who follows whom | You cannot follow yourself. |
 | `collection_beers` | member, beer, rating, heart, position in favorites, date | One row per member and per beer. |
 | `collection_formats` | member, beer, format, scanned code, scan number, date, deletion date | One row per member, beer and format. |
-| `photos` | type (catalog, profile), owner, beer, format | A member's photo of a beer is not here but on its addition, and is never published as is. |
+| `photos` | profile picture, owner | The photo of a beer is on its entry, and a member's photo of a beer is on its addition, never published as is. |
 | `reports` | reported profile, subject, reported content, reporting member, status | The name of the reporter is never shown. |
 
 **Choices to remember**
@@ -139,7 +139,7 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 
 | Area | Routes |
 |---|---|
-| Public | `GET /health`, `GET /health/ready`, `GET /profiles/{username}` |
+| Public | `GET /health`, `GET /health/ready`, `GET /photos/{photo}/{size}`, `GET /profiles/{username}` |
 | Sign-in | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google` |
 | My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites` |
 | Scanning | `POST /me/scans` |
@@ -182,10 +182,12 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 They are not asked for the style, alcohol content or color: those are on the label, so on the photo.
 
 **On the back office side**, in batches
-1. A command downloads the queue: photos, typed names, codes and formats.
+1. The `fetch` command downloads the queue: photos, typed names, codes and formats, with the entries of the catalog to compare them to. It never writes who added what.
 2. In a session, Claude reads the label, completes the entry, spots duplicates and prepares the photo.
 3. Adrien approves the contact sheet.
-4. A command publishes the entries and the photos, and the discovery XP arrives.
+4. The `publish` command completes the entries, publishes the photos, merges the duplicates and records the decisions. The discovery XP arrives with the approval.
+
+`publish` applies the whole batch in a single transaction: a wrong line publishes nothing. It replaces an entry by the one of the batch, so a correction made in the app since `fetch`, or a format that a member picked for a code, is lost. A photo of a batch that failed may stay in the storage, where nothing refers to it.
 
 **Limit**: 30 additions per member over the last 24 hours, whatever became of them. The admin can block the additions of a member, who still scans the beers of the catalog.
 
@@ -210,12 +212,14 @@ A member does not replace the photo of a beer page with their own. So there is v
 
 **A retouching batch**, in a session with Claude, on the PC
 
-1. A command downloads the pending photos and the list of beers without a photo.
+1. `fetch` downloads the pending photos and the list of beers without a photo.
 2. We pick the best source, cut it out, straighten it and correct the light.
 3. Adrien looks at a contact sheet and rejects whatever does not look good.
-4. A command publishes the chosen photos in two sizes: 320 px high for the list, 960 px for the beer page, in WebP with a transparent background.
+4. `publish` puts the chosen photos online in two sizes: 320 px high for the list, 960 px for the beer page, in WebP with a transparent background.
 
-The original is kept in a private space, so that a photo can be redone later.
+The photo of the member stays with its addition, and ours stay on the workstation, so that a photo can be redone later.
+
+**A catalog photo** is served by the API at `/photos/{photo}/{size}`, to anyone. Its address changes with the photo, so the phone and the cache of Firebase Hosting keep it for a year. A replaced photo stays in the storage, because an app that is still open may ask for it. It lives in the same private bucket as the photos of members, under a name of its own: this address can never lead to the photo of a member.
 
 **A photo of a member stays private**: only the API reads it. Once erased or replaced, it can still be found for a week, then nothing of it is left.
 

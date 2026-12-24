@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Photos;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -25,6 +26,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         ["documentName"] = "v1",
         ["format"] = "can50",
         ["gtin"] = PostgresApiFixture.CanCode,
+        ["size"] = "small",
         ["username"] = PostgresApiFixture.KnownMember,
     };
 
@@ -92,9 +94,10 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         var beer = route.Contains(AdminRoutes, StringComparison.Ordinal)
             ? await api.AddBeerAsync()
             : PostgresApiFixture.Blonde;
+        var photo = await api.PhotographAsync(PostgresApiFixture.Blonde);
         var contribution = await AddContributionAsync(route, beer);
         var before = await api.ReadEveryRowAsync();
-        foreach (var (method, path) in RequestsFor(route, beer, contribution))
+        foreach (var (method, path) in RequestsFor(route, beer, photo, contribution))
         {
             using var request = new HttpRequestMessage(method, path);
             request.Content = await BodyForAsync(route, beer) is { } body ? ContentOf(body) : null;
@@ -170,7 +173,11 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         return methods.DefaultIfEmpty(AnyMethod).Select(method => $"{method} {path}");
     }
 
-    private static IEnumerable<(HttpMethod Method, Uri Path)> RequestsFor(string route, BeerId beer, Guid contribution)
+    private static IEnumerable<(HttpMethod Method, Uri Path)> RequestsFor(
+        string route,
+        BeerId beer,
+        PhotoName photo,
+        Guid contribution)
     {
         var separator = route.IndexOf(' ', StringComparison.Ordinal);
         var method = route[..separator];
@@ -178,6 +185,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             match.Groups["name"].Value switch
             {
                 "beer" => beer.Value.ToString(),
+                "photo" => photo.Value,
                 "addition" or "claim" or "changeRequest" => contribution.ToString(),
                 var name => ParameterValues[name],
             });

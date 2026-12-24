@@ -281,6 +281,47 @@
         }
       }
     },
+    "/photos/{photo}/{size}": {
+      "get": {
+        "tags": [
+          "PhotoEndpoints"
+        ],
+        "operationId": "ReadCatalogPhoto",
+        "parameters": [
+          {
+            "name": "photo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "size",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me": {
       "post": {
         "tags": [
@@ -713,8 +754,8 @@
           "200": {
             "description": "OK"
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -723,8 +764,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1922,8 +1963,8 @@
           "200": {
             "description": "OK"
           },
-          "401": {
-            "description": "Unauthorized",
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1932,8 +1973,8 @@
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2595,6 +2636,21 @@
           }
         }
       },
+      "CatalogPhotoResponse": {
+        "required": [
+          "small",
+          "large"
+        ],
+        "type": "object",
+        "properties": {
+          "small": {
+            "type": "string"
+          },
+          "large": {
+            "type": "string"
+          }
+        }
+      },
       "ChangeRequestBody": {
         "required": [
           "field",
@@ -2825,6 +2881,7 @@
           "beerName",
           "beerColor",
           "format",
+          "catalogPhoto",
           "rating",
           "addedAt"
         ],
@@ -2855,6 +2912,16 @@
           },
           "format": {
             "$ref": "#/components/schemas/BeerFormat"
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
+              }
+            ]
           },
           "rating": {
             "type": [
@@ -3111,6 +3178,7 @@
           "rating",
           "liked",
           "photo",
+          "catalogPhoto",
           "formats"
         ],
         "type": "object",
@@ -3179,6 +3247,16 @@
             "type": [
               "null",
               "string"
+            ]
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
+              }
             ]
           },
           "formats": {
@@ -3558,7 +3636,8 @@
           "color",
           "alcoholByVolume",
           "format",
-          "volumeCentiliters"
+          "volumeCentiliters",
+          "catalogPhoto"
         ],
         "type": "object",
         "properties": {
@@ -3624,6 +3703,16 @@
               "number"
             ],
             "format": "double"
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
+              }
+            ]
           }
         }
       },
@@ -3664,6 +3753,9 @@
     },
     {
       "name": "SignInEndpoints"
+    },
+    {
+      "name": "PhotoEndpoints"
     },
     {
       "name": "ProfileEndpoints"

@@ -50,6 +50,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     public async Task Corrects_a_beer()
     {
         var beer = await api.AddBeerAsync();
+        var photo = await api.PhotographAsync(beer);
 
         var answer = await SendAsync(HttpMethod.Put, $"/admin/beers/{beer.Value}", new
         {
@@ -71,6 +72,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
             Style = BeerStyle.Lager,
             Color = BeerColor.Blonde,
             AlcoholByVolume = 5.2m,
+            Photo = photo,
         });
     }
 
@@ -148,6 +150,19 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
             new { beer = target, isPack, format, volumeCentiliters });
 
         answer.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Keeps_a_photo_when_two_beers_become_one()
+    {
+        var (kept, duplicate, photographed) = (await api.AddBeerAsync(), await api.AddBeerAsync(), await api.AddBeerAsync());
+        var photo = await api.PhotographAsync(duplicate);
+        await api.PhotographAsync(photographed);
+
+        await MergeAsync(kept, duplicate);
+        await MergeAsync(kept, photographed);
+
+        (await FindBeerAsync(kept))!.Photo.Should().Be(photo);
     }
 
     [Fact]

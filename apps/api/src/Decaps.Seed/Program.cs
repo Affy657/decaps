@@ -1,9 +1,14 @@
+using Decaps.Infrastructure;
 using Decaps.Infrastructure.Persistence;
 using Decaps.Seed;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 const string EnvironmentVariable = "DOTNET_ENVIRONMENT";
+const string FetchCommand = "fetch";
+const string PublishCommand = "publish";
 
 var target = Environment.GetEnvironmentVariable(EnvironmentVariable) == nameof(CatalogTarget.Development)
     ? CatalogTarget.Development
@@ -13,18 +18,47 @@ var configuration = new ConfigurationBuilder()
     .AddJsonFile($"appsettings.{target}.json", optional: true)
     .AddEnvironmentVariables()
     .Build();
-var catalogFolder = args.Length > 0 ? args[0] : "catalogue";
-var options = new DbContextOptionsBuilder<DecapsDbContext>()
-    .UseNpgsql(configuration.GetConnectionString("Decaps"))
-    .UseSnakeCaseNamingConvention()
-    .Options;
+var services = new ServiceCollection()
+    .AddSingleton<IConfiguration>(configuration)
+    .AddSingleton(TimeProvider.System)
+    .AddInfrastructure()
+    .AddPhotos()
+    .RequirePhotosOnStart()
+    .AddScoped<BatchPublication>()
+    .AddScoped<QueueDownload>();
 
-await using var context = new DecapsDbContext(options);
-if (target == CatalogTarget.Development)
+await using var provider = services.BuildServiceProvider();
+await using var scope = provider.CreateAsyncScope();
+
+Console.WriteLine(args switch
 {
-    await context.Database.MigrateAsync();
+    [FetchCommand, var folder] => await FetchAsync(folder),
+    [PublishCommand, var folder] => await PublishAsync(folder),
+    [var folder] => await LoadAsync(folder),
+    [] => await LoadAsync("catalogue"),
+    _ => throw new ArgumentException("Expected <folder>, fetch <folder> or publish <folder>.", nameof(args)),
+});
+
+Task<string> FetchAsync(string folder)
+{
+    provider.GetRequiredService<IStartupValidator>().Validate();
+    return scope.ServiceProvider.GetRequiredService<QueueDownload>().ExecuteAsync(folder, CancellationToken.None);
 }
 
-var catalog = await CatalogSeeder.SyncAsync(context, catalogFolder, target, CancellationToken.None);
+Task<string> PublishAsync(string folder)
+{
+    provider.GetRequiredService<IStartupValidator>().Validate();
+    return scope.ServiceProvider.GetRequiredService<BatchPublication>().ExecuteAsync(folder, CancellationToken.None);
+}
 
-Console.WriteLine($"{catalog.Beers} beers, {catalog.Codes} codes");
+async Task<string> LoadAsync(string folder)
+{
+    var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
+    if (target == CatalogTarget.Development)
+    {
+        await context.Database.MigrateAsync();
+    }
+
+    var catalog = await CatalogSeeder.SyncAsync(context, folder, target, CancellationToken.None);
+    return $"{catalog.Beers} beers, {catalog.Codes} codes";
+}

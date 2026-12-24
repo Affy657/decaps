@@ -1,10 +1,27 @@
+using System.Buffers;
 using System.Security.Cryptography;
 
 namespace Decaps.Domain.Photos;
 
 public readonly record struct PhotoName(string Value)
 {
-    private const int ByteCount = 16;
+    private const int Length = 32;
 
-    public static PhotoName Generate() => new(RandomNumberGenerator.GetHexString(ByteCount * 2, lowercase: true));
+    private static readonly SearchValues<char> Digits = SearchValues.Create("0123456789abcdef");
+
+    public static PhotoName Generate() => new(RandomNumberGenerator.GetHexString(Length, lowercase: true));
+
+    public static bool TryCreate(string? typed, out PhotoName name)
+    {
+        name = default;
+        if (typed is not { Length: Length } || typed.AsSpan().ContainsAnyExcept(Digits))
+        {
+            return false;
+        }
+
+        name = new PhotoName(typed);
+        return true;
+    }
+
+    public PhotoName InCatalog(PhotoSize size) => new($"catalog-{Value}-{CatalogPhoto.HeightOf(size)}");
 }

@@ -12,7 +12,7 @@ public sealed class MigrateCommandTests(PostgresApiFixture database) : IClassFix
     {
         var emptyDatabase = ConnectionTo("just_created");
 
-        var (exitCode, _, error) = await CommandLine.RunAsync("Decaps.Api", "migrate", emptyDatabase);
+        var (exitCode, _, error) = await CommandLine.RunAsync("Decaps.Api", ["migrate"], emptyDatabase);
 
         exitCode.Should().Be(0, error);
         await using var context = new DecapsDbContext(new DbContextOptionsBuilder<DecapsDbContext>()
@@ -28,7 +28,7 @@ public sealed class MigrateCommandTests(PostgresApiFixture database) : IClassFix
     {
         var unreachable = new NpgsqlConnectionStringBuilder(database.ConnectionString) { Port = 1 };
 
-        var (exitCode, _, _) = await CommandLine.RunAsync("Decaps.Api", "migrate", unreachable.ConnectionString);
+        var (exitCode, _, _) = await CommandLine.RunAsync("Decaps.Api", ["migrate"], unreachable.ConnectionString);
 
         exitCode.Should().NotBe(0);
     }
