@@ -4013,7 +4013,10 @@
             ]
           },
           "formats": {
-            "type": "array"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerFormat"
+            }
           },
           "rating": {
             "type": [
