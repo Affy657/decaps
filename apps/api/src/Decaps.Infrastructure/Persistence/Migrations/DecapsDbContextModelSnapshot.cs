@@ -16,7 +16,7 @@ namespace Decaps.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.16")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -70,8 +70,9 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnName("name");
 
                     b.Property<string>("Style")
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
                         .HasColumnName("style");
 
                     b.Property<string>("Variant")
