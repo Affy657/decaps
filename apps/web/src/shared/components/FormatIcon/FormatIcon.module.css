@@ -1,0 +1,23 @@
+.icon {
+  display: block;
+  flex: none;
+}
+
+.container {
+  fill: var(--color-format);
+  stroke: currentcolor;
+}
+
+.line {
+  fill: none;
+  stroke: currentcolor;
+}
+
+.label {
+  fill: var(--color-foam);
+  stroke: currentcolor;
+}
+
+.closure {
+  fill: currentcolor;
+}
