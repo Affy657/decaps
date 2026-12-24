@@ -1,0 +1,20 @@
+.bottle {
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(var(--shadow-hard-lg));
+}
+
+.outline {
+  fill: var(--color-outline);
+  stroke: var(--color-outline);
+  stroke-width: 20;
+  stroke-linejoin: round;
+}
+
+.glass {
+  fill: var(--color-glass);
+}
+
+.stopper {
+  fill: var(--color-accent);
+}

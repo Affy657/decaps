@@ -1,4 +1,4 @@
-import { ChevronLeft, CircleUserRound, Info, Lock, LogOut } from 'lucide-react'
+import { ChevronLeft, CircleUserRound, Info, Lock, LogOut, Pencil } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
@@ -37,11 +37,12 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
       <div className={styles.content}>
         <section className={styles.section}>
           <h2 className={styles.heading}>{texts.settings.account}</h2>
-          <Card>
+          <Card className={styles.rows}>
             <p className={styles.row}>
               <CircleUserRound className={styles.icon} aria-hidden="true" />
               {profile && texts.settings.signedInAs(profile.username)}
             </p>
+            <SettingsLink icon={Pencil} label={texts.profile.edit} to={PATHS.editProfile} />
             <LanguageSetting />
             <InstallApp />
             {children}
@@ -49,7 +50,7 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
         </section>
         <section className={styles.section}>
           <h2 className={styles.heading}>{texts.about.title}</h2>
-          <Card>
+          <Card className={styles.rows}>
             <SettingsLink icon={Lock} label={texts.about.privacy} to={PATHS.privacy} />
             <SettingsLink icon={Info} label={texts.about.legalNotice} to={PATHS.legalNotice} />
           </Card>

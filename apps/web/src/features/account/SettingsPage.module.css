@@ -18,6 +18,11 @@
   font: var(--font-section);
 }
 
+.rows > :not(:first-child, dialog) {
+  border-top: 2px dashed var(--color-line);
+  border-radius: 0;
+}
+
 .row {
   display: flex;
   align-items: center;

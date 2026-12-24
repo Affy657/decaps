@@ -3,7 +3,6 @@ import type { Problem } from '@/shared/api/problem'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
-import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
@@ -18,15 +17,6 @@ export function BeerOutage({ problem, onRetry }: BeerOutageProps) {
   return (
     <main className={styles.missing}>
       <OutageScreen problem={problem} onRetry={onRetry} />
-    </main>
-  )
-}
-
-export function WaitingBeer() {
-  const { common } = useTexts()
-  return (
-    <main className={styles.waiting}>
-      <Spinner size="lg" ariaLabel={common.loading} />
     </main>
   )
 }

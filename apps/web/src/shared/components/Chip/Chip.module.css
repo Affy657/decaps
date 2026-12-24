@@ -31,8 +31,8 @@
 }
 
 .selected {
-  background: var(--color-chosen);
-  color: var(--color-on-chosen);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 .dot {

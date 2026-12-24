@@ -1,0 +1,6 @@
+.mark {
+  position: relative;
+  color: var(--color-on-beer);
+  font: var(--font-heading);
+  font-size: var(--font-size-sticker-xl);
+}

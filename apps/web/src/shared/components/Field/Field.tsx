@@ -1,3 +1,4 @@
+import { CircleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useId } from 'react'
 import styles from './Field.module.css'
@@ -42,6 +43,7 @@ export function Field({ label, aside, hint, error, children }: FieldProps) {
           role={error === undefined ? undefined : 'alert'}
           className={error === undefined ? styles.hint : styles.error}
         >
+          {error !== undefined && <CircleAlert className={styles.icon} aria-hidden="true" />}
           {description}
         </p>
       )}

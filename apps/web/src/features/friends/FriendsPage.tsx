@@ -9,6 +9,7 @@ import { GhostPiles } from './GhostPiles'
 import { Leaderboard, PileColumn } from './Leaderboard'
 import { Loaded } from './Loaded'
 import { Screen } from './Screen'
+import { ShareMyLink } from './ShareMyLink'
 import { useFollowers, useLeaderboard } from './useFriends'
 
 function FollowersLink() {
@@ -51,7 +52,7 @@ export function FriendsPage() {
   const texts = useTexts()
   const leaderboard = useLeaderboard()
   return (
-    <Screen title={texts.friends.title}>
+    <Screen title={texts.friends.title} aside={<ShareMyLink />}>
       <Loaded query={leaderboard} loading={<LoadingPiles />}>
         {(piles) => {
           const [mine] = piles
@@ -66,7 +67,13 @@ export function FriendsPage() {
                 title={texts.friends.aloneTitle}
                 text={texts.friends.aloneText}
               >
-                <ButtonLink to={PATHS.findFriend}>{texts.friends.find}</ButtonLink>
+                <div className={styles.choices}>
+                  <ShareMyLink button={texts.friends.share} />
+                  <ButtonLink variant="secondary" to={PATHS.findFriend}>
+                    <Search aria-hidden="true" />
+                    {texts.friends.search}
+                  </ButtonLink>
+                </div>
                 <FollowersLink />
               </EmptyPanel>
             )

@@ -182,7 +182,7 @@ test('a member finds a friend, follows them, and sees them in the leaderboard', 
     return route.fulfill({ status: 204 })
   })
   await page.goto('/app/friends')
-  await page.getByRole('link', { name: 'Trouver un ami' }).click()
+  await page.getByRole('link', { name: 'Chercher' }).click()
   await page.getByRole('searchbox').fill('luc')
   await page.getByRole('button', { name: 'Suivre Lucas' }).click()
   await expect(page.getByRole('button', { name: 'Ne plus suivre Lucas' })).toBeVisible()

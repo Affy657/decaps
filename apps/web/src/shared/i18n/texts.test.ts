@@ -31,7 +31,7 @@ describe.each(LANGUAGES)('texts in %s', (language) => {
 
 describe('numbers', () => {
   it('writes them the French way', () => {
-    expect(fr.beer.alcohol(6.6)).toBe('6,6 %')
+    expect(fr.beer.alcohol(6.6)).toBe('6,6\u00a0%')
     expect(fr.beer.volume(37.5)).toBe('37,5 cl')
     expect(fr.beer.ratingValue(3.5)).toBe('3,5 sur 5')
   })

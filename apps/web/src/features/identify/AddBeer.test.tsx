@@ -84,6 +84,8 @@ describe('AddBeer', () => {
     vi.mocked(useBeerCamera).mockReturnValue({
       videoRef: { current: document.createElement('video') },
       status: 'ready',
+      light: 'absent',
+      toggleLight: vi.fn(),
     })
   })
 
@@ -270,8 +272,26 @@ describe('AddBeer', () => {
     expect(onCancel).toHaveBeenCalledOnce()
   })
 
+  it('lights the beer up when the phone has a lamp', async () => {
+    const toggleLight = vi.fn()
+    vi.mocked(useBeerCamera).mockReturnValue({
+      videoRef: { current: document.createElement('video') },
+      status: 'ready',
+      light: 'off',
+      toggleLight,
+    })
+    renderPage()
+    await press('Allumer la lampe')
+    expect(toggleLight).toHaveBeenCalledOnce()
+  })
+
   it('takes a photo of the phone when the camera does not start', async () => {
-    vi.mocked(useBeerCamera).mockReturnValue({ videoRef: { current: null }, status: 'failed' })
+    vi.mocked(useBeerCamera).mockReturnValue({
+      videoRef: { current: null },
+      status: 'failed',
+      light: 'absent',
+      toggleLight: vi.fn(),
+    })
     renderPage()
     vi.mocked(shrinkPhoto).mockRejectedValueOnce(new Error('not a photo'))
     const file = new File(['photo'], 'beer.jpg', { type: 'image/jpeg' })

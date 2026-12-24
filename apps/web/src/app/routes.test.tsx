@@ -92,6 +92,27 @@ describe('routes', () => {
   it('sends an unknown address to the not found page', async () => {
     renderAt('/nowhere/else')
     expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Retour à ma collection' })).toHaveAttribute(
+      'href',
+      '/app/collection',
+    )
+  })
+
+  it('sends a visitor home from an unknown address', async () => {
+    stubApi({ 'GET /me': visitor })
+    renderAt('/nowhere/else')
+    expect(await screen.findByRole('link', { name: 'Retour à l’accueil' })).toHaveAttribute(
+      'href',
+      '/',
+    )
+  })
+
+  it('leads from the settings to my profile', async () => {
+    renderAt('/app/settings')
+    expect(await screen.findByRole('link', { name: 'Modifier mon profil' })).toHaveAttribute(
+      'href',
+      '/app/profile/edit',
+    )
   })
 
   it('keeps the same address in English', async () => {
@@ -192,7 +213,8 @@ describe('routes', () => {
   it('moves the focus to the title of a new screen', async () => {
     renderAt('/app/profile')
     await userEvent.click(await screen.findByRole('button', { name: 'Réglages' }))
-    expect(await screen.findByRole('heading', { name: 'Réglages' })).toHaveFocus()
+    const title = await screen.findByRole('heading', { name: 'Réglages' })
+    await waitFor(() => expect(title).toHaveFocus())
   })
 
   it('leaves the focus on the bar that stays from one screen to the next', async () => {

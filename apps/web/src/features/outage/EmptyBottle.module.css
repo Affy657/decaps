@@ -4,22 +4,8 @@
   aspect-ratio: 124 / 340;
 }
 
-.bottle {
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(var(--shadow-hard-lg));
+.tilted {
   transform: rotate(7deg);
-}
-
-.outline {
-  fill: var(--color-outline);
-  stroke: var(--color-outline);
-  stroke-width: 20;
-  stroke-linejoin: round;
-}
-
-.glass {
-  fill: var(--color-glass);
 }
 
 .beer {
@@ -32,10 +18,6 @@
 
 .foamFront {
   fill: var(--color-foam);
-}
-
-.stopper {
-  fill: var(--color-accent);
 }
 
 .cap {

@@ -128,6 +128,10 @@ The same look as a main or `secondary` button, for going to another address. A l
 
 A choice among a few, that stays visible once made. `selected` is announced as a pressed button. `beerColor` adds a dot, and `filled` paints the whole chip. The text stays on one line: a row of chips wraps or scrolls.
 
+### LightButton
+
+The lamp of the phone, in the corner of a camera. It shows nothing when the phone has no lamp.
+
 ### IconButton
 
 An action that an icon is enough to understand. `ariaLabel` is required. `pressed` makes it a switch, for the heart.
@@ -143,7 +147,7 @@ An action that an icon is enough to understand. `ariaLabel` is required. `presse
 
 ### Field
 
-The label, the control and its help. It gives the control its identifier, its link to the help and its invalid state. An error replaces the hint, in words: the color alone is not enough. The control keeps 16 px, otherwise Safari zooms in.
+The label, the control and its help. It gives the control its identifier, its link to the help and its invalid state. An error replaces the hint, in red with an icon and in words: the color alone is not enough. The control keeps 16 px, otherwise Safari zooms in.
 
 ### ChoiceCard
 
@@ -179,11 +183,15 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### PageHeader
 
-The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, `action` a button that follows the title, `subtitle` a line under it, and the children are the actions on the right.
+The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, `action` a button that follows the title, `subtitle` a line under it, and the children are the actions on the right. A title too long for its line shrinks until its longest word fits, thanks to `fittingWords`.
 
 ### Sheet
 
 A question or a few settings, above the current screen. It is a real modal window: the page behind does not move, Escape and a tap outside close it, the title takes the focus, then the button that opened it gets it back. The main action goes into `footer`, which stays visible when the content scrolls.
+
+### MissingFrame
+
+The picture of a page or a member that does not exist: an empty frame with a question mark, on a `MessageScreen`.
 
 ### MessageScreen
 

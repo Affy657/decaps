@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { MessageScreen } from './MessageScreen'
+import { MissingFrame } from './MissingFrame'
 
 describe('MessageScreen', () => {
   it('announces an error', () => {
@@ -20,6 +21,12 @@ describe('MessageScreen', () => {
         <button type="button">Try again</button>
       </MessageScreen>,
     )
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('leaves the question mark of a missing page out of what is read', async () => {
+    const { container } = render(<MessageScreen title="Not found" picture={<MissingFrame />} />)
+    expect(screen.getByText('?')).toHaveAttribute('aria-hidden', 'true')
     expect(await axe(container)).toHaveNoViolations()
   })
 })
