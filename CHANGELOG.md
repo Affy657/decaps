@@ -20,6 +20,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Signing in without an account**: the app now says that a first account needs the invitation link, instead of announcing a code that never comes.
 - A long title fits next to the back arrow on a small screen.
 - A long email address no longer pushes the page of the code off a small screen.
+- **A new version shows as soon as Décaps' opens**, instead of waiting for the next time.
 
 ## [0.3.0] - 2026-12-24
 

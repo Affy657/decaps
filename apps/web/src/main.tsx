@@ -5,11 +5,14 @@ import './styles/base.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
+import { reloadOnUpdate } from './app/reloadOnUpdate'
 import { watchInstallationOffer } from './features/account/installation'
 import { startErrorTracking } from './shared/errors/startErrorTracking'
 import { languageOf, readLanguageChoice } from './shared/i18n/languages'
 import { loadTexts } from './shared/i18n/texts'
 import { TextsProvider } from './shared/i18n/TextsProvider'
+
+reloadOnUpdate(navigator, () => location.reload())
 
 const reportError = startErrorTracking(
   import.meta.env.VITE_SENTRY_DSN,
