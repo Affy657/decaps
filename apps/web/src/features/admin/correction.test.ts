@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest'
+import { correctionOf, draftOf } from './correction'
+import { addedBeerWith } from './testReviews'
+
+const complete = {
+  ...draftOf(addedBeerWith()),
+  color: 'red',
+  style: 'fruit',
+  strength: '5,5',
+} as const
+
+describe('draftOf', () => {
+  it('splits the typed name, the last word being the variant', () => {
+    expect(draftOf(addedBeerWith({ name: 'La Factice Blonde' }))).toMatchObject({
+      brand: 'La Factice',
+      variant: 'Blonde',
+    })
+  })
+
+  it('leaves the variant to fill when the name has one word', () => {
+    expect(draftOf(addedBeerWith({ name: 'Pipeau' }))).toMatchObject({
+      brand: 'Pipeau',
+      variant: '',
+    })
+  })
+
+  it('keeps what the catalog already knows', () => {
+    const beer = addedBeerWith({
+      name: 'Houblon Fictif IPA',
+      brand: 'Houblon Fictif',
+      variant: 'IPA',
+      style: 'ipa',
+      color: 'blonde',
+      alcoholByVolume: 6.2,
+    })
+    expect(draftOf(beer)).toEqual({
+      brand: 'Houblon Fictif',
+      variant: 'IPA',
+      style: 'ipa',
+      color: 'blonde',
+      strength: '6.2',
+      format: 'bottle33',
+    })
+  })
+})
+
+describe('correctionOf', () => {
+  it('names the beer after its brand and its variant', () => {
+    expect(correctionOf({ ...complete, brand: ' Canular ', variant: ' Cerise ' })).toEqual({
+      name: 'Canular Cerise',
+      brand: 'Canular',
+      variant: 'Cerise',
+      style: 'fruit',
+      color: 'red',
+      alcoholByVolume: 5.5,
+    })
+  })
+
+  it('accepts a beer whose strength is not known', () => {
+    expect(correctionOf({ ...complete, strength: ' ' })?.alcoholByVolume).toBeNull()
+  })
+
+  it.each([
+    ['brand', { brand: ' ' }],
+    ['variant', { variant: '' }],
+    ['color', { color: null }],
+    ['strength written in letters', { strength: 'cinq' }],
+    ['strength with two decimals', { strength: '5,55' }],
+    ['strength over 100', { strength: '101' }],
+  ])('waits for a valid %s', (_, change) => {
+    expect(correctionOf({ ...complete, ...change })).toBeNull()
+  })
+})

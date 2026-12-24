@@ -299,6 +299,7 @@
 
 [data-surface='light'] {
   --color-accent: var(--p-ink);
+  --color-danger-on-beer: var(--color-danger);
   --color-on-accent: var(--p-yellow-500);
   --color-ring: var(--p-ink);
   --shadow-focus: 0 0 0 0.1875rem var(--color-ring);

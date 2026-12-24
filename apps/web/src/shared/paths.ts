@@ -17,4 +17,7 @@ export const PATHS = {
   settings: '/app/settings',
   privacy: '/privacy',
   legalNotice: '/legal',
+  reviews: '/app/admin/reviews',
+  merge: '/app/admin/merge',
+  memberAdditions: '/app/admin/members',
 } as const

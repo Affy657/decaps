@@ -1,10 +1,12 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { ApiError, type ApiErrorCode } from '@/shared/api/errors'
 import type { AdditionAnswer } from '@/shared/api/client'
 import { toGtin } from '@/shared/domain/gtin'
+import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { AddBeer } from './AddBeer'
 import { addBeer, searchBeers } from './additionApi'
@@ -25,6 +27,18 @@ const SUGGESTION = {
   color: 'red',
 } as const
 
+const BLOCKED = 'Tes ajouts sont bloqués'
+
+function answerMeWith(...blocks: readonly [boolean, ...boolean[]]) {
+  const waiting = [...blocks]
+  stubApi({
+    'GET /me': () => {
+      const additionsBlocked = (waiting.length > 1 ? waiting.shift() : waiting[0]) === true
+      return Response.json({ ...SAMPLE_PROFILE, additionsBlocked })
+    },
+  })
+}
+
 const onAdded = vi.fn()
 const onSaved = vi.fn()
 const onCancel = vi.fn()
@@ -32,13 +46,15 @@ function renderPage() {
   if (GTIN === null) throw new Error('The sample code is wrong.')
   return render(
     withApp(
-      <AddBeer
-        gtin={GTIN}
-        scanId={SCAN_ID}
-        onSaved={onSaved}
-        onAdded={onAdded}
-        onCancel={onCancel}
-      />,
+      <MemoryRouter>
+        <AddBeer
+          gtin={GTIN}
+          scanId={SCAN_ID}
+          onSaved={onSaved}
+          onAdded={onAdded}
+          onCancel={onCancel}
+        />
+      </MemoryRouter>,
     ),
   )
 }
@@ -64,6 +80,7 @@ describe('AddBeer', () => {
   beforeEach(() => {
     URL.createObjectURL = () => 'blob:photo'
     URL.revokeObjectURL = () => undefined
+    answerMeWith(false)
     vi.mocked(addBeer).mockResolvedValue(ANSWER)
     vi.mocked(searchBeers).mockResolvedValue([])
     vi.mocked(shrinkPhoto).mockResolvedValue(PHOTO)
@@ -75,6 +92,7 @@ describe('AddBeer', () => {
 
   afterEach(() => {
     vi.resetAllMocks()
+    vi.unstubAllGlobals()
   })
 
   it('adds the beer with its photo, its name and its format', async () => {
@@ -246,6 +264,35 @@ describe('AddBeer', () => {
     renderPage()
     await press('Fermer')
     expect(onCancel).toHaveBeenCalledOnce()
+  })
+
+  it('tells a blocked member that they cannot add this beer', async () => {
+    answerMeWith(true)
+    const { container } = renderPage()
+    expect(await screen.findByRole('heading', { name: BLOCKED })).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Prendre la photo' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir ma collection' })).toHaveAttribute(
+      'href',
+      '/app/collection',
+    )
+    expect(await axe(container)).toHaveNoViolations()
+    await press('Scanner une autre bière')
+    expect(onCancel).toHaveBeenCalledOnce()
+  })
+
+  it('lets a member add again as soon as they are no longer blocked', async () => {
+    answerMeWith(true, false)
+    renderPage()
+    expect(await screen.findByRole('button', { name: 'Prendre la photo' })).toBeInTheDocument()
+  })
+
+  it('says it when the member is blocked meanwhile', async () => {
+    vi.mocked(addBeer).mockRejectedValue(new ApiError(403, 'additionsBlocked'))
+    await reachEntry()
+    await typeName('Canular Cerise')
+    await chooseBottle()
+    await press('Ajouter au catalogue')
+    expect(await screen.findByRole('heading', { name: BLOCKED })).toBeInTheDocument()
   })
 
   it('is accessible at each step', async () => {

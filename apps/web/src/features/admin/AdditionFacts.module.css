@@ -1,0 +1,30 @@
+.facts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--page-gutter) var(--space-5);
+}
+
+.picture {
+  --frame-width: var(--member-badge-size);
+
+  flex: none;
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.name {
+  font: var(--font-section);
+  overflow-wrap: anywhere;
+}
+
+.member {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target-min);
+  color: inherit;
+}

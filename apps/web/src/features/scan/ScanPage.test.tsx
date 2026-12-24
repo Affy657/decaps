@@ -24,7 +24,10 @@ vi.mock('./readPhoto')
 vi.mock('@/features/identify/additionApi')
 vi.mock('@/features/identify/shrinkPhoto')
 vi.mock('@/features/identify/useBeerCamera')
-vi.mock('@/shared/api/queryClient', () => ({ shouldRetry: () => false }))
+vi.mock('@/shared/api/queryClient', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  shouldRetry: () => false,
+}))
 
 const scanner = {
   videoRef: { current: null },

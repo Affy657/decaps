@@ -1,0 +1,85 @@
+import type { Page } from '@playwright/test'
+import { answerMember, PROFILE } from './account'
+
+const NOW = '2026-12-24T12:00:00Z'
+const BEER = {
+  id: 'canular-cerise',
+  name: 'Canular Cerise',
+  brand: null,
+  variant: null,
+  style: null,
+  color: null,
+  alcoholByVolume: null,
+  format: 'bottle33',
+  volumeCentiliters: 33,
+}
+const ADDITION = {
+  id: 'new-beer',
+  kind: 'newBeer',
+  gtin: '02000000000909',
+  beer: BEER,
+  member: 'Lucas',
+  addedAt: NOW,
+  photo: '/api/admin/additions/new-beer/photo',
+}
+const ENTRIES = [
+  {
+    id: 'la-factice',
+    name: 'La Factice',
+    color: 'blonde',
+    memberCount: 9,
+    codeCount: 2,
+    toCheck: false,
+  },
+  {
+    id: 'factice',
+    name: 'Factice',
+    color: 'black',
+    memberCount: 2,
+    codeCount: 1,
+    toCheck: false,
+  },
+]
+const LATEST = ['toCheck', 'approved', 'rejected'].map((status) => ({
+  id: status,
+  photo: null,
+  beerName: BEER.name,
+  status,
+  addedAt: NOW,
+}))
+
+const ANSWERS = {
+  '/api/me': { ...PROFILE, additionsBlocked: false, isAdmin: true },
+  '/api/admin/reviews': {
+    additions: [ADDITION, { ...ADDITION, id: 'new-code', kind: 'newCode' }],
+  },
+  '/api/admin/beers': ENTRIES,
+  '/api/admin/members/Lucas/additions': {
+    username: 'Lucas',
+    badgeColor: 'green',
+    memberSince: NOW,
+    blockedAt: NOW,
+    addedCount: 3,
+    rejectedCount: 1,
+    latest: LATEST,
+  },
+}
+
+export const ADMIN_SCREENS = [
+  '/app/settings',
+  '/app/admin/reviews',
+  '/app/admin/reviews/new-beer',
+  '/app/admin/merge?beer=la-factice&name=La+Factice&other=factice&otherName=Factice',
+  '/app/admin/members/Lucas',
+]
+
+export async function openAsAdmin(page: Page, address: string): Promise<void> {
+  await answerMember(page)
+  for (const [path, json] of Object.entries(ANSWERS)) {
+    await page.route(
+      ({ pathname }) => pathname === path,
+      (route) => route.fulfill({ json }),
+    )
+  }
+  await page.goto(address)
+}
