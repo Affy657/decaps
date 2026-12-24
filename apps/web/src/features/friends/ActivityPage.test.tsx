@@ -43,6 +43,19 @@ describe('ActivityPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('singles out a beer that a friend brought to the catalog', async () => {
+    answerWith([
+      friendBeerWith({ beerName: 'Sornette', discovered: true, rating: 4, addedAt: today }),
+      friendBeerWith({ beerName: 'Simili Brune', addedAt: today }),
+    ])
+    const { container } = openFriends('/app/activity')
+    expect(
+      await screen.findByRole('link', { name: 'Sornette, du jamais vu, note 4 sur 5' }),
+    ).toHaveTextContent('Du jamais vu')
+    expect(screen.getByRole('link', { name: 'Simili Brune' })).not.toHaveTextContent('jamais')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
   it('folds a long day after six beers', async () => {
     answerWith(Array.from({ length: 9 }, () => friendBeerWith({ addedAt: today })))
     openFriends('/app/activity')

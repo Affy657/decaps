@@ -171,7 +171,6 @@ Noted on 2026-12-23 by comparing the screens with the data model. Nothing blocki
 | Gap | Default choice |
 |---|---|
 | The screens count the level in formats ("encore 5 formats") | "Encore 40 XP", and "+10 XP" after a scan |
-| The activity feed does not single out a discovery | A special cap on the beer |
 | "Mettre ma photo" on the beer page | To be removed, we manage the photos ourselves |
 | The "Analyse", "C'est laquelle ?", "Photo non reconnue" and "Limite de photos" screens assume an AI in the app | To be removed. "Vérifie la fiche" only keeps the name and the format |
 | "Lien envoyé" and "Lien expiré" | A field to type the 6-digit code |
