@@ -40,6 +40,12 @@ To go back to a backup:
 
 `pnpm run database:backup` saves the database of `DATABASE_URI` in the same folder, for instance before a risky migration.
 
+## Read an error
+
+An error of the API, of its commands or of the web app arrives in Sentry, with the version that failed. The code of the web app is minified there: to find the line, check out the tag of that version and build it with the same `VITE_SENTRY_DSN` and `vite build --sourcemap`.
+
+Without a DSN, nothing is sent. This is how the app runs on a workstation and in the CI.
+
 ## Change something
 
 1. Change the code, run `pnpm run verify infrastructure`, open a pull request.
@@ -76,6 +82,7 @@ gcloud storage buckets create gs://STATE_BUCKET --project=PROJECT_ID --location=
 gcloud storage buckets update gs://STATE_BUCKET --versioning
 ```
 
+- **Two Sentry projects**, `decaps-api` and `decaps-web`, on the free plan. Each one gives an address, its DSN, which only lets the app send a report: it is not a secret.
 - **The terms of Firebase**: open the project once in the [Firebase console](https://console.firebase.google.com) and accept them. The API refuses to turn Firebase on before that.
 
 ### 2. Describe the project to Terraform
@@ -86,6 +93,7 @@ In `.env` at the root of the repository, which git ignores:
 TF_VAR_project_id=PROJECT_ID
 TF_STATE_BUCKET=STATE_BUCKET
 TF_VAR_web_site=SITE_NAME
+TF_VAR_sentry_dsn=https://KEY@HOST/NUMBER
 TF_VAR_billing_account=000000-000000-000000
 TF_VAR_alert_email=someone@example.com
 ```
@@ -153,6 +161,8 @@ In the settings of the repository, under "Secrets and variables", then "Actions"
 | Variable | `GCP_IDENTITY_PROVIDER` | the `identity_provider` output |
 | Variable | `TF_STATE_BUCKET` | the bucket of the state |
 | Variable | `WEB_SITE` | the site |
+| Variable | `SENTRY_API_DSN` | the DSN of `decaps-api`, the same as in `.env` |
+| Variable | `SENTRY_WEB_DSN` | the DSN of `decaps-web`, written into the web app when it is built |
 | Secret | `BILLING_ACCOUNT` | the billing account |
 | Secret | `ALERT_EMAIL` | the address of the alerts |
 

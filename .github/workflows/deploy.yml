@@ -81,6 +81,8 @@ jobs:
       - uses: $/.github/actions/setup-web
       - name: Build the web app
         if: needs.plan.outputs.web == 'true'
+        env:
+          VITE_SENTRY_DSN: ${{ vars.SENTRY_WEB_DSN }}
         run: |
           pnpm run build
           mkdir -p build/web
