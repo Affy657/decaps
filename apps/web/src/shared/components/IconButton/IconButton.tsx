@@ -6,7 +6,7 @@ type IconButtonProps = {
   readonly icon: LucideIcon
   readonly ariaLabel: string
   readonly pressed?: boolean
-  readonly variant?: 'plain' | 'raised' | 'highlighted'
+  readonly variant?: 'plain' | 'raised' | 'highlighted' | 'danger'
   readonly onClick?: () => void
 }
 

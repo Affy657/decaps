@@ -1,4 +1,4 @@
-import { Funnel, Heart } from 'lucide-react'
+import { Funnel, Heart, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
@@ -90,6 +90,7 @@ function IconButtonSpecimen() {
             onClick={() => setLiked(!liked)}
           />
           <IconButton icon={Heart} ariaLabel={texts.collection.liked} pressed />
+          <IconButton icon={Trash2} ariaLabel={texts.removal.removeBeer} variant="danger" />
         </Row>
       </Card>
     </Specimen>

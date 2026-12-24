@@ -1,0 +1,120 @@
+import {
+  useMutation,
+  useMutationState,
+  useQueryClient,
+  type MutationState,
+  type QueryClient,
+} from '@tanstack/react-query'
+import { checkAnswer } from '@/shared/api/answers'
+import { apiClient } from '@/shared/api/client'
+import type { BeerFormat } from '@/shared/domain/format'
+import type { Rating } from '@/shared/domain/rating'
+import type { CollectedBeer } from './collectedBeer'
+import { changeOpinion, giveBack, readAgain, removeFromCollection } from './collectionCache'
+
+const CHANGE_KEY = ['collectionChange']
+
+type RatingChange = { readonly part: 'rating'; readonly value: Rating | null }
+type LikeChange = { readonly part: 'liked'; readonly value: boolean }
+type RemovalChange = {
+  readonly part: 'removed'
+  readonly value: boolean
+  readonly format: BeerFormat | null
+  readonly levelBefore: number | null
+}
+type Sent = { readonly beer: CollectedBeer; readonly isRepeated: boolean }
+export type Removal = Sent & RemovalChange
+export type Change = (Sent & (RatingChange | LikeChange)) | Removal
+export type Attempt = Pick<MutationState, 'status' | 'isPaused' | 'submittedAt'> & {
+  readonly change: Change
+}
+
+const isChange = (value: unknown): value is Change =>
+  typeof value === 'object' && value !== null && 'beer' in value && 'part' in value
+
+const isRemoval = (change: Change) => change.part === 'removed'
+
+export const isWholeRemoval = (change: Change) =>
+  change.part === 'removed' && change.value && change.format === null
+
+export const isSameSubject = (one: Change, other: Change) =>
+  one.beer.id === other.beer.id &&
+  one.part === other.part &&
+  (one.part === 'removed' ? one.format : null) === (other.part === 'removed' ? other.format : null)
+
+function sendRating(beer: string, { value }: RatingChange) {
+  const params = { path: { beer } }
+  return value === null
+    ? apiClient.DELETE('/me/collection/{beer}/rating', { params })
+    : apiClient.PUT('/me/collection/{beer}/rating', { params, body: { rating: value } })
+}
+
+function sendLike(beer: string, { value }: LikeChange) {
+  const params = { path: { beer } }
+  return value
+    ? apiClient.PUT('/me/collection/{beer}/like', { params })
+    : apiClient.DELETE('/me/collection/{beer}/like', { params })
+}
+
+function sendRemoval(beer: string, { value, format }: RemovalChange) {
+  if (format === null) {
+    const params = { path: { beer } }
+    return value
+      ? apiClient.DELETE('/me/collection/{beer}', { params })
+      : apiClient.POST('/me/collection/{beer}/restore', { params })
+  }
+  const params = { path: { beer, format } }
+  return value
+    ? apiClient.DELETE('/me/collection/{beer}/formats/{format}', { params })
+    : apiClient.POST('/me/collection/{beer}/formats/{format}/restore', { params })
+}
+
+async function send({ beer, ...change }: Change): Promise<void> {
+  if (change.part === 'rating') checkAnswer(await sendRating(beer.id, change))
+  if (change.part === 'liked') checkAnswer(await sendLike(beer.id, change))
+  if (change.part === 'removed') checkAnswer(await sendRemoval(beer.id, change))
+}
+
+function show(queryClient: QueryClient, { beer, ...change }: Change): Promise<void> {
+  if (change.part !== 'removed') {
+    return changeOpinion(queryClient, beer.id, { [change.part]: change.value })
+  }
+  const showRemoval = change.value ? removeFromCollection : giveBack
+  return showRemoval(queryClient, beer, change.format)
+}
+
+export function useChangeCollection() {
+  const queryClient = useQueryClient()
+  const countPending = (isCounted: (change: Change) => boolean) =>
+    queryClient.isMutating({
+      mutationKey: CHANGE_KEY,
+      predicate: ({ state: { variables } }) => isChange(variables) && isCounted(variables),
+    })
+  const isLast = (change: Change) => countPending((other) => isSameSubject(other, change)) === 1
+  const { mutate } = useMutation({
+    mutationKey: CHANGE_KEY,
+    scope: { id: 'collection' },
+    gcTime: Infinity,
+    mutationFn: send,
+    onMutate: (change) => show(queryClient, change),
+    onSuccess: async (_, change) => {
+      if (isLast(change)) await show(queryClient, change)
+    },
+    onError: async (_, change) => {
+      if (isRemoval(change) && isLast(change)) {
+        await show(queryClient, { ...change, value: !change.value })
+      }
+    },
+    onSettled: (_data, _error, change) => {
+      if (isRemoval(change) && countPending(isRemoval) === 1) void readAgain(queryClient)
+    },
+  })
+  return mutate
+}
+
+export function useAttempts(): readonly Attempt[] {
+  const states = useMutationState({ filters: { mutationKey: CHANGE_KEY } })
+  return states.flatMap(({ status, isPaused, submittedAt, variables }) =>
+    isChange(variables) ? [{ status, isPaused, submittedAt, change: variables }] : [],
+  )
+}

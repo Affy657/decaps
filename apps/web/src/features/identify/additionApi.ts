@@ -1,7 +1,14 @@
 import { dataOf } from '@/shared/api/answers'
-import { apiClient, type BeerSuggestion, type AdditionAnswer } from '@/shared/api/client'
+import {
+  apiClient,
+  fetchWithin,
+  type BeerSuggestion,
+  type AdditionAnswer,
+} from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Gtin } from '@/shared/domain/gtin'
+
+const PHOTO_WAIT_MS = 60_000
 
 export type Addition = {
   readonly scanId: string
@@ -28,6 +35,7 @@ export async function addBeer({ beer, ...addition }: Addition): Promise<Addition
     await apiClient.POST('/codes', {
       body: { ...addition, ...beer },
       bodySerializer: formOf,
+      fetch: fetchWithin(PHOTO_WAIT_MS),
     }),
   )
 }
