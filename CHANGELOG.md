@@ -9,6 +9,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **For the admin**: everything members add waits in a list. Correct a beer page and approve it, delete it, or merge two pages, all from a phone.
 - **Blocking additions**: the admin can stop a member from creating beer pages, and undo it. That member still scans every beer of the catalog.
 
+## [0.4.1] - 2026-12-24
+
 ### Changed
 
 - **A stronger protection of the site**: your browser refuses any program that Décaps' does not ship, and any call to an unknown address.
