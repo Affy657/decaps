@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { isNewer, nextVersion, releaseChangelog, releaseNotes } from './release-rules.mjs'
+import {
+  isNewer,
+  isReleaseOf,
+  nextVersion,
+  releaseChangelog,
+  releaseNotes,
+} from './release-rules.mjs'
 
 const HEADER = '# Changelog\n\n'
 
@@ -84,5 +90,22 @@ describe('releaseNotes', () => {
 
   it('refuses a version that is not in the changelog', () => {
     assert.throws(() => releaseNotes(changelogWith('', history), '0.3.0'), /0\.3\.0/)
+  })
+})
+
+describe('isReleaseOf', () => {
+  it('finds the commit of the version', () => {
+    assert.equal(isReleaseOf('chore(release): 0.3.0', '0.3.0'), true)
+  })
+
+  it('finds it with the number that a squash merge adds', () => {
+    assert.equal(isReleaseOf('chore(release): 0.3.0 (#66)', '0.3.0'), true)
+  })
+
+  it('refuses another version and another subject', () => {
+    assert.equal(isReleaseOf('chore(release): 0.3.0', '0.3.1'), false)
+    assert.equal(isReleaseOf('chore(release): 0.3.01', '0.3.0'), false)
+    assert.equal(isReleaseOf('fix(api): mend chore(release): 0.3.0 (#66)', '0.3.0'), false)
+    assert.equal(isReleaseOf('chore(release): 0.3.0 (#66) and more', '0.3.0'), false)
   })
 })
