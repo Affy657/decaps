@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Collections;
 
 namespace Decaps.UnitTests;
@@ -12,7 +13,13 @@ public sealed class ProgressTests
     [InlineData(47, 61, 540)]
     public void Earns_ten_for_a_beer_and_five_for_each_other_format(int beers, int formats, int expected)
     {
-        Progress.From(beers, formats).Experience.Should().Be(expected);
+        Progress.From(beers, formats, CatalogHelp.None).Experience.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Earns_twenty_for_a_beer_missing_from_the_catalog_and_five_for_a_new_code()
+    {
+        Progress.From(1, 1, new CatalogHelp(NewBeers: 1, NewCodes: 2)).Experience.Should().Be(10 + 20 + 10);
     }
 
     [Theory]
@@ -26,7 +33,7 @@ public sealed class ProgressTests
     [InlineData(210, 20)]
     public void Asks_ten_more_for_each_level_than_for_the_previous_one(int beers, int expected)
     {
-        Progress.From(beers, beers).Level.Should().Be(expected);
+        Progress.From(beers, beers, CatalogHelp.None).Level.Should().Be(expected);
     }
 
     [Theory]
@@ -36,7 +43,7 @@ public sealed class ProgressTests
     [InlineData(47, 61, 10, 0.9)]
     public void Tells_what_is_left_before_the_next_level(int beers, int formats, int remaining, double ratio)
     {
-        var progress = Progress.From(beers, formats);
+        var progress = Progress.From(beers, formats, CatalogHelp.None);
 
         progress.RemainingExperience.Should().Be(remaining);
         progress.LevelProgress.Should().BeApproximately(ratio, 0.0001);

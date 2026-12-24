@@ -91,6 +91,8 @@ public sealed class CollectedBeer
 
     public bool Forget(DateTimeOffset until) => _formats.RemoveAll(format => format.RemovedAt <= until) > 0;
 
+    public void Discard(Gtin code) => _formats.RemoveAll(format => format.Code == code);
+
     public CollectedBeer MoveTo(BeerId beer)
     {
         var moved = new CollectedBeer { MemberId = MemberId, BeerId = beer };

@@ -1,3 +1,4 @@
+using Decaps.Application.Beers;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Decaps.Api.Errors;
@@ -8,6 +9,11 @@ internal static class ApiAnswers
         isFound
             ? TypedResults.NoContent()
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.Unexpected);
+
+    public static Results<NoContent, ProblemHttpResult> AnswerOf(CatalogChange change) =>
+        change == CatalogChange.BeerToCheck
+            ? ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.BeerToCheck)
+            : DoneOrNotFound(change == CatalogChange.Done);
 
     public static Results<NoContent, ProblemHttpResult> BadRequest() =>
         ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.Unexpected);

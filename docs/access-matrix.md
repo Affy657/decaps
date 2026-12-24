@@ -95,6 +95,14 @@ Any member may read the profile of any other, and follow without asking. A follo
 
 | Route | Visitor | Member | Author | Admin |
 |---|---|---|---|---|
+| `GET /admin/reviews` | 401 | 404 | 404 | yes |
+| `GET /admin/additions/{addition}/photo` | 401 | 404 | 404 | yes |
+| `PUT /admin/additions/{addition}/approval` | 401 | 404 | 404 | yes |
+| `PUT /admin/additions/{addition}/rejection` | 401 | 404 | 404 | yes |
+| `GET /admin/members/{username}/additions` | 401 | 404 | 404 | yes |
+| `PUT /admin/members/{username}/addition-block` | 401 | 404 | 404 | yes |
+| `DELETE /admin/members/{username}/addition-block` | 401 | 404 | 404 | yes |
+| `GET /admin/beers` | 401 | 404 | 404 | yes |
 | `PUT /admin/beers/{beer}` | 401 | 404 | 404 | yes |
 | `DELETE /admin/beers/{beer}` | 401 | 404 | 404 | yes |
 | `POST /admin/beers/merge` | 401 | 404 | 404 | yes |
