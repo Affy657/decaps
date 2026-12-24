@@ -10,5 +10,7 @@ public interface IMemberStore
 
     Task RemoveAsync(MemberId member, CancellationToken cancellationToken);
 
+    Task<Member?> TryEditAsync(MemberId member, ProfileChanges changes, CancellationToken cancellationToken);
+
     Task<JoinOutcome> TryJoinAsync(Member member, Session session, SignUp signUp, CancellationToken cancellationToken);
 }

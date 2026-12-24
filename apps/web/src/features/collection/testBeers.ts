@@ -24,6 +24,7 @@ export function ownedBeer(changes: Partial<OwnedBeer> = {}): OwnedBeer {
 export function collectionOf(...beers: readonly OwnedBeer[]): CollectionAnswer {
   return {
     beers: [...beers],
+    favorites: [],
     progress: { experience: 120, level: 5, levelProgress: 0.6, remainingExperience: 20 },
   }
 }
