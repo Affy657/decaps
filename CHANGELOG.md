@@ -20,6 +20,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - The Privacy page and the Legal notice, open to everyone.
 - **A beer the catalog does not know joins it**: take a photo, write its name, with suggestions as you type, and pick its format. It is in your collection right away, with your photo.
 - **No camera, no problem**: type the digits of the code, or read the code on a photo.
+- **For the admin**: everything members add waits in a list. Correct a beer page and approve it, delete it, or merge two pages, all from a phone.
+- **Blocking additions**: the admin can stop a member from creating beer pages, and undo it. That member still scans every beer of the catalog.
 
 ### Fixed
 

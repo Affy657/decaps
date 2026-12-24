@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react'
+import { useProfile } from '@/features/account/useProfile'
 import { WhichFormat } from '@/features/beers/WhichFormat'
 import type { AdditionAnswer } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Gtin } from '@/shared/domain/gtin'
+import { ApiError } from '@/shared/api/errors'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { AdditionsBlocked } from './AdditionsBlocked'
 import { CheckEntry } from './CheckEntry'
 import { contentOf, EMPTY_DRAFT, type Draft } from './draft'
 import { TakePhoto } from './TakePhoto'
 import { useAddBeer } from './useAddBeer'
 
 type TakenPhoto = { readonly file: Blob; readonly address: string }
+
+const isBlocked = (error: Error | null) =>
+  error instanceof ApiError && error.code === 'additionsBlocked'
 
 type AddBeerProps = {
   readonly gtin: Gtin
@@ -19,7 +25,7 @@ type AddBeerProps = {
   readonly onCancel: () => void
 }
 
-export function AddBeer({ gtin, scanId, onSaved, onAdded, onCancel }: AddBeerProps) {
+function Addition({ gtin, scanId, onSaved, onAdded, onCancel }: AddBeerProps) {
   const { identify } = useTexts()
   const [photo, setPhoto] = useState<TakenPhoto | null>(null)
   const [draft, setDraft] = useState(EMPTY_DRAFT)
@@ -44,6 +50,7 @@ export function AddBeer({ gtin, scanId, onSaved, onAdded, onCancel }: AddBeerPro
     setIsChoosingFormat(false)
   }
 
+  if (isBlocked(adding.error)) return <AdditionsBlocked onScanAgain={onCancel} />
   if (photo === null) return <TakePhoto gtin={gtin} onPhoto={keepPhoto} onCancel={onCancel} />
   if (isChoosingFormat) {
     return (
@@ -76,5 +83,20 @@ export function AddBeer({ gtin, scanId, onSaved, onAdded, onCancel }: AddBeerPro
       onRetakePhoto={() => setPhoto(null)}
       onSend={send}
     />
+  )
+}
+
+export function AddBeer(props: AddBeerProps) {
+  const { data: profile, refetch } = useProfile()
+  const isBlockedAlready = profile?.additionsBlocked === true
+
+  useEffect(() => {
+    if (isBlockedAlready) void refetch()
+  }, [isBlockedAlready, refetch])
+
+  return isBlockedAlready ? (
+    <AdditionsBlocked onScanAgain={props.onCancel} />
+  ) : (
+    <Addition {...props} />
   )
 }
