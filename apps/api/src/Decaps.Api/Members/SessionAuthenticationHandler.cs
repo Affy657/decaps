@@ -34,5 +34,11 @@ public sealed class SessionAuthenticationHandler(
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName));
     }
 
+    protected override Task HandleForbiddenAsync(AuthenticationProperties properties)
+    {
+        Response.StatusCode = StatusCodes.Status404NotFound;
+        return Task.CompletedTask;
+    }
+
     private bool IsOpenToVisitors() => Context.GetEndpoint()?.Metadata.GetMetadata<IAllowAnonymous>() is not null;
 }

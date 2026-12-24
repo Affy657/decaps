@@ -1,4 +1,5 @@
 using Decaps.Application.Members;
+using Decaps.Domain.Members;
 using Decaps.Infrastructure.Members;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.Extensions.Configuration;
@@ -14,6 +15,7 @@ public static class SignInServices
     private const string InvitationCode = "Beta:InvitationCode";
     private const string ResendApiKey = "Email:ResendApiKey";
     private const string EmailSender = "Email:From";
+    private const string AdminEmails = "Admin:Emails";
     private const int ShortestSecret = 16;
 
     private static readonly TimeSpan SendingTimeout = TimeSpan.FromSeconds(10);
@@ -27,6 +29,8 @@ public static class SignInServices
             options.ResendApiKey = configuration[ResendApiKey] ?? string.Empty;
             options.EmailSender = configuration[EmailSender] ?? string.Empty;
         });
+        services.AddOptions<AdminOptions>().Configure<IConfiguration>((options, configuration) =>
+            options.Emails = configuration[AdminEmails]?.Split(',', StringSplitOptions.RemoveEmptyEntries) ?? []);
         services.AddHttpClient<ResendLoginCodeSender>(http =>
         {
             http.BaseAddress = ResendLoginCodeSender.Address;
@@ -35,6 +39,7 @@ public static class SignInServices
 
         return services
             .AddSingleton<IIdentityHasher, HmacIdentityHasher>()
+            .AddSingleton<IAdminList, ConfiguredAdminList>()
             .AddSingleton<IInvitationCheck, SecretInvitationCheck>()
             .AddTransient<ConsoleLoginCodeSender>()
             .AddTransient<ILoginCodeSender>(provider => WritesCodesInTheLog(provider)
@@ -48,6 +53,11 @@ public static class SignInServices
 
     public static IServiceCollection RequireSignInOnStart(this IServiceCollection services)
     {
+        services.AddOptions<AdminOptions>()
+            .Validate(
+                options => options.Emails.All(email => EmailAddress.TryCreate(email, out _)),
+                $"{AdminEmails} holds an address that is not valid.")
+            .ValidateOnStart();
         services.AddOptions<SignInOptions>()
             .Validate(options => options.EmailHashKey.Length >= ShortestSecret, TooShort(EmailHashKey))
             .Validate(options => options.InvitationCode.Length >= ShortestSecret, TooShort(InvitationCode))

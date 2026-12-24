@@ -31,6 +31,7 @@ public static class ServiceCollectionExtensions
                     postgres => postgres.EnableRetryOnFailure(ConnectionRetries, LongestRetryDelay, errorCodesToAdd: null))
                 .UseSnakeCaseNamingConvention())
             .AddScoped<IBeerCatalog, EfBeerCatalog>()
+            .AddScoped<ICatalogEditor, EfCatalogEditor>()
             .AddScoped<ICollectionStore, EfCollectionStore>()
             .AddScoped<IExpiredData, EfExpiredData>();
     }
