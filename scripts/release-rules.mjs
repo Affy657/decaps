@@ -1,6 +1,7 @@
 const PENDING_HEADING = '## [Unreleased]'
 const NOVELTY = 'Added'
 const HEADINGS = new Set([NOVELTY, 'Changed', 'Fixed', 'Removed'])
+const PULL_REQUEST_SUFFIX = / \(#\d+\)$/
 const VERSION = /^(\d+)\.(\d+)\.(\d+)$/
 
 function sectionAfter(changelog, heading) {
@@ -48,4 +49,8 @@ export function releaseNotes(changelog, version) {
   const notes = sectionAfter(changelog, `## [${version}]`)
   if (notes === null) throw new Error(`Version ${version} is not in the changelog.`)
   return notes
+}
+
+export function isReleaseOf(subject, version) {
+  return subject.replace(PULL_REQUEST_SUFFIX, '') === `chore(release): ${version}`
 }
