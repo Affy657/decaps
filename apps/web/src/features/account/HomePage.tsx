@@ -1,4 +1,4 @@
-import { useLoaderData } from 'react-router'
+import { Link, useLoaderData } from 'react-router'
 import { photoOf } from '@/features/beers/beerPhotos'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { FoamBank } from '@/shared/components/Foam/FoamBank'
@@ -30,7 +30,7 @@ function Welcome() {
 }
 
 export function HomePage() {
-  const { common, home } = useTexts()
+  const { about, common, home } = useTexts()
   const { googleAddress, problem } = useLoaderData<HomeData>()
 
   return (
@@ -55,6 +55,10 @@ export function HomePage() {
         </ButtonLink>
         <ButtonLink to={PATHS.signIn}>{home.signInByEmail}</ButtonLink>
         <p className={styles.legal}>{home.legal}</p>
+        <nav className={styles.about} aria-label={about.title}>
+          <Link to={PATHS.privacy}>{about.privacy}</Link>
+          <Link to={PATHS.legalNotice}>{about.legalNotice}</Link>
+        </nav>
       </div>
     </main>
   )

@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 using Microsoft.AspNetCore.Routing;
@@ -40,6 +41,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
 
     private static readonly Dictionary<string, object> Bodies = new(StringComparer.Ordinal)
     {
+        ["POST /codes"] = SampleForms.Addition(Guid.CreateVersion7(), "02000000000930", name: "Canular Cerise"),
         ["POST /me"] = new { username = "Newcomer", badgeColor = "green", language = "french", adultConfirmed = true },
         ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
         ["PUT /admin/beers/{beer}"] = new
@@ -99,11 +101,14 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         var beer = route.Contains(AdminRoutes, StringComparison.Ordinal)
             ? await api.AddBeerAsync()
             : PostgresApiFixture.Blonde;
+        var addition = route.Contains("{addition}", StringComparison.Ordinal)
+            ? await api.AddAdditionAsync(beer)
+            : default;
         var before = await api.ReadEveryRowAsync();
-        foreach (var (method, path) in RequestsFor(route, beer))
+        foreach (var (method, path) in RequestsFor(route, beer, addition))
         {
             using var request = new HttpRequestMessage(method, path);
-            request.Content = await BodyForAsync(route, beer) is { } body ? JsonContent.Create(body) : null;
+            request.Content = await BodyForAsync(route, beer) is { } body ? ContentOf(body) : null;
             using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
             AnswerOf(route, response).Should().Be(
@@ -170,9 +175,14 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     {
         Visitor => Task.FromResult(api.CreateClient()),
         Admin => api.CreateAdminClientAsync(),
-        Author => api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde),
+        Author => api.CreateMemberClientAsync(
+            collected: PostgresApiFixture.Blonde,
+            photographed: PostgresApiFixture.Blonde),
         _ => api.CreateMemberClientAsync(),
     };
+
+    private static HttpContent ContentOf(object body) =>
+        body is IReadOnlyDictionary<string, object> form ? SampleForms.ContentOf(form) : JsonContent.Create(body);
 
     private static IReadOnlyList<AccessMatrixRow> ReadMatrix() =>
         AccessMatrixDocument.Parse(File.ReadLines(Path.Combine(AppContext.BaseDirectory, "access-matrix.md")));
@@ -184,13 +194,17 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         return methods.DefaultIfEmpty(AnyMethod).Select(method => $"{method} {path}");
     }
 
-    private static IEnumerable<(HttpMethod Method, Uri Path)> RequestsFor(string route, BeerId beer)
+    private static IEnumerable<(HttpMethod Method, Uri Path)> RequestsFor(string route, BeerId beer, AdditionId addition)
     {
         var separator = route.IndexOf(' ', StringComparison.Ordinal);
         var method = route[..separator];
         var path = Parameter().Replace(route[(separator + 1)..], match =>
-            match.Groups["name"].Value is var name && name == "beer" ? beer.Value.ToString() : ParameterValues[name])
-            + Queries.GetValueOrDefault(route);
+            match.Groups["name"].Value switch
+            {
+                "beer" => beer.Value.ToString(),
+                "addition" => addition.Value.ToString(),
+                var name => ParameterValues[name],
+            }) + Queries.GetValueOrDefault(route);
         var methods = method == AnyMethod ? EveryMethod : [HttpMethod.Parse(method)];
         return methods.Select(verb => (verb, new Uri(path, UriKind.Relative)));
     }

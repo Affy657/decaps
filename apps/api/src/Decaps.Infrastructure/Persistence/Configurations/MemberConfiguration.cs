@@ -12,11 +12,9 @@ internal sealed class MemberConfiguration : IEntityTypeConfiguration<Member>
     public void Configure(EntityTypeBuilder<Member> builder)
     {
         builder.HasKey(member => member.Id);
-        builder.Property<string>(UsernameKey).HasComputedColumnSql(KeyOf("username"), stored: true);
+        builder.Property<string>(UsernameKey).HasComputedColumnSql(WithoutAccentsNorCase.Of("username"), stored: true);
         builder.HasIndex(UsernameKey).IsUnique().HasDatabaseName(UsernameIndex);
+        builder.Property(member => member.AdditionsBlockedAt);
         builder.HasIndex(member => member.EmailHash).IsUnique();
     }
-
-    public static string KeyOf(string username) =>
-        $@"lower(regexp_replace(normalize({username}, NFD), '[\u0300-\u036F]', '', 'g'))";
 }

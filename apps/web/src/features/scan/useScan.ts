@@ -1,0 +1,104 @@
+import { useMutation, useQueryClient, type Mutation } from '@tanstack/react-query'
+import { useCallback, useState } from 'react'
+import { toCollectedBeer } from '@/features/collection/collectedBeer'
+import { addToCollection } from '@/features/collection/collectionCache'
+import { dataOf } from '@/shared/api/answers'
+import { apiClient, type AdditionAnswer, type ScanRequest } from '@/shared/api/client'
+import { problemOf, type Problem } from '@/shared/api/problem'
+import { shouldRetry } from '@/shared/api/queryClient'
+import type { BeerFormat } from '@/shared/domain/format'
+import type { Gtin } from '@/shared/domain/gtin'
+
+const SCAN_KEY = ['scan']
+
+type CodeScan = ScanRequest & { readonly gtin: Gtin }
+
+function toScanAnswer(answer: AdditionAnswer) {
+  return 'beer' in answer ? { ...answer, beer: toCollectedBeer(answer.beer) } : answer
+}
+
+export type ScanAnswer = ReturnType<typeof toScanAnswer>
+export type AnswerTo<Outcome extends ScanAnswer['outcome']> = Extract<
+  ScanAnswer,
+  { outcome: Outcome }
+>
+type ScanResult =
+  | {
+      readonly kind: 'answered'
+      readonly answer: ScanAnswer
+      readonly isNeverSeen?: boolean
+    }
+  | { readonly kind: 'failed'; readonly problem: Problem }
+
+function resultOf(
+  answer: ScanAnswer | undefined,
+  error: Error | null,
+  isPaused: boolean,
+): ScanResult | null {
+  if (answer !== undefined) return { kind: 'answered', answer }
+  const problem = problemOf(error, isPaused)
+  return problem === null ? null : { kind: 'failed', problem }
+}
+
+const isWaitingForNetwork = ({ state }: Mutation) => state.isPaused
+
+async function recordScan(request: CodeScan): Promise<ScanAnswer> {
+  return toScanAnswer(dataOf(await apiClient.POST('/me/scans', { body: request })))
+}
+
+export function useScan() {
+  const queryClient = useQueryClient()
+  const [added, setAdded] = useState<ScanResult | null>(null)
+  const [previous, setPrevious] = useState<ScanResult | null>(null)
+  const collect = (answer: ScanAnswer) => {
+    if (!('beer' in answer)) return
+    const progress = 'progress' in answer ? answer.progress : null
+    void addToCollection(queryClient, answer.beer, progress)
+  }
+  const { mutate, reset, data, error, isPaused, variables } = useMutation<
+    ScanAnswer,
+    Error,
+    CodeScan
+  >({
+    mutationKey: SCAN_KEY,
+    mutationFn: recordScan,
+    retry: shouldRetry,
+    onSuccess: collect,
+  })
+  const latest = resultOf(data, error, isPaused)
+
+  const record = useCallback(
+    (gtin: Gtin) => {
+      setPrevious(null)
+      mutate({ scanId: crypto.randomUUID(), gtin, format: null })
+    },
+    [mutate],
+  )
+  const forget = () => {
+    const mutations = queryClient.getMutationCache()
+    const waiting = mutations.find({ mutationKey: SCAN_KEY, predicate: isWaitingForNetwork })
+    if (waiting !== undefined) mutations.remove(waiting)
+    setPrevious(null)
+    setAdded(null)
+    reset()
+  }
+  const settle = (addition: AdditionAnswer, isNeverSeen: boolean) =>
+    setAdded({ kind: 'answered', answer: toScanAnswer(addition), isNeverSeen })
+  const sendAgain = (change: Pick<Partial<ScanRequest>, 'format'>) => {
+    if (variables === undefined) return
+    setPrevious(latest)
+    mutate({ ...variables, ...change })
+  }
+
+  return {
+    request: variables ?? null,
+    result: added ?? latest ?? previous,
+    isSendingAgain: latest === null && previous !== null,
+    record,
+    forget,
+    keep: (addition: AdditionAnswer) => collect(toScanAnswer(addition)),
+    settle,
+    retry: () => sendAgain({}),
+    chooseFormat: (format: BeerFormat) => sendAgain({ format }),
+  }
+}

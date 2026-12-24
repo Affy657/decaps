@@ -1,0 +1,33 @@
+.pile {
+  display: block;
+  flex: none;
+  width: var(--pile-width);
+  overflow: visible;
+  filter: drop-shadow(var(--shadow-hard));
+}
+
+.edge {
+  fill: var(--color-outline);
+  stroke: var(--color-outline);
+  stroke-width: 7;
+  stroke-linejoin: round;
+}
+
+.cap {
+  fill: var(--side-color);
+  stroke: var(--color-side-line);
+}
+
+.ghost {
+  filter: none;
+}
+
+.ghost .edge {
+  fill: var(--color-ghost);
+  stroke: var(--color-ghost);
+}
+
+.ghost .cap {
+  fill: none;
+  stroke: var(--color-ghost-line);
+}

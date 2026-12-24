@@ -1,0 +1,52 @@
+.piles {
+  display: grid;
+  flex: 1;
+  grid-auto-columns: minmax(calc(var(--pile-width) + var(--space-1)), 1fr);
+  grid-auto-flow: column;
+  align-items: end;
+  padding: var(--space-5) var(--space-2) var(--space-3);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  list-style: none;
+}
+
+.column {
+  --cap-size: var(--pile-badge-size);
+  --cap-shadow: var(--shadow-hard);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+}
+
+.count {
+  padding: var(--space-1) 0 var(--space-2);
+  font: var(--font-heading-sm);
+}
+
+.name {
+  max-width: calc(var(--pile-width) + var(--space-1));
+  margin-top: var(--space-2-5);
+  padding: var(--space-1) var(--space-1);
+  overflow: hidden;
+  font-size: var(--font-size-chip);
+  font-weight: var(--font-weight-heavy);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.you {
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.rule {
+  padding: 0 var(--space-10) var(--space-10);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  text-wrap: balance;
+}

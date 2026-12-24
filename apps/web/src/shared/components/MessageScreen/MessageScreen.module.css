@@ -2,7 +2,7 @@
   position: relative;
   display: grid;
   grid-template-rows: 1fr auto;
-  min-height: 100dvh;
+  min-height: var(--screen-height, 100dvh);
   overflow: hidden;
 }
 
@@ -25,7 +25,7 @@
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-8);
-  padding: 0 var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+  padding: 0 var(--page-gutter) var(--screen-end, calc(var(--space-6) + var(--safe-bottom)));
   background: var(--color-foam);
   color: var(--color-text);
 }
@@ -39,6 +39,7 @@
   padding-top: var(--space-2-5);
   font-size: var(--font-size-lg);
   line-height: var(--line-height-normal);
+  overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 

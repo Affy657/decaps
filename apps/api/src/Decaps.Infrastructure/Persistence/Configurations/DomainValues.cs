@@ -1,7 +1,9 @@
 using System.Globalization;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
@@ -13,10 +15,14 @@ internal static class DomainValues
 
     private const int EnumLength = 120;
     private const int GtinLength = 14;
+    private const int PhotoNameLength = 32;
 
     public static void StoreDomainValues(this ModelConfigurationBuilder model)
     {
         model.Properties<Enum>().HaveConversion<string>().HaveMaxLength(EnumLength);
+        model.Properties<AdditionId>().HaveConversion<AdditionIdConverter>();
+        model.Properties<BeerName>().HaveConversion<BeerNameConverter>().HaveMaxLength(BeerName.MaximumLength);
+        model.Properties<PhotoName>().HaveConversion<PhotoNameConverter>().HaveMaxLength(PhotoNameLength);
         model.Properties<Gtin>().HaveConversion<GtinConverter>().HaveMaxLength(GtinLength);
         model.Properties<Username>().HaveConversion<UsernameConverter>().HaveMaxLength(Username.MaximumLength);
         model.Properties<EmailHash>().HaveConversion<EmailHashConverter>().HaveMaxLength(HashLength);
@@ -43,6 +49,18 @@ internal static class DomainValues
         private static Username ToUsername(string value) =>
             Username.TryCreate(value, out var username) ? username : throw Corrupted("username", value);
     }
+
+    private sealed class BeerNameConverter() : ValueConverter<BeerName, string>(name => name.Value, value => ToBeerName(value))
+    {
+        private static BeerName ToBeerName(string value) =>
+            BeerName.TryCreate(value, out var name) ? name : throw Corrupted("beer name", value);
+    }
+
+    private sealed class PhotoNameConverter()
+        : ValueConverter<PhotoName, string>(name => name.Value, value => new PhotoName(value));
+
+    private sealed class AdditionIdConverter()
+        : ValueConverter<AdditionId, Guid>(id => id.Value, value => new AdditionId(value));
 
     private sealed class BeerIdConverter() : ValueConverter<BeerId, Guid>(id => id.Value, value => new BeerId(value));
 

@@ -2,7 +2,6 @@ using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
-using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Infrastructure.Persistence;
@@ -27,19 +26,28 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
 
     public async Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
     {
-        var entry = context.Entry(collected);
-        if (entry.State == EntityState.Detached)
+        if (context.Entry(collected).State == EntityState.Detached)
         {
             context.Add(collected);
         }
 
-        entry.Property<int>(CollectedBeerConfiguration.Version).CurrentValue++;
-        if (collected.IsForgotten)
-        {
-            context.Remove(collected);
-        }
+        context.MarkChanged(collected);
+        var isSaved = await context.Database.CreateExecutionStrategy().ExecuteAsync(
+            async cancelled =>
+            {
+                await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
+                await LockAsync(collected, cancelled);
+                if (!await context.TrySaveChangesAsync(cancelled, acceptChanges: false))
+                {
+                    return false;
+                }
 
-        return await context.TrySaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancelled);
+                return true;
+            },
+            cancellationToken);
+        context.ChangeTracker.AcceptAllChanges();
+        return isSaved;
     }
 
     public async Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken)
@@ -55,6 +63,23 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
             .Where(code => codes.Contains(code.Gtin))
             .ToDictionaryAsync(code => code.Gtin, code => code.VolumeCentiliters, cancellationToken);
 
-        return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(owned.beer, owned.collected, volumes))]);
+        var photographed = await context.PhotosOf(member).Select(addition => addition.BeerId).ToHashSetAsync(cancellationToken);
+
+        var help = await context.ReadHelpAsync(member, cancellationToken);
+
+        return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(
+            owned.beer,
+            owned.collected,
+            photographed.Contains(owned.beer.Id),
+            volumes))], help);
     }
+
+    private Task<int> LockAsync(CollectedBeer collected, CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync(
+            $"""
+            SELECT 1 FROM collection_beers
+            WHERE member_id = {collected.MemberId.Value} AND beer_id = {collected.BeerId.Value}
+            FOR UPDATE
+            """,
+            cancellationToken);
 }

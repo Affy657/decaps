@@ -18,7 +18,7 @@ Adrien steps in three times at most: the **brief** if it leaves a product choice
 
 ## 1. Prepare
 
-1. Read the piece with its "done when", `docs/HANDOVER.md` if it exists, the decisions of `docs/adr` that it names, and the matching part of `docs/ARCHITECTURE.md`.
+1. Read the piece with its "done when", the decisions of `docs/adr` that it names, and the matching part of `docs/ARCHITECTURE.md`.
 2. Check the open pull requests and branches, so as not to redo or cross someone's work. If a trial of the plan is waiting for Adrien's answer, do not start the screens that come after it.
 3. Start a branch from an up-to-date `origin/master`. Read the code of the area and the closest existing feature.
 

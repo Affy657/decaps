@@ -3,6 +3,8 @@ using Decaps.Application.Maintenance;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
+using Decaps.Tests;
 
 namespace Decaps.UnitTests;
 
@@ -12,16 +14,9 @@ public sealed class EraseExpiredTests
     private static readonly DateTimeOffset LongAgo = Night.AddHours(-1);
     private static readonly DateTimeOffset JustNow = LongAgo.AddSeconds(1);
 
-    private static readonly Beer Blonde = new()
-    {
-        Id = new BeerId(Guid.CreateVersion7()),
-        Name = "La Factice Blonde",
-        Brand = "La Factice",
-        Variant = "Blonde",
-        Color = BeerColor.Blonde,
-    };
-
-    private readonly InMemoryCollectionStore _collections = new(Blonde);
+    private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde);
+    private readonly InMemoryPhotoStore _photos = new();
+    private readonly List<PhotoName> _rejected = [];
 
     [Fact]
     public async Task Erases_a_beer_removed_for_an_hour()
@@ -62,9 +57,22 @@ public sealed class EraseExpiredTests
         restored.Formats.Should().HaveCount(2);
     }
 
+    [Fact]
+    public async Task Erases_the_photos_of_the_rejected_additions()
+    {
+        var rejected = _photos.Add(SamplePhotos.Jpeg(900, 1600));
+        var kept = _photos.Add(SamplePhotos.Jpeg(900, 1600));
+        _rejected.Add(rejected);
+
+        await EraseAsync(Collect());
+
+        _photos.Photos.Keys.Should().Equal(kept);
+        _rejected.Should().BeEmpty();
+    }
+
     private static CollectedBeer Collect()
     {
-        var collected = CollectedBeer.Uncap(new MemberId(Guid.CreateVersion7()), Blonde.Id, ScanOf(BeerFormat.Can33));
+        var collected = CollectedBeer.Uncap(new MemberId(Guid.CreateVersion7()), SampleBeers.Blonde.Id, ScanOf(BeerFormat.Can33));
         collected.Add(ScanOf(BeerFormat.Can50));
         return collected;
     }
@@ -78,11 +86,11 @@ public sealed class EraseExpiredTests
     private Task EraseAsync(CollectedBeer collected)
     {
         _collections.Stored = collected;
-        return new EraseExpired(new ExpiredData(collected), _collections, new FixedTime(Night))
+        return new EraseExpired(new ExpiredData(collected, _rejected), _collections, _photos, new FixedTime(Night))
             .ExecuteAsync(TestContext.Current.CancellationToken);
     }
 
-    private sealed class ExpiredData(CollectedBeer collected) : IExpiredData
+    private sealed class ExpiredData(CollectedBeer collected, List<PhotoName> rejected) : IExpiredData
     {
         public Task EraseSessionsAsync(DateTimeOffset until, CancellationToken cancellationToken) => Task.CompletedTask;
 
@@ -93,6 +101,12 @@ public sealed class EraseExpiredTests
 
         public Task EraseLoginCodesAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken) =>
             Task.CompletedTask;
+
+        public Task<IReadOnlyList<PhotoName>> ReadRejectedPhotosAsync(CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<PhotoName>>([.. rejected]);
+
+        public Task ForgetPhotoAsync(PhotoName photo, CancellationToken cancellationToken) =>
+            Task.FromResult(rejected.Remove(photo));
 
         public Task<IReadOnlyList<RemovedBeer>> ReadRemovedBeersAsync(
             DateTimeOffset until,

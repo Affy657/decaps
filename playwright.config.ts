@@ -2,8 +2,14 @@ import { defineConfig, devices } from '@playwright/test'
 
 const DEV_URL = 'http://localhost:5183'
 const BUILD_URL = 'http://localhost:5184'
-const DEV_TESTS = ['contrast.spec.ts', 'foundation.spec.ts', 'reader.spec.ts']
-const BUILD_TESTS = 'build.spec.ts'
+const DEV_TESTS = [
+  'contrast.spec.ts',
+  'foundation.spec.ts',
+  'reader.spec.ts',
+  'removal.spec.ts',
+  'scanContrast.spec.ts',
+]
+const BUILD_TESTS = ['build.spec.ts', 'scan.spec.ts']
 const reuseExistingServer = process.env.CI === undefined
 
 export default defineConfig({

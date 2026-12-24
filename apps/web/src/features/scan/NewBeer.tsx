@@ -1,0 +1,80 @@
+import { clsx } from 'clsx'
+import { Heart } from 'lucide-react'
+import { UnsavedChange } from '@/features/collection/UnsavedChange'
+import { useOpinion } from '@/features/collection/useOpinion'
+import { Card } from '@/shared/components/Card/Card'
+import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { StarRating } from '@/shared/components/StarRating/StarRating'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { BeerWords } from './BeerWords'
+import { EarnedExperience } from './EarnedExperience'
+import styles from './NewBeer.module.css'
+import { OutcomeActions } from './OutcomeActions'
+import { OutcomeScreen } from './OutcomeScreen'
+import screenStyles from './OutcomeScreen.module.css'
+import { StagedBeer } from './StagedBeer'
+import type { AnswerTo } from './useScan'
+
+type NewBeerProps = {
+  readonly answer: AnswerTo<'newBeer'>
+  readonly isNeverSeen?: boolean
+  readonly onSeeLevel?: (() => void) | undefined
+  readonly onScanAgain: () => void
+}
+
+function Rank({ position }: { readonly position: number }) {
+  const texts = useTexts()
+  return (
+    <>
+      <span className={clsx(styles.face, styles.brandFace)} aria-hidden="true">
+        {texts.common.appName}
+      </span>
+      <span className={clsx(styles.face, styles.rankFace)}>
+        <span className={styles.rank}>{texts.beer.rank(position)}</span> {texts.beer.noun}
+      </span>
+    </>
+  )
+}
+
+export function NewBeer({ answer, isNeverSeen = false, onSeeLevel, onScanAgain }: NewBeerProps) {
+  const texts = useTexts()
+  const { beer, format, beerCount, earnedExperience, progress } = answer
+  const opinion = useOpinion(beer)
+
+  return (
+    <OutcomeScreen
+      title={isNeverSeen ? texts.identify.neverSeen : texts.newBeer.title}
+      foamy
+      uncapping
+      stage={
+        <StagedBeer
+          name={beer.name}
+          photo={beer.photo}
+          format={format}
+          cap={<Rank position={beerCount} />}
+          uncapping
+        />
+      }
+    >
+      <BeerWords beer={beer} />
+      {isNeverSeen && <Card className={screenStyles.note}>{texts.identify.thanks}</Card>}
+      <Card className={styles.opinion}>
+        <StarRating
+          value={opinion.rating}
+          ariaLabel={texts.beer.ratingLabel}
+          formatValue={texts.beer.ratingValue}
+          onChange={opinion.rate}
+        />
+        <IconButton
+          icon={Heart}
+          ariaLabel={texts.beer.like}
+          pressed={opinion.liked}
+          onClick={opinion.toggleLike}
+        />
+      </Card>
+      <UnsavedChange />
+      <EarnedExperience experience={earnedExperience} progress={progress} />
+      <OutcomeActions onSeeLevel={onSeeLevel} onScanAgain={onScanAgain} />
+    </OutcomeScreen>
+  )
+}

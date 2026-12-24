@@ -1,0 +1,49 @@
+import type { FriendBeer, MemberProfile, MemberSummary, Pile } from '@/shared/api/client'
+
+export function friendBeerWith(facts: Partial<FriendBeer> = {}): FriendBeer {
+  return {
+    username: 'Inès',
+    badgeColor: 'red',
+    beerId: crypto.randomUUID(),
+    beerName: 'La Factice Blonde',
+    beerColor: 'blonde',
+    format: 'can50',
+    rating: null,
+    addedAt: '2026-12-24T12:00:00',
+    ...facts,
+  }
+}
+
+export function memberWith(facts: Partial<MemberSummary> = {}): MemberSummary {
+  return { username: 'Lucas', badgeColor: 'green', beerCount: 41, followed: true, ...facts }
+}
+
+export function pileWith(facts: Partial<Pile> = {}): Pile {
+  const beerCount = facts.beerCount ?? 3
+  return {
+    username: 'Lucas',
+    badgeColor: 'green',
+    isYou: false,
+    beerCount,
+    colors: [{ color: 'blonde', beerCount }],
+    ...facts,
+  }
+}
+
+export function profileWith(facts: Partial<MemberProfile> = {}): MemberProfile {
+  return {
+    username: 'Lucas',
+    badgeColor: 'green',
+    memberSince: '2026-10-12T12:00:00Z',
+    followed: false,
+    beerCount: 3,
+    colors: [
+      { color: 'blonde', beerCount: 2 },
+      { color: 'black', beerCount: 1 },
+    ],
+    formatCount: 4,
+    averageRating: 3.8,
+    level: 2,
+    ...facts,
+  }
+}

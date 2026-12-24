@@ -12,7 +12,12 @@
 | Scanning on Android | Validated |
 | Scanning on iPhone | Never tried on a real one. Its engine reads 20 codes out of 24 on photos |
 | Catalog | Ours is to be created from zero, in parallel with the code. The tests use invented beers |
-| Going online, accounts, collection, friends, admin | Nothing |
+| Going online (stage 3) | Online at [decaps.web.app](https://decaps.web.app), with numbered deployments, a nightly backup restored for real, and error tracking |
+| Accounts (stage 3) | Sign-in by email code, on invitation. Google sign-in is written, and waits for Google to publish the app |
+| Scan, collection, unknown beer (stage 4) | Built. Trials 4 and 5 are to be done |
+| Back office (stage 5) | The API reviews entries and blocks a member. The screens are to be built |
+| Friends, leaderboard, activity (stage 6) | Built, without profile pictures, profile links or reports. Trial 7 is to be done |
+| Beta (stage 7) | Settings, installation, account deletion, Privacy and Legal notice are built. The full pass and the rehearsal are to be done |
 
 ## How we move forward
 
@@ -227,8 +232,5 @@ They are all kept. What remains is choosing when.
 | 5 containers | 19 formats | 4 |
 | A code without a format takes the beer's default container | The app asks the first member | 4 |
 | Loading the catalog deletes the codes missing from the files | It only adds, as soon as a member exists | 4 |
-| Rank, level and friend shown after a scan are samples | They come from the member's collection | 4 |
-| The stars, the heart and the collection after a scan are only shown, nothing is kept | They are saved in the member's collection | 4 |
 | Photos of the invented beers are bundled with the front | The API gives the address of each photo | 4 |
-| `/health` only | `/health/ready` as well, which wakes the database | 3 |
-| `GET /codes/{gtin}` | `POST /me/scans` | 4 |
+| `GET /codes/{gtin}` | `POST /me/scans` alone: the front no longer calls the first one | 4 |

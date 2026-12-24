@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Tests;
 
 namespace Decaps.UnitTests;
 
@@ -219,6 +220,18 @@ public sealed class CollectedBeerTests
         moved.BeerId.Should().Be(OtherBeer);
         moved.RestoreFormat(BeerFormat.Bottle75).Should().BeTrue();
         moved.Formats.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public void Loses_the_format_of_a_code_that_was_refused()
+    {
+        var collected = WithTwoFormats();
+        var refused = SampleCodes.Next();
+        collected.Add(ScanOf(BeerFormat.Can50, Today) with { Code = refused });
+
+        collected.Discard(refused);
+
+        FormatsOf(collected).Should().Equal(BeerFormat.Can33, BeerFormat.Bottle75);
     }
 
     [Fact]

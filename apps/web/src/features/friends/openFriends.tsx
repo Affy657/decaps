@@ -1,0 +1,30 @@
+import { QueryClientProvider } from '@tanstack/react-query'
+import { render } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { createQueryClient } from '@/shared/api/queryClient'
+import { PATHS } from '@/shared/paths'
+import { withTexts } from '@/shared/test/withTexts'
+import { ActivityPage } from './ActivityPage'
+import { FindFriendPage } from './FindFriendPage'
+import { FollowersPage, FollowingPage } from './MembersPage'
+import { FriendsPage } from './FriendsPage'
+import { MemberPage } from './MemberPage'
+
+const PAGES = [
+  { path: PATHS.friends, Component: FriendsPage },
+  { path: PATHS.findFriend, Component: FindFriendPage },
+  { path: PATHS.following, Component: FollowingPage },
+  { path: PATHS.followers, Component: FollowersPage },
+  { path: `${PATHS.members}/:username`, Component: MemberPage },
+  { path: PATHS.activity, Component: ActivityPage },
+]
+
+export function openFriends(address: string) {
+  const router = createMemoryRouter(PAGES, { initialEntries: [address] })
+  const app = (
+    <QueryClientProvider client={createQueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  )
+  return { router, ...render(withTexts(app)) }
+}

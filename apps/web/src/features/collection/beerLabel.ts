@@ -7,7 +7,7 @@ export function beerLabel(
 ): string {
   return [
     name,
-    texts.beer.colors[color],
+    color === null ? null : texts.beer.colors[color],
     rating === null ? null : texts.collection.rating(rating),
     liked ? texts.collection.liked : null,
     texts.collection.formats(formats.length),

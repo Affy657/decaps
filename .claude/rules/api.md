@@ -27,6 +27,7 @@ Two projects stay out of these layers: `Decaps.Seed` loads the catalog, and `Dec
 - A port is an interface in `Application`, its adapter lives in `Infrastructure`.
 - An entity protects its own rules. Nobody changes its fields from outside.
 - An expected outcome is a type, a refusal is a business error, an exception is a real failure.
+- An answer leaves with `no-store` unless its route chooses a `Cache-Control`. Without this header, Firebase Hosting keeps a 404 for ten minutes and gives it to everyone. `infra/firebase-hosting.json` sets no `Cache-Control` under `/api`, since it would replace the one of the route.
 - Errors leave as `ProblemDetails`. A new business error carries a stable code, never a sentence to display.
 - Time goes through `TimeProvider`. Every async call passes its `CancellationToken`.
 - A concrete public class is `sealed`.
@@ -49,6 +50,8 @@ dotnet ef migrations has-pending-model-changes --project src/Decaps.Infrastructu
 ```
 
 Read the generated migration before committing it: a rename often comes out as a drop and a create, which loses the data.
+
+**The version online must also read what the next one writes**, because going back leaves the database as it is. A column that becomes nullable, or a new value in a stored code, breaks the version that does not expect it. One version learns to read it, the next one writes it.
 
 The API runs without the language data of the system (`InvariantGlobalization`): `string.Normalize` leaves accents in place without an error, while the tests, which have this data, do not show it. Text that ignores accents is compared by Postgres, as `username_key` does.
 

@@ -49,6 +49,28 @@ const memberRoutes: RouteObject[] = [
     }),
   },
   {
+    path: PATHS.findFriend,
+    lazy: async () => ({
+      Component: (await import('@/features/friends/FindFriendPage')).FindFriendPage,
+    }),
+  },
+  {
+    path: PATHS.following,
+    lazy: async () => ({
+      Component: (await import('@/features/friends/MembersPage')).FollowingPage,
+    }),
+  },
+  {
+    path: PATHS.followers,
+    lazy: async () => ({
+      Component: (await import('@/features/friends/MembersPage')).FollowersPage,
+    }),
+  },
+  {
+    path: `${PATHS.members}/:username`,
+    lazy: async () => ({ Component: (await import('@/features/friends/MemberPage')).MemberPage }),
+  },
+  {
     Component: MainLayout,
     children: [
       {
@@ -69,17 +91,35 @@ const memberRoutes: RouteObject[] = [
           Component: (await import('@/features/profile/ProfilePage')).ProfilePage,
         }),
       },
-      ...[PATHS.activity, PATHS.friends].map((path) => ({
-        path,
+      {
+        path: PATHS.friends,
         lazy: async () => ({
-          Component: (await import('./pages/ComingSoonPage')).ComingSoonPage,
+          Component: (await import('@/features/friends/FriendsPage')).FriendsPage,
         }),
-      })),
+      },
+      {
+        path: PATHS.activity,
+        lazy: async () => ({
+          Component: (await import('@/features/friends/ActivityPage')).ActivityPage,
+        }),
+      },
     ],
   },
 ]
 
+const publicRoutes: RouteObject[] = [
+  {
+    path: PATHS.privacy,
+    lazy: async () => ({ Component: (await import('./pages/PrivacyPage')).PrivacyPage }),
+  },
+  {
+    path: PATHS.legalNotice,
+    lazy: async () => ({ Component: (await import('./pages/LegalNoticePage')).LegalNoticePage }),
+  },
+]
+
 const productionRoutes: RouteObject[] = [
+  ...publicRoutes,
   { Component: VisitorRoute, children: visitorRoutes },
   { Component: MemberRoute, children: memberRoutes },
   {

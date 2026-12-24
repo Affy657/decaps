@@ -1,0 +1,52 @@
+.frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  border-radius: var(--radius-xl);
+  box-shadow: 0 0 0 100vmax var(--color-camera-veil);
+}
+
+.code {
+  width: var(--aim-width);
+  aspect-ratio: 300 / 176;
+}
+
+.beer {
+  height: var(--aim-beer-height);
+  aspect-ratio: 3 / 4;
+}
+
+.corners {
+  position: absolute;
+  inset: calc(-1 * var(--space-1-5));
+  border: var(--space-2) solid var(--color-highlight);
+  border-radius: calc(var(--radius-xl) + var(--space-1));
+  mask: conic-gradient(
+      from 270deg at var(--aim-corner) var(--aim-corner),
+      var(--color-highlight) 90deg,
+      transparent 0
+    )
+    0 0 / calc(100% - var(--aim-corner)) calc(100% - var(--aim-corner));
+}
+
+.line {
+  position: absolute;
+  right: 6%;
+  left: 6%;
+  top: 8%;
+  height: var(--aim-line);
+  border-radius: var(--radius-full);
+  background: var(--color-highlight);
+  animation: sweep var(--duration-aim) ease-in-out infinite alternate;
+}
+
+@keyframes sweep {
+  from {
+    transform: none;
+  }
+
+  to {
+    transform: translateY(82cqh);
+  }
+}

@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { releaseNotes } from './release-rules.mjs'
+import { isReleaseOf, releaseNotes } from './release-rules.mjs'
 
 const WORKFLOW = 'ci.yml'
 
@@ -15,7 +15,7 @@ run('git', ['fetch', 'origin', 'master'])
 const commit = run('git', ['rev-parse', 'origin/master'])
 const subject = run('git', ['log', '-1', '--format=%s', commit])
 
-if (subject !== `chore(release): ${version}`) {
+if (!isReleaseOf(subject, version)) {
   throw new Error(`The tip of master is "${subject}", not the release of ${version}.`)
 }
 

@@ -11,6 +11,14 @@ const { version } = JSON.parse(readFileSync(new URL('../../package.json', import
 
 const PHONE_MODE = 'phone'
 
+type HostingRule = { readonly glob: string; readonly headers: Record<string, string> }
+
+function readSiteHeaders(): Record<string, string> | undefined {
+  const file = new URL('../../infra/firebase-hosting.json', import.meta.url)
+  const rules: HostingRule[] = JSON.parse(readFileSync(file, 'utf8')).headers
+  return rules.find(({ glob }) => glob === '**')?.headers
+}
+
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
@@ -38,7 +46,10 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}', '**/la-factice-blonde-can50-*.webp'],
+        globPatterns: [
+          '**/*.{js,css,html,svg,png,woff2}',
+          '**/la-factice-blonde-{can50,bottle25}-*.webp',
+        ],
         navigateFallbackDenylist: [/^\/api\//],
       },
     }),
@@ -63,6 +74,7 @@ export default defineConfig(({ mode }) => ({
   preview: {
     port: 5184,
     strictPort: true,
+    headers: readSiteHeaders(),
   },
   test: {
     globals: true,

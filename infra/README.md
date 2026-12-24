@@ -23,6 +23,7 @@ Run the `Deploy` workflow with the number of a release, such as `0.2.0`. It refu
 - The same number again starts a new revision, which reads the secrets again.
 - If a step fails, the version online keeps its traffic. Fix the cause, then run the same number again.
 - Between a deployment that failed and the next one, the traffic stays tied to one revision: a change applied by Terraform waits for that next deployment.
+- **Do not go back from 0.4.0 to an older version once a member has added a beer that the catalog did not know.** Such a beer has no brand and no color, and version 0.3.0 answers an error for every collection and leaderboard that holds one. Fix forward instead, with a new number. No data is lost either way.
 
 ## Save and restore the database
 

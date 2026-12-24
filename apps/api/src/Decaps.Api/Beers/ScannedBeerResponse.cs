@@ -5,10 +5,10 @@ namespace Decaps.Api.Beers;
 public sealed record ScannedBeerResponse(
     Guid Id,
     string Name,
-    string Brand,
-    string Variant,
+    string? Brand,
+    string? Variant,
     BeerStyle? Style,
-    BeerColor Color,
+    BeerColor? Color,
     decimal? AlcoholByVolume,
     BeerFormat? Format,
     decimal? VolumeCentiliters)

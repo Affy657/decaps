@@ -26,7 +26,7 @@ type FrameShape = keyof typeof SHAPES
 type CrimpedFrameProps = {
   readonly shape?: FrameShape
   readonly photo?: string | undefined
-  readonly beerColor?: BeerColor
+  readonly beerColor?: BeerColor | undefined
   readonly muted?: boolean
   readonly look?: 'photo' | 'ghost' | 'strongGhost' | 'filling'
   readonly children?: ReactNode

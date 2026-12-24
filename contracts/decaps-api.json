@@ -55,6 +55,48 @@
         }
       }
     },
+    "/beers": {
+      "get": {
+        "tags": [
+          "BeerEndpoints"
+        ],
+        "operationId": "SearchBeers",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BeerSuggestionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/scans": {
       "post": {
         "tags": [
@@ -434,6 +476,27 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "ProfileEndpoints"
+        ],
+        "operationId": "DeleteAccount",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/me/collection/{beer}/rating": {
@@ -634,6 +697,130 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/codes": {
+      "post": {
+        "tags": [
+          "AdditionEndpoints"
+        ],
+        "operationId": "AddUnknownBeer",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AdditionForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/collection/{beer}/photo": {
+      "get": {
+        "tags": [
+          "AdditionEndpoints"
+        ],
+        "operationId": "ReadOwnPhoto",
+        "parameters": [
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
           },
           "401": {
             "description": "Unauthorized",
@@ -1208,6 +1395,58 @@
         }
       }
     },
+    "/admin/beers": {
+      "get": {
+        "tags": [
+          "CatalogAdminEndpoints"
+        ],
+        "operationId": "SearchCatalogEntries",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CatalogEntryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/beers/{beer}": {
       "put": {
         "tags": [
@@ -1344,6 +1583,16 @@
           "204": {
             "description": "No Content"
           },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
           "400": {
             "description": "Bad Request",
             "content": {
@@ -1439,10 +1688,456 @@
           }
         }
       }
+    },
+    "/admin/members/{username}/additions": {
+      "get": {
+        "tags": [
+          "ContributorEndpoints"
+        ],
+        "operationId": "ReadMemberAdditions",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberAdditionsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/members/{username}/addition-block": {
+      "put": {
+        "tags": [
+          "ContributorEndpoints"
+        ],
+        "operationId": "BlockAdditions",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ContributorEndpoints"
+        ],
+        "operationId": "UnblockAdditions",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/reviews": {
+      "get": {
+        "tags": [
+          "ReviewEndpoints"
+        ],
+        "operationId": "ReadReviews",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/additions/{addition}/photo": {
+      "get": {
+        "tags": [
+          "ReviewEndpoints"
+        ],
+        "operationId": "ReadAdditionPhoto",
+        "parameters": [
+          {
+            "name": "addition",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/additions/{addition}/approval": {
+      "put": {
+        "tags": [
+          "ReviewEndpoints"
+        ],
+        "operationId": "ApproveAddition",
+        "parameters": [
+          {
+            "name": "addition",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/additions/{addition}/rejection": {
+      "put": {
+        "tags": [
+          "ReviewEndpoints"
+        ],
+        "operationId": "RejectAddition",
+        "parameters": [
+          {
+            "name": "addition",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AdditionForm": {
+        "required": [
+          "scanId",
+          "gtin",
+          "format",
+          "photo"
+        ],
+        "type": "object",
+        "properties": {
+          "scanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "gtin": {
+            "type": "string"
+          },
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          },
+          "photo": {
+            "$ref": "#/components/schemas/IFormFile"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "beerId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "AdditionKind": {
+        "enum": [
+          "newBeer",
+          "newCode"
+        ]
+      },
+      "AdditionStatus": {
+        "enum": [
+          "toCheck",
+          "approved",
+          "rejected"
+        ]
+      },
+      "AdditionToCheckResponse": {
+        "required": [
+          "id",
+          "kind",
+          "gtin",
+          "beer",
+          "member",
+          "addedAt",
+          "photo"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AdditionKind"
+          },
+          "gtin": {
+            "type": "string"
+          },
+          "beer": {
+            "$ref": "#/components/schemas/ScannedBeerResponse"
+          },
+          "member": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "photo": {
+            "type": "string"
+          }
+        }
+      },
       "ApiProblem": {
         "required": [
           "code"
@@ -1585,6 +2280,74 @@
           "radler"
         ]
       },
+      "BeerSuggestionResponse": {
+        "required": [
+          "id",
+          "name",
+          "color"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          }
+        }
+      },
+      "CatalogEntryResponse": {
+        "required": [
+          "id",
+          "name",
+          "color",
+          "memberCount",
+          "codeCount",
+          "toCheck"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          },
+          "memberCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "codeCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "toCheck": {
+            "type": "boolean"
+          }
+        }
+      },
       "CodeBody": {
         "required": [
           "beer",
@@ -1649,7 +2412,14 @@
         "type": "object",
         "properties": {
           "color": {
-            "$ref": "#/components/schemas/BeerColor"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
           },
           "beerCount": {
             "type": "integer",
@@ -1672,8 +2442,14 @@
           "usernameTaken",
           "signUpExpired",
           "notInvited",
+          "invalidPhoto",
+          "invalidBeerName",
+          "unknownBeer",
+          "tooManyAdditions",
           "unknownMember",
-          "cannotFollowYourself"
+          "cannotFollowYourself",
+          "additionsBlocked",
+          "beerToCheck"
         ]
       },
       "FriendBeerResponse": {
@@ -1703,7 +2479,14 @@
             "type": "string"
           },
           "beerColor": {
-            "$ref": "#/components/schemas/BeerColor"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
           },
           "format": {
             "$ref": "#/components/schemas/BeerFormat"
@@ -1743,6 +2526,10 @@
           }
         }
       },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
+      },
       "LoginCodeBody": {
         "required": [
           "email",
@@ -1761,6 +2548,86 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "MemberAdditionResponse": {
+        "required": [
+          "id",
+          "beerName",
+          "status",
+          "addedAt",
+          "photo"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "beerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/AdditionStatus"
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "MemberAdditionsResponse": {
+        "required": [
+          "username",
+          "badgeColor",
+          "memberSince",
+          "blockedAt",
+          "addedCount",
+          "rejectedCount",
+          "latest"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "memberSince": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "blockedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "addedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "rejectedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "latest": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberAdditionResponse"
+            }
           }
         }
       },
@@ -1900,6 +2767,7 @@
           "addedAt",
           "rating",
           "liked",
+          "photo",
           "formats"
         ],
         "type": "object",
@@ -1912,10 +2780,16 @@
             "type": "string"
           },
           "brand": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "variant": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "style": {
             "oneOf": [
@@ -1928,7 +2802,14 @@
             ]
           },
           "color": {
-            "$ref": "#/components/schemas/BeerColor"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
           },
           "alcoholByVolume": {
             "type": [
@@ -1950,6 +2831,12 @@
           },
           "liked": {
             "type": "boolean"
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "formats": {
             "type": "array",
@@ -2020,6 +2907,7 @@
           "badgeColor",
           "language",
           "memberSince",
+          "additionsBlocked",
           "isAdmin"
         ],
         "type": "object",
@@ -2036,6 +2924,9 @@
           "memberSince": {
             "type": "string",
             "format": "date-time"
+          },
+          "additionsBlocked": {
+            "type": "boolean"
           },
           "isAdmin": {
             "type": "boolean"
@@ -2078,6 +2969,20 @@
           "rating": {
             "type": "number",
             "format": "double"
+          }
+        }
+      },
+      "ReviewsResponse": {
+        "required": [
+          "additions"
+        ],
+        "type": "object",
+        "properties": {
+          "additions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdditionToCheckResponse"
+            }
           }
         }
       },
@@ -2301,10 +3206,16 @@
             "type": "string"
           },
           "brand": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "variant": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "style": {
             "oneOf": [
@@ -2317,7 +3228,14 @@
             ]
           },
           "color": {
-            "$ref": "#/components/schemas/BeerColor"
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
           },
           "alcoholByVolume": {
             "type": [
@@ -2393,6 +3311,9 @@
       "name": "OpinionEndpoints"
     },
     {
+      "name": "AdditionEndpoints"
+    },
+    {
       "name": "MemberEndpoints"
     },
     {
@@ -2403,6 +3324,12 @@
     },
     {
       "name": "CatalogAdminEndpoints"
+    },
+    {
+      "name": "ContributorEndpoints"
+    },
+    {
+      "name": "ReviewEndpoints"
     }
   ]
 }

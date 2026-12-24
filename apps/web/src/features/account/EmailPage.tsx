@@ -1,12 +1,13 @@
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { problemText } from '@/shared/api/problem'
 import { Button } from '@/shared/components/Button/Button'
 import { Field } from '@/shared/components/Field/Field'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { ArrivalScreen } from './ArrivalScreen'
 import styles from './form.module.css'
-import { problemText } from './problemText'
+import { InvitationReminder } from './InvitationReminder'
 import { useSendCode } from './useSendCode'
 
 export function EmailPage() {
@@ -44,6 +45,7 @@ export function EmailPage() {
         <Button type="submit" fullWidth loading={sending.isPending}>
           {texts.signIn.sendCode}
         </Button>
+        <InvitationReminder />
       </form>
     </ArrivalScreen>
   )

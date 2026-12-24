@@ -5,7 +5,7 @@ import styles from './Button.module.css'
 
 type ButtonLinkProps = {
   readonly to: string
-  readonly variant?: 'primary' | 'secondary'
+  readonly variant?: 'primary' | 'secondary' | 'ghost'
   readonly reloadDocument?: boolean
   readonly children: ReactNode
 }

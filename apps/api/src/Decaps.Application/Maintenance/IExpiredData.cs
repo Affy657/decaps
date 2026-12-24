@@ -1,3 +1,5 @@
+using Decaps.Domain.Photos;
+
 namespace Decaps.Application.Maintenance;
 
 public interface IExpiredData
@@ -9,6 +11,10 @@ public interface IExpiredData
     Task EraseGoogleReturnsAsync(DateTimeOffset until, CancellationToken cancellationToken);
 
     Task EraseLoginCodesAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<PhotoName>> ReadRejectedPhotosAsync(CancellationToken cancellationToken);
+
+    Task ForgetPhotoAsync(PhotoName photo, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<RemovedBeer>> ReadRemovedBeersAsync(DateTimeOffset until, CancellationToken cancellationToken);
 }

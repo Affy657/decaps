@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test'
+import { openAsMember } from './account'
+import { collectConsoleErrors } from './console'
+import { addUnknownBeer, CODE, gained, scan } from './scan'
+
+const nextLevel = { experience: 256, level: 6, levelProgress: 0.02, remainingExperience: 59 }
+
+test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
+
+test('a member scans a beer, sees their new level, then their collection', async ({ page }) => {
+  await scan(page, { ...gained, outcome: 'newBeer', beerCount: 20, progress: nextLevel })
+  await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
+  await page.getByRole('button', { name: 'Voir mon niveau' }).click()
+  await expect(page.getByRole('heading', { name: 'Tu passes au niveau 6' })).toBeVisible()
+  await page.getByRole('link', { name: 'Voir ma collection' }).click()
+  await expect(page).toHaveURL('/app/collection')
+})
+
+test('a member adds a beer that the catalog does not know', async ({ page }) => {
+  const errors = collectConsoleErrors(page)
+  await addUnknownBeer(page)
+  await page.getByLabel('Nom de la bière').fill('Bobard Ambré')
+  await page.getByRole('button', { name: 'Format Choisir' }).click()
+  await page.getByRole('radio', { name: '50 cl Canette' }).check()
+  await page.getByRole('button', { name: 'Valider ce format' }).click()
+  const addition = page.waitForRequest(/\/api\/codes$/)
+  await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
+  await expect(page.getByRole('heading', { name: 'Du jamais vu' })).toBeVisible()
+  const sent = await addition
+  expect(sent.headers()['content-type']).toContain('multipart/form-data')
+  expect(sent.postDataBuffer()?.toString('latin1')).toMatch(/name="format"\s+can50\s/)
+  expect(errors).toEqual([])
+})
+
+test('a member types a code instead of filming it', async ({ page }) => {
+  await openAsMember(page, '/app/scan')
+  await page.route(/\/api\/me\/scans$/, (route) => route.fulfill({ json: { outcome: 'pack' } }))
+  await page.getByRole('button', { name: 'Taper le code' }).click()
+  await page.getByRole('textbox', { name: 'Chiffres du code' }).fill(CODE)
+  await page.getByRole('button', { name: 'Valider le code' }).click()
+  await expect(page.getByRole('heading', { name: 'Les packs ne comptent pas' })).toBeVisible()
+})

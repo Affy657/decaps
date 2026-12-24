@@ -1,10 +1,13 @@
 using Decaps.Api.Members;
 using Decaps.Application.Members;
+using Decaps.Application.Photos;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Infrastructure.Members;
 using Decaps.Infrastructure.Persistence;
+using Decaps.Tests;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -39,6 +42,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
     public FakeGoogle Google { get; } = new();
 
+    internal InMemoryPhotoStore Photos { get; } = new();
+
     public string ConnectionString => _database.GetConnectionString();
 
     public HttpClient CreateClient() =>
@@ -54,16 +59,11 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     public async Task<HttpClient> CreateMemberClientAsync(
         TimeSpan? sessionLength = null,
         BeerId? collected = null,
+        BeerId? photographed = null,
         string? name = null)
     {
         var now = TimeProvider.System.GetUtcNow();
-        Username.TryCreate(name ?? $"member{Interlocked.Increment(ref _memberCount)}", out var username);
-        var member = Member.Join(
-            username,
-            new EmailHash(username.Value),
-            BadgeColor.Amber,
-            MemberLanguage.French,
-            now);
+        var member = JoinMember(now, name);
         var token = SessionToken.Generate();
 
         using var scope = CreateScope();
@@ -75,6 +75,13 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             Gtin.TryCreate(CanCode, out var code);
             var scan = new BeerScan(new ScanId(Guid.CreateVersion7()), code, BeerFormat.Can50, now);
             context.CollectedBeers.Add(CollectedBeer.Uncap(member.Id, beer, scan));
+        }
+
+        if (photographed is { } subject)
+        {
+            Gtin.TryCreate(CanCode, out var code);
+            var submission = new Submission(member.Id, code, BeerFormat.Can50, Photos.Add(SamplePhotos.Jpeg(1200, 1600)), now);
+            context.Additions.Add(Addition.OfNewCode(submission, subject));
         }
 
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
@@ -116,6 +123,31 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             return context.SaveChangesAsync(TestContext.Current.CancellationToken);
         });
         return beer.Id;
+    }
+
+    public async Task<AdditionId> AddAdditionAsync(BeerId beer)
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        var member = JoinMember(now);
+        var submission = new Submission(
+            member.Id,
+            SampleCodes.Next(),
+            BeerFormat.Can50,
+            Photos.Add(SamplePhotos.Jpeg(1200, 1600)),
+            now);
+        var addition = Addition.OfNewCode(submission, beer);
+        await InDatabaseAsync(context =>
+        {
+            context.AddRange(member, addition);
+            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        return addition.Id;
+    }
+
+    private Member JoinMember(DateTimeOffset now, string? name = null)
+    {
+        Username.TryCreate(name ?? $"member{Interlocked.Increment(ref _memberCount)}", out var username);
+        return Member.Join(username, new EmailHash(username.Value), BadgeColor.Amber, MemberLanguage.French, now);
     }
 
     public async Task<string> ReadEveryRowAsync()
@@ -168,9 +200,11 @@ public sealed class PostgresApiFixture : IAsyncLifetime
                 .UseSetting("ConnectionStrings:Decaps", ConnectionString)
                 .UseSetting("Auth:Google:ClientId", FakeGoogle.ClientId)
                 .UseSetting("Auth:Google:ClientSecret", FakeGoogle.ClientSecret)
+                .UseSetting("Photos:Bucket", "decaps-member-photos")
                 .ConfigureTestServices(services =>
                 {
                     services.AddSingleton<ILoginCodeSender>(Codes);
+                    services.AddSingleton<IPhotoStore>(Photos);
                     services.AddHttpClient<IGoogleAccounts, GoogleAccounts>()
                         .ConfigurePrimaryHttpMessageHandler(() => Google);
                 }));

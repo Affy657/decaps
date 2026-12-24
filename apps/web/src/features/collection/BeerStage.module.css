@@ -57,6 +57,7 @@
 }
 
 .alone .beer {
+  --framed-max-width: 150%;
   --picture-tilt: 0deg;
 }
 

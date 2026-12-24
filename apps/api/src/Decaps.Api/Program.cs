@@ -1,11 +1,13 @@
 using System.Reflection;
 using Decaps.Api;
+using Decaps.Api.Additions;
 using Decaps.Api.Beers;
 using Decaps.Api.Collections;
 using Decaps.Api.Errors;
 using Decaps.Api.Friends;
 using Decaps.Api.Health;
 using Decaps.Api.Members;
+using Decaps.Application.Additions;
 using Decaps.Application.Beers;
 using Decaps.Application.Collections;
 using Decaps.Application.Friends;
@@ -28,8 +30,10 @@ builder.Services.ConfigureHttpJsonOptions(json => ApiJson.Configure(json.Seriali
 builder.Services.AddTelemetry(builder.Configuration);
 builder.Services.AddInfrastructure();
 builder.Services.AddSignIn();
+builder.Services.AddPhotos();
 builder.Services.RequireSessionByDefault();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<AddUnknownBeer>();
 builder.Services.AddScoped<CloseSession>();
 builder.Services.AddScoped<CreateProfile>();
 builder.Services.AddScoped<EraseExpired>();
@@ -40,10 +44,14 @@ builder.Services.AddScoped<GiveOpinion>();
 builder.Services.AddScoped<OpenGoogleSession>();
 builder.Services.AddScoped<OpenSession>();
 builder.Services.AddScoped<ReadLeaderboard>();
+builder.Services.AddScoped<ReadAdditionPhoto>();
 builder.Services.AddScoped<ReadOwnedBeers>();
+builder.Services.AddScoped<ReadOwnPhoto>();
 builder.Services.AddScoped<RecordScan>();
 builder.Services.AddScoped<RemoveCollected>();
 builder.Services.AddScoped<ReceiveGoogleReturn>();
+builder.Services.AddScoped<SearchBeers>();
+builder.Services.AddScoped<SearchCatalogEntries>();
 builder.Services.AddScoped<SendLoginCode>();
 builder.Services.AddScoped<StartGoogleSignIn>();
 builder.Services.AddScoped<WelcomePerson>();
@@ -52,6 +60,7 @@ if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
 {
     builder.Services.RequireDatabaseOnStart();
     builder.Services.RequireSignInOnStart();
+    builder.Services.RequirePhotosOnStart();
 }
 
 var app = builder.Build();
@@ -69,7 +78,8 @@ if (args is [EraseExpiredCommand])
     return;
 }
 
-app.UsePathBase("/api");
+app.UsePathBase(ApiAddress.Base);
+app.UseNoCacheByDefault();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseAuthentication();
@@ -83,8 +93,11 @@ app.MapSignInEndpoints();
 app.MapGoogleEndpoints();
 app.MapProfileEndpoints();
 app.MapOpinionEndpoints();
+app.MapAdditionEndpoints();
 app.MapMemberEndpoints();
 app.MapFriendEndpoints();
+app.MapContributorEndpoints();
 app.MapRemovalEndpoints();
+app.MapReviewEndpoints();
 
 await app.RunAsync();

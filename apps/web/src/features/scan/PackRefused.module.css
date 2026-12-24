@@ -1,0 +1,27 @@
+.bottles {
+  position: relative;
+  width: min(62vw, 15rem);
+  aspect-ratio: 0.85;
+}
+
+.left,
+.right,
+.front {
+  position: absolute;
+  height: 92%;
+  filter: drop-shadow(var(--shadow-hard-lg));
+}
+
+.left {
+  left: 0;
+}
+
+.right {
+  right: 0;
+}
+
+.front {
+  bottom: 0;
+  left: 50%;
+  translate: -50%;
+}

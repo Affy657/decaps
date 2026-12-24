@@ -1,4 +1,5 @@
 import { useParams } from 'react-router'
+import { OutageScreen } from '@/features/outage/OutageScreen'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
@@ -13,7 +14,14 @@ import { useCollection } from './useCollection'
 export function BeerPage() {
   const texts = useTexts()
   const { beerId } = useParams()
-  const { data: collection } = useCollection()
+  const { collection, problem, retry } = useCollection()
+  if (collection === undefined && problem !== null) {
+    return (
+      <main className={styles.missing}>
+        <OutageScreen problem={problem} onRetry={retry} />
+      </main>
+    )
+  }
   if (collection === undefined) {
     return (
       <main className={styles.waiting}>
@@ -35,5 +43,5 @@ export function BeerPage() {
       </main>
     )
   }
-  return <BeerDetails beer={beer} />
+  return <BeerDetails key={beer.id} beer={beer} />
 }

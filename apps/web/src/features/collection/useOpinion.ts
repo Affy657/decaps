@@ -1,0 +1,25 @@
+import { useState } from 'react'
+import type { Rating } from '@/shared/domain/rating'
+import type { CollectedBeer } from './collectedBeer'
+import type { Opinion } from './collectionCache'
+import { useChangeCollection } from './collectionChanges'
+
+export function useOpinion(beer: CollectedBeer) {
+  const changeCollection = useChangeCollection()
+  const [changed, setChanged] = useState<Partial<Opinion>>({})
+  const { rating, liked } = { rating: beer.rating, liked: beer.liked, ...changed }
+  const change = { beer, isRepeated: false }
+
+  return {
+    rating,
+    liked,
+    rate: (value: Rating | null) => {
+      setChanged((last) => ({ ...last, rating: value }))
+      changeCollection({ ...change, part: 'rating', value })
+    },
+    toggleLike: () => {
+      setChanged((last) => ({ ...last, liked: !liked }))
+      changeCollection({ ...change, part: 'liked', value: !liked })
+    },
+  }
+}

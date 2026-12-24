@@ -1,3 +1,4 @@
+import { AimFrame } from '@/shared/components/AimFrame/AimFrame'
 import { FoamBank } from '@/shared/components/Foam/FoamBank'
 import { FoamBand } from '@/shared/components/Foam/FoamBand'
 import { FoamCollar } from '@/shared/components/Foam/FoamCollar'
@@ -48,6 +49,14 @@ export function SceneSpecimens() {
         <div className={styles.edge}>
           <FoamEdge />
           <div className={styles.panel} />
+        </div>
+      </Specimen>
+      <Specimen name="AimFrame">
+        <div className={styles.camera}>
+          <AimFrame shape="code" sweeping />
+        </div>
+        <div className={styles.camera}>
+          <AimFrame shape="beer" />
         </div>
       </Specimen>
     </>

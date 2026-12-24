@@ -1,11 +1,12 @@
 import { useState, type SubmitEvent } from 'react'
+import { problemText } from '@/shared/api/problem'
 import { Button } from '@/shared/components/Button/Button'
 import { Field } from '@/shared/components/Field/Field'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './form.module.css'
+import { InvitationReminder } from './InvitationReminder'
 import { Problem } from './Problem'
-import { problemText } from './problemText'
 import { useSecondsUntil } from './useSecondsUntil'
 
 const CODE_LENGTH = 6
@@ -87,6 +88,7 @@ export function CodeForm({
           {texts.signIn.changeEmail}
         </Button>
       </div>
+      <InvitationReminder />
     </form>
   )
 }

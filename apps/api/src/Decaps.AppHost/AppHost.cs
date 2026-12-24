@@ -2,7 +2,9 @@ using Decaps.AppHost;
 using Microsoft.Extensions.Configuration;
 
 const string Credential = "decaps";
+const string PhotoBucket = "decaps-member-photos";
 const int DatabasePort = 5433;
+const int PhotosPort = 4443;
 const int ApiPort = 5080;
 const int WebPort = 5183;
 
@@ -13,6 +15,7 @@ if (!builder.Configuration.GetValue<bool>("DcpPublisher:RandomizePorts"))
     var problem = FixedPorts.FindProblem(new Dictionary<string, int>
     {
         ["postgres"] = DatabasePort,
+        ["photos"] = PhotosPort,
         ["api"] = ApiPort,
         ["web"] = WebPort,
     });
@@ -36,11 +39,22 @@ var seed = builder.AddDotnetProject("seed", "../Decaps.Seed/Decaps.Seed.csproj")
 
 var google = builder.Configuration.GetSection("Auth:Google");
 
+var photos = builder.AddContainer("photos", "fsouza/fake-gcs-server", "1.55.0");
+photos
+    .WithArgs("-scheme", "http")
+    .WithContainerFiles("/data", [new ContainerDirectory { Name = PhotoBucket }])
+    .WithVolume(VolumeNameGenerator.Generate(photos, "photos"), "/storage")
+    .WithHttpEndpoint(PhotosPort, targetPort: 4443)
+    .WithHttpHealthCheck($"/storage/v1/b/{PhotoBucket}");
+
 var api = builder.AddDotnetProject("api", "../Decaps.Api/Decaps.Api.csproj")
     .WithReference(database)
     .WithEnvironment("Auth__Google__ClientId", google["ClientId"])
     .WithEnvironment("Auth__Google__ClientSecret", google["ClientSecret"])
+    .WithEnvironment("Photos__Bucket", PhotoBucket)
+    .WithEnvironment("Photos__EmulatorUrl", photos.GetEndpoint("http"))
     .WithHttpHealthCheck("/health")
+    .WaitFor(photos)
     .WaitForCompletion(seed);
 
 builder.AddViteApp("web", "../../../web")

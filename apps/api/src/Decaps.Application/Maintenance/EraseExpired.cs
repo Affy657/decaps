@@ -1,9 +1,10 @@
 using Decaps.Application.Collections;
 using Decaps.Application.Members;
+using Decaps.Application.Photos;
 
 namespace Decaps.Application.Maintenance;
 
-public sealed class EraseExpired(IExpiredData expired, ICollectionStore collections, TimeProvider time)
+public sealed class EraseExpired(IExpiredData expired, ICollectionStore collections, IPhotoStore photos, TimeProvider time)
 {
     private static readonly TimeSpan TimeToUndo = TimeSpan.FromHours(1);
 
@@ -19,6 +20,12 @@ public sealed class EraseExpired(IExpiredData expired, ICollectionStore collecti
         foreach (var (member, beer) in await expired.ReadRemovedBeersAsync(until, cancellationToken))
         {
             await collections.ChangeAsync(member, beer, collected => collected.Forget(until), cancellationToken);
+        }
+
+        foreach (var photo in await expired.ReadRejectedPhotosAsync(cancellationToken))
+        {
+            await photos.EraseAsync(photo, cancellationToken);
+            await expired.ForgetPhotoAsync(photo, cancellationToken);
         }
     }
 }

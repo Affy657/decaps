@@ -6,15 +6,19 @@ import { BrandCap } from './BrandCap'
 
 type BeerFrameProps = {
   readonly name: string
-  readonly color: BeerColor
+  readonly photo?: string | null
+  readonly color: BeerColor | null
   readonly format: BeerFormat
 }
 
-export function BeerFrame({ name, color, format }: BeerFrameProps) {
-  const photo = photoOf({ name, format })
+export function BeerFrame({ name, photo = null, color, format }: BeerFrameProps) {
+  const catalogPhoto = photoOf({ name, format })
+  if (catalogPhoto === undefined && photo !== null) {
+    return <CrimpedFrame shape="portrait" photo={photo} />
+  }
   return (
-    <CrimpedFrame shape="portrait" photo={photo} beerColor={color}>
-      {photo === undefined && <BrandCap />}
+    <CrimpedFrame shape="portrait" photo={catalogPhoto} beerColor={color ?? undefined}>
+      {catalogPhoto === undefined && <BrandCap />}
     </CrimpedFrame>
   )
 }

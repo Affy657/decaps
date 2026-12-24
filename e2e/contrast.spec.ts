@@ -1,12 +1,23 @@
 import { expect, test } from '@playwright/test'
-import { openAsMember, openAsVisitor, startSigningIn } from './account'
+import {
+  openAsMember,
+  openAsVisitor,
+  openWithoutNetwork,
+  openWithoutServer,
+  startSigningIn,
+} from './account'
 import { findWeakTexts, showWholePage } from './contrast'
 
 const SCREENS = [
-  ...['/', '/app/sign-in', '/app/sign-in/code', '/app/new-profile', '/nowhere'].map((address) => ({
-    address,
-    open: openAsVisitor,
-  })),
+  ...[
+    '/',
+    '/privacy',
+    '/legal',
+    '/app/sign-in',
+    '/app/sign-in/code',
+    '/app/new-profile',
+    '/nowhere',
+  ].map((address) => ({ address, name: address, open: openAsVisitor })),
   ...[
     '/app/collection',
     '/app/collection?layout=list&order=name',
@@ -15,7 +26,9 @@ const SCREENS = [
     '/app/profile',
     '/app/settings',
     '/app/scan',
-  ].map((address) => ({ address, open: openAsMember })),
+  ].map((address) => ({ address, name: address, open: openAsMember })),
+  { address: '/app/collection', name: 'no answer', open: openWithoutServer },
+  { address: '/app/collection', name: 'no network', open: openWithoutNetwork },
 ]
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
@@ -70,8 +83,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(await findWeakTexts(page, 'dialog[open]')).toEqual([])
     })
 
-    for (const { address, open } of SCREENS) {
-      test(`every text of ${address} stands out from its background`, async ({ page }) => {
+    for (const { address, name, open } of SCREENS) {
+      test(`every text of ${name} stands out from its background`, async ({ page }) => {
         await startSigningIn(page)
         await open(page, address)
         await expect(page).toHaveURL(address)

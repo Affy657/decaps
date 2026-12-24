@@ -1,0 +1,82 @@
+.screen {
+  min-height: 100dvh;
+}
+
+.content {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--page-gutter)
+    calc(var(--button-height) + var(--space-10) + var(--safe-bottom));
+  color: var(--color-on-beer);
+}
+
+.group {
+  min-width: 0;
+  border: 0;
+}
+
+.legend {
+  padding-bottom: var(--space-2-5);
+  font: var(--font-section);
+}
+
+.formats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.format {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  cursor: pointer;
+}
+
+.format:has(:checked) {
+  background: var(--color-chosen);
+  color: var(--color-on-chosen);
+}
+
+.format:has(:focus-visible) {
+  box-shadow: var(--shadow-focus);
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.icon {
+  display: grid;
+  flex: 1;
+  place-items: end center;
+  padding-bottom: var(--space-1-5);
+}
+
+.kind {
+  overflow-wrap: anywhere;
+}
+
+.confirm {
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--space-4) + var(--safe-bottom));
+  left: 0;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding: 0 var(--page-gutter);
+}

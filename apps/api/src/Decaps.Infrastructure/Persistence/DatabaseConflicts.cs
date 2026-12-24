@@ -7,11 +7,14 @@ internal static class DatabaseConflicts
 {
     private const string LinkToBeer = "_beers_beer_id";
 
-    public static async Task<bool> TrySaveChangesAsync(this DbContext context, CancellationToken cancellationToken)
+    public static async Task<bool> TrySaveChangesAsync(
+        this DbContext context,
+        CancellationToken cancellationToken,
+        bool acceptChanges = true)
     {
         try
         {
-            await context.SaveChangesAsync(cancellationToken);
+            await context.SaveChangesAsync(acceptChanges, cancellationToken);
             return true;
         }
         catch (DbUpdateException failure) when (IsConflict(failure))

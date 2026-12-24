@@ -59,6 +59,10 @@ The tall foam that covers the bottom of a scene, as on the home screen. The pane
 
 The bumps on top of a foam panel. The panel follows right below, in `--color-foam`. Both are in the same grid, so that the panel covers the underside of the bumps.
 
+### AimFrame
+
+The yellow corners that say where to aim, over the image of the camera. It darkens everything around it, so its parent hides what overflows. The shape is `code` for a barcode or `beer` for a whole can or bottle. `sweeping` moves the reading line.
+
 ## Beers
 
 `BeerFrame`, in `features/beers`, picks the photo of a beer and shows the cap of the app when there is none. A list uses it rather than `CrimpedFrame`.
@@ -105,12 +109,14 @@ An action on the current screen.
 | `primary` | the main action, one per screen |
 | `secondary` | the other choice |
 | `ghost` | a quiet exit, underlined |
+| `danger` | erases something, always after a question |
+| `ghostDanger` | the quiet way to that question |
 
 `loading` says the button is busy and ignores `onClick`, but keeps the focus. It does not stop a form from being sent. `fullWidth` at the bottom of a screen or a sheet. A long text takes two lines.
 
 ### ButtonLink
 
-The same look as a `primary` or `secondary` button, for going to another address. A link opens a page, a button acts. `reloadDocument` leaves the app, as for the sign-in of Google.
+The same look as a main or `secondary` button, for going to another address. A link opens a page, a button acts. `variant="ghost"` makes it the quiet exit next to a main button. `reloadDocument` leaves the app, as for the sign-in of Google.
 
 ### Chip
 
@@ -125,6 +131,7 @@ An action that an icon is enough to understand. `ariaLabel` is required. `presse
 | `plain` | on a card |
 | `raised` | on the beer or on the foam |
 | `highlighted` | the way out of a sheet, or a filter that is on |
+| `danger` | removes one item of a list |
 
 ## Input
 
@@ -158,7 +165,7 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### PageHeader
 
-The title of a page, on its band of foam. `start` holds the back arrow, and the children are the actions on the right.
+The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right.
 
 ### Sheet
 

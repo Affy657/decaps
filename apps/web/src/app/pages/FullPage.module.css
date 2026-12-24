@@ -2,3 +2,8 @@
   max-width: var(--page-max-width);
   margin-inline: auto;
 }
+
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}

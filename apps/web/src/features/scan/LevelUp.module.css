@@ -1,0 +1,28 @@
+.cap {
+  --slap-duration: var(--reveal-beer);
+  --slap-at: var(--reveal-beer-at);
+  --cap-size: min(66cqw, 58cqh);
+
+  position: absolute;
+  right: 0;
+  bottom: 12cqh;
+  left: 0;
+  display: grid;
+  place-items: center;
+}
+
+.words {
+  font-size: var(--font-size-2xl);
+  transform: rotate(-8deg);
+}
+
+.level {
+  display: block;
+  font-size: var(--font-size-level);
+  line-height: 1;
+}
+
+.next {
+  padding: var(--space-1) 0 var(--space-3);
+  font-size: var(--font-size-lg);
+}

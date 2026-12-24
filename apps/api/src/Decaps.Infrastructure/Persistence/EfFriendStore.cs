@@ -12,10 +12,10 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
     private const int LatestBeersLimit = 100;
 
     private static readonly string MembersNamed =
-        $"SELECT * FROM members WHERE username_key = {MemberConfiguration.KeyOf("{0}")}";
+        $"SELECT * FROM members WHERE username_key = {WithoutAccentsNorCase.Of("{0}")}";
 
     private static readonly string MembersStartingWith =
-        $"SELECT * FROM members WHERE starts_with(username_key, {MemberConfiguration.KeyOf("{0}")})";
+        $"SELECT * FROM members WHERE starts_with(username_key, {WithoutAccentsNorCase.Of("{0}")})";
 
     private IQueryable<CollectedBeer> Collected =>
         context.CollectedBeers.AsNoTracking().Where(collected => collected.Formats.Any(format => format.RemovedAt == null));
@@ -92,7 +92,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                     collected.Rating,
                     collected.Formats.Count(format => format.RemovedAt == null)))
             .ToListAsync(cancellationToken);
-        return new MemberProfile(member, isFollowed, new CollectionStatistics(beers));
+        return new MemberProfile(member, isFollowed, new CollectionStatistics(beers, await context.ReadHelpAsync(member.Id, cancellationToken)));
     }
 
     public async Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken)
@@ -120,7 +120,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             owner.Username,
             owner.BadgeColor,
             owner.Id == member,
-            [.. colorsOf[owner.Id].OrderBy(color => color.Color)]));
+            ColorCount.InOrder(colorsOf[owner.Id])));
     }
 
     public async Task<IReadOnlyList<FriendBeer>> ReadLatestBeersAsync(
