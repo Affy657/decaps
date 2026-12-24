@@ -14,7 +14,8 @@ export class ApiError extends Error {
 }
 
 function isApiErrorCode(value: unknown): value is ApiErrorCode {
-  return API_ERROR_CODES.some((code) => code === value)
+  const knownCodes: readonly unknown[] = API_ERROR_CODES
+  return knownCodes.includes(value)
 }
 
 export function errorCodeOf(body: unknown): ApiErrorCode | null {
