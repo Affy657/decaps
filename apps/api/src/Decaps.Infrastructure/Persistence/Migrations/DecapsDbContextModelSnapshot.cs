@@ -36,6 +36,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("beer_id");
 
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
                     b.Property<string>("Format")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -58,12 +62,12 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnName("name");
 
                     b.Property<string>("Photo")
-                        .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("photo");
 
                     b.Property<string>("Status")
+                        .IsConcurrencyToken()
                         .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)")
@@ -286,6 +290,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AdditionsBlockedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("additions_blocked_at");
 
                     b.Property<DateTimeOffset>("AdultConfirmedAt")
                         .HasColumnType("timestamp with time zone")

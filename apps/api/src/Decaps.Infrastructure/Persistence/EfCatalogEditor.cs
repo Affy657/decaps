@@ -1,100 +1,109 @@
 using System.Linq.Expressions;
 using Decaps.Application.Beers;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
-using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Infrastructure.Persistence;
 
-public sealed class EfCatalogEditor(DecapsDbContext context) : ICatalogEditor
+public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) : ICatalogEditor
 {
-    public Task<bool> CorrectAsync(Beer beer, CancellationToken cancellationToken) =>
-        SaveAsync(() => ReplaceAsync(beer, stored => stored.Id == beer.Id, cancellationToken), cancellationToken);
+    public async Task<IReadOnlyList<CatalogEntry>> DescribeAsync(
+        IReadOnlyList<Beer> beers,
+        CancellationToken cancellationToken)
+    {
+        var ids = beers.Select(beer => beer.Id).ToList();
+        var counts = await context.Beers
+            .Where(beer => ids.Contains(beer.Id))
+            .Select(beer => new
+            {
+                beer.Id,
+                Members = context.CollectedBeers.Count(collected =>
+                    collected.BeerId == beer.Id && collected.Formats.Any(format => format.RemovedAt == null)),
+                Codes = context.BeerCodes.Count(code => code.BeerId == beer.Id),
+                IsToCheck = context.Additions.Any(addition =>
+                    addition.BeerId == beer.Id && addition.Status == AdditionStatus.ToCheck && addition.Name != null),
+            })
+            .ToDictionaryAsync(counted => counted.Id, cancellationToken);
+        return [.. beers
+            .Where(beer => counts.ContainsKey(beer.Id))
+            .Select(beer => (Beer: beer, Counted: counts[beer.Id]))
+            .Select(entry => new CatalogEntry(
+                entry.Beer,
+                entry.Counted.Members,
+                entry.Counted.Codes,
+                entry.Counted.IsToCheck))];
+    }
 
-    public Task<bool> CorrectAsync(BeerCode code, CancellationToken cancellationToken) =>
-        SaveAsync(
-            async () => (code.BeerId is not { } beer || await ExistsAsync(beer, cancellationToken))
-                && await ReplaceAsync(code, stored => stored.Gtin == code.Gtin, cancellationToken),
+    public Task<CatalogChange> CorrectAsync(Beer beer, CancellationToken cancellationToken) =>
+        context.SaveAsync(() => ReplaceAsync(beer, stored => stored.Id == beer.Id, cancellationToken), cancellationToken);
+
+    public Task<CatalogChange> CorrectAsync(BeerCode code, CancellationToken cancellationToken) =>
+        context.SaveAsync(
+            async () => code.BeerId is not { } beer || await ExistsAsync(beer, cancellationToken)
+                ? await ReplaceAsync(code, stored => stored.Gtin == code.Gtin, cancellationToken)
+                : CatalogChange.NotFound,
             cancellationToken);
 
-    public Task<bool> MergeAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken) =>
-        SaveAsync(
+    public Task<CatalogChange> MergeAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken) =>
+        context.SaveAsync(
             async () =>
             {
-                if (!await ExistsAsync(kept, cancellationToken) || !await RemoveAsync(duplicate, cancellationToken))
+                if (!await ExistsAsync(kept, cancellationToken)
+                    || await context.RemoveBeerAsync(duplicate, cancellationToken) != CatalogChange.Done)
                 {
-                    return false;
+                    return CatalogChange.NotFound;
+                }
+
+                if (await context.IsToCheckAsync(kept, cancellationToken))
+                {
+                    return CatalogChange.BeerToCheck;
                 }
 
                 await MoveCodesAsync(kept, duplicate, cancellationToken);
                 await MoveCollectedAsync(kept, duplicate, cancellationToken);
-                return true;
+                await MoveAdditionsAsync(kept, duplicate, cancellationToken);
+                return CatalogChange.Done;
             },
             cancellationToken);
 
-    public Task<bool> DeleteAsync(BeerId beer, CancellationToken cancellationToken) =>
-        SaveAsync(
-            async () =>
-            {
-                context.RemoveRange(await context.CollectedBeers
-                    .Where(collected => collected.BeerId == beer)
-                    .ToListAsync(cancellationToken));
-                context.RemoveRange(await context.BeerCodes
-                    .Where(code => code.BeerId == beer)
-                    .ToListAsync(cancellationToken));
-                return await RemoveAsync(beer, cancellationToken);
-            },
+    public Task<CatalogChange> DeleteAsync(BeerId beer, CancellationToken cancellationToken) =>
+        context.SaveAsync(
+            () => context.DeleteBeerAsync(beer, time.GetUtcNow(), cancellationToken),
             cancellationToken);
-
-    private async Task<bool> SaveAsync(Func<Task<bool>> change, CancellationToken cancellationToken)
-    {
-        while (true)
-        {
-            if (!await change())
-            {
-                return false;
-            }
-
-            if (await context.TrySaveChangesAsync(cancellationToken))
-            {
-                return true;
-            }
-        }
-    }
 
     private Task<bool> ExistsAsync(BeerId beer, CancellationToken cancellationToken) =>
         context.Beers.AnyAsync(candidate => candidate.Id == beer, cancellationToken);
 
-    private async Task<bool> ReplaceAsync<TEntity>(
+    private async Task<CatalogChange> ReplaceAsync<TEntity>(
         TEntity corrected,
         Expression<Func<TEntity, bool>> isTheSame,
         CancellationToken cancellationToken)
         where TEntity : class
     {
         var stored = await context.Set<TEntity>().SingleOrDefaultAsync(isTheSame, cancellationToken);
-        if (stored is not null)
+        if (stored is null)
         {
-            context.Entry(stored).CurrentValues.SetValues(corrected);
+            return CatalogChange.NotFound;
         }
 
-        return stored is not null;
-    }
-
-    private async Task<bool> RemoveAsync(BeerId beer, CancellationToken cancellationToken)
-    {
-        var stored = await context.Beers.SingleOrDefaultAsync(candidate => candidate.Id == beer, cancellationToken);
-        if (stored is not null)
-        {
-            context.Remove(stored);
-        }
-
-        return stored is not null;
+        context.Entry(stored).CurrentValues.SetValues(corrected);
+        return CatalogChange.Done;
     }
 
     private async Task MoveCodesAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
     {
         var codes = await context.BeerCodes.Where(code => code.BeerId == duplicate).ToListAsync(cancellationToken);
         codes.ForEach(code => context.Entry(code).Property(stored => stored.BeerId).CurrentValue = kept);
+    }
+
+    private async Task MoveAdditionsAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
+    {
+        var now = time.GetUtcNow();
+        var additions = await context.Additions
+            .Where(addition => addition.BeerId == duplicate)
+            .ToListAsync(cancellationToken);
+        additions.ForEach(addition => addition.FollowTo(kept, now));
     }
 
     private async Task MoveCollectedAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
@@ -108,7 +117,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context) : ICatalogEditor
             if (owned.TryGetValue(moving.MemberId, out var target))
             {
                 target.Absorb(moving);
-                context.Entry(target).Property<int>(CollectedBeerConfiguration.Version).CurrentValue++;
+                context.MarkChanged(target);
             }
             else
             {

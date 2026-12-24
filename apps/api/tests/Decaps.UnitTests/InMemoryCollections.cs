@@ -1,4 +1,5 @@
 using Decaps.Application.Collections;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
@@ -29,7 +30,7 @@ internal sealed class InMemoryCollections(InMemoryCatalog catalog) : ICollection
     }
 
     public Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken) =>
-        Task.FromResult(new OwnedBeers([.. _stored.Where(collected => collected.MemberId == member).Select(View)]));
+        Task.FromResult(new OwnedBeers([.. _stored.Where(collected => collected.MemberId == member).Select(View)], CatalogHelp.None));
 
     private OwnedBeer View(CollectedBeer collected) => OwnedBeer.From(
         catalog.BeerOf(collected.BeerId),
