@@ -9,6 +9,11 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Not the right one?** When a code gives the wrong beer, say which one you have in your hand. If the catalog knows it, your collection is right at once.
 - **Suggest a change**: when the name, the color, the style or the strength of a beer is wrong, say what it should be. We check before anything changes.
 - **Real photos**: a beer whose photo is in the catalog shows it everywhere, in your collection, on its page, after a scan and in the activity.
+
+## [0.5.0] - 2026-12-24
+
+### Added
+
 - **Signing in with Google**, next to the code by email.
 - **For the admin**: everything members add waits in a list. Correct a beer page and approve it, delete it, or merge two pages, all from a phone.
 - **Disputed codes and suggested changes** wait in that same list. The admin gives the code to the right beer, or changes the beer page, in one tap.
