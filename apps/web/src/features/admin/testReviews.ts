@@ -1,8 +1,11 @@
 import type {
   AdditionToCheck,
   CatalogEntry,
+  ChangeToCheck,
+  ClaimToCheck,
   MemberAddition,
   MemberAdditions,
+  Reviews,
 } from '@/shared/api/client'
 
 type AddedBeer = AdditionToCheck['beer']
@@ -34,6 +37,35 @@ export function additionWith(facts: Partial<AdditionToCheck> = {}): AdditionToCh
     photo: '/api/admin/additions/addition-1/photo',
     ...facts,
   }
+}
+
+export function claimWith(facts: Partial<ClaimToCheck> = {}): ClaimToCheck {
+  return {
+    id: 'claim-1',
+    gtin: '02000000000909',
+    disputed: { id: 'canular-cerise', name: 'Canular Cerise', color: 'red' },
+    right: { id: 'canular-brune', name: 'Canular Brune', color: 'brown' },
+    name: null,
+    member: 'Lucas',
+    claimedAt: new Date().toISOString(),
+    ...facts,
+  }
+}
+
+export function changeWith(facts: Partial<ChangeToCheck> = {}): ChangeToCheck {
+  return {
+    id: 'change-1',
+    beer: addedBeerWith({ color: 'blonde', alcoholByVolume: 4.5 }),
+    field: 'color',
+    value: 'red',
+    member: 'Lucas',
+    requestedAt: new Date().toISOString(),
+    ...facts,
+  }
+}
+
+export function reviewsWith(facts: Partial<Reviews> = {}): Reviews {
+  return { additions: [], claims: [], changeRequests: [], ...facts }
 }
 
 export function entryWith(facts: Partial<CatalogEntry> = {}): CatalogEntry {

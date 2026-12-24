@@ -5,12 +5,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { ReviewsRow } from './ReviewsRow'
-import { additionWith } from './testReviews'
+import { additionWith, changeWith, claimWith, reviewsWith } from './testReviews'
 
-function openFor(isAdmin: boolean, additions: readonly unknown[] = [additionWith()]) {
+const WAITING = reviewsWith({
+  additions: [additionWith()],
+  claims: [claimWith()],
+  changeRequests: [changeWith()],
+})
+
+function openFor(isAdmin: boolean, reviews = WAITING) {
   const requests = stubApi({
     'GET /me': () => Response.json({ ...SAMPLE_PROFILE, isAdmin }),
-    'GET /admin/reviews': () => Response.json({ additions }),
+    'GET /admin/reviews': () => Response.json(reviews),
   })
   const router = createMemoryRouter([
     { path: '/', Component: ReviewsRow },
@@ -26,13 +32,13 @@ describe('ReviewsRow', () => {
   it('counts what the admin has to check, and leads there', async () => {
     const { address } = openFor(true)
     const row = await screen.findByRole('link', { name: /À vérifier/ })
-    await waitFor(() => expect(row).toHaveTextContent('À vérifierVisible par toi seul1'))
+    await waitFor(() => expect(row).toHaveTextContent('À vérifierVisible par toi seul3'))
     await userEvent.click(row)
     expect(address()).toBe('/app/admin/reviews')
   })
 
   it('shows no count when nothing is waiting', async () => {
-    openFor(true, [])
+    openFor(true, reviewsWith())
     const row = await screen.findByRole('link', { name: /À vérifier/ })
     expect(row).toHaveTextContent('À vérifierVisible par toi seul')
     expect(row).not.toHaveTextContent('0')

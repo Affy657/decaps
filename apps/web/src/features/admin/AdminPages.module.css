@@ -35,3 +35,12 @@
 .question {
   font-size: var(--font-size-4xl);
 }
+
+.details {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.text {
+  font-weight: var(--font-weight-bold);
+}

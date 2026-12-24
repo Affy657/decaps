@@ -8,6 +8,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 - **Signing in with Google**, next to the code by email.
 - **For the admin**: everything members add waits in a list. Correct a beer page and approve it, delete it, or merge two pages, all from a phone.
+- **Disputed codes and suggested changes** wait in that same list. The admin gives the code to the right beer, or changes the beer page, in one tap.
 - **Blocking additions**: the admin can stop a member from creating beer pages, and undo it. That member still scans every beer of the catalog.
 
 ### Fixed
