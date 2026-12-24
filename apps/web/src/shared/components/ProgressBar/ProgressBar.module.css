@@ -19,7 +19,7 @@
   width: var(--ratio);
   height: 100%;
   border-radius: var(--radius-full);
-  background: var(--color-foam);
+  background: var(--color-progress);
   animation: fill var(--reveal-level) ease-out var(--reveal-level-at) both;
   transform-origin: left;
 }

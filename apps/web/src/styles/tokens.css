@@ -74,6 +74,7 @@
   --color-on-beer: light-dark(var(--p-ink), var(--p-cream));
   --color-ray: light-dark(var(--p-yellow-300), var(--p-stout-500));
   --color-track: light-dark(var(--p-amber-700), var(--p-ink-600));
+  --color-progress: var(--color-foam);
 
   --color-foam: light-dark(var(--p-foam-50), var(--p-foam-300));
   --color-bubble: light-dark(rgb(255 247 227 / 55%), rgb(235 207 156 / 20%));
@@ -304,6 +305,8 @@
   --color-ring: var(--p-ink);
   --shadow-focus: 0 0 0 0.1875rem var(--color-ring);
   --color-on-beer: var(--p-ink);
+  --color-track: var(--color-line);
+  --color-progress: var(--p-amber-500);
 }
 
 [data-theme='light'] {

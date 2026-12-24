@@ -82,12 +82,12 @@ describe('routes', () => {
   }, 15_000)
 
   it('sends an unknown address to the not found page', async () => {
-    renderAt('/nowhere')
+    renderAt('/nowhere/else')
     expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
   })
 
   it('keeps the same address in English', async () => {
-    renderAt('/nowhere', 'en')
+    renderAt('/nowhere/else', 'en')
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
   })
 

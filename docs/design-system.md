@@ -59,6 +59,10 @@ The tall foam that covers the bottom of a scene, as on the home screen. The pane
 
 The bumps on top of a foam panel. The panel follows right below, in `--color-foam`. Both are in the same grid, so that the panel covers the underside of the bumps.
 
+### FoamPanel
+
+A foam panel with its bumps, down to the bottom of the screen: the second half of a profile. It sets `data-surface="light"` itself.
+
 ### AimFrame
 
 The yellow corners that say where to aim, over the image of the camera. It darkens everything around it, so its parent hides what overflows. The shape is `code` for a barcode or `beer` for a whole can or bottle. `sweeping` moves the reading line.
@@ -69,7 +73,7 @@ The yellow corners that say where to aim, over the image of the camera. It darke
 
 ### Cap
 
-A round cap for a figure, a word or an icon, never the photo of a beer.
+A round cap for a figure, a word or an icon, never the photo of a beer. `photo` fills it with the photo of a member, through `Badge`.
 
 | Tone | Use |
 |---|---|
@@ -151,7 +155,11 @@ A white panel for details. `as` picks the right tag, such as `li` in a list. Its
 
 ### Badge
 
-The cap of a member: their initial, on the color that they picked. Empty while the username is not typed yet. Screen readers skip it, so the username is written next to it.
+The cap of a member: their initial, on the color that they picked. Empty while the username is not typed yet. Screen readers skip it, so the username is written next to it. `photo` takes the place of the initial, which comes back when the photo does not load.
+
+### MemberBadge
+
+The `Badge` of a member as the API gives them, photo included. Lists and profiles use it. `Badge` stays for a username or a color that is still being chosen.
 
 ### ProgressBar
 
@@ -165,7 +173,7 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### PageHeader
 
-The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right.
+The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, `action` a button that follows the title, `subtitle` a line under it, and the children are the actions on the right.
 
 ### Sheet
 

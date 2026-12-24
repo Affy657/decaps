@@ -1,0 +1,83 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.bubbles {
+  position: fixed;
+  inset: 0;
+}
+
+.text,
+.beers {
+  position: relative;
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+.text {
+  font-weight: var(--font-weight-bold);
+}
+
+.count {
+  font: var(--font-section);
+}
+
+.beers {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: var(--space-4) var(--space-3);
+  padding-block: var(--space-5) var(--space-8);
+  list-style: none;
+}
+
+.beer,
+.chosen {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  color: inherit;
+  cursor: pointer;
+}
+
+.chosen > :last-child {
+  --color-outline: var(--color-accent);
+}
+
+.place {
+  --cap-size: var(--option-cap-size);
+  --cap-font-size: var(--font-size-md);
+
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  right: calc(-1 * var(--space-1-5));
+  z-index: var(--layer-content);
+}
+
+.footer {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  z-index: var(--layer-content);
+}
+
+.save {
+  display: grid;
+  grid-template-columns: minmax(0, var(--page-max-width));
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--page-gutter) calc(var(--space-4) + var(--safe-bottom));
+  background: var(--color-foam);
+  color: var(--color-text);
+}
+
+.refusal {
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}

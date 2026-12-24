@@ -15,12 +15,28 @@
   margin-inline: auto;
 }
 
-.title {
+.heading {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  min-width: 0;
   font: var(--font-heading);
   overflow-wrap: anywhere;
 }
 
 .afterStart {
   font: var(--font-heading-sm);
+}
+
+.subtitle {
+  position: relative;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
 }

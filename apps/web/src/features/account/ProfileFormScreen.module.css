@@ -16,8 +16,11 @@
   padding: var(--space-5) var(--page-gutter) var(--space-4);
 }
 
-.badge > :last-child {
+.picture {
   position: relative;
+}
+
+.picture > :first-child {
   transform: rotate(-6deg);
 }
 

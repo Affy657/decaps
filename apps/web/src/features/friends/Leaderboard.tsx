@@ -1,12 +1,10 @@
 import { clsx } from 'clsx'
 import { Link } from 'react-router'
 import type { Pile } from '@/shared/api/client'
-import { Badge } from '@/shared/components/Badge/Badge'
-import { initialOf } from '@/shared/domain/member'
+import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { PATHS } from '@/shared/paths'
+import { memberPath, PATHS } from '@/shared/paths'
 import styles from './Leaderboard.module.css'
-import { memberPath } from './memberPath'
 import { pileCaps } from './pileCaps'
 import { PileOfCaps } from './PileOfCaps'
 
@@ -17,7 +15,7 @@ type PileColumnProps = {
 
 export function PileColumn({ pile, tallest }: PileColumnProps) {
   const texts = useTexts()
-  const { username, badgeColor, beerCount, colors, isYou } = pile
+  const { username, beerCount, colors, isYou } = pile
   const name = isYou ? texts.friends.you : username
   return (
     <Link
@@ -25,7 +23,7 @@ export function PileColumn({ pile, tallest }: PileColumnProps) {
       to={isYou ? PATHS.profile : memberPath(username)}
       aria-label={texts.friends.pile(name, beerCount)}
     >
-      <Badge color={badgeColor}>{initialOf(username)}</Badge>
+      <MemberBadge member={pile} />
       <strong className={styles.count}>{beerCount}</strong>
       <PileOfCaps caps={pileCaps(colors, tallest)} />
       <span className={clsx(styles.name, isYou && styles.you)}>{name}</span>

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
+import { FoamEdge } from './FoamEdge'
 import styles from './FoamPanel.module.css'
 
 export function FoamPanel({ children }: { readonly children: ReactNode }) {

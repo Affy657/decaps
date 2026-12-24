@@ -1,0 +1,25 @@
+.average {
+  --cap-size: var(--average-cap-size);
+
+  flex: none;
+}
+
+.label {
+  max-width: 5em;
+  font-size: var(--font-size-sm);
+}
+
+.number {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-title);
+}
+
+.stars {
+  --color-text: var(--color-on-cap);
+  --star-size: var(--space-4);
+}
+
+.unrated {
+  max-width: 6em;
+  font-size: var(--font-size-lg);
+}

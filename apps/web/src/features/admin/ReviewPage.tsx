@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react'
 import { useParams } from 'react-router'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
-import { FoamPanel } from '@/features/friends/FoamPanel'
+import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'

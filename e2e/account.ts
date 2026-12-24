@@ -3,12 +3,29 @@ import { SAMPLE_COLLECTION } from './sampleCollection'
 
 const API_REQUEST = /^https?:\/\/[^/]+\/api\//
 const PROFILE_REQUEST = /\/api\/me$/
+const MEMBER_REQUEST = /\/api\/members\/Lucas$/
+const PUBLIC_PROFILE_REQUEST = /\/api\/profiles\/lucas$/
 const COLLECTION_REQUEST = /\/api\/me\/collection$/
 export const PROFILE = {
   username: 'Adrien',
   badgeColor: 'green',
+  photo: null,
+  description: 'Les ambrées d’abord.',
   language: 'french',
   memberSince: '2026-12-24T12:00:00Z',
+}
+
+const PUBLIC_PROFILE = { username: 'Lucas', badgeColor: 'green', beerCount: 41, formatCount: 52 }
+const LUCAS = {
+  ...PUBLIC_PROFILE,
+  photo: null,
+  description: 'Si c’est belge, je prends.',
+  favorites: [],
+  memberSince: '2026-10-12T12:00:00Z',
+  followed: false,
+  colors: [{ color: 'blonde', beerCount: 41 }],
+  averageRating: 3.8,
+  level: 4,
 }
 
 export async function answerCollection(page: Page): Promise<void> {
@@ -18,6 +35,7 @@ export async function answerCollection(page: Page): Promise<void> {
 export async function answerMember(page: Page): Promise<void> {
   await page.route(API_REQUEST, (route) => route.fulfill({ status: 204 }))
   await page.route(PROFILE_REQUEST, (route) => route.fulfill({ json: PROFILE }))
+  await page.route(MEMBER_REQUEST, (route) => route.fulfill({ json: LUCAS }))
   await answerCollection(page)
 }
 
@@ -28,6 +46,7 @@ export async function openAsMember(page: Page, address: string): Promise<void> {
 
 export async function openAsVisitor(page: Page, address: string): Promise<void> {
   await page.route(API_REQUEST, (route) => route.fulfill({ status: 401, json: {} }))
+  await page.route(PUBLIC_PROFILE_REQUEST, (route) => route.fulfill({ json: PUBLIC_PROFILE }))
   await page.goto(address)
 }
 

@@ -37,6 +37,21 @@ describe('MemberPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('introduces a member with their words and their favorites', async () => {
+    const favorite = {
+      beerId: 'pipeau',
+      beerName: 'Pipeau',
+      beerColor: null,
+      format: 'can50' as const,
+      catalogPhoto: null,
+    }
+    answerWith(profileWith({ description: 'Si c’est belge, je prends.', favorites: [favorite] }))
+    openFriends('/app/members/Lucas')
+    expect(await screen.findByText('Si c’est belge, je prends.')).toBeInTheDocument()
+    const favorites = within(screen.getByRole('list', { name: 'Ses favoris' }))
+    expect(favorites.getByRole('listitem', { name: 'Pipeau' })).toBeInTheDocument()
+  })
+
   it('counts the beers whose color is not known yet', async () => {
     answerWith(profileWith({ colors: [{ color: null, beerCount: 3 }] }))
     openFriends('/app/members/Lucas')

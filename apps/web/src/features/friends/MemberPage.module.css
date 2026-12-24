@@ -9,5 +9,7 @@
 
 .toolbar {
   position: relative;
+  display: flex;
+  justify-content: space-between;
   padding: calc(var(--safe-top) + var(--space-3)) var(--space-3) 0;
 }
