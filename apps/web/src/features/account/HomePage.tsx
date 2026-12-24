@@ -1,4 +1,3 @@
-import { Link } from 'react-router'
 import { photoOf } from '@/features/beers/beerPhotos'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { FoamBank } from '@/shared/components/Foam/FoamBank'
@@ -26,7 +25,7 @@ function PrivateBeta() {
 }
 
 export function HomePage() {
-  const { about, common, home } = useTexts()
+  const { common, home } = useTexts()
   const isInvited = readInvitation() !== null
 
   return (
@@ -47,10 +46,6 @@ export function HomePage() {
         {isInvited ? <p className={styles.promise}>{home.promise}</p> : <PrivateBeta />}
         <ButtonLink to={PATHS.signIn}>{isInvited ? home.signInByEmail : home.signIn}</ButtonLink>
         <p className={styles.legal}>{home.legal}</p>
-        <nav className={styles.about} aria-label={about.title}>
-          <Link to={PATHS.privacy}>{about.privacy}</Link>
-          <Link to={PATHS.legalNotice}>{about.legalNotice}</Link>
-        </nav>
       </div>
     </main>
   )

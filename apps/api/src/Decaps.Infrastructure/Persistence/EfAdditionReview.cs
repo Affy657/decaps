@@ -1,0 +1,90 @@
+using Decaps.Application.Additions;
+using Decaps.Application.Beers;
+using Decaps.Domain.Additions;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
+using Microsoft.EntityFrameworkCore;
+
+namespace Decaps.Infrastructure.Persistence;
+
+public sealed class EfAdditionReview(DecapsDbContext context, TimeProvider time) : IAdditionReview
+{
+    public async Task<IReadOnlyList<AdditionToCheck>> ReadQueueAsync(int limit, CancellationToken cancellationToken) =>
+        await (
+            from addition in context.Additions
+            where addition.Status == AdditionStatus.ToCheck
+            join beer in context.Beers on addition.BeerId equals (BeerId?)beer.Id
+            join code in context.BeerCodes on addition.Gtin equals code.Gtin into codes
+            from code in codes.DefaultIfEmpty()
+            join member in context.Members on addition.MemberId equals (MemberId?)member.Id into members
+            from member in members.DefaultIfEmpty()
+            orderby addition.AddedAt, addition.Id
+            select new AdditionToCheck(addition, beer, code, member))
+            .AsNoTracking()
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+
+    public Task<PhotoName?> FindPhotoAsync(AdditionId addition, CancellationToken cancellationToken) =>
+        context.Additions
+            .Where(candidate => candidate.Id == addition)
+            .Select(candidate => candidate.Photo)
+            .SingleOrDefaultAsync(cancellationToken);
+
+    public Task<CatalogChange> ApproveAsync(AdditionId addition, CancellationToken cancellationToken) =>
+        context.SaveAsync(
+            async () =>
+            {
+                if (await FindAsync(addition, cancellationToken) is not { } approved)
+                {
+                    return CatalogChange.NotFound;
+                }
+
+                return approved is { IsNewBeer: false, BeerId: { } beer }
+                    && await context.IsToCheckAsync(beer, cancellationToken)
+                        ? CatalogChange.BeerToCheck
+                        : AnswerOf(approved.Approve(time.GetUtcNow()));
+            },
+            cancellationToken);
+
+    public Task<CatalogChange> RejectAsync(AdditionId addition, CancellationToken cancellationToken) =>
+        context.SaveAsync(
+            async () =>
+            {
+                var now = time.GetUtcNow();
+                if (await FindAsync(addition, cancellationToken) is not { } rejected)
+                {
+                    return CatalogChange.NotFound;
+                }
+
+                if (rejected is { Status: AdditionStatus.ToCheck, BeerId: { } beer })
+                {
+                    await (rejected.IsNewBeer
+                        ? context.DeleteBeerAsync(beer, now, cancellationToken)
+                        : DeleteCodeAsync(rejected.Gtin, beer, cancellationToken));
+                }
+
+                return AnswerOf(rejected.Reject(now));
+            },
+            cancellationToken);
+
+    private static CatalogChange AnswerOf(bool isDecided) => isDecided ? CatalogChange.Done : CatalogChange.NotFound;
+
+    private Task<Addition?> FindAsync(AdditionId addition, CancellationToken cancellationToken) =>
+        context.Additions.SingleOrDefaultAsync(candidate => candidate.Id == addition, cancellationToken);
+
+    private async Task DeleteCodeAsync(Gtin gtin, BeerId beer, CancellationToken cancellationToken)
+    {
+        context.RemoveRange(await context.BeerCodes
+            .Where(code => code.Gtin == gtin && code.BeerId == beer)
+            .ToListAsync(cancellationToken));
+        var scanned = await context.CollectedBeers
+            .Where(collected => collected.BeerId == beer && collected.Formats.Any(format => format.Code == gtin))
+            .ToListAsync(cancellationToken);
+        foreach (var collected in scanned)
+        {
+            collected.Discard(gtin);
+            context.MarkChanged(collected);
+        }
+    }
+}

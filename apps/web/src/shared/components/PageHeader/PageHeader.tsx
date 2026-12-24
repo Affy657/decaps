@@ -1,4 +1,3 @@
-import { clsx } from 'clsx'
 import type { ReactNode, Ref } from 'react'
 import { FoamBand } from '../Foam/FoamBand'
 import styles from './PageHeader.module.css'
@@ -16,11 +15,7 @@ export function PageHeader({ title, titleRef, start, children }: PageHeaderProps
       <FoamBand />
       <div className={styles.content}>
         {start}
-        <h1
-          ref={titleRef}
-          tabIndex={-1}
-          className={clsx(styles.title, start !== undefined && styles.afterStart)}
-        >
+        <h1 ref={titleRef} tabIndex={-1} className={styles.title}>
           {title}
         </h1>
         {children}

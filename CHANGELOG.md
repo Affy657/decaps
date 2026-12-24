@@ -6,6 +6,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
+- **Your friends**: find them by username, follow and unfollow them, and see who follows you.
+- **The leaderboard**: a pile of caps for you and each friend, in the colors of the beers. It counts different beers, never how many you drink.
+- **A member's page**: their beers by color, their average rating, their formats and their level.
+- **Activity**: the latest beers of your friends, day by day, with their ratings.
 - **Your collection is kept**: a scanned beer joins it, with your rating and your heart, and you find them on any phone.
 - **Every scan has its answer**: a new beer, a new format of a beer you have, a beer already there, or a pack, which does not count.
 - **Which format?** When the format of a code is not known, you pick it among 19.
@@ -13,13 +17,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - Choosing the language of the app in the settings, whatever the one of the phone.
 - Help to put the app on the home screen, on Android and iPhone.
 - Deleting your account from the settings, with everything it holds.
-- The Privacy page and the Legal notice, open to everyone.
-
-### Fixed
-
-- **Signing in without an account**: the app now says that a first account needs the invitation link, instead of announcing a code that never comes.
-- A long title fits next to the back arrow on a small screen.
-- A long email address no longer pushes the page of the code off a small screen.
+- **A beer the catalog does not know joins it**: take a photo, write its name, with suggestions as you type, and pick its format. It is in your collection right away, with your photo.
+- **No camera, no problem**: type the digits of the code, or read the code on a photo.
 
 ## [0.3.0] - 2026-12-24
 
@@ -29,6 +28,9 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - Signing in with an email address and a six-digit code, without a password.
 - Your profile: a username, a badge color, and a check that you are 18 or over.
 - The profile tab and the settings, where you sign out.
+- Choosing the language of the app in the settings, whatever the one of the phone.
+- Help to put the app on the home screen, on Android and iPhone.
+- Deleting your account from the settings, with everything it holds.
 
 ### Fixed
 

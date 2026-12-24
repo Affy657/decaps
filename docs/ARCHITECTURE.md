@@ -92,7 +92,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | Table | Content | Important rule |
 |---|---|---|
 | `beers` | name, brand, variant, style, alcohol content, color, origin | The identifier never changes, even if the name is corrected. A beer added by a member only has a name until the check. |
-| `additions` | code, beer, typed name, format, photo, member, date, status: to check, approved or rejected | One row per code added by a member, kept after the decision and after the member leaves. Without a typed name, the code was linked to a known beer. |
+| `additions` | code, beer, typed name, format, photo, member, date, decision date, status: to check, approved or rejected | One row per code added by a member, kept after the decision and after the member leaves. Without a typed name, the code was linked to a known beer. |
 | `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown. A pack code may have no beer, and never has a format. |
 | `code_claims` | disputed code, suggested beer, member, status | Created by "Not the right one?". |
 | `change_requests` | beer, field, new value, member, status | Created by "Suggest a change". A single open request per member and per beer. |
@@ -111,6 +111,9 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 - **Deletion with undo**: the format is marked as deleted, then erased for good the following night by the `erase-expired` command of the API, which also erases expired sessions, codes and sign-ups. The command leaves alone what was deleted less than an hour before. A beer is deleted when all its formats are, so it never stays without a format. Undo removes the mark and gives everything back: rating, heart, favorite and dates.
 - **Undo names what it gives back**, the beer or one format. So undoing one deletion never brings back another. A deleted beer that is scanned again starts from zero, but the scan that added it, sent again by a bad network, does not bring it back as long as the night has not passed.
 - **The collection keeps its own link to the beer and the format.** If a member disputes a code, their collection is right immediately, and the code waits for the admin.
+- **A decision on an addition is taken once.** Approving keeps the entry and gives its XP. Rejecting a new beer deletes its entry, rejecting a new code deletes the code and the formats scanned with it. A member who scanned that format again with the right code scans it once more. The photo of a rejected addition is erased the following night.
+- **A beer still to check receives nothing**: neither another beer by a merge, nor an approved code. Rejecting it would delete them.
+- **Merging a beer to check** into one we already had approves the addition as a new code: the member helped, but discovered nothing.
 - **Merging two entries** happens in a single transaction: codes, ratings, formats, favorites and photos move to the entry we keep. A member who has both keeps the rating of the entry we keep, the heart of either, and the older date.
 - **Deleting an entry** also deletes its codes and takes the beer out of the collections. A beer scanned with a code that has since moved to another entry stays: the collection does not need the code any more.
 
@@ -144,7 +147,7 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}` |
 | Friends | `GET /members?username=`, `GET /members/{username}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `POST /members/{username}/reports` |
-| Admin | `GET /admin/reviews`, `GET /admin/beers`, `PUT`, `DELETE /admin/beers/{beer}`, `POST /admin/beers/merge`, `PUT /admin/codes/{gtin}`, `POST /admin/reports/{id}/decision` |
+| Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `GET /admin/beers`, `PUT`, `DELETE /admin/beers/{beer}`, `POST /admin/beers/merge`, `PUT /admin/codes/{gtin}`, `POST /admin/reports/{id}/decision` |
 
 **Rules**
 
@@ -183,7 +186,7 @@ They are not asked for the style, alcohol content or color: those are on the lab
 3. Adrien approves the contact sheet.
 4. A command publishes the entries and the photos, and the discovery XP arrives.
 
-**Limit**: 30 additions per member over the last 24 hours, whatever became of them.
+**Limit**: 30 additions per member over the last 24 hours, whatever became of them. The admin can block the additions of a member, who still scans the beers of the catalog.
 
 ---
 
@@ -271,7 +274,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `collection` | Cards, list, sorting, filters, rating, deletion | `beers` |
 | `scan` | Camera, code by hand, results | `beers`, `collection` |
 | `identify` | Photo, name, format | `beers`, `collection` |
-| `friends` | Friends, leaderboard, activity feed, a member's profile | `beers`, `profile` |
+| `friends` | Friends, leaderboard, activity feed, a member's profile | `beers`, `account` |
 | `profile` | My profile, favorites, sharing | `beers`, `collection`, `account` |
 | `account` | Arrival, sign-in, settings, language, installation, account deletion | `beers` |
 | `admin` | To check, correct, merge, reports | `beers` |
@@ -319,11 +322,12 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 - **Limits**: number of calls per member, photo weight, 30 additions per member per day.
 - **Secrets**: in Secret Manager in production, in the .NET user secrets on the workstation.
 - **What we keep**: username, description, photo, collection and ratings. No email address in the database, no location, no date of birth.
+- **Deleting your account** erases the collection, the photos, the follows, the sessions and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay, without a name.
 - **Deleting your account** erases the collection, the photos, the follows, the sessions and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
-- **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries.
+- **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries. To be stated on the Privacy page.
 - **Usage measurement**: queries on our own database, without a tracker. So no cookie banner to plan for that.
-- **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text and no parameter of an address, and nothing leaves while the app works.
-- **Privacy and Legal notice**: two public pages, linked from the home and the settings. They name every service that receives data, so a new service, or a new kind of data, changes the Privacy page in the same pull request. Claude drafted them and Adrien approved them, but it is not legal advice.
+- **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text and no parameter of an address, and nothing leaves while the app works. To be stated on the Privacy page.
+- **To be written**: Privacy and Legal notice. Claude can draft them, but it will not be legal advice.
 
 ---
 

@@ -1,4 +1,6 @@
 using Decaps.Application.Maintenance;
+using Decaps.Domain.Additions;
+using Decaps.Domain.Photos;
 using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Infrastructure.Persistence;
@@ -13,6 +15,17 @@ public sealed class EfExpiredData(DecapsDbContext context) : IExpiredData
 
     public Task EraseLoginCodesAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken) =>
         context.LoginCodes.Where(code => code.SentAt <= sentUntil).ExecuteDeleteAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<PhotoName>> ReadRejectedPhotosAsync(CancellationToken cancellationToken) =>
+        await context.Additions
+            .Where(addition => addition.Status == AdditionStatus.Rejected && addition.Photo != null)
+            .Select(addition => addition.Photo!.Value)
+            .ToListAsync(cancellationToken);
+
+    public Task ForgetPhotoAsync(PhotoName photo, CancellationToken cancellationToken) =>
+        context.Additions
+            .Where(addition => addition.Photo == photo)
+            .ExecuteUpdateAsync(change => change.SetProperty(addition => addition.Photo, (PhotoName?)null), cancellationToken);
 
     public async Task<IReadOnlyList<RemovedBeer>> ReadRemovedBeersAsync(
         DateTimeOffset until,

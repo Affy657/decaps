@@ -3,15 +3,10 @@ import { openAsMember, openAsVisitor, startSigningIn } from './account'
 import { findWeakTexts, showWholePage } from './contrast'
 
 const SCREENS = [
-  ...[
-    '/',
-    '/privacy',
-    '/legal',
-    '/app/sign-in',
-    '/app/sign-in/code',
-    '/app/new-profile',
-    '/nowhere',
-  ].map((address) => ({ address, open: openAsVisitor })),
+  ...['/', '/app/sign-in', '/app/sign-in/code', '/app/new-profile', '/nowhere'].map((address) => ({
+    address,
+    open: openAsVisitor,
+  })),
   ...[
     '/app/collection',
     '/app/collection?layout=list&order=name',

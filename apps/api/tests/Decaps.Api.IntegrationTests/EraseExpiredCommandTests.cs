@@ -12,7 +12,11 @@ public sealed class EraseExpiredCommandTests(PostgresApiFixture database) : ICla
         using var expired = await database.CreateMemberClientAsync(sessionLength: TimeSpan.FromHours(-1));
         using var open = await database.CreateMemberClientAsync();
 
-        var (exitCode, _, error) = await CommandLine.RunAsync("Decaps.Api", "erase-expired", database.ConnectionString);
+        var (exitCode, _, error) = await CommandLine.RunAsync(
+            "Decaps.Api",
+            "erase-expired",
+            database.ConnectionString,
+            photoBucket: "decaps-member-photos");
 
         exitCode.Should().Be(0, error);
         var left = await database.InDatabaseAsync(context =>

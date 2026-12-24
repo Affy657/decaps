@@ -1,0 +1,98 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+import { refusal, stubApi } from '@/shared/test/answers'
+import { openFriends } from './openFriends'
+import { memberWith } from './testFriends'
+
+const LUCAS = memberWith({ username: 'Lucas', beerCount: 41, followed: true })
+const LUCIE = memberWith({ username: 'Lucie', beerCount: 9, followed: false })
+
+const field = () => screen.getByRole('searchbox', { name: 'Trouver un ami par son pseudo' })
+
+describe('FindFriendPage', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('finds members once the typing settles, and keeps the search in the address', async () => {
+    const requests = stubApi({ 'GET /members': () => Response.json([LUCAS, LUCIE]) })
+    const { router } = openFriends('/app/friends/search')
+    expect(field()).toHaveFocus()
+    await userEvent.type(field(), 'luc')
+    expect(await screen.findByRole('link', { name: 'Lucas, 41 bières' })).toHaveAttribute(
+      'href',
+      '/app/members/Lucas',
+    )
+    expect(screen.getByRole('link', { name: 'Lucie, 9 bières' })).toBeInTheDocument()
+    expect(requests).toHaveLength(1)
+    expect(router.state.location.search).toBe('?username=luc')
+  })
+
+  it('takes back the search of the address', async () => {
+    stubApi({ 'GET /members': () => Response.json([LUCIE]) })
+    openFriends('/app/friends/search?username=luc')
+    expect(field()).toHaveValue('luc')
+    expect(await screen.findByRole('link', { name: 'Lucie, 9 bières' })).toBeInTheDocument()
+  })
+
+  it('goes back to my friends when the search was the first page opened', async () => {
+    stubApi({ 'GET /members': () => Response.json([]) })
+    const { router } = openFriends('/app/friends/search')
+    await userEvent.type(field(), 'zoe')
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    expect(router.state.location.pathname).toBe('/app/friends')
+  })
+
+  it('asks for two letters before searching', async () => {
+    const requests = stubApi({})
+    openFriends('/app/friends/search')
+    await userEvent.type(field(), 'l')
+    expect(screen.getByText('Tape au moins 2 lettres de son pseudo.')).toBeInTheDocument()
+    expect(requests).toHaveLength(0)
+  })
+
+  it('says when nobody has that username', async () => {
+    stubApi({ 'GET /members': () => Response.json([]) })
+    const { container } = openFriends('/app/friends/search?username=zoee')
+    expect(await screen.findByRole('heading', { name: 'Personne avec ce pseudo' })).toBeVisible()
+    expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent(
+      'Vérifie l’orthographe',
+    )
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('follows, then unfollows, from the result', async () => {
+    const requests = stubApi({
+      'GET /members': () => Response.json([LUCIE]),
+      'PUT /me/following/Lucie': () => new Response(null, { status: 204 }),
+      'DELETE /me/following/Lucie': () => new Response(null, { status: 204 }),
+    })
+    openFriends('/app/friends/search?username=luc')
+    await userEvent.click(await screen.findByRole('button', { name: 'Suivre Lucie' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Ne plus suivre Lucie' }))
+    expect(await screen.findByRole('button', { name: 'Suivre Lucie' })).toBeInTheDocument()
+    expect(requests.map(({ route }) => route)).toEqual([
+      'GET /members',
+      'PUT /me/following/Lucie',
+      'DELETE /me/following/Lucie',
+    ])
+  })
+
+  it('says why a member could not be followed', async () => {
+    stubApi({
+      'GET /members': () => Response.json([LUCIE]),
+      'PUT /me/following/Lucie': refusal(404, 'unknownMember'),
+    })
+    openFriends('/app/friends/search?username=luc')
+    await userEvent.click(await screen.findByRole('button', { name: 'Suivre Lucie' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ce membre n’existe pas')
+    expect(screen.getByRole('button', { name: 'Suivre Lucie' })).toBeInTheDocument()
+  })
+
+  it('is accessible with results', async () => {
+    stubApi({ 'GET /members': () => Response.json([LUCAS, LUCIE]) })
+    const { container } = openFriends('/app/friends/search?username=luc')
+    await screen.findByRole('link', { name: 'Lucie, 9 bières' })
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})

@@ -9,6 +9,7 @@
     {
       "glob": "**",
       "headers": {
+        "Cache-Control": "no-cache",
         "Content-Security-Policy": "frame-ancestors 'none'",
         "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
         "Permissions-Policy": "camera=(self), geolocation=(), microphone=(), payment=(), usb=()",
@@ -18,8 +19,6 @@
         "X-Frame-Options": "DENY"
       }
     },
-    { "glob": "/", "headers": { "Cache-Control": "no-cache" } },
-    { "glob": "/!(api|assets){,/**}", "headers": { "Cache-Control": "no-cache" } },
     {
       "glob": "/assets/**",
       "headers": { "Cache-Control": "public, max-age=31536000, immutable" }

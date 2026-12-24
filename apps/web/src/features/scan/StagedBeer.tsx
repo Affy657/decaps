@@ -9,23 +9,31 @@ import styles from './StagedBeer.module.css'
 
 type StagedBeerProps = {
   readonly name: string
+  readonly photo: string | null
   readonly format: BeerFormat
   readonly otherFormat?: BeerFormat | undefined
   readonly cap?: ReactNode
   readonly uncapping?: boolean
 }
 
-export function StagedBeer({ name, format, otherFormat, cap, uncapping = false }: StagedBeerProps) {
+export function StagedBeer({
+  name,
+  photo,
+  format,
+  otherFormat,
+  cap,
+  uncapping = false,
+}: StagedBeerProps) {
   return (
     <>
       <div className={clsx(styles.beer, otherFormat !== undefined && styles.pair)}>
         {otherFormat !== undefined && (
           <div className={styles.other}>
-            <BeerPicture name={name} format={otherFormat} />
+            <BeerPicture name={name} photo={photo} format={otherFormat} />
           </div>
         )}
         <div className={clsx(slapStyles.slap, styles.front)}>
-          <BeerPicture name={name} format={format} />
+          <BeerPicture name={name} photo={photo} format={format} />
         </div>
       </div>
       {cap !== undefined && (

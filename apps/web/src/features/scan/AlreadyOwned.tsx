@@ -44,6 +44,7 @@ export function AlreadyOwned({ answer, onScanAgain }: AlreadyOwnedProps) {
       stage={
         <StagedBeer
           name={beer.name}
+          photo={beer.photo}
           format={format}
           {...(beer.rating !== null && { cap: <GivenRating rating={beer.rating} /> })}
         />

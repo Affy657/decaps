@@ -6,9 +6,11 @@ import { loadTexts } from './texts'
 
 const FORBIDDEN_TYPOGRAPHY = /[\u2013\u2014\u00b7\u2190-\u21ff]/
 
+const SAMPLE = Object.assign(new Date(0), { valueOf: () => 1.5 })
+
 function sentencesOf(value: unknown): string[] {
   if (typeof value === 'string') return [value]
-  if (typeof value === 'function') return [String(value(1.5))]
+  if (typeof value === 'function') return [String(value(SAMPLE, SAMPLE))]
   return Object.values(value as object).flatMap(sentencesOf)
 }
 

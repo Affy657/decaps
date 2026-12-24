@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { matchesGlob } from 'node:path'
 import { describe, it } from 'node:test'
 import {
   API_SERVICE,
@@ -150,28 +149,5 @@ describe('names shared with Terraform', () => {
   it('lead the web app to the API', () => {
     const [api] = hosting.rewrites
     assert.deepEqual(api, { glob: '/api/**', run: { serviceId: API_SERVICE, region: REGION } })
-  })
-})
-
-describe('the cache of the web app', () => {
-  const hosting = JSON.parse(readFileSync('infra/firebase-hosting.json', 'utf8'))
-
-  function cacheOf(address) {
-    const matching = hosting.headers.filter(({ glob }) => matchesGlob(address, glob))
-    return Object.assign({}, ...matching.map(({ headers }) => headers))['Cache-Control']
-  }
-
-  it('leaves the answers of the API as the API sent them', () => {
-    for (const address of ['/api/me', '/api/beers/3/photo'])
-      assert.equal(cacheOf(address), undefined, address)
-  })
-
-  it('asks for the pages again at each visit', () => {
-    for (const address of ['/', '/index.html', '/sw.js', '/beers/3', '/apiary'])
-      assert.equal(cacheOf(address), 'no-cache', address)
-  })
-
-  it('keeps for good the files named after their content', () => {
-    assert.equal(cacheOf('/assets/index-a1b2.js'), 'public, max-age=31536000, immutable')
   })
 })

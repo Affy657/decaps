@@ -59,6 +59,10 @@ The tall foam that covers the bottom of a scene, as on the home screen. The pane
 
 The bumps on top of a foam panel. The panel follows right below, in `--color-foam`. Both are in the same grid, so that the panel covers the underside of the bumps.
 
+### AimFrame
+
+The yellow corners that say where to aim, over the image of the camera. It darkens everything around it, so its parent hides what overflows. The shape is `code` for a barcode or `beer` for a whole can or bottle. `sweeping` moves the reading line.
+
 ## Beers
 
 `BeerFrame`, in `features/beers`, picks the photo of a beer and shows the cap of the app when there is none. A list uses it rather than `CrimpedFrame`.
@@ -160,7 +164,7 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### PageHeader
 
-The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right.
+The title of a page, on its band of foam. `start` holds the back arrow, and the children are the actions on the right.
 
 ### Sheet
 

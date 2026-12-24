@@ -5,7 +5,6 @@ import { PATHS } from '@/shared/paths'
 import { ArrivalScreen } from './ArrivalScreen'
 import { CodeForm } from './CodeForm'
 import { ExpiredCode } from './ExpiredCode'
-import { readInvitation } from './invitation'
 import { forgetPendingCode, type PendingCode } from './pendingCode'
 import { useOpenSession } from './useOpenSession'
 import { useSendCode } from './useSendCode'
@@ -19,7 +18,6 @@ function CodeEntry({ pending }: { readonly pending: PendingCode }) {
   const opening = useOpenSession()
   const { email, sentAt } = sending.data ?? pending
   const expired = isExpired(opening.error)
-  const codeText = readInvitation() === null ? texts.signIn.codeTextIfMember : texts.signIn.codeText
 
   const leaveTo = (path: string) => {
     forgetPendingCode()
@@ -38,7 +36,7 @@ function CodeEntry({ pending }: { readonly pending: PendingCode }) {
   return (
     <ArrivalScreen
       title={expired ? texts.signIn.expiredTitle : texts.signIn.codeTitle}
-      description={expired ? texts.signIn.expiredText : codeText(email)}
+      description={expired ? texts.signIn.expiredText : texts.signIn.codeText(email)}
       expired={expired}
       onBack={() => leaveTo(PATHS.signIn)}
     >

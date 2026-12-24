@@ -9,6 +9,11 @@ namespace Decaps.Infrastructure.Persistence;
 
 public sealed class EfAdditionStore(DecapsDbContext context) : IAdditionStore
 {
+    public Task<bool> IsBlockedAsync(MemberId member, CancellationToken cancellationToken) =>
+        context.Members.AnyAsync(
+            candidate => candidate.Id == member && candidate.AdditionsBlockedAt != null,
+            cancellationToken);
+
     public Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
         context.Additions.CountAsync(
             addition => addition.MemberId == member && addition.AddedAt > since,
@@ -58,6 +63,6 @@ public sealed class EfAdditionStore(DecapsDbContext context) : IAdditionStore
         context.PhotosOf(member)
             .Where(addition => addition.BeerId == beer)
             .OrderByDescending(addition => addition.AddedAt)
-            .Select(addition => (PhotoName?)addition.Photo)
+            .Select(addition => addition.Photo)
             .FirstOrDefaultAsync(cancellationToken);
 }

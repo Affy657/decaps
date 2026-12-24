@@ -85,17 +85,3 @@
   font-size: var(--font-size-sm);
   text-wrap: balance;
 }
-
-.about {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  column-gap: var(--space-6);
-  font-size: var(--font-size-sm);
-}
-
-.about a {
-  display: grid;
-  align-items: center;
-  min-height: var(--tap-target-min);
-}

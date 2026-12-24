@@ -27,6 +27,11 @@ public sealed class AddUnknownBeer(
             return new AdditionResult.Scanned(known);
         }
 
+        if (await additions.IsBlockedAsync(request.Member, cancellationToken))
+        {
+            return new AdditionResult.Blocked();
+        }
+
         if (request.Beer is BeerChoice.Known chosen && !await catalog.HasAsync(chosen.Beer, cancellationToken))
         {
             return new AdditionResult.UnknownBeer();

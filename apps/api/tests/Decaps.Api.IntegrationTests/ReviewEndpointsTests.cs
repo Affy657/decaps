@@ -1,0 +1,308 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using AwesomeAssertions;
+using Decaps.Api.Additions;
+using Decaps.Api.Beers;
+using Decaps.Api.Collections;
+using Decaps.Application.Maintenance;
+using Decaps.Domain.Additions;
+using Decaps.Domain.Beers;
+using Decaps.Tests;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Decaps.Api.IntegrationTests;
+
+public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>, IAsyncLifetime
+{
+    private HttpClient _admin = new();
+    private HttpClient _lucas = new();
+
+    public async ValueTask InitializeAsync()
+    {
+        _admin = await api.CreateAdminClientAsync();
+        _lucas = await api.CreateMemberClientAsync();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _admin.Dispose();
+        _lucas.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Lists_what_the_members_added_from_the_oldest()
+    {
+        var newBeer = await AddAsync(name: "Canular Cerise");
+        var newCode = await AddAsync(beer: PostgresApiFixture.Blonde);
+
+        var queue = (await ReadQueueAsync()).Where(addition => addition.Id == newBeer.Id || addition.Id == newCode.Id).ToList();
+
+        queue.Select(addition => addition.Kind).Should().Equal(AdditionKind.NewBeer, AdditionKind.NewCode);
+        queue[0].Beer.Name.Should().Be("Canular Cerise");
+        queue[0].Beer.Format.Should().Be(BeerFormat.Bottle33);
+        queue[0].Gtin.Should().Be(newBeer.Gtin);
+        queue[0].Member.Should().StartWith("member");
+        queue[1].Beer.Name.Should().Be("La Factice Blonde");
+    }
+
+    [Fact]
+    public async Task Shows_the_photo_of_an_addition()
+    {
+        var addition = await AddAsync(name: "Canular Cerise");
+
+        using var photo = await _admin.GetAsync(
+            new Uri(addition.Photo, UriKind.Relative),
+            TestContext.Current.CancellationToken);
+
+        photo.Content.Headers.ContentType!.MediaType.Should().Be("image/jpeg");
+        (await photo.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken))
+            .Should().Equal(SamplePhotos.Jpeg(1200, 1600));
+    }
+
+    [Fact]
+    public async Task Gives_the_discovery_experience_once_the_beer_is_checked()
+    {
+        var addition = await AddAsync(name: "Canular Cerise");
+        (await ExperienceAsync(_lucas)).Should().Be(10);
+
+        (await DecideAsync(addition, "approval")).Should().Be(HttpStatusCode.NoContent);
+        (await DecideAsync(addition, "approval")).Should().Be(HttpStatusCode.NoContent);
+
+        (await ExperienceAsync(_lucas)).Should().Be(30);
+        (await ReadQueueAsync()).Should().NotContain(candidate => candidate.Id == addition.Id);
+        (await DecideAsync(addition, "rejection")).Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Counts_the_discoveries_in_the_level_that_the_others_see()
+    {
+        var addition = await AddAsync(name: "Canular Cerise");
+        await DecideAsync(addition, "approval");
+
+        using var profile = await _admin.GetAsync(
+            new Uri($"/members/{addition.Member}", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+
+        (await profile.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken))
+            .GetProperty("level").GetInt32().Should().Be(2);
+    }
+
+    [Fact]
+    public async Task Gives_less_experience_for_a_new_code()
+    {
+        await DecideAsync(await AddAsync(beer: PostgresApiFixture.Blonde), "approval");
+
+        (await ExperienceAsync(_lucas)).Should().Be(15);
+    }
+
+    [Fact]
+    public async Task Keeps_the_experience_of_a_discovery_after_the_beer_is_removed()
+    {
+        var addition = await AddAsync(name: "Canular Cerise");
+        await DecideAsync(addition, "approval");
+
+        using var removal = await _lucas.DeleteAsync(
+            new Uri($"/me/collection/{addition.Beer.Id}", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+
+        (await ExperienceAsync(_lucas)).Should().Be(20);
+    }
+
+    [Fact]
+    public async Task Takes_a_rejected_beer_out_of_the_catalog_and_of_the_collections()
+    {
+        var addition = await AddAsync(name: "Canular Cerise");
+
+        (await DecideAsync(addition, "rejection")).Should().Be(HttpStatusCode.NoContent);
+        (await DecideAsync(addition, "rejection")).Should().Be(HttpStatusCode.NoContent);
+
+        (await ReadCollectionAsync(_lucas)).Beers.Should().BeEmpty();
+        (await ExperienceAsync(_lucas)).Should().Be(0);
+        (await CodeExistsAsync(addition)).Should().BeFalse();
+        (await FindAsync(addition)).Should().BeEquivalentTo(new { Status = AdditionStatus.Rejected, BeerId = (BeerId?)null });
+        (await DecideAsync(addition, "approval")).Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Takes_a_rejected_code_out_and_leaves_the_beer()
+    {
+        using var other = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde);
+        var addition = await AddAsync(beer: PostgresApiFixture.Blonde);
+        await ScanAsync(other, addition.Gtin);
+
+        await DecideAsync(addition, "rejection");
+
+        (await ReadCollectionAsync(_lucas)).Beers.Should().BeEmpty();
+        (await ReadCollectionAsync(other)).Beers.Should().ContainSingle()
+            .Which.Formats.Should().ContainSingle().Which.Format.Should().Be(BeerFormat.Can50);
+        (await CodeExistsAsync(addition)).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Leaves_alone_a_code_added_again_after_it_was_rejected()
+    {
+        var addition = await AddAsync(beer: PostgresApiFixture.Blonde);
+        await DecideAsync(addition, "rejection");
+        await AddAsync(beer: PostgresApiFixture.Blonde, gtin: addition.Gtin);
+
+        await DecideAsync(addition, "rejection");
+
+        (await CodeExistsAsync(addition)).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Asks_to_check_a_beer_before_it_receives_another_or_a_code()
+    {
+        var newBeer = await AddAsync(name: "Canular Cerise");
+        var newCode = await AddAsync(beer: new BeerId(newBeer.Beer.Id));
+
+        (await MergeAsync(newBeer.Beer.Id, PostgresApiFixture.Blonde.Value)).Should().Be(HttpStatusCode.Conflict);
+        (await DecideAsync(newCode, "approval")).Should().Be(HttpStatusCode.Conflict);
+        await DecideAsync(newBeer, "approval");
+
+        (await DecideAsync(newCode, "approval")).Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task Decides_once_when_two_decisions_cross()
+    {
+        var addition = await AddAsync(name: "Canular Cerise");
+
+        var answers = await Task.WhenAll(DecideAsync(addition, "approval"), DecideAsync(addition, "rejection"));
+
+        answers.Should().BeEquivalentTo([HttpStatusCode.NoContent, HttpStatusCode.NotFound]);
+        var isApproved = (await FindAsync(addition))!.Status == AdditionStatus.Approved;
+        (await CodeExistsAsync(addition)).Should().Be(isApproved);
+    }
+
+    [Fact]
+    public async Task Counts_a_beer_that_we_already_had_as_a_new_code()
+    {
+        var addition = await AddAsync(name: "La Factice Blond");
+
+        (await MergeAsync(PostgresApiFixture.Blonde.Value, addition.Beer.Id)).Should().Be(HttpStatusCode.NoContent);
+        (await ExperienceAsync(_lucas)).Should().Be(15);
+        (await ReadQueueAsync()).Should().NotContain(candidate => candidate.Id == addition.Id);
+        (await ReadCollectionAsync(_lucas)).Beers.Should().ContainSingle()
+            .Which.Photo.Should().Be($"/api/me/collection/{PostgresApiFixture.Blonde.Value}/photo");
+    }
+
+    [Fact]
+    public async Task Rejects_the_additions_of_a_beer_that_is_deleted()
+    {
+        var addition = await AddAsync(name: "Canular Cerise");
+
+        using var deletion = await _admin.DeleteAsync(
+            new Uri($"/admin/beers/{addition.Beer.Id}", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+
+        (await FindAsync(addition))!.Status.Should().Be(AdditionStatus.Rejected);
+    }
+
+    [Fact]
+    public async Task Erases_the_photo_of_a_rejected_addition_at_night()
+    {
+        var addition = await AddAsync(name: "Canular Cerise");
+        var photo = (await FindAsync(addition))!.Photo!.Value;
+        await DecideAsync(addition, "rejection");
+        api.Photos.Photos.Should().ContainKey(photo);
+
+        using (var scope = api.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<EraseExpired>().ExecuteAsync(TestContext.Current.CancellationToken);
+        }
+
+        api.Photos.Photos.Should().NotContainKey(photo);
+        (await FindAsync(addition))!.Photo.Should().BeNull();
+        using var answer = await _admin.GetAsync(
+            new Uri(addition.Photo, UriKind.Relative),
+            TestContext.Current.CancellationToken);
+        answer.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Shows_which_entries_are_used_before_a_merge()
+    {
+        var addition = await AddAsync(name: "Pipeau Doré");
+        await ScanAsync(_lucas, addition.Gtin);
+
+        var entries = await _admin.GetFromJsonAsync<List<CatalogEntryResponse>>(
+            new Uri("/admin/beers?search=pipeau dore", UriKind.Relative),
+            ApiJson.Options,
+            TestContext.Current.CancellationToken);
+
+        entries.Should().ContainSingle().Which.Should().BeEquivalentTo(
+            new { addition.Beer.Id, Name = "Pipeau Doré", MemberCount = 1, CodeCount = 1, ToCheck = true });
+    }
+
+    private async Task<AdditionToCheckResponse> AddAsync(string? name = null, BeerId? beer = null, string? gtin = null)
+    {
+        var code = gtin ?? SampleCodes.Next().Value;
+        using var content = SampleForms.ContentOf(SampleForms.Addition(Guid.CreateVersion7(), code, name, beer?.Value));
+        using var response = await _lucas.PostAsync(
+            new Uri("/codes", UriKind.Relative),
+            content,
+            TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        return (await ReadQueueAsync()).Single(addition => addition.Gtin == code);
+    }
+
+    private static async Task ScanAsync(HttpClient member, string gtin)
+    {
+        using var response = await member.PostAsJsonAsync(
+            new Uri("/me/scans", UriKind.Relative),
+            new { scanId = Guid.CreateVersion7(), gtin, format = (string?)null },
+            TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    private async Task<HttpStatusCode> DecideAsync(AdditionToCheckResponse addition, string decision)
+    {
+        using var response = await _admin.PutAsync(
+            new Uri($"/admin/additions/{addition.Id}/{decision}", UriKind.Relative),
+            content: null,
+            TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
+    private async Task<HttpStatusCode> MergeAsync(Guid kept, Guid duplicate)
+    {
+        using var response = await _admin.PostAsJsonAsync(
+            new Uri("/admin/beers/merge", UriKind.Relative),
+            new { kept, duplicate },
+            TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
+    private async Task<IReadOnlyList<AdditionToCheckResponse>> ReadQueueAsync()
+    {
+        var reviews = await _admin.GetFromJsonAsync<ReviewsResponse>(
+            new Uri("/admin/reviews", UriKind.Relative),
+            ApiJson.Options,
+            TestContext.Current.CancellationToken);
+        return reviews!.Additions;
+    }
+
+    private static async Task<CollectionResponse> ReadCollectionAsync(HttpClient member) =>
+        await member.GetFromJsonAsync<CollectionResponse>(
+            new Uri("/me/collection", UriKind.Relative),
+            ApiJson.Options,
+            TestContext.Current.CancellationToken)
+        ?? throw new InvalidOperationException("The collection is empty.");
+
+    private static async Task<int> ExperienceAsync(HttpClient member) =>
+        (await ReadCollectionAsync(member)).Progress.Experience;
+
+    private Task<bool> CodeExistsAsync(AdditionToCheckResponse addition) => api.InDatabaseAsync(context =>
+        context.BeerCodes.AnyAsync(
+            code => code.Gtin == SampleCodes.Of(addition.Gtin),
+            TestContext.Current.CancellationToken));
+
+    private Task<Addition?> FindAsync(AdditionToCheckResponse addition) => api.InDatabaseAsync(context =>
+        context.Additions.SingleOrDefaultAsync(
+            candidate => candidate.Id == new AdditionId(addition.Id),
+            TestContext.Current.CancellationToken));
+}

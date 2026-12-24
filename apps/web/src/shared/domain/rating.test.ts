@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RATING_VALUES, ratingAfterTap, starFill, toRating } from './rating'
+import { nearestRating, RATING_VALUES, ratingAfterTap, starFill, toRating } from './rating'
 
 describe('toRating', () => {
   it.each([0.5, 1, 2.5, 4.5, 5])('accepts %d', (value) => {
@@ -8,6 +8,17 @@ describe('toRating', () => {
 
   it.each([0, -0.5, 5.5, 3.2, Number.NaN])('rejects %d', (value) => {
     expect(toRating(value)).toBeNull()
+  })
+})
+
+describe('nearestRating', () => {
+  it.each([
+    [3.8, 4],
+    [3.7, 3.5],
+    [0.5, 0.5],
+    [5, 5],
+  ])('shows an average of %d as %d stars', (average, stars) => {
+    expect(nearestRating(average)).toBe(stars)
   })
 })
 
