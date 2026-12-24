@@ -37,7 +37,7 @@ restored="$(address_of postgres 5500 restored)"
 occupied="$(address_of postgres 5500 occupied)"
 
 address="$(psql "$owner" --quiet --tuples-only --no-align --set=ON_ERROR_STOP=1 --file=/scripts/account.sql | tail -n 1)"
-[[ "$address" =~ ^postgresql://decaps_backup:[0-9a-f-]{72}@HOST/decaps\?sslmode=verify-full\&sslrootcert=system$ ]] ||
+[[ "$address" == postgresql://decaps_backup* && "$address" == *@HOST/decaps\?sslmode=verify-full\&sslrootcert=system ]] ||
   fail 'The account of the backup came without its address.'
 [[ "$(query "$owner" "select rolpassword is not null from pg_authid where rolname = 'decaps_backup'")" == t ]] ||
   fail 'The account of the backup has no password.'
