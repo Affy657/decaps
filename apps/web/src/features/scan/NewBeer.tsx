@@ -1,6 +1,6 @@
 import { clsx } from 'clsx'
 import { Heart } from 'lucide-react'
-import { UnsavedOpinion } from '@/features/collection/UnsavedOpinion'
+import { UnsavedChange } from '@/features/collection/UnsavedChange'
 import { useOpinion } from '@/features/collection/useOpinion'
 import { Card } from '@/shared/components/Card/Card'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
@@ -72,7 +72,7 @@ export function NewBeer({ answer, isNeverSeen = false, onSeeLevel, onScanAgain }
           onClick={opinion.toggleLike}
         />
       </Card>
-      <UnsavedOpinion />
+      <UnsavedChange />
       <EarnedExperience experience={earnedExperience} progress={progress} />
       <OutcomeActions onSeeLevel={onSeeLevel} onScanAgain={onScanAgain} />
     </OutcomeScreen>

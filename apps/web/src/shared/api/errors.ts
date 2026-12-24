@@ -22,6 +22,13 @@ const API_ERROR_CODES = [
 ] as const
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number]
 
+export class TooLongError extends Error {
+  constructor() {
+    super('The server took too long to answer')
+    this.name = 'TooLongError'
+  }
+}
+
 export class ApiError extends Error {
   readonly status: number
   readonly code: ApiErrorCode | null

@@ -22,13 +22,28 @@ function FollowersLink() {
   )
 }
 
+function SearchLink() {
+  const texts = useTexts()
+  return (
+    <Link className={styles.search} to={PATHS.findFriend}>
+      <Search className={styles.icon} aria-hidden="true" />
+      {texts.friends.findByUsername}
+    </Link>
+  )
+}
+
 function LoadingPiles() {
   const texts = useTexts()
   return (
-    <div className={styles.loading}>
-      <output className={styles.heading}>{texts.friends.stacking}</output>
-      <GhostPiles />
-    </div>
+    <>
+      <SearchLink />
+      <div className={styles.top}>
+        <output className={styles.heading}>{texts.friends.stacking}</output>
+      </div>
+      <div className={styles.loading}>
+        <GhostPiles />
+      </div>
+    </>
   )
 }
 
@@ -58,10 +73,7 @@ export function FriendsPage() {
           }
           return (
             <>
-              <Link className={styles.search} to={PATHS.findFriend}>
-                <Search className={styles.icon} aria-hidden="true" />
-                {texts.friends.findByUsername}
-              </Link>
+              <SearchLink />
               <div className={styles.top}>
                 <h2 className={styles.heading}>{texts.friends.leaderboard}</h2>
                 <Link className={styles.link} to={PATHS.following}>
