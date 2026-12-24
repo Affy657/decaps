@@ -26,6 +26,11 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
     public IServiceScope CreateScope() => Factory.Services.CreateScope();
 
+    public Task CloseConnectionsAsync() =>
+        _database.ExecScriptAsync(
+            "select pg_terminate_backend(pid) from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()",
+            TestContext.Current.CancellationToken);
+
     public async ValueTask InitializeAsync()
     {
         await _database.StartAsync();

@@ -10,6 +10,9 @@ namespace Decaps.Infrastructure;
 public static class ServiceCollectionExtensions
 {
     private const string ConnectionName = "Decaps";
+    private const int ConnectionRetries = 2;
+
+    private static readonly TimeSpan LongestRetryDelay = TimeSpan.FromSeconds(1);
 
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
     {
@@ -17,9 +20,13 @@ public static class ServiceCollectionExtensions
             .Configure<IConfiguration>((database, configuration) =>
                 database.ConnectionString = configuration.GetConnectionString(ConnectionName));
 
+        services.AddHealthChecks().AddDbContextCheck<DecapsDbContext>();
+
         return services
             .AddDbContext<DecapsDbContext>((provider, options) => options
-                .UseNpgsql(provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString)
+                .UseNpgsql(
+                    provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString,
+                    postgres => postgres.EnableRetryOnFailure(ConnectionRetries, LongestRetryDelay, errorCodesToAdd: null))
                 .UseSnakeCaseNamingConvention())
             .AddScoped<IBeerCatalog, EfBeerCatalog>();
     }
