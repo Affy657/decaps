@@ -50,7 +50,7 @@ public sealed class RecordScan(IBeerCatalog catalog, ICollectionStore collection
         }
 
         var collection = await collections.ReadAsync(request.Member, cancellationToken);
-        var owned = collection.Beers.FirstOrDefault(candidate => candidate.Beer.Id == beer.Id)
+        var owned = collection.Beers.FirstOrDefault(candidate => candidate.Beer.Id == collected.BeerId)
             ?? OwnedBeer.From(beer, collected, new Dictionary<Gtin, decimal?> { [request.Code] = volume });
         return new ScanResult.Collected(
             collected.OutcomeOf(scan.Id),
@@ -65,7 +65,7 @@ public sealed class RecordScan(IBeerCatalog catalog, ICollectionStore collection
         BeerScan scan,
         CancellationToken cancellationToken)
     {
-        var collected = await collections.FindAsync(member, beer, cancellationToken);
+        var collected = await collections.FindForScanAsync(member, beer, scan.Id, cancellationToken);
         var isChanged = collected is null || collected.Add(scan);
         collected ??= CollectedBeer.Uncap(member, beer, scan);
         return !isChanged || await collections.TrySaveAsync(collected, cancellationToken) ? collected : null;

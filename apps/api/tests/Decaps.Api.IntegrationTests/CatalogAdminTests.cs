@@ -63,6 +63,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     [InlineData(" ", 5.0)]
     [InlineData("Postiche Soleil", -0.1)]
     [InlineData("Postiche Soleil", 100.1)]
+    [InlineData("Postiche Soleil", 5.25)]
     public async Task Refuses_a_correction_that_makes_no_sense(string name, double alcoholByVolume)
     {
         var beer = await api.AddBeerAsync();
@@ -119,6 +120,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     [InlineData(true, "can50", null)]
     [InlineData(true, null, 50.0)]
     [InlineData(false, "can50", 0.0)]
+    [InlineData(false, "can50", 0.04)]
     public async Task Refuses_a_code_that_cannot_exist(bool isPack, string? format, double? volumeCentiliters)
     {
         var beer = await api.AddBeerAsync();
@@ -140,7 +142,7 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         var (keptCode, duplicateCode) = (await AddCodeAsync(kept), await AddCodeAsync(duplicate));
         using var both = await api.CreateMemberClientAsync();
         await ScanAsync(both, keptCode);
-        await ScanAsync(both, duplicateCode, BeerFormat.Bottle33);
+        await ScanAsync(both, duplicateCode, "bottle33");
         using var onlyDuplicate = await api.CreateMemberClientAsync();
         await ScanAsync(onlyDuplicate, duplicateCode);
 
@@ -167,7 +169,8 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         await Task.WhenAll(scans);
 
         (await merge).Should().Be(HttpStatusCode.NoContent);
-        (await CollectedAsync()).Should().NotContain(beer => beer.BeerId == duplicate);
+        (await CollectedAsync()).Should().ContainSingle(beer => beer.BeerId == kept)
+            .Which.Formats.Should().ContainSingle();
     }
 
     [Fact]
@@ -196,16 +199,46 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     }
 
     [Fact]
+    public async Task Keeps_a_code_that_moves_away_while_its_beer_is_deleted()
+    {
+        for (var round = 0; round < 20; round++)
+        {
+            var (deleted, kept) = (await api.AddBeerAsync(), await api.AddBeerAsync());
+            var code = await AddCodeAsync(deleted);
+
+            var move = MoveCodeAsync(code, kept);
+            var deletion = SendAsync(HttpMethod.Delete, $"/admin/beers/{deleted.Value}");
+            await Task.WhenAll(move, deletion);
+
+            (await deletion).Should().Be(HttpStatusCode.NoContent);
+            (await FindCodeAsync(code) is not null).Should().Be(await move == HttpStatusCode.NoContent);
+        }
+    }
+
+    [Fact]
+    public async Task Counts_a_scan_once_when_its_code_moves_before_it_is_sent_again()
+    {
+        var (first, second) = (await api.AddBeerAsync(), await api.AddBeerAsync());
+        var code = await AddCodeAsync(first);
+        using var member = await api.CreateMemberClientAsync();
+        var scan = Guid.CreateVersion7();
+        await ScanAsync(member, code, scan: scan);
+        await MoveCodeAsync(code, second);
+
+        await ScanAsync(member, code, scan: scan);
+
+        var beers = (await CollectedAsync()).Select(beer => beer.BeerId);
+        beers.Should().Contain(first).And.NotContain(second);
+    }
+
+    [Fact]
     public async Task Deletes_a_beer_whose_code_was_scanned_when_it_belonged_to_another()
     {
         var (other, beer) = (await api.AddBeerAsync(), await api.AddBeerAsync());
         var code = await AddCodeAsync(other);
         using var member = await api.CreateMemberClientAsync();
         await ScanAsync(member, code);
-        await SendAsync(
-            HttpMethod.Put,
-            $"/admin/codes/{code}",
-            new { beer = beer.Value, isPack = false, format = "can50", volumeCentiliters = 50 });
+        await MoveCodeAsync(code, beer);
 
         var answer = await SendAsync(HttpMethod.Delete, $"/admin/beers/{beer.Value}");
 
@@ -248,11 +281,11 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
             TestContext.Current.CancellationToken)
         ?? throw new InvalidOperationException("The profile is empty.");
 
-    private static async Task ScanAsync(HttpClient member, Gtin code, BeerFormat? format = null)
+    private static async Task ScanAsync(HttpClient member, Gtin code, string format = "can50", Guid? scan = null)
     {
         using var response = await member.PostAsJsonAsync(
             new Uri("/me/scans", UriKind.Relative),
-            new { scanId = Guid.CreateVersion7(), gtin = code.Value, format = format is null ? "can50" : "bottle33" },
+            new { scanId = scan ?? Guid.CreateVersion7(), gtin = code.Value, format },
             TestContext.Current.CancellationToken);
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
@@ -270,6 +303,11 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
 
     private Task<HttpStatusCode> MergeAsync(BeerId kept, BeerId duplicate) =>
         SendAsync(HttpMethod.Post, "/admin/beers/merge", new { kept = kept.Value, duplicate = duplicate.Value });
+
+    private Task<HttpStatusCode> MoveCodeAsync(Gtin code, BeerId beer) => SendAsync(
+        HttpMethod.Put,
+        $"/admin/codes/{code}",
+        new { beer = beer.Value, isPack = false, format = "can50", volumeCentiliters = 50 });
 
     private async Task<HttpStatusCode> SendAsync(HttpMethod method, string path, object? body = null)
     {

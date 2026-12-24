@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Decaps.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(DecapsDbContext))]
-    [Migration("20261224132824_FreeScannedCodes")]
+    [Migration("20261224133828_FreeScannedCodes")]
     partial class FreeScannedCodes
     {
         /// <inheritdoc />
@@ -79,6 +79,7 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnName("gtin");
 
                     b.Property<Guid?>("BeerId")
+                        .IsConcurrencyToken()
                         .HasColumnType("uuid")
                         .HasColumnName("beer_id");
 

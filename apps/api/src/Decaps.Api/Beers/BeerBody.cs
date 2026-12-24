@@ -12,11 +12,14 @@ public sealed record BeerBody(
 {
     private const decimal StrongestBeer = 100;
 
+    private bool HasValidAlcohol =>
+        AlcoholByVolume is not { } alcohol || (alcohol is >= 0 and <= StrongestBeer && OneDecimal.Fits(alcohol));
+
     public Beer? ToBeer(BeerId id) =>
         BeerText.TryCreate(Name, out var name)
         && BeerText.TryCreate(Brand, out var brand)
         && BeerText.TryCreate(Variant, out var variant)
-        && AlcoholByVolume is null or (>= 0 and <= StrongestBeer)
+        && HasValidAlcohol
             ? new Beer
             {
                 Id = id,

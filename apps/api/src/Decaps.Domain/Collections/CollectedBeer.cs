@@ -100,32 +100,18 @@ public sealed class CollectedBeer
 
     public void Absorb(CollectedBeer duplicate)
     {
-        if (!duplicate.IsOwned)
-        {
-            return;
-        }
-
-        if (!IsOwned)
+        if (!IsOwned && duplicate.IsOwned)
         {
             CopyFrom(duplicate);
             return;
         }
 
-        if (duplicate.AddedAt < AddedAt)
+        if (duplicate.IsOwned)
         {
-            ScanId = duplicate.ScanId;
-            AddedAt = duplicate.AddedAt;
+            AbsorbOpinion(duplicate);
         }
 
-        Rating ??= duplicate.Rating;
-        IsLiked |= duplicate.IsLiked;
-        foreach (var format in duplicate.Formats)
-        {
-            if (Find(format.Format) is not { RemovedAt: null } owned || format.AddedAt < owned.AddedAt)
-            {
-                Put(format);
-            }
-        }
+        duplicate._formats.FindAll(IsWorthTaking).ForEach(Put);
     }
 
     public BeerFormat? FormatOf(ScanId scan) => _formats.Find(known => known.ScanId == scan)?.Format;
@@ -148,6 +134,22 @@ public sealed class CollectedBeer
         IsLiked = false;
         _formats.RemoveAll(removed => removed.Format != scan.Format);
     }
+
+    private void AbsorbOpinion(CollectedBeer duplicate)
+    {
+        if (duplicate.AddedAt < AddedAt)
+        {
+            ScanId = duplicate.ScanId;
+            AddedAt = duplicate.AddedAt;
+        }
+
+        Rating ??= duplicate.Rating;
+        IsLiked |= duplicate.IsLiked;
+    }
+
+    private bool IsWorthTaking(CollectedFormat format) =>
+        Find(format.Format) is not { } known
+        || (format.RemovedAt is null && (known.RemovedAt is not null || format.AddedAt < known.AddedAt));
 
     private void CopyFrom(CollectedBeer other)
     {

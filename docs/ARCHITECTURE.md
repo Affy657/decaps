@@ -391,7 +391,7 @@ Two texts leave the server, in the member's language: the email with the code an
 | `Auth__Google__ClientId` | Google sign-in | no | Terraform |
 | `Auth__Google__ClientSecret` | Google sign-in | yes | Secret Manager |
 | `Auth__EmailHashKey` | the email hash | yes | Secret Manager |
-| `Auth__AdminMemberIds` | the list of admins | no | Terraform |
+| `Admin__Emails` | the email addresses of the admins, separated by commas | yes | Secret Manager |
 | `Beta__InvitationCode` | the invitation link | yes | Secret Manager |
 | `Email__ResendApiKey` | sending the codes | yes | Secret Manager |
 | `Email__From` | the sender, on a domain that Resend has verified | no | `appsettings.json` |

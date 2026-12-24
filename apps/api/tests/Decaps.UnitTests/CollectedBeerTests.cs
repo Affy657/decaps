@@ -257,7 +257,22 @@ public sealed class CollectedBeerTests
     }
 
     [Fact]
-    public void Absorbs_nothing_of_a_removed_beer()
+    public void Still_knows_the_removed_formats_of_the_beer_it_absorbs()
+    {
+        var kept = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can50, Today));
+        var scan = ScanOf(BeerFormat.Can33, Yesterday);
+        var duplicate = CollectedBeer.Uncap(Member, OtherBeer, scan);
+        duplicate.Remove(Today);
+
+        kept.Absorb(duplicate);
+
+        kept.Add(scan).Should().BeFalse();
+        FormatsOf(kept).Should().Equal(BeerFormat.Can50);
+        kept.RestoreFormat(BeerFormat.Can33).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Absorbs_no_opinion_of_a_removed_beer()
     {
         var kept = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can50, Today));
         var duplicate = WithTwoFormats();

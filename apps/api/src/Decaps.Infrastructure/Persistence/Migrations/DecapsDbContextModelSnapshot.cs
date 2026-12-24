@@ -76,6 +76,7 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnName("gtin");
 
                     b.Property<Guid?>("BeerId")
+                        .IsConcurrencyToken()
                         .HasColumnType("uuid")
                         .HasColumnName("beer_id");
 

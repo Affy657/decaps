@@ -10,7 +10,8 @@ public sealed record CodeBody(Guid? Beer, bool IsPack, BeerFormat? Format, decim
 
     private bool HasContainer => Format is not null || VolumeCentiliters is not null;
 
-    private bool HasValidVolume => VolumeCentiliters is null or (> 0 and <= LargestVolume);
+    private bool HasValidVolume =>
+        VolumeCentiliters is not { } volume || (volume is > 0 and <= LargestVolume && OneDecimal.Fits(volume));
 
     public BeerCode? ToCode(Gtin gtin) => this switch
     {

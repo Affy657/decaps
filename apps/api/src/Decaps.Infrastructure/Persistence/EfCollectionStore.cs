@@ -14,6 +14,17 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
             collected => collected.MemberId == member && collected.BeerId == beer,
             cancellationToken);
 
+    public Task<CollectedBeer?> FindForScanAsync(
+        MemberId member,
+        BeerId beer,
+        ScanId scan,
+        CancellationToken cancellationToken) =>
+        context.CollectedBeers
+            .Where(collected => collected.MemberId == member)
+            .Where(collected => collected.BeerId == beer || collected.Formats.Any(format => format.ScanId == scan))
+            .OrderByDescending(collected => collected.Formats.Any(format => format.ScanId == scan))
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
     {
         var entry = context.Entry(collected);
