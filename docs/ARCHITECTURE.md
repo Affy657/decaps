@@ -291,7 +291,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 |---|---|
 | JavaScript on first load | 200 KB compressed, about 110 today |
 | Answer to a scan, server awake | less than a second |
-| Wait for an answer of the server | 20 seconds, then the app says that it does not answer and offers to try again |
+| Wait for an answer of the server | 20 seconds, or a minute when a photo is sent, then the app says that it does not answer and offers to try again |
 | Phones | iOS 17.5 and Chrome 123 at least, because of `light-dark()` |
 
 ---

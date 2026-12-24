@@ -35,9 +35,20 @@ describe('additionApi', () => {
       expect(post).toHaveBeenCalledWith('/codes', {
         body: { ...ADDITION, ...beer },
         bodySerializer: formOf,
+        fetch: expect.any(Function),
       })
     },
   )
+
+  it('leaves a minute to send the photo on a slow network', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(Response.json({ outcome: 'pack' }))),
+    )
+    await addBeer({ ...ADDITION, beer: { beerId: 'canular' } })
+    expect(timeout).toHaveBeenCalledWith(60_000)
+  })
 
   it('writes a form whose photo is a file', () => {
     const form = formOf({ photo: PHOTO, name: 'Canular Cerise', beerId: null })

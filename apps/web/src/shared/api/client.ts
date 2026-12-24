@@ -19,19 +19,21 @@ export type AdditionAnswer = components['schemas']['ScanResponse']
 
 const LONGEST_WAIT_MS = 20_000
 
-async function fetchInTime(request: Request): Promise<Response> {
-  const patience = AbortSignal.timeout(LONGEST_WAIT_MS)
-  try {
-    const signal = AbortSignal.any([request.signal, patience])
-    const response = await globalThis.fetch(request, { signal })
-    await response.clone().arrayBuffer()
-    return response
-  } catch (error) {
-    throw patience.aborted ? new TooLongError() : error
+export const fetchWithin =
+  (longestWaitMs: number) =>
+  async (request: Request): Promise<Response> => {
+    const patience = AbortSignal.timeout(longestWaitMs)
+    try {
+      const signal = AbortSignal.any([request.signal, patience])
+      const response = await globalThis.fetch(request, { signal })
+      await response.clone().arrayBuffer()
+      return response
+    } catch (error) {
+      throw patience.aborted ? new TooLongError() : error
+    }
   }
-}
 
 export const apiClient = createClient<paths>({
   baseUrl: new URL('/api', window.location.origin).href,
-  fetch: fetchInTime,
+  fetch: fetchWithin(LONGEST_WAIT_MS),
 })
