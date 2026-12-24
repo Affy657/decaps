@@ -1,0 +1,48 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { apiClient } from '@/shared/api/client'
+import type { Gtin } from '@/shared/domain/gtin'
+import { stubApi } from '@/shared/test/answers'
+import { addBeer, formOf, searchBeers, type Addition } from './additionApi'
+
+const PHOTO = new Blob(['photo'], { type: 'image/webp' })
+const ADDITION: Omit<Addition, 'beer'> = {
+  scanId: '019b4f00-0000-7000-8000-000000000001',
+  gtin: '02000000000909' as Gtin,
+  photo: PHOTO,
+  format: 'bottle33',
+}
+
+describe('additionApi', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it('asks the catalog for the beers that match', async () => {
+    const beers = [{ id: 'canular', name: 'Canular Cerise', color: 'red' }]
+    stubApi({ 'GET /beers': () => Response.json(beers) })
+    expect(await searchBeers('canu')).toEqual(beers)
+  })
+
+  it.each([{ name: 'Canular Cerise' }, { beerId: 'canular' }])(
+    'sends %o next to the photo',
+    async (beer) => {
+      const response = new Response()
+      const post = vi
+        .spyOn(apiClient, 'POST')
+        .mockResolvedValue({ data: { outcome: 'pack' }, response })
+      expect(await addBeer({ ...ADDITION, beer })).toEqual({ outcome: 'pack' })
+      expect(post).toHaveBeenCalledWith('/codes', {
+        body: { ...ADDITION, ...beer },
+        bodySerializer: formOf,
+      })
+    },
+  )
+
+  it('writes a form whose photo is a file', () => {
+    const form = formOf({ photo: PHOTO, name: 'Canular Cerise', beerId: null })
+    expect(form.get('photo')).toMatchObject({ type: 'image/webp', size: PHOTO.size })
+    expect(form.get('name')).toBe('Canular Cerise')
+    expect(form.has('beerId')).toBe(false)
+  })
+})

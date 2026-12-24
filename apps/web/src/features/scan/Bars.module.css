@@ -1,0 +1,4 @@
+.bars {
+  width: var(--barcode-width);
+  height: var(--barcode-height);
+}

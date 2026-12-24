@@ -220,8 +220,14 @@
   --star-target: 3rem;
   --stage-min-height: 22rem;
   --aim-width: min(77vw, 20rem);
+  --aim-beer-height: min(46dvh, 24rem);
   --aim-corner: 2.75rem;
   --aim-line: 0.1875rem;
+  --shutter-size: 6rem;
+  --shutter-icon-size: 2.25rem;
+  --digit-height: 2.125rem;
+  --key-height: 3.25rem;
+  --entry-photo-size: 7rem;
   --barcode-width: 14rem;
   --barcode-height: 6.5rem;
   --cap-icon-size: 3.25rem;

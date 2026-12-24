@@ -1,0 +1,89 @@
+.page {
+  position: relative;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+
+.icon {
+  width: var(--cap-icon-size);
+  height: var(--cap-icon-size);
+}
+
+.camera,
+.video {
+  position: fixed;
+  inset: 0;
+}
+
+.camera {
+  overflow: hidden;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  background: var(--color-camera);
+  object-fit: cover;
+}
+
+.view {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto auto auto;
+  justify-items: center;
+  gap: var(--space-4);
+  height: 100%;
+  padding: calc(var(--safe-top) + var(--space-8)) var(--page-gutter)
+    calc(var(--space-5) + var(--safe-bottom));
+  color: var(--color-camera-text);
+  text-align: center;
+}
+
+.instructions {
+  z-index: var(--layer-content);
+  display: grid;
+  align-content: end;
+  gap: var(--space-3);
+  font-size: var(--font-size-lg);
+  text-wrap: balance;
+}
+
+.code {
+  z-index: var(--layer-content);
+  letter-spacing: var(--tracking-wide);
+}
+
+.shutter {
+  --cap-size: var(--shutter-size);
+  --color-accent: var(--color-highlight);
+  --color-on-accent: var(--color-camera);
+
+  z-index: var(--layer-content);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.shutter:active {
+  transform: scale(0.94);
+}
+
+.shutter:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.shutter[aria-busy='true'] {
+  opacity: var(--opacity-busy);
+}
+
+.shutterIcon {
+  width: var(--shutter-icon-size);
+  height: var(--shutter-icon-size);
+}
+
+.close {
+  position: fixed;
+  top: calc(var(--safe-top) + var(--space-3));
+  left: var(--space-3);
+  z-index: var(--layer-content);
+}

@@ -1,0 +1,257 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+import { ApiError, type ApiErrorCode } from '@/shared/api/errors'
+import type { AdditionAnswer } from '@/shared/api/client'
+import { toGtin } from '@/shared/domain/gtin'
+import { withApp } from '@/shared/test/withApp'
+import { AddBeer } from './AddBeer'
+import { addBeer, searchBeers } from './additionApi'
+import { shrinkPhoto } from './shrinkPhoto'
+import { useBeerCamera } from './useBeerCamera'
+
+vi.mock('./additionApi')
+vi.mock('./shrinkPhoto')
+vi.mock('./useBeerCamera')
+
+const GTIN = toGtin('2000000000909', 'ean_13')
+const SCAN_ID = '019b4f00-0000-7000-8000-000000000001'
+const PHOTO = new Blob(['photo'], { type: 'image/webp' })
+const ANSWER: AdditionAnswer = { outcome: 'pack' }
+const SUGGESTION = {
+  id: '019b4f00-0000-7000-8000-000000000002',
+  name: 'Canular Cerise',
+  color: 'red',
+} as const
+
+const onAdded = vi.fn()
+const onSaved = vi.fn()
+const onCancel = vi.fn()
+function renderPage() {
+  if (GTIN === null) throw new Error('The sample code is wrong.')
+  return render(
+    withApp(
+      <AddBeer
+        gtin={GTIN}
+        scanId={SCAN_ID}
+        onSaved={onSaved}
+        onAdded={onAdded}
+        onCancel={onCancel}
+      />,
+    ),
+  )
+}
+
+const sent = () => vi.mocked(addBeer).mock.lastCall?.[0]
+const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
+const typeName = (name: string) => userEvent.type(screen.getByLabelText('Nom de la bière'), name)
+
+async function reachEntry() {
+  const page = renderPage()
+  await press('Prendre la photo')
+  await screen.findByRole('heading', { name: 'Vérifie la fiche' })
+  return page
+}
+
+async function chooseBottle() {
+  await press('Format Choisir')
+  await userEvent.click(screen.getByRole('radio', { name: '33 cl Bouteille' }))
+  await press('Valider ce format')
+}
+
+describe('AddBeer', () => {
+  beforeEach(() => {
+    URL.createObjectURL = () => 'blob:photo'
+    URL.revokeObjectURL = () => undefined
+    vi.mocked(addBeer).mockResolvedValue(ANSWER)
+    vi.mocked(searchBeers).mockResolvedValue([])
+    vi.mocked(shrinkPhoto).mockResolvedValue(PHOTO)
+    vi.mocked(useBeerCamera).mockReturnValue({
+      videoRef: { current: document.createElement('video') },
+      status: 'ready',
+    })
+  })
+
+  afterEach(() => {
+    vi.resetAllMocks()
+  })
+
+  it('adds the beer with its photo, its name and its format', async () => {
+    await reachEntry()
+    await typeName('Canular Cerise')
+    await chooseBottle()
+    await press('Ajouter au catalogue')
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(ANSWER, true))
+    expect(sent()).toEqual({
+      gtin: GTIN,
+      scanId: SCAN_ID,
+      photo: PHOTO,
+      format: 'bottle33',
+      beer: { name: 'Canular Cerise' },
+    })
+  })
+
+  it('links the code to a beer already in the catalog', async () => {
+    vi.mocked(searchBeers).mockResolvedValue([SUGGESTION])
+    await reachEntry()
+    await typeName('canu')
+    await userEvent.click(await screen.findByRole('button', { name: 'Canular Cerise Rouge' }))
+    expect(screen.getByLabelText('Nom de la bière')).toHaveValue('Canular Cerise')
+    await chooseBottle()
+    await press('Ajouter au catalogue')
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(ANSWER, false))
+    expect(sent()?.beer).toEqual({ beerId: SUGGESTION.id })
+  })
+
+  it('forgets the chosen beer when the name changes', async () => {
+    vi.mocked(searchBeers).mockResolvedValue([SUGGESTION])
+    await reachEntry()
+    await typeName('canu')
+    await userEvent.click(await screen.findByRole('button', { name: 'Canular Cerise Rouge' }))
+    await typeName(' Noire')
+    await chooseBottle()
+    await press('Ajouter au catalogue')
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalled())
+    expect(sent()?.beer).toEqual({ name: 'Canular Cerise Noire' })
+  })
+
+  it('says what is missing before it sends anything', async () => {
+    await reachEntry()
+    await press('Ajouter au catalogue')
+    expect(screen.getByLabelText('Nom de la bière')).toBeInvalid()
+    expect(screen.getByText('Choisis son format.')).toBeInTheDocument()
+    expect(addBeer).not.toHaveBeenCalled()
+  })
+
+  it.each<[number, ApiErrorCode | null, string]>([
+    [429, 'tooManyAdditions', 'Tu as ajouté 30 bières en un jour'],
+    [400, 'invalidBeerName', 'Écris le nom de la bière'],
+    [500, null, 'Un problème est survenu'],
+  ])('keeps the entry when the server answers %i', async (status, code, text) => {
+    vi.mocked(addBeer).mockRejectedValue(new ApiError(status, code))
+    await reachEntry()
+    await typeName('Canular Cerise')
+    await chooseBottle()
+    await press('Ajouter au catalogue')
+    expect(await screen.findByRole('alert')).toHaveTextContent(text)
+    expect(screen.getByLabelText('Nom de la bière')).toHaveValue('Canular Cerise')
+  })
+
+  it('sends the same scan again after a lost connection', async () => {
+    vi.mocked(addBeer).mockRejectedValueOnce(new TypeError('offline'))
+    await reachEntry()
+    await typeName('Canular Cerise')
+    await chooseBottle()
+    await press('Ajouter au catalogue')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur ne répond pas')
+    await press('Ajouter au catalogue')
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalled())
+    expect(vi.mocked(addBeer).mock.calls.map(([{ scanId }]) => scanId)).toEqual([SCAN_ID, SCAN_ID])
+  })
+
+  it('keeps the entry as it was sent until the answer arrives', async () => {
+    vi.mocked(addBeer).mockReturnValue(new Promise(() => undefined))
+    await reachEntry()
+    await typeName('Canular Cerise')
+    await chooseBottle()
+    await press('Ajouter au catalogue')
+    await typeName(' Noire')
+    await press(/Changer/)
+    expect(screen.getByLabelText('Nom de la bière')).toHaveValue('Canular Cerise')
+    expect(screen.getByRole('button', { name: 'Ajouter au catalogue' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    )
+  })
+
+  it('saves the beer even when the member left before the answer', async () => {
+    const answers: ((answer: AdditionAnswer) => void)[] = []
+    vi.mocked(addBeer).mockReturnValue(new Promise((resolve) => answers.push(resolve)))
+    const { unmount } = await reachEntry()
+    await typeName('Canular Cerise')
+    await chooseBottle()
+    await press('Ajouter au catalogue')
+    unmount()
+    answers.forEach((answer) => answer(ANSWER))
+    await vi.waitFor(() => expect(onSaved).toHaveBeenCalledWith(ANSWER))
+    expect(onAdded).not.toHaveBeenCalled()
+  })
+
+  it('lets go of the photo once it is no longer shown', async () => {
+    const release = vi.spyOn(URL, 'revokeObjectURL')
+    const { unmount } = await reachEntry()
+    expect(release).not.toHaveBeenCalled()
+    unmount()
+    expect(release).toHaveBeenCalledWith('blob:photo')
+  })
+
+  it('takes one photo when the shutter is pressed twice', async () => {
+    const photos: ((photo: Blob) => void)[] = []
+    vi.mocked(shrinkPhoto).mockReturnValue(new Promise((resolve) => photos.push(resolve)))
+    renderPage()
+    await press('Prendre la photo')
+    await press('Prendre la photo')
+    expect(shrinkPhoto).toHaveBeenCalledOnce()
+    expect(screen.getByRole('button', { name: 'Prendre la photo' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    )
+  })
+
+  it('stops suggesting beers that no longer match the name', async () => {
+    vi.mocked(searchBeers).mockResolvedValueOnce([SUGGESTION])
+    vi.mocked(searchBeers).mockReturnValue(new Promise(() => undefined))
+    await reachEntry()
+    await typeName('canu')
+    await screen.findByRole('button', { name: 'Canular Cerise Rouge' })
+    await typeName('l')
+    expect(screen.getByRole('button', { name: 'Canular Cerise Rouge' })).toBeInTheDocument()
+    await userEvent.clear(screen.getByLabelText('Nom de la bière'))
+    await typeName('bobard')
+    expect(screen.queryByRole('button', { name: 'Canular Cerise Rouge' })).not.toBeInTheDocument()
+    await vi.waitFor(() => expect(searchBeers).toHaveBeenLastCalledWith('bobard'))
+    expect(screen.queryByRole('button', { name: 'Canular Cerise Rouge' })).not.toBeInTheDocument()
+  })
+
+  it('moves the focus along the entry', async () => {
+    vi.mocked(searchBeers).mockResolvedValue([SUGGESTION])
+    await reachEntry()
+    expect(screen.getByRole('heading', { name: 'Vérifie la fiche' })).toHaveFocus()
+    await typeName('canu')
+    await userEvent.click(await screen.findByRole('button', { name: 'Canular Cerise Rouge' }))
+    expect(screen.getByRole('button', { name: 'Format Choisir' })).toHaveFocus()
+  })
+
+  it('keeps the name when the photo is taken again', async () => {
+    await reachEntry()
+    await typeName('Canular Cerise')
+    await press('Reprendre la photo')
+    await press('Prendre la photo')
+    expect(await screen.findByLabelText('Nom de la bière')).toHaveValue('Canular Cerise')
+  })
+
+  it('takes a photo of the phone when the camera does not start', async () => {
+    vi.mocked(useBeerCamera).mockReturnValue({ videoRef: { current: null }, status: 'failed' })
+    renderPage()
+    vi.mocked(shrinkPhoto).mockRejectedValueOnce(new Error('not a photo'))
+    const file = new File(['photo'], 'beer.jpg', { type: 'image/jpeg' })
+    await userEvent.upload(screen.getByLabelText('Prendre une photo'), file)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Cette photo ne passe pas')
+    await userEvent.upload(screen.getByLabelText('Prendre une photo'), file)
+    expect(await screen.findByRole('heading', { name: 'Vérifie la fiche' })).toBeInTheDocument()
+  })
+
+  it('gives up without adding anything', async () => {
+    renderPage()
+    await press('Fermer')
+    expect(onCancel).toHaveBeenCalledOnce()
+  })
+
+  it('is accessible at each step', async () => {
+    const { container } = await reachEntry()
+    expect(await axe(container)).toHaveNoViolations()
+    await press('Format Choisir')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
