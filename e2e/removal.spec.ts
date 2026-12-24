@@ -38,3 +38,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
     })
   })
 }
+
+test('the end of the page stays above a notice', async ({ page }) => {
+  await openAsMember(page, `/app/collection/${BEER}`)
+  await page.route(`**/api/me/collection/${BEER}/like`, (route) => route.fulfill({ status: 400 }))
+  const remove = page.getByRole('button', { name: 'Supprimer un format ou la bière' })
+  await page.getByRole('button', { name: 'Aimer cette bière' }).click()
+  const notice = page.getByRole('alert')
+  await expect(notice).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect
+    .poll(async () => {
+      const [button, alert] = await Promise.all([remove.boundingBox(), notice.boundingBox()])
+      return button !== null && alert !== null && button.y + button.height <= alert.y
+    })
+    .toBe(true)
+})

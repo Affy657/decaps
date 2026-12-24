@@ -33,7 +33,6 @@
 
 .words {
   position: relative;
-  display: grid;
   align-self: end;
   padding: var(--space-4) var(--page-gutter) calc(var(--space-10) + var(--safe-bottom));
   font-weight: var(--font-weight-bold);
@@ -41,23 +40,8 @@
   text-wrap: balance;
 }
 
-.motto,
 .slow {
-  grid-area: 1 / 1;
-}
-
-.motto {
-  animation: leave var(--opening-change) ease-in var(--opening-slow-at) both;
-}
-
-.slow {
-  animation: arrive var(--opening-change) ease-out var(--opening-slow-at) both;
-}
-
-@keyframes leave {
-  to {
-    opacity: 0;
-  }
+  animation: arrive var(--opening-change) ease-out both;
 }
 
 @keyframes arrive {

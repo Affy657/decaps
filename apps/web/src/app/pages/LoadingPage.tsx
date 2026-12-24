@@ -1,11 +1,19 @@
+import { useEffect, useState } from 'react'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { FoamBand } from '@/shared/components/Foam/FoamBand'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './LoadingPage.module.css'
 
+const SLOW_AFTER_MS = 3000
+
 export function LoadingPage() {
   const texts = useTexts()
+  const [isSlow, setIsSlow] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSlow(true), SLOW_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [])
   return (
     <main className={styles.page}>
       <Bubbles moving />
@@ -18,8 +26,11 @@ export function LoadingPage() {
         <Cap>{texts.common.appName}</Cap>
       </div>
       <div className={styles.words} role="status" aria-label={texts.common.loading}>
-        <p className={styles.motto}>{texts.opening.motto}</p>
-        <p className={styles.slow}>{texts.opening.slow}</p>
+        {isSlow ? (
+          <p className={styles.slow}>{texts.opening.slow}</p>
+        ) : (
+          <p>{texts.opening.motto}</p>
+        )}
       </div>
     </main>
   )

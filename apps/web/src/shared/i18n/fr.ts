@@ -327,10 +327,11 @@ export const fr = {
     removeBeer: 'Supprimer la bière',
     keepBeer: 'Garder la bière',
     beerRemoved: (name: string) => `${name} est supprimée`,
-    formatRemoved: (volume: string) => `Le ${volume} est supprimé`,
+    formatRemoved: (format: string) => `Format supprimé : ${format}`,
+    levelLost: (level: number) => `Tu repasses au niveau ${level}.`,
     undo: 'Annuler',
     beerNotRemoved: (name: string) => `${name} n’est pas supprimée`,
-    formatNotRemoved: (volume: string) => `Le ${volume} n’est pas supprimé`,
+    formatNotRemoved: (format: string) => `Format non supprimé : ${format}`,
     notGivenBack: 'L’annulation n’est pas enregistrée',
   },
   navigation: {
@@ -347,7 +348,7 @@ export const fr = {
   },
   outage: {
     title: 'Oups, ça a débordé',
-    offline: 'Vérifie ta connexion, puis réessaie. Ta collection revient toute seule.',
+    offline: 'Vérifie ta connexion, puis réessaie.',
     serverDown: 'Le serveur ne répond pas. Réessaie dans un instant.',
     unexpected: 'Un problème est survenu. Réessaie dans un instant.',
     broken: 'Un problème est survenu. Recharge la page pour reprendre.',

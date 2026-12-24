@@ -1,8 +1,10 @@
-import { render, screen } from '@testing-library/react'
+import { onlineManager } from '@tanstack/react-query'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { Problem } from '@/shared/api/problem'
+import { stubApi } from '@/shared/test/answers'
 import { withTexts } from '@/shared/test/withTexts'
 import { OutageScreen } from './OutageScreen'
 
@@ -28,5 +30,14 @@ describe('OutageScreen', () => {
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
     expect(onRetry).toHaveBeenCalledOnce()
+  })
+
+  it('checks by itself when the browser says that there is no network', async () => {
+    stubApi({ 'GET /health/ready': () => new Response(null, { status: 204 }) })
+    onlineManager.setOnline(false)
+    open('offline')
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    await waitFor(() => expect(onlineManager.isOnline()).toBe(true))
+    vi.unstubAllGlobals()
   })
 })

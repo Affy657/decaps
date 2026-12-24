@@ -3,9 +3,10 @@ import { BeerFrame } from '@/features/beers/BeerFrame'
 import { Button } from '@/shared/components/Button/Button'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
-import { FORMAT_KINDS, volumeOf, type BeerFormat } from '@/shared/domain/format'
+import type { BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import type { CollectedBeer } from './collectedBeer'
+import { formatName } from './formatName'
 import styles from './RemovalSheet.module.css'
 
 type RemovalSheetProps = {
@@ -25,8 +26,7 @@ function FormatChoices({ beer, onRemoveFormat }: FormatChoicesProps) {
       <p>{texts.removal.beerAndFormats(beer.name, beer.formats.length)}</p>
       <ul className={styles.formats}>
         {beer.formats.map(({ format, addedAt }) => {
-          const kind = texts.beer.formatKinds[FORMAT_KINDS[format]]
-          const name = `${kind} ${texts.beer.volume(volumeOf(format))}`
+          const name = formatName(format, texts)
           return (
             <li key={format} className={styles.format}>
               <BeerFrame name={beer.name} color={beer.color} format={format} />

@@ -1,7 +1,7 @@
 import { onlineManager } from '@tanstack/react-query'
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter, Outlet, RouterProvider } from 'react-router'
+import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { OwnedBeer } from '@/shared/api/client'
@@ -24,26 +24,33 @@ const AMBER = ownedBeer({
 })
 const AMBER_WITHOUT_75 = { ...AMBER, formats: AMBER.formats.slice(0, 1) }
 
+type Server = { beers: OwnedBeer[]; level: number; held: Promise<Response> | null }
+
 function Layout() {
   return (
     <>
       <Outlet />
+      <Link to="/app/collection/ambree">Go to the amber beer</Link>
       <CollectionNotices />
     </>
   )
 }
 
 function open(beer: string, answers: Parameters<typeof stubApi>[0], start = [PIPEAU, AMBER]) {
-  const server = { beers: start }
+  const server: Server = { beers: start, level: 5, held: null }
   const requests = stubApi({
-    'GET /me/collection': () => Response.json(collectionOf(...server.beers)),
+    'GET /me/collection': () => {
+      const { beers, progress } = collectionOf(...server.beers)
+      return server.held ?? Response.json({ beers, progress: { ...progress, level: server.level } })
+    },
     ...answers,
   })
   const children = [
     { path: '/app/collection', Component: CollectionPage },
     { path: '/app/collection/:beerId', Component: BeerPage },
   ]
-  const router = createMemoryRouter([{ Component: Layout, children }], {
+  const scan = { path: '/app/scan', element: 'The scan' }
+  const router = createMemoryRouter([{ Component: Layout, children }, scan], {
     initialEntries: ['/app/collection', `/app/collection/${beer}`],
   })
   const { container } = render(withApp(<RouterProvider router={router} />))
@@ -52,11 +59,17 @@ function open(beer: string, answers: Parameters<typeof stubApi>[0], start = [PIP
     return noContent()
   }
   const sent = () => requests.map(({ route }) => route).filter((route) => !route.startsWith('GET'))
-  return { router, container, sent, nowHolds, server }
+  const reads = () => requests.filter(({ route }) => route === 'GET /me/collection').length
+  return { router, container, sent, reads, nowHolds, server }
 }
 
 const press = async (name: string | RegExp) =>
   userEvent.click(await screen.findByRole('button', { name }))
+
+async function rate(stars: number) {
+  await screen.findByRole('slider', { name: 'Ta note' })
+  await userEvent.click(document.querySelector(`[data-star="${stars}"]`) as Element)
+}
 
 async function removePipeau() {
   await press('Supprimer la bière')
@@ -81,7 +94,7 @@ describe('removing from the collection', () => {
     expect(within(sheet).getByText('Scanné le 14 novembre')).toBeInTheDocument()
     expect(await axe(page.container)).toHaveNoViolations()
     await press('Supprimer Bouteille 75 cl')
-    expect(await screen.findByRole('status')).toHaveTextContent('Le 75 cl est supprimé')
+    expect(await screen.findByRole('status')).toHaveTextContent('Format supprimé : bouteille 75 cl')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Ton format' })).toBeInTheDocument()
     expect(page.sent()).toEqual(['DELETE /me/collection/ambree/formats/bottle75'])
@@ -199,11 +212,136 @@ describe('removing from the collection', () => {
       'PUT /me/collection/pipeau/rating': refusal(500, 'unexpected'),
       'DELETE /me/collection/pipeau': () => page.nowHolds(AMBER),
     })
-    await screen.findByRole('slider', { name: 'Ta note' })
-    await userEvent.click(document.querySelector('[data-star="2"]') as Element)
+    await rate(2)
     expect(await screen.findByRole('alert')).toHaveTextContent('Ta note n’est pas enregistrée')
     await removePipeau()
     await screen.findByRole('heading', { name: '1 bière' })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('does not offer again to undo an older removal', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const page = open('pipeau', { 'DELETE /me/collection/pipeau': () => page.nowHolds(AMBER) })
+    await removePipeau()
+    await screen.findByRole('status')
+    await act(() => page.router.navigate('/app/scan'))
+    act(() => {
+      vi.advanceTimersByTime(7000)
+    })
+    await act(() => page.router.navigate('/app/collection'))
+    expect(await screen.findByRole('heading', { name: '1 bière' })).toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('does not say that a refused removal is done, even after another failure', async () => {
+    open('pipeau', {
+      'PUT /me/collection/pipeau/rating': refusal(500, 'unexpected'),
+      'DELETE /me/collection/ambree': refusal(500, 'unexpected'),
+    })
+    await rate(2)
+    await userEvent.click(await screen.findByRole('link', { name: 'Go to the amber beer' }))
+    await press('Supprimer un format ou la bière')
+    await press('Supprimer toute la bière')
+    expect(await screen.findByRole('heading', { name: '2 bières' })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Ta note n’est pas enregistrée')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('keeps the beer given back while its removal is still being sent', async () => {
+    const removed = heldAnswer()
+    const givenBack = heldAnswer()
+    const page = open('pipeau', {
+      'DELETE /me/collection/pipeau': () => removed.promise,
+      'POST /me/collection/pipeau/restore': () => givenBack.promise,
+    })
+    await removePipeau()
+    await press('Annuler')
+    expect(await screen.findByRole('heading', { name: '2 bières' })).toBeInTheDocument()
+    removed.release(noContent())
+    await waitFor(() => expect(page.sent()).toHaveLength(2))
+    expect(screen.getByRole('heading', { name: '2 bières' })).toBeInTheDocument()
+    givenBack.release(noContent())
+  })
+
+  it('does not show a second removed beer again while the first is read', async () => {
+    const second = heldAnswer()
+    const page = open('pipeau', {
+      'DELETE /me/collection/pipeau': () => page.nowHolds(AMBER),
+      'DELETE /me/collection/ambree': () => second.promise,
+    })
+    await screen.findByRole('button', { name: 'Supprimer la bière' })
+    const firstRead = heldAnswer()
+    page.server.held = firstRead.promise
+    await removePipeau()
+    await waitFor(() => expect(page.reads()).toBe(2))
+    page.server.held = null
+    await userEvent.click(await screen.findByRole('link', { name: 'Go to the amber beer' }))
+    await press('Supprimer un format ou la bière')
+    await press('Supprimer toute la bière')
+    await waitFor(() => expect(page.sent()).toHaveLength(2))
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+    expect(page.reads()).toBe(2)
+    expect(screen.queryByRole('heading', { name: '1 bière' })).not.toBeInTheDocument()
+    second.release(page.nowHolds())
+    await waitFor(() => expect(page.reads()).toBe(3))
+  })
+
+  it('still says that a rating is not saved once the beer is given back', async () => {
+    const page = open('pipeau', {
+      'PUT /me/collection/pipeau/rating': refusal(500, 'unexpected'),
+      'DELETE /me/collection/pipeau': () => page.nowHolds(AMBER),
+      'POST /me/collection/pipeau/restore': () => page.nowHolds(PIPEAU, AMBER),
+    })
+    await rate(2)
+    await screen.findByRole('alert')
+    await removePipeau()
+    await press('Annuler')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ta note n’est pas enregistrée')
+  })
+
+  it('shows the beer again when the server is down, even for the next read', async () => {
+    const page = open('pipeau', { 'DELETE /me/collection/pipeau': refusal(400, 'unexpected') })
+    await screen.findByRole('button', { name: 'Supprimer la bière' })
+    page.server.held = Promise.resolve(refusal(400, 'unexpected')())
+    await removePipeau()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Pipeau n’est pas supprimée')
+    expect(await screen.findByRole('heading', { name: '2 bières' })).toBeInTheDocument()
+  })
+
+  it('says that the level went down', async () => {
+    const page = open('pipeau', {
+      'DELETE /me/collection/pipeau': () => {
+        page.server.level = 4
+        return page.nowHolds(AMBER)
+      },
+    })
+    await removePipeau()
+    await waitFor(() =>
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Pipeau est supprimée. Tu repasses au niveau 4.',
+      ),
+    )
+  })
+
+  it('keeps the focus near the notice after the undo', async () => {
+    const page = open('pipeau', {
+      'DELETE /me/collection/pipeau': () => page.nowHolds(AMBER),
+      'POST /me/collection/pipeau/restore': () => page.nowHolds(PIPEAU, AMBER),
+    })
+    await removePipeau()
+    await press('Annuler')
+    expect(document.body).not.toHaveFocus()
+  })
+
+  it('sends the removal when the browser was wrong about the network', async () => {
+    const page = open('pipeau', {
+      'GET /health/ready': noContent,
+      'DELETE /me/collection/pipeau': () => page.nowHolds(AMBER),
+    })
+    await screen.findByRole('button', { name: 'Supprimer la bière' })
+    onlineManager.setOnline(false)
+    await removePipeau()
+    await press('Réessayer')
+    expect(await screen.findByRole('status')).toHaveTextContent('Pipeau est supprimée')
   })
 })

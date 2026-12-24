@@ -332,10 +332,11 @@ export const en: Texts = {
     removeBeer: 'Remove the beer',
     keepBeer: 'Keep the beer',
     beerRemoved: (name) => `${name} is removed`,
-    formatRemoved: (volume) => `The ${volume} is removed`,
+    formatRemoved: (format) => `Format removed: ${format}`,
+    levelLost: (level) => `You are back to level ${level}.`,
     undo: 'Undo',
     beerNotRemoved: (name) => `${name} is not removed`,
-    formatNotRemoved: (volume) => `The ${volume} is not removed`,
+    formatNotRemoved: (format) => `Format not removed: ${format}`,
     notGivenBack: 'The undo is not saved',
   },
   navigation: {
@@ -352,7 +353,7 @@ export const en: Texts = {
   },
   outage: {
     title: 'Oops, it spilled over',
-    offline: 'Check your connection, then try again. Your collection comes back by itself.',
+    offline: 'Check your connection, then try again.',
     serverDown: 'The server is not answering. Try again in a moment.',
     unexpected: 'Something went wrong. Try again in a moment.',
     broken: 'Something went wrong. Reload the page to carry on.',

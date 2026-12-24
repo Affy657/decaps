@@ -20,10 +20,11 @@ type RemovalChange = {
   readonly part: 'removed'
   readonly value: boolean
   readonly format: BeerFormat | null
+  readonly levelBefore: number | null
 }
-export type Change = { readonly beer: CollectedBeer; readonly isRepeated: boolean } & (
-  RatingChange | LikeChange | RemovalChange
-)
+type Sent = { readonly beer: CollectedBeer; readonly isRepeated: boolean }
+export type Removal = Sent & RemovalChange
+export type Change = (Sent & (RatingChange | LikeChange)) | Removal
 export type Attempt = Pick<MutationState, 'status' | 'isPaused' | 'submittedAt'> & {
   readonly change: Change
 }
@@ -31,7 +32,15 @@ export type Attempt = Pick<MutationState, 'status' | 'isPaused' | 'submittedAt'>
 const isChange = (value: unknown): value is Change =>
   typeof value === 'object' && value !== null && 'beer' in value && 'part' in value
 
-const isRemoval = (value: unknown) => isChange(value) && value.part === 'removed'
+const isRemoval = (change: Change) => change.part === 'removed'
+
+export const isWholeRemoval = (change: Change) =>
+  change.part === 'removed' && change.value && change.format === null
+
+export const isSameSubject = (one: Change, other: Change) =>
+  one.beer.id === other.beer.id &&
+  one.part === other.part &&
+  (one.part === 'removed' ? one.format : null) === (other.part === 'removed' ? other.format : null)
 
 function sendRating(beer: string, { value }: RatingChange) {
   const params = { path: { beer } }
@@ -76,20 +85,28 @@ function show(queryClient: QueryClient, { beer, ...change }: Change): Promise<vo
 
 export function useChangeCollection() {
   const queryClient = useQueryClient()
-  const isLastRemoval = () =>
+  const countPending = (isCounted: (change: Change) => boolean) =>
     queryClient.isMutating({
       mutationKey: CHANGE_KEY,
-      predicate: ({ state }) => isRemoval(state.variables),
-    }) === 1
+      predicate: ({ state: { variables } }) => isChange(variables) && isCounted(variables),
+    })
+  const isLast = (change: Change) => countPending((other) => isSameSubject(other, change)) === 1
   const { mutate } = useMutation({
     mutationKey: CHANGE_KEY,
     scope: { id: 'collection' },
     gcTime: Infinity,
     mutationFn: send,
     onMutate: (change) => show(queryClient, change),
-    onSuccess: (_, change) => show(queryClient, change),
+    onSuccess: async (_, change) => {
+      if (isLast(change)) await show(queryClient, change)
+    },
+    onError: async (_, change) => {
+      if (isRemoval(change) && isLast(change)) {
+        await show(queryClient, { ...change, value: !change.value })
+      }
+    },
     onSettled: (_data, _error, change) => {
-      if (isRemoval(change) && isLastRemoval()) void readAgain(queryClient)
+      if (isRemoval(change) && countPending(isRemoval) === 1) void readAgain(queryClient)
     },
   })
   return mutate

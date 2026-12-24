@@ -1,5 +1,6 @@
 import { RotateCw } from 'lucide-react'
 import type { Problem } from '@/shared/api/problem'
+import { findNetwork } from '@/shared/api/wakeServer'
 import { Button } from '@/shared/components/Button/Button'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -15,6 +16,10 @@ type OutageScreenProps = {
 export function OutageScreen({ problem, onRetry }: OutageScreenProps) {
   const texts = useTexts()
   const isOffline = problem === 'offline'
+  const retry = () => {
+    void findNetwork()
+    onRetry()
+  }
   const description = isOffline || problem === 'serverDown' ? problem : 'unexpected'
   return (
     <MessageScreen
@@ -23,7 +28,7 @@ export function OutageScreen({ problem, onRetry }: OutageScreenProps) {
       description={texts.outage[description]}
       picture={isOffline ? <EmptyBottle /> : <SpilledBottle />}
     >
-      <Button fullWidth onClick={onRetry}>
+      <Button fullWidth onClick={retry}>
         <RotateCw className={styles.icon} aria-hidden="true" />
         {texts.common.retry}
       </Button>

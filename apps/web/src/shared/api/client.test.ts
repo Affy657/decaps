@@ -10,6 +10,13 @@ function silentServer(_request: Request, { signal }: RequestInit): Promise<Respo
   })
 }
 
+function endlessAnswer(_request: Request, { signal }: RequestInit): Promise<Response> {
+  const body = new ReadableStream({
+    start: (stream) => signal?.addEventListener('abort', () => stream.error(signal.reason)),
+  })
+  return Promise.resolve(new Response(body))
+}
+
 describe('apiClient', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -24,6 +31,17 @@ describe('apiClient', () => {
     patience.abort(new DOMException('Too long', 'TimeoutError'))
     await expect(answer).rejects.toThrow(TooLongError)
     expect(timeout).toHaveBeenCalledWith(20_000)
+  })
+
+  it('gives up on an answer that never ends', async () => {
+    const patience = new AbortController()
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(patience.signal)
+    const fetch = vi.fn(endlessAnswer)
+    vi.stubGlobal('fetch', fetch)
+    const answer = apiClient.GET('/me')
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce())
+    patience.abort(new DOMException('Too long', 'TimeoutError'))
+    await expect(answer).rejects.toThrow(TooLongError)
   })
 
   it('still stops a request that the app no longer needs', async () => {

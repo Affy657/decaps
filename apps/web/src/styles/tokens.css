@@ -183,7 +183,6 @@
   --duration-aim: 1.8s;
   --ease-standard: cubic-bezier(0.2, 0.7, 0.4, 1);
 
-  --opening-slow-at: 3s;
   --opening-change: 400ms;
   --reveal-cap: 2s;
   --reveal-foam: 720ms;

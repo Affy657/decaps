@@ -16,7 +16,7 @@ const withoutBeer = ({ beers }: Collection, { id }: CollectedBeer) =>
 async function change(
   queryClient: QueryClient,
   update: (collection: Collection) => Collection,
-): Promise<void> {
+): Promise<{ readonly hasStoppedReading: boolean }> {
   const isReading = queryClient.isFetching({ queryKey: COLLECTION_KEY }) > 0
   if (isReading) await queryClient.cancelQueries({ queryKey: COLLECTION_KEY })
   const updatedAt = queryClient.getQueryState(COLLECTION_KEY)?.dataUpdatedAt ?? 0
@@ -25,7 +25,7 @@ async function change(
     (collection) => collection && update(collection),
     { updatedAt },
   )
-  if (isReading) void readAgain(queryClient)
+  return { hasStoppedReading: isReading }
 }
 
 export async function addToCollection(
@@ -33,11 +33,11 @@ export async function addToCollection(
   beer: CollectedBeer,
   progress: Progress | null,
 ): Promise<void> {
-  await change(queryClient, (collection) => ({
+  const { hasStoppedReading } = await change(queryClient, (collection) => ({
     beers: [beer, ...withoutBeer(collection, beer)],
     progress: progress ?? collection.progress,
   }))
-  if (progress === null) void readAgain(queryClient)
+  if (hasStoppedReading || progress === null) void readAgain(queryClient)
 }
 
 export async function changeOpinion(
@@ -45,10 +45,11 @@ export async function changeOpinion(
   beerId: string,
   opinion: Partial<Opinion>,
 ): Promise<void> {
-  await change(queryClient, (collection) => ({
+  const { hasStoppedReading } = await change(queryClient, (collection) => ({
     ...collection,
     beers: collection.beers.map((beer) => (beer.id === beerId ? { ...beer, ...opinion } : beer)),
   }))
+  if (hasStoppedReading) void readAgain(queryClient)
 }
 
 function withFormats(

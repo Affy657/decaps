@@ -1,26 +1,39 @@
 import { clsx } from 'clsx'
 import { Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { volumeOf } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
+import type { Removal } from './collectionChanges'
+import { formatInSentence } from './formatName'
 import styles from './Notice.module.css'
+import { timeLeftToUndo } from './undoTime'
+import { useCollection } from './useCollection'
 import { useLastRemoval } from './useRemoval'
 
-const UNDO_TIME_MS = 6000
-
 type UndoNoticeProps = {
-  readonly text: string
+  readonly removal: Removal
   readonly onUndo: () => void
 }
 
-function UndoNotice({ text, onUndo }: UndoNoticeProps) {
+function useRemovalText({ beer, format, levelBefore }: Removal): string {
   const texts = useTexts()
-  const [isOver, setIsOver] = useState(false)
+  const level = useCollection().collection?.progress.level
+  const removed =
+    format === null
+      ? texts.removal.beerRemoved(beer.name)
+      : texts.removal.formatRemoved(formatInSentence(format, texts))
+  const hasLostLevel = level !== undefined && levelBefore !== null && level < levelBefore
+  return hasLostLevel ? `${removed}. ${texts.removal.levelLost(level)}` : removed
+}
+
+function UndoNotice({ removal, onUndo }: UndoNoticeProps) {
+  const texts = useTexts()
+  const text = useRemovalText(removal)
+  const [timeLeft, setTimeLeft] = useState(() => timeLeftToUndo(removal))
   useEffect(() => {
-    const timer = setTimeout(() => setIsOver(true), UNDO_TIME_MS)
+    const timer = setTimeout(() => setTimeLeft(0), timeLeft)
     return () => clearTimeout(timer)
-  }, [])
-  if (isOver) return null
+  }, [timeLeft])
+  if (timeLeft === 0) return null
   return (
     <div role="status" className={clsx(styles.notice, styles.removal)}>
       <Trash2 className={styles.icon} aria-hidden="true" />
@@ -30,21 +43,24 @@ function UndoNotice({ text, onUndo }: UndoNoticeProps) {
       </button>
       <span
         className={styles.timeLeft}
-        style={{ '--undo-time': `${UNDO_TIME_MS}ms` }}
+        style={{ '--undo-time': `${timeLeft}ms` }}
         aria-hidden="true"
       />
     </div>
   )
 }
 
-export function RemovalNotice() {
-  const texts = useTexts()
-  const removal = useLastRemoval()
-  if (removal === null) return null
-  const { beer, format, submittedAt, undo } = removal
-  const text =
-    format === null
-      ? texts.removal.beerRemoved(beer.name)
-      : texts.removal.formatRemoved(texts.beer.volume(volumeOf(format)))
-  return <UndoNotice key={submittedAt} text={text} onUndo={undo} />
+type RemovalNoticeProps = {
+  readonly onUndone: () => void
+}
+
+export function RemovalNotice({ onUndone }: RemovalNoticeProps) {
+  const last = useLastRemoval()
+  if (last === null) return null
+  const { removal, submittedAt, undo } = last
+  const undoAndLeave = () => {
+    undo()
+    onUndone()
+  }
+  return <UndoNotice key={submittedAt} removal={removal} onUndo={undoAndLeave} />
 }

@@ -17,7 +17,9 @@ async function fetchInTime(request: Request): Promise<Response> {
   const patience = AbortSignal.timeout(LONGEST_WAIT_MS)
   try {
     const signal = AbortSignal.any([request.signal, patience])
-    return await globalThis.fetch(request, { signal })
+    const response = await globalThis.fetch(request, { signal })
+    await response.clone().arrayBuffer()
+    return response
   } catch (error) {
     throw patience.aborted ? new TooLongError() : error
   }

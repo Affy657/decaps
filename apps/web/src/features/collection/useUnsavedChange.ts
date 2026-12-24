@@ -1,4 +1,10 @@
-import { useAttempts, useChangeCollection, type Attempt, type Change } from './collectionChanges'
+import {
+  isSameSubject,
+  isWholeRemoval,
+  useAttempts,
+  useChangeCollection,
+  type Attempt,
+} from './collectionChanges'
 
 const isBeingSent = ({ status, isPaused }: Attempt) => status === 'pending' && !isPaused
 
@@ -7,27 +13,25 @@ function isUnsaved({ status, change }: Attempt, isOneBeingSent: boolean): boolea
   return status === 'pending' && (change.isRepeated || !isOneBeingSent)
 }
 
-const isWholeRemoval = (change: Change) =>
-  change.part === 'removed' && change.value && change.format === null
+function isStillWanted({ change }: Attempt, index: number, attempts: readonly Attempt[]): boolean {
+  const later = attempts.slice(index + 1).map((attempt) => attempt.change)
+  const isReplaced = later.some((other) => isSameSubject(other, change))
+  const lastOfBeer = later.findLast(
+    (other) =>
+      other.beer.id === change.beer.id && other.part === 'removed' && other.format === null,
+  )
+  return !isReplaced && (lastOfBeer === undefined || !isWholeRemoval(lastOfBeer))
+}
 
-const isSameSubject = (one: Change, other: Change) =>
-  one.beer.id === other.beer.id &&
-  one.part === other.part &&
-  (one.part === 'removed' ? one.format : null) === (other.part === 'removed' ? other.format : null)
-
-const replaces = (later: Change, earlier: Change) =>
-  isSameSubject(later, earlier) || (later.beer.id === earlier.beer.id && isWholeRemoval(later))
-
-const isStillWanted = ({ change }: Attempt, index: number, attempts: readonly Attempt[]) =>
-  !attempts.slice(index + 1).some((later) => replaces(later.change, change))
+export function useUnsavedAttempts(): readonly Attempt[] {
+  const attempts = useAttempts()
+  const isOneBeingSent = attempts.some(isBeingSent)
+  return attempts.filter(isStillWanted).filter((attempt) => isUnsaved(attempt, isOneBeingSent))
+}
 
 export function useUnsavedChange() {
   const changeCollection = useChangeCollection()
-  const attempts = useAttempts()
-  const isOneBeingSent = attempts.some(isBeingSent)
-  const unsaved = attempts
-    .filter(isStillWanted)
-    .find((attempt) => isUnsaved(attempt, isOneBeingSent))
+  const [unsaved] = useUnsavedAttempts()
   if (unsaved === undefined) return null
   const { status, change } = unsaved
   return {
