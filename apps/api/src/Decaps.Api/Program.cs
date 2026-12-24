@@ -11,6 +11,7 @@ using Decaps.Application.Members;
 using Decaps.Infrastructure;
 
 const string ContractGenerator = "GetDocument.Insider";
+const string MigrateCommand = "migrate";
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,12 @@ if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
 }
 
 var app = builder.Build();
+
+if (args is [MigrateCommand])
+{
+    await app.Services.MigrateDatabaseAsync();
+    return;
+}
 
 app.UsePathBase("/api");
 app.UseExceptionHandler();

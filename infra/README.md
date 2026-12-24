@@ -1,8 +1,27 @@
 # Hosting
 
-`terraform` describes everything that Décaps' uses on Google Cloud. Why it is built this way is in [0017](../docs/adr/0017-infrastructure-in-terraform.md).
+| Path | Content |
+|---|---|
+| `terraform` | everything that Décaps' uses on Google Cloud, see [0017](../docs/adr/0017-infrastructure-in-terraform.md) |
+| `firebase-hosting.json` | the addresses and the headers of the web app, sent with each version |
 
 **Terraform describes the shape, the deployment ships the version.** No version number, image or secret value is written here.
+
+## Deploy a version, or go back
+
+Run the `Deploy` workflow with the number of a release, such as `0.2.0`. It refuses a number that has no release, or whose CI is not green.
+
+| Going to a newer version | Going back to an older one |
+|---|---|
+| 1. the migrations of the database | 1. the web app |
+| 2. the API, without traffic, then a check of its version and of the database | 2. the API, with the same check |
+| 3. all the traffic to the new API | 3. all the traffic to the old API |
+| 4. the web app | The database stays as it is |
+
+- What was already built for a number is used again, so going back builds nothing.
+- The same number again starts a new revision, which reads the secrets again.
+- If a step fails, the version online keeps its traffic. Fix the cause, then run the same number again.
+- Between a deployment that failed and the next one, the traffic stays tied to one revision: a change applied by Terraform waits for that next deployment.
 
 ## Change something
 
@@ -19,7 +38,7 @@ GitHub connects without a key. An account belongs to one workflow file, on `mast
 | Account | Workflow | Rights |
 |---|---|---|
 | `github-infrastructure` | `infrastructure.yml` | manages the resources described here, and the budget of this project only |
-| `github-deploy` | `deploy.yml` | pushes an image, updates the API and its migration job |
+| `github-deploy` | `deploy.yml` | pushes an image, updates the API and its migration job, publishes the web app |
 | `github-backup` | `backup.yml` | reads one secret, adds a file to the backups, cannot read or erase one |
 | `decaps-api` | none, the API runs under it | reads the secret of the database |
 

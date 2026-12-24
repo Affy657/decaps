@@ -45,4 +45,10 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
+
+    public static async Task MigrateDatabaseAsync(this IServiceProvider services)
+    {
+        await using var scope = services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<DecapsDbContext>().Database.MigrateAsync();
+    }
 }
