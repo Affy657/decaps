@@ -20,6 +20,7 @@ const API_ERROR_CODES = [
   'additionsBlocked',
   'beerToCheck',
   'invalidDescription',
+  'invalidFavorites',
 ] as const
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number]
 

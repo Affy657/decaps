@@ -191,6 +191,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("added_at");
 
+                    b.Property<int?>("FavoritePosition")
+                        .HasColumnType("integer")
+                        .HasColumnName("favorite_position");
+
                     b.Property<bool>("IsLiked")
                         .HasColumnType("boolean")
                         .HasColumnName("is_liked");

@@ -711,6 +711,59 @@
         }
       }
     },
+    "/me/favorites": {
+      "put": {
+        "tags": [
+          "FavoriteEndpoints"
+        ],
+        "operationId": "ReplaceFavorites",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FavoritesBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/codes": {
       "post": {
         "tags": [
@@ -2869,6 +2922,7 @@
       "CollectionResponse": {
         "required": [
           "beers",
+          "favorites",
           "progress"
         ],
         "type": "object",
@@ -2877,6 +2931,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OwnedBeerResponse"
+            }
+          },
+          "favorites": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
             }
           },
           "progress": {
@@ -2929,8 +2990,66 @@
           "cannotFollowYourself",
           "additionsBlocked",
           "beerToCheck",
-          "invalidDescription"
+          "invalidDescription",
+          "invalidFavorites"
         ]
+      },
+      "FavoriteBeerResponse": {
+        "required": [
+          "beerId",
+          "beerName",
+          "beerColor",
+          "format",
+          "catalogPhoto"
+        ],
+        "type": "object",
+        "properties": {
+          "beerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "beerName": {
+            "type": "string"
+          },
+          "beerColor": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          },
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
+              }
+            ]
+          }
+        }
+      },
+      "FavoritesBody": {
+        "required": [
+          "beers"
+        ],
+        "type": "object",
+        "properties": {
+          "beers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
       },
       "FriendBeerResponse": {
         "required": [
@@ -3113,6 +3232,7 @@
           "description",
           "memberSince",
           "followed",
+          "favorites",
           "beerCount",
           "colors",
           "formatCount",
@@ -3136,6 +3256,12 @@
           },
           "followed": {
             "type": "boolean"
+          },
+          "favorites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FavoriteBeerResponse"
+            }
           },
           "beerCount": {
             "type": "integer",
@@ -3862,6 +3988,9 @@
     },
     {
       "name": "OpinionEndpoints"
+    },
+    {
+      "name": "FavoriteEndpoints"
     },
     {
       "name": "AdditionEndpoints"

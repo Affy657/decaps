@@ -104,6 +104,7 @@ const errors: Record<ApiErrorCode, string> = {
   additionsBlocked: 'Tes ajouts sont bloqués. Les bières du catalogue se scannent toujours.',
   beerToCheck: 'Cette fiche est encore à vérifier. Valide-la d’abord.',
   invalidDescription: 'Écris 80 caractères au plus.',
+  invalidFavorites: 'Choisis 4 bières au plus.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
