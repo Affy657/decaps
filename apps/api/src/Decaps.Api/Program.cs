@@ -21,6 +21,7 @@ const string EraseExpiredCommand = "erase-expired";
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.TrackErrors(builder.Configuration);
 builder.Services.AddApiProblems();
 builder.Services.AddOpenApi(options => options
     .AddSchemaTransformer<EnumSchemas>()
