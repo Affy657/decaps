@@ -3,6 +3,8 @@
   "trailingSlashBehavior": "REMOVE",
   "rewrites": [
     { "glob": "/api/**", "run": { "serviceId": "decaps-api", "region": "europe-west1" } },
+    { "glob": "/@(app|design|legal|privacy){,/**}", "path": "/index.html" },
+    { "glob": "/!(assets)", "run": { "serviceId": "decaps-api", "region": "europe-west1" } },
     { "glob": "/!(assets){,/**}", "path": "/index.html" }
   ],
   "headers": [

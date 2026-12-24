@@ -112,6 +112,19 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
         return new MemberProfile(member, isFollowed, favorites, new CollectionStatistics(beers, await context.ReadHelpAsync(member.Id, cancellationToken)));
     }
 
+    public Task<PublicProfile?> ReadPublicProfileAsync(Username username, CancellationToken cancellationToken) =>
+        Named(username)
+            .Select(member => new PublicProfile(
+                member.Username,
+                member.BadgeColor,
+                member.Language,
+                Collected.Count(collected => collected.MemberId == member.Id),
+                context.CollectedBeers
+                    .Where(collected => collected.MemberId == member.Id)
+                    .SelectMany(collected => collected.Formats)
+                    .Count(format => format.RemovedAt == null)))
+            .SingleOrDefaultAsync(cancellationToken);
+
     public async Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken)
     {
         var owners = await context.Members.AsNoTracking()

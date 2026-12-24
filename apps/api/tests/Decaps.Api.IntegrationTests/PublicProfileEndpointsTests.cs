@@ -1,0 +1,101 @@
+using System.Net;
+using System.Net.Http.Json;
+using AwesomeAssertions;
+using Decaps.Api.Errors;
+using Decaps.Api.Friends;
+using Decaps.Domain.Members;
+
+namespace Decaps.Api.IntegrationTests;
+
+public sealed class PublicProfileEndpointsTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>
+{
+    private readonly string _suffix = Guid.CreateVersion7().ToString("N")[^8..];
+
+    [Fact]
+    public async Task Shows_a_visitor_the_name_and_the_figures_of_a_member()
+    {
+        using var member = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde, name: $"Éluc{_suffix}");
+
+        var profile = await ReadAsync<PublicProfileResponse>($"/profiles/eluc{_suffix}", HttpStatusCode.OK);
+
+        profile.Should().Be(new PublicProfileResponse($"Éluc{_suffix}", BadgeColor.Amber, BeerCount: 1, FormatCount: 1));
+    }
+
+    [Theory]
+    [InlineData("nobody")]
+    [InlineData("no%20body")]
+    public async Task Says_when_nobody_has_this_name(string username)
+    {
+        var problem = await ReadAsync<ApiProblem>($"/profiles/{username}", HttpStatusCode.NotFound);
+
+        problem.Code.Should().Be(ErrorCode.UnknownMember);
+    }
+
+    [Fact]
+    public async Task Presents_the_member_to_the_conversation_where_the_link_is_sent()
+    {
+        using var member = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde, name: $"Lucas{_suffix}");
+
+        var (status, type, html) = await OpenAsync($"/Lucas{_suffix}");
+
+        status.Should().Be(HttpStatusCode.OK);
+        type.Should().Be("text/html; charset=utf-8");
+        html.Should().Contain($"<title>La collection de Lucas{_suffix}</title>")
+            .And.Contain($"<meta property=\"og:title\" content=\"La collection de Lucas{_suffix}\" />")
+            .And.Contain("<meta property=\"og:description\" content=\"1 bière, 1 format. Et toi ?\" />")
+            .And.Contain($"<meta property=\"og:url\" content=\"http://localhost:5183/Lucas{_suffix}\" />")
+            .And.Contain("<meta property=\"og:image\" content=\"http://localhost:5183/preview.jpg\" />")
+            .And.Contain("<meta name=\"robots\" content=\"noindex\" />")
+            .And.Contain("<div id=\"root\"></div>");
+    }
+
+    [Fact]
+    public async Task Speaks_the_language_of_the_member()
+    {
+        using var member = await api.CreateMemberClientAsync(
+            collected: PostgresApiFixture.Blonde,
+            name: $"Emma{_suffix}",
+            language: MemberLanguage.English);
+
+        var (_, _, html) = await OpenAsync($"/Emma{_suffix}");
+
+        html.Should().Contain($"content=\"Emma{_suffix}&#x27;s collection\"")
+            .And.Contain("content=\"1 beer, 1 format. What about you?\"");
+    }
+
+    [Theory]
+    [InlineData("nobody")]
+    [InlineData("robots.txt")]
+    public async Task Opens_the_app_as_it_is_when_nobody_has_this_name(string address)
+    {
+        var (status, _, html) = await OpenAsync($"/{address}");
+
+        status.Should().Be(HttpStatusCode.NotFound);
+        html.Should().Be(SampleWebPage.Html);
+    }
+
+    [Fact]
+    public async Task Serves_no_page_under_the_address_of_the_api()
+    {
+        var problem = await ReadAsync<ApiProblem>($"/api/{PostgresApiFixture.KnownMember}", HttpStatusCode.NotFound);
+
+        problem.Code.Should().Be(ErrorCode.Unexpected);
+    }
+
+    private async Task<T> ReadAsync<T>(string path, HttpStatusCode expected)
+    {
+        using var client = api.CreateClient();
+        using var response = await client.GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(expected);
+        var content = await response.Content.ReadFromJsonAsync<T>(ApiJson.Options, TestContext.Current.CancellationToken);
+        return content ?? throw new InvalidOperationException("The answer is empty.");
+    }
+
+    private async Task<(HttpStatusCode Status, string? Type, string Html)> OpenAsync(string path)
+    {
+        using var client = api.CreateClient();
+        using var response = await client.GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
+        var html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        return (response.StatusCode, response.Content.Headers.ContentType?.ToString(), html);
+    }
+}

@@ -34,6 +34,7 @@ builder.Services.AddTelemetry(builder.Configuration);
 builder.Services.AddInfrastructure();
 builder.Services.AddSignIn();
 builder.Services.AddPhotos();
+builder.Services.AddWebPage();
 builder.Services.RequireSessionByDefault();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<AddUnknownBeer>();
@@ -63,6 +64,7 @@ if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
     builder.Services.RequireDatabaseOnStart();
     builder.Services.RequireSignInOnStart();
     builder.Services.RequirePhotosOnStart();
+    builder.Services.RequireWebPageOnStart();
 }
 
 var app = builder.Build();
@@ -95,6 +97,7 @@ app.MapSignInEndpoints();
 app.MapPhotoEndpoints();
 app.MapProfileEndpoints();
 app.MapProfilePhotoEndpoints();
+app.MapPublicProfileEndpoints();
 app.MapOpinionEndpoints();
 app.MapFavoriteEndpoints();
 app.MapAdditionEndpoints();

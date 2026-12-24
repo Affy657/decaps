@@ -164,6 +164,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profiles/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadPublicProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/collection/{beer}/rating": {
         parameters: {
             query?: never;
@@ -965,6 +981,14 @@ export interface components {
             /** Format: int32 */
             remainingExperience: number;
         };
+        PublicProfileResponse: {
+            username: string;
+            badgeColor: components["schemas"]["BadgeColor"];
+            /** Format: int32 */
+            beerCount: number;
+            /** Format: int32 */
+            formatCount: number;
+        };
         RatingBody: {
             /** Format: double */
             rating: number;
@@ -1579,6 +1603,37 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadPublicProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProfileResponse"];
                 };
             };
             /** @description Not Found */

@@ -1,5 +1,6 @@
 using Decaps.Api.Members;
 using Decaps.Application.Beers;
+using Decaps.Application.Friends;
 using Decaps.Application.Members;
 using Decaps.Application.Photos;
 using Decaps.Domain.Additions;
@@ -60,10 +61,11 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         TimeSpan? sessionLength = null,
         BeerId? collected = null,
         BeerId? photographed = null,
-        string? name = null)
+        string? name = null,
+        MemberLanguage language = MemberLanguage.French)
     {
         var now = TimeProvider.System.GetUtcNow();
-        var member = JoinMember(now, name);
+        var member = JoinMember(now, name, language);
         var token = SessionToken.Generate();
 
         using var scope = CreateScope();
@@ -208,10 +210,13 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return member.Id;
     }
 
-    private Member JoinMember(DateTimeOffset now, string? name = null)
+    private Member JoinMember(
+        DateTimeOffset now,
+        string? name = null,
+        MemberLanguage language = MemberLanguage.French)
     {
         Username.TryCreate(name ?? $"member{Interlocked.Increment(ref _memberCount)}", out var username);
-        return Member.Join(username, new EmailHash(username.Value), BadgeColor.Amber, MemberLanguage.French, now);
+        return Member.Join(username, new EmailHash(username.Value), BadgeColor.Amber, language, now);
     }
 
     public async Task<string> ReadEveryRowAsync()
@@ -265,7 +270,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
                 .UseSetting("Photos:Bucket", "decaps-member-photos")
                 .ConfigureTestServices(services => services
                     .AddSingleton<ILoginCodeSender>(Codes)
-                    .AddSingleton<IPhotoStore>(Photos)));
+                    .AddSingleton<IPhotoStore>(Photos)
+                    .AddSingleton<IWebPage, SampleWebPage>()));
 
         using var scope = _factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();

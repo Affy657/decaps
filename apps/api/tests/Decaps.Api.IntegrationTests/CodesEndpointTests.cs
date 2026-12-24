@@ -81,7 +81,7 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
     {
         using var member = await api.CreateMemberClientAsync();
         var response = await member.GetAsync(
-            new Uri("/nowhere", UriKind.Relative),
+            new Uri("/api/nowhere", UriKind.Relative),
             TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
