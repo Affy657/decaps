@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   backup:
-    name: Save, restore elsewhere, keep
+    name: Save, restore elsewhere, keep, erase what expired
     if: vars.GCP_PROJECT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -27,6 +27,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
       - id: google
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
         with:
@@ -51,3 +54,7 @@ jobs:
           curl -fsS -X POST -T "backups/$file" -H @- -H 'Content-Type: application/octet-stream' \
             "https://storage.googleapis.com/upload/storage/v1/b/$GCP_PROJECT_ID-backups/o?uploadType=media&ifGenerationMatch=0&name=$file" \
             <<< "Authorization: Bearer $GOOGLE_OAUTH_ACCESS_TOKEN" | jq '{name, size, timeCreated}'
+      - name: Erase what expired
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+        run: node scripts/deploy.mjs erase-expired
