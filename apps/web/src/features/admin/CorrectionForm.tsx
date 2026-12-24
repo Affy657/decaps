@@ -28,7 +28,7 @@ export function CorrectionForm({ addition, onHandled }: CorrectionFormProps) {
   const [format, setFormat] = useState(addition.beer.format)
   const [isRefused, setIsRefused] = useState(false)
   const isBeer = addition.kind === 'newBeer'
-  const correction = isBeer ? correctionOf(draft) : null
+  const correction = isBeer ? correctionOf(draft, addition.beer) : null
   const incomplete = isBeer && correction === null
 
   const submit = (event: SubmitEvent) => {

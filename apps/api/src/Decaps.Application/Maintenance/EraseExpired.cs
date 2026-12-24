@@ -16,6 +16,8 @@ public sealed class EraseExpired(IExpiredData expired, ICollectionStore collecti
         await expired.EraseGoogleReturnsAsync(now, cancellationToken);
         await expired.EraseLoginCodesAsync(now - LoginCodeLimits.Memory, cancellationToken);
 
+        await expired.EraseReportsNoLongerShownAsync(cancellationToken);
+
         var until = now - TimeToUndo;
         foreach (var (member, beer) in await expired.ReadRemovedBeersAsync(until, cancellationToken))
         {

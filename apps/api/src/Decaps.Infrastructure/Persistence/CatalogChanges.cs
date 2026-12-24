@@ -84,7 +84,9 @@ internal static class CatalogChanges
             .Where(collected => collected.BeerId == beer)
             .ToListAsync(cancellationToken));
         var codes = await context.BeerCodes.Where(code => code.BeerId == beer).ToListAsync(cancellationToken);
-        await context.DeleteCodesAsync(codes, at, cancellationToken);
+        await context.DeleteCodesAsync(codes.FindAll(code => !code.IsPack), at, cancellationToken);
+        codes.FindAll(code => code.IsPack)
+            .ForEach(pack => context.Entry(pack).Property(stored => stored.BeerId).CurrentValue = null);
         var claims = await context.CodeClaims
             .Where(claim => claim.BeerId == beer)
             .ToListAsync(cancellationToken);

@@ -102,6 +102,8 @@ public sealed class EraseExpiredTests
         public Task EraseLoginCodesAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken) =>
             Task.CompletedTask;
 
+        public Task EraseReportsNoLongerShownAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
         public Task<IReadOnlyList<PhotoName>> ReadUnusedPhotosAsync(CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<PhotoName>>([.. rejected]);
 

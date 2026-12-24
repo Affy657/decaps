@@ -149,6 +149,63 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
     }
 
     [Fact]
+    public async Task Adds_the_right_beer_when_another_code_had_filled_the_disputed_one()
+    {
+        var member = await ScanTwoCodesOfTheWrongBeerAsync();
+
+        (await SendClaimAsync(new { beerId = _right.Value }, member)).Should().Be(HttpStatusCode.NoContent);
+        await ScanAsync(member);
+
+        (await ReadCollectionAsync(member)).Beers
+            .Select(beer => (beer.Id, beer.Formats.Single().Format))
+            .Should().BeEquivalentTo([(_wrong.Value, BeerFormat.Can50), (_right.Value, BeerFormat.Can50)]);
+    }
+
+    [Fact]
+    public async Task Takes_a_name_when_another_code_had_filled_the_disputed_beer()
+    {
+        var member = await ScanTwoCodesOfTheWrongBeerAsync();
+
+        (await SendClaimAsync(new { name = "Canular Cerise" }, member)).Should().Be(HttpStatusCode.NoContent);
+
+        (await BeersOfAsync(member)).Should().Equal(_wrong.Value);
+    }
+
+    [Fact]
+    public async Task Moves_the_beer_of_the_member_once_the_code_of_a_typed_name_is_corrected()
+    {
+        await SendClaimAsync(new { name = "Canular Cerise" });
+        var claim = await ReadClaimAsync();
+        (await GiveCodeToAsync(_right)).Should().Be(HttpStatusCode.NoContent);
+
+        (await DecideAsync($"claims/{claim!.Id}/approval")).Should().Be(HttpStatusCode.NoContent);
+
+        (await BeersOfAsync(_lucas)).Should().Equal(_right.Value);
+    }
+
+    [Fact]
+    public async Task Follows_the_right_beer_when_it_joins_another()
+    {
+        var duplicate = await api.AddBeerAsync();
+        await ClaimAsync(duplicate);
+
+        await MergeAsync(duplicate, kept: _right);
+
+        (await ReadClaimAsync())!.Right!.Id.Should().Be(_right.Value);
+    }
+
+    [Fact]
+    public async Task Settles_a_claim_between_two_beers_that_become_one()
+    {
+        await ClaimAsync(_right);
+
+        await MergeAsync(duplicate: _right, kept: _wrong);
+
+        (await StatusOfTheClaimAsync()).Should().Be(ReviewStatus.Approved);
+        (await BeersOfAsync(_lucas)).Should().Equal(_wrong.Value);
+    }
+
+    [Fact]
     public async Task Approves_only_what_the_admin_saw()
     {
         await SuggestAsync(_wrong, "color", "amber");
@@ -275,7 +332,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         await MergeAsync(alone, _wrong);
 
         (await ReadChangesAsync(_wrong)).Should().ContainSingle().Which.Value.Should().Be("amber");
-        (await ReadClaimAsync())!.Right!.Id.Should().Be(_wrong.Value);
+        (await ReadClaimAsync()).Should().BeNull("the code already gives the beer that both became");
     }
 
     [Fact]
@@ -316,6 +373,29 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
             new Uri($"/admin/beers/{beer.Value}", UriKind.Relative),
             TestContext.Current.CancellationToken);
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    private async Task<HttpClient> ScanTwoCodesOfTheWrongBeerAsync()
+    {
+        var other = SampleCodes.Next();
+        await api.InDatabaseAsync(context =>
+        {
+            context.BeerCodes.Add(BeerCode.Of(other, _wrong, BeerFormat.Can50, 50));
+            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        var member = await api.CreateMemberClientAsync();
+        await ScanAsync(member, other.Value);
+        await ScanAsync(member);
+        return member;
+    }
+
+    private async Task<HttpStatusCode> GiveCodeToAsync(BeerId beer)
+    {
+        using var response = await _admin.PutAsJsonAsync(
+            new Uri($"/admin/codes/{_code}", UriKind.Relative),
+            new { beer = beer.Value, isPack = false, format = "can50", volumeCentiliters = 50 },
+            TestContext.Current.CancellationToken);
+        return response.StatusCode;
     }
 
     private async Task ScanAsync(HttpClient member, string? gtin = null)

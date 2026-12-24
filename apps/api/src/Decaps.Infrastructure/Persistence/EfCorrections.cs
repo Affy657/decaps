@@ -25,28 +25,30 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
         context.SaveAsync(
             async () =>
             {
-                var disputed = await context.BeerCodes
-                    .Where(candidate => candidate.Gtin == code && !candidate.IsPack)
-                    .Select(candidate => candidate.BeerId)
-                    .SingleOrDefaultAsync(cancellationToken);
+                var disputed = await context.BeerCodes.SingleOrDefaultAsync(
+                    candidate => candidate.Gtin == code && !candidate.IsPack && candidate.BeerId != null,
+                    cancellationToken);
                 var open = await context.CodeClaims.SingleOrDefaultAsync(
                     claim => claim.MemberId == member && claim.Gtin == code && claim.Status == ReviewStatus.ToCheck,
                     cancellationToken);
-                var collected = await context.CollectedBeers
-                    .Where(candidate => candidate.MemberId == member
-                        && candidate.Formats.Any(format => format.Code == code && format.RemovedAt == null))
-                    .ToListAsync(cancellationToken);
-                if (disputed is null
-                    || (open is null && collected.Count == 0)
+                var filled = await context.ReadFilledByAsync(code, member, cancellationToken);
+                if (disputed?.BeerId is not { } wrong
+                    || (open is null && filled.Count == 0 && !await OwnsAsync(member, wrong, cancellationToken))
                     || !await ExistsAsync(right, cancellationToken))
                 {
                     return CatalogChange.NotFound;
                 }
 
-                WriteClaim(open, CodeClaim.Open(member, code, right, time.GetUtcNow()), isTakenBack: right == new RightBeer.Known(disputed.Value));
+                var now = time.GetUtcNow();
+                WriteClaim(open, CodeClaim.Open(member, code, right, now), isTakenBack: right == new RightBeer.Known(wrong));
                 if (right is RightBeer.Known { Beer: var beer })
                 {
-                    await MoveAsync(member, collected, code, beer, cancellationToken);
+                    await context.MoveCodeAsync(filled, code, beer, cancellationToken);
+                    if (filled.Count == 0 && open is null && beer != wrong && disputed.Format is { } format)
+                    {
+                        var scan = new BeerScan(new ScanId(Guid.CreateVersion7(now)), code, format, now);
+                        await context.CollectAsync(member, beer, scan, cancellationToken);
+                    }
                 }
 
                 return CatalogChange.Done;
@@ -83,6 +85,13 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
             },
             cancellationToken);
 
+    private Task<bool> OwnsAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
+        context.CollectedBeers.AnyAsync(
+            collected => collected.MemberId == member
+                && collected.BeerId == beer
+                && collected.Formats.Any(format => format.RemovedAt == null),
+            cancellationToken);
+
     private async Task<bool> ExistsAsync(RightBeer right, CancellationToken cancellationToken) =>
         right is not RightBeer.Known { Beer: var beer }
         || await context.Beers.AnyAsync(candidate => candidate.Id == beer, cancellationToken);
@@ -97,33 +106,6 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
         if (!isTakenBack)
         {
             context.Add(latest);
-        }
-    }
-
-    private async Task MoveAsync(
-        MemberId member,
-        List<CollectedBeer> collected,
-        Gtin code,
-        BeerId beer,
-        CancellationToken cancellationToken)
-    {
-        var target = await context.CollectedBeers.SingleOrDefaultAsync(
-            candidate => candidate.MemberId == member && candidate.BeerId == beer,
-            cancellationToken);
-        foreach (var source in collected.Where(candidate => candidate.BeerId != beer))
-        {
-            var moved = source.TakeOut(code);
-            context.MarkChanged(source);
-            if (target is null)
-            {
-                target = moved.MoveTo(beer);
-                context.Add(target);
-            }
-            else
-            {
-                target.Join(moved);
-                context.MarkChanged(target);
-            }
         }
     }
 }

@@ -14,7 +14,7 @@ export function EntryForm({ entry }: { readonly entry: WholeEntry }) {
   const saving = useCorrectBeer(entry.id)
   const [draft, setDraft] = useState(() => draftOf(entry))
   const [isRefused, setIsRefused] = useState(false)
-  const correction = correctionOf(draft)
+  const correction = correctionOf(draft, entry)
 
   const change = (changed: CorrectionDraft) => {
     setDraft(changed)

@@ -97,6 +97,7 @@ const errors: Record<ApiErrorCode, string> = {
   unknownGtin: 'This beer is not in the catalog yet',
   invalidEmail: 'Check your email address.',
   tooManyCodes: 'Wait a little before asking for another code.',
+  noMoreCodesForNow: 'No more codes by email for now. Continue with Google, or try again tomorrow.',
   emailNotSent: 'The email did not leave. Try again in a moment.',
   wrongCode: 'This is not the right code',
   expiredCode: 'This code no longer works. Ask for a new one.',

@@ -390,14 +390,32 @@ describe('the code', () => {
     await waitFor(() => expect(address()).toBe('/'))
   })
 
-  it('changes the address, and asks for one when there is no code to wait for', async () => {
-    keepPendingCode(EMAIL)
+  it('asks for an address when there is no code to wait for', async () => {
     stubVisitor({})
     const { address } = openAt('/app/sign-in/code')
-    await user.click(await screen.findByRole('button', { name: 'Changer d’adresse' }))
-    expect(address()).toBe('/app/sign-in')
-    const again = openAt('/app/sign-in/code')
-    await waitFor(() => expect(again.address()).toBe('/app/sign-in'))
+    await waitFor(() => expect(address()).toBe('/app/sign-in'))
+  })
+
+  it.each(['Changer d’adresse', 'Retour'])('still takes the code after "%s"', async (name) => {
+    keepPendingCode(EMAIL)
+    const requestsTo = stubVisitor({ 'POST /auth/codes': accepted })
+    const { address } = openAt('/app/sign-in/code')
+    await user.click(await screen.findByRole('button', { name }))
+    await user.type(await screen.findByLabelText('Email'), 'Prenom@exemple.fr')
+    await user.click(button('Recevoir le code'))
+    expect(await screen.findByLabelText('Code à 6 chiffres')).toBeVisible()
+    expect(address()).toBe('/app/sign-in/code')
+    expect(requestsTo('POST /auth/codes')).toEqual([])
+  })
+
+  it('sends a code to another address', async () => {
+    keepPendingCode(EMAIL)
+    const requestsTo = stubVisitor({ 'POST /auth/codes': accepted })
+    openAt('/app/sign-in')
+    await user.type(await screen.findByLabelText('Email'), 'autre@exemple.fr')
+    await user.click(button('Recevoir le code'))
+    expect(await screen.findByLabelText('Code à 6 chiffres')).toBeVisible()
+    expect(requestsTo('POST /auth/codes')).toHaveLength(1)
   })
 })
 

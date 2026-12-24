@@ -90,6 +90,20 @@ public sealed class SendLoginCodeTests
     }
 
     [Fact]
+    public async Task Stops_after_ten_codes_within_a_day_for_one_address()
+    {
+        for (var hour = 0; hour < 10; hour++)
+        {
+            (await SendAsync(at: Now.AddHours(hour))).Should().BeOfType<SendLoginCodeResult.Sent>();
+        }
+
+        (await SendAsync(at: Now.AddHours(12))).Should()
+            .Be(new SendLoginCodeResult.TooMany(TimeSpan.FromHours(12)));
+        (await SendAsync("autre@exemple.fr", at: Now.AddHours(12))).Should().BeOfType<SendLoginCodeResult.Sent>();
+        (await SendAsync(at: Now.AddHours(24))).Should().BeOfType<SendLoginCodeResult.Sent>();
+    }
+
+    [Fact]
     public async Task Stops_every_email_after_fifty_within_a_day()
     {
         for (var person = 0; person < 50; person++)

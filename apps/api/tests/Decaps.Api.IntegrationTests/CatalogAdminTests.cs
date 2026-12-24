@@ -123,6 +123,23 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
     }
 
     [Fact]
+    public async Task Corrects_the_format_in_the_collections_that_the_code_filled()
+    {
+        var beer = await api.AddBeerAsync();
+        var code = await api.AddCodeAsync(beer);
+        using var member = await api.CreateMemberClientAsync();
+        await ScanAsync(member, code);
+
+        await SendAsync(
+            HttpMethod.Put,
+            $"/admin/codes/{code}",
+            new { beer = beer.Value, isPack = false, format = "bottle33", volumeCentiliters = 33 });
+
+        (await CollectedAsync()).Should().ContainSingle(collected => collected.BeerId == beer)
+            .Which.Formats.Should().ContainSingle().Which.Format.Should().Be(BeerFormat.Bottle33);
+    }
+
+    [Fact]
     public async Task Shows_the_whole_entry_with_its_codes()
     {
         var beer = await api.AddBeerAsync();
@@ -343,6 +360,19 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         (await FindBeerAsync(beer)).Should().BeNull();
         (await FindCodeAsync(code)).Should().BeNull();
         (await CollectedAsync()).Should().NotContain(collected => collected.BeerId == beer);
+    }
+
+    [Fact]
+    public async Task Remembers_the_packs_of_a_beer_that_is_deleted()
+    {
+        var beer = await api.AddBeerAsync();
+        var code = await api.AddCodeAsync(beer);
+        var pack = new { beer = beer.Value, isPack = true, format = (string?)null, volumeCentiliters = (double?)null };
+        (await SendAsync(HttpMethod.Put, $"/admin/codes/{code}", pack)).Should().Be(HttpStatusCode.NoContent);
+
+        await SendAsync(HttpMethod.Delete, $"/admin/beers/{beer.Value}");
+
+        (await FindCodeAsync(code)).Should().Be(BeerCode.OfPack(code, null));
     }
 
     [Fact]

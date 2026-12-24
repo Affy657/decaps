@@ -25,9 +25,11 @@ public sealed class CollectedFormat
         return collected;
     }
 
-    internal CollectedFormat Copy()
+    internal CollectedFormat Copy() => As(Format);
+
+    internal CollectedFormat As(BeerFormat format)
     {
-        var copy = new CollectedFormat { Format = Format };
+        var copy = new CollectedFormat { Format = format };
         copy.CopyFrom(this);
         return copy;
     }
