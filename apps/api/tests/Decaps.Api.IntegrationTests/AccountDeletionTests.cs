@@ -15,7 +15,7 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
         using var other = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde);
         var before = await api.ReadEveryRowAsync();
         using var phone = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde);
-        using var tablet = await SignInAgainAsync(phone);
+        using var tablet = await SignInAgainAndLeaveASignUpAsync(phone);
 
         using var deleted = await phone.DeleteAsync(Me, Cancelled);
 
@@ -37,7 +37,7 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
         return answer.StatusCode;
     }
 
-    private async Task<HttpClient> SignInAgainAsync(HttpClient client)
+    private async Task<HttpClient> SignInAgainAndLeaveASignUpAsync(HttpClient client)
     {
         var username = (await client.GetFromJsonAsync<JsonElement>(Me, Cancelled)).GetProperty("username").GetString();
         Username.TryCreate(username, out var known);
@@ -47,6 +47,7 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
             var member = await context.Members.SingleAsync(candidate => candidate.Username == known, Cancelled);
             var tomorrow = TimeProvider.System.GetUtcNow() + TimeSpan.FromDays(1);
             context.Sessions.Add(Session.Open(member.Id, token, tomorrow));
+            context.SignUps.Add(SignUp.Start(member.EmailHash, SessionToken.Generate(), tomorrow));
             return await context.SaveChangesAsync(Cancelled);
         });
         return api.CreateClientWithSession(token.Value);

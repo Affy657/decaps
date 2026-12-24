@@ -35,9 +35,6 @@ beforeAll(watchInstallationOffer)
 beforeEach(() => stubDisplay(false))
 
 afterEach(() => {
-  act(() => {
-    window.dispatchEvent(new Event('appinstalled'))
-  })
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
@@ -64,6 +61,9 @@ describe('InstallApp', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Plus tard' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(prompt).not.toHaveBeenCalled()
+    await openSheet()
+    await userEvent.click(screen.getByRole('button', { name: 'Installer' }))
+    expect(prompt).toHaveBeenCalledOnce()
   })
 
   it.each([
@@ -95,6 +95,16 @@ describe('InstallApp', () => {
     stubPhone(ANDROID)
     stubDisplay(true)
     const { container } = render(withTexts(<InstallApp />))
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('goes away as soon as the phone has installed the app', () => {
+    stubPhone(ANDROID)
+    offerInstallation()
+    const { container } = render(withTexts(<InstallApp />))
+    act(() => {
+      window.dispatchEvent(new Event('appinstalled'))
+    })
     expect(container).toBeEmptyDOMElement()
   })
 })

@@ -148,3 +148,13 @@ test('the settings remember that the phone offered to install the app', async ({
   await page.getByRole('button', { name: 'Installer l’appli' }).click()
   await expect(page.getByRole('button', { name: 'Installer', exact: true })).toBeVisible()
 })
+
+test('the app opens again in the language chosen in the settings', async ({ page }) => {
+  await openAsMember(page, '/app/settings')
+  await page.getByRole('button', { name: 'Langue' }).click()
+  await page.getByRole('radio', { name: 'English' }).click()
+  await expect(page.getByRole('heading', { name: 'Language' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+})

@@ -51,6 +51,11 @@ const askToDelete = async () => {
   await user.click(await screen.findByRole('button', { name: 'Supprimer mon compte' }))
   return within(screen.getByRole('dialog', { name: 'Supprimer ton compte ?' }))
 }
+const confirmDeletion = async (question: Awaited<ReturnType<typeof askToDelete>>) => {
+  const confirm = question.getByRole('button', { name: 'Supprimer mon compte' })
+  await waitFor(() => expect(confirm).not.toHaveAttribute('aria-busy'))
+  await user.click(confirm)
+}
 const resendButtonAfterThePause = () => {
   act(() => {
     vi.advanceTimersByTime(30_000)
@@ -396,11 +401,11 @@ describe('the profile and the settings', () => {
     const requests = stubApi({ 'GET /me': profile })
     const { container } = openAt('/app/settings')
     const question = await askToDelete()
-    expect(question.getByText(/C’est définitif/)).toBeInTheDocument()
+    expect(question.getByText(/^Le compte Adrien, .* C’est définitif/)).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await user.click(question.getByRole('button', { name: 'Garder mon compte' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(requests.map((request) => request.route)).toEqual(['GET /me'])
+    expect(requests.map((request) => request.route)).not.toContain('DELETE /me')
   })
 
   it('deletes the account and goes home', async () => {
@@ -414,16 +419,36 @@ describe('the profile and the settings', () => {
     })
     const { address } = openAt('/app/settings')
     const question = await askToDelete()
-    await user.click(question.getByRole('button', { name: 'Supprimer mon compte' }))
+    await confirmDeletion(question)
     await waitFor(() => expect(address()).toBe('/'))
     expect(isDeleted).toBe(true)
+  })
+
+  it('names the account that another tab may have opened since', async () => {
+    let username = 'Adrien'
+    stubApi({ 'GET /me': () => Response.json({ ...SAMPLE_PROFILE, username }) })
+    openAt('/app/settings')
+    await screen.findByText('Tu utilises le compte Adrien')
+    username = 'Zoe'
+    const question = await askToDelete()
+    expect(await question.findByText(/^Le compte Zoe/)).toBeInTheDocument()
+  })
+
+  it('no longer offers to keep an account that is going away', async () => {
+    stubApi({ 'GET /me': profile, 'DELETE /me': aMinuteLater })
+    openAt('/app/settings')
+    const question = await askToDelete()
+    await confirmDeletion(question)
+    expect(question.getByRole('button', { name: 'Garder mon compte' })).toBeDisabled()
+    await user.click(question.getByRole('button', { name: 'Fermer' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
   it('says why the account is still there', async () => {
     stubApi({ 'GET /me': profile, 'DELETE /me': serverDown })
     const { address } = openAt('/app/settings')
     const question = await askToDelete()
-    await user.click(question.getByRole('button', { name: 'Supprimer mon compte' }))
+    await confirmDeletion(question)
     expect(await question.findByRole('alert')).toHaveTextContent('Le serveur ne répond pas.')
     expect(address()).toBe('/app/settings')
   })

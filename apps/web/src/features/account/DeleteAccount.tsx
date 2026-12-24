@@ -4,21 +4,28 @@ import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './DeleteAccount.module.css'
 import { Problem } from './Problem'
-import { useDeleteAccount } from './useProfile'
+import { useDeleteAccount, useProfile } from './useProfile'
 
 export function DeleteAccount() {
   const { common, settings } = useTexts()
   const [asking, setAsking] = useState(false)
   const deletion = useDeleteAccount()
+  const { data: profile, isFetching, refetch } = useProfile()
+
+  const ask = () => {
+    setAsking(true)
+    void refetch()
+  }
 
   const keepAccount = () => {
+    if (deletion.isPending) return
     setAsking(false)
     deletion.reset()
   }
 
   return (
     <>
-      <Button variant="ghostDanger" onClick={() => setAsking(true)}>
+      <Button variant="ghostDanger" onClick={ask}>
         {settings.deleteAccount}
       </Button>
       <Sheet
@@ -28,17 +35,17 @@ export function DeleteAccount() {
         onClose={keepAccount}
       >
         <div className={styles.choice}>
-          <p>{settings.deleteAccountText}</p>
+          <p>{profile && settings.deleteAccountText(profile.username)}</p>
           <Problem error={deletion.error} />
           <Button
             variant="danger"
             fullWidth
-            loading={deletion.isPending}
+            loading={deletion.isPending || isFetching}
             onClick={() => deletion.mutate()}
           >
             {settings.deleteAccount}
           </Button>
-          <Button variant="secondary" fullWidth onClick={keepAccount}>
+          <Button variant="secondary" fullWidth disabled={deletion.isPending} onClick={keepAccount}>
             {settings.keepAccount}
           </Button>
         </div>

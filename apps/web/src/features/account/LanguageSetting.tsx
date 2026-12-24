@@ -51,7 +51,11 @@ function LanguageOption({ group, option, chosen, onChoose }: LanguageOptionProps
 export function LanguageSetting() {
   const { common, language } = useTexts()
   const { choice, choose } = useLanguageChoice()
-  const change = useMutation({ networkMode: 'always', mutationFn: choose })
+  const change = useMutation({
+    networkMode: 'always',
+    mutationFn: choose,
+    scope: { id: 'language' },
+  })
   const [open, setOpen] = useState(false)
   const group = useId()
 

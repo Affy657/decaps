@@ -177,7 +177,8 @@ export const fr = {
     signOut: 'Se déconnecter',
     deleteAccount: 'Supprimer mon compte',
     deleteAccountQuestion: 'Supprimer ton compte ?',
-    deleteAccountText: 'Ta collection, tes notes et tes favoris seront effacés. C’est définitif.',
+    deleteAccountText: (username: string) =>
+      `Le compte ${username}, sa collection, ses notes et ses favoris seront effacés. C’est définitif.`,
     keepAccount: 'Garder mon compte',
   },
   language: {
@@ -193,7 +194,7 @@ export const fr = {
     ways: {
       offer: 'Elle s’ouvre en plein écran depuis ton écran d’accueil.',
       safari: 'Sur iPhone, ça se passe dans Safari.',
-      menu: 'Ouvre le menu de ton navigateur, puis choisis « Installer » ou « Ajouter à l’écran d’accueil ».',
+      menu: 'Ouvre le menu de ton navigateur, puis choisis « Installer » ou « Ajouter à l’écran d’accueil ». Dans Safari sur Mac, c’est « Ajouter au Dock ».',
     },
     steps: [
       'Touche Partager, parfois rangé derrière les trois points',

@@ -187,7 +187,8 @@ export const en: Texts = {
     signOut: 'Sign out',
     deleteAccount: 'Delete my account',
     deleteAccountQuestion: 'Delete your account?',
-    deleteAccountText: 'Your collection, ratings and favorites will be erased. This is final.',
+    deleteAccountText: (username) =>
+      `The account ${username}, its collection, ratings and favorites will be erased. This is final.`,
     keepAccount: 'Keep my account',
   },
   language: {
@@ -203,7 +204,7 @@ export const en: Texts = {
     ways: {
       offer: 'It opens in full screen from your home screen.',
       safari: 'On iPhone, it happens in Safari.',
-      menu: 'Open the menu of your browser, then choose “Install” or “Add to Home screen”.',
+      menu: 'Open the menu of your browser, then choose “Install” or “Add to Home screen”. In Safari on a Mac, it is “Add to Dock”.',
     },
     steps: ['Tap Share, sometimes tucked behind the three dots', 'Choose “Add to Home Screen”'],
     install: 'Install',

@@ -6,10 +6,10 @@ export type InstallationWay = 'offer' | 'safari' | 'menu'
 
 const APP_WINDOW = '(display-mode: standalone)'
 
-let offer: InstallationOffer | null = null
+let offer: InstallationOffer | 'accepted' | null = null
 const listeners = new Set<() => void>()
 
-function keepOffer(next: InstallationOffer | null): void {
+function keepOffer(next: typeof offer): void {
   offer = next
   for (const listener of listeners) listener()
 }
@@ -22,7 +22,7 @@ export function watchInstallationOffer(): void {
     event.preventDefault()
     keepOffer(event)
   })
-  addEventListener('appinstalled', () => keepOffer(null))
+  addEventListener('appinstalled', () => keepOffer('accepted'))
 }
 
 function subscribe(listener: () => void) {
@@ -41,12 +41,13 @@ function isApplePhone(): boolean {
 
 export function useInstallationWay(): InstallationWay | null {
   const current = useSyncExternalStore(subscribe, () => offer)
-  if (isInstalled()) return null
+  if (current === 'accepted' || isInstalled()) return null
   if (current !== null) return 'offer'
   return isApplePhone() ? 'safari' : 'menu'
 }
 
 export function acceptOffer(): void {
-  void offer?.prompt()
+  if (offer === null || offer === 'accepted') return
+  void offer.prompt()
   keepOffer(null)
 }
