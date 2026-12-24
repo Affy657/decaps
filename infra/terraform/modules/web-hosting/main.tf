@@ -1,0 +1,35 @@
+terraform {
+  required_providers {
+    google-beta = {
+      source = "hashicorp/google-beta"
+    }
+  }
+}
+
+variable "project_id" {
+  description = "Project where Firebase is turned on."
+  type        = string
+}
+
+variable "site_id" {
+  description = "Name of the site, unique across Firebase."
+  type        = string
+}
+
+resource "google_firebase_project" "this" {
+  provider = google-beta
+
+  project = var.project_id
+}
+
+resource "google_firebase_hosting_site" "this" {
+  provider = google-beta
+
+  project = google_firebase_project.this.project
+  site_id = var.site_id
+}
+
+output "host" {
+  description = "Host the app is served on."
+  value       = "${google_firebase_hosting_site.this.site_id}.web.app"
+}

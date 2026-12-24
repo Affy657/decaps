@@ -48,7 +48,7 @@ flowchart LR
 | Sign-in | Google and email code, handled by our API | to do | Same principle as Movie Picker. Resend sends the codes, 100 free emails per day. See [section 8](#8-sign-in). |
 | Photos | Cloud Storage, in Belgium | to do | Same Google account, about $0.02 per GB per month. |
 | Hosting | Cloud Run and Firebase Hosting | to do | Same as Movie Picker. |
-| Infrastructure | Terraform | to do | The Movie Picker modules can be reused. |
+| Infrastructure | Terraform | written, not applied | See [infra](../infra/README.md). |
 | Errors | Sentry, front end and API | to do | Already used on Movie Picker. |
 | Delivery | GitHub Actions | verification in place | Deployment is missing. |
 
@@ -291,7 +291,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 - **Pushing deploys nothing.** We deploy by hand from GitHub Actions, when the verification is green.
 - **Order of a deployment**: Docker image, database migration, new API version without traffic, check, switch, then front end.
 - **Every delivery has a number**, and rolling back means redeploying the previous number. A migration therefore stays compatible with the previous version. See [0018](adr/0018-numbered-versions.md).
-- **CI and Terraform**: see [0016](adr/0016-ci-cd-github-actions.md) and [0017](adr/0017-infrastructure-in-terraform.md).
+- **CI and Terraform**: the setup and the buttons are in [infra](../infra/README.md), the reasons in [0016](adr/0016-ci-cd-github-actions.md) and [0017](adr/0017-infrastructure-in-terraform.md).
 - **No account key** in GitHub: identity federation, as on Movie Picker.
 - **Region**: Cloud Run in Belgium (lowest price), Neon in Frankfurt.
 

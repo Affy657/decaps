@@ -9,8 +9,8 @@ describe('Cap', () => {
     expect(screen.getByText('47')).toBeInTheDocument()
   })
 
-  it('has no accessibility violation', async () => {
-    const { container } = render(<Cap tone="red">47</Cap>)
+  it.each(['brown', 'red', 'open', 'accent'] as const)('is accessible in %s', async (tone) => {
+    const { container } = render(<Cap tone={tone}>47</Cap>)
     expect(await axe(container)).toHaveNoViolations()
   })
 })

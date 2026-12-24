@@ -1,6 +1,6 @@
 import { clsx } from 'clsx'
 import { Star } from 'lucide-react'
-import type { ChangeEvent, MouseEvent } from 'react'
+import type { ChangeEvent, MouseEvent, Ref } from 'react'
 import {
   MAX_RATING,
   MIN_RATING,
@@ -15,9 +15,10 @@ const STAR_POSITIONS = Array.from({ length: MAX_RATING }, (_, index) => index + 
 const RANGE_STEP = 0.5
 
 type StarRatingProps = {
+  readonly rangeRef?: Ref<HTMLInputElement>
   readonly value: Rating | null
   readonly ariaLabel: string
-  readonly formatValue: (rating: Rating) => string
+  readonly formatValue: (rating: Rating | null) => string
   readonly onChange?: (rating: Rating) => void
 }
 
@@ -66,12 +67,12 @@ function Stars({ value, onTap }: StarsProps) {
   )
 }
 
-export function StarRating({ value, ariaLabel, formatValue, onChange }: StarRatingProps) {
-  const valueText = value === null ? undefined : formatValue(value)
+export function StarRating({ value, ariaLabel, formatValue, onChange, rangeRef }: StarRatingProps) {
+  const valueText = formatValue(value)
 
   if (onChange === undefined) {
     return (
-      <span role="img" aria-label={`${ariaLabel} : ${valueText ?? ''}`.trim()}>
+      <span role="img" aria-label={`${ariaLabel} : ${valueText}`}>
         <Stars value={value} />
       </span>
     )
@@ -88,6 +89,7 @@ export function StarRating({ value, ariaLabel, formatValue, onChange }: StarRati
     <div className={styles.interactive}>
       <Stars value={value} onTap={(position) => select(ratingAfterTap(value, position))} />
       <input
+        ref={rangeRef}
         className={styles.range}
         type="range"
         min={MIN_RATING}

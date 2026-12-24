@@ -19,9 +19,11 @@ A Google Cloud project of its own, separate from Movie Picker, described in `inf
 | `secrets` | the locations of the secrets, never their values |
 | `artifact-registry` | the Docker images and their lifetime |
 | `github-identity` | GitHub's keyless connection, with one account per use |
+| `backups` | the private space of the nightly backups, kept for 30 days |
 | `monitoring` | availability, errors, budget |
 
 - **Terraform describes the shape, the pipeline ships the version.** The version number online is never in Terraform.
+- **One account per workflow**, tied to its file, to `master` and to the id of the repository. GitHub environments would do the same, but a free private repository does not have them.
 - **We read the plan before applying**, and we apply with a button.
 - **The state** is in a private space, with history.
 - **By hand, only once**: the Google Cloud project, the Neon database and the values of the secrets.
@@ -36,4 +38,5 @@ A Google Cloud project of its own, separate from Movie Picker, described in `inf
 
 - The Movie Picker modules are reused in a simpler form.
 - A single environment, production. A second one can be created with the same modules if it becomes useful.
-- Arrives in stage 3: before that, there is nothing to host.
+- Arrives in stage 3: before that, there is nothing to host. The `photos` module comes with the photos, in stage 4.
+- The first setup is done once, by hand, from [infra/README.md](../../infra/README.md).

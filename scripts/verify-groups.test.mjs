@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { GROUPS, selectGroups } from './verify-groups.mjs'
 
@@ -24,5 +25,15 @@ describe('selectGroups', () => {
       commandsOf([quick]).filter((command) => !complete.has(command)),
       [],
     )
+  })
+
+  it('plays every group on a computer and in the CI', () => {
+    const names = Object.keys(GROUPS).filter((name) => name !== 'quick')
+    const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'))
+    const workflow = readFileSync('.github/workflows/ci.yml', 'utf8')
+    const played = Array.from(workflow.matchAll(/pnpm run verify (\w+)/g), ([, name]) => name)
+
+    assert.equal(scripts['verify:local'], `node scripts/verify.mjs ${names.join(' ')}`)
+    assert.deepEqual(new Set(played), new Set(names))
   })
 })

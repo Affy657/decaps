@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
-import { Heart } from 'lucide-react'
+import { Funnel, Heart } from 'lucide-react'
 import { useState } from 'react'
+import { BeerFrame } from '@/features/beers/BeerFrame'
 import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
 import { BEER_FORMATS } from '@/shared/domain/format'
 import { toRating, type Rating } from '@/shared/domain/rating'
@@ -12,6 +13,7 @@ import { Card } from '@/shared/components/Card/Card'
 import { Chip } from '@/shared/components/Chip/Chip'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { Field } from '@/shared/components/Field/Field'
+import { FoamBand } from '@/shared/components/Foam/FoamBand'
 import { FoamCollar } from '@/shared/components/Foam/FoamCollar'
 import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
@@ -51,13 +53,27 @@ function ComponentGallery() {
         <Cap tone="red">
           <Heart aria-hidden="true" />
         </Cap>
+        <Cap tone="open">{texts.beerPage.unrated}</Cap>
+        <Cap tone="accent">{texts.navigation.scan}</Cap>
       </div>
       <div className={styles.row}>
-        <CrimpedFrame {...(SAMPLE_PHOTO !== undefined && { photo: SAMPLE_PHOTO })} />
-        <CrimpedFrame muted {...(SAMPLE_PHOTO !== undefined && { photo: SAMPLE_PHOTO })} />
+        <CrimpedFrame photo={SAMPLE_PHOTO} />
+        <CrimpedFrame muted photo={SAMPLE_PHOTO} />
         <CrimpedFrame>
           <Cap>{texts.common.appName}</Cap>
         </CrimpedFrame>
+      </div>
+      <div className={styles.frames}>
+        <CrimpedFrame shape="portrait" photo={SAMPLE_PHOTO} beerColor="red" />
+        <BeerFrame name={texts.design.sampleBeer} color="blonde" format="keg500" />
+        <CrimpedFrame shape="portrait" look="filling" />
+        <CrimpedFrame shape="portrait" look="strongGhost">
+          {texts.collection.firstBeer}
+        </CrimpedFrame>
+        <CrimpedFrame shape="portrait" look="ghost" />
+      </div>
+      <div className={styles.band}>
+        <FoamBand />
       </div>
       <ProgressBar ratio={SAMPLE_PROGRESS} ariaLabel={texts.newBeer.level(1)} />
       <div className={styles.row}>
@@ -71,6 +87,18 @@ function ComponentGallery() {
             {texts.beer.colors[beerColor]}
           </Chip>
         ))}
+      </div>
+      <div className={styles.row}>
+        {BEER_COLORS.map((beerColor) => (
+          <Chip key={beerColor} filled beerColor={beerColor}>
+            {texts.collection.colorGroups[beerColor]}
+          </Chip>
+        ))}
+      </div>
+      <div className={styles.row}>
+        <IconButton icon={Funnel} ariaLabel={texts.collection.filter} variant="raised" />
+        <IconButton icon={Heart} ariaLabel={texts.collection.liked} variant="raised" pressed />
+        <IconButton icon={Funnel} ariaLabel={texts.collection.filter} variant="highlighted" />
       </div>
       <Card>
         <p className={styles.cardTitle}>{texts.design.sampleBeer}</p>
@@ -136,6 +164,11 @@ function ComponentGallery() {
         title={texts.design.sheetTitle}
         closeLabel={texts.common.close}
         onClose={() => setSheetOpen(false)}
+        footer={
+          <Button fullWidth onClick={() => setSheetOpen(false)}>
+            {texts.design.primary}
+          </Button>
+        }
       >
         <p>{texts.design.sheetText}</p>
       </Sheet>

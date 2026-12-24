@@ -1,0 +1,72 @@
+.stage {
+  position: relative;
+  overflow-x: clip;
+  background: var(--gradient-amber);
+}
+
+.toolbar {
+  position: relative;
+  z-index: var(--layer-content);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding: calc(var(--safe-top) + var(--space-3)) var(--space-3) var(--space-3);
+}
+
+.count {
+  color: var(--color-text);
+  filter: drop-shadow(var(--shadow-hard));
+  font: var(--font-heading-sm);
+  -webkit-text-stroke: var(--sticker-stroke) var(--color-outline);
+  paint-order: stroke fill;
+}
+
+.beers {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: var(--page-max-width);
+  height: var(--beer-photo-height);
+  margin-inline: auto;
+  list-style: none;
+}
+
+.beer {
+  --brand-lift: var(--space-10);
+  --frame-width: 100%;
+  --picture-max-width: 100%;
+  --picture-max-height: calc(var(--beer-photo-height) * var(--scale));
+
+  position: relative;
+  display: grid;
+  flex: 0 1 var(--beer-place-width);
+  justify-items: center;
+  min-width: 0;
+}
+
+.beer:first-child {
+  --picture-tilt: -5deg;
+}
+
+.beer:last-child {
+  --picture-tilt: 5deg;
+}
+
+.alone .beer {
+  --picture-tilt: 0deg;
+}
+
+.tag {
+  position: absolute;
+  bottom: calc(-1 * var(--space-5));
+  max-width: 100%;
+}
+
+.foam {
+  position: relative;
+  padding-top: var(--space-10);
+}

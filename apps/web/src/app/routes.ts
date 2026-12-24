@@ -1,6 +1,8 @@
 import type { RouteObject } from 'react-router'
+import { MainLayout } from './MainLayout'
 import { ErrorPage } from './pages/ErrorPage'
 import { LoadingPage } from './pages/LoadingPage'
+import { RootLayout } from './RootLayout'
 
 const productionRoutes: RouteObject[] = [
   {
@@ -8,8 +10,27 @@ const productionRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/scan/ScanPage')).ScanPage }),
   },
   {
-    path: '/collection',
-    lazy: async () => ({ Component: (await import('./pages/CollectionPage')).CollectionPage }),
+    Component: MainLayout,
+    children: [
+      {
+        path: '/collection',
+        lazy: async () => ({
+          Component: (await import('@/features/collection/CollectionPage')).CollectionPage,
+        }),
+      },
+      {
+        path: '/collection/:beerId',
+        lazy: async () => ({
+          Component: (await import('@/features/collection/BeerPage')).BeerPage,
+        }),
+      },
+      ...['/activity', '/friends', '/profile'].map((path) => ({
+        path,
+        lazy: async () => ({
+          Component: (await import('./pages/ComingSoonPage')).ComingSoonPage,
+        }),
+      })),
+    ],
   },
   {
     path: '*',
@@ -28,6 +49,7 @@ const developmentRoutes: RouteObject[] = [
 
 export const routes: RouteObject[] = [
   {
+    Component: RootLayout,
     HydrateFallback: LoadingPage,
     ErrorBoundary: ErrorPage,
     children: import.meta.env.DEV ? [...developmentRoutes, ...productionRoutes] : productionRoutes,

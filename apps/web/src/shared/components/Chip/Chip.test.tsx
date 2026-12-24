@@ -17,8 +17,12 @@ describe('Chip', () => {
     expect(onClick).toHaveBeenCalledOnce()
   })
 
-  it('has no accessibility violation', async () => {
-    const { container } = render(<Chip beerColor="blonde">Blonde</Chip>)
+  it.each([true, false])('has no accessibility violation, filled: %s', async (filled) => {
+    const { container } = render(
+      <Chip beerColor="blonde" filled={filled}>
+        Blonde
+      </Chip>,
+    )
     expect(await axe(container)).toHaveNoViolations()
   })
 })

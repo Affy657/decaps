@@ -2,6 +2,7 @@ import { posix } from 'node:path'
 
 const FEATURE_EDGES = {
   beers: [],
+  collection: ['beers'],
   scan: ['beers'],
 }
 
