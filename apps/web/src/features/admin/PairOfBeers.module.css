@@ -1,0 +1,46 @@
+.frames {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-5) var(--page-gutter);
+}
+
+.entry {
+  --frame-width: 100%;
+
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+}
+
+.direction {
+  --cap-size: var(--row-cap-size);
+  --cap-shadow: var(--shadow-hard);
+
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  z-index: var(--layer-content);
+  transform: translateX(-50%);
+}
+
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.words {
+  min-width: 0;
+}
+
+.name {
+  font: var(--font-label);
+  overflow-wrap: anywhere;
+}

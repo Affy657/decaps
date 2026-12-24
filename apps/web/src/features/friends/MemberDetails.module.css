@@ -136,3 +136,7 @@
   display: block;
   font: var(--font-section);
 }
+
+.admin {
+  padding-top: var(--space-6);
+}

@@ -1,0 +1,19 @@
+import type { BeerField } from '@/shared/api/client'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { capitalized } from './capitalized'
+
+function nameOf(names: Readonly<Record<string, string>>, code: string): string {
+  const known = Object.entries(names).find(([key]) => key.toLowerCase() === code.toLowerCase())
+  return known === undefined ? code : capitalized(known[1])
+}
+
+export function useFieldValue(field: BeerField): (value: string | number | null) => string {
+  const { admin, beer } = useTexts()
+  return (value) => {
+    if (value === null) return admin.unknown
+    if (field === 'style') return nameOf(beer.styles, String(value))
+    if (field === 'color') return nameOf(beer.colors, String(value))
+    if (field === 'alcoholByVolume') return beer.alcohol(Number(value))
+    return String(value)
+  }
+}

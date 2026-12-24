@@ -31,11 +31,15 @@ export async function answerCollection(page: Page): Promise<void> {
   await page.route(COLLECTION_REQUEST, (route) => route.fulfill({ json: SAMPLE_COLLECTION }))
 }
 
-export async function openAsMember(page: Page, address: string): Promise<void> {
+export async function answerMember(page: Page): Promise<void> {
   await page.route(API_REQUEST, (route) => route.fulfill({ status: 204 }))
   await page.route(PROFILE_REQUEST, (route) => route.fulfill({ json: PROFILE }))
   await page.route(BEER_REQUEST, (route) => route.fulfill({ json: CATALOG_BEER }))
   await answerCollection(page)
+}
+
+export async function openAsMember(page: Page, address: string): Promise<void> {
+  await answerMember(page)
   await page.goto(address)
 }
 

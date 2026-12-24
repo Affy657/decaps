@@ -1,8 +1,6 @@
-import { Search } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Cap } from '@/shared/components/Cap/Cap'
-import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
@@ -11,6 +9,7 @@ import styles from './FindFriendPage.module.css'
 import { Loaded } from './Loaded'
 import { LoadingMembers, MemberList } from './MemberList'
 import { Screen } from './Screen'
+import { SearchField } from './SearchField'
 import { isSearchable, useMemberSearch } from './useFriends'
 import { useSettled } from './useSettled'
 
@@ -59,23 +58,7 @@ export function FindFriendPage() {
 
   return (
     <Screen title={texts.friends.find} onBack={goBack}>
-      <div className={styles.field}>
-        <Search className={styles.icon} aria-hidden="true" />
-        <input
-          ref={focusOnMount}
-          type="search"
-          className={styles.input}
-          aria-label={texts.friends.findByUsername}
-          placeholder={texts.friends.findByUsername}
-          autoCapitalize="none"
-          autoComplete="off"
-          autoCorrect="off"
-          enterKeyHint="search"
-          spellCheck={false}
-          value={username}
-          onChange={(event) => search(event.target.value)}
-        />
-      </div>
+      <SearchField label={texts.friends.findByUsername} value={username} onChange={search} />
       <SearchResults username={username.trim()} />
     </Screen>
   )

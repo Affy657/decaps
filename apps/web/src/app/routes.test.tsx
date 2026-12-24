@@ -3,6 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { MemberProfile } from '@/shared/api/client'
+import {
+  additionWith,
+  changeWith,
+  claimWith,
+  memberAdditionsWith,
+  reviewsWith,
+} from '@/features/admin/testReviews'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
 import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
@@ -106,6 +113,37 @@ describe('routes', () => {
       'GET /me/followers': () => Response.json([]),
       'GET /me/feed': () => Response.json([]),
       'GET /members/Lucas': () => Response.json(LUCAS),
+    })
+    renderAt(path)
+    expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()
+  })
+
+  it('leads the admin from the settings to each admin page', async () => {
+    stubApi({
+      ...MEMBER,
+      'GET /me': () => Response.json({ ...SAMPLE_PROFILE, isAdmin: true }),
+      'GET /admin/reviews': () => Response.json(reviewsWith({ additions: [additionWith()] })),
+      'GET /admin/members/Lucas/additions': () => Response.json(memberAdditionsWith()),
+    })
+    const address = renderAt('/app/settings')
+    await userEvent.click(await screen.findByRole('link', { name: /À vérifier/ }))
+    await userEvent.click(await screen.findByRole('link', { name: /Canular Cerise/ }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Voir les ajouts de Lucas' }))
+    await screen.findByRole('heading', { name: 'Ses ajouts' })
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Fusionner avec une autre' }))
+    expect(await screen.findByRole('heading', { name: 'Fusionner avec' })).toBeInTheDocument()
+    expect(address()).toBe('/app/admin/merge')
+  })
+
+  it.each([
+    { path: '/app/admin/claims/claim-1', title: 'Vérifier le code' },
+    { path: '/app/admin/changes/change-1', title: 'Changement proposé' },
+  ])('shows the admin $path', async ({ path, title }) => {
+    stubApi({
+      ...MEMBER,
+      'GET /admin/reviews': () =>
+        Response.json(reviewsWith({ claims: [claimWith()], changeRequests: [changeWith()] })),
     })
     renderAt(path)
     expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()

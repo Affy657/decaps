@@ -1,0 +1,152 @@
+import { Check, Merge } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { EmptyPanel } from '@/features/friends/EmptyPanel'
+import { Loaded } from '@/features/friends/Loaded'
+import { LoadingMembers } from '@/features/friends/MemberList'
+import { Screen } from '@/features/friends/Screen'
+import type { AdditionToCheck, ChangeToCheck, ClaimToCheck, Reviews } from '@/shared/api/client'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
+import { Cap } from '@/shared/components/Cap/Cap'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
+import { useGoBack } from '@/shared/useGoBack'
+import { AdditionPhoto } from './AdditionPhoto'
+import styles from './AdminPages.module.css'
+import { AdminRow } from './AdminRow'
+import { CountCap } from './CountCap'
+import { EntryFrame } from './EntryFrame'
+import { StatusTag } from './StatusTag'
+import { countReviews, useReviews } from './useAdmin'
+import { useDayName } from './useDayName'
+
+type ReviewSectionProps<Review> = {
+  readonly title: string
+  readonly reviews: readonly Review[]
+  readonly children: (review: Review) => ReactNode
+}
+
+function ReviewSection<Review>({ title, reviews, children }: ReviewSectionProps<Review>) {
+  if (reviews.length === 0) return null
+  return (
+    <section className={styles.section}>
+      <h2 className={styles.heading}>{title}</h2>
+      <ul className={styles.list} aria-label={title}>
+        {reviews.map(children)}
+      </ul>
+    </section>
+  )
+}
+
+function MergeTwo() {
+  const { admin } = useTexts()
+  return (
+    <div className={styles.actions}>
+      <ButtonLink to={PATHS.merge} variant="ghost">
+        <Merge className={styles.icon} aria-hidden="true" />
+        {admin.mergeTwo}
+      </ButtonLink>
+    </div>
+  )
+}
+
+function NothingToCheck() {
+  const { admin } = useTexts()
+  return (
+    <EmptyPanel
+      picture={
+        <Cap>
+          <Check className={styles.largeIcon} aria-hidden="true" />
+        </Cap>
+      }
+      title={admin.nothingTitle}
+      text={admin.nothingText}
+    >
+      <MergeTwo />
+    </EmptyPanel>
+  )
+}
+
+type WaitingProps = {
+  readonly reviews: Reviews
+  readonly readAt: number
+}
+
+function Waiting({ reviews, readAt }: WaitingProps) {
+  const { admin } = useTexts()
+  const dayName = useDayName(readAt)
+  const { additions, claims, changeRequests } = reviews
+
+  const addition = ({ id, photo, beer, member, addedAt }: AdditionToCheck) => (
+    <AdminRow
+      key={id}
+      picture={<AdditionPhoto photo={photo} />}
+      title={beer.name}
+      detail={admin.addedBy(dayName(addedAt), member)}
+      to={`${PATHS.reviews}/${id}`}
+    />
+  )
+  const claim = ({ id, disputed, member, claimedAt }: ClaimToCheck) => (
+    <AdminRow
+      key={id}
+      picture={<EntryFrame color={disputed.color} />}
+      title={disputed.name}
+      detail={admin.addedBy(dayName(claimedAt), member)}
+      to={`${PATHS.claims}/${id}`}
+    />
+  )
+  const change = ({ id, beer, field, member, requestedAt }: ChangeToCheck) => (
+    <AdminRow
+      key={id}
+      picture={<EntryFrame color={beer.color} />}
+      title={beer.name}
+      detail={admin.addedBy(dayName(requestedAt), member)}
+      to={`${PATHS.changes}/${id}`}
+    >
+      <StatusTag tone="waiting">{admin.fields[field]}</StatusTag>
+    </AdminRow>
+  )
+
+  return (
+    <>
+      <ReviewSection
+        title={admin.newBeers}
+        reviews={additions.filter(({ kind }) => kind === 'newBeer')}
+      >
+        {addition}
+      </ReviewSection>
+      <ReviewSection
+        title={admin.newCodes}
+        reviews={additions.filter(({ kind }) => kind === 'newCode')}
+      >
+        {addition}
+      </ReviewSection>
+      <ReviewSection title={admin.disputedCodes} reviews={claims}>
+        {claim}
+      </ReviewSection>
+      <ReviewSection title={admin.suggestedChanges} reviews={changeRequests}>
+        {change}
+      </ReviewSection>
+      <MergeTwo />
+    </>
+  )
+}
+
+export function ReviewsPage() {
+  const { admin } = useTexts()
+  const goBack = useGoBack(PATHS.settings)
+  const query = useReviews()
+  const count = query.data === undefined ? 0 : countReviews(query.data)
+  return (
+    <Screen title={admin.title} onBack={goBack} aside={<CountCap count={count} />}>
+      <Loaded query={query} loading={<LoadingMembers />}>
+        {(reviews) =>
+          count === 0 ? (
+            <NothingToCheck />
+          ) : (
+            <Waiting reviews={reviews} readAt={query.dataUpdatedAt} />
+          )
+        }
+      </Loaded>
+    </Screen>
+  )
+}

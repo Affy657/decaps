@@ -1,0 +1,7 @@
+.count {
+  --cap-size: var(--tap-target-min);
+  --cap-shadow: var(--shadow-hard);
+  --cap-font-size: var(--font-size-lg);
+
+  flex: none;
+}

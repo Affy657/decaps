@@ -43,7 +43,33 @@ const memberRoutes: RouteObject[] = [
   {
     path: PATHS.settings,
     lazy: async () => ({
-      Component: (await import('@/features/account/SettingsPage')).SettingsPage,
+      Component: (await import('./pages/MemberSettingsPage')).MemberSettingsPage,
+    }),
+  },
+  {
+    path: PATHS.reviews,
+    lazy: async () => ({ Component: (await import('@/features/admin/ReviewsPage')).ReviewsPage }),
+  },
+  {
+    path: `${PATHS.reviews}/:additionId`,
+    lazy: async () => ({ Component: (await import('@/features/admin/ReviewPage')).ReviewPage }),
+  },
+  {
+    path: `${PATHS.claims}/:claimId`,
+    lazy: async () => ({ Component: (await import('@/features/admin/ClaimPage')).ClaimPage }),
+  },
+  {
+    path: `${PATHS.changes}/:changeId`,
+    lazy: async () => ({ Component: (await import('@/features/admin/ChangePage')).ChangePage }),
+  },
+  {
+    path: PATHS.merge,
+    lazy: async () => ({ Component: (await import('@/features/admin/MergePage')).MergePage }),
+  },
+  {
+    path: `${PATHS.memberAdditions}/:username`,
+    lazy: async () => ({
+      Component: (await import('@/features/admin/MemberAdditionsPage')).MemberAdditionsPage,
     }),
   },
   {

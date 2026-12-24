@@ -18,6 +18,17 @@ export type CatalogBeer = components['schemas']['BeerResponse']
 export type FriendWithBeer = components['schemas']['FriendWithBeerResponse']
 export type BeerSuggestion = components['schemas']['BeerSuggestionResponse']
 export type AdditionAnswer = components['schemas']['ScanResponse']
+export type AdditionToCheck = components['schemas']['AdditionToCheckResponse']
+export type ScannedBeer = components['schemas']['ScannedBeerResponse']
+export type Reviews = components['schemas']['ReviewsResponse']
+export type ClaimToCheck = components['schemas']['ClaimToCheckResponse']
+export type ChangeToCheck = components['schemas']['ChangeToCheckResponse']
+export type BeerField = components['schemas']['BeerField']
+export type ReviewStatus = components['schemas']['ReviewStatus']
+export type BeerCorrection = components['schemas']['BeerBody']
+export type CatalogEntry = components['schemas']['CatalogEntryResponse']
+export type MemberAddition = components['schemas']['MemberAdditionResponse']
+export type MemberAdditions = components['schemas']['MemberAdditionsResponse']
 
 const LONGEST_WAIT_MS = 20_000
 

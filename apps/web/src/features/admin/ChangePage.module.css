@@ -1,0 +1,13 @@
+.values {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.label {
+  font-weight: var(--font-weight-bold);
+}
+
+.value {
+  font: var(--font-section);
+  overflow-wrap: anywhere;
+}

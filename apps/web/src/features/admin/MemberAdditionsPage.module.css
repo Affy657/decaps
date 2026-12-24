@@ -1,0 +1,38 @@
+.head {
+  --cap-size: var(--member-badge-size);
+  --cap-font-size: var(--font-size-4xl);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--page-gutter) 0;
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.name {
+  font: var(--font-heading-sm);
+  overflow-wrap: anywhere;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-5) var(--page-gutter) 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-alert);
+  color: var(--color-on-alert);
+  font-weight: var(--font-weight-heavy);
+}
+
+.hint {
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  text-wrap: balance;
+}
