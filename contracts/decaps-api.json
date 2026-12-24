@@ -1469,6 +1469,57 @@
         }
       }
     },
+    "/beers/{beer}": {
+      "get": {
+        "tags": [
+          "FriendEndpoints"
+        ],
+        "operationId": "ReadBeer",
+        "parameters": [
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeerResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/codes/{gtin}/claims": {
       "post": {
         "tags": [
@@ -1944,6 +1995,55 @@
       }
     },
     "/admin/beers/{beer}": {
+      "get": {
+        "tags": [
+          "CatalogAdminEndpoints"
+        ],
+        "operationId": "ReadCatalogBeer",
+        "parameters": [
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogBeerResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "tags": [
           "CatalogAdminEndpoints"
@@ -2022,6 +2122,70 @@
             }
           }
         ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/beers/{beer}/photo": {
+      "put": {
+        "tags": [
+          "CatalogAdminEndpoints"
+        ],
+        "operationId": "ReplaceCatalogPhoto",
+        "parameters": [
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogPhotoForm"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "204": {
             "description": "No Content"
@@ -2148,6 +2312,57 @@
           },
           "required": true
         },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CatalogAdminEndpoints"
+        ],
+        "operationId": "DetachCode",
+        "parameters": [
+          {
+            "name": "gtin",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "204": {
             "description": "No Content"
@@ -3098,6 +3313,84 @@
           "keg600"
         ]
       },
+      "BeerResponse": {
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "variant",
+          "style",
+          "color",
+          "alcoholByVolume",
+          "catalogPhoto",
+          "friends"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "variant": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "style": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerStyle"
+              }
+            ]
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          },
+          "alcoholByVolume": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
+              }
+            ]
+          },
+          "friends": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendWithBeerResponse"
+            }
+          }
+        }
+      },
       "BeerStyle": {
         "enum": [
           "lager",
@@ -3140,6 +3433,127 @@
           }
         }
       },
+      "CatalogBeerResponse": {
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "variant",
+          "style",
+          "color",
+          "alcoholByVolume",
+          "catalogPhoto",
+          "memberCount",
+          "toCheck",
+          "codes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "variant": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "style": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerStyle"
+              }
+            ]
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          },
+          "alcoholByVolume": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
+              }
+            ]
+          },
+          "memberCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "toCheck": {
+            "type": "boolean"
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogCodeResponse"
+            }
+          }
+        }
+      },
+      "CatalogCodeResponse": {
+        "required": [
+          "gtin",
+          "isPack",
+          "format",
+          "volumeCentiliters"
+        ],
+        "type": "object",
+        "properties": {
+          "gtin": {
+            "type": "string"
+          },
+          "isPack": {
+            "type": "boolean"
+          },
+          "format": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerFormat"
+              }
+            ]
+          },
+          "volumeCentiliters": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "CatalogEntryResponse": {
         "required": [
           "id",
@@ -3178,6 +3592,21 @@
           },
           "toCheck": {
             "type": "boolean"
+          }
+        }
+      },
+      "CatalogPhotoForm": {
+        "required": [
+          "small",
+          "large"
+        ],
+        "type": "object",
+        "properties": {
+          "small": {
+            "$ref": "#/components/schemas/IFormFile"
+          },
+          "large": {
+            "$ref": "#/components/schemas/IFormFile"
           }
         }
       },
@@ -3498,7 +3927,8 @@
           "format",
           "catalogPhoto",
           "rating",
-          "addedAt"
+          "addedAt",
+          "discovered"
         ],
         "type": "object",
         "properties": {
@@ -3554,6 +3984,46 @@
           "addedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "discovered": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FriendWithBeerResponse": {
+        "required": [
+          "username",
+          "badgeColor",
+          "photo",
+          "formats",
+          "rating"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerFormat"
+            }
+          },
+          "rating": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },

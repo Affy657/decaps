@@ -173,7 +173,7 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
     [Theory]
     [InlineData("", "02000000000015", "large.webp", "Invalid beer: ")]
     [InlineData("Canular", "123", "large.webp", "Invalid code: 123")]
-    [InlineData("Canular", "02000000000015", "small.webp", "Expected a WebP*: small.webp, small.webp")]
+    [InlineData("Canular", "02000000000015", "small.webp", "Expected a photo*: small.webp, small.webp")]
     public async Task Points_at_the_line_that_is_wrong(string name, string gtin, string large, string message)
     {
         await WritePhotosAsync();

@@ -37,6 +37,22 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                 entry.Counted.IsToCheck))];
     }
 
+    public async Task<CatalogBeer?> ReadAsync(BeerId beer, CancellationToken cancellationToken)
+    {
+        if (await context.Beers.AsNoTracking().SingleOrDefaultAsync(known => known.Id == beer, cancellationToken)
+            is not { } stored)
+        {
+            return null;
+        }
+
+        var codes = await context.BeerCodes.AsNoTracking()
+            .Where(code => code.BeerId == beer)
+            .OrderBy(code => code.Gtin)
+            .ToListAsync(cancellationToken);
+        var entries = await DescribeAsync([stored], cancellationToken);
+        return entries is [var entry] ? new CatalogBeer(entry, codes) : null;
+    }
+
     public Task<CatalogChange> CorrectAsync(Beer beer, CancellationToken cancellationToken) =>
         ChangeAsync(beer.Id, stored => beer with { Photo = stored.Photo }, cancellationToken);
 
@@ -45,6 +61,25 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             async () => code.BeerId is not { } beer || await ExistsAsync(beer, cancellationToken)
                 ? await ReplaceAsync<BeerCode>(stored => stored.Gtin == code.Gtin, _ => code, cancellationToken)
                 : CatalogChange.NotFound,
+            cancellationToken);
+
+    public Task<CatalogChange> DetachAsync(Gtin code, CancellationToken cancellationToken) =>
+        context.SaveAsync(
+            async () =>
+            {
+                var detached = await context.BeerCodes
+                    .Where(candidate => candidate.Gtin == code)
+                    .ToListAsync(cancellationToken);
+                var now = time.GetUtcNow();
+                await context.DeleteCodesAsync(detached, now, cancellationToken);
+                var additions = await context.Additions
+                    .Where(addition => addition.Gtin == code
+                        && addition.Name == null
+                        && addition.Status == ReviewStatus.ToCheck)
+                    .ToListAsync(cancellationToken);
+                additions.ForEach(addition => addition.Reject(now));
+                return detached is [] ? CatalogChange.NotFound : CatalogChange.Done;
+            },
             cancellationToken);
 
     public Task<CatalogChange> PhotographAsync(BeerId beer, PhotoName photo, CancellationToken cancellationToken) =>
