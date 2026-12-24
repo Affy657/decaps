@@ -1,0 +1,79 @@
+import { Search } from 'lucide-react'
+import { Link } from 'react-router'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
+import { EmptyPanel } from './EmptyPanel'
+import styles from './FriendsPage.module.css'
+import { GhostPiles } from './GhostPiles'
+import { Leaderboard, PileColumn } from './Leaderboard'
+import { Loaded } from './Loaded'
+import { Screen } from './Screen'
+import { useFollowers, useLeaderboard } from './useFriends'
+
+function FollowersLink() {
+  const texts = useTexts()
+  const { data: followers = [] } = useFollowers()
+  if (followers.length === 0) return null
+  return (
+    <Link className={styles.link} to={PATHS.followers}>
+      {texts.friends.followers(followers.length)}
+    </Link>
+  )
+}
+
+function LoadingPiles() {
+  const texts = useTexts()
+  return (
+    <div className={styles.loading}>
+      <output className={styles.heading}>{texts.friends.stacking}</output>
+      <GhostPiles />
+    </div>
+  )
+}
+
+export function FriendsPage() {
+  const texts = useTexts()
+  const leaderboard = useLeaderboard()
+  return (
+    <Screen title={texts.friends.title}>
+      <Loaded query={leaderboard} loading={<LoadingPiles />}>
+        {(piles) => {
+          const [mine] = piles
+          if (piles.length === 1 && mine !== undefined) {
+            return (
+              <EmptyPanel
+                picture={
+                  <GhostPiles>
+                    <PileColumn pile={mine} tallest={mine.beerCount} />
+                  </GhostPiles>
+                }
+                title={texts.friends.aloneTitle}
+                text={texts.friends.aloneText}
+              >
+                <ButtonLink to={PATHS.findFriend}>{texts.friends.find}</ButtonLink>
+                <FollowersLink />
+              </EmptyPanel>
+            )
+          }
+          return (
+            <>
+              <Link className={styles.search} to={PATHS.findFriend}>
+                <Search className={styles.icon} aria-hidden="true" />
+                {texts.friends.findByUsername}
+              </Link>
+              <div className={styles.top}>
+                <h2 className={styles.heading}>{texts.friends.leaderboard}</h2>
+                <Link className={styles.link} to={PATHS.following}>
+                  {texts.friends.following(piles.length - 1)}
+                </Link>
+                <FollowersLink />
+              </div>
+              <Leaderboard piles={piles} />
+            </>
+          )
+        }}
+      </Loaded>
+    </Screen>
+  )
+}

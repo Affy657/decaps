@@ -6,7 +6,7 @@ import { beerLabel } from './beerLabel'
 import styles from './BeerRow.module.css'
 import type { CollectedBeer } from './collectedBeer'
 import { Heart } from './Heart'
-import { RatingCap } from './RatingCap'
+import { RatingCap } from '@/features/beers/RatingCap'
 
 export function BeerRow({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()

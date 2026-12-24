@@ -1,24 +1,19 @@
-import { BottleWine } from 'lucide-react'
+import { GhostFrames } from '@/features/beers/FrameGrid'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './EmptyCollection.module.css'
 
-const NEXT_BEERS = [2, 3, 4, 5, 6]
+const NEXT_BEERS = 5
 
 export function EmptyCollection() {
   const texts = useTexts()
   return (
     <>
-      <div className={styles.frames} aria-hidden="true">
+      <GhostFrames count={NEXT_BEERS}>
         <CrimpedFrame shape="portrait" look="strongGhost">
           <span className={styles.first}>{texts.collection.firstBeer}</span>
         </CrimpedFrame>
-        {NEXT_BEERS.map((position) => (
-          <CrimpedFrame key={position} shape="portrait" look="ghost">
-            <BottleWine className={styles.bottle} />
-          </CrimpedFrame>
-        ))}
-      </div>
+      </GhostFrames>
       <div className={styles.words}>
         <h2 className={styles.title}>{texts.collection.emptyTitle}</h2>
         <p>{texts.collection.emptyText}</p>

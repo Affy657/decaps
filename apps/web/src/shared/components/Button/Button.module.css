@@ -9,6 +9,7 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-hard);
   font: var(--font-label);
+  font-size: var(--button-font-size, var(--font-size-button));
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -33,7 +34,13 @@
   color: var(--color-text);
 }
 
-.ghost {
+.danger {
+  background: var(--color-alert);
+  color: var(--color-on-alert);
+}
+
+.ghost,
+.ghostDanger {
   min-height: var(--tap-target-min);
   padding: 0;
   border: 0;
@@ -44,6 +51,10 @@
   font-weight: var(--font-weight-bold);
   text-decoration: underline;
   text-underline-offset: 0.25em;
+}
+
+.ghostDanger {
+  color: var(--color-danger-on-beer);
 }
 
 .fullWidth {

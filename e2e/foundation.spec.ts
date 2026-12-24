@@ -2,6 +2,14 @@ import { expect, test } from '@playwright/test'
 import { answerCollection, openAsMember, openAsVisitor, PROFILE } from './account'
 import { collectConsoleErrors } from './console'
 
+const pile = (username: string, isYou: boolean, beerCount: number) => ({
+  username,
+  badgeColor: 'green',
+  isYou,
+  beerCount,
+  colors: [{ color: 'blonde', beerCount }],
+})
+
 test('the home greets a visitor', async ({ page }) => {
   await openAsVisitor(page, '/')
   await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()
@@ -126,6 +134,33 @@ test('a filter narrows the collection, and a rating given on the page shows on t
   ).toBeVisible()
 })
 
+test('a member finds a friend, follows them, and sees them in the leaderboard', async ({
+  page,
+}) => {
+  let followed = false
+  const lucas = () => ({ username: 'Lucas', badgeColor: 'green', beerCount: 41, followed })
+  await page.route(/\/api\/me$/, (route) => route.fulfill({ json: PROFILE }))
+  await page.route(/\/api\/me\/followers$/, (route) => route.fulfill({ json: [] }))
+  await page.route(/\/api\/members\?username=luc$/, (route) => route.fulfill({ json: [lucas()] }))
+  await page.route(/\/api\/me\/leaderboard$/, (route) =>
+    route.fulfill({
+      json: [...(followed ? [pile('Lucas', false, 41)] : []), pile('Adrien', true, 5)],
+    }),
+  )
+  await page.route(/\/api\/me\/following\/Lucas$/, (route) => {
+    followed = route.request().method() === 'PUT'
+    return route.fulfill({ status: 204 })
+  })
+  await page.goto('/app/friends')
+  await page.getByRole('link', { name: 'Trouver un ami' }).click()
+  await page.getByRole('searchbox').fill('luc')
+  await page.getByRole('button', { name: 'Suivre Lucas' }).click()
+  await expect(page.getByRole('button', { name: 'Ne plus suivre Lucas' })).toBeVisible()
+  await page.getByRole('button', { name: 'Retour' }).click()
+  await expect(page.getByRole('link', { name: 'Lucas, 41 bières' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Toi, 5 bières' })).toBeVisible()
+})
+
 test.describe('on an English phone', () => {
   test.use({ locale: 'en-GB' })
 
@@ -134,4 +169,28 @@ test.describe('on an English phone', () => {
     await expect(page.getByRole('heading', { name: 'Allow the camera' })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   })
+})
+
+test('the settings remember that the phone offered to install the app', async ({ page }) => {
+  await page.addInitScript(() => {
+    addEventListener('load', () => {
+      const offer = new Event('beforeinstallprompt', { cancelable: true })
+      dispatchEvent(Object.assign(offer, { prompt: () => Promise.resolve() }))
+    })
+  })
+  await openAsMember(page, '/app/collection')
+  await page.getByRole('link', { name: 'Profil' }).click()
+  await page.getByRole('button', { name: 'Réglages' }).click()
+  await page.getByRole('button', { name: 'Installer l’appli' }).click()
+  await expect(page.getByRole('button', { name: 'Installer', exact: true })).toBeVisible()
+})
+
+test('the app opens again in the language chosen in the settings', async ({ page }) => {
+  await openAsMember(page, '/app/settings')
+  await page.getByRole('button', { name: 'Langue' }).click()
+  await page.getByRole('radio', { name: 'English' }).click()
+  await expect(page.getByRole('heading', { name: 'Language' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })

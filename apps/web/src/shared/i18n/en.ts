@@ -7,6 +7,7 @@ import {
   type ContainerKind,
   type FormatKind,
 } from '../domain/format'
+import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import { pluralsIn } from './plurals'
 import type { Texts } from './texts'
@@ -169,6 +170,9 @@ export const en: Texts = {
     sendCode: 'Get the code',
     codeTitle: 'Check your email',
     codeText: (email) => `We sent a code to ${email}. It lasts 10 minutes.`,
+    codeTextIfMember: (email) =>
+      `If an account exists for ${email}, a code is on its way. It lasts 10 minutes.`,
+    noAccount: 'No account yet? First open the invitation link you received.',
     code: '6-digit code',
     openSession: 'Sign in',
     resend: 'Send a new code',
@@ -192,12 +196,213 @@ export const en: Texts = {
   },
   profile: {
     memberSince: (date) => `Member since ${monthFormat.format(date)}`,
+    averageRating: 'Average rating',
+    noRating: 'No rating yet',
+    uncolored: 'To be set',
+    formatsHint: 'cans, bottles and kegs',
+    levelHint: 'from their beers and formats',
+    missing: 'This member does not exist',
+    seeFriends: 'See my friends',
+  },
+  friends: {
+    title: 'Friends',
+    leaderboard: 'Leaderboard',
+    leaderboardRule: 'We count different beers, never how many you drink.',
+    you: 'You',
+    following: (count) => countOf(count, 'friend', 'friends'),
+    followers: (count) => countOf(count, 'follows you', 'follow you'),
+    pile: (name, count) => `${name}, ${beersCount(count)}`,
+    stacking: 'Stacking the caps',
+    aloneTitle: 'Your pile is lonely',
+    aloneText: 'Find your friends by username to compare your collections.',
+    find: 'Find a friend',
+    findByUsername: 'Find a friend by username',
+    tooShort: 'Type at least 2 letters of their username.',
+    nobodyTitle: 'Nobody with that username',
+    nobodyText: 'Check the spelling, or type only the beginning.',
+    follow: 'Follow',
+    unfollow: 'Unfollow',
+    followMember: (name) => `Follow ${name}`,
+    unfollowMember: (name) => `Unfollow ${name}`,
+    followingHint: 'You see their new beers in Activity, and their pile in the leaderboard.',
+    noFollowingTitle: 'You follow nobody',
+    followersHint: 'To see their beers, follow them back.',
+    noFollowersTitle: 'Nobody follows you yet',
+    noFollowersText: 'Give your username to your friends so they can find you.',
+  },
+  activity: {
+    title: 'Activity',
+    uncapped: (count) => `uncapped ${beersCount(count)}`,
+    day: dayNamesIn('en-US'),
+    more: (count) => (count > 1 ? `See the ${count} others` : 'See the other one'),
+    loading: 'Your friends’ latest beers are on their way.',
+    emptyTitle: 'Nothing new',
+    emptyText: 'Follow your friends to see their latest beers here.',
   },
   settings: {
     title: 'Settings',
     account: 'Account',
     signedInAs: (username) => `Signed in as ${username}`,
     signOut: 'Sign out',
+    deleteAccount: 'Delete my account',
+    deleteAccountQuestion: 'Delete your account?',
+    deleteAccountText: (username) =>
+      `The account ${username}, its collection, ratings and favorites will be erased. This is final.`,
+    keepAccount: 'Keep my account',
+  },
+  language: {
+    title: 'Language',
+    scope: 'It also applies to emails.',
+    phone: 'Same as phone',
+    today: { fr: 'French right now', en: 'English right now' },
+    limits: 'Beer names and what members write are not translated.',
+  },
+  about: {
+    title: 'About',
+    privacy: 'Privacy',
+    legalNotice: 'Legal notice',
+  },
+  privacy: {
+    summary:
+      'Décaps’ keeps what your collection needs, and nothing for advertising. You can erase everything from the settings.',
+    owner: {
+      title: 'Who looks after your data',
+      text: (name) => `${name}, who created Décaps’. For any question, write to this address:`,
+    },
+    sections: [
+      {
+        title: 'What Décaps’ keeps',
+        paragraphs: [
+          'This data is there to provide the app. Without it, you cannot have an account. You also confirm that you are 18 or over, without giving your date of birth.',
+        ],
+        entries: [
+          {
+            name: 'Your profile',
+            text: 'Your username, badge color, language and the date you joined, until the account is deleted.',
+          },
+          {
+            name: 'A fingerprint of your email address',
+            text: 'It is there to recognize you, and the address cannot be read from it. It stays until the account is deleted.',
+          },
+          {
+            name: 'Your collection',
+            text: 'The beers you scanned, your ratings and your hearts, until you remove them or delete your account.',
+          },
+          {
+            name: 'The friends you follow',
+            text: 'For the leaderboard and the activity, until you stop following them or delete your account.',
+          },
+          {
+            name: 'The beers you add to the catalog',
+            text: 'Their name and your photo, which helps to prepare the entry and which other members do not see. All of it stays, without your name, after the account is deleted.',
+          },
+          {
+            name: 'Your sessions and the codes we sent',
+            text: 'For security. They are erased the night after they expire, one day later for the codes.',
+          },
+        ],
+      },
+      {
+        title: 'What other members see',
+        paragraphs: [
+          'Your username, your badge, your collection and your ratings. Never your email address.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'The camera',
+        paragraphs: [
+          'It reads the barcode directly on your phone. The picture of the scan is not sent.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Who else receives data',
+        paragraphs: [
+          'For Resend, sending data to the United States is covered by the standard contractual clauses of the European Commission.',
+        ],
+        entries: [
+          {
+            name: 'Google Cloud and Firebase',
+            text: 'The app, the photos and the technical logs, with your IP address, kept for 30 days. In Belgium, and on the worldwide network of Google to show the pages.',
+          },
+          { name: 'Neon', text: 'The database, in Germany.' },
+          {
+            name: 'Resend',
+            text: 'Your email address and the code we sent, kept for 30 days in the United States.',
+          },
+          {
+            name: 'Sentry',
+            text: 'The error reports, without your identity or your IP address, kept for 90 days at most, in Germany.',
+          },
+          {
+            name: 'Google, if you sign in with it',
+            text: 'The fact that you sign in to Décaps’, under the rules of Google.',
+          },
+          {
+            name: 'Anthropic',
+            text: 'The photos of beers that you suggest, to prepare their page. They are kept in the United States.',
+          },
+        ],
+      },
+      {
+        title: 'No advertising, no tracking',
+        paragraphs: [
+          'Décaps’ uses no audience measurement and no advertising tool. The only cookie keeps you signed in. Your phone also remembers a few choices, such as the language.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Backups',
+        paragraphs: [
+          'The database is copied every night, and the copy is kept for 30 days. After you delete your account, your data therefore leaves the backups after 30 days.',
+        ],
+        entries: [],
+      },
+    ],
+    rights: {
+      title: 'Your rights',
+      paragraphs: [
+        'You can ask to see your data, correct it, get a copy, limit its use or erase it. You delete your account yourself in the settings. For the rest, write to the address above.',
+        'Security and technical logs rely on our legitimate interest in protecting the app.',
+        'If the answer does not suit you, you can turn to the CNIL, the French data protection authority.',
+      ],
+      complaint: 'Write to the CNIL',
+    },
+  },
+  legalNotice: {
+    publisher: 'Publisher',
+    publisherText: (name) => `${name}, in a personal and non-professional capacity.`,
+    host: 'Host',
+    sections: [
+      {
+        title: 'Content',
+        paragraphs: [
+          'The names and brands of beers belong to their owners. Décaps’ has no link with the breweries and sells nothing.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Alcohol',
+        paragraphs: [
+          'The app is for people aged 18 and over. Alcohol abuse is dangerous for your health, drink in moderation.',
+        ],
+        entries: [],
+      },
+    ],
+  },
+  installation: {
+    open: 'Install the app',
+    title: 'Install Décaps’',
+    ways: {
+      offer: 'It opens in full screen from your home screen.',
+      safari: 'On iPhone, it happens in Safari.',
+      menu: 'Open the menu of your browser, then choose “Install” or “Add to Home screen”. In Safari on a Mac, it is “Add to Dock”.',
+    },
+    steps: ['Tap Share, sometimes tucked behind the three dots', 'Choose “Add to Home Screen”'],
+    install: 'Install',
+    later: 'Later',
+    understood: 'Got it',
   },
   scan: {
     title: 'Allow the camera',
@@ -375,10 +580,6 @@ export const en: Texts = {
     scan: 'Scan',
     friends: 'Friends',
     profile: 'Profile',
-  },
-  comingSoon: {
-    title: 'This screen is on its way',
-    description: 'It will come in a later version.',
   },
   errorPage: {
     title: 'Something went wrong',

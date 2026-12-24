@@ -4,6 +4,7 @@ const FEATURE_EDGES = {
   account: ['beers'],
   beers: [],
   collection: ['beers'],
+  friends: ['account', 'beers'],
   profile: ['account'],
   identify: ['beers'],
   scan: ['beers', 'collection', 'identify'],
