@@ -3,10 +3,12 @@ using Decaps.Api;
 using Decaps.Api.Beers;
 using Decaps.Api.Collections;
 using Decaps.Api.Errors;
+using Decaps.Api.Friends;
 using Decaps.Api.Health;
 using Decaps.Api.Members;
 using Decaps.Application.Beers;
 using Decaps.Application.Collections;
+using Decaps.Application.Friends;
 using Decaps.Application.Maintenance;
 using Decaps.Application.Members;
 using Decaps.Infrastructure;
@@ -17,6 +19,7 @@ const string EraseExpiredCommand = "erase-expired";
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.TrackErrors(builder.Configuration);
 builder.Services.AddApiProblems();
 builder.Services.AddOpenApi(options => options
     .AddSchemaTransformer<EnumSchemas>()
@@ -32,8 +35,10 @@ builder.Services.AddScoped<CreateProfile>();
 builder.Services.AddScoped<EraseExpired>();
 builder.Services.AddScoped<FindBeerByCode>();
 builder.Services.AddScoped<FindSignedInMember>();
+builder.Services.AddScoped<FollowMember>();
 builder.Services.AddScoped<GiveOpinion>();
 builder.Services.AddScoped<OpenSession>();
+builder.Services.AddScoped<ReadLeaderboard>();
 builder.Services.AddScoped<ReadOwnedBeers>();
 builder.Services.AddScoped<RecordScan>();
 builder.Services.AddScoped<RemoveCollected>();
@@ -73,6 +78,8 @@ app.MapCollectionEndpoints();
 app.MapSignInEndpoints();
 app.MapProfileEndpoints();
 app.MapOpinionEndpoints();
+app.MapMemberEndpoints();
+app.MapFriendEndpoints();
 app.MapRemovalEndpoints();
 
 await app.RunAsync();

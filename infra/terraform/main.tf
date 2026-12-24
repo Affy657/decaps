@@ -9,6 +9,10 @@ locals {
     "ConnectionStrings__Decaps",
     "Email__ResendApiKey",
   ])
+  api_settings = {
+    Photos__Bucket = module.photos.members
+    Sentry__Dsn    = var.sentry_dsn
+  }
 }
 
 resource "google_project_service" "this" {
@@ -83,7 +87,7 @@ module "api" {
   deployer        = module.github_identity.members["deploy"]
   nightly_runner  = module.github_identity.members["backup"]
   secrets         = local.api_secrets
-  settings        = { Photos__Bucket = module.photos.members }
+  settings        = local.api_settings
 
   depends_on = [module.secrets]
 }

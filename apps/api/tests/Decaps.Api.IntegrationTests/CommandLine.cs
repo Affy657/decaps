@@ -13,7 +13,8 @@ internal static class CommandLine
         string project,
         string argument,
         string connectionString,
-        string? environment = null)
+        string? environment = null,
+        string? errorTracking = null)
     {
         var start = new ProcessStartInfo("dotnet", [AssemblyOf(project), argument])
         {
@@ -22,6 +23,7 @@ internal static class CommandLine
         };
         start.Environment["ConnectionStrings__Decaps"] = connectionString;
         start.Environment["DOTNET_ENVIRONMENT"] = environment;
+        start.Environment["Sentry__Dsn"] = errorTracking;
 
         using var process = Process.Start(start) ?? throw new InvalidOperationException("The command did not start.");
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
