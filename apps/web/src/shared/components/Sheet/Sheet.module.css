@@ -32,7 +32,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-2-5) var(--page-gutter) calc(var(--space-4) + var(--safe-bottom));
-  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   background: var(--color-surface);
 }
 
@@ -45,7 +45,5 @@
 }
 
 .title {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-heavy);
-  letter-spacing: var(--tracking-tight);
+  font: var(--font-heading);
 }

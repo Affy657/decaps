@@ -5,26 +5,26 @@
 
 .star {
   position: relative;
+  display: grid;
+  place-items: center;
   width: var(--star-size);
   height: var(--star-size);
-  color: var(--color-star);
 }
 
 .outline,
 .fill {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  width: var(--star-size);
+  height: var(--star-size);
 }
 
 .outline {
-  color: var(--color-line);
-  fill: var(--color-surface-sunken);
+  color: var(--color-text);
 }
 
 .fill {
-  fill: currentcolor;
+  color: transparent;
+  fill: var(--color-star);
 }
 
 .empty .fill {
@@ -37,9 +37,19 @@
 
 .interactive {
   position: relative;
+  min-width: 0;
   display: inline-flex;
-  touch-action: none;
   cursor: pointer;
+}
+
+.interactive .stars {
+  min-width: 0;
+}
+
+.interactive .star {
+  width: var(--star-target);
+  min-width: var(--tap-target-min);
+  height: var(--star-target);
 }
 
 .range {

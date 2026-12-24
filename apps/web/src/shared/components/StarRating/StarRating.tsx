@@ -1,10 +1,10 @@
 import { clsx } from 'clsx'
 import { Star } from 'lucide-react'
-import type { ChangeEvent, PointerEvent } from 'react'
+import type { ChangeEvent } from 'react'
 import {
   MAX_RATING,
   MIN_RATING,
-  ratingAt,
+  ratingAfterTap,
   starFill,
   toRating,
   type Rating,
@@ -21,13 +21,24 @@ type StarRatingProps = {
   readonly onChange?: (rating: Rating) => void
 }
 
-function Stars({ value }: { readonly value: Rating | null }) {
+type StarsProps = {
+  readonly value: Rating | null
+  readonly onTap?: (position: number) => void
+}
+
+function Stars({ value, onTap }: StarsProps) {
   return (
     <span className={styles.stars} aria-hidden="true">
       {STAR_POSITIONS.map((position) => (
-        <span key={position} className={clsx(styles.star, styles[starFill(value, position)])}>
-          <Star className={styles.outline} />
+        <span
+          key={position}
+          role="presentation"
+          data-star={position}
+          className={clsx(styles.star, styles[starFill(value, position)])}
+          onClick={onTap === undefined ? undefined : () => onTap(position)}
+        >
           <Star className={styles.fill} />
+          <Star className={styles.outline} />
         </span>
       ))}
     </span>
@@ -45,27 +56,16 @@ export function StarRating({ value, ariaLabel, formatValue, onChange }: StarRati
     )
   }
 
-  const selectFromPointer = (event: PointerEvent<HTMLDivElement>) => {
-    const { left, width } = event.currentTarget.getBoundingClientRect()
-    if (width > 0) onChange(ratingAt((event.clientX - left) / width))
-  }
-
-  const selectWhileDragging = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.buttons > 0) selectFromPointer(event)
-  }
-
-  const selectFromKeyboard = (event: ChangeEvent<HTMLInputElement>) => {
-    const rating = toRating(event.target.valueAsNumber)
+  const select = (rating: Rating | null) => {
     if (rating !== null) onChange(rating)
   }
 
+  const selectFromKeyboard = (event: ChangeEvent<HTMLInputElement>) =>
+    select(toRating(event.target.valueAsNumber))
+
   return (
-    <div
-      className={styles.interactive}
-      onPointerDown={selectFromPointer}
-      onPointerMove={selectWhileDragging}
-    >
-      <Stars value={value} />
+    <div className={styles.interactive}>
+      <Stars value={value} onTap={(position) => select(ratingAfterTap(value, position))} />
       <input
         className={styles.range}
         type="range"

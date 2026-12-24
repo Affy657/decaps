@@ -4,7 +4,6 @@
   width: var(--tap-target-min);
   height: var(--tap-target-min);
   border-radius: var(--radius-full);
-  background: var(--color-surface-sunken);
   color: var(--color-text);
   cursor: pointer;
   transition: transform var(--duration-fast) var(--ease-standard);
@@ -14,16 +13,11 @@
   transform: scale(0.94);
 }
 
-.pressed {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
 .icon {
-  width: var(--icon-size-md);
-  height: var(--icon-size-md);
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
 }
 
 .pressed .icon {
-  fill: currentcolor;
+  fill: var(--color-heart);
 }

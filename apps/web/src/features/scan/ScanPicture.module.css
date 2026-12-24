@@ -1,0 +1,23 @@
+.picture {
+  position: relative;
+}
+
+.tilt {
+  transform: rotate(-4deg);
+}
+
+.cap {
+  position: absolute;
+  right: var(--cap-corner);
+  bottom: var(--cap-corner);
+}
+
+.below {
+  right: var(--cap-below-right);
+  bottom: var(--cap-below);
+}
+
+.icon {
+  width: var(--cap-icon-size);
+  height: var(--cap-icon-size);
+}

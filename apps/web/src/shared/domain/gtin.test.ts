@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { expandUpcE, hasValidCheckDigit, toGtin } from './gtin'
+import { expandUpcE, hasValidCheckDigit, printedCode, toGtin, type Gtin } from './gtin'
 
 describe('hasValidCheckDigit', () => {
   it('accepts a valid EAN-13', () => {
@@ -62,5 +62,15 @@ describe('toGtin', () => {
 
   it('rejects a code with a wrong check digit', () => {
     expect(toGtin('4006381333932', 'ean_13')).toBeNull()
+  })
+})
+
+describe('printedCode', () => {
+  it.each([
+    ['02000000000015', '2 000000 000015'],
+    ['00000096385074', '9638 5074'],
+    ['12000000000012', '12 000000 000012'],
+  ])('writes %s as on the bottle, %s', (gtin, printed) => {
+    expect(printedCode(gtin as Gtin)).toBe(printed)
   })
 })

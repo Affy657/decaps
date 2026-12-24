@@ -102,10 +102,10 @@ describe('the zxing detector', () => {
     const detector = await createDetector('zxing')
     await Promise.all(Array.from({ length: 4 }, () => detector.detect(video)))
     expect(areasRead()).toEqual([
-      { top: 40, height: 220, width: 2000 },
-      { top: 40, height: 220, width: 3000 },
+      { top: 150, height: 200, width: 2000 },
+      { top: 150, height: 200, width: 3000 },
       { top: 0, height: 500, width: 1000 },
-      { top: 40, height: 220, width: 2000 },
+      { top: 150, height: 200, width: 2000 },
     ])
     expect(binarizersUsed()).toEqual([
       'LocalAverage',

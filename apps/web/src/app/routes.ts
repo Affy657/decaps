@@ -8,6 +8,10 @@ const productionRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/scan/ScanPage')).ScanPage }),
   },
   {
+    path: '/collection',
+    lazy: async () => ({ Component: (await import('./pages/CollectionPage')).CollectionPage }),
+  },
+  {
     path: '*',
     lazy: async () => ({
       Component: (await import('./pages/NotFoundPage')).NotFoundPage,
