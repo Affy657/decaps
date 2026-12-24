@@ -180,6 +180,22 @@ export const fr = {
     deleteAccountText: 'Ta collection, tes notes et tes favoris seront effacés. C’est définitif.',
     keepAccount: 'Garder mon compte',
   },
+  installation: {
+    open: 'Installer l’appli',
+    title: 'Installer Décaps’',
+    ways: {
+      offer: 'Elle s’ouvre en plein écran depuis ton écran d’accueil.',
+      safari: 'Sur iPhone, ça se passe dans Safari.',
+      menu: 'Ouvre le menu de ton navigateur, puis choisis « Installer » ou « Ajouter à l’écran d’accueil ».',
+    },
+    steps: [
+      'Touche Partager, parfois rangé derrière les trois points',
+      'Choisis « Sur l’écran d’accueil »',
+    ],
+    install: 'Installer',
+    later: 'Plus tard',
+    understood: 'Compris',
+  },
   scan: {
     title: 'Autorise la caméra',
     intro: 'Elle sert à lire le code-barres de tes bières.',

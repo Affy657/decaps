@@ -134,3 +134,17 @@ test.describe('on an English phone', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   })
 })
+
+test('the settings remember that the phone offered to install the app', async ({ page }) => {
+  await page.addInitScript(() => {
+    addEventListener('load', () => {
+      const offer = new Event('beforeinstallprompt', { cancelable: true })
+      dispatchEvent(Object.assign(offer, { prompt: () => Promise.resolve() }))
+    })
+  })
+  await openAsMember(page, '/app/collection')
+  await page.getByRole('link', { name: 'Profil' }).click()
+  await page.getByRole('button', { name: 'Réglages' }).click()
+  await page.getByRole('button', { name: 'Installer l’appli' }).click()
+  await expect(page.getByRole('button', { name: 'Installer', exact: true })).toBeVisible()
+})

@@ -235,6 +235,7 @@
   --row-frame-width: clamp(3.5rem, 17.5vw, 4.25rem);
   --row-height: 5.875rem;
   --option-cap-size: 2rem;
+  --app-icon-size: 5rem;
   --heart-size: 2.125rem;
   --badge-outline: 0.1875rem;
   --badge-overhang: -0.5625rem;

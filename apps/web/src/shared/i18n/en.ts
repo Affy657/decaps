@@ -190,6 +190,19 @@ export const en: Texts = {
     deleteAccountText: 'Your collection, ratings and favorites will be erased. This is final.',
     keepAccount: 'Keep my account',
   },
+  installation: {
+    open: 'Install the app',
+    title: 'Install Décaps’',
+    ways: {
+      offer: 'It opens in full screen from your home screen.',
+      safari: 'On iPhone, it happens in Safari.',
+      menu: 'Open the menu of your browser, then choose “Install” or “Add to Home screen”.',
+    },
+    steps: ['Tap Share, sometimes tucked behind the three dots', 'Choose “Add to Home Screen”'],
+    install: 'Install',
+    later: 'Later',
+    understood: 'Got it',
+  },
   scan: {
     title: 'Allow the camera',
     intro: 'It reads the barcode of your beers.',

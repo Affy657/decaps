@@ -1,0 +1,41 @@
+.content {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.promise {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-bottom: var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.app {
+  flex: none;
+  width: var(--app-icon-size);
+  height: var(--app-icon-size);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard);
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0 0 var(--space-2);
+  list-style: none;
+}
+
+.step {
+  --cap-size: var(--option-cap-size);
+  --cap-shadow: 0 0 0 transparent;
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: var(--font-weight-bold);
+}
+
+.action {
+  flex: 1;
+}
