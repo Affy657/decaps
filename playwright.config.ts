@@ -7,9 +7,9 @@ const DEV_TESTS = [
   'foundation.spec.ts',
   'reader.spec.ts',
   'removal.spec.ts',
-  'scan.spec.ts',
+  'scanContrast.spec.ts',
 ]
-const BUILD_TESTS = 'build.spec.ts'
+const BUILD_TESTS = ['build.spec.ts', 'scan.spec.ts']
 const reuseExistingServer = process.env.CI === undefined
 
 export default defineConfig({
