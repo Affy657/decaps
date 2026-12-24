@@ -61,6 +61,7 @@ A cell changes when the rule changes, never to make the test pass.
 | Route | Visitor | Member | Author | Admin |
 |---|---|---|---|---|
 | `GET /me` | 401 | yes | yes | yes |
+| `DELETE /me` | 401 | yes | yes | yes |
 | `POST /me/scans` | 401 | yes | yes | yes |
 | `GET /me/collection` | 401 | yes | yes | yes |
 | `DELETE /me/collection/{beer}` | 401 | 404 | yes | 404 |

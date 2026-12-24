@@ -6,6 +6,7 @@ import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
+import { DeleteAccount } from './DeleteAccount'
 import { Problem } from './Problem'
 import styles from './SettingsPage.module.css'
 import { useProfile, useSignOut } from './useProfile'
@@ -50,6 +51,7 @@ export function SettingsPage() {
           <LogOut className={styles.icon} aria-hidden="true" />
           {texts.settings.signOut}
         </Button>
+        <DeleteAccount />
         <p className={styles.legal}>{texts.home.legal}</p>
       </div>
     </main>

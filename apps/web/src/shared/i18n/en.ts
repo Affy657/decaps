@@ -185,6 +185,10 @@ export const en: Texts = {
     account: 'Account',
     signedInAs: (username) => `Signed in as ${username}`,
     signOut: 'Sign out',
+    deleteAccount: 'Delete my account',
+    deleteAccountQuestion: 'Delete your account?',
+    deleteAccountText: 'Your collection, ratings and favorites will be erased. This is final.',
+    keepAccount: 'Keep my account',
   },
   scan: {
     title: 'Allow the camera',

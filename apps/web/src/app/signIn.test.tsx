@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -14,6 +14,7 @@ const NOW = new Date('2026-12-24T20:00:00Z')
 
 const accepted = () => new Response(null, { status: 202 })
 const profile = () => Response.json(SAMPLE_PROFILE)
+const serverDown = () => Promise.reject(new TypeError('Failed to fetch'))
 const aMinuteLater = () =>
   new Promise<Response>((resolve) => {
     setTimeout(() => resolve(visitor()), 60_000)
@@ -45,6 +46,10 @@ const user = userEvent.setup({
   },
 })
 const button = (name: string) => screen.getByRole('button', { name })
+const askToDelete = async () => {
+  await user.click(await screen.findByRole('button', { name: 'Supprimer mon compte' }))
+  return within(screen.getByRole('dialog', { name: 'Supprimer ton compte ?' }))
+}
 const resendButtonAfterThePause = () => {
   act(() => {
     vi.advanceTimersByTime(30_000)
@@ -98,7 +103,7 @@ describe('the home', () => {
   })
 
   it('does not take a member for a stranger when the server is down', async () => {
-    stubApi({ 'GET /me': () => Promise.reject(new TypeError('Failed to fetch')) })
+    stubApi({ 'GET /me': serverDown })
     openAt('/')
     act(() => {
       vi.advanceTimersByTime(1000)
@@ -135,7 +140,7 @@ describe('the address', () => {
     ],
     [
       'a server out of reach',
-      () => Promise.reject(new TypeError('Failed to fetch')),
+      serverDown,
       'Le serveur ne répond pas. Vérifie ta connexion, puis réessaie.',
     ],
   ])('explains %s', async (_, answer, message) => {
@@ -366,5 +371,41 @@ describe('the profile and the settings', () => {
     ).toBeInTheDocument()
     await user.click(button('Retour'))
     expect(address()).toBe('/app/profile')
+  })
+
+  it('asks before deleting the account, and lets the person keep it', async () => {
+    const requests = stubApi({ 'GET /me': profile })
+    const { container } = openAt('/app/settings')
+    const question = await askToDelete()
+    expect(question.getByText(/C’est définitif/)).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    await user.click(question.getByRole('button', { name: 'Garder mon compte' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(requests.map((request) => request.route)).toEqual(['GET /me'])
+  })
+
+  it('deletes the account and goes home', async () => {
+    let isDeleted = false
+    stubApi({
+      'GET /me': () => (isDeleted ? visitor() : profile()),
+      'DELETE /me': () => {
+        isDeleted = true
+        return new Response(null, { status: 204 })
+      },
+    })
+    const { address } = openAt('/app/settings')
+    const question = await askToDelete()
+    await user.click(question.getByRole('button', { name: 'Supprimer mon compte' }))
+    await waitFor(() => expect(address()).toBe('/'))
+    expect(isDeleted).toBe(true)
+  })
+
+  it('says why the account is still there', async () => {
+    stubApi({ 'GET /me': profile, 'DELETE /me': serverDown })
+    const { address } = openAt('/app/settings')
+    const question = await askToDelete()
+    await user.click(question.getByRole('button', { name: 'Supprimer mon compte' }))
+    expect(await question.findByRole('alert')).toHaveTextContent('Le serveur ne répond pas.')
+    expect(address()).toBe('/app/settings')
   })
 })

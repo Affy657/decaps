@@ -10,6 +10,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - Signing in with an email address and a six-digit code, without a password.
 - Your profile: a username, a badge color, and a check that you are 18 or over.
 - The profile tab and the settings, where you sign out.
+- Deleting your account from the settings, with everything it holds.
 
 ### Fixed
 

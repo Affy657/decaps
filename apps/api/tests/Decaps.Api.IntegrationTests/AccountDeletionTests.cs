@@ -1,0 +1,54 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using AwesomeAssertions;
+using Decaps.Domain.Members;
+using Microsoft.EntityFrameworkCore;
+
+namespace Decaps.Api.IntegrationTests;
+
+public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>
+{
+    [Fact]
+    public async Task Leaves_nothing_of_the_member_and_everything_of_the_others()
+    {
+        using var other = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde);
+        var before = await api.ReadEveryRowAsync();
+        using var phone = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde);
+        using var tablet = await SignInAgainAsync(phone);
+
+        using var deleted = await phone.DeleteAsync(Me, Cancelled);
+
+        deleted.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        deleted.Headers.GetValues("Set-Cookie").Should().ContainSingle().Which.Should().StartWith("__session=;");
+        (await api.ReadEveryRowAsync()).Should().Be(before);
+        (await StatusOfAsync(phone)).Should().Be(HttpStatusCode.Unauthorized);
+        (await StatusOfAsync(tablet)).Should().Be(HttpStatusCode.Unauthorized);
+        (await StatusOfAsync(other)).Should().Be(HttpStatusCode.OK);
+    }
+
+    private static readonly Uri Me = new("/me", UriKind.Relative);
+
+    private static CancellationToken Cancelled => TestContext.Current.CancellationToken;
+
+    private static async Task<HttpStatusCode> StatusOfAsync(HttpClient client)
+    {
+        using var answer = await client.GetAsync(Me, Cancelled);
+        return answer.StatusCode;
+    }
+
+    private async Task<HttpClient> SignInAgainAsync(HttpClient client)
+    {
+        var username = (await client.GetFromJsonAsync<JsonElement>(Me, Cancelled)).GetProperty("username").GetString();
+        Username.TryCreate(username, out var known);
+        var token = SessionToken.Generate();
+        await api.InDatabaseAsync(async context =>
+        {
+            var member = await context.Members.SingleAsync(candidate => candidate.Username == known, Cancelled);
+            var tomorrow = TimeProvider.System.GetUtcNow() + TimeSpan.FromDays(1);
+            context.Sessions.Add(Session.Open(member.Id, token, tomorrow));
+            return await context.SaveChangesAsync(Cancelled);
+        });
+        return api.CreateClientWithSession(token.Value);
+    }
+}

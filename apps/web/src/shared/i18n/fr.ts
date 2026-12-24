@@ -175,6 +175,10 @@ export const fr = {
     account: 'Compte',
     signedInAs: (username: string) => `Tu utilises le compte ${username}`,
     signOut: 'Se déconnecter',
+    deleteAccount: 'Supprimer mon compte',
+    deleteAccountQuestion: 'Supprimer ton compte ?',
+    deleteAccountText: 'Ta collection, tes notes et tes favoris seront effacés. C’est définitif.',
+    keepAccount: 'Garder mon compte',
   },
   scan: {
     title: 'Autorise la caméra',
