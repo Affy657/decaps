@@ -133,7 +133,7 @@ The values are typed in the [Secret Manager console](https://console.cloud.googl
 
 The OAuth client of `Auth__Google__ClientSecret` is created by hand, because Terraform cannot, in the [Google Auth Platform](https://console.cloud.google.com/auth/overview) of the project:
 
-1. **Branding**: the name of the app and the address of support. No logo: with one, Google asks to verify the app.
+1. **Branding**: the name of the app and the address of support. The home page and the privacy page of the app, both online: without them, Google refuses to publish. No logo: with one, Google asks to verify the app.
 2. **Audience**: external, then "Publish app". In test mode, only the people of a list can sign in.
 3. **Clients**: a client of the kind "Web application", whose only redirect address is `https://SITE_NAME.web.app/api/auth/google/return`. Its identifier is not a secret and goes to `Auth:Google:ClientId` in `appsettings.json`.
 
