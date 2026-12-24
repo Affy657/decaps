@@ -1,18 +1,23 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import styles from './SettingsRow.module.css'
 
 type RowContentProps = {
   readonly icon: LucideIcon
   readonly label: string
-  readonly value?: string
+  readonly hint?: string
+  readonly value?: ReactNode
 }
 
-function RowContent({ icon: Icon, label, value }: RowContentProps) {
+function RowContent({ icon: Icon, label, hint, value }: RowContentProps) {
   return (
     <>
       <Icon className={styles.icon} aria-hidden="true" />
-      <span className={styles.label}>{label}</span>
+      <span className={styles.label}>
+        {label}
+        {hint !== undefined && <span className={styles.hint}>{hint}</span>}
+      </span>
       {value !== undefined && <span>{value}</span>}
       <ChevronRight className={styles.icon} aria-hidden="true" />
     </>

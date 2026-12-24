@@ -53,7 +53,29 @@ const memberRoutes: RouteObject[] = [
     path: PATHS.settings,
     ...named(({ settings }) => settings.title),
     lazy: async () => ({
-      Component: (await import('@/features/account/SettingsPage')).SettingsPage,
+      Component: (await import('./pages/MemberSettingsPage')).MemberSettingsPage,
+    }),
+  },
+  {
+    path: PATHS.reviews,
+    ...named(({ admin }) => admin.title),
+    lazy: async () => ({ Component: (await import('@/features/admin/ReviewsPage')).ReviewsPage }),
+  },
+  {
+    path: `${PATHS.reviews}/:additionId`,
+    ...named(({ admin }) => admin.oneAddition),
+    lazy: async () => ({ Component: (await import('@/features/admin/ReviewPage')).ReviewPage }),
+  },
+  {
+    path: PATHS.merge,
+    ...named(({ admin }) => admin.mergeTwo),
+    lazy: async () => ({ Component: (await import('@/features/admin/MergePage')).MergePage }),
+  },
+  {
+    path: `${PATHS.memberAdditions}/:username`,
+    ...named(({ admin }) => admin.additions),
+    lazy: async () => ({
+      Component: (await import('@/features/admin/MemberAdditionsPage')).MemberAdditionsPage,
     }),
   },
   {

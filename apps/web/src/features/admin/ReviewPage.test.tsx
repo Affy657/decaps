@@ -1,0 +1,161 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+import type { AdditionToCheck } from '@/shared/api/client'
+import { refusal, stubApi } from '@/shared/test/answers'
+import { openAdmin } from './openAdmin'
+import { addedBeerWith, additionWith } from './testReviews'
+
+const noContent = () => new Response(null, { status: 204 })
+
+const ANSWERS = {
+  'PUT /admin/beers/canular-cerise': noContent,
+  'PUT /admin/codes/02000000000909': noContent,
+  'PUT /admin/additions/addition-1/approval': noContent,
+  'PUT /admin/additions/addition-1/rejection': noContent,
+}
+
+function review(addition: AdditionToCheck = additionWith(), answers = {}) {
+  const requests = stubApi({
+    ...ANSWERS,
+    'GET /admin/reviews': () => Response.json({ additions: [addition] }),
+    ...answers,
+  })
+  const page = openAdmin('/app/admin/reviews/addition-1')
+  const changes = () => requests.filter(({ route }) => !route.startsWith('GET'))
+  return { ...page, changes, address: () => page.router.state.location.pathname }
+}
+
+const COMPLETE = addedBeerWith({
+  brand: 'Canular',
+  variant: 'Cerise',
+  style: 'fruit',
+  color: 'red',
+  alcoholByVolume: 5,
+})
+
+const CORRECTION = {
+  route: 'PUT /admin/beers/canular-cerise',
+  body: {
+    name: 'Canular Cerise',
+    brand: 'Canular',
+    variant: 'Cerise',
+    style: 'fruit',
+    color: 'red',
+    alcoholByVolume: 5,
+  },
+}
+
+const APPROVAL = { route: 'PUT /admin/additions/addition-1/approval', body: null }
+
+const clickButton = async (name: string) =>
+  userEvent.click(await screen.findByRole('button', { name }))
+
+describe('ReviewPage', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('shows who added the beer, and its barcode', async () => {
+    const { container } = review()
+    expect(await screen.findByRole('heading', { name: 'Corriger la fiche' })).toBeInTheDocument()
+    expect(await screen.findByText('Aujourd’hui, par Lucas')).toBeInTheDocument()
+    expect(screen.getByText('Code 2 000000 000909')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir les ajouts de Lucas' })).toHaveAttribute(
+      'href',
+      '/app/admin/members/Lucas',
+    )
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('has no member to show once the account is deleted', async () => {
+    review(additionWith({ member: null }))
+    expect(await screen.findByText('Aujourd’hui, compte supprimé')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Voir les ajouts/ })).not.toBeInTheDocument()
+  })
+
+  it('says what the beer page needs, corrects it, then approves it', async () => {
+    const { changes, address } = review()
+    await clickButton('Valider la fiche')
+    expect(screen.getByRole('alert')).toHaveTextContent('Il faut une marque')
+    expect(changes()).toEqual([])
+    await userEvent.selectOptions(screen.getByLabelText('Style'), 'Fruitée')
+    await userEvent.type(screen.getByLabelText('Degré'), '5,0')
+    await userEvent.click(screen.getByRole('radio', { name: 'Rouge' }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    await clickButton('Valider la fiche')
+    await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
+    expect(changes()).toEqual([CORRECTION, APPROVAL])
+  })
+
+  it('corrects the format when it was wrong', async () => {
+    const { changes, address } = review(additionWith({ beer: COMPLETE }))
+    await userEvent.selectOptions(await screen.findByLabelText('Format'), 'Canette 50 cl')
+    await clickButton('Valider la fiche')
+    await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
+    expect(changes()).toEqual([
+      CORRECTION,
+      {
+        route: 'PUT /admin/codes/02000000000909',
+        body: { beer: 'canular-cerise', isPack: false, format: 'can50', volumeCentiliters: 50 },
+      },
+      APPROVAL,
+    ])
+  })
+
+  it('stays on the page when the approval is refused', async () => {
+    const { address } = review(additionWith({ beer: COMPLETE }), {
+      'PUT /admin/additions/addition-1/approval': refusal(500, 'unexpected'),
+    })
+    await clickButton('Valider la fiche')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(address()).toBe('/app/admin/reviews/addition-1')
+  })
+
+  it('deletes the beer page after a confirmation', async () => {
+    const { changes, address } = review()
+    await clickButton('Supprimer la fiche')
+    const sheet = within(screen.getByRole('dialog', { name: 'Supprimer cette fiche ?' }))
+    expect(changes()).toEqual([])
+    await userEvent.click(sheet.getByRole('button', { name: 'Supprimer la fiche' }))
+    await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
+    expect(changes()).toEqual([{ route: 'PUT /admin/additions/addition-1/rejection', body: null }])
+  })
+
+  it('keeps the beer page when the answer is no', async () => {
+    const { changes } = review()
+    await clickButton('Supprimer la fiche')
+    await clickButton('Garder la fiche')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(changes()).toEqual([])
+  })
+
+  it('leads to the merge with another beer page', async () => {
+    review()
+    expect(await screen.findByRole('link', { name: 'Fusionner avec une autre' })).toHaveAttribute(
+      'href',
+      '/app/admin/merge?beer=canular-cerise&name=Canular+Cerise',
+    )
+  })
+
+  it('checks a new barcode without touching the beer page', async () => {
+    const { changes, address } = review(additionWith({ kind: 'newCode', beer: COMPLETE }))
+    expect(await screen.findByRole('heading', { name: 'Vérifier le code' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Canular Cerise' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('Marque')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Refuser le code-barres' })).toBeInTheDocument()
+    await clickButton('Valider le code-barres')
+    await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
+    expect(changes()).toEqual([APPROVAL])
+  })
+
+  it('says when the addition is already handled', async () => {
+    review(additionWith({ id: 'another' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Cet ajout est déjà traité' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir la liste' })).toHaveAttribute(
+      'href',
+      '/app/admin/reviews',
+    )
+  })
+})
