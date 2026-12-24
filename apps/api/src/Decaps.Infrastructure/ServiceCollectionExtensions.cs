@@ -1,5 +1,6 @@
 using Decaps.Application.Beers;
 using Decaps.Application.Collections;
+using Decaps.Application.Friends;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -30,7 +31,8 @@ public static class ServiceCollectionExtensions
                     postgres => postgres.EnableRetryOnFailure(ConnectionRetries, LongestRetryDelay, errorCodesToAdd: null))
                 .UseSnakeCaseNamingConvention())
             .AddScoped<IBeerCatalog, EfBeerCatalog>()
-            .AddScoped<ICollectionStore, EfCollectionStore>();
+            .AddScoped<ICollectionStore, EfCollectionStore>()
+            .AddScoped<IFriendStore, EfFriendStore>();
     }
 
     public static IServiceCollection RequireDatabaseOnStart(this IServiceCollection services)

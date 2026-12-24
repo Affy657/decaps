@@ -106,7 +106,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 **Choices to remember**
 
 - **No stored counter.** Number of beers, XP, level and leaderboard are computed on read, from the collection and the checked additions. With a few thousand rows it is immediate, and nothing can get out of sync.
-- **The activity feed has no table.** It is the friends' collections, sorted by date and grouped by day.
+- **The activity feed has no table.** It is the friends' collections, sorted by date and limited to the last 100 beers. The front groups them by member and by day, because only the phone knows its time zone.
 - **Deletion with undo**: the row is marked as deleted, then erased for good the following night. Undo removes the mark and gives everything back: rating, heart, favorite and dates.
 - **The collection keeps its own link to the beer and the format.** If a member disputes a code, their collection is right immediately, and the code waits for the admin.
 - **Merging two entries** happens in a single transaction: codes, ratings, formats, favorites and photos move to the entry we keep.

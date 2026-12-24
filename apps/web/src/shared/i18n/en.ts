@@ -95,6 +95,8 @@ const errors: Record<ApiErrorCode, string> = {
   invalidUsername: '2 to 20 letters or digits, without spaces',
   usernameTaken: 'This username is already taken',
   signUpExpired: 'Sign in again to create your profile.',
+  unknownMember: 'This member does not exist, or no longer does.',
+  cannotFollowYourself: 'You cannot follow yourself.',
 }
 
 export const en: Texts = {

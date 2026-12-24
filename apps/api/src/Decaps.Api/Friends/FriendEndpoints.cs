@@ -1,0 +1,110 @@
+using System.Security.Claims;
+using Decaps.Api.Errors;
+using Decaps.Api.Members;
+using Decaps.Application.Friends;
+using Decaps.Domain.Members;
+using Microsoft.AspNetCore.Http.HttpResults;
+
+namespace Decaps.Api.Friends;
+
+public static class FriendEndpoints
+{
+    private const string FollowingPath = "/me/following/{username}";
+
+    public static IEndpointRouteBuilder MapFriendEndpoints(this IEndpointRouteBuilder routes)
+    {
+        routes.MapPut(FollowingPath, FollowAsync)
+            .WithName("FollowMember")
+            .ProducesApiProblem(StatusCodes.Status400BadRequest)
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized)
+            .ProducesApiProblem(StatusCodes.Status404NotFound);
+        routes.MapDelete(FollowingPath, UnfollowAsync)
+            .WithName("UnfollowMember")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized)
+            .ProducesApiProblem(StatusCodes.Status404NotFound);
+        routes.MapGet("/me/following", ReadFollowingAsync)
+            .WithName("ReadFollowing")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        routes.MapGet("/me/followers", ReadFollowersAsync)
+            .WithName("ReadFollowers")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        routes.MapGet("/me/leaderboard", ReadLeaderboardAsync)
+            .WithName("ReadLeaderboard")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        routes.MapGet("/me/feed", ReadFeedAsync)
+            .WithName("ReadFeed")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        return routes;
+    }
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> FollowAsync(
+        string username,
+        ClaimsPrincipal user,
+        FollowMember followMember,
+        CancellationToken cancellationToken)
+    {
+        if (!Username.TryCreate(username, out var followed))
+        {
+            return UnknownMember();
+        }
+
+        return await followMember.ExecuteAsync(user.GetMemberId(), followed, cancellationToken) switch
+        {
+            FollowResult.Followed => TypedResults.NoContent(),
+            FollowResult.Yourself =>
+                ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.CannotFollowYourself),
+            _ => UnknownMember(),
+        };
+    }
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> UnfollowAsync(
+        string username,
+        ClaimsPrincipal user,
+        IFriendStore friends,
+        CancellationToken cancellationToken)
+    {
+        if (!Username.TryCreate(username, out var known)
+            || await friends.FindAsync(known, cancellationToken) is not { } followed)
+        {
+            return UnknownMember();
+        }
+
+        await friends.RemoveAsync(user.GetMemberId(), followed, cancellationToken);
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<Ok<IReadOnlyList<MemberSummaryResponse>>> ReadFollowingAsync(
+        ClaimsPrincipal user,
+        IFriendStore friends,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(MemberSummaryResponse.From(
+            await friends.ReadFollowingAsync(user.GetMemberId(), cancellationToken)));
+
+    private static async Task<Ok<IReadOnlyList<MemberSummaryResponse>>> ReadFollowersAsync(
+        ClaimsPrincipal user,
+        IFriendStore friends,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(MemberSummaryResponse.From(
+            await friends.ReadFollowersAsync(user.GetMemberId(), cancellationToken)));
+
+    private static async Task<Ok<PileResponse[]>> ReadLeaderboardAsync(
+        ClaimsPrincipal user,
+        ReadLeaderboard readLeaderboard,
+        CancellationToken cancellationToken)
+    {
+        var piles = await readLeaderboard.ExecuteAsync(user.GetMemberId(), cancellationToken);
+        return TypedResults.Ok(piles.Select(PileResponse.From).ToArray());
+    }
+
+    private static async Task<Ok<FriendBeerResponse[]>> ReadFeedAsync(
+        ClaimsPrincipal user,
+        IFriendStore friends,
+        CancellationToken cancellationToken)
+    {
+        var beers = await friends.ReadLatestBeersAsync(user.GetMemberId(), cancellationToken);
+        return TypedResults.Ok(beers.Select(FriendBeerResponse.From).ToArray());
+    }
+
+    private static ProblemHttpResult UnknownMember() =>
+        ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.UnknownMember);
+}

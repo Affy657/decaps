@@ -141,6 +141,32 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("collection_beers", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Members.Follow", b =>
+                {
+                    b.Property<Guid>("FollowerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("follower_id");
+
+                    b.Property<Guid>("FollowedId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("followed_id");
+
+                    b.Property<DateTimeOffset>("Since")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("since");
+
+                    b.HasKey("FollowerId", "FollowedId")
+                        .HasName("pk_follows");
+
+                    b.HasIndex("FollowedId")
+                        .HasDatabaseName("ix_follows_followed_id");
+
+                    b.ToTable("follows", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_follows_yourself", "follower_id <> followed_id");
+                        });
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.LoginCode", b =>
                 {
                     b.Property<Guid>("Id")
@@ -363,6 +389,23 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Formats");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.Follow", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("FollowedId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_follows_members_followed_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("FollowerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_follows_members_follower_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.Session", b =>

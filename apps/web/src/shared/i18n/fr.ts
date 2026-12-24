@@ -85,6 +85,8 @@ const errors: Record<ApiErrorCode, string> = {
   invalidUsername: 'De 2 à 20 lettres ou chiffres, sans espace',
   usernameTaken: 'Ce pseudo est déjà pris',
   signUpExpired: 'Reconnecte-toi pour créer ton profil.',
+  unknownMember: 'Ce membre n’existe pas, ou plus.',
+  cannotFollowYourself: 'Tu ne peux pas te suivre toi-même.',
 }
 
 export const fr = {
