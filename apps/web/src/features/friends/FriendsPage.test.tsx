@@ -1,0 +1,93 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+import { refusal, stubApi } from '@/shared/test/answers'
+import { openFriends } from './openFriends'
+import { memberWith, pileWith } from './testFriends'
+
+const PILES = [
+  pileWith({ username: 'Inès', badgeColor: 'red', beerCount: 63 }),
+  pileWith({ username: 'Adrien', isYou: true, beerCount: 47 }),
+  pileWith({ username: 'Théo', badgeColor: 'brown', beerCount: 1 }),
+]
+
+function answerWith(piles: readonly unknown[], followers: readonly unknown[] = []) {
+  return stubApi({
+    'GET /me/leaderboard': () => Response.json(piles),
+    'GET /me/followers': () => Response.json(followers),
+  })
+}
+
+describe('FriendsPage', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('ranks the piles and leads to each member, and to my own profile', async () => {
+    answerWith(PILES)
+    openFriends('/app/friends')
+    const leaderboard = await screen.findByRole('list', { name: 'Classement' })
+    const piles = within(leaderboard).getAllByRole('link')
+    expect(piles.map((pile) => pile.getAttribute('aria-label'))).toEqual([
+      'Inès, 63 bières',
+      'Toi, 47 bières',
+      'Théo, 1 bière',
+    ])
+    expect(piles.map((pile) => pile.getAttribute('href'))).toEqual([
+      '/app/members/In%C3%A8s',
+      '/app/profile',
+      '/app/members/Th%C3%A9o',
+    ])
+  })
+
+  it('counts my friends and who follows me', async () => {
+    answerWith(PILES, [memberWith(), memberWith({ username: 'Lucie' })])
+    openFriends('/app/friends')
+    expect(await screen.findByRole('link', { name: '2 amis' })).toHaveAttribute(
+      'href',
+      '/app/friends/following',
+    )
+    expect(await screen.findByRole('link', { name: '2 te suivent' })).toHaveAttribute(
+      'href',
+      '/app/friends/followers',
+    )
+  })
+
+  it('invites to find a friend when I follow nobody', async () => {
+    answerWith([pileWith({ isYou: true, beerCount: 47 })], [memberWith()])
+    openFriends('/app/friends')
+    expect(await screen.findByRole('heading', { name: 'Ta pile s’ennuie' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Trouver un ami' })).toHaveAttribute(
+      'href',
+      '/app/friends/search',
+    )
+    expect(await screen.findByRole('link', { name: '1 te suit' })).toBeInTheDocument()
+  })
+
+  it('says that it is stacking while the piles arrive', () => {
+    stubApi({
+      'GET /me/leaderboard': () => new Promise<Response>(() => undefined),
+      'GET /me/followers': () => Response.json([]),
+    })
+    openFriends('/app/friends')
+    expect(screen.getByRole('status')).toHaveTextContent('On empile les capsules')
+  })
+
+  it('offers to try again when the piles do not come', async () => {
+    stubApi({
+      'GET /me/leaderboard': refusal(400, 'unexpected'),
+      'GET /me/followers': refusal(400, 'unexpected'),
+    })
+    openFriends('/app/friends')
+    const retry = await screen.findByRole('button', { name: 'Réessayer' })
+    answerWith(PILES)
+    await userEvent.click(retry)
+    expect(await screen.findByRole('link', { name: 'Inès, 63 bières' })).toBeInTheDocument()
+  })
+
+  it.each([[PILES], [[pileWith({ isYou: true })]]])('is accessible', async (piles) => {
+    answerWith(piles, [memberWith()])
+    const { container } = openFriends('/app/friends')
+    await screen.findByRole('link', { name: '1 te suit' })
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})

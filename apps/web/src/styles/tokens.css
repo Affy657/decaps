@@ -38,6 +38,7 @@
   --beer-red: #c9281e;
   --beer-brown: #5a2a14;
   --beer-black: #1a0a04;
+  --beer-uncolored: #b8a898;
 
   --badge-black: #2e1207;
   --badge-blonde: #ffd23f;
@@ -107,6 +108,7 @@
   --color-alert: var(--p-red-500);
   --color-on-alert: var(--p-white);
   --color-danger: var(--p-red-700);
+  --color-side-line: rgb(46 18 7 / 28%);
   --color-danger-on-beer: light-dark(var(--p-red-800), var(--p-red-300));
   --color-shadow: light-dark(rgb(120 52 0 / 38%), rgb(8 2 0 / 38%));
 
@@ -203,6 +205,7 @@
   --reveal-level-at: 2200ms;
 
   --opacity-busy: 0.7;
+  --opacity-ghost: 0.4;
   --opacity-rays: 0.6;
   --opacity-foam-shadow: 0.28;
 
@@ -234,6 +237,11 @@
   --bar-icon-size: 1.4375rem;
   --card-cap-size: 2.875rem;
   --row-cap-size: 3.25rem;
+  --pile-width: 4.125rem;
+  --pile-badge-size: 3.5rem;
+  --member-badge-size: 7rem;
+  --average-cap-size: 9rem;
+  --follow-width: 7.75rem;
   --row-frame-width: clamp(3.5rem, 17.5vw, 4.25rem);
   --row-height: 5.875rem;
   --option-cap-size: 2rem;

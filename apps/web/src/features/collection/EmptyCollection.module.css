@@ -1,26 +1,9 @@
-.frames {
-  --frame-width: 100%;
-
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-3);
-  padding: var(--space-6) var(--space-3);
-}
-
 .first {
   position: relative;
   max-width: 80%;
   color: var(--color-on-beer);
   font: var(--font-section);
   text-align: center;
-}
-
-.bottle {
-  position: relative;
-  width: var(--tap-target-min);
-  height: var(--tap-target-min);
-  color: var(--color-veil-icon);
-  stroke-width: 1.8;
 }
 
 .words {
