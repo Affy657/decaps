@@ -4,15 +4,29 @@ import './styles/tokens.css'
 import './styles/base.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { createBrowserRouter } from 'react-router'
 import { App } from './app/App'
+import { lookForUpdates } from './app/lookForUpdates'
+import { onPageChange } from './app/pageChanges'
 import { reloadOnUpdate } from './app/reloadOnUpdate'
+import { routes } from './app/routes'
+import { hasUnsavedWork } from './app/unsavedWork'
 import { watchInstallationOffer } from './features/account/installation'
+import { createQueryClient } from './shared/api/queryClient'
 import { startErrorTracking } from './shared/errors/startErrorTracking'
 import { languageOf, readLanguageChoice } from './shared/i18n/languages'
 import { loadTexts } from './shared/i18n/texts'
 import { TextsProvider } from './shared/i18n/TextsProvider'
 
-reloadOnUpdate(navigator, () => location.reload())
+const queryClient = createQueryClient()
+const router = createBrowserRouter(routes)
+
+reloadOnUpdate(navigator, {
+  onPageChange: (listener) => onPageChange(router, listener),
+  isBusy: () => hasUnsavedWork(queryClient),
+  reload: () => location.reload(),
+})
+lookForUpdates(document, navigator.serviceWorker)
 
 const reportError = startErrorTracking(
   import.meta.env.VITE_SENTRY_DSN,
@@ -31,7 +45,7 @@ document.documentElement.lang = language
 createRoot(container).render(
   <StrictMode>
     <TextsProvider texts={texts}>
-      <App onError={(error) => void reportError(error)} />
+      <App queryClient={queryClient} router={router} onError={(error) => void reportError(error)} />
     </TextsProvider>
   </StrictMode>,
 )

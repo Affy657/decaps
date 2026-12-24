@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Fixed
+
+- **Décaps' moves to a new version by itself while you use it**, on the next page you open. Before, a phone could keep an old version until you closed the app twice.
+
 ## [0.4.1] - 2026-12-24
 
 ### Changed
