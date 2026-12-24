@@ -73,7 +73,7 @@ describe('the home', () => {
       'href',
       '/app/sign-in',
     )
-    expect(address()).toBe('/')
+    await waitFor(() => expect(address()).toBe('/'))
     expect(screen.getByText(/L’abus d’alcool est dangereux/)).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
@@ -235,7 +235,7 @@ describe('the address', () => {
     stubApi({ 'GET /me': visitor })
     const { address } = openAt('/app/sign-in')
     await user.click(await screen.findByRole('button', { name: 'Retour' }))
-    expect(address()).toBe('/')
+    await waitFor(() => expect(address()).toBe('/'))
   })
 })
 
@@ -340,7 +340,7 @@ describe('the code', () => {
     const { address } = openAt('/app/sign-in/code')
     await user.type(await screen.findByLabelText('Code à 6 chiffres'), '123456')
     await user.click(await screen.findByRole('button', { name: 'Retour à l’accueil' }))
-    expect(address()).toBe('/')
+    await waitFor(() => expect(address()).toBe('/'))
   })
 
   it('changes the address, and asks for one when there is no code to wait for', async () => {
@@ -418,7 +418,7 @@ describe('the new profile', () => {
     keepSignUp()
     const { address } = openAt('/app/new-profile')
     await user.click(await screen.findByRole('button', { name: 'Retour' }))
-    expect(address()).toBe('/')
+    await waitFor(() => expect(address()).toBe('/'))
   })
 })
 
