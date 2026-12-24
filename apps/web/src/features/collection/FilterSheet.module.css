@@ -1,0 +1,29 @@
+.groups {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.group {
+  min-width: 0;
+  border: 0;
+}
+
+.legend {
+  padding-bottom: var(--space-2);
+  font-weight: var(--font-weight-heavy);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.clear {
+  flex: none;
+  min-height: var(--tap-target-min);
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}

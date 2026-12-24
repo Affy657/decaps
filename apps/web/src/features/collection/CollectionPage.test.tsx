@@ -1,0 +1,135 @@
+import { act, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+import { toRating } from '@/shared/domain/rating'
+import { withApp } from '@/shared/test/withApp'
+import type { CollectedBeer } from './collectedBeer'
+import { CollectionPage } from './CollectionPage'
+import { beerWith, formatWith } from './testBeers'
+import { useCollection } from './useCollection'
+
+vi.mock('./useCollection')
+
+const BLONDE = beerWith({ id: 'blonde', name: 'Blonde Test', color: 'blonde', alcoholByVolume: 5 })
+const RED = beerWith({
+  id: 'red',
+  name: 'Rouge Test',
+  color: 'red',
+  alcoholByVolume: 8,
+  rating: toRating(4.5),
+  liked: true,
+  formats: [formatWith('can50'), formatWith('bottle75')],
+})
+
+const collect = (beers: readonly CollectedBeer[] | null) => {
+  const data = beers === null ? undefined : { level: 5, remainingExperience: 20, beers }
+  vi.mocked(useCollection).mockReturnValue({ data } as ReturnType<typeof useCollection>)
+}
+
+function open(address = '/collection') {
+  const router = createMemoryRouter([{ path: '/collection', Component: CollectionPage }], {
+    initialEntries: [address],
+  })
+  return { router, ...render(withApp(<RouterProvider router={router} />)) }
+}
+
+const shownBeers = () =>
+  screen.queryAllByRole('link').map((link) => link.getAttribute('aria-label')?.split(',')[0])
+
+describe('CollectionPage', () => {
+  beforeEach(() => collect([BLONDE, RED]))
+
+  it('announces the count, the level, and what each card shows', () => {
+    open()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2 bières')
+    expect(screen.getByText('Encore 20 XP')).toBeInTheDocument()
+    const card = screen.getByRole('link', { name: 'Rouge Test, note 4,5 sur 5, aimée, 2 formats' })
+    expect(card).toHaveAttribute('href', '/collection/red')
+  })
+
+  it('keeps the beers of a tapped color, then shows them all again', async () => {
+    const { router } = open()
+    await userEvent.click(screen.getByRole('button', { name: 'Rouges 1' }))
+    expect(shownBeers()).toEqual(['Rouge Test'])
+    expect(router.state.location.search).toBe('?filters=red')
+    await userEvent.click(screen.getByRole('button', { name: 'Toutes 2' }))
+    expect(shownBeers()).toHaveLength(2)
+  })
+
+  it('sorts and changes the layout from the sheet', async () => {
+    open()
+    await userEvent.click(screen.getByRole('button', { name: 'Affichage et tri' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Degré le plus fort' }))
+    expect(shownBeers()).toEqual(['Rouge Test', 'Blonde Test'])
+    await userEvent.click(screen.getByRole('radio', { name: 'Degré le plus léger' }))
+    expect(shownBeers()).toEqual(['Blonde Test', 'Rouge Test'])
+    await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
+    expect(screen.getByText('Rouge, 2 formats')).toBeInTheDocument()
+  })
+
+  it('keeps both choices when two taps follow each other closely', async () => {
+    const { router } = open()
+    await userEvent.click(screen.getByRole('button', { name: 'Affichage et tri' }))
+    act(() => {
+      screen.getByRole('radio', { name: 'Liste' }).click()
+      screen.getByRole('radio', { name: 'Nom, de A à Z' }).click()
+    })
+    expect(router.state.location.search).toBe('?layout=list&order=name')
+    await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
+    act(() => {
+      screen.getByRole('button', { name: 'Blondes 1' }).click()
+      screen.getByRole('button', { name: 'Rouges 1' }).click()
+    })
+    expect(shownBeers()).toEqual(['Blonde Test', 'Rouge Test'])
+  })
+
+  it('counts the result in the filter sheet and names the active filters', async () => {
+    open()
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
+    const sheet = within(screen.getByRole('dialog'))
+    await userEvent.click(sheet.getByRole('button', { name: 'Aimées' }))
+    await userEvent.click(sheet.getByRole('button', { name: 'Voir 1 bière' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Filtrer, 1 filtre actif' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Toutes 1' })).toBeInTheDocument()
+  })
+
+  it('offers to clear filters that keep nothing', async () => {
+    open('/collection?filters=black')
+    expect(screen.getByRole('heading', { name: 'Aucune bière ne correspond' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Tout effacer' }))
+    expect(shownBeers()).toHaveLength(2)
+  })
+
+  it('says how to start when it is empty', () => {
+    collect([])
+    open()
+    expect(screen.getByRole('heading', { name: 'Ta collection est vide' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Filtrer' })).not.toBeInTheDocument()
+  })
+
+  it('says that it is loading', () => {
+    collect(null)
+    open()
+    expect(screen.getByRole('status')).toHaveTextContent('Ta collection arrive')
+  })
+
+  it.each(['/collection', '/collection?layout=list', '/collection?filters=black'])(
+    'is accessible at %s',
+    async (address) => {
+      const { container } = open(address)
+      expect(await axe(container)).toHaveNoViolations()
+    },
+  )
+
+  it('has accessible sheets', async () => {
+    const { container } = open()
+    await userEvent.click(screen.getByRole('button', { name: 'Affichage et tri' }))
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})

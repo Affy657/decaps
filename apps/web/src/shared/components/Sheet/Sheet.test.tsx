@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
 import { Sheet } from './Sheet'
 
 const TITLE = 'Which one is it?'
@@ -25,7 +26,16 @@ describe('Sheet', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('calls onClose when the scrim is pressed', async () => {
+  it('has no accessibility violation', async () => {
+    const { container } = render(
+      <Sheet open title={TITLE} closeLabel="Close" onClose={() => undefined} footer="Two beers">
+        Content
+      </Sheet>,
+    )
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('calls onClose from the button and from the scrim', async () => {
     const onClose = vi.fn()
     render(
       <Sheet open title={TITLE} closeLabel="Close" onClose={onClose}>
@@ -33,7 +43,8 @@ describe('Sheet', () => {
       </Sheet>,
     )
     await userEvent.click(screen.getByRole('button', { name: 'Close' }))
-    expect(onClose).toHaveBeenCalledOnce()
+    await userEvent.click(screen.getByRole('button', { hidden: true, name: '' }))
+    expect(onClose).toHaveBeenCalledTimes(2)
   })
 
   it('reports a close coming from the browser', () => {

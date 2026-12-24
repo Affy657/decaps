@@ -8,6 +8,10 @@
   --p-yellow-400: #ffcb24;
   --p-yellow-500: #ffc414;
   --p-yellow-600: #ffb400;
+  --p-yellow-200: #ffe9ae;
+  --p-amber-300: #ffb02e;
+  --p-amber-500: #f59a00;
+  --p-amber-600: #f2851a;
   --p-amber-700: #d98a00;
   --p-amber-900: #c96a00;
   --p-foam-50: #fff7e3;
@@ -16,7 +20,10 @@
   --p-foam-400: #d3ae72;
   --p-cream: #ffe9c2;
   --p-stout-500: #5a2c16;
+  --p-stout-300: #9a6238;
+  --p-stout-400: #7a4526;
   --p-stout-700: #45200f;
+  --p-stout-800: #3a1a0c;
   --p-stout-900: #1c0a04;
   --p-stout-1000: #0e0401;
   --p-red-500: #d92b1e;
@@ -29,9 +36,20 @@
   --beer-brown: #5a2a14;
   --beer-black: #1a0a04;
 
+  --frame-blonde: #ffe27d;
+  --frame-white: #fff4d6;
+  --frame-amber: #f79a35;
+  --frame-red: #f0705a;
+  --frame-brown: #80482a;
+  --frame-black: #4a2c1c;
+
   --color-beer-start: light-dark(var(--p-yellow-400), var(--p-stout-700));
   --color-beer-end: light-dark(var(--p-yellow-600), var(--p-stout-900));
   --gradient-beer: linear-gradient(var(--color-beer-start), var(--color-beer-end));
+  --gradient-amber: linear-gradient(
+    light-dark(var(--p-amber-300), var(--p-stout-700)),
+    light-dark(var(--p-amber-600), var(--p-stout-900))
+  );
   --gradient-halo: radial-gradient(
     circle at 50% 36%,
     var(--color-beer-start),
@@ -43,6 +61,7 @@
 
   --color-foam: light-dark(var(--p-foam-50), var(--p-foam-300));
   --color-bubble: light-dark(rgb(255 247 227 / 55%), rgb(235 207 156 / 20%));
+  --color-bubble-shine: light-dark(var(--p-white), rgb(235 207 156 / 45%));
   --color-foam-middle: color-mix(in srgb, var(--color-foam) 52%, var(--color-foam-shade));
   --color-foam-shade: light-dark(var(--p-foam-200), var(--p-foam-400));
   --color-foam-shadow: light-dark(var(--p-amber-900), var(--p-stout-1000));
@@ -59,6 +78,14 @@
   --color-accent: light-dark(var(--p-ink), var(--p-yellow-500));
   --color-on-accent: light-dark(var(--p-yellow-500), var(--p-ink));
   --color-highlight: var(--p-yellow-500);
+  --color-bar: light-dark(var(--p-white), var(--p-stout-800));
+  --color-separator: light-dark(rgb(120 52 0 / 30%), rgb(255 233 194 / 24%));
+  --color-veil: light-dark(rgb(255 247 227 / 30%), rgb(235 207 156 / 15%));
+  --color-veil-strong: light-dark(rgb(255 247 227 / 92%), rgb(235 207 156 / 46%));
+  --color-veil-icon: light-dark(var(--p-amber-900), var(--p-amber-700));
+  --color-glass: light-dark(var(--p-yellow-200), var(--p-stout-400));
+  --color-pour: light-dark(var(--p-amber-500), var(--p-stout-900));
+  --color-loading: light-dark(var(--p-amber-700), var(--p-stout-300));
   --color-cap: var(--p-ink);
   --color-on-cap: var(--p-yellow-500);
   --color-star: var(--p-yellow-500);
@@ -75,13 +102,18 @@
   --font-family: 'Rubik Variable', system-ui, sans-serif;
   --font-family-title: 'Titan One', 'Arial Black', sans-serif;
   --font-size-sm: 0.875rem;
+  --font-size-tab: clamp(0.6875rem, 3.6vw, 0.875rem);
+  --font-size-chip: 0.9375rem;
   --font-size-md: 1rem;
   --font-size-input: 1rem;
   --font-size-lg: 1.125rem;
   --font-size-button: 1.25rem;
   --font-size-xl: 1.4375rem;
+  --font-size-section: 1.3125rem;
+  --font-size-title-sm: 1.6875rem;
   --font-size-2xl: 2rem;
   --font-size-3xl: 2.25rem;
+  --font-size-4xl: 2.75rem;
   --font-size-sticker-md: clamp(1.625rem, 8.2vw, 2.125rem);
   --font-size-sticker-lg: clamp(2rem, 10.5vw, 2.75rem);
   --font-weight-medium: 500;
@@ -95,6 +127,10 @@
     var(--font-family-title);
   --font-label: var(--font-weight-title) var(--font-size-button) / var(--line-height-tight)
     var(--font-family-title);
+  --font-heading-sm: var(--font-weight-title) var(--font-size-title-sm) / var(--line-height-tight)
+    var(--font-family-title);
+  --font-section: var(--font-weight-title) var(--font-size-section) / var(--line-height-tight)
+    var(--font-family-title);
   --tracking-wide: 0.08em;
 
   --space-1: 0.25rem;
@@ -107,6 +143,7 @@
   --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  --space-10: 2.5rem;
 
   --radius-sm: 0.5625rem;
   --radius-md: 0.75rem;
@@ -115,6 +152,7 @@
   --radius-full: 999px;
 
   --outline-width: 0.3125rem;
+  --chip-outline: 0.25rem;
   --sticker-stroke: 0.27em;
   --shadow-hard: 0 0.1875rem 0 var(--color-shadow);
   --shadow-hard-lg: 0 0.375rem 0 var(--color-shadow);
@@ -122,6 +160,9 @@
   --shadow-focus: 0 0 0 0.1875rem var(--color-ring);
 
   --duration-fast: 120ms;
+  --duration-sheet: 320ms;
+  --duration-pour: 1.8s;
+  --pour-delay: 0s;
   --duration-spin: 900ms;
   --duration-rays: 60s;
   --duration-aim: 1.8s;
@@ -150,10 +191,10 @@
 
   --tap-target-min: 2.75rem;
   --button-height: 3.625rem;
+  --icon-size: 1.5rem;
+  --round-button-size: 3rem;
   --icon-size-lg: 2.125rem;
-  --dot-size: 0.625rem;
-  --grabber-width: 2.5rem;
-  --grabber-height: 0.25rem;
+  --chip-dot-size: 1.125rem;
   --sheet-max-height: 85dvh;
   --star-size: 2.375rem;
   --star-target: 3rem;
@@ -169,6 +210,23 @@
   --cap-below-right: -1.75rem;
   --cap-below: -6rem;
   --cutout-width: 3px;
+  --foam-band-height: 7.375rem;
+  --bar-height: 5.125rem;
+  --bar-cap-size: 6rem;
+  --bar-cap-rise: -2.25rem;
+  --bar-icon-size: 1.4375rem;
+  --card-cap-size: 2.875rem;
+  --row-cap-size: 3.25rem;
+  --row-frame-width: 4.25rem;
+  --row-height: 5.875rem;
+  --option-cap-size: 2rem;
+  --heart-size: 2.125rem;
+  --badge-outline: 0.1875rem;
+  --badge-overhang: -0.5625rem;
+  --beer-place-width: 7.25rem;
+  --beer-photo-height: min(19rem, 42dvh);
+  --beer-cap-size: 7.625rem;
+  --beer-cap-rise: -3.5rem;
   --progress-height: 0.75rem;
   --avatar-size-sm: 2rem;
   --avatar-size-md: 2.75rem;
@@ -184,7 +242,10 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
 
+  --layer-background: -1;
   --layer-content: 1;
+  --layer-header: 2;
+  --layer-bar: 3;
 }
 
 [data-surface='light'] {

@@ -1,0 +1,23 @@
+import { describe, expect, it } from 'vitest'
+import { DEFAULT_VIEW, parseView, serializeView, type CollectionView } from './collectionView'
+
+describe('the view of the collection in the address', () => {
+  it('is empty by default', () => {
+    expect(serializeView(DEFAULT_VIEW).toString()).toBe('')
+    expect(parseView(new URLSearchParams())).toEqual(DEFAULT_VIEW)
+  })
+
+  it('comes back as it was written', () => {
+    const view: CollectionView = {
+      layout: 'list',
+      order: 'bestRated',
+      filters: ['amber', 'bottle'],
+    }
+    expect(parseView(serializeView(view))).toEqual(view)
+  })
+
+  it('ignores what it does not know', () => {
+    const params = new URLSearchParams('layout=wall&order=price&filters=pink,amber')
+    expect(parseView(params)).toEqual({ ...DEFAULT_VIEW, filters: ['amber'] })
+  })
+})

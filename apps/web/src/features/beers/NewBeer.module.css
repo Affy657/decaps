@@ -31,22 +31,14 @@
 }
 
 .slap {
+  --picture-max-width: 47cqw;
+  --picture-max-height: 77.3cqh;
+  --picture-tilt: 6deg;
+
   display: grid;
   place-items: end center;
   max-height: 100%;
   animation: slap var(--reveal-beer) ease-out var(--reveal-beer-at) both;
-}
-
-.photo {
-  display: block;
-  max-width: 47cqw;
-  max-height: 77.3cqh;
-  filter: drop-shadow(var(--cutout-width) 1px 0 var(--color-outline))
-    drop-shadow(calc(-1 * var(--cutout-width)) -1px 0 var(--color-outline))
-    drop-shadow(-1px var(--cutout-width) 0 var(--color-outline))
-    drop-shadow(1px calc(-1 * var(--cutout-width)) 0 var(--color-outline))
-    drop-shadow(var(--shadow-beer));
-  transform: rotate(6deg);
 }
 
 .cap {
@@ -77,25 +69,16 @@
   line-height: 1;
 }
 
+.longRank {
+  font-size: var(--font-size-title-sm);
+}
+
 .format {
   position: absolute;
   right: 2.6cqw;
   bottom: 9cqh;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
-  box-shadow: var(--shadow-hard);
-  color: var(--color-text);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-tight);
   rotate: -6deg;
   animation: slap var(--reveal-format) ease-out var(--reveal-format-at) both;
-}
-
-.volume {
-  font-family: var(--font-family-title);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-title);
 }
 
 .details {

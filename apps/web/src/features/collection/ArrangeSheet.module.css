@@ -1,0 +1,74 @@
+.layouts {
+  display: flex;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+}
+
+.layout {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2-5);
+  min-height: var(--button-height);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-lg);
+  cursor: pointer;
+}
+
+.chosenLayout {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.layout:has(:focus-visible),
+.order:has(:focus-visible) {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-focus);
+}
+
+.orders {
+  padding-top: var(--space-5);
+  border: 0;
+}
+
+.legend {
+  float: left;
+  width: 100%;
+  font-weight: var(--font-weight-heavy);
+}
+
+.order {
+  --cap-size: var(--option-cap-size);
+  --cap-shadow: 0 0 0 transparent;
+
+  position: relative;
+  display: flex;
+  clear: both;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--round-button-size);
+  border-bottom: 2px dashed var(--color-line);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.check {
+  width: var(--space-4);
+  height: var(--space-4);
+  stroke-width: 4;
+}

@@ -1,0 +1,13 @@
+.heart {
+  display: block;
+  flex: none;
+  width: var(--heart-size);
+  height: var(--heart-size);
+  overflow: visible;
+  filter: drop-shadow(var(--shadow-hard));
+  fill: var(--color-heart);
+  stroke: var(--color-outline);
+  stroke-width: 6;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}

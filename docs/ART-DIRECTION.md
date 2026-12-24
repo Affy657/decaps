@@ -104,9 +104,9 @@ The outlines of the mockup are Python functions, in `mockups/foam-and-caps/sourc
 |---|---|---|
 | Colors, shadows, outlines | `lib4.py` | `tokens.css`, a single `light-dark()` per role |
 | Titan One and Rubik | header of `lib4.py` | `@fontsource`, hosted with the app |
-| Crimped frame | `crownrect` and `frame` in `lib4.py` | `CrimpedFrame` |
+| Crimped frame | `crownrect` and `frame` in `lib4.py` | `CrimpedFrame`, square for a highlight, portrait in a list. It also draws an empty place and the loader |
 | Cap | `crown` and `cap` in `lib4.py` | `Cap`, base of the badges and counters |
-| Foam band | `foam` and `foamup` in `lib4.py` | `FoamEdge` |
+| Foam band | `foam` and `foamup` in `lib4.py` | `FoamBand` above a list, `FoamEdge` above a detail or a sheet |
 | Foam in bubbles | `foam.py` | `FoamCollar`, behind a beer just scanned |
 | Buttons, fields, sheet, stars | `cta`, `field`, `sheet` | `Button`, `Field`, `Sheet`, `StarRating` |
 

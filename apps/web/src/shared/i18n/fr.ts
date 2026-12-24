@@ -1,5 +1,6 @@
 import type { ApiErrorCode } from '../api/errors'
-import type { BeerColor, BeerStyle, Container } from '../domain/beer'
+import type { BeerColor, BeerStyle } from '../domain/beer'
+import type { BeerSize, ContainerKind } from '../domain/format'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
 
@@ -26,13 +27,38 @@ const beerStyles: Record<BeerStyle, string> = {
   radler: 'panaché',
 }
 
-const containerKinds: Record<Container, string> = {
-  can33: 'Canette',
-  can50: 'Canette',
-  bottle25: 'Bouteille',
-  bottle33: 'Bouteille',
-  bottle75: 'Bouteille',
+const containerKinds: Record<ContainerKind, string> = {
+  bottle: 'Bouteille',
+  can: 'Canette',
+  keg: 'Fût',
 }
+
+const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
+
+const colorGroups: Record<BeerColor, string> = {
+  blonde: 'Blondes',
+  white: 'Blanches',
+  amber: 'Ambrées',
+  red: 'Rouges',
+  brown: 'Brunes',
+  black: 'Noires',
+}
+
+const beerSizes: Record<BeerSize, string> = {
+  cl25: '25 cl',
+  cl33: '33 cl',
+  cl37: '37,5 cl',
+  cl44: '44 cl',
+  cl50: '50 cl',
+  cl56: '56,8 cl',
+  cl65: '65 cl',
+  cl75: '75 cl',
+  cl100: '1 L',
+  moreThanOneLiter: 'Plus de 1 L',
+}
+
+const beersCount = (count: number) => (count > 1 ? `${count} bières` : `${count} bière`)
+const formatsCount = (count: number) => (count > 1 ? `${count} formats` : `${count} format`)
 
 const errors: Record<ApiErrorCode, string> = {
   unexpected: 'Un problème est survenu de notre côté. Réessaie plus tard.',
@@ -57,6 +83,7 @@ export const fr = {
     rank: (position: number) => (position === 1 ? '1re' : `${position}e`),
     noun: 'bière',
     ratingLabel: 'Ta note',
+    ratingNumber: (stars: number) => decimalFormat.format(stars),
     ratingValue: (stars: number) => `${decimalFormat.format(stars)} sur 5`,
     like: 'Aimer cette bière',
   },
@@ -103,8 +130,75 @@ export const fr = {
     scanAnother: 'Scanner une autre',
   },
   collection: {
-    title: 'Ta collection arrive',
-    description: 'Tes bières scannées s’afficheront ici.',
+    beers: beersCount,
+    formats: formatsCount,
+    rating: (stars: number) => `note ${decimalFormat.format(stars)} sur 5`,
+    liked: 'aimée',
+    remaining: (experience: number) => `Encore ${experience} XP`,
+    arrange: 'Affichage et tri',
+    filter: 'Filtrer',
+    activeFilters: (count: number) =>
+      count > 1 ? `Filtrer, ${count} filtres actifs` : `Filtrer, ${count} filtre actif`,
+    colors: 'Couleurs',
+    all: (count: number) => `Toutes ${count}`,
+    colorGroups,
+    layout: 'Affichage',
+    layouts: { cards: 'Cartes', list: 'Liste' },
+    order: 'Trier par',
+    orders: {
+      newest: 'Plus récentes',
+      oldest: 'Plus anciennes',
+      bestRated: 'Mieux notées',
+      name: 'Nom, de A à Z',
+      strongest: 'Degré le plus fort',
+      lightest: 'Degré le plus léger',
+      largestFormat: 'Format le plus grand',
+    },
+    filterGroups: {
+      color: 'Couleur',
+      container: 'Contenant',
+      size: 'Taille',
+      opinion: 'Ta note',
+      strength: 'Degré',
+    },
+    sizes: beerSizes,
+    opinions: {
+      liked: 'Aimées',
+      fourStars: '4 étoiles et plus',
+      threeStars: '3 étoiles et plus',
+      unrated: 'Pas notées',
+    },
+    strengths: { light: 'Moins de 5 %', medium: '5 à 7 %', strong: 'Plus de 7 %' },
+    clear: 'Tout effacer',
+    show: (count: number) => `Voir ${beersCount(count)}`,
+    noMatchTitle: 'Aucune bière ne correspond',
+    emptyTitle: 'Ta collection est vide',
+    emptyText: 'Appuie sur Scanner pour décapsuler ta première bière.',
+    firstBeer: '1re bière',
+    loadingTitle: 'On remplit',
+    loadingText: 'Ta collection arrive, ça peut prendre quelques secondes.',
+  },
+  beerPage: {
+    back: 'Retour à la collection',
+    unrated: 'À noter',
+    rate: 'Ta note',
+    rateHint: 'Retouche la même étoile pour une demie.',
+    removeRating: 'Retirer',
+    yourFormats: (count: number) => (count > 1 ? `Tes ${count} formats` : 'Ton format'),
+    scannedOn: (date: Date) => dayFormat.format(date),
+    missing: 'Cette bière n’est pas dans ta collection',
+  },
+  navigation: {
+    label: 'Navigation',
+    collection: 'Collection',
+    activity: 'Actualité',
+    scan: 'Scanner',
+    friends: 'Amis',
+    profile: 'Profil',
+  },
+  comingSoon: {
+    title: 'Cet écran arrive',
+    description: 'Il viendra dans une prochaine version.',
   },
   errorPage: {
     title: 'Un problème est survenu',

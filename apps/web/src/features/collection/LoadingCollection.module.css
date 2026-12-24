@@ -1,0 +1,22 @@
+.text {
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.frames {
+  --frame-width: 100%;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+.name {
+  display: block;
+  width: 65%;
+  height: var(--space-3-5);
+  margin: var(--space-3) auto 0;
+  border-radius: var(--radius-full);
+  background: var(--color-loading);
+}

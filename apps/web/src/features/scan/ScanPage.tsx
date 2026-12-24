@@ -1,8 +1,10 @@
-import { Camera, CameraOff, CircleHelp } from 'lucide-react'
+import { Camera, CameraOff, CircleHelp, X } from 'lucide-react'
+import { useNavigate } from 'react-router'
 import { photoOf } from '@/features/beers/beerPhotos'
 import { useBeerByCode } from '@/features/beers/useBeerByCode'
 import { Button } from '@/shared/components/Button/Button'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
+import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -13,10 +15,10 @@ import { ScanPicture } from './ScanPicture'
 import { useBarcodeScanner, type ScannerError, type ScannerStatus } from './useBarcodeScanner'
 import { Viewfinder } from './Viewfinder'
 
-const HERO_PHOTO = photoOf({ name: 'La Factice Blonde', container: 'can50' })
+const HERO_PHOTO = photoOf('La Factice Blonde', 'can50')
 
 function HeroFrame({ muted = false }: { readonly muted?: boolean }) {
-  return <CrimpedFrame muted={muted} {...(HERO_PHOTO !== undefined && { photo: HERO_PHOTO })} />
+  return <CrimpedFrame muted={muted} photo={HERO_PHOTO} />
 }
 
 function CameraRequest({
@@ -78,6 +80,7 @@ const BEFORE_CAMERA: ReadonlySet<ScannerStatus> = new Set(['idle', 'starting'])
 
 export function ScanPage() {
   const texts = useTexts()
+  const navigate = useNavigate()
   const { videoRef, status, error, gtin, start, scan } = useBarcodeScanner()
   const lookup = useBeerByCode(gtin)
   const isAiming = status === 'scanning'
@@ -102,6 +105,16 @@ export function ScanPage() {
           <ScanOutcome gtin={gtin} lookup={lookup} onScanAgain={scan} />
         )}
       </div>
+      {gtin === null && (
+        <div className={styles.close}>
+          <IconButton
+            icon={X}
+            ariaLabel={texts.common.close}
+            variant="raised"
+            onClick={() => void navigate('/collection')}
+          />
+        </div>
+      )}
     </main>
   )
 }

@@ -1,0 +1,7 @@
+.brand {
+  --cap-size: 58%;
+  --cap-shadow: var(--shadow-hard);
+
+  display: contents;
+  font-size: var(--font-size-sm);
+}

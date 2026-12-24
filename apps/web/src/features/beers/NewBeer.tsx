@@ -6,7 +6,6 @@ import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
-import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { FoamCollar } from '@/shared/components/Foam/FoamCollar'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
@@ -15,9 +14,10 @@ import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import type { Rating } from '@/shared/domain/rating'
 import { focusOnMount } from '@/shared/focusOnMount'
-import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { photoOf } from './beerPhotos'
+import { factsOf } from './beerFacts'
+import { BeerPicture } from './BeerPicture'
+import { FormatTag } from './FormatTag'
 import styles from './NewBeer.module.css'
 import { SAMPLE_ADDITION } from './sampleAddition'
 
@@ -26,32 +26,11 @@ type NewBeerProps = {
   readonly onScanAgain: () => void
 }
 
-function factsOf(beer: ScannedBeer, texts: Texts): string {
-  return [
-    texts.beer.colors[beer.color],
-    beer.style === null ? null : texts.beer.styles[beer.style],
-    beer.alcoholByVolume === null ? null : texts.beer.alcohol(beer.alcoholByVolume),
-  ]
-    .filter((fact) => fact !== null)
-    .join(', ')
-}
-
-function BeerPicture({ beer }: { readonly beer: ScannedBeer }) {
-  const texts = useTexts()
-  const photo = photoOf(beer)
-  if (photo === undefined) {
-    return (
-      <CrimpedFrame>
-        <Cap>{texts.common.appName}</Cap>
-      </CrimpedFrame>
-    )
-  }
-  const alt = texts.beer.photo(texts.beer.containerKinds[beer.container], beer.name)
-  return <img className={styles.photo} src={photo} alt={alt} />
-}
+const LONG_RANK = 100
 
 function RankCap() {
   const texts = useTexts()
+  const { rank } = SAMPLE_ADDITION
   return (
     <div className={styles.cap}>
       <Cap>
@@ -59,7 +38,9 @@ function RankCap() {
           {texts.common.appName}
         </span>
         <span className={clsx(styles.face, styles.rankFace)}>
-          <span className={styles.rank}>{texts.beer.rank(SAMPLE_ADDITION.rank)}</span>{' '}
+          <span className={clsx(styles.rank, rank >= LONG_RANK && styles.longRank)}>
+            {texts.beer.rank(rank)}
+          </span>{' '}
           {texts.beer.noun}
         </span>
       </Cap>
@@ -101,15 +82,12 @@ export function NewBeer({ beer, onScanAgain }: NewBeerProps) {
         </div>
         <div className={styles.beer}>
           <div className={styles.slap}>
-            <BeerPicture beer={beer} />
+            <BeerPicture name={beer.name} format={beer.container} />
           </div>
         </div>
         <RankCap />
         <div className={styles.format}>
-          {beer.volumeCentiliters !== null && (
-            <p className={styles.volume}>{texts.beer.volume(beer.volumeCentiliters)}</p>
-          )}
-          <p>{texts.beer.containerKinds[beer.container]}</p>
+          <FormatTag format={beer.container} volumeCentiliters={beer.volumeCentiliters} />
         </div>
       </div>
       <div className={styles.details}>

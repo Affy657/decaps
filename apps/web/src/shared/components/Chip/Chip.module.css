@@ -4,13 +4,30 @@
   align-items: center;
   gap: var(--space-1-5);
   min-height: var(--tap-target-min);
-  padding: var(--space-1-5) var(--space-3);
+  padding: 0 var(--space-3);
+  border: var(--chip-outline) solid var(--color-outline);
   border-radius: var(--radius-full);
   background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
   color: var(--color-text);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-chip);
   font-weight: var(--font-weight-bold);
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.chip:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.filled {
+  background: var(--chip-color, var(--color-surface-raised));
+}
+
+.red,
+.brown,
+.black {
+  color: var(--color-on-alert);
 }
 
 .selected {
@@ -19,9 +36,9 @@
 }
 
 .dot {
-  width: var(--dot-size);
-  height: var(--dot-size);
+  width: var(--chip-dot-size);
+  height: var(--chip-dot-size);
   border-radius: var(--radius-full);
-  background: var(--dot-color);
-  box-shadow: 0 0 0 1px var(--color-ring);
+  background: var(--chip-color);
+  box-shadow: 0 0 0 2px var(--color-text);
 }

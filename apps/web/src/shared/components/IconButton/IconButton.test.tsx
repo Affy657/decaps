@@ -20,8 +20,10 @@ describe('IconButton', () => {
     expect(screen.getByRole('button')).not.toHaveAttribute('aria-pressed')
   })
 
-  it('has no accessibility violation', async () => {
-    const { container } = render(<IconButton icon={Heart} ariaLabel="Like this beer" />)
+  it.each(['plain', 'raised', 'highlighted'] as const)('is accessible when %s', async (variant) => {
+    const { container } = render(
+      <IconButton icon={Heart} ariaLabel="Like this beer" variant={variant} />,
+    )
     expect(await axe(container)).toHaveNoViolations()
   })
 })

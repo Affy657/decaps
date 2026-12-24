@@ -1,0 +1,31 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--row-height);
+  padding: var(--space-1-5) var(--space-3-5) var(--space-1-5) var(--space-3);
+  border-bottom: 2px dashed var(--color-separator);
+  text-decoration: none;
+}
+
+.picture {
+  --frame-width: var(--row-frame-width);
+
+  flex: none;
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  display: block;
+  font: var(--font-label);
+  overflow-wrap: break-word;
+}
+
+.summary {
+  display: block;
+  font-weight: var(--font-weight-bold);
+}

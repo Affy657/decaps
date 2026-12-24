@@ -18,7 +18,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(var(--shadow-hard-lg));
+  filter: drop-shadow(var(--cap-shadow, var(--shadow-hard-lg)));
 }
 
 .edge {
@@ -31,6 +31,26 @@
 
 .red .face {
   fill: var(--color-alert);
+}
+
+.accent {
+  color: var(--color-on-accent);
+}
+
+.accent .face {
+  fill: var(--color-accent);
+}
+
+.open {
+  color: var(--color-text);
+}
+
+.open .edge {
+  fill: var(--color-text);
+}
+
+.open .face {
+  fill: var(--color-surface-raised);
 }
 
 .content {
