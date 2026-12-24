@@ -41,6 +41,16 @@ describe('numbers', () => {
   })
 })
 
+describe('plurals', () => {
+  it('counts nothing as one in French', () => {
+    expect([0, 1, 2].map(fr.collection.beers)).toEqual(['0 bière', '1 bière', '2 bières'])
+  })
+
+  it('counts nothing as many in English', () => {
+    expect([0, 1, 2].map(en.collection.beers)).toEqual(['0 beers', '1 beer', '2 beers'])
+  })
+})
+
 describe('the rank of a beer', () => {
   it('is an ordinal in French', () => {
     expect([1, 2, 47].map(fr.beer.rank)).toEqual(['1re', '2e', '47e'])

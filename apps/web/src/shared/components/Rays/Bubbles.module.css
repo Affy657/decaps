@@ -1,0 +1,33 @@
+.bubbles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.bubble {
+  position: absolute;
+  bottom: var(--bottom);
+  left: var(--left);
+  width: var(--size);
+  height: var(--size);
+  border-radius: var(--radius-full);
+  background: radial-gradient(
+    circle at 35% 35%,
+    var(--color-bubble-shine) 0 16%,
+    var(--color-bubble) 17% 100%
+  );
+}
+
+.moving .bubble {
+  animation: rise var(--duration) linear var(--delay) infinite;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(50vh);
+  }
+
+  to {
+    transform: translateY(-100vh);
+  }
+}

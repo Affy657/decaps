@@ -22,3 +22,10 @@
   max-width: var(--page-max-width);
   margin-inline: auto;
 }
+
+.close {
+  position: fixed;
+  top: calc(var(--safe-top) + var(--space-3));
+  right: var(--space-3);
+  z-index: var(--layer-content);
+}

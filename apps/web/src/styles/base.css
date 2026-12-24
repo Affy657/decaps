@@ -9,11 +9,15 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  background: var(--color-beer-start);
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 
 body {
   min-height: 100dvh;
-  background: var(--gradient-beer) fixed;
   color: var(--color-on-beer);
   font-family: var(--font-family);
   font-size: var(--font-size-md);
@@ -39,6 +43,17 @@ button {
 a {
   color: inherit;
   touch-action: manipulation;
+}
+
+body::before {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: var(--layer-background);
+  height: 100lvh;
+  background: var(--gradient-beer);
+  content: '';
 }
 
 :focus-visible {

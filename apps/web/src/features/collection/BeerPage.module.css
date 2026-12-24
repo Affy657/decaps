@@ -1,0 +1,10 @@
+.waiting {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
+
+.missing {
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}

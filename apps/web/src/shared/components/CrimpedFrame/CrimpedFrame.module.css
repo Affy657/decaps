@@ -3,7 +3,18 @@
   display: grid;
   place-items: center;
   width: var(--frame-width, var(--frame-size));
+}
+
+.square {
   aspect-ratio: 244 / 240;
+}
+
+.portrait {
+  aspect-ratio: 114 / 134;
+}
+
+.portrait .shape {
+  filter: drop-shadow(var(--shadow-hard));
 }
 
 .shape {
@@ -24,9 +35,58 @@
 }
 
 .filled {
-  fill: var(--beer-blonde);
+  fill: var(--frame-color, var(--beer-blonde));
 }
 
 .muted {
   filter: grayscale(1) drop-shadow(var(--shadow-hard-lg));
+}
+
+.ghost .shape,
+.strongGhost .shape {
+  filter: none;
+}
+
+.ghost .edge {
+  fill: var(--color-veil);
+}
+
+.strongGhost .edge {
+  fill: var(--color-veil-strong);
+}
+
+.ghost .window,
+.strongGhost .window {
+  fill: none;
+}
+
+.filling .window {
+  fill: var(--color-glass);
+}
+
+.beer {
+  fill: var(--color-pour);
+}
+
+.foam {
+  fill: var(--color-foam);
+}
+
+.foamShade {
+  fill: var(--color-foam-shade);
+}
+
+.pour {
+  transform: translateY(var(--pour-level, 35%));
+  animation: pour var(--duration-pour) ease-in-out var(--pour-delay) infinite alternate;
+}
+
+@keyframes pour {
+  from {
+    transform: translateY(85%);
+  }
+
+  to {
+    transform: translateY(22%);
+  }
 }

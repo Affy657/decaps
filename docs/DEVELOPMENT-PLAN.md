@@ -100,7 +100,7 @@ The components are built with the screens that need them first, on invented beer
 
 1. Replace the design tokens: colors, Titan One, Rubik, shadows, in light and dark.
 2. Dress the scan screen, and build "New beer" with its animation. They bring the crimped frame, the cap, the foam, the buttons and the stars. **Trial 1.**
-3. Build the collection, as cards and as a list, and the beer page. They bring the foam band, the bottom bar, the sheet, the field and the filling loader. **Trial 2.**
+3. Build the collection, as cards and as a list, and the beer page. They bring the foam band, the bottom bar, the sheet and the filling loader. The activity, friends and profile tabs lead to one waiting page until their stage. **Trial 2.**
 4. Draw the 19 formats as small icons, and the app icon.
 5. Write `docs/design-system.md`, and add the checks: every component on `/design`, contrasts, reference screenshots.
 
@@ -175,6 +175,19 @@ This is the heart of the app. Adding an unknown beer is part of it, because the 
 **Finished when**: they use it without you explaining.
 
 **Before opening to the public**, later: block a member, and only show an entry to others once it is checked.
+
+---
+
+## The final check
+
+Once every stage is finished, and before Adrien looks at the whole app. Several agents each take one angle and look for what a member would notice, so that Adrien does not have to:
+
+1. **Code review** of the whole repository, not only of the last pull requests.
+2. **Missing screens**: every screen of the navigable mockup exists in the app, or its absence is written down with its reason.
+3. **Faithful to the mockup**: each screen compared side by side, in light and dark, on a small and a large phone, in Chromium and WebKit.
+4. **Every path tried for real**, with the empty, slow, offline and error states.
+
+What they find is fixed first. Adrien then receives the result, with what remains and why.
 
 ---
 

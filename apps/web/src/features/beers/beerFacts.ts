@@ -1,0 +1,18 @@
+import type { BeerColor, BeerStyle } from '@/shared/domain/beer'
+import type { Texts } from '@/shared/i18n/texts'
+
+type DescribedBeer = {
+  readonly color: BeerColor
+  readonly style: BeerStyle | null
+  readonly alcoholByVolume: number | null
+}
+
+export function factsOf({ color, style, alcoholByVolume }: DescribedBeer, texts: Texts): string {
+  return [
+    texts.beer.colors[color],
+    style === null ? null : texts.beer.styles[style],
+    alcoholByVolume === null ? null : texts.beer.alcohol(alcoholByVolume),
+  ]
+    .filter((fact) => fact !== null)
+    .join(', ')
+}

@@ -6,7 +6,7 @@ import { toRating, type Rating } from '../../domain/rating'
 import { StarRating } from './StarRating'
 
 const rating = (value: number) => toRating(value) as Rating
-const formatValue = (value: Rating) => `${value} sur 5`
+const formatValue = (value: Rating | null) => (value === null ? 'pas notée' : `${value} sur 5`)
 
 describe('StarRating', () => {
   it('shows the rating as text when it is read only', () => {
@@ -14,9 +14,9 @@ describe('StarRating', () => {
     expect(screen.getByRole('img', { name: 'Note : 3.5 sur 5' })).toBeInTheDocument()
   })
 
-  it('shows a missing rating without a value', () => {
+  it('says when there is no rating yet', () => {
     render(<StarRating value={null} ariaLabel="Note" formatValue={formatValue} />)
-    expect(screen.getByRole('img')).toHaveAccessibleName('Note :')
+    expect(screen.getByRole('img')).toHaveAccessibleName('Note : pas notée')
   })
 
   it('moves by half stars', () => {
@@ -40,6 +40,7 @@ describe('StarRating', () => {
     render(
       <StarRating value={null} ariaLabel="Ta note" formatValue={formatValue} onChange={onChange} />,
     )
+    expect(screen.getByRole('slider')).toHaveAttribute('aria-valuetext', 'pas notée')
     fireEvent.change(screen.getByRole('slider'), { target: { value: '4.5' } })
     expect(onChange).toHaveBeenCalledWith(4.5)
   })

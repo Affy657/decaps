@@ -1,0 +1,36 @@
+.bubbles {
+  position: fixed;
+  inset: 0;
+}
+
+.content {
+  position: relative;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+
+.cards,
+.list {
+  padding-bottom: var(--space-10);
+  list-style: none;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-3) var(--space-10);
+}
+
+.noMatch {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: var(--space-8) var(--page-gutter);
+}
+
+.noMatchTitle {
+  font: var(--font-heading-sm);
+  text-align: center;
+  text-wrap: balance;
+}

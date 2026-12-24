@@ -1,0 +1,106 @@
+import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
+import { BEER_SIZES, CONTAINER_KINDS, containerOf, sizeOf } from '@/shared/domain/format'
+import type { CollectedBeer, CollectedFormat } from './collectedBeer'
+
+export const STRENGTH_FILTERS = ['light', 'medium', 'strong'] as const
+
+const LIKED_FILTERS = ['liked'] as const
+const RATING_FILTERS = ['fourStars', 'threeStars', 'unrated'] as const
+export const OPINION_FILTERS = [...LIKED_FILTERS, ...RATING_FILTERS] as const
+const BEER_FILTER_GROUPS = [BEER_COLORS, LIKED_FILTERS, RATING_FILTERS, STRENGTH_FILTERS] as const
+const FORMAT_FILTER_GROUPS = [CONTAINER_KINDS, BEER_SIZES] as const
+
+type BeerFilter = (typeof BEER_FILTER_GROUPS)[number][number]
+type FormatFilter = (typeof FORMAT_FILTER_GROUPS)[number][number]
+export type CollectionFilter = BeerFilter | FormatFilter
+
+export const COLLECTION_FILTERS: readonly CollectionFilter[] = [
+  ...BEER_FILTER_GROUPS.flat(),
+  ...FORMAT_FILTER_GROUPS.flat(),
+]
+
+const COLOR_FILTERS: readonly CollectionFilter[] = BEER_COLORS
+
+export function isColor(filter: CollectionFilter): filter is BeerColor {
+  return COLOR_FILTERS.includes(filter)
+}
+
+export type FilterChange = (filters: readonly CollectionFilter[]) => readonly CollectionFilter[]
+
+const MEDIUM_STRENGTH = { from: 5, to: 7 }
+
+function strengthOf({ alcoholByVolume }: CollectedBeer): (typeof STRENGTH_FILTERS)[number] | null {
+  if (alcoholByVolume === null) return null
+  if (alcoholByVolume < MEDIUM_STRENGTH.from) return 'light'
+  return alcoholByVolume > MEDIUM_STRENGTH.to ? 'strong' : 'medium'
+}
+
+function matchesBeer(beer: CollectedBeer, filter: BeerFilter): boolean {
+  switch (filter) {
+    case 'liked':
+      return beer.liked
+    case 'fourStars':
+      return (beer.rating ?? 0) >= 4
+    case 'threeStars':
+      return (beer.rating ?? 0) >= 3
+    case 'unrated':
+      return beer.rating === null
+    default:
+      return filter === beer.color || filter === strengthOf(beer)
+  }
+}
+
+function matchesFormat({ format }: CollectedFormat, filter: FormatFilter): boolean {
+  return filter === containerOf(format) || filter === sizeOf(format)
+}
+
+function passes<Filter extends CollectionFilter>(
+  group: readonly Filter[],
+  filters: readonly CollectionFilter[],
+  matches: (filter: Filter) => boolean,
+): boolean {
+  const chosen = group.filter((filter) => filters.includes(filter))
+  return chosen.length === 0 || chosen.some(matches)
+}
+
+export function filterBeers(
+  beers: readonly CollectedBeer[],
+  filters: readonly CollectionFilter[],
+): readonly CollectedBeer[] {
+  return beers.filter(
+    (beer) =>
+      BEER_FILTER_GROUPS.every((group) =>
+        passes<BeerFilter>(group, filters, (filter) => matchesBeer(beer, filter)),
+      ) &&
+      beer.formats.some((format) =>
+        FORMAT_FILTER_GROUPS.every((group) =>
+          passes<FormatFilter>(group, filters, (filter) => matchesFormat(format, filter)),
+        ),
+      ),
+  )
+}
+
+export function toggleFilter(
+  filters: readonly CollectionFilter[],
+  filter: CollectionFilter,
+): readonly CollectionFilter[] {
+  return filters.includes(filter)
+    ? filters.filter((other) => other !== filter)
+    : [...filters, filter]
+}
+
+export function countByColor(
+  beers: readonly CollectedBeer[],
+  filters: readonly CollectionFilter[],
+): readonly { readonly color: BeerColor; readonly count: number }[] {
+  return BEER_COLORS.map((color) => ({
+    color,
+    count: beers.filter((beer) => beer.color === color).length,
+  }))
+    .filter(({ color, count }) => count > 0 || filters.includes(color))
+    .toSorted((first, second) => second.count - first.count)
+}
+
+export function withoutColors(filters: readonly CollectionFilter[]): readonly CollectionFilter[] {
+  return filters.filter((filter) => !isColor(filter))
+}
