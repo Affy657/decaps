@@ -4,6 +4,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-24
+
 ### Changed
 
 - **A stronger protection of the site**: your browser refuses any program that Décaps' does not ship, and any call to an unknown address.
