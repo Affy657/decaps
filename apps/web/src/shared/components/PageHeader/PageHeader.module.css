@@ -20,3 +20,7 @@
   font: var(--font-heading);
   overflow-wrap: anywhere;
 }
+
+.afterStart {
+  font: var(--font-heading-sm);
+}

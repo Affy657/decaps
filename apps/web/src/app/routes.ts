@@ -77,7 +77,19 @@ const memberRoutes: RouteObject[] = [
   },
 ]
 
+const publicRoutes: RouteObject[] = [
+  {
+    path: PATHS.privacy,
+    lazy: async () => ({ Component: (await import('./pages/PrivacyPage')).PrivacyPage }),
+  },
+  {
+    path: PATHS.legalNotice,
+    lazy: async () => ({ Component: (await import('./pages/LegalNoticePage')).LegalNoticePage }),
+  },
+]
+
 const productionRoutes: RouteObject[] = [
+  ...publicRoutes,
   { Component: VisitorRoute, children: visitorRoutes },
   { Component: MemberRoute, children: memberRoutes },
   {
