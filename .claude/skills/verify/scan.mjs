@@ -20,6 +20,7 @@ function installFakeCamera(barcodeUrl) {
     canvas.width = 1080
     canvas.height = 1920
     const context = canvas.getContext('2d')
+    if (context === null) throw new Error('The browser cannot draw on a canvas.')
     const draw = () => {
       context.fillStyle = 'white'
       context.fillRect(0, 0, canvas.width, canvas.height)
@@ -43,7 +44,7 @@ async function drawBarcode(code) {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
-async function scan({ name, browserType, device }, code, barcodeUrl, folder) {
+async function scan({ name, browserType, device }, { code, barcodeUrl, folder }) {
   const browser = await browserType.launch()
   try {
     const context = await browser.newContext({ ...devices[device], serviceWorkers: 'block' })
@@ -72,7 +73,7 @@ async function scan({ name, browserType, device }, code, barcodeUrl, folder) {
 }
 
 const [folder, code = KNOWN_CODE] = process.argv.slice(2)
-if (folder === undefined) throw new Error('Usage: node scan.mjs <screenshot folder> [EAN-13 code]')
+if (!folder) throw new Error('Usage: node scan.mjs <screenshot folder> [EAN-13 code]')
 mkdirSync(folder, { recursive: true })
 const barcodeUrl = await drawBarcode(code)
-await Promise.all(PHONES.map((phone) => scan(phone, code, barcodeUrl, folder)))
+await Promise.all(PHONES.map((phone) => scan(phone, { code, barcodeUrl, folder })))
