@@ -66,6 +66,7 @@ if (args is [EraseExpiredCommand])
 }
 
 app.UsePathBase("/api");
+app.UseNoCacheByDefault();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseAuthentication();

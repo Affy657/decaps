@@ -27,6 +27,7 @@ Two projects stay out of these layers: `Decaps.Seed` loads the catalog, and `Dec
 - A port is an interface in `Application`, its adapter lives in `Infrastructure`.
 - An entity protects its own rules. Nobody changes its fields from outside.
 - An expected outcome is a type, a refusal is a business error, an exception is a real failure.
+- An answer leaves with `no-store` unless its route chooses a `Cache-Control`. Without this header, Firebase Hosting keeps a 404 for ten minutes and gives it to everyone.
 - Errors leave as `ProblemDetails`. A new business error carries a stable code, never a sentence to display.
 - Time goes through `TimeProvider`. Every async call passes its `CancellationToken`.
 - A concrete public class is `sealed`.
