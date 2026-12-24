@@ -4,14 +4,17 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **Your profile**: your beers by color, your average rating, your formats and your level.
+- **Your favorites**: put four beers of your collection forward on your profile, in the order you like.
+- **Your words and your photo**: change your username, your badge and your description, and show a photo instead of your badge. Your friends see it in their lists.
+
 ## [0.5.0] - 2026-12-24
 
 ### Added
 
 - **Signing in with Google**, next to the code by email.
-- **Your profile**: your beers by color, your average rating, your formats and your level.
-- **Your favorites**: put four beers of your collection forward on your profile, in the order you like.
-- **Your words and your photo**: change your username, your badge and your description, and show a photo instead of your badge. Your friends see it in their lists.
 - **For the admin**: everything members add waits in a list. Correct a beer page and approve it, delete it, or merge two pages, all from a phone.
 - **Disputed codes and suggested changes** wait in that same list. The admin gives the code to the right beer, or changes the beer page, in one tap.
 - **Blocking additions**: the admin can stop a member from creating beer pages, and undo it. That member still scans every beer of the catalog.

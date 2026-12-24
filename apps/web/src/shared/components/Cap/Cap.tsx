@@ -1,5 +1,5 @@
 import { clsx } from 'clsx'
-import { useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import styles from './Cap.module.css'
 
 const CRIMPED_EDGE =
@@ -14,18 +14,27 @@ type CapPhotoProps = {
 
 function CapPhoto({ source, onError }: CapPhotoProps) {
   const faceId = useId()
+  const image = useRef<SVGImageElement>(null)
+
+  useEffect(() => {
+    const shown = image.current
+    if (shown === null || onError === undefined) return undefined
+    shown.addEventListener('error', onError)
+    return () => shown.removeEventListener('error', onError)
+  }, [onError])
+
   return (
     <>
       <clipPath id={faceId}>
         <path d={CRIMPED_FACE} />
       </clipPath>
       <image
+        ref={image}
         href={source}
         width="120"
         height="120"
         clipPath={`url(#${faceId})`}
         preserveAspectRatio="xMidYMid slice"
-        onError={onError}
       />
     </>
   )
