@@ -13,6 +13,7 @@ variables {
   billing_account = "000000-000000-000000"
   alert_email     = "someone@example.com"
   web_site        = "decaps-test"
+  sentry_dsn      = "https://key@errors.example/1"
 }
 
 run "gives_every_workflow_its_own_account" {
@@ -49,4 +50,23 @@ run "refuses_alerts_that_reach_nobody" {
   }
 
   expect_failures = [var.alert_email]
+}
+
+run "tells_the_api_where_to_report_its_errors" {
+  command = plan
+
+  assert {
+    condition     = local.api_settings["Sentry__Dsn"] == var.sentry_dsn
+    error_message = "Without this address, an error of the API stays unseen."
+  }
+}
+
+run "refuses_an_address_that_would_stop_the_api" {
+  command = plan
+
+  variables {
+    sentry_dsn = "errors.example"
+  }
+
+  expect_failures = [var.sentry_dsn]
 }

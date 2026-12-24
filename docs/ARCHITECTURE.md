@@ -49,7 +49,7 @@ flowchart LR
 | Photos | Cloud Storage, in Belgium | to do | Same Google account, about $0.02 per GB per month. |
 | Hosting | Cloud Run and Firebase Hosting | to do | Same as Movie Picker. |
 | Infrastructure | Terraform | written, not applied | See [infra](../infra/README.md). |
-| Errors | Sentry, front end and API | to do | Already used on Movie Picker. |
+| Errors | Sentry, front end and API | in place, to be connected | Already used on Movie Picker. |
 | Delivery | GitHub Actions | verification in place, deployment written | See [infra](../infra/README.md). |
 
 **Why these choices**: each decision and its alternatives are in [adr](adr/README.md). The smaller ones are here.
@@ -318,6 +318,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 - **Deleting your account** erases the collection, the photos, the follows and the sessions. The entries added to the catalog stay, without a name.
 - **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries. To be stated on the Privacy page.
 - **Usage measurement**: queries on our own database, without a tracker. So no cookie banner to plan for that.
+- **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text and no parameter of an address, and nothing leaves while the app works. To be stated on the Privacy page.
 - **To be written**: Privacy and Legal notice. Claude can draft them, but it will not be legal advice.
 
 ---
@@ -399,7 +400,8 @@ Two texts leave the server, in the member's language: the email with the code an
 | `Photos__Bucket` | the photo storage | no | Terraform |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | the collector of traces and logs, optional, set by Aspire on the workstation | no | absent |
 | `App__PublicUrl` | the address of the app | no | Terraform |
-| `Sentry__Dsn`, `VITE_SENTRY_DSN` | error tracking | no | Terraform |
+| `Sentry__Dsn` | error tracking of the API, off without it | no | Terraform |
+| `VITE_SENTRY_DSN` | error tracking of the front end, off without it | no | GitHub variable, read by `Deploy` |
 
 **Rules**
 

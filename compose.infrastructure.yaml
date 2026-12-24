@@ -30,6 +30,7 @@ services:
       TF_VAR_billing_account:
       TF_VAR_alert_email:
       TF_VAR_web_site:
+      TF_VAR_sentry_dsn:
       GOOGLE_OAUTH_ACCESS_TOKEN:
 
 volumes:

@@ -34,6 +34,7 @@ jobs:
       TF_VAR_project_id: ${{ vars.GCP_PROJECT_ID }}
       TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
       TF_VAR_web_site: ${{ vars.WEB_SITE }}
+      TF_VAR_sentry_dsn: ${{ vars.SENTRY_API_DSN }}
       TF_VAR_billing_account: ${{ secrets.BILLING_ACCOUNT }}
       TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
     steps:
