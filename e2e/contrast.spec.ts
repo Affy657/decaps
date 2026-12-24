@@ -18,17 +18,31 @@ test('the measure finds a text too close to its background', async ({ page }) =>
       <p style="color: black">strong</p>
       <p style="color: #999">weak</p>
       <p style="color: #777; font-size: 32px">large</p>
-      <p style="color: black; opacity: 0.3">faded</p>
+      <p style="color: rgb(0 0 0 / 15%)">see-through</p>
       <p style="color: white">white on white</p>
       <p style="color: white; width: fit-content; background: linear-gradient(to right, black, #ccc)">on a gradient</p>
+      <p style="width: 0; overflow: hidden; white-space: nowrap">cut away</p>
+      <svg width="200" height="30"><text y="20">drawn</text></svg>
+      <input value="typed" style="color: #ddd; background: white">
     </body>`)
   const weakTexts = await findWeakTexts(page)
   expect(weakTexts.map(({ text }) => text)).toEqual([
+    'typed',
     'weak',
-    'faded',
+    'see-through',
     'white on white',
     'on a gradient',
+    'drawn',
   ])
+})
+
+test('the measure reads a faded group as it is painted', async ({ page }) => {
+  await page.setContent(`
+    <body style="font-size: 32px; background: white">
+      <p style="opacity: 0.5; color: black; background: rgb(100 100 100)">faded</p>
+    </body>`)
+  const [faded] = await findWeakTexts(page)
+  expect(faded?.contrast).toBeCloseTo(1.86, 1)
 })
 
 for (const colorScheme of ['light', 'dark'] as const) {
@@ -39,6 +53,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.goto('/design')
       await page.waitForLoadState('networkidle')
       expect(await findWeakTexts(page)).toEqual([])
+    })
+
+    test('every text of an open sheet stands out from its background', async ({ page }) => {
+      await page.goto('/collection')
+      await page.getByRole('button', { name: 'Affichage et tri' }).click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      expect(await findWeakTexts(page, 'dialog[open]')).toEqual([])
     })
 
     for (const screen of SCREENS) {

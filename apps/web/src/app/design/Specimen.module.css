@@ -4,6 +4,7 @@
   min-width: 0;
   padding-block: var(--space-4);
   border-top: 1px solid var(--color-separator);
+  background: var(--gradient-beer);
 }
 
 .name {

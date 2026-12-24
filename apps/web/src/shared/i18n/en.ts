@@ -248,7 +248,6 @@ export const en: Texts = {
     ghost: 'Quiet button',
     sheetOpen: 'Open the sheet',
     sheetTitle: 'Which one is it?',
-    sheetText: 'Pick the right beer.',
     fieldLabel: 'Username',
     fieldHint: 'Visible to your friends',
     fieldError: 'This username is already taken',

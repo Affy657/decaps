@@ -20,16 +20,16 @@ What exists in the code, and when to use it. The intent is in the [art direction
 |---|---|---|
 | Presence | `pnpm run check:architecture` | a shared component that a screen uses and that is missing from `/design` or from this page |
 | Values | `pnpm run check:architecture` | a color or a size written by hand in a style sheet |
-| Contrast | `pnpm run test:e2e contrast` | a text under 4.5 to 1, or under 3 to 1 when it is large, in light or dark |
-| Look | `pnpm run test:design` | a difference from the pictures of `e2e/design-screenshots` |
+| Contrast | `pnpm run test:e2e contrast` | a text under 4.5 to 1, or under 3 to 1 when it is large, in light or dark. A text that no pixel shows is refused too |
+| Look | `pnpm run test:design` | more than 20 different pixels compared with the pictures of `e2e/design-screenshots`, and a picture whose component is gone |
 
-- **The contrast is measured on the pixels**, behind the letters themselves, on `/design` and on the main screens. That covers the gradients, the photos and the caps, which the usual tools skip.
-- **The reference screenshots come from the Docker image of the CI**, so they are the same on every computer. The Android ones are in French, the iPhone ones in English.
+- **The contrast is measured on the pixels**, behind the letters themselves. That covers the gradients, the photos and the caps, which the usual tools skip.
+- **It covers** `/design`, the home screen, the collection as cards and as a list, its sorting sheet, a beer page, the waiting page and the unknown address. The camera, "New beer" and the other sheets are not measured: look at them in the app.
+- **The reference screenshots come from the Docker image of the CI**, so they are the same on every computer. The Android ones are in French, the iPhone ones in English. Each component is photographed alone, so a change only moves its own picture.
+- On Windows, the container of the browsers stays up after a run. `docker compose -f compose.browser.yaml down` stops it, and has to be run after an update of Playwright.
 - A screenshot shows a finished animation. The movement itself is judged in the app.
 
 ## Scenery
-
-These drawings are hidden from screen readers. The parent gives them their size and hides what goes past.
 
 ### StickerTitle
 
@@ -37,7 +37,7 @@ The title of a big moment, tilted, with its white outline. Sizes `lg` and `md`. 
 
 ### Rays
 
-The rays and the bubbles behind a big moment or a message. `moving` turns them, except when the phone asks for less motion.
+This drawing and the four below are hidden from screen readers. The rays and the bubbles fill the parent, behind a big moment or a message. `moving` turns them, except when the phone asks for less motion.
 
 ### Bubbles
 
@@ -45,7 +45,7 @@ The bubbles alone, on a beer without rays, as on the beer page.
 
 ### FoamCollar
 
-The foam that rises behind a beer just scanned, in three layers.
+The foam that rises behind a beer just scanned: three rows of bumps, on a base.
 
 ### FoamBand
 
@@ -67,14 +67,14 @@ A round cap for a figure, a word or an icon, never the photo of a beer.
 |---|---|
 | `brown` | default |
 | `red` | an error |
-| `open` | something still to fill in |
+| `open` | something not chosen or not done yet, such as a beer to rate |
 | `accent` | the scan button of the bottom bar, yellow in the dark theme |
 
 `--cap-size` and `--cap-font-size` change its size. The text has to stay short, two words at most.
 
 ### CrimpedFrame
 
-The frame of every beer. `square` for a big moment, `portrait` in a list.
+The frame of a beer. `portrait` in a list. `square` for a big moment without a cut-out photo: with one, the photo stands on its own, without a frame.
 
 | Look | Use |
 |---|---|
@@ -102,7 +102,7 @@ An action on the current screen.
 | `secondary` | the other choice |
 | `ghost` | a quiet exit, underlined |
 
-`loading` says the button is busy and ignores the taps, but keeps the focus. `fullWidth` at the bottom of a screen or a sheet. A long text takes two lines.
+`loading` says the button is busy and ignores `onClick`, but keeps the focus. It does not stop a form from being sent. `fullWidth` at the bottom of a screen or a sheet. A long text takes two lines.
 
 ### ButtonLink
 
@@ -120,7 +120,7 @@ An action that an icon is enough to understand. `ariaLabel` is required. `presse
 |---|---|
 | `plain` | on a card |
 | `raised` | on the beer or on the foam |
-| `highlighted` | the way out of a sheet |
+| `highlighted` | the way out of a sheet, or a filter that is on |
 
 ## Input
 

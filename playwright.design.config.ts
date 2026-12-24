@@ -12,7 +12,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: process.env.CI !== undefined,
   reporter: 'line',
-  expect: { toHaveScreenshot: { threshold: 0.1 } },
+  expect: { toHaveScreenshot: { threshold: 0, maxDiffPixels: 20 } },
   use: {
     baseURL: DEV_URL,
     connectOptions: {
@@ -30,7 +30,7 @@ export default defineConfig({
     {
       command: 'docker compose -f compose.browser.yaml up',
       url: BROWSER_URL,
-      timeout: 180_000,
+      timeout: 300_000,
       gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },
       reuseExistingServer,
     },

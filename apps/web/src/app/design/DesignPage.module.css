@@ -6,7 +6,7 @@
 .theme {
   min-width: 0;
   padding: var(--space-6) var(--page-gutter);
-  background: var(--gradient-beer);
+  background: var(--color-beer-start);
   color: var(--color-on-beer);
 }
 

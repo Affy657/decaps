@@ -55,6 +55,7 @@ function MessageScreenSpecimen() {
         </Button>
       </MessageScreen>
       <MessageScreen
+        tone="error"
         title={texts.design.longLabel}
         description={texts.design.longText}
         picture={<Cap tone="red">{texts.common.appName}</Cap>}

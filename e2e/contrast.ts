@@ -2,6 +2,8 @@ import type { Page } from '@playwright/test'
 
 type Color = readonly [red: number, green: number, blue: number]
 
+type TextColor = readonly [...Color, alpha: number]
+
 type Area = {
   readonly x: number
   readonly y: number
@@ -16,9 +18,14 @@ type TextArea = Area & {
   readonly minimum: number
 }
 
+type Pixel = {
+  readonly behind: Color
+  readonly marked: Color
+}
+
 type PaintedText = Pick<TextArea, 'text' | 'opacity' | 'minimum'> & {
-  readonly color: Color
-  readonly behind: readonly Color[]
+  readonly color: TextColor
+  readonly pixels: readonly Pixel[]
 }
 
 type Pictures = {
@@ -33,11 +40,12 @@ type WeakText = Pick<TextArea, 'text' | 'minimum'> & {
 
 const IGNORED_SHARE = 0.05
 const FEWEST_PIXELS = 8
+const MARK: Color = [255, 0, 255]
 
 const paintTextIn = (color: string) =>
   `*, *::before, *::after { -webkit-text-fill-color: ${color} !important; }`
 
-function readTextAreas(): TextArea[] {
+function readTextAreas(root: string): TextArea[] {
   const LARGE = 24
   const LARGE_BOLD = 18.66
   const BOLD = 700
@@ -52,17 +60,28 @@ function readTextAreas(): TextArea[] {
       ? 1
       : Number(getComputedStyle(element).opacity) * opacityOf(element.parentElement)
 
-  const areasOf = (node: Node): TextArea[] => {
-    const element = node.parentElement
-    const text = node.textContent?.trim() ?? ''
-    if (element === null || text === '' || !element.checkVisibility()) return []
-    const range = document.createRange()
-    range.selectNodeContents(node)
+  const cutBy = (area: DOMRect, element: Element | null): DOMRect => {
+    if (element === null) return area
+    const { overflowX, overflowY } = getComputedStyle(element)
+    if (overflowX === 'visible' && overflowY === 'visible') {
+      return cutBy(area, element.parentElement)
+    }
+    const box = element.getBoundingClientRect()
+    const x = Math.max(area.left, box.left)
+    const y = Math.max(area.top, box.top)
+    const width = Math.max(0, Math.min(area.right, box.right) - x)
+    const height = Math.max(0, Math.min(area.bottom, box.bottom) - y)
+    return cutBy(new DOMRect(x, y, width, height), element.parentElement)
+  }
+
+  const areasIn = (element: Element, text: string, boxes: Iterable<DOMRect>): TextArea[] => {
+    if (text.trim() === '' || !element.checkVisibility()) return []
     const style = getComputedStyle(element)
-    return [...range.getClientRects()]
+    return [...boxes]
+      .map((box) => cutBy(box, element))
       .filter(({ width, height }) => width > 2 && height > 2)
       .map(({ x, y, width, height }) => ({
-        text,
+        text: text.trim(),
         x: x + window.scrollX,
         y: y + window.scrollY,
         width,
@@ -73,9 +92,23 @@ function readTextAreas(): TextArea[] {
       }))
   }
 
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-  const areas: TextArea[] = []
-  while (walker.nextNode()) areas.push(...areasOf(walker.currentNode))
+  const container = document.querySelector(root)
+  if (container === null) throw new Error(`Nothing matches ${root}`)
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
+  const typed = 'input:not([type="range"], [type="radio"], [type="checkbox"])'
+  const areas = [...container.querySelectorAll<HTMLInputElement>(typed)].flatMap((input) =>
+    areasIn(input, input.value, [input.getBoundingClientRect()]),
+  )
+  while (walker.nextNode()) {
+    const { currentNode } = walker
+    const range = document.createRange()
+    range.selectNodeContents(currentNode)
+    if (currentNode.parentElement !== null) {
+      areas.push(
+        ...areasIn(currentNode.parentElement, currentNode.nodeValue ?? '', range.getClientRects()),
+      )
+    }
+  }
   return areas
 }
 
@@ -97,19 +130,23 @@ async function readColors({ areas, background, marked }: Pictures): Promise<Pain
       return [red, green, blue]
     })
   }
-  const textColors = areas.map(({ color }) => {
+  const textColors = areas.map(({ color }): TextColor => {
+    context.clearRect(0, 0, 1, 1)
     context.fillStyle = color
     context.fillRect(0, 0, 1, 1)
-    return colorsIn({ x: 0, y: 0, width: 1, height: 1 })[0] ?? [0, 0, 0]
+    const [red = 0, green = 0, blue = 0, alpha = 0] = context.getImageData(0, 0, 1, 1).data
+    return [red, green, blue, alpha / 255]
   })
   context.drawImage(markedImage, 0, 0)
-  const marks = areas.map((area) => colorsIn(area).map((color) => color.join()))
+  const marks = areas.map(colorsIn)
   context.drawImage(backgroundImage, 0, 0)
 
   return areas.map((area, index) => ({
     ...area,
-    color: textColors[index] ?? [0, 0, 0],
-    behind: colorsIn(area).filter((color, pixel) => color.join() !== marks[index]?.[pixel]),
+    color: textColors[index] ?? [0, 0, 0, 0],
+    pixels: colorsIn(area)
+      .map((behind, pixel) => ({ behind, marked: marks[index]?.[pixel] ?? behind }))
+      .filter(({ behind, marked: mark }) => behind.join() !== mark.join()),
   }))
 }
 
@@ -127,14 +164,31 @@ function contrastBetween(first: Color, second: Color): number {
   return (light + 0.05) / (dark + 0.05)
 }
 
-function worstContrast({ color, opacity, behind }: PaintedText): number {
-  if (behind.length < FEWEST_PIXELS) return Number.POSITIVE_INFINITY
-  const contrasts = behind
-    .map((back) => {
-      const blend = (position: 0 | 1 | 2) =>
-        color[position] * opacity + back[position] * (1 - opacity)
-      return contrastBetween([blend(0), blend(1), blend(2)], back)
-    })
+function mix(first: Color, second: Color, share: number): Color {
+  const at = (position: 0 | 1 | 2) => first[position] * share + second[position] * (1 - share)
+  return [at(0), at(1), at(2)]
+}
+
+function distance({ behind, marked }: Pixel): number {
+  return Math.hypot(marked[0] - behind[0], marked[1] - behind[1], marked[2] - behind[2])
+}
+
+function colorInFadedGroup({ color, opacity, pixels }: PaintedText): Color {
+  const { marked } = pixels.reduce((most, pixel) =>
+    distance(pixel) > distance(most) ? pixel : most,
+  )
+  const at = (position: 0 | 1 | 2) =>
+    Math.min(Math.max(marked[position] + opacity * (color[position] - MARK[position]), 0), 255)
+  return [at(0), at(1), at(2)]
+}
+
+function worstContrast(painted: PaintedText): number {
+  const { color, opacity, pixels } = painted
+  if (pixels.length < FEWEST_PIXELS) return 0
+  const [red, green, blue, alpha] = color
+  const text: Color = opacity === 1 ? [red, green, blue] : colorInFadedGroup(painted)
+  const contrasts = pixels
+    .map(({ behind }) => contrastBetween(mix(text, behind, alpha), behind))
     .toSorted((a, b) => a - b)
   return contrasts[Math.floor(contrasts.length * IGNORED_SHARE)] ?? 0
 }
@@ -155,14 +209,30 @@ export async function showWholePage(page: Page): Promise<void> {
     height: document.documentElement.scrollHeight,
   }))
   await page.setViewportSize({ width, height })
+  await page.waitForFunction((expected) => window.innerHeight === expected, height)
 }
 
-export async function findWeakTexts(page: Page): Promise<WeakText[]> {
-  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+async function waitForStillLayout(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    let [before, after] = ['', '']
+    do {
+      before = after
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      after = [...document.querySelectorAll('body *')]
+        .map((element) => element.getBoundingClientRect())
+        .map(({ x, y, width, height }) => [x, y, width, height].join(' '))
+        .join()
+    } while (before !== after)
+  })
+}
+
+export async function findWeakTexts(page: Page, root = 'body'): Promise<WeakText[]> {
+  await waitForStillLayout(page)
   const paintedTexts = await page.evaluate(readColors, {
-    areas: await page.evaluate(readTextAreas),
+    areas: await page.evaluate(readTextAreas, root),
     background: await photograph(page, 'transparent'),
-    marked: await photograph(page, 'magenta'),
+    marked: await photograph(page, `rgb(${MARK.join()})`),
   })
   return paintedTexts
     .map((painted) => ({

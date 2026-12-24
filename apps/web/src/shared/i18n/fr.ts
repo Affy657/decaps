@@ -239,7 +239,6 @@ export const fr = {
     ghost: 'Bouton discret',
     sheetOpen: 'Ouvrir la feuille',
     sheetTitle: "C'est laquelle ?",
-    sheetText: 'Choisis la bonne bière.',
     fieldLabel: 'Pseudo',
     fieldHint: 'Visible par tes amis',
     fieldError: 'Ce pseudo est déjà pris',

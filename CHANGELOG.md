@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Fixed
+
+- **Small visual flaws**: a thin line under the title of a sheet on iPhone, and the words of the first empty place, hard to read in the dark theme.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added
