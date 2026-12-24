@@ -1,0 +1,62 @@
+---
+paths:
+  - 'apps/api/**'
+  - 'contracts/**'
+---
+
+# API
+
+## Layers
+
+Four projects in `apps/api/src`. Project references and `Decaps.ArchitectureTests` impose the direction:
+
+| Project | Role | Depends on |
+|---|---|---|
+| `Decaps.Domain` | entities and values | nothing |
+| `Decaps.Application` | use cases and ports | `Domain` |
+| `Decaps.Infrastructure` | EF Core, Postgres, adapters | `Application` |
+| `Decaps.Api` | HTTP routes, assembly | `Application`, `Infrastructure` |
+
+## Code
+
+- A route holds no business rule: it translates HTTP to a use case.
+- **A new route starts with its row in `docs/access-matrix.md`**, with the intended rule. `AccessMatrixTests` replays it.
+- A port is an interface in `Application`, its adapter lives in `Infrastructure`.
+- An entity protects its own rules. Nobody changes its fields from outside.
+- An expected outcome is a type, a refusal is a business error, an exception is a real failure.
+- Errors leave as `ProblemDetails`. A new business error carries a stable code, never a sentence to display.
+- Time goes through `TimeProvider`. Every async call passes its `CancellationToken`.
+- A concrete public class is `sealed`.
+- XP, level, counts and ranking are computed on read, never stored, see `docs/adr/0012-*`.
+
+## Tests
+
+- Domain rules and use cases: `Decaps.UnitTests`, with an in-memory port.
+- Routes and queries: `Decaps.Api.IntegrationTests`, on a real Postgres started by Testcontainers. Never on an EF in-memory database.
+
+## Schema
+
+A schema change goes through a migration. From `apps/api`:
+
+```bash
+dotnet tool restore
+dotnet ef migrations add <Name> --project src/Decaps.Infrastructure --output-dir Persistence/Migrations
+dotnet ef migrations has-pending-model-changes --project src/Decaps.Infrastructure
+```
+
+Read the generated migration before committing it: a rename often comes out as a drop and a create, which loses the data.
+
+## Contract
+
+After any change to a route or a response, from the root:
+
+```bash
+dotnet build apps/api/Decaps.slnx -c Release
+pnpm run openapi:types
+```
+
+The first writes `contracts/decaps-api.json`, the second the types of the front. Commit both, and never edit them by hand.
+
+## Packages
+
+Versions live in `apps/api/Directory.Packages.props`. Commit the `packages.lock.json` files that change with them: the CI restores in locked mode.

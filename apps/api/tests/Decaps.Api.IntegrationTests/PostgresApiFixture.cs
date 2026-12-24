@@ -19,6 +19,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     private WebApplicationFactory<Program> Factory =>
         _factory ?? throw new InvalidOperationException("The fixture is not started.");
 
+    public string ConnectionString => _database.GetConnectionString();
+
     public HttpClient CreateClient() =>
         Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
@@ -28,7 +30,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     {
         await _database.StartAsync();
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
-            host.UseSetting("ConnectionStrings:Decaps", _database.GetConnectionString()));
+            host.UseSetting("ConnectionStrings:Decaps", ConnectionString));
 
         using var scope = _factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();

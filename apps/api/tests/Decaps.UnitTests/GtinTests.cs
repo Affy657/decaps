@@ -26,4 +26,12 @@ public sealed class GtinTests
     {
         Gtin.TryCreate(candidate, out _).Should().BeFalse();
     }
+
+    [Fact]
+    public void Reads_as_its_digits()
+    {
+        Gtin.TryCreate("05410228142218", out var gtin);
+
+        gtin.ToString().Should().Be("05410228142218");
+    }
 }
