@@ -5,34 +5,34 @@ import { Field } from './Field'
 
 describe('Field', () => {
   it('links the label to the control', () => {
-    render(<Field label="Pseudo">{(control) => <input {...control} />}</Field>)
-    expect(screen.getByLabelText('Pseudo')).toBeInTheDocument()
+    render(<Field label="Username">{(control) => <input {...control} />}</Field>)
+    expect(screen.getByLabelText('Username')).toBeInTheDocument()
   })
 
   it('describes the control with its hint', () => {
     render(
-      <Field label="Pseudo" hint="Visible par tes potes">
+      <Field label="Username" hint="Visible to your friends">
         {(control) => <input {...control} />}
       </Field>,
     )
-    expect(screen.getByLabelText('Pseudo')).toHaveAccessibleDescription('Visible par tes potes')
+    expect(screen.getByLabelText('Username')).toHaveAccessibleDescription('Visible to your friends')
   })
 
   it('marks the control as invalid and shows the error instead of the hint', () => {
     render(
-      <Field label="Pseudo" hint="Visible par tes potes" error="Ce pseudo est déjà pris">
+      <Field label="Username" hint="Visible to your friends" error="This username is already taken">
         {(control) => <input {...control} />}
       </Field>,
     )
-    const input = screen.getByLabelText('Pseudo')
+    const input = screen.getByLabelText('Username')
     expect(input).toBeInvalid()
-    expect(input).toHaveAccessibleDescription('Ce pseudo est déjà pris')
-    expect(screen.queryByText('Visible par tes potes')).not.toBeInTheDocument()
+    expect(input).toHaveAccessibleDescription('This username is already taken')
+    expect(screen.queryByText('Visible to your friends')).not.toBeInTheDocument()
   })
 
   it('has no accessibility violation', async () => {
     const { container } = render(
-      <Field label="Pseudo" error="Ce pseudo est déjà pris">
+      <Field label="Username" error="This username is already taken">
         {(control) => <input {...control} />}
       </Field>,
     )

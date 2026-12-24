@@ -8,7 +8,7 @@ test('the scan page greets the player', async ({ page }) => {
 })
 
 test('an unknown route offers a way back', async ({ page }) => {
-  await page.goto('/nulle-part')
+  await page.goto('/nowhere')
   await expect(page.getByRole('heading', { name: 'Page introuvable' })).toBeVisible()
   await page.getByRole('link', { name: 'Retour au scan' }).click()
   await expect(page.getByRole('heading', { name: 'Scanner une bière' })).toBeVisible()
