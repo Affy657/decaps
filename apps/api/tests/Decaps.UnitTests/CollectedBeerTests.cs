@@ -235,6 +235,71 @@ public sealed class CollectedBeerTests
     }
 
     [Fact]
+    public void Gives_away_the_formats_of_a_code_and_keeps_its_opinion()
+    {
+        var collected = WithTwoFormats();
+        collected.Rate(RatingOf(4));
+        var disputed = ScanOf(BeerFormat.Can50, Today) with { Code = SampleCodes.Next() };
+        collected.Add(disputed);
+
+        var taken = collected.TakeOut(disputed.Code);
+
+        FormatsOf(collected).Should().Equal(BeerFormat.Can33, BeerFormat.Bottle75);
+        collected.Rating.Should().Be(RatingOf(4));
+        DatedFormatsOf(taken).Should().Equal((BeerFormat.Can50, Today));
+        taken.AddedAt.Should().Be(Today);
+        taken.ScanId.Should().Be(disputed.Id);
+        taken.Rating.Should().BeNull();
+    }
+
+    [Fact]
+    public void Gives_its_opinion_with_its_last_format()
+    {
+        var scan = ScanOf(BeerFormat.Can33, Yesterday);
+        var collected = CollectedBeer.Uncap(Member, Beer, scan);
+        collected.Rate(RatingOf(4));
+        collected.Like(true);
+
+        var taken = collected.TakeOut(scan.Code);
+
+        collected.IsForgotten.Should().BeTrue();
+        taken.Rating.Should().Be(RatingOf(4));
+        taken.IsLiked.Should().BeTrue();
+        taken.AddedAt.Should().Be(Yesterday);
+    }
+
+    [Fact]
+    public void Keeps_its_own_formats_when_it_is_joined()
+    {
+        var kept = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can33, Today));
+        kept.Rate(RatingOf(3));
+        var moved = WithTwoFormats();
+        moved.Rate(RatingOf(5));
+        moved.Like(true);
+
+        kept.Join(moved);
+
+        kept.AddedAt.Should().Be(Today);
+        kept.Rating.Should().Be(RatingOf(3));
+        kept.IsLiked.Should().BeTrue();
+        DatedFormatsOf(kept).Should().BeEquivalentTo([
+            (BeerFormat.Can33, Today),
+            (BeerFormat.Bottle75, Yesterday.AddHours(1))]);
+    }
+
+    [Fact]
+    public void Starts_again_when_a_removed_beer_is_joined()
+    {
+        var kept = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can33, Today));
+        kept.Remove(Today);
+
+        kept.Join(WithTwoFormats());
+
+        kept.AddedAt.Should().Be(Yesterday);
+        FormatsOf(kept).Should().BeEquivalentTo([BeerFormat.Can33, BeerFormat.Bottle75]);
+    }
+
+    [Fact]
     public void Absorbs_the_same_beer_recorded_twice()
     {
         var kept = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can33, Today));

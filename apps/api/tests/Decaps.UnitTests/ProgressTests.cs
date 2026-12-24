@@ -17,9 +17,9 @@ public sealed class ProgressTests
     }
 
     [Fact]
-    public void Earns_twenty_for_a_beer_missing_from_the_catalog_and_five_for_a_new_code()
+    public void Earns_more_for_a_beer_missing_from_the_catalog_than_for_a_code_or_a_correction()
     {
-        Progress.From(1, 1, new CatalogHelp(NewBeers: 1, NewCodes: 2)).Experience.Should().Be(10 + 20 + 10);
+        Progress.From(1, 1, new CatalogHelp(NewBeers: 1, NewCodes: 2, Corrections: 3)).Experience.Should().Be(10 + 20 + 10 + 15);
     }
 
     [Theory]

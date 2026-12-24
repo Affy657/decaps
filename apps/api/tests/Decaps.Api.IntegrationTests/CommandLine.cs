@@ -11,13 +11,13 @@ internal static class CommandLine
 
     public static async Task<(int ExitCode, string Output, string Error)> RunAsync(
         string project,
-        string argument,
+        string[] arguments,
         string connectionString,
         string? environment = null,
         string? errorTracking = null,
         string? photoBucket = null)
     {
-        var start = new ProcessStartInfo("dotnet", [AssemblyOf(project), argument])
+        var start = new ProcessStartInfo("dotnet", [AssemblyOf(project), .. arguments])
         {
             RedirectStandardError = true,
             RedirectStandardOutput = true,

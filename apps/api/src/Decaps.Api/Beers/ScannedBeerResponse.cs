@@ -1,3 +1,4 @@
+using Decaps.Api.Photos;
 using Decaps.Domain.Beers;
 
 namespace Decaps.Api.Beers;
@@ -11,7 +12,8 @@ public sealed record ScannedBeerResponse(
     BeerColor? Color,
     decimal? AlcoholByVolume,
     BeerFormat? Format,
-    decimal? VolumeCentiliters)
+    decimal? VolumeCentiliters,
+    CatalogPhotoResponse? CatalogPhoto)
 {
     public static ScannedBeerResponse From(ScannedBeer scanned) => new(
         scanned.Beer.Id.Value,
@@ -22,5 +24,6 @@ public sealed record ScannedBeerResponse(
         scanned.Beer.Color,
         scanned.Beer.AlcoholByVolume,
         scanned.Format,
-        scanned.VolumeCentiliters);
+        scanned.VolumeCentiliters,
+        CatalogPhotoResponse.From(scanned.Beer.Photo));
 }

@@ -1,4 +1,5 @@
 using Decaps.Domain.Beers;
+using Decaps.Domain.Photos;
 
 namespace Decaps.Application.Beers;
 
@@ -9,6 +10,8 @@ public interface ICatalogEditor
     Task<CatalogChange> CorrectAsync(Beer beer, CancellationToken cancellationToken);
 
     Task<CatalogChange> CorrectAsync(BeerCode code, CancellationToken cancellationToken);
+
+    Task<CatalogChange> PhotographAsync(BeerId beer, PhotoName photo, CancellationToken cancellationToken);
 
     Task<CatalogChange> MergeAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken);
 

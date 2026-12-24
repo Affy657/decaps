@@ -1,0 +1,27 @@
+using Decaps.Application.Beers;
+using Decaps.Application.Reviews;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
+using Decaps.Domain.Reviews;
+
+namespace Decaps.UnitTests;
+
+internal sealed class InMemoryClaims : ICorrections
+{
+    public Beer? Claimed { get; set; }
+
+    public Task<Beer?> FindClaimedBeerAsync(MemberId member, Gtin code, CancellationToken cancellationToken) =>
+        Task.FromResult(Claimed);
+
+    public Task<CatalogChange> ClaimAsync(
+        MemberId member,
+        Gtin code,
+        RightBeer right,
+        CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<CatalogChange> SuggestAsync(
+        MemberId member,
+        BeerId beer,
+        BeerCorrection correction,
+        CancellationToken cancellationToken) => throw new NotSupportedException();
+}

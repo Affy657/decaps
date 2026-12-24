@@ -31,6 +31,11 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 
+    public Task FillFormatAsync(Gtin gtin, BeerFormat format, CancellationToken cancellationToken) =>
+        context.BeerCodes
+            .Where(code => code.Gtin == gtin && !code.IsPack && code.Format == null)
+            .ExecuteUpdateAsync(code => code.SetProperty(known => known.Format, format), cancellationToken);
+
     public Task<bool> HasAsync(BeerId beer, CancellationToken cancellationToken) =>
         context.Beers.AnyAsync(known => known.Id == beer, cancellationToken);
 

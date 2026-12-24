@@ -5,9 +5,11 @@ using AwesomeAssertions;
 using Decaps.Api.Additions;
 using Decaps.Api.Beers;
 using Decaps.Api.Collections;
+using Decaps.Api.Reviews;
 using Decaps.Application.Maintenance;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Reviews;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -122,7 +124,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         (await ReadCollectionAsync(_lucas)).Beers.Should().BeEmpty();
         (await ExperienceAsync(_lucas)).Should().Be(0);
         (await CodeExistsAsync(addition)).Should().BeFalse();
-        (await FindAsync(addition)).Should().BeEquivalentTo(new { Status = AdditionStatus.Rejected, BeerId = (BeerId?)null });
+        (await FindAsync(addition)).Should().BeEquivalentTo(new { Status = ReviewStatus.Rejected, BeerId = (BeerId?)null });
         (await DecideAsync(addition, "approval")).Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -174,7 +176,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         var answers = await Task.WhenAll(DecideAsync(addition, "approval"), DecideAsync(addition, "rejection"));
 
         answers.Should().BeEquivalentTo([HttpStatusCode.NoContent, HttpStatusCode.NotFound]);
-        var isApproved = (await FindAsync(addition))!.Status == AdditionStatus.Approved;
+        var isApproved = (await FindAsync(addition))!.Status == ReviewStatus.Approved;
         (await CodeExistsAsync(addition)).Should().Be(isApproved);
     }
 
@@ -199,7 +201,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
             new Uri($"/admin/beers/{addition.Beer.Id}", UriKind.Relative),
             TestContext.Current.CancellationToken);
 
-        (await FindAsync(addition))!.Status.Should().Be(AdditionStatus.Rejected);
+        (await FindAsync(addition))!.Status.Should().Be(ReviewStatus.Rejected);
     }
 
     [Fact]
