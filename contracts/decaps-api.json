@@ -429,6 +429,64 @@
             }
           }
         }
+      },
+      "patch": {
+        "tags": [
+          "ProfileEndpoints"
+        ],
+        "operationId": "EditProfile",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileChangesBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/me/collection/{beer}/rating": {
@@ -2870,7 +2928,8 @@
           "unknownMember",
           "cannotFollowYourself",
           "additionsBlocked",
-          "beerToCheck"
+          "beerToCheck",
+          "invalidDescription"
         ]
       },
       "FriendBeerResponse": {
@@ -3051,6 +3110,7 @@
         "required": [
           "username",
           "badgeColor",
+          "description",
           "memberSince",
           "followed",
           "beerCount",
@@ -3066,6 +3126,9 @@
           },
           "badgeColor": {
             "$ref": "#/components/schemas/BadgeColor"
+          },
+          "description": {
+            "type": "string"
           },
           "memberSince": {
             "type": "string",
@@ -3322,10 +3385,44 @@
           }
         }
       },
+      "ProfileChangesBody": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "badgeColor": {
+            "enum": [
+              "black",
+              "blonde",
+              "amber",
+              "red",
+              "brown",
+              "green"
+            ]
+          },
+          "language": {
+            "enum": [
+              "french",
+              "english"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ProfileResponse": {
         "required": [
           "username",
           "badgeColor",
+          "description",
           "language",
           "memberSince",
           "additionsBlocked",
@@ -3338,6 +3435,9 @@
           },
           "badgeColor": {
             "$ref": "#/components/schemas/BadgeColor"
+          },
+          "description": {
+            "type": "string"
           },
           "language": {
             "$ref": "#/components/schemas/MemberLanguage"

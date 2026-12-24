@@ -6,6 +6,7 @@ namespace Decaps.Api.Friends;
 public sealed record MemberProfileResponse(
     string Username,
     BadgeColor BadgeColor,
+    string Description,
     DateTimeOffset MemberSince,
     bool Followed,
     int BeerCount,
@@ -17,6 +18,7 @@ public sealed record MemberProfileResponse(
     public static MemberProfileResponse From(MemberProfile profile) => new(
         profile.Member.Username.Value,
         profile.Member.BadgeColor,
+        profile.Member.Description.Value,
         profile.Member.AdultConfirmedAt,
         profile.IsFollowed,
         profile.Statistics.Beers.Count,

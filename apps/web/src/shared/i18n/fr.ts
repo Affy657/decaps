@@ -98,6 +98,7 @@ const errors: Record<ApiErrorCode, string> = {
   cannotFollowYourself: 'Tu ne peux pas te suivre toi-même.',
   additionsBlocked: 'Tes ajouts sont bloqués. Les bières du catalogue se scannent toujours.',
   beerToCheck: 'Cette fiche est encore à vérifier. Valide-la d’abord.',
+  invalidDescription: 'Écris 80 caractères au plus.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
