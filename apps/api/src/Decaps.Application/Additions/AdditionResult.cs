@@ -12,5 +12,7 @@ public abstract record AdditionResult
 
     public sealed record UnknownBeer : AdditionResult;
 
+    public sealed record Blocked : AdditionResult;
+
     public sealed record TooManyAdditions : AdditionResult;
 }

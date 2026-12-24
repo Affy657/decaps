@@ -2,7 +2,6 @@ using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
-using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Infrastructure.Persistence;
@@ -27,18 +26,12 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
 
     public async Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
     {
-        var entry = context.Entry(collected);
-        if (entry.State == EntityState.Detached)
+        if (context.Entry(collected).State == EntityState.Detached)
         {
             context.Add(collected);
         }
 
-        entry.Property<int>(CollectedBeerConfiguration.Version).CurrentValue++;
-        if (collected.IsForgotten)
-        {
-            context.Remove(collected);
-        }
-
+        context.MarkChanged(collected);
         var isSaved = await context.Database.CreateExecutionStrategy().ExecuteAsync(
             async cancelled =>
             {
@@ -72,11 +65,13 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
 
         var photographed = await context.PhotosOf(member).Select(addition => addition.BeerId).ToHashSetAsync(cancellationToken);
 
+        var help = await context.ReadHelpAsync(member, cancellationToken);
+
         return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(
             owned.beer,
             owned.collected,
             photographed.Contains(owned.beer.Id),
-            volumes))]);
+            volumes))], help);
     }
 
     private Task<int> LockAsync(CollectedBeer collected, CancellationToken cancellationToken) =>

@@ -1,0 +1,87 @@
+using AwesomeAssertions;
+using Decaps.Domain.Additions;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
+using Decaps.Tests;
+
+namespace Decaps.UnitTests;
+
+public sealed class AdditionTests
+{
+    private static readonly DateTimeOffset Yesterday = new(2026, 12, 23, 20, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Today = Yesterday.AddDays(1);
+    private static readonly BeerId Kept = new(Guid.CreateVersion7());
+
+    [Fact]
+    public void Is_approved_once()
+    {
+        var addition = NewBeer();
+
+        addition.Approve(Yesterday).Should().BeTrue();
+        addition.Approve(Today).Should().BeTrue();
+
+        addition.Status.Should().Be(AdditionStatus.Approved);
+        addition.DecidedAt.Should().Be(Yesterday);
+    }
+
+    [Fact]
+    public void Keeps_its_first_decision()
+    {
+        var addition = NewBeer();
+        addition.Reject(Yesterday);
+
+        addition.Approve(Today).Should().BeFalse();
+
+        addition.Status.Should().Be(AdditionStatus.Rejected);
+    }
+
+    [Fact]
+    public void Becomes_a_new_code_when_its_beer_was_already_in_the_catalog()
+    {
+        var addition = NewBeer();
+
+        addition.FollowTo(Kept, Today);
+
+        addition.BeerId.Should().Be(Kept);
+        addition.IsNewBeer.Should().BeFalse();
+        addition.Status.Should().Be(AdditionStatus.Approved);
+    }
+
+    [Fact]
+    public void Stays_to_check_when_the_beer_of_its_code_is_merged()
+    {
+        var addition = Addition.OfNewCode(Submitted(), new BeerId(Guid.CreateVersion7()));
+
+        addition.FollowTo(Kept, Today);
+
+        addition.BeerId.Should().Be(Kept);
+        addition.Status.Should().Be(AdditionStatus.ToCheck);
+    }
+
+    [Fact]
+    public void Stays_a_discovery_when_its_beer_is_merged_after_the_check()
+    {
+        var addition = NewBeer();
+        addition.Approve(Yesterday);
+
+        addition.FollowTo(Kept, Today);
+
+        addition.BeerId.Should().Be(Kept);
+        addition.IsNewBeer.Should().BeTrue();
+        addition.DecidedAt.Should().Be(Yesterday);
+    }
+
+    private static Addition NewBeer()
+    {
+        BeerName.TryCreate("Canular Cerise", out var name);
+        return Addition.OfNewBeer(Submitted(), new BeerId(Guid.CreateVersion7()), name);
+    }
+
+    private static Submission Submitted() => new(
+        new MemberId(Guid.CreateVersion7()),
+        SampleCodes.Next(),
+        BeerFormat.Can33,
+        PhotoName.Generate(),
+        Yesterday);
+}

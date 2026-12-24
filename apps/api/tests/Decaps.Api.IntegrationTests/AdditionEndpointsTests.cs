@@ -336,7 +336,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         context.Additions.OrderBy(addition => addition.AddedAt).LastAsync(TestContext.Current.CancellationToken);
 
     private static Addition AnotherOf(Addition addition) => Addition.OfNewCode(
-        new Submission(addition.MemberId!.Value, addition.Gtin, addition.Format, addition.Photo, addition.AddedAt),
+        new Submission(addition.MemberId!.Value, addition.Gtin, addition.Format, addition.Photo!.Value, addition.AddedAt),
         PostgresApiFixture.Blonde);
 
     private Task<int> FillTheDayAsync(int count) =>
@@ -385,7 +385,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     {
         var latest = await LatestAsync(context);
         var code = SampleCodes.Next();
-        var submission = new Submission(latest.MemberId!.Value, code, latest.Format, latest.Photo, DateTimeOffset.UtcNow);
+        var submission = new Submission(latest.MemberId!.Value, code, latest.Format, latest.Photo!.Value, DateTimeOffset.UtcNow);
         var addition = Addition.OfNewCode(submission, beer);
         var limit = new AdditionLimit(submission.Member, AddUnknownBeer.DailyLimit, DateTimeOffset.UtcNow.AddDays(-1));
         var store = new EfAdditionStore(context);

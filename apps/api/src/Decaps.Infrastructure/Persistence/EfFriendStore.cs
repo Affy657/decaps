@@ -92,7 +92,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                     collected.Rating,
                     collected.Formats.Count(format => format.RemovedAt == null)))
             .ToListAsync(cancellationToken);
-        return new MemberProfile(member, isFollowed, new CollectionStatistics(beers));
+        return new MemberProfile(member, isFollowed, new CollectionStatistics(beers, await context.ReadHelpAsync(member.Id, cancellationToken)));
     }
 
     public async Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken)

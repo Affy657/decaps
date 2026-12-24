@@ -60,13 +60,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         string? name = null)
     {
         var now = TimeProvider.System.GetUtcNow();
-        Username.TryCreate(name ?? $"member{Interlocked.Increment(ref _memberCount)}", out var username);
-        var member = Member.Join(
-            username,
-            new EmailHash(username.Value),
-            BadgeColor.Amber,
-            MemberLanguage.French,
-            now);
+        var member = JoinMember(now, name);
         var token = SessionToken.Generate();
 
         using var scope = CreateScope();
@@ -126,6 +120,31 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             return context.SaveChangesAsync(TestContext.Current.CancellationToken);
         });
         return beer.Id;
+    }
+
+    public async Task<AdditionId> AddAdditionAsync(BeerId beer)
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        var member = JoinMember(now);
+        var submission = new Submission(
+            member.Id,
+            SampleCodes.Next(),
+            BeerFormat.Can50,
+            Photos.Add(SamplePhotos.Jpeg(1200, 1600)),
+            now);
+        var addition = Addition.OfNewCode(submission, beer);
+        await InDatabaseAsync(context =>
+        {
+            context.AddRange(member, addition);
+            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        return addition.Id;
+    }
+
+    private Member JoinMember(DateTimeOffset now, string? name = null)
+    {
+        Username.TryCreate(name ?? $"member{Interlocked.Increment(ref _memberCount)}", out var username);
+        return Member.Join(username, new EmailHash(username.Value), BadgeColor.Amber, MemberLanguage.French, now);
     }
 
     public async Task<string> ReadEveryRowAsync()
