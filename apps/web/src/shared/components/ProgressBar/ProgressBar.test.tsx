@@ -10,10 +10,7 @@ describe('ProgressBar', () => {
     [2, '100'],
   ])('turns a ratio of %s into %s percent', (ratio, percent) => {
     render(<ProgressBar ratio={ratio} ariaLabel="Level 10" />)
-    expect(screen.getByRole('progressbar', { name: 'Level 10' })).toHaveAttribute(
-      'aria-valuenow',
-      percent,
-    )
+    expect(screen.getByRole('progressbar', { name: 'Level 10' })).toHaveAttribute('value', percent)
   })
 
   it('has no accessibility violation', async () => {

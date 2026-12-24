@@ -1,6 +1,6 @@
 import { clsx } from 'clsx'
 import { Star } from 'lucide-react'
-import type { ChangeEvent } from 'react'
+import type { ChangeEvent, MouseEvent } from 'react'
 import {
   MAX_RATING,
   MIN_RATING,
@@ -26,21 +26,42 @@ type StarsProps = {
   readonly onTap?: (position: number) => void
 }
 
+function keepFocus(event: MouseEvent) {
+  event.preventDefault()
+}
+
 function Stars({ value, onTap }: StarsProps) {
   return (
     <span className={styles.stars} aria-hidden="true">
-      {STAR_POSITIONS.map((position) => (
-        <span
-          key={position}
-          role="presentation"
-          data-star={position}
-          className={clsx(styles.star, styles[starFill(value, position)])}
-          onClick={onTap === undefined ? undefined : () => onTap(position)}
-        >
-          <Star className={styles.fill} />
-          <Star className={styles.outline} />
-        </span>
-      ))}
+      {STAR_POSITIONS.map((position) => {
+        const className = clsx(styles.star, styles[starFill(value, position)])
+        const drawing = (
+          <>
+            <Star className={styles.fill} />
+            <Star className={styles.outline} />
+          </>
+        )
+        if (onTap === undefined) {
+          return (
+            <span key={position} className={className}>
+              {drawing}
+            </span>
+          )
+        }
+        return (
+          <button
+            key={position}
+            type="button"
+            tabIndex={-1}
+            data-star={position}
+            className={className}
+            onMouseDown={keepFocus}
+            onClick={() => onTap(position)}
+          >
+            {drawing}
+          </button>
+        )
+      })}
     </span>
   )
 }

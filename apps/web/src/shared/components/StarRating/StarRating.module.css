@@ -50,6 +50,7 @@
   width: var(--star-target);
   min-width: var(--tap-target-min);
   height: var(--star-target);
+  cursor: inherit;
 }
 
 .range {
