@@ -1,0 +1,343 @@
+using System.Net;
+using System.Net.Http.Json;
+using AwesomeAssertions;
+using Decaps.Api.Members;
+using Decaps.Application.Members;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
+using Decaps.Infrastructure.Members;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+
+namespace Decaps.Api.IntegrationTests;
+
+public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>, IAsyncLifetime
+{
+    private static int s_codeCount = 1000;
+
+    private HttpClient _admin = new();
+
+    public async ValueTask InitializeAsync() => _admin = await api.CreateAdminClientAsync();
+
+    public ValueTask DisposeAsync()
+    {
+        _admin.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Tells_the_app_who_is_an_admin()
+    {
+        using var member = await api.CreateMemberClientAsync();
+
+        (await ReadProfileAsync(_admin)).IsAdmin.Should().BeTrue();
+        (await ReadProfileAsync(member)).IsAdmin.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Refuses_an_admin_whose_email_is_mistyped()
+    {
+        using var scope = api.CreateScope();
+        var hasher = scope.ServiceProvider.GetRequiredService<IIdentityHasher>();
+
+        var read = () => new ConfiguredAdminList(Options.Create(new AdminOptions { Emails = ["adrien"] }), hasher);
+
+        read.Should().Throw<InvalidOperationException>().WithMessage("An email of the admin list is not valid.");
+    }
+
+    [Fact]
+    public async Task Corrects_a_beer()
+    {
+        var beer = await api.AddBeerAsync();
+
+        var answer = await SendAsync(HttpMethod.Put, $"/admin/beers/{beer.Value}", new
+        {
+            name = " Postiche Soleil ",
+            brand = "Postiche",
+            variant = "Soleil",
+            style = "lager",
+            color = "blonde",
+            alcoholByVolume = 5.2,
+        });
+
+        answer.Should().Be(HttpStatusCode.NoContent);
+        (await FindBeerAsync(beer)).Should().Be(new Beer
+        {
+            Id = beer,
+            Name = "Postiche Soleil",
+            Brand = "Postiche",
+            Variant = "Soleil",
+            Style = BeerStyle.Lager,
+            Color = BeerColor.Blonde,
+            AlcoholByVolume = 5.2m,
+        });
+    }
+
+    [Theory]
+    [InlineData(" ", 5.0)]
+    [InlineData("Postiche Soleil", -0.1)]
+    [InlineData("Postiche Soleil", 100.1)]
+    [InlineData("Postiche Soleil", 5.25)]
+    public async Task Refuses_a_correction_that_makes_no_sense(string name, double alcoholByVolume)
+    {
+        var beer = await api.AddBeerAsync();
+
+        var answer = await SendAsync(HttpMethod.Put, $"/admin/beers/{beer.Value}", new
+        {
+            name,
+            brand = "Postiche",
+            variant = "Soleil",
+            style = (string?)null,
+            color = "blonde",
+            alcoholByVolume,
+        });
+
+        answer.Should().Be(HttpStatusCode.BadRequest);
+        (await FindBeerAsync(beer))!.Name.Should().Be("Postiche Lune");
+    }
+
+    [Fact]
+    public async Task Moves_a_code_to_its_beer_and_leaves_the_collections_alone()
+    {
+        var (wrong, right) = (await api.AddBeerAsync(), await api.AddBeerAsync());
+        var code = await AddCodeAsync(wrong);
+        using var member = await api.CreateMemberClientAsync();
+        await ScanAsync(member, code);
+
+        var answer = await SendAsync(
+            HttpMethod.Put,
+            $"/admin/codes/{code}",
+            new { beer = right.Value, isPack = false, format = "bottle33", volumeCentiliters = 35.5 });
+
+        answer.Should().Be(HttpStatusCode.NoContent);
+        var stored = await FindCodeAsync(code);
+        stored.Should().Be(BeerCode.Of(code, right, BeerFormat.Bottle33, 35.5m));
+        (await CollectedAsync()).Should().Contain(collected => collected.BeerId == wrong);
+    }
+
+    [Fact]
+    public async Task Turns_a_code_into_a_pack()
+    {
+        var code = await AddCodeAsync(await api.AddBeerAsync());
+
+        var answer = await SendAsync(
+            HttpMethod.Put,
+            $"/admin/codes/{code}",
+            new { beer = (Guid?)null, isPack = true, format = (string?)null, volumeCentiliters = (decimal?)null });
+
+        answer.Should().Be(HttpStatusCode.NoContent);
+        (await FindCodeAsync(code)).Should().Be(BeerCode.OfPack(code, beer: null));
+    }
+
+    [Theory]
+    [InlineData(false, null, null)]
+    [InlineData(true, "can50", null)]
+    [InlineData(true, null, 50.0)]
+    [InlineData(false, "can50", 0.0)]
+    [InlineData(false, "can50", 0.04)]
+    public async Task Refuses_a_code_that_cannot_exist(bool isPack, string? format, double? volumeCentiliters)
+    {
+        var beer = await api.AddBeerAsync();
+        var code = await AddCodeAsync(beer);
+        var target = isPack || format is not null ? beer.Value : (Guid?)null;
+
+        var answer = await SendAsync(
+            HttpMethod.Put,
+            $"/admin/codes/{code}",
+            new { beer = target, isPack, format, volumeCentiliters });
+
+        answer.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Merges_two_beers_without_losing_the_beer_of_anyone()
+    {
+        var (kept, duplicate) = (await api.AddBeerAsync(), await api.AddBeerAsync());
+        var (keptCode, duplicateCode) = (await AddCodeAsync(kept), await AddCodeAsync(duplicate));
+        using var both = await api.CreateMemberClientAsync();
+        await ScanAsync(both, keptCode);
+        await ScanAsync(both, duplicateCode, "bottle33");
+        using var onlyDuplicate = await api.CreateMemberClientAsync();
+        await ScanAsync(onlyDuplicate, duplicateCode);
+
+        var answer = await MergeAsync(kept, duplicate);
+
+        answer.Should().Be(HttpStatusCode.NoContent);
+        (await FindBeerAsync(duplicate)).Should().BeNull();
+        (await FindCodeAsync(duplicateCode))!.BeerId.Should().Be(kept);
+        var collected = await CollectedAsync();
+        collected.Should().NotContain(beer => beer.BeerId == duplicate);
+        collected.Where(beer => beer.BeerId == kept).Select(beer => beer.Formats.Count).Should().BeEquivalentTo([2, 1]);
+        collected.Where(beer => beer.BeerId == kept).SelectMany(beer => beer.Formats).Should().HaveCount(3);
+    }
+
+    [Fact]
+    public async Task Merges_while_members_scan_the_duplicate()
+    {
+        var (kept, duplicate) = (await api.AddBeerAsync(), await api.AddBeerAsync());
+        var code = await AddCodeAsync(duplicate);
+        using var member = await api.CreateMemberClientAsync();
+
+        var scans = Enumerable.Range(0, 8).Select(_ => ScanAsync(member, code));
+        var merge = MergeAsync(kept, duplicate);
+        await Task.WhenAll(scans);
+
+        (await merge).Should().Be(HttpStatusCode.NoContent);
+        (await CollectedAsync()).Should().ContainSingle(beer => beer.BeerId == kept)
+            .Which.Formats.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Does_not_merge_a_beer_with_itself()
+    {
+        var beer = await api.AddBeerAsync();
+
+        (await MergeAsync(beer, beer)).Should().Be(HttpStatusCode.BadRequest);
+        (await FindBeerAsync(beer)).Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task Deletes_a_beer_with_its_codes_and_from_the_collections()
+    {
+        var beer = await api.AddBeerAsync();
+        var code = await AddCodeAsync(beer);
+        using var member = await api.CreateMemberClientAsync();
+        await ScanAsync(member, code);
+
+        var answer = await SendAsync(HttpMethod.Delete, $"/admin/beers/{beer.Value}");
+
+        answer.Should().Be(HttpStatusCode.NoContent);
+        (await FindBeerAsync(beer)).Should().BeNull();
+        (await FindCodeAsync(code)).Should().BeNull();
+        (await CollectedAsync()).Should().NotContain(collected => collected.BeerId == beer);
+    }
+
+    [Fact]
+    public async Task Keeps_a_code_that_moves_away_while_its_beer_is_deleted()
+    {
+        for (var round = 0; round < 20; round++)
+        {
+            var (deleted, kept) = (await api.AddBeerAsync(), await api.AddBeerAsync());
+            var code = await AddCodeAsync(deleted);
+
+            var move = MoveCodeAsync(code, kept);
+            var deletion = SendAsync(HttpMethod.Delete, $"/admin/beers/{deleted.Value}");
+            await Task.WhenAll(move, deletion);
+
+            (await deletion).Should().Be(HttpStatusCode.NoContent);
+            (await FindCodeAsync(code) is not null).Should().Be(await move == HttpStatusCode.NoContent);
+        }
+    }
+
+    [Fact]
+    public async Task Counts_a_scan_once_when_its_code_moves_before_it_is_sent_again()
+    {
+        var (first, second) = (await api.AddBeerAsync(), await api.AddBeerAsync());
+        var code = await AddCodeAsync(first);
+        using var member = await api.CreateMemberClientAsync();
+        var scan = Guid.CreateVersion7();
+        await ScanAsync(member, code, scan: scan);
+        await MoveCodeAsync(code, second);
+
+        await ScanAsync(member, code, scan: scan);
+
+        var beers = (await CollectedAsync()).Select(beer => beer.BeerId);
+        beers.Should().Contain(first).And.NotContain(second);
+    }
+
+    [Fact]
+    public async Task Deletes_a_beer_whose_code_was_scanned_when_it_belonged_to_another()
+    {
+        var (other, beer) = (await api.AddBeerAsync(), await api.AddBeerAsync());
+        var code = await AddCodeAsync(other);
+        using var member = await api.CreateMemberClientAsync();
+        await ScanAsync(member, code);
+        await MoveCodeAsync(code, beer);
+
+        var answer = await SendAsync(HttpMethod.Delete, $"/admin/beers/{beer.Value}");
+
+        answer.Should().Be(HttpStatusCode.NoContent);
+        (await CollectedAsync()).Should().Contain(collected => collected.BeerId == other);
+        using var collection = await member.GetAsync(
+            new Uri("/me/collection", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+        collection.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Says_when_the_beer_or_the_code_does_not_exist()
+    {
+        var beer = await api.AddBeerAsync();
+        var unknown = new BeerId(Guid.CreateVersion7());
+
+        (await SendAsync(HttpMethod.Delete, $"/admin/beers/{unknown.Value}")).Should().Be(HttpStatusCode.NotFound);
+        (await MergeAsync(beer, unknown)).Should().Be(HttpStatusCode.NotFound);
+        (await MergeAsync(unknown, beer)).Should().Be(HttpStatusCode.NotFound);
+        var body = new { beer = unknown.Value, isPack = false, format = "can50", volumeCentiliters = 50 };
+        (await SendAsync(HttpMethod.Put, $"/admin/codes/{NextCode()}", body)).Should().Be(HttpStatusCode.NotFound);
+        var code = await AddCodeAsync(beer);
+        (await SendAsync(HttpMethod.Put, $"/admin/codes/{code}", body)).Should().Be(HttpStatusCode.NotFound);
+    }
+
+    private static Gtin NextCode()
+    {
+        var digits = $"02{Interlocked.Increment(ref s_codeCount):D11}";
+        return Enumerable.Range(0, 10)
+            .Select(check => Gtin.TryCreate($"{digits}{check}", out var gtin) ? gtin : (Gtin?)null)
+            .First(gtin => gtin is not null)
+            .GetValueOrDefault();
+    }
+
+    private static async Task<ProfileResponse> ReadProfileAsync(HttpClient client) =>
+        await client.GetFromJsonAsync<ProfileResponse>(
+            new Uri("/me", UriKind.Relative),
+            ApiJson.Options,
+            TestContext.Current.CancellationToken)
+        ?? throw new InvalidOperationException("The profile is empty.");
+
+    private static async Task ScanAsync(HttpClient member, Gtin code, string format = "can50", Guid? scan = null)
+    {
+        using var response = await member.PostAsJsonAsync(
+            new Uri("/me/scans", UriKind.Relative),
+            new { scanId = scan ?? Guid.CreateVersion7(), gtin = code.Value, format },
+            TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    private async Task<Gtin> AddCodeAsync(BeerId beer)
+    {
+        var code = NextCode();
+        await api.InDatabaseAsync(context =>
+        {
+            context.BeerCodes.Add(BeerCode.Of(code, beer, format: null, volumeCentiliters: null));
+            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        return code;
+    }
+
+    private Task<HttpStatusCode> MergeAsync(BeerId kept, BeerId duplicate) =>
+        SendAsync(HttpMethod.Post, "/admin/beers/merge", new { kept = kept.Value, duplicate = duplicate.Value });
+
+    private Task<HttpStatusCode> MoveCodeAsync(Gtin code, BeerId beer) => SendAsync(
+        HttpMethod.Put,
+        $"/admin/codes/{code}",
+        new { beer = beer.Value, isPack = false, format = "can50", volumeCentiliters = 50 });
+
+    private async Task<HttpStatusCode> SendAsync(HttpMethod method, string path, object? body = null)
+    {
+        using var request = new HttpRequestMessage(method, new Uri(path, UriKind.Relative));
+        request.Content = body is null ? null : JsonContent.Create(body);
+        using var response = await _admin.SendAsync(request, TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
+    private Task<Beer?> FindBeerAsync(BeerId id) => api.InDatabaseAsync(context =>
+        context.Beers.SingleOrDefaultAsync(beer => beer.Id == id, TestContext.Current.CancellationToken));
+
+    private Task<BeerCode?> FindCodeAsync(Gtin gtin) => api.InDatabaseAsync(context =>
+        context.BeerCodes.SingleOrDefaultAsync(code => code.Gtin == gtin, TestContext.Current.CancellationToken));
+
+    private Task<List<CollectedBeer>> CollectedAsync() => api.InDatabaseAsync(context =>
+        context.CollectedBeers.ToListAsync(TestContext.Current.CancellationToken));
+}

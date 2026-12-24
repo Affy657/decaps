@@ -151,25 +151,35 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     public async Task Recognizes_its_own_addition_when_the_database_answer_got_lost()
     {
         await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
-        var code = SampleCodes.Next();
-        var limit = new AdditionLimit(AddUnknownBeer.DailyLimit, DateTimeOffset.UtcNow.AddDays(-1));
 
-        var outcomes = await InDatabaseAsync(async context =>
-        {
-            var latest = await LatestAsync(context);
-            var submission = new Submission(latest.MemberId!.Value, code, latest.Format, latest.Photo, DateTimeOffset.UtcNow);
-            var addition = Addition.OfNewCode(submission, PostgresApiFixture.Blonde);
-            var store = new EfAdditionStore(context);
-            Task<AdditionOutcome> AddAgainAsync() => store.AddUnlessTooManyAsync(
-                addition,
-                BeerCode.Of(code, PostgresApiFixture.Blonde, latest.Format, volumeCentiliters: null),
-                newBeer: null,
-                limit,
-                TestContext.Current.CancellationToken);
-            return new[] { await AddAgainAsync(), await AddAgainAsync() };
-        });
+        var outcomes = await SaveCodeOfAsync(PostgresApiFixture.Blonde, times: 2);
 
         outcomes.Should().Equal(AdditionOutcome.Added, AdditionOutcome.Added);
+    }
+
+    [Fact]
+    public async Task Keeps_nothing_when_the_beer_leaves_the_catalog_during_the_addition()
+    {
+        await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
+
+        var outcomes = await SaveCodeOfAsync(new BeerId(Guid.CreateVersion7()), times: 1);
+
+        outcomes.Should().Equal(AdditionOutcome.CodeTaken);
+    }
+
+    [Fact]
+    public async Task Refuses_to_read_a_beer_name_that_was_corrupted()
+    {
+        await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
+
+        var read = () => InDatabaseAsync(context => context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var transaction = await context.Database.BeginTransactionAsync(TestContext.Current.CancellationToken);
+            await context.Database.ExecuteSqlAsync($"UPDATE additions SET name = '?'", TestContext.Current.CancellationToken);
+            return await LatestAsync(context);
+        }));
+
+        await read.Should().ThrowAsync<InvalidOperationException>().WithMessage("Invalid beer name in database: ?");
     }
 
     [Fact]
@@ -370,6 +380,28 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         using var content = SampleForms.ContentOf(form);
         return await (client ?? _adrien).PostAsync(Codes, content, TestContext.Current.CancellationToken);
     }
+
+    private Task<AdditionOutcome[]> SaveCodeOfAsync(BeerId beer, int times) => InDatabaseAsync(async context =>
+    {
+        var latest = await LatestAsync(context);
+        var code = SampleCodes.Next();
+        var submission = new Submission(latest.MemberId!.Value, code, latest.Format, latest.Photo, DateTimeOffset.UtcNow);
+        var addition = Addition.OfNewCode(submission, beer);
+        var limit = new AdditionLimit(AddUnknownBeer.DailyLimit, DateTimeOffset.UtcNow.AddDays(-1));
+        var store = new EfAdditionStore(context);
+        var outcomes = new AdditionOutcome[times];
+        for (var attempt = 0; attempt < times; attempt++)
+        {
+            outcomes[attempt] = await store.AddUnlessTooManyAsync(
+                addition,
+                BeerCode.Of(code, beer, latest.Format, volumeCentiliters: null),
+                newBeer: null,
+                limit,
+                TestContext.Current.CancellationToken);
+        }
+
+        return outcomes;
+    });
 
     private Task<HttpResponseMessage> SendDuringAnotherAdditionAsync(IReadOnlyDictionary<string, object> form) =>
         InDatabaseAsync(context => context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>

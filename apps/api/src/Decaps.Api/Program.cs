@@ -75,6 +75,7 @@ app.UseAuthorization();
 app.MapOpenApi().AllowAnonymous();
 app.MapHealthEndpoints();
 app.MapBeerEndpoints();
+app.MapCatalogAdminEndpoints();
 app.MapCollectionEndpoints();
 app.MapSignInEndpoints();
 app.MapProfileEndpoints();

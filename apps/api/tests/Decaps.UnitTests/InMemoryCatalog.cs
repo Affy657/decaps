@@ -17,6 +17,8 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
 
     public Action? BeforeAdding { get; set; }
 
+    public int ReadsLeft { get; set; } = int.MaxValue;
+
     public void Add(Beer beer) => _beers.Add(beer);
 
     public void Add(Addition addition) => _additions.Add(addition);
@@ -27,7 +29,7 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
     public Beer BeerOf(BeerId id) => _beers.Single(beer => beer.Id == id);
 
     public Task<CatalogMatch?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
-        Task.FromResult(_matches.GetValueOrDefault(gtin));
+        Task.FromResult(ReadsLeft-- > 0 ? _matches.GetValueOrDefault(gtin) : null);
 
     public Task<bool> HasAsync(BeerId beer, CancellationToken cancellationToken) =>
         Task.FromResult(_beers.Exists(known => known.Id == beer));

@@ -138,6 +138,7 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnName("gtin");
 
                     b.Property<Guid?>("BeerId")
+                        .IsConcurrencyToken()
                         .HasColumnType("uuid")
                         .HasColumnName("beer_id");
 
@@ -431,17 +432,7 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                             b1.HasKey("MemberId", "BeerId", "Format")
                                 .HasName("pk_collection_formats");
 
-                            b1.HasIndex("Code")
-                                .HasDatabaseName("ix_collection_formats_code");
-
                             b1.ToTable("collection_formats", (string)null);
-
-                            b1.HasOne("Decaps.Domain.Beers.BeerCode", null)
-                                .WithMany()
-                                .HasForeignKey("Code")
-                                .OnDelete(DeleteBehavior.Restrict)
-                                .IsRequired()
-                                .HasConstraintName("fk_collection_formats_beer_codes_code");
 
                             b1.WithOwner()
                                 .HasForeignKey("MemberId", "BeerId")

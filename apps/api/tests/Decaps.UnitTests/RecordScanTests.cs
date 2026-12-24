@@ -18,6 +18,7 @@ public sealed class RecordScanTests
     private static readonly Gtin PackCode = SampleCodes.Of("02000000000046");
     private static readonly Gtin LonePackCode = SampleCodes.Of("02000000000053");
 
+    private readonly InMemoryCatalog _catalog = CatalogOfBlonde();
     private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde);
 
     [Fact]
@@ -125,6 +126,18 @@ public sealed class RecordScanTests
     }
 
     [Fact]
+    public async Task Reads_the_catalog_again_when_the_beer_leaves_it_during_the_scan()
+    {
+        _collections.SavedMeanwhile = CollectedBeer.Uncap(
+            Adrien,
+            SampleBeers.Blonde.Id,
+            new BeerScan(new ScanId(Guid.CreateVersion7()), BottleCode, BeerFormat.Bottle33, Now));
+        _catalog.ReadsLeft = 1;
+
+        (await ScanAsync(CanCode)).Should().Be(new ScanResult.UnknownCode());
+    }
+
+    [Fact]
     public async Task Does_not_bring_back_a_removed_beer_when_an_old_scan_is_sent_again()
     {
         var scan = new ScanId(Guid.CreateVersion7());
@@ -142,7 +155,7 @@ public sealed class RecordScanTests
         (await ScanAsync(code, chosen)).Should().BeOfType<ScanResult.Collected>().Subject;
 
     private Task<ScanResult> ScanAsync(Gtin code, BeerFormat? chosen = null, ScanId? scan = null) =>
-        new RecordScan(CatalogOfBlonde(), _collections, new FixedTime(Now)).ExecuteAsync(
+        new RecordScan(_catalog, _collections, new FixedTime(Now)).ExecuteAsync(
             new ScanRequest(Adrien, scan ?? new ScanId(Guid.CreateVersion7()), code, chosen),
             TestContext.Current.CancellationToken);
 

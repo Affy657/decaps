@@ -12,6 +12,12 @@ internal sealed class InMemoryCollections(InMemoryCatalog catalog) : ICollection
     public Task<CollectedBeer?> FindAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
         Task.FromResult(_stored.Find(collected => collected.MemberId == member && collected.BeerId == beer));
 
+    public Task<CollectedBeer?> FindForScanAsync(
+        MemberId member,
+        BeerId beer,
+        ScanId scan,
+        CancellationToken cancellationToken) => FindAsync(member, beer, cancellationToken);
+
     public Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
     {
         if (!_stored.Contains(collected))

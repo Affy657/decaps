@@ -1,12 +1,24 @@
 using Decaps.Application.Beers;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
+using Decaps.Domain.Members;
 
 namespace Decaps.Application.Collections;
 
 public sealed class RecordScan(IBeerCatalog catalog, ICollectionStore collections, TimeProvider time)
 {
     public async Task<ScanResult> ExecuteAsync(ScanRequest request, CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            if (await TryRecordAsync(request, cancellationToken) is { } result)
+            {
+                return result;
+            }
+        }
+    }
+
+    private async Task<ScanResult?> TryRecordAsync(ScanRequest request, CancellationToken cancellationToken)
     {
         var match = await catalog.FindByCodeAsync(request.Code, cancellationToken);
         if (match is null)
@@ -20,11 +32,11 @@ public sealed class RecordScan(IBeerCatalog catalog, ICollectionStore collection
         }
 
         return (match.Code.Format ?? request.ChosenFormat) is { } format
-            ? await CollectAsync(request, match.Beer, match.Code.VolumeCentiliters, format, cancellationToken)
+            ? await TryCollectAsync(request, match.Beer, match.Code.VolumeCentiliters, format, cancellationToken)
             : new ScanResult.FormatNeeded(match.Beer);
     }
 
-    private async Task<ScanResult.Collected> CollectAsync(
+    private async Task<ScanResult.Collected?> TryCollectAsync(
         ScanRequest request,
         Beer beer,
         decimal? volume,
@@ -32,9 +44,13 @@ public sealed class RecordScan(IBeerCatalog catalog, ICollectionStore collection
         CancellationToken cancellationToken)
     {
         var scan = new BeerScan(request.Scan, request.Code, format, time.GetUtcNow());
-        var collected = await SaveAsync(request, beer.Id, scan, cancellationToken);
+        if (await TrySaveAsync(request.Member, beer.Id, scan, cancellationToken) is not { } collected)
+        {
+            return null;
+        }
+
         var collection = await collections.ReadAsync(request.Member, cancellationToken);
-        var owned = collection.Beers.FirstOrDefault(candidate => candidate.Beer.Id == beer.Id)
+        var owned = collection.Beers.FirstOrDefault(candidate => candidate.Beer.Id == collected.BeerId)
             ?? OwnedBeer.From(beer, collected, hasOwnPhoto: false, new Dictionary<Gtin, decimal?> { [request.Code] = volume });
         return new ScanResult.Collected(
             collected.OutcomeOf(scan.Id),
@@ -43,21 +59,15 @@ public sealed class RecordScan(IBeerCatalog catalog, ICollectionStore collection
             collection);
     }
 
-    private async Task<CollectedBeer> SaveAsync(
-        ScanRequest request,
+    private async Task<CollectedBeer?> TrySaveAsync(
+        MemberId member,
         BeerId beer,
         BeerScan scan,
         CancellationToken cancellationToken)
     {
-        while (true)
-        {
-            var collected = await collections.FindAsync(request.Member, beer, cancellationToken);
-            var isChanged = collected is null || collected.Add(scan);
-            collected ??= CollectedBeer.Uncap(request.Member, beer, scan);
-            if (!isChanged || await collections.TrySaveAsync(collected, cancellationToken))
-            {
-                return collected;
-            }
-        }
+        var collected = await collections.FindForScanAsync(member, beer, scan.Id, cancellationToken);
+        var isChanged = collected is null || collected.Add(scan);
+        collected ??= CollectedBeer.Uncap(member, beer, scan);
+        return !isChanged || await collections.TrySaveAsync(collected, cancellationToken) ? collected : null;
     }
 }
