@@ -1,5 +1,6 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-WORKDIR /src
+WORKDIR /repository/apps/api
+COPY package.json /repository/
 COPY apps/api ./
 RUN dotnet restore src/Decaps.Api/Decaps.Api.csproj --locked-mode -r linux-x64 -p:PublishReadyToRun=true
 RUN dotnet publish src/Decaps.Api/Decaps.Api.csproj -c Release -r linux-x64 --no-restore \

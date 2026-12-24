@@ -86,11 +86,14 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
     }
 
     [Fact]
-    public async Task Reports_its_health()
+    public async Task Survives_a_database_that_fell_asleep()
     {
-        var response = await GetAsync("/health");
+        await ScanTogetherAsync();
+        await api.CloseConnectionsAsync();
 
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var responses = await ScanTogetherAsync();
+
+        responses.Should().OnlyContain(response => response.StatusCode == HttpStatusCode.OK);
     }
 
     private static Task<ScannedBeerResponse?> ReadBeerAsync(HttpResponseMessage response) =>
@@ -108,6 +111,9 @@ public sealed class CodesEndpointTests(PostgresApiFixture api) : IClassFixture<P
         using var body = await ReadJsonAsync(response);
         return body.RootElement.GetProperty("code").GetString();
     }
+
+    private Task<HttpResponseMessage[]> ScanTogetherAsync() =>
+        Task.WhenAll(Enumerable.Range(0, 10).Select(_ => GetAsync($"/codes/{PostgresApiFixture.KnownCode}")));
 
     private Task<HttpResponseMessage> GetAsync(string path) =>
         api.CreateClient().GetAsync(

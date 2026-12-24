@@ -1,5 +1,5 @@
 from m1 import *
-import lib4,common,foam as FM
+import lib4,common
 common.ICON.update(
 cam='<path d="M4 8h3.500l1.500-2.500h6L16.500 8H20a1 1 0 0 1 1 1v9.500a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path><circle cx="12" cy="13.500" r="3.700"></circle>',
 camno='<path d="M8 5.500h7L16.500 8H20a1 1 0 0 1 1 1v9M18 19.500H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h1M9 11a3.700 3.700 0 0 0 5 5.200M3 3l18 18"></path>',
@@ -86,17 +86,6 @@ def rays(cy=300,op=.6):
         a=2*math.pi*i/12;b=a+math.pi/12;R=760;o+=f'M195 {cy}L{195+R*math.sin(a):.0f} {cy-R*math.cos(a):.0f}L{195+R*math.sin(b):.0f} {cy-R*math.cos(b):.0f}Z'
     return f'<svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;left:0;top:0"><path d="{o}" fill="#FFD84F" fill-opacity="{op}"></path></svg>'
 def st_(h,p,x,y,rot=0,alt='',z=''): return f'<div style="position:absolute;left:{x}px;top:{y}px;transform:rotate({rot}deg);{z}"><span style="display:block;filter:drop-shadow(0 6px 0 rgba(120,52,0,.35))">{cut(p,h,"",alt)}</span></div>'
-def balls(cx,cy,rx,ry,seed,inner=None,**kw):
-    return f'<svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;left:0;top:0;overflow:visible">{FM.burst(cx,cy,rx,ry,seed,inner or (rx*.66,ry*.74),**kw)}</svg>'
-def crest(y,seed=4,h=70):
-    """band of foam balls, across the full width"""
-    r_=random.Random(seed);C=[]
-    for i in range(700):
-        x=r_.uniform(-14,404);t=r_.random();yy=y+h*t-10*math.sin(x/390*math.pi*2+seed);m=r_.uniform(8,30)*(.45+.75*t)
-        for X,Y,R in C: m=min(m,math.hypot(x-X,yy-Y)-R*.7+2)
-        if m>=6: C.append((x,yy,m))
-    C.sort(key=lambda c:-c[2]);sh=''.join(f'<circle cx="{x:.0f}" cy="{q-5:.0f}" r="{r+2:.0f}"></circle>' for x,q,r in C)
-    return f'<svg width="390" height="844" viewBox="0 0 390 844" aria-hidden="true" style="position:absolute;left:0;top:0;overflow:visible"><g fill="#B85E00" opacity=".3">{sh}</g><rect x="0" y="{y+h*.42:.0f}" width="390" height="{900-y}" fill="{FM.FO3}"></rect>{"".join(FM.ball(*c) for c in C)}<rect x="0" y="{y+h*.86:.0f}" width="390" height="{900-y}" fill="{FO}"></rect></svg>'
 def label(t,s='',rot=-4,style=''): return f'<div class="lab" style="position:absolute;transform:rotate({rot}deg);padding:7px 12px 8px;text-align:center;{style}"><b class="u" style="display:block;font-size:20px;line-height:23px">{t}</b>{f"<span style=display:block;font-size:15px;line-height:18px;font-weight:600>{s}</span>".replace("style=display:block;font-size:15px;line-height:18px;font-weight:600",chr(115)+"tyle="+chr(34)+"display:block;font-size:15px;line-height:18px;font-weight:600"+chr(34)) if s else ""}</div>'
 def msg(f,t,hero,h1,txt,btns,top=500,close=None,bg=None,js=None,size=32,extra=''):
     """message screen: an object at the top, the foam and the text at the bottom"""

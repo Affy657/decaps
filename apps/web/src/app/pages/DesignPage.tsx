@@ -1,6 +1,8 @@
+import { clsx } from 'clsx'
 import { Heart } from 'lucide-react'
 import { useState } from 'react'
 import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
+import { BEER_FORMATS } from '@/shared/domain/format'
 import { toRating, type Rating } from '@/shared/domain/rating'
 import { Avatar } from '@/shared/components/Avatar/Avatar'
 import { Button } from '@/shared/components/Button/Button'
@@ -11,6 +13,7 @@ import { Chip } from '@/shared/components/Chip/Chip'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { Field } from '@/shared/components/Field/Field'
 import { FoamCollar } from '@/shared/components/Foam/FoamCollar'
+import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { Rays } from '@/shared/components/Rays/Rays'
@@ -118,6 +121,16 @@ function ComponentGallery() {
           {texts.design.secondary}
         </Button>
       </MessageScreen>
+      <Card className={styles.row}>
+        {BEER_FORMATS.map((format) => (
+          <FormatIcon key={format} format={format} />
+        ))}
+      </Card>
+      <div className={clsx(styles.row, styles.chosen)}>
+        {BEER_FORMATS.map((format) => (
+          <FormatIcon key={format} format={format} />
+        ))}
+      </div>
       <Sheet
         open={sheetOpen}
         title={texts.design.sheetTitle}

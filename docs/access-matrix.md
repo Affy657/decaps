@@ -38,5 +38,6 @@ A cell changes when the rule changes, never to make the test pass.
 | Route | Visitor | Member | Author | Admin |
 |---|---|---|---|---|
 | `ANY /health` | yes | yes | yes | yes |
+| `ANY /health/ready` | yes | yes | yes | yes |
 | `GET /openapi/{documentName}.json` | yes | yes | yes | yes |
 | `GET /codes/{gtin}` | yes | yes | yes | yes |

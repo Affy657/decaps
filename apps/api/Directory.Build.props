@@ -10,4 +10,9 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
   </PropertyGroup>
+  <PropertyGroup>
+    <ReleaseManifest>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../package.json'))</ReleaseManifest>
+    <InformationalVersion>$([System.Text.RegularExpressions.Regex]::Match($(ReleaseManifest), '"version": "([^"]+)"').Groups[1].Value)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
 </Project>
