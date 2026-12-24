@@ -35,11 +35,12 @@ type CrimpedFrameProps = {
 
 type PhotoProps = {
   readonly shape: FrameShape
-  readonly source: string
+  readonly source: string | undefined
   readonly cutOut: boolean
 }
 
 function Photo({ shape, source, cutOut }: PhotoProps) {
+  if (source === undefined) return null
   const { width, height } = SHAPES[shape]
   const margin = cutOut ? height * STANDING_MARGIN : 0
   return (
@@ -95,7 +96,7 @@ export function CrimpedFrame({
         />
         <g clipPath={`url(#${windowId})`}>
           {look === 'filling' && <Pour shape={shape} />}
-          {photo !== undefined && <Photo shape={shape} source={photo} cutOut={cutOut} />}
+          <Photo shape={shape} source={photo} cutOut={cutOut} />
         </g>
       </svg>
       {children}
