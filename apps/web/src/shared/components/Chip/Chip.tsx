@@ -4,10 +4,10 @@ import type { BeerColor } from '../../domain/beer'
 import styles from './Chip.module.css'
 
 type ChipProps = {
-  selected?: boolean
-  beerColor?: BeerColor
-  onClick?: () => void
-  children: ReactNode
+  readonly selected?: boolean
+  readonly beerColor?: BeerColor
+  readonly onClick?: () => void
+  readonly children: ReactNode
 }
 
 export function Chip({ selected = false, beerColor, onClick, children }: ChipProps) {
