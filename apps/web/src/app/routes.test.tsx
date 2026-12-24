@@ -159,7 +159,7 @@ describe('routes', () => {
     ['/app/collection', "Collection | Décaps'"],
     ['/app/scan', "Scanner | Décaps'"],
     ['/app/settings', "Réglages | Décaps'"],
-    ['/nowhere', "Page introuvable | Décaps'"],
+    ['/nowhere/else', "Page introuvable | Décaps'"],
   ])('names the window at %s', async (path, title) => {
     renderAt(path)
     await waitFor(() => expect(document.title).toBe(title))

@@ -1,0 +1,26 @@
+.choices {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.address {
+  min-width: 0;
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-title);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.answer {
+  display: block;
+  min-height: calc(var(--font-size-md) * var(--line-height-normal));
+  font-weight: var(--font-weight-bold);
+}

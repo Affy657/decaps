@@ -17,7 +17,8 @@ const SCREENS = [
     '/app/sign-in',
     '/app/sign-in/code',
     '/app/new-profile',
-    '/nowhere',
+    '/lucas',
+    '/nowhere/else',
   ].map((address) => ({ address, name: address, open: openAsVisitor })),
   ...[
     '/app/collection',

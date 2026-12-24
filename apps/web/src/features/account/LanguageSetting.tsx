@@ -8,6 +8,7 @@ import {
   LANGUAGE_CHOICES,
   LANGUAGE_NAMES,
   languageOf,
+  MEMBER_LANGUAGES,
   type LanguageChoice,
 } from '@/shared/i18n/languages'
 import { useLanguageChoice } from '@/shared/i18n/useLanguageChoice'
@@ -15,6 +16,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './LanguageSetting.module.css'
 import { Problem } from './Problem'
 import { SettingsRow } from './SettingsRow'
+import { useEditProfile } from './useProfile'
 
 type LanguageOptionProps = {
   readonly group: string
@@ -51,9 +53,11 @@ function LanguageOption({ group, option, chosen, onChoose }: LanguageOptionProps
 export function LanguageSetting() {
   const { common, language } = useTexts()
   const { choice, choose } = useLanguageChoice()
+  const { mutate: editProfile } = useEditProfile()
   const change = useMutation({
     networkMode: 'always',
     mutationFn: choose,
+    onSuccess: (_, option) => editProfile({ language: MEMBER_LANGUAGES[languageOf(option)] }),
     scope: { id: 'language' },
   })
   const [open, setOpen] = useState(false)
