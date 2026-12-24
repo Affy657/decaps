@@ -1,0 +1,168 @@
+using Decaps.Application.Friends;
+using Decaps.Domain.Collections;
+using Decaps.Domain.Members;
+using Decaps.Infrastructure.Persistence.Configurations;
+using Microsoft.EntityFrameworkCore;
+
+namespace Decaps.Infrastructure.Persistence;
+
+public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
+{
+    private const int SearchLimit = 20;
+    private const int LatestBeersLimit = 100;
+
+    private static readonly string MembersNamed =
+        $"SELECT * FROM members WHERE username_key = {WithoutAccentsNorCase.Of("{0}")}";
+
+    private static readonly string MembersStartingWith =
+        $"SELECT * FROM members WHERE starts_with(username_key, {WithoutAccentsNorCase.Of("{0}")})";
+
+    private IQueryable<CollectedBeer> Collected =>
+        context.CollectedBeers.AsNoTracking().Where(collected => collected.Formats.Any(format => format.RemovedAt == null));
+
+    public Task<MemberId?> FindAsync(Username username, CancellationToken cancellationToken) =>
+        Named(username).Select(member => (MemberId?)member.Id).SingleOrDefaultAsync(cancellationToken);
+
+    public Task AddAsync(Follow follow, CancellationToken cancellationToken)
+    {
+        context.Follows.Add(follow);
+        return context.TrySaveChangesAsync(cancellationToken);
+    }
+
+    public Task RemoveAsync(MemberId follower, MemberId followed, CancellationToken cancellationToken) =>
+        context.Follows
+            .Where(follow => follow.FollowerId == follower && follow.FollowedId == followed)
+            .ExecuteDeleteAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<MemberSummary>> SearchAsync(
+        MemberId reader,
+        Username beginning,
+        CancellationToken cancellationToken)
+    {
+        var members = context.Members
+            .FromSqlRaw(MembersStartingWith, beginning.Value)
+            .Where(member => member.Id != reader)
+            .OrderBy(member => EF.Property<string>(member, MemberConfiguration.UsernameKey))
+            .Take(SearchLimit);
+        return await Summarize(members, reader).ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<MemberSummary>> ReadFollowingAsync(
+        MemberId member,
+        CancellationToken cancellationToken)
+    {
+        var followed = FollowedBy(member)
+            .OrderByDescending(candidate => Collected.Count(collected => collected.MemberId == candidate.Id))
+            .ThenBy(candidate => EF.Property<string>(candidate, MemberConfiguration.UsernameKey));
+        return await Summarize(followed, member).ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<MemberSummary>> ReadFollowersAsync(
+        MemberId member,
+        CancellationToken cancellationToken)
+    {
+        var followers = context.Follows
+            .Where(follow => follow.FollowedId == member)
+            .OrderByDescending(follow => follow.Since)
+            .Join(context.Members, follow => follow.FollowerId, candidate => candidate.Id, (_, candidate) => candidate);
+        return await Summarize(followers, member).ToListAsync(cancellationToken);
+    }
+
+    public async Task<MemberProfile?> ReadProfileAsync(
+        MemberId reader,
+        Username username,
+        CancellationToken cancellationToken)
+    {
+        if (await Named(username).AsNoTracking().SingleOrDefaultAsync(cancellationToken) is not { } member)
+        {
+            return null;
+        }
+
+        var isFollowed = await context.Follows.AnyAsync(
+            follow => follow.FollowerId == reader && follow.FollowedId == member.Id,
+            cancellationToken);
+        var beers = await Collected
+            .Where(collected => collected.MemberId == member.Id)
+            .Join(
+                context.Beers,
+                collected => collected.BeerId,
+                beer => beer.Id,
+                (collected, beer) => new CollectedBeerFacts(
+                    beer.Color,
+                    collected.Rating,
+                    collected.Formats.Count(format => format.RemovedAt == null)))
+            .ToListAsync(cancellationToken);
+        return new MemberProfile(member, isFollowed, new CollectionStatistics(beers));
+    }
+
+    public async Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken)
+    {
+        var owners = await context.Members.AsNoTracking()
+            .Where(candidate => candidate.Id == member
+                || context.Follows.Any(follow => follow.FollowerId == member && follow.FollowedId == candidate.Id))
+            .OrderBy(candidate => EF.Property<string>(candidate, MemberConfiguration.UsernameKey))
+            .Select(candidate => new { candidate.Id, candidate.Username, candidate.BadgeColor })
+            .ToListAsync(cancellationToken);
+        var ownerIds = owners.ConvertAll(owner => owner.Id);
+        var colors = await Collected
+            .Where(collected => ownerIds.Contains(collected.MemberId))
+            .Join(
+                context.Beers,
+                collected => collected.BeerId,
+                beer => beer.Id,
+                (collected, beer) => new { collected.MemberId, beer.Color })
+            .GroupBy(owned => owned)
+            .Select(group => new { group.Key.MemberId, group.Key.Color, Beers = group.Count() })
+            .ToListAsync(cancellationToken);
+        var colorsOf = colors.ToLookup(color => color.MemberId, color => new ColorCount(color.Color, color.Beers));
+
+        return owners.ConvertAll(owner => new Pile(
+            owner.Username,
+            owner.BadgeColor,
+            owner.Id == member,
+            ColorCount.InOrder(colorsOf[owner.Id])));
+    }
+
+    public async Task<IReadOnlyList<FriendBeer>> ReadLatestBeersAsync(
+        MemberId member,
+        CancellationToken cancellationToken) =>
+        await FollowedBy(member)
+            .Join(
+                Collected,
+                friend => friend.Id,
+                collected => collected.MemberId,
+                (friend, collected) => new { friend, collected })
+            .OrderByDescending(added => added.collected.AddedAt)
+            .Take(LatestBeersLimit)
+            .Join(
+                context.Beers,
+                added => added.collected.BeerId,
+                beer => beer.Id,
+                (added, beer) => new { added.friend, added.collected, beer })
+            .OrderByDescending(added => added.collected.AddedAt)
+            .Select(added => new FriendBeer(
+                added.friend.Username,
+                added.friend.BadgeColor,
+                added.beer,
+                added.collected.Formats
+                    .Where(format => format.RemovedAt == null)
+                    .OrderBy(format => format.AddedAt)
+                    .Select(format => format.Format)
+                    .First(),
+                added.collected.Rating,
+                added.collected.AddedAt))
+            .ToListAsync(cancellationToken);
+
+    private IQueryable<Member> Named(Username username) => context.Members.FromSqlRaw(MembersNamed, username.Value);
+
+    private IQueryable<Member> FollowedBy(MemberId member) =>
+        context.Members.Where(candidate =>
+            context.Follows.Any(follow => follow.FollowerId == member && follow.FollowedId == candidate.Id));
+
+    private IQueryable<MemberSummary> Summarize(IQueryable<Member> members, MemberId reader) =>
+        members.Select(member => new MemberSummary(
+            member.Username,
+            member.BadgeColor,
+            Collected.Count(collected => collected.MemberId == member.Id),
+            context.Follows.Any(follow => follow.FollowerId == reader && follow.FollowedId == member.Id)));
+}

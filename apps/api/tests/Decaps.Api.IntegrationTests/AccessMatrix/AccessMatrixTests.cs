@@ -25,6 +25,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         ["documentName"] = "v1",
         ["format"] = "can50",
         ["gtin"] = PostgresApiFixture.KnownCode,
+        ["username"] = PostgresApiFixture.KnownMember,
     };
 
     private static readonly Dictionary<string, object> Bodies = new(StringComparer.Ordinal)

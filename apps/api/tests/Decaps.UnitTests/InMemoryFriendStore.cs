@@ -1,0 +1,49 @@
+using Decaps.Application.Friends;
+using Decaps.Domain.Members;
+
+namespace Decaps.UnitTests;
+
+internal sealed class InMemoryFriendStore : IFriendStore
+{
+    public IReadOnlyList<Member> Members { get; init; } = [];
+
+    public IReadOnlyList<Pile> Piles { get; init; } = [];
+
+    public List<Follow> Follows { get; } = [];
+
+    public Task<MemberId?> FindAsync(Username username, CancellationToken cancellationToken) =>
+        Task.FromResult(Members.Where(member => member.Username == username)
+            .Select(member => (MemberId?)member.Id)
+            .SingleOrDefault());
+
+    public Task AddAsync(Follow follow, CancellationToken cancellationToken)
+    {
+        Follows.Add(follow);
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken) =>
+        Task.FromResult(Piles);
+
+    public Task RemoveAsync(MemberId follower, MemberId followed, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public Task<IReadOnlyList<MemberSummary>> SearchAsync(
+        MemberId reader,
+        Username beginning,
+        CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<IReadOnlyList<MemberSummary>> ReadFollowingAsync(MemberId member, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public Task<IReadOnlyList<MemberSummary>> ReadFollowersAsync(MemberId member, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public Task<MemberProfile?> ReadProfileAsync(
+        MemberId reader,
+        Username username,
+        CancellationToken cancellationToken) => throw new NotSupportedException();
+
+    public Task<IReadOnlyList<FriendBeer>> ReadLatestBeersAsync(MemberId member, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+}

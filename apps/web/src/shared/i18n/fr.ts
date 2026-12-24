@@ -91,6 +91,8 @@ const errors: Record<ApiErrorCode, string> = {
   invalidBeerName: 'Écris le nom de la bière, de 2 à 80 caractères.',
   unknownBeer: 'Cette bière n’est plus au catalogue. Écris son nom.',
   tooManyAdditions: 'Tu as ajouté 30 bières en un jour. Réessaie dans quelques heures.',
+  unknownMember: 'Ce membre n’existe pas, ou plus.',
+  cannotFollowYourself: 'Tu ne peux pas te suivre toi-même.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {

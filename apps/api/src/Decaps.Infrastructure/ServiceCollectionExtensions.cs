@@ -1,6 +1,7 @@
 using Decaps.Application.Additions;
 using Decaps.Application.Beers;
 using Decaps.Application.Collections;
+using Decaps.Application.Friends;
 using Decaps.Application.Maintenance;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -35,7 +36,8 @@ public static class ServiceCollectionExtensions
             .AddScoped<ICatalogEditor, EfCatalogEditor>()
             .AddScoped<ICollectionStore, EfCollectionStore>()
             .AddScoped<IAdditionStore, EfAdditionStore>()
-            .AddScoped<IExpiredData, EfExpiredData>();
+            .AddScoped<IExpiredData, EfExpiredData>()
+            .AddScoped<IFriendStore, EfFriendStore>();
     }
 
     public static IServiceCollection RequireDatabaseOnStart(this IServiceCollection services)

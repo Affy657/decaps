@@ -7,8 +7,7 @@ namespace Decaps.Infrastructure.Persistence.Configurations;
 internal sealed class MemberConfiguration : IEntityTypeConfiguration<Member>
 {
     public const string UsernameIndex = "ix_members_username_key";
-
-    private const string UsernameKey = "UsernameKey";
+    public const string UsernameKey = "UsernameKey";
 
     public void Configure(EntityTypeBuilder<Member> builder)
     {

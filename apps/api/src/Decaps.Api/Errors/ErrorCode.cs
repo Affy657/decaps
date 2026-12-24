@@ -18,4 +18,6 @@ public enum ErrorCode
     InvalidBeerName,
     UnknownBeer,
     TooManyAdditions,
+    UnknownMember,
+    CannotFollowYourself,
 }
