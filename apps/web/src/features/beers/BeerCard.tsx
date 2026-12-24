@@ -5,7 +5,7 @@ import { fr } from '@/shared/i18n/fr'
 import styles from './BeerCard.module.css'
 
 type BeerCardProps = {
-  beer: ScannedBeer
+  readonly beer: ScannedBeer
 }
 
 export function BeerCard({ beer }: BeerCardProps) {

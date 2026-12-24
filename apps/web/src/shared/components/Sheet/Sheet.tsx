@@ -2,11 +2,11 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 import styles from './Sheet.module.css'
 
 type SheetProps = {
-  open: boolean
-  title: string
-  closeLabel: string
-  onClose: () => void
-  children: ReactNode
+  readonly open: boolean
+  readonly title: string
+  readonly closeLabel: string
+  readonly onClose: () => void
+  readonly children: ReactNode
 }
 
 export function Sheet({ open, title, closeLabel, onClose, children }: SheetProps) {
