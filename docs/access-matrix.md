@@ -47,9 +47,21 @@ A cell changes when the rule changes, never to make the test pass.
 | `GET /openapi/{documentName}.json` | yes | yes | yes | yes |
 | `GET /codes/{gtin}` | yes | yes | yes | yes |
 
+## Sign-in
+
+`POST /me` asks for the sign-up that `POST /auth/sessions` opens for someone new. None of the four people has one, so all are refused. `SignInEndpointsTests` covers the person who has just signed in.
+
+| Route | Visitor | Member | Author | Admin |
+|---|---|---|---|---|
+| `POST /auth/codes` | yes | yes | yes | yes |
+| `POST /auth/sessions` | yes | yes | yes | yes |
+| `DELETE /auth/sessions` | yes | yes | yes | yes |
+| `POST /me` | 401 | 401 | 401 | 401 |
+
 ## Account
 
 | Route | Visitor | Member | Author | Admin |
 |---|---|---|---|---|
+| `GET /me` | 401 | yes | yes | yes |
 | `POST /me/scans` | 401 | yes | yes | yes |
 | `GET /me/collection` | 401 | yes | yes | yes |

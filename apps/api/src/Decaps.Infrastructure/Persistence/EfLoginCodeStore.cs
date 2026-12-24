@@ -1,0 +1,75 @@
+using Decaps.Application.Members;
+using Decaps.Domain.Members;
+using Microsoft.EntityFrameworkCore;
+
+namespace Decaps.Infrastructure.Persistence;
+
+public sealed class EfLoginCodeStore(DecapsDbContext context) : ILoginCodeStore
+{
+    public Task<TimeSpan> AddUnlessTooManyAsync(LoginCode code, CancellationToken cancellationToken) =>
+        context.Database.CreateExecutionStrategy().ExecuteAsync(
+            async cancelled =>
+            {
+                await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
+                await context.Database.ExecuteSqlAsync(
+                    $"LOCK TABLE login_codes IN SHARE ROW EXCLUSIVE MODE",
+                    cancelled);
+                var wait = await ReadWaitAsync(code, cancelled);
+                if (wait <= TimeSpan.Zero)
+                {
+                    context.ChangeTracker.Clear();
+                    context.LoginCodes.Add(code);
+                    await context.SaveChangesAsync(cancelled);
+                    await transaction.CommitAsync(cancelled);
+                }
+
+                return wait;
+            },
+            cancellationToken);
+
+    public async Task<LoginAttempt?> TakeAttemptAsync(
+        EmailHash email,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        var latest = await context.LoginCodes.AsNoTracking()
+            .Where(code => code.EmailHash == email)
+            .OrderByDescending(code => code.IsEmailed)
+            .ThenByDescending(code => code.SentAt)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (latest is null)
+        {
+            return null;
+        }
+
+        var taken = await context.Database
+            .SqlQuery<int>(
+                $"""
+                UPDATE login_codes SET attempts_left = attempts_left - 1
+                WHERE id = {latest.Id.Value} AND attempts_left > 0 AND expires_at > {now}
+                RETURNING attempts_left
+                """)
+            .ToListAsync(cancellationToken);
+        return taken is [var attemptsLeft] ? new LoginAttempt(latest.Id, latest.CodeHash, attemptsLeft) : null;
+    }
+
+    public async Task<bool> TryUseAsync(LoginCodeId code, DateTimeOffset now, CancellationToken cancellationToken) =>
+        await context.LoginCodes
+            .Where(candidate => candidate.Id == code && candidate.ExpiresAt > now)
+            .ExecuteUpdateAsync(
+                update => update.SetProperty(candidate => candidate.ExpiresAt, candidate => candidate.SentAt),
+                cancellationToken) > 0;
+
+    private async Task<TimeSpan> ReadWaitAsync(LoginCode code, CancellationToken cancellationToken)
+    {
+        var kept = await context.LoginCodes
+            .Where(other => other.SentAt > code.SentAt - LoginCodeLimits.Memory)
+            .Where(other => other.IsEmailed || other.EmailHash == code.EmailHash)
+            .Select(other => new { other.EmailHash, other.IsEmailed, other.SentAt })
+            .ToListAsync(cancellationToken);
+        var history = new LoginCodeHistory(
+            [.. kept.Where(other => other.EmailHash == code.EmailHash).Select(other => other.SentAt)],
+            [.. kept.Where(other => other.IsEmailed).Select(other => other.SentAt)]);
+        return LoginCodeLimits.WaitAfter(history, code.SentAt);
+    }
+}

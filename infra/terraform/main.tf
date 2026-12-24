@@ -1,8 +1,13 @@
 locals {
   region               = "europe-west1"
   github_repository_id = "1447569190"
-  database_secret      = "ConnectionStrings__Decaps"
   backup_secret        = "backup-database-uri"
+  api_secrets = toset([
+    "Auth__EmailHashKey",
+    "Beta__InvitationCode",
+    "ConnectionStrings__Decaps",
+    "Email__ResendApiKey",
+  ])
 }
 
 resource "google_project_service" "this" {
@@ -61,10 +66,10 @@ module "images" {
 module "secrets" {
   source = "./modules/secrets"
 
-  readers = {
-    (local.database_secret) = google_service_account.api.member
-    (local.backup_secret)   = module.github_identity.members["backup"]
-  }
+  readers = merge(
+    { for name in local.api_secrets : name => google_service_account.api.member },
+    { (local.backup_secret) = module.github_identity.members["backup"] },
+  )
 
   depends_on = [google_project_service.this]
 }
@@ -75,7 +80,7 @@ module "api" {
   location        = local.region
   service_account = google_service_account.api
   deployer        = module.github_identity.members["deploy"]
-  secrets         = [local.database_secret]
+  secrets         = local.api_secrets
 
   depends_on = [module.secrets]
 }

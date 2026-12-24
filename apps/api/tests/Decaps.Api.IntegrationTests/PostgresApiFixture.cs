@@ -1,9 +1,11 @@
 using Decaps.Api.Members;
+using Decaps.Application.Members;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
@@ -18,6 +20,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     public const string CanCode = "02000000000022";
     public const string PackCode = "02000000000169";
     public const string LonePackCode = "02000000000176";
+    public const string Invitation = "development-invitation";
 
     public static readonly BeerId Blonde = new(new Guid("019b4f00-0000-7000-8000-000000000001"));
 
@@ -28,6 +31,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     private WebApplicationFactory<Program> Factory =>
         _factory ?? throw new InvalidOperationException("The fixture is not started.");
 
+    public SentCodes Codes { get; } = new();
+
     public string ConnectionString => _database.GetConnectionString();
 
     public HttpClient CreateClient() =>
@@ -36,7 +41,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     public HttpClient CreateClientWithSession(string token)
     {
         var client = CreateClient();
-        client.DefaultRequestHeaders.Add("Cookie", $"{SessionAuthenticationHandler.CookieName}={token}");
+        client.DefaultRequestHeaders.Add("Cookie", $"{SessionCookie.Name}={token}");
         return client;
     }
 
@@ -44,7 +49,12 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     {
         var now = TimeProvider.System.GetUtcNow();
         Username.TryCreate($"member{Interlocked.Increment(ref _memberCount)}", out var username);
-        var member = Member.Join(username, BeerColor.Amber, MemberLanguage.French, now);
+        var member = Member.Join(
+            username,
+            new EmailHash(username.Value),
+            BadgeColor.Amber,
+            MemberLanguage.French,
+            now);
         var token = SessionToken.Generate();
 
         using var scope = CreateScope();
@@ -95,7 +105,9 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     {
         await _database.StartAsync();
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
-            host.UseSetting("ConnectionStrings:Decaps", ConnectionString));
+            host
+                .UseSetting("ConnectionStrings:Decaps", ConnectionString)
+                .ConfigureTestServices(services => services.AddSingleton<ILoginCodeSender>(Codes)));
 
         using var scope = _factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();

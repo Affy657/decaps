@@ -8,6 +8,8 @@ namespace Decaps.Infrastructure.Persistence.Configurations;
 
 internal static class DomainValues
 {
+    public const int HashLength = 64;
+
     private const int EnumLength = 120;
     private const int GtinLength = 14;
 
@@ -16,8 +18,10 @@ internal static class DomainValues
         model.Properties<Enum>().HaveConversion<string>().HaveMaxLength(EnumLength);
         model.Properties<Gtin>().HaveConversion<GtinConverter>().HaveMaxLength(GtinLength);
         model.Properties<Username>().HaveConversion<UsernameConverter>().HaveMaxLength(Username.MaximumLength);
+        model.Properties<EmailHash>().HaveConversion<EmailHashConverter>().HaveMaxLength(HashLength);
         model.Properties<BeerId>().HaveConversion<BeerIdConverter>();
         model.Properties<MemberId>().HaveConversion<MemberIdConverter>();
+        model.Properties<LoginCodeId>().HaveConversion<LoginCodeIdConverter>();
         model.Properties<ScanId>().HaveConversion<ScanIdConverter>();
     }
 
@@ -40,6 +44,12 @@ internal static class DomainValues
     private sealed class BeerIdConverter() : ValueConverter<BeerId, Guid>(id => id.Value, value => new BeerId(value));
 
     private sealed class MemberIdConverter() : ValueConverter<MemberId, Guid>(id => id.Value, value => new MemberId(value));
+
+    private sealed class LoginCodeIdConverter()
+        : ValueConverter<LoginCodeId, Guid>(id => id.Value, value => new LoginCodeId(value));
+
+    private sealed class EmailHashConverter()
+        : ValueConverter<EmailHash, string>(hash => hash.Value, value => new EmailHash(value));
 
     private sealed class ScanIdConverter() : ValueConverter<ScanId, Guid>(id => id.Value, value => new ScanId(value));
 }

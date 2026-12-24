@@ -52,6 +52,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SendLoginCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OpenSession"];
+        delete: operations["CloseSession"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadProfile"];
+        put?: never;
+        post: operations["CreateProfile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -66,6 +114,8 @@ export interface components {
             code: components["schemas"]["ErrorCode"];
         };
         /** @enum {unknown} */
+        BadgeColor: "black" | "blonde" | "amber" | "red" | "brown" | "green";
+        /** @enum {unknown} */
         BeerColor: "blonde" | "white" | "amber" | "red" | "brown" | "black";
         /** @enum {unknown} */
         BeerFormat: "slimCan25" | "slimCan33" | "can33" | "can44" | "can50" | "can56" | "can100" | "bottle25" | "bottle33" | "stubbyBottle33" | "bottle37" | "bottle50" | "bottle65" | "bottle75" | "bottle100" | "magnum150" | "jeroboam300" | "keg500" | "keg600";
@@ -76,7 +126,20 @@ export interface components {
             progress: components["schemas"]["ProgressResponse"];
         };
         /** @enum {unknown} */
-        ErrorCode: "unexpected" | "invalidGtin" | "unknownGtin";
+        ErrorCode: "unexpected" | "invalidGtin" | "unknownGtin" | "invalidEmail" | "tooManyCodes" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired";
+        LoginCodeBody: {
+            email: string;
+            language: components["schemas"]["MemberLanguage"];
+            invitation?: null | string;
+        };
+        /** @enum {unknown} */
+        MemberLanguage: "french" | "english";
+        NewProfileBody: {
+            username: string;
+            badgeColor: components["schemas"]["BadgeColor"];
+            language: components["schemas"]["MemberLanguage"];
+            adultConfirmed: boolean;
+        };
         OwnedBeerResponse: {
             /** Format: uuid */
             id: string;
@@ -97,6 +160,13 @@ export interface components {
             volumeCentiliters: null | number;
             /** Format: date-time */
             addedAt: string;
+        };
+        ProfileResponse: {
+            username: string;
+            badgeColor: components["schemas"]["BadgeColor"];
+            language: components["schemas"]["MemberLanguage"];
+            /** Format: date-time */
+            memberSince: string;
         };
         ProgressResponse: {
             /** Format: int32 */
@@ -169,6 +239,13 @@ export interface components {
             format: null | components["schemas"]["BeerFormat"];
             /** Format: double */
             volumeCentiliters: null | number;
+        };
+        SessionBody: {
+            email: string;
+            code: string;
+        };
+        SessionResponse: {
+            profileNeeded: boolean;
         };
     };
     responses: never;
@@ -281,6 +358,186 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    SendLoginCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginCodeBody"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    OpenSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    CloseSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReadProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    CreateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewProfileBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

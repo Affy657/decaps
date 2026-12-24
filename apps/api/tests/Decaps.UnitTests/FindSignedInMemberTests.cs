@@ -40,14 +40,13 @@ public sealed class FindSignedInMemberTests
     private static Task<MemberId?> FindMemberAsync(DateTimeOffset? expiresAt)
     {
         var token = SessionToken.Generate();
-        var session = expiresAt is null ? null : Session.Open(Adrien, token, expiresAt.Value);
-        return new FindSignedInMember(new SingleSessionStore(session), new FixedTime(Now))
-            .ExecuteAsync(token, TestContext.Current.CancellationToken);
-    }
+        var accounts = new InMemoryAccounts();
+        if (expiresAt is { } end)
+        {
+            accounts.Sessions.Add(Session.Open(Adrien, token, end));
+        }
 
-    private sealed class SingleSessionStore(Session? session) : ISessionStore
-    {
-        public Task<Session?> FindAsync(SessionToken token, CancellationToken cancellationToken) =>
-            Task.FromResult(session);
+        return new FindSignedInMember(accounts, new FixedTime(Now))
+            .ExecuteAsync(token, TestContext.Current.CancellationToken);
     }
 }

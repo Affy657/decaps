@@ -1,0 +1,64 @@
+using System.Security.Claims;
+using Decaps.Api.Errors;
+using Decaps.Application.Members;
+using Decaps.Domain.Members;
+using Microsoft.AspNetCore.Http.HttpResults;
+
+namespace Decaps.Api.Members;
+
+public static class ProfileEndpoints
+{
+    public static IEndpointRouteBuilder MapProfileEndpoints(this IEndpointRouteBuilder routes)
+    {
+        routes.MapPost("/me", CreateProfileAsync)
+            .WithName("CreateProfile")
+            .AllowAnonymous()
+            .ProducesApiProblem(StatusCodes.Status400BadRequest)
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized)
+            .ProducesApiProblem(StatusCodes.Status409Conflict);
+        routes.MapGet("/me", ReadProfileAsync)
+            .WithName("ReadProfile")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        return routes;
+    }
+
+    private static async Task<Results<Ok<ProfileResponse>, ProblemHttpResult>> CreateProfileAsync(
+        NewProfileBody body,
+        CreateProfile createProfile,
+        HttpContext context,
+        CancellationToken cancellationToken)
+    {
+        if (!body.AdultConfirmed)
+        {
+            return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.AdultsOnly);
+        }
+
+        if (!Username.TryCreate(body.Username, out var username))
+        {
+            return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.InvalidUsername);
+        }
+
+        if (context.Request.ReadSessionToken() is not { } token)
+        {
+            return ApiProblems.Problem(StatusCodes.Status401Unauthorized, ErrorCode.SignUpExpired);
+        }
+
+        var profile = new NewProfile(username, body.BadgeColor, body.Language);
+        switch (await createProfile.ExecuteAsync(token, profile, cancellationToken))
+        {
+            case CreateProfileResult.Created created:
+                context.KeepSessionToken(created.Token, created.ExpiresAt);
+                return TypedResults.Ok(ProfileResponse.From(created.Member));
+            case CreateProfileResult.UsernameTaken:
+                return ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.UsernameTaken);
+            default:
+                return ApiProblems.Problem(StatusCodes.Status401Unauthorized, ErrorCode.SignUpExpired);
+        }
+    }
+
+    private static async Task<Ok<ProfileResponse>> ReadProfileAsync(
+        ClaimsPrincipal user,
+        IMemberStore members,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok(ProfileResponse.From(await members.ReadAsync(user.GetMemberId(), cancellationToken)));
+}

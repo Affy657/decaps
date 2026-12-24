@@ -24,6 +24,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
 
     private static readonly Dictionary<string, object> Bodies = new(StringComparer.Ordinal)
     {
+        ["POST /me"] = new { username = "Newcomer", badgeColor = "green", language = "french", adultConfirmed = true },
         ["POST /me/scans"] = new { scanId = Guid.CreateVersion7(), gtin = PostgresApiFixture.CanCode, format = (string?)null },
     };
 
@@ -66,7 +67,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         foreach (var (method, path) in RequestsFor(route))
         {
             using var request = new HttpRequestMessage(method, path);
-            request.Content = Bodies.TryGetValue(route, out var body) ? JsonContent.Create(body) : null;
+            request.Content = await BodyForAsync(route) is { } body ? JsonContent.Create(body) : null;
             using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
             AnswerOf(response).Should().Be(
@@ -80,6 +81,29 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         if (answer != Allowed)
         {
             (await api.ReadEveryRowAsync()).Should().Be(before, "a refusal changes nothing");
+        }
+    }
+
+    private async Task<object?> BodyForAsync(string route)
+    {
+        var email = $"{Guid.CreateVersion7():N}@example.com";
+        var request = new { email, language = "french", invitation = PostgresApiFixture.Invitation };
+        switch (route)
+        {
+            case "POST /auth/codes":
+                return request;
+            case "POST /auth/sessions":
+                using (var client = api.CreateClient())
+                using (await client.PostAsJsonAsync(
+                    new Uri("/auth/codes", UriKind.Relative),
+                    request,
+                    TestContext.Current.CancellationToken))
+                {
+                    return new { email, code = api.Codes.For(email) };
+                }
+
+            default:
+                return Bodies.GetValueOrDefault(route);
         }
     }
 

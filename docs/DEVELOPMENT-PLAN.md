@@ -151,7 +151,7 @@ This is the heart of the app. Adding an unknown beer is part of it, because the 
 
 ## Stage 6: friends
 
-**You**: choose and register the domain name **before** this stage, then verify it in Resend. Without it, sign-in codes only reach you, and changing the address later forces everyone to reinstall.
+**You**: choose and register the domain name **before** this stage, then verify it in Resend. Until then, sign-in codes leave from `movie-picker.fr`. Changing the address of the app later forces everyone to reinstall.
 
 1. Profile, favorites, statistics, profile picture.
 2. Find, follow, unfollow, see who follows me.

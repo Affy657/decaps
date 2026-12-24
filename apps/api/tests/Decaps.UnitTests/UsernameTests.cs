@@ -21,6 +21,21 @@ public sealed class UsernameTests
     }
 
     [Theory]
+    [InlineData("App", true)]
+    [InlineData("legal", true)]
+    [InlineData("apple-touch-icon.png", true)]
+    [InlineData("registerSW.js", true)]
+    [InlineData("favicon.ICO", true)]
+    [InlineData("application", false)]
+    [InlineData("jean.luc", false)]
+    public void Knows_the_addresses_the_app_keeps_for_itself(string candidate, bool isKept)
+    {
+        Username.TryCreate(candidate, out var username);
+
+        username.IsAddressOfTheApp.Should().Be(isKept);
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("a")]

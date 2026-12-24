@@ -96,7 +96,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | `code_claims` | disputed code, suggested beer, member, status | Created by "Not the right one?". |
 | `change_requests` | beer, field, new value, member, status | Created by "Suggest a change". A single open request per member and per beer. |
 | `members` | email hash, Google identifier, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not | The username is unique, ignoring accents and case. It only takes Latin letters, so that no lookalike letter lets a member pass for another. |
-| `sessions`, `login_codes` | open sessions, sent codes | Erased at night once expired. |
+| `sessions`, `login_codes`, `sign_ups` | open sessions, sent codes, people who signed in and have no profile yet | Erased at night once expired, one day later for a code, because the limits count them. A code, a session or a sign-up is only kept as a hash. |
 | `follows` | who follows whom | You cannot follow yourself. |
 | `collection_beers` | member, beer, rating, heart, position in favorites, date | One row per member and per beer. |
 | `collection_formats` | member, beer, format, scanned code, scan number, date | One row per member, beer and format. |
@@ -233,10 +233,10 @@ The original is kept in a private space, so that a photo can be redone later.
 
 - **The session** follows the Movie Picker principle: a `__session` cookie the page cannot read, and the session in the database, so it can be revoked immediately. Firebase Auth is therefore not used.
 - **The return from Google** goes through a single-use code, which the app exchanges for its session. See [0008](adr/0008-sign-in-handled-by-the-api.md).
-- **The code** lasts 10 minutes, accepts 5 attempts, and is only kept as a hash.
+- **The code** lasts 10 minutes, accepts 5 attempts, works once, and is only kept as a hash. An address receives one code every 30 seconds and 5 per hour at most. The whole app sends 50 a day, because the free offer of Resend gives 100, shared with Movie Picker.
 - **The email address is not kept in clear text**: a hash made with a secret key is enough to find the account, whether the member uses Google or the code.
-- **The beta is private**: a secret invitation link, which Adrien can switch off. Without it, the home screen shows "Bêta privée".
-- **First sign-in**: the API answers "profile to create", and the app opens the screen.
+- **The beta is private**: a secret invitation link, `/?invitation=<code>`, which Adrien switches off by changing the code. Without it, the home screen shows "Bêta privée". Members still sign in without it. A stranger gets the same answer as a member, after the same 2 seconds, but no email, so that nobody can find out who has an account. For the same reason, a member without the link is not told when the email could not leave.
+- **First sign-in**: the API answers "profile to create", and the app opens the screen. The person has 30 minutes to finish it. Until then the cookie carries a sign-up, which opens nothing else. The session replaces it once the profile exists, and lasts 180 days.
 - **Admin**: a list of accounts in the server configuration. Nothing in the database allows anyone to become an admin.
 
 **The iPhone risk**: from an installed app, Google opens in another window, and the session may not come back to the app. To be tried on a real iPhone before the beta. If it blocks, the iPhone keeps the email code, which does not have this problem.
@@ -254,7 +254,7 @@ The original is kept in a private space, so that a photo can be redone later.
 | `/adrien` | A member's public profile. The API serves this page, so that WhatsApp shows a preview |
 | `/privacy`, `/legal` | Public pages |
 
-Keeping everything under `/app` prevents a username from one day taking the address of a screen. A very short list of forbidden usernames remains, checked by a test.
+Keeping everything under `/app` prevents a username from one day taking the address of a screen. What remains forbidden is a short list of words and the names that end like a file, checked by a test.
 
 **The features**
 
@@ -392,7 +392,7 @@ Two texts leave the server, in the member's language: the email with the code an
 | `Auth__AdminMemberIds` | the list of admins | no | Terraform |
 | `Beta__InvitationCode` | the invitation link | yes | Secret Manager |
 | `Email__ResendApiKey` | sending the codes | yes | Secret Manager |
-| `Email__From` | the sender | no | Terraform |
+| `Email__From` | the sender, on a domain that Resend has verified | no | `appsettings.json` |
 | `Photos__Bucket` | the photo storage | no | Terraform |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | the collector of traces and logs, optional, set by Aspire on the workstation | no | absent |
 | `App__PublicUrl` | the address of the app | no | Terraform |

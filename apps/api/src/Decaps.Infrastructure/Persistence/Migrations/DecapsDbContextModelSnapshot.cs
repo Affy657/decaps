@@ -132,6 +132,52 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("collection_beers", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Members.LoginCode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AttemptsLeft")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts_left");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("code_hash");
+
+                    b.Property<string>("EmailHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("email_hash");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<bool>("IsEmailed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_emailed");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_login_codes");
+
+                    b.HasIndex("SentAt")
+                        .HasDatabaseName("ix_login_codes_sent_at");
+
+                    b.HasIndex("EmailHash", "SentAt")
+                        .HasDatabaseName("ix_login_codes_email_hash_sent_at");
+
+                    b.ToTable("login_codes", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.Member", b =>
                 {
                     b.Property<Guid>("Id")
@@ -147,6 +193,12 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)")
                         .HasColumnName("badge_color");
+
+                    b.Property<string>("EmailHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("email_hash");
 
                     b.Property<string>("Language")
                         .IsRequired()
@@ -168,6 +220,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_members");
+
+                    b.HasIndex("EmailHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_members_email_hash");
 
                     b.HasIndex("UsernameKey")
                         .IsUnique()
@@ -198,6 +254,29 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_sessions_member_id");
 
                     b.ToTable("sessions", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.SignUp", b =>
+                {
+                    b.Property<string>("TokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("token_hash");
+
+                    b.Property<string>("EmailHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("email_hash");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.HasKey("TokenHash")
+                        .HasName("pk_sign_ups");
+
+                    b.ToTable("sign_ups", (string)null);
                 });
 
             modelBuilder.Entity("Decaps.Domain.Beers.BeerCode", b =>

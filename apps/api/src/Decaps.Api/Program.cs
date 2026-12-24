@@ -22,16 +22,22 @@ builder.Services.AddOpenApi(options => options
 builder.Services.ConfigureHttpJsonOptions(json => ApiJson.Configure(json.SerializerOptions));
 builder.Services.AddTelemetry(builder.Configuration);
 builder.Services.AddInfrastructure();
+builder.Services.AddSignIn();
 builder.Services.RequireSessionByDefault();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<CloseSession>();
+builder.Services.AddScoped<CreateProfile>();
 builder.Services.AddScoped<FindBeerByCode>();
 builder.Services.AddScoped<FindSignedInMember>();
+builder.Services.AddScoped<OpenSession>();
 builder.Services.AddScoped<ReadOwnedBeers>();
 builder.Services.AddScoped<RecordScan>();
+builder.Services.AddScoped<SendLoginCode>();
 
 if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
 {
     builder.Services.RequireDatabaseOnStart();
+    builder.Services.RequireSignInOnStart();
 }
 
 var app = builder.Build();
@@ -51,5 +57,7 @@ app.MapOpenApi().AllowAnonymous();
 app.MapHealthEndpoints();
 app.MapBeerEndpoints();
 app.MapCollectionEndpoints();
+app.MapSignInEndpoints();
+app.MapProfileEndpoints();
 
 await app.RunAsync();
