@@ -12,7 +12,7 @@ export function BeerCard({ beer }: BeerCardProps) {
   const texts = useTexts()
   const facts = [
     texts.beer.colors[beer.color],
-    beer.style,
+    beer.style === null ? null : texts.beer.styles[beer.style],
     beer.alcoholByVolume === null ? null : texts.beer.alcohol(beer.alcoholByVolume),
     beer.volumeCentiliters === null ? null : texts.beer.volume(beer.volumeCentiliters),
   ].filter((fact) => fact !== null)

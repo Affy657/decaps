@@ -56,22 +56,22 @@ function isForbiddenImport(from, to) {
   return from.feature !== to.feature && !FEATURE_EDGES[from.feature]?.includes(to.feature)
 }
 
-function importProblem(path, target) {
+function importProblem(path, from, target) {
   const resolved = resolveTarget(path, target)
   if (resolved === null) return null
   if (LANGUAGE_FILE.test(resolved) && !LANGUAGE_READERS.test(path)) {
     return `use useTexts() instead of ${target}`
   }
-  const from = layerOf(path)
   const to = layerOf(resolved)
   if (to === null || !isForbiddenImport(from, to)) return null
   return `${from.feature ?? from.layer} must not import ${target}`
 }
 
 export function findImportViolations(path, source) {
-  if (layerOf(path) === null) return []
+  const from = layerOf(path)
+  if (from === null) return []
   return [...source.matchAll(IMPORT_TARGET)]
-    .map(([, target]) => importProblem(path, target))
+    .map(([, target]) => importProblem(path, from, target))
     .filter((problem) => problem !== null)
 }
 

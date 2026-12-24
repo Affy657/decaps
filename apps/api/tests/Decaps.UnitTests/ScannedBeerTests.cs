@@ -11,7 +11,7 @@ public sealed class ScannedBeerTests
         Name = "Kronenbourg",
         Brand = "Kronenbourg",
         Variant = string.Empty,
-        Style = "Lager",
+        Style = BeerStyle.Lager,
         Color = BeerColor.Blonde,
         DefaultContainer = BeerContainer.Bottle25,
         LabelColor = "#f4e7c8",

@@ -10,7 +10,7 @@ const leffe: ScannedBeer = {
   name: 'Leffe Blonde',
   brand: 'Leffe',
   variant: 'Blonde',
-  style: 'Abbaye',
+  style: 'abbey',
   color: 'blonde',
   alcoholByVolume: 6.6,
   container: 'bottle33',
@@ -26,17 +26,28 @@ describe('BeerCard', () => {
   it('shows the name and the facts in French', () => {
     renderCard(leffe)
     expect(screen.getByRole('heading', { name: 'Leffe Blonde' })).toBeInTheDocument()
-    expect(screen.getByText('Blonde, Abbaye, 6,6 %, 33 cl')).toBeInTheDocument()
+    expect(screen.getByText('Blonde, bière d’abbaye, 6,6 %, 33 cl')).toBeInTheDocument()
+  })
+
+  it('shows the name as is and the facts in English', () => {
+    renderCard(leffe, 'en')
+    expect(screen.getByRole('heading', { name: 'Leffe Blonde' })).toBeInTheDocument()
+    expect(screen.getByText('Blonde, abbey beer, 6.6%, 33 cl')).toBeInTheDocument()
+  })
+
+  it('leaves out a missing style', () => {
+    renderCard({ ...leffe, style: null })
+    expect(screen.getByText('Blonde, 6,6 %, 33 cl')).toBeInTheDocument()
   })
 
   it('leaves out an unknown alcohol level', () => {
     renderCard({ ...leffe, alcoholByVolume: null })
-    expect(screen.getByText('Blonde, Abbaye, 33 cl')).toBeInTheDocument()
+    expect(screen.getByText('Blonde, bière d’abbaye, 33 cl')).toBeInTheDocument()
   })
 
   it('leaves out an unknown volume', () => {
     renderCard({ ...leffe, volumeCentiliters: null })
-    expect(screen.getByText('Blonde, Abbaye, 6,6 %')).toBeInTheDocument()
+    expect(screen.getByText('Blonde, bière d’abbaye, 6,6 %')).toBeInTheDocument()
   })
 
   it('draws the format of the scanned code', () => {

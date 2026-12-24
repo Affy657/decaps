@@ -58,6 +58,31 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
             "an invented beer must never answer to the code of a real product");
     }
 
+    [Theory]
+    [InlineData("Lager", BeerStyle.Lager)]
+    [InlineData("Garde", BeerStyle.Farmhouse)]
+    [InlineData("Lambic", BeerStyle.Sour)]
+    [InlineData("Aromatisée", BeerStyle.Fruit)]
+    [InlineData("Brune", null)]
+    [InlineData("Sans alcool", null)]
+    public async Task Turns_the_style_of_the_catalog_into_a_code(string style, BeerStyle? expected)
+    {
+        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde", style)], [CodeLine(LeffeCode, Leffe)]);
+
+        await SyncAsync();
+
+        (await BeerStyleAsync()).Should().Be(expected);
+    }
+
+    [Fact]
+    public async Task Refuses_a_style_it_does_not_know()
+    {
+        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde", "Unheard of")], [CodeLine(LeffeCode, Leffe)]);
+        var sync = SyncAsync;
+
+        await sync.Should().ThrowAsync<InvalidDataException>();
+    }
+
     [Fact]
     public async Task Updates_a_beer_in_place()
     {
@@ -126,13 +151,13 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         (await CodesAsync()).Should().Equal(LeffeCode);
     }
 
-    private static object BeerLine(string id, string name) => new
+    private static object BeerLine(string id, string name, string style = "Lager") => new
     {
         id,
         nom = name,
         marque = "Brand",
         variante = "Variant",
-        style = "Lager",
+        style,
         couleur = "blonde",
         degre = 5.5m,
         contenant = "longneck",
@@ -177,6 +202,13 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
             .OrderBy(beer => beer.Name)
             .Select(beer => beer.Name)
             .ToListAsync(TestContext.Current.CancellationToken);
+    }
+
+    private async Task<BeerStyle?> BeerStyleAsync()
+    {
+        using var scope = database.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
+        return await context.Beers.Select(beer => beer.Style).SingleAsync(TestContext.Current.CancellationToken);
     }
 
     private async Task<List<BeerColor>> BeerColorsAsync()

@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
-import { ApiError } from './client'
+import { ApiError } from './errors'
 
 const MAX_RETRIES = 2
 const FIRST_SERVER_ERROR = 500
