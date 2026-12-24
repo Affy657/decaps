@@ -103,6 +103,8 @@ const errors: Record<ApiErrorCode, string> = {
   cannotFollowYourself: 'Tu ne peux pas te suivre toi-même.',
   additionsBlocked: 'Tes ajouts sont bloqués. Les bières du catalogue se scannent toujours.',
   beerToCheck: 'Cette fiche est encore à vérifier. Valide-la d’abord.',
+  invalidDescription: 'Écris 80 caractères au plus.',
+  invalidFavorites: 'Choisis 4 bières au plus.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -199,6 +201,9 @@ export const fr = {
   },
   friends: {
     title: 'Amis',
+    followingTitle: 'Mes amis',
+    followersTitle: 'Qui te suit',
+    memberTitle: 'Profil d’un membre',
     leaderboard: 'Classement',
     leaderboardRule: 'On compte les bières différentes, jamais la quantité.',
     you: 'Toi',
@@ -246,6 +251,7 @@ export const fr = {
   },
   admin: {
     title: 'À vérifier',
+    oneAddition: 'Ajout à vérifier',
     visibility: 'Visible par toi seul',
     newBeers: 'Nouvelles fiches',
     newCodes: 'Nouveaux codes-barres',
@@ -379,7 +385,7 @@ export const fr = {
         entries: [
           {
             name: 'Ton profil',
-            text: 'Ton pseudo, ta couleur de pastille, ta langue et ta date d’arrivée, jusqu’à la suppression du compte.',
+            text: 'Ton pseudo, ta couleur de pastille, ta langue et ta date d’arrivée, jusqu’à la suppression du compte. Ta photo et ta description, si tu en mets, jusqu’à ce que tu les retires.',
           },
           {
             name: 'Une empreinte de ton adresse email',
@@ -410,7 +416,7 @@ export const fr = {
       {
         title: 'Ce que voient les autres membres',
         paragraphs: [
-          'Ton pseudo, ta pastille, ta collection et tes notes. Jamais ton adresse email.',
+          'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
         ],
         entries: [],
       },
@@ -682,6 +688,7 @@ export const fr = {
     loadingText: 'Ta collection arrive, ça peut prendre quelques secondes.',
   },
   beerPage: {
+    title: 'Fiche de la bière',
     back: 'Retour à la collection',
     unrated: 'À noter',
     rate: 'Ta note',

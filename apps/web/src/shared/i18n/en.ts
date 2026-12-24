@@ -112,6 +112,8 @@ const errors: Record<ApiErrorCode, string> = {
   cannotFollowYourself: 'You cannot follow yourself.',
   additionsBlocked: 'You can no longer add beers to the catalog. You can still scan the others.',
   beerToCheck: 'This beer is still to check. Approve it first.',
+  invalidDescription: 'Write up to 80 characters.',
+  invalidFavorites: 'Pick up to 4 beers.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -208,6 +210,9 @@ export const en: Texts = {
   },
   friends: {
     title: 'Friends',
+    followingTitle: 'My friends',
+    followersTitle: 'Who follows you',
+    memberTitle: 'Member profile',
     leaderboard: 'Leaderboard',
     leaderboardRule: 'We count different beers, never how many you drink.',
     you: 'You',
@@ -254,6 +259,7 @@ export const en: Texts = {
   },
   admin: {
     title: 'To check',
+    oneAddition: 'Addition to check',
     visibility: 'Only you can see this',
     newBeers: 'New beer pages',
     newCodes: 'New barcodes',
@@ -384,7 +390,7 @@ export const en: Texts = {
         entries: [
           {
             name: 'Your profile',
-            text: 'Your username, badge color, language and the date you joined, until the account is deleted.',
+            text: 'Your username, badge color, language and the date you joined, until the account is deleted. Your photo and your description, if you add them, until you remove them.',
           },
           {
             name: 'A fingerprint of your email address',
@@ -415,7 +421,7 @@ export const en: Texts = {
       {
         title: 'What other members see',
         paragraphs: [
-          'Your username, your badge, your collection and your ratings. Never your email address.',
+          'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
         ],
         entries: [],
       },
@@ -678,6 +684,7 @@ export const en: Texts = {
     loadingText: 'Your collection is on its way, it can take a few seconds.',
   },
   beerPage: {
+    title: 'Beer',
     back: 'Back to the collection',
     unrated: 'Rate it',
     rate: 'Your rating',

@@ -23,11 +23,20 @@ function renderAt(path: string, language?: Language) {
   return () => router.state.location.pathname
 }
 
+function screensOf(branch: readonly RouteObject[]): readonly RouteObject[] {
+  return branch.flatMap((route) =>
+    route.children === undefined ? [route] : screensOf(route.children),
+  )
+}
+
 const LUCAS: MemberProfile = {
   username: 'Lucas',
   badgeColor: 'red',
+  photo: null,
+  description: '',
   memberSince: '2026-12-24T12:00:00Z',
   followed: false,
+  favorites: [],
   beerCount: 0,
   colors: [],
   formatCount: 0,
@@ -144,6 +153,42 @@ describe('routes', () => {
     })
     renderAt(path)
     expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['/app/collection', "Collection | Décaps'"],
+    ['/app/scan', "Scanner | Décaps'"],
+    ['/app/settings', "Réglages | Décaps'"],
+    ['/nowhere', "Page introuvable | Décaps'"],
+  ])('names the window at %s', async (path, title) => {
+    renderAt(path)
+    await waitFor(() => expect(document.title).toBe(title))
+  })
+
+  it('gives the home the name of the app alone', async () => {
+    stubApi({ 'GET /me': visitor })
+    renderAt('/')
+    await screen.findByRole('heading', { level: 1 })
+    expect(document.title).toBe("Décaps'")
+  })
+
+  it('names every screen', () => {
+    const unnamed = screensOf(routes).filter(({ handle }) => handle === undefined)
+    expect(unnamed.map(({ path }) => path)).toEqual(['/design', '/', '/app'])
+  })
+
+  it('moves the focus to the title of a new screen', async () => {
+    renderAt('/app/profile')
+    await userEvent.click(await screen.findByRole('button', { name: 'Réglages' }))
+    expect(await screen.findByRole('heading', { name: 'Réglages' })).toHaveFocus()
+  })
+
+  it('leaves the focus on the bar that stays from one screen to the next', async () => {
+    renderAt('/app/collection')
+    await screen.findByRole('heading', { name: '1 bière' })
+    await userEvent.click(screen.getByRole('link', { name: 'Profil' }))
+    await screen.findByRole('heading', { name: SAMPLE_PROFILE.username })
+    expect(screen.getByRole('link', { name: 'Profil' })).toHaveFocus()
   })
 
   it('replaces a crashed page with a way to reload', async () => {

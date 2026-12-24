@@ -63,6 +63,18 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
         return Task.CompletedTask;
     }
 
+    public Task<Member?> TryEditAsync(MemberId member, ProfileChanges changes, CancellationToken cancellationToken)
+    {
+        if (Members.Exists(other => other.Id != member && other.Username == changes.Username))
+        {
+            return Task.FromResult<Member?>(null);
+        }
+
+        var edited = Members.Single(candidate => candidate.Id == member);
+        changes.ApplyTo(edited);
+        return Task.FromResult<Member?>(edited);
+    }
+
     public Task<JoinOutcome> TryJoinAsync(
         Member member,
         Session session,

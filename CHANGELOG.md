@@ -10,6 +10,11 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Disputed codes and suggested changes** wait in that same list. The admin gives the code to the right beer, or changes the beer page, in one tap.
 - **Blocking additions**: the admin can stop a member from creating beer pages, and undo it. That member still scans every beer of the catalog.
 
+### Fixed
+
+- **With a screen reader or a keyboard**: each screen has its own name, the reading starts at its title, and the search for a friend shows when it has the focus.
+- In the activity, the whole line of a friend opens their page, not only their name.
+
 ## [0.4.1] - 2026-12-24
 
 ### Changed

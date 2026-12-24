@@ -22,4 +22,6 @@ public enum ErrorCode
     CannotFollowYourself,
     AdditionsBlocked,
     BeerToCheck,
+    InvalidDescription,
+    InvalidFavorites,
 }
