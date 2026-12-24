@@ -1,0 +1,42 @@
+.page {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  max-width: var(--page-max-width);
+  min-height: 100dvh;
+  margin-inline: auto;
+}
+
+.intro {
+  --frame-size: var(--entry-photo-size);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--page-gutter);
+  color: var(--color-on-beer);
+  font-weight: var(--font-weight-bold);
+}
+
+.foam {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: 0 var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+  background: var(--color-foam);
+  color: var(--color-text);
+}
+
+.problem {
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.send {
+  margin-top: auto;
+}

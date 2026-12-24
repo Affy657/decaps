@@ -81,6 +81,14 @@ describe('BeerPage', () => {
     expect(like).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('offers to suggest a change', async () => {
+    open('/app/collection/pipeau')
+    expect(await screen.findByRole('link', { name: 'Proposer un changement' })).toHaveAttribute(
+      'href',
+      '/app/collection/pipeau/change',
+    )
+  })
+
   it('writes the first day of a month in full', async () => {
     const beer = ownedBeer({ formats: formats(['can50', 50, '01']) })
     stubApi({ 'GET /me/collection': () => Response.json(collectionOf(beer)) })

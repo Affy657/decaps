@@ -3,9 +3,11 @@ import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { withTexts } from '@/shared/test/withTexts'
 import { BeerFrame } from './BeerFrame'
+import type { PicturedBeer } from './beerPhotos'
 import { BeerPicture } from './BeerPicture'
 
 const OWN_PHOTO = '/api/me/collection/canular/photo'
+const CATALOG_PHOTO = { small: '/api/photos/canular/small', large: '/api/photos/canular/large' }
 
 const photoIn = (element: ReactNode) => {
   const { container } = render(withTexts(element))
@@ -18,26 +20,49 @@ const photoIn = (element: ReactNode) => {
 describe.each([
   {
     name: 'BeerFrame',
-    show: (beer: string, photo: string | null) => (
-      <BeerFrame name={beer} photo={photo} color={null} format="bottle33" />
-    ),
+    size: 'small' as const,
+    show: (beer: PicturedBeer) => <BeerFrame beer={{ ...beer, color: null }} format="bottle33" />,
   },
   {
     name: 'BeerPicture',
-    show: (beer: string, photo: string | null) => (
-      <BeerPicture name={beer} photo={photo} format="bottle33" />
-    ),
+    size: 'large' as const,
+    show: (beer: PicturedBeer) => <BeerPicture beer={beer} format="bottle33" />,
   },
-])('$name', ({ show }) => {
-  it('prefers the photo of the catalog to the one of the member', () => {
-    expect(photoIn(show('Canular Cerise', OWN_PHOTO))).toContain('canular-cerise-bottle33')
+])('$name', ({ show, size }) => {
+  it('shows the photo of the catalog, in the size of its place', () => {
+    const beer = { name: 'Canular Cerise', photo: OWN_PHOTO, catalogPhoto: CATALOG_PHOTO }
+    expect(photoIn(show(beer))).toBe(CATALOG_PHOTO[size])
+  })
+
+  it('shows the drawing of an invented beer', () => {
+    const beer = { name: 'Canular Cerise', photo: OWN_PHOTO, catalogPhoto: null }
+    expect(photoIn(show(beer))).toContain('canular-cerise-bottle33')
   })
 
   it('shows the photo of the member until the catalog has one', () => {
-    expect(photoIn(show('Bobard Ambré', OWN_PHOTO))).toBe(OWN_PHOTO)
+    const beer = { name: 'Bobard Ambré', photo: OWN_PHOTO, catalogPhoto: null }
+    expect(photoIn(show(beer))).toBe(OWN_PHOTO)
   })
 
   it('shows a cap without any photo', () => {
-    expect(photoIn(show('Bobard Ambré', null))).toBeUndefined()
+    const beer = { name: 'Bobard Ambré', photo: null, catalogPhoto: null }
+    expect(photoIn(show(beer))).toBeUndefined()
+  })
+})
+
+describe('BeerFrame', () => {
+  it('stands a cut-out photo whole, even for a beer without a color', () => {
+    const beer = { name: 'Bobard Ambré', color: null, catalogPhoto: CATALOG_PHOTO }
+    const { container } = render(withTexts(<BeerFrame beer={beer} format="bottle33" />))
+    expect(container.querySelector('image')).toHaveAttribute('preserveAspectRatio', 'xMidYMid meet')
+  })
+
+  it('fills the frame with the photo of the member', () => {
+    const beer = { name: 'Bobard Ambré', color: null, photo: OWN_PHOTO, catalogPhoto: null }
+    const { container } = render(withTexts(<BeerFrame beer={beer} format="bottle33" />))
+    expect(container.querySelector('image')).toHaveAttribute(
+      'preserveAspectRatio',
+      'xMidYMid slice',
+    )
   })
 })

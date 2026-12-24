@@ -1,11 +1,10 @@
 import { Button } from '@/shared/components/Button/Button'
-import { Chip } from '@/shared/components/Chip/Chip'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { BEER_COLORS } from '@/shared/domain/beer'
 import { BEER_SIZES, CONTAINER_KINDS } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { ChipGroup } from './ChipGroup'
 import {
-  isColor,
   OPINION_FILTERS,
   STRENGTH_FILTERS,
   toggleFilter,
@@ -30,21 +29,13 @@ function FilterGroup<Filter extends CollectionFilter>({
   onFilter,
 }: FilterGroupProps<Filter>) {
   return (
-    <fieldset className={styles.group}>
-      <legend className={styles.legend}>{title}</legend>
-      <div className={styles.options}>
-        {options.map((option) => (
-          <Chip
-            key={option}
-            selected={filters.includes(option)}
-            {...(isColor(option) && { beerColor: option })}
-            onClick={() => onFilter((current) => toggleFilter(current, option))}
-          >
-            {names[option]}
-          </Chip>
-        ))}
-      </div>
-    </fieldset>
+    <ChipGroup
+      title={title}
+      options={options}
+      names={names}
+      isSelected={(option) => filters.includes(option)}
+      onPress={(option) => onFilter((current) => toggleFilter(current, option))}
+    />
   )
 }
 

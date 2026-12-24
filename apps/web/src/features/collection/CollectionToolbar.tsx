@@ -1,12 +1,12 @@
 import { ArrowDownUp, Funnel } from 'lucide-react'
 import { Chip } from '@/shared/components/Chip/Chip'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { isBeerColor } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
 import type { CollectedBeer } from './collectedBeer'
 import {
   countByColor,
   filterBeers,
-  isColor,
   toggleFilter,
   withoutColors,
   type CollectionFilter,
@@ -32,7 +32,7 @@ export function CollectionToolbar({
   const texts = useTexts()
   const colorless = withoutColors(filters)
   const countable = filterBeers(beers, colorless)
-  const hasColor = filters.some(isColor)
+  const hasColor = filters.some(isBeerColor)
 
   return (
     <div className={styles.toolbar}>
