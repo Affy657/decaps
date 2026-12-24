@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -81,6 +81,13 @@ describe('BeerPage', () => {
     expect(like).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('writes the first day of a month in full', async () => {
+    const beer = ownedBeer({ formats: formats(['can50', 50, '01']) })
+    stubApi({ 'GET /me/collection': () => Response.json(collectionOf(beer)) })
+    open('/app/collection/postiche')
+    expect(await screen.findByText('1er décembre')).toBeInTheDocument()
+  })
+
   it('goes back to the same view of the collection', async () => {
     const { router } = open('/app/collection?filters=red')
     await act(() => router.navigate('/app/collection/pipeau'))
@@ -98,19 +105,6 @@ describe('BeerPage', () => {
     open('/app/collection/unknown')
     expect(await screen.findByRole('link', { name: 'Voir ma collection' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
-  })
-
-  it('says when the rating is not saved, and saves it again', async () => {
-    stubApi({ ...ANSWERS, 'PUT /me/collection/pipeau/rating': refusal(500, 'unexpected') })
-    const { container } = open('/app/collection/pipeau')
-    await screen.findByRole('slider', { name: 'Ta note' })
-    await userEvent.click(document.querySelector('[data-star="4"]') as Element)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ta note n’est pas enregistrée')
-    expect(await axe(container)).toHaveNoViolations()
-    stubApi(ANSWERS)
-    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
-    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
-    expect(screen.getByRole('slider', { name: 'Ta note' })).toHaveValue('4')
   })
 
   it('says when the collection cannot be read', async () => {

@@ -47,6 +47,7 @@ const formatKinds: Record<FormatKind, string> = {
 }
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
+const withFirst = (date: string) => date.replace(/^1 /, '1er ')
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 
 const colorGroups: Record<BeerColor, string> = {
@@ -226,7 +227,7 @@ export const fr = {
   alreadyOwned: {
     title: 'Tu l’as déjà',
     text: (date: Date) =>
-      `Scannée le ${dateFormat.format(date)}. Rien ne change dans ta collection.`,
+      `Scannée le ${withFirst(dateFormat.format(date))}. Rien ne change dans ta collection.`,
   },
   levelUp: {
     title: 'Niveau gagné',
@@ -238,7 +239,7 @@ export const fr = {
   whichFormat: {
     title: 'Quel format ?',
     text: (beer: string) =>
-      `Tu es le premier à scanner ce code de ${beer}. Choisis ce que tu as en main.`,
+      `Ce code de ${beer} n’a pas encore de format. Choisis ce que tu as en main.`,
     groups: { can: 'Canettes', bottle: 'Bouteilles', large: 'Grands formats' },
     confirm: 'Valider ce format',
   },
@@ -304,7 +305,7 @@ export const fr = {
     rateHint: 'Retouche la même étoile pour une demie.',
     removeRating: 'Retirer',
     yourFormats: (count: number) => (count > 1 ? `Tes ${count} formats` : 'Ton format'),
-    scannedOn: (date: Date) => dayFormat.format(date),
+    scannedOn: (date: Date) => withFirst(dayFormat.format(date)),
     unsavedRating: 'Ta note n’est pas enregistrée',
     unsavedLike: 'Ton cœur n’est pas enregistré',
     missing: 'Cette bière n’est pas dans ta collection',

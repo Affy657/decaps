@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient, type Mutation } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 import { toCollectedBeer } from '@/features/collection/collectedBeer'
 import { addToCollection } from '@/features/collection/collectionCache'
@@ -8,6 +8,8 @@ import { problemOf, type Problem } from '@/shared/api/problem'
 import { shouldRetry } from '@/shared/api/queryClient'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Gtin } from '@/shared/domain/gtin'
+
+const SCAN_KEY = ['scan']
 
 async function recordScan(request: ScanRequest) {
   const answer = dataOf(await apiClient.POST('/me/scans', { body: request }))
@@ -33,6 +35,8 @@ function resultOf(
   return problem === null ? null : { kind: 'failed', problem }
 }
 
+const isWaitingForNetwork = ({ state }: Mutation) => state.isPaused
+
 export function useScan() {
   const queryClient = useQueryClient()
   const [previous, setPrevious] = useState<ScanResult | null>(null)
@@ -41,10 +45,13 @@ export function useScan() {
     Error,
     ScanRequest
   >({
+    mutationKey: SCAN_KEY,
     mutationFn: recordScan,
     retry: shouldRetry,
     onSuccess: (answer) => {
-      if ('progress' in answer) addToCollection(queryClient, answer.beer, answer.progress)
+      if (!('beer' in answer)) return
+      const progress = 'progress' in answer ? answer.progress : null
+      void addToCollection(queryClient, answer.beer, progress)
     },
   })
   const latest = resultOf(data, error, isPaused)
@@ -57,6 +64,9 @@ export function useScan() {
     [mutate],
   )
   const forget = () => {
+    const mutations = queryClient.getMutationCache()
+    const waiting = mutations.find({ mutationKey: SCAN_KEY, predicate: isWaitingForNetwork })
+    if (waiting !== undefined) mutations.remove(waiting)
     setPrevious(null)
     reset()
   }

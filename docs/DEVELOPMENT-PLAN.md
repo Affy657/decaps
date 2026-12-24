@@ -229,3 +229,4 @@ They are all kept. What remains is choosing when.
 | Loading the catalog deletes the codes missing from the files | It only adds, as soon as a member exists | 4 |
 | Photos of the invented beers are bundled with the front | The API gives the address of each photo | 4 |
 | `/health` only | `/health/ready` as well, which wakes the database | 3 |
+| `GET /codes/{gtin}` | `POST /me/scans` alone: the front no longer calls the first one | 4 |

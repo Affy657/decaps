@@ -8,11 +8,10 @@ import styles from './CollectionProblem.module.css'
 
 type CollectionProblemProps = {
   readonly problem: Problem
-  readonly isRetrying: boolean
   readonly onRetry: () => void
 }
 
-export function CollectionProblem({ problem, isRetrying, onRetry }: CollectionProblemProps) {
+export function CollectionProblem({ problem, onRetry }: CollectionProblemProps) {
   const texts = useTexts()
   const isOffline = problem === 'offline'
   const Icon = isOffline ? WifiOff : CircleHelp
@@ -27,7 +26,7 @@ export function CollectionProblem({ problem, isRetrying, onRetry }: CollectionPr
         </Cap>
       }
     >
-      <Button fullWidth loading={isRetrying} onClick={onRetry}>
+      <Button fullWidth onClick={onRetry}>
         {texts.common.retry}
       </Button>
     </MessageScreen>

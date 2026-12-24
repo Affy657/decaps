@@ -26,7 +26,7 @@ const RED = beerWith({
 const reading = (state: Partial<ReturnType<typeof useCollection>>) =>
   vi
     .mocked(useCollection)
-    .mockReturnValue({ collection: undefined, problem: null, isReading: false, retry, ...state })
+    .mockReturnValue({ collection: undefined, problem: null, retry, ...state })
 const collect = (beers: readonly CollectedBeer[]) =>
   reading({ collection: { beers, progress: collectionOf().progress } })
 const retry = vi.fn()
@@ -176,7 +176,7 @@ describe('CollectionPage', () => {
   })
 
   it('says that it is loading', () => {
-    reading({ isReading: true })
+    reading({})
     open()
     expect(screen.getByRole('status')).toHaveTextContent('Ta collection arrive')
   })

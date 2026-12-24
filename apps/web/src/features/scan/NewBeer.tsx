@@ -68,7 +68,7 @@ export function NewBeer({ answer, onSeeLevel, onScanAgain }: NewBeerProps) {
           onClick={opinion.toggleLike}
         />
       </Card>
-      <UnsavedOpinion unsaved={opinion.unsaved} onSaveAgain={opinion.saveAgain} />
+      <UnsavedOpinion />
       <EarnedExperience experience={earnedExperience} progress={progress} />
       <OutcomeActions onSeeLevel={onSeeLevel} onScanAgain={onScanAgain} />
     </OutcomeScreen>

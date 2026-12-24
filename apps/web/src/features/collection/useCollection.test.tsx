@@ -1,7 +1,7 @@
 import { onlineManager, QueryClient } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { refusal, stubApi } from '@/shared/test/answers'
+import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
 import { withClient } from '@/shared/test/withApp'
 import { addToCollection } from './collectionCache'
 import { beerWith, collectionOf, ownedBeer } from './testBeers'
@@ -50,12 +50,37 @@ describe('useCollection', () => {
     })
     const { client, result } = read()
     await waitFor(() => expect(result.current.collection).toBeDefined())
-    act(() => addToCollection(client, beerWith({ id: 'pipeau', liked: true }), PROGRESS))
+    await act(() => addToCollection(client, beerWith({ id: 'pipeau', liked: true }), PROGRESS))
     await waitFor(() => expect(result.current.collection?.progress).toEqual(PROGRESS))
     expect(result.current.collection?.beers.map(({ id, liked }) => [id, liked])).toEqual([
       ['pipeau', true],
       ['postiche', false],
     ])
     expect(requests).toHaveLength(1)
+  })
+
+  it('reads again when a beer arrives during the reading, which may have missed it', async () => {
+    const early = heldAnswer()
+    const late = Response.json(collectionOf(ownedBeer({ id: 'pipeau' }), ownedBeer()))
+    const answers = [early.promise, Promise.resolve(late)]
+    const requests = stubApi({ 'GET /me/collection': () => answers.shift() ?? late })
+    const { client, result } = read()
+    await waitFor(() => expect(requests).toHaveLength(1))
+    await act(() => addToCollection(client, beerWith({ id: 'pipeau' }), PROGRESS))
+    early.release(Response.json(collectionOf(ownedBeer())))
+    await waitFor(() => expect(result.current.collection?.beers).toHaveLength(2))
+    expect(requests).toHaveLength(2)
+  })
+
+  it('reads again when a beer was already there without being known here', async () => {
+    const late = heldAnswer()
+    const answers = [Promise.resolve(Response.json(collectionOf())), late.promise]
+    stubApi({ 'GET /me/collection': () => answers.shift() ?? late.promise })
+    const { client, result } = read()
+    await waitFor(() => expect(result.current.collection?.beers).toEqual([]))
+    await act(() => addToCollection(client, beerWith(), null))
+    await waitFor(() => expect(result.current.collection?.beers).toHaveLength(1))
+    late.release(Response.json(collectionOf(ownedBeer(), ownedBeer({ id: 'pipeau' }))))
+    await waitFor(() => expect(result.current.collection?.beers).toHaveLength(2))
   })
 })

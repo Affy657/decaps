@@ -89,9 +89,9 @@ function FilledCollection({ collection }: { readonly collection: Collection }) {
 
 function CollectionScreen() {
   const texts = useTexts()
-  const { collection, problem, isReading, retry } = useCollection()
+  const { collection, problem, retry } = useCollection()
   if (collection === undefined && problem !== null) {
-    return <CollectionProblem problem={problem} isRetrying={isReading} onRetry={retry} />
+    return <CollectionProblem problem={problem} onRetry={retry} />
   }
   if (collection === undefined) {
     return (

@@ -14,11 +14,11 @@ import { useCollection } from './useCollection'
 export function BeerPage() {
   const texts = useTexts()
   const { beerId } = useParams()
-  const { collection, problem, isReading, retry } = useCollection()
+  const { collection, problem, retry } = useCollection()
   if (collection === undefined && problem !== null) {
     return (
       <main className={styles.missing}>
-        <CollectionProblem problem={problem} isRetrying={isReading} onRetry={retry} />
+        <CollectionProblem problem={problem} onRetry={retry} />
       </main>
     )
   }

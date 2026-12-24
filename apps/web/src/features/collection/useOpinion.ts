@@ -1,9 +1,25 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  useMutation,
+  useMutationState,
+  useQueryClient,
+  type MutationState,
+} from '@tanstack/react-query'
+import { useState } from 'react'
 import { checkAnswer } from '@/shared/api/answers'
 import { apiClient } from '@/shared/api/client'
 import type { Rating } from '@/shared/domain/rating'
 import type { CollectedBeer } from './collectedBeer'
 import { changeOpinion, type Opinion } from './collectionCache'
+
+const OPINION_KEY = ['opinion']
+
+type Change = { readonly beer: string; readonly isRepeated: boolean } & (
+  | { readonly part: 'rating'; readonly value: Rating | null }
+  | { readonly part: 'liked'; readonly value: boolean }
+)
+
+const isChange = (value: unknown): value is Change =>
+  typeof value === 'object' && value !== null && 'beer' in value && 'part' in value
 
 async function saveRating(beer: string, rating: Rating | null): Promise<void> {
   const params = { path: { beer } }
@@ -23,48 +39,65 @@ async function saveLike(beer: string, liked: boolean): Promise<void> {
   )
 }
 
-type Change<Value> = { readonly value: Value }
-
-type SavedPart<Value> = {
-  readonly part: keyof Opinion
-  readonly current: Value
-  readonly save: (beer: string, value: Value) => Promise<void>
-}
-
-function useSaved<Value extends Opinion[keyof Opinion]>(
-  beerId: string,
-  { part, current, save }: SavedPart<Value>,
-) {
+function useSaveOpinion() {
   const queryClient = useQueryClient()
-  const { mutate, variables, isError } = useMutation({
-    networkMode: 'always',
-    scope: { id: `${beerId} ${part}` },
-    mutationFn: ({ value }: Change<Value>) => save(beerId, value),
-    onSuccess: (_, { value }) => changeOpinion(queryClient, beerId, { [part]: value }),
+  const show = ({ beer, part, value }: Change) =>
+    changeOpinion(queryClient, beer, { [part]: value })
+  const { mutate } = useMutation({
+    mutationKey: OPINION_KEY,
+    scope: { id: 'opinion' },
+    mutationFn: ({ beer, ...change }: Change) =>
+      change.part === 'rating' ? saveRating(beer, change.value) : saveLike(beer, change.value),
+    onMutate: show,
+    onSuccess: (_, change) => show(change),
   })
-  const { value } = variables ?? { value: current }
-  const change = (next: Value) => mutate({ value: next })
-  return { value, isUnsaved: isError, change, saveAgain: () => change(value) }
+  return mutate
 }
 
 export function useOpinion(beer: CollectedBeer) {
-  const rating = useSaved<Rating | null>(beer.id, {
-    part: 'rating',
-    current: beer.rating,
-    save: saveRating,
-  })
-  const like = useSaved(beer.id, { part: 'liked', current: beer.liked, save: saveLike })
-  const failed = [
-    { part: 'rating' as const, ...rating },
-    { part: 'like' as const, ...like },
-  ].find(({ isUnsaved }) => isUnsaved)
+  const save = useSaveOpinion()
+  const [changed, setChanged] = useState<Partial<Opinion>>({})
+  const { rating, liked } = { rating: beer.rating, liked: beer.liked, ...changed }
+  const change = { beer: beer.id, isRepeated: false }
 
   return {
-    rating: rating.value,
-    liked: like.value,
-    rate: rating.change,
-    toggleLike: () => like.change(!like.value),
-    unsaved: failed?.part ?? null,
-    saveAgain: () => failed?.saveAgain(),
+    rating,
+    liked,
+    rate: (value: Rating | null) => {
+      setChanged((last) => ({ ...last, rating: value }))
+      save({ ...change, part: 'rating', value })
+    },
+    toggleLike: () => {
+      setChanged((last) => ({ ...last, liked: !liked }))
+      save({ ...change, part: 'liked', value: !liked })
+    },
+  }
+}
+
+type Attempt = Pick<MutationState, 'status' | 'isPaused'> & { readonly change: Change }
+
+const isUnsaved = ({ status, isPaused, change }: Attempt) =>
+  status === 'error' || isPaused || (status === 'pending' && change.isRepeated)
+
+function lastAttempts(attempts: readonly Attempt[]): readonly Attempt[] {
+  const last = new Map(
+    attempts.map((attempt) => [`${attempt.change.beer} ${attempt.change.part}`, attempt]),
+  )
+  return [...last.values()]
+}
+
+export function useUnsavedOpinion() {
+  const save = useSaveOpinion()
+  const states = useMutationState({ filters: { mutationKey: OPINION_KEY } })
+  const attempts = states.flatMap(({ status, isPaused, variables }) =>
+    isChange(variables) ? [{ status, isPaused, change: variables }] : [],
+  )
+  const unsaved = lastAttempts(attempts).find(isUnsaved)
+  if (unsaved === undefined) return null
+  const { status, change } = unsaved
+  return {
+    part: change.part,
+    isSaving: status === 'pending',
+    saveAgain: () => save({ ...change, isRepeated: true }),
   }
 }

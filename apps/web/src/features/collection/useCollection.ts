@@ -13,7 +13,7 @@ async function readCollection(): Promise<Collection> {
 }
 
 export function useCollection() {
-  const { data, error, isPaused, isFetching, refetch } = useQuery({
+  const { data, error, isPaused, refetch } = useQuery({
     queryKey: COLLECTION_KEY,
     queryFn: readCollection,
     staleTime: COLLECTION_STALE_TIME_MS,
@@ -21,7 +21,6 @@ export function useCollection() {
   return {
     collection: data,
     problem: problemOf(error, isPaused),
-    isReading: isFetching,
     retry: () => void refetch(),
   }
 }

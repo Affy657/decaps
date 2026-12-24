@@ -11,7 +11,6 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './BeerDetails.module.css'
 import { BeerStage } from './BeerStage'
 import type { CollectedBeer } from './collectedBeer'
-import { UnsavedOpinion } from './UnsavedOpinion'
 import { useOpinion } from './useOpinion'
 
 function BigRating({ rating }: { readonly rating: Rating | null }) {
@@ -90,7 +89,7 @@ function Formats({ beer }: { readonly beer: CollectedBeer }) {
 
 export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
-  const { rating, liked, rate, toggleLike, unsaved, saveAgain } = useOpinion(beer)
+  const { rating, liked, rate, toggleLike } = useOpinion(beer)
   return (
     <main className={styles.page}>
       <BeerStage beer={beer} liked={liked} onLike={toggleLike} />
@@ -103,9 +102,6 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
           <p className={styles.facts}>{factsOf(beer, texts)}</p>
           <Opinion rating={rating} onRate={rate} />
           <Formats beer={beer} />
-        </div>
-        <div className={styles.unsaved}>
-          <UnsavedOpinion unsaved={unsaved} onSaveAgain={saveAgain} />
         </div>
       </div>
     </main>

@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { useEffect } from 'react'
 import { toGtin, type Gtin } from '@/shared/domain/gtin'
+import type { Collection } from '@/features/collection/collectedBeer'
+import { COLLECTION_KEY } from '@/features/collection/collectionCache'
 import { ownedBeer } from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
 import { stubApi } from '@/shared/test/answers'
@@ -52,7 +54,7 @@ const newBeer = {
 
 function renderPage(language?: Language) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return render(
+  const page = render(
     withTexts(
       <QueryClientProvider client={client}>
         <MemoryRouter>
@@ -65,7 +67,11 @@ function renderPage(language?: Language) {
       language,
     ),
   )
+  return { client, ...page }
 }
+
+const keptBeers = (client: QueryClient) =>
+  client.getQueryData<Collection>(COLLECTION_KEY)?.beers.map(({ id }) => id)
 
 describe('ScanPage', () => {
   beforeEach(() => {
@@ -206,8 +212,10 @@ describe('ScanPage', () => {
   it('adds the scanned beer to the collection', async () => {
     readCode()
     const requests = answerWith(200, newBeer)
-    renderPage()
+    const { client } = renderPage()
+    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
     expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toHaveFocus()
+    expect(keptBeers(client)).toEqual(['factice'])
     expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
     expect(requests).toEqual([
       {
@@ -215,6 +223,17 @@ describe('ScanPage', () => {
         body: { scanId: expect.any(String), gtin: '02000000000015', format: null },
       },
     ])
+  })
+
+  it('drops a scan that waited for the network, once another one is started', async () => {
+    readCode()
+    onlineManager.setOnline(false)
+    const requests = answerWith(200, newBeer)
+    const { client } = renderPage()
+    await userEvent.click(await screen.findByRole('button', { name: 'Scanner une autre bière' }))
+    onlineManager.setOnline(true)
+    await client.resumePausedMutations()
+    expect(requests).toEqual([])
   })
 
   it('asks again with the same scan, so that the beer is added once', async () => {
@@ -265,8 +284,10 @@ describe('ScanPage', () => {
       }),
       format: 'bottle33',
     })
-    renderPage()
+    const { client } = renderPage()
+    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
     expect(await screen.findByRole('heading', { name: 'Tu l’as déjà' })).toHaveFocus()
+    expect(keptBeers(client)).toEqual(['postiche'])
     expect(
       screen.getByText('Scannée le 12 novembre 2026. Rien ne change dans ta collection.'),
     ).toBeInTheDocument()

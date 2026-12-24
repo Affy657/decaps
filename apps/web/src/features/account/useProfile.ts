@@ -5,6 +5,7 @@ import { closeSession, createProfile, readProfile } from './accountApi'
 import { forgetSignUp } from './signUp'
 
 function forgetLastMember(queryClient: QueryClient): void {
+  queryClient.getMutationCache().clear()
   queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== PROFILE_KEY[0] })
 }
 
@@ -27,6 +28,7 @@ export function useCreateProfile() {
     mutationFn: (profile: NewProfile) => createProfile(profile),
     onSuccess: (profile) => {
       forgetSignUp()
+      forgetLastMember(queryClient)
       queryClient.setQueryData<Profile | null>(PROFILE_KEY, profile)
     },
   })

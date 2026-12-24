@@ -240,19 +240,18 @@ export const en: Texts = {
   levelUp: {
     title: 'Level gained',
     level: 'Level',
-    text: (level) => `You reach level ${level}`,
+    text: (level) => `You reached level ${level}`,
     next: (experience, level) => `${experience} XP to go before level ${level}.`,
   },
   whichFormat: {
     title: 'Which format?',
-    text: (beer) =>
-      `You are the first to scan this code of ${beer}. Choose what you have in your hand.`,
+    text: (beer) => `This code of ${beer} has no format yet. Choose what you have in your hand.`,
     groups: { can: 'Cans', bottle: 'Bottles', large: 'Large formats' },
     confirm: 'Confirm this format',
   },
   pack: {
     title: 'Packs do not count',
-    text: 'This barcode is the one of the pack. Scan a can or a bottle instead.',
+    text: 'This barcode belongs to the pack. Scan a can or a bottle instead.',
     scanBeer: 'Scan a beer',
   },
   collection: {
