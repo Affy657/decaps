@@ -16,11 +16,14 @@ public sealed class EfExpiredData(DecapsDbContext context) : IExpiredData
     public Task EraseLoginCodesAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken) =>
         context.LoginCodes.Where(code => code.SentAt <= sentUntil).ExecuteDeleteAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<PhotoName>> ReadRejectedPhotosAsync(CancellationToken cancellationToken) =>
-        await context.Additions
+    public async Task<IReadOnlyList<PhotoName>> ReadRejectedPhotosAsync(CancellationToken cancellationToken)
+    {
+        var photos = await context.Additions
             .Where(addition => addition.Status == AdditionStatus.Rejected && addition.Photo != null)
-            .Select(addition => addition.Photo!.Value)
+            .Select(addition => addition.Photo)
             .ToListAsync(cancellationToken);
+        return [.. photos.OfType<PhotoName>()];
+    }
 
     public Task ForgetPhotoAsync(PhotoName photo, CancellationToken cancellationToken) =>
         context.Additions
