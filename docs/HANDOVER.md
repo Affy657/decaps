@@ -47,7 +47,7 @@ The `data/` folder, ignored by Git. An online conversation cannot see it.
 |---|---|
 | `data/essai-photos-2026-12-23` | The trial of the 21 cut-out photos, whose result Adrien approved, and its scripts |
 | `data/essai-lecteur-2026-12-24` | The scripts that compared the barcode readers |
-| `data/catalogue` | The 604 beers taken from Open Food Facts, to try locally with `dotnet run --project apps/api/src/Decaps.Seed -- data/catalogue` while `pnpm dev` runs |
+| `data/catalogue` | The 604 beers taken from Open Food Facts, to try locally with `dotnet run --project apps/api/src/Decaps.Seed -- data/catalogue` |
 | `data/sauvegarde-historique` | The full copy of the history from before the cleanup of 2026-12-24. **Never to be pushed** |
 | `data/off-bieres.jsonl`, `data/reserve.jsonl` | The raw Open Food Facts data, for the tests |
 
