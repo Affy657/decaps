@@ -299,7 +299,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 
 ## 11. Security and personal data
 
-- **Permissions**: a matrix says who can do what, route by route, and the tests replay it. See [0019](adr/0019-access-matrix.md).
+- **Permissions**: [a matrix](access-matrix.md) says who can do what, route by route, and the tests replay it. See [0019](adr/0019-access-matrix.md).
 - **Limits**: number of calls per member, photo weight, 30 additions per member per day.
 - **Secrets**: in Secret Manager in production, in the .NET user secrets on the workstation.
 - **What we keep**: username, description, photo, collection and ratings. No email address in the database, no location, no date of birth.

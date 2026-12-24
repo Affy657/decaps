@@ -21,7 +21,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
     public string ConnectionString => _database.GetConnectionString();
 
-    public HttpClient CreateClient() => Factory.CreateClient();
+    public HttpClient CreateClient() =>
+        Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     public IServiceScope CreateScope() => Factory.Services.CreateScope();
 
