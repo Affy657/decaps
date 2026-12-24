@@ -8,6 +8,7 @@ import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { DeleteAccount } from './DeleteAccount'
 import { InstallApp } from './InstallApp'
+import { LanguageSetting } from './LanguageSetting'
 import { Problem } from './Problem'
 import styles from './SettingsPage.module.css'
 import { useProfile, useSignOut } from './useProfile'
@@ -39,6 +40,7 @@ export function SettingsPage() {
               <CircleUserRound className={styles.icon} aria-hidden="true" />
               {profile && texts.settings.signedInAs(profile.username)}
             </p>
+            <LanguageSetting />
             <InstallApp />
           </Card>
         </section>

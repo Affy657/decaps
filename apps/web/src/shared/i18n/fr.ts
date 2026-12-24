@@ -180,6 +180,13 @@ export const fr = {
     deleteAccountText: 'Ta collection, tes notes et tes favoris seront effacés. C’est définitif.',
     keepAccount: 'Garder mon compte',
   },
+  language: {
+    title: 'Langue',
+    scope: 'Elle vaut aussi pour les emails.',
+    phone: 'Celle du téléphone',
+    today: { fr: 'Français aujourd’hui', en: 'Anglais aujourd’hui' },
+    limits: 'Le nom des bières et les textes des membres ne sont pas traduits.',
+  },
   installation: {
     open: 'Installer l’appli',
     title: 'Installer Décaps’',

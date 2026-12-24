@@ -270,7 +270,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `identify` | Photo, name, format | `beers`, `collection` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile | `beers`, `profile` |
 | `profile` | My profile, favorites, sharing | `beers`, `collection`, `account` |
-| `account` | Arrival, sign-in, settings, account deletion | `beers` |
+| `account` | Arrival, sign-in, settings, language, installation, account deletion | `beers` |
 | `admin` | To check, correct, merge, reports | `beers` |
 
 **Rules**

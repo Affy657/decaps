@@ -190,6 +190,13 @@ export const en: Texts = {
     deleteAccountText: 'Your collection, ratings and favorites will be erased. This is final.',
     keepAccount: 'Keep my account',
   },
+  language: {
+    title: 'Language',
+    scope: 'It also applies to emails.',
+    phone: 'Same as phone',
+    today: { fr: 'French right now', en: 'English right now' },
+    limits: 'Beer names and what members write are not translated.',
+  },
   installation: {
     open: 'Install the app',
     title: 'Install Décaps’',

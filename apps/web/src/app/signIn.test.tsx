@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { keepPendingCode } from '@/features/account/pendingCode'
 import { keepSignUp } from '@/features/account/signUp'
+import { readLanguageChoice } from '@/shared/i18n/languages'
 import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { routes } from './routes'
@@ -371,6 +372,24 @@ describe('the profile and the settings', () => {
     ).toBeInTheDocument()
     await user.click(button('Retour'))
     expect(address()).toBe('/app/profile')
+  })
+
+  it('speaks the language the member chooses, and keeps it', async () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['fr-FR'])
+    stubApi({ 'GET /me': profile })
+    const { container } = openAt('/app/settings')
+    await user.click(await screen.findByRole('button', { name: /^Langue/ }))
+    expect(screen.getByRole('radio', { name: /^Celle du téléphone/ })).toBeChecked()
+    expect(await axe(container)).toHaveNoViolations()
+    await user.click(screen.getByRole('radio', { name: 'English' }))
+    expect(await screen.findByRole('dialog', { name: 'Language' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'English' })).toBeChecked()
+    expect(screen.getByText('French right now')).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute('lang', 'en')
+    expect(readLanguageChoice()).toBe('en')
+    await user.click(screen.getByRole('radio', { name: /^Same as phone/ }))
+    expect(await screen.findByRole('dialog', { name: 'Langue' })).toBeInTheDocument()
+    expect(localStorage).toHaveLength(0)
   })
 
   it('asks before deleting the account, and lets the person keep it', async () => {

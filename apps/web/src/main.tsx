@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
 import { watchInstallationOffer } from './features/account/installation'
 import { startErrorTracking } from './shared/errors/startErrorTracking'
-import { pickLanguage } from './shared/i18n/languages'
+import { languageOf, readLanguageChoice } from './shared/i18n/languages'
 import { loadTexts } from './shared/i18n/texts'
 import { TextsProvider } from './shared/i18n/TextsProvider'
 
@@ -21,7 +21,7 @@ if (container === null) throw new Error('The #root element is missing.')
 
 watchInstallationOffer()
 
-const language = pickLanguage(navigator.languages)
+const language = languageOf(readLanguageChoice())
 const texts = await loadTexts(language)
 document.documentElement.lang = language
 
