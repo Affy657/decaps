@@ -4,7 +4,10 @@ import { toRating, type Rating } from '@/shared/domain/rating'
 export type CollectedFormat = Pick<OwnedBeer['formats'][number], 'format' | 'addedAt'>
 
 export type CollectedBeer = Readonly<
-  Pick<OwnedBeer, 'id' | 'name' | 'color' | 'style' | 'alcoholByVolume' | 'addedAt' | 'liked'>
+  Pick<
+    OwnedBeer,
+    'id' | 'name' | 'color' | 'style' | 'alcoholByVolume' | 'addedAt' | 'liked' | 'photo'
+  >
 > & {
   readonly rating: Rating | null
   readonly formats: readonly [CollectedFormat, ...CollectedFormat[]]
@@ -16,7 +19,7 @@ export type Collection = {
 }
 
 export function toCollectedBeer(beer: OwnedBeer): CollectedBeer {
-  const { id, name, color, style, alcoholByVolume, addedAt, liked, rating, formats } = beer
+  const { id, name, color, style, alcoholByVolume, addedAt, liked, photo, rating, formats } = beer
   const [firstFormat, ...otherFormats] = formats
   if (firstFormat === undefined) throw new Error(`${name} has no format.`)
   return {
@@ -27,6 +30,7 @@ export function toCollectedBeer(beer: OwnedBeer): CollectedBeer {
     alcoholByVolume,
     addedAt,
     liked,
+    photo,
     rating: rating === null ? null : toRating(rating),
     formats: [firstFormat, ...otherFormats],
   }

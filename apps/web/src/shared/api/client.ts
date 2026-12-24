@@ -14,6 +14,8 @@ export type MemberSummary = components['schemas']['MemberSummaryResponse']
 export type MemberProfile = components['schemas']['MemberProfileResponse']
 export type Pile = components['schemas']['PileResponse']
 export type FriendBeer = components['schemas']['FriendBeerResponse']
+export type BeerSuggestion = components['schemas']['BeerSuggestionResponse']
+export type AdditionAnswer = components['schemas']['ScanResponse']
 
 const LONGEST_WAIT_MS = 20_000
 

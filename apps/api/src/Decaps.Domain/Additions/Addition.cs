@@ -16,21 +16,50 @@ public sealed class Addition
 
     public Gtin Gtin { get; private init; }
 
-    public BeerId? BeerId { get; private init; }
+    public BeerId? BeerId { get; private set; }
 
-    public BeerName? Name { get; private init; }
+    public BeerName? Name { get; private set; }
 
     public BeerFormat Format { get; private init; }
 
-    public PhotoName Photo { get; private init; }
+    public PhotoName? Photo { get; private init; }
 
-    public AdditionStatus Status { get; private init; }
+    public AdditionStatus Status { get; private set; }
 
     public DateTimeOffset AddedAt { get; private init; }
+
+    public DateTimeOffset? DecidedAt { get; private set; }
+
+    public bool IsNewBeer => Name is not null;
 
     public static Addition OfNewBeer(Submission submission, BeerId beer, BeerName name) => From(submission, beer, name);
 
     public static Addition OfNewCode(Submission submission, BeerId beer) => From(submission, beer, name: null);
+
+    public bool Approve(DateTimeOffset at) => Decide(AdditionStatus.Approved, at);
+
+    public bool Reject(DateTimeOffset at) => Decide(AdditionStatus.Rejected, at);
+
+    public void FollowTo(BeerId kept, DateTimeOffset at)
+    {
+        BeerId = kept;
+        if (IsNewBeer && Status == AdditionStatus.ToCheck)
+        {
+            Name = null;
+            Approve(at);
+        }
+    }
+
+    private bool Decide(AdditionStatus decision, DateTimeOffset at)
+    {
+        if (Status == AdditionStatus.ToCheck)
+        {
+            Status = decision;
+            DecidedAt = at;
+        }
+
+        return Status == decision;
+    }
 
     private static Addition From(Submission submission, BeerId beer, BeerName? name) => new()
     {

@@ -1,0 +1,133 @@
+.page {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  max-width: var(--page-max-width);
+  min-height: 100dvh;
+  margin-inline: auto;
+}
+
+.code {
+  padding: var(--space-3) var(--space-3) var(--space-4);
+}
+
+.hint {
+  max-width: 24ch;
+  margin: 0 auto var(--space-3);
+  color: var(--color-on-beer);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2-5);
+  padding: var(--space-4) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-text);
+}
+
+.digits {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--space-1);
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+
+.digits:has(:focus-visible) {
+  box-shadow: var(--shadow-focus);
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-content);
+  width: 100%;
+  font-size: var(--font-size-input);
+  opacity: 0;
+}
+
+.digit {
+  display: grid;
+  place-items: center;
+  height: var(--digit-height);
+  border: 2px solid currentcolor;
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-heavy);
+}
+
+.empty {
+  border-color: var(--color-foam-shade);
+  background: var(--color-foam);
+}
+
+.empty.wrong {
+  border-color: var(--color-danger);
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-size: var(--font-size-sm);
+}
+
+.messageIcon {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.problem {
+  color: var(--color-danger);
+  font-weight: var(--font-weight-bold);
+}
+
+.foam {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: start;
+  gap: var(--space-2-5);
+  padding: 0 var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+  background: var(--color-foam);
+}
+
+.key {
+  display: grid;
+  place-items: center;
+  min-height: var(--key-height);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-text);
+  font: var(--font-label);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.key:active {
+  transform: translateY(2px);
+}
+
+.key:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.erase {
+  background: var(--color-highlight);
+}
+
+.confirm {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}

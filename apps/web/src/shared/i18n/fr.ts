@@ -1,7 +1,12 @@
 import type { BadgeColor } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
-import type { BeerSize, ContainerKind, FormatKind } from '../domain/format'
+import {
+  CENTILITERS_PER_LITER,
+  type BeerSize,
+  type ContainerKind,
+  type FormatKind,
+} from '../domain/format'
 import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import { pluralsIn } from './plurals'
@@ -96,6 +101,8 @@ const errors: Record<ApiErrorCode, string> = {
   tooManyAdditions: 'Tu as ajouté 30 bières en un jour. Réessaie dans quelques heures.',
   unknownMember: 'Ce membre n’existe pas, ou plus.',
   cannotFollowYourself: 'Tu ne peux pas te suivre toi-même.',
+  additionsBlocked: 'Tes ajouts sont bloqués. Les bières du catalogue se scannent toujours.',
+  beerToCheck: 'Cette fiche est encore à vérifier. Valide-la d’abord.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -125,7 +132,10 @@ export const fr = {
     containerKinds,
     formatKinds,
     alcohol: (percent: number) => `${decimalFormat.format(percent)} %`,
-    volume: (centiliters: number) => `${decimalFormat.format(centiliters)} cl`,
+    volume: (centiliters: number) =>
+      centiliters < CENTILITERS_PER_LITER
+        ? `${decimalFormat.format(centiliters)} cl`
+        : `${decimalFormat.format(centiliters / CENTILITERS_PER_LITER)} L`,
     photo: (kind: string, name: string) => `${kind} de ${name}`,
     rank: (position: number) => (position === 1 ? '1re' : `${position}e`),
     noun: 'bière',
@@ -421,9 +431,50 @@ export const fr = {
       },
       'reader-failed': {
         title: 'Lecture impossible',
-        description: 'Mets ton téléphone à jour, puis réessaie.',
+        description:
+          'Ce téléphone n’arrive pas à lire les codes-barres. Tu peux taper le code à la main.',
       },
     },
+  },
+  identify: {
+    photoTitle: 'Nouveau code',
+    photoText: 'Prends la bière entière en photo pour l’ajouter au catalogue.',
+    takePhoto: 'Prendre la photo',
+    pickPhoto: 'Prendre une photo',
+    noCameraTitle: 'Ajoute une photo',
+    noCameraText: 'La caméra ne démarre pas ici. Prends la bière entière avec l’appareil photo.',
+    checkTitle: 'Vérifie la fiche',
+    checkText: 'Écris son nom et choisis son format.',
+    photo: 'Ta photo de la bière',
+    retakePhoto: 'Reprendre la photo',
+    code: (printed: string) => `Code ${printed}`,
+    name: 'Nom de la bière',
+    nameHint: 'La marque, puis le nom écrit sur l’étiquette',
+    suggestions: 'Déjà au catalogue',
+    knownBeer: 'Elle est déjà au catalogue. On y ajoute ce code.',
+    format: 'Format',
+    chooseFormat: 'Choisir',
+    changeFormat: 'Changer',
+    formatText: 'Choisis ce que tu as en main.',
+    formatMissing: 'Choisis son format.',
+    add: 'Ajouter au catalogue',
+    neverSeen: 'Du jamais vu',
+    thanks: 'Merci, elle n’était pas au catalogue. On vérifie sa fiche.',
+  },
+  typeCode: {
+    title: 'Taper le code',
+    hint: 'Les 8 ou 13 chiffres écrits sous le code-barres.',
+    digits: 'Chiffres du code',
+    count: (typed: number, expected: number) =>
+      `${countOf(typed, 'chiffre', 'chiffres')} sur ${expected}`,
+    wrongLength: 'Il faut 8 ou 13 chiffres',
+    wrongCode: 'Vérifie les chiffres, l’un d’eux est faux',
+    erase: 'Effacer le dernier chiffre',
+    confirm: 'Valider le code',
+  },
+  codePhoto: {
+    take: 'Prendre le code en photo',
+    unread: 'Pas de code lisible sur cette photo. Rapproche-toi, ou tape-le.',
   },
   newBeer: {
     title: 'Nouvelle bière',

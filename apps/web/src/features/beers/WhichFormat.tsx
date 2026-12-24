@@ -24,15 +24,22 @@ function groupOf(format: BeerFormat): (typeof FORMAT_GROUPS)[number] {
 }
 
 type WhichFormatProps = {
-  readonly beerName: string
-  readonly isSending: boolean
+  readonly text: string
+  readonly initialFormat?: BeerFormat | null
+  readonly isSending?: boolean
   readonly onChoose: (format: BeerFormat) => void
-  readonly onScanAgain: () => void
+  readonly onBack: () => void
 }
 
-export function WhichFormat({ beerName, isSending, onChoose, onScanAgain }: WhichFormatProps) {
+export function WhichFormat({
+  text,
+  initialFormat = null,
+  isSending = false,
+  onChoose,
+  onBack,
+}: WhichFormatProps) {
   const texts = useTexts()
-  const [chosen, setChosen] = useState<BeerFormat | null>(null)
+  const [chosen, setChosen] = useState(initialFormat)
   const submit = (event: SubmitEvent) => {
     event.preventDefault()
     if (chosen !== null && !isSending) onChoose(chosen)
@@ -43,11 +50,16 @@ export function WhichFormat({ beerName, isSending, onChoose, onScanAgain }: Whic
         title={texts.whichFormat.title}
         titleRef={focusOnMount}
         start={
-          <IconButton icon={ChevronLeft} ariaLabel={texts.common.back} onClick={onScanAgain} />
+          <IconButton
+            icon={ChevronLeft}
+            ariaLabel={texts.common.back}
+            variant="highlighted"
+            onClick={onBack}
+          />
         }
       />
       <div className={styles.content}>
-        <p>{texts.whichFormat.text(beerName)}</p>
+        <p>{text}</p>
         {FORMAT_GROUPS.map((group) => (
           <fieldset key={group} className={styles.group}>
             <legend className={styles.legend}>{texts.whichFormat.groups[group]}</legend>
