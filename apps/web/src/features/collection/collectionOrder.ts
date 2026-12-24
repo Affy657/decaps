@@ -1,3 +1,4 @@
+import { volumeOf } from '@/shared/domain/format'
 import type { CollectedBeer } from './collectedBeer'
 
 export const COLLECTION_ORDERS = [
@@ -13,10 +14,9 @@ export type CollectionOrder = (typeof COLLECTION_ORDERS)[number]
 
 type Comparison = (first: CollectedBeer, second: CollectedBeer) => number
 
-const addedAt = ({ formats }: CollectedBeer) =>
-  Math.min(...formats.map(({ scannedAt }) => Date.parse(scannedAt)))
+const addedAt = (beer: CollectedBeer) => Date.parse(beer.addedAt)
 const largestVolume = ({ formats }: CollectedBeer) =>
-  Math.max(...formats.map(({ volumeCentiliters }) => volumeCentiliters))
+  Math.max(...formats.map(({ format }) => volumeOf(format)))
 
 const newestFirst: Comparison = (first, second) => addedAt(second) - addedAt(first)
 

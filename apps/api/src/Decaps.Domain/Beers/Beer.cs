@@ -6,13 +6,13 @@ public sealed record Beer
 
     public required string Name { get; init; }
 
-    public required string Brand { get; init; }
+    public string? Brand { get; init; }
 
-    public required string Variant { get; init; }
+    public string? Variant { get; init; }
 
     public BeerStyle? Style { get; init; }
 
-    public required BeerColor Color { get; init; }
+    public BeerColor? Color { get; init; }
 
     public decimal? AlcoholByVolume { get; init; }
 }

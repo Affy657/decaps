@@ -17,6 +17,12 @@ function ButtonSpecimen() {
       <Button fullWidth variant="secondary">
         {texts.design.secondary}
       </Button>
+      <Button fullWidth variant="danger">
+        {texts.settings.deleteAccount}
+      </Button>
+      <Button fullWidth variant="ghostDanger">
+        {texts.settings.deleteAccount}
+      </Button>
       <Button fullWidth variant="ghost">
         {texts.design.ghost}
       </Button>
@@ -98,6 +104,9 @@ export function ActionSpecimens() {
       <Specimen name="ButtonLink">
         <ButtonLink to="/">{texts.notFound.action}</ButtonLink>
         <ButtonLink to="/">{texts.design.longLabel}</ButtonLink>
+        <ButtonLink to="/" variant="ghost">
+          {texts.design.ghost}
+        </ButtonLink>
       </Specimen>
       <ChipSpecimen />
       <IconButtonSpecimen />

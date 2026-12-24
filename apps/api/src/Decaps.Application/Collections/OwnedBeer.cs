@@ -8,13 +8,19 @@ public sealed record OwnedBeer(
     DateTimeOffset AddedAt,
     Rating? Rating,
     bool IsLiked,
+    bool HasOwnPhoto,
     IReadOnlyList<OwnedFormat> Formats)
 {
-    public static OwnedBeer From(Beer beer, CollectedBeer collected, IReadOnlyDictionary<Gtin, decimal?> volumes) => new(
+    public static OwnedBeer From(
+        Beer beer,
+        CollectedBeer collected,
+        bool hasOwnPhoto,
+        IReadOnlyDictionary<Gtin, decimal?> volumes) => new(
         beer,
         collected.AddedAt,
         collected.Rating,
         collected.IsLiked,
+        hasOwnPhoto,
         [.. collected.Formats
             .OrderBy(format => format.AddedAt)
             .Select(format => new OwnedFormat(

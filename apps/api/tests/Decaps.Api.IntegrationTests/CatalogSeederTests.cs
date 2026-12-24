@@ -298,7 +298,7 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
             .ToListAsync(TestContext.Current.CancellationToken);
     }
 
-    private async Task<List<BeerColor>> BeerColorsAsync()
+    private async Task<List<BeerColor?>> BeerColorsAsync()
     {
         using var scope = database.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();

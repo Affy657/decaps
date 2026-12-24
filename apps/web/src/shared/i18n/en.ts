@@ -56,6 +56,7 @@ const formatKinds: Record<FormatKind, string> = {
   keg: 'Keg',
 }
 
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
 const dayFormat = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long' })
 
 const colorGroups: Record<BeerColor, string> = {
@@ -97,6 +98,10 @@ const errors: Record<ApiErrorCode, string> = {
   invalidUsername: '2 to 20 letters or digits, without spaces',
   usernameTaken: 'This username is already taken',
   signUpExpired: 'Sign in again to create your profile.',
+  invalidPhoto: 'This photo does not work. Take it again.',
+  invalidBeerName: 'Write the name of the beer, from 2 to 80 characters.',
+  unknownBeer: 'This beer is no longer in the catalog. Write its name.',
+  tooManyAdditions: 'You added 30 beers within a day. Try again in a few hours.',
   unknownMember: 'This member does not exist, or no longer does.',
   cannotFollowYourself: 'You cannot follow yourself.',
 }
@@ -185,6 +190,31 @@ export const en: Texts = {
     account: 'Account',
     signedInAs: (username) => `Signed in as ${username}`,
     signOut: 'Sign out',
+    deleteAccount: 'Delete my account',
+    deleteAccountQuestion: 'Delete your account?',
+    deleteAccountText: (username) =>
+      `The account ${username}, its collection, ratings and favorites will be erased. This is final.`,
+    keepAccount: 'Keep my account',
+  },
+  language: {
+    title: 'Language',
+    scope: 'It also applies to emails.',
+    phone: 'Same as phone',
+    today: { fr: 'French right now', en: 'English right now' },
+    limits: 'Beer names and what members write are not translated.',
+  },
+  installation: {
+    open: 'Install the app',
+    title: 'Install Décaps’',
+    ways: {
+      offer: 'It opens in full screen from your home screen.',
+      safari: 'On iPhone, it happens in Safari.',
+      menu: 'Open the menu of your browser, then choose “Install” or “Add to Home screen”. In Safari on a Mac, it is “Add to Dock”.',
+    },
+    steps: ['Tap Share, sometimes tucked behind the three dots', 'Choose “Add to Home Screen”'],
+    install: 'Install',
+    later: 'Later',
+    understood: 'Got it',
   },
   scan: {
     title: 'Allow the camera',
@@ -223,9 +253,37 @@ export const en: Texts = {
     title: 'New beer',
     level: (level) => `Level ${level}`,
     remaining: (experience) => `${experience} XP to go`,
-    friendHasIt: (friend) => `${friend} has it too`,
+    earned: (experience) => `+${experience} XP`,
     seeCollection: 'See my collection',
     scanAnother: 'Scan another',
+    seeBeer: 'See the beer',
+    seeLevel: 'See my level',
+  },
+  newFormat: {
+    title: 'New format',
+    noun: 'formats',
+    text: 'It still counts as one beer.',
+  },
+  alreadyOwned: {
+    title: 'You have it',
+    text: (date) => `Scanned on ${dateFormat.format(date)}. Your collection stays the same.`,
+  },
+  levelUp: {
+    title: 'Level gained',
+    level: 'Level',
+    text: (level) => `You reached level ${level}`,
+    next: (experience, level) => `${experience} XP to go before level ${level}.`,
+  },
+  whichFormat: {
+    title: 'Which format?',
+    text: (beer) => `This code of ${beer} has no format yet. Choose what you have in your hand.`,
+    groups: { can: 'Cans', bottle: 'Bottles', large: 'Large formats' },
+    confirm: 'Confirm this format',
+  },
+  pack: {
+    title: 'Packs do not count',
+    text: 'This barcode belongs to the pack. Scan a can or a bottle instead.',
+    scanBeer: 'Scan a beer',
   },
   collection: {
     beers: beersCount,
@@ -274,6 +332,7 @@ export const en: Texts = {
     firstBeer: '1st beer',
     loadingTitle: 'Filling up',
     loadingText: 'Your collection is on its way, it can take a few seconds.',
+    offlineHint: 'Your collection will show as soon as the connection is back.',
   },
   beerPage: {
     back: 'Back to the collection',
@@ -283,6 +342,8 @@ export const en: Texts = {
     removeRating: 'Remove',
     yourFormats: (count) => (count === 1 ? 'Your format' : `Your ${count} formats`),
     scannedOn: (date) => dayFormat.format(date),
+    unsavedRating: 'Your rating is not saved',
+    unsavedLike: 'Your heart is not saved',
     missing: 'This beer is not in your collection',
   },
   navigation: {

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openAsMember, openAsVisitor, PROFILE } from './account'
+import { answerCollection, openAsMember, openAsVisitor, PROFILE } from './account'
 import { collectConsoleErrors } from './console'
 
 test('the home greets a visitor', async ({ page }) => {
@@ -31,6 +31,7 @@ test('an invited person goes from the link to a new profile', async ({ page }) =
   await page.route(/\/api\/auth\/sessions$/, (route) =>
     route.fulfill({ json: { profileNeeded: true } }),
   )
+  await answerCollection(page)
   await page.goto('/?invitation=secret')
   await expect(page).toHaveURL('/')
   await page.getByRole('link', { name: 'Recevoir un code par email' }).click()
@@ -133,4 +134,28 @@ test.describe('on an English phone', () => {
     await expect(page.getByRole('heading', { name: 'Allow the camera' })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   })
+})
+
+test('the settings remember that the phone offered to install the app', async ({ page }) => {
+  await page.addInitScript(() => {
+    addEventListener('load', () => {
+      const offer = new Event('beforeinstallprompt', { cancelable: true })
+      dispatchEvent(Object.assign(offer, { prompt: () => Promise.resolve() }))
+    })
+  })
+  await openAsMember(page, '/app/collection')
+  await page.getByRole('link', { name: 'Profil' }).click()
+  await page.getByRole('button', { name: 'Réglages' }).click()
+  await page.getByRole('button', { name: 'Installer l’appli' }).click()
+  await expect(page.getByRole('button', { name: 'Installer', exact: true })).toBeVisible()
+})
+
+test('the app opens again in the language chosen in the settings', async ({ page }) => {
+  await openAsMember(page, '/app/settings')
+  await page.getByRole('button', { name: 'Langue' }).click()
+  await page.getByRole('radio', { name: 'English' }).click()
+  await expect(page.getByRole('heading', { name: 'Language' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })

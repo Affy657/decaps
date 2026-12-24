@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
 import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
@@ -14,9 +15,14 @@ function renderAt(path: string, language?: Language) {
   return () => router.state.location.pathname
 }
 
+const MEMBER = {
+  'GET /me': () => Response.json(SAMPLE_PROFILE),
+  'GET /me/collection': () => Response.json(collectionOf(ownedBeer())),
+}
+
 describe('routes', () => {
   beforeEach(() => {
-    stubApi({ 'GET /me': () => Response.json(SAMPLE_PROFILE) })
+    stubApi(MEMBER)
   })
 
   afterEach(() => {
@@ -47,9 +53,9 @@ describe('routes', () => {
     stubApi({ 'GET /me': refusal(400, 'unexpected') })
     renderAt('/app')
     const retry = await screen.findByRole('button', { name: 'Réessayer' }, { timeout: 10_000 })
-    stubApi({ 'GET /me': () => Response.json(SAMPLE_PROFILE) })
+    stubApi(MEMBER)
     await userEvent.click(retry)
-    expect(await screen.findByRole('heading', { name: '19 bières' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '1 bière' })).toBeInTheDocument()
   }, 15_000)
 
   it('sends an unknown address to the not found page', async () => {
@@ -64,7 +70,7 @@ describe('routes', () => {
 
   it('leads to the collection', async () => {
     renderAt('/app')
-    expect(await screen.findByRole('heading', { name: '19 bières' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: '1 bière' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Collection' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Scanner' })).toHaveAttribute('href', '/app/scan')
   })

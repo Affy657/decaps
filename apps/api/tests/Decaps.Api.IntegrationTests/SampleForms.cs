@@ -1,0 +1,55 @@
+using System.Net.Http.Headers;
+using Decaps.Tests;
+
+namespace Decaps.Api.IntegrationTests;
+
+internal static class SampleForms
+{
+    public static IReadOnlyDictionary<string, object> Addition(
+        Guid scanId,
+        string gtin,
+        string? name = null,
+        Guid? beerId = null,
+        string format = "bottle33",
+        byte[]? photo = null)
+    {
+        var form = new Dictionary<string, object>(StringComparer.Ordinal)
+        {
+            ["scanId"] = scanId.ToString(),
+            ["gtin"] = gtin,
+            ["format"] = format,
+            ["photo"] = photo ?? SamplePhotos.Jpeg(1200, 1600),
+        };
+        if (name is not null)
+        {
+            form["name"] = name;
+        }
+
+        if (beerId is { } beer)
+        {
+            form["beerId"] = beer.ToString();
+        }
+
+        return form;
+    }
+
+    public static MultipartFormDataContent ContentOf(IReadOnlyDictionary<string, object> form)
+    {
+        var content = new MultipartFormDataContent();
+        foreach (var (field, value) in form)
+        {
+            if (value is byte[] file)
+            {
+                var part = new ByteArrayContent(file);
+                part.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
+                content.Add(part, field, "beer.jpg");
+            }
+            else
+            {
+                content.Add(new StringContent((string)value), field);
+            }
+        }
+
+        return content;
+    }
+}

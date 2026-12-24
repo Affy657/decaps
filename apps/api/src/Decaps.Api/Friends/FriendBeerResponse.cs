@@ -9,7 +9,7 @@ public sealed record FriendBeerResponse(
     BadgeColor BadgeColor,
     Guid BeerId,
     string BeerName,
-    BeerColor BeerColor,
+    BeerColor? BeerColor,
     BeerFormat Format,
     decimal? Rating,
     DateTimeOffset AddedAt)

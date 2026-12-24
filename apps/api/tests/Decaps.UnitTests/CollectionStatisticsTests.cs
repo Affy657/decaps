@@ -19,6 +19,14 @@ public sealed class CollectionStatisticsTests
     }
 
     [Fact]
+    public void Counts_the_beers_whose_color_is_not_known_yet_after_the_others()
+    {
+        var statistics = new CollectionStatistics([BeerOf(null), BeerOf(BeerColor.Brown), BeerOf(null)]);
+
+        statistics.Colors.Should().Equal(new ColorCount(BeerColor.Brown, 1), new ColorCount(null, 2));
+    }
+
+    [Fact]
     public void Averages_only_the_rated_beers()
     {
         var statistics = new CollectionStatistics(
@@ -34,6 +42,6 @@ public sealed class CollectionStatisticsTests
         new CollectionStatistics([]).AverageRating.Should().BeNull();
     }
 
-    private static CollectedBeerFacts BeerOf(BeerColor color, decimal? stars = null, int formats = 1) =>
+    private static CollectedBeerFacts BeerOf(BeerColor? color, decimal? stars = null, int formats = 1) =>
         new(color, stars is { } value && Rating.TryCreate(value, out var rating) ? rating : null, formats);
 }

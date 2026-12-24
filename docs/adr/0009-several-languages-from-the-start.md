@@ -16,7 +16,7 @@ The app starts in French, but must be able to speak other languages without a re
 - **A style repeats neither the color nor the alcohol level**, which the beer page already shows. A beer without a precise style has none. The list: lager, pale ale, IPA, abbey, trappist, tripel, farmhouse, stout, sour, fruit, radler.
 - **Errors**: the API returns a stable code in the `code` field of its `ProblemDetails`, the front end translates it. A code without its text in every language does not compile.
 - **Numbers, dates, plurals and country names** go through `Intl`, provided by the browser. Dates are in UTC in the database.
-- **The language** is the first one of the phone that we speak, otherwise English, then the one chosen in the settings. It is stored with the profile, for the emails and the link preview.
+- **The language** is the first one of the phone that we speak, otherwise English, then the one chosen in the settings. The choice stays on the phone, which sends its language with each request for an email.
 - **The addresses** are in English and do not change with the language: `/privacy`, `/legal`.
 - **No text drawn in an image**, and every component supports a text 40% longer.
 

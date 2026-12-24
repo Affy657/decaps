@@ -17,6 +17,15 @@ public sealed class EfMemberStore(DecapsDbContext context) : IMemberStore
     public Task<Member> ReadAsync(MemberId member, CancellationToken cancellationToken) =>
         context.Members.AsNoTracking().SingleAsync(candidate => candidate.Id == member, cancellationToken);
 
+    public async Task RemoveAsync(MemberId member, CancellationToken cancellationToken)
+    {
+        var leaving = context.Members.Where(candidate => candidate.Id == member);
+        await context.SignUps
+            .Where(signUp => leaving.Any(candidate => candidate.EmailHash == signUp.EmailHash))
+            .ExecuteDeleteAsync(cancellationToken);
+        await leaving.ExecuteDeleteAsync(cancellationToken);
+    }
+
     public async Task<JoinOutcome> TryJoinAsync(
         Member member,
         Session session,

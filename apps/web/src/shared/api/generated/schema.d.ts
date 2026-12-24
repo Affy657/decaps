@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/beers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SearchBeers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/scans": {
         parameters: {
             query?: never;
@@ -94,7 +110,7 @@ export interface paths {
         get: operations["ReadProfile"];
         put?: never;
         post: operations["CreateProfile"];
-        delete?: never;
+        delete: operations["DeleteAccount"];
         options?: never;
         head?: never;
         patch?: never;
@@ -127,6 +143,38 @@ export interface paths {
         put: operations["LikeBeer"];
         post?: never;
         delete: operations["RemoveLike"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AddUnknownBeer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/collection/{beer}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadOwnPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -360,6 +408,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdditionForm: {
+            /** Format: uuid */
+            scanId: string;
+            gtin: string;
+            format: components["schemas"]["BeerFormat"];
+            photo: components["schemas"]["IFormFile"];
+            name?: null | string;
+            /** Format: uuid */
+            beerId?: null | string;
+        };
         ApiProblem: {
             type?: null | string;
             title?: null | string;
@@ -386,6 +444,12 @@ export interface components {
         BeerFormat: "slimCan25" | "slimCan33" | "can33" | "can44" | "can50" | "can56" | "can100" | "bottle25" | "bottle33" | "stubbyBottle33" | "bottle37" | "bottle50" | "bottle65" | "bottle75" | "bottle100" | "magnum150" | "jeroboam300" | "keg500" | "keg600";
         /** @enum {unknown} */
         BeerStyle: "lager" | "paleAle" | "ipa" | "abbey" | "trappist" | "tripel" | "farmhouse" | "stout" | "sour" | "fruit" | "radler";
+        BeerSuggestionResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            color: null | components["schemas"]["BeerColor"];
+        };
         CodeBody: {
             /** Format: uuid */
             beer: null | string;
@@ -399,25 +463,27 @@ export interface components {
             progress: components["schemas"]["ProgressResponse"];
         };
         ColorCountResponse: {
-            color: components["schemas"]["BeerColor"];
+            color: null | components["schemas"]["BeerColor"];
             /** Format: int32 */
             beerCount: number;
         };
         /** @enum {unknown} */
-        ErrorCode: "unexpected" | "invalidGtin" | "unknownGtin" | "invalidEmail" | "tooManyCodes" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "unknownMember" | "cannotFollowYourself";
+        ErrorCode: "unexpected" | "invalidGtin" | "unknownGtin" | "invalidEmail" | "tooManyCodes" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself";
         FriendBeerResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
             /** Format: uuid */
             beerId: string;
             beerName: string;
-            beerColor: components["schemas"]["BeerColor"];
+            beerColor: null | components["schemas"]["BeerColor"];
             format: components["schemas"]["BeerFormat"];
             /** Format: double */
             rating: null | number;
             /** Format: date-time */
             addedAt: string;
         };
+        /** Format: binary */
+        IFormFile: string;
         LoginCodeBody: {
             email: string;
             language: components["schemas"]["MemberLanguage"];
@@ -464,10 +530,10 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
-            brand: string;
-            variant: string;
+            brand: null | string;
+            variant: null | string;
             style: null | components["schemas"]["BeerStyle"];
-            color: components["schemas"]["BeerColor"];
+            color: null | components["schemas"]["BeerColor"];
             /** Format: double */
             alcoholByVolume: null | number;
             /** Format: date-time */
@@ -475,6 +541,7 @@ export interface components {
             /** Format: double */
             rating: null | number;
             liked: boolean;
+            photo: null | string;
             formats: components["schemas"]["OwnedFormatResponse"][];
         };
         OwnedFormatResponse: {
@@ -566,10 +633,10 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
-            brand: string;
-            variant: string;
+            brand: null | string;
+            variant: null | string;
             style: null | components["schemas"]["BeerStyle"];
-            color: components["schemas"]["BeerColor"];
+            color: null | components["schemas"]["BeerColor"];
             /** Format: double */
             alcoholByVolume: null | number;
             format: null | components["schemas"]["BeerFormat"];
@@ -623,6 +690,37 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    SearchBeers: {
+        parameters: {
+            query?: {
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeerSuggestionResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -883,6 +981,33 @@ export interface operations {
             };
         };
     };
+    DeleteAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     RateBeer: {
         parameters: {
             query?: never;
@@ -1054,6 +1179,104 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["ApiProblem"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    AddUnknownBeer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["AdditionForm"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadOwnPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unauthorized */
             401: {

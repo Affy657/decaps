@@ -14,6 +14,9 @@ public static class BeerEndpoints
             .AllowAnonymous()
             .ProducesApiProblem(StatusCodes.Status400BadRequest)
             .ProducesApiProblem(StatusCodes.Status404NotFound);
+        routes.MapGet("/beers", SearchAsync)
+            .WithName("SearchBeers")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         return routes;
     }
 
@@ -32,4 +35,10 @@ public static class BeerEndpoints
             ? ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.UnknownGtin)
             : TypedResults.Ok(ScannedBeerResponse.From(beer));
     }
+
+    private static async Task<Ok<IEnumerable<BeerSuggestionResponse>>> SearchAsync(
+        string? search,
+        SearchBeers searchBeers,
+        CancellationToken cancellationToken) =>
+        TypedResults.Ok((await searchBeers.ExecuteAsync(search, cancellationToken)).Select(BeerSuggestionResponse.From));
 }

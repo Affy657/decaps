@@ -10,6 +10,7 @@ import { filterBeers } from './collectionFilters'
 import { CollectionHeader } from './CollectionHeader'
 import { sortBeers } from './collectionOrder'
 import styles from './CollectionPage.module.css'
+import { CollectionProblem } from './CollectionProblem'
 import { CollectionToolbar } from './CollectionToolbar'
 import type { CollectionLayout } from './collectionView'
 import { EmptyCollection } from './EmptyCollection'
@@ -49,7 +50,7 @@ function FilledCollection({ collection }: { readonly collection: Collection }) {
     <>
       <CollectionHeader
         title={texts.collection.beers(collection.beers.length)}
-        progress={collection}
+        progress={collection.progress}
       >
         <CollectionToolbar
           beers={collection.beers}
@@ -88,7 +89,10 @@ function FilledCollection({ collection }: { readonly collection: Collection }) {
 
 function CollectionScreen() {
   const texts = useTexts()
-  const { data: collection } = useCollection()
+  const { collection, problem, retry } = useCollection()
+  if (collection === undefined && problem !== null) {
+    return <CollectionProblem problem={problem} onRetry={retry} />
+  }
   if (collection === undefined) {
     return (
       <>
@@ -102,7 +106,7 @@ function CollectionScreen() {
   if (collection.beers.length === 0) {
     return (
       <>
-        <CollectionHeader title={texts.collection.beers(0)} progress={collection} />
+        <CollectionHeader title={texts.collection.beers(0)} progress={collection.progress} />
         <div className={styles.content}>
           <EmptyCollection />
         </div>

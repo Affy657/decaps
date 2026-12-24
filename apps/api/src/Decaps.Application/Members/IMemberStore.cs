@@ -8,5 +8,7 @@ public interface IMemberStore
 
     Task<Member> ReadAsync(MemberId member, CancellationToken cancellationToken);
 
+    Task RemoveAsync(MemberId member, CancellationToken cancellationToken);
+
     Task<JoinOutcome> TryJoinAsync(Member member, Session session, SignUp signUp, CancellationToken cancellationToken);
 }

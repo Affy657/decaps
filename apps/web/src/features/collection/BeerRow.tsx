@@ -11,7 +11,8 @@ import { RatingCap } from './RatingCap'
 export function BeerRow({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
   const { id, name, color, formats, liked, rating } = beer
-  const summary = `${texts.beer.colors[color]}, ${texts.collection.formats(formats.length)}`
+  const count = texts.collection.formats(formats.length)
+  const summary = color === null ? count : `${texts.beer.colors[color]}, ${count}`
   return (
     <Link
       className={styles.row}
