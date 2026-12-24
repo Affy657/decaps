@@ -2,6 +2,7 @@ using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Reviews;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,6 +11,10 @@ namespace Decaps.Infrastructure.Persistence;
 public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) : DbContext(options)
 {
     public DbSet<Beer> Beers => Set<Beer>();
+
+    public DbSet<ChangeRequest> ChangeRequests => Set<ChangeRequest>();
+
+    public DbSet<CodeClaim> CodeClaims => Set<CodeClaim>();
 
     public DbSet<BeerCode> BeerCodes => Set<BeerCode>();
 

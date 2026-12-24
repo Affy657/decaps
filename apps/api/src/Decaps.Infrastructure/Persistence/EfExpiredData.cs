@@ -1,6 +1,7 @@
 using Decaps.Application.Maintenance;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Photos;
+using Decaps.Domain.Reviews;
 using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Infrastructure.Persistence;
@@ -19,7 +20,7 @@ public sealed class EfExpiredData(DecapsDbContext context) : IExpiredData
     public async Task<IReadOnlyList<PhotoName>> ReadRejectedPhotosAsync(CancellationToken cancellationToken)
     {
         var photos = await context.Additions
-            .Where(addition => addition.Status == AdditionStatus.Rejected && addition.Photo != null)
+            .Where(addition => addition.Status == ReviewStatus.Rejected && addition.Photo != null)
             .Select(addition => addition.Photo)
             .ToListAsync(cancellationToken);
         return [.. photos.OfType<PhotoName>()];

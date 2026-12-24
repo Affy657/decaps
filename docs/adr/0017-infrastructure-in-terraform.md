@@ -15,7 +15,7 @@ A Google Cloud project of its own, separate from Movie Picker, described in `inf
 |---|---|
 | `cloud-run-api` | the API service, its limits, its account |
 | `web-hosting` | the Firebase Hosting site |
-| `photos` | the public space for photos, the private space for originals |
+| `photos` | the private space of the photos, which only the API reads |
 | `secrets` | the locations of the secrets, never their values |
 | `artifact-registry` | the Docker images and their lifetime |
 | `github-identity` | GitHub's keyless connection, with one account per use |

@@ -9,6 +9,7 @@ using Decaps.Api.Collections;
 using Decaps.Application.Additions;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Reviews;
 using Decaps.Infrastructure.Persistence;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
@@ -92,7 +93,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         await InDatabaseAsync(context => context.Additions
             .Where(addition => addition.BeerId == beer)
             .ExecuteUpdateAsync(
-                update => update.SetProperty(addition => addition.Status, AdditionStatus.Rejected),
+                update => update.SetProperty(addition => addition.Status, ReviewStatus.Rejected),
                 TestContext.Current.CancellationToken));
 
         (await ReadCollectionAsync()).Beers.Should().ContainSingle().Which.Photo.Should().BeNull();

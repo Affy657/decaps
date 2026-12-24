@@ -5,6 +5,8 @@ using System.Text.Json;
 using AwesomeAssertions;
 using Decaps.Api.Collections;
 using Decaps.Domain.Beers;
+using Decaps.Tests;
+using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -55,6 +57,26 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
         collection.Beers.Should().ContainSingle().Which.Formats
             .Select(format => (format.Format, format.VolumeCentiliters))
             .Should().Equal((BeerFormat.Bottle33, null), (BeerFormat.Can50, 50m));
+    }
+
+    [Fact]
+    public async Task Keeps_the_format_that_the_first_member_picked()
+    {
+        var code = SampleCodes.Next();
+        await api.InDatabaseAsync(context =>
+        {
+            context.BeerCodes.Add(BeerCode.Of(code, PostgresApiFixture.Blonde, format: null, volumeCentiliters: 35.5m));
+            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+
+        (await OutcomeAsync(code.Value)).Should().Be("formatNeeded");
+        (await OutcomeAsync(code.Value, "bottle33")).Should().Be("newBeer");
+        (await OutcomeAsync(code.Value, "can50")).Should().Be("alreadyOwned");
+        (await OutcomeAsync(code.Value)).Should().Be("alreadyOwned");
+
+        var stored = await api.InDatabaseAsync(context =>
+            context.BeerCodes.AsNoTracking().SingleAsync(known => known.Gtin == code, TestContext.Current.CancellationToken));
+        stored.Should().Be(BeerCode.Of(code, PostgresApiFixture.Blonde, BeerFormat.Bottle33, 35.5m));
     }
 
     [Fact]

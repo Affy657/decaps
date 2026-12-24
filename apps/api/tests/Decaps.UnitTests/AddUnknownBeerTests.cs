@@ -6,6 +6,7 @@ using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
+using Decaps.Domain.Reviews;
 using Decaps.Tests;
 
 namespace Decaps.UnitTests;
@@ -54,7 +55,7 @@ public sealed class AddUnknownBeerTests
             BeerId = (BeerId?)collected.Beer.Beer.Id,
             Name = (BeerName?)NameOf("Canular Cerise"),
             Format = BeerFormat.Bottle33,
-            Status = AdditionStatus.ToCheck,
+            Status = ReviewStatus.ToCheck,
             AddedAt = Now,
         });
         _photos.Photos[addition.Photo!.Value].Should().Be(request.Photo);
@@ -233,7 +234,7 @@ public sealed class AddUnknownBeerTests
     private Task<AdditionResult> AddAsync(AdditionRequest request, CancellationToken? cancellationToken = null)
     {
         var time = new FixedTime(Now);
-        return new AddUnknownBeer(new RecordScan(_catalog, _collections, time), _catalog, _catalog, _photos, time)
+        return new AddUnknownBeer(new RecordScan(_catalog, _collections, new InMemoryClaims(), time), _catalog, _catalog, _photos, time)
             .ExecuteAsync(request, cancellationToken ?? TestContext.Current.CancellationToken);
     }
 }
