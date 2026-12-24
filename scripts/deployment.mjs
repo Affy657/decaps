@@ -2,6 +2,7 @@ import { setTimeout as wait } from 'node:timers/promises'
 import {
   ALL_TRAFFIC_TO_LATEST,
   API_SERVICE,
+  ERASURE_JOB,
   IMAGE_REPOSITORY,
   MIGRATION_JOB,
   REGION,
@@ -11,7 +12,7 @@ import {
   publishedVersion,
   webLabel,
   withCandidate,
-  withMigrations,
+  withImage,
 } from './deployment-rules.mjs'
 
 const RUN = 'https://run.googleapis.com/v2'
@@ -151,7 +152,7 @@ export function createDeployment({
   const web = createWeb({ google, site })
   const location = `projects/${project}/locations/${REGION}`
   const service = `${RUN}/${location}/services/${API_SERVICE}`
-  const job = `${RUN}/${location}/jobs/${MIGRATION_JOB}`
+  const jobs = `${RUN}/${location}/jobs`
   const app = `https://${site}.web.app`
   const imageOf = (version) =>
     `${REGION}-docker.pkg.dev/${project}/${IMAGE_REPOSITORY}/api:${version}`
@@ -161,12 +162,21 @@ export function createDeployment({
     await google.settle(await google.request('PATCH', `${address}?${query}`, fields))
   }
 
+  async function prepareJob(name, version) {
+    const job = await google.request('GET', `${jobs}/${name}`)
+    const next = withImage(job, imageOf(version))
+    await google.settle(await google.request('PATCH', `${jobs}/${name}`, next))
+  }
+
+  async function runJob(name) {
+    await google.settle(await google.request('POST', `${jobs}/${name}:run`, {}))
+  }
+
   async function migrate(version) {
     log(`Database: migrations of ${version}`)
-    const current = await google.request('GET', job)
-    const next = { ...current, ...withMigrations(current, imageOf(version)) }
-    await google.settle(await google.request('PATCH', job, next))
-    await google.settle(await google.request('POST', `${job}:run`, {}))
+    await prepareJob(MIGRATION_JOB, version)
+    await runJob(MIGRATION_JOB)
+    await prepareJob(ERASURE_JOB, version)
   }
 
   async function shipApi(version) {
@@ -217,5 +227,6 @@ export function createDeployment({
       }
       log(`${version} is online on ${app}`)
     },
+    eraseExpired: () => runJob(ERASURE_JOB),
   }
 }

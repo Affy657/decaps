@@ -28,7 +28,7 @@ public static class OpinionEndpoints
         GiveOpinion giveOpinion,
         CancellationToken cancellationToken) =>
         Rating.TryCreate(body.Rating, out var rating)
-            ? CollectionAnswers.DoneOrNotFound(await giveOpinion.RateAsync(user.GetMemberId(), new BeerId(beer), rating, cancellationToken))
+            ? ApiAnswers.DoneOrNotFound(await giveOpinion.RateAsync(user.GetMemberId(), new BeerId(beer), rating, cancellationToken))
             : ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.Unexpected);
 
     private static async Task<Results<NoContent, ProblemHttpResult>> RemoveRatingAsync(
@@ -36,19 +36,19 @@ public static class OpinionEndpoints
         ClaimsPrincipal user,
         GiveOpinion giveOpinion,
         CancellationToken cancellationToken) =>
-        CollectionAnswers.DoneOrNotFound(await giveOpinion.RateAsync(user.GetMemberId(), new BeerId(beer), rating: null, cancellationToken));
+        ApiAnswers.DoneOrNotFound(await giveOpinion.RateAsync(user.GetMemberId(), new BeerId(beer), rating: null, cancellationToken));
 
     private static async Task<Results<NoContent, ProblemHttpResult>> LikeAsync(
         Guid beer,
         ClaimsPrincipal user,
         GiveOpinion giveOpinion,
         CancellationToken cancellationToken) =>
-        CollectionAnswers.DoneOrNotFound(await giveOpinion.LikeAsync(user.GetMemberId(), new BeerId(beer), isLiked: true, cancellationToken));
+        ApiAnswers.DoneOrNotFound(await giveOpinion.LikeAsync(user.GetMemberId(), new BeerId(beer), isLiked: true, cancellationToken));
 
     private static async Task<Results<NoContent, ProblemHttpResult>> RemoveLikeAsync(
         Guid beer,
         ClaimsPrincipal user,
         GiveOpinion giveOpinion,
         CancellationToken cancellationToken) =>
-        CollectionAnswers.DoneOrNotFound(await giveOpinion.LikeAsync(user.GetMemberId(), new BeerId(beer), isLiked: false, cancellationToken));
+        ApiAnswers.DoneOrNotFound(await giveOpinion.LikeAsync(user.GetMemberId(), new BeerId(beer), isLiked: false, cancellationToken));
 }

@@ -22,6 +22,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     public const string PackCode = "02000000000169";
     public const string LonePackCode = "02000000000176";
     public const string Invitation = "development-invitation";
+    public const string AdminEmail = "admin@example.com";
 
     public static readonly BeerId Blonde = new(new Guid("019b4f00-0000-7000-8000-000000000001"));
 
@@ -73,6 +74,43 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         return CreateClientWithSession(token.Value);
+    }
+
+    public async Task<HttpClient> CreateAdminClientAsync()
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        var token = SessionToken.Generate();
+        Username.TryCreate("Admin", out var username);
+        EmailAddress.TryCreate(AdminEmail, out var email);
+        using var scope = CreateScope();
+        var hash = scope.ServiceProvider.GetRequiredService<IIdentityHasher>().Hash(email);
+        var admin = Member.Join(username, hash, BadgeColor.Amber, MemberLanguage.French, now);
+        var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
+        await context.Members
+            .Where(member => member.EmailHash == hash)
+            .ExecuteDeleteAsync(TestContext.Current.CancellationToken);
+        context.Members.Add(admin);
+        context.Sessions.Add(Session.Open(admin.Id, token, now.AddHours(1)));
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return CreateClientWithSession(token.Value);
+    }
+
+    public async Task<BeerId> AddBeerAsync()
+    {
+        var beer = new Beer
+        {
+            Id = new BeerId(Guid.CreateVersion7()),
+            Name = "Postiche Lune",
+            Brand = "Postiche",
+            Variant = "Lune",
+            Color = BeerColor.Brown,
+        };
+        await InDatabaseAsync(context =>
+        {
+            context.Beers.Add(beer);
+            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        return beer.Id;
     }
 
     public async Task<string> ReadEveryRowAsync()

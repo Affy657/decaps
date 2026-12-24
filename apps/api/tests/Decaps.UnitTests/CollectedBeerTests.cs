@@ -9,6 +9,7 @@ public sealed class CollectedBeerTests
 {
     private static readonly MemberId Member = new(Guid.CreateVersion7());
     private static readonly BeerId Beer = new(Guid.CreateVersion7());
+    private static readonly BeerId OtherBeer = new(Guid.CreateVersion7());
     private static readonly DateTimeOffset Yesterday = new(2026, 12, 23, 20, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset Today = Yesterday.AddDays(1);
 
@@ -204,11 +205,113 @@ public sealed class CollectedBeerTests
         DatedFormatsOf(collected).Should().Contain((BeerFormat.Can33, scan.At));
     }
 
+    [Fact]
+    public void Moves_to_another_beer_with_everything()
+    {
+        var collected = WithTwoFormats();
+        collected.Rate(RatingOf(4));
+        collected.Like(true);
+        collected.RemoveFormat(BeerFormat.Bottle75, Today);
+
+        var moved = collected.MoveTo(OtherBeer);
+
+        moved.Should().BeEquivalentTo(collected, options => options.Excluding(beer => beer.BeerId));
+        moved.BeerId.Should().Be(OtherBeer);
+        moved.RestoreFormat(BeerFormat.Bottle75).Should().BeTrue();
+        moved.Formats.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public void Absorbs_the_same_beer_recorded_twice()
+    {
+        var kept = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can33, Today));
+        kept.Rate(RatingOf(3));
+        var duplicate = WithTwoFormats();
+        duplicate.Rate(RatingOf(5));
+        duplicate.Like(true);
+
+        kept.Absorb(duplicate);
+
+        kept.BeerId.Should().Be(Beer);
+        kept.AddedAt.Should().Be(Yesterday);
+        kept.ScanId.Should().Be(duplicate.ScanId);
+        kept.Rating.Should().Be(RatingOf(3));
+        kept.IsLiked.Should().BeTrue();
+        DatedFormatsOf(kept).Should().BeEquivalentTo([
+            (BeerFormat.Can33, Yesterday),
+            (BeerFormat.Bottle75, Yesterday.AddHours(1))]);
+    }
+
+    [Fact]
+    public void Keeps_the_older_date_when_it_absorbs_a_later_beer()
+    {
+        var kept = WithTwoFormats();
+        var duplicate = CollectedBeer.Uncap(Member, OtherBeer, ScanOf(BeerFormat.Can33, Today));
+        duplicate.Rate(RatingOf(5));
+
+        kept.Absorb(duplicate);
+
+        kept.AddedAt.Should().Be(Yesterday);
+        kept.Rating.Should().Be(RatingOf(5));
+        DatedFormatsOf(kept).Should().Contain((BeerFormat.Can33, Yesterday));
+    }
+
+    [Fact]
+    public void Still_knows_the_removed_formats_of_the_beer_it_absorbs()
+    {
+        var kept = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can50, Today));
+        var scan = ScanOf(BeerFormat.Can33, Yesterday);
+        var duplicate = CollectedBeer.Uncap(Member, OtherBeer, scan);
+        duplicate.Remove(Today);
+
+        kept.Absorb(duplicate);
+
+        kept.Add(scan).Should().BeFalse();
+        FormatsOf(kept).Should().Equal(BeerFormat.Can50);
+        kept.RestoreFormat(BeerFormat.Can33).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Absorbs_no_opinion_of_a_removed_beer()
+    {
+        var kept = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can50, Today));
+        var duplicate = WithTwoFormats();
+        duplicate.Like(true);
+        duplicate.Remove(Today);
+
+        kept.Absorb(duplicate);
+
+        kept.IsLiked.Should().BeFalse();
+        kept.AddedAt.Should().Be(Today);
+        FormatsOf(kept).Should().Equal(BeerFormat.Can50);
+    }
+
+    [Fact]
+    public void Comes_back_when_it_absorbs_a_beer_that_the_member_still_owns()
+    {
+        var kept = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can33, Yesterday.AddDays(-1)));
+        kept.Rate(RatingOf(2));
+        kept.Remove(Today);
+        var duplicate = WithTwoFormats();
+
+        kept.Absorb(duplicate);
+
+        kept.AddedAt.Should().Be(Yesterday);
+        kept.Rating.Should().BeNull();
+        DatedFormatsOf(kept).Should().BeEquivalentTo(DatedFormatsOf(duplicate));
+    }
+
     private static IEnumerable<BeerFormat> FormatsOf(CollectedBeer collected) =>
         collected.Formats.Select(format => format.Format);
 
     private static IEnumerable<(BeerFormat Format, DateTimeOffset AddedAt)> DatedFormatsOf(CollectedBeer collected) =>
         collected.Formats.Select(format => (format.Format, format.AddedAt));
+
+    private static Rating RatingOf(decimal stars)
+    {
+        Rating.TryCreate(stars, out var rating);
+        return rating;
+    }
 
     private static CollectedBeer WithTwoFormats()
     {

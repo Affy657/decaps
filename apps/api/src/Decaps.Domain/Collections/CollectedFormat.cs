@@ -25,6 +25,21 @@ public sealed class CollectedFormat
         return collected;
     }
 
+    internal CollectedFormat Copy()
+    {
+        var copy = new CollectedFormat { Format = Format };
+        copy.CopyFrom(this);
+        return copy;
+    }
+
+    internal void CopyFrom(CollectedFormat other)
+    {
+        Code = other.Code;
+        ScanId = other.ScanId;
+        AddedAt = other.AddedAt;
+        RemovedAt = other.RemovedAt;
+    }
+
     internal void Renew(BeerScan scan)
     {
         Code = scan.Code;

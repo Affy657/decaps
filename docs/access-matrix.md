@@ -1,6 +1,6 @@
 # Access matrix
 
-Who can do what, route by route. `AccessMatrixTests` reads the tables below and replays every cell against the real API, within [the limits below](#what-the-test-does-not-do-yet): a wrong cell, a route without a row and a row without a route each make the CI fail. The reasons are in [decision 0019](adr/0019-access-matrix.md).
+Who can do what, route by route. `AccessMatrixTests` reads the tables below and replays every cell against the real API: a wrong cell, a route without a row and a row without a route each make the CI fail. The reasons are in [decision 0019](adr/0019-access-matrix.md).
 
 ## The people
 
@@ -34,9 +34,7 @@ A cell changes when the rule changes, never to make the test pass.
 - The author has the beer that the request targets in their collection. The member and the admin do not.
 - After a refusal, the test reads every row of the database again: a refusal must change nothing.
 
-## What the test does not do yet
-
-- Tell the admin from the member. The admin list does not exist yet, so the admin is replayed as a member. The first admin route adds it.
+- On an admin route, the data of the request is made for the cell. Nobody is its author, so the author answers like the member.
 
 ## Public
 
@@ -73,3 +71,12 @@ A cell changes when the rule changes, never to make the test pass.
 | `DELETE /me/collection/{beer}/rating` | 401 | 404 | yes | 404 |
 | `PUT /me/collection/{beer}/like` | 401 | 404 | yes | 404 |
 | `DELETE /me/collection/{beer}/like` | 401 | 404 | yes | 404 |
+
+## Admin
+
+| Route | Visitor | Member | Author | Admin |
+|---|---|---|---|---|
+| `PUT /admin/beers/{beer}` | 401 | 404 | 404 | yes |
+| `DELETE /admin/beers/{beer}` | 401 | 404 | 404 | yes |
+| `POST /admin/beers/merge` | 401 | 404 | 404 | yes |
+| `PUT /admin/codes/{gtin}` | 401 | 404 | 404 | yes |

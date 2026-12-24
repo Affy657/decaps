@@ -3,7 +3,7 @@ import { beforeEach, describe, it } from 'node:test'
 import { createDeployment } from './deployment.mjs'
 
 const SERVICE = '/v2/projects/p/locations/europe-west1/services/decaps-api'
-const JOB = '/v2/projects/p/locations/europe-west1/jobs/decaps-migrate'
+const JOBS = '/v2/projects/p/locations/europe-west1/jobs'
 const IMAGE = 'europe-west1-docker.pkg.dev/p/decaps/api'
 const CANDIDATE = 'https://candidate---decaps-api.run.app'
 const SITE = 'https://s.web.app'
@@ -16,7 +16,10 @@ class FakeGoogle {
     this.images = new Set(['0.2.0', '0.3.0'])
     this.online = '0.2.0'
     this.deployed = '0.2.0'
-    this.migrated = ''
+    this.jobs = new Map([
+      ['decaps-migrate', '0.2.0'],
+      ['decaps-erase-expired', '0.2.0'],
+    ])
     this.published = '0.2.0'
     this.ready = true
     this.answers = ''
@@ -48,17 +51,11 @@ class FakeGoogle {
         ? { done: true, error: { message: 'It broke.' } }
         : { done: true, response: {} }
     }
-    if (pathname === `${JOB}:run`) {
-      this.events.push(`migrate ${this.migrated}`)
-      return this.operation('migration')
+    if (pathname.startsWith(JOBS)) {
+      const [name, action] = pathname.slice(JOBS.length + 1).split(':')
+      return this.runJobs(method, { name, action, searchParams }, body)
     }
-    if (method === 'GET') return pathname === JOB ? this.job() : this.service()
-    if (pathname === JOB) {
-      assert.equal(searchParams.get('updateMask'), null, 'Cloud Run replaces a whole job.')
-      assert.deepEqual(body.labels, this.job().labels)
-      this.migrated = versionOf(body.template.template.containers[0].image)
-      return this.operation('job')
-    }
+    if (method === 'GET') return this.service()
     assert.equal(pathname, SERVICE)
     if (searchParams.get('updateMask') === 'template,traffic') {
       assert.equal(searchParams.get('forceNewRevision'), 'true')
@@ -72,8 +69,20 @@ class FakeGoogle {
     return this.operation('traffic')
   }
 
-  job() {
-    const containers = [{ image: `${IMAGE}:0.2.0` }]
+  runJobs(method, { name, action, searchParams }, body) {
+    if (action === 'run') {
+      this.events.push(`${name} ${this.jobs.get(name)}`)
+      return this.operation(name)
+    }
+    if (method === 'GET') return this.job(name)
+    assert.equal(searchParams.get('updateMask'), null, 'Cloud Run replaces a whole job.')
+    assert.deepEqual(body.labels, this.job(name).labels)
+    this.jobs.set(name, versionOf(body.template.template.containers[0].image))
+    return this.operation('job')
+  }
+
+  job(name) {
+    const containers = [{ image: `${IMAGE}:${this.jobs.get(name)}` }]
     return { labels: { app: 'decaps' }, template: { template: { maxRetries: 0, containers } } }
   }
 
@@ -165,7 +174,13 @@ describe('deployment', () => {
   it('ships a new version: database, API, then web app', async () => {
     await deployment.ship('0.3.0', web)
 
-    assert.deepEqual(google.events, ['migrate 0.3.0', 'candidate 0.3.0', 'api 0.3.0', 'web 0.3.0'])
+    assert.deepEqual(google.events, [
+      'decaps-migrate 0.3.0',
+      'candidate 0.3.0',
+      'api 0.3.0',
+      'web 0.3.0',
+    ])
+    assert.equal(google.jobs.get('decaps-erase-expired'), '0.3.0')
     assert.deepEqual(google.uploads, ['/files/bbb'])
     assert.equal(lines.at(-1), '0.3.0 is online on https://s.web.app')
   })
@@ -174,10 +189,12 @@ describe('deployment', () => {
     google.online = '0.3.0'
     google.deployed = '0.3.0'
     google.published = '0.3.0'
+    google.jobs.set('decaps-erase-expired', '0.3.0')
 
     await deployment.ship('0.2.0')
 
     assert.deepEqual(google.events, ['web 0.2.0', 'candidate 0.2.0', 'api 0.2.0'])
+    assert.equal(google.jobs.get('decaps-erase-expired'), '0.3.0')
     assert.deepEqual(google.uploads, [])
   })
 
@@ -186,14 +203,15 @@ describe('deployment', () => {
 
     await deployment.ship('0.3.0', web)
 
-    assert.deepEqual(google.events.at(0), 'migrate 0.3.0')
+    assert.deepEqual(google.events.at(0), 'decaps-migrate 0.3.0')
   })
 
   it('changes nothing online when the migration fails', async () => {
-    google.failingOperation = 'migration'
+    google.failingOperation = 'decaps-migrate'
 
     await assert.rejects(deployment.ship('0.3.0', web), /It broke/)
-    assert.deepEqual(google.events, ['migrate 0.3.0'])
+    assert.deepEqual(google.events, ['decaps-migrate 0.3.0'])
+    assert.equal(google.jobs.get('decaps-erase-expired'), '0.2.0')
   })
 
   it('gives no traffic to a version that does not reach the database', async () => {
@@ -213,6 +231,14 @@ describe('deployment', () => {
   it('refuses to ship a web app that was never built', async () => {
     await assert.rejects(deployment.ship('0.3.0'), /web app of 0\.3\.0/)
     assert.deepEqual(google.events, [])
+  })
+
+  it('erases what expired, and says so when it fails', async () => {
+    await deployment.eraseExpired()
+    assert.deepEqual(google.events, ['decaps-erase-expired 0.2.0'])
+
+    google.failingOperation = 'decaps-erase-expired'
+    await assert.rejects(deployment.eraseExpired(), /It broke/)
   })
 
   it('repeats what Google answers when it refuses', async () => {

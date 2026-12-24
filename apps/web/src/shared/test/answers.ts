@@ -8,6 +8,7 @@ export const SAMPLE_PROFILE: Profile = {
   badgeColor: 'green',
   language: 'french',
   memberSince: '2026-12-24T12:00:00Z',
+  isAdmin: false,
 }
 
 export const refusal = (status: number, code: string) => () => Response.json({ code }, { status })
