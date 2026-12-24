@@ -1,6 +1,6 @@
-const PENDING_HEADING = '## [Non publié]'
-const NOVELTY = 'Ajouté'
-const HEADINGS = new Set([NOVELTY, 'Modifié', 'Corrigé', 'Retiré'])
+const PENDING_HEADING = '## [Unreleased]'
+const NOVELTY = 'Added'
+const HEADINGS = new Set([NOVELTY, 'Changed', 'Fixed', 'Removed'])
 const VERSION = /^(\d+)\.(\d+)\.(\d+)$/
 
 function sectionAfter(changelog, heading) {

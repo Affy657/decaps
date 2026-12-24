@@ -19,7 +19,7 @@ await using var network = await response.Content.ReadAsStreamAsync();
 await using var gzip = new GZipStream(network, CompressionMode.Decompress);
 using var reader = new StreamReader(gzip, Encoding.UTF8);
 
-var headerLine = await reader.ReadLineAsync() ?? throw new InvalidOperationException("Export vide.");
+var headerLine = await reader.ReadLineAsync() ?? throw new InvalidOperationException("Empty export.");
 var columns = headerLine.Split('\t');
 var indexes = columns.Select((name, index) => (name, index)).ToDictionary(c => c.name, c => c.index);
 
@@ -37,7 +37,7 @@ while (await reader.ReadLineAsync() is { } line)
     lines++;
     if (lines % ProgressEvery == 0)
     {
-        Console.WriteLine($"{lines} lignes lues, {beers} bières gardées");
+        Console.WriteLine($"{lines} lines read, {beers} beers kept");
     }
 
     var row = line.Split('\t');
@@ -67,4 +67,4 @@ while (await reader.ReadLineAsync() is { } line)
     beers++;
 }
 
-Console.WriteLine($"Terminé : {lines} lignes, {beers} bières, {malformed} lignes mal formées");
+Console.WriteLine($"Done: {lines} lines, {beers} beers, {malformed} malformed lines");

@@ -1,14 +1,14 @@
-# Journal des versions
+# Changelog
 
-Ce qui change dans Décaps', version par version, sans jargon. Les numéros suivent la [décision 0018](docs/adr/0018-versions-numerotees.md).
+What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md).
 
-## [Non publié]
+## [Unreleased]
 
 ## [0.1.0] - 2026-12-24
 
-### Ajouté
+### Added
 
-- **Scanner une bière** : la caméra lit le code-barres et affiche la fiche. Validé sur Android, pas encore essayé sur iPhone.
-- **Les bases de l'appli** : elle s'installe sur l'écran d'accueil, avec un mode clair et un mode sombre.
-- **Le plan complet** : le produit, 96 écrans, l'architecture et l'ordre du développement.
-- **Le journal des versions**, avec un numéro pour chacune.
+- **Scan a beer**: the camera reads the barcode and shows the beer. Validated on Android, not tried on iPhone yet.
+- **The basics of the app**: it installs on the home screen, with a light mode and a dark mode.
+- **The full plan**: the product, 96 screens, the architecture and the order of development.
+- **The changelog**, with a number for each version.

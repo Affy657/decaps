@@ -64,10 +64,10 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         await WriteCatalog([BeerLine(Leffe, "Leffe Blonde")], [CodeLine(LeffeCode, Leffe)]);
         await SyncAsync();
 
-        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde corrigée")], [CodeLine(LeffeCode, Leffe)]);
+        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde corrected")], [CodeLine(LeffeCode, Leffe)]);
         await SyncAsync();
 
-        (await BeerNamesAsync()).Should().Equal("Leffe Blonde corrigée");
+        (await BeerNamesAsync()).Should().Equal("Leffe Blonde corrected");
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         await WriteCatalog([BeerLine(Leffe, "Leffe Blonde")], [CodeLine(LeffeCode, Leffe)]);
         await SyncAsync();
 
-        await WriteCatalog([BeerLine(Leffe, "Nouveau nom")], [CodeLine("not-a-code", Leffe)]);
+        await WriteCatalog([BeerLine(Leffe, "New name")], [CodeLine("not-a-code", Leffe)]);
         var sync = SyncAsync;
 
         await sync.Should().ThrowAsync<InvalidDataException>();
@@ -118,7 +118,7 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         await WriteCatalog([BeerLine(Leffe, "Leffe Blonde")], [CodeLine(LeffeCode, Leffe)]);
         await SyncAsync();
 
-        await WriteCatalog([BeerLine(Leffe, "Nouveau nom")], [CodeLine(LeffeCode, "unknown-beer")]);
+        await WriteCatalog([BeerLine(Leffe, "New name")], [CodeLine(LeffeCode, "unknown-beer")]);
         var sync = SyncAsync;
 
         await sync.Should().ThrowAsync<DbUpdateException>();
@@ -130,8 +130,8 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
     {
         id,
         nom = name,
-        marque = "Marque",
-        variante = "Variante",
+        marque = "Brand",
+        variante = "Variant",
         style = "Lager",
         couleur = "blonde",
         degre = 5.5m,

@@ -1,12 +1,12 @@
 # Décaps'
 
-Une PWA entre amis : tu scannes le code-barres d'une bière, elle rejoint ta collection, tu la notes, et tu te compares aux gens que tu suis.
+A PWA between friends: you scan the barcode of a beer, it joins your collection, you rate it, and you compare yourself with the people you follow.
 
-## Prérequis
+## Requirements
 
-Node 24 ou plus, pnpm 10, le SDK .NET 10, Docker.
+Node 24 or later, pnpm 10, the .NET 10 SDK, Docker.
 
-## Démarrer
+## Getting started
 
 ```bash
 pnpm install
@@ -28,34 +28,34 @@ pnpm run dev:api
 pnpm run dev:web
 ```
 
-- Appli : <http://localhost:5183>.
-- Composants : <http://localhost:5183/design>.
-- API : <http://localhost:5080>, contrat sur `/openapi/v1.json`.
+- App: <http://localhost:5183>.
+- Components: <http://localhost:5183/design>.
+- API: <http://localhost:5080>, contract at `/openapi/v1.json`.
 
-La commande `Decaps.Seed` charge les bières inventées du dossier `catalogue`. Elle se relance sans risque : elle met le catalogue à jour et ne supprime aucune bière. Un autre dossier se donne en argument.
+The `Decaps.Seed` command loads the invented beers of the `catalogue` folder. It is safe to run again: it updates the catalog and deletes no beer. Another folder can be given as an argument.
 
-## Tester sur un téléphone
+## Testing on a phone
 
-La caméra demande HTTPS dès qu'on sort de `localhost`.
+The camera requires HTTPS outside `localhost`.
 
 ```bash
 pnpm run dev:phone
 ```
 
-Ouvre l'adresse `Network` affichée, sur le même Wi-Fi, et accepte le certificat local.
+Open the `Network` address displayed, on the same Wi-Fi, and accept the local certificate.
 
-## Vérifier
+## Verifying
 
-Les contrôles rapides, joués aussi avant chaque push :
+The quick checks, also run before every push:
 
 ```bash
 pnpm run verify:quick
 ```
 
-Tout, comme la CI :
+Everything, like the CI:
 
 ```bash
 pnpm run verify:local
 ```
 
-Les règles du dépôt sont dans [AGENTS.md](AGENTS.md), et le produit dans [docs/PLAN.md](docs/PLAN.md).
+The repository rules are in [AGENTS.md](AGENTS.md), and the product in [docs/PLAN.md](docs/PLAN.md).
