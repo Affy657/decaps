@@ -1,12 +1,12 @@
 ---
 name: dev-feature
-description: Carry a feature or a piece of the development plan from the brief to a merged pull request. Use with "/dev-feature <name>", when asked to start, continue or finish a step of docs/DEVELOPMENT-PLAN.md, a ticket of the board, or any feature of the product.
-argument-hint: '[feature, step of the plan or ticket]'
+description: Carry a feature or a piece of the development plan from the brief to a merged pull request. Use with "/dev-feature <name>", when asked to start, continue or finish a stage of docs/DEVELOPMENT-PLAN.md, a ticket of the board, or any feature of the product.
+argument-hint: '[feature, stage of the plan or ticket]'
 ---
 
 # From a brief to `master`
 
-`$ARGUMENTS` names a piece of `docs/DEVELOPMENT-PLAN.md` or a ticket of the board. A step of the plan is several pieces. Each piece is one pull request that works on its own, the smallest useful one first.
+`$ARGUMENTS` names a piece of `docs/DEVELOPMENT-PLAN.md` or a ticket of the board. A stage of the plan is several pieces. Each piece is one pull request that works on its own, the smallest useful one first.
 
 ## Contract with Adrien
 
@@ -65,4 +65,4 @@ Play each criterion with the `verify` skill, edge cases included, in Chromium an
 ## 7. Close
 
 - Update the plan or the ticket. Keep the product choices made on the way in the documents.
-- A step of the plan is done when the CI is green, it is online, and Adrien has tried it on a phone. Steps before the first deployment have no online part. Then propose a release.
+- A stage of the plan is done when the CI is green, it is online, and Adrien has tried it on a phone. Stages before the first deployment have no online part. Then propose a release.

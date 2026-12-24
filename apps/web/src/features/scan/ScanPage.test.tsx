@@ -92,7 +92,7 @@ describe('ScanPage', () => {
     expect(await screen.findByRole('heading', { name: 'Leffe Blonde' })).toBeInTheDocument()
   })
 
-  it('says when a code is not in the catalogue', async () => {
+  it('says when a code is not in the catalog', async () => {
     readCode()
     answerWith(404, null)
     renderPage()

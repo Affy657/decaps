@@ -26,9 +26,9 @@ When the conversation is already long, or the diff exceeds 1,500 lines, give the
 
 ## 3. Check
 
-1. Run `pnpm run verify <group>` for the groups touched.
+1. Run `pnpm run verify <group>` for the groups touched. For the web app, `scripts` and `e2e`, `rules` includes the Sonar rules. For the API, `api` does.
 2. If the change shows in the app or in an API response, run the `verify` skill and compare with the mockup.
-3. Push, then follow the CI to the end. Fix the cause of a failure, never the gate.
+3. Push, then follow the CI to the end, SonarCloud included. Fix the cause of a failure, never the gate.
 
 The description of the pull request says what changes, why, what the review found, how it was checked, and what was not.
 

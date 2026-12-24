@@ -7,54 +7,54 @@ from pathlib import Path
 
 sys.stdout.reconfigure(encoding='utf-8')
 
-RACINE = Path(__file__).resolve().parents[2]
-DOSSIER = RACINE / 'data' / 'photos-off'
-DOSSIER.mkdir(parents=True, exist_ok=True)
-NB_HORS_CATALOGUE = 25
-VERITE = {'05410228223092': 'leffe-royale-mount-hood'}
-EXCLUES = {'07501064196485'}
+ROOT = Path(__file__).resolve().parents[2]
+FOLDER = ROOT / 'data' / 'photos-off'
+FOLDER.mkdir(parents=True, exist_ok=True)
+OUT_OF_CATALOG_COUNT = 25
+TRUTH = {'05410228223092': 'leffe-royale-mount-hood'}
+EXCLUDED = {'07501064196485'}
 
-lignes = {}
-for texte in open(RACINE / 'data' / 'off-bieres.jsonl', encoding='utf-8'):
-    ligne = json.loads(texte)
-    lignes[ligne['code'].strip().zfill(14)] = ligne
+lines = {}
+for text in open(ROOT / 'data' / 'off-bieres.jsonl', encoding='utf-8'):
+    line = json.loads(text)
+    lines[line['code'].strip().zfill(14)] = line
 
-bieres = json.loads((RACINE / 'data' / 'catalogue' / 'complet' / 'bieres.json').read_text(encoding='utf-8'))
-codes = json.loads((RACINE / 'data' / 'catalogue' / 'complet' / 'codes.json').read_text(encoding='utf-8'))
-reserve = [json.loads(l) for l in open(RACINE / 'data' / 'reserve.jsonl', encoding='utf-8')]
+beers = json.loads((ROOT / 'data' / 'catalogue' / 'complet' / 'bieres.json').read_text(encoding='utf-8'))
+codes = json.loads((ROOT / 'data' / 'catalogue' / 'complet' / 'codes.json').read_text(encoding='utf-8'))
+reserve = [json.loads(l) for l in open(ROOT / 'data' / 'reserve.jsonl', encoding='utf-8')]
 
-cas = []
-for biere in bieres:
-    candidats = [c for c in codes if c['biere'] == biere['id'] and lignes.get(c['gtin'], {}).get('image')]
-    candidats.sort(key=lambda c: c['contenant'] is None)
-    if candidats:
-        code = candidats[0]
-        cas.append({'id': code['gtin'], 'attendu': biere['id'], 'nom': biere['nom'], 'url': lignes[code['gtin']]['image']})
+cases = []
+for beer in beers:
+    candidates = [c for c in codes if c['biere'] == beer['id'] and lines.get(c['gtin'], {}).get('image')]
+    candidates.sort(key=lambda c: c['contenant'] is None)
+    if candidates:
+        code = candidates[0]
+        cases.append({'id': code['gtin'], 'expected': beer['id'], 'name': beer['nom'], 'url': lines[code['gtin']]['image']})
 
 random.seed(1664)
-inconnues = [r for r in reserve if r['image'] and r['name'] and r['brands']]
-for ligne in random.sample(inconnues, NB_HORS_CATALOGUE):
-    cas.append({'id': ligne['gtin'], 'attendu': 'inconnue', 'nom': f"{ligne['brands']} {ligne['name']}"[:80], 'url': ligne['image']})
+unknown = [r for r in reserve if r['image'] and r['name'] and r['brands']]
+for line in random.sample(unknown, OUT_OF_CATALOG_COUNT):
+    cases.append({'id': line['gtin'], 'expected': 'unknown', 'name': f"{line['brands']} {line['name']}"[:80], 'url': line['image']})
 
-cas = [{**c, 'attendu': VERITE.get(c['id'], c['attendu'])} for c in cas if c['id'] not in EXCLUES]
+cases = [{**c, 'expected': TRUTH.get(c['id'], c['expected'])} for c in cases if c['id'] not in EXCLUDED]
 
-entete = {'User-Agent': 'DecapsVisionTest/0.1'}
-gardes = []
-for i, entree in enumerate(cas):
-    fichier = DOSSIER / f"{entree['id']}.jpg"
-    if not fichier.exists():
+headers = {'User-Agent': 'DecapsVisionTest/0.1'}
+kept = []
+for i, entry in enumerate(cases):
+    file = FOLDER / f"{entry['id']}.jpg"
+    if not file.exists():
         try:
-            requete = urllib.request.Request(entree['url'], headers=entete)
-            with urllib.request.urlopen(requete, timeout=30) as reponse:
-                fichier.write_bytes(reponse.read())
+            request = urllib.request.Request(entry['url'], headers=headers)
+            with urllib.request.urlopen(request, timeout=30) as response:
+                file.write_bytes(response.read())
             time.sleep(0.25)
-        except Exception as erreur:
-            print('echec', entree['nom'], erreur)
+        except Exception as error:
+            print('failed', entry['name'], error)
             continue
-    if fichier.stat().st_size > 2000:
-        gardes.append({**entree, 'fichier': fichier.name})
+    if file.stat().st_size > 2000:
+        kept.append({**entry, 'file': file.name})
     if (i + 1) % 25 == 0:
-        print(i + 1, 'sur', len(cas))
+        print(i + 1, 'of', len(cases))
 
-(DOSSIER / 'manifest.json').write_text(json.dumps(gardes, ensure_ascii=False, indent=1), encoding='utf-8')
-print('photos', len(gardes), 'dans le catalogue', sum(1 for g in gardes if g['attendu'] != 'inconnue'))
+(FOLDER / 'manifest.json').write_text(json.dumps(kept, ensure_ascii=False, indent=1), encoding='utf-8')
+print('photos', len(kept), 'in the catalog', sum(1 for g in kept if g['expected'] != 'unknown'))

@@ -7,22 +7,22 @@ import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from marques import MARQUES
-from regles import CORRECTIONS_PHOTO, COULEURS_MARQUE, NON_BIERE, REGLES, SOUS_MARQUES
-from regles2 import REGLES_2
+from brands import BRANDS
+from rules import PHOTO_CORRECTIONS, BRAND_COLORS, NOT_A_BEER, RULES, SUB_BRANDS
+from more_rules import MORE_RULES
 
-REGLES.update(REGLES_2)
+RULES.update(MORE_RULES)
 
 sys.stdout.reconfigure(encoding='utf-8')
 
-RACINE = Path(__file__).resolve().parents[2]
-SOURCE = RACINE / 'data' / 'off-bieres.jsonl'
-SORTIE = RACINE / 'data' / 'catalogue'
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / 'data' / 'off-bieres.jsonl'
+OUTPUT = ROOT / 'data' / 'catalogue'
 
-BRUIT = r"""\b(bieres?|bierre|biere|beer|bier|birra|cerveza|cerveja|pivo|alus|pack|lot|fles|ble|bte|bouteilles?|canettes?|can|boite|
+NOISE = r"""\b(bieres?|bierre|biere|beer|bier|birra|cerveza|cerveja|pivo|alus|pack|lot|fles|ble|bte|bouteilles?|canettes?|can|boite|
 degre|degres|alcool|alc|vol|abv|pk|format special|fs|hd|maxi format|mf|cl|ml|premium|quality|original|de|du|la|le|les|d|l|et|au|aux|a)\b"""
-GENERIQUE = r"^(blonde?|blond|lager|abbaye|belge|bieres?|d'abbaye|tradition|luxe|pur malt)?$"
-TEINTES = [
+GENERIC = r"^(blonde?|blond|lager|abbaye|belge|bieres?|d'abbaye|tradition|luxe|pur malt)?$"
+TINTS = [
     (r"\b(blanche?|white|wit|witte|weiss\w*|weizen|hefe\w*|wheat)\b", 'blanche', 'Blanche'),
     (r"\b(noire?|stout|porter|black)\b", 'noire', 'Stout'),
     (r"\b(brune?|brown|dark|dunkel|bruin)\b", 'brune', 'Brune'),
@@ -32,222 +32,222 @@ TEINTES = [
 ACCENTS = {'ambree': 'Ambrée', 'noel': 'Noël', 'doree': 'Dorée', 'mere': 'Mère', 'reve': 'Rêve', 'etoile': 'Étoile', 'pensees': 'Pensées'}
 
 
-def norm(texte):
-    texte = unicodedata.normalize('NFD', texte.lower())
-    texte = ''.join(c for c in texte if unicodedata.category(c) != 'Mn')
-    return re.sub(r'\s+', ' ', texte.replace('’', "'").replace('ø', 'o')).strip()
+def norm(text):
+    text = unicodedata.normalize('NFD', text.lower())
+    text = ''.join(c for c in text if unicodedata.category(c) != 'Mn')
+    return re.sub(r'\s+', ' ', text.replace('’', "'").replace('ø', 'o')).strip()
 
 
-def cle_valide(code):
-    corps, cle = code[:-1], int(code[-1])
-    somme = sum(int(c) * (3 if i % 2 == 0 else 1) for i, c in enumerate(reversed(corps)))
-    return (10 - somme % 10) % 10 == cle
+def has_valid_check_digit(code):
+    body, check_digit = code[:-1], int(code[-1])
+    total = sum(int(c) * (3 if i % 2 == 0 else 1) for i, c in enumerate(reversed(body)))
+    return (10 - total % 10) % 10 == check_digit
 
 
 def gtin(code):
     code = code.strip()
-    if not re.fullmatch(r'\d{8}|\d{12,14}', code) or not cle_valide(code):
+    if not re.fullmatch(r'\d{8}|\d{12,14}', code) or not has_valid_check_digit(code):
         return None
     return code.zfill(14)
 
 
 def alias_table(table):
-    paires = [(a, m) for m, valeurs in table.items() for a in valeurs]
-    return sorted(paires, key=lambda p: -len(p[0]))
+    pairs = [(a, m) for m, values in table.items() for a in values]
+    return sorted(pairs, key=lambda p: -len(p[0]))
 
 
-ALIAS_SOUS = alias_table(SOUS_MARQUES)
-ALIAS = alias_table(MARQUES)
+SUB_BRAND_ALIASES = alias_table(SUB_BRANDS)
+BRAND_ALIASES = alias_table(BRANDS)
 
 
-def contient(alias, texte):
-    return re.search(rf'(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])', texte) is not None
+def contains(alias, text):
+    return re.search(rf'(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])', text) is not None
 
 
-def trouver_marque(ligne):
-    nom = norm(ligne['name'])
-    for alias, marque in ALIAS_SOUS:
-        if contient(alias, nom):
-            return marque
-    jetons = [norm(t) for t in ligne['brands'].split(',') if t.strip()]
-    for jeton in jetons:
-        for alias, marque in ALIAS_SOUS + ALIAS:
-            if jeton == alias:
-                return marque
-    for jeton in jetons:
-        for alias, marque in ALIAS:
-            if len(alias) >= 4 and contient(alias, jeton):
-                return marque
-    for alias, marque in ALIAS:
-        if len(alias) >= 4 and contient(alias, nom):
-            return marque
+def find_brand(line):
+    name = norm(line['name'])
+    for alias, brand in SUB_BRAND_ALIASES:
+        if contains(alias, name):
+            return brand
+    tokens = [norm(t) for t in line['brands'].split(',') if t.strip()]
+    for token in tokens:
+        for alias, brand in SUB_BRAND_ALIASES + BRAND_ALIASES:
+            if token == alias:
+                return brand
+    for token in tokens:
+        for alias, brand in BRAND_ALIASES:
+            if len(alias) >= 4 and contains(alias, token):
+                return brand
+    for alias, brand in BRAND_ALIASES:
+        if len(alias) >= 4 and contains(alias, name):
+            return brand
     return None
 
 
-def taille_cl(ligne):
-    sources = [norm(ligne['name']), norm(ligne['quantity'])]
-    for texte in sources:
-        m = re.search(r'(\d+)\s*[x*×]\s*(\d+(?:[.,]\d+)?)\s*(cl|ml|l)?\b', texte)
+def volume_cl(line):
+    sources = [norm(line['name']), norm(line['quantity'])]
+    for text in sources:
+        m = re.search(r'(\d+)\s*[x*×]\s*(\d+(?:[.,]\d+)?)\s*(cl|ml|l)?\b', text)
         if m:
-            valeur = float(m.group(2).replace(',', '.'))
-            unite = m.group(3) or 'cl'
-            return valeur * {'cl': 1, 'ml': .1, 'l': 100}[unite]
-    for texte in reversed(sources):
-        m = re.search(r'(\d+(?:[.,]\d+)?)\s*(cl|ml|l)\b', texte)
+            value = float(m.group(2).replace(',', '.'))
+            unit = m.group(3) or 'cl'
+            return value * {'cl': 1, 'ml': .1, 'l': 100}[unit]
+    for text in reversed(sources):
+        m = re.search(r'(\d+(?:[.,]\d+)?)\s*(cl|ml|l)\b', text)
         if m:
-            valeur = float(m.group(1).replace(',', '.')) * {'cl': 1, 'ml': .1, 'l': 100}[m.group(2)]
-            if 15 <= valeur <= 100:
-                return valeur
+            value = float(m.group(1).replace(',', '.')) * {'cl': 1, 'ml': .1, 'l': 100}[m.group(2)]
+            if 15 <= value <= 100:
+                return value
     return None
 
 
-def contenant(cl, texte):
+def container(cl, text):
     if cl is None:
         return None
-    canette = re.search(r'\b(can|cans|canette|canettes|boite|bte)\b', texte) is not None
+    is_can = re.search(r'\b(can|cans|canette|canettes|boite|bte)\b', text) is not None
     if cl >= 60:
         return 'abbaye'
     if cl >= 40:
         return 'can50'
     if cl >= 30:
-        return 'can33' if canette else 'longneck'
-    return 'can33' if canette else 'stubby'
+        return 'can33' if is_can else 'longneck'
+    return 'can33' if is_can else 'stubby'
 
 
-def degre_source(ligne):
+def source_alcohol(line):
     try:
-        valeur = float(ligne['alcohol'])
+        value = float(line['alcohol'])
     except ValueError:
         return None
-    return valeur if 0 <= valeur <= 15 else None
+    return value if 0 <= value <= 15 else None
 
 
-def reste_nom(ligne, marque):
-    texte = norm(ligne['name'])
-    for alias in SOUS_MARQUES.get(marque, []) + MARQUES.get(marque, []):
-        texte = re.sub(rf'(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])', ' ', texte)
-    texte = re.sub(r'\d+\s*[x*×]\s*\d+\s*(cl|ml)?', ' ', texte)
-    texte = re.sub(r'\d+(?:[.,]\d+)?\s*(cl|ml|l|%|°|d|degre)\b', ' ', texte)
-    texte = re.sub(r'\d+[.,]\d+', ' ', texte)
-    texte = re.sub(r'[%°]|flaske|stk\b', ' ', texte)
-    texte = re.sub(BRUIT.replace('\n', ''), ' ', texte)
-    return re.sub(r"[\s\-–,.:;()&#/\"'+!]+", ' ', texte).strip()
+def name_rest(line, brand):
+    text = norm(line['name'])
+    for alias in SUB_BRANDS.get(brand, []) + BRANDS.get(brand, []):
+        text = re.sub(rf'(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])', ' ', text)
+    text = re.sub(r'\d+\s*[x*×]\s*\d+\s*(cl|ml)?', ' ', text)
+    text = re.sub(r'\d+(?:[.,]\d+)?\s*(cl|ml|l|%|°|d|degre)\b', ' ', text)
+    text = re.sub(r'\d+[.,]\d+', ' ', text)
+    text = re.sub(r'[%°]|flaske|stk\b', ' ', text)
+    text = re.sub(NOISE.replace('\n', ''), ' ', text)
+    return re.sub(r"[\s\-–,.:;()&#/\"'+!]+", ' ', text).strip()
 
 
-def variante_libre(ligne, marque):
-    reste = reste_nom(ligne, marque)
-    if re.fullmatch(GENERIQUE, reste):
-        return None if not reste else reste
-    return reste
+def free_variant(line, brand):
+    rest = name_rest(line, brand)
+    if re.fullmatch(GENERIC, rest):
+        return None if not rest else rest
+    return rest
 
 
-def teinte(texte):
-    for motif, couleur, style in TEINTES:
-        if re.search(motif, texte):
-            return couleur, style
+def tint(text):
+    for pattern, color, style in TINTS:
+        if re.search(pattern, text):
+            return color, style
     return 'blonde', 'Blonde'
 
 
-def classer(ligne, marque):
-    texte = norm(ligne['name'])
-    regles = REGLES.get(marque)
-    if regles:
-        for motif, variante, couleur, style, degre in regles['regles']:
-            if re.search(motif, texte):
-                return None if variante is None else (variante, couleur, style, degre, True)
-        reste = reste_nom(ligne, marque)
-        defaut = regles['defaut']
-        if defaut[1] is None:
+def classify(line, brand):
+    text = norm(line['name'])
+    rules = RULES.get(brand)
+    if rules:
+        for pattern, variant, color, style, alcohol in rules['rules']:
+            if re.search(pattern, text):
+                return None if variant is None else (variant, color, style, alcohol, True)
+        rest = name_rest(line, brand)
+        default = rules['default']
+        if default[1] is None:
             return None
-        generique = re.fullmatch(GENERIQUE, reste) is not None
-        nom_marque = any(contient(a, texte) for a in SOUS_MARQUES.get(marque, []) + MARQUES.get(marque, []))
-        degre = degre_source(ligne)
-        accord = degre is not None and defaut[4] is not None and abs(degre - defaut[4]) < 0.25
-        nom_defaut = norm(defaut[1])
-        variante_citee = bool(nom_defaut) and nom_defaut in texte
-        couleur_citee = {'blonde': 'blond', 'blanche': 'blanch', 'ambree': 'ambr', 'rouge': 'rouge', 'brune': 'brun', 'noire': 'noir'}[defaut[2]] in texte
-        if nom_marque or variante_citee or couleur_citee or (generique and accord):
-            return defaut[1], defaut[2], defaut[3], defaut[4], True
-        if not generique and accord:
-            return defaut[1], defaut[2], defaut[3], defaut[4], True
+        generic = re.fullmatch(GENERIC, rest) is not None
+        brand_named = any(contains(a, text) for a in SUB_BRANDS.get(brand, []) + BRANDS.get(brand, []))
+        alcohol = source_alcohol(line)
+        matches_alcohol = alcohol is not None and default[4] is not None and abs(alcohol - default[4]) < 0.25
+        default_name = norm(default[1])
+        variant_named = bool(default_name) and default_name in text
+        color_named = {'blonde': 'blond', 'blanche': 'blanch', 'ambree': 'ambr', 'rouge': 'rouge', 'brune': 'brun', 'noire': 'noir'}[default[2]] in text
+        if brand_named or variant_named or color_named or (generic and matches_alcohol):
+            return default[1], default[2], default[3], default[4], True
+        if not generic and matches_alcohol:
+            return default[1], default[2], default[3], default[4], True
         return None
-    libre = variante_libre(ligne, marque)
-    couleur, style = teinte(texte)
-    if libre is None:
-        libre = ''
-    mots = [ACCENTS.get(m, 'IPA' if m == 'ipa' else m.capitalize()) for m in libre.split()]
-    variante = ' '.join(mots)
-    return variante, couleur, style, None, False
+    free = free_variant(line, brand)
+    color, style = tint(text)
+    if free is None:
+        free = ''
+    words = [ACCENTS.get(m, 'IPA' if m == 'ipa' else m.capitalize()) for m in free.split()]
+    variant = ' '.join(words)
+    return variant, color, style, None, False
 
 
-def slug(texte):
-    return re.sub(r'[^a-z0-9]+', '-', norm(texte)).strip('-')
+def slug(text):
+    return re.sub(r'[^a-z0-9]+', '-', norm(text)).strip('-')
 
 
 def main():
-    lignes = [json.loads(l) for l in open(SOURCE, encoding='utf-8')]
-    groupes = collections.defaultdict(list)
+    lines = [json.loads(l) for l in open(SOURCE, encoding='utf-8')]
+    groups = collections.defaultdict(list)
     reserve = []
-    compteurs = collections.Counter()
-    vagues = []
-    for ligne in lignes:
-        code = gtin(ligne['code'])
-        if code in CORRECTIONS_PHOTO:
-            nom, marques = CORRECTIONS_PHOTO[code]
-            ligne = {**ligne, 'name': nom, 'brands': marques}
-        texte = norm(ligne['name'] + ' ' + ligne['brands'])
+    counters = collections.Counter()
+    vague = []
+    for line in lines:
+        code = gtin(line['code'])
+        if code in PHOTO_CORRECTIONS:
+            name, brands = PHOTO_CORRECTIONS[code]
+            line = {**line, 'name': name, 'brands': brands}
+        text = norm(line['name'] + ' ' + line['brands'])
         if code is None:
-            compteurs['code invalide'] += 1
+            counters['invalid code'] += 1
             continue
-        if re.search(NON_BIERE, texte):
-            compteurs['pas une bière'] += 1
+        if re.search(NOT_A_BEER, text):
+            counters['not a beer'] += 1
             continue
-        marque = trouver_marque(ligne)
-        if marque is None:
-            compteurs['hors marques'] += 1
-            reserve.append({**ligne, 'gtin': code})
+        brand = find_brand(line)
+        if brand is None:
+            counters['unknown brand'] += 1
+            reserve.append({**line, 'gtin': code})
             continue
-        resultat = classer(ligne, marque)
-        if resultat is None:
-            compteurs['trop vague'] += 1
-            vagues.append(f"{marque}|{ligne['name'][:45]}|{ligne['quantity'][:12]}|{ligne['alcohol'][:4]}")
-            reserve.append({**ligne, 'gtin': code})
+        result = classify(line, brand)
+        if result is None:
+            counters['too vague'] += 1
+            vague.append(f"{brand}|{line['name'][:45]}|{line['quantity'][:12]}|{line['alcohol'][:4]}")
+            reserve.append({**line, 'gtin': code})
             continue
-        variante, couleur, style, degre, sur = resultat
-        groupes[(marque, variante)].append((code, ligne, couleur, style, degre, sur))
+        variant, color, style, alcohol, certain = result
+        groups[(brand, variant)].append((code, line, color, style, alcohol, certain))
 
-    bieres, codes = [], []
-    for (marque, variante), membres in sorted(groupes.items()):
-        degres = [d for d in (degre_source(m[1]) for m in membres) if d is not None]
-        degre = membres[0][4] if membres[0][4] is not None else (round(statistics.median(degres), 1) if degres else None)
-        nom = f'{marque} {variante}'.strip()
-        identifiant = slug(nom)
+    beers, codes = [], []
+    for (brand, variant), members in sorted(groups.items()):
+        alcohol_levels = [d for d in (source_alcohol(m[1]) for m in members) if d is not None]
+        alcohol = members[0][4] if members[0][4] is not None else (round(statistics.median(alcohol_levels), 1) if alcohol_levels else None)
+        name = f'{brand} {variant}'.strip()
+        identifier = slug(name)
         formats = []
-        for code, ligne, *_ in membres:
-            cl = taille_cl(ligne)
-            forme = contenant(cl, norm(ligne['name'] + ' ' + ligne['quantity']))
-            formats.append(forme)
-            codes.append({'gtin': code, 'biere': identifiant, 'contenanceCl': None if cl is None else round(cl, 1), 'contenant': forme})
-        connus = [f for f in formats if f]
-        principal = collections.Counter(connus).most_common(1)[0][0] if connus else 'longneck'
-        couleurs = COULEURS_MARQUE.get(marque, ('#f4f1ea', '#7a2e1c'))
-        bieres.append({
-            'id': identifiant, 'nom': nom, 'marque': marque, 'variante': variante,
-            'style': membres[0][3], 'couleur': membres[0][2], 'degre': degre,
-            'contenant': principal, 'etiquette': couleurs[0], 'capsule': couleurs[1],
-            'origine': 'import', 'nbCodes': len(membres),
+        for code, line, *_ in members:
+            cl = volume_cl(line)
+            shape = container(cl, norm(line['name'] + ' ' + line['quantity']))
+            formats.append(shape)
+            codes.append({'gtin': code, 'biere': identifier, 'contenanceCl': None if cl is None else round(cl, 1), 'contenant': shape})
+        known = [f for f in formats if f]
+        main_container = collections.Counter(known).most_common(1)[0][0] if known else 'longneck'
+        colors = BRAND_COLORS.get(brand, ('#f4f1ea', '#7a2e1c'))
+        beers.append({
+            'id': identifier, 'nom': name, 'marque': brand, 'variante': variant,
+            'style': members[0][3], 'couleur': members[0][2], 'degre': alcohol,
+            'contenant': main_container, 'etiquette': colors[0], 'capsule': colors[1],
+            'origine': 'import', 'nbCodes': len(members),
         })
 
-    SORTIE.mkdir(exist_ok=True)
-    (SORTIE / 'bieres.json').write_text(json.dumps(bieres, ensure_ascii=False, indent=1), encoding='utf-8')
-    (SORTIE / 'codes.json').write_text(json.dumps(codes, ensure_ascii=False, indent=1), encoding='utf-8')
-    with open(RACINE / 'data' / 'reserve.jsonl', 'w', encoding='utf-8') as f:
-        for ligne in reserve:
-            f.write(json.dumps(ligne, ensure_ascii=False) + '\n')
-    (RACINE / 'data' / 'vagues.txt').write_text('\n'.join(sorted(vagues)), encoding='utf-8')
-    print('bieres', len(bieres), 'codes', len(codes), 'reserve', len(reserve), dict(compteurs))
-    print('sans degre', sum(1 for b in bieres if b['degre'] is None))
-    print('couleurs', collections.Counter(b['couleur'] for b in bieres))
+    OUTPUT.mkdir(exist_ok=True)
+    (OUTPUT / 'bieres.json').write_text(json.dumps(beers, ensure_ascii=False, indent=1), encoding='utf-8')
+    (OUTPUT / 'codes.json').write_text(json.dumps(codes, ensure_ascii=False, indent=1), encoding='utf-8')
+    with open(ROOT / 'data' / 'reserve.jsonl', 'w', encoding='utf-8') as f:
+        for line in reserve:
+            f.write(json.dumps(line, ensure_ascii=False) + '\n')
+    (ROOT / 'data' / 'vagues.txt').write_text('\n'.join(sorted(vague)), encoding='utf-8')
+    print('beers', len(beers), 'codes', len(codes), 'reserve', len(reserve), dict(counters))
+    print('without alcohol', sum(1 for b in beers if b['degre'] is None))
+    print('colors', collections.Counter(b['couleur'] for b in beers))
 
 
 main()

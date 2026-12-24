@@ -6,22 +6,22 @@ import { IconButton } from './IconButton'
 
 describe('IconButton', () => {
   it('exposes its label to assistive technology', () => {
-    render(<IconButton icon={Heart} ariaLabel="Aimer cette bière" />)
-    expect(screen.getByRole('button', { name: 'Aimer cette bière' })).toBeInTheDocument()
+    render(<IconButton icon={Heart} ariaLabel="Like this beer" />)
+    expect(screen.getByRole('button', { name: 'Like this beer' })).toBeInTheDocument()
   })
 
   it('reports its pressed state when it is a toggle', () => {
-    render(<IconButton icon={Heart} ariaLabel="Aimer cette bière" pressed />)
+    render(<IconButton icon={Heart} ariaLabel="Like this beer" pressed />)
     expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('stays a plain button when it is not a toggle', () => {
-    render(<IconButton icon={Heart} ariaLabel="Aimer cette bière" />)
+    render(<IconButton icon={Heart} ariaLabel="Like this beer" />)
     expect(screen.getByRole('button')).not.toHaveAttribute('aria-pressed')
   })
 
   it('has no accessibility violation', async () => {
-    const { container } = render(<IconButton icon={Heart} ariaLabel="Aimer cette bière" />)
+    const { container } = render(<IconButton icon={Heart} ariaLabel="Like this beer" />)
     expect(await axe(container)).toHaveNoViolations()
   })
 })

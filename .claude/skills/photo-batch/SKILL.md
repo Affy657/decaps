@@ -1,18 +1,18 @@
 ---
 name: photo-batch
-description: Prepare a batch of beer photos and entries for the Décaps' catalogue - cut out, straighten, correct, then submit a contact sheet to Adrien. Use when Adrien provides beer photos or asks to process the queue of new beers.
+description: Prepare a batch of beer photos and entries for the Décaps' catalog - cut out, straighten, correct, then submit a contact sheet to Adrien. Use when Adrien provides beer photos or asks to process the queue of new beers.
 ---
 
 # Prepare a batch of photos
 
 **This runs on Adrien's computer**, where the photos, the cutout model and past scripts are. An online session does not see the `data/` folder, which Git ignores.
 
-The commands that download the queue and publish the result do not exist yet. They come with step 4 of the plan. Until then, a batch starts from a folder of photos and ends with a folder of results.
+The commands that download the queue and publish the result do not exist yet. They come with stage 4 of the plan. Until then, a batch starts from a folder of photos and ends with a folder of results.
 
 ## 1. Sort
 
 1. Look at each photo and match it with a beer and a format. Read the label and the barcode, never guess: a doubt goes on the list for Adrien.
-2. Compare with the catalogue to find duplicates. A new format is not a new beer.
+2. Compare with the catalog to find duplicates. A new format is not a new beer.
 3. Keep the best source for each beer: whole, facing forward, sharp, evenly lit.
 4. Set aside anything that comes from Open Food Facts or the web. Only our photos and those of members are allowed.
 

@@ -45,7 +45,7 @@ node .claude/skills/verify/scan.mjs <screenshot folder>
 node .claude/skills/verify/scan.mjs <screenshot folder> 3324020003504
 ```
 
-The first reads a beer of the catalogue. The second reads a code that is not in it: the 404 in the console is expected. Any other EAN-13 code works. Keep the screenshots out of the repository.
+The first reads a beer of the catalog. The second reads a code that is not in it: the 404 in the console is expected. Any other EAN-13 code works. Keep the screenshots out of the repository.
 
 **Open the screenshots.** Look for cut text, overlaps, poor contrast, a missing state. Also try the slow, empty, offline and error states that the change touches.
 
