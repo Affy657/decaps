@@ -52,4 +52,5 @@ Sonar findings are fixed before the push, not after the CI has found them:
 - After the push, read the `SonarCloud Code Analysis` check, and its findings with `gh api repos/Affy657/decaps/check-runs/<id>/annotations`. An online session cannot reach sonarcloud.io.
 - Only `docs/mockups` is left out of the analysis, in `.sonarcloud.properties`.
 - A finding is fixed in the code. It is never closed in the SonarCloud interface, and a red SonarCloud blocks the merge like any other check.
+- One line carries `NOSONAR`, with Adrien's agreement: the right of the deployment to publish the web app, in `infra/terraform/access.tf`. Firebase Hosting supports no custom role, so there is no narrower one. Another exception needs its own agreement.
 - Renaming or moving an old file makes SonarCloud count its old findings as new.

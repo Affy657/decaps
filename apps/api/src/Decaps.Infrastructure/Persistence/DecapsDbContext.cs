@@ -14,6 +14,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
 
     public DbSet<Member> Members => Set<Member>();
 
+    public DbSet<Session> Sessions => Set<Session>();
+
     public DbSet<CollectedBeer> CollectedBeers => Set<CollectedBeer>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>

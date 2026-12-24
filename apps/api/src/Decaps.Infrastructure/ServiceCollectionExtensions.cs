@@ -1,4 +1,6 @@
 using Decaps.Application.Beers;
+using Decaps.Application.Collections;
+using Decaps.Application.Members;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -28,7 +30,9 @@ public static class ServiceCollectionExtensions
                     provider.GetRequiredService<IOptions<DatabaseOptions>>().Value.ConnectionString,
                     postgres => postgres.EnableRetryOnFailure(ConnectionRetries, LongestRetryDelay, errorCodesToAdd: null))
                 .UseSnakeCaseNamingConvention())
-            .AddScoped<IBeerCatalog, EfBeerCatalog>();
+            .AddScoped<IBeerCatalog, EfBeerCatalog>()
+            .AddScoped<ICollectionStore, EfCollectionStore>()
+            .AddScoped<ISessionStore, EfSessionStore>();
     }
 
     public static IServiceCollection RequireDatabaseOnStart(this IServiceCollection services)
@@ -40,5 +44,11 @@ public static class ServiceCollectionExtensions
             .ValidateOnStart();
 
         return services;
+    }
+
+    public static async Task MigrateDatabaseAsync(this IServiceProvider services)
+    {
+        await using var scope = services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<DecapsDbContext>().Database.MigrateAsync();
     }
 }

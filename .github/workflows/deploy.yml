@@ -1,0 +1,142 @@
+name: Deploy
+run-name: Version ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Number of a release, such as 0.2.0. An older number goes back to it
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+  GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+  WEB_SITE: ${{ vars.WEB_SITE }}
+
+jobs:
+  plan:
+    name: Check the release
+    if: vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    outputs:
+      commit: ${{ steps.release.outputs.commit }}
+      image: ${{ steps.parts.outputs.image }}
+      web: ${{ steps.parts.outputs.web }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find a release of master with a green CI
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo '::error::A version looks like 0.2.0.'; exit 1; }
+          commit="$(git rev-parse --verify --quiet "refs/tags/v$VERSION^{commit}")" || { echo "::error::There is no release $VERSION."; exit 1; }
+          git merge-base --is-ancestor "$commit" HEAD || { echo "::error::$VERSION is not on master."; exit 1; }
+          git cat-file -e "$commit:infra/firebase-hosting.json" || { echo "::error::$VERSION predates the hosting."; exit 1; }
+          green="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$commit&status=success" --jq .total_count)"
+          test "$green" -gt 0 || { echo "::error::The CI of $VERSION is not green."; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - id: google
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_IDENTITY_PROVIDER }}
+          service_account: github-deploy@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+          token_format: access_token
+          create_credentials_file: false
+      - name: Look for what is already built
+        id: parts
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+        run: node scripts/deploy.mjs plan
+
+  build:
+    name: Build what is missing
+    needs: plan
+    if: needs.plan.outputs.image == 'true' || needs.plan.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+          persist-credentials: false
+      - uses: $/.github/actions/setup-web
+      - name: Build the web app
+        if: needs.plan.outputs.web == 'true'
+        run: |
+          pnpm run build
+          mkdir -p build/web
+          cp -r apps/web/dist infra/firebase-hosting.json build/web
+      - name: Build the image of the API
+        if: needs.plan.outputs.image == 'true'
+        run: |
+          pnpm run build:api-image
+          mkdir -p build
+          docker save decaps-api:verify | gzip > build/api.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build
+          path: build
+          retention-days: 1
+
+  ship:
+    name: Ship
+    needs: [plan, build]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - if: needs.build.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build
+          path: build
+      - id: google
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_IDENTITY_PROVIDER }}
+          service_account: github-deploy@${{ vars.GCP_PROJECT_ID }}.iam.gserviceaccount.com
+          token_format: access_token
+          create_credentials_file: false
+      - name: Push the image
+        if: needs.plan.outputs.image == 'true'
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          REGISTRY: europe-west1-docker.pkg.dev
+        run: |
+          docker load < build/api.tar.gz
+          docker tag decaps-api:verify "$REGISTRY/$GCP_PROJECT_ID/decaps/api:$VERSION"
+          docker login --username oauth2accesstoken --password-stdin "https://$REGISTRY" <<< "$GOOGLE_OAUTH_ACCESS_TOKEN"
+          docker push "$REGISTRY/$GCP_PROJECT_ID/decaps/api:$VERSION"
+      - name: Ship the version
+        env:
+          GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          WEB_BUILD: build/web
+        run: node scripts/deploy.mjs ship

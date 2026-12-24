@@ -1,0 +1,169 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
+using AwesomeAssertions;
+using Decaps.Api.Collections;
+using Decaps.Domain.Beers;
+
+namespace Decaps.Api.IntegrationTests;
+
+public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>, IAsyncLifetime
+{
+    private const string ScansPath = "/me/scans";
+    private const string CollectionPath = "/me/collection";
+
+    private HttpClient _adrien = new();
+
+    public async ValueTask InitializeAsync() => _adrien = await api.CreateMemberClientAsync();
+
+    public ValueTask DisposeAsync()
+    {
+        _adrien.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Answers_a_first_scan_with_everything_the_screen_shows()
+    {
+        using var answer = await ScanAsync(PostgresApiFixture.CanCode);
+
+        var root = answer.RootElement;
+        root.GetProperty("outcome").GetString().Should().Be("newBeer");
+        root.GetProperty("format").GetString().Should().Be("can50");
+        root.GetProperty("beerCount").GetInt32().Should().Be(1);
+        root.GetProperty("earnedExperience").GetInt32().Should().Be(10);
+        root.GetProperty("beer").GetProperty("name").GetString().Should().Be("La Factice Blonde");
+        root.GetProperty("beer").GetProperty("formats")[0].GetProperty("volumeCentiliters").GetDecimal().Should().Be(50);
+        root.GetProperty("progress").Deserialize<ProgressResponse>(ApiJson.Options)
+            .Should().Be(new ProgressResponse(Experience: 10, Level: 1, LevelProgress: 0, RemainingExperience: 20));
+    }
+
+    [Fact]
+    public async Task Follows_the_scans_of_a_member()
+    {
+        (await OutcomeAsync(PostgresApiFixture.KnownCode)).Should().Be("formatNeeded");
+        (await OutcomeAsync(PostgresApiFixture.KnownCode, "bottle33")).Should().Be("newBeer");
+        (await OutcomeAsync(PostgresApiFixture.CanCode)).Should().Be("newFormat");
+        (await OutcomeAsync(PostgresApiFixture.CanCode)).Should().Be("alreadyOwned");
+        (await OutcomeAsync(PostgresApiFixture.PackCode)).Should().Be("pack");
+        (await OutcomeAsync(PostgresApiFixture.LonePackCode)).Should().Be("pack");
+        (await OutcomeAsync("02000000009902")).Should().Be("unknownCode");
+
+        var collection = await ReadAsync(_adrien);
+        collection.Progress.Experience.Should().Be(15);
+        collection.Beers.Should().ContainSingle().Which.Formats
+            .Select(format => (format.Format, format.VolumeCentiliters))
+            .Should().Equal((BeerFormat.Bottle33, null), (BeerFormat.Can50, 50m));
+    }
+
+    [Fact]
+    public async Task Gives_the_same_answer_to_a_scan_sent_again()
+    {
+        var scan = Guid.CreateVersion7();
+
+        using var first = await ScanAsync(PostgresApiFixture.CanCode, scan: scan);
+        using var second = await ScanAsync(PostgresApiFixture.CanCode, scan: scan);
+
+        JsonElement.DeepEquals(first.RootElement, second.RootElement).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Adds_a_beer_once_when_the_member_taps_many_times()
+    {
+        var outcomes = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => OutcomeAsync(PostgresApiFixture.CanCode)));
+
+        outcomes.Should().ContainSingle(outcome => outcome == "newBeer");
+        outcomes.Should().HaveCount(8).And.OnlyContain(outcome => outcome == "newBeer" || outcome == "alreadyOwned");
+        (await ReadAsync(_adrien)).Beers.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Keeps_the_collections_of_two_members_apart()
+    {
+        using var lucas = await api.CreateMemberClientAsync();
+        await OutcomeAsync(PostgresApiFixture.CanCode);
+
+        (await ReadAsync(lucas)).Beers.Should().BeEmpty();
+        (await ReadAsync(_adrien)).Beers.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Refuses_an_invalid_code()
+    {
+        using var response = await PostAsync("not-a-code", format: null, Guid.CreateVersion7());
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Should().Contain("invalidGtin");
+    }
+
+    [Theory]
+    [InlineData("""{ "gtin": "02000000000022", "format": null }""")]
+    [InlineData("""{ "scanId": "019b4f6e-0000-7000-8000-000000000001", "format": null }""")]
+    [InlineData("""{ "scanId": "019b4f6e-0000-7000-8000-000000000001", "gtin": null, "format": null }""")]
+    [InlineData("""{ "scanId": "019b4f6e-0000-7000-8000-000000000001", "gtin": "02000000000022" }""")]
+    [InlineData("""{ "scanId": "019b4f6e-0000-7000-8000-000000000001", "gtin": "02000000000022", "format": 99 }""")]
+    [InlineData("""{ "scanId": "019b4f6e-0000-7000-8000-000000000001", "gtin": "02000000000022", "format": "bucket" }""")]
+    [InlineData("""{ "scanId": "019b4f6e-0000-7000-8000-000000000001", "gtin": "02000000000015", "format": "slimCan33,can33" }""")]
+    [InlineData("""{ "scanId": "019b4f6e-0000-7000-8000-000000000001", "gtin": "02000000000015", "format": "Can33" }""")]
+    [InlineData("""{ "scanId": "00000000-0000-0000-0000-000000000000", "gtin": "02000000000022", "format": null }""")]
+    public async Task Refuses_an_incomplete_or_invented_scan(string json)
+    {
+        using var body = new StringContent(json, Encoding.UTF8, "application/json");
+
+        using var response = await _adrien.PostAsync(
+            new Uri(ScansPath, UriKind.Relative),
+            body,
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ReadAsync(_adrien)).Beers.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("/me/collection")]
+    [InlineData("/api/me/collection")]
+    public async Task Sends_a_visitor_away(string path)
+    {
+        using var visitor = api.CreateClient();
+        using var stranger = api.CreateClientWithSession("unknown");
+        using var late = await api.CreateMemberClientAsync(sessionLength: TimeSpan.Zero);
+
+        foreach (var client in new[] { visitor, stranger, late })
+        {
+            using var response = await client.GetAsync(
+                new Uri(path, UriKind.Relative),
+                TestContext.Current.CancellationToken);
+
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
+        }
+    }
+
+    private static async Task<CollectionResponse> ReadAsync(HttpClient member) =>
+        (await member.GetFromJsonAsync<CollectionResponse>(
+            new Uri(CollectionPath, UriKind.Relative),
+            ApiJson.Options,
+            TestContext.Current.CancellationToken))!;
+
+    private async Task<string?> OutcomeAsync(string code, string? format = null)
+    {
+        using var answer = await ScanAsync(code, format);
+        return answer.RootElement.GetProperty("outcome").GetString();
+    }
+
+    private async Task<JsonDocument> ScanAsync(string code, string? format = null, Guid? scan = null)
+    {
+        using var response = await PostAsync(code, format, scan ?? Guid.CreateVersion7());
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        return await JsonDocument.ParseAsync(
+            await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken),
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    private Task<HttpResponseMessage> PostAsync(string gtin, string? format, Guid scanId) =>
+        _adrien.PostAsJsonAsync(
+            new Uri(ScansPath, UriKind.Relative),
+            new { scanId, gtin, format },
+            TestContext.Current.CancellationToken);
+}

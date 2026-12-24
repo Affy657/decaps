@@ -21,17 +21,27 @@ public sealed class FindBeerByCodeTests
     public async Task Returns_the_beer_matching_the_code()
     {
         var gtin = KnownGtin();
-        var useCase = new FindBeerByCode(new InMemoryBeerCatalog(gtin, Blonde));
+        var useCase = new FindBeerByCode(new SingleCodeCatalog(BeerCode.Of(gtin, Blonde.Id, BeerFormat.Bottle33, 33)));
 
         var beer = await useCase.ExecuteAsync(gtin, TestContext.Current.CancellationToken);
 
-        beer!.Beer.Should().Be(Blonde);
+        beer.Should().Be(new ScannedBeer(Blonde, BeerFormat.Bottle33, 33));
     }
 
     [Fact]
     public async Task Returns_nothing_for_an_unknown_code()
     {
-        var useCase = new FindBeerByCode(new InMemoryBeerCatalog(default, Blonde));
+        var useCase = new FindBeerByCode(new SingleCodeCatalog(BeerCode.Of(default, Blonde.Id, BeerFormat.Bottle33, 33)));
+
+        var beer = await useCase.ExecuteAsync(KnownGtin(), TestContext.Current.CancellationToken);
+
+        beer.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Returns_nothing_for_a_pack()
+    {
+        var useCase = new FindBeerByCode(new SingleCodeCatalog(BeerCode.OfPack(KnownGtin(), Blonde.Id)));
 
         var beer = await useCase.ExecuteAsync(KnownGtin(), TestContext.Current.CancellationToken);
 
@@ -44,9 +54,9 @@ public sealed class FindBeerByCodeTests
         return gtin;
     }
 
-    private sealed class InMemoryBeerCatalog(Gtin knownCode, Beer beer) : IBeerCatalog
+    private sealed class SingleCodeCatalog(BeerCode code) : IBeerCatalog
     {
-        public Task<ScannedBeer?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
-            Task.FromResult(gtin == knownCode ? new ScannedBeer(beer, BeerFormat.Bottle33, 33) : null);
+        public Task<CatalogMatch?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
+            Task.FromResult(gtin == code.Gtin ? new CatalogMatch(code, Blonde) : null);
     }
 }

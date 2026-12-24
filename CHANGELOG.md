@@ -4,8 +4,11 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
 ### Added
 
+- **Décaps' is online**, at [decaps.web.app](https://decaps.web.app). It opens on any phone, without an account for now.
 - **French and English**: the app speaks the language of the phone. A phone in another language gets English.
 - **Your collection**: every beer in its crimped frame on the color of the beer, as cards or as a list. Sort it seven ways, filter it by color, container, size, rating or strength. For now it shows invented beers.
 - **A page for each beer**: its formats, your rating and your heart. They last until the app is closed.

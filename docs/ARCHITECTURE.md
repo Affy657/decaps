@@ -50,7 +50,7 @@ flowchart LR
 | Hosting | Cloud Run and Firebase Hosting | to do | Same as Movie Picker. |
 | Infrastructure | Terraform | written, not applied | See [infra](../infra/README.md). |
 | Errors | Sentry, front end and API | to do | Already used on Movie Picker. |
-| Delivery | GitHub Actions | verification in place | Deployment is missing. |
+| Delivery | GitHub Actions | verification in place, deployment written | See [infra](../infra/README.md). |
 
 **Why these choices**: each decision and its alternatives are in [adr](adr/README.md). The smaller ones are here.
 
@@ -95,7 +95,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown. A pack code may have no beer, and never has a format. |
 | `code_claims` | disputed code, suggested beer, member, status | Created by "Not the right one?". |
 | `change_requests` | beer, field, new value, member, status | Created by "Suggest a change". A single open request per member and per beer. |
-| `members` | email hash, Google identifier, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not | The username is unique, ignoring accents and case. |
+| `members` | email hash, Google identifier, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not | The username is unique, ignoring accents and case. It only takes Latin letters, so that no lookalike letter lets a member pass for another. |
 | `sessions`, `login_codes` | open sessions, sent codes | Erased at night once expired. |
 | `follows` | who follows whom | You cannot follow yourself. |
 | `collection_beers` | member, beer, rating, heart, position in favorites, date | One row per member and per beer. |
@@ -128,7 +128,7 @@ In production, our own files are used to fill an empty database. As soon as a me
 
 ## 5. The API
 
-All routes are under `/api`. A route is **closed by default**: it requires an account, except those on the public list.
+All routes are under `/api`. A route is **closed by default**: it requires an account, except those on the public list. An address that does not exist answers a visitor like a closed route.
 
 | Area | Routes |
 |---|---|
@@ -145,8 +145,8 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 
 **Rules**
 
-- **A single call per scan.** Today, one route reads the beer. Tomorrow, `POST /me/scans` reads the code, adds the beer and returns everything the screen displays.
-- **Repeating a call changes nothing.** A bar's network often drops. Each scan carries a number created by the phone: when sent again, it gives the same answer, with no duplicate and without losing the animation.
+- **A single call per scan.** `POST /me/scans` reads the code, adds the beer and returns everything the screen displays. `GET /codes/{gtin}`, which only reads the beer, stays open until the scan screen has an account to call the other one.
+- **Repeating a call changes nothing.** A bar's network often drops. Each scan carries a number created by the phone: when sent again, it gives the same outcome, the same format and the same XP earned, with no duplicate and without losing the animation. The totals are those of the moment.
 - **The collection arrives in one go.** Sorting and filters happen on the phone, so without waiting.
 - **A version of the front end stays installed for a while.** The API adds fields, it does not remove any abruptly.
 
@@ -154,12 +154,12 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 
 | Answer | Screen |
 |---|---|
-| `new_beer` | New beer, with the animation |
-| `new_format` | New format |
-| `already_owned` | You already have it |
-| `format_needed` | Which format? |
+| `newBeer` | New beer, with the animation |
+| `newFormat` | New format |
+| `alreadyOwned` | You already have it |
+| `formatNeeded` | Which format? |
 | `pack` | Packs do not count |
-| `unknown_code` | New code, take a photo of the beer |
+| `unknownCode` | New code, take a photo of the beer |
 
 `POST /codes` uses the same list, so the screens that follow a photo are the same.
 
@@ -289,7 +289,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 
 - **Two environments**: the workstation, and production. No permanent staging.
 - **Pushing deploys nothing.** We deploy by hand from GitHub Actions, when the verification is green.
-- **Order of a deployment**: Docker image, database migration, new API version without traffic, check, switch, then front end.
+- **Order of a deployment**: Docker image, database migration by the `migrate` command of that image, new API version without traffic, check, switch, then front end.
 - **Every delivery has a number**, and rolling back means redeploying the previous number. A migration therefore stays compatible with the previous version. See [0018](adr/0018-numbered-versions.md).
 - **CI and Terraform**: the setup and the buttons are in [infra](../infra/README.md), the reasons in [0016](adr/0016-ci-cd-github-actions.md) and [0017](adr/0017-infrastructure-in-terraform.md).
 - **No account key** in GitHub: identity federation, as on Movie Picker.

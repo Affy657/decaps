@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using AwesomeAssertions;
+using Decaps.Api.Members;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
@@ -27,6 +28,20 @@ public sealed class HealthEndpointTests(PostgresApiFixture api) : IClassFixture<
         var (status, _) = await ReadAsync(factory.CreateClient(), "/health");
 
         status.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Theory]
+    [InlineData("/health", HttpStatusCode.OK)]
+    [InlineData("/health/ready", HttpStatusCode.ServiceUnavailable)]
+    public async Task Answers_a_signed_in_member_the_same_without_the_database(string path, HttpStatusCode expected)
+    {
+        await using var factory = StartWithoutDatabase();
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add("Cookie", $"{SessionAuthenticationHandler.CookieName}=any");
+
+        var (status, _) = await ReadAsync(client, path);
+
+        status.Should().Be(expected);
     }
 
     [Fact]

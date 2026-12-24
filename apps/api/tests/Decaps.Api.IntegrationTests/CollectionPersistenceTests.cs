@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
@@ -55,6 +56,23 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
         var stored = await InDatabaseAsync(
             context => context.CollectedBeers.SingleAsync(TestContext.Current.CancellationToken));
         stored.Should().BeEquivalentTo(collected);
+    }
+
+    [Fact]
+    public async Task Finds_the_beer_that_another_request_added_first()
+    {
+        var member = Join("Adrien");
+        var first = CollectedBeer.Uncap(member.Id, PostgresApiFixture.Blonde, ScanOf(BeerFormat.Can50));
+        var second = CollectedBeer.Uncap(member.Id, PostgresApiFixture.Blonde, ScanOf(BeerFormat.Can50));
+        await AddAsync(member);
+        await AddAsync(first);
+        using var scope = database.CreateScope();
+        var store = scope.ServiceProvider.GetRequiredService<ICollectionStore>();
+
+        (await store.TrySaveAsync(second, TestContext.Current.CancellationToken)).Should().BeFalse();
+
+        var stored = await store.FindAsync(member.Id, first.BeerId, TestContext.Current.CancellationToken);
+        stored.Should().BeEquivalentTo(first);
     }
 
     [Fact]

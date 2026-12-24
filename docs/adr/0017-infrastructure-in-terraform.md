@@ -22,7 +22,7 @@ A Google Cloud project of its own, separate from Movie Picker, described in `inf
 | `backups` | the private space of the nightly backups, kept for 30 days |
 | `monitoring` | availability, errors, budget |
 
-- **Terraform describes the shape, the pipeline ships the version.** The version number online is never in Terraform.
+- **Terraform describes the shape, the pipeline ships the version.** The version number online is never in Terraform. It ships through the REST API of Cloud Run: `gcloud run deploy` names each revision, and Terraform can then no longer change the service, as Movie Picker found out.
 - **One account per workflow**, tied to its file, to `master` and to the id of the repository. GitHub environments would do the same, but a free private repository does not have them.
 - **We read the plan before applying**, and we apply with a button.
 - **The state** is in a private space, with history.
