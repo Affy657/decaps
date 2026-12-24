@@ -4,6 +4,12 @@ resource "google_project_iam_member" "deployment_follow_up" {
   member  = module.github_identity.members["deploy"]
 }
 
+resource "google_project_iam_member" "deployment_publishes" {
+  project = var.project_id
+  role    = "roles/firebasehosting.admin"
+  member  = module.github_identity.members["deploy"]
+}
+
 resource "google_project_iam_member" "infrastructure" {
   for_each = toset([
     "roles/artifactregistry.admin",
