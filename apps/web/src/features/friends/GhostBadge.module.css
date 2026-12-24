@@ -1,0 +1,5 @@
+.badge {
+  --cap-shadow: 0 0 0 transparent;
+  --cap-color: var(--color-ghost);
+  --color-outline: var(--color-ghost-line);
+}

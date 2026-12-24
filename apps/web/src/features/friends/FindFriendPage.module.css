@@ -31,6 +31,10 @@
   opacity: 1;
 }
 
+.input::-webkit-search-cancel-button {
+  display: none;
+}
+
 .input:focus-visible {
   box-shadow: var(--shadow-focus);
 }

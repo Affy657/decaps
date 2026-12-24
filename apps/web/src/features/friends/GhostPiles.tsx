@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Cap } from '@/shared/components/Cap/Cap'
+import { GhostBadge } from './GhostBadge'
 import styles from './GhostPiles.module.css'
 import { PileOfCaps } from './PileOfCaps'
 
@@ -10,9 +10,7 @@ const MIDDLE_HEIGHT = 10
 function GhostPile({ height }: { readonly height: number }) {
   return (
     <span className={styles.column} aria-hidden="true">
-      <span className={styles.badge}>
-        <Cap>{null}</Cap>
-      </span>
+      <GhostBadge />
       <PileOfCaps ghost caps={Array.from({ length: height }, () => 'blonde')} />
       <span className={styles.name} />
     </span>
