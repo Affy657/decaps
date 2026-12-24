@@ -6,6 +6,7 @@ import { useBarcodeScanner } from './useBarcodeScanner'
 vi.mock('./detector')
 
 const VALID_CODE: DetectedCode = { rawValue: '2000000000015', format: 'ean_13' }
+const OTHER_CODE: DetectedCode = { rawValue: '2000000000022', format: 'ean_13' }
 const WRONG_CODE: DetectedCode = { rawValue: '2000000000016', format: 'ean_13' }
 
 const stopTrack = vi.fn()
@@ -17,11 +18,13 @@ const getUserMedia = vi.fn<() => Promise<MediaStream>>()
 
 function fakeVideo({
   play = () => Promise.resolve(),
+  pause = vi.fn(),
   readyState = HTMLMediaElement.HAVE_ENOUGH_DATA,
-}: { play?: () => Promise<void>; readyState?: number } = {}) {
+}: { play?: () => Promise<void>; pause?: () => void; readyState?: number } = {}) {
   return {
     readyState,
     play,
+    pause,
     srcObject: null,
   } as unknown as HTMLVideoElement
 }
@@ -139,6 +142,76 @@ describe('useBarcodeScanner', () => {
     await act(() => result.current.start())
     expect(result.current.error).toBe('camera-failed')
     expect(stopTrack).toHaveBeenCalledOnce()
+  })
+
+  it('freezes the picture on the code it read, and moves again on the next scan', async () => {
+    detectInOrder([VALID_CODE])
+    const play = vi.fn(() => Promise.resolve())
+    const pause = vi.fn()
+    const video = fakeVideo({ play, pause })
+    const { result } = renderScanner(video)
+    await act(() => result.current.start())
+    await waitFor(() => expect(result.current.status).toBe('read'))
+    expect(pause).toHaveBeenCalledOnce()
+    act(() => result.current.scan())
+    expect(play).toHaveBeenCalledTimes(2)
+  })
+
+  it('ignores the beer it has just read, even after a blurred frame', async () => {
+    const detect = detectInOrder([VALID_CODE], [VALID_CODE], [], [VALID_CODE])
+    const result = await readOneCode()
+    act(() => result.current.scan())
+    await waitFor(() => expect(detect).toHaveBeenCalledTimes(5))
+    expect(result.current.status).toBe('scanning')
+  })
+
+  it('reads the same beer again once the camera has left it', async () => {
+    const awayFromTheBeer = Array.from({ length: 5 }, () => [])
+    detectInOrder([VALID_CODE], ...awayFromTheBeer, [VALID_CODE])
+    const result = await readOneCode()
+    act(() => result.current.scan())
+    await waitFor(() => expect(result.current.status).toBe('read'), { timeout: 2000 })
+  })
+
+  it('reads another beer right away', async () => {
+    detectInOrder([VALID_CODE], [OTHER_CODE])
+    const result = await readOneCode()
+    act(() => result.current.scan())
+    await waitFor(() => expect(result.current.gtin).toBe('02000000000022'))
+  })
+
+  it('waits for the picture to move before it reads again', async () => {
+    const detect = detectInOrder([VALID_CODE], [OTHER_CODE])
+    const resumePicture: (() => void)[] = []
+    const play = vi
+      .fn(
+        () =>
+          new Promise<void>((resolve) => {
+            resumePicture.push(resolve)
+          }),
+      )
+      .mockResolvedValueOnce(undefined)
+    const { result } = renderScanner(fakeVideo({ play }))
+    await act(() => result.current.start())
+    await waitFor(() => expect(result.current.status).toBe('read'))
+    act(() => result.current.scan())
+    await act(() => new Promise((resolve) => setTimeout(resolve, 300)))
+    expect(detect).toHaveBeenCalledOnce()
+    act(() => resumePicture.forEach((resume) => resume()))
+    await waitFor(() => expect(result.current.status).toBe('read'))
+  })
+
+  it('reports a camera that does not start again', async () => {
+    detectInOrder([VALID_CODE])
+    const play = vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValue(new Error('gone'))
+      .mockResolvedValueOnce(undefined)
+    const { result } = renderScanner(fakeVideo({ play }))
+    await act(() => result.current.start())
+    await waitFor(() => expect(result.current.status).toBe('read'))
+    act(() => result.current.scan())
+    await waitFor(() => expect(result.current.error).toBe('camera-failed'))
   })
 
   it('forgets the last code when scanning again', async () => {

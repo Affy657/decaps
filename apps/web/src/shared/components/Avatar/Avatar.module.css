@@ -4,8 +4,8 @@
   border-radius: var(--radius-full);
   background: var(--avatar-color);
   box-shadow: 0 0 0 1px var(--color-ring);
-  color: var(--color-avatar-text);
-  font-weight: var(--font-weight-black);
+  color: var(--color-text);
+  font-weight: var(--font-weight-heavy);
   line-height: 1;
 }
 

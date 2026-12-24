@@ -1,0 +1,22 @@
+.title {
+  color: var(--color-text);
+  filter: drop-shadow(var(--shadow-hard));
+  font-family: var(--font-family-title);
+  font-weight: var(--font-weight-title);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  word-spacing: 0.12em;
+  text-wrap: balance;
+  -webkit-text-stroke: var(--sticker-stroke) var(--color-outline);
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  transform: rotate(-2deg);
+}
+
+.md {
+  font-size: var(--font-size-sticker-md);
+}
+
+.lg {
+  font-size: var(--font-size-sticker-lg);
+}

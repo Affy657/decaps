@@ -1,6 +1,7 @@
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toGtin } from '@/shared/domain/gtin'
 import type { Language } from '@/shared/i18n/languages'
@@ -19,11 +20,11 @@ const scanner = {
   scan: vi.fn(),
 } satisfies ReturnType<typeof useBarcodeScanner>
 
-const readCode = () =>
+const readCode = (code = '2000000000015') =>
   vi.mocked(useBarcodeScanner).mockReturnValue({
     ...scanner,
     status: 'read',
-    gtin: toGtin('2000000000015', 'ean_13'),
+    gtin: toGtin(code, 'ean_13'),
   })
 
 const answerWith = (status: number, body: unknown) =>
@@ -44,7 +45,9 @@ function renderPage(language?: Language) {
   return render(
     withTexts(
       <QueryClientProvider client={client}>
-        <ScanPage />
+        <MemoryRouter>
+          <ScanPage />
+        </MemoryRouter>
       </QueryClientProvider>,
       language,
     ),
@@ -70,7 +73,7 @@ describe('ScanPage', () => {
 
   it('speaks English on an English phone', () => {
     renderPage('en')
-    expect(screen.getByRole('heading', { name: 'Scan a beer' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Allow the camera' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Start the camera' })).toBeInTheDocument()
   })
 
@@ -81,7 +84,59 @@ describe('ScanPage', () => {
       error: 'camera-denied',
     })
     renderPage()
-    expect(screen.getByRole('alert')).toHaveTextContent('Autorise la caméra pour scanner.')
+    expect(screen.getByRole('alert')).toHaveTextContent('La caméra est bloquée')
+  })
+
+  it('keeps the camera on screen while it looks for the beer', () => {
+    readCode()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => undefined)),
+    )
+    renderPage()
+    expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
+  })
+
+  it('asks the server again after a failure', async () => {
+    readCode()
+    answerWith(500, {})
+    renderPage()
+    await screen.findByRole('alert')
+    answerWith(404, { status: 404, code: 'unknownGtin' })
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Cette bière n’est pas encore au catalogue' }),
+    ).toBeInTheDocument()
+  })
+
+  it('stays on the problem while it asks again', async () => {
+    readCode()
+    answerWith(400, { status: 400, code: 'invalidGtin' })
+    renderPage()
+    await screen.findByRole('alert')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => undefined)),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect(screen.getByRole('button', { name: 'Réessayer' })).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByRole('alert')).toHaveTextContent('Ce code-barres n’est pas valide')
+  })
+
+  it('shows the code it read when the beer is unknown', async () => {
+    readCode('2000000000022')
+    answerWith(404, { status: 404, code: 'unknownGtin' })
+    renderPage()
+    expect(await screen.findByText('2 000000 000022')).toBeInTheDocument()
+  })
+
+  it('moves the focus to the title of the result', async () => {
+    readCode()
+    answerWith(404, { status: 404, code: 'unknownGtin' })
+    renderPage()
+    expect(
+      await screen.findByRole('heading', { name: 'Cette bière n’est pas encore au catalogue' }),
+    ).toHaveFocus()
   })
 
   it('offers to try again after a camera error', async () => {
@@ -98,7 +153,10 @@ describe('ScanPage', () => {
   it('waits while the camera starts', () => {
     vi.mocked(useBarcodeScanner).mockReturnValue({ ...scanner, status: 'starting' })
     renderPage()
-    expect(screen.getByRole('status')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Lancer la caméra' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    )
   })
 
   it('says where to aim while scanning', () => {
@@ -107,11 +165,20 @@ describe('ScanPage', () => {
     expect(screen.getByText('Vise le code-barres')).toBeInTheDocument()
   })
 
+  it('hides the camera once the beer is there', async () => {
+    readCode()
+    answerWith(404, null)
+    const { container } = renderPage()
+    expect(container.querySelector('.curtain')).not.toBeInTheDocument()
+    await screen.findByRole('alert')
+    expect(container.querySelector('.curtain')).toBeInTheDocument()
+  })
+
   it('offers to scan another beer', async () => {
     readCode()
     answerWith(404, null)
     renderPage()
-    await userEvent.click(screen.getByRole('button', { name: 'Scanner une autre bière' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Scanner une autre bière' }))
     expect(scanner.scan).toHaveBeenCalledOnce()
   })
 
@@ -131,7 +198,8 @@ describe('ScanPage', () => {
       capColor: '#5a1520',
     })
     renderPage()
-    expect(await screen.findByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
   })
 
   it('says when a code is not in the catalog', async () => {

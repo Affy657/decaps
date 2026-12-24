@@ -39,7 +39,7 @@ export function Sheet({ open, title, closeLabel, onClose, children }: SheetProps
             aria-label={closeLabel}
             onClick={onClose}
           />
-          <div className={styles.panel}>
+          <div className={styles.panel} data-surface="light">
             <div className={styles.grabber} aria-hidden="true" />
             <h2 id={titleId} className={styles.title}>
               {title}

@@ -25,7 +25,12 @@
     "import/no-unassigned-import": [
       "error",
       {
-        "allow": ["**/*.css", "@testing-library/jest-dom/vitest", "@fontsource-variable/**"]
+        "allow": [
+          "**/*.css",
+          "@testing-library/jest-dom/vitest",
+          "@fontsource/**",
+          "@fontsource-variable/**"
+        ]
       }
     ],
     "jsx-a11y/prefer-tag-over-role": "off",

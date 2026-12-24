@@ -1,0 +1,41 @@
+.cap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--cap-size, var(--cap-size-md));
+  height: var(--cap-size, var(--cap-size-md));
+  color: var(--color-on-cap);
+  font: var(--font-label);
+}
+
+.red {
+  color: var(--color-on-alert);
+}
+
+.shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(var(--shadow-hard-lg));
+}
+
+.edge {
+  fill: var(--color-outline);
+}
+
+.face {
+  fill: var(--color-cap);
+}
+
+.red .face {
+  fill: var(--color-alert);
+}
+
+.content {
+  position: relative;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
