@@ -9,7 +9,7 @@ public sealed record CollectionStatistics(IReadOnlyList<CollectedBeerFacts> Beer
     public Progress Progress => Progress.From(Beers.Count, FormatCount);
 
     public IReadOnlyList<ColorCount> Colors { get; } =
-        [.. Beers.CountBy(beer => beer.Color).OrderBy(color => color.Key).Select(color => new ColorCount(color.Key, color.Value))];
+        ColorCount.InOrder(Beers.GroupBy(beer => beer.Color).Select(beers => new ColorCount(beers.Key, beers.Count())));
 
     public decimal? AverageRating
     {

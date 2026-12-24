@@ -70,7 +70,13 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
             .Where(code => codes.Contains(code.Gtin))
             .ToDictionaryAsync(code => code.Gtin, code => code.VolumeCentiliters, cancellationToken);
 
-        return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(owned.beer, owned.collected, volumes))]);
+        var photographed = await context.PhotosOf(member).Select(addition => addition.BeerId).ToHashSetAsync(cancellationToken);
+
+        return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(
+            owned.beer,
+            owned.collected,
+            photographed.Contains(owned.beer.Id),
+            volumes))]);
     }
 
     private Task<int> LockAsync(CollectedBeer collected, CancellationToken cancellationToken) =>

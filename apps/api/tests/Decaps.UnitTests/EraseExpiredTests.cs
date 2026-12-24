@@ -12,16 +12,7 @@ public sealed class EraseExpiredTests
     private static readonly DateTimeOffset LongAgo = Night.AddHours(-1);
     private static readonly DateTimeOffset JustNow = LongAgo.AddSeconds(1);
 
-    private static readonly Beer Blonde = new()
-    {
-        Id = new BeerId(Guid.CreateVersion7()),
-        Name = "La Factice Blonde",
-        Brand = "La Factice",
-        Variant = "Blonde",
-        Color = BeerColor.Blonde,
-    };
-
-    private readonly InMemoryCollectionStore _collections = new(Blonde);
+    private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde);
 
     [Fact]
     public async Task Erases_a_beer_removed_for_an_hour()
@@ -64,7 +55,7 @@ public sealed class EraseExpiredTests
 
     private static CollectedBeer Collect()
     {
-        var collected = CollectedBeer.Uncap(new MemberId(Guid.CreateVersion7()), Blonde.Id, ScanOf(BeerFormat.Can33));
+        var collected = CollectedBeer.Uncap(new MemberId(Guid.CreateVersion7()), SampleBeers.Blonde.Id, ScanOf(BeerFormat.Can33));
         collected.Add(ScanOf(BeerFormat.Can50));
         return collected;
     }
