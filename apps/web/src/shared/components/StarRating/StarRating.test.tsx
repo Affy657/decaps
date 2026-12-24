@@ -13,6 +13,11 @@ describe('StarRating', () => {
     expect(screen.getByRole('img', { name: 'Note : 3.5 sur 5' })).toBeInTheDocument()
   })
 
+  it('shows a missing rating without a value', () => {
+    render(<StarRating value={null} ariaLabel="Note" formatValue={formatValue} />)
+    expect(screen.getByRole('img')).toHaveAccessibleName('Note :')
+  })
+
   it('moves by half stars', () => {
     render(
       <StarRating
@@ -36,6 +41,26 @@ describe('StarRating', () => {
     )
     fireEvent.change(screen.getByRole('slider'), { target: { value: '4.5' } })
     expect(onChange).toHaveBeenCalledWith(4.5)
+  })
+
+  it('ignores a value that is not a rating', () => {
+    const onChange = vi.fn()
+    render(
+      <StarRating value={null} ariaLabel="Ta note" formatValue={formatValue} onChange={onChange} />,
+    )
+    const slider = screen.getByRole('slider')
+    slider.setAttribute('step', 'any')
+    fireEvent.change(slider, { target: { value: '3.2' } })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('ignores a press before the stars are laid out', () => {
+    const onChange = vi.fn()
+    render(
+      <StarRating value={null} ariaLabel="Ta note" formatValue={formatValue} onChange={onChange} />,
+    )
+    fireEvent.pointerDown(screen.getByRole('slider'), { clientX: 10 })
+    expect(onChange).not.toHaveBeenCalled()
   })
 
   it('follows the finger by half stars', () => {

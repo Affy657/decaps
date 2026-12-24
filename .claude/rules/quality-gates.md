@@ -5,6 +5,7 @@ paths:
   - 'package.json'
   - 'pnpm-workspace.yaml'
   - 'knip.json'
+  - 'apps/api/coverage.xml'
   - '.jscpd.json'
   - '.oxlintrc.json'
   - '.oxlintrc.sonar.json'
@@ -19,14 +20,15 @@ The CI plays five groups in parallel. Their steps are in `scripts/verify-groups.
 
 | Group | Checks |
 |---|---|
-| `rules` | script tests, architecture, formatting, typed lint, Sonar rules, types, dead code (Knip), duplication (jscpd) |
+| `rules` | script tests with coverage thresholds, architecture, formatting, typed lint, Sonar rules, types, dead code (Knip), duplication (jscpd) |
 | `web` | tests with coverage thresholds, build |
-| `api` | formatting, build with analyzers, contract, architecture tests, tests on a real Postgres |
+| `api` | formatting, build with analyzers, contract, architecture tests, tests on a real Postgres with coverage thresholds |
 | `browser` | Chromium and WebKit, in development and on the final build |
 | `security` | forgotten secrets, vulnerable packages, Docker image of the API |
 
 - `pnpm run check:workflows` checks the workflows. The CI runs it with `security`.
 - A new check joins a group, so that it runs the same way on a computer and in the CI. The `quick` group stays under a minute.
+- **Coverage: at least 95% of lines and 90% of branches**, on the front, on the rules in `scripts` and on each API project. A front file also has its own floor of 80%, and an API project that no test loads fails the check. The floors are in `apps/web/vite.config.ts`, `package.json` and `scripts/check-api-coverage.mjs`.
 - A coverage threshold only goes up. Raise it when the measure passes it for good.
 - **Fix the cause, not the gate.** Never lower a threshold, skip a test or widen an ignore list to turn a check green.
 - A rule in `scripts` is a pure function in a `*-rules.mjs` file, with its `node --test` next to it.

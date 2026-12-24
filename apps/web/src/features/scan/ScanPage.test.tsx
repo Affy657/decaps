@@ -73,6 +73,37 @@ describe('ScanPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Autorise la caméra pour scanner.')
   })
 
+  it('offers to try again after a camera error', async () => {
+    vi.mocked(useBarcodeScanner).mockReturnValue({
+      ...scanner,
+      status: 'error',
+      error: 'camera-failed',
+    })
+    renderPage()
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect(scanner.start).toHaveBeenCalledOnce()
+  })
+
+  it('waits while the camera starts', () => {
+    vi.mocked(useBarcodeScanner).mockReturnValue({ ...scanner, status: 'starting' })
+    renderPage()
+    expect(screen.getByRole('status')).toBeInTheDocument()
+  })
+
+  it('says where to aim while scanning', () => {
+    vi.mocked(useBarcodeScanner).mockReturnValue({ ...scanner, status: 'scanning' })
+    renderPage()
+    expect(screen.getByText('Vise le code-barres')).toBeInTheDocument()
+  })
+
+  it('offers to scan another beer', async () => {
+    readCode()
+    answerWith(404, null)
+    renderPage()
+    await userEvent.click(screen.getByRole('button', { name: 'Scanner une autre bière' }))
+    expect(scanner.scan).toHaveBeenCalledOnce()
+  })
+
   it('shows the beer of a known code', async () => {
     readCode()
     answerWith(200, {

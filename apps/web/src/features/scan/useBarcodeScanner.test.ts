@@ -15,9 +15,12 @@ const stream = {
 } as unknown as MediaStream
 const getUserMedia = vi.fn<() => Promise<MediaStream>>()
 
-function fakeVideo(play = () => Promise.resolve()) {
+function fakeVideo({
+  play = () => Promise.resolve(),
+  readyState = HTMLMediaElement.HAVE_ENOUGH_DATA,
+}: { play?: () => Promise<void>; readyState?: number } = {}) {
   return {
-    readyState: HTMLMediaElement.HAVE_ENOUGH_DATA,
+    readyState,
     play,
     srcObject: null,
   } as unknown as HTMLVideoElement
@@ -53,6 +56,7 @@ describe('useBarcodeScanner', () => {
   })
 
   afterEach(() => {
+    Reflect.deleteProperty(navigator, 'vibrate')
     vi.clearAllMocks()
   })
 
@@ -81,6 +85,60 @@ describe('useBarcodeScanner', () => {
     vi.mocked(createDetector).mockResolvedValue({ detect })
     const result = await readOneCode()
     expect(result.current.gtin).toBe('05410228142218')
+  })
+
+  it.each([
+    ['native', 1280, 720],
+    ['zxing', 1920, 1080],
+  ] as const)('asks the camera for the size that %s reads best', async (engine, width, height) => {
+    vi.mocked(pickEngine).mockResolvedValue(engine)
+    detectInOrder([VALID_CODE])
+    await readOneCode()
+    expect(getUserMedia).toHaveBeenCalledWith({
+      audio: false,
+      video: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: width },
+        height: { ideal: height },
+      },
+    })
+  })
+
+  it('keeps scanning when the camera refuses continuous focus', async () => {
+    const applyConstraints = vi.fn(() => Promise.reject(new Error('Not supported')))
+    getUserMedia.mockResolvedValue({
+      getVideoTracks: () => [{ applyConstraints }],
+      getTracks: () => [],
+    } as unknown as MediaStream)
+    detectInOrder([VALID_CODE])
+    await readOneCode()
+    expect(applyConstraints).toHaveBeenCalledWith({ advanced: [{ focusMode: 'continuous' }] })
+  })
+
+  it('waits for the first image before reading', async () => {
+    const detect = detectInOrder([VALID_CODE])
+    const video = fakeVideo({ readyState: HTMLMediaElement.HAVE_NOTHING })
+    const { result } = renderScanner(video)
+    await act(() => result.current.start())
+    expect(detect).not.toHaveBeenCalled()
+    Object.assign(video, { readyState: HTMLMediaElement.HAVE_ENOUGH_DATA })
+    await waitFor(() => expect(result.current.status).toBe('read'))
+  })
+
+  it('vibrates when a code is read', async () => {
+    const vibrate = vi.fn()
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: vibrate })
+    detectInOrder([VALID_CODE])
+    await readOneCode()
+    expect(vibrate).toHaveBeenCalledOnce()
+  })
+
+  it('fails when the page has no video element', async () => {
+    detectInOrder()
+    const { result } = renderHook(() => useBarcodeScanner())
+    await act(() => result.current.start())
+    expect(result.current.error).toBe('camera-failed')
+    expect(stopTrack).toHaveBeenCalledOnce()
   })
 
   it('forgets the last code when scanning again', async () => {
@@ -125,7 +183,9 @@ describe('useBarcodeScanner', () => {
 
   it('stops the camera when the video cannot play', async () => {
     detectInOrder()
-    const { result } = renderScanner(fakeVideo(() => Promise.reject(new Error('Blocked'))))
+    const { result } = renderScanner(
+      fakeVideo({ play: () => Promise.reject(new Error('Blocked')) }),
+    )
     await act(() => result.current.start())
     expect(result.current.error).toBe('camera-failed')
     expect(stopTrack).toHaveBeenCalledOnce()

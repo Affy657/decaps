@@ -126,19 +126,44 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         (await CodesAsync()).Should().Equal(LeffeCode);
     }
 
-    private static object BeerLine(string id, string name) => new
+    [Theory]
+    [InlineData("purple", "longneck", "Unknown beer color: purple")]
+    [InlineData("blonde", "barrel", "Unknown container: barrel")]
+    public async Task Names_the_value_it_does_not_know(string color, string container, string message)
     {
-        id,
-        nom = name,
-        marque = "Brand",
-        variante = "Variant",
-        style = "Lager",
-        couleur = "blonde",
-        degre = 5.5m,
-        contenant = "longneck",
-        etiquette = "#f4e7c8",
-        capsule = "#5a1520",
-    };
+        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde", color, container)], []);
+        var sync = SyncAsync;
+
+        await sync.Should().ThrowAsync<InvalidDataException>().WithMessage(message);
+        (await BeerNamesAsync()).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Names_the_file_that_is_empty()
+    {
+        await WriteCatalog(null, []);
+        var sync = SyncAsync;
+
+        await sync.Should().ThrowAsync<InvalidDataException>().WithMessage("Empty catalog file: *bieres.json");
+    }
+
+    private static object BeerLine(
+        string id,
+        string name,
+        string color = "blonde",
+        string container = "longneck") => new
+        {
+            id,
+            nom = name,
+            marque = "Brand",
+            variante = "Variant",
+            style = "Lager",
+            couleur = color,
+            degre = 5.5m,
+            contenant = container,
+            etiquette = "#f4e7c8",
+            capsule = "#5a1520",
+        };
 
     private static object CodeLine(string gtin, string beerId) => new
     {
@@ -148,7 +173,7 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         contenant = "longneck",
     };
 
-    private async Task WriteCatalog(object[] beers, object[] codes)
+    private async Task WriteCatalog(object[]? beers, object[] codes)
     {
         await File.WriteAllTextAsync(
             Path.Combine(_folder.FullName, "bieres.json"),
