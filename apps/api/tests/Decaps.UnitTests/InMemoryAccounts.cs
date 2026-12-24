@@ -57,6 +57,12 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
     public Task<Member> ReadAsync(MemberId member, CancellationToken cancellationToken) =>
         Task.FromResult(Members.Single(candidate => candidate.Id == member));
 
+    public Task RemoveAsync(MemberId member, CancellationToken cancellationToken)
+    {
+        Members.RemoveAll(candidate => candidate.Id == member);
+        return Task.CompletedTask;
+    }
+
     public Task<JoinOutcome> TryJoinAsync(
         Member member,
         Session session,

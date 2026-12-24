@@ -27,8 +27,10 @@
   --p-stout-800: #3a1a0c;
   --p-stout-900: #1c0a04;
   --p-stout-1000: #0e0401;
+  --p-red-300: #ffb3a6;
   --p-red-500: #d92b1e;
   --p-red-700: #a61b12;
+  --p-red-800: #8f150d;
 
   --beer-blonde: #ffd23f;
   --beer-white: #fff1cc;
@@ -105,6 +107,7 @@
   --color-alert: var(--p-red-500);
   --color-on-alert: var(--p-white);
   --color-danger: var(--p-red-700);
+  --color-danger-on-beer: light-dark(var(--p-red-800), var(--p-red-300));
   --color-shadow: light-dark(rgb(120 52 0 / 38%), rgb(8 2 0 / 38%));
 
   --color-camera: var(--p-ink);
@@ -236,6 +239,7 @@
   --row-frame-width: clamp(3.5rem, 17.5vw, 4.25rem);
   --row-height: 5.875rem;
   --option-cap-size: 2rem;
+  --app-icon-size: 5rem;
   --heart-size: 2.125rem;
   --badge-outline: 0.1875rem;
   --badge-overhang: -0.5625rem;

@@ -19,6 +19,9 @@ public static class ProfileEndpoints
         routes.MapGet("/me", ReadProfileAsync)
             .WithName("ReadProfile")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        routes.MapDelete("/me", DeleteAccountAsync)
+            .WithName("DeleteAccount")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         return routes;
     }
 
@@ -63,4 +66,15 @@ public static class ProfileEndpoints
         IAdminList admins,
         CancellationToken cancellationToken) =>
         TypedResults.Ok(ProfileResponse.From(await members.ReadAsync(user.GetMemberId(), cancellationToken), admins));
+
+    private static async Task<NoContent> DeleteAccountAsync(
+        ClaimsPrincipal user,
+        IMemberStore members,
+        HttpContext context,
+        CancellationToken cancellationToken)
+    {
+        await members.RemoveAsync(user.GetMemberId(), cancellationToken);
+        context.ForgetSessionToken();
+        return TypedResults.NoContent();
+    }
 }

@@ -104,8 +104,9 @@ An action on the current screen.
 |---|---|
 | `primary` | the main action, one per screen |
 | `secondary` | the other choice |
-| `danger` | what erases something, always after a question |
 | `ghost` | a quiet exit, underlined |
+| `danger` | erases something, always after a question |
+| `ghostDanger` | the quiet way to that question |
 
 `loading` says the button is busy and ignores `onClick`, but keeps the focus. It does not stop a form from being sent. `fullWidth` at the bottom of a screen or a sheet. A long text takes two lines.
 

@@ -13,6 +13,9 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **An opening screen**, which says so when the server takes a few seconds to wake up.
 - **No network, or a server that does not answer**: each has its own picture, and a button to try again.
 - **Experience and levels**: each new beer and each new format earns some, and a level gained has its own screen.
+- Choosing the language of the app in the settings, whatever the one of the phone.
+- Help to put the app on the home screen, on Android and iPhone.
+- Deleting your account from the settings, with everything it holds.
 
 ## [0.3.0] - 2026-12-24
 

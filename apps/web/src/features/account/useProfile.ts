@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { NewProfile, Profile } from '@/shared/api/client'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
-import { closeSession, createProfile, readProfile } from './accountApi'
+import { closeSession, createProfile, deleteAccount, readProfile } from './accountApi'
 import { forgetSignUp } from './signUp'
 
 function forgetLastMember(queryClient: QueryClient): void {
@@ -34,14 +34,18 @@ export function useCreateProfile() {
   })
 }
 
-export function useSignOut() {
+function useLeave(leave: () => Promise<void>) {
   const queryClient = useQueryClient()
   return useMutation({
     networkMode: 'always',
-    mutationFn: closeSession,
+    mutationFn: leave,
     onSuccess: () => {
       forgetLastMember(queryClient)
       queryClient.setQueryData<Profile | null>(PROFILE_KEY, null)
     },
   })
 }
+
+export const useSignOut = () => useLeave(closeSession)
+
+export const useDeleteAccount = () => useLeave(deleteAccount)

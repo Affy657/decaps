@@ -1,4 +1,4 @@
-import { ChevronLeft, LogOut } from 'lucide-react'
+import { ChevronLeft, CircleUserRound, LogOut } from 'lucide-react'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
@@ -6,6 +6,9 @@ import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
+import { DeleteAccount } from './DeleteAccount'
+import { InstallApp } from './InstallApp'
+import { LanguageSetting } from './LanguageSetting'
 import { Problem } from './Problem'
 import styles from './SettingsPage.module.css'
 import { useProfile, useSignOut } from './useProfile'
@@ -32,8 +35,13 @@ export function SettingsPage() {
       <div className={styles.content}>
         <section className={styles.section}>
           <h2 className={styles.heading}>{texts.settings.account}</h2>
-          <Card className={styles.row}>
-            {profile && texts.settings.signedInAs(profile.username)}
+          <Card>
+            <p className={styles.row}>
+              <CircleUserRound className={styles.icon} aria-hidden="true" />
+              {profile && texts.settings.signedInAs(profile.username)}
+            </p>
+            <LanguageSetting />
+            <InstallApp />
           </Card>
         </section>
         {signingOut.error !== null && (
@@ -50,6 +58,7 @@ export function SettingsPage() {
           <LogOut className={styles.icon} aria-hidden="true" />
           {texts.settings.signOut}
         </Button>
+        <DeleteAccount />
         <p className={styles.legal}>{texts.home.legal}</p>
       </div>
     </main>

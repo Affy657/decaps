@@ -27,6 +27,10 @@ export async function createProfile(profile: NewProfile): Promise<Profile> {
   return dataOf(await apiClient.POST('/me', { body: profile }))
 }
 
+export async function deleteAccount(): Promise<void> {
+  checkAnswer(await apiClient.DELETE('/me'))
+}
+
 export async function closeSession(): Promise<void> {
   checkAnswer(await apiClient.DELETE('/auth/sessions'))
 }

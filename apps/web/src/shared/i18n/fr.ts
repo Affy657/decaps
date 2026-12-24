@@ -181,6 +181,34 @@ export const fr = {
     account: 'Compte',
     signedInAs: (username: string) => `Tu utilises le compte ${username}`,
     signOut: 'Se déconnecter',
+    deleteAccount: 'Supprimer mon compte',
+    deleteAccountQuestion: 'Supprimer ton compte ?',
+    deleteAccountText: (username: string) =>
+      `Le compte ${username}, sa collection, ses notes et ses favoris seront effacés. C’est définitif.`,
+    keepAccount: 'Garder mon compte',
+  },
+  language: {
+    title: 'Langue',
+    scope: 'Elle vaut aussi pour les emails.',
+    phone: 'Celle du téléphone',
+    today: { fr: 'Français aujourd’hui', en: 'Anglais aujourd’hui' },
+    limits: 'Le nom des bières et les textes des membres ne sont pas traduits.',
+  },
+  installation: {
+    open: 'Installer l’appli',
+    title: 'Installer Décaps’',
+    ways: {
+      offer: 'Elle s’ouvre en plein écran depuis ton écran d’accueil.',
+      safari: 'Sur iPhone, ça se passe dans Safari.',
+      menu: 'Ouvre le menu de ton navigateur, puis choisis « Installer » ou « Ajouter à l’écran d’accueil ». Dans Safari sur Mac, c’est « Ajouter au Dock ».',
+    },
+    steps: [
+      'Touche Partager, parfois rangé derrière les trois points',
+      'Choisis « Sur l’écran d’accueil »',
+    ],
+    install: 'Installer',
+    later: 'Plus tard',
+    understood: 'Compris',
   },
   scan: {
     title: 'Autorise la caméra',

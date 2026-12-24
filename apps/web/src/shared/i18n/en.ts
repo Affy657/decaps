@@ -190,6 +190,31 @@ export const en: Texts = {
     account: 'Account',
     signedInAs: (username) => `Signed in as ${username}`,
     signOut: 'Sign out',
+    deleteAccount: 'Delete my account',
+    deleteAccountQuestion: 'Delete your account?',
+    deleteAccountText: (username) =>
+      `The account ${username}, its collection, ratings and favorites will be erased. This is final.`,
+    keepAccount: 'Keep my account',
+  },
+  language: {
+    title: 'Language',
+    scope: 'It also applies to emails.',
+    phone: 'Same as phone',
+    today: { fr: 'French right now', en: 'English right now' },
+    limits: 'Beer names and what members write are not translated.',
+  },
+  installation: {
+    open: 'Install the app',
+    title: 'Install Décaps’',
+    ways: {
+      offer: 'It opens in full screen from your home screen.',
+      safari: 'On iPhone, it happens in Safari.',
+      menu: 'Open the menu of your browser, then choose “Install” or “Add to Home screen”. In Safari on a Mac, it is “Add to Dock”.',
+    },
+    steps: ['Tap Share, sometimes tucked behind the three dots', 'Choose “Add to Home Screen”'],
+    install: 'Install',
+    later: 'Later',
+    understood: 'Got it',
   },
   scan: {
     title: 'Allow the camera',
