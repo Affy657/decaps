@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { collectConsoleErrors } from './console'
 
+type ManifestIcon = { src: string; sizes: string; purpose?: string }
+
 const REQUIRED_ICON_SIZES = ['192x192', '512x512']
 
 test('the build serves the scan page without any console error', async ({ page }) => {
@@ -30,10 +32,43 @@ test('the manifest offers icons that exist', async ({ page, request }) => {
   const manifestUrl = await page.locator('link[rel="manifest"]').getAttribute('href')
   if (manifestUrl === null) throw new Error('The page has no manifest.')
   const manifest = await (await request.get(manifestUrl)).json()
-  const icons: { src: string; sizes: string }[] = manifest.icons
+  const icons: ManifestIcon[] = manifest.icons
   expect(icons.map((icon) => icon.sizes)).toEqual(expect.arrayContaining(REQUIRED_ICON_SIZES))
   const responses = await Promise.all(icons.map((icon) => request.get(icon.src)))
   expect(responses.every((response) => response.ok())).toBe(true)
+  const sizes = await page.evaluate(
+    (sources) =>
+      Promise.all(
+        sources.map(async (source) => {
+          const image = new Image()
+          image.src = source
+          await image.decode()
+          return `${image.naturalWidth}x${image.naturalHeight}`
+        }),
+      ),
+    icons.map((icon) => icon.src),
+  )
+  expect(sizes).toEqual(icons.map((icon) => icon.sizes))
+})
+
+test('the icon that the phone crops fills its square, the other has rounded corners', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const cornerOpacity = (source: string) =>
+    page.evaluate(async (address) => {
+      const image = new Image()
+      image.src = address
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      const context = canvas.getContext('2d')
+      if (context === null) throw new Error('The browser draws no canvas.')
+      context.drawImage(image, 0, 0)
+      return context.getImageData(0, 0, 1, 1).data[3]
+    }, source)
+  expect(await cornerOpacity('/icon-maskable-512.png')).toBe(255)
+  expect(await cornerOpacity('/apple-touch-icon.png')).toBe(255)
+  expect(await cornerOpacity('/icon-512.png')).toBe(0)
 })
 
 test('the first load only fetches the texts of the phone', async ({ page }) => {

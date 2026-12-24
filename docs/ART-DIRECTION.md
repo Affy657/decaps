@@ -108,6 +108,8 @@ The outlines of the mockup are Python functions, in `mockups/foam-and-caps/sourc
 | Cap | `crown` and `cap` in `lib4.py` | `Cap`, base of the badges and counters |
 | Foam band | `foam` and `foamup` in `lib4.py` | `FoamEdge` |
 | Foam in bubbles | `foam.py` | `FoamCollar`, behind a beer just scanned |
+| Format icons | "Quel format ?" in the navigable mockup | `FormatIcon`, one drawing for each of the 19 formats |
+| App icon | "Icône de l'appli" in the navigable mockup | `icon.svg` in `apps/web/public`. The PNG files are drawn from it. The maskable one and the one for iPhone have square corners, because the phone rounds them itself |
 | Buttons, fields, sheet, stars | `cta`, `field`, `sheet` | `Button`, `Field`, `Sheet`, `StarRating` |
 
 ## What was rejected along the way
