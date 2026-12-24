@@ -25,7 +25,10 @@ Ask Adrien only for what changes the product, costs money, creates an account or
 ## 2. Build
 
 1. Start a branch from an up-to-date `master`.
-2. Take one acceptance criterion at a time. Write its test at the lowest level that can observe it, see it fail for the right reason, then write the code.
+2. Take one acceptance criterion at a time, in TDD:
+   - red: write its test at the lowest level that can observe it, run it, and see it fail for the right reason;
+   - green: write the least code that makes it pass;
+   - clean up: names, duplication, layers, with the tests still green.
 3. Go through the layers in order: domain, use case, adapter, route, contract, then the front.
 4. Commit and push often: an online session can lose uncommitted work.
 

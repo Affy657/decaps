@@ -12,7 +12,7 @@ The author of the code is the worst placed to see its faults. So the review is a
 
 1. Read the traps in [references/pitfalls.md](references/pitfalls.md).
 2. Run the `engineering:code-review` skill on `git diff origin/master...HEAD`. If the session does not have it, use the built-in `/code-review`.
-3. Compare the diff with the brief: each acceptance criterion has a test, and nothing is there that was not asked.
+3. Compare the diff with the brief: each acceptance criterion has a test, and nothing is there that was not asked. For each test, ask which fault in the code would make it fail. If none would, rewrite it.
 4. Run `/security-review` too when the change touches sign-in, access rights, a new or anonymous route, a public link, a file upload or an external service.
 
 When the conversation is already long, or the diff exceeds 1,500 lines, give the review to a subagent. Give it the branch, the diff command and the files to read, never what you expect it to find.

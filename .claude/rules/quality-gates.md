@@ -24,6 +24,7 @@ The CI plays five groups in parallel. Their steps are in `scripts/verify-groups.
 
 - `pnpm run check:workflows` checks the workflows. The CI runs it with `security`.
 - A new check joins a group, so that it runs the same way on a computer and in the CI. The `quick` group stays under a minute.
+- A coverage threshold only goes up. Raise it when the measure passes it for good.
 - **Fix the cause, not the gate.** Never lower a threshold, skip a test or widen an ignore list to turn a check green.
 - A rule in `scripts` is a pure function in a `*-rules.mjs` file, with its `node --test` next to it.
 - In a workflow, each action is pinned to the exact commit of its version, with the version in a comment.
