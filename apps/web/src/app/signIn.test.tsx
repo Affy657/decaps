@@ -126,10 +126,10 @@ describe('the home', () => {
 
   it.each(['/?invitation=secret', '/app'])('leaves no trace of %s in the history', async (path) => {
     stubApi({ 'GET /me': path === '/app' ? profile : visitor })
-    const { address, goBack } = openAt('/nowhere', path)
+    const { address, goBack } = openAt('/nowhere/else', path)
     await waitFor(() => expect(address()).not.toBe(path))
     await goBack()
-    expect(address()).toBe('/nowhere')
+    expect(address()).toBe('/nowhere/else')
   })
 
   it('does not take a member for a stranger when the server is down', async () => {
@@ -503,7 +503,10 @@ describe('the profile and the settings', () => {
 
   it('speaks the language the member chooses, and keeps it', async () => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['fr-FR'])
-    stubApi({ 'GET /me': profile })
+    const requests = stubApi({
+      'GET /me': profile,
+      'PATCH /me': () => Response.json({ ...SAMPLE_PROFILE, language: 'english' }),
+    })
     const { container } = openAt('/app/settings')
     await user.click(await screen.findByRole('button', { name: /^Langue/ }))
     expect(screen.getByRole('radio', { name: /^Celle du téléphone/ })).toBeChecked()
@@ -514,6 +517,9 @@ describe('the profile and the settings', () => {
     expect(screen.getByText('French right now')).toBeInTheDocument()
     expect(document.documentElement).toHaveAttribute('lang', 'en')
     expect(readLanguageChoice()).toBe('en')
+    await waitFor(() =>
+      expect(requests.at(-1)).toEqual({ route: 'PATCH /me', body: { language: 'english' } }),
+    )
     await user.click(screen.getByRole('radio', { name: /^Same as phone/ }))
     expect(await screen.findByRole('dialog', { name: 'Langue' })).toBeInTheDocument()
     expect(localStorage).toHaveLength(0)

@@ -4,6 +4,7 @@ import { PATHS } from '@/shared/paths'
 import { forget, keep, readKept } from '@/shared/storage'
 import { openGoogleSession } from './accountApi'
 import { readInvitation } from './invitation'
+import { arrivalPath } from './inviter'
 import { forgetSignUp, keepSignUp } from './signUp'
 
 const GOOGLE_PROBLEMS = ['refused', 'notInvited', 'unmanagedAddress'] as const
@@ -45,7 +46,7 @@ async function openSessionWith(code: string, screenKey: string) {
       return replace(PATHS.newProfile)
     }
     forgetSignUp()
-    return replace(PATHS.collection)
+    return replace(arrivalPath())
   } catch (error) {
     return backHome(toGoogleProblem(error instanceof ApiError ? error.code : null))
   }

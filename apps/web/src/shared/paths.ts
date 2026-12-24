@@ -28,5 +28,7 @@ export const PATHS = {
 
 export const memberPath = (username: string) => `${PATHS.members}/${encodeURIComponent(username)}`
 
+export const profileLinkPath = (username: string) => `/${encodeURIComponent(username)}`
+
 export const memberAdditionsPath = (username: string) =>
   `${PATHS.memberAdditions}/${encodeURIComponent(username)}`
