@@ -1,11 +1,17 @@
 import { BrandCap } from '@/features/beers/BrandCap'
+import type { WholeEntry } from '@/shared/api/client'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
-import type { BeerColor } from '@/shared/domain/beer'
 
-export function EntryFrame({ color }: { readonly color: BeerColor | null }) {
+export type PicturedBeer = Pick<WholeEntry, 'color' | 'catalogPhoto'>
+
+export function EntryFrame({ beer }: { readonly beer: PicturedBeer }) {
   return (
-    <CrimpedFrame shape="portrait" beerColor={color ?? undefined}>
-      <BrandCap />
-    </CrimpedFrame>
+    <CrimpedFrame
+      shape="portrait"
+      photo={beer.catalogPhoto?.small}
+      beerColor={beer.color ?? undefined}
+      cutOut
+      fallback={<BrandCap />}
+    />
   )
 }

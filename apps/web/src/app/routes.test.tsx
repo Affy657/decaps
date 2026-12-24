@@ -147,6 +147,13 @@ describe('routes', () => {
     expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()
   })
 
+  it('hides the admin pages from the other members', async () => {
+    const requests = stubApi(MEMBER)
+    renderAt('/app/admin/reviews')
+    expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
+    expect(requests.map(({ route }) => route)).not.toContain('GET /admin/reviews')
+  })
+
   it('leads the admin from the settings to each admin page', async () => {
     stubApi({
       ...MEMBER,
@@ -174,6 +181,7 @@ describe('routes', () => {
   ])('shows the admin $path', async ({ path, title }) => {
     stubApi({
       ...MEMBER,
+      'GET /me': () => Response.json({ ...SAMPLE_PROFILE, isAdmin: true }),
       'GET /admin/reviews': () =>
         Response.json(
           reviewsWith({

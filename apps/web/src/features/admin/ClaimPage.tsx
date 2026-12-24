@@ -49,8 +49,8 @@ function CompareBeers({ right, ...claim }: ClaimProps & { readonly right: BeerSu
   return (
     <>
       <PairFrames
-        left={{ color: disputed.color, tone: 'bad', tag: admin.disputed }}
-        right={{ color: right.color, tone: 'good', tag: admin.proposed }}
+        left={{ beer: disputed, tone: 'bad', tag: admin.disputed }}
+        right={{ beer: right, tone: 'good', tag: admin.proposed }}
         direction={ChevronRight}
       />
       <FoamPanel>
@@ -94,7 +94,7 @@ function ChooseRight(claim: ClaimProps) {
   const { id, disputed, name, member } = claim.review
   return (
     <>
-      <ReviewFacts picture={<EntryFrame color={disputed.color} />} name={disputed.name}>
+      <ReviewFacts picture={<EntryFrame beer={disputed} />} name={disputed.name}>
         <ClaimSource {...claim} />
       </ReviewFacts>
       {name !== null && <p className={styles.hint}>{admin.claimedName(name, member)}</p>}

@@ -893,6 +893,7 @@ export interface components {
             id: string;
             name: string;
             color: null | components["schemas"]["BeerColor"];
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
         };
         CatalogBeerResponse: {
             /** Format: uuid */
@@ -922,6 +923,7 @@ export interface components {
             id: string;
             name: string;
             color: null | components["schemas"]["BeerColor"];
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
             /** Format: int32 */
             memberCount: number;
             /** Format: int32 */

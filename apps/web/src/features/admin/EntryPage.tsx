@@ -10,7 +10,6 @@ import type { WholeEntry } from '@/shared/api/client'
 import { ApiError } from '@/shared/api/errors'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
-import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
@@ -44,24 +43,10 @@ function EntryPhoto({ entry }: { readonly entry: WholeEntry }) {
 
 function Entry({ entry }: { readonly entry: WholeEntry }) {
   const { admin } = useTexts()
-  const { name, color, catalogPhoto, memberCount, codes } = entry
+  const { name, memberCount, codes } = entry
   return (
     <>
-      <ReviewFacts
-        picture={
-          catalogPhoto === null ? (
-            <EntryFrame color={color} />
-          ) : (
-            <CrimpedFrame
-              shape="portrait"
-              photo={catalogPhoto.small}
-              beerColor={color ?? undefined}
-              cutOut
-            />
-          )
-        }
-        name={name}
-      >
+      <ReviewFacts picture={<EntryFrame beer={entry} />} name={name}>
         <p>{admin.entryFacts(memberCount, codes.length)}</p>
       </ReviewFacts>
       <FoamPanel>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
@@ -12,6 +13,8 @@ import { AdminRow } from './AdminRow'
 import { EntryFrame } from './EntryFrame'
 import { StatusTag } from './StatusTag'
 import { isSearchable, useCatalogSearch } from './useAdmin'
+
+const SEARCH_KEY = 'search'
 
 type EntriesProps = {
   readonly entries: readonly CatalogEntry[]
@@ -45,7 +48,7 @@ function Entries({ entries, pathOf }: EntriesProps) {
         {entries.map((entry) => (
           <AdminRow
             key={entry.id}
-            picture={<EntryFrame color={entry.color} />}
+            picture={<EntryFrame beer={entry} />}
             title={entry.name}
             detail={admin.entryFacts(entry.memberCount, entry.codeCount)}
             to={pathOf(entry)}
@@ -66,12 +69,25 @@ type ChooseEntryProps = {
 
 export function ChooseEntry({ except, startWith = '', pathOf }: ChooseEntryProps) {
   const { admin } = useTexts()
-  const [text, setText] = useState(startWith)
+  const [address, setAddress] = useSearchParams()
+  const [text, setText] = useState(address.get(SEARCH_KEY) ?? startWith)
   const name = text.trim()
   const search = useCatalogSearch(useSettled(name))
+  const searchFor = (typed: string) => {
+    setText(typed)
+    setAddress(
+      (current) => {
+        const changed = new URLSearchParams(current)
+        if (typed === '') changed.delete(SEARCH_KEY)
+        else changed.set(SEARCH_KEY, typed)
+        return changed
+      },
+      { replace: true },
+    )
+  }
   return (
     <>
-      <SearchField label={admin.searchBeer} value={text} onChange={setText} />
+      <SearchField label={admin.searchBeer} value={text} onChange={searchFor} />
       {isSearchable(name) ? (
         <Loaded query={search} loading={<LoadingMembers />}>
           {(entries) => (

@@ -1,13 +1,12 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { Cap } from '@/shared/components/Cap/Cap'
-import type { BeerColor } from '@/shared/domain/beer'
-import { EntryFrame } from './EntryFrame'
+import { EntryFrame, type PicturedBeer } from './EntryFrame'
 import styles from './PairOfBeers.module.css'
 import { StatusTag } from './StatusTag'
 
 type TaggedBeer = {
-  readonly color: BeerColor | null
+  readonly beer: PicturedBeer
   readonly tone: ComponentProps<typeof StatusTag>['tone']
   readonly tag: string
 }
@@ -18,11 +17,13 @@ type PairFramesProps = {
   readonly direction: LucideIcon
 }
 
-function TaggedFrame({ color, tone, tag }: TaggedBeer) {
+function TaggedFrame({ beer, tone, tag }: TaggedBeer) {
   return (
     <div className={styles.entry}>
-      <EntryFrame color={color} />
-      <StatusTag tone={tone}>{tag}</StatusTag>
+      <EntryFrame beer={beer} />
+      <div className={styles.tag}>
+        <StatusTag tone={tone}>{tag}</StatusTag>
+      </div>
     </div>
   )
 }

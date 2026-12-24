@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -46,6 +46,18 @@ describe('MergePage', () => {
     expect(merges().map(({ body }) => body)).toEqual([
       { kept: 'la-factice-ambree', duplicate: 'factice' },
     ])
+  })
+
+  it('finds the search again after a detour, and shows the photos', async () => {
+    const photo = { small: '/small.webp', large: '/large.webp' }
+    const { container, router } = open('/app/admin/merge', [entryWith({ catalogPhoto: photo })])
+    await search('factice')
+    await userEvent.click(await screen.findByRole('link', { name: /^La Factice Ambrée/ }))
+    await screen.findByRole('heading', { name: 'Fusionner avec' })
+    await act(() => router.navigate(-1))
+    expect(screen.getByRole('searchbox', { name: 'Chercher une fiche' })).toHaveValue('factice')
+    expect(await screen.findByRole('link', { name: /^La Factice Ambrée/ })).toBeInTheDocument()
+    expect(container.querySelector('image')).toHaveAttribute('href', '/small.webp')
   })
 
   it('leaves the chosen beer page out of the ones to merge it with', async () => {

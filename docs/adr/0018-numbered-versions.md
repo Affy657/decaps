@@ -25,7 +25,7 @@ Adrien wants to follow what changes, keep a history and roll back easily. Today,
 - an entry in `CHANGELOG.md`, without jargon, and in English like the rest of the repository;
 - a Docker image and a build of the front end, kept with this number.
 
-**A single number for the front end and the API.** It is displayed in the settings, in the `/health` response and in every reported error.
+**A single number for the front end and the API.** It is in the `/health` response and in every reported error.
 
 **Deploying means choosing a number. Rolling back too**: same button, previous number, without rebuilding anything.
 

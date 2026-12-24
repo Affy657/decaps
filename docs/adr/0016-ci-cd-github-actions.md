@@ -45,5 +45,5 @@ A single verification exists today, in one block of 4 to 5 minutes. Movie Picker
 ## Consequences
 
 - The current rule "`verify:local` passes before every push" changes: it becomes "the CI is the gate".
-- The repository will become public. Until then: 2,000 free minutes per month, and no CodeQL. SonarQube Cloud is free in both cases at this size.
+- The repository is public since 2026-12-24, so the minutes are free. As long as it was private: 2,000 free minutes per month, and no CodeQL. SonarQube Cloud is free on a public repository.
 - The checks arrive in stage 1, the deployment in stage 3.

@@ -43,7 +43,7 @@ function Change({ review, readAt, onHandled }: ReviewedProps<ChangeToCheck>) {
   const rejection = useRejectChange(id)
   return (
     <>
-      <ReviewFacts picture={<EntryFrame color={beer.color} />} name={beer.name}>
+      <ReviewFacts picture={<EntryFrame beer={beer} />} name={beer.name}>
         <Source member={member} sentAt={requestedAt} readAt={readAt} />
       </ReviewFacts>
       <FoamPanel>

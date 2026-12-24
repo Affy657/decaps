@@ -43,13 +43,13 @@ describe('trackErrors', () => {
     window.history.replaceState(null, '', `/?invitation=${INVITATION}#${INVITATION}`)
     const report = trackErrors(DSN, '1.2.3')
     await fetch(`/api/search?name=${INVITATION}`, { method: 'POST', body: '' })
-    window.history.pushState(null, '', `/sign-in?invitation=${INVITATION}#${INVITATION}`)
+    window.history.pushState(null, '', `/app/sign-in?invitation=${INVITATION}#${INVITATION}`)
     window.history.pushState(null, '', '/app')
     reports.length = 0
     report(new Error('The cap is stuck.'))
     await vi.waitFor(() => expect(reports).toHaveLength(1))
     expect(reports[0]).toContain('/api/search')
-    expect(reports[0]).toContain('/sign-in')
+    expect(reports[0]).toContain('/app/sign-in')
     expect(reports[0]).not.toContain(INVITATION)
   })
 
@@ -59,6 +59,10 @@ describe('trackErrors', () => {
     button.ariaLabel = 'Follow camille'
     document.body.append(button)
     button.click()
+    await fetch('/api/members/camille', { method: 'POST', body: '' })
+    window.history.pushState(null, '', '/app/members/camille')
+    window.history.pushState(null, '', '/camille')
+    reports.length = 0
     report(new Error('The cap is stuck.'))
     await vi.waitFor(() => expect(reports).toHaveLength(1))
     expect(reports[0]).not.toContain('camille')

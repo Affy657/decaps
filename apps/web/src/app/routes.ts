@@ -5,6 +5,7 @@ import { readPendingCode } from '@/features/account/pendingCode'
 import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
 import { PATHS } from '@/shared/paths'
+import { AdminRoute } from './AdminRoute'
 import { MainLayout } from './MainLayout'
 import { MemberRoute } from './MemberRoute'
 import { ErrorPage } from './pages/ErrorPage'
@@ -51,27 +52,7 @@ const visitorRoutes: RouteObject[] = [
   },
 ]
 
-const memberRoutes: RouteObject[] = [
-  { path: PATHS.app, loader: () => replace(PATHS.collection) },
-  {
-    path: PATHS.scan,
-    ...named(({ navigation }) => navigation.scan),
-    lazy: async () => ({ Component: (await import('@/features/scan/ScanPage')).ScanPage }),
-  },
-  {
-    path: `${PATHS.collection}/:beerId/change`,
-    ...named(({ suggestChange }) => suggestChange.title),
-    lazy: async () => ({
-      Component: (await import('@/features/collection/SuggestChangePage')).SuggestChangePage,
-    }),
-  },
-  {
-    path: PATHS.settings,
-    ...named(({ settings }) => settings.title),
-    lazy: async () => ({
-      Component: (await import('./pages/MemberSettingsPage')).MemberSettingsPage,
-    }),
-  },
+const adminRoutes: RouteObject[] = [
   {
     path: PATHS.reviews,
     ...named(({ admin }) => admin.title),
@@ -119,6 +100,30 @@ const memberRoutes: RouteObject[] = [
       Component: (await import('@/features/admin/MemberAdditionsPage')).MemberAdditionsPage,
     }),
   },
+]
+
+const memberRoutes: RouteObject[] = [
+  { path: PATHS.app, loader: () => replace(PATHS.collection) },
+  {
+    path: PATHS.scan,
+    ...named(({ navigation }) => navigation.scan),
+    lazy: async () => ({ Component: (await import('@/features/scan/ScanPage')).ScanPage }),
+  },
+  {
+    path: `${PATHS.collection}/:beerId/change`,
+    ...named(({ suggestChange }) => suggestChange.title),
+    lazy: async () => ({
+      Component: (await import('@/features/collection/SuggestChangePage')).SuggestChangePage,
+    }),
+  },
+  {
+    path: PATHS.settings,
+    ...named(({ settings }) => settings.title),
+    lazy: async () => ({
+      Component: (await import('./pages/MemberSettingsPage')).MemberSettingsPage,
+    }),
+  },
+  { Component: AdminRoute, children: adminRoutes },
   {
     path: PATHS.editProfile,
     ...named(({ profile }) => profile.edit),
