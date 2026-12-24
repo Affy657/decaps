@@ -50,7 +50,7 @@ flowchart LR
 | Hosting | Cloud Run and Firebase Hosting | to do | Same as Movie Picker. |
 | Infrastructure | Terraform | written, not applied | See [infra](../infra/README.md). |
 | Errors | Sentry, front end and API | to do | Already used on Movie Picker. |
-| Delivery | GitHub Actions | verification in place | Deployment is missing. |
+| Delivery | GitHub Actions | verification in place, deployment written | See [infra](../infra/README.md). |
 
 **Why these choices**: each decision and its alternatives are in [adr](adr/README.md). The smaller ones are here.
 
@@ -289,7 +289,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 
 - **Two environments**: the workstation, and production. No permanent staging.
 - **Pushing deploys nothing.** We deploy by hand from GitHub Actions, when the verification is green.
-- **Order of a deployment**: Docker image, database migration, new API version without traffic, check, switch, then front end.
+- **Order of a deployment**: Docker image, database migration by the `migrate` command of that image, new API version without traffic, check, switch, then front end.
 - **Every delivery has a number**, and rolling back means redeploying the previous number. A migration therefore stays compatible with the previous version. See [0018](adr/0018-numbered-versions.md).
 - **CI and Terraform**: the setup and the buttons are in [infra](../infra/README.md), the reasons in [0016](adr/0016-ci-cd-github-actions.md) and [0017](adr/0017-infrastructure-in-terraform.md).
 - **No account key** in GitHub: identity federation, as on Movie Picker.
