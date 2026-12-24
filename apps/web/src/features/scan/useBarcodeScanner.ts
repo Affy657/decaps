@@ -49,7 +49,7 @@ async function readFrame(video: HTMLVideoElement, detector: Detector): Promise<F
   }
 }
 
-export function useBarcodeScanner() {
+export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const detectorRef = useRef<Detector | null>(null)
@@ -101,9 +101,10 @@ export function useBarcodeScanner() {
       videoRef.current?.pause()
       setGtin(frame)
       setStatus('read')
+      onRead(frame)
       return true
     },
-    [fail, isNewBeer],
+    [fail, isNewBeer, onRead],
   )
 
   const scanFrame = useCallback(

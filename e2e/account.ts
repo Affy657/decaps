@@ -1,6 +1,9 @@
 import type { Page } from '@playwright/test'
+import { SAMPLE_COLLECTION } from './sampleCollection'
 
 const API_REQUEST = /^https?:\/\/[^/]+\/api\//
+const PROFILE_REQUEST = /\/api\/me$/
+const COLLECTION_REQUEST = /\/api\/me\/collection$/
 export const PROFILE = {
   username: 'Adrien',
   badgeColor: 'green',
@@ -8,8 +11,14 @@ export const PROFILE = {
   memberSince: '2026-12-24T12:00:00Z',
 }
 
+export async function answerCollection(page: Page): Promise<void> {
+  await page.route(COLLECTION_REQUEST, (route) => route.fulfill({ json: SAMPLE_COLLECTION }))
+}
+
 export async function openAsMember(page: Page, address: string): Promise<void> {
-  await page.route(API_REQUEST, (route) => route.fulfill({ json: PROFILE }))
+  await page.route(API_REQUEST, (route) => route.fulfill({ status: 204 }))
+  await page.route(PROFILE_REQUEST, (route) => route.fulfill({ json: PROFILE }))
+  await answerCollection(page)
   await page.goto(address)
 }
 

@@ -8,12 +8,20 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { BeerDetails } from './BeerDetails'
 import styles from './BeerPage.module.css'
+import { CollectionProblem } from './CollectionProblem'
 import { useCollection } from './useCollection'
 
 export function BeerPage() {
   const texts = useTexts()
   const { beerId } = useParams()
-  const { data: collection } = useCollection()
+  const { collection, problem, retry } = useCollection()
+  if (collection === undefined && problem !== null) {
+    return (
+      <main className={styles.missing}>
+        <CollectionProblem problem={problem} onRetry={retry} />
+      </main>
+    )
+  }
   if (collection === undefined) {
     return (
       <main className={styles.waiting}>
@@ -35,5 +43,5 @@ export function BeerPage() {
       </main>
     )
   }
-  return <BeerDetails beer={beer} />
+  return <BeerDetails key={beer.id} beer={beer} />
 }

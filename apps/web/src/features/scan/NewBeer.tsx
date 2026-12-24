@@ -1,0 +1,76 @@
+import { clsx } from 'clsx'
+import { Heart } from 'lucide-react'
+import { UnsavedOpinion } from '@/features/collection/UnsavedOpinion'
+import { useOpinion } from '@/features/collection/useOpinion'
+import { Card } from '@/shared/components/Card/Card'
+import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { StarRating } from '@/shared/components/StarRating/StarRating'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { BeerWords } from './BeerWords'
+import { EarnedExperience } from './EarnedExperience'
+import styles from './NewBeer.module.css'
+import { OutcomeActions } from './OutcomeActions'
+import { OutcomeScreen } from './OutcomeScreen'
+import { StagedBeer } from './StagedBeer'
+import type { AnswerTo } from './useScan'
+
+type NewBeerProps = {
+  readonly answer: AnswerTo<'newBeer'>
+  readonly onSeeLevel?: (() => void) | undefined
+  readonly onScanAgain: () => void
+}
+
+function Rank({ position }: { readonly position: number }) {
+  const texts = useTexts()
+  return (
+    <>
+      <span className={clsx(styles.face, styles.brandFace)} aria-hidden="true">
+        {texts.common.appName}
+      </span>
+      <span className={clsx(styles.face, styles.rankFace)}>
+        <span className={styles.rank}>{texts.beer.rank(position)}</span> {texts.beer.noun}
+      </span>
+    </>
+  )
+}
+
+export function NewBeer({ answer, onSeeLevel, onScanAgain }: NewBeerProps) {
+  const texts = useTexts()
+  const { beer, format, beerCount, earnedExperience, progress } = answer
+  const opinion = useOpinion(beer)
+
+  return (
+    <OutcomeScreen
+      title={texts.newBeer.title}
+      foamy
+      uncapping
+      stage={
+        <StagedBeer
+          name={beer.name}
+          format={format}
+          cap={<Rank position={beerCount} />}
+          uncapping
+        />
+      }
+    >
+      <BeerWords beer={beer} />
+      <Card className={styles.opinion}>
+        <StarRating
+          value={opinion.rating}
+          ariaLabel={texts.beer.ratingLabel}
+          formatValue={texts.beer.ratingValue}
+          onChange={opinion.rate}
+        />
+        <IconButton
+          icon={Heart}
+          ariaLabel={texts.beer.like}
+          pressed={opinion.liked}
+          onClick={opinion.toggleLike}
+        />
+      </Card>
+      <UnsavedOpinion />
+      <EarnedExperience experience={earnedExperience} progress={progress} />
+      <OutcomeActions onSeeLevel={onSeeLevel} onScanAgain={onScanAgain} />
+    </OutcomeScreen>
+  )
+}

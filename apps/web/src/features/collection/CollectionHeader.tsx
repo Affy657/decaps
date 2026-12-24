@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
+import type { Progress } from '@/shared/api/client'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { useTexts } from '@/shared/i18n/useTexts'
-import type { Collection } from './collectedBeer'
 import styles from './CollectionHeader.module.css'
 
 type CollectionHeaderProps = {
   readonly title: string
-  readonly progress?: Pick<Collection, 'level' | 'remainingExperience'>
+  readonly progress?: Pick<Progress, 'level' | 'remainingExperience'>
   readonly children?: ReactNode
 }
 

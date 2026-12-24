@@ -32,14 +32,14 @@ It installs the packages, starts Postgres, loads the invented beers, then the AP
 | Sign-in | The invitation is `/?invitation=development-invitation`. No email leaves: `pnpm --silent aspire logs api --non-interactive --format Json` shows `Sign-in code: 123456` |
 | Scan | The script below |
 
-**Scan without a camera**: the script replaces the camera with a drawn barcode, goes through the real reader and the real API, and takes a screenshot in both browsers. It plays a member who is already signed in: only the answer of `/api/me` is made up.
+**Scan without a camera**: the script replaces the camera with a drawn barcode, goes through the real reader and the real API, and takes a screenshot in both browsers. Each phone signs up as a new member of the local database, with the code read in the logs.
 
 ```bash
 node .claude/skills/verify/scan.mjs <screenshot folder>
 node .claude/skills/verify/scan.mjs <screenshot folder> 2000000009902
 ```
 
-The first reads a beer of the catalog. The second reads a code that is not in it: the 404 in the console is expected. Any other EAN-13 code works. Keep the screenshots out of the repository.
+The first reads a beer of the catalog. The second reads a code that is not in it. `2000000000152` asks for the format, `2000000000169` is a pack. Any other EAN-13 code works. Keep the screenshots out of the repository.
 
 **Open the screenshots.** Look for cut text, overlaps, poor contrast, a missing state. Also try the slow, empty, offline and error states that the change touches.
 

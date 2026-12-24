@@ -1,21 +1,24 @@
+import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { chromium, devices, webkit } from '@playwright/test'
 
 const APP_URL = process.env.APP_URL ?? 'http://localhost:5183/'
-const MEMBER = {
-  username: 'Trial',
-  badgeColor: 'green',
-  language: 'french',
-  memberSince: '2026-12-24T12:00:00Z',
-}
 const KNOWN_CODE = '2000000000015'
 const RESULT_TIMEOUT_MS = 20_000
-const PHONES = [
-  { name: 'android', browserType: chromium, device: 'Pixel 7' },
-  { name: 'iphone', browserType: webkit, device: 'iPhone 15' },
+const READ_LOGS = [
+  'pnpm',
+  '--silent',
+  'aspire',
+  'logs',
+  'api',
+  '--non-interactive',
+  '--format',
+  'Json',
 ]
+const ANDROID = { name: 'android', browserType: chromium, device: 'Pixel 7' }
+const IPHONE = { name: 'iphone', browserType: webkit, device: 'iPhone 15' }
 
 function installFakeCamera(barcodeUrl) {
   const openFakeCamera = async () => {
@@ -50,6 +53,28 @@ async function drawBarcode(code) {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
+function readSignInCode() {
+  const [command, ...options] = READ_LOGS
+  const logs = execFileSync(command, options, { encoding: 'utf8', maxBuffer: 100_000_000 })
+  const code = [...logs.matchAll(/Sign-in code: (\d{6})/g)].at(-1)?.[1]
+  if (code === undefined) throw new Error('No sign-in code in the logs of the API.')
+  return code
+}
+
+async function signUp(page, name) {
+  const post = async (path, data) => {
+    const headers = { origin: new URL(APP_URL).origin }
+    const response = await page.request.post(new URL(path, APP_URL).href, { data, headers })
+    if (!response.ok()) throw new Error(`${path}: ${response.status()} ${await response.text()}`)
+  }
+  const username = `${name}${Date.now() % 1_000_000}`
+  const email = `${username}@example.com`
+  const language = 'french'
+  await post('/api/auth/codes', { email, language, invitation: 'development-invitation' })
+  await post('/api/auth/sessions', { email, code: readSignInCode() })
+  await post('/api/me', { username, badgeColor: 'green', language, adultConfirmed: true })
+}
+
 async function waitForStillScreen() {
   await document.fonts.ready
   await Promise.all([...document.images].map((image) => image.decode()))
@@ -71,14 +96,14 @@ async function scan({ name, browserType, device }, { code, barcodeUrl, folder })
     })
     page.on('pageerror', (error) => problems.push(error.message))
     await page.addInitScript(installFakeCamera, barcodeUrl)
-    await page.route(/\/api\/me$/, (route) => route.fulfill({ json: MEMBER }))
+    await signUp(page, name)
     await page.goto(new URL('/app/scan', APP_URL).href)
-    const answer = page.waitForResponse((response) => response.url().includes('/api/codes/'), {
+    const answer = page.waitForResponse((response) => response.url().endsWith('/api/me/scans'), {
       timeout: RESULT_TIMEOUT_MS,
     })
     await page.getByRole('button').first().click()
     const response = await answer
-    await page.getByRole('heading').first().waitFor()
+    await page.getByRole('heading', { level: 1 }).waitFor()
     await page.evaluate(waitForStillScreen)
     const screenshot = join(folder, `scan-${code}-${name}.png`)
     await page.screenshot({ path: screenshot })
@@ -94,4 +119,5 @@ const [folder, code = KNOWN_CODE] = process.argv.slice(2)
 if (!folder) throw new Error('Usage: node scan.mjs <screenshot folder> [EAN-13 code]')
 mkdirSync(folder, { recursive: true })
 const barcodeUrl = await drawBarcode(code)
-await Promise.all(PHONES.map((phone) => scan(phone, { code, barcodeUrl, folder })))
+await scan(ANDROID, { code, barcodeUrl, folder })
+await scan(IPHONE, { code, barcodeUrl, folder })
