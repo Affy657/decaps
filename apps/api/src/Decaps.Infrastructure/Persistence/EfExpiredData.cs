@@ -20,10 +20,27 @@ public sealed class EfExpiredData(DecapsDbContext context) : IExpiredData
     public Task EraseLoginCodesAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken) =>
         context.LoginCodes.Where(code => code.SentAt <= sentUntil).ExecuteDeleteAsync(cancellationToken);
 
+    public async Task EraseReportsNoLongerShownAsync(CancellationToken cancellationToken)
+    {
+        var reports = await context.Reports
+            .Join(
+                context.Members,
+                report => report.ReportedMemberId,
+                member => member.Id,
+                (report, member) => new { Report = report, Reported = member })
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+        var erased = reports
+            .Where(found => !found.Report.IsShownBy(found.Reported))
+            .Select(found => found.Report.Id)
+            .ToList();
+        await context.Reports.Where(report => erased.Contains(report.Id)).ExecuteDeleteAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<PhotoName>> ReadUnusedPhotosAsync(CancellationToken cancellationToken)
     {
         var photos = await context.Additions
-            .Where(addition => addition.Status == ReviewStatus.Rejected && addition.Photo != null)
+            .Where(addition => (addition.Status == ReviewStatus.Rejected || addition.BeerId == null) && addition.Photo != null)
             .Select(addition => addition.Photo)
             .Concat(context.ProfilePhotos.Where(photo => photo.MemberId == null).Select(photo => (PhotoName?)photo.Name))
             .ToListAsync(cancellationToken);

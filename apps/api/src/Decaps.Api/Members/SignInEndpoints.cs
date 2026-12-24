@@ -45,7 +45,9 @@ public static class SignInEndpoints
             case SendLoginCodeResult.TooMany tooMany:
                 context.Response.Headers.RetryAfter =
                     Math.Ceiling(tooMany.Wait.TotalSeconds).ToString(CultureInfo.InvariantCulture);
-                return ApiProblems.Problem(StatusCodes.Status429TooManyRequests, ErrorCode.TooManyCodes);
+                return ApiProblems.Problem(
+                    StatusCodes.Status429TooManyRequests,
+                    LoginCodeLimits.IsLong(tooMany.Wait) ? ErrorCode.NoMoreCodesForNow : ErrorCode.TooManyCodes);
             default:
                 return ApiProblems.Problem(StatusCodes.Status503ServiceUnavailable, ErrorCode.EmailNotSent);
         }

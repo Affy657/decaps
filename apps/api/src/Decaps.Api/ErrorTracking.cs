@@ -33,6 +33,7 @@ public static class ErrorTracking
         report.Request.Cookies = null;
         report.Request.Data = null;
         report.Request.QueryString = null;
+        report.Request.Url = null;
         report.Request.Headers.Clear();
         return report;
     }

@@ -58,9 +58,27 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
 
     public Task<CatalogChange> CorrectAsync(BeerCode code, CancellationToken cancellationToken) =>
         context.SaveAsync(
-            async () => code.BeerId is not { } beer || await ExistsAsync(beer, cancellationToken)
-                ? await ReplaceAsync<BeerCode>(stored => stored.Gtin == code.Gtin, _ => code, cancellationToken)
-                : CatalogChange.NotFound,
+            async () =>
+            {
+                var stored = await context.BeerCodes.SingleOrDefaultAsync(
+                    known => known.Gtin == code.Gtin,
+                    cancellationToken);
+                if (stored is null || (code.BeerId is { } known && !await ExistsAsync(known, cancellationToken)))
+                {
+                    return CatalogChange.NotFound;
+                }
+
+                if (code.BeerId is { } beer
+                    && beer != stored.BeerId
+                    && await context.IsToCheckAsync(beer, cancellationToken))
+                {
+                    return CatalogChange.BeerToCheck;
+                }
+
+                await CorrectFormatAsync(stored, code, cancellationToken);
+                context.Entry(stored).CurrentValues.SetValues(code);
+                return CatalogChange.Done;
+            },
             cancellationToken);
 
     public Task<CatalogChange> DetachAsync(Gtin code, CancellationToken cancellationToken) =>
@@ -137,6 +155,27 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
         return CatalogChange.Done;
     }
 
+    private async Task CorrectFormatAsync(BeerCode stored, BeerCode corrected, CancellationToken cancellationToken)
+    {
+        if (stored is not { BeerId: { } beer, Format: { } wrong }
+            || corrected.BeerId != beer
+            || corrected.Format is not { } right
+            || right == wrong)
+        {
+            return;
+        }
+
+        var filled = await context.CollectedBeers
+            .Where(collected => collected.BeerId == beer
+                && collected.Formats.Any(format => format.Code == stored.Gtin && format.Format == wrong))
+            .ToListAsync(cancellationToken);
+        foreach (var collected in filled)
+        {
+            collected.CorrectFormat(stored.Gtin, wrong, right);
+            context.MarkChanged(collected);
+        }
+    }
+
     private async Task MovePhotoAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
     {
         var target = await context.Beers.SingleAsync(beer => beer.Id == kept, cancellationToken);
@@ -163,6 +202,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
     {
         var claims = await context.CodeClaims.Where(claim => claim.BeerId == duplicate).ToListAsync(cancellationToken);
         claims.ForEach(claim => claim.FollowTo(kept));
+        await SettleClaimsAsync(kept, duplicate, cancellationToken);
 
         var requests = await context.ChangeRequests
             .Where(request => request.BeerId == kept || request.BeerId == duplicate)
@@ -182,6 +222,17 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                 request.FollowTo(kept);
             }
         }
+    }
+
+    private async Task SettleClaimsAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
+    {
+        var now = time.GetUtcNow();
+        var settled = await context.CodeClaims
+            .Where(claim => (claim.BeerId == kept || claim.BeerId == duplicate)
+                && context.BeerCodes.Any(code => code.Gtin == claim.Gtin
+                    && (code.BeerId == kept || code.BeerId == duplicate)))
+            .ToListAsync(cancellationToken);
+        settled.ForEach(claim => claim.Approve(now));
     }
 
     private async Task MoveCollectedAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)

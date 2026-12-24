@@ -4,6 +4,7 @@ const API_ERROR_CODES = [
   'unknownGtin',
   'invalidEmail',
   'tooManyCodes',
+  'noMoreCodesForNow',
   'emailNotSent',
   'wrongCode',
   'expiredCode',

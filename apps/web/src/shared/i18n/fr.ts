@@ -88,6 +88,8 @@ const errors: Record<ApiErrorCode, string> = {
   unknownGtin: 'Cette bière n’est pas encore au catalogue',
   invalidEmail: 'Vérifie ton adresse email.',
   tooManyCodes: 'Attends un peu avant de demander un autre code.',
+  noMoreCodesForNow:
+    'Plus de code par email pour l’instant. Continue avec Google, ou réessaie demain.',
   emailNotSent: 'L’email n’est pas parti. Réessaie dans un instant.',
   wrongCode: 'Ce n’est pas le bon code',
   expiredCode: 'Ce code n’est plus valable. Demandes-en un nouveau.',

@@ -88,13 +88,23 @@ public sealed class OpenSessionTests
     }
 
     [Fact]
+    public async Task Refuses_a_code_that_never_left_by_email()
+    {
+        Keep("123456", isEmailed: false);
+
+        (await OpenAsync("123456")).Should().BeOfType<OpenSessionResult.WrongCode>();
+
+        _accounts.SignUps.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Refuses_a_code_that_was_never_asked_for()
     {
         (await OpenAsync("123456")).Should().BeOfType<OpenSessionResult.ExpiredCode>();
     }
 
-    private void Keep(string value, DateTimeOffset? sentAt = null) =>
-        _accounts.Codes.Add(LoginCode.Send(_hash, _accounts.Hash(_hash, Digits(value)), sentAt ?? Now, isEmailed: true));
+    private void Keep(string value, DateTimeOffset? sentAt = null, bool isEmailed = true) =>
+        _accounts.Codes.Add(LoginCode.Send(_hash, _accounts.Hash(_hash, Digits(value)), sentAt ?? Now, isEmailed));
 
     private Task<OpenSessionResult> OpenAsync(string value) =>
         new OpenSession(

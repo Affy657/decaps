@@ -37,9 +37,23 @@ public sealed partial class ErrorTrackingTests
 
         response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
         receiver.Next().Should().Contain("NpgsqlException")
-            .And.Contain("/api/me")
+            .And.Contain("GET /me")
             .And.Contain("\"release\":\"decaps-api@")
             .And.NotContain(Secret);
+    }
+
+    [Fact]
+    public async Task Leaves_the_name_of_a_member_out_of_a_report()
+    {
+        await using var receiver = await ErrorReceiver.StartAsync();
+        await using var factory = Start(receiver.Dsn);
+        using var client = factory.CreateClient();
+
+        await client.GetAsync(
+            new Uri("/api/profiles/PrivateLucas", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+
+        receiver.Next().Should().Contain("NpgsqlException").And.NotContain("PrivateLucas");
     }
 
     [Fact]

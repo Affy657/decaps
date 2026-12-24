@@ -8,7 +8,11 @@ import { PATHS } from '@/shared/paths'
 import { ArrivalScreen } from './ArrivalScreen'
 import styles from './form.module.css'
 import { InvitationReminder } from './InvitationReminder'
+import { readPendingCode } from './pendingCode'
 import { useSendCode } from './useSendCode'
+
+const isWaitingFor = (email: string) =>
+  readPendingCode()?.email.toLowerCase() === email.toLowerCase()
 
 export function EmailPage() {
   const texts = useTexts()
@@ -16,10 +20,13 @@ export function EmailPage() {
   const sending = useSendCode()
   const [email, setEmail] = useState('')
 
+  const enterCode = () => void navigate(PATHS.code)
   const submit = (event: SubmitEvent) => {
     event.preventDefault()
     if (sending.isPending) return
-    sending.mutate(email.trim(), { onSuccess: () => void navigate(PATHS.code) })
+    const typed = email.trim()
+    if (isWaitingFor(typed)) enterCode()
+    else sending.mutate(typed, { onSuccess: enterCode })
   }
 
   return (

@@ -21,7 +21,7 @@ public sealed class OpenSession(
             return new OpenSessionResult.ExpiredCode();
         }
 
-        if (attempt.CodeHash != hasher.Hash(email, digits))
+        if (!attempt.IsEmailed || attempt.CodeHash != hasher.Hash(email, digits))
         {
             return attempt.AttemptsLeft > 0 ? new OpenSessionResult.WrongCode() : new OpenSessionResult.ExpiredCode();
         }
