@@ -1,3 +1,4 @@
+using Decaps.Api.Errors;
 using Decaps.Application.Beers;
 using Decaps.Domain.Beers;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -8,24 +9,26 @@ public static class BeerEndpoints
 {
     public static IEndpointRouteBuilder MapBeerEndpoints(this IEndpointRouteBuilder routes)
     {
-        routes.MapGet("/codes/{gtin}", FindByCodeAsync).WithName("FindBeerByCode");
+        routes.MapGet("/codes/{gtin}", FindByCodeAsync)
+            .WithName("FindBeerByCode")
+            .ProducesApiProblem(StatusCodes.Status400BadRequest)
+            .ProducesApiProblem(StatusCodes.Status404NotFound);
         return routes;
     }
 
-    private static async Task<Results<Ok<ScannedBeerResponse>, NotFound, ValidationProblem>> FindByCodeAsync(
+    private static async Task<Results<Ok<ScannedBeerResponse>, ProblemHttpResult>> FindByCodeAsync(
         string gtin,
         FindBeerByCode findBeerByCode,
         CancellationToken cancellationToken)
     {
         if (!Gtin.TryCreate(gtin, out var parsedGtin))
         {
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]>
-            {
-                [nameof(gtin)] = ["The code must be a valid 14-digit GTIN."],
-            });
+            return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.InvalidGtin);
         }
 
         var beer = await findBeerByCode.ExecuteAsync(parsedGtin, cancellationToken);
-        return beer is null ? TypedResults.NotFound() : TypedResults.Ok(ScannedBeerResponse.From(beer));
+        return beer is null
+            ? ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.UnknownGtin)
+            : TypedResults.Ok(ScannedBeerResponse.From(beer));
     }
 }

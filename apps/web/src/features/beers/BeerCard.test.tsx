@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { ScannedBeer } from '@/shared/api/client'
+import type { Language } from '@/shared/i18n/languages'
+import { withTexts } from '@/shared/test/withTexts'
 import { BeerCard } from './BeerCard'
 
 const leffe: ScannedBeer = {
@@ -8,7 +10,7 @@ const leffe: ScannedBeer = {
   name: 'Leffe Blonde',
   brand: 'Leffe',
   variant: 'Blonde',
-  style: 'Abbaye',
+  style: 'abbey',
   color: 'blonde',
   alcoholByVolume: 6.6,
   container: 'bottle33',
@@ -17,25 +19,39 @@ const leffe: ScannedBeer = {
   capColor: '#5a1520',
 }
 
+const renderCard = (beer: ScannedBeer, language?: Language) =>
+  render(withTexts(<BeerCard beer={beer} />, language))
+
 describe('BeerCard', () => {
   it('shows the name and the facts in French', () => {
-    render(<BeerCard beer={leffe} />)
+    renderCard(leffe)
     expect(screen.getByRole('heading', { name: 'Leffe Blonde' })).toBeInTheDocument()
-    expect(screen.getByText('Blonde, Abbaye, 6,6 %, 33 cl')).toBeInTheDocument()
+    expect(screen.getByText('Blonde, bière d’abbaye, 6,6 %, 33 cl')).toBeInTheDocument()
+  })
+
+  it('shows the name as is and the facts in English', () => {
+    renderCard(leffe, 'en')
+    expect(screen.getByRole('heading', { name: 'Leffe Blonde' })).toBeInTheDocument()
+    expect(screen.getByText('Blonde, abbey beer, 6.6%, 33 cl')).toBeInTheDocument()
+  })
+
+  it('leaves out a missing style', () => {
+    renderCard({ ...leffe, style: null })
+    expect(screen.getByText('Blonde, 6,6 %, 33 cl')).toBeInTheDocument()
   })
 
   it('leaves out an unknown alcohol level', () => {
-    render(<BeerCard beer={{ ...leffe, alcoholByVolume: null }} />)
-    expect(screen.getByText('Blonde, Abbaye, 33 cl')).toBeInTheDocument()
+    renderCard({ ...leffe, alcoholByVolume: null })
+    expect(screen.getByText('Blonde, bière d’abbaye, 33 cl')).toBeInTheDocument()
   })
 
   it('leaves out an unknown volume', () => {
-    render(<BeerCard beer={{ ...leffe, volumeCentiliters: null }} />)
-    expect(screen.getByText('Blonde, Abbaye, 6,6 %')).toBeInTheDocument()
+    renderCard({ ...leffe, volumeCentiliters: null })
+    expect(screen.getByText('Blonde, bière d’abbaye, 6,6 %')).toBeInTheDocument()
   })
 
   it('draws the format of the scanned code', () => {
-    const { container } = render(<BeerCard beer={{ ...leffe, container: 'can50' }} />)
+    const { container } = renderCard({ ...leffe, container: 'can50' })
     expect(container.querySelector('use')).toHaveAttribute('href', '/silhouettes.svg#can50')
   })
 })
