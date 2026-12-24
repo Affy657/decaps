@@ -31,6 +31,7 @@
   max-width: var(--page-max-width);
   max-height: var(--sheet-max-height);
   margin-inline: auto;
+  overflow-x: clip;
   pointer-events: none;
   animation: rise var(--duration-sheet) var(--ease-standard) both;
 }
