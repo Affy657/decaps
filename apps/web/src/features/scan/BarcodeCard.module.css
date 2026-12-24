@@ -9,8 +9,3 @@
   color: var(--color-text);
   letter-spacing: var(--tracking-wide);
 }
-
-.bars {
-  width: var(--barcode-width);
-  height: var(--barcode-height);
-}

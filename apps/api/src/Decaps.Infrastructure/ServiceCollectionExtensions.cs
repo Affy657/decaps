@@ -36,8 +36,10 @@ public static class ServiceCollectionExtensions
             .AddScoped<ICatalogEditor, EfCatalogEditor>()
             .AddScoped<ICollectionStore, EfCollectionStore>()
             .AddScoped<IAdditionStore, EfAdditionStore>()
-            .AddScoped<IExpiredData, EfExpiredData>()
-            .AddScoped<IFriendStore, EfFriendStore>();
+            .AddScoped<IFriendStore, EfFriendStore>()
+            .AddScoped<IAdditionReview, EfAdditionReview>()
+            .AddScoped<IContributors, EfContributors>()
+            .AddScoped<IExpiredData, EfExpiredData>();
     }
 
     public static IServiceCollection RequireDatabaseOnStart(this IServiceCollection services)

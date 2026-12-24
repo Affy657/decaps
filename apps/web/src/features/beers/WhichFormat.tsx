@@ -1,0 +1,98 @@
+import { ChevronLeft } from 'lucide-react'
+import { useState, type SubmitEvent } from 'react'
+import { Button } from '@/shared/components/Button/Button'
+import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
+import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
+import {
+  BEER_FORMATS,
+  containerOf,
+  FORMAT_KINDS,
+  sizeOf,
+  volumeOf,
+  type BeerFormat,
+} from '@/shared/domain/format'
+import { focusOnMount } from '@/shared/focusOnMount'
+import { useTexts } from '@/shared/i18n/useTexts'
+import styles from './WhichFormat.module.css'
+
+const FORMAT_GROUPS = ['can', 'bottle', 'large'] as const
+
+function groupOf(format: BeerFormat): (typeof FORMAT_GROUPS)[number] {
+  const container = containerOf(format)
+  return container === 'keg' || sizeOf(format) === 'moreThanOneLiter' ? 'large' : container
+}
+
+type WhichFormatProps = {
+  readonly text: string
+  readonly initialFormat?: BeerFormat | null
+  readonly isSending?: boolean
+  readonly onChoose: (format: BeerFormat) => void
+  readonly onBack: () => void
+}
+
+export function WhichFormat({
+  text,
+  initialFormat = null,
+  isSending = false,
+  onChoose,
+  onBack,
+}: WhichFormatProps) {
+  const texts = useTexts()
+  const [chosen, setChosen] = useState(initialFormat)
+  const submit = (event: SubmitEvent) => {
+    event.preventDefault()
+    if (chosen !== null && !isSending) onChoose(chosen)
+  }
+  return (
+    <form className={styles.screen} onSubmit={submit}>
+      <PageHeader
+        title={texts.whichFormat.title}
+        titleRef={focusOnMount}
+        start={
+          <IconButton
+            icon={ChevronLeft}
+            ariaLabel={texts.common.back}
+            variant="highlighted"
+            onClick={onBack}
+          />
+        }
+      />
+      <div className={styles.content}>
+        <p>{text}</p>
+        {FORMAT_GROUPS.map((group) => (
+          <fieldset key={group} className={styles.group}>
+            <legend className={styles.legend}>{texts.whichFormat.groups[group]}</legend>
+            <div className={styles.formats}>
+              {BEER_FORMATS.filter((format) => groupOf(format) === group).map((format) => (
+                <label key={format} className={styles.format}>
+                  <input
+                    type="radio"
+                    name="format"
+                    className={styles.radio}
+                    checked={format === chosen}
+                    onChange={() => setChosen(format)}
+                  />
+                  <span className={styles.icon}>
+                    <FormatIcon format={format} />
+                  </span>
+                  <strong>{texts.beer.volume(volumeOf(format))}</strong>{' '}
+                  <span className={styles.kind}>
+                    {texts.beer.formatKinds[FORMAT_KINDS[format]]}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+      </div>
+      {chosen !== null && (
+        <div className={styles.confirm}>
+          <Button type="submit" fullWidth loading={isSending}>
+            {texts.whichFormat.confirm}
+          </Button>
+        </div>
+      )}
+    </form>
+  )
+}

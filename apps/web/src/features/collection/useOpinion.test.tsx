@@ -6,7 +6,8 @@ import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
 import { withClient } from '@/shared/test/withApp'
 import { COLLECTION_KEY } from './collectionCache'
 import { beerWith, collectionOf } from './testBeers'
-import { useOpinion, useUnsavedOpinion } from './useOpinion'
+import { useOpinion } from './useOpinion'
+import { useUnsavedChange } from './useUnsavedChange'
 
 const noContent = () => new Response(null, { status: 204 })
 const ONE_HOUR_MS = 3_600_000
@@ -20,7 +21,7 @@ function open(beer = PIPEAU) {
       .getQueryData<{ beers: readonly (typeof beer)[] }>(COLLECTION_KEY)
       ?.beers.map(({ rating, liked }) => ({ rating, liked }))
   const wrapper = withClient(client)
-  const useBoth = () => ({ ...useOpinion(beer), unsaved: useUnsavedOpinion() })
+  const useBoth = () => ({ ...useOpinion(beer), unsaved: useUnsavedChange() })
   return { kept, wrapper, ...renderHook(useBoth, { wrapper }) }
 }
 
@@ -76,7 +77,7 @@ describe('useOpinion', () => {
     stubApi({ 'PUT /me/collection/pipeau/rating': refusal(500, 'unexpected') })
     const { result, kept } = open()
     act(() => result.current.rate(toRating(5)))
-    await waitFor(() => expect(result.current.unsaved?.part).toBe('rating'))
+    await waitFor(() => expect(result.current.unsaved?.change.part).toBe('rating'))
     expect(result.current.rating).toBe(5)
     expect(kept()?.[0]?.rating).toBe(5)
     const requests = stubApi({ 'PUT /me/collection/pipeau/rating': noContent })
@@ -91,10 +92,10 @@ describe('useOpinion', () => {
     const { result, unmount, wrapper } = open()
     act(() => result.current.toggleLike())
     unmount()
-    const { result: elsewhere } = renderHook(useUnsavedOpinion, { wrapper })
+    const { result: elsewhere } = renderHook(useUnsavedChange, { wrapper })
     expect(elsewhere.current).toBeNull()
     refused.release(refusal(500, 'unexpected')())
-    await waitFor(() => expect(elsewhere.current?.part).toBe('liked'))
+    await waitFor(() => expect(elsewhere.current?.change.part).toBe('liked'))
   })
 
   it('does not forget an unsaved rating with time', async () => {
@@ -102,13 +103,13 @@ describe('useOpinion', () => {
     stubApi({ 'PUT /me/collection/pipeau/rating': refusal(500, 'unexpected') })
     const { result, unmount, wrapper } = open()
     act(() => result.current.rate(toRating(5)))
-    await waitFor(() => expect(result.current.unsaved?.part).toBe('rating'))
+    await waitFor(() => expect(result.current.unsaved?.change.part).toBe('rating'))
     unmount()
-    const { result: elsewhere } = renderHook(useUnsavedOpinion, { wrapper })
+    const { result: elsewhere } = renderHook(useUnsavedChange, { wrapper })
     act(() => {
       vi.advanceTimersByTime(ONE_HOUR_MS)
     })
-    expect(elsewhere.current?.part).toBe('rating')
+    expect(elsewhere.current?.change.part).toBe('rating')
   })
 
   it('says it while there is no network, then saves by itself', async () => {
@@ -116,7 +117,7 @@ describe('useOpinion', () => {
     const requests = stubApi({ 'PUT /me/collection/pipeau/like': noContent })
     const { result } = open()
     act(() => result.current.toggleLike())
-    await waitFor(() => expect(result.current.unsaved?.part).toBe('liked'))
+    await waitFor(() => expect(result.current.unsaved?.change.part).toBe('liked'))
     expect(requests).toHaveLength(0)
     act(() => onlineManager.setOnline(true))
     await waitFor(() => expect(result.current.unsaved).toBeNull())

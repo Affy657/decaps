@@ -59,6 +59,10 @@ The tall foam that covers the bottom of a scene, as on the home screen. The pane
 
 The bumps on top of a foam panel. The panel follows right below, in `--color-foam`. Both are in the same grid, so that the panel covers the underside of the bumps.
 
+### AimFrame
+
+The yellow corners that say where to aim, over the image of the camera. It darkens everything around it, so its parent hides what overflows. The shape is `code` for a barcode or `beer` for a whole can or bottle. `sweeping` moves the reading line.
+
 ## Beers
 
 `BeerFrame`, in `features/beers`, picks the photo of a beer and shows the cap of the app when there is none. A list uses it rather than `CrimpedFrame`.
@@ -105,7 +109,7 @@ An action on the current screen.
 | `primary` | the main action, one per screen |
 | `secondary` | the other choice |
 | `ghost` | a quiet exit, underlined |
-| `danger` | erases for good, always after a question |
+| `danger` | erases something, always after a question |
 | `ghostDanger` | the quiet way to that question |
 
 `loading` says the button is busy and ignores `onClick`, but keeps the focus. It does not stop a form from being sent. `fullWidth` at the bottom of a screen or a sheet. A long text takes two lines.
@@ -127,6 +131,7 @@ An action that an icon is enough to understand. `ariaLabel` is required. `presse
 | `plain` | on a card |
 | `raised` | on the beer or on the foam |
 | `highlighted` | the way out of a sheet, or a filter that is on |
+| `danger` | removes one item of a list |
 
 ## Input
 

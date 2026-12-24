@@ -1,120 +1,110 @@
-import { Camera, CameraOff, CircleHelp, X } from 'lucide-react'
+import { X } from 'lucide-react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { photoOf } from '@/features/beers/beerPhotos'
-import { Button } from '@/shared/components/Button/Button'
-import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
-import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
-import { BarcodeCard } from './BarcodeCard'
+import { CameraProblem } from './CameraProblem'
+import { CameraRequest } from './CameraRequest'
 import { ScanOutcome } from './ScanOutcome'
 import styles from './ScanPage.module.css'
-import { ScanPicture } from './ScanPicture'
-import { useBarcodeScanner, type ScannerError, type ScannerStatus } from './useBarcodeScanner'
+import { TypeCode } from './TypeCode'
+import { useBarcodeScanner, type ScannerStatus } from './useBarcodeScanner'
 import { useScan } from './useScan'
 import { Viewfinder } from './Viewfinder'
 
-const HERO_PHOTO = photoOf({ name: 'La Factice Blonde', format: 'can50' })
+type Camera = Omit<ReturnType<typeof useBarcodeScanner>, 'videoRef'>
+type Scan = ReturnType<typeof useScan>
 
-function HeroFrame({ muted = false }: { readonly muted?: boolean }) {
-  return <CrimpedFrame muted={muted} photo={HERO_PHOTO} />
+type AimingProps = {
+  readonly camera: Camera
+  readonly scan: Scan
+  readonly onType: () => void
 }
 
-function CameraRequest({
-  busy,
-  onStart,
-}: {
-  readonly busy: boolean
-  readonly onStart: () => void
-}) {
-  const texts = useTexts()
-  return (
-    <MessageScreen
-      title={texts.scan.title}
-      description={texts.scan.intro}
-      picture={
-        <ScanPicture icon={Camera}>
-          <HeroFrame />
-        </ScanPicture>
-      }
-    >
-      <Button fullWidth loading={busy} onClick={onStart}>
-        {texts.scan.start}
-      </Button>
-    </MessageScreen>
-  )
+const isFilming = (status: ScannerStatus) =>
+  status === 'resuming' || status === 'scanning' || status === 'read'
+
+function Aiming({ camera, scan, onType }: AimingProps) {
+  const { status, error, light, toggleLight } = camera
+  const isSending = scan.request !== null
+  const start = () => {
+    if (!isSending) void camera.start()
+  }
+  if (isFilming(status)) {
+    return (
+      <Viewfinder
+        aiming={status === 'scanning'}
+        light={light}
+        onToggleLight={toggleLight}
+        onType={onType}
+      />
+    )
+  }
+  if (error !== null) {
+    return (
+      <CameraProblem
+        error={error}
+        sending={isSending}
+        onRetry={start}
+        onType={onType}
+        onCode={scan.record}
+      />
+    )
+  }
+  return <CameraRequest busy={status === 'starting'} onStart={start} onType={onType} />
 }
 
-type CameraProblemProps = {
-  readonly error: ScannerError
-  readonly onRetry: () => void
-}
-
-function CameraProblem({ error, onRetry }: CameraProblemProps) {
-  const texts = useTexts()
-  const isReader = error === 'reader-failed'
-  return (
-    <MessageScreen
-      tone="error"
-      title={texts.scan.errors[error].title}
-      description={texts.scan.errors[error].description}
-      picture={
-        <ScanPicture
-          icon={isReader ? CircleHelp : CameraOff}
-          tone="red"
-          capPosition={isReader ? 'below' : 'corner'}
-        >
-          {isReader ? <BarcodeCard /> : <HeroFrame muted />}
-        </ScanPicture>
-      }
-    >
-      <Button fullWidth onClick={onRetry}>
-        {texts.common.retry}
-      </Button>
-    </MessageScreen>
-  )
-}
-
-const BEFORE_CAMERA: ReadonlySet<ScannerStatus> = new Set(['idle', 'starting'])
-
-export function ScanPage() {
+function CloseButton() {
   const texts = useTexts()
   const navigate = useNavigate()
+  return (
+    <div className={styles.close}>
+      <IconButton
+        icon={X}
+        ariaLabel={texts.common.close}
+        variant="raised"
+        onClick={() => void navigate(PATHS.collection)}
+      />
+    </div>
+  )
+}
+
+export function ScanPage() {
   const scan = useScan()
-  const { videoRef, status, error, gtin, start, scan: aim } = useBarcodeScanner(scan.record)
-  const isAiming = status === 'scanning'
-  const isRecording = gtin !== null && scan.result === null
-  const isFilming = isAiming || isRecording
-  const startCamera = () => void start()
-  const scanAgain = () => {
+  const { videoRef, ...camera } = useBarcodeScanner(scan.record)
+  const [isTyping, setIsTyping] = useState(false)
+  const { status } = camera
+  const isSettled = scan.result !== null
+  const isAiming = !isSettled && !isTyping
+
+  const type = () => {
+    setIsTyping(true)
+    if (status === 'starting' || status === 'scanning') camera.stop()
+  }
+  const leaveTyping = () => {
+    setIsTyping(false)
     scan.forget()
-    aim()
+    if (status === 'stopped') camera.scan()
+  }
+  const scanAgain = () => {
+    setIsTyping(false)
+    scan.forget()
+    camera.scan()
   }
 
   return (
     <main className={styles.page}>
       <video ref={videoRef} className={styles.video} muted playsInline />
-      {isFilming ? <Viewfinder aiming={isAiming} /> : <div className={styles.curtain} />}
+      {!(isAiming && isFilming(status)) && <div className={styles.curtain} />}
       <div className={styles.screen}>
-        {BEFORE_CAMERA.has(status) && (
-          <CameraRequest busy={status === 'starting'} onStart={startCamera} />
+        {isAiming && <Aiming camera={camera} scan={scan} onType={type} />}
+        {isTyping && !isSettled && (
+          <TypeCode sending={scan.request !== null} onCode={scan.record} onBack={leaveTyping} />
         )}
-        {error !== null && <CameraProblem error={error} onRetry={startCamera} />}
-        {gtin !== null && !isFilming && (
-          <ScanOutcome gtin={gtin} scan={scan} onScanAgain={scanAgain} />
-        )}
+        <ScanOutcome scan={scan} onIdentify={camera.stop} onScanAgain={scanAgain} />
       </div>
-      {gtin === null && (
-        <div className={styles.close}>
-          <IconButton
-            icon={X}
-            ariaLabel={texts.common.close}
-            variant="raised"
-            onClick={() => void navigate(PATHS.collection)}
-          />
-        </div>
-      )}
+      {isAiming && scan.request === null && <CloseButton />}
     </main>
   )
 }

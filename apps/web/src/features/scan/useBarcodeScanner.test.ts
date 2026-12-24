@@ -14,6 +14,19 @@ const stream = {
   getVideoTracks: () => [],
   getTracks: () => [{ stop: stopTrack }],
 } as unknown as MediaStream
+
+function streamOf(
+  capabilities: MediaTrackCapabilities | undefined,
+  applyConstraints = vi.fn(() => Promise.resolve()),
+) {
+  const track = {
+    applyConstraints,
+    stop: stopTrack,
+    ...(capabilities !== undefined && { getCapabilities: () => capabilities }),
+  }
+  return { getVideoTracks: () => [track], getTracks: () => [track] } as unknown as MediaStream
+}
+
 const getUserMedia = vi.fn<() => Promise<MediaStream>>()
 
 function fakeVideo({
@@ -76,12 +89,6 @@ describe('useBarcodeScanner', () => {
     expect(onRead).toHaveBeenCalledExactlyOnceWith('02000000000015')
   })
 
-  it('reads a code and normalizes it to a GTIN', async () => {
-    detectInOrder([VALID_CODE])
-    const result = await readOneCode()
-    expect(result.current.gtin).toBe('02000000000015')
-  })
-
   it('keeps scanning past an invalid code', async () => {
     const detect = detectInOrder([WRONG_CODE], [VALID_CODE])
     await readOneCode()
@@ -94,8 +101,8 @@ describe('useBarcodeScanner', () => {
       .mockRejectedValueOnce(new Error('Not ready'))
       .mockResolvedValue([VALID_CODE])
     vi.mocked(createDetector).mockResolvedValue({ detect })
-    const result = await readOneCode()
-    expect(result.current.gtin).toBe('02000000000015')
+    await readOneCode()
+    expect(onRead).toHaveBeenLastCalledWith('02000000000015')
   })
 
   it.each([
@@ -124,6 +131,76 @@ describe('useBarcodeScanner', () => {
     detectInOrder([VALID_CODE])
     await readOneCode()
     expect(applyConstraints).toHaveBeenCalledWith({ advanced: [{ focusMode: 'continuous' }] })
+  })
+
+  describe('with a light', () => {
+    const applyConstraints = vi.fn(() => Promise.resolve())
+
+    beforeEach(() => {
+      getUserMedia.mockResolvedValue(streamOf({ torch: true }, applyConstraints))
+    })
+
+    async function filmWithLight() {
+      detectInOrder()
+      const { result } = renderScanner()
+      await act(() => result.current.start())
+      applyConstraints.mockClear()
+      return result
+    }
+
+    it('starts with the light off', async () => {
+      const result = await filmWithLight()
+      expect(result.current.light).toBe('off')
+    })
+
+    it('turns the light on, then off, and keeps the focus', async () => {
+      const result = await filmWithLight()
+      await act(async () => result.current.toggleLight())
+      expect(result.current.light).toBe('on')
+      expect(applyConstraints).toHaveBeenLastCalledWith({
+        advanced: [{ focusMode: 'continuous' }, { torch: true }],
+      })
+      await act(async () => result.current.toggleLight())
+      expect(result.current.light).toBe('off')
+      expect(applyConstraints).toHaveBeenLastCalledWith({
+        advanced: [{ focusMode: 'continuous' }, { torch: false }],
+      })
+    })
+
+    it('says that the light is off when the phone refuses it', async () => {
+      const result = await filmWithLight()
+      applyConstraints.mockRejectedValueOnce(new Error('Too hot'))
+      await act(async () => result.current.toggleLight())
+      expect(result.current.light).toBe('off')
+    })
+
+    it('rests the light once a code is read, and lights the next scan', async () => {
+      const detect = detectInOrder()
+      const { result } = renderScanner()
+      await act(() => result.current.start())
+      await act(async () => result.current.toggleLight())
+      detect.mockResolvedValueOnce([VALID_CODE])
+      await waitFor(() => expect(result.current.status).toBe('read'))
+      expect(applyConstraints).toHaveBeenLastCalledWith({
+        advanced: [{ focusMode: 'continuous' }, { torch: false }],
+      })
+      await act(async () => result.current.scan())
+      expect(result.current.light).toBe('on')
+      expect(applyConstraints).toHaveBeenLastCalledWith({
+        advanced: [{ focusMode: 'continuous' }, { torch: true }],
+      })
+    })
+  })
+
+  it.each([
+    ['has none', streamOf({})],
+    ['does not say', streamOf(undefined)],
+  ])('offers no light when the camera %s', async (_, camera) => {
+    getUserMedia.mockResolvedValue(camera)
+    detectInOrder()
+    const { result } = renderScanner()
+    await act(() => result.current.start())
+    expect(result.current.light).toBe('absent')
   })
 
   it('waits for the first image before reading', async () => {
@@ -185,7 +262,7 @@ describe('useBarcodeScanner', () => {
     detectInOrder([VALID_CODE], [OTHER_CODE])
     const result = await readOneCode()
     act(() => result.current.scan())
-    await waitFor(() => expect(result.current.gtin).toBe('02000000000022'))
+    await waitFor(() => expect(onRead).toHaveBeenLastCalledWith('02000000000022'))
   })
 
   it('waits for the picture to move before it reads again', async () => {
@@ -222,11 +299,10 @@ describe('useBarcodeScanner', () => {
     await waitFor(() => expect(result.current.error).toBe('camera-failed'))
   })
 
-  it('forgets the last code when scanning again', async () => {
+  it('films again on the next scan', async () => {
     detectInOrder([VALID_CODE])
     const result = await readOneCode()
     act(() => result.current.scan())
-    expect(result.current.gtin).toBeNull()
     expect(result.current.status).toBe('scanning')
   })
 
@@ -241,6 +317,31 @@ describe('useBarcodeScanner', () => {
     await act(() => result.current.start())
     expect(result.current.status).toBe('error')
     expect(result.current.error).toBe(expected)
+  })
+
+  it('lets go of the camera, then opens it again on the next scan', async () => {
+    detectInOrder([VALID_CODE], [VALID_CODE], [OTHER_CODE])
+    const result = await readOneCode()
+    act(() => result.current.stop())
+    expect(stopTrack).toHaveBeenCalled()
+    expect(result.current.status).toBe('stopped')
+    act(() => result.current.scan())
+    expect(result.current.status).toBe('resuming')
+    await waitFor(() => expect(onRead).toHaveBeenLastCalledWith('02000000000022'))
+    expect(onRead).toHaveBeenCalledTimes(2)
+    expect(getUserMedia).toHaveBeenCalledTimes(2)
+  })
+
+  it('stays stopped when the camera opens too late', async () => {
+    detectInOrder([VALID_CODE])
+    const { result } = renderScanner()
+    await act(async () => {
+      const starting = result.current.start()
+      result.current.stop()
+      await starting
+    })
+    expect(stopTrack).toHaveBeenCalled()
+    expect(result.current.status).toBe('stopped')
   })
 
   it('explains that the camera needs https', async () => {

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -90,8 +91,11 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         var beer = route.Contains(AdminRoutes, StringComparison.Ordinal)
             ? await api.AddBeerAsync()
             : PostgresApiFixture.Blonde;
+        var addition = route.Contains("{addition}", StringComparison.Ordinal)
+            ? await api.AddAdditionAsync(beer)
+            : default;
         var before = await api.ReadEveryRowAsync();
-        foreach (var (method, path) in RequestsFor(route, beer))
+        foreach (var (method, path) in RequestsFor(route, beer, addition))
         {
             using var request = new HttpRequestMessage(method, path);
             request.Content = await BodyForAsync(route, beer) is { } body ? ContentOf(body) : null;
@@ -159,12 +163,17 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         return methods.DefaultIfEmpty(AnyMethod).Select(method => $"{method} {path}");
     }
 
-    private static IEnumerable<(HttpMethod Method, Uri Path)> RequestsFor(string route, BeerId beer)
+    private static IEnumerable<(HttpMethod Method, Uri Path)> RequestsFor(string route, BeerId beer, AdditionId addition)
     {
         var separator = route.IndexOf(' ', StringComparison.Ordinal);
         var method = route[..separator];
         var path = Parameter().Replace(route[(separator + 1)..], match =>
-            match.Groups["name"].Value is var name && name == "beer" ? beer.Value.ToString() : ParameterValues[name]);
+            match.Groups["name"].Value switch
+            {
+                "beer" => beer.Value.ToString(),
+                "addition" => addition.Value.ToString(),
+                var name => ParameterValues[name],
+            });
         var methods = method == AnyMethod ? EveryMethod : [HttpMethod.Parse(method)];
         return methods.Select(verb => (verb, new Uri(path, UriKind.Relative)));
     }

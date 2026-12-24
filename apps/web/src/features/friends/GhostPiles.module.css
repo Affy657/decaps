@@ -1,0 +1,23 @@
+.piles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  width: 100%;
+}
+
+.column {
+  --cap-size: var(--pile-badge-size);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.name {
+  width: var(--pile-badge-size);
+  height: var(--space-3-5);
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-ghost);
+}

@@ -18,6 +18,8 @@ public sealed class Member
 
     public DateTimeOffset AdultConfirmedAt { get; private init; }
 
+    public DateTimeOffset? AdditionsBlockedAt { get; }
+
     public static Member Join(
         Username username,
         EmailHash emailHash,

@@ -1,3 +1,5 @@
+using Decaps.Domain.Additions;
+
 namespace Decaps.Domain.Collections;
 
 public sealed record Progress
@@ -24,8 +26,8 @@ public sealed record Progress
 
     public double LevelProgress => 1 - ((double)RemainingExperience / (LevelStep * (Level + 1)));
 
-    public static Progress From(int beers, int formats) =>
-        new((beers * NewBeerExperience) + ((formats - beers) * NewFormatExperience));
+    public static Progress From(int beers, int formats, CatalogHelp help) =>
+        new((beers * NewBeerExperience) + ((formats - beers) * NewFormatExperience) + help.Experience);
 
     private static int ExperienceAt(int level) => LevelStep * level * (level + 1) / 2;
 }

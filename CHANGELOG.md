@@ -6,14 +6,24 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
+- **Your friends**: find them by username, follow and unfollow them, and see who follows you.
+- **The leaderboard**: a pile of caps for you and each friend, in the colors of the beers. It counts different beers, never how many you drink.
+- **A member's page**: their beers by color, their average rating, their formats and their level.
+- **Activity**: the latest beers of your friends, day by day, with their ratings.
 - **Your collection is kept**: a scanned beer joins it, with your rating and your heart, and you find them on any phone.
 - **Every scan has its answer**: a new beer, a new format of a beer you have, a beer already there, or a pack, which does not count.
 - **Which format?** When the format of a code is not known, you pick it among 19.
+- **Remove a beer, or one of its formats**, from its page. You have six seconds to undo, and everything comes back: rating, heart and dates. The app says when you lose a level.
+- **An opening screen**, which says so when the server takes a few seconds to wake up.
+- **No network, or a server that does not answer**: each has its own picture, and a button to try again.
 - **Experience and levels**: each new beer and each new format earns some, and a level gained has its own screen.
 - Choosing the language of the app in the settings, whatever the one of the phone.
 - Help to put the app on the home screen, on Android and iPhone.
 - Deleting your account from the settings, with everything it holds.
 - The Privacy page and the Legal notice, open to everyone.
+- **A beer the catalog does not know joins it**: take a photo, write its name, with suggestions as you type, and pick its format. It is in your collection right away, with your photo.
+- **No camera, no problem**: type the digits of the code, or read the code on a photo.
+- **A light to scan in the dark**, on the phones that allow it, and a hint when a barcode takes too long to read.
 
 ### Fixed
 

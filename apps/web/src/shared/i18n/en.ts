@@ -1,7 +1,13 @@
 import type { BadgeColor } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
-import type { BeerSize, ContainerKind, FormatKind } from '../domain/format'
+import {
+  CENTILITERS_PER_LITER,
+  type BeerSize,
+  type ContainerKind,
+  type FormatKind,
+} from '../domain/format'
+import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import { pluralsIn } from './plurals'
 import type { Texts } from './texts'
@@ -104,6 +110,8 @@ const errors: Record<ApiErrorCode, string> = {
   tooManyAdditions: 'You added 30 beers within a day. Try again in a few hours.',
   unknownMember: 'This member does not exist, or no longer does.',
   cannotFollowYourself: 'You cannot follow yourself.',
+  additionsBlocked: 'You can no longer add beers to the catalog. You can still scan the others.',
+  beerToCheck: 'This beer is still to check. Approve it first.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -133,7 +141,10 @@ export const en: Texts = {
     containerKinds,
     formatKinds,
     alcohol: (percent) => `${decimalFormat.format(percent)}%`,
-    volume: (centiliters) => `${decimalFormat.format(centiliters)} cl`,
+    volume: (centiliters) =>
+      centiliters < CENTILITERS_PER_LITER
+        ? `${decimalFormat.format(centiliters)} cl`
+        : `${decimalFormat.format(centiliters / CENTILITERS_PER_LITER)} L`,
     photo: (kind, name) => `${kind} of ${name}`,
     rank: (position) => `${position}${ordinalSuffixes[ordinalRules.select(position)]}`,
     noun: 'beer',
@@ -187,6 +198,48 @@ export const en: Texts = {
   },
   profile: {
     memberSince: (date) => `Member since ${monthFormat.format(date)}`,
+    averageRating: 'Average rating',
+    noRating: 'No rating yet',
+    uncolored: 'To be set',
+    formatsHint: 'cans, bottles and kegs',
+    levelHint: 'from scanning and helping the catalog',
+    missing: 'This member does not exist',
+    seeFriends: 'See my friends',
+  },
+  friends: {
+    title: 'Friends',
+    leaderboard: 'Leaderboard',
+    leaderboardRule: 'We count different beers, never how many you drink.',
+    you: 'You',
+    following: (count) => countOf(count, 'friend', 'friends'),
+    followers: (count) => countOf(count, 'follows you', 'follow you'),
+    pile: (name, count) => `${name}, ${beersCount(count)}`,
+    stacking: 'Stacking the caps',
+    aloneTitle: 'Your pile is lonely',
+    aloneText: 'Find your friends by username to compare your collections.',
+    find: 'Find a friend',
+    findByUsername: 'Find a friend by username',
+    tooShort: 'Type at least 2 letters of their username.',
+    nobodyTitle: 'Nobody with that username',
+    nobodyText: 'Check the spelling, or type only the beginning.',
+    follow: 'Follow',
+    unfollow: 'Unfollow',
+    followMember: (name) => `Follow ${name}`,
+    unfollowMember: (name) => `Unfollow ${name}`,
+    followingHint: 'You see their new beers in Activity, and their pile in the leaderboard.',
+    noFollowingTitle: 'You follow nobody',
+    followersHint: 'To see their beers, follow them back.',
+    noFollowersTitle: 'Nobody follows you yet',
+    noFollowersText: 'Give your username to your friends so they can find you.',
+  },
+  activity: {
+    title: 'Activity',
+    uncapped: (count) => `uncapped ${beersCount(count)}`,
+    day: dayNamesIn('en-US'),
+    more: (count) => (count > 1 ? `See the ${count} others` : 'See the other one'),
+    loading: 'Your friends’ latest beers are on their way.',
+    emptyTitle: 'Nothing new',
+    emptyText: 'Follow your friends to see their latest beers here.',
   },
   settings: {
     title: 'Settings',
@@ -359,6 +412,10 @@ export const en: Texts = {
     start: 'Start the camera',
     aim: 'Aim at the barcode',
     aimHint: 'It reads by itself',
+    closer: 'Move closer',
+    closerHint: 'The barcode should fill the frame',
+    lightOn: 'Turn on the light',
+    lightOff: 'Turn off the light',
     again: 'Scan another beer',
     serverDown: 'The server is not responding',
     offline: 'No connection',
@@ -382,9 +439,48 @@ export const en: Texts = {
       },
       'reader-failed': {
         title: 'Cannot read codes',
-        description: 'Update your phone, then try again.',
+        description: 'This phone cannot read barcodes. You can type the code by hand.',
       },
     },
+  },
+  identify: {
+    photoTitle: 'New code',
+    photoText: 'Take a photo of the whole beer to add it to the catalog.',
+    takePhoto: 'Take the photo',
+    pickPhoto: 'Take a photo',
+    noCameraTitle: 'Add a photo',
+    noCameraText: 'The camera does not start here. Take the whole beer with the camera app.',
+    checkTitle: 'Check the entry',
+    checkText: 'Write its name and choose its format.',
+    photo: 'Your photo of the beer',
+    retakePhoto: 'Take the photo again',
+    code: (printed) => `Code ${printed}`,
+    name: 'Name of the beer',
+    nameHint: 'The brand, then the name on the label',
+    suggestions: 'Already in the catalog',
+    knownBeer: 'It is already in the catalog. We add this code to it.',
+    format: 'Format',
+    chooseFormat: 'Choose',
+    changeFormat: 'Change',
+    formatText: 'Choose the one in your hand.',
+    formatMissing: 'Choose its format.',
+    add: 'Add to the catalog',
+    neverSeen: 'Never seen before',
+    thanks: 'Thank you, it was not in the catalog. We are checking its entry.',
+  },
+  typeCode: {
+    title: 'Type the code',
+    hint: 'The 8 or 13 digits written under the barcode.',
+    digits: 'Digits of the code',
+    count: (typed, expected) => `${countOf(typed, 'digit', 'digits')} of ${expected}`,
+    wrongLength: 'It takes 8 or 13 digits',
+    wrongCode: 'Check the digits, one of them is wrong',
+    erase: 'Erase the last digit',
+    confirm: 'Confirm the code',
+  },
+  codePhoto: {
+    take: 'Take a photo of the code',
+    unread: 'No readable code on this photo. Get closer, or type it.',
   },
   newBeer: {
     title: 'New beer',
@@ -469,7 +565,6 @@ export const en: Texts = {
     firstBeer: '1st beer',
     loadingTitle: 'Filling up',
     loadingText: 'Your collection is on its way, it can take a few seconds.',
-    offlineHint: 'Your collection will show as soon as the connection is back.',
   },
   beerPage: {
     back: 'Back to the collection',
@@ -483,6 +578,25 @@ export const en: Texts = {
     unsavedLike: 'Your heart is not saved',
     missing: 'This beer is not in your collection',
   },
+  removal: {
+    open: 'Remove a format or the beer',
+    whatToRemove: 'What do you want to remove?',
+    beerAndFormats: (name, count) => `${name}, ${count} formats`,
+    scannedOn: (date) => `Scanned on ${dayFormat.format(date)}`,
+    removeFormat: (format) => `Remove ${format}`,
+    removeWholeBeer: 'Remove the whole beer',
+    removeThis: (name) => `Remove ${name}?`,
+    warning: 'Your rating and your heart will be erased. You will have 6 seconds to undo.',
+    removeBeer: 'Remove the beer',
+    keepBeer: 'Keep the beer',
+    beerRemoved: (name) => `${name} is removed`,
+    formatRemoved: (format) => `Format removed: ${format}`,
+    levelLost: (level) => `You are back to level ${level}.`,
+    undo: 'Undo',
+    beerNotRemoved: (name) => `${name} is not removed`,
+    formatNotRemoved: (format) => `Format not removed: ${format}`,
+    notGivenBack: 'The undo is not saved',
+  },
   navigation: {
     label: 'Navigation',
     collection: 'Collection',
@@ -491,14 +605,17 @@ export const en: Texts = {
     friends: 'Friends',
     profile: 'Profile',
   },
-  comingSoon: {
-    title: 'This screen is on its way',
-    description: 'It will come in a later version.',
-  },
-  errorPage: {
-    title: 'Something went wrong',
-    description: 'Reload the page to continue.',
+  outage: {
+    title: 'Oops, it spilled over',
+    offline: 'Check your connection, then try again.',
+    serverDown: 'The server is not answering. Try again in a moment.',
+    unexpected: 'Something went wrong. Try again in a moment.',
+    broken: 'Something went wrong. Reload the page to carry on.',
     reload: 'Reload',
+  },
+  opening: {
+    motto: 'One more beer scanned, one more cap',
+    slow: 'The server is waking up, just a few more seconds.',
   },
   notFound: {
     title: 'Page not found',

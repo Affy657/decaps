@@ -3,9 +3,12 @@ import { posix } from 'node:path'
 const FEATURE_EDGES = {
   account: ['beers'],
   beers: [],
-  collection: ['beers'],
+  collection: ['beers', 'outage'],
+  friends: ['account', 'beers'],
+  outage: ['beers'],
   profile: ['account'],
-  scan: ['beers', 'collection'],
+  identify: ['beers'],
+  scan: ['beers', 'collection', 'identify'],
 }
 
 const ALLOWED_DIRECTIVE = /^\s*(oxlint-|@ts-expect-error|\/ <reference)/
@@ -155,4 +158,21 @@ export function findLiteralJsxText(source) {
     lines.add(lineAt(source, match.index))
   }
   return [...lines].toSorted((first, second) => first - second)
+}
+
+const TOKEN_DEFINITION = /(?<![\w-])'?(--[\w-]+)'?:/g
+const TOKEN_USE = /var\((--[\w-]+)\s*[,)]/g
+
+export function findUnknownTokens(sources) {
+  const known = new Set(
+    sources.flatMap(({ source }) => [...source.matchAll(TOKEN_DEFINITION)].map(([, name]) => name)),
+  )
+  return sources.flatMap(({ path, source }) =>
+    [...source.matchAll(TOKEN_USE)]
+      .filter(([, name]) => !known.has(name))
+      .map(({ index, 1: name }) => ({
+        path,
+        message: `line ${lineAt(source, index)}: ${name} is not defined`,
+      })),
+  )
 }

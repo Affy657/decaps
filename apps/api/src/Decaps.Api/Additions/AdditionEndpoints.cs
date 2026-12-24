@@ -1,6 +1,5 @@
 using System.Net.Mime;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using Decaps.Api.Collections;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
@@ -10,14 +9,11 @@ using Decaps.Domain.Collections;
 using Decaps.Domain.Photos;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Net.Http.Headers;
 
 namespace Decaps.Api.Additions;
 
 public static class AdditionEndpoints
 {
-    private const string CheckedAtEachReading = "private, no-cache";
-
     public static IEndpointRouteBuilder MapAdditionEndpoints(this IEndpointRouteBuilder routes)
     {
         routes.MapPost("/codes", AddAsync)
@@ -26,13 +22,12 @@ public static class AdditionEndpoints
             .WithMetadata(new RequestSizeLimitAttribute(AdditionForm.MaximumWeight))
             .ProducesApiProblem(StatusCodes.Status400BadRequest)
             .ProducesApiProblem(StatusCodes.Status401Unauthorized)
+            .ProducesApiProblem(StatusCodes.Status403Forbidden)
             .ProducesApiProblem(StatusCodes.Status404NotFound)
             .ProducesApiProblem(StatusCodes.Status429TooManyRequests);
         routes.MapGet("/me/collection/{beer}/photo", ReadPhotoAsync)
             .WithName("ReadOwnPhoto")
-            .Produces(StatusCodes.Status200OK, contentType: MediaTypeNames.Image.Webp, additionalContentTypes: MediaTypeNames.Image.Jpeg)
-            .ProducesApiProblem(StatusCodes.Status401Unauthorized)
-            .ProducesApiProblem(StatusCodes.Status404NotFound);
+            .ProducesPhoto();
         return routes;
     }
 
@@ -66,6 +61,7 @@ public static class AdditionEndpoints
         return await addUnknownBeer.ExecuteAsync(request, cancellationToken) switch
         {
             AdditionResult.Scanned scanned => TypedResults.Ok(ScanResponse.From(scanned.Scan)),
+            AdditionResult.Blocked => ApiProblems.Problem(StatusCodes.Status403Forbidden, ErrorCode.AdditionsBlocked),
             AdditionResult.UnknownBeer => ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.UnknownBeer),
             _ => ApiProblems.Problem(StatusCodes.Status429TooManyRequests, ErrorCode.TooManyAdditions),
         };
@@ -76,20 +72,8 @@ public static class AdditionEndpoints
         ClaimsPrincipal user,
         ReadOwnPhoto readOwnPhoto,
         HttpContext context,
-        CancellationToken cancellationToken)
-    {
-        if (await readOwnPhoto.ExecuteAsync(user.GetMemberId(), new BeerId(beer), cancellationToken) is not { } photo)
-        {
-            return ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.Unexpected);
-        }
-
-        context.Response.Headers.CacheControl = CheckedAtEachReading;
-        context.Response.Headers.XContentTypeOptions = "nosniff";
-        return TypedResults.Bytes(photo.Content, photo.MediaType, entityTag: TagOf(photo));
-    }
-
-    private static EntityTagHeaderValue TagOf(Photo photo) =>
-        new($"\"{Convert.ToHexString(SHA256.HashData(photo.Content.Span))}\"");
+        CancellationToken cancellationToken) =>
+        context.Show(await readOwnPhoto.ExecuteAsync(user.GetMemberId(), new BeerId(beer), cancellationToken));
 
     private static ProblemHttpResult Refuse(ErrorCode code) => ApiProblems.Problem(StatusCodes.Status400BadRequest, code);
 

@@ -1,0 +1,58 @@
+import { ChevronLeft } from 'lucide-react'
+import { useParams } from 'react-router'
+import { ApiError } from '@/shared/api/errors'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
+import { Cap } from '@/shared/components/Cap/Cap'
+import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
+import { Bubbles } from '@/shared/components/Rays/Bubbles'
+import { focusOnMount } from '@/shared/focusOnMount'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
+import { useGoBack } from '@/shared/useGoBack'
+import { Loaded } from './Loaded'
+import { LoadingMembers } from './MemberList'
+import styles from './MemberPage.module.css'
+import { MemberDetails } from './MemberDetails'
+import { useMember } from './useFriends'
+
+function MissingMember() {
+  const texts = useTexts()
+  return (
+    <main className={styles.page}>
+      <MessageScreen
+        title={texts.profile.missing}
+        titleRef={focusOnMount}
+        picture={<Cap>{texts.common.appName}</Cap>}
+      >
+        <ButtonLink to={PATHS.friends}>{texts.profile.seeFriends}</ButtonLink>
+      </MessageScreen>
+    </main>
+  )
+}
+
+export function MemberPage() {
+  const texts = useTexts()
+  const goBack = useGoBack(PATHS.friends)
+  const { username = '' } = useParams()
+  const member = useMember(username)
+  if (member.error instanceof ApiError && member.error.code === 'unknownMember') {
+    return <MissingMember />
+  }
+  return (
+    <main className={styles.page}>
+      <Bubbles moving />
+      <div className={styles.toolbar}>
+        <IconButton
+          icon={ChevronLeft}
+          ariaLabel={texts.common.back}
+          variant="raised"
+          onClick={goBack}
+        />
+      </div>
+      <Loaded query={member} loading={<LoadingMembers />}>
+        {(profile) => <MemberDetails member={profile} />}
+      </Loaded>
+    </main>
+  )
+}

@@ -5,6 +5,7 @@
   --p-ink: #2e1207;
   --p-ink-600: #6b3a20;
   --p-yellow-300: #ffd84f;
+  --p-yellow-250: #ffe27d;
   --p-yellow-400: #ffcb24;
   --p-yellow-500: #ffc414;
   --p-yellow-600: #ffb400;
@@ -38,6 +39,7 @@
   --beer-red: #c9281e;
   --beer-brown: #5a2a14;
   --beer-black: #1a0a04;
+  --beer-uncolored: #b8a898;
 
   --badge-black: #2e1207;
   --badge-blonde: #ffd23f;
@@ -95,6 +97,8 @@
   --color-veil: light-dark(rgb(255 247 227 / 30%), rgb(235 207 156 / 15%));
   --color-veil-strong: light-dark(rgb(255 247 227 / 92%), rgb(235 207 156 / 38%));
   --color-veil-icon: light-dark(var(--p-amber-900), var(--p-amber-700));
+  --color-ghost: light-dark(var(--p-yellow-250), var(--p-ink-600));
+  --color-ghost-line: light-dark(var(--p-yellow-300), var(--p-stout-400));
   --color-glass: light-dark(var(--p-yellow-200), var(--p-stout-400));
   --color-pour: light-dark(var(--p-amber-500), var(--p-stout-900));
   --color-loading: light-dark(var(--p-amber-700), var(--p-stout-300));
@@ -107,6 +111,7 @@
   --color-alert: var(--p-red-500);
   --color-on-alert: var(--p-white);
   --color-danger: var(--p-red-700);
+  --color-side-line: rgb(46 18 7 / 28%);
   --color-danger-on-beer: light-dark(var(--p-red-800), var(--p-red-300));
   --color-shadow: light-dark(rgb(120 52 0 / 38%), rgb(8 2 0 / 38%));
 
@@ -173,6 +178,7 @@
   --sticker-stroke: 0.27em;
   --shadow-hard: 0 0.1875rem 0 var(--color-shadow);
   --shadow-hard-lg: 0 0.375rem 0 var(--color-shadow);
+  --shadow-spilled: -0.375rem 0 0 var(--color-shadow);
   --shadow-beer: -0.3125rem 0.5rem 0 var(--color-shadow);
   --shadow-focus: 0 0 0 0.1875rem var(--color-ring);
 
@@ -185,6 +191,7 @@
   --duration-aim: 1.8s;
   --ease-standard: cubic-bezier(0.2, 0.7, 0.4, 1);
 
+  --opening-change: 400ms;
   --reveal-cap: 2s;
   --reveal-foam: 720ms;
   --reveal-foam-back-at: 780ms;
@@ -217,8 +224,14 @@
   --star-target: 3rem;
   --stage-min-height: 22rem;
   --aim-width: min(77vw, 20rem);
+  --aim-beer-height: min(46dvh, 24rem);
   --aim-corner: 2.75rem;
   --aim-line: 0.1875rem;
+  --shutter-size: 6rem;
+  --shutter-icon-size: 2.25rem;
+  --digit-height: 2.125rem;
+  --key-height: 3.25rem;
+  --entry-photo-size: 7rem;
   --barcode-width: 14rem;
   --barcode-height: 6.5rem;
   --cap-icon-size: 3.25rem;
@@ -234,6 +247,11 @@
   --bar-icon-size: 1.4375rem;
   --card-cap-size: 2.875rem;
   --row-cap-size: 3.25rem;
+  --pile-width: 4.125rem;
+  --pile-badge-size: 3.5rem;
+  --member-badge-size: 7rem;
+  --average-cap-size: 9rem;
+  --follow-width: 7.75rem;
   --row-frame-width: clamp(3.5rem, 17.5vw, 4.25rem);
   --row-height: 5.875rem;
   --option-cap-size: 2rem;

@@ -1,5 +1,6 @@
+import { RotateCw } from 'lucide-react'
+import { SpilledBottle } from '@/features/outage/SpilledBottle'
 import { Button } from '@/shared/components/Button/Button'
-import { Cap } from '@/shared/components/Cap/Cap'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './FullPage.module.css'
@@ -10,12 +11,13 @@ export function ErrorPage() {
     <main className={styles.page}>
       <MessageScreen
         tone="error"
-        title={texts.errorPage.title}
-        description={texts.errorPage.description}
-        picture={<Cap tone="red">{texts.common.appName}</Cap>}
+        title={texts.outage.title}
+        description={texts.outage.broken}
+        picture={<SpilledBottle />}
       >
         <Button fullWidth onClick={() => window.location.reload()}>
-          {texts.errorPage.reload}
+          <RotateCw className={styles.icon} aria-hidden="true" />
+          {texts.outage.reload}
         </Button>
       </MessageScreen>
     </main>
