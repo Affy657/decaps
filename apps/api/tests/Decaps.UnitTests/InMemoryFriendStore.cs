@@ -22,7 +22,7 @@ internal sealed class InMemoryFriendStore : IFriendStore
         return Task.CompletedTask;
     }
 
-    public Task<IReadOnlyList<Pile>> ReadPilesAsync(MemberId member, CancellationToken cancellationToken) =>
+    public Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken) =>
         Task.FromResult(Piles);
 
     public Task RemoveAsync(MemberId follower, MemberId followed, CancellationToken cancellationToken) =>

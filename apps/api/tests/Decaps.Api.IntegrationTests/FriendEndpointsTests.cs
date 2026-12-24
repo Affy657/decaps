@@ -159,6 +159,36 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Ignores_accents_to_order_members_with_as_many_beers()
+    {
+        var accented = $"Éa{_suffix}";
+        var last = $"Zed{_suffix}";
+        using var accentedMember = await api.CreateMemberClientAsync(name: accented);
+        using var lastMember = await api.CreateMemberClientAsync(name: last);
+        await FollowAsync(last);
+        await FollowAsync(accented);
+
+        (await ReadAsync<PileResponse[]>(_adrien, "/me/leaderboard")).Select(pile => pile.Username)
+            .Should().Equal(Adrien, accented, last);
+    }
+
+    [Fact]
+    public async Task Puts_the_latest_beer_and_the_latest_follower_first()
+    {
+        var latest = $"Zed{_suffix}";
+        using var zed = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde, name: latest);
+        await FollowAsync(latest);
+        await FollowAsync(Lucas);
+        await FollowAsync(Adrien, _lucas);
+        await FollowAsync(Adrien, zed);
+
+        (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed")).Select(added => added.Username)
+            .Should().Equal(latest, Lucas);
+        (await ReadMembersAsync(_adrien, "/me/followers")).Select(member => member.Username)
+            .Should().Equal(latest, Lucas);
+    }
+
+    [Fact]
     public async Task Shows_the_beers_of_the_followed_members_only()
     {
         using var stranger = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde);
@@ -199,12 +229,17 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         return problem.GetProperty("code").Deserialize<ErrorCode>(ApiJson.Options);
     }
 
-    private async Task FollowAsync(string username) => await SendAsync(HttpMethod.Put, username, HttpStatusCode.NoContent);
+    private async Task FollowAsync(string username, HttpClient? follower = null) =>
+        await SendAsync(HttpMethod.Put, username, HttpStatusCode.NoContent, follower);
 
-    private async Task<ErrorCode?> SendAsync(HttpMethod method, string username, HttpStatusCode expected)
+    private async Task<ErrorCode?> SendAsync(
+        HttpMethod method,
+        string username,
+        HttpStatusCode expected,
+        HttpClient? follower = null)
     {
         using var request = new HttpRequestMessage(method, new Uri($"/me/following/{username}", UriKind.Relative));
-        using var response = await _adrien.SendAsync(request, TestContext.Current.CancellationToken);
+        using var response = await (follower ?? _adrien).SendAsync(request, TestContext.Current.CancellationToken);
         response.StatusCode.Should().Be(expected);
         return response.IsSuccessStatusCode ? null : await ReadCodeAsync(response);
     }

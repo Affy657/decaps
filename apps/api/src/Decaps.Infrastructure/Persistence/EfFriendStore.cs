@@ -100,16 +100,17 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
         return new MemberProfile(member, isFollowed, new CollectionStatistics(beers));
     }
 
-    public async Task<IReadOnlyList<Pile>> ReadPilesAsync(MemberId member, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken)
     {
-        var ranked = await context.Members.AsNoTracking()
+        var owners = await context.Members.AsNoTracking()
             .Where(candidate => candidate.Id == member
                 || context.Follows.Any(follow => follow.FollowerId == member && follow.FollowedId == candidate.Id))
+            .OrderBy(candidate => EF.Property<string>(candidate, MemberConfiguration.UsernameKey))
             .Select(candidate => new { candidate.Id, candidate.Username, candidate.BadgeColor })
             .ToListAsync(cancellationToken);
-        var owners = ranked.ConvertAll(candidate => candidate.Id);
+        var ownerIds = owners.ConvertAll(owner => owner.Id);
         var colors = await Collected
-            .Where(collected => owners.Contains(collected.MemberId))
+            .Where(collected => ownerIds.Contains(collected.MemberId))
             .Join(
                 context.Beers,
                 collected => collected.BeerId,
@@ -120,11 +121,11 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             .ToListAsync(cancellationToken);
         var colorsOf = colors.ToLookup(color => color.MemberId, color => new ColorCount(color.Color, color.Beers));
 
-        return ranked.ConvertAll(candidate => new Pile(
-            candidate.Username,
-            candidate.BadgeColor,
-            candidate.Id == member,
-            [.. colorsOf[candidate.Id].OrderBy(color => color.Color)]));
+        return owners.ConvertAll(owner => new Pile(
+            owner.Username,
+            owner.BadgeColor,
+            owner.Id == member,
+            [.. colorsOf[owner.Id].OrderBy(color => color.Color)]));
     }
 
     public async Task<IReadOnlyList<FriendBeer>> ReadLatestBeersAsync(

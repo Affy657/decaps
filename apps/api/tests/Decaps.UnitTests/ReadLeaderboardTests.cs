@@ -8,15 +8,15 @@ namespace Decaps.UnitTests;
 public sealed class ReadLeaderboardTests
 {
     [Fact]
-    public async Task Ranks_by_beers_whatever_their_color_then_by_name()
+    public async Task Ranks_by_beers_whatever_their_color_and_keeps_the_names_in_order()
     {
         var friends = new InMemoryFriendStore
         {
             Piles =
             [
-                PileOf("manon", 2),
                 PileOf("Lucas", 2),
-                PileOf("Inès", 2, 1),
+                PileOf("Manon", 2),
+                PileOf("Zoé", 2, 1),
             ],
         };
 
@@ -24,7 +24,7 @@ public sealed class ReadLeaderboardTests
             .ExecuteAsync(new MemberId(Guid.CreateVersion7()), TestContext.Current.CancellationToken);
 
         ranked.Select(pile => (pile.Username.Value, pile.BeerCount))
-            .Should().Equal(("Inès", 3), ("Lucas", 2), ("manon", 2));
+            .Should().Equal(("Zoé", 3), ("Lucas", 2), ("Manon", 2));
     }
 
     private static Pile PileOf(string name, int blondes, int browns = 0)
