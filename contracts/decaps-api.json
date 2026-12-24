@@ -1098,6 +1098,238 @@
           }
         }
       }
+    },
+    "/admin/beers/{beer}": {
+      "put": {
+        "tags": [
+          "CatalogAdminEndpoints"
+        ],
+        "operationId": "CorrectBeer",
+        "parameters": [
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeerBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CatalogAdminEndpoints"
+        ],
+        "operationId": "DeleteBeer",
+        "parameters": [
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/beers/merge": {
+      "post": {
+        "tags": [
+          "CatalogAdminEndpoints"
+        ],
+        "operationId": "MergeBeers",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/codes/{gtin}": {
+      "put": {
+        "tags": [
+          "CatalogAdminEndpoints"
+        ],
+        "operationId": "CorrectCode",
+        "parameters": [
+          {
+            "name": "gtin",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1154,6 +1386,48 @@
           "green"
         ]
       },
+      "BeerBody": {
+        "required": [
+          "name",
+          "brand",
+          "variant",
+          "style",
+          "color",
+          "alcoholByVolume"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "string"
+          },
+          "style": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerStyle"
+              }
+            ]
+          },
+          "color": {
+            "$ref": "#/components/schemas/BeerColor"
+          },
+          "alcoholByVolume": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "BeerColor": {
         "enum": [
           "blonde",
@@ -1201,6 +1475,44 @@
           "fruit",
           "radler"
         ]
+      },
+      "CodeBody": {
+        "required": [
+          "beer",
+          "isPack",
+          "format",
+          "volumeCentiliters"
+        ],
+        "type": "object",
+        "properties": {
+          "beer": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "isPack": {
+            "type": "boolean"
+          },
+          "format": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerFormat"
+              }
+            ]
+          },
+          "volumeCentiliters": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
       },
       "CollectionResponse": {
         "required": [
@@ -1404,6 +1716,23 @@
           }
         }
       },
+      "MergeBody": {
+        "required": [
+          "kept",
+          "duplicate"
+        ],
+        "type": "object",
+        "properties": {
+          "kept": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "duplicate": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "NewProfileBody": {
         "required": [
           "username",
@@ -1558,7 +1887,8 @@
           "username",
           "badgeColor",
           "language",
-          "memberSince"
+          "memberSince",
+          "isAdmin"
         ],
         "type": "object",
         "properties": {
@@ -1574,6 +1904,9 @@
           "memberSince": {
             "type": "string",
             "format": "date-time"
+          },
+          "isAdmin": {
+            "type": "boolean"
           }
         }
       },
@@ -1932,6 +2265,9 @@
     },
     {
       "name": "RemovalEndpoints"
+    },
+    {
+      "name": "CatalogAdminEndpoints"
     }
   ]
 }

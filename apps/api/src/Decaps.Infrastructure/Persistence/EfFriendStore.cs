@@ -3,7 +3,6 @@ using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Decaps.Infrastructure.Persistence;
 
@@ -24,18 +23,10 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
     public Task<MemberId?> FindAsync(Username username, CancellationToken cancellationToken) =>
         Named(username).Select(member => (MemberId?)member.Id).SingleOrDefaultAsync(cancellationToken);
 
-    public async Task AddAsync(Follow follow, CancellationToken cancellationToken)
+    public Task AddAsync(Follow follow, CancellationToken cancellationToken)
     {
         context.Follows.Add(follow);
-        try
-        {
-            await context.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateException conflict)
-            when (conflict.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
-        {
-            context.ChangeTracker.Clear();
-        }
+        return context.TrySaveChangesAsync(cancellationToken);
     }
 
     public Task RemoveAsync(MemberId follower, MemberId followed, CancellationToken cancellationToken) =>

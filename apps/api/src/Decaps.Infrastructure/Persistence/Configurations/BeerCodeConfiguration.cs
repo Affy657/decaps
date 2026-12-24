@@ -13,6 +13,7 @@ internal sealed class BeerCodeConfiguration : IEntityTypeConfiguration<BeerCode>
     {
         builder.HasKey(code => code.Gtin);
         builder.Property(code => code.VolumeCentiliters).HasPrecision(5, 1);
+        builder.Property(code => code.BeerId).IsConcurrencyToken();
         builder.HasOne<Beer>().WithMany().HasForeignKey(code => code.BeerId).OnDelete(DeleteBehavior.Restrict);
         builder.ToTable(table => table.HasCheckConstraint("ck_beer_codes_beer_or_pack", BeerOrPack));
     }

@@ -16,6 +16,12 @@ internal sealed class InMemoryCollectionStore(Beer entry) : ICollectionStore
     public Task<CollectedBeer?> FindAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
         Task.FromResult(Stored);
 
+    public Task<CollectedBeer?> FindForScanAsync(
+        MemberId member,
+        BeerId beer,
+        ScanId scan,
+        CancellationToken cancellationToken) => FindAsync(member, beer, cancellationToken);
+
     public Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
     {
         var isFree = SavedMeanwhile is null;
