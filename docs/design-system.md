@@ -67,6 +67,8 @@ The yellow corners that say where to aim, over the image of the camera. It darke
 
 `BeerFrame`, in `features/beers`, picks the photo of a beer and shows the cap of the app when there is none. A list uses it rather than `CrimpedFrame`.
 
+`BeerForm`, in the same folder, is the page of a question about a beer: the title, the beer on the beer color, the fields on the foam and the button at the bottom.
+
 ### Cap
 
 A round cap for a figure, a word or an icon, never the photo of a beer.
@@ -86,7 +88,7 @@ The frame of a beer. `portrait` in a list. `square` for a big moment without a c
 
 | Look | Use |
 |---|---|
-| `photo` | default. With `beerColor`, the cut-out photo stands on the color of the beer. Without, the photo fills the frame |
+| `photo` | default. With `cutOut`, the photo stands whole on the color of the beer, blonde when it is unknown. Without, the photo fills the frame |
 | `filling` | loading, the frame fills with beer |
 | `ghost`, `strongGhost` | an empty place, and the first one to fill |
 
