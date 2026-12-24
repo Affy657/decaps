@@ -41,6 +41,12 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/scan/ScanPage')).ScanPage }),
   },
   {
+    path: `${PATHS.collection}/:beerId/change`,
+    lazy: async () => ({
+      Component: (await import('@/features/collection/SuggestChangePage')).SuggestChangePage,
+    }),
+  },
+  {
     path: PATHS.settings,
     lazy: async () => ({
       Component: (await import('@/features/account/SettingsPage')).SettingsPage,

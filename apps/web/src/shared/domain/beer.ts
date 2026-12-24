@@ -1,6 +1,10 @@
 export const BEER_COLORS = ['blonde', 'white', 'amber', 'red', 'brown', 'black'] as const
 export type BeerColor = (typeof BEER_COLORS)[number]
 
+const COLOR_CODES: readonly string[] = BEER_COLORS
+
+export const isBeerColor = (code: string): code is BeerColor => COLOR_CODES.includes(code)
+
 export const BEER_STYLES = [
   'lager',
   'paleAle',

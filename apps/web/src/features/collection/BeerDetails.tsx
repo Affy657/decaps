@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { BeerFrame } from '@/features/beers/BeerFrame'
 import { factsOf } from '@/features/beers/beerFacts'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
@@ -137,6 +138,11 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
           <p className={styles.facts}>{factsOf(beer, texts)}</p>
           <Opinion rating={rating} onRate={rate} />
           <Formats beer={beer} />
+          <div className={styles.section}>
+            <ButtonLink variant="ghost" to={`${PATHS.collection}/${beer.id}/change`}>
+              {texts.suggestChange.title}
+            </ButtonLink>
+          </div>
           <Removal beer={beer} />
         </div>
       </div>
