@@ -51,6 +51,8 @@ dotnet ef migrations has-pending-model-changes --project src/Decaps.Infrastructu
 
 Read the generated migration before committing it: a rename often comes out as a drop and a create, which loses the data.
 
+**The version online must also read what the next one writes**, because going back leaves the database as it is. A column that becomes nullable, or a new value in a stored code, breaks the version that does not expect it. One version learns to read it, the next one writes it.
+
 The API runs without the language data of the system (`InvariantGlobalization`): `string.Normalize` leaves accents in place without an error, while the tests, which have this data, do not show it. Text that ignores accents is compared by Postgres, as `username_key` does.
 
 ## Contract
