@@ -24,6 +24,11 @@
   font-weight: var(--font-weight-bold);
 }
 
+.hint {
+  display: block;
+  font-size: var(--font-size-sm);
+}
+
 .icon {
   flex: none;
   width: var(--icon-size);

@@ -6,6 +6,7 @@ import {
   openWithoutServer,
   startSigningIn,
 } from './account'
+import { ADMIN_SCREENS, openAsAdmin } from './admin'
 import { findWeakTexts, showWholePage } from './contrast'
 
 const SCREENS = [
@@ -82,6 +83,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(page.getByRole('dialog')).toBeVisible()
       expect(await findWeakTexts(page, 'dialog[open]')).toEqual([])
     })
+
+    for (const address of ADMIN_SCREENS) {
+      test(`every text of ${address} stands out for the admin`, async ({ page }) => {
+        await openAsAdmin(page, address)
+        await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible()
+        await page.waitForLoadState('networkidle')
+        await showWholePage(page)
+        expect(await findWeakTexts(page)).toEqual([])
+      })
+    }
 
     for (const { address, name, open } of SCREENS) {
       test(`every text of ${name} stands out from its background`, async ({ page }) => {

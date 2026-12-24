@@ -1,0 +1,37 @@
+.section {
+  padding: var(--space-5) var(--page-gutter) 0;
+}
+
+.heading {
+  font: var(--font-section);
+}
+
+.list {
+  list-style: none;
+}
+
+.hint {
+  padding: var(--space-5) var(--space-6);
+  font-weight: var(--font-weight-bold);
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.largeIcon {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
+
+.question {
+  font-size: var(--font-size-4xl);
+}

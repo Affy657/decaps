@@ -1,5 +1,7 @@
+import { useProfile } from '@/features/account/useProfile'
 import type { MemberProfile } from '@/shared/api/client'
 import { Badge } from '@/shared/components/Badge/Badge'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { BEER_COLORS } from '@/shared/domain/beer'
@@ -10,6 +12,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { FoamPanel } from './FoamPanel'
 import { FollowButton } from './FollowButton'
 import styles from './MemberDetails.module.css'
+import { memberAdditionsPath } from './memberPath'
 
 type MemberDetailsProps = {
   readonly member: MemberProfile
@@ -70,6 +73,7 @@ function AverageRating({ member: { averageRating } }: MemberDetailsProps) {
 export function MemberDetails({ member }: MemberDetailsProps) {
   const texts = useTexts()
   const { username, badgeColor, memberSince, formatCount, level } = member
+  const isAdmin = useProfile().data?.isAdmin === true
   return (
     <>
       <div className={styles.head}>
@@ -99,6 +103,13 @@ export function MemberDetails({ member }: MemberDetailsProps) {
             </li>
           </ul>
         </div>
+        {isAdmin && (
+          <div className={styles.admin}>
+            <ButtonLink variant="ghost" to={memberAdditionsPath(username)}>
+              {texts.admin.seeAdditions(username)}
+            </ButtonLink>
+          </div>
+        )}
       </FoamPanel>
     </>
   )

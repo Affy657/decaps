@@ -1,0 +1,53 @@
+import type { UseMutationResult } from '@tanstack/react-query'
+import { useState, type ReactNode } from 'react'
+import { Problem } from '@/features/account/Problem'
+import { Button } from '@/shared/components/Button/Button'
+import { Sheet } from '@/shared/components/Sheet/Sheet'
+import { useTexts } from '@/shared/i18n/useTexts'
+import styles from './ConfirmedAction.module.css'
+
+type ConfirmedActionProps = {
+  readonly texts: {
+    readonly action: string
+    readonly question: string
+    readonly text: string
+    readonly keep: string
+  }
+  readonly change: Pick<UseMutationResult, 'error' | 'isPending' | 'reset'>
+  readonly variant: 'danger' | 'ghostDanger'
+  readonly icon?: ReactNode
+  readonly onConfirm: () => void
+}
+
+export function ConfirmedAction(props: ConfirmedActionProps) {
+  const { texts, change, variant, icon, onConfirm } = props
+  const { common } = useTexts()
+  const [asking, setAsking] = useState(false)
+
+  const keep = () => {
+    if (change.isPending) return
+    setAsking(false)
+    change.reset()
+  }
+
+  return (
+    <>
+      <Button variant={variant} fullWidth onClick={() => setAsking(true)}>
+        {icon}
+        {texts.action}
+      </Button>
+      <Sheet open={asking} title={texts.question} closeLabel={common.close} onClose={keep}>
+        <div className={styles.choice}>
+          <p>{texts.text}</p>
+          <Problem error={change.error} />
+          <Button variant="danger" fullWidth loading={change.isPending} onClick={onConfirm}>
+            {texts.action}
+          </Button>
+          <Button variant="secondary" fullWidth disabled={change.isPending} onClick={keep}>
+            {texts.keep}
+          </Button>
+        </div>
+      </Sheet>
+    </>
+  )
+}
