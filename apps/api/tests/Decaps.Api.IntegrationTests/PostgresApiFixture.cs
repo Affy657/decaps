@@ -1,5 +1,6 @@
 using Decaps.Api.Members;
 using Decaps.Application.Beers;
+using Decaps.Application.Friends;
 using Decaps.Application.Members;
 using Decaps.Application.Photos;
 using Decaps.Domain.Additions;
@@ -63,10 +64,11 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         TimeSpan? sessionLength = null,
         BeerId? collected = null,
         BeerId? photographed = null,
-        string? name = null)
+        string? name = null,
+        MemberLanguage language = MemberLanguage.French)
     {
         var now = TimeProvider.System.GetUtcNow();
-        var member = JoinMember(now, name);
+        var member = JoinMember(now, name, language);
         var token = SessionToken.Generate();
 
         using var scope = CreateScope();
@@ -198,6 +200,16 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return request.Id;
     }
 
+    public async Task<ReportId> AddReportAsync()
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        var reporter = JoinMember(now);
+        var reported = JoinMember(now);
+        var report = Report.Open(reporter.Id, reported, ReportSubject.Username, now)!;
+        await SaveAsync(reporter, reported, report);
+        return report.Id;
+    }
+
     private Task<int> SaveAsync(params object[] entities) => InDatabaseAsync(context =>
     {
         context.AddRange(entities);
@@ -211,10 +223,13 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return member.Id;
     }
 
-    private Member JoinMember(DateTimeOffset now, string? name = null)
+    private Member JoinMember(
+        DateTimeOffset now,
+        string? name = null,
+        MemberLanguage language = MemberLanguage.French)
     {
         Username.TryCreate(name ?? $"member{Interlocked.Increment(ref _memberCount)}", out var username);
-        return Member.Join(username, new EmailHash(username.Value), BadgeColor.Amber, MemberLanguage.French, now);
+        return Member.Join(username, new EmailHash(username.Value), BadgeColor.Amber, language, now);
     }
 
     public async Task<string> ReadEveryRowAsync()
@@ -238,6 +253,16 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     {
         using var scope = CreateScope();
         return await act(scope.ServiceProvider.GetRequiredService<DecapsDbContext>());
+    }
+
+    public async Task WaitForABlockedRequestAsync()
+    {
+        while (!await InDatabaseAsync(context => context.Database
+            .SqlQuery<bool>($"SELECT EXISTS (SELECT FROM pg_locks WHERE NOT granted) AS \"Value\"")
+            .SingleAsync(TestContext.Current.CancellationToken)))
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
     }
 
     public Task CloseConnectionsAsync() =>
@@ -272,6 +297,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
                 {
                     services.AddSingleton<ILoginCodeSender>(Codes);
                     services.AddSingleton<IPhotoStore>(Photos);
+                    services.AddSingleton<IWebPage, SampleWebPage>();
                     services.AddHttpClient<IGoogleAccounts, GoogleAccounts>()
                         .ConfigurePrimaryHttpMessageHandler(() => Google);
                 }));

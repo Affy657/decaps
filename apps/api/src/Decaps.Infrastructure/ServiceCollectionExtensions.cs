@@ -45,6 +45,8 @@ public static class ServiceCollectionExtensions
             .AddScoped<IContributors, EfContributors>()
             .AddScoped<ICorrections, EfCorrections>()
             .AddScoped<ICorrectionReview, EfCorrectionReview>()
+            .AddScoped<IReports, EfReports>()
+            .AddScoped<IReportReview, EfReports>()
             .AddScoped<IExpiredData, EfExpiredData>();
     }
 

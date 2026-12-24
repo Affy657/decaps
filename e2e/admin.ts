@@ -72,6 +72,7 @@ const ANSWERS = {
     additions: [ADDITION, { ...ADDITION, id: 'new-code', kind: 'newCode' }],
     claims: [CLAIM, { ...CLAIM, id: 'typed-name', right: null, name: 'Factice' }],
     changeRequests: [CHANGE],
+    reports: [],
   },
   '/api/admin/beers': ENTRIES,
   '/api/admin/members/Lucas/additions': {

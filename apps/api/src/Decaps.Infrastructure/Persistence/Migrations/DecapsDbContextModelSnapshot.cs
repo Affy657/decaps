@@ -564,6 +564,61 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("code_claims", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Reviews.Report", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("content");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<DateTimeOffset>("ReportedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reported_at");
+
+                    b.Property<Guid>("ReportedMemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reported_member_id");
+
+                    b.Property<string>("Status")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("subject");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reports");
+
+                    b.HasIndex("ReportedMemberId")
+                        .HasDatabaseName("ix_reports_reported_member_id");
+
+                    b.HasIndex("MemberId", "ReportedMemberId", "Subject")
+                        .IsUnique()
+                        .HasDatabaseName("ix_reports_member_id_reported_member_id_subject")
+                        .HasFilter("status = 'ToCheck'");
+
+                    b.ToTable("reports", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Additions.Addition", b =>
                 {
                     b.HasOne("Decaps.Domain.Beers.Beer", null)
@@ -712,6 +767,22 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_code_claims_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Reviews.Report", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_reports_members_member_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("ReportedMemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_reports_members_reported_member_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.Member", b =>

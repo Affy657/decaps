@@ -48,5 +48,28 @@ public sealed class Member
         ProfileDescription description) =>
         (Username, BadgeColor, Language, Description) = (username, badgeColor, language, description);
 
+    public string? ContentOf(ReportSubject subject) => subject switch
+    {
+        ReportSubject.Photo => Photo?.Name.Value,
+        ReportSubject.Username => Username.Value,
+        _ => Description.Value,
+    };
+
+    public void TakeBack(ReportSubject subject)
+    {
+        switch (subject)
+        {
+            case ReportSubject.Photo:
+                Show(null);
+                break;
+            case ReportSubject.Username:
+                Username = Username.Neutral(Language);
+                break;
+            default:
+                Description = default;
+                break;
+        }
+    }
+
     public void Show(PhotoName? photo) => Photo = photo is { } name ? ProfilePhoto.Of(Id, name) : null;
 }

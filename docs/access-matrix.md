@@ -45,6 +45,8 @@ A cell changes when the rule changes, never to make the test pass.
 | `GET /openapi/{documentName}.json` | yes | yes | yes | yes |
 | `GET /codes/{gtin}` | yes | yes | yes | yes |
 | `GET /photos/{photo}/{size}` | yes | yes | yes | yes |
+| `GET /profiles/{username}` | yes | yes | yes | yes |
+| `GET /{username:outsideTheApi}` | yes | yes | yes | yes |
 
 ## Sign-in
 
@@ -101,6 +103,7 @@ Any member may read the profile of any other, and follow without asking. A follo
 | `GET /me/followers` | 401 | yes | yes | yes |
 | `GET /me/leaderboard` | 401 | yes | yes | yes |
 | `GET /me/feed` | 401 | yes | yes | yes |
+| `POST /members/{username}/reports` | 401 | yes | yes | yes |
 
 ## Admin
 
@@ -114,6 +117,8 @@ Any member may read the profile of any other, and follow without asking. A follo
 | `PUT /admin/claims/{claim}/rejection` | 401 | 404 | 404 | yes |
 | `PUT /admin/change-requests/{changeRequest}/approval` | 401 | 404 | 404 | yes |
 | `PUT /admin/change-requests/{changeRequest}/rejection` | 401 | 404 | 404 | yes |
+| `PUT /admin/reports/{report}/approval` | 401 | 404 | 404 | yes |
+| `PUT /admin/reports/{report}/rejection` | 401 | 404 | 404 | yes |
 | `GET /admin/members/{username}/additions` | 401 | 404 | 404 | yes |
 | `PUT /admin/members/{username}/addition-block` | 401 | 404 | 404 | yes |
 | `DELETE /admin/members/{username}/addition-block` | 401 | 404 | 404 | yes |
