@@ -3,6 +3,7 @@ import { isNewer } from './release-rules.mjs'
 export const REGION = 'europe-west1'
 export const API_SERVICE = 'decaps-api'
 export const MIGRATION_JOB = 'decaps-migrate'
+export const ERASURE_JOB = 'decaps-erase-expired'
 export const IMAGE_REPOSITORY = 'decaps'
 
 const LATEST = 'TRAFFIC_TARGET_ALLOCATION_TYPE_LATEST'
@@ -33,10 +34,10 @@ export function withCandidate(service, image) {
   }
 }
 
-export function withMigrations(job, image) {
-  const template = structuredClone(job.template)
-  template.template.containers[0].image = image
-  return { template }
+export function withImage(job, image) {
+  const next = structuredClone(job)
+  next.template.template.containers[0].image = image
+  return next
 }
 
 export function candidateAddress({ trafficStatuses }) {
