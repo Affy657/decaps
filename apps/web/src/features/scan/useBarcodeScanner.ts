@@ -20,7 +20,7 @@ const UNREADABLE_FRAME = Symbol('unreadable frame')
 type Frame = Gtin | null | typeof UNREADABLE_FRAME
 
 function toScannerError(cause: unknown): ScannerError {
-  if (navigator.mediaDevices === undefined) return 'insecure-context'
+  if (!('mediaDevices' in navigator)) return 'insecure-context'
   if (cause instanceof DOMException && cause.name === 'NotAllowedError') return 'camera-denied'
   if (cause instanceof DOMException && cause.name === 'NotFoundError') return 'camera-missing'
   return 'camera-failed'

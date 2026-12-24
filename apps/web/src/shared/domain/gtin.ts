@@ -36,10 +36,10 @@ export function expandUpcE(upcE: string): string {
 function pickDigits(rawValue: string, format: string): string | null {
   const value = rawValue.trim()
   if (format === 'upc_e' && /^\d{8}$/.test(value)) return expandUpcE(value)
-  const elementString = value.match(ELEMENT_STRING)?.[1]
+  const elementString = ELEMENT_STRING.exec(value)?.[1]
   if (elementString !== undefined) return elementString
   if (/^\d+$/.test(value)) return value
-  return value.match(DIGITAL_LINK)?.[1] ?? null
+  return DIGITAL_LINK.exec(value)?.[1] ?? null
 }
 
 function isGtin(digits: string): digits is Gtin {

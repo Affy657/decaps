@@ -48,7 +48,7 @@
       }
     },
     {
-      "files": ["*.config.ts", "**/*.config.ts"],
+      "files": ["*.config.{ts,mjs}", "**/*.config.ts"],
       "rules": {
         "import/no-default-export": "off"
       }

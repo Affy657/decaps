@@ -2,10 +2,10 @@ import type { ReactNode } from 'react'
 import styles from './StateMessage.module.css'
 
 type StateMessageProps = {
-  title: string
-  description?: string
-  tone?: 'neutral' | 'error'
-  action?: ReactNode
+  readonly title: string
+  readonly description?: string
+  readonly tone?: 'neutral' | 'error'
+  readonly action?: ReactNode
 }
 
 export function StateMessage({ title, description, tone = 'neutral', action }: StateMessageProps) {
