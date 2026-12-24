@@ -42,6 +42,7 @@ export interface components {
         /** @enum {unknown} */
         ErrorCode: "unexpected" | "invalidGtin" | "unknownGtin";
         ScannedBeerResponse: {
+            /** Format: uuid */
             id: string;
             name: string;
             brand: string;

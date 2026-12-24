@@ -8,7 +8,7 @@ public sealed class FindBeerByCodeTests
 {
     private static readonly Beer Blonde = new()
     {
-        Id = "la-factice-blonde",
+        Id = new BeerId(new Guid("019b4f00-0000-7000-8000-000000000001")),
         Name = "La Factice Blonde",
         Brand = "La Factice",
         Variant = "Blonde",

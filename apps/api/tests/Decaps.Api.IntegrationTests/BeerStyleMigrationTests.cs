@@ -2,8 +2,6 @@ using AwesomeAssertions;
 using Decaps.Domain.Beers;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Decaps.Api.IntegrationTests;
@@ -22,13 +20,12 @@ public sealed class BeerStyleMigrationTests(PostgresApiFixture database) : IClas
     {
         using var scope = database.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
-        var migrator = context.Database.GetService<IMigrator>();
-        await migrator.MigrateAsync(BeforeTheCodes, TestContext.Current.CancellationToken);
+        await database.MigrateAsync(BeforeTheCodes);
         await context.Database.ExecuteSqlAsync(
             $"UPDATE beers SET style = {stored}",
             TestContext.Current.CancellationToken);
 
-        await migrator.MigrateAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await database.MigrateAsync();
 
         var style = await context.Beers.Select(beer => beer.Style).SingleAsync(TestContext.Current.CancellationToken);
         style.Should().Be(expected);
