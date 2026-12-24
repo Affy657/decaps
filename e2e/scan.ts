@@ -1,0 +1,37 @@
+import { expect, type Page } from '@playwright/test'
+import { openAsMember } from './account'
+import { showToCamera } from './camera'
+import { SAMPLE_COLLECTION } from './sampleCollection'
+
+export const CODE = '2000000000015'
+export const beer = SAMPLE_COLLECTION.beers.find(({ id }) => id === 'la-factice-blonde')
+export const gained = { beer, format: 'can50', earnedExperience: 10 }
+export const progress = SAMPLE_COLLECTION.progress
+
+export async function scan(page: Page, answer: object) {
+  await showToCamera(page, CODE)
+  await openAsMember(page, '/app/scan')
+  await page.route(/\/api\/me\/scans$/, (route) => route.fulfill({ json: answer }))
+  await page.getByRole('button', { name: 'Lancer la caméra' }).click()
+}
+
+export async function addUnknownBeer(page: Page) {
+  await scan(page, { outcome: 'unknownCode' })
+  await page.route(/\/api\/beers\?/, (route) =>
+    route.fulfill({ json: [{ id: 'canular', name: 'Canular Cerise', color: 'red' }] }),
+  )
+  await page.route(/\/api\/codes$/, (route) =>
+    route.fulfill({
+      json: {
+        ...gained,
+        outcome: 'newBeer',
+        beer: { ...beer, name: 'Bobard Ambré', color: null, style: null, alcoholByVolume: null },
+        beerCount: 19,
+        progress,
+      },
+    }),
+  )
+  const shutter = page.getByRole('button', { name: 'Prendre la photo' })
+  await expect(shutter).not.toHaveAttribute('aria-busy', 'true')
+  await shutter.click()
+}
