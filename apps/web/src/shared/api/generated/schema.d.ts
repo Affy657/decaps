@@ -523,10 +523,26 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["ReadCatalogBeer"];
         put: operations["CorrectBeer"];
         post?: never;
         delete: operations["DeleteBeer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/beers/{beer}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ReplaceCatalogPhoto"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -558,7 +574,7 @@ export interface paths {
         get?: never;
         put: operations["CorrectCode"];
         post?: never;
-        delete?: never;
+        delete: operations["DetachCode"];
         options?: never;
         head?: never;
         patch?: never;
@@ -830,6 +846,29 @@ export interface components {
             name: string;
             color: null | components["schemas"]["BeerColor"];
         };
+        CatalogBeerResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            brand: null | string;
+            variant: null | string;
+            style: null | components["schemas"]["BeerStyle"];
+            color: null | components["schemas"]["BeerColor"];
+            /** Format: double */
+            alcoholByVolume: null | number;
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            /** Format: int32 */
+            memberCount: number;
+            toCheck: boolean;
+            codes: components["schemas"]["CatalogCodeResponse"][];
+        };
+        CatalogCodeResponse: {
+            gtin: string;
+            isPack: boolean;
+            format: null | components["schemas"]["BeerFormat"];
+            /** Format: double */
+            volumeCentiliters: null | number;
+        };
         CatalogEntryResponse: {
             /** Format: uuid */
             id: string;
@@ -840,6 +879,10 @@ export interface components {
             /** Format: int32 */
             codeCount: number;
             toCheck: boolean;
+        };
+        CatalogPhotoForm: {
+            small: components["schemas"]["IFormFile"];
+            large: components["schemas"]["IFormFile"];
         };
         CatalogPhotoResponse: {
             small: string;
@@ -2793,6 +2836,46 @@ export interface operations {
             };
         };
     };
+    ReadCatalogBeer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogBeerResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     CorrectBeer: {
         parameters: {
             query?: never;
@@ -2854,6 +2937,57 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReplaceCatalogPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beer: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["CatalogPhotoForm"];
+            };
+        };
         responses: {
             /** @description No Content */
             204: {
@@ -2963,6 +3097,53 @@ export interface operations {
                 "application/json": components["schemas"]["CodeBody"];
             };
         };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    DetachCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gtin: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description No Content */
             204: {

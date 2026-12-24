@@ -58,6 +58,7 @@ builder.Services.AddScoped<ShowProfilePhoto>();
 builder.Services.AddScoped<RemoveCollected>();
 builder.Services.AddScoped<SearchBeers>();
 builder.Services.AddScoped<SearchCatalogEntries>();
+builder.Services.AddScoped<ReplaceCatalogPhoto>();
 builder.Services.AddScoped<SendLoginCode>();
 
 if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)

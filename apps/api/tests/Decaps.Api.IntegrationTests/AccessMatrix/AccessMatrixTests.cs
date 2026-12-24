@@ -48,6 +48,9 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             color = "blonde",
             alcoholByVolume = 5,
         },
+        ["PUT /admin/beers/{beer}/photo"] = SampleForms.CatalogPhoto(
+            SamplePhotos.ExtendedWebp(120, 320),
+            SamplePhotos.ExtendedWebp(360, 960)),
         ["PUT /admin/codes/{gtin}"] = new
         {
             beer = PostgresApiFixture.Blonde.Value,

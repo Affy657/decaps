@@ -66,15 +66,26 @@ public sealed class PhotoTests
     }
 
     [Fact]
-    public void Refuses_a_catalog_photo_of_another_size_or_type()
+    public void Refuses_a_catalog_photo_of_another_size()
     {
         Photo.TryCreate(SamplePhotos.ExtendedWebp(120, 320), out var shortest);
         Photo.TryCreate(SamplePhotos.ExtendedWebp(360, 960), out var tallest);
-        Photo.TryCreate(SamplePhotos.Jpeg(360, 960), out var jpeg);
 
         CatalogPhoto.TryCreate(tallest!, tallest!, out _).Should().BeFalse();
         CatalogPhoto.TryCreate(shortest!, shortest!, out _).Should().BeFalse();
-        CatalogPhoto.TryCreate(shortest!, jpeg!, out _).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Takes_the_place_and_the_camera_out_of_a_catalog_photo_sent_by_a_phone()
+    {
+        var clean = SamplePhotos.Jpeg(360, 960);
+        byte[] located = [.. clean[..2], 0xFF, 0xE1, 0x00, 0x06, .. "Exif"u8, .. clean[2..]];
+        Photo.TryCreate(SamplePhotos.Jpeg(120, 320), out var small);
+        Photo.TryCreate(located, out var large);
+
+        CatalogPhoto.TryCreate(small!, large!, out var photo).Should().BeTrue();
+
+        photo!.Sizes[PhotoSize.Large].Content.ToArray().Should().Equal(clean);
     }
 
     [Theory]
