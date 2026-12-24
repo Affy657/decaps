@@ -7,6 +7,7 @@ import type {
   MemberAdditions,
   ReportToCheck,
   Reviews,
+  WholeEntry,
 } from '@/shared/api/client'
 
 type AddedBeer = AdditionToCheck['beer']
@@ -90,6 +91,26 @@ export function entryWith(facts: Partial<CatalogEntry> = {}): CatalogEntry {
     memberCount: 9,
     codeCount: 2,
     toCheck: false,
+    ...facts,
+  }
+}
+
+export function wholeEntryWith(facts: Partial<WholeEntry> = {}): WholeEntry {
+  return {
+    id: 'canular-cerise',
+    name: 'Canular Cerise',
+    brand: 'Canular',
+    variant: 'Cerise',
+    style: 'fruit',
+    color: 'red',
+    alcoholByVolume: 5,
+    catalogPhoto: null,
+    memberCount: 9,
+    toCheck: false,
+    codes: [
+      { gtin: '02000000000909', isPack: false, format: 'bottle33', volumeCentiliters: 33 },
+      { gtin: '02000000000169', isPack: true, format: null, volumeCentiliters: null },
+    ],
     ...facts,
   }
 }

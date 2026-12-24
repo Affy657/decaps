@@ -284,7 +284,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `friends` | Friends, leaderboard, activity feed, a member's profile | `beers`, `account`, `profile` |
 | `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `outage` |
 | `account` | Arrival, sign-in, settings, language, installation, account deletion | `beers` |
-| `admin` | To check, correct, merge, a member's additions, reports | `beers`, `account`, `friends` |
+| `admin` | To check, correct, merge, a member's additions, reports | `beers`, `account`, `friends`, `identify` |
 
 **Rules**
 

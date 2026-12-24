@@ -13,3 +13,10 @@ it('opens the camera of the phone from its button', async () => {
   )
   expect(open).toHaveBeenCalledOnce()
 })
+
+it('opens the files instead when the photo already exists', () => {
+  render(<PhotoPicker label="Changer la photo" from="files" onPick={vi.fn()} />)
+  expect(screen.getByLabelText('Changer la photo', { selector: 'input' })).not.toHaveAttribute(
+    'capture',
+  )
+})

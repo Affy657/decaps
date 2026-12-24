@@ -1,4 +1,4 @@
-import { Check, Merge } from 'lucide-react'
+import { Check, Merge, Pencil } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
@@ -44,10 +44,14 @@ function ReviewSection<Review>({ title, reviews, children }: ReviewSectionProps<
   )
 }
 
-function MergeTwo() {
+function CatalogActions() {
   const { admin } = useTexts()
   return (
     <div className={styles.actions}>
+      <ButtonLink to={PATHS.catalog} variant="ghost">
+        <Pencil className={styles.icon} aria-hidden="true" />
+        {admin.correctOne}
+      </ButtonLink>
       <ButtonLink to={PATHS.merge} variant="ghost">
         <Merge className={styles.icon} aria-hidden="true" />
         {admin.mergeTwo}
@@ -68,7 +72,7 @@ function NothingToCheck() {
       title={admin.nothingTitle}
       text={admin.nothingText}
     >
-      <MergeTwo />
+      <CatalogActions />
     </EmptyPanel>
   )
 }
@@ -145,7 +149,7 @@ function Waiting({ reviews, readAt }: WaitingProps) {
       <ReviewSection title={admin.suggestedChanges} reviews={changeRequests}>
         {change}
       </ReviewSection>
-      <MergeTwo />
+      <CatalogActions />
     </>
   )
 }

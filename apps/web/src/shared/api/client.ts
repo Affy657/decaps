@@ -32,6 +32,8 @@ export type BeerField = components['schemas']['BeerField']
 export type ReviewStatus = components['schemas']['ReviewStatus']
 export type BeerCorrection = components['schemas']['BeerBody']
 export type CatalogEntry = components['schemas']['CatalogEntryResponse']
+export type WholeEntry = components['schemas']['CatalogBeerResponse']
+export type EntryCode = components['schemas']['CatalogCodeResponse']
 export type MemberAddition = components['schemas']['MemberAdditionResponse']
 export type MemberAdditions = components['schemas']['MemberAdditionsResponse']
 

@@ -129,6 +129,14 @@ describe('ReviewPage', () => {
     expect(changes()).toEqual([])
   })
 
+  it('leads to the photo and the barcodes of the beer', async () => {
+    review()
+    expect(await screen.findByRole('link', { name: 'Photo et codes-barres' })).toHaveAttribute(
+      'href',
+      '/app/admin/beers/canular-cerise',
+    )
+  })
+
   it('leads to the merge with another beer page', async () => {
     review()
     expect(await screen.findByRole('link', { name: 'Fusionner avec une autre' })).toHaveAttribute(

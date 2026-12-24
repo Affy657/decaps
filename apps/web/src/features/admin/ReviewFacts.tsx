@@ -1,15 +1,10 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { memberAdditionsPath } from '@/shared/paths'
-import { printedCode, toGtin } from '@/shared/domain/gtin'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ReviewFacts.module.css'
+import { shownCode } from './shownCode'
 import { useDayName } from './useDayName'
-
-function codeOf(gtin: string): string {
-  const code = toGtin(gtin, 'ean_13')
-  return code === null ? gtin : printedCode(code)
-}
 
 type SourceProps = {
   readonly member: string | null
@@ -24,7 +19,7 @@ export function Source({ member, sentAt, readAt, gtin }: SourceProps) {
   return (
     <div>
       <p>{admin.addedBy(dayName(sentAt), member)}</p>
-      {gtin !== undefined && <p>{identify.code(codeOf(gtin))}</p>}
+      {gtin !== undefined && <p>{identify.code(shownCode(gtin))}</p>}
       {member !== null && (
         <Link className={styles.member} to={memberAdditionsPath(member)}>
           {admin.seeAdditions(member)}

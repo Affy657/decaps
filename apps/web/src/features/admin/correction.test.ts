@@ -39,7 +39,6 @@ describe('draftOf', () => {
       style: 'ipa',
       color: 'blonde',
       strength: '6.2',
-      format: 'bottle33',
     })
   })
 })
