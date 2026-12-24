@@ -10,18 +10,23 @@ using VisionTest;
 const int Concurrency = 4;
 const string Unknown = "unknown";
 
-var modelId = args.Length > 0 ? args[0] : "claude-haiku-5-5";
-var limit = args.Length > 1 ? int.Parse(args[1]) : int.MaxValue;
+if (args.Length == 0)
+{
+    Console.Error.WriteLine("Usage: VisionTest <folder with bieres.json, manifest.json and the photos> [model] [limit]");
+    return 1;
+}
+
+var dataFolder = Path.GetFullPath(args[0]);
+var modelId = args.Length > 1 ? args[1] : "claude-haiku-5-5";
+var limit = args.Length > 2 ? int.Parse(args[2]) : int.MaxValue;
 
 var configuration = new ConfigurationBuilder().AddUserSecrets<ModelPrice>().Build();
 var apiKey = configuration["Anthropic:ApiKey"] ?? throw new InvalidOperationException("API key missing from the .NET secrets.");
 AnthropicClient client = new() { ApiKey = apiKey };
 
-var root = FindRoot();
-var photosFolder = Path.Combine(root, "data", "photos");
 var jsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true, RespectRequiredConstructorParameters = true };
-var beers = JsonSerializer.Deserialize<List<Beer>>(await File.ReadAllTextAsync(Path.Combine(root, "catalogue", "bieres.json")), jsonOptions)!;
-var cases = JsonSerializer.Deserialize<List<TestCase>>(await File.ReadAllTextAsync(Path.Combine(photosFolder, "manifest.json")), jsonOptions)!;
+var beers = JsonSerializer.Deserialize<List<Beer>>(await File.ReadAllTextAsync(Path.Combine(dataFolder, "bieres.json")), jsonOptions)!;
+var cases = JsonSerializer.Deserialize<List<TestCase>>(await File.ReadAllTextAsync(Path.Combine(dataFolder, "manifest.json")), jsonOptions)!;
 cases = cases.Take(limit).ToList();
 
 var knownIds = beers.Select(b => b.Id).ToHashSet();
@@ -52,7 +57,7 @@ var schema = new Dictionary<string, JsonElement>
 
 async Task<CaseResult> RunCase(TestCase testCase)
 {
-    var bytes = await File.ReadAllBytesAsync(Path.Combine(photosFolder, testCase.File));
+    var bytes = await File.ReadAllBytesAsync(Path.Combine(dataFolder, testCase.File));
     var mediaType = bytes[0] == 0x89 ? MediaType.ImagePng : MediaType.ImageJpeg;
     var request = new MessageCreateParams
     {
@@ -117,7 +122,7 @@ var tasks = cases.Skip(1).Select(async testCase =>
 });
 results.AddRange(await Task.WhenAll(tasks));
 
-var outputPath = Path.Combine(root, "data", $"vision-{modelId}.json");
+var outputPath = Path.Combine(dataFolder, $"vision-{modelId}.json");
 await File.WriteAllTextAsync(outputPath, JsonSerializer.Serialize(results, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }), Encoding.UTF8);
 
 var inCatalog = results.Where(r => r.Expected != Unknown && r.Error is null).ToList();
@@ -139,13 +144,4 @@ if (durations.Count > 0)
 Console.WriteLine($"cost: ${cost:F3}, or ${cost / Math.Max(results.Count, 1):F4} per photo");
 Console.WriteLine($"cache read: {results.Sum(r => r.CacheRead)} tokens");
 
-static string FindRoot()
-{
-    var folder = new DirectoryInfo(AppContext.BaseDirectory);
-    while (folder is not null && !Directory.Exists(Path.Combine(folder.FullName, "catalogue")))
-    {
-        folder = folder.Parent;
-    }
-
-    return folder?.FullName ?? throw new InvalidOperationException("Project folder not found.");
-}
+return 0;

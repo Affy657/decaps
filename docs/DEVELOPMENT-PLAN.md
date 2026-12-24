@@ -101,7 +101,7 @@
 
 This is the heart of the app. Adding an unknown beer is part of it, because the catalog starts almost empty.
 
-1. Database: 19 formats, packs, members, collection, XP.
+1. Database: 19 formats, packs, members, collection, XP. The loader refuses to send the invented beers, whose codes start with `02`, to production.
 2. Scanning, with the three iPhone safety nets: attempts on the tilted image, photo of the code, code typed by hand. All the answers: new beer, new format, already there, pack, which format. You also try the iPhone engine on your Android phone.
 3. Unknown beer: photo, name with suggestions, format.
 4. The queue of new entries, and the two commands of our batches: fetch, publish.
