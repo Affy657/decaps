@@ -12,6 +12,7 @@ internal sealed class BeerConfiguration : IEntityTypeConfiguration<Beer>
     {
         builder.HasKey(beer => beer.Id);
         builder.Property(beer => beer.Name).HasMaxLength(NameLength);
+        builder.Property<string>("NameKey").HasComputedColumnSql(WithoutAccentsNorCase.Of("name"), stored: true);
         builder.Property(beer => beer.Brand).HasMaxLength(NameLength);
         builder.Property(beer => beer.Variant).HasMaxLength(NameLength);
         builder.Property(beer => beer.Style).HasMaxLength(NameLength);

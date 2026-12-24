@@ -1,9 +1,12 @@
 using Decaps.Api.Members;
 using Decaps.Application.Members;
+using Decaps.Application.Photos;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Infrastructure.Persistence;
+using Decaps.Tests;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -36,6 +39,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
     public SentCodes Codes { get; } = new();
 
+    internal InMemoryPhotoStore Photos { get; } = new();
+
     public string ConnectionString => _database.GetConnectionString();
 
     public HttpClient CreateClient() =>
@@ -51,6 +56,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     public async Task<HttpClient> CreateMemberClientAsync(
         TimeSpan? sessionLength = null,
         BeerId? collected = null,
+        BeerId? photographed = null,
         string? name = null)
     {
         var now = TimeProvider.System.GetUtcNow();
@@ -72,6 +78,13 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             Gtin.TryCreate(CanCode, out var code);
             var scan = new BeerScan(new ScanId(Guid.CreateVersion7()), code, BeerFormat.Can50, now);
             context.CollectedBeers.Add(CollectedBeer.Uncap(member.Id, beer, scan));
+        }
+
+        if (photographed is { } subject)
+        {
+            Gtin.TryCreate(CanCode, out var code);
+            var submission = new Submission(member.Id, code, BeerFormat.Can50, Photos.Add(SamplePhotos.Jpeg(1200, 1600)), now);
+            context.Additions.Add(Addition.OfNewCode(submission, subject));
         }
 
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
@@ -163,7 +176,10 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
             host
                 .UseSetting("ConnectionStrings:Decaps", ConnectionString)
-                .ConfigureTestServices(services => services.AddSingleton<ILoginCodeSender>(Codes)));
+                .UseSetting("Photos:Bucket", "decaps-member-photos")
+                .ConfigureTestServices(services => services
+                    .AddSingleton<ILoginCodeSender>(Codes)
+                    .AddSingleton<IPhotoStore>(Photos)));
 
         using var scope = _factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();

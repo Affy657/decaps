@@ -28,8 +28,12 @@ public sealed class LaunchTests
 
     private static void LeaveTheWorkstationDataAlone(IDistributedApplicationTestingBuilder builder)
     {
-        var postgres = builder.Resources.Single(resource => resource.Name == "postgres");
-        var volume = postgres.Annotations.OfType<ContainerMountAnnotation>().Single();
-        postgres.Annotations.Remove(volume);
+        foreach (var resource in builder.Resources)
+        {
+            foreach (var volume in resource.Annotations.OfType<ContainerMountAnnotation>().ToList())
+            {
+                resource.Annotations.Remove(volume);
+            }
+        }
     }
 }

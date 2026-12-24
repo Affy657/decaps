@@ -46,7 +46,7 @@ flowchart LR
 | API | ASP.NET Core .NET 10, hexagonal | in place | .NET 10 and .NET 11 lose support on the same day, 2028-11-14. Changing now brings nothing. |
 | Database | Postgres on Neon, EF Core | in place locally | Free: 1 GB of storage and 100 compute hours per month. |
 | Sign-in | Google and email code, handled by our API | to do | Same principle as Movie Picker. Resend sends the codes, 100 free emails per day. See [section 8](#8-sign-in). |
-| Photos | Cloud Storage, in Belgium | to do | Same Google account, about $0.02 per GB per month. |
+| Photos | Cloud Storage, in Belgium | in place for the photos of members, in the code | Same Google account, about $0.02 per GB per month. |
 | Hosting | Cloud Run and Firebase Hosting | to do | Same as Movie Picker. |
 | Infrastructure | Terraform | written, not applied | See [infra](../infra/README.md). |
 | Errors | Sentry, front end and API | in place, to be connected | Already used on Movie Picker. |
@@ -91,7 +91,8 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 
 | Table | Content | Important rule |
 |---|---|---|
-| `beers` | brand, variant, style, alcohol content, color, origin, check status, member who added it | The identifier never changes, even if the name is corrected. |
+| `beers` | name, brand, variant, style, alcohol content, color, origin | The identifier never changes, even if the name is corrected. A beer added by a member only has a name until the check. |
+| `additions` | code, beer, typed name, format, photo, member, date, status: to check, approved or rejected | One row per code added by a member, kept after the decision and after the member leaves. Without a typed name, the code was linked to a known beer. |
 | `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown. A pack code may have no beer, and never has a format. |
 | `code_claims` | disputed code, suggested beer, member, status | Created by "Not the right one?". |
 | `change_requests` | beer, field, new value, member, status | Created by "Suggest a change". A single open request per member and per beer. |
@@ -100,7 +101,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | `follows` | who follows whom | You cannot follow yourself. |
 | `collection_beers` | member, beer, rating, heart, position in favorites, date | One row per member and per beer. |
 | `collection_formats` | member, beer, format, scanned code, scan number, date, deletion date | One row per member, beer and format. |
-| `photos` | type (catalog, to retouch, profile), owner, beer, format | A member's photo is never published as is. |
+| `photos` | type (catalog, profile), owner, beer, format | A member's photo of a beer is not here but on its addition, and is never published as is. |
 | `reports` | reported profile, subject, reported content, reporting member, status | The name of the reporter is never shown. |
 
 **Choices to remember**
@@ -138,7 +139,7 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 | Sign-in | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google` |
 | My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites` |
 | Scanning | `POST /me/scans` |
-| Unknown beer | `GET /beers?search=`, `POST /codes`, `POST /codes/{gtin}/claims`, `POST /beers/{beer}/change-requests` |
+| Unknown beer | `GET /beers?search=`, `POST /codes`, `GET /me/collection/{beer}/photo`, `POST /codes/{gtin}/claims`, `POST /beers/{beer}/change-requests` |
 | My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `POST /me/collection/{beer}/restore`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/formats/{format}/restore` |
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}` |
@@ -163,7 +164,7 @@ All routes are under `/api`. A route is **closed by default**: it requires an ac
 | `pack` | Packs do not count |
 | `unknownCode` | New code, take a photo of the beer |
 
-`POST /codes` uses the same list, so the screens that follow a photo are the same.
+`POST /codes` uses the same list, so the screens that follow a photo are the same. When someone else added the code in the meantime, it behaves like a scan and keeps neither the photo nor the name.
 
 ---
 
@@ -182,7 +183,7 @@ They are not asked for the style, alcohol content or color: those are on the lab
 3. Adrien approves the contact sheet.
 4. A command publishes the entries and the photos, and the discovery XP arrives.
 
-**Limit**: 30 additions per member per day.
+**Limit**: 30 additions per member over the last 24 hours, whatever became of them.
 
 ---
 
@@ -218,7 +219,9 @@ The original is kept in a private space, so that a photo can be redone later.
 
 - The photo is shrunk and redrawn on the phone, so its GPS position disappears.
 - It is sent as WebP if the browser can write it, otherwise as JPEG, which still seems to be the case for Safari.
-- The API checks the type, the dimensions and the weight, then stores the file under a name that cannot be guessed.
+- The API checks the type, the dimensions (1,600 pixels at most) and the weight (2 MB at most), then stores the file under a name that cannot be guessed.
+- The bucket is private. The API serves a photo itself, only to the member who took it.
+- On the workstation and in the tests, an emulator of Cloud Storage takes its place.
 
 **Cost**: less than 100 MB for the whole published catalog, so almost nothing per month.
 
@@ -316,7 +319,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 - **Limits**: number of calls per member, photo weight, 30 additions per member per day.
 - **Secrets**: in Secret Manager in production, in the .NET user secrets on the workstation.
 - **What we keep**: username, description, photo, collection and ratings. No email address in the database, no location, no date of birth.
-- **Deleting your account** erases the collection, the photos, the follows, the sessions and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay, without a name.
+- **Deleting your account** erases the collection, the photos, the follows, the sessions and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
 - **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries. To be stated on the Privacy page.
 - **Usage measurement**: queries on our own database, without a tracker. So no cookie banner to plan for that.
 - **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text and no parameter of an address, and nothing leaves while the app works. To be stated on the Privacy page.
@@ -399,6 +402,7 @@ Two texts leave the server: the email with the code, in the language that the ap
 | `Email__ResendApiKey` | sending the codes | yes | Secret Manager |
 | `Email__From` | the sender, on a domain that Resend has verified | no | `appsettings.json` |
 | `Photos__Bucket` | the photo storage | no | Terraform |
+| `Photos__EmulatorUrl` | the emulator of the photo storage, on the workstation | no | absent |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | the collector of traces and logs, optional, set by Aspire on the workstation | no | absent |
 | `App__PublicUrl` | the address of the app | no | Terraform |
 | `Sentry__Dsn` | error tracking of the API, off without it | no | Terraform |

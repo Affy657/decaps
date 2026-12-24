@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
 using Decaps.Domain.Members;
+using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Api.IntegrationTests;
@@ -27,6 +28,24 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
         (await StatusOfAsync(phone)).Should().Be(HttpStatusCode.Unauthorized);
         (await StatusOfAsync(tablet)).Should().Be(HttpStatusCode.Unauthorized);
         (await StatusOfAsync(other)).Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Keeps_the_beers_added_to_the_catalog_without_their_author()
+    {
+        using var phone = await api.CreateMemberClientAsync();
+        var code = SampleCodes.Next();
+        using var form = SampleForms.ContentOf(SampleForms.Addition(Guid.CreateVersion7(), code.Value, name: "Canular Cerise"));
+        using var added = await phone.PostAsync(new Uri("/codes", UriKind.Relative), form, Cancelled);
+        added.EnsureSuccessStatusCode();
+
+        using var deleted = await phone.DeleteAsync(Me, Cancelled);
+
+        deleted.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var addition = await api.InDatabaseAsync(context =>
+            context.Additions.SingleAsync(candidate => candidate.Gtin == code, Cancelled));
+        addition.MemberId.Should().BeNull();
+        addition.BeerId.Should().NotBeNull();
     }
 
     private static readonly Uri Me = new("/me", UriKind.Relative);

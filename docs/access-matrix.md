@@ -63,7 +63,10 @@ A cell changes when the rule changes, never to make the test pass.
 | `GET /me` | 401 | yes | yes | yes |
 | `DELETE /me` | 401 | yes | yes | yes |
 | `POST /me/scans` | 401 | yes | yes | yes |
+| `GET /beers` | 401 | yes | yes | yes |
+| `POST /codes` | 401 | yes | yes | yes |
 | `GET /me/collection` | 401 | yes | yes | yes |
+| `GET /me/collection/{beer}/photo` | 401 | 404 | yes | 404 |
 | `DELETE /me/collection/{beer}` | 401 | 404 | yes | 404 |
 | `POST /me/collection/{beer}/restore` | 401 | 404 | yes | 404 |
 | `DELETE /me/collection/{beer}/formats/{format}` | 401 | 404 | yes | 404 |

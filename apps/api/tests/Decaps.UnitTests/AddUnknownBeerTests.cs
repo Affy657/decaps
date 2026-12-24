@@ -1,0 +1,219 @@
+using AwesomeAssertions;
+using Decaps.Application.Additions;
+using Decaps.Application.Collections;
+using Decaps.Domain.Additions;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
+using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
+using Decaps.Tests;
+
+namespace Decaps.UnitTests;
+
+public sealed class AddUnknownBeerTests
+{
+    private static readonly MemberId Adrien = new(Guid.CreateVersion7());
+    private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
+    private static readonly Gtin NewCode = SampleCodes.Of("02000000000015");
+    private static readonly Gtin PackCode = SampleCodes.Of("02000000000046");
+
+    private readonly InMemoryCatalog _catalog = new();
+    private readonly InMemoryPhotoStore _photos = new();
+    private readonly InMemoryCollections _collections;
+
+    public AddUnknownBeerTests()
+    {
+        _catalog.Add(SampleBeers.Blonde);
+        _catalog.Add(BeerCode.OfPack(PackCode, beer: null));
+        _collections = new InMemoryCollections(_catalog);
+    }
+
+    [Fact]
+    public async Task Creates_the_beer_and_adds_it_to_the_collection()
+    {
+        var collected = await CollectAsync(RequestOf(Named("Canular Cerise")));
+
+        collected.Outcome.Should().Be(ScanOutcome.NewBeer);
+        collected.Format.Should().Be(BeerFormat.Bottle33);
+        collected.Beer.Beer.Should().BeEquivalentTo(
+            new { Name = "Canular Cerise", Brand = (string?)null, Variant = (string?)null, Color = (BeerColor?)null });
+    }
+
+    [Fact]
+    public async Task Keeps_what_the_member_sent_for_the_check()
+    {
+        var request = RequestOf(Named("Canular Cerise"));
+
+        var collected = await CollectAsync(request);
+
+        var addition = _catalog.Additions.Should().ContainSingle().Subject;
+        addition.Should().BeEquivalentTo(new
+        {
+            MemberId = (MemberId?)Adrien,
+            Gtin = NewCode,
+            BeerId = (BeerId?)collected.Beer.Beer.Id,
+            Name = (BeerName?)NameOf("Canular Cerise"),
+            Format = BeerFormat.Bottle33,
+            Status = AdditionStatus.ToCheck,
+            AddedAt = Now,
+        });
+        _photos.Photos[addition.Photo].Should().Be(request.Photo);
+    }
+
+    [Fact]
+    public async Task Links_the_code_to_a_beer_already_known()
+    {
+        var collected = await CollectAsync(RequestOf(new BeerChoice.Known(SampleBeers.Blonde.Id)));
+
+        collected.Beer.Beer.Should().Be(SampleBeers.Blonde);
+        _catalog.Additions.Should().ContainSingle().Which.Name.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Refuses_to_link_a_code_to_a_beer_that_does_not_exist()
+    {
+        var result = await AddAsync(RequestOf(new BeerChoice.Known(new BeerId(Guid.CreateVersion7()))));
+
+        result.Should().Be(new AdditionResult.UnknownBeer());
+        NothingIsKept();
+    }
+
+    [Fact]
+    public async Task Gives_the_same_answer_when_the_beer_is_sent_again()
+    {
+        var request = RequestOf(Named("Canular Cerise"));
+        var first = await CollectAsync(request);
+
+        var second = await CollectAsync(request);
+
+        second.Should().BeEquivalentTo(first);
+        _catalog.Additions.Should().ContainSingle();
+        _photos.Photos.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Follows_the_catalog_when_the_code_is_a_pack()
+    {
+        var result = await AddAsync(RequestOf(Named("Canular Cerise"), PackCode));
+
+        result.Should().Be(new AdditionResult.Scanned(new ScanResult.Pack()));
+        NothingIsKept();
+    }
+
+    [Fact]
+    public async Task Follows_the_member_who_added_the_same_code_a_moment_before()
+    {
+        _catalog.BeforeAdding = () => _catalog.Add(BeerCode.Of(NewCode, SampleBeers.Blonde.Id, BeerFormat.Can50, 50));
+
+        var collected = await CollectAsync(RequestOf(Named("Canular Cerise")));
+
+        collected.Beer.Beer.Should().Be(SampleBeers.Blonde);
+        collected.Format.Should().Be(BeerFormat.Can50);
+        NothingIsKept();
+    }
+
+    [Fact]
+    public async Task Finishes_the_addition_when_the_phone_leaves_before_the_answer()
+    {
+        using var phone = new CancellationTokenSource();
+        _catalog.BeforeAdding = phone.Cancel;
+
+        await AddAsync(RequestOf(Named("Canular Cerise")), phone.Token);
+
+        _photos.Photos.Should().ContainKey(_catalog.Additions.Should().ContainSingle().Subject.Photo);
+    }
+
+    [Fact]
+    public async Task Erases_the_useless_photo_even_when_the_phone_leaves()
+    {
+        using var phone = new CancellationTokenSource();
+        _catalog.BeforeAdding = () =>
+        {
+            _catalog.Add(BeerCode.Of(NewCode, SampleBeers.Blonde.Id, BeerFormat.Can50, 50));
+            phone.Cancel();
+        };
+
+        await AddAsync(RequestOf(Named("Canular Cerise")), phone.Token);
+
+        NothingIsKept();
+    }
+
+    [Fact]
+    public async Task Stops_when_another_phone_of_the_member_reaches_the_limit_a_moment_before()
+    {
+        _catalog.BeforeAdding = () =>
+        {
+            _catalog.BeforeAdding = null;
+            FillTheDay(Adrien, Now);
+        };
+
+        var result = await AddAsync(RequestOf(Named("Canular Cerise")));
+
+        result.Should().Be(new AdditionResult.TooManyAdditions());
+        _photos.Photos.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Stops_after_thirty_additions_in_a_day()
+    {
+        FillTheDay(Adrien, Now.AddDays(-1).AddSeconds(1));
+
+        var result = await AddAsync(RequestOf(Named("Canular Cerise")));
+
+        result.Should().Be(new AdditionResult.TooManyAdditions());
+        _photos.Photos.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Counts_neither_the_day_before_nor_the_other_members()
+    {
+        FillTheDay(Adrien, Now.AddDays(-1));
+        FillTheDay(new MemberId(Guid.CreateVersion7()), Now);
+
+        (await CollectAsync(RequestOf(Named("Canular Cerise")))).Outcome.Should().Be(ScanOutcome.NewBeer);
+    }
+
+    private static BeerName NameOf(string typed) =>
+        BeerName.TryCreate(typed, out var name) ? name : throw new ArgumentException(typed, nameof(typed));
+
+    private static BeerChoice.Named Named(string typed) => new(NameOf(typed));
+
+    private static AdditionRequest RequestOf(BeerChoice beer, Gtin? code = null)
+    {
+        Photo.TryCreate(SamplePhotos.Jpeg(1200, 1600), out var photo).Should().BeTrue();
+        return new AdditionRequest(
+            Adrien,
+            new ScanId(Guid.CreateVersion7()),
+            code ?? NewCode,
+            BeerFormat.Bottle33,
+            beer,
+            photo!);
+    }
+
+    private void NothingIsKept()
+    {
+        _catalog.Additions.Should().BeEmpty();
+        _photos.Photos.Should().BeEmpty();
+    }
+
+    private void FillTheDay(MemberId member, DateTimeOffset at)
+    {
+        foreach (var _ in Enumerable.Range(0, AddUnknownBeer.DailyLimit))
+        {
+            var code = SampleCodes.Next();
+            var submission = new Submission(member, code, BeerFormat.Can33, PhotoName.Generate(), at);
+            _catalog.Add(Addition.OfNewCode(submission, SampleBeers.Blonde.Id));
+        }
+    }
+
+    private async Task<ScanResult.Collected> CollectAsync(AdditionRequest request) =>
+        (await AddAsync(request)).Should().BeOfType<AdditionResult.Scanned>()
+            .Which.Scan.Should().BeOfType<ScanResult.Collected>().Subject;
+
+    private Task<AdditionResult> AddAsync(AdditionRequest request, CancellationToken? cancellationToken = null)
+    {
+        var time = new FixedTime(Now);
+        return new AddUnknownBeer(new RecordScan(_catalog, _collections, time), _catalog, _catalog, _photos, time)
+            .ExecuteAsync(request, cancellationToken ?? TestContext.Current.CancellationToken);
+    }
+}
