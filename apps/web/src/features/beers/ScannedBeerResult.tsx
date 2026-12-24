@@ -6,7 +6,7 @@ import { BeerCard } from './BeerCard'
 import { useBeerByCode } from './useBeerByCode'
 
 type ScannedBeerResultProps = {
-  gtin: Gtin | null
+  readonly gtin: Gtin | null
 }
 
 export function ScannedBeerResult({ gtin }: ScannedBeerResultProps) {

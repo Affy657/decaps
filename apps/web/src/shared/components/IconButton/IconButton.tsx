@@ -3,10 +3,10 @@ import type { LucideIcon } from 'lucide-react'
 import styles from './IconButton.module.css'
 
 type IconButtonProps = {
-  icon: LucideIcon
-  ariaLabel: string
-  pressed?: boolean
-  onClick?: () => void
+  readonly icon: LucideIcon
+  readonly ariaLabel: string
+  readonly pressed?: boolean
+  readonly onClick?: () => void
 }
 
 export function IconButton({ icon: Icon, ariaLabel, pressed, onClick }: IconButtonProps) {

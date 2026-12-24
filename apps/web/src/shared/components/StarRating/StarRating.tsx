@@ -15,13 +15,13 @@ const STAR_POSITIONS = Array.from({ length: MAX_RATING }, (_, index) => index + 
 const RANGE_STEP = 0.5
 
 type StarRatingProps = {
-  value: Rating | null
-  ariaLabel: string
-  formatValue: (rating: Rating) => string
-  onChange?: (rating: Rating) => void
+  readonly value: Rating | null
+  readonly ariaLabel: string
+  readonly formatValue: (rating: Rating) => string
+  readonly onChange?: (rating: Rating) => void
 }
 
-function Stars({ value }: { value: Rating | null }) {
+function Stars({ value }: { readonly value: Rating | null }) {
   return (
     <span className={styles.stars} aria-hidden="true">
       {STAR_POSITIONS.map((position) => (

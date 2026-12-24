@@ -20,7 +20,6 @@ The order is a suggestion. Each line ships on its own.
 | Identifiers | `Beer.Id` is a name, like `1664-blanc`. |
 | Fields to remove | `LabelColor` and `CapColor`, which were used by the drawn beers. |
 | Vocabulary | `shared/domain/player.ts` becomes `member`. "Potes" remains in a text of the `/design` page. The keys and the color codes of `catalogue/` are still in French, like the seeder and the tools that read them. |
-| Test data | `catalogue/` holds 8 invented beers, read by default by `Decaps.Seed`. `tools/CatalogImport` and `tools/catalog-clean`, which were used for Open Food Facts, remain to be removed. |
 
 ## What is waiting for Adrien
 
