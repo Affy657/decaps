@@ -45,6 +45,27 @@
   text-decoration: none;
 }
 
+.discovery {
+  --cap-size: var(--card-cap-size);
+  --cap-shadow: var(--shadow-hard);
+
+  position: absolute;
+  top: var(--badge-overhang);
+  left: calc(-1 * var(--space-1-5));
+}
+
+.sparkles {
+  width: calc(0.55 * var(--cap-size));
+  height: calc(0.55 * var(--cap-size));
+}
+
+.discovered {
+  display: block;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+  text-align: center;
+}
+
 .more {
   display: block;
   min-height: var(--tap-target-min);

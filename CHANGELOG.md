@@ -17,6 +17,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Reported profiles** open the list of the admin, who takes the content back or ignores the report. The member keeps their account and their collection.
 - **Who has it too**: a beer page names your friends who have the beer, with their ratings.
 - **Your friends' beers open** from the activity, even when you do not have them.
+- **Never seen before**: a special cap in the activity marks the beers a friend was the first to add.
 
 ### Fixed
 

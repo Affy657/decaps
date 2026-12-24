@@ -300,6 +300,7 @@ export const fr = {
   activity: {
     title: 'Actualité',
     uncapped: (count: number) => `a décapsulé ${beersCount(count)}`,
+    discovered: 'Du jamais vu',
     day: dayNamesIn('fr-FR'),
     more: (count: number) => (count > 1 ? `Voir les ${count} autres` : 'Voir l’autre'),
     loading: 'Les dernières bières de tes amis arrivent.',

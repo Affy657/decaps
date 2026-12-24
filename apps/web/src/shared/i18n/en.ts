@@ -308,6 +308,7 @@ export const en: Texts = {
   activity: {
     title: 'Activity',
     uncapped: (count) => `uncapped ${beersCount(count)}`,
+    discovered: 'Never seen before',
     day: dayNamesIn('en-US'),
     more: (count) => (count > 1 ? `See the ${count} others` : 'See the other one'),
     loading: 'Your friends’ latest beers are on their way.',
