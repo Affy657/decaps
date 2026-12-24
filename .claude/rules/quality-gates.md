@@ -1,0 +1,50 @@
+---
+paths:
+  - 'scripts/**'
+  - '.github/**'
+  - 'package.json'
+  - 'pnpm-workspace.yaml'
+  - 'knip.json'
+  - 'apps/api/coverage.xml'
+  - '.jscpd.json'
+  - '.oxlintrc.json'
+  - '.oxlintrc.sonar.json'
+  - 'eslint.config.mjs'
+  - '.sonarcloud.properties'
+  - 'compose.security.yaml'
+---
+
+# Quality gates
+
+The CI plays five groups in parallel. Their steps are in `scripts/verify-groups.mjs`:
+
+| Group | Checks |
+|---|---|
+| `rules` | script tests with coverage thresholds, architecture, formatting, typed lint, Sonar rules, types, dead code (Knip), duplication (jscpd) |
+| `web` | tests with coverage thresholds, build |
+| `api` | formatting, build with analyzers, contract, architecture tests, tests on a real Postgres with coverage thresholds |
+| `browser` | Chromium and WebKit, in development and on the final build |
+| `security` | forgotten secrets, vulnerable packages, Docker image of the API |
+
+- `pnpm run check:workflows` checks the workflows. The CI runs it with `security`.
+- A new check joins a group, so that it runs the same way on a computer and in the CI. The `quick` group stays under a minute.
+- **Coverage: at least 95% of lines and 90% of branches**, on the front, on the rules in `scripts` and on each API project. A front file also has its own floor of 80%, and an API project that no test loads fails the check. The floors are in `apps/web/vite.config.ts`, `package.json` and `scripts/check-api-coverage.mjs`.
+- A coverage threshold only goes up. Raise it when the measure passes it for good.
+- **Fix the cause, not the gate.** Never lower a threshold, skip a test or widen an ignore list to turn a check green.
+- A rule in `scripts` is a pure function in a `*-rules.mjs` file, with its `node --test` next to it.
+- In a workflow, each action is pinned to the exact commit of its version, with the version in a comment.
+- The Playwright version is written in `package.json` and in the image of `ci.yml`. They change together, `ci-browsers.test.mjs` checks it.
+- A dependency needs a reason in its commit. Look first at what the browser, .NET or an installed package already does.
+- No secret in the repository, in a log or in an environment variable of an online session.
+
+## Sonar
+
+Sonar findings are fixed before the push, not after the CI has found them:
+
+- **Web app, `scripts`, `e2e` and the scripts of the skills**: `pnpm run check:sonar` runs the SonarJS rules with types, and `pnpm run lint` the rules that Sonar borrows from other tools, listed in `.oxlintrc.sonar.json`. Both are in the `rules` group and the `pre-push` hook.
+- **API**: `SonarAnalyzer.CSharp` runs in `dotnet build apps/api/Decaps.slnx -c Release`, where a warning is an error. The hook does not run it, so run it before pushing a change to the API.
+- **Only SonarCloud sees** Dockerfiles, CSS, HTML, YAML, Python, the C# under `tools`, and an ARIA role used in place of a tag (S6819).
+- After the push, read the `SonarCloud Code Analysis` check, and its findings with `gh api repos/Affy657/decaps/check-runs/<id>/annotations`. An online session cannot reach sonarcloud.io.
+- Only `docs/mockups` is left out of the analysis, in `.sonarcloud.properties`.
+- A finding is fixed in the code. It is never closed in the SonarCloud interface, and a red SonarCloud blocks the merge like any other check.
+- Renaming or moving an old file makes SonarCloud count its old findings as new.

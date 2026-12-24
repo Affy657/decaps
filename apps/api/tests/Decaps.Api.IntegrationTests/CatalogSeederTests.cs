@@ -67,20 +67,11 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
     [InlineData("Sans alcool", null)]
     public async Task Turns_the_style_of_the_catalog_into_a_code(string style, BeerStyle? expected)
     {
-        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde", style)], [CodeLine(LeffeCode, Leffe)]);
+        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde", style: style)], [CodeLine(LeffeCode, Leffe)]);
 
         await SyncAsync();
 
         (await BeerStyleAsync()).Should().Be(expected);
-    }
-
-    [Fact]
-    public async Task Refuses_a_style_it_does_not_know()
-    {
-        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde", "Unheard of")], [CodeLine(LeffeCode, Leffe)]);
-        var sync = SyncAsync;
-
-        await sync.Should().ThrowAsync<InvalidDataException>();
     }
 
     [Fact]
@@ -151,19 +142,46 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         (await CodesAsync()).Should().Equal(LeffeCode);
     }
 
-    private static object BeerLine(string id, string name, string style = "Lager") => new
+    [Theory]
+    [InlineData("purple", "longneck", "Lager", "Unknown beer color: purple")]
+    [InlineData("blonde", "barrel", "Lager", "Unknown container: barrel")]
+    [InlineData("blonde", "longneck", "Unheard of", "Unknown beer style: Unheard of")]
+    public async Task Names_the_value_it_does_not_know(string color, string container, string style, string message)
     {
-        id,
-        nom = name,
-        marque = "Brand",
-        variante = "Variant",
-        style,
-        couleur = "blonde",
-        degre = 5.5m,
-        contenant = "longneck",
-        etiquette = "#f4e7c8",
-        capsule = "#5a1520",
-    };
+        await WriteCatalog([BeerLine(Leffe, "Leffe Blonde", color, container, style)], []);
+        var sync = SyncAsync;
+
+        await sync.Should().ThrowAsync<InvalidDataException>().WithMessage(message);
+        (await BeerNamesAsync()).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Names_the_file_that_is_empty()
+    {
+        await WriteCatalog(null, []);
+        var sync = SyncAsync;
+
+        await sync.Should().ThrowAsync<InvalidDataException>().WithMessage("Empty catalog file: *bieres.json");
+    }
+
+    private static object BeerLine(
+        string id,
+        string name,
+        string color = "blonde",
+        string container = "longneck",
+        string style = "Lager") => new
+        {
+            id,
+            nom = name,
+            marque = "Brand",
+            variante = "Variant",
+            style,
+            couleur = color,
+            degre = 5.5m,
+            contenant = container,
+            etiquette = "#f4e7c8",
+            capsule = "#5a1520",
+        };
 
     private static object CodeLine(string gtin, string beerId) => new
     {
@@ -173,7 +191,7 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         contenant = "longneck",
     };
 
-    private async Task WriteCatalog(object[] beers, object[] codes)
+    private async Task WriteCatalog(object[]? beers, object[] codes)
     {
         await File.WriteAllTextAsync(
             Path.Combine(_folder.FullName, "bieres.json"),

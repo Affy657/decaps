@@ -11,7 +11,7 @@ Everything currently happens in a single long conversation. It gets summarized, 
 
 **The repository carries what needs to be known. The Claude project carries the environment.**
 
-- **In the repository**: a short `AGENTS.md`, rules per area in `.claude/rules` (front end, design, languages, API, catalog), and three procedures in `.claude/skills`: carry out a stage, check the app for real, process a batch of photos.
+- **In the repository**: a short `AGENTS.md`, rules per area in `.claude/rules` (front end, design, interface text, API, catalog, quality gates), and procedures in `.claude/skills`: carry a feature, check the app for real, review and merge, process a batch of photos.
 - **A "Décaps'" Claude Code project**: the repository, a few instructions, its memory, and an online environment with .NET 10 and the test browsers.
 - **One subject, one conversation**, on its own branch.
 
@@ -30,4 +30,4 @@ Everything currently happens in a single long conversation. It gets summarized, 
 - Claude Code projects are in public beta. Nothing important lives only in them.
 - The online environment does not read `.claude/settings.json`, and its variables are visible: **no secret in them**.
 - `cdn.playwright.dev` has to be allowed, and we have to check that the full verification passes online.
-- An online thread works on a branch. Merging into `master` stays our own action.
+- An online thread works on a branch. Claude reviews its own pull request and merges it once the CI is green. A change that a member sees waits for Adrien's approval.
