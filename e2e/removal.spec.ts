@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openAsMember } from './account'
-import { findWeakTexts } from './contrast'
+import { findWeakTexts, showWholePage } from './contrast'
 import { SAMPLE_COLLECTION } from './sampleCollection'
 
 const BEER = 'la-factice-ambree'
@@ -27,6 +27,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     test('a member removes a beer, then takes it back', async ({ page }) => {
       await openBeer(page)
+      await showWholePage(page)
       expect(await findWeakTexts(page, 'dialog[open]')).toEqual([])
       await page.getByRole('button', { name: 'Supprimer toute la bière' }).click()
       await expect(page.getByRole('heading', { name: '18 bières' })).toBeVisible()
