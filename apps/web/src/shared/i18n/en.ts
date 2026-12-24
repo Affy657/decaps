@@ -299,6 +299,10 @@ export const en: Texts = {
             text: 'Their name and your photo, which helps to prepare the entry and which other members do not see. All of it stays, without your name, after the account is deleted.',
           },
           {
+            name: 'The mistakes you report on a beer',
+            text: 'What you suggest, until you suggest something else. All of it stays, without your name, after the account is deleted.',
+          },
+          {
             name: 'Your sessions and the codes we sent',
             text: 'For security. They are erased the night after they expire, one day later for the codes.',
           },

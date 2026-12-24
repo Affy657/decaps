@@ -2,6 +2,8 @@ namespace Decaps.Domain.Beers;
 
 public sealed record BeerCode
 {
+    private const decimal LargestVolume = 9999;
+
     private BeerCode()
     {
     }
@@ -21,4 +23,19 @@ public sealed record BeerCode
 
     public static BeerCode OfPack(Gtin gtin, BeerId? beer) =>
         new() { Gtin = gtin, IsPack = true, BeerId = beer };
+
+    public static BeerCode? Describe(
+        Gtin gtin,
+        bool isPack,
+        BeerId? beer,
+        BeerFormat? format,
+        decimal? volumeCentiliters) => (isPack, beer) switch
+        {
+            (true, _) when format is null && volumeCentiliters is null => OfPack(gtin, beer),
+            (false, { } known) when IsVolume(volumeCentiliters) => Of(gtin, known, format, volumeCentiliters),
+            _ => null,
+        };
+
+    private static bool IsVolume(decimal? centiliters) =>
+        centiliters is not { } volume || (volume is > 0 and <= LargestVolume && OneDecimal.Fits(volume));
 }

@@ -292,6 +292,10 @@ export const fr = {
             text: 'Leur nom et ta photo, qui sert à préparer la fiche et que les autres membres ne voient pas. Tout reste, sans ton nom, après la suppression du compte.',
           },
           {
+            name: 'Les erreurs que tu signales sur une bière',
+            text: 'Ce que tu proposes, jusqu’à ce que tu proposes autre chose. Tout reste, sans ton nom, après la suppression du compte.',
+          },
+          {
             name: 'Tes connexions et les codes envoyés',
             text: 'Pour la sécurité. Ils sont effacés dans la nuit une fois expirés, un jour plus tard pour les codes.',
           },
