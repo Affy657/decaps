@@ -61,7 +61,7 @@ The camera picture itself is never tinted.
 ## Lettering
 
 - **Titan One**: titles, figures, buttons.
-- **Rubik**: everything else, never below 14 px.
+- **Rubik**: everything else, never below 14 px. The labels of the bottom bar are the exception: they shrink to 11 px on the narrowest phones, where five of them share the width.
 - The big title of a highlight has a white outline and a shadow, like a sticker.
 
 ## The building blocks

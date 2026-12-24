@@ -16,6 +16,14 @@ describe('the view of the collection in the address', () => {
     expect(parseView(serializeView(view))).toEqual(view)
   })
 
+  it('falls back on the remembered view', () => {
+    const remembered: CollectionView = { layout: 'list', order: 'name', filters: [] }
+    expect(parseView(new URLSearchParams('order=oldest'), remembered)).toEqual({
+      ...remembered,
+      order: 'oldest',
+    })
+  })
+
   it('ignores what it does not know', () => {
     const params = new URLSearchParams('layout=wall&order=price&filters=pink,amber')
     expect(parseView(params)).toEqual({ ...DEFAULT_VIEW, filters: ['amber'] })

@@ -26,8 +26,6 @@ type NewBeerProps = {
   readonly onScanAgain: () => void
 }
 
-const LONG_RANK = 100
-
 function RankCap() {
   const texts = useTexts()
   const { rank } = SAMPLE_ADDITION
@@ -38,10 +36,7 @@ function RankCap() {
           {texts.common.appName}
         </span>
         <span className={clsx(styles.face, styles.rankFace)}>
-          <span className={clsx(styles.rank, rank >= LONG_RANK && styles.longRank)}>
-            {texts.beer.rank(rank)}
-          </span>{' '}
-          {texts.beer.noun}
+          <span className={styles.rank}>{texts.beer.rank(rank)}</span> {texts.beer.noun}
         </span>
       </Cap>
     </div>

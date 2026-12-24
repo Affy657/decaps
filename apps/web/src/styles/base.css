@@ -12,6 +12,10 @@ html {
   background: var(--color-beer-start);
 }
 
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   min-height: 100dvh;
   color: var(--color-on-beer);

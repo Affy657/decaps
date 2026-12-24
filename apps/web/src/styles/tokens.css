@@ -78,6 +78,8 @@
 
   --color-accent: light-dark(var(--p-ink), var(--p-yellow-500));
   --color-on-accent: light-dark(var(--p-yellow-500), var(--p-ink));
+  --color-chosen: var(--p-ink);
+  --color-on-chosen: var(--p-yellow-500);
   --color-highlight: var(--p-yellow-500);
   --color-bar: light-dark(var(--p-white), var(--p-stout-800));
   --color-separator: light-dark(rgb(120 52 0 / 30%), rgb(255 233 194 / 24%));
@@ -219,7 +221,7 @@
   --bar-icon-size: 1.4375rem;
   --card-cap-size: 2.875rem;
   --row-cap-size: 3.25rem;
-  --row-frame-width: 4.25rem;
+  --row-frame-width: clamp(3.5rem, 17.5vw, 4.25rem);
   --row-height: 5.875rem;
   --option-cap-size: 2rem;
   --heart-size: 2.125rem;

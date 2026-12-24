@@ -1,9 +1,11 @@
+import { useRef } from 'react'
 import { BeerFrame } from '@/features/beers/BeerFrame'
 import { factsOf } from '@/features/beers/beerFacts'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import type { Rating } from '@/shared/domain/rating'
+import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './BeerDetails.module.css'
 import { BeerStage } from './BeerStage'
@@ -39,6 +41,11 @@ type OpinionProps = {
 
 function Opinion({ rating, onRate }: OpinionProps) {
   const texts = useTexts()
+  const rangeRef = useRef<HTMLInputElement>(null)
+  const removeRating = () => {
+    onRate(null)
+    rangeRef.current?.focus()
+  }
   return (
     <section className={styles.section}>
       <h2 className={styles.sectionTitle}>{texts.beerPage.rate}</h2>
@@ -48,9 +55,10 @@ function Opinion({ rating, onRate }: OpinionProps) {
           ariaLabel={texts.beer.ratingLabel}
           formatValue={texts.beer.ratingValue}
           onChange={onRate}
+          rangeRef={rangeRef}
         />
         {rating !== null && (
-          <button type="button" className={styles.remove} onClick={() => onRate(null)}>
+          <button type="button" className={styles.remove} onClick={removeRating}>
             {texts.beerPage.removeRating}
           </button>
         )}
@@ -87,7 +95,9 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
       <div className={styles.panel} data-surface="light">
         <div className={styles.details}>
           <BigRating rating={beer.rating} />
-          <h1 className={styles.name}>{beer.name}</h1>
+          <h1 ref={focusOnMount} tabIndex={-1} className={styles.name}>
+            {beer.name}
+          </h1>
           <p className={styles.facts}>{factsOf(beer, texts)}</p>
           <Opinion rating={beer.rating} onRate={(rating) => giveOpinion(beer.id, { rating })} />
           <Formats beer={beer} />

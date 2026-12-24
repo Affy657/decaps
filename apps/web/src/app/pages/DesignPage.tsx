@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
 import { Funnel, Heart } from 'lucide-react'
 import { useState } from 'react'
+import { BeerFrame } from '@/features/beers/BeerFrame'
 import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
 import { BEER_FORMATS } from '@/shared/domain/format'
 import { toRating, type Rating } from '@/shared/domain/rating'
@@ -64,6 +65,7 @@ function ComponentGallery() {
       </div>
       <div className={styles.frames}>
         <CrimpedFrame shape="portrait" photo={SAMPLE_PHOTO} beerColor="red" />
+        <BeerFrame name={texts.design.sampleBeer} color="blonde" format="keg500" />
         <CrimpedFrame shape="portrait" look="filling" />
         <CrimpedFrame shape="portrait" look="strongGhost">
           {texts.collection.firstBeer}
@@ -95,6 +97,7 @@ function ComponentGallery() {
       </div>
       <div className={styles.row}>
         <IconButton icon={Funnel} ariaLabel={texts.collection.filter} variant="raised" />
+        <IconButton icon={Heart} ariaLabel={texts.collection.liked} variant="raised" pressed />
         <IconButton icon={Funnel} ariaLabel={texts.collection.filter} variant="highlighted" />
       </div>
       <Card>

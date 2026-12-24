@@ -18,11 +18,11 @@ function known<Value extends string>(values: readonly Value[], text: string | nu
   return values.find((value) => value === text)
 }
 
-export function parseView(params: URLSearchParams): CollectionView {
+export function parseView(params: URLSearchParams, fallback = DEFAULT_VIEW): CollectionView {
   const filters = (params.get('filters') ?? '').split(FILTER_SEPARATOR)
   return {
-    layout: known(COLLECTION_LAYOUTS, params.get('layout')) ?? DEFAULT_VIEW.layout,
-    order: known(COLLECTION_ORDERS, params.get('order')) ?? DEFAULT_VIEW.order,
+    layout: known(COLLECTION_LAYOUTS, params.get('layout')) ?? fallback.layout,
+    order: known(COLLECTION_ORDERS, params.get('order')) ?? fallback.order,
     filters: filters.flatMap((filter) => known(COLLECTION_FILTERS, filter) ?? []),
   }
 }

@@ -96,8 +96,8 @@ const SAMPLES: readonly SampleBeer[] = [
 
 const COMBINING_MARKS = /\p{Mn}/gu
 
-function toFormat([format, scannedAt]: Scan): CollectedFormat {
-  return { format, volumeCentiliters: volumeOf(format), scannedAt }
+function toFormat([format, day]: Scan): CollectedFormat {
+  return { format, volumeCentiliters: volumeOf(format), scannedAt: `${day}T12:00:00Z` }
 }
 
 function toBeer([name, color, style, strength, stars, liked, scans]: SampleBeer): CollectedBeer {

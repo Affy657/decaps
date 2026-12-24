@@ -1,7 +1,7 @@
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toGtin } from '@/shared/domain/gtin'
 import type { Language } from '@/shared/i18n/languages'
@@ -46,7 +46,10 @@ function renderPage(language?: Language) {
     withTexts(
       <QueryClientProvider client={client}>
         <MemoryRouter>
-          <ScanPage />
+          <Routes>
+            <Route path="/" element={<ScanPage />} />
+            <Route path="/collection" element="The collection" />
+          </Routes>
         </MemoryRouter>
       </QueryClientProvider>,
       language,
@@ -69,6 +72,20 @@ describe('ScanPage', () => {
     renderPage()
     await userEvent.click(screen.getByRole('button', { name: 'Lancer la caméra' }))
     expect(scanner.start).toHaveBeenCalledOnce()
+  })
+
+  it('closes on the collection while no code is read', async () => {
+    renderPage()
+    await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
+    expect(screen.getByText('The collection')).toBeInTheDocument()
+  })
+
+  it('leaves the result without a way to close it', async () => {
+    readCode()
+    answerWith(404, { code: 'unknownGtin' })
+    renderPage()
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.queryByRole('button', { name: 'Fermer' })).not.toBeInTheDocument()
   })
 
   it('speaks English on an English phone', () => {

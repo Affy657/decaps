@@ -20,7 +20,7 @@ function open(address: string) {
 describe('BeerPage', () => {
   it('shows the beer with every format and its date', async () => {
     const { container } = open('/collection/la-factice-ambree')
-    expect(await screen.findByRole('heading', { name: 'La Factice Ambrée' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'La Factice Ambrée' })).toHaveFocus()
     expect(screen.getByText('Ambrée, 6 %')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Tes 3 formats' })).toBeInTheDocument()
     expect(screen.getByText('14 décembre')).toBeInTheDocument()
@@ -31,6 +31,7 @@ describe('BeerPage', () => {
     open('/collection/pipeau')
     const rating = await screen.findByRole('slider', { name: 'Ta note' })
     expect(screen.getByText('À noter')).toBeInTheDocument()
+    expect(rating).toHaveAttribute('aria-valuetext', 'pas encore notée')
     const fourth = document.querySelector('[data-star="4"]')
     await userEvent.click(fourth as Element)
     expect(rating).toHaveAttribute('aria-valuetext', '4 sur 5')
@@ -38,6 +39,7 @@ describe('BeerPage', () => {
     expect(rating).toHaveAttribute('aria-valuetext', '3,5 sur 5')
     await userEvent.click(screen.getByRole('button', { name: 'Retirer' }))
     expect(screen.getByText('À noter')).toBeInTheDocument()
+    expect(rating).toHaveFocus()
   })
 
   it('likes the beer', async () => {
@@ -63,5 +65,6 @@ describe('BeerPage', () => {
   it('offers the collection when the beer is not in it', async () => {
     open('/collection/unknown')
     expect(await screen.findByRole('link', { name: 'Voir ma collection' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
   })
 })

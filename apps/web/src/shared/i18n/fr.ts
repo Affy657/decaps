@@ -1,6 +1,7 @@
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import type { BeerSize, ContainerKind } from '../domain/format'
+import { pluralsIn } from './plurals'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
 
@@ -57,8 +58,9 @@ const beerSizes: Record<BeerSize, string> = {
   moreThanOneLiter: 'Plus de 1 L',
 }
 
-const beersCount = (count: number) => (count > 1 ? `${count} bières` : `${count} bière`)
-const formatsCount = (count: number) => (count > 1 ? `${count} formats` : `${count} format`)
+const countOf = pluralsIn('fr-FR')
+const beersCount = (count: number) => countOf(count, 'bière', 'bières')
+const formatsCount = (count: number) => countOf(count, 'format', 'formats')
 
 const errors: Record<ApiErrorCode, string> = {
   unexpected: 'Un problème est survenu de notre côté. Réessaie plus tard.',
@@ -84,7 +86,8 @@ export const fr = {
     noun: 'bière',
     ratingLabel: 'Ta note',
     ratingNumber: (stars: number) => decimalFormat.format(stars),
-    ratingValue: (stars: number) => `${decimalFormat.format(stars)} sur 5`,
+    ratingValue: (stars: number | null) =>
+      stars === null ? 'pas encore notée' : `${decimalFormat.format(stars)} sur 5`,
     like: 'Aimer cette bière',
   },
   errors,
@@ -138,7 +141,7 @@ export const fr = {
     arrange: 'Affichage et tri',
     filter: 'Filtrer',
     activeFilters: (count: number) =>
-      count > 1 ? `Filtrer, ${count} filtres actifs` : `Filtrer, ${count} filtre actif`,
+      `Filtrer, ${countOf(count, 'filtre actif', 'filtres actifs')}`,
     colors: 'Couleurs',
     all: (count: number) => `Toutes ${count}`,
     colorGroups,

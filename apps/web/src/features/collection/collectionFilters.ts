@@ -85,12 +85,13 @@ export function toggleFilter(
 
 export function countByColor(
   beers: readonly CollectedBeer[],
+  filters: readonly CollectionFilter[],
 ): readonly { readonly color: BeerColor; readonly count: number }[] {
   return BEER_COLORS.map((color) => ({
     color,
     count: beers.filter((beer) => beer.color === color).length,
   }))
-    .filter(({ count }) => count > 0)
+    .filter(({ color, count }) => count > 0 || filters.includes(color))
     .toSorted((first, second) => second.count - first.count)
 }
 

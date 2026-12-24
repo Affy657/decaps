@@ -36,6 +36,7 @@
 }
 
 .beer {
+  --frame-width: 100%;
   --picture-max-width: 100%;
   --picture-max-height: calc(var(--beer-photo-height) * var(--scale));
 

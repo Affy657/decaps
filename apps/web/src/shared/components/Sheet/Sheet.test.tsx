@@ -14,6 +14,7 @@ describe('Sheet', () => {
       </Sheet>,
     )
     expect(screen.getByRole('dialog', { name: TITLE })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: TITLE })).toHaveFocus()
     expect(screen.getByText('Pick the right beer.')).toBeInTheDocument()
   })
 

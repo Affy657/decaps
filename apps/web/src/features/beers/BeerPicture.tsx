@@ -1,9 +1,9 @@
-import { Cap } from '@/shared/components/Cap/Cap'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { containerOf, type BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { photoOf } from './beerPhotos'
 import styles from './BeerPicture.module.css'
+import { BrandCap } from './BrandCap'
 
 type BeerPictureProps = {
   readonly name: string
@@ -16,7 +16,7 @@ export function BeerPicture({ name, format }: BeerPictureProps) {
   if (photo === undefined) {
     return (
       <CrimpedFrame>
-        <Cap>{texts.common.appName}</Cap>
+        <BrandCap />
       </CrimpedFrame>
     )
   }

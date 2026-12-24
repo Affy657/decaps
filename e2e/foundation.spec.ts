@@ -40,9 +40,12 @@ test('a sheet opens, closes on the scrim and gives the focus back', async ({ pag
   await opener.focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog', { name: "C'est laquelle ?" })).toBeVisible()
+  await expect(page.getByRole('heading', { name: "C'est laquelle ?" })).toBeFocused()
+  await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden')
   await page.mouse.click(20, 20)
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(opener).toBeFocused()
+  await expect(page.locator('html')).toHaveCSS('overflow-y', 'visible')
 })
 
 test('the collection keeps its view and its place after a beer page', async ({ page }) => {
@@ -65,6 +68,16 @@ test('the collection keeps its view and its place after a beer page', async ({ p
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(place)
 })
 
+test('a page opened by its address starts at the top', async ({ page }) => {
+  await page.goto('/collection')
+  await page
+    .getByRole('link', { name: /^Sornette,/ })
+    .evaluate((link) => link.scrollIntoView({ block: 'center' }))
+  await page.goto('/collection/pipeau')
+  await expect(page.getByRole('heading', { name: 'Pipeau' })).toBeVisible()
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
+
 test('a filter narrows the collection, and a rating given on the page shows on the card', async ({
   page,
 }) => {
@@ -75,7 +88,9 @@ test('a filter narrows the collection, and a rating given on the page shows on t
   await page.getByRole('link', { name: /^Pipeau/ }).click()
   await page.locator('[data-star="4"]').click()
   await page.getByRole('link', { name: 'Collection' }).click()
-  await expect(page.getByRole('link', { name: 'Pipeau, note 4 sur 5, 1 format' })).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: 'Pipeau, Ambrée, note 4 sur 5, 1 format' }),
+  ).toBeVisible()
 })
 
 test.describe('on an English phone', () => {

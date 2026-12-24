@@ -6,6 +6,7 @@
   height: var(--cap-size, var(--cap-size-md));
   color: var(--color-on-cap);
   font: var(--font-label);
+  font-size: var(--cap-font-size, var(--font-size-button));
 }
 
 .red {

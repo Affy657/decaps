@@ -58,7 +58,7 @@ export function CollectionToolbar({
         <Chip selected={!hasColor} onClick={() => onFilter(withoutColors)}>
           {texts.collection.all(countable.length)}
         </Chip>
-        {countByColor(countable).map(({ color, count }) => (
+        {countByColor(countable, filters).map(({ color, count }) => (
           <Chip
             key={color}
             filled

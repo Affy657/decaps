@@ -15,12 +15,16 @@ type SheetProps = {
 
 export function Sheet({ open, title, closeLabel, onClose, footer, children }: SheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const titleId = useId()
 
   useEffect(() => {
     const dialog = dialogRef.current
     if (dialog === null) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      titleRef.current?.focus()
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 
@@ -47,7 +51,7 @@ export function Sheet({ open, title, closeLabel, onClose, footer, children }: Sh
           <div className={styles.panel} data-surface="light">
             <FoamEdge />
             <div className={styles.header}>
-              <h2 id={titleId} className={styles.title}>
+              <h2 ref={titleRef} id={titleId} tabIndex={-1} className={styles.title}>
                 {title}
               </h2>
               <IconButton icon={X} ariaLabel={closeLabel} variant="highlighted" onClick={onClose} />

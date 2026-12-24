@@ -39,13 +39,18 @@ const shownBeers = () =>
   screen.queryAllByRole('link').map((link) => link.getAttribute('aria-label')?.split(',')[0])
 
 describe('CollectionPage', () => {
-  beforeEach(() => collect([BLONDE, RED]))
+  beforeEach(() => {
+    localStorage.clear()
+    collect([BLONDE, RED])
+  })
 
   it('announces the count, the level, and what each card shows', () => {
     open()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2 bières')
     expect(screen.getByText('Encore 20 XP')).toBeInTheDocument()
-    const card = screen.getByRole('link', { name: 'Rouge Test, note 4,5 sur 5, aimée, 2 formats' })
+    const card = screen.getByRole('link', {
+      name: 'Rouge Test, Rouge, note 4,5 sur 5, aimée, 2 formats',
+    })
     expect(card).toHaveAttribute('href', '/collection/red')
   })
 
@@ -85,6 +90,32 @@ describe('CollectionPage', () => {
     expect(shownBeers()).toEqual(['Blonde Test', 'Rouge Test'])
   })
 
+  it('remembers the layout and the order, not the filters', async () => {
+    const { unmount } = open('/collection?filters=red')
+    await userEvent.click(screen.getByRole('button', { name: /^Affichage et tri/ }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Nom, de A à Z' }))
+    unmount()
+    open()
+    expect(screen.getByText('Blonde, 1 format')).toBeInTheDocument()
+    expect(shownBeers()).toEqual(['Blonde Test', 'Rouge Test'])
+  })
+
+  it('goes back to the cards after the list was remembered', async () => {
+    localStorage.setItem('collection-view', 'layout=list&order=name')
+    open()
+    await userEvent.click(screen.getByRole('button', { name: 'Affichage et tri' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Cartes' }))
+    expect(screen.queryByText('Blonde, 1 format')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
+    expect(shownBeers()).toEqual(['Blonde Test', 'Rouge Test'])
+  })
+
+  it('keeps a chosen color in sight when no beer has it any more', () => {
+    open('/collection?filters=red,light')
+    expect(screen.getByRole('button', { name: 'Rouges 0' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('counts the result in the filter sheet and names the active filters', async () => {
     open()
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
@@ -94,6 +125,14 @@ describe('CollectionPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Filtrer, 1 filtre actif' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Toutes 1' })).toBeInTheDocument()
+  })
+
+  it('clears every filter from the sheet, which stays open', async () => {
+    open('/collection?filters=red,liked')
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrer, 2 filtres actifs' }))
+    const sheet = within(screen.getByRole('dialog'))
+    await userEvent.click(sheet.getByRole('button', { name: 'Tout effacer' }))
+    expect(sheet.getByRole('button', { name: 'Voir 2 bières' })).toBeInTheDocument()
   })
 
   it('offers to clear filters that keep nothing', async () => {

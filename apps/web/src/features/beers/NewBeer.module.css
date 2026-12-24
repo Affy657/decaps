@@ -69,10 +69,6 @@
   line-height: 1;
 }
 
-.longRank {
-  font-size: var(--font-size-title-sm);
-}
-
 .format {
   position: absolute;
   right: 2.6cqw;

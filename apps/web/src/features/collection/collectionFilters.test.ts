@@ -57,10 +57,17 @@ describe('filterBeers', () => {
 describe('countByColor', () => {
   it('lists the colors of the collection, the most common first', () => {
     const beers = [amber, brown, blonde, { ...brown, id: 'other' }]
-    expect(countByColor(beers)).toEqual([
+    expect(countByColor(beers, [])).toEqual([
       { color: 'brown', count: 2 },
       { color: 'blonde', count: 1 },
       { color: 'amber', count: 1 },
+    ])
+  })
+
+  it('keeps a chosen color that has no beer left', () => {
+    expect(countByColor([amber], ['red', 'bottle'])).toEqual([
+      { color: 'amber', count: 1 },
+      { color: 'red', count: 0 },
     ])
   })
 })

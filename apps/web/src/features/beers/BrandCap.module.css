@@ -1,0 +1,11 @@
+.brand {
+  --cap-size: 58cqw;
+  --cap-font-size: 11cqw;
+  --cap-shadow: var(--shadow-hard);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  container-type: inline-size;
+}

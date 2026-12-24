@@ -3,6 +3,7 @@ import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
+import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { BeerDetails } from './BeerDetails'
 import styles from './BeerPage.module.css'
@@ -23,7 +24,11 @@ export function BeerPage() {
   if (beer === undefined) {
     return (
       <main className={styles.missing}>
-        <MessageScreen title={texts.beerPage.missing} picture={<Cap>{texts.common.appName}</Cap>}>
+        <MessageScreen
+          title={texts.beerPage.missing}
+          titleRef={focusOnMount}
+          picture={<Cap>{texts.common.appName}</Cap>}
+        >
           <ButtonLink to="/collection">{texts.newBeer.seeCollection}</ButtonLink>
         </MessageScreen>
       </main>
