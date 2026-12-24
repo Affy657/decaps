@@ -3,7 +3,12 @@ using Decaps.Domain.Members;
 
 namespace Decaps.Application.Additions;
 
-public sealed record MemberAddition(string? BeerName, AdditionStatus Status, DateTimeOffset AddedAt);
+public sealed record MemberAddition(
+    AdditionId Id,
+    string? BeerName,
+    AdditionStatus Status,
+    DateTimeOffset AddedAt,
+    bool HasPhoto);
 
 public sealed record MemberAdditions(
     Member Member,

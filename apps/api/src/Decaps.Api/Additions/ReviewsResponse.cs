@@ -1,5 +1,6 @@
 using Decaps.Api.Beers;
 using Decaps.Application.Additions;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 
 namespace Decaps.Api.Additions;
@@ -26,8 +27,10 @@ public sealed record AdditionToCheckResponse(
                 toCheck.Code?.VolumeCentiliters)),
             toCheck.Member?.Username.Value,
             addition.AddedAt,
-            $"{ApiAddress.Base}/admin/additions/{addition.Id.Value}/photo");
+            PhotoOf(addition.Id));
     }
+
+    internal static string PhotoOf(AdditionId addition) => $"{ApiAddress.Base}/admin/additions/{addition.Value}/photo";
 }
 
 public sealed record ReviewsResponse(IReadOnlyList<AdditionToCheckResponse> Additions);

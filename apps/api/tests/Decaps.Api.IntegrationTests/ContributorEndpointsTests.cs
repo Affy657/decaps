@@ -5,7 +5,10 @@ using Decaps.Api.Additions;
 using Decaps.Api.Members;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
 using Decaps.Tests;
+using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -43,11 +46,30 @@ public sealed class ContributorEndpointsTests(PostgresApiFixture api) : IClassFi
         additions.Username.Should().Be(_username);
         additions.AddedCount.Should().Be(3);
         additions.RejectedCount.Should().Be(1);
+        additions.BadgeColor.Should().Be(BadgeColor.Amber);
         additions.BlockedAt.Should().BeNull();
         additions.Latest.Select(addition => (addition.BeerName, addition.Status)).Should().Equal(
             ("Postiche Soleil", AdditionStatus.ToCheck),
             ("Pipeau", AdditionStatus.Approved),
             ("Canular Cerise", AdditionStatus.Rejected));
+    }
+
+    [Fact]
+    public async Task Shows_the_photo_of_an_addition_until_it_is_erased()
+    {
+        await AddAsync("Canular Cerise");
+        var latest = (await ReadAsync()).Latest.Should().ContainSingle().Subject;
+
+        using var photo = await _admin.GetAsync(
+            new Uri(latest.Photo!, UriKind.Relative),
+            TestContext.Current.CancellationToken);
+        await api.InDatabaseAsync(context => context.Additions.ExecuteUpdateAsync(
+            change => change.SetProperty(addition => addition.Photo, (PhotoName?)null),
+            TestContext.Current.CancellationToken));
+
+        latest.Id.Should().NotBeEmpty();
+        photo.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await ReadAsync()).Latest.Should().ContainSingle().Which.Photo.Should().BeNull();
     }
 
     [Fact]

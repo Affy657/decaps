@@ -1,12 +1,27 @@
 using Decaps.Application.Additions;
 using Decaps.Domain.Additions;
+using Decaps.Domain.Members;
 
 namespace Decaps.Api.Additions;
 
-public sealed record MemberAdditionResponse(string? BeerName, AdditionStatus Status, DateTimeOffset AddedAt);
+public sealed record MemberAdditionResponse(
+    Guid Id,
+    string? BeerName,
+    AdditionStatus Status,
+    DateTimeOffset AddedAt,
+    string? Photo)
+{
+    public static MemberAdditionResponse From(MemberAddition addition) => new(
+        addition.Id.Value,
+        addition.BeerName,
+        addition.Status,
+        addition.AddedAt,
+        addition.HasPhoto ? AdditionToCheckResponse.PhotoOf(addition.Id) : null);
+}
 
 public sealed record MemberAdditionsResponse(
     string Username,
+    BadgeColor BadgeColor,
     DateTimeOffset MemberSince,
     DateTimeOffset? BlockedAt,
     int AddedCount,
@@ -15,10 +30,10 @@ public sealed record MemberAdditionsResponse(
 {
     public static MemberAdditionsResponse From(MemberAdditions additions) => new(
         additions.Member.Username.Value,
+        additions.Member.BadgeColor,
         additions.Member.AdultConfirmedAt,
         additions.Member.AdditionsBlockedAt,
         additions.AddedCount,
         additions.RejectedCount,
-        [.. additions.Latest.Select(addition =>
-            new MemberAdditionResponse(addition.BeerName, addition.Status, addition.AddedAt))]);
+        [.. additions.Latest.Select(MemberAdditionResponse.From)]);
 }

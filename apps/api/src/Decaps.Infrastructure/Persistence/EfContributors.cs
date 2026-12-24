@@ -29,17 +29,20 @@ public sealed class EfContributors(DecapsDbContext context, TimeProvider time) :
                 context.Beers,
                 addition => addition.BeerId,
                 beer => (BeerId?)beer.Id,
-                (addition, beer) => new { addition.Name, addition.Status, addition.AddedAt, Beer = beer })
-            .OrderByDescending(addition => addition.AddedAt)
+                (addition, beer) => new { addition, beer })
+            .OrderByDescending(added => added.addition.AddedAt)
+            .AsNoTracking()
             .ToListAsync(cancellationToken);
         return new MemberAdditions(
             found,
             await additions.CountAsync(cancellationToken),
             await additions.CountAsync(addition => addition.Status == AdditionStatus.Rejected, cancellationToken),
-            [.. latest.Select(addition => new MemberAddition(
-                addition.Beer?.Name ?? addition.Name?.Value,
-                addition.Status,
-                addition.AddedAt))]);
+            [.. latest.Select(added => new MemberAddition(
+                added.addition.Id,
+                added.beer?.Name ?? added.addition.Name?.Value,
+                added.addition.Status,
+                added.addition.AddedAt,
+                added.addition.Photo is not null))]);
     }
 
     public async Task<bool> BlockAsync(Username member, CancellationToken cancellationToken)
