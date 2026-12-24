@@ -10,6 +10,7 @@ import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers
 import { withApp } from '@/shared/test/withApp'
 import { routes } from './routes'
 
+const NO_ACCOUNT = /^Pas encore de compte/
 const EMAIL = 'prenom@exemple.fr'
 const NOW = new Date('2026-12-24T20:00:00Z')
 
@@ -94,6 +95,28 @@ describe('the home', () => {
     expect(screen.getByRole('link', { name: 'J’ai déjà un compte' })).toBeInTheDocument()
   })
 
+  it('takes an empty invitation for no invitation', async () => {
+    stubApi({ 'GET /me': visitor })
+    const { address } = openAt('/?invitation=')
+    expect(await screen.findByRole('heading', { name: 'Bêta privée' })).toBeInTheDocument()
+    expect(address()).toBe('/')
+  })
+
+  it('keeps the invitation of the phone when an empty one comes', async () => {
+    localStorage.setItem('invitation', 'secret')
+    stubApi({ 'GET /me': visitor })
+    openAt('/?invitation=%20')
+    expect(await screen.findByText(/Scanne tes bières/)).toBeInTheDocument()
+    expect(localStorage.getItem('invitation')).toBe('secret')
+  })
+
+  it('forgets an empty invitation that the phone had kept', async () => {
+    localStorage.setItem('invitation', '')
+    stubApi({ 'GET /me': visitor })
+    openAt('/')
+    expect(await screen.findByRole('heading', { name: 'Bêta privée' })).toBeInTheDocument()
+  })
+
   it.each(['/', '/app/sign-in'])('leads a member from %s to the collection', async (path) => {
     stubApi({ 'GET /me': profile })
     const { address } = openAt(path)
@@ -131,10 +154,24 @@ describe('the address', () => {
     await user.click(button('Recevoir le code'))
     expect(await screen.findByRole('heading', { name: 'Vérifie tes emails' })).toHaveFocus()
     expect(screen.getByText(/On a envoyé un code à prenom@exemple.fr/)).toBeInTheDocument()
+    expect(screen.queryByText(NO_ACCOUNT)).not.toBeInTheDocument()
     expect(requests).toContainEqual({
       route: 'POST /auth/codes',
       body: { email: EMAIL, language: 'french', invitation: 'secret' },
     })
+  })
+
+  it('tells a phone without an invitation that a first account needs one', async () => {
+    stubVisitor({ 'POST /auth/codes': accepted })
+    const { container } = openAt('/app/sign-in')
+    await user.type(await screen.findByLabelText('Email'), EMAIL)
+    expect(screen.getByText(NO_ACCOUNT)).toBeInTheDocument()
+    await user.click(button('Recevoir le code'))
+    expect(
+      await screen.findByText(/^Si un compte existe pour prenom@exemple.fr/),
+    ).toBeInTheDocument()
+    expect(screen.getByText(NO_ACCOUNT)).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
   })
 
   it.each([
