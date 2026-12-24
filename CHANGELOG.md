@@ -10,6 +10,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Disputed codes and suggested changes** wait in that same list. The admin gives the code to the right beer, or changes the beer page, in one tap.
 - **Blocking additions**: the admin can stop a member from creating beer pages, and undo it. That member still scans every beer of the catalog.
 
+## [0.4.1] - 2026-12-24
+
 ### Changed
 
 - **A stronger protection of the site**: your browser refuses any program that Décaps' does not ship, and any call to an unknown address.
