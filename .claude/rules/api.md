@@ -49,6 +49,8 @@ dotnet ef migrations has-pending-model-changes --project src/Decaps.Infrastructu
 
 Read the generated migration before committing it: a rename often comes out as a drop and a create, which loses the data.
 
+The API runs without the language data of the system (`InvariantGlobalization`): `string.Normalize` leaves accents in place without an error, while the tests, which have this data, do not show it. Text that ignores accents is compared by Postgres, as `username_key` does.
+
 ## Contract
 
 After any change to a route or a response, from the root:

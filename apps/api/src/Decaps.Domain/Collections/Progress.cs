@@ -1,0 +1,31 @@
+namespace Decaps.Domain.Collections;
+
+public sealed record Progress
+{
+    public const int NewBeerExperience = 10;
+    public const int NewFormatExperience = 5;
+
+    private const int LevelStep = 10;
+
+    private Progress(int experience)
+    {
+        Experience = experience;
+        while (ExperienceAt(Level + 1) <= experience)
+        {
+            Level++;
+        }
+    }
+
+    public int Experience { get; }
+
+    public int Level { get; }
+
+    public int RemainingExperience => ExperienceAt(Level + 1) - Experience;
+
+    public double LevelProgress => 1 - ((double)RemainingExperience / (LevelStep * (Level + 1)));
+
+    public static Progress From(int beers, int formats) =>
+        new((beers * NewBeerExperience) + ((formats - beers) * NewFormatExperience));
+
+    private static int ExperienceAt(int level) => LevelStep * level * (level + 1) / 2;
+}

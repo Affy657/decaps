@@ -105,6 +105,77 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Collections.CollectedBeer", b =>
+                {
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<Guid>("BeerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beer_id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.Property<Guid>("ScanId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("scan_id");
+
+                    b.HasKey("MemberId", "BeerId")
+                        .HasName("pk_collection_beers");
+
+                    b.HasIndex("BeerId")
+                        .HasDatabaseName("ix_collection_beers_beer_id");
+
+                    b.ToTable("collection_beers", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.Member", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("AdultConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("adult_confirmed_at");
+
+                    b.Property<string>("BadgeColor")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("badge_color");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("language");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("username");
+
+                    b.Property<string>("UsernameKey")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text")
+                        .HasColumnName("username_key")
+                        .HasComputedColumnSql("lower(regexp_replace(normalize(username, NFD), '[\\u0300-\\u036F]', '', 'g'))", true);
+
+                    b.HasKey("Id")
+                        .HasName("pk_members");
+
+                    b.HasIndex("UsernameKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_members_username_key");
+
+                    b.ToTable("members", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Beers.BeerCode", b =>
                 {
                     b.HasOne("Decaps.Domain.Beers.Beer", null)
@@ -112,6 +183,74 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("BeerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_beer_codes_beers_beer_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Collections.CollectedBeer", b =>
+                {
+                    b.HasOne("Decaps.Domain.Beers.Beer", null)
+                        .WithMany()
+                        .HasForeignKey("BeerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_collection_beers_beers_beer_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_collection_beers_members_member_id");
+
+                    b.OwnsMany("Decaps.Domain.Collections.CollectedFormat", "Formats", b1 =>
+                        {
+                            b1.Property<Guid>("MemberId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("member_id");
+
+                            b1.Property<Guid>("BeerId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("beer_id");
+
+                            b1.Property<string>("Format")
+                                .HasMaxLength(120)
+                                .HasColumnType("character varying(120)")
+                                .HasColumnName("format");
+
+                            b1.Property<DateTimeOffset>("AddedAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("added_at");
+
+                            b1.Property<string>("Code")
+                                .IsRequired()
+                                .HasMaxLength(14)
+                                .HasColumnType("character varying(14)")
+                                .HasColumnName("code");
+
+                            b1.Property<Guid>("ScanId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("scan_id");
+
+                            b1.HasKey("MemberId", "BeerId", "Format")
+                                .HasName("pk_collection_formats");
+
+                            b1.HasIndex("Code")
+                                .HasDatabaseName("ix_collection_formats_code");
+
+                            b1.ToTable("collection_formats", (string)null);
+
+                            b1.HasOne("Decaps.Domain.Beers.BeerCode", null)
+                                .WithMany()
+                                .HasForeignKey("Code")
+                                .OnDelete(DeleteBehavior.Restrict)
+                                .IsRequired()
+                                .HasConstraintName("fk_collection_formats_beer_codes_code");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MemberId", "BeerId")
+                                .HasConstraintName("fk_collection_formats_collection_beers_member_id_beer_id");
+                        });
+
+                    b.Navigation("Formats");
                 });
 #pragma warning restore 612, 618
         }
