@@ -20,5 +20,5 @@ public sealed record PublicBeerResponse(
         shown.Beer.AlcoholByVolume,
         CatalogPhotoResponse.From(shown.Beer.Photo),
         shown.Formats,
-        BeerTotalsResponse.From(shown.Totals));
+        BeerTotalsResponse.ForVisitors(shown.Totals));
 }

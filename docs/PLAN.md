@@ -44,6 +44,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code that the scan of the app reads. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
 | A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings. Their hearts and the photos they took stay theirs. No location. |
+| The totals of a beer | The average rating, the hearts and the members who have it, for everyone, even without an account by a link (2026-12-25). Never a name. The hearts are counted from three members, and visitors see the average from three ratings. |
 | Leaderboard | You and your friends, by number of different beers. |
 | Comparison | Your statistics next to those of a member, and **how many beers you both have**. |
 | Profile picture | A photo, or a colored badge with the initial. |

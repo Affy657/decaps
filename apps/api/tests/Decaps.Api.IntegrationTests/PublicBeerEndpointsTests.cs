@@ -17,9 +17,10 @@ public sealed class PublicBeerEndpointsTests(PostgresApiFixture api) : IClassFix
         var beer = await api.AddBeerAsync();
         using var fan = await api.CreateMemberClientAsync(collected: beer);
         using var other = await api.CreateMemberClientAsync(collected: beer);
-        using var silent = await api.CreateMemberClientAsync(collected: beer);
+        using var last = await api.CreateMemberClientAsync(collected: beer);
         await RateAsync(fan, beer, 5);
         await RateAsync(other, beer, 4);
+        await RateAsync(last, beer, 4.5m);
         await LikeAsync(fan, beer);
 
         var shown = await ReadAsync<PublicBeerResponse>(beer, HttpStatusCode.OK);
@@ -31,7 +32,20 @@ public sealed class PublicBeerEndpointsTests(PostgresApiFixture api) : IClassFix
             AlcoholByVolume: null,
             CatalogPhoto: null,
             [BeerFormat.Can50],
-            new BeerTotalsResponse(MemberCount: 3, RatingCount: 2, AverageRating: 4.5m, LikeCount: 1)));
+            new BeerTotalsResponse(MemberCount: 3, RatingCount: 3, AverageRating: 4.5m, LikeCount: 1)));
+    }
+
+    [Fact]
+    public async Task Does_not_show_a_visitor_the_rating_nor_the_heart_of_a_single_member()
+    {
+        var beer = await api.AddBeerAsync();
+        using var member = await api.CreateMemberClientAsync(collected: beer);
+        await RateAsync(member, beer, 5);
+        await LikeAsync(member, beer);
+
+        var shown = await ReadAsync<PublicBeerResponse>(beer, HttpStatusCode.OK);
+
+        shown.Totals.Should().Be(new BeerTotalsResponse(MemberCount: 1, RatingCount: 1, AverageRating: null, LikeCount: null));
     }
 
     [Fact]
@@ -42,7 +56,7 @@ public sealed class PublicBeerEndpointsTests(PostgresApiFixture api) : IClassFix
         var shown = await ReadAsync<PublicBeerResponse>(beer, HttpStatusCode.OK);
 
         shown.Formats.Should().BeEmpty();
-        shown.Totals.Should().Be(new BeerTotalsResponse(MemberCount: 0, RatingCount: 0, AverageRating: null, LikeCount: 0));
+        shown.Totals.Should().Be(new BeerTotalsResponse(MemberCount: 0, RatingCount: 0, AverageRating: null, LikeCount: null));
     }
 
     [Fact]
@@ -56,7 +70,7 @@ public sealed class PublicBeerEndpointsTests(PostgresApiFixture api) : IClassFix
 
         var shown = await ReadAsync<PublicBeerResponse>(beer, HttpStatusCode.OK);
 
-        shown.Totals.Should().Be(new BeerTotalsResponse(MemberCount: 0, RatingCount: 0, AverageRating: null, LikeCount: 0));
+        shown.Totals.Should().Be(new BeerTotalsResponse(MemberCount: 0, RatingCount: 0, AverageRating: null, LikeCount: null));
     }
 
     [Fact]

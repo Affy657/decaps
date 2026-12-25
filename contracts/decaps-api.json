@@ -3767,7 +3767,10 @@
             "format": "double"
           },
           "likeCount": {
-            "type": "integer",
+            "type": [
+              "null",
+              "integer"
+            ],
             "format": "int32"
           }
         }

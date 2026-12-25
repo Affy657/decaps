@@ -1000,7 +1000,7 @@ export interface components {
             /** Format: double */
             averageRating: null | number;
             /** Format: int32 */
-            likeCount: number;
+            likeCount: null | number;
         };
         CatalogBeerResponse: {
             /** Format: uuid */

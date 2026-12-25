@@ -370,7 +370,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         var shown = await ReadAsync<BeerResponse>(_adrien, $"/beers/{beer.Value}");
 
         shown.Friends.Should().BeEmpty();
-        shown.Totals.Should().Be(new BeerTotalsResponse(MemberCount: 2, RatingCount: 0, AverageRating: null, LikeCount: 0));
+        shown.Totals.Should().Be(new BeerTotalsResponse(MemberCount: 2, RatingCount: 0, AverageRating: null, LikeCount: null));
     }
 
     [Fact]
