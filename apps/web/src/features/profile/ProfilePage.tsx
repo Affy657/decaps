@@ -44,9 +44,7 @@ type ProfileScreenProps = {
 function ProfileScreen({ profile, tier = null, level, children }: ProfileScreenProps) {
   return (
     <main className={styles.page}>
-      <div className={styles.bubbles}>
-        <Bubbles moving />
-      </div>
+      <Bubbles moving behindPage />
       <ProfileHeader profile={profile} tier={tier}>
         {level}
       </ProfileHeader>

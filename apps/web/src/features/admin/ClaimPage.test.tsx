@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { ClaimToCheck } from '@/shared/api/client'
 import { refusal, stubApi } from '@/shared/test/answers'
+import { clickButton } from './clickButton'
 import { openAdmin } from './openAdmin'
+import { openForReview } from './openForReview'
 import { claimWith, entryWith, reviewsWith, wholeEntryWith } from './testReviews'
 
 const noContent = () => new Response(null, { status: 204 })
@@ -33,18 +35,8 @@ const TYPED = claimWith({ right: null, name: 'Factice Ambrée' })
 const APPROVAL = { route: 'PUT /admin/claims/claim-1/approval', body: null }
 
 function review(claim: ClaimToCheck = claimWith(), answers = {}) {
-  const requests = stubApi({
-    ...ANSWERS,
-    'GET /admin/reviews': () => Response.json(reviewsWith({ claims: [claim] })),
-    ...answers,
-  })
-  const page = openAdmin('/app/admin/claims/claim-1')
-  const changes = () => requests.filter(({ route }) => !route.startsWith('GET'))
-  return { ...page, changes, address: () => page.router.state.location.pathname }
+  return openForReview('/app/admin/claims/claim-1', { claims: [claim] }, { ...ANSWERS, ...answers })
 }
-
-const clickButton = async (name: string) =>
-  userEvent.click(await screen.findByRole('button', { name }))
 
 describe('ClaimPage', () => {
   afterEach(() => vi.unstubAllGlobals())

@@ -53,9 +53,7 @@ export function MemberCollectionPage() {
     <MemberGate>
       {({ data: member }) => (
         <main className={styles.page}>
-          <div className={styles.bubbles}>
-            <Bubbles moving />
-          </div>
+          <Bubbles moving behindPage />
           <MemberBeers username={member?.username ?? username} beers={beers} />
         </main>
       )}
