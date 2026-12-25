@@ -69,24 +69,34 @@ flowchart LR
 ## 3. The business rules
 
 - **A beer** = brand and variant. Leffe Ruby is a beer.
-- **A format** = a container and its volume, among 19.
+- **A format** = a container and its volume, among 84.
 - **A barcode** designates a beer and a format, or a pack.
 - **A collection** counts different beers. A new format does not add a beer.
 - **The level** comes from XP, with the [scale of the plan](PLAN.md#xp-and-levels). Going from level N to the next costs 10 × (N + 1) XP. The scale lives in a single place in the code. Changing it recomputes everyone's level, so we avoid lowering a value after opening.
 - **A pack** counts for nothing.
 - **Scanning again** a beer that is already there earns nothing.
 
-**The 19 formats**
+**The 84 formats**
 
-| Group | Formats |
+| Group | Volumes |
 |---|---|
-| Cans | 25 cl slim, 33 cl slim, 33 cl, 44 cl, 50 cl, 56.8 cl, 1 L |
-| Bottles | 25 cl, 33 cl, 33 cl stubby, 37.5 cl, 50 cl, 65 cl, 75 cl, 1 L |
-| Large formats | 1.5 L magnum, 3 L jeroboam, 5 L keg, 6 L keg |
+| Cans | 13.5, 15, 23.7, 25, 32, 33, 35.5, 37.5, 44, 45, 47.3, 50, 56.8, 71, 75, 90 and 94.6 cl, 1 L |
+| Slim cans | 20, 25, 26.9, 33 and 35.5 cl |
+| Bottles | 18.9, 20, 21, 25, 27.5, 28.4, 30, 33, 34.1, 35.5, 37.5, 50, 56.8, 60, 62, 63.3, 64, 65, 66, 75 and 94.6 cl, 1 L, 1.2 L |
+| Stubby bottles | 25, 33, 35.5, 37.5 and 50 cl |
+| Swing-top bottles | 33, 45, 50, 65 and 75 cl, 1 L, 2 L |
+| Aluminum bottles | 33, 35.5 and 47.3 cl |
+| Plastic bottles | 50 cl, 1 L, 1.5 L, 2 L |
+| Large bottles | 1.5 L magnum, 1.89 L growler, 3 L jeroboam, 4.5 L rehoboam, 6 L methuselah, 9 L salmanazar, 12 L balthazar, 15 L nebuchadnezzar, 18 L solomon |
+| Kegs | 2, 4, 5, 6, 8, 10, 15, 20, 30 and 50 L |
+
+A volume deserves its own format when beer is commonly sold in it somewhere in the world. A difference of half a centiliter is not enough.
 
 In the code and in the contract, a format is named after its container and its volume in centiliters, without the decimal: `slimCan33`, `can56`, `stubbyBottle33`, `magnum150`, `keg500`.
 
-A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exact volume, and that is the one we display.
+A new format goes online in two versions, because the version before must still read the database if we go back. The first reads and draws it, the second offers it. `OFFERED_FORMATS` lists the formats that a member can choose.
+
+Any other volume, such as a Japanese can of 35 cl, takes the closest format. The code keeps its exact volume, and that is the one we display.
 
 ---
 

@@ -10,7 +10,7 @@ paths:
 
 ## Data
 
-- **A beer is a brand and a variant.** The container is a format of that beer, not another beer. One beer often has several barcodes. The 19 formats are in `BeerFormat`.
+- **A beer is a brand and a variant.** The container is a format of that beer, not another beer. One beer often has several barcodes. The formats are in `BeerFormat`, and [the architecture](../../docs/ARCHITECTURE.md#3-the-business-rules) says when a volume deserves its own.
 - **Nothing from Open Food Facts, not even for a test or a mockup**: no name, code or photo, see `docs/adr/0020-*`.
 - A production entry comes from the label, our photo or the photo of a member.
 - `catalogue/` holds invented beers only, with codes that start with `02`, which no real product uses. A beer in a test follows the same rule.

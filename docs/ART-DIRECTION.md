@@ -163,7 +163,7 @@ The outlines of the mockup are Python functions, in `mockups/foam-and-caps/sourc
 | Foam bank and spill | `bank` and `spill` in `foam.py` | `FoamBank` draws the bank. The spill is new, one exported drawing |
 | Foam that fills a frame | `filling` in `foam.py` | `CrimpedFrame` with the `filling` look |
 | Heart | `heart` in `common.py`, with a thick white outline | `Heart`, a sticker next to the rating cap |
-| Format icons | "Quel format ?" in the navigable mockup | `FormatIcon`, one drawing for each of the 19 formats |
+| Format icons | "Quel format ?" in the navigable mockup | `FormatIcon`, one drawing for each format |
 | App icon | "Icône de l'appli" in the navigable mockup | `icon.svg` in `apps/web/public`. The PNG files are drawn from it. The maskable one and the one for iPhone have square corners, because the phone rounds them itself |
 | Buttons, fields, sheet, stars | `cta`, `field`, `sheet` | `Button`, `Field`, `Sheet`, `StarRating` |
 

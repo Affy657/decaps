@@ -1,12 +1,7 @@
 import type { BadgeColor } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
-import {
-  CENTILITERS_PER_LITER,
-  type BeerSize,
-  type ContainerKind,
-  type FormatKind,
-} from '../domain/format'
+import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../domain/format'
 import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import { pluralsIn } from './plurals'
@@ -82,8 +77,18 @@ const formatKinds: Record<FormatKind, string> = {
   can: 'Can',
   bottle: 'Bottle',
   stubbyBottle: 'Stubby bottle',
+  aluminumBottle: 'Aluminum bottle',
+  plasticBottle: 'Plastic bottle',
+  swingTopBottle: 'Swing-top bottle',
+  growler: 'Growler',
   magnum: 'Magnum',
   jeroboam: 'Jeroboam',
+  rehoboam: 'Rehoboam',
+  methuselah: 'Methuselah',
+  salmanazar: 'Salmanazar',
+  balthazar: 'Balthazar',
+  nebuchadnezzar: 'Nebuchadnezzar',
+  salomon: 'Solomon',
   keg: 'Keg',
 }
 
@@ -97,19 +102,6 @@ const colorGroups: Record<BeerColor, string> = {
   red: 'Red',
   brown: 'Brown',
   black: 'Black',
-}
-
-const beerSizes: Record<BeerSize, string> = {
-  cl25: '25 cl',
-  cl33: '33 cl',
-  cl37: '37.5 cl',
-  cl44: '44 cl',
-  cl50: '50 cl',
-  cl56: '56.8 cl',
-  cl65: '65 cl',
-  cl75: '75 cl',
-  cl100: '1 L',
-  moreThanOneLiter: 'Over 1 L',
 }
 
 const countOf = pluralsIn('en-US')
@@ -1036,7 +1028,6 @@ export const en: Texts = {
       strength: 'Strength',
       units: 'Units of alcohol',
     },
-    sizes: beerSizes,
     opinions: {
       liked: 'Liked',
       fourStars: '4 stars and up',

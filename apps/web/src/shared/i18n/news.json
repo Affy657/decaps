@@ -10,7 +10,12 @@
         "en": "Tap your level to follow the path of the caps and see what is left before the next one."
       }
     ],
-    "changed": [],
+    "changed": [
+      {
+        "fr": "Dans les filtres, la taille ne propose plus que celles de ta collection, au volume exact.",
+        "en": "In the filters, the size only offers those of your collection, with the exact volume."
+      }
+    ],
     "fixed": []
   },
   "versions": [

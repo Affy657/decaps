@@ -3,7 +3,7 @@ import { Problem } from '@/features/account/Problem'
 import type { EntryCode, WholeEntry } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
-import { BEER_FORMATS } from '@/shared/domain/format'
+import { OFFERED_FORMATS } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './AdminPages.module.css'
 import { ConfirmedAction } from './ConfirmedAction'
@@ -13,7 +13,7 @@ import { shownCode } from './shownCode'
 import { useCorrectCode, useDetachCode, type CodeUse } from './useAdmin'
 import { useFormatName } from './useFormatName'
 
-const CODE_USES = [...BEER_FORMATS, 'pack'] as const
+const CODE_USES = [...OFFERED_FORMATS, 'pack'] as const
 
 type CodeProps = {
   readonly beer: string
