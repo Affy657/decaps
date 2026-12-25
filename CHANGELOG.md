@@ -4,6 +4,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-25
+
 ### Changed
 
 - **The page of your friends has a new look**: a podium for the first three, then everyone in a list with their rank and their colors. A button shows all the piles of caps side by side, as before.
