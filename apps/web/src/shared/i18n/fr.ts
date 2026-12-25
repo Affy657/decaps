@@ -279,6 +279,8 @@ export const fr = {
     followersTitle: 'Qui te suit',
     memberTitle: 'Profil d’un membre',
     leaderboard: 'Classement',
+    yourRank: (rank: number, members: number) =>
+      `Tu as la ${rank}${rank === 1 ? 're' : 'e'} place sur ${members}.`,
     leaderboardRule: 'On compte les bières différentes, jamais la quantité.',
     you: 'Toi',
     following: (count: number) => countOf(count, 'ami', 'amis'),
@@ -292,7 +294,7 @@ export const fr = {
     shareMyLink: 'Partager mon lien',
     backToFriends: 'Retour aux amis',
     find: 'Trouver un ami',
-    findByUsername: 'Trouver un ami par son pseudo',
+    findByUsername: 'Chercher par pseudo',
     tooShort: 'Tape au moins 2 lettres de son pseudo.',
     nobodyTitle: 'Personne avec ce pseudo',
     nobodyText: 'Vérifie l’orthographe, ou envoie-lui ton lien.',
