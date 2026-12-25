@@ -7,6 +7,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 ### Added
 
 - **Notifications**: your phone tells you when a member follows you, or when a beer that you added is approved, even with the app closed. You turn them on in the settings. On iPhone, the app must be on the Home Screen.
+- **Your shared tastes**: comparing yourself with a member now shows how much your ratings agree, in percent, and the beer that divides you the most.
 - **Scan the QR code of a friend**: the scan of the app reads it like a beer, and opens their profile at once. "Find a friend" leads there too.
 
 ### Changed

@@ -382,6 +382,14 @@ export const fr = {
     favoriteColor: 'Couleur préférée',
     none: 'Aucune',
     seeCollection: 'Voir sa collection',
+    tastes: 'Vos goûts en commun',
+    tastesRule: (fewestBeers: number, percentPerStar: number) =>
+      `Il faut au moins ${beersCount(fewestBeers)} notées par vous deux. En moyenne, chaque étoile d’écart enlève ${percentPerStar}\u00a0%.`,
+    agreement: (percent: number) => `${percent}\u00a0% d’accord`,
+    fewRatings: 'Pas encore assez de notes en commun',
+    mostDivisive: 'La bière qui vous sépare le plus',
+    ratings: (mine: number, member: string, theirs: number) =>
+      `toi ${decimalFormat.format(mine)} sur 5, ${member} ${decimalFormat.format(theirs)} sur 5`,
   },
   memberCollection: {
     screen: 'Collection d’un membre',

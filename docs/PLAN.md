@@ -46,7 +46,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Notifications | When a member follows you, and when a beer that you added is approved (2026-12-25). Off until you turn them on in the settings. They are about you and never encourage drinking, so the beers of your friends send none. |
 | A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings. Their hearts and the photos they took stay theirs. No location. |
 | Leaderboard | You and your friends, by number of different beers. |
-| Comparison | Your statistics next to those of a member, and **how many beers you both have**. |
+| Comparison | Your statistics next to those of a member, and **how many beers you both have**. **Shared tastes** (2026-12-25): from 3 beers rated by both, a percentage of agreement, 100% for the same ratings and 25 points less for each star apart on average, and the beer that divides you the most. |
 | Profile picture | A photo, or a colored badge with the initial. |
 | Ratings | From 0.5 to 5 stars, and a heart, on the beers of your own collection. |
 | Reporting | A member can report a profile. Their name is never shown. |

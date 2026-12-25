@@ -33,6 +33,9 @@ const LUCAS = {
   commonBeerCount: 19,
 }
 
+const [DIVISIVE_BEER, ...OTHER_BEERS] = SAMPLE_COLLECTION.beers
+const LUCAS_BEERS = [{ ...DIVISIVE_BEER, rating: 1 }, ...OTHER_BEERS]
+
 const CATALOG_BEER = {
   id: 'beer-of-a-friend',
   name: 'Canular Cerise',
@@ -71,9 +74,7 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(API_REQUEST, (route) => route.fulfill({ status: 204 }))
   await page.route(PROFILE_REQUEST, (route) => route.fulfill({ json: PROFILE }))
   await page.route(MEMBER_REQUEST, (route) => route.fulfill({ json: LUCAS }))
-  await page.route(MEMBER_COLLECTION_REQUEST, (route) =>
-    route.fulfill({ json: SAMPLE_COLLECTION.beers }),
-  )
+  await page.route(MEMBER_COLLECTION_REQUEST, (route) => route.fulfill({ json: LUCAS_BEERS }))
   await page.route(BEER_REQUEST, (route) => route.fulfill({ json: CATALOG_BEER }))
   await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
   await page.route(FOLLOWERS_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))

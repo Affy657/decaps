@@ -16,7 +16,9 @@ const [sample] = SAMPLE_COLLECTION.beers
 const BEERS = [
   { ...sample, id: 'long-name', name: LONG_NAME, formats: FORMATS },
   { ...sample, id: 'long-word', name: LONG_WORD, formats: FORMATS.slice(0, 1) },
+  { ...sample, id: 'usual-name', name: 'Pipeau', formats: FORMATS.slice(0, 1) },
 ]
+const THEIR_BEERS = BEERS.map((beer) => ({ ...beer, rating: beer.id === 'long-name' ? 0.5 : 4.5 }))
 const FAVORITES = BEERS.map(({ id, name }) => ({
   beerId: id,
   beerName: name,
@@ -64,7 +66,9 @@ async function openLongTexts(page: Page, address: string) {
       },
     }),
   )
-  await page.route(/\/api\/members\/Lucas\/collection$/, (route) => route.fulfill({ json: BEERS }))
+  await page.route(/\/api\/members\/Lucas\/collection$/, (route) =>
+    route.fulfill({ json: THEIR_BEERS }),
+  )
   await page.route(/\/api\/me\/scans$/, (route) =>
     route.fulfill({ json: { outcome: 'alreadyOwned', beer: BEERS[1], format: 'bottle33' } }),
   )
@@ -115,6 +119,13 @@ for (const address of [
     expect(await cutText(page.locator('h1, h2, main p'))).toEqual([])
   })
 }
+
+test('the beer that divides two members stays short under a long name', async ({ page }) => {
+  await openLongTexts(page, '/app/members/Lucas/comparison')
+  const name = page.getByRole('main').getByText(LONG_NAME)
+  await expect(name).toBeVisible()
+  expect(await linesOf(name)).toBeLessThan(4)
+})
 
 test('a scan shows the whole name of a beer', async ({ page }) => {
   await openLongTexts(page, '/app/scan')
