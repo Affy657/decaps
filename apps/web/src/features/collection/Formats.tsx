@@ -1,7 +1,7 @@
 import { Beer } from 'lucide-react'
 import { useId } from 'react'
-import { Link } from 'react-router'
 import { BeerFrame, type BeerFrameProps } from '@/features/beers/BeerFrame'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { WithInfo } from '@/shared/components/InfoBubble/InfoBubble'
 import { alcoholUnitsIn } from '@/shared/domain/alcohol'
 import { volumeOf, type BeerFormat } from '@/shared/domain/format'
@@ -59,13 +59,15 @@ export function Formats({ title, beer, formats }: FormatsProps) {
                 <span className={styles.date}>{texts.beerPage.scannedOn(new Date(addedAt))}</span>
               )}
               {correctionPath !== undefined && (
-                <Link
-                  className={styles.change}
-                  to={correctionPath}
-                  aria-label={texts.rightFormat.changeOf(formatInSentence(format, texts))}
-                >
-                  {texts.rightFormat.change}
-                </Link>
+                <div className={styles.change}>
+                  <ButtonLink
+                    variant="ghost"
+                    to={correctionPath}
+                    ariaLabel={texts.rightFormat.changeOf(formatInSentence(format, texts))}
+                  >
+                    {texts.rightFormat.change}
+                  </ButtonLink>
+                </div>
               )}
             </li>
           )

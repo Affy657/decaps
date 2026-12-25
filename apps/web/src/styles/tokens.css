@@ -85,6 +85,7 @@
 
   --color-surface: var(--color-foam);
   --color-surface-raised: var(--p-white);
+  --color-pill: var(--color-surface-raised);
   --color-text: var(--p-ink);
   --color-text-muted: var(--p-ink-600);
   --color-line: light-dark(var(--p-foam-200), var(--p-foam-400));

@@ -42,7 +42,7 @@ export function CameraProblem({ error, sending, onRetry, onType, onCode }: Camer
         {first.label}
       </Button>
       <ReadCodePhoto sending={sending} onCode={onCode} />
-      <Button variant="ghost" fullWidth onClick={last.act}>
+      <Button variant="ghost" onClick={last.act}>
         {last.label}
       </Button>
     </MessageScreen>

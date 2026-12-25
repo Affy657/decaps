@@ -22,12 +22,8 @@ function ButtonSpecimen() {
       <Button fullWidth variant="danger">
         {texts.settings.deleteAccount}
       </Button>
-      <Button fullWidth variant="ghostDanger">
-        {texts.settings.deleteAccount}
-      </Button>
-      <Button fullWidth variant="ghost">
-        {texts.design.ghost}
-      </Button>
+      <Button variant="ghostDanger">{texts.settings.deleteAccount}</Button>
+      <Button variant="ghost">{texts.design.ghost}</Button>
       <Button fullWidth loading>
         {texts.common.loading}
       </Button>

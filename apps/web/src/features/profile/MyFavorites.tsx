@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
@@ -30,9 +31,9 @@ export function MyFavorites({ favorites }: { readonly favorites: readonly Collec
       title={favorites.length === 0 ? profile.noFavorites : profile.favorites}
       action={
         favorites.length > 0 && (
-          <Link className={styles.change} to={PATHS.favorites}>
+          <ButtonLink variant="ghost" to={PATHS.favorites}>
             {profile.changeFavorites}
-          </Link>
+          </ButtonLink>
         )
       }
     >

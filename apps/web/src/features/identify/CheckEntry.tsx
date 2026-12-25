@@ -1,4 +1,5 @@
 import { clsx } from 'clsx'
+import { ChevronRight } from 'lucide-react'
 import { useRef, useState, type Ref } from 'react'
 import { BeerForm } from '@/features/beers/BeerForm'
 import { ApiError } from '@/shared/api/errors'
@@ -64,13 +65,9 @@ function FormatRow({
           aria-describedby={describedBy}
           onClick={onChoose}
         >
-          {format !== null && (
-            <>
-              <FormatIcon format={format} />
-              <span className={styles.chosen}>{chosen}</span>
-            </>
-          )}
-          <span className={styles.change}>{action}</span>
+          {format !== null && <FormatIcon format={format} />}
+          <span className={styles.chosen}>{format === null ? action : chosen}</span>
+          <ChevronRight className={styles.chevron} aria-hidden="true" />
         </button>
       )}
     </Field>

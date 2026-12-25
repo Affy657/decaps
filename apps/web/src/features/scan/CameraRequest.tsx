@@ -25,7 +25,7 @@ export function CameraRequest({ busy, onStart, onType }: CameraRequestProps) {
       <Button fullWidth loading={busy} onClick={onStart}>
         {texts.scan.start}
       </Button>
-      <Button variant="ghost" fullWidth onClick={onType}>
+      <Button variant="ghost" onClick={onType}>
         {texts.typeCode.title}
       </Button>
     </MessageScreen>

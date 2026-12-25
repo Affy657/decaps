@@ -71,7 +71,7 @@ The camera picture itself is never tinted.
 - **Cap**: round and crimped. It carries a figure, a letter or an icon, never the photo of the beer.
 - **Heart**: a red heart with a white outline, a sticker of its own, never merged with the rating. In the grid, at the bottom left of the photo, 34 px, opposite the rating, tilted a little. In the list, just before the rating, 30 px, straight. A beer without a heart leaves the place empty.
 - **Foam**: one drawing for the whole app, bulging on top and almost flat underneath, without beads or drips. See [The foam](#the-foam).
-- **Buttons**: 5 px white outline and 3 px hard shadow. Brown for the main action, white for the other, red to delete.
+- **Buttons**: 5 px white outline and 3 px hard shadow. Brown for the main action, white for the other, red to delete. A quiet action is a small white pill with the same shadow and no outline, never an underlined text.
 - **Touch target**: 44 px at least.
 
 ## The foam

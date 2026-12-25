@@ -80,7 +80,7 @@ export function TextSection({
       {paragraphs.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
-      {children}
+      {children !== undefined && <div>{children}</div>}
     </section>
   )
 }

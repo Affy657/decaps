@@ -67,7 +67,7 @@ export function ShareProfile({ username, backLabel, button }: ShareProfileProps)
             </Button>
           )}
           <InviteFriend profileAddress={address} />
-          <Button variant="ghost" fullWidth onClick={close}>
+          <Button variant="ghost" onClick={close}>
             {backLabel ?? profileLink.back}
           </Button>
         </div>

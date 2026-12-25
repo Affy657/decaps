@@ -6,6 +6,6 @@
 .links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-around;
-  gap: 0 var(--space-4);
+  justify-content: center;
+  gap: var(--space-2-5);
 }

@@ -79,12 +79,6 @@
 }
 
 .more {
-  display: block;
-  min-height: var(--tap-target-min);
-  margin: var(--space-2) auto 0;
-  padding: 0 var(--space-4);
-  font-weight: var(--font-weight-bold);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-  cursor: pointer;
+  display: grid;
+  padding-top: var(--space-3);
 }

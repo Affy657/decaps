@@ -1,10 +1,10 @@
-import styles from './TextLink.module.css'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { PUBLISHER } from './publisher'
 
 export function ContactLink() {
   return (
-    <a className={styles.link} href={`mailto:${PUBLISHER.address}`}>
+    <ButtonLink variant="ghost" to={`mailto:${PUBLISHER.address}`}>
       {PUBLISHER.address}
-    </a>
+    </ButtonLink>
   )
 }
