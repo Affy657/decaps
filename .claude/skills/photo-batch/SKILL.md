@@ -80,4 +80,4 @@ Write `publication.json` in the same folder. Every list is required, even empty:
 dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- publish data/<batch>
 ```
 
-A wrong line publishes nothing and says which one. Once the batch is saved, each member receives a notification for their approved beers. A beer that nobody added yet is created first, with a `beers.json` and a `codes.json` loaded by `dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- <folder>`, then `fetch` gives its `id`.
+A wrong line publishes nothing and says which one. Once the batch is saved, each member receives a notification for their approved beers. A beer that nobody added yet is created first, with a `breweries.json`, a `beers.json` and a `codes.json`, the first one empty (`[]`) if it has nothing new, loaded by `dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- <folder>`, then `fetch` gives its `id`.

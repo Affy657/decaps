@@ -145,6 +145,7 @@ const errors: Record<ApiErrorCode, string> = {
   invalidFavorites: 'Pick up to 4 beers.',
   invalidFeedback: 'Write your message, in up to 1,000 characters.',
   tooManyFeedback: 'You sent 20 messages within a day. Try again in a few hours.',
+  breweryNameTaken: 'This brewery already exists.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {

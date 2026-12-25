@@ -113,6 +113,7 @@ Any member may read the profile and the collection of any other, without the hea
 | `GET /me/followers` | 401 | yes | yes | yes |
 | `GET /me/leaderboard` | 401 | yes | yes | yes |
 | `GET /beers/{beer}` | 401 | yes | yes | yes |
+| `GET /breweries/{brewery}` | 401 | yes | yes | yes |
 | `GET /me/feed` | 401 | yes | yes | yes |
 | `POST /members/{username}/reports` | 401 | yes | yes | yes |
 
@@ -139,6 +140,9 @@ Any member may read the profile and the collection of any other, without the hea
 | `PUT /admin/beers/{beer}` | 401 | 404 | 404 | yes |
 | `PUT /admin/beers/{beer}/photo` | 401 | 404 | 404 | yes |
 | `DELETE /admin/beers/{beer}` | 401 | 404 | 404 | yes |
+| `PUT /admin/beers/{beer}/info` | 401 | 404 | 404 | yes |
+| `GET /admin/breweries` | 401 | 404 | 404 | yes |
+| `PUT /admin/breweries/{brewery}` | 401 | 404 | 404 | yes |
 | `POST /admin/beers/merge` | 401 | 404 | 404 | yes |
 | `PUT /admin/codes/{gtin}` | 401 | 404 | 404 | yes |
 | `DELETE /admin/codes/{gtin}` | 401 | 404 | 404 | yes |

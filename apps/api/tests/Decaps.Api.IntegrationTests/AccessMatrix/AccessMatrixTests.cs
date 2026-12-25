@@ -70,6 +70,8 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         ["PUT /admin/beers/{beer}/photo"] = SampleForms.CatalogPhoto(
             SamplePhotos.ExtendedWebp(120, 320),
             SamplePhotos.ExtendedWebp(360, 960)),
+        ["PUT /admin/beers/{beer}/info"] = new { story = new { french = "Née d'une blague.", english = "Born as a joke." } },
+        ["PUT /admin/breweries/{brewery}"] = new { name = "Brasserie Postiche", country = "be" },
         ["PUT /admin/codes/{gtin}"] = new
         {
             beer = PostgresApiFixture.Blonde.Value,
@@ -222,6 +224,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         "profilePhoto" => await api.AddProfilePhotoAsync(),
         "changeRequest" => (await api.AddChangeRequestAsync(beer)).Value,
         "report" => (await api.AddReportAsync()).Value,
+        "brewery" => (await api.AddBreweryAsync()).Value,
         "feedback" => (await api.AddFeedbackAsync()).Value,
         _ => Guid.Empty,
     };
@@ -264,7 +267,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                 "beer" => beer.Value.ToString(),
                 "gtin" => code,
                 "photo" => photo.Value,
-                "addition" or "claim" or "changeRequest" or "report" or "feedback" => contribution.ToString(),
+                "addition" or "brewery" or "claim" or "changeRequest" or "report" or "feedback" => contribution.ToString(),
                 "profilePhoto" => contribution.ToString("N"),
                 var name => ParameterValues[name],
             }) + Queries.GetValueOrDefault(route);

@@ -190,6 +190,98 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Beers.BeerInfo", b =>
+                {
+                    b.Property<Guid>("BeerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beer_id");
+
+                    b.Property<Guid?>("BreweryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("brewery_id");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Story", "Decaps.Domain.Beers.BeerInfo.Story#Story", b1 =>
+                        {
+                            b1.Property<string>("English")
+                                .IsRequired()
+                                .HasMaxLength(600)
+                                .HasColumnType("character varying(600)")
+                                .HasColumnName("story_english");
+
+                            b1.Property<string>("French")
+                                .IsRequired()
+                                .HasMaxLength(600)
+                                .HasColumnType("character varying(600)")
+                                .HasColumnName("story_french");
+                        });
+
+                    b.HasKey("BeerId")
+                        .HasName("pk_beer_infos");
+
+                    b.HasIndex("BreweryId")
+                        .HasDatabaseName("ix_beer_infos_brewery_id");
+
+                    b.ToTable("beer_infos", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Breweries.Brewery", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("city");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("country");
+
+                    b.Property<int?>("FoundedIn")
+                        .HasColumnType("integer")
+                        .HasColumnName("founded_in");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NameKey")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text")
+                        .HasColumnName("name_key")
+                        .HasComputedColumnSql("lower(regexp_replace(normalize(name, NFD), '[\\u0300-\\u036F]', '', 'g'))", true);
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Story", "Decaps.Domain.Breweries.Brewery.Story#Story", b1 =>
+                        {
+                            b1.Property<string>("English")
+                                .IsRequired()
+                                .HasMaxLength(600)
+                                .HasColumnType("character varying(600)")
+                                .HasColumnName("story_english");
+
+                            b1.Property<string>("French")
+                                .IsRequired()
+                                .HasMaxLength(600)
+                                .HasColumnType("character varying(600)")
+                                .HasColumnName("story_french");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_breweries");
+
+                    b.HasIndex("NameKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_breweries_name_key");
+
+                    b.ToTable("breweries", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Collections.CollectedBeer", b =>
                 {
                     b.Property<Guid>("MemberId")
@@ -772,6 +864,22 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("FormatPickedBy")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_beer_codes_members_format_picked_by");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Beers.BeerInfo", b =>
+                {
+                    b.HasOne("Decaps.Domain.Beers.Beer", null)
+                        .WithOne()
+                        .HasForeignKey("Decaps.Domain.Beers.BeerInfo", "BeerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_beer_infos_beers_beer_id");
+
+                    b.HasOne("Decaps.Domain.Breweries.Brewery", null)
+                        .WithMany()
+                        .HasForeignKey("BreweryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_beer_infos_breweries_brewery_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Collections.CollectedBeer", b =>
