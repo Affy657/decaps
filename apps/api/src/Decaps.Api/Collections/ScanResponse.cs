@@ -31,10 +31,10 @@ public abstract record ScanResponse
         return collected.Outcome switch
         {
             ScanOutcome.NewBeer =>
-                new NewBeer(beer, collected.Format, beerCount, Progress.NewBeerExperience, progress),
+                new NewBeer(beer, collected.Format, collected.IsFormatPicked, beerCount, Progress.NewBeerExperience, progress),
             ScanOutcome.NewFormat =>
-                new NewFormat(beer, collected.Format, Progress.NewFormatExperience, progress),
-            _ => new AlreadyOwned(beer, collected.Format),
+                new NewFormat(beer, collected.Format, collected.IsFormatPicked, Progress.NewFormatExperience, progress),
+            _ => new AlreadyOwned(beer, collected.Format, collected.IsFormatPicked),
         };
     }
 }
@@ -42,6 +42,7 @@ public abstract record ScanResponse
 public sealed record NewBeer(
     OwnedBeerResponse Beer,
     BeerFormat Format,
+    bool IsFormatPicked,
     int BeerCount,
     int EarnedExperience,
     ProgressResponse Progress) : ScanResponse;
@@ -49,10 +50,11 @@ public sealed record NewBeer(
 public sealed record NewFormat(
     OwnedBeerResponse Beer,
     BeerFormat Format,
+    bool IsFormatPicked,
     int EarnedExperience,
     ProgressResponse Progress) : ScanResponse;
 
-public sealed record AlreadyOwned(OwnedBeerResponse Beer, BeerFormat Format) : ScanResponse;
+public sealed record AlreadyOwned(OwnedBeerResponse Beer, BeerFormat Format, bool IsFormatPicked) : ScanResponse;
 
 public sealed record FormatNeeded(Guid BeerId, string BeerName) : ScanResponse;
 

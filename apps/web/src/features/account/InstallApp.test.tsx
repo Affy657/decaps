@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { axe } from 'vitest-axe'
 import { withTexts } from '@/shared/test/withTexts'
 import { InstallApp } from './InstallApp'
+import { InstallSuggestion } from './InstallSuggestion'
 import { watchInstallationOffer } from './installation'
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) Version/26.1 Safari/604.1'
@@ -105,6 +106,26 @@ describe('InstallApp', () => {
     act(() => {
       window.dispatchEvent(new Event('appinstalled'))
     })
+    expect(container).toBeEmptyDOMElement()
+  })
+})
+
+describe('InstallSuggestion', () => {
+  it('says why to install, then asks the phone', async () => {
+    stubPhone(ANDROID)
+    const prompt = offerInstallation()
+    const { container } = render(withTexts(<InstallSuggestion />))
+    expect(screen.getByText('Garde Décaps’ sur ton écran d’accueil')).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    await openSheet()
+    await userEvent.click(screen.getByRole('button', { name: 'Installer' }))
+    expect(prompt).toHaveBeenCalledOnce()
+  })
+
+  it('has nothing to say once installed', () => {
+    stubPhone(IPHONE)
+    stubDisplay(true)
+    const { container } = render(withTexts(<InstallSuggestion />))
     expect(container).toBeEmptyDOMElement()
   })
 })

@@ -19,5 +19,6 @@ public abstract record ScanResult
         ScanOutcome Outcome,
         OwnedBeer Beer,
         BeerFormat Format,
+        bool IsFormatPicked,
         OwnedBeers Collection) : ScanResult;
 }

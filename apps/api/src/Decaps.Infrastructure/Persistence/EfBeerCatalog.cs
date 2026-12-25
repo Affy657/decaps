@@ -1,5 +1,6 @@
 using Decaps.Application.Beers;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -36,10 +37,18 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 
-    public Task FillFormatAsync(Gtin gtin, BeerFormat format, CancellationToken cancellationToken) =>
+    public Task FillFormatAsync(
+        Gtin gtin,
+        BeerFormat format,
+        MemberId pickedBy,
+        CancellationToken cancellationToken) =>
         context.BeerCodes
             .Where(code => code.Gtin == gtin && !code.IsPack && code.Format == null)
-            .ExecuteUpdateAsync(code => code.SetProperty(known => known.Format, format), cancellationToken);
+            .ExecuteUpdateAsync(
+                code => code
+                    .SetProperty(known => known.Format, format)
+                    .SetProperty(known => known.FormatPickedBy, pickedBy),
+                cancellationToken);
 
     public Task<bool> HasAsync(BeerId beer, CancellationToken cancellationToken) =>
         context.Beers.AnyAsync(known => known.Id == beer, cancellationToken);

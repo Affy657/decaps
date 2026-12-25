@@ -36,5 +36,5 @@ internal sealed class InMemoryCollections(InMemoryCatalog catalog) : ICollection
         catalog.BeerOf(collected.BeerId),
         collected,
         hasOwnPhoto: false,
-        new Dictionary<Gtin, decimal?>());
+        new Dictionary<Gtin, BeerCode>());
 }

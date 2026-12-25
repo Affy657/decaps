@@ -61,6 +61,7 @@ const newBeer = {
   outcome: 'newBeer',
   beer: FACTICE,
   format: 'bottle33',
+  isFormatPicked: false,
   beerCount: 19,
   earnedExperience: 10,
   progress: PROGRESS,
@@ -343,11 +344,22 @@ describe('ScanPage', () => {
         id: 'factice',
         name: 'La Factice Blonde',
         formats: [
-          { format: 'bottle33', volumeCentiliters: 33, addedAt: '2026-11-12T20:00:00Z' },
-          { format: 'can50', volumeCentiliters: 50, addedAt: '2026-12-24T20:00:00Z' },
+          {
+            format: 'bottle33',
+            volumeCentiliters: 33,
+            addedAt: '2026-11-12T20:00:00Z',
+            correctableCode: null,
+          },
+          {
+            format: 'can50',
+            volumeCentiliters: 50,
+            addedAt: '2026-12-24T20:00:00Z',
+            correctableCode: null,
+          },
         ],
       }),
       format: 'can50',
+      isFormatPicked: false,
       earnedExperience: 5,
       progress: PROGRESS,
     })
@@ -368,7 +380,14 @@ describe('ScanPage', () => {
       beer: ownedBeer({
         name: 'La Factice Blonde',
         rating: 2.5,
-        formats: [{ format: 'bottle33', volumeCentiliters: 33, addedAt: '2026-11-12T20:00:00Z' }],
+        formats: [
+          {
+            format: 'bottle33',
+            volumeCentiliters: 33,
+            addedAt: '2026-11-12T20:00:00Z',
+            correctableCode: null,
+          },
+        ],
       }),
       format: 'bottle33',
     })
@@ -406,6 +425,36 @@ describe('ScanPage', () => {
     expect(client.getQueryState(COLLECTION_KEY)?.isInvalidated).toBe(true)
     await press('Scanner une autre')
     expect(scanner.scan).toHaveBeenCalledOnce()
+  })
+
+  it('lets the member correct the format that they picked', async () => {
+    readCode()
+    const requests = stubApi({
+      [SCANS]: () => Response.json({ ...newBeer, isFormatPicked: true }),
+      'PUT /codes/02000000000015/format': () => new Response(null, { status: 204 }),
+    })
+    const { client } = renderPage()
+    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    await screen.findByRole('heading', { name: 'Nouvelle bière' })
+    await press('Changer le format')
+    expect(screen.getByRole('heading', { name: 'Quel format ?' })).toHaveFocus()
+    await userEvent.click(screen.getByRole('radio', { name: /50\s*cl.*Canette/ }))
+    await press('Valider ce format')
+    expect(await screen.findByRole('heading', { name: 'C’est corrigé' })).toHaveFocus()
+    expect(screen.getByText(/La Factice Blonde est en canette 50 cl/)).toBeInTheDocument()
+    expect(requests.at(-1)).toEqual({
+      route: 'PUT /codes/02000000000015/format',
+      body: { format: 'can50' },
+    })
+    expect(client.getQueryState(COLLECTION_KEY)?.isInvalidated).toBe(true)
+  })
+
+  it('does not offer to change a format that the member did not pick', async () => {
+    readCode()
+    answerWith(200, newBeer)
+    renderPage()
+    await screen.findByRole('heading', { name: 'Nouvelle bière' })
+    expect(screen.queryByRole('button', { name: 'Changer le format' })).not.toBeInTheDocument()
   })
 
   it('keeps the rating given before a dispute that is given up', async () => {
@@ -502,6 +551,7 @@ describe('ScanPage', () => {
         photo: '/api/me/collection/canular/photo',
       }),
       format: 'bottle33',
+      isFormatPicked: true,
       beerCount: 20,
       earnedExperience: 10,
       progress: PROGRESS,

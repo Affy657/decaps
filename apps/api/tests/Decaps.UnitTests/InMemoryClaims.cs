@@ -19,6 +19,12 @@ internal sealed class InMemoryClaims : ICorrections
         RightBeer right,
         CancellationToken cancellationToken) => throw new NotSupportedException();
 
+    public Task<CatalogChange> CorrectFormatAsync(
+        MemberId member,
+        Gtin code,
+        BeerFormat right,
+        CancellationToken cancellationToken) => throw new NotSupportedException();
+
     public Task<CatalogChange> SuggestAsync(
         MemberId member,
         BeerId beer,

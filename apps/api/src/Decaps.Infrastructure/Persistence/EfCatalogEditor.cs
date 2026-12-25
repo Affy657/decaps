@@ -75,7 +75,11 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                     return CatalogChange.BeerToCheck;
                 }
 
-                await CorrectFormatAsync(stored, code, cancellationToken);
+                if (code.BeerId == stored.BeerId && code.Format is { } right)
+                {
+                    await context.CorrectFormatAsync(stored, right, cancellationToken);
+                }
+
                 context.Entry(stored).CurrentValues.SetValues(code);
                 return CatalogChange.Done;
             },
@@ -153,27 +157,6 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
 
         context.Entry(stored).CurrentValues.SetValues(correct(stored));
         return CatalogChange.Done;
-    }
-
-    private async Task CorrectFormatAsync(BeerCode stored, BeerCode corrected, CancellationToken cancellationToken)
-    {
-        if (stored is not { BeerId: { } beer, Format: { } wrong }
-            || corrected.BeerId != beer
-            || corrected.Format is not { } right
-            || right == wrong)
-        {
-            return;
-        }
-
-        var filled = await context.CollectedBeers
-            .Where(collected => collected.BeerId == beer
-                && collected.Formats.Any(format => format.Code == stored.Gtin && format.Format == wrong))
-            .ToListAsync(cancellationToken);
-        foreach (var collected in filled)
-        {
-            collected.CorrectFormat(stored.Gtin, wrong, right);
-            context.MarkChanged(collected);
-        }
     }
 
     private async Task MovePhotoAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)

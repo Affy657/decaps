@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { FoamCollar } from '@/shared/components/Foam/FoamCollar'
 import { Rays } from '@/shared/components/Rays/Rays'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
-import { focusOnMount } from '@/shared/focusOnMount'
+import { arriveAtTop } from '@/shared/arriveAtTop'
 import styles from './OutcomeScreen.module.css'
 
 type OutcomeScreenProps = {
@@ -27,7 +27,7 @@ export function OutcomeScreen({
       <div className={styles.stage}>
         {foamy && <FoamCollar />}
         <div className={styles.title}>
-          <StickerTitle size="lg" ref={focusOnMount}>
+          <StickerTitle size="lg" ref={arriveAtTop}>
             {title}
           </StickerTitle>
         </div>

@@ -1656,6 +1656,69 @@
         }
       }
     },
+    "/codes/{gtin}/format": {
+      "put": {
+        "tags": [
+          "CorrectionEndpoints"
+        ],
+        "operationId": "CorrectFormat",
+        "parameters": [
+          {
+            "name": "gtin",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FormatBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/beers/{beer}/change-requests": {
       "post": {
         "tags": [
@@ -4218,6 +4281,17 @@
           }
         }
       },
+      "FormatBody": {
+        "required": [
+          "format"
+        ],
+        "type": "object",
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          }
+        }
+      },
       "FriendBeerResponse": {
         "required": [
           "username",
@@ -4558,8 +4632,32 @@
           "formats": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/OwnedFormatResponse"
+              "$ref": "#/components/schemas/MemberFormatResponse"
             }
+          }
+        }
+      },
+      "MemberFormatResponse": {
+        "required": [
+          "format",
+          "volumeCentiliters",
+          "addedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          },
+          "volumeCentiliters": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -4863,7 +4961,8 @@
         "required": [
           "format",
           "volumeCentiliters",
-          "addedAt"
+          "addedAt",
+          "correctableCode"
         ],
         "type": "object",
         "properties": {
@@ -4880,6 +4979,12 @@
           "addedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "correctableCode": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -5247,6 +5352,7 @@
         "required": [
           "beer",
           "format",
+          "isFormatPicked",
           "outcome"
         ],
         "properties": {
@@ -5261,6 +5367,9 @@
           },
           "format": {
             "$ref": "#/components/schemas/BeerFormat"
+          },
+          "isFormatPicked": {
+            "type": "boolean"
           }
         }
       },
@@ -5290,6 +5399,7 @@
         "required": [
           "beer",
           "format",
+          "isFormatPicked",
           "beerCount",
           "earnedExperience",
           "progress",
@@ -5308,6 +5418,9 @@
           "format": {
             "$ref": "#/components/schemas/BeerFormat"
           },
+          "isFormatPicked": {
+            "type": "boolean"
+          },
           "beerCount": {
             "type": "integer",
             "format": "int32"
@@ -5325,6 +5438,7 @@
         "required": [
           "beer",
           "format",
+          "isFormatPicked",
           "earnedExperience",
           "progress",
           "outcome"
@@ -5341,6 +5455,9 @@
           },
           "format": {
             "$ref": "#/components/schemas/BeerFormat"
+          },
+          "isFormatPicked": {
+            "type": "boolean"
           },
           "earnedExperience": {
             "type": "integer",

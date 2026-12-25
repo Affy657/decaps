@@ -40,6 +40,27 @@ internal static class CollectedCodes
         }
     }
 
+    public static async Task CorrectFormatAsync(
+        this DecapsDbContext context,
+        BeerCode code,
+        BeerFormat right,
+        CancellationToken cancellationToken)
+    {
+        if (code.Format is not { } wrong || wrong == right)
+        {
+            return;
+        }
+
+        var filled = await context.CollectedBeers
+            .Where(collected => collected.Formats.Any(format => format.Code == code.Gtin && format.Format == wrong))
+            .ToListAsync(cancellationToken);
+        foreach (var collected in filled)
+        {
+            collected.CorrectFormat(code.Gtin, wrong, right);
+            context.MarkChanged(collected);
+        }
+    }
+
     public static async Task CollectAsync(
         this DecapsDbContext context,
         MemberId member,

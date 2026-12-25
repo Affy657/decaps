@@ -13,4 +13,6 @@ public sealed record ClaimBody(Guid? BeerId = null, string? Name = null)
     };
 }
 
+public sealed record FormatBody(BeerFormat Format);
+
 public sealed record ChangeRequestBody(BeerField Field, string Value);

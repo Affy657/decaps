@@ -20,6 +20,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     private const string Author = "Author";
     private const string Admin = "Admin";
     private const string AdminRoutes = " /admin/";
+    private const string PickedFormatRoute = "PUT /codes/{gtin}/format";
 
     private static readonly HttpMethod[] EveryMethod =
         [HttpMethod.Get, HttpMethod.Post, HttpMethod.Put, HttpMethod.Patch, HttpMethod.Delete];
@@ -67,6 +68,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             format = (string?)null,
             volumeCentiliters = (decimal?)null,
         },
+        [PickedFormatRoute] = new { format = "can33" },
         ["POST /codes/{gtin}/claims"] = new { beerId = PostgresApiFixture.Blonde.Value },
         ["POST /beers/{beer}/change-requests"] = new { field = "color", value = "amber" },
         ["POST /members/{username}/reports"] = new { subject = "username" },
@@ -111,7 +113,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         using var client = await SignInAsync(person);
         var (beer, code) = route.Contains(AdminRoutes, StringComparison.Ordinal)
             ? await AddEntryAsync()
-            : (PostgresApiFixture.Blonde, PostgresApiFixture.CanCode);
+            : (PostgresApiFixture.Blonde, await CodeForAsync(route, person, client));
         var photo = await api.PhotographAsync(PostgresApiFixture.Blonde);
         var contribution = await AddContributionAsync(route, beer);
         var before = await api.ReadEveryRowAsync();
@@ -139,6 +141,23 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     {
         var beer = await api.AddBeerAsync();
         return (beer, (await api.AddCodeAsync(beer)).Value);
+    }
+
+    private async Task<string> CodeForAsync(string route, string person, HttpClient client)
+    {
+        if (route != PickedFormatRoute)
+        {
+            return PostgresApiFixture.CanCode;
+        }
+
+        var code = await api.AddCodeAsync(PostgresApiFixture.Blonde);
+        using var other = await api.CreateMemberClientAsync();
+        using var picked = await (person == Author ? client : other).PostAsJsonAsync(
+            new Uri("/me/scans", UriKind.Relative),
+            new { scanId = Guid.CreateVersion7(), gtin = code.Value, format = "can50" },
+            TestContext.Current.CancellationToken);
+        picked.EnsureSuccessStatusCode();
+        return code.Value;
     }
 
     private async Task<object?> BodyForAsync(string route, BeerId beer)

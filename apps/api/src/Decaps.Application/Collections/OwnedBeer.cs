@@ -1,5 +1,6 @@
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
+using Decaps.Domain.Members;
 
 namespace Decaps.Application.Collections;
 
@@ -16,7 +17,7 @@ public sealed record OwnedBeer(
         Beer beer,
         CollectedBeer collected,
         bool hasOwnPhoto,
-        IReadOnlyDictionary<Gtin, decimal?> volumes) => new(
+        IReadOnlyDictionary<Gtin, BeerCode> codes) => new(
         beer,
         collected.AddedAt,
         collected.Rating,
@@ -25,8 +26,11 @@ public sealed record OwnedBeer(
         hasOwnPhoto,
         [.. collected.Formats
             .OrderBy(format => format.AddedAt)
-            .Select(format => new OwnedFormat(
-                format.Format,
-                volumes.GetValueOrDefault(format.Code),
-                format.AddedAt))]);
+            .Select(format => DescribeFormat(format, collected.MemberId, codes.GetValueOrDefault(format.Code)))]);
+
+    private static OwnedFormat DescribeFormat(CollectedFormat format, MemberId member, BeerCode? code) => new(
+        format.Format,
+        code?.VolumeCentiliters,
+        format.AddedAt,
+        code?.FormatPickedBy == member ? format.Code : null);
 }

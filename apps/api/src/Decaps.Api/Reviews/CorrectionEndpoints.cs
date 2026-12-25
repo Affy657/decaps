@@ -13,6 +13,7 @@ public static class CorrectionEndpoints
     public static IEndpointRouteBuilder MapCorrectionEndpoints(this IEndpointRouteBuilder routes)
     {
         routes.MapPost("/codes/{gtin}/claims", ClaimAsync).WithName("ClaimCode").ProducesChangeProblems();
+        routes.MapPut("/codes/{gtin}/format", CorrectFormatAsync).WithName("CorrectFormat").ProducesChangeProblems();
         routes.MapPost("/beers/{beer}/change-requests", SuggestAsync).WithName("SuggestChange").ProducesChangeProblems();
         return routes;
     }
@@ -25,6 +26,17 @@ public static class CorrectionEndpoints
         CancellationToken cancellationToken) =>
         Gtin.TryCreate(gtin, out var code) && body.ToRightBeer() is { } right
             ? ApiAnswers.AnswerOf(await corrections.ClaimAsync(user.GetMemberId(), code, right, cancellationToken))
+            : ApiAnswers.BadRequest();
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> CorrectFormatAsync(
+        string gtin,
+        FormatBody body,
+        ClaimsPrincipal user,
+        ICorrections corrections,
+        CancellationToken cancellationToken) =>
+        Gtin.TryCreate(gtin, out var code)
+            ? ApiAnswers.AnswerOf(
+                await corrections.CorrectFormatAsync(user.GetMemberId(), code, body.Format, cancellationToken))
             : ApiAnswers.BadRequest();
 
     private static async Task<Results<NoContent, ProblemHttpResult>> SuggestAsync(

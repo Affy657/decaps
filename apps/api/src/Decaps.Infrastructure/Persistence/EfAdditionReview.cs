@@ -41,10 +41,14 @@ public sealed class EfAdditionReview(DecapsDbContext context, TimeProvider time)
                     return CatalogChange.NotFound;
                 }
 
-                return approved is { IsNewBeer: false, BeerId: { } beer }
-                    && await context.IsToCheckAsync(beer, cancellationToken)
-                        ? CatalogChange.BeerToCheck
-                        : CatalogChanges.AnswerOf(approved.Approve(time.GetUtcNow()));
+                if (approved is { IsNewBeer: false, BeerId: { } beer }
+                    && await context.IsToCheckAsync(beer, cancellationToken))
+                {
+                    return CatalogChange.BeerToCheck;
+                }
+
+                await SettleFormatAsync(approved.Gtin, cancellationToken);
+                return CatalogChanges.AnswerOf(approved.Approve(time.GetUtcNow()));
             },
             cancellationToken);
 
@@ -68,6 +72,14 @@ public sealed class EfAdditionReview(DecapsDbContext context, TimeProvider time)
                 return CatalogChanges.AnswerOf(rejected.Reject(now));
             },
             cancellationToken);
+
+    private async Task SettleFormatAsync(Gtin gtin, CancellationToken cancellationToken)
+    {
+        if (await context.BeerCodes.SingleOrDefaultAsync(code => code.Gtin == gtin, cancellationToken) is { } checkedCode)
+        {
+            context.Entry(checkedCode).Property(code => code.FormatPickedBy).CurrentValue = null;
+        }
+    }
 
     private Task<Addition?> FindAsync(AdditionId addition, CancellationToken cancellationToken) =>
         context.Additions.SingleOrDefaultAsync(candidate => candidate.Id == addition, cancellationToken);

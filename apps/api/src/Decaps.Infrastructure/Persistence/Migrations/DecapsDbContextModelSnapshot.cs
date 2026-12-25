@@ -156,6 +156,11 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(120)")
                         .HasColumnName("format");
 
+                    b.Property<Guid?>("FormatPickedBy")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("format_picked_by");
+
                     b.Property<bool>("IsPack")
                         .HasColumnType("boolean")
                         .HasColumnName("is_pack");
@@ -170,6 +175,9 @@ namespace Decaps.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("BeerId")
                         .HasDatabaseName("ix_beer_codes_beer_id");
+
+                    b.HasIndex("FormatPickedBy")
+                        .HasDatabaseName("ix_beer_codes_format_picked_by");
 
                     b.ToTable("beer_codes", null, t =>
                         {
@@ -688,6 +696,12 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("BeerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_beer_codes_beers_beer_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("FormatPickedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_beer_codes_members_format_picked_by");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Collections.CollectedBeer", b =>

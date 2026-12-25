@@ -12,7 +12,7 @@ import type { Rating } from '@/shared/domain/rating'
 import { fittingWords } from '@/shared/fittingWords'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { beerPath, PATHS } from '@/shared/paths'
+import { beerPath, PATHS, rightFormatPath } from '@/shared/paths'
 import styles from './BeerDetails.module.css'
 import { BeerStage } from './BeerStage'
 import type { CollectedBeer } from './collectedBeer'
@@ -151,7 +151,12 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
           <Formats
             title={texts.beerPage.yourFormats(beer.formats.length)}
             beer={beer}
-            formats={beer.formats}
+            formats={beer.formats.map(({ format, addedAt, correctableCode }) => ({
+              format,
+              addedAt,
+              correctionPath:
+                correctableCode === null ? undefined : rightFormatPath(beer.id, format),
+            }))}
           />
           <div className={styles.section}>
             <ButtonLink variant="ghost" to={`${beerPath(beer.id)}/change`}>

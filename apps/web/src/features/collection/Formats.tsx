@@ -1,15 +1,23 @@
 import { Beer } from 'lucide-react'
 import { useId } from 'react'
+import { Link } from 'react-router'
 import { BeerFrame, type BeerFrameProps } from '@/features/beers/BeerFrame'
 import { alcoholUnitsIn } from '@/shared/domain/alcohol'
 import { volumeOf, type BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './BeerDetails.module.css'
+import { formatInSentence } from './formatName'
+
+type ShownFormat = {
+  readonly format: BeerFormat
+  readonly addedAt?: string
+  readonly correctionPath?: string | undefined
+}
 
 type FormatsProps = {
   readonly title: string
   readonly beer: BeerFrameProps['beer'] & { readonly alcoholByVolume: number | null }
-  readonly formats: readonly { readonly format: BeerFormat; readonly addedAt?: string }[]
+  readonly formats: readonly ShownFormat[]
 }
 
 export function Formats({ title, beer, formats }: FormatsProps) {
@@ -23,7 +31,7 @@ export function Formats({ title, beer, formats }: FormatsProps) {
         {title}
       </h2>
       <ul className={styles.formats} aria-labelledby={id}>
-        {formats.map(({ format, addedAt }) => {
+        {formats.map(({ format, addedAt, correctionPath }) => {
           const units = alcoholUnitsIn(format, alcoholByVolume)
           return (
             <li key={format}>
@@ -41,6 +49,15 @@ export function Formats({ title, beer, formats }: FormatsProps) {
               )}
               {addedAt !== undefined && (
                 <span className={styles.date}>{texts.beerPage.scannedOn(new Date(addedAt))}</span>
+              )}
+              {correctionPath !== undefined && (
+                <Link
+                  className={styles.change}
+                  to={correctionPath}
+                  aria-label={texts.rightFormat.changeOf(formatInSentence(format, texts))}
+                >
+                  {texts.rightFormat.change}
+                </Link>
               )}
             </li>
           )
