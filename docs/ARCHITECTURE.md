@@ -156,7 +156,7 @@ All routes are under `/api`, except the page of a profile link, `GET /{username}
 
 **Rules**
 
-- **A single call per scan.** `POST /me/scans` reads the code, adds the beer and returns everything the screen displays. `GET /codes/{gtin}`, which only reads the beer, is no longer called by the front. It goes one version later, because an installed front may still call it.
+- **A single call per scan.** `POST /me/scans` reads the code, adds the beer and returns everything the screen displays.
 - **Repeating a call changes nothing.** A bar's network often drops. Each scan carries a number created by the phone: when sent again, it gives the same outcome, the same format and the same XP earned, with no duplicate and without losing the animation. The totals are those of the moment.
 - **The collection arrives in one go.** Sorting and filters happen on the phone, so without waiting.
 - **A version of the front end stays installed for a while.** The API adds fields, it does not remove any abruptly.

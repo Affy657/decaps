@@ -5,56 +5,6 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/codes/{gtin}": {
-      "get": {
-        "tags": [
-          "BeerEndpoints"
-        ],
-        "operationId": "FindBeerByCode",
-        "parameters": [
-          {
-            "name": "gtin",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ScannedBeerResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/beers": {
       "get": {
         "tags": [
@@ -3857,7 +3807,6 @@
         "enum": [
           "unexpected",
           "invalidGtin",
-          "unknownGtin",
           "invalidEmail",
           "tooManyCodes",
           "noMoreCodesForNow",

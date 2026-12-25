@@ -88,7 +88,6 @@ const formatsCount = (count: number) => countOf(count, 'format', 'formats')
 const errors: Record<ApiErrorCode, string> = {
   unexpected: 'Un problème est survenu de notre côté. Réessaie plus tard.',
   invalidGtin: 'Ce code-barres n’est pas valide.',
-  unknownGtin: 'Cette bière n’est pas encore au catalogue',
   invalidEmail: 'Vérifie ton adresse email.',
   tooManyCodes: 'Attends un peu avant de demander un autre code.',
   noMoreCodesForNow:
