@@ -122,9 +122,7 @@ public sealed class DeviceEndpointsTests(PostgresApiFixture api) : IClassFixture
         using var removed = await _adrien.DeleteAsync(DevicePath, Cancelled);
         removed.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        await FollowAsync(_lucas, Adrien);
-
-        api.Push.ReceivedAt(_phone.Address).Should().BeEmpty();
+        await ExpectSilenceAsync();
     }
 
     [Fact]
@@ -134,9 +132,7 @@ public sealed class DeviceEndpointsTests(PostgresApiFixture api) : IClassFixture
         using var closed = await _adrien.DeleteAsync(new Uri("/auth/sessions", UriKind.Relative), Cancelled);
         closed.EnsureSuccessStatusCode();
 
-        await FollowAsync(_lucas, Adrien);
-
-        api.Push.ReceivedAt(_phone.Address).Should().BeEmpty();
+        await ExpectSilenceAsync();
         (await CountDevicesAsync()).Should().Be(0);
     }
 
@@ -150,9 +146,7 @@ public sealed class DeviceEndpointsTests(PostgresApiFixture api) : IClassFixture
                 change => change.SetProperty(session => session.ExpiresAt, TimeProvider.System.GetUtcNow()),
                 Cancelled));
 
-        await FollowAsync(_lucas, Adrien);
-
-        api.Push.ReceivedAt(_phone.Address).Should().BeEmpty();
+        await ExpectSilenceAsync();
     }
 
     [Fact]
@@ -213,9 +207,7 @@ public sealed class DeviceEndpointsTests(PostgresApiFixture api) : IClassFixture
         using var kept = await _adrien.PutAsJsonAsync(DevicePath, registration, Cancelled);
         kept.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        await FollowAsync(_lucas, Adrien);
-
-        api.Push.ReceivedAt(_phone.Address).Should().BeEmpty();
+        await ExpectSilenceAsync();
         (await CountDevicesAsync()).Should().Be(0);
     }
 
@@ -253,6 +245,12 @@ public sealed class DeviceEndpointsTests(PostgresApiFixture api) : IClassFixture
         var path = new Uri($"/me/following/{Uri.EscapeDataString(followed)}", UriKind.Relative);
         using var answer = await follower.PutAsync(path, content: null, Cancelled);
         answer.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    private async Task ExpectSilenceAsync()
+    {
+        await FollowAsync(_lucas, Adrien);
+        api.Push.ReceivedAt(_phone.Address).Should().BeEmpty();
     }
 
     private Task<int> CountDevicesAsync()
