@@ -2,6 +2,7 @@ using Decaps.Api.Members;
 using Decaps.Application.Beers;
 using Decaps.Application.Friends;
 using Decaps.Application.Members;
+using Decaps.Application.Notifications;
 using Decaps.Application.Photos;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
@@ -10,6 +11,7 @@ using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
 using Decaps.Infrastructure.Members;
+using Decaps.Infrastructure.Notifications;
 using Decaps.Infrastructure.Persistence;
 using Decaps.Tests;
 using Microsoft.AspNetCore.Hosting;
@@ -19,6 +21,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Testcontainers.PostgreSql;
 
 namespace Decaps.Api.IntegrationTests;
@@ -45,6 +48,10 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     public SentCodes Codes { get; } = new();
 
     public FakeGoogle Google { get; } = new();
+
+    public FakePushService Push { get; } = new();
+
+    public WrittenLogs Logs { get; } = new();
 
     internal InMemoryPhotoStore Photos { get; } = new();
 
@@ -316,11 +323,14 @@ public sealed class PostgresApiFixture : IAsyncLifetime
                 .UseSetting("Photos:Bucket", "decaps-member-photos")
                 .ConfigureTestServices(services =>
                 {
+                    services.AddSingleton<ILoggerProvider>(Logs);
                     services.AddSingleton<ILoginCodeSender>(Codes);
                     services.AddSingleton<IPhotoStore>(Photos);
                     services.AddSingleton<IWebPage, SampleWebPage>();
                     services.AddHttpClient<IGoogleAccounts, GoogleAccounts>()
                         .ConfigurePrimaryHttpMessageHandler(() => Google);
+                    services.AddHttpClient<IPushSender, WebPushSender>()
+                        .ConfigurePrimaryHttpMessageHandler(() => Push);
                 }));
 
         using var scope = _factory.Services.CreateScope();
@@ -362,6 +372,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         }
 
         Google.Dispose();
+        Push.Dispose();
         await _database.DisposeAsync();
     }
 }

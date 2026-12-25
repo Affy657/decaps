@@ -34,6 +34,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
 
     public DbSet<Session> Sessions => Set<Session>();
 
+    public DbSet<Device> Devices => Set<Device>();
+
     public DbSet<ProfilePhoto> ProfilePhotos => Set<ProfilePhoto>();
 
     public DbSet<Follow> Follows => Set<Follow>();

@@ -32,6 +32,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("added_at");
 
+                    b.Property<DateTimeOffset?>("AnnouncedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("announced_at");
+
                     b.Property<Guid?>("BeerId")
                         .HasColumnType("uuid")
                         .HasColumnName("beer_id");
@@ -228,6 +232,41 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_collection_beers_beer_id");
 
                     b.ToTable("collection_beers", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.Device", b =>
+                {
+                    b.Property<string>("SessionHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("session_hash");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("address");
+
+                    b.Property<string>("PublicKey")
+                        .IsRequired()
+                        .HasMaxLength(87)
+                        .HasColumnType("character varying(87)")
+                        .HasColumnName("public_key");
+
+                    b.Property<string>("Secret")
+                        .IsRequired()
+                        .HasMaxLength(22)
+                        .HasColumnType("character varying(22)")
+                        .HasColumnName("secret");
+
+                    b.HasKey("SessionHash")
+                        .HasName("pk_devices");
+
+                    b.HasIndex("Address")
+                        .IsUnique()
+                        .HasDatabaseName("ix_devices_address");
+
+                    b.ToTable("devices", (string)null);
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.Follow", b =>
@@ -764,6 +803,16 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Formats");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.Device", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Session", null)
+                        .WithOne()
+                        .HasForeignKey("Decaps.Domain.Members.Device", "SessionHash")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_devices_sessions_session_hash");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.Follow", b =>

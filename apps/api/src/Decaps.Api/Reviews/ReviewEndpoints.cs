@@ -3,6 +3,7 @@ using Decaps.Api.Errors;
 using Decaps.Api.Members;
 using Decaps.Api.Photos;
 using Decaps.Application.Additions;
+using Decaps.Application.Notifications;
 using Decaps.Application.Reviews;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Reviews;
@@ -71,8 +72,13 @@ public static class ReviewEndpoints
     private static async Task<Results<NoContent, ProblemHttpResult>> ApproveAsync(
         Guid addition,
         IAdditionReview review,
-        CancellationToken cancellationToken) =>
-        ApiAnswers.AnswerOf(await review.ApproveAsync(new AdditionId(addition), cancellationToken));
+        AnnounceApprovals announceApprovals,
+        CancellationToken cancellationToken)
+    {
+        var change = await review.ApproveAsync(new AdditionId(addition), cancellationToken);
+        await announceApprovals.ExecuteAsync(CancellationToken.None);
+        return ApiAnswers.AnswerOf(change);
+    }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> RejectAsync(
         Guid addition,

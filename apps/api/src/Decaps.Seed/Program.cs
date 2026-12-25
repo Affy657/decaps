@@ -1,9 +1,11 @@
+using Decaps.Application.Notifications;
 using Decaps.Infrastructure;
 using Decaps.Infrastructure.Persistence;
 using Decaps.Seed;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 const string EnvironmentVariable = "DOTNET_ENVIRONMENT";
@@ -15,16 +17,27 @@ var target = Environment.GetEnvironmentVariable(EnvironmentVariable) == nameof(C
     : CatalogTarget.Production;
 var configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
+    .AddJsonFile("appsettings.json")
     .AddJsonFile($"appsettings.{target}.json", optional: true)
     .AddEnvironmentVariables()
     .Build();
 var services = new ServiceCollection()
     .AddSingleton<IConfiguration>(configuration)
     .AddSingleton(TimeProvider.System)
+    .AddLogging(logging => logging
+        .SetMinimumLevel(LogLevel.Warning)
+        .AddConsole(console => console.LogToStandardErrorThreshold = LogLevel.Trace))
     .AddInfrastructure()
     .AddPhotos()
+    .AddPush()
+    .AddSignIn()
+    .AddWebPage()
+    .RequireEmailHashKeyOnStart()
     .RequirePhotosOnStart()
+    .RequireWebPageOnStart()
+    .AddScoped<AnnounceApprovals>()
     .AddScoped<BatchPublication>()
+    .AddScoped<NotifyMember>()
     .AddScoped<QueueDownload>();
 
 await using var provider = services.BuildServiceProvider();

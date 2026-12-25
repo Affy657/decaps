@@ -1,5 +1,6 @@
 using Decaps.Application.Additions;
 using Decaps.Application.Beers;
+using Decaps.Application.Notifications;
 using Decaps.Application.Photos;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
@@ -13,7 +14,8 @@ public sealed class BatchPublication(
     DecapsDbContext context,
     ICatalogEditor editor,
     IAdditionReview review,
-    IPhotoStore photos)
+    IPhotoStore photos,
+    AnnounceApprovals announceApprovals)
 {
     private const string PublicationFile = "publication.json";
 
@@ -40,6 +42,7 @@ public sealed class BatchPublication(
             await DecideAsync(publication, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         });
+        await announceApprovals.ExecuteAsync(cancellationToken);
         return $"{beers.Count} beers completed, {published.Count} photos published, "
             + $"{publication.Duplicates.Count} duplicates merged, "
             + $"{publication.Approved.Count} additions approved, {publication.Rejected.Count} rejected";

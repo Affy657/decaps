@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'
 import { App } from './app/App'
 import { lookForUpdates } from './app/lookForUpdates'
+import { visitFromNotifications } from './app/notifications'
 import { onPageChange } from './app/pageChanges'
 import { reloadOnUpdate } from './app/reloadOnUpdate'
 import { isRestingPage } from './app/restingPage'
@@ -32,6 +33,7 @@ reloadOnUpdate(navigator.serviceWorker, document, {
   reload: () => location.reload(),
 })
 lookForUpdates(document, navigator.serviceWorker)
+visitFromNotifications(navigator.serviceWorker, (path) => void router.navigate(path))
 
 const reportError = startErrorTracking(
   import.meta.env.VITE_SENTRY_DSN,
