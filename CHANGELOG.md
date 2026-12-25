@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Fixed
+
+- **A profile link** opens a page as well protected as the rest of the app.
+
 ## [0.6.0] - 2026-12-25
 
 ### Added

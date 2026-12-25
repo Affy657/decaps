@@ -28,6 +28,7 @@ Two projects stay out of these layers: `Decaps.Seed` loads the catalog, and `Dec
 - An entity protects its own rules. Nobody changes its fields from outside.
 - An expected outcome is a type, a refusal is a business error, an exception is a real failure.
 - An answer leaves with `no-store` unless its route chooses a `Cache-Control`. Without this header, Firebase Hosting keeps a 404 for ten minutes and gives it to everyone. `infra/firebase-hosting.json` sets no `Cache-Control` under `/api`, since it would replace the one of the route.
+- Firebase Hosting adds the headers of `infra/firebase-hosting.json` to the files it serves, not to an answer of Cloud Run. `HostedWebPage` copies the protections of the site to the page of a profile link, and its test fails when a header of the site is not copied.
 - Errors leave as `ProblemDetails`. A new business error carries a stable code, never a sentence to display.
 - Time goes through `TimeProvider`. Every async call passes its `CancellationToken`.
 - A concrete public class is `sealed`.
