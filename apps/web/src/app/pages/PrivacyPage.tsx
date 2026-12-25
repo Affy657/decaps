@@ -1,8 +1,8 @@
 import { Lock } from 'lucide-react'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { ContactLink } from './ContactLink'
 import { PUBLISHER } from './publisher'
-import styles from './TextLink.module.css'
 import { TextPage, TextSection } from './TextPage'
 
 const COMPLAINTS = 'https://www.cnil.fr/fr/plaintes'
@@ -19,9 +19,9 @@ export function PrivacyPage() {
         <TextSection key={section.title} {...section} />
       ))}
       <TextSection title={privacy.rights.title} paragraphs={privacy.rights.paragraphs}>
-        <a className={styles.link} href={COMPLAINTS}>
+        <ButtonLink variant="ghost" to={COMPLAINTS}>
           {privacy.rights.complaint}
-        </a>
+        </ButtonLink>
       </TextSection>
     </TextPage>
   )

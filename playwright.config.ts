@@ -10,6 +10,7 @@ const DEV_TESTS = [
   'reader.spec.ts',
   'removal.spec.ts',
   'scanContrast.spec.ts',
+  'underlinedActions.spec.ts',
 ]
 const BUILD_TESTS = ['build.spec.ts', 'scan.spec.ts']
 const reuseExistingServer = process.env.CI === undefined

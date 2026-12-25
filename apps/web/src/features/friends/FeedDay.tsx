@@ -6,6 +6,7 @@ import { Link } from 'react-router'
 import { BeerTile } from '@/features/beers/BeerTile'
 import type { FriendBeer } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
+import { Button } from '@/shared/components/Button/Button'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { toRating } from '@/shared/domain/rating'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -92,9 +93,11 @@ export function FeedDay({ group, today }: FeedDayProps) {
         ))}
       </ul>
       {!unfolded && (
-        <button type="button" className={styles.more} onClick={unfold}>
-          {texts.common.more(beers.length - FOLDED_BEERS)}
-        </button>
+        <div className={styles.more}>
+          <Button variant="ghost" onClick={unfold}>
+            {texts.common.more(beers.length - FOLDED_BEERS)}
+          </Button>
+        </div>
       )}
     </article>
   )

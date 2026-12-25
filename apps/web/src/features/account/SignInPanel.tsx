@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link, useLoaderData } from 'react-router'
+import { useLoaderData } from 'react-router'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
@@ -25,8 +25,12 @@ export function SignInPanel({ children }: { readonly children: ReactNode }) {
       <ButtonLink to={PATHS.signIn}>{home.signInByEmail}</ButtonLink>
       <p className={styles.legal}>{home.legal}</p>
       <nav className={styles.about} aria-label={about.title}>
-        <Link to={PATHS.privacy}>{about.privacy}</Link>
-        <Link to={PATHS.legalNotice}>{about.legalNotice}</Link>
+        <ButtonLink variant="ghost" to={PATHS.privacy}>
+          {about.privacy}
+        </ButtonLink>
+        <ButtonLink variant="ghost" to={PATHS.legalNotice}>
+          {about.legalNotice}
+        </ButtonLink>
       </nav>
     </div>
   )

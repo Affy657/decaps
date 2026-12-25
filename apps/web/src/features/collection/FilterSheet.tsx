@@ -75,9 +75,9 @@ export function FilterSheet({
       onClose={onClose}
       footer={
         <>
-          <button type="button" className={styles.clear} onClick={() => onFilter(() => [])}>
+          <Button variant="ghost" onClick={() => onFilter(() => [])}>
             {clear}
-          </button>
+          </Button>
           <Button fullWidth onClick={onClose}>
             {show(resultCount)}
           </Button>

@@ -79,7 +79,7 @@ function SharingSheet(props: SharingSheetProps) {
           <InvitationCode address={shared.address} />
         )}
         {!isInvitation && <ProfileCode address={profileAddress} username={username} />}
-        <Button variant="ghost" fullWidth onClick={onClose}>
+        <Button variant="ghost" onClick={onClose}>
           {backLabel}
         </Button>
       </div>

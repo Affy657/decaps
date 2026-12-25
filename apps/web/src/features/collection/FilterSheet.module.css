@@ -2,12 +2,3 @@
   display: grid;
   gap: var(--space-5);
 }
-
-.clear {
-  flex: none;
-  min-height: var(--tap-target-min);
-  font-weight: var(--font-weight-bold);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-  cursor: pointer;
-}

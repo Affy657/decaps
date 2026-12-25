@@ -1,8 +1,0 @@
-.link {
-  display: flex;
-  align-items: center;
-  width: fit-content;
-  min-height: var(--tap-target-min);
-  font-weight: var(--font-weight-bold);
-  overflow-wrap: anywhere;
-}

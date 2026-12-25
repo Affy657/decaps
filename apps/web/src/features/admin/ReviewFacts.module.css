@@ -23,8 +23,7 @@
 }
 
 .member {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap-target-min);
-  color: inherit;
+  --button-font-size: var(--font-size-sm);
+
+  padding-top: var(--space-1-5);
 }
