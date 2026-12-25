@@ -1,0 +1,78 @@
+.copper {
+  --ring-light: var(--tier-copper-light);
+  --ring-metal: var(--tier-copper-metal);
+  --ring-dark: var(--tier-copper-dark);
+}
+
+.silver {
+  --ring-light: var(--tier-silver-light);
+  --ring-metal: var(--tier-silver-metal);
+  --ring-dark: var(--tier-silver-dark);
+}
+
+.gold {
+  --ring-light: var(--tier-gold-light);
+  --ring-metal: var(--tier-gold-metal);
+  --ring-dark: var(--tier-gold-dark);
+  --star-color: var(--tier-gold-metal);
+}
+
+.ruby {
+  --ring-light: var(--tier-ruby-light);
+  --ring-metal: var(--tier-ruby-metal);
+  --ring-dark: var(--tier-ruby-dark);
+}
+
+.emerald {
+  --ring-light: var(--tier-emerald-light);
+  --ring-metal: var(--tier-emerald-metal);
+  --ring-dark: var(--tier-emerald-dark);
+  --leaf-color: var(--tier-emerald-light);
+}
+
+.brewer {
+  --ring-light: var(--tier-brewer-light);
+  --ring-metal: var(--tier-brewer-metal);
+  --ring-dark: var(--tier-brewer-dark);
+  --leaf-color: var(--tier-barley);
+}
+
+.light {
+  stop-color: var(--ring-light);
+}
+
+.metal {
+  stop-color: var(--ring-metal);
+}
+
+.dark {
+  stop-color: var(--ring-dark);
+}
+
+.studs {
+  fill: none;
+  stroke: var(--color-star);
+  stroke-linecap: round;
+  stroke-width: 4.6;
+}
+
+.outline {
+  fill: var(--color-outline);
+}
+
+.star,
+.leaf {
+  stroke: var(--color-outline);
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.star {
+  fill: var(--star-color, var(--color-star));
+  stroke-width: 7;
+}
+
+.leaf {
+  fill: var(--leaf-color);
+  stroke-width: 4.5;
+}

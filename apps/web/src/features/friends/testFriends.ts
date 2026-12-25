@@ -10,6 +10,7 @@ export function friendBeerWith(facts: Partial<FriendBeer> = {}): FriendBeer {
   return {
     username: 'Inès',
     badgeColor: 'red',
+    tier: null,
     memberPhoto: null,
     beerId: crypto.randomUUID(),
     beerName: 'La Factice Blonde',
@@ -27,6 +28,7 @@ export function memberWith(facts: Partial<MemberSummary> = {}): MemberSummary {
   return {
     username: 'Lucas',
     badgeColor: 'green',
+    tier: null,
     photo: null,
     beerCount: 41,
     followed: true,
@@ -39,6 +41,7 @@ export function pileWith(facts: Partial<Pile> = {}): Pile {
   return {
     username: 'Lucas',
     badgeColor: 'green',
+    tier: null,
     photo: null,
     isYou: false,
     beerCount,
@@ -51,6 +54,7 @@ export function profileWith(facts: Partial<MemberProfile> = {}): MemberProfile {
   return {
     username: 'Lucas',
     badgeColor: 'green',
+    tier: null,
     photo: null,
     description: '',
     memberSince: '2026-10-12T12:00:00Z',

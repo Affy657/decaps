@@ -6,6 +6,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
+- **Your badge changes with your level**: a copper ring at level 3, then silver at 6, gold at 10, ruby at 15, emerald at 20 and brewer at 30. Your friends see it in the leaderboard, the activity, the beers and your profile.
+- **The path of the caps**, in your level: the ring that you have, the next one with the XP still to earn, and the others. A scan that gives you a new ring celebrates it.
 - **Tools**, from the toolbox on your profile: the facts to know about alcohol. The limits to drive in France, new license included, what to do when a friend is unwell, what a unit is, and who to call. Each figure has its official source.
 
 ## [0.14.0] - 2026-12-25

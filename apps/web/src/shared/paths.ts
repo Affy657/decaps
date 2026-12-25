@@ -33,6 +33,10 @@ export const PATHS = {
   memberAdditions: '/app/admin/members',
 } as const
 
+export const LEVEL_KEY = 'level'
+
+export const myLevelPath = `${PATHS.profile}?${LEVEL_KEY}=open`
+
 export const beerPath = (beer: string) => `${PATHS.collection}/${beer}`
 
 export const beerLinkPath = (beer: string) => `/beers/${beer}`

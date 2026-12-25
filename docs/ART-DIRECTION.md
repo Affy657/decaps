@@ -96,7 +96,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 ## Motion
 
 - **After a scan**, about 2 seconds: the cap shakes, pops, foam sprays and swells, the beer sticks on, the cap falls back and becomes "47e bière".
-- **A level gained**: the big cap falls from the top of the screen, turning, with four small caps that stay around it.
+- **A level gained**: the big cap falls from the top of the screen, turning, with four small caps that stay around it. When the level gives a new ring, the badge of the member falls in its place, with the ring on.
 - **A beer that you already have, a new format**: the round cap and the format tag fall from the top of the screen, turning.
 - **The piles of caps**, on the podium, in the view of all the piles, without a friend and side by side: every cap falls from the top of the screen, the bottom one first, all the piles at the same time.
 - **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other. A heart bursts into short rays.
@@ -205,7 +205,7 @@ Two more were built without a drawing, from the same blocks as "Vérifie la fich
 | From top to bottom | What it does |
 |---|---|
 | The badge or the photo, half on the foam | Opens the changes of the profile. The sharing and the settings are on each side |
-| The level, across the whole width | Shows the XP and what remains before the next level, and opens the first times, with the colors and the styles still to find, then what gives how much |
+| The level, across the whole width | Shows the XP, what remains before the next level and the next ring, and opens the path of the rings, from the last one earned, then the first times, with the colors and the styles still to find, then what gives how much |
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
 | The average rating and the formats, on the foam | The formats as icons in a row, the most frequent first, that scrolls sideways. One is cut at the edge to show that others follow. Beyond three, "Tout voir" shows them all at once in a sheet |

@@ -5,6 +5,7 @@ import { ProfileFormScreen } from '@/features/account/ProfileFormScreen'
 import { useEditProfile, useProfile } from '@/features/account/useProfile'
 import { isAboutUsername } from '@/features/account/usernameProblem'
 import { UsernameField } from '@/features/account/UsernameField'
+import { useCollection } from '@/features/collection/useCollection'
 import type { Profile } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -19,6 +20,7 @@ function ProfileForm({ profile }: { readonly profile: Profile }) {
   const texts = useTexts()
   const goBack = useGoBack(PATHS.profile)
   const edition = useEditProfile()
+  const { collection } = useCollection()
   const [username, setUsername] = useState(profile.username)
   const [badgeColor, setBadgeColor] = useState(profile.badgeColor)
   const [description, setDescription] = useState(profile.description)
@@ -50,6 +52,7 @@ function ProfileForm({ profile }: { readonly profile: Profile }) {
         title={texts.editProfile.title}
         username={username}
         badgeColor={badgeColor}
+        tier={collection?.progress.tier}
         photo={profile.photo}
         photoSetting={<PhotoSetting hasPhoto={profile.photo !== null} />}
         onBack={goBack}

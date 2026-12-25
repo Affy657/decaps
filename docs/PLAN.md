@@ -54,7 +54,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Reporting | A member can report a profile. Their name is never shown. |
 | Feedback | A member sends an idea, a problem or a question from the settings (2026-12-25). It reaches the admin with their username, and no email leaves. |
 | Cost | **As cheap as possible**. |
-| Scope | **Simple and effective**. No rarity, no badges. What comes next depends on usage. |
+| Scope | **Simple and effective**. No rarity, no badges to unlock. The ring that a badge wears follows the level alone (2026-12-25), see [decision 0026](adr/0026-badges-change-with-the-level.md). What comes next depends on usage. |
 | Platform | PWA (installable web app). |
 | Technology | React, .NET 10 API on Cloud Run, Postgres on Neon, Firebase Hosting. **No AI in the app** (2026-12-24): everything is prepared in our sessions. |
 | Sign-in | **Google, or a 6-digit code by email** (2026-12-24). The code replaces the link. |
@@ -81,6 +81,7 @@ Approved on 2026-12-23. The values will be adjusted with usage.
 - **The goal is to record beers**, and that is what gets rewarded. Rating, noting a taste, liking, following, scanning again or coming back every day earns nothing.
 - **A first time rewards variety, never the quantity**, see [decision 0025](adr/0025-first-times-give-xp.md). It goes to the beer that arrived first, and counts as soon as the entry gives the color, the style or the brand.
 - **Each level costs 10 XP more than the previous one.** Level 1 takes 10 XP, level 10 takes 550, level 20 takes 2,100.
+- **A badge wears a ring from some levels on**, and friends see it everywhere: copper at 3, silver at 6, gold at 10, ruby at 15, emerald at 20, brewer at 30.
 - **Deleting** a beer or a format removes its XP. A first time then goes to the next beer that has it. The XP earned by helping the catalog stays.
 - **The leaderboard** always counts different beers, not XP.
 
@@ -225,7 +226,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 
 **My profile**
 - Username, photo or badge, description, statistics, 4 favorites.
-- Level and remaining XP, with what gives how much XP.
+- Level and remaining XP, with the path of the tiers and what gives how much XP.
 - Tools: the facts about alcohol, from official sources.
 
 **Admin (you only)**

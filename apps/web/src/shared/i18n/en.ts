@@ -997,6 +997,7 @@ export const en: Texts = {
   },
   levelUp: {
     title: 'Level gained',
+    seePath: 'See the path',
     level: 'Level',
     text: (level) => `You reached level ${level}`,
     next: (experience, level) => `${experience} XP to go before level ${level}.`,
@@ -1015,6 +1016,29 @@ export const en: Texts = {
     correction: 'An accepted correction',
     rules:
       'What concerns the catalog counts once checked. The color, the style and the brand count as soon as the entry gives them. Each level takes a little more XP than the previous one. Deleting a beer or a format removes its XP.',
+  },
+  tiers: {
+    path: 'Path of the caps',
+    names: {
+      copper: 'Copper',
+      silver: 'Silver',
+      gold: 'Gold',
+      ruby: 'Ruby',
+      emerald: 'Emerald',
+      brewer: 'Brewer',
+    },
+    capsules: {
+      copper: 'Copper cap',
+      silver: 'Silver cap',
+      gold: 'Gold cap',
+      ruby: 'Ruby cap',
+      emerald: 'Emerald cap',
+      brewer: 'Brewer cap',
+    },
+    next: (name, level) => `${name} cap at level ${level}`,
+    at: (level) => `level ${level}`,
+    reached: 'Earned',
+    locked: 'Still to earn',
   },
   firstTimes: {
     title: 'Your first times',
