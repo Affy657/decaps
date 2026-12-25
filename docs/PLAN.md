@@ -46,7 +46,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings. Their hearts and the photos they took stay theirs. No location. |
 | The totals of a beer | The average rating, the hearts and the members who have it, for everyone, even without an account by a link (2026-12-25). Never a name. The hearts are counted from three members, and visitors see the average from three ratings. |
 | Leaderboard | You and your friends, by number of different beers. |
-| Comparison | Your statistics next to those of a member, and **how many beers you both have**. |
+| Comparison | Your statistics next to those of a member, and **how many beers you both have**. **Shared tastes** (2026-12-25): from 3 beers rated by both, a percentage of agreement, 100% for the same ratings and 25 points less for each star apart on average, and the beer that divides you the most. |
 | Profile picture | A photo, or a colored badge with the initial. |
 | Ratings | From 0.5 to 5 stars, and a heart, on the beers of your own collection. |
 | Reporting | A member can report a profile. Their name is never shown. |

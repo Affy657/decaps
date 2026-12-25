@@ -2,6 +2,10 @@
   "pending": {
     "added": [
       {
+        "fr": "En te comparant à un membre, tu vois à quel point vos notes sont d’accord, et la bière qui vous sépare le plus.",
+        "en": "When you compare yourself with a member, you see how much your ratings agree, and the beer that divides you the most."
+      },
+      {
         "fr": "Scanne le QR code d’un ami avec le scan de l’appli : son profil s’ouvre aussitôt.",
         "en": "Scan the QR code of a friend with the scan of the app: their profile opens at once."
       }

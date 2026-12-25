@@ -1,0 +1,66 @@
+.tastes {
+  margin-bottom: var(--space-3);
+}
+
+.agreement {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.percent {
+  font: var(--font-section);
+}
+
+.question {
+  padding-top: var(--space-4);
+  font: var(--font-label);
+  text-align: center;
+}
+
+.divisive {
+  --frame-width: var(--divisive-beer-width);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  padding-block: var(--space-2);
+  border-radius: var(--radius-lg);
+  color: inherit;
+  text-decoration: none;
+}
+
+.mine,
+.theirs {
+  --pulled-from: var(--space-10);
+
+  display: grid;
+  justify-items: end;
+  animation: pull var(--reveal-common) var(--ease-land) var(--reveal-common-at) backwards;
+}
+
+.theirs {
+  --pulled-from: calc(-1 * var(--space-10));
+
+  justify-items: start;
+}
+
+.name {
+  display: -webkit-box;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
+}
+
+@keyframes pull {
+  from {
+    opacity: 0;
+    translate: var(--pulled-from) 0;
+  }
+}

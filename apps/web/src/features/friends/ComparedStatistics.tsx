@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
-import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { memberCollectionPath } from '@/shared/paths'
 import styles from './ComparedStatistics.module.css'
@@ -29,7 +28,7 @@ export function ComparedStatistics({ mine, theirs }: ComparedStatisticsProps) {
     </tr>
   )
   return (
-    <FoamPanel>
+    <>
       <table className={styles.table} aria-label={comparison.statistics}>
         <colgroup>
           <col className={styles.side} />
@@ -53,6 +52,6 @@ export function ComparedStatistics({ mine, theirs }: ComparedStatisticsProps) {
       <ButtonLink variant="secondary" to={memberCollectionPath(theirs.username)}>
         {comparison.seeCollection}
       </ButtonLink>
-    </FoamPanel>
+    </>
   )
 }
