@@ -9,7 +9,7 @@ paths:
 
 - **No text in a component.** Every string comes from `apps/web/src/shared/i18n`, labels for screen readers included. `check:architecture` refuses a literal.
 - A component reads its texts with `useTexts()`, never from `fr.ts` or `en.ts`. A new text is written in both files at the same time.
-- **The database and the API store codes, never sentences.** Only the front speaks a language, see `docs/adr/0009-*`.
+- **The database and the API store codes, never sentences.** Only the front speaks a language, see `docs/adr/0009-*`. The emails, the preview of a profile link and the notifications are the exceptions: they show without the app.
 - Numbers, dates, plurals and country names go through `Intl`.
 - Routes are in English and do not change with the language.
 - The name and brand of a beer are never translated.

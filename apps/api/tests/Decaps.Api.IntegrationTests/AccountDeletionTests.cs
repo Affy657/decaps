@@ -17,6 +17,8 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
         var before = await api.ReadEveryRowAsync();
         using var phone = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde);
         using var tablet = await SignInAgainAndLeaveASignUpAsync(phone);
+        using var device = new FakeDevice();
+        await device.RegisterAsync(phone);
         await FollowAsync(phone, other);
         await FollowAsync(other, phone);
 

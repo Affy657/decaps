@@ -38,6 +38,7 @@ internal static class DomainValues
             .HaveMaxLength(ProfileDescription.MaximumLength);
         model.Properties<EmailHash>().HaveConversion<EmailHashConverter>().HaveMaxLength(HashLength);
         model.Properties<ScreenHash>().HaveConversion<ScreenHashConverter>().HaveMaxLength(ScreenHash.Length);
+        model.Properties<PushAddress>().HaveConversion<PushAddressConverter>().HaveMaxLength(PushAddress.MaximumLength);
         model.Properties<BeerId>().HaveConversion<BeerIdConverter>();
         model.Properties<MemberId>().HaveConversion<MemberIdConverter>();
         model.Properties<LoginCodeId>().HaveConversion<LoginCodeIdConverter>();
@@ -85,6 +86,13 @@ internal static class DomainValues
 
     private sealed class PhotoNameConverter()
         : ValueConverter<PhotoName, string>(name => name.Value, value => new PhotoName(value));
+
+    private sealed class PushAddressConverter()
+        : ValueConverter<PushAddress, string>(address => address.Value, value => ToPushAddress(value))
+    {
+        private static PushAddress ToPushAddress(string value) =>
+            PushAddress.TryCreate(value, out var address) ? address : throw Corrupted("push address", value);
+    }
 
     private sealed class AdditionIdConverter()
         : ValueConverter<AdditionId, Guid>(id => id.Value, value => new AdditionId(value));

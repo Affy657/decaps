@@ -1,0 +1,73 @@
+import { describe, expect, it, vi } from 'vitest'
+import { openNotification, showNotification, visitFromNotifications } from './notifications'
+
+const ORIGIN = 'https://decaps.example'
+const SHOWN = {
+  title: 'Lucas te suit',
+  lang: 'fr',
+  tag: 'follower-Lucas',
+  navigate: `${ORIGIN}/app/members/Lucas`,
+}
+
+describe('showNotification', () => {
+  it('shows what the server wrote, with the picture of the app', async () => {
+    const phone = { showNotification: vi.fn(() => Promise.resolve()) }
+    await showNotification(phone, { web_push: 8030, notification: SHOWN })
+    expect(phone.showNotification).toHaveBeenCalledWith('Lucas te suit', {
+      lang: 'fr',
+      tag: 'follower-Lucas',
+      icon: '/icon-192.png',
+      badge: '/icon-notification.png',
+      data: '/app/members/Lucas',
+    })
+  })
+
+  it.each([
+    null,
+    'text',
+    {},
+    { notification: null },
+    { notification: { ...SHOWN, title: 1 } },
+    { notification: { ...SHOWN, navigate: 'nowhere' } },
+  ])('leaves %j to the phone', async (message) => {
+    const phone = { showNotification: vi.fn(() => Promise.resolve()) }
+    await showNotification(phone, message)
+    expect(phone.showNotification).not.toHaveBeenCalled()
+  })
+})
+
+describe('openNotification', () => {
+  it('goes to the page in the app that is already open', async () => {
+    const app = { focus: vi.fn(() => Promise.resolve()), postMessage: vi.fn() }
+    const phone = { matchAll: () => Promise.resolve([app]), openWindow: vi.fn() }
+    await openNotification(phone, '/app/members/Lucas')
+    expect(app.focus).toHaveBeenCalledOnce()
+    expect(app.postMessage).toHaveBeenCalledWith({ visit: '/app/members/Lucas' })
+    expect(phone.openWindow).not.toHaveBeenCalled()
+  })
+
+  it('opens the app when it is closed', async () => {
+    const phone = {
+      matchAll: () => Promise.resolve([]),
+      openWindow: vi.fn(() => Promise.resolve(null)),
+    }
+    await openNotification(phone, '/app/members/Lucas')
+    expect(phone.openWindow).toHaveBeenCalledWith('/app/members/Lucas')
+  })
+})
+
+describe('visitFromNotifications', () => {
+  it('visits the page that a notification asks for, and no other message', () => {
+    const worker = new EventTarget()
+    const visit = vi.fn()
+    visitFromNotifications(worker, visit)
+    worker.dispatchEvent(new MessageEvent('message', { data: { visit: '/app/members/Lucas' } }))
+    worker.dispatchEvent(new MessageEvent('message', { data: 'something else' }))
+    worker.dispatchEvent(new MessageEvent('message', { data: { visit: 1 } }))
+    expect(visit.mock.calls).toEqual([['/app/members/Lucas']])
+  })
+
+  it('does without a browser that keeps no app', () => {
+    expect(() => visitFromNotifications(undefined, vi.fn())).not.toThrow()
+  })
+})

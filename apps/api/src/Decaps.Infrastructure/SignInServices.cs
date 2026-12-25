@@ -73,13 +73,20 @@ public static class SignInServices
                 $"{AdminEmails} holds an address that is not valid.")
             .ValidateOnStart();
         services.AddOptions<SignInOptions>()
-            .Validate(options => options.EmailHashKey.Length >= ShortestSecret, TooShort(EmailHashKey))
             .Validate(options => options.InvitationCode.Length >= ShortestSecret, TooShort(InvitationCode))
             .Validate(options => options.EmailSender.Length > 0, $"{EmailSender} is missing.")
             .Validate(options => options.GoogleReturnAddress.Length > 0, $"{GoogleReturnAddress} is missing.")
             .RequireOnline(options => options.GoogleClientId, GoogleClientId)
             .RequireOnline(options => options.GoogleClientSecret, GoogleClientSecret)
             .RequireOnline(options => options.ResendApiKey, ResendApiKey)
+            .ValidateOnStart();
+        return services.RequireEmailHashKeyOnStart();
+    }
+
+    public static IServiceCollection RequireEmailHashKeyOnStart(this IServiceCollection services)
+    {
+        services.AddOptions<SignInOptions>()
+            .Validate(options => options.EmailHashKey.Length >= ShortestSecret, TooShort(EmailHashKey))
             .ValidateOnStart();
         return services;
     }

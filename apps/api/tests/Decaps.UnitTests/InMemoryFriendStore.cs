@@ -17,10 +17,15 @@ internal sealed class InMemoryFriendStore : IFriendStore
             .Select(member => (MemberId?)member.Id)
             .SingleOrDefault());
 
-    public Task AddAsync(Follow follow, CancellationToken cancellationToken)
+    public Task<bool> TryAddAsync(Follow follow, CancellationToken cancellationToken)
     {
-        Follows.Add(follow);
-        return Task.CompletedTask;
+        var isNew = !Follows.Exists(known => known.FollowerId == follow.FollowerId && known.FollowedId == follow.FollowedId);
+        if (isNew)
+        {
+            Follows.Add(follow);
+        }
+
+        return Task.FromResult(isNew);
     }
 
     public Task<PublicProfile?> ReadPublicProfileAsync(Username username, CancellationToken cancellationToken) =>

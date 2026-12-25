@@ -1,6 +1,11 @@
 {
   "pending": {
-    "added": [],
+    "added": [
+      {
+        "fr": "Ton téléphone te prévient quand un membre te suit ou quand ta bière est validée. Active les notifications dans les réglages.",
+        "en": "Your phone tells you when a member follows you or when your beer is approved. Turn on notifications in the settings."
+      }
+    ],
     "changed": [],
     "fixed": []
   },

@@ -132,7 +132,7 @@ The values are typed in the [Secret Manager console](https://console.cloud.googl
 |---|---|
 | `ConnectionStrings__Decaps` | `Host=...;Database=...;Username=...;Password=...;SSL Mode=VerifyFull`, with the direct address of Neon, without `-pooler` and without the quotes that Neon copies around it |
 | `Admin__Emails` | the email addresses of the admins, separated by commas. An admin creates their account without the invitation link |
-| `Auth__EmailHashKey` | 64 random characters, for example from `openssl rand -hex 32`. **Never change it**: every member would lose their account |
+| `Auth__EmailHashKey` | 64 random characters, for example from `openssl rand -hex 32`. **Never change it**: every member would lose their account, and their notifications |
 | `Auth__Google__ClientSecret` | the secret of the OAuth client, see below |
 | `Beta__InvitationCode` | at least 16 random letters and digits. The invitation is `https://SITE_NAME.web.app/?invitation=CODE`, and a new code switches off the old link |
 | `Email__ResendApiKey` | a key of Resend that can only send emails, on the account where the domain of `Email:From` in `appsettings.json` is verified |

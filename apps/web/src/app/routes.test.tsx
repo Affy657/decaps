@@ -16,6 +16,7 @@ import {
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
 import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
+import { forgetNotifyingPhone, stubNotifyingPhone } from '@/shared/test/notifyingPhone'
 import { withApp } from '@/shared/test/withApp'
 import { withTexts } from '@/shared/test/withTexts'
 import { routes } from './routes'
@@ -72,6 +73,19 @@ describe('routes', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     localStorage.clear()
+  })
+
+  it('gives the address of a notified phone to the server when a member opens the app', async () => {
+    stubNotifyingPhone({ permission: 'granted', subscribed: true })
+    const requests = stubApi({
+      ...MEMBER,
+      'PUT /me/device': () => new Response(null, { status: 204 }),
+    })
+    renderAt('/app/collection')
+    await waitFor(() =>
+      expect(requests).toContainEqual(expect.objectContaining({ route: 'PUT /me/device' })),
+    )
+    forgetNotifyingPhone()
   })
 
   it.each(['/app', '/app/scan', '/app/collection', '/app/profile', '/app/settings'])(

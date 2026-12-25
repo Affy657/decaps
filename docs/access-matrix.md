@@ -71,6 +71,9 @@ A cell changes when the rule changes, never to make the test pass.
 | `GET /me/invitation` | 401 | yes | yes | yes |
 | `PUT /me/photo` | 401 | yes | yes | yes |
 | `DELETE /me/photo` | 401 | yes | yes | yes |
+| `GET /me/push-key` | 401 | yes | yes | yes |
+| `PUT /me/device` | 401 | yes | yes | yes |
+| `DELETE /me/device` | 401 | yes | yes | yes |
 | `POST /me/feedback` | 401 | yes | yes | yes |
 | `POST /me/scans` | 401 | yes | yes | yes |
 | `GET /beers` | 401 | yes | yes | yes |
