@@ -142,3 +142,11 @@ jobs:
           GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
           WEB_BUILD: build/web
         run: node scripts/deploy.mjs ship
+
+  site:
+    name: Check the site online
+    needs: ship
+    if: ${{ !cancelled() && needs.ship.result == 'success' }}
+    uses: $/.github/workflows/site.yml
+    with:
+      version: ${{ inputs.version }}
