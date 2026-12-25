@@ -134,6 +134,21 @@ test('the design page renders both themes without any console error', async ({ p
   expect(errors).toEqual([])
 })
 
+test('a touch leaves no color of the browser over a button, a link or a choice', async ({
+  page,
+}) => {
+  await page.goto('/design')
+  await expect(page.getByRole('heading', { name: 'Clair' })).toBeVisible()
+  const colors = await page
+    .locator('button, a, label, input')
+    .evaluateAll((touched) =>
+      touched.map((element) =>
+        getComputedStyle(element).getPropertyValue('-webkit-tap-highlight-color'),
+      ),
+    )
+  expect([...new Set(colors)]).toEqual(['rgba(0, 0, 0, 0)'])
+})
+
 test('a star takes a whole star, then a half on the second tap', async ({ page }) => {
   await page.goto('/design')
   const slider = page.getByRole('slider', { name: 'Ta note' }).first()
