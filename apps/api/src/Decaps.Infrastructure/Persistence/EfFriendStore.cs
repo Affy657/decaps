@@ -108,7 +108,8 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                 favorite.beer,
                 favorite.collected.Formats
                     .Where(format => format.RemovedAt == null)
-                    .OrderBy(format => format.AddedAt)
+                    .OrderByDescending(format => format.Format == favorite.collected.FavoriteFormat)
+                    .ThenBy(format => format.AddedAt)
                     .Select(format => format.Format)
                     .First()))
             .ToListAsync(cancellationToken);

@@ -103,7 +103,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | `sessions`, `login_codes`, `google_returns`, `sign_ups` | open sessions, sent codes, returns from Google, people who signed in and have no profile yet | Erased at night once expired, one day later for a code, because the limits count them. A code, a session or a sign-up is only kept as a hash. |
 | `devices` | session, address given by the browser, its two encryption keys | One row per session that turned the notifications on, erased with it. The address belongs to the service of a known browser. |
 | `follows` | who follows whom | You cannot follow yourself. |
-| `collection_beers` | member, beer, rating, taste, heart, position in favorites, date | One row per member and per beer. |
+| `collection_beers` | member, beer, rating, taste, heart, position and format in favorites, date | One row per member and per beer. |
 | `collection_formats` | member, beer, format, scanned code, scan number, date, deletion date | One row per member, beer and format. |
 | `profile_photos` | profile picture, owner | One per member. Without an owner any more, because it was replaced or the member left, it is hidden at once and erased the following night. The photo of a beer is on its entry, and a member's photo of a beer is on its addition, never published as is. |
 | `reports` | reported profile, subject, reported content, reporting member, status, dates | A single open report per reporter, member and subject: a new one replaces it. The admin sees the same content once, only while the member still shows it, and answers every report about it together. The name of the reporter is never shown. Erased the night after the member stops showing the content. |

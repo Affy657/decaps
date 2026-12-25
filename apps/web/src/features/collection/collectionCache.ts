@@ -5,6 +5,7 @@ import type { CollectedBeer, Collection } from './collectedBeer'
 
 export const COLLECTION_KEY = ['collection']
 
+export type Favorite = { readonly beer: string; readonly format: BeerFormat }
 export type Opinion = Pick<CollectedBeer, 'rating' | 'liked' | 'taste'>
 
 export const readAgain = (queryClient: QueryClient) =>
@@ -93,7 +94,12 @@ export async function giveBack(
 
 export async function changeFavorites(
   queryClient: QueryClient,
-  favorites: readonly string[],
+  favorites: readonly Favorite[],
 ): Promise<void> {
-  await change(queryClient, (collection) => ({ ...collection, favorites }))
+  const formatOf = (beerId: string) => favorites.find(({ beer }) => beer === beerId)?.format ?? null
+  await change(queryClient, (collection) => ({
+    ...collection,
+    favorites: favorites.map(({ beer }) => beer),
+    beers: collection.beers.map((beer) => ({ ...beer, favoriteFormat: formatOf(beer.id) })),
+  }))
 }

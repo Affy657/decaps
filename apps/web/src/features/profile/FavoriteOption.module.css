@@ -1,0 +1,34 @@
+.beer {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chosen > :last-child {
+  --color-outline: var(--color-accent);
+}
+
+.place {
+  --cap-size: var(--option-cap-size);
+  --cap-font-size: var(--font-size-md);
+
+  flex: none;
+  animation: arrive var(--duration-pop) var(--ease-land) backwards;
+}
+
+.cards .place {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  right: calc(-1 * var(--space-1-5));
+  z-index: var(--layer-content);
+}
+
+@keyframes arrive {
+  from {
+    scale: 0;
+  }
+}

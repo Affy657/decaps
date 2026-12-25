@@ -18,9 +18,22 @@
   flex: none;
 }
 
+.words {
+  min-width: 0;
+}
+
+.format {
+  display: block;
+  padding-top: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.volume {
+  white-space: nowrap;
+}
+
 .name {
   display: -webkit-box;
-  min-width: 0;
   overflow: hidden;
   hyphens: auto;
   overflow-wrap: anywhere;

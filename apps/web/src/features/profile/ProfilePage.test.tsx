@@ -39,11 +39,11 @@ describe('ProfilePage', () => {
     openProfile()
     const favorites = within(await screen.findByRole('list', { name: 'Favoris' }))
     expect(favorites.getAllByRole('link').map((link) => link.getAttribute('aria-label'))).toEqual([
-      'Pipeau',
-      'Postiche',
+      'Pipeau, bouteille 33 cl',
+      'Postiche, bouteille 33 cl',
       'Choisir mes favoris',
     ])
-    expect(favorites.getByRole('link', { name: 'Pipeau' })).toHaveAttribute(
+    expect(favorites.getByRole('link', { name: 'Pipeau, bouteille 33 cl' })).toHaveAttribute(
       'href',
       '/app/collection/pipeau',
     )

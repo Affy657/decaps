@@ -204,6 +204,11 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("added_at");
 
+                    b.Property<string>("FavoriteFormat")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("favorite_format");
+
                     b.Property<int?>("FavoritePosition")
                         .HasColumnType("integer")
                         .HasColumnName("favorite_position");

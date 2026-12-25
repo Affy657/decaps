@@ -369,7 +369,12 @@ export const fr = {
   favorites: {
     title: 'Mes favoris',
     count: (count: number, most: number) => `${count} sur ${most}`,
+    yourBeers: 'Tes bières',
     chosen: (name: string, place: number) => `${name}, favori ${place}`,
+    chosenBeers: 'Favoris choisis',
+    open: (place: number, name: string, format: string) => `Favori ${place}, ${name}, ${format}`,
+    format: 'Format mis en avant',
+    remove: 'Retirer des favoris',
     full: 'Retire d’abord un favori.',
     save: 'Enregistrer',
   },

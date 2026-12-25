@@ -25,7 +25,22 @@ const LUCAS = {
   ...PUBLIC_PROFILE,
   photo: null,
   description: 'Si c’est belge, je prends.',
-  favorites: [],
+  favorites: [
+    {
+      beerId: 'trois-bobards',
+      beerName: 'Trois Bobards',
+      beerColor: 'blonde',
+      format: 'bottle75',
+      catalogPhoto: null,
+    },
+    {
+      beerId: 'sornette',
+      beerName: 'Sornette',
+      beerColor: 'blonde',
+      format: 'bottle25',
+      catalogPhoto: null,
+    },
+  ],
   memberSince: '2026-10-12T12:00:00Z',
   followed: false,
   colors: [{ color: 'blonde', beerCount: 41 }],
@@ -115,6 +130,11 @@ export async function openAsMember(page: Page, address: string): Promise<void> {
 export async function openMyLevel(page: Page, address: string): Promise<void> {
   await openAsMember(page, address)
   await page.getByRole('button', { name: /^Niveau \d/ }).click()
+}
+
+export async function openFavoriteFormats(page: Page, address: string): Promise<void> {
+  await openAsMember(page, address)
+  await page.getByRole('button', { name: /^Favori 2, La Factice Ambrée/ }).click()
 }
 
 export async function openAsVisitor(page: Page, address: string): Promise<void> {

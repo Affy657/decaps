@@ -25,7 +25,8 @@ public sealed record OwnedBeerResponse(
     TasteResponse Taste,
     string? Photo,
     CatalogPhotoResponse? CatalogPhoto,
-    IReadOnlyList<OwnedFormatResponse> Formats)
+    IReadOnlyList<OwnedFormatResponse> Formats,
+    BeerFormat? FavoriteFormat)
 {
     public static OwnedBeerResponse From(OwnedBeer owned) => new(
         owned.Beer.Id.Value,
@@ -46,5 +47,6 @@ public sealed record OwnedBeerResponse(
                 format.Format,
                 format.VolumeCentiliters,
                 format.AddedAt,
-                format.CorrectableCode?.Value))]);
+                format.CorrectableCode?.Value))],
+        owned.FavoriteFormat);
 }

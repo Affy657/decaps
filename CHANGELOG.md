@@ -4,6 +4,11 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **Find a beer for your favorites**: the search, the filters and the order of your collection are now at the top of the page where you choose them. Your four places stay in view at the bottom.
+- **Choose the format on display**: tap a favorite at the bottom of that page to show the bottle or the can that you prefer. The format is written on your profile, and your friends see it too.
+
 ## [0.14.0] - 2026-12-25
 
 ### Added

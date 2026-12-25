@@ -1,6 +1,15 @@
 {
   "pending": {
-    "added": [],
+    "added": [
+      {
+        "fr": "Pour choisir tes favoris, tu as maintenant la recherche, les filtres et le tri de ta collection.",
+        "en": "To choose your favorites, you now have the search, the filters and the order of your collection."
+      },
+      {
+        "fr": "Touche un favori que tu as choisi pour changer le format mis en avant sur ton profil.",
+        "en": "Tap a favorite that you chose to change the format on display on your profile."
+      }
+    ],
     "changed": [],
     "fixed": []
   },
