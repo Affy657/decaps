@@ -747,6 +747,7 @@ export const en: Texts = {
     lightOn: 'Turn on the light',
     lightOff: 'Turn off the light',
     again: 'Scan another beer',
+    simulate: 'Simulate a new beer',
     serverDown: 'The server is not responding',
     offline: 'No connection',
     offlineHint: 'The beer will show up as soon as you are back online.',

@@ -5,23 +5,28 @@ import type { CollectedBeer } from './collectedBeer'
 import type { Opinion } from './collectionCache'
 import { useChangeCollection } from './collectionChanges'
 
-export function useOpinion(beer: CollectedBeer) {
+type OpinionOptions = { readonly isKept?: boolean }
+
+export function useOpinion(beer: CollectedBeer, { isKept = true }: OpinionOptions = {}) {
   const changeCollection = useChangeCollection()
   const [changed, setChanged] = useState<Partial<Opinion>>({})
   const { rating, liked } = { rating: beer.rating, liked: beer.liked, ...changed }
   const change = { beer, isRepeated: false }
+  const keep: typeof changeCollection = (kept) => {
+    if (isKept) changeCollection(kept)
+  }
 
   return {
     rating,
     liked,
     rate: (value: Rating | null) => {
       setChanged((last) => ({ ...last, rating: value }))
-      changeCollection({ ...change, part: 'rating', value })
+      keep({ ...change, part: 'rating', value })
     },
     toggleLike: () => {
       if (!liked) vibrate('like')
       setChanged((last) => ({ ...last, liked: !liked }))
-      changeCollection({ ...change, part: 'liked', value: !liked })
+      keep({ ...change, part: 'liked', value: !liked })
     },
   }
 }
