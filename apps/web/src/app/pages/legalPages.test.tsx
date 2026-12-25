@@ -52,6 +52,7 @@ describe('the privacy page and the legal notice', () => {
       'Resend',
       'Sentry',
       'Google, si tu te connectes avec',
+      'Apple, Google, Mozilla ou Microsoft, si tu actives les notifications',
       'Anthropic',
     ])
   })

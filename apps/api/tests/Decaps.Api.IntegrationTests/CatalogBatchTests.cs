@@ -2,6 +2,7 @@ using System.Text.Json;
 using AwesomeAssertions;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
 using Decaps.Seed;
@@ -89,6 +90,25 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
             ReviewStatus.Approved,
             ReviewStatus.Approved,
             ReviewStatus.Rejected);
+    }
+
+    [Fact]
+    public async Task Tells_the_members_whose_beers_are_published()
+    {
+        using var phone = new FakeDevice();
+        var name = $"Lucas{Guid.CreateVersion7():N}"[..20];
+        using var lucas = await api.CreateMemberClientAsync(name: name);
+        await phone.RegisterAsync(lucas);
+        var added = await AddNewBeerAsync("Canular Cerise", await FindMemberAsync(name));
+        var duplicate = await AddNewBeerAsync("La Factice blonde", added.MemberId);
+
+        await PublishAsync(Decisions(
+            approved: [added.Id.Value],
+            duplicates: [new { beer = duplicate.BeerId!.Value.Value, kept = PostgresApiFixture.Blonde.Value }]));
+
+        phone.ShownBy(api.Push).Select(shown => shown.GetProperty("title").GetString()).Should().BeEquivalentTo(
+            "Canular Cerise est validée, merci pour ton ajout",
+            "La Factice Blonde est validée, merci pour ton ajout");
     }
 
     [Fact]
@@ -245,11 +265,11 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
             .ExecuteAsync(_folder.FullName, TestContext.Current.CancellationToken);
     }
 
-    private async Task<Addition> AddNewBeerAsync(string typed)
+    private async Task<Addition> AddNewBeerAsync(string typed, MemberId? member = null)
     {
         BeerName.TryCreate(typed, out var name);
         var beer = new Beer { Id = new BeerId(Guid.CreateVersion7()), Name = typed };
-        var submission = await SubmitAsync();
+        var submission = await SubmitAsync(member);
         var addition = Addition.OfNewBeer(submission, beer.Id, name);
         await SaveAsync(beer, BeerCode.Of(submission.Code, beer.Id, submission.Format, null), addition);
         return addition;
@@ -263,8 +283,8 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         return addition;
     }
 
-    private async Task<Submission> SubmitAsync() => new(
-        await api.JoinAsync(),
+    private async Task<Submission> SubmitAsync(MemberId? member = null) => new(
+        member ?? await api.JoinAsync(),
         SampleCodes.Next(),
         BeerFormat.Can50,
         api.Photos.Add(SamplePhotos.Jpeg(1200, 1600)),
@@ -275,6 +295,15 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         context.AddRange(entities);
         return context.SaveChangesAsync(TestContext.Current.CancellationToken);
     });
+
+    private Task<MemberId> FindMemberAsync(string name)
+    {
+        Username.TryCreate(name, out var username);
+        return api.InDatabaseAsync(context => context.Members
+            .Where(member => member.Username == username)
+            .Select(member => member.Id)
+            .SingleAsync(TestContext.Current.CancellationToken));
+    }
 
     private Task<Beer?> FindBeerAsync(BeerId id) => api.InDatabaseAsync(context =>
         context.Beers.AsNoTracking().SingleOrDefaultAsync(beer => beer.Id == id, TestContext.Current.CancellationToken));

@@ -10,6 +10,7 @@ import {
   removePhoto,
   replacePhoto,
 } from './accountApi'
+import { leaveNotifications } from './deviceNotifications'
 import { forgetSignUp } from './signUp'
 import { squarePhoto } from './squarePhoto'
 
@@ -86,7 +87,8 @@ function useLeave(leave: () => Promise<void>) {
   return useMutation({
     networkMode: 'always',
     mutationFn: leave,
-    onSuccess: () => {
+    onSuccess: async () => {
+      await leaveNotifications()
       forgetLastMember(queryClient)
       queryClient.setQueryData<Profile | null>(PROFILE_KEY, null)
     },

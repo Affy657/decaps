@@ -7,6 +7,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 ### Added
 
 - **The totals of a beer**: the Privacy page says that your ratings and your hearts count in them, without your name, even for someone without an account. The page that shows them comes next.
+- **Notifications**: your phone tells you when a member follows you, or when a beer that you added is approved, even with the app closed. You turn them on in the settings. On iPhone, the app must be on the Home Screen.
 
 ## [0.11.0] - 2026-12-25
 

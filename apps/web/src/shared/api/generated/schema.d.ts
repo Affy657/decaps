@@ -132,6 +132,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/push-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadPushKey"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/device": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["KeepDevice"];
+        post?: never;
+        delete: operations["RemoveDevice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/photos/{photo}/{size}": {
         parameters: {
             query?: never;
@@ -1094,6 +1126,11 @@ export interface components {
             /** Format: int32 */
             beerCount: number;
         };
+        DeviceBody: {
+            address: null | string;
+            publicKey: null | string;
+            secret: null | string;
+        };
         /** @enum {unknown} */
         ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback";
         ExperienceGainsResponse: {
@@ -1366,6 +1403,9 @@ export interface components {
             beerCount: number;
             /** Format: int32 */
             formatCount: number;
+        };
+        PushKeyResponse: {
+            key: string;
         };
         RatingBody: {
             /** Format: double */
@@ -1758,6 +1798,102 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadPushKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushKeyResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    KeepDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceBody"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    RemoveDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

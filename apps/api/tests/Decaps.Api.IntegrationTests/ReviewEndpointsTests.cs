@@ -19,6 +19,8 @@ namespace Decaps.Api.IntegrationTests;
 
 public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>, IAsyncLifetime
 {
+    private readonly FakeDevice _phone = new();
+
     private HttpClient _admin = new();
     private HttpClient _lucas = new();
 
@@ -32,6 +34,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
     {
         _admin.Dispose();
         _lucas.Dispose();
+        _phone.Dispose();
         return ValueTask.CompletedTask;
     }
 
@@ -77,6 +80,54 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         (await ExperienceAsync(_lucas)).Should().Be(30);
         (await ReadQueueAsync()).Should().NotContain(candidate => candidate.Id == addition.Id);
         (await DecideAsync(addition, "rejection")).Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Tells_once_the_member_whose_beer_is_checked()
+    {
+        await _phone.RegisterAsync(_lucas);
+        var addition = await AddAsync(name: "Canular Cerise");
+
+        await DecideAsync(addition, "approval");
+        await DecideAsync(addition, "approval");
+
+        var shown = _phone.ShownBy(api.Push).Should().ContainSingle().Subject;
+        shown.GetProperty("title").GetString().Should().Be("Canular Cerise est validée, merci pour ton ajout");
+        shown.GetProperty("tag").GetString().Should().Be($"beer-{addition.Beer.Id}");
+        shown.GetProperty("navigate").GetString()
+            .Should().Be($"http://localhost:5183/app/collection/{addition.Beer.Id}");
+    }
+
+    [Fact]
+    public async Task Tells_the_member_whose_beer_joins_one_we_already_had()
+    {
+        await _phone.RegisterAsync(_lucas);
+        var addition = await AddAsync(name: "La Factice Blond");
+
+        await MergeAsync(PostgresApiFixture.Blonde.Value, addition.Beer.Id);
+
+        _phone.ShownBy(api.Push).Should().ContainSingle()
+            .Which.GetProperty("title").GetString().Should().StartWith("La Factice Blonde est validée");
+    }
+
+    [Fact]
+    public async Task Says_nothing_of_a_rejection_nor_of_an_old_approval()
+    {
+        await _phone.RegisterAsync(_lucas);
+        var approved = await AddAsync(name: "Canular Cerise");
+        var rejected = await AddAsync(name: "My shoe");
+        await DecideAsync(rejected, "rejection");
+        await api.InDatabaseAsync(context => context.Additions
+            .Where(addition => addition.Id == new AdditionId(approved.Id))
+            .ExecuteUpdateAsync(
+                change => change
+                    .SetProperty(addition => addition.Status, ReviewStatus.Approved)
+                    .SetProperty(addition => addition.DecidedAt, TimeProvider.System.GetUtcNow().AddDays(-2)),
+                TestContext.Current.CancellationToken));
+
+        await DecideAsync(approved, "approval");
+
+        _phone.ShownBy(api.Push).Should().BeEmpty();
     }
 
     [Fact]

@@ -7,7 +7,7 @@ public interface IFriendStore
 {
     Task<MemberId?> FindAsync(Username username, CancellationToken cancellationToken);
 
-    Task AddAsync(Follow follow, CancellationToken cancellationToken);
+    Task<bool> TryAddAsync(Follow follow, CancellationToken cancellationToken);
 
     Task RemoveAsync(MemberId follower, MemberId followed, CancellationToken cancellationToken);
 

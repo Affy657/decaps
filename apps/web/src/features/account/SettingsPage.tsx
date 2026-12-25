@@ -20,6 +20,7 @@ import { DeleteAccount } from './DeleteAccount'
 import { FeedbackSettings } from './FeedbackSettings'
 import { InstallApp } from './InstallApp'
 import { LanguageSetting } from './LanguageSetting'
+import { NotificationSetting } from './NotificationSetting'
 import { Problem } from './Problem'
 import styles from './SettingsPage.module.css'
 import { SettingsLink } from './SettingsRow'
@@ -56,6 +57,7 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
             <SettingsLink icon={Pencil} label={texts.profile.edit} to={PATHS.editProfile} />
             <LanguageSetting />
             <ThemeSetting />
+            <NotificationSetting />
             <FeedbackSettings />
             <InstallApp />
             {children}

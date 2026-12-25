@@ -95,12 +95,13 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | Table | Content | Important rule |
 |---|---|---|
 | `beers` | name, brand, variant, style, alcohol content, color, photo, origin | The identifier never changes, even if the name is corrected. One photo per beer, whatever its formats. A beer added by a member only has a name until the check. |
-| `additions` | code, beer, typed name, format, photo, member, date, decision date, status: to check, approved or rejected | One row per code added by a member, kept after the decision and after the member leaves. Without a typed name, the code was linked to a known beer. |
+| `additions` | code, beer, typed name, format, photo, member, date, decision date, date the member was notified, status: to check, approved or rejected | One row per code added by a member, kept after the decision and after the member leaves. Without a typed name, the code was linked to a known beer. |
 | `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown: the first member who scans it picks it, for everyone. A pack code may have no beer, and never has a format. |
 | `code_claims` | disputed code, right beer or its typed name, member, status, dates | Created by "Not the right one?". A single open claim per member and per code: a new one replaces it. |
 | `change_requests` | beer, field, new value, member, status, dates | Created by "Suggest a change". A single open request per member and per beer: a new one replaces it. |
 | `members` | email hash, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not | The username is unique, ignoring accents and case. It only takes Latin letters, so that no lookalike letter lets a member pass for another. |
 | `sessions`, `login_codes`, `google_returns`, `sign_ups` | open sessions, sent codes, returns from Google, people who signed in and have no profile yet | Erased at night once expired, one day later for a code, because the limits count them. A code, a session or a sign-up is only kept as a hash. |
+| `devices` | session, address given by the browser, its two encryption keys | One row per session that turned the notifications on, erased with it. The address belongs to the service of a known browser. |
 | `follows` | who follows whom | You cannot follow yourself. |
 | `collection_beers` | member, beer, rating, heart, position in favorites, date | One row per member and per beer. |
 | `collection_formats` | member, beer, format, scanned code, scan number, date, deletion date | One row per member, beer and format. |
@@ -146,7 +147,7 @@ All routes are under `/api`, except the page of a profile link, `GET /{username}
 |---|---|
 | Public | `GET /health`, `GET /health/ready`, `GET /photos/{photo}/{size}`, `GET /profiles/{username}`, `GET /beers/{beer}/public` |
 | Sign-in | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google`, `GET /auth/google/return`, `POST /auth/google/sessions` |
-| My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites`, `POST /me/feedback`, `GET /me/invitation` |
+| My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites`, `POST /me/feedback`, `GET /me/invitation`, `GET /me/push-key`, `PUT`, `DELETE /me/device` |
 | Scanning | `POST /me/scans` |
 | Unknown beer | `GET /beers?search=`, `POST /codes`, `GET /me/collection/{beer}/photo`, `POST /codes/{gtin}/claims`, `PUT /codes/{gtin}/format`, `POST /beers/{beer}/change-requests` |
 | My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `POST /me/collection/{beer}/restore`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/formats/{format}/restore` |
@@ -190,7 +191,7 @@ They are not asked for the style, alcohol content or color: those are on the lab
 1. The `fetch` command downloads the queue: photos, typed names, codes and formats, with the entries of the catalog to compare them to. It never writes who added what.
 2. In a session, Claude reads the label, completes the entry, spots duplicates and prepares the photo.
 3. Adrien approves the contact sheet.
-4. The `publish` command completes the entries, publishes the photos, merges the duplicates and records the decisions. The discovery XP arrives with the approval.
+4. The `publish` command completes the entries, publishes the photos, merges the duplicates and records the decisions. The discovery XP arrives with the approval, and so does the notification of the member.
 
 `publish` applies the whole batch in a single transaction: a wrong line publishes nothing. It replaces an entry by the one of the batch, so a correction made in the app since `fetch`, or a format that a member picked for a code, is lost. A photo of a batch that failed may stay in the storage, where nothing refers to it.
 
@@ -287,7 +288,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile and collection, the comparison with a member | `beers`, `account`, `collection`, `profile` |
 | `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `outage` |
-| `account` | Arrival, sign-in, settings, language, theme, installation, account deletion | `beers` |
+| `account` | Arrival, sign-in, settings, language, theme, notifications, installation, account deletion | `beers` |
 | `feedback` | Sending an idea, a problem or a question | `account`, `friends` |
 | `admin` | To check, correct, merge, a member's additions, reports, the feedback of the members | `beers`, `account`, `friends`, `identify` |
 
@@ -337,8 +338,8 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 - **Permissions**: [a matrix](access-matrix.md) says who can do what, route by route, and the tests replay it. See [0019](adr/0019-access-matrix.md).
 - **Limits**: number of calls per member, photo weight, 30 additions and 20 feedback messages per member per day.
 - **Secrets**: in Secret Manager in production, in the .NET user secrets on the workstation.
-- **What we keep**: username, description, photo, collection, ratings and the feedback sent. No email address in the database, no location, no date of birth.
-- **Deleting your account** erases the collection, the photos, the follows, the feedback, the sessions and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
+- **What we keep**: username, description, photo, collection, ratings, the feedback sent, and the notification address of a phone that asked for them. No email address in the database, no location, no date of birth.
+- **Deleting your account** erases the collection, the photos, the follows, the feedback, the sessions with their notification address, and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
 - **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries.
 - **Usage measurement**: queries on our own database, without a tracker. So no cookie banner to plan for that.
 - **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text, no parameter of an address and no username: an address that holds one says `someone` instead, and nothing leaves while the app works.
@@ -402,7 +403,7 @@ Estimate for 100 active members. Prices were recorded on 2026-12-23.
 | API error | stable code | the language file |
 | Username and description | the member's text | as is |
 
-Two texts leave the server: the email with the code, in the language that the app asks for, and the preview of a profile link, in the one that the member had when they joined.
+Three texts leave the server: the email with the code, in the language that the app asks for, the notifications, in the one of the member, and the preview of a profile link, in the one that the member had when they joined.
 
 ---
 
@@ -418,7 +419,7 @@ Two texts leave the server: the email with the code, in the language that the ap
 | `Auth__Google__ClientId` | Google sign-in | no | `appsettings.json` |
 | `Auth__Google__ReturnAddress` | where Google sends the person back | no | `appsettings.json` |
 | `Auth__Google__ClientSecret` | Google sign-in | yes | Secret Manager |
-| `Auth__EmailHashKey` | the email hash | yes | Secret Manager |
+| `Auth__EmailHashKey` | the email hash, and the key that signs the notifications | yes | Secret Manager |
 | `Admin__Emails` | the email addresses of the admins, separated by commas | yes | Secret Manager |
 | `Beta__InvitationCode` | the invitation link | yes | Secret Manager |
 | `Email__ResendApiKey` | sending the codes | yes | Secret Manager |

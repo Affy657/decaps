@@ -23,7 +23,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
     public Task<MemberId?> FindAsync(Username username, CancellationToken cancellationToken) =>
         context.MembersNamed(username).Select(member => (MemberId?)member.Id).SingleOrDefaultAsync(cancellationToken);
 
-    public Task AddAsync(Follow follow, CancellationToken cancellationToken)
+    public Task<bool> TryAddAsync(Follow follow, CancellationToken cancellationToken)
     {
         context.Follows.Add(follow);
         return context.TrySaveChangesAsync(cancellationToken);
