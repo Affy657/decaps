@@ -36,6 +36,10 @@ export const GROUPS = {
     parallel: false,
     steps: [['browser tests', 'pnpm run test:e2e']],
   },
+  journeys: {
+    parallel: false,
+    steps: [['complete journeys', 'pnpm run test:journeys']],
+  },
   design: {
     parallel: false,
     steps: [['reference screenshots', 'pnpm run test:design']],

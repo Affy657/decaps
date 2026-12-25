@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
+import { DOCKER_BROWSER, DOCKER_BROWSER_SERVER } from './e2e/dockerBrowser'
 
 const DEV_URL = 'http://localhost:5183'
-const BROWSER_URL = 'http://127.0.0.1:3100'
 const reuseExistingServer = process.env.CI === undefined
 
 export default defineConfig({
@@ -15,10 +15,7 @@ export default defineConfig({
   expect: { toHaveScreenshot: { threshold: 0, maxDiffPixels: 20 } },
   use: {
     baseURL: DEV_URL,
-    connectOptions: {
-      wsEndpoint: BROWSER_URL.replace('http', 'ws'),
-      exposeNetwork: '<loopback>',
-    },
+    connectOptions: DOCKER_BROWSER,
     contextOptions: { reducedMotion: 'reduce' },
   },
   projects: [
@@ -27,12 +24,6 @@ export default defineConfig({
   ],
   webServer: [
     { command: 'pnpm run dev:web', url: DEV_URL, reuseExistingServer },
-    {
-      command: 'docker compose -f compose.browser.yaml up',
-      url: BROWSER_URL,
-      timeout: 300_000,
-      gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },
-      reuseExistingServer,
-    },
+    DOCKER_BROWSER_SERVER,
   ],
 })
