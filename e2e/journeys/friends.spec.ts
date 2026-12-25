@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test } from './journey'
 import { recordScan, signUp } from './member'
 
 const BARCODE = '2000000000053'
@@ -12,7 +13,7 @@ test('a member follows a friend, sees them in the leaderboard, the activity and 
   const home = await browser.newContext()
   const friendPage = await home.newPage()
   const friend = await signUp(friendPage, 'Lucas')
-  await recordScan(friendPage, BARCODE)
+  await recordScan(friendPage.request, BARCODE)
   await home.close()
 
   await signUp(page, 'Manon')

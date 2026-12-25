@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test } from './journey'
 import { newName, readSignInCode } from './member'
 
 test('an invited person creates a profile with an email code, then erases the account', async ({
