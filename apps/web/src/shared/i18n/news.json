@@ -16,7 +16,12 @@
         "en": "In the filters, the size only offers those of your collection, with the exact volume."
       }
     ],
-    "fixed": []
+    "fixed": [
+      {
+        "fr": "Plus de reflet bleu sur les boutons et les liens quand tu les touches.",
+        "en": "No more blue flash over buttons and links when you touch them."
+      }
+    ]
   },
   "versions": [
     {

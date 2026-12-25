@@ -13,6 +13,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 - **The size filter of a collection** lists the sizes that its beers have, each with its exact volume, instead of the same ten for everyone.
 
+### Fixed
+
+- **No more blue flash** over a button or a link when you touch it.
+
 ## [0.14.0] - 2026-12-25
 
 ### Added
