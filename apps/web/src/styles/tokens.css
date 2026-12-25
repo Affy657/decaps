@@ -265,6 +265,7 @@
   --member-badge-size: 7rem;
   --average-cap-size: 9rem;
   --follow-width: 7.75rem;
+  --follow-narrow-width: 6.25rem;
   --row-frame-width: clamp(3.5rem, 17.5vw, 4.25rem);
   --row-height: 5.875rem;
   --option-cap-size: 2rem;
@@ -293,6 +294,8 @@
   --spinner-stroke: 0.25rem;
 
   --title-letter: 0.66;
+  --title-lines: 5;
+  --name-lines: 3;
   --page-gutter: 1.125rem;
   --page-max-width: 30rem;
   --safe-bottom: env(safe-area-inset-bottom, 0px);

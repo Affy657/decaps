@@ -12,12 +12,15 @@
 }
 
 .name {
-  display: block;
+  display: -webkit-box;
   margin-inline: var(--tile-name-overhang, 0);
   padding-top: var(--space-2-5);
   font-size: var(--font-size-chip);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
-  overflow-wrap: break-word;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
 }

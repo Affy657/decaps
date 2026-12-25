@@ -5,16 +5,19 @@ const BUILD_URL = 'http://localhost:5184'
 const DEV_TESTS = [
   'contrast.spec.ts',
   'foundation.spec.ts',
+  'longTexts.spec.ts',
   'reader.spec.ts',
   'removal.spec.ts',
   'scanContrast.spec.ts',
 ]
 const BUILD_TESTS = ['build.spec.ts', 'scan.spec.ts']
 const reuseExistingServer = process.env.CI === undefined
+const { BROWSER_PART: part, BROWSER_PARTS: parts } = process.env
 
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  shard: part && parts ? { current: Number(part), total: Number(parts) } : null,
   forbidOnly: process.env.CI !== undefined,
   retries: process.env.CI === undefined ? 0 : 1,
   reporter: 'line',
