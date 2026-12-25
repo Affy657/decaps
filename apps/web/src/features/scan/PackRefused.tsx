@@ -3,6 +3,7 @@ import { photoOf } from '@/features/beers/beerPhotos'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
+import { useVibrationWhen } from '@/shared/feedback/useVibrationWhen'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
@@ -13,6 +14,7 @@ const BOTTLE = photoOf({ name: 'La Factice Blonde', format: 'bottle25' })
 
 export function PackRefused({ onScanAgain }: { readonly onScanAgain: () => void }) {
   const texts = useTexts()
+  useVibrationWhen(true, 'refused')
   return (
     <MessageScreen
       title={texts.pack.title}

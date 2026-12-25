@@ -504,6 +504,10 @@ export const en: Texts = {
     scope: 'It only changes on this device.',
     choices: { phone: 'Same as the phone', light: 'Light', dark: 'Dark' },
   },
+  feedback: {
+    sounds: { title: 'Sounds', hint: 'The psst of the cap' },
+    vibrations: { title: 'Vibrations', hint: 'Small taps under your finger' },
+  },
   about: {
     title: 'About',
     privacy: 'Privacy',

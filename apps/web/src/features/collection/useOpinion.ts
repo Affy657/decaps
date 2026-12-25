@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Rating } from '@/shared/domain/rating'
+import { vibrate } from '@/shared/feedback/vibrations'
 import type { CollectedBeer } from './collectedBeer'
 import type { Opinion } from './collectionCache'
 import { useChangeCollection } from './collectionChanges'
@@ -18,6 +19,7 @@ export function useOpinion(beer: CollectedBeer) {
       changeCollection({ ...change, part: 'rating', value })
     },
     toggleLike: () => {
+      if (!liked) vibrate('like')
       setChanged((last) => ({ ...last, liked: !liked }))
       changeCollection({ ...change, part: 'liked', value: !liked })
     },

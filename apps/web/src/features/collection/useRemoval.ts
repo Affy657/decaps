@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import type { BeerFormat } from '@/shared/domain/format'
+import { vibrate } from '@/shared/feedback/vibrations'
 import type { CollectedBeer, Collection } from './collectedBeer'
 import { COLLECTION_KEY } from './collectionCache'
 import { useAttempts, useChangeCollection } from './collectionChanges'
@@ -10,6 +11,7 @@ export function useRemoval() {
   const changeCollection = useChangeCollection()
   return (beer: CollectedBeer, format: BeerFormat | null) => {
     const collection = queryClient.getQueryData<Collection>(COLLECTION_KEY)
+    vibrate('removed')
     const levelBefore = collection?.progress.level ?? null
     changeCollection({ beer, format, levelBefore, part: 'removed', value: true, isRepeated: false })
   }

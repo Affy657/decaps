@@ -38,6 +38,17 @@ describe('DesignPage', () => {
     expect(lamps.getAllByRole('button', { name: 'Éteindre la lampe' })).toHaveLength(2)
   })
 
+  it('flips a switch and its opposite', async () => {
+    renderDesignPage()
+    const switches = within(lightTheme().getByRole('region', { name: 'Toggle' }))
+    const sounds = switches.getByRole('switch', { name: 'Sons' })
+    const vibrations = switches.getByRole('switch', { name: 'Vibrations' })
+    expect(sounds).toBeChecked()
+    await userEvent.click(vibrations)
+    expect(sounds).not.toBeChecked()
+    expect(vibrations).toBeChecked()
+  })
+
   it('toggles the like', async () => {
     renderDesignPage()
     const like = lightTheme().getByRole('button', { name: 'Aimer cette bière' })

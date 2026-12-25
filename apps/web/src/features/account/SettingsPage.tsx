@@ -8,6 +8,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { DeleteAccount } from './DeleteAccount'
+import { FeedbackSettings } from './FeedbackSettings'
 import { InstallApp } from './InstallApp'
 import { LanguageSetting } from './LanguageSetting'
 import { Problem } from './Problem'
@@ -46,6 +47,7 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
             <SettingsLink icon={Pencil} label={texts.profile.edit} to={PATHS.editProfile} />
             <LanguageSetting />
             <ThemeSetting />
+            <FeedbackSettings />
             <InstallApp />
             {children}
           </Card>

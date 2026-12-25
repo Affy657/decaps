@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { onCameraLost, openBackCamera, stopCamera } from '@/shared/camera'
 import { firstGtin, type Gtin } from '@/shared/domain/gtin'
+import { vibrate } from '@/shared/feedback/vibrations'
 import { useLight } from '@/shared/useLight'
 import { createDetector, pickEngine, type Detector, type Engine } from './detector'
 
@@ -15,7 +16,6 @@ export type ScannerError =
   | 'reader-not-loaded'
 
 const SCAN_INTERVAL_MS = 100
-const READ_VIBRATION_MS = 60
 const MAX_UNREADABLE_FRAMES = 10
 const EMPTY_FRAMES_AFTER_LEAVING = 5
 const PICTURE_SIZES: Record<Engine, { readonly width: number; readonly height: number }> = {
@@ -100,7 +100,7 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
       unreadableFramesRef.current = 0
       if (!isNewBeer(frame)) return false
       scanningRef.current = false
-      navigator.vibrate?.(READ_VIBRATION_MS)
+      vibrate('read')
       videoRef.current?.pause()
       setStatus('read')
       onRead(frame)

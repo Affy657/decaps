@@ -192,6 +192,7 @@
   --shadow-focus: 0 0 0 0.1875rem var(--color-ring);
 
   --duration-fast: 120ms;
+  --duration-toggle: 260ms;
   --duration-sheet: 320ms;
   --duration-pour: 1.8s;
   --pour-delay: 0s;
@@ -199,6 +200,7 @@
   --duration-rays: 60s;
   --duration-aim: 1.8s;
   --ease-standard: cubic-bezier(0.2, 0.7, 0.4, 1);
+  --ease-bounce: cubic-bezier(0.3, 1.5, 0.5, 1);
 
   --opening-change: 400ms;
   --reveal-cap: 2s;
@@ -273,6 +275,7 @@
   --row-frame-width: clamp(3.5rem, 17.5vw, 4.25rem);
   --row-height: 5.875rem;
   --option-cap-size: 2rem;
+  --toggle-width: 3.75rem;
   --app-icon-size: 5rem;
   --heart-size: 2.125rem;
   --badge-outline: 0.1875rem;
