@@ -1,9 +1,8 @@
 import { useRef } from 'react'
 import { Button } from '@/shared/components/Button/Button'
-import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
 import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
-import { StarRating } from '@/shared/components/StarRating/StarRating'
+import { RatingInput } from '@/shared/components/RatingInput/RatingInput'
 import type { Rating } from '@/shared/domain/rating'
 import type { Taste } from '@/shared/domain/taste'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -38,22 +37,15 @@ export function Opinion({ rating, onRate, taste, onDescribe }: OpinionProps) {
       </div>
       <Card className={styles.card}>
         <div className={styles.stars}>
-          <StarRating
+          <RatingInput
             value={rating}
             ariaLabel={beer.ratingLabel}
             formatValue={beer.ratingValue}
+            formatCap={beer.ratingCap}
+            capAtRest
             onChange={onRate}
             rangeRef={rangeRef}
           />
-          <div className={styles.cap} aria-hidden="true">
-            {rating === null ? (
-              <Cap tone="open">
-                <span className={styles.unrated}>{beerPage.unrated}</span>
-              </Cap>
-            ) : (
-              <Cap>{beer.ratingNumber(rating)}</Cap>
-            )}
-          </div>
         </div>
         <TasteNote taste={taste} onDescribe={onDescribe} />
       </Card>

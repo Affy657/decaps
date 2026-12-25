@@ -22,7 +22,12 @@
         "en": "When you compare yourself with a member, tap the “in common” cap: you see every beer you both have, with both ratings."
       }
     ],
-    "changed": [],
+    "changed": [
+      {
+        "fr": "Glisse le doigt sur les étoiles pour noter une bière, demies comprises. Tout à gauche, la note s’enlève.",
+        "en": "Slide your finger along the stars to rate a beer, halves included. All the way to the left, the rating goes away."
+      }
+    ],
     "fixed": [
       {
         "fr": "Plus de reflet bleu sur les boutons et les liens quand tu les touches.",

@@ -12,6 +12,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **The path of the caps**, in your level: the ring that you have, the next one with the XP still to earn, and the others. A scan that gives you a new ring celebrates it.
 - **The beers you have in common**: when you compare yourself with a member, tap the cap in the middle to see them all, with both ratings side by side.
 
+### Changed
+
+- **Rating with stars**: slide your finger along the stars, by halves, and the cap follows it with the figure. All the way to the left removes the rating, also right after a scan. A tap still gives a whole star.
+
 ### Fixed
 
 - **No more blue flash** over a button or a link when you touch it.

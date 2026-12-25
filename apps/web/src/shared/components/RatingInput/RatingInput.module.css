@@ -1,0 +1,84 @@
+.rating {
+  --cap-font-size: var(--font-size-title-sm);
+  --cap-size: var(--rating-cap-size);
+  --cap-over-finger: clamp(
+    -1 * var(--cap-overhang),
+    calc(var(--finger-x) - var(--cap-size) / 2),
+    calc(100% + var(--cap-overhang) - var(--cap-size))
+  );
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.resting {
+  --cap-overhang: var(--space-2);
+
+  width: 100%;
+  padding-inline-end: calc(var(--cap-size) - var(--cap-overhang));
+}
+
+.floating {
+  --cap-overhang: calc(var(--cap-size) / 2);
+}
+
+.slide {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.slide:has(.range:focus-visible) {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-focus);
+}
+
+.cap {
+  position: absolute;
+  z-index: var(--layer-content);
+  top: calc(50% - var(--cap-size) / 2);
+  left: calc(100% + var(--cap-overhang) - var(--cap-size));
+  rotate: 8deg;
+  pointer-events: none;
+  transition:
+    top var(--duration-move) var(--ease-land),
+    left var(--duration-move) var(--ease-land),
+    scale var(--duration-toggle) var(--ease-standard),
+    visibility var(--duration-toggle);
+}
+
+.floating .cap {
+  left: var(--cap-over-finger);
+  scale: 0;
+  visibility: hidden;
+}
+
+.pressed .cap {
+  top: calc(50% - var(--cap-size) / 2 - var(--rating-cap-lift));
+  left: var(--cap-over-finger);
+  scale: 1;
+  visibility: visible;
+  transition:
+    top var(--duration-fast) var(--ease-standard),
+    left var(--duration-fast) var(--ease-standard),
+    scale var(--duration-pop) var(--ease-land);
+}
+
+.unrated {
+  max-width: min-content;
+  font-size: var(--font-size-chip);
+}

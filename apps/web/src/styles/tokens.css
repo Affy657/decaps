@@ -343,6 +343,7 @@
   --beer-frame-width: 11.25rem;
   --beer-photo-height: min(17.5rem, 40dvh);
   --rating-cap-size: min(5.25rem, 23cqi);
+  --rating-cap-lift: 4.625rem;
   --friend-width: 5rem;
   --progress-height: 0.75rem;
   --badge-size-lg: clamp(6rem, 17dvh, 9.125rem);
