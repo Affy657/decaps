@@ -315,10 +315,10 @@
   --heart-size: 2.125rem;
   --badge-outline: 0.1875rem;
   --badge-overhang: -0.5625rem;
-  --beer-place-width: 7.25rem;
-  --beer-photo-height: min(19rem, 42dvh);
-  --beer-cap-size: 7.625rem;
-  --beer-cap-rise: -3.5rem;
+  --beer-frame-width: 11.25rem;
+  --beer-photo-height: min(17.5rem, 40dvh);
+  --rating-cap-size: min(5.25rem, 23cqi);
+  --friend-width: 5rem;
   --progress-height: 0.75rem;
   --badge-size-lg: clamp(6rem, 17dvh, 9.125rem);
   --badge-initial-size: clamp(2.5rem, 7.5dvh, 4rem);

@@ -16,6 +16,7 @@ export const SCREENS = [
     '/app/sign-in/code',
     '/app/new-profile',
     '/lucas',
+    '/beers/beer-of-a-friend',
     '/nowhere/else',
   ].map((address) => ({ address, name: address, open: openAsVisitor })),
   ...[

@@ -1,7 +1,7 @@
 import type { BeerColor, BeerStyle } from '@/shared/domain/beer'
 import type { Texts } from '@/shared/i18n/texts'
 
-type DescribedBeer = {
+export type DescribedBeer = {
   readonly color: BeerColor | null
   readonly style: BeerStyle | null
   readonly alcoholByVolume: number | null

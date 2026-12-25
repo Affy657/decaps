@@ -135,7 +135,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     public async Task Shows_the_collection_of_a_member_with_their_ratings_the_latest_beer_first()
     {
         await RateAsync(4.5m);
-        await ScanAsync(_lucas, PostgresApiFixture.KnownCode, "bottle33");
+        await _lucas.ScanAsync(PostgresApiFixture.KnownCode, "bottle33");
         await AddToCatalogAsync(_lucas, SampleCodes.Next());
 
         var beers = await ReadAsync<MemberBeerResponse[]>(_adrien, $"/members/{Lucas}/collection");
@@ -181,7 +181,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         await AddToCatalogAsync(_adrien, SampleCodes.Next());
         (await ReadCommonBeerCountAsync()).Should().Be(0);
 
-        await ScanAsync(_adrien, PostgresApiFixture.KnownCode, "bottle33");
+        await _adrien.ScanAsync(PostgresApiFixture.KnownCode, "bottle33");
         (await ReadCommonBeerCountAsync()).Should().Be(1);
 
         await RemoveAsync();
@@ -306,7 +306,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         var other = $"Zed{_suffix}";
         using var zed = await api.CreateMemberClientAsync(name: other);
         await AddToCatalogAsync(_lucas, code);
-        await ScanAsync(zed, code.Value);
+        await zed.ScanAsync(code.Value);
         await FollowAsync(Lucas);
         await FollowAsync(other);
 
@@ -343,9 +343,9 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         await FollowAsync(Lucas);
         await FollowAsync(other);
         await RateAsync(4);
-        await ScanAsync(_lucas, PostgresApiFixture.KnownCode, "bottle33");
+        await _lucas.ScanAsync(PostgresApiFixture.KnownCode, "bottle33");
 
-        var beer = await ReadAsync<BeerResponse>(_adrien, $"/beers/{PostgresApiFixture.Blonde.Value}");
+        var beer = await ReadAsync<BeerResponse>(_adrien, $"/api/beers/{PostgresApiFixture.Blonde.Value}");
 
         beer.Should().BeEquivalentTo(new
         {
@@ -362,12 +362,25 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Counts_every_member_in_the_totals_of_a_beer_not_only_the_friends()
+    {
+        var beer = await api.AddBeerAsync();
+        await api.CollectAsync(Adrien, [beer]);
+        await api.CollectAsync(Lucas, [beer]);
+
+        var shown = await ReadAsync<BeerResponse>(_adrien, $"/api/beers/{beer.Value}");
+
+        shown.Friends.Should().BeEmpty();
+        shown.Totals.Should().Be(new BeerTotalsResponse(MemberCount: 2, RatingCount: 0, AverageRating: null, LikeCount: null));
+    }
+
+    [Fact]
     public async Task Leaves_yourself_and_the_removed_formats_out_of_the_page_of_a_beer()
     {
         await FollowAsync(Lucas);
-        await ScanAsync(_lucas, PostgresApiFixture.KnownCode, "bottle33");
+        await _lucas.ScanAsync(PostgresApiFixture.KnownCode, "bottle33");
         await RemoveAsync("/formats/can50");
-        var page = $"/beers/{PostgresApiFixture.Blonde.Value}";
+        var page = $"/api/beers/{PostgresApiFixture.Blonde.Value}";
 
         (await ReadAsync<BeerResponse>(_adrien, page)).Friends.Should().ContainSingle()
             .Which.Formats.Should().Equal(BeerFormat.Bottle33);
@@ -382,15 +395,15 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     public async Task Averages_the_taste_of_a_beer_over_every_member_who_has_it()
     {
         var beer = await api.AddBeerAsync();
-        var page = $"/beers/{beer.Value}";
+        var page = $"/api/beers/{beer.Value}";
         using var first = await api.CreateMemberClientAsync(collected: beer);
         using var second = await api.CreateMemberClientAsync(collected: beer);
         using var third = await api.CreateMemberClientAsync(collected: beer);
-        await DescribeAsync(first, beer, new { bitter = 5, fruity = 2 });
-        await DescribeAsync(second, beer, new { bitter = 2 });
+        await first.DescribeAsync(beer, new { bitter = 5, fruity = 2 });
+        await second.DescribeAsync(beer, new { bitter = 2 });
         (await ReadAsync<BeerResponse>(_adrien, page)).TasteProfile.Should().BeNull();
 
-        await DescribeAsync(third, beer, new { bitter = 2 });
+        await third.DescribeAsync(beer, new { bitter = 2 });
 
         (await ReadAsync<BeerResponse>(_adrien, page)).TasteProfile.Should().Be(
             new TasteProfileResponse(Members: 3, Bitter: 3, Sweet: null, Sour: null, Fruity: 2, Roasted: null));
@@ -406,7 +419,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     public async Task Says_when_the_beer_does_not_exist()
     {
         using var response = await _adrien.GetAsync(
-            new Uri($"/beers/{Guid.CreateVersion7()}", UriKind.Relative),
+            new Uri($"/api/beers/{Guid.CreateVersion7()}", UriKind.Relative),
             TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -416,7 +429,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     public async Task Leaves_out_a_removed_format_then_a_removed_beer()
     {
         await FollowAsync(Lucas);
-        await ScanAsync(_lucas, PostgresApiFixture.KnownCode, "bottle33");
+        await _lucas.ScanAsync(PostgresApiFixture.KnownCode, "bottle33");
         (await ReadAsync<MemberProfileResponse>(_adrien, $"/members/{Lucas}")).FormatCount.Should().Be(2);
 
         await RemoveAsync("/formats/can50");
@@ -461,15 +474,6 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         added.EnsureSuccessStatusCode();
     }
 
-    private static async Task ScanAsync(HttpClient member, string code, string format = "can50")
-    {
-        using var scanned = await member.PostAsJsonAsync(
-            new Uri("/me/scans", UriKind.Relative),
-            new { scanId = Guid.CreateVersion7(), gtin = code, format },
-            TestContext.Current.CancellationToken);
-        scanned.EnsureSuccessStatusCode();
-    }
-
     private static async Task<ErrorCode?> ReadCodeAsync(HttpResponseMessage response)
     {
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
@@ -495,15 +499,6 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     {
         using var response = await _lucas.DeleteAsync(
             new Uri($"/me/collection/{PostgresApiFixture.Blonde.Value}{format}", UriKind.Relative),
-            TestContext.Current.CancellationToken);
-        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-    }
-
-    private static async Task DescribeAsync(HttpClient member, BeerId beer, object taste)
-    {
-        using var response = await member.PutAsJsonAsync(
-            new Uri($"/me/collection/{beer.Value}/taste", UriKind.Relative),
-            taste,
             TestContext.Current.CancellationToken);
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }

@@ -17,7 +17,8 @@ async function openBeer(page: Page) {
     else removed.delete(BEER)
     return route.fulfill({ status: 204 })
   })
-  await page.getByRole('button', { name: 'Supprimer un format ou la bière' }).click()
+  await page.getByRole('button', { name: 'Plus d’actions' }).click()
+  await page.getByRole('button', { name: 'Supprimer', exact: true }).click()
   await expect(page.getByRole('dialog', { name: 'Que veux-tu supprimer ?' })).toBeVisible()
 }
 
@@ -44,15 +45,15 @@ for (const colorScheme of ['light', 'dark'] as const) {
 test('the end of the page stays above a notice', async ({ page }) => {
   await openAsMember(page, `/app/collection/${BEER}`)
   await page.route(`**/api/me/collection/${BEER}/like`, (route) => route.fulfill({ status: 400 }))
-  const remove = page.getByRole('button', { name: 'Supprimer un format ou la bière' })
+  const totals = page.getByRole('list', { name: 'Tous les membres' })
   await page.getByRole('button', { name: 'Aimer cette bière' }).click()
   const notice = page.getByRole('alert')
   await expect(notice).toBeVisible()
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await expect
     .poll(async () => {
-      const [button, alert] = await Promise.all([remove.boundingBox(), notice.boundingBox()])
-      return button !== null && alert !== null && button.y + button.height <= alert.y
+      const [end, alert] = await Promise.all([totals.boundingBox(), notice.boundingBox()])
+      return end !== null && alert !== null && end.y + end.height <= alert.y
     })
     .toBe(true)
 })

@@ -139,6 +139,7 @@ test('a scan shows the whole name of a beer', async ({ page }) => {
 
 test('the question before removing a beer shows its whole name', async ({ page }) => {
   await openLongTexts(page, '/app/collection/long-word')
+  await page.getByRole('button', { name: 'Plus d’actions' }).click()
   await page.getByRole('button', { name: 'Supprimer la bière' }).click()
   const question = page.getByRole('dialog').getByRole('heading')
   await expect(question).toBeVisible()
@@ -165,13 +166,24 @@ test('a long name leaves room for the rest of the beer page', async ({ page }) =
   expect((await title.boundingBox())?.height).toBeLessThan(568 / 3)
 })
 
-test('three formats stay away from the edges of a small phone', async ({ page }) => {
+for (const about of ['unités d’alcool', 'Ta note']) {
+  test(`the explanation of "${about}" has the width of the screen`, async ({ page }) => {
+    await openLongTexts(page, '/app/collection/usual-name')
+    await page.getByRole('button', { name: `En savoir plus : ${about}` }).click()
+    const bubble = page.locator('[aria-live="polite"] > p')
+    await expect(bubble).toBeInViewport({ ratio: 1 })
+    expect((await bubble.boundingBox())?.width).toBeGreaterThan(260)
+  })
+}
+
+test('many formats scroll sideways on a small phone', async ({ page }) => {
   await openLongTexts(page, '/app/collection/long-name')
-  const formats = page.getByRole('main').getByRole('list').first().getByRole('listitem')
-  await expect(formats).toHaveCount(3)
-  const boxes = await Promise.all([formats.first().boundingBox(), formats.last().boundingBox()])
-  expect(boxes[0]?.x).toBeGreaterThanOrEqual(8)
-  expect((boxes[1]?.x ?? 0) + (boxes[1]?.width ?? 0)).toBeLessThanOrEqual(312)
+  const formats = page.getByRole('group', { name: 'Tes formats' }).getByRole('button')
+  await expect(formats).toHaveCount(4)
+  expect((await formats.first().boundingBox())?.x).toBeGreaterThanOrEqual(8)
+  await formats.last().click()
+  await expect(formats.last()).toHaveAttribute('aria-pressed', 'true')
+  await expect(formats.last()).toBeInViewport({ ratio: 0.9 })
 })
 
 test('a usual username stays on one line next to its button', async ({ page }) => {

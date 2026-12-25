@@ -136,7 +136,7 @@ Cute little drawings, blue or pink background, a page made only of caps, text th
 
 ## Screen choices approved with the mockup
 
-- **Beer page**: the rating comes first as long as the beer is not rated. After that, friends come first.
+- **Beer page**: one format in large, then your rating, your friends and all the members. See its [new drawing](#screens-added-after-the-canvas).
 - **Rating**: a star is worth one, tapping it again is worth a half, "Retirer" clears it.
 - **Taste**: one row under the stars opens a sheet, with five caps per flavor. Touching the same cap again clears the flavor. The average of the members is five bars with their figure, on the page of the beer.
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
@@ -198,7 +198,7 @@ Two more were built without a drawing, from the same blocks as "Vérifie la fich
 | Screen | What it does |
 |---|---|
 | "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |
-| "Proposer un changement" | Opened from the bottom of a beer page. Asks what is wrong, then the right value |
+| "Proposer un changement" | Opened from the menu of a beer page. Asks what is wrong, then the right value |
 
 "Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The profile of another member keeps the first drawing.
 
@@ -209,6 +209,19 @@ Two more were built without a drawing, from the same blocks as "Vérifie la fich
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
 | The average rating and the formats, on the foam | The formats as icons in a row, the most frequent first, that scrolls sideways. One is cut at the edge to show that others follow. Beyond three, "Tout voir" shows them all at once in a sheet |
+
+The beer page was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
+
+| From top to bottom | What it does |
+|---|---|
+| The beer in large, tilted, with its volume, its date and its units beside it | Shows one format at a time. Below, one chip for each format changes the one that is shown, in a row that scrolls sideways |
+| The heart and the menu | The menu holds the actions that are rare: share, suggest a change, remove |
+| Your rating | The stars, with the number in a tilted cap that sticks out of the card, the second tilted element of the screen |
+| Your friends who have it | One cap for each friend, with their rating as a medal, in a row that scrolls sideways |
+| All the members | The average rating, the hearts and the owners. The hearts are left out while fewer than three members have the beer, since they would tell who gave them |
+| The average taste | One bar for each flavor, once three members noted the beer |
+
+A link opens the same page without an account. It only keeps the beer, the totals and the average taste of all the members, with a button that opens the app.
 
 "Amis" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
 

@@ -260,6 +260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/beers/{beer}/public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadPublicBeer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/collection/{beer}/rating": {
         parameters: {
             query?: never;
@@ -1013,6 +1029,8 @@ export interface components {
             alcoholByVolume: null | number;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
             friends: components["schemas"]["FriendWithBeerResponse"][];
+            totals: components["schemas"]["BeerTotalsResponse"];
+            isChecked: boolean;
             tasteProfile: null | components["schemas"]["TasteProfileResponse"];
         };
         /** @enum {unknown} */
@@ -1023,6 +1041,16 @@ export interface components {
             name: string;
             color: null | components["schemas"]["BeerColor"];
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+        };
+        BeerTotalsResponse: {
+            /** Format: int32 */
+            memberCount: number;
+            /** Format: int32 */
+            ratingCount: number;
+            /** Format: double */
+            averageRating: null | number;
+            /** Format: int32 */
+            likeCount: null | number;
         };
         CatalogBeerResponse: {
             /** Format: uuid */
@@ -1376,6 +1404,17 @@ export interface components {
             levelProgress: number;
             /** Format: int32 */
             remainingExperience: number;
+        };
+        PublicBeerResponse: {
+            name: string;
+            style: null | components["schemas"]["BeerStyle"];
+            color: null | components["schemas"]["BeerColor"];
+            /** Format: double */
+            alcoholByVolume: null | number;
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            formats: components["schemas"]["BeerFormat"][];
+            totals: components["schemas"]["BeerTotalsResponse"];
+            tasteProfile: null | components["schemas"]["TasteProfileResponse"];
         };
         PublicProfileResponse: {
             username: string;
@@ -2264,6 +2303,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PublicProfileResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadPublicBeer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicBeerResponse"];
                 };
             };
             /** @description Not Found */

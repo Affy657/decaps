@@ -135,11 +135,8 @@ public sealed class PublicProfileEndpointsTests(PostgresApiFixture api) : IClass
 
     private async Task<T> ReadAsync<T>(string path, HttpStatusCode expected)
     {
-        using var client = api.CreateClient();
-        using var response = await client.GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
-        response.StatusCode.Should().Be(expected);
-        var content = await response.Content.ReadFromJsonAsync<T>(ApiJson.Options, TestContext.Current.CancellationToken);
-        return content ?? throw new InvalidOperationException("The answer is empty.");
+        using var visitor = api.CreateClient();
+        return await visitor.ReadAsync<T>(path, expected);
     }
 
     private async Task<(HttpStatusCode Status, string? Type, string Html)> OpenAsync(string path)

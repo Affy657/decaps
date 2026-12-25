@@ -19,7 +19,7 @@
 }
 
 .outline {
-  color: var(--star-outline, var(--color-text));
+  color: var(--color-text);
 }
 
 .fill {
