@@ -1,27 +1,34 @@
 {
   "pending": {
-    "added": [
-      {
-        "fr": "Une première couleur, un premier style ou une nouvelle marque rapporte plus d’XP. Les bières que tu as déjà comptent aussi, donc ton niveau peut monter d’un coup.",
-        "en": "A first color, a first style or a new brand gives more XP. The beers that you already have count too, so your level can rise at once."
-      },
-      {
-        "fr": "Touche ton niveau pour voir tes premières fois, et ce qu’il te reste à trouver.",
-        "en": "Tap your level to see your first times, and what is still to find."
-      },
-      {
-        "fr": "Touche un format sur ton profil : ta collection s’ouvre sur les bières que tu as dans ce format.",
-        "en": "Tap a format on your profile: your collection opens on the beers you have in it."
-      },
-      {
-        "fr": "Touche la couleur ou le style d’une bière pour voir celles qui lui ressemblent dans ta collection. Les couleurs d’un membre et ta note moyenne mènent aussi aux bières.",
-        "en": "Tap the color or the style of a beer to see the ones like it in your collection. The colors of a member and your average rating lead to the beers too."
-      }
-    ],
+    "added": [],
     "changed": [],
     "fixed": []
   },
   "versions": [
+    {
+      "version": "0.14.0",
+      "date": "2026-12-25",
+      "added": [
+        {
+          "fr": "Une première couleur, un premier style ou une nouvelle marque rapporte plus d’XP. Les bières que tu as déjà comptent aussi, donc ton niveau peut monter d’un coup.",
+          "en": "A first color, a first style or a new brand gives more XP. The beers that you already have count too, so your level can rise at once."
+        },
+        {
+          "fr": "Touche ton niveau pour voir tes premières fois, et ce qu’il te reste à trouver.",
+          "en": "Tap your level to see your first times, and what is still to find."
+        },
+        {
+          "fr": "Touche un format sur ton profil : ta collection s’ouvre sur les bières que tu as dans ce format.",
+          "en": "Tap a format on your profile: your collection opens on the beers you have in it."
+        },
+        {
+          "fr": "Touche la couleur ou le style d’une bière pour voir celles qui lui ressemblent dans ta collection. Les couleurs d’un membre et ta note moyenne mènent aussi aux bières.",
+          "en": "Tap the color or the style of a beer to see the ones like it in your collection. The colors of a member and your average rating lead to the beers too."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
     {
       "version": "0.13.0",
       "date": "2026-12-25",
