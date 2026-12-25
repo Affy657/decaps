@@ -309,31 +309,19 @@ public sealed class CollectedBeerTests
     }
 
     [Theory]
-    [InlineData(BeerFormat.Can50)]
-    [InlineData(BeerFormat.Bottle75)]
-    public void Shows_the_right_format_in_the_favorites_after_a_correction(BeerFormat right)
+    [InlineData(BeerFormat.Can33, BeerFormat.Can50, BeerFormat.Can50)]
+    [InlineData(BeerFormat.Can33, BeerFormat.Bottle75, BeerFormat.Bottle75)]
+    [InlineData(BeerFormat.Bottle75, BeerFormat.Can50, BeerFormat.Bottle75)]
+    public void Shows_the_right_format_in_the_favorites_after_a_correction(BeerFormat chosen, BeerFormat right, BeerFormat expected)
     {
         var scan = ScanOf(BeerFormat.Can33, Yesterday) with { Code = SampleCodes.Next() };
         var collected = CollectedBeer.Uncap(Member, Beer, scan);
         collected.Add(ScanOf(BeerFormat.Bottle75, Yesterday));
-        collected.PutInFavorites(0, BeerFormat.Can33);
+        collected.PutInFavorites(0, chosen);
 
         collected.CorrectFormat(scan.Code, BeerFormat.Can33, right, Today);
 
-        collected.FavoriteFormat.Should().Be(right);
-    }
-
-    [Fact]
-    public void Keeps_the_format_shown_in_the_favorites_when_another_is_corrected()
-    {
-        var scan = ScanOf(BeerFormat.Can33, Yesterday) with { Code = SampleCodes.Next() };
-        var collected = CollectedBeer.Uncap(Member, Beer, scan);
-        collected.Add(ScanOf(BeerFormat.Bottle75, Yesterday));
-        collected.PutInFavorites(0, BeerFormat.Bottle75);
-
-        collected.CorrectFormat(scan.Code, BeerFormat.Can33, BeerFormat.Can50, Today);
-
-        collected.FavoriteFormat.Should().Be(BeerFormat.Bottle75);
+        collected.FavoriteFormat.Should().Be(expected);
     }
 
     [Theory]
