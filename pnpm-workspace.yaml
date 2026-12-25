@@ -1,6 +1,8 @@
 packages:
   - apps/web
 
+minimumReleaseAge: 10080
+
 onlyBuiltDependencies:
   - simple-git-hooks
 
