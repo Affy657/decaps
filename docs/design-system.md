@@ -183,7 +183,7 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### PageHeader
 
-The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, `action` a button that follows the title, `subtitle` a line under it, and the children are the actions on the right. A title too long for its line shrinks until its longest word fits, thanks to `fittingWords`.
+The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, `action` a button that follows the title, `subtitle` a line under it, and the children are the actions on the right. A title too long shrinks until its longest word fits on a line and the whole title in about five, thanks to `fittingWords`.
 
 ### Sheet
 

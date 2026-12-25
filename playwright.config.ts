@@ -5,6 +5,7 @@ const BUILD_URL = 'http://localhost:5184'
 const DEV_TESTS = [
   'contrast.spec.ts',
   'foundation.spec.ts',
+  'longTexts.spec.ts',
   'reader.spec.ts',
   'removal.spec.ts',
   'scanContrast.spec.ts',
