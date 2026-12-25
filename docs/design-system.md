@@ -153,6 +153,10 @@ The label, the control and its help. It gives the control its identifier, its li
 
 One answer among a few, on a white card, with a cap on the right that is checked once chosen. Cards with the same `group` answer the same question: put them in a `fieldset` with a name. `icon` helps to tell the answers apart.
 
+### Toggle
+
+A setting that is on or off, at the end of its row. A cap rolls along the track. It applies at once, without a button to confirm.
+
 ### StarRating
 
 A rating from half a star to five. A tap gives a whole star, a second tap on the same star takes a half off. For a keyboard or a screen reader it is a slider. Without `onChange`, it is a picture that reads the rating aloud. No rating is said as such, never as zero.

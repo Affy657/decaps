@@ -7,6 +7,7 @@ import { keepPendingCode } from '@/features/account/pendingCode'
 import { keepSignUp } from '@/features/account/signUp'
 import { readLanguageChoice } from '@/shared/i18n/languages'
 import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
+import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { withApp } from '@/shared/test/withApp'
 import { routes } from './routes'
 
@@ -570,6 +571,29 @@ describe('the profile and the settings', () => {
     expect(document.documentElement).not.toHaveAttribute('data-theme')
     await user.click(button('Fermer'))
     expect(screen.getByRole('button', { name: /^Thème\s*Celui/ })).toBeInTheDocument()
+  })
+
+  it('cuts the sounds and the vibrations, one without the other', async () => {
+    stubVibrator()
+    stubApi({ 'GET /me': profile })
+    const { container } = openAt('/app/settings')
+    const sounds = await screen.findByRole('switch', { name: 'Sons' })
+    const vibrations = screen.getByRole('switch', { name: 'Vibrations' })
+    expect(await axe(container)).toHaveNoViolations()
+    await user.click(sounds)
+    expect(sounds).not.toBeChecked()
+    expect(vibrations).toBeChecked()
+    expect(localStorage.getItem('sounds')).toBe('off')
+    await user.click(sounds)
+    expect(sounds).toBeChecked()
+    removeVibrator()
+  })
+
+  it('does not offer vibrations to a phone that cannot make them', async () => {
+    stubApi({ 'GET /me': profile })
+    openAt('/app/settings')
+    expect(await screen.findByRole('switch', { name: 'Sons' })).toBeInTheDocument()
+    expect(screen.queryByRole('switch', { name: 'Vibrations' })).not.toBeInTheDocument()
   })
 
   it('says when the language of the account is not saved', async () => {

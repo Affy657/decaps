@@ -7,6 +7,7 @@ import { LightButton } from '@/shared/components/LightButton/LightButton'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import { printedCode, type Gtin } from '@/shared/domain/gtin'
+import { vibrate } from '@/shared/feedback/vibrations'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PhotoPicker } from './PhotoPicker'
@@ -30,7 +31,9 @@ export function TakePhoto({ gtin, onPhoto, onCancel }: TakePhotoProps) {
     if (!isPending) shrinking.mutate(source, { onSuccess: onPhoto })
   }
   const shoot = () => {
-    if (status === 'ready' && videoRef.current !== null) keep(videoRef.current)
+    if (status !== 'ready' || videoRef.current === null) return
+    vibrate('tap')
+    keep(videoRef.current)
   }
   const refusal = isRefused ? texts.errors.invalidPhoto : undefined
 

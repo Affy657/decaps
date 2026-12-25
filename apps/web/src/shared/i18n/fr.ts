@@ -482,6 +482,10 @@ export const fr = {
     scope: 'Il ne change que sur cet appareil.',
     choices: { phone: 'Celui du téléphone', light: 'Clair', dark: 'Sombre' },
   },
+  feedback: {
+    sounds: { title: 'Sons', hint: 'Le pschitt de la capsule' },
+    vibrations: { title: 'Vibrations', hint: 'De petits retours sous le doigt' },
+  },
   about: {
     title: 'À propos',
     privacy: 'Confidentialité',

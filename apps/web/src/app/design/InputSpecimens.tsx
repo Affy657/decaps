@@ -4,9 +4,10 @@ import { Card } from '@/shared/components/Card/Card'
 import { ChoiceCard } from '@/shared/components/ChoiceCard/ChoiceCard'
 import { Field } from '@/shared/components/Field/Field'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
+import { Toggle } from '@/shared/components/Toggle/Toggle'
 import { MAX_RATING, MIN_RATING, toRating, type Rating } from '@/shared/domain/rating'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { Specimen } from './Specimen'
+import { Row, Specimen } from './Specimen'
 
 const INITIAL_RATING = toRating(3.5)
 const SHOWN_RATINGS = [null, toRating(MIN_RATING), toRating(MAX_RATING)]
@@ -59,6 +60,25 @@ function ChoiceCardSpecimen() {
   )
 }
 
+function ToggleSpecimen() {
+  const { feedback } = useTexts()
+  const [isOn, setIsOn] = useState(true)
+  return (
+    <Specimen name="Toggle">
+      <Card>
+        <Row>
+          <Toggle ariaLabel={feedback.sounds.title} on={isOn} onChange={setIsOn} />
+          <Toggle
+            ariaLabel={feedback.vibrations.title}
+            on={!isOn}
+            onChange={() => setIsOn(!isOn)}
+          />
+        </Row>
+      </Card>
+    </Specimen>
+  )
+}
+
 export function InputSpecimens() {
   const texts = useTexts()
   return (
@@ -75,6 +95,7 @@ export function InputSpecimens() {
         </Field>
       </Specimen>
       <ChoiceCardSpecimen />
+      <ToggleSpecimen />
       <StarRatingSpecimen />
     </>
   )

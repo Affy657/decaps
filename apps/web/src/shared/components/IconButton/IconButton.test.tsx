@@ -1,8 +1,12 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { Heart } from 'lucide-react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { IconButton } from './IconButton'
+import { vibrate } from '@/shared/feedback/vibrations'
+
+vi.mock('@/shared/feedback/vibrations')
 
 describe('IconButton', () => {
   it('exposes its label to assistive technology', () => {
@@ -25,5 +29,19 @@ describe('IconButton', () => {
       <IconButton icon={Heart} ariaLabel="Like this beer" variant={variant} />,
     )
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('is felt when it changes something, not when it only opens a page', async () => {
+    vi.mocked(vibrate).mockClear()
+    render(
+      <>
+        <IconButton icon={Heart} ariaLabel="Close" />
+        <IconButton icon={Heart} ariaLabel="Like this beer" pressed={false} />
+      </>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(vibrate).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Like this beer' }))
+    expect(vibrate).toHaveBeenCalledExactlyOnceWith('tap')
   })
 })

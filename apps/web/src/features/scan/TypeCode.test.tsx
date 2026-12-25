@@ -4,6 +4,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { withTexts } from '@/shared/test/withTexts'
 import { TypeCode } from './TypeCode'
+import { vibrate } from '@/shared/feedback/vibrations'
+
+vi.mock('@/shared/feedback/vibrations')
 
 function renderPage() {
   const onCode = vi.fn()
@@ -59,5 +62,16 @@ describe('TypeCode', () => {
   it('is accessible', async () => {
     const { container } = renderPage()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('is felt at each key, and harder when the code is wrong', async () => {
+    renderPage()
+    vi.mocked(vibrate).mockClear()
+    await press('2')
+    await press('0')
+    await press('Effacer le dernier chiffre')
+    expect(vi.mocked(vibrate).mock.calls).toEqual([['tap'], ['tap'], ['tap']])
+    await press('Valider le code')
+    expect(vibrate).toHaveBeenLastCalledWith('refused')
   })
 })

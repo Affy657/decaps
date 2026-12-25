@@ -14,6 +14,7 @@ import { COLLECTION_KEY } from '@/features/collection/collectionCache'
 import { ownedBeer } from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
 import { heldAnswer, stubApi } from '@/shared/test/answers'
+import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { withTexts } from '@/shared/test/withTexts'
 import { ScanPage } from './ScanPage'
 import { readPhoto } from './readPhoto'
@@ -107,6 +108,7 @@ describe('ScanPage', () => {
   afterEach(() => {
     onlineManager.setOnline(true)
     vi.unstubAllGlobals()
+    removeVibrator()
     vi.clearAllMocks()
   })
 
@@ -411,8 +413,10 @@ describe('ScanPage', () => {
   it('refuses a pack', async () => {
     readCode()
     answerWith(200, { outcome: 'pack' })
+    const vibrator = stubVibrator()
     renderPage()
     expect(await screen.findByRole('heading', { name: 'Les packs ne comptent pas' })).toHaveFocus()
+    expect(vibrator).toHaveBeenCalledOnce()
     await userEvent.click(screen.getByRole('button', { name: 'Scanner une bière' }))
     expect(scanner.scan).toHaveBeenCalledOnce()
   })

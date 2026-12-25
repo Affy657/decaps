@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { openFriends } from './openFriends'
 import { memberWith } from './testFriends'
 
@@ -12,7 +13,10 @@ const LUCIE = memberWith({ username: 'Lucie', beerCount: 9, followed: false })
 const field = () => screen.getByRole('searchbox', { name: 'Trouver un ami par son pseudo' })
 
 describe('FindFriendPage', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    removeVibrator()
+  })
 
   it('finds members once the typing settles, and keeps the search in the address', async () => {
     const requests = stubApi({ 'GET /members': () => Response.json([LUCAS, LUCIE]) })
@@ -66,6 +70,7 @@ describe('FindFriendPage', () => {
   })
 
   it('follows, then unfollows, from the result', async () => {
+    const vibrator = stubVibrator()
     const requests = stubApi({
       'GET /members': () => Response.json([LUCIE]),
       'PUT /me/following/Lucie': () => new Response(null, { status: 204 }),
@@ -80,9 +85,11 @@ describe('FindFriendPage', () => {
       'PUT /me/following/Lucie',
       'DELETE /me/following/Lucie',
     ])
+    expect(vibrator).toHaveBeenCalledTimes(2)
   })
 
   it('says why a member could not be followed', async () => {
+    const vibrator = stubVibrator()
     stubApi({
       'GET /members': () => Response.json([LUCIE]),
       'PUT /me/following/Lucie': refusal(404, 'unknownMember'),
@@ -90,6 +97,7 @@ describe('FindFriendPage', () => {
     openFriends('/app/friends/search?username=luc')
     await userEvent.click(await screen.findByRole('button', { name: 'Suivre Lucie' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Ce membre n’existe pas')
+    expect(vibrator).toHaveBeenCalledOnce()
     expect(screen.getByRole('button', { name: 'Suivre Lucie' })).toBeInTheDocument()
   })
 
