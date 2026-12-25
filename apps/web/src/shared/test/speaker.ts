@@ -3,13 +3,12 @@ import { vi } from 'vitest'
 const parameter = () => ({
   value: 0,
   setValueAtTime: vi.fn(),
-  linearRampToValueAtTime: vi.fn(),
   exponentialRampToValueAtTime: vi.fn(),
 })
 
 const node = () => ({ connect: vi.fn((next: unknown) => next) })
 
-export class FakeSpeaker {
+export class FakeSpeaker extends EventTarget {
   static readonly opened: FakeSpeaker[] = []
 
   readonly sampleRate = 100
@@ -26,7 +25,13 @@ export class FakeSpeaker {
   })
 
   constructor() {
+    super()
     FakeSpeaker.opened.push(this)
+  }
+
+  change(state: AudioContextState): void {
+    this.state = state
+    this.dispatchEvent(new Event('statechange'))
   }
 
   get currentTime(): number {

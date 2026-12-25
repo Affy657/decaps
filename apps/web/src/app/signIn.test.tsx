@@ -73,6 +73,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  removeVibrator()
   localStorage.clear()
 })
 
@@ -579,6 +580,7 @@ describe('the profile and the settings', () => {
     const { container } = openAt('/app/settings')
     const sounds = await screen.findByRole('switch', { name: 'Sons' })
     const vibrations = screen.getByRole('switch', { name: 'Vibrations' })
+    expect(sounds).toHaveAccessibleDescription('Le pschitt de la capsule')
     expect(await axe(container)).toHaveNoViolations()
     await user.click(sounds)
     expect(sounds).not.toBeChecked()
@@ -586,7 +588,10 @@ describe('the profile and the settings', () => {
     expect(localStorage.getItem('sounds')).toBe('off')
     await user.click(sounds)
     expect(sounds).toBeChecked()
-    removeVibrator()
+    await user.click(vibrations)
+    expect(vibrations).not.toBeChecked()
+    expect(localStorage.getItem('vibrations')).toBe('off')
+    await user.click(vibrations)
   })
 
   it('does not offer vibrations to a phone that cannot make them', async () => {

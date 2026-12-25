@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type AnimationEvent } from 'react'
+import { useEffect, useRef, type AnimationEvent } from 'react'
 import { expectSound, playSound } from './sounds'
 import type { Sound } from './soundShapes'
 import { vibrate, type Vibration } from './vibrations'
@@ -26,17 +26,13 @@ const durationOf = (element: Element) =>
 
 export function useMoments({ steps, still }: Moments) {
   const timers = useRef<number[]>([])
+  const isPlayed = useRef(false)
 
-  const cancel = useCallback(() => {
-    timers.current.forEach((timer) => window.clearTimeout(timer))
-    timers.current = []
-  }, [])
-
-  useEffect(() => cancel, [cancel])
+  useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), [])
 
   return ({ target, currentTarget }: AnimationEvent) => {
-    if (target !== currentTarget) return
-    cancel()
+    if (target !== currentTarget || isPlayed.current) return
+    isPlayed.current = true
     const duration = durationOf(currentTarget)
     if (duration < SHORTEST_ANIMATION_MS) {
       if (still !== undefined) hit(still)

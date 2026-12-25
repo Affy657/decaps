@@ -20,6 +20,11 @@ export const BEER_LANDING: Moments = {
   steps: [{ at: 0.55, vibration: 'land' }],
 }
 
+export const LONE_BEER_LANDING: Moments = {
+  ...BEER_LANDING,
+  still: { vibration: 'land' },
+}
+
 export const LEVEL_LANDING: Moments = {
   steps: [{ at: 0.55, sound: 'pschitt', vibration: 'success' }],
   still: { sound: 'pschitt', vibration: 'success' },

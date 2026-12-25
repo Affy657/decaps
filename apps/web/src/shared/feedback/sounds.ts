@@ -23,8 +23,10 @@ function wake(asleep: AudioContext): void {
 
 function openSpeaker(): void {
   if (speaker !== null || typeof AudioContext === 'undefined' || !isFeedbackOn('sounds')) return
-  speaker = new AudioContext()
-  wake(speaker)
+  const opened = new AudioContext()
+  opened.addEventListener('statechange', () => sleepOnceSilent(opened))
+  speaker = opened
+  wake(opened)
 }
 
 export function prepareSounds(page: Document): () => void {

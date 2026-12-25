@@ -47,6 +47,15 @@ describe('the moments of an animation', () => {
     expect(vibrator).toHaveBeenCalledTimes(2)
   })
 
+  it('are played once, even if the screen comes back and moves again', () => {
+    render(<Scene />)
+    startAnimation(screen.getByTestId('cap'))
+    vi.runAllTimers()
+    startAnimation(screen.getByTestId('cap'))
+    vi.runAllTimers()
+    expect(vibrator).toHaveBeenCalledTimes(2)
+  })
+
   it('ignore the animations of what is inside', () => {
     render(<Scene />)
     startAnimation(screen.getByTestId('word'))

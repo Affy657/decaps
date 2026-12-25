@@ -2,15 +2,16 @@ import { vibrate } from '../../feedback/vibrations'
 import { Cap } from '../Cap/Cap'
 import styles from './Toggle.module.css'
 
-const IPHONE_SWITCH = { switch: '' }
+const NATIVE_SWITCH = { role: 'switch', switch: '' }
 
 type ToggleProps = {
   readonly ariaLabel: string
+  readonly describedBy?: string | undefined
   readonly on: boolean
   readonly onChange: (on: boolean) => void
 }
 
-export function Toggle({ ariaLabel, on, onChange }: ToggleProps) {
+export function Toggle({ ariaLabel, describedBy, on, onChange }: ToggleProps) {
   const change = () => {
     onChange(!on)
     vibrate('tap')
@@ -19,11 +20,10 @@ export function Toggle({ ariaLabel, on, onChange }: ToggleProps) {
     <span className={styles.toggle}>
       <input
         type="checkbox"
-        role="switch"
-        {...IPHONE_SWITCH}
+        {...NATIVE_SWITCH}
         className={styles.control}
         aria-label={ariaLabel}
-        aria-checked={on}
+        aria-describedby={describedBy}
         checked={on}
         onChange={change}
       />

@@ -69,7 +69,7 @@ describe('the sounds', () => {
     const [speaker] = speakers.opened
     app.playSound('pschitt')
     await vi.advanceTimersByTimeAsync(100)
-    if (speaker !== undefined) speaker.state = 'interrupted'
+    speaker?.change('interrupted')
     speaker?.suspend.mockClear()
     await vi.runAllTimersAsync()
     expect(speaker?.suspend).not.toHaveBeenCalled()
@@ -87,7 +87,28 @@ describe('the sounds', () => {
     expect(speaker?.state).toBe('suspended')
   })
 
-  it('stays silent once the member turned the sounds off', async () => {
+  it('falls silent when the member turns off sounds that worked', async () => {
+    tapScreen()
+    await vi.runAllTimersAsync()
+    const [speaker] = speakers.opened
+    app.chooseFeedback('sounds', false)
+    app.expectSound(800)
+    app.playSound('pschitt')
+    expect(speaker?.started).not.toHaveBeenCalled()
+    expect(speaker?.resume).toHaveBeenCalledOnce()
+  })
+
+  it('goes back to sleep when the phone gives the sound back', async () => {
+    tapScreen()
+    await vi.runAllTimersAsync()
+    const [speaker] = speakers.opened
+    speaker?.change('interrupted')
+    speaker?.change('running')
+    await vi.runAllTimersAsync()
+    expect(speaker?.state).toBe('suspended')
+  })
+
+  it('stays silent before any speaker once the sounds are off', async () => {
     app.chooseFeedback('sounds', false)
     tapScreen()
     app.expectSound(800)

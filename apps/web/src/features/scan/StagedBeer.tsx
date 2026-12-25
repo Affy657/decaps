@@ -6,7 +6,7 @@ import { FormatTag } from '@/features/beers/FormatTag'
 import { Cap } from '@/shared/components/Cap/Cap'
 import type { BeerFormat } from '@/shared/domain/format'
 import { useMoments } from '@/shared/feedback/useMoments'
-import { BEER_LANDING, CAP_LANDING, UNCAPPING } from './moments'
+import { BEER_LANDING, CAP_LANDING, LONE_BEER_LANDING, UNCAPPING } from './moments'
 import slapStyles from './slap.module.css'
 import styles from './StagedBeer.module.css'
 
@@ -19,7 +19,7 @@ type StagedBeerProps = {
 }
 
 export function StagedBeer({ beer, format, otherFormat, cap, uncapping = false }: StagedBeerProps) {
-  const landBeer = useMoments(BEER_LANDING)
+  const landBeer = useMoments(cap === undefined ? LONE_BEER_LANDING : BEER_LANDING)
   const moveCap = useMoments(uncapping ? UNCAPPING : CAP_LANDING)
   return (
     <>

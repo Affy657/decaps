@@ -73,6 +73,16 @@ describe('what is heard and felt after a scan', () => {
     expect(sounds()).toEqual([])
   })
 
+  it('keeps one impact with less motion for a beer without a cap', () => {
+    play(<StagedBeer beer={BEER} format="can50" />, '.front', '0.001s')
+    expect(vibrations()).toEqual(['land'])
+  })
+
+  it('leaves that impact to the cap when there is one', () => {
+    play(<StagedBeer beer={BEER} format="can50" cap="2" />, '.front', '0.001s')
+    expect(vibrations()).toEqual([])
+  })
+
   it('celebrates a level', () => {
     play(<LevelUp progress={PROGRESS} onScanAgain={vi.fn()} />, '.cap')
     vi.runAllTimers()

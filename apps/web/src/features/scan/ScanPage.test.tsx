@@ -1,5 +1,5 @@
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -163,6 +163,17 @@ describe('ScanPage', () => {
     answerWith(200, { outcome: 'unknownCode' })
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
     expect(await screen.findByRole('heading', { name: 'Nouveau code' })).toBeInTheDocument()
+  })
+
+  it('is felt at each failure', async () => {
+    readCode()
+    answerWith(500, {})
+    const vibrator = stubVibrator()
+    renderPage()
+    const retry = await screen.findByRole('button', { name: 'Réessayer' })
+    expect(vibrator).toHaveBeenCalledOnce()
+    await userEvent.click(retry)
+    await waitFor(() => expect(vibrator).toHaveBeenCalledTimes(2))
   })
 
   it('stays on the problem while it asks again', async () => {
@@ -445,6 +456,10 @@ describe('ScanPage', () => {
     renderPage()
     await screen.findByRole('heading', { name: 'Quel format ?' })
     expect(screen.queryByRole('button', { name: 'Valider ce format' })).not.toBeInTheDocument()
+    const vibrator = stubVibrator()
+    await userEvent.click(screen.getByRole('radio', { name: '50 cl Canette' }))
+    expect(vibrator).toHaveBeenCalledOnce()
+    expect(screen.getByRole('button', { name: 'Valider ce format' })).toBeInTheDocument()
   })
 
   it('shows the level gained once the beer was celebrated', async () => {
