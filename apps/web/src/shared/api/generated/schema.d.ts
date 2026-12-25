@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/breweries/{brewery}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadBrewery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/scans": {
         parameters: {
             query?: never;
@@ -756,6 +772,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/breweries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadBreweries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/breweries/{brewery}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SaveBrewery"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/beers/{beer}/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["InformBeer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/members/{username}/additions": {
         parameters: {
             query?: never;
@@ -1017,6 +1081,15 @@ export interface components {
         BeerField: "name" | "brand" | "variant" | "style" | "color" | "alcoholByVolume";
         /** @enum {unknown} */
         BeerFormat: "can13" | "can15" | "slimCan20" | "can23" | "slimCan25" | "can25" | "slimCan26" | "can32" | "slimCan33" | "can33" | "slimCan35" | "can35" | "can37" | "can44" | "can45" | "can47" | "can50" | "can56" | "can71" | "can75" | "can90" | "can94" | "can100" | "bottle18" | "bottle20" | "bottle21" | "bottle25" | "stubbyBottle25" | "bottle27" | "bottle28" | "bottle30" | "bottle33" | "stubbyBottle33" | "swingTopBottle33" | "aluminumBottle33" | "bottle34" | "bottle35" | "stubbyBottle35" | "aluminumBottle35" | "bottle37" | "stubbyBottle37" | "swingTopBottle45" | "aluminumBottle47" | "bottle50" | "stubbyBottle50" | "swingTopBottle50" | "plasticBottle50" | "bottle56" | "bottle60" | "bottle62" | "bottle63" | "bottle64" | "bottle65" | "swingTopBottle65" | "bottle66" | "bottle75" | "swingTopBottle75" | "bottle94" | "bottle100" | "swingTopBottle100" | "plasticBottle100" | "bottle120" | "magnum150" | "plasticBottle150" | "growler189" | "swingTopBottle200" | "plasticBottle200" | "jeroboam300" | "rehoboam450" | "methuselah600" | "salmanazar900" | "balthazar1200" | "nebuchadnezzar1500" | "solomon1800" | "keg200" | "keg400" | "keg500" | "keg600" | "keg800" | "keg1000" | "keg1500" | "keg2000" | "keg3000" | "keg5000";
+        BeerInfoBody: {
+            /** Format: uuid */
+            brewery?: null | string;
+            story?: null | components["schemas"]["StoryTexts"];
+        };
+        BeerInfoResponse: {
+            brewery: null | components["schemas"]["BreweryResponse"];
+            story: null | components["schemas"]["StoryTexts"];
+        };
         BeerResponse: {
             /** Format: uuid */
             id: string;
@@ -1032,6 +1105,7 @@ export interface components {
             totals: components["schemas"]["BeerTotalsResponse"];
             isChecked: boolean;
             tasteProfile: null | components["schemas"]["TasteProfileResponse"];
+            info: null | components["schemas"]["BeerInfoResponse"];
         };
         /** @enum {unknown} */
         BeerStyle: "lager" | "paleAle" | "ipa" | "abbey" | "trappist" | "tripel" | "farmhouse" | "stout" | "sour" | "fruit" | "radler";
@@ -1052,6 +1126,41 @@ export interface components {
             /** Format: int32 */
             likeCount: null | number;
         };
+        BreweryBody: {
+            name: string;
+            country: components["schemas"]["Country"];
+            city?: null | string;
+            /** Format: int32 */
+            foundedIn?: null | number;
+            story?: null | components["schemas"]["StoryTexts"];
+        };
+        BreweryEntryResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            country: components["schemas"]["Country"];
+            city: null | string;
+            /** Format: int32 */
+            foundedIn: null | number;
+            story: null | components["schemas"]["StoryTexts"];
+        };
+        BreweryPageResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            country: components["schemas"]["Country"];
+            city: null | string;
+            /** Format: int32 */
+            foundedIn: null | number;
+            story: null | components["schemas"]["StoryTexts"];
+            beers: string[];
+        };
+        BreweryResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            country: components["schemas"]["Country"];
+        };
         CatalogBeerResponse: {
             /** Format: uuid */
             id: string;
@@ -1067,6 +1176,7 @@ export interface components {
             memberCount: number;
             toCheck: boolean;
             codes: components["schemas"]["CatalogCodeResponse"][];
+            info: null | components["schemas"]["CatalogInfoResponse"];
         };
         CatalogCodeResponse: {
             gtin: string;
@@ -1086,6 +1196,11 @@ export interface components {
             /** Format: int32 */
             codeCount: number;
             toCheck: boolean;
+        };
+        CatalogInfoResponse: {
+            /** Format: uuid */
+            brewery: null | string;
+            story: null | components["schemas"]["StoryTexts"];
         };
         CatalogPhotoForm: {
             small: components["schemas"]["IFormFile"];
@@ -1146,13 +1261,15 @@ export interface components {
             /** Format: int32 */
             beerCount: number;
         };
+        /** @enum {unknown} */
+        Country: "ad" | "ae" | "af" | "ag" | "ai" | "al" | "am" | "ao" | "aq" | "ar" | "as" | "at" | "au" | "aw" | "ax" | "az" | "ba" | "bb" | "bd" | "be" | "bf" | "bg" | "bh" | "bi" | "bj" | "bl" | "bm" | "bn" | "bo" | "bq" | "br" | "bs" | "bt" | "bv" | "bw" | "by" | "bz" | "ca" | "cc" | "cd" | "cf" | "cg" | "ch" | "ci" | "ck" | "cl" | "cm" | "cn" | "co" | "cr" | "cu" | "cv" | "cw" | "cx" | "cy" | "cz" | "de" | "dj" | "dk" | "dm" | "do" | "dz" | "ec" | "ee" | "eg" | "eh" | "er" | "es" | "et" | "fi" | "fj" | "fk" | "fm" | "fo" | "fr" | "ga" | "gb" | "gd" | "ge" | "gf" | "gg" | "gh" | "gi" | "gl" | "gm" | "gn" | "gp" | "gq" | "gr" | "gs" | "gt" | "gu" | "gw" | "gy" | "hk" | "hm" | "hn" | "hr" | "ht" | "hu" | "id" | "ie" | "il" | "im" | "in" | "io" | "iq" | "ir" | "is" | "it" | "je" | "jm" | "jo" | "jp" | "ke" | "kg" | "kh" | "ki" | "km" | "kn" | "kp" | "kr" | "kw" | "ky" | "kz" | "la" | "lb" | "lc" | "li" | "lk" | "lr" | "ls" | "lt" | "lu" | "lv" | "ly" | "ma" | "mc" | "md" | "me" | "mf" | "mg" | "mh" | "mk" | "ml" | "mm" | "mn" | "mo" | "mp" | "mq" | "mr" | "ms" | "mt" | "mu" | "mv" | "mw" | "mx" | "my" | "mz" | "na" | "nc" | "ne" | "nf" | "ng" | "ni" | "nl" | "no" | "np" | "nr" | "nu" | "nz" | "om" | "pa" | "pe" | "pf" | "pg" | "ph" | "pk" | "pl" | "pm" | "pn" | "pr" | "ps" | "pt" | "pw" | "py" | "qa" | "re" | "ro" | "rs" | "ru" | "rw" | "sa" | "sb" | "sc" | "sd" | "se" | "sg" | "sh" | "si" | "sj" | "sk" | "sl" | "sm" | "sn" | "so" | "sr" | "ss" | "st" | "sv" | "sx" | "sy" | "sz" | "tc" | "td" | "tf" | "tg" | "th" | "tj" | "tk" | "tl" | "tm" | "tn" | "to" | "tr" | "tt" | "tv" | "tw" | "tz" | "ua" | "ug" | "um" | "us" | "uy" | "uz" | "va" | "vc" | "ve" | "vg" | "vi" | "vn" | "vu" | "wf" | "ws" | "ye" | "yt" | "za" | "zm" | "zw";
         DeviceBody: {
             address: null | string;
             publicKey: null | string;
             secret: null | string;
         };
         /** @enum {unknown} */
-        ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback";
+        ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback" | "breweryNameTaken";
         ExperienceGainsResponse: {
             /** Format: int32 */
             newBeer: number;
@@ -1559,6 +1676,10 @@ export interface components {
         SessionResponse: {
             profileNeeded: boolean;
         };
+        StoryTexts: {
+            french: string;
+            english: string;
+        };
         TasteBody: {
             /** Format: int32 */
             bitter?: null | number;
@@ -1637,6 +1758,46 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadBrewery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brewery: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreweryPageResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3966,6 +4127,155 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadBreweries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BreweryEntryResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    SaveBrewery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                brewery: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BreweryBody"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    InformBeer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beer: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BeerInfoBody"];
+            };
+        };
         responses: {
             /** @description No Content */
             204: {

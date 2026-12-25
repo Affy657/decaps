@@ -105,6 +105,20 @@ describe('ComparisonPage', () => {
     expect(tastes.getByText(/au moins 3 bières/)).toBeInTheDocument()
   })
 
+  it('leads to the beers that we have in common, unless there are none', async () => {
+    answerWith(profileWith({ commonBeerCount: 2 }))
+    const { unmount } = openFriends(ADDRESS)
+    expect(await screen.findByRole('link', { name: '2 bières en commun' })).toHaveAttribute(
+      'href',
+      '/app/members/Lucas/comparison/beers',
+    )
+    unmount()
+    answerWith(profileWith({ commonBeerCount: 0 }))
+    openFriends(ADDRESS)
+    await screen.findByRole('listitem', { name: '0 bière en commun' })
+    expect(screen.queryByRole('link', { name: '0 bière en commun' })).not.toBeInTheDocument()
+  })
+
   it('drops the caps of both piles', async () => {
     answerWith(profileWith())
     openFriends(ADDRESS)

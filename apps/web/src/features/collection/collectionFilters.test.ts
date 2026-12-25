@@ -78,6 +78,12 @@ describe('filterBeers', () => {
     expect(filterBeers([slim, usual], ['slimCan33'])).toEqual([slim])
   })
 
+  it('puts a beer without alcohol among the light ones', () => {
+    const free = beerWith({ alcoholByVolume: 0 })
+    expect(filterBeers([free], ['light'])).toEqual([free])
+    expect(filterBeers([free], ['medium', 'strong'])).toEqual([])
+  })
+
   it('leaves a beer of unknown strength out of every strength', () => {
     const unknown = beerWith({ alcoholByVolume: null })
     expect(filterBeers([unknown], ['light', 'medium', 'strong'])).toEqual([])

@@ -6,6 +6,7 @@ using Decaps.Application.Notifications;
 using Decaps.Application.Photos;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
@@ -236,6 +237,14 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         var feedback = Feedback.Send(member.Id, FeedbackKind.Idea, text, now);
         await SaveAsync(member, feedback);
         return feedback.Id;
+    }
+
+    public async Task<BreweryId> AddBreweryAsync()
+    {
+        var id = new BreweryId(Guid.CreateVersion7());
+        var brewery = Brewery.Describe(id, $"Brasserie {id.Value}", Country.Be, city: null, foundedIn: null, story: null);
+        await SaveAsync(brewery!);
+        return id;
     }
 
     private Task<int> SaveAsync(params object[] entities) => InDatabaseAsync(context =>
