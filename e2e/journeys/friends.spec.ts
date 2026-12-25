@@ -6,7 +6,7 @@ const BARCODE = '2000000000053'
 const OTHER_BARCODE = '2000000000015'
 const BEER = 'La Factice Blanche'
 
-test('a member follows a friend, sees them in the leaderboard, the activity and on a beer, then compares their collections', async ({
+test('a member follows a friend, sees them in the leaderboard, the activity and on a beer, then looks at their collection and compares it', async ({
   page,
   browser,
 }) => {
@@ -33,7 +33,13 @@ test('a member follows a friend, sees them in the leaderboard, the activity and 
   await recordScan(page.request, BARCODE)
   await recordScan(page.request, OTHER_BARCODE)
   await page.goto(`/app/members/${friend}`)
-  await page.getByRole('link', { name: 'Comparer nos collections' }).click()
+  await page.getByRole('link', { name: 'Sa collection' }).click()
+  await expect(
+    page.getByRole('heading', { name: new RegExp(`^Collection .*${friend}$`) }),
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: new RegExp(`^${BEER},`) })).toBeVisible()
+  await page.getByRole('button', { name: 'Retour' }).click()
+  await page.getByRole('link', { name: 'Comparer' }).click()
   await expect(page.getByRole('heading', { name: `Toi et ${friend}` })).toBeVisible()
   await expect(page.getByRole('listitem', { name: 'Toi, 2 bières' })).toBeVisible()
   await expect(page.getByRole('listitem', { name: '1 bière en commun' })).toBeVisible()

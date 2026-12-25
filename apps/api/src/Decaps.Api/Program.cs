@@ -51,6 +51,7 @@ builder.Services.AddScoped<OpenGoogleSession>();
 builder.Services.AddScoped<OpenSession>();
 builder.Services.AddScoped<PrivateBeta>();
 builder.Services.AddScoped<ReadLeaderboard>();
+builder.Services.AddScoped<ReadMemberBeers>();
 builder.Services.AddScoped<ReadAdditionPhoto>();
 builder.Services.AddScoped<ReadCatalogPhoto>();
 builder.Services.AddScoped<ReadOwnedBeers>();

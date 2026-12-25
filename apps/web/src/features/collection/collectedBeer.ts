@@ -27,7 +27,9 @@ export type Collection = {
   readonly progress: Progress
 }
 
-export function toCollectedBeer(beer: OwnedBeer): CollectedBeer {
+type CollectedAnswer = Omit<OwnedBeer, 'brand' | 'variant'>
+
+export function toCollectedBeer(beer: CollectedAnswer): CollectedBeer {
   const { id, name, color, style, alcoholByVolume, addedAt, liked, photo, catalogPhoto } = beer
   const { rating, formats } = beer
   const [firstFormat, ...otherFormats] = formats

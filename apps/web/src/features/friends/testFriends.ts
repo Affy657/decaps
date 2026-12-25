@@ -1,4 +1,10 @@
-import type { FriendBeer, MemberProfile, MemberSummary, Pile } from '@/shared/api/client'
+import type {
+  FriendBeer,
+  MemberBeer,
+  MemberProfile,
+  MemberSummary,
+  Pile,
+} from '@/shared/api/client'
 
 export function friendBeerWith(facts: Partial<FriendBeer> = {}): FriendBeer {
   return {
@@ -59,6 +65,21 @@ export function profileWith(facts: Partial<MemberProfile> = {}): MemberProfile {
     averageRating: 3.8,
     level: 2,
     commonBeerCount: 1,
+    ...facts,
+  }
+}
+
+export function memberBeerWith(facts: Partial<MemberBeer> = {}): MemberBeer {
+  return {
+    id: 'postiche',
+    name: 'Postiche',
+    style: 'lager',
+    color: 'blonde',
+    alcoholByVolume: 5,
+    addedAt: '2026-12-01T20:00:00Z',
+    rating: null,
+    catalogPhoto: null,
+    formats: [{ format: 'bottle33', volumeCentiliters: 33, addedAt: '2026-12-01T20:00:00Z' }],
     ...facts,
   }
 }

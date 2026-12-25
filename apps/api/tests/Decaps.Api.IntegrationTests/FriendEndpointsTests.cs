@@ -131,6 +131,39 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Shows_the_collection_of_a_member_with_their_ratings_the_latest_beer_first()
+    {
+        await RateAsync(4.5m);
+        await ScanAsync(_lucas, PostgresApiFixture.KnownCode, "bottle33");
+        await AddToCatalogAsync(_lucas, SampleCodes.Next());
+
+        var beers = await ReadAsync<MemberBeerResponse[]>(_adrien, $"/members/{Lucas}/collection");
+
+        beers.Should().HaveCount(2);
+        beers[0].Should().BeEquivalentTo(new { Name = "Canular Cerise", Rating = (decimal?)null });
+        beers[1].Should().BeEquivalentTo(new { Id = PostgresApiFixture.Blonde.Value, Rating = 4.5m });
+        beers[1].Formats.Select(format => format.Format).Should().Equal(BeerFormat.Can50, BeerFormat.Bottle33);
+    }
+
+    [Fact]
+    public async Task Keeps_the_hearts_and_the_own_photos_of_a_member_out_of_their_collection()
+    {
+        await AddToCatalogAsync(_lucas, SampleCodes.Next());
+
+        var beers = await ReadAsync<JsonElement[]>(_adrien, $"/members/{Lucas}/collection");
+
+        beers.Should().HaveCount(2).And.OnlyContain(beer => !HasField(beer, "liked") && !HasField(beer, "photo"));
+    }
+
+    [Fact]
+    public async Task Leaves_the_removed_beers_out_of_the_collection_of_a_member()
+    {
+        await RemoveAsync();
+
+        (await ReadAsync<MemberBeerResponse[]>(_adrien, $"/members/{Lucas}/collection")).Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Counts_the_beers_that_you_and_the_member_both_have_whatever_the_format()
     {
         await AddToCatalogAsync(_adrien, SampleCodes.Next());
@@ -146,10 +179,12 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     [Theory]
     [InlineData("nobody")]
     [InlineData("%25")]
-    public async Task Says_when_a_member_does_not_exist(string username)
+    [InlineData("nobody/collection")]
+    [InlineData("%25/collection")]
+    public async Task Says_when_a_member_does_not_exist(string address)
     {
         using var response = await _adrien.GetAsync(
-            new Uri($"/members/{username}", UriKind.Relative),
+            new Uri($"/members/{address}", UriKind.Relative),
             TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -362,6 +397,8 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         (await ReadAsync<PileResponse[]>(_adrien, "/me/leaderboard")).Should().OnlyContain(pile => pile.BeerCount == 0);
         (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed")).Should().BeEmpty();
     }
+
+    private static bool HasField(JsonElement element, string name) => element.TryGetProperty(name, out _);
 
     private async Task<int> ReadCommonBeerCountAsync() =>
         (await ReadAsync<MemberProfileResponse>(_adrien, $"/members/{Lucas}")).CommonBeerCount;

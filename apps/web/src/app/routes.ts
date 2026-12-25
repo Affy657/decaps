@@ -183,6 +183,13 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/friends/MemberPage')).MemberPage }),
   },
   {
+    path: `${PATHS.members}/:username/collection`,
+    ...named(({ memberCollection }) => memberCollection.screen),
+    lazy: async () => ({
+      Component: (await import('@/features/friends/MemberCollectionPage')).MemberCollectionPage,
+    }),
+  },
+  {
     path: `${PATHS.members}/:username/comparison`,
     ...named(({ comparison }) => comparison.screen),
     lazy: async () => ({

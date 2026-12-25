@@ -1,12 +1,10 @@
 import { FillingFrames } from '@/features/beers/FrameGrid'
-import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './LoadingCollection.module.css'
 
-export function LoadingCollection() {
-  const texts = useTexts()
+export function LoadingCollection({ text }: { readonly text: string }) {
   return (
     <>
-      <output className={styles.text}>{texts.collection.loadingText}</output>
+      <output className={styles.text}>{text}</output>
       <FillingFrames count={9} />
     </>
   )

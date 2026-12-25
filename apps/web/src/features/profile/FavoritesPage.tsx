@@ -136,6 +136,7 @@ function FavoriteChoice({ collection, onBack }: FavoriteChoiceProps) {
 }
 
 export function FavoritesPage() {
+  const texts = useTexts()
   const goBack = useGoBack(PATHS.profile)
   const { collection, problem, retry } = useCollection()
   if (collection?.beers.length === 0) return <Navigate to={PATHS.profile} replace />
@@ -143,7 +144,7 @@ export function FavoritesPage() {
   return (
     <FavoritesScreen onBack={goBack}>
       {problem === null ? (
-        <LoadingCollection />
+        <LoadingCollection text={texts.collection.loadingText} />
       ) : (
         <OutageScreen problem={problem} onRetry={retry} />
       )}

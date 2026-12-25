@@ -55,6 +55,7 @@ async function openLongTexts(page: Page, address: string) {
       },
     }),
   )
+  await page.route(/\/api\/members\/Lucas\/collection$/, (route) => route.fulfill({ json: BEERS }))
   await page.route(/\/api\/me\/scans$/, (route) =>
     route.fulfill({ json: { outcome: 'alreadyOwned', beer: BEERS[1], format: 'bottle33' } }),
   )
@@ -91,6 +92,7 @@ for (const address of [
   '/app/collection/long-word',
   '/app/friends/following',
   '/app/members/Lucas',
+  '/app/members/Lucas/collection',
   '/app/members/Lucas/comparison',
   '/app/profile',
   '/app/profile/favorites',
