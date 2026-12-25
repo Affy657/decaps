@@ -1,6 +1,5 @@
 import { ChevronLeft } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import type { CatalogEntry } from '@/shared/api/client'
@@ -8,19 +7,21 @@ import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
+import { useLeaveScreens } from '@/shared/useGoBack'
 import styles from './AdminPages.module.css'
-import { mergeOrder } from './mergeOrder'
+import { mergeOrder, screensToLeave } from './mergeOrder'
 import { PairFrames, PairNames } from './PairOfBeers'
 import { useMerge } from './useAdmin'
 
 type ConfirmMergeProps = {
   readonly first: CatalogEntry
   readonly second: CatalogEntry
+  readonly isFromHere: boolean
 }
 
-export function ConfirmMerge({ first, second }: ConfirmMergeProps) {
+export function ConfirmMerge({ first, second, isFromHere }: ConfirmMergeProps) {
   const { admin } = useTexts()
-  const navigate = useNavigate()
+  const leaveScreens = useLeaveScreens(PATHS.reviews)
   const merging = useMerge()
   const [order, setOrder] = useState(() => mergeOrder(first, second))
   const { kept, duplicate } = order
@@ -30,7 +31,10 @@ export function ConfirmMerge({ first, second }: ConfirmMergeProps) {
   const confirm = () =>
     merging.mutate(
       { kept: kept.id, duplicate: duplicate.id },
-      { onSuccess: () => void navigate(PATHS.reviews, { replace: true }) },
+      {
+        onSuccess: () =>
+          leaveScreens(screensToLeave({ isFromHere, isFirstGone: duplicate.id === first.id })),
+      },
     )
 
   return (

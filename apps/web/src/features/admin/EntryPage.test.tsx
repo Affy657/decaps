@@ -7,7 +7,7 @@ import { ApiError } from '@/shared/api/errors'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { openAdmin } from './openAdmin'
 import { replaceCatalogPhoto } from './photoApi'
-import { wholeEntryWith } from './testReviews'
+import { reviewsWith, wholeEntryWith } from './testReviews'
 
 vi.mock('./photoApi')
 
@@ -180,6 +180,40 @@ describe('EntryPage', () => {
     expect(changes()).toEqual([])
     await userEvent.click(sheet.getByRole('button', { name: 'Détacher le code' }))
     await waitFor(() => expect(changes()).toEqual([{ route: `DELETE ${SINGLE}`, body: null }]))
+  })
+
+  it('deletes the beer after a confirmation, then leaves its page', async () => {
+    const { changes, router } = correct(wholeEntryWith(), {
+      [`DELETE ${ENTRY}`]: noContent,
+      'GET /admin/reviews': () => Response.json(reviewsWith()),
+    })
+    await clickButton('Supprimer la fiche')
+    const sheet = within(screen.getByRole('dialog', { name: 'Supprimer cette fiche ?' }))
+    expect(sheet.getByText(/9 membres la perdent avec sa note. C’est définitif/)).toBeVisible()
+    expect(changes()).toEqual([])
+    await userEvent.click(sheet.getByRole('button', { name: 'Supprimer la fiche' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/admin/reviews'))
+    expect(changes()).toEqual([{ route: `DELETE ${ENTRY}`, body: null }])
+  })
+
+  it('keeps the beer when the answer is no, and says when nobody has it', async () => {
+    const { changes } = correct(wholeEntryWith({ memberCount: 0 }))
+    await clickButton('Supprimer la fiche')
+    expect(screen.getByText(/Aucun membre ne l’a/)).toBeVisible()
+    await clickButton('Garder la fiche')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(changes()).toEqual([])
+  })
+
+  it('stays on the page when the beer could not be deleted', async () => {
+    const { router } = correct(wholeEntryWith(), {
+      [`DELETE ${ENTRY}`]: refusal(500, 'unexpected'),
+    })
+    await clickButton('Supprimer la fiche')
+    const sheet = within(screen.getByRole('dialog'))
+    await userEvent.click(sheet.getByRole('button', { name: 'Supprimer la fiche' }))
+    expect(await sheet.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(router.state.location.pathname).toBe('/app/admin/beers/canular-cerise')
   })
 
   it('says when no barcode leads to the beer', async () => {

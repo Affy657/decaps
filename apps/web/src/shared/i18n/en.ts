@@ -428,6 +428,15 @@ export const en: Texts = {
       text: 'It leaves the catalog with its barcode. Members who have it lose it from their collection.',
       keep: 'Keep the beer page',
     },
+    deleteBeer: {
+      action: 'Delete the beer page',
+      question: 'Delete this beer page?',
+      text: (members) =>
+        members === 0
+          ? 'It leaves the catalog with its barcodes. No member has it. This is final.'
+          : `It leaves the catalog with its barcodes, and ${countOf(members, 'member loses', 'members lose')} it with its rating. This is final.`,
+      keep: 'Keep the beer page',
+    },
     rejectCode: {
       action: 'Reject the barcode',
       question: 'Reject this barcode?',
