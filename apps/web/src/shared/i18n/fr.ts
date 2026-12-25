@@ -96,7 +96,7 @@ const errors: Record<ApiErrorCode, string> = {
   wrongCode: 'Ce n’est pas le bon code',
   expiredCode: 'Ce code n’est plus valable. Demandes-en un nouveau.',
   adultsOnly: 'Décaps’ est réservé aux 18 ans et plus.',
-  invalidUsername: 'De 2 à 20 lettres ou chiffres, sans espace',
+  invalidUsername: 'De 2 à 20 lettres ou chiffres, sans espace ni point à la fin',
   usernameTaken: 'Ce pseudo est déjà pris',
   signUpExpired: 'Reconnecte-toi pour créer ton profil.',
   notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
@@ -184,6 +184,8 @@ export const fr = {
     codeText: (email: string) => `On a envoyé un code à ${email}. Il dure 10 minutes.`,
     codeTextIfMember: (email: string) =>
       `Si un compte existe pour ${email}, un code vient de partir. Il dure 10 minutes.`,
+    codeTextMembersOnly: (email: string) =>
+      `Si un compte existe pour ${email}, un code vient de partir. Pour t’inscrire, continue avec Google, ou réessaie demain.`,
     noAccount: 'Pas encore de compte ? Ouvre d’abord le lien d’invitation que tu as reçu.',
     code: 'Code à 6 chiffres',
     openSession: 'Me connecter',

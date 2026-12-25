@@ -26,7 +26,7 @@ public static class SignInEndpoints
         return routes;
     }
 
-    private static async Task<Results<Accepted, ProblemHttpResult>> SendCodeAsync(
+    private static async Task<Results<Accepted<LoginCodeResponse>, ProblemHttpResult>> SendCodeAsync(
         LoginCodeBody body,
         SendLoginCode sendLoginCode,
         HttpContext context,
@@ -40,8 +40,8 @@ public static class SignInEndpoints
         var request = new LoginCodeRequest(email, body.Language, body.Invitation);
         switch (await sendLoginCode.ExecuteAsync(request, cancellationToken))
         {
-            case SendLoginCodeResult.Sent:
-                return TypedResults.Accepted((string?)null);
+            case SendLoginCodeResult.Sent sent:
+                return TypedResults.Accepted((string?)null, new LoginCodeResponse(sent.MembersOnly));
             case SendLoginCodeResult.TooMany tooMany:
                 context.Response.Headers.RetryAfter =
                     Math.Ceiling(tooMany.Wait.TotalSeconds).ToString(CultureInfo.InvariantCulture);

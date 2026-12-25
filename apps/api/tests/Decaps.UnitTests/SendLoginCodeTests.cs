@@ -104,10 +104,62 @@ public sealed class SendLoginCodeTests
     }
 
     [Fact]
+    public async Task Leaves_emails_for_members_when_the_invitation_has_used_up_its_own()
+    {
+        _accounts.Members.Add(SampleMembers.Of("Adrien", _accounts.Hash(Email("prenom@exemple.fr"))));
+        await SpendTheEmailsOfTheInvitationAsync();
+
+        (await SendAsync(at: Now.AddHours(1))).Should().Be(new SendLoginCodeResult.Sent(MembersOnly: true));
+        (await SendAsync(invitation: null, at: Now.AddHours(2))).Should()
+            .Be(new SendLoginCodeResult.Sent(MembersOnly: false));
+
+        _sender.Sent.Select(sent => sent.Email.Value).Skip(30).Should().Equal("prenom@exemple.fr", "prenom@exemple.fr");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Never_tells_who_is_a_member_when_the_invitation_has_used_up_its_emails(bool isMember)
+    {
+        if (isMember)
+        {
+            _accounts.Members.Add(SampleMembers.Of("Adrien", _accounts.Hash(Email("prenom@exemple.fr"))));
+        }
+
+        await SpendTheEmailsOfTheInvitationAsync();
+        _sender.IsBroken = true;
+
+        (await SendAsync(at: Now.AddHours(1))).Should().Be(new SendLoginCodeResult.Sent(MembersOnly: true));
+
+        _delays.Should().Equal(TimeSpan.FromSeconds(2));
+    }
+
+    [Fact]
+    public async Task Counts_a_member_who_holds_the_invitation_as_any_other_person_who_does()
+    {
+        _accounts.Members.Add(SampleMembers.Of("Adrien", _accounts.Hash(Email("person0@exemple.fr"))));
+
+        await SpendTheEmailsOfTheInvitationAsync();
+
+        (await SendAsync(at: Now.AddHours(1))).Should().Be(new SendLoginCodeResult.Sent(MembersOnly: true));
+    }
+
+    [Fact]
+    public async Task Invites_again_a_day_later()
+    {
+        await SpendTheEmailsOfTheInvitationAsync();
+
+        (await SendAsync(at: Now.AddDays(1))).Should().Be(new SendLoginCodeResult.Sent(MembersOnly: false));
+
+        _sender.Sent.Should().HaveCount(31);
+    }
+
+    [Fact]
     public async Task Stops_every_email_after_fifty_within_a_day()
     {
         for (var person = 0; person < 50; person++)
         {
+            _accounts.Members.Add(SampleMembers.Of($"Person{person}", _accounts.Hash(Email($"person{person}@exemple.fr"))));
             await SendAsync($"person{person}@exemple.fr", at: Now.AddMinutes(person));
         }
 
@@ -134,6 +186,14 @@ public sealed class SendLoginCodeTests
 
         (await SendAsync()).Should().BeOfType<SendLoginCodeResult.NotSent>();
         (await SendAsync()).Should().BeOfType<SendLoginCodeResult.TooMany>();
+    }
+
+    private async Task SpendTheEmailsOfTheInvitationAsync()
+    {
+        for (var person = 0; person < 30; person++)
+        {
+            await SendAsync($"person{person}@exemple.fr");
+        }
     }
 
     private Task<SendLoginCodeResult> SendAsync(

@@ -10,12 +10,20 @@ public sealed class EfProfilePhotoStore(DecapsDbContext context) : IProfilePhoto
     public Task<bool> IsShownAsync(PhotoName photo, CancellationToken cancellationToken) =>
         context.ProfilePhotos.AnyAsync(shown => shown.Name == photo && shown.MemberId != null, cancellationToken);
 
+    public Task AnnounceAsync(PhotoName photo, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        context.ProfilePhotos.Add(ProfilePhoto.Announce(photo, now));
+        return context.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<Member> ReplaceAsync(MemberId member, PhotoName? photo, CancellationToken cancellationToken)
     {
         while (true)
         {
             var stored = await context.Members.SingleAsync(candidate => candidate.Id == member, cancellationToken);
-            stored.Show(photo);
+            stored.Show(photo is { } name
+                ? await context.ProfilePhotos.SingleAsync(announced => announced.Name == name, cancellationToken)
+                : null);
             if (await context.TrySaveChangesAsync(cancellationToken))
             {
                 return stored;

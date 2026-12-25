@@ -12,7 +12,7 @@ describe('the code the person is waiting for', () => {
   })
 
   it('survives a closed app for as long as the code is valid', () => {
-    const pending = keepPendingCode('prenom@exemple.fr')
+    const pending = keepPendingCode('prenom@exemple.fr', false)
     vi.advanceTimersByTime(600_000)
     expect(readPendingCode()).toEqual(pending)
     vi.advanceTimersByTime(1)
@@ -21,9 +21,15 @@ describe('the code the person is waiting for', () => {
   })
 
   it('goes away once it is used', () => {
-    keepPendingCode('prenom@exemple.fr')
+    keepPendingCode('prenom@exemple.fr', false)
     forgetPendingCode()
     expect(readPendingCode()).toBeNull()
+  })
+
+  it('is still there after an update of the app', () => {
+    const email = 'prenom@exemple.fr'
+    localStorage.setItem('pending-code', JSON.stringify({ email, sentAt: Date.now() }))
+    expect(readPendingCode()).toEqual({ email, sentAt: Date.now(), membersOnly: false })
   })
 
   it.each(['', '{', '"text"', '{}', '{"email":1,"sentAt":2}'])('ignores %s', (kept) => {

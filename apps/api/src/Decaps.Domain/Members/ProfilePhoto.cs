@@ -12,10 +12,14 @@ public sealed class ProfilePhoto
 
     public PhotoName Name { get; private init; }
 
-    public MemberId? MemberId { get; private init; }
+    public MemberId? MemberId { get; }
 
-    public static ProfilePhoto Of(MemberId member, PhotoName name) => new() { MemberId = member, Name = name };
+    public DateTimeOffset? AnnouncedAt { get; private set; }
+
+    public static ProfilePhoto Announce(PhotoName name, DateTimeOffset now) => new() { Name = name, AnnouncedAt = now };
 
     public static Photo? Prepare(Photo taken) =>
         Math.Max(taken.Width, taken.Height) <= LongestSide ? taken.WithoutMetadata() : null;
+
+    internal void EndAnnouncement() => AnnouncedAt = null;
 }

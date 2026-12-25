@@ -145,7 +145,14 @@
         },
         "responses": {
           "202": {
-            "description": "Accepted"
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginCodeResponse"
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad Request",
@@ -4214,6 +4221,17 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "LoginCodeResponse": {
+        "required": [
+          "membersOnly"
+        ],
+        "type": "object",
+        "properties": {
+          "membersOnly": {
+            "type": "boolean"
           }
         }
       },

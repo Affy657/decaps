@@ -14,26 +14,45 @@ public sealed class SendLoginCode(
 
     public async Task<SendLoginCodeResult> ExecuteAsync(LoginCodeRequest request, CancellationToken cancellationToken)
     {
-        var email = hasher.Hash(request.Email);
         var isInvited = invitations.Accepts(request.Invitation);
-        var isWelcome = await beta.WelcomesAsync(email, request.Invitation, cancellationToken);
         var digits = LoginDigits.Generate();
-        var code = LoginCode.Send(email, hasher.Hash(email, digits), time.GetUtcNow(), isWelcome);
-        var wait = await codes.AddUnlessTooManyAsync(code, cancellationToken);
-        if (wait > TimeSpan.Zero)
+        var code = await PrepareAsync(request, digits, cancellationToken);
+        var answer = await codes.AddUnlessTooManyAsync(code, cancellationToken);
+        var isInvitationUsedUp = answer is LoginCodeAnswer.InvitationUsedUp;
+        if (isInvitationUsedUp)
         {
-            return new SendLoginCodeResult.TooMany(wait);
+            code = await PrepareAsync(request with { Invitation = null }, digits, cancellationToken);
+            answer = await codes.AddUnlessTooManyAsync(code, cancellationToken);
+        }
+
+        if (answer is LoginCodeAnswer.TooMany tooMany)
+        {
+            return new SendLoginCodeResult.TooMany(tooMany.Wait);
         }
 
         var sending = code.IsEmailed
             ? sender.TrySendAsync(request.Email, digits, request.Language, cancellationToken)
             : Task.FromResult(true);
-        if (isInvited)
+        if (isInvited && !isInvitationUsedUp)
         {
-            return await sending ? new SendLoginCodeResult.Sent() : new SendLoginCodeResult.NotSent();
+            return await sending ? new SendLoginCodeResult.Sent(MembersOnly: false) : new SendLoginCodeResult.NotSent();
         }
 
         await Task.WhenAll(sending, Task.Delay(UninvitedAnswerTime, time, cancellationToken));
-        return new SendLoginCodeResult.Sent();
+        return new SendLoginCodeResult.Sent(MembersOnly: isInvitationUsedUp);
+    }
+
+    private async Task<LoginCode> PrepareAsync(
+        LoginCodeRequest request,
+        LoginDigits digits,
+        CancellationToken cancellationToken)
+    {
+        var email = hasher.Hash(request.Email);
+        return LoginCode.Send(
+            email,
+            hasher.Hash(email, digits),
+            time.GetUtcNow(),
+            isEmailed: await beta.WelcomesAsync(email, request.Invitation, cancellationToken),
+            isInvited: invitations.Accepts(request.Invitation));
     }
 }

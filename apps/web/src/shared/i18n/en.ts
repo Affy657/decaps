@@ -101,7 +101,7 @@ const errors: Record<ApiErrorCode, string> = {
   wrongCode: 'This is not the right code',
   expiredCode: 'This code no longer works. Ask for a new one.',
   adultsOnly: 'Décaps’ is for people aged 18 and over.',
-  invalidUsername: '2 to 20 letters or digits, without spaces',
+  invalidUsername: '2 to 20 letters or digits, without spaces or a dot at the end',
   usernameTaken: 'This username is already taken',
   signUpExpired: 'Sign in again to create your profile.',
   notInvited: 'To sign up, open your invitation link first.',
@@ -189,6 +189,8 @@ export const en: Texts = {
     codeText: (email) => `We sent a code to ${email}. It lasts 10 minutes.`,
     codeTextIfMember: (email) =>
       `If an account exists for ${email}, a code is on its way. It lasts 10 minutes.`,
+    codeTextMembersOnly: (email) =>
+      `If an account exists for ${email}, a code is on its way. To sign up, continue with Google, or try again tomorrow.`,
     noAccount: 'No account yet? First open the invitation link you received.',
     code: '6-digit code',
     openSession: 'Sign in',
