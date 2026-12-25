@@ -1,4 +1,5 @@
 .piles {
+  position: relative;
   display: grid;
   flex: 1;
   grid-auto-columns: minmax(calc(var(--pile-width) + var(--space-1)), 1fr);
@@ -42,6 +43,12 @@
   border-radius: var(--radius-full);
   background: var(--color-accent);
   color: var(--color-on-accent);
+}
+
+.rank {
+  padding: 0 var(--space-10) var(--space-1);
+  font: var(--font-heading-sm);
+  text-align: center;
 }
 
 .rule {

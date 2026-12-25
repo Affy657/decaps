@@ -308,6 +308,8 @@ export const en: Texts = {
     followersTitle: 'Who follows you',
     memberTitle: 'Member profile',
     leaderboard: 'Leaderboard',
+    yourRank: (rank, members) =>
+      `You are ${rank}${ordinalSuffixes[ordinalRules.select(rank)]} out of ${members}.`,
     leaderboardRule: 'We count different beers, never how many you drink.',
     you: 'You',
     following: (count) => countOf(count, 'friend', 'friends'),
@@ -321,7 +323,7 @@ export const en: Texts = {
     shareMyLink: 'Share my link',
     backToFriends: 'Back to friends',
     find: 'Find a friend',
-    findByUsername: 'Find a friend by username',
+    findByUsername: 'Search by username',
     tooShort: 'Type at least 2 letters of their username.',
     nobodyTitle: 'Nobody with that username',
     nobodyText: 'Check the spelling, or send them your link.',
