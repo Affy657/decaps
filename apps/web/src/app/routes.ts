@@ -144,6 +144,11 @@ const memberRoutes: RouteObject[] = [
       Component: (await import('@/features/feedback/FeedbackPage')).FeedbackPage,
     }),
   },
+  {
+    path: PATHS.news,
+    ...named(({ news }) => news.title),
+    lazy: async () => ({ Component: (await import('./pages/NewsPage')).NewsPage }),
+  },
   { Component: AdminRoute, children: adminRoutes },
   {
     path: PATHS.editProfile,

@@ -590,6 +590,13 @@ export const en: Texts = {
     privacy: 'Privacy',
     legalNotice: 'Legal notice',
   },
+  news: {
+    title: 'What’s new',
+    version: (number) => `Version ${number}`,
+    day: (date) => dateFormat.format(date),
+    kinds: { added: 'New', changed: 'Improved', fixed: 'Fixed' },
+    wording: ({ en: words }) => words,
+  },
   privacy: {
     summary:
       'Décaps’ keeps what your collection needs, and nothing for advertising. You can erase everything from the settings.',

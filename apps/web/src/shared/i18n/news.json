@@ -1,0 +1,330 @@
+{
+  "pending": {
+    "added": [],
+    "changed": [
+      {
+        "fr": "Sur ton profil, les piles de capsules ne tombent plus.",
+        "en": "On your profile, the piles of caps no longer fall."
+      },
+      {
+        "fr": "Tes formats défilent sur le côté, et « Tout voir » les montre tous d’un coup.",
+        "en": "Your formats scroll sideways, and “See all” shows them all at once."
+      }
+    ],
+    "fixed": []
+  },
+  "versions": [
+    {
+      "version": "0.10.0",
+      "date": "2026-12-25",
+      "added": [
+        {
+          "fr": "Les réglages montrent la version de l’appli, et ce que chaque version apporte.",
+          "en": "The settings show the version of the app, and what each version brings."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "version": "0.9.2",
+      "date": "2026-12-25",
+      "added": [],
+      "changed": [],
+      "fixed": [
+        {
+          "fr": "Une nouvelle version de l’appli arrive en quelques secondes, et s’affiche quand tu reviens sur l’appli.",
+          "en": "A new version of the app arrives in a few seconds, and shows when you come back to the app."
+        }
+      ]
+    },
+    {
+      "version": "0.9.1",
+      "date": "2026-12-25",
+      "added": [],
+      "changed": [
+        {
+          "fr": "La page Amis a un nouveau look : un podium pour les trois premiers, puis tout le monde en liste. Un bouton remet toutes les piles de capsules côte à côte.",
+          "en": "The Friends page has a new look: a podium for the first three, then everyone in a list. A button brings back all the piles of caps side by side."
+        },
+        {
+          "fr": "Suis en retour, d’un seul geste, les membres qui te suivent.",
+          "en": "Follow back the members who follow you, in one tap."
+        },
+        {
+          "fr": "Les petites actions en texte souligné sont devenues de vrais boutons.",
+          "en": "The small actions that were an underlined text are now real buttons."
+        }
+      ],
+      "fixed": [
+        {
+          "fr": "Ton profil compte toutes les bières que tu as envoyées au catalogue, et plus seulement les 50 dernières.",
+          "en": "Your profile counts all the beers that you sent to the catalog, no longer only the last 50."
+        }
+      ]
+    },
+    {
+      "version": "0.9.0",
+      "date": "2026-12-25",
+      "added": [
+        {
+          "fr": "Partage ton profil avec un QR code, qu’un ami scanne avec son téléphone.",
+          "en": "Share your profile with a QR code, that a friend scans with their phone."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "Ton profil a un nouveau look : ta photo en entier, ta première favorite en grand et tes bières en piles de capsules. Touche une pile pour voir ses bières.",
+          "en": "Your profile has a new look: your photo in full, your first favorite in large and your beers in piles of caps. Touch a pile to see its beers."
+        }
+      ],
+      "fixed": [
+        {
+          "fr": "La recherche dans ta collection est toujours là quand tu y reviens, et trouve « Cœur » si tu écris « coeur ».",
+          "en": "The search in your collection is still there when you come back to it, and finds “Cœur” when you type “coeur”."
+        },
+        {
+          "fr": "Un retour que tu n’as pas envoyé ne se perd plus sans prévenir.",
+          "en": "Feedback that you have not sent is no longer lost without a word."
+        },
+        {
+          "fr": "Une canette et une bouteille de la même taille se distinguent sur la fiche d’une bière.",
+          "en": "A can and a bottle of the same size say which is which on the page of a beer."
+        }
+      ]
+    },
+    {
+      "version": "0.7.0",
+      "date": "2026-12-25",
+      "added": [
+        {
+          "fr": "La capsule fait « pschit » quand une nouvelle bière rejoint ta collection, et un téléphone Android vibre sous ton doigt. Les deux se coupent dans les réglages.",
+          "en": "The cap goes “psst” when a new beer joins your collection, and an Android phone vibrates under your finger. Both can be turned off in the settings."
+        },
+        {
+          "fr": "Compare ta collection à celle d’un ami, ou regarde toutes ses bières, depuis son profil.",
+          "en": "Compare your collection with a friend’s, or see all their beers, from their profile."
+        },
+        {
+          "fr": "Cherche une bière par son nom dans ta collection, et filtre par style.",
+          "en": "Search your collection by name, and filter it by style."
+        },
+        {
+          "fr": "Choisis le thème clair ou sombre dans les réglages.",
+          "en": "Choose the light or dark theme in the settings."
+        },
+        {
+          "fr": "Invite un ami avec le lien de ton profil.",
+          "en": "Invite a friend with the link on your profile."
+        },
+        {
+          "fr": "Change un format choisi par erreur, depuis la fiche de la bière.",
+          "en": "Change a format picked by mistake, from the page of the beer."
+        },
+        {
+          "fr": "Envoie une idée, un problème ou une question depuis les réglages.",
+          "en": "Send an idea, a problem or a question from the settings."
+        },
+        {
+          "fr": "La fiche d’une bière dit combien d’unités d’alcool contient chaque format.",
+          "en": "The page of a beer says how many units of alcohol each format holds."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "L’appli bouge plus : la mousse jaillit, les capsules tombent et les écrans glissent.",
+          "en": "The app moves more: foam sprays, caps fall and screens slide."
+        },
+        {
+          "fr": "Ton niveau passe sur ton profil, avec une barre qui se remplit. Touche-la pour voir ce qui rapporte de l’XP.",
+          "en": "Your level moves to your profile, with a bar that fills. Touch it to see what earns XP."
+        },
+        {
+          "fr": "Ta collection laisse plus de place aux bières quand tu descends.",
+          "en": "Your collection leaves more room for the beers as you scroll down."
+        }
+      ],
+      "fixed": [
+        {
+          "fr": "Quitter ton profil ou tes favoris sans enregistrer ne perd plus tes changements sans prévenir.",
+          "en": "Leaving your profile or your favorites without saving no longer loses your changes without a word."
+        },
+        {
+          "fr": "Un nom très long ne pousse plus le reste hors de l’écran.",
+          "en": "A very long name no longer pushes the rest off the screen."
+        }
+      ]
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-25",
+      "added": [],
+      "changed": [],
+      "fixed": [
+        {
+          "fr": "Les liens de profil s’ouvrent sur une page mieux protégée.",
+          "en": "Profile links open on a page that is better protected."
+        }
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "date": "2026-12-25",
+      "added": [
+        {
+          "fr": "Ton profil montre tes bières par couleur, ta note moyenne, tes formats et ton niveau.",
+          "en": "Your profile shows your beers by color, your average rating, your formats and your level."
+        },
+        {
+          "fr": "Mets quatre favoris en avant, et ajoute une photo et une description.",
+          "en": "Put four favorites forward, and add a photo and a description."
+        },
+        {
+          "fr": "Partage le lien de ton profil.",
+          "en": "Share the link of your profile."
+        },
+        {
+          "fr": "Les bières du catalogue montrent leur vraie photo.",
+          "en": "The beers of the catalog show their real photo."
+        },
+        {
+          "fr": "Ce n’est pas la bonne bière ? Dis laquelle tu as en main, ou propose un changement sur sa fiche.",
+          "en": "Not the right beer? Say which one you have in your hand, or suggest a change to its page."
+        },
+        {
+          "fr": "La fiche d’une bière dit lesquels de tes amis l’ont aussi.",
+          "en": "The page of a beer says which of your friends have it too."
+        },
+        {
+          "fr": "Dans l’actualité, une capsule spéciale marque les bières qu’un ami est le premier à ajouter.",
+          "en": "In the activity, a special cap marks the beers that a friend was the first to add."
+        }
+      ],
+      "changed": [],
+      "fixed": [
+        {
+          "fr": "Le bouton retour du téléphone revient d’une seule étape pendant un ajout, et garde ce que tu as écrit.",
+          "en": "The back button of the phone goes back one step while you add a beer, and keeps what you typed."
+        },
+        {
+          "fr": "Enlever une bière garde les filtres de ta collection.",
+          "en": "Removing a beer keeps the filters of your collection."
+        }
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "date": "2026-12-24",
+      "added": [
+        {
+          "fr": "Connecte-toi avec Google.",
+          "en": "Sign in with Google."
+        }
+      ],
+      "changed": [],
+      "fixed": [
+        {
+          "fr": "L’appli passe toute seule à la nouvelle version.",
+          "en": "The app moves to a new version by itself."
+        }
+      ]
+    },
+    {
+      "version": "0.4.1",
+      "date": "2026-12-24",
+      "added": [],
+      "changed": [
+        {
+          "fr": "L’appli est mieux protégée.",
+          "en": "The app is better protected."
+        }
+      ],
+      "fixed": []
+    },
+    {
+      "version": "0.4.0",
+      "date": "2026-12-24",
+      "added": [
+        {
+          "fr": "Trouve tes amis par leur pseudo, suis-les et regarde leur profil.",
+          "en": "Find your friends by username, follow them and see their profile."
+        },
+        {
+          "fr": "Le classement compte les bières différentes, jamais combien tu en bois.",
+          "en": "The leaderboard counts different beers, never how many you drink."
+        },
+        {
+          "fr": "L’actualité montre les dernières bières de tes amis.",
+          "en": "The activity shows the latest beers of your friends."
+        },
+        {
+          "fr": "Ta collection te suit d’un téléphone à l’autre.",
+          "en": "Your collection follows you from one phone to another."
+        },
+        {
+          "fr": "Une bière inconnue ? Prends-la en photo, et elle rejoint ta collection.",
+          "en": "An unknown beer? Take a photo of it, and it joins your collection."
+        },
+        {
+          "fr": "Une nouvelle bière ou un nouveau format rapporte de l’XP et te fait monter de niveau.",
+          "en": "A new beer or a new format earns XP and raises your level."
+        },
+        {
+          "fr": "Sans caméra, écris les chiffres du code-barres ou lis-le sur une photo.",
+          "en": "Without a camera, type the digits of the barcode or read it on a photo."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "version": "0.3.0",
+      "date": "2026-12-24",
+      "added": [
+        {
+          "fr": "Crée ton compte avec ton adresse email, un pseudo et une pastille.",
+          "en": "Create your account with your email address, a username and a badge."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-12-24",
+      "added": [
+        {
+          "fr": "Décaps’ est en ligne, en français et en anglais.",
+          "en": "Décaps’ is online, in French and in English."
+        },
+        {
+          "fr": "Range ta collection en cartes ou en liste, avec des tris et des filtres.",
+          "en": "See your collection as cards or as a list, sorted and filtered."
+        },
+        {
+          "fr": "Chaque bière a sa fiche, avec ta note et ton cœur.",
+          "en": "Each beer has its page, with your rating and your heart."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "Un nouveau look, tout en mousse et en capsules.",
+          "en": "A new look, all foam and caps."
+        }
+      ],
+      "fixed": []
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-12-24",
+      "added": [
+        {
+          "fr": "Scanne le code-barres d’une bière avec ton téléphone.",
+          "en": "Scan the barcode of a beer with your phone."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    }
+  ]
+}
