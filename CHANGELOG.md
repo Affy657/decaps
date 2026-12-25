@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **Your shared tastes**: comparing yourself with a member now shows how much your ratings agree, in percent, and the beer that divides you the most.
+
 ## [0.10.0] - 2026-12-25
 
 ### Added

@@ -1,6 +1,11 @@
 {
   "pending": {
-    "added": [],
+    "added": [
+      {
+        "fr": "En te comparant à un membre, tu vois à quel point vos notes sont d’accord, et la bière qui vous sépare le plus.",
+        "en": "When you compare yourself with a member, you see how much your ratings agree, and the beer that divides you the most."
+      }
+    ],
     "changed": [],
     "fixed": []
   },
