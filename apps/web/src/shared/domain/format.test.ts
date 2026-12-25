@@ -16,7 +16,7 @@ describe('the beer formats', () => {
     ['plasticBottle150', 'bottle', 150],
     ['magnum150', 'bottle', 150],
     ['growler189', 'bottle', 189],
-    ['salomon1800', 'bottle', 1800],
+    ['solomon1800', 'bottle', 1800],
     ['keg600', 'keg', 600],
     ['keg5000', 'keg', 5000],
   ] as const)('describes %s', (format, container, centiliters) => {

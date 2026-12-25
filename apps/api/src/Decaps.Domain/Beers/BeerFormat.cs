@@ -75,7 +75,7 @@ public enum BeerFormat
     Salmanazar900,
     Balthazar1200,
     Nebuchadnezzar1500,
-    Salomon1800,
+    Solomon1800,
     Keg200,
     Keg400,
     Keg500,

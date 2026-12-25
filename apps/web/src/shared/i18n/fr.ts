@@ -79,7 +79,7 @@ const formatKinds: Record<FormatKind, string> = {
   salmanazar: 'Salmanazar',
   balthazar: 'Balthazar',
   nebuchadnezzar: 'Nabuchodonosor',
-  salomon: 'Salomon',
+  solomon: 'Salomon',
   keg: 'Fût',
 }
 

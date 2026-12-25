@@ -140,7 +140,7 @@ export const FORMAT_SHAPES: Readonly<Record<BeerFormat, Can | Bottle | Keg>> = {
   salmanazar900: bottle(41, 84),
   balthazar1200: bottle(44, 86),
   nebuchadnezzar1500: bottle(47, 88),
-  salomon1800: bottle(50, 90),
+  solomon1800: bottle(50, 90),
   keg200: keg(26, 42, [11, 32]),
   keg400: keg(38, 54, [13, 42]),
   keg500: keg(44, 60, [14, 46]),
