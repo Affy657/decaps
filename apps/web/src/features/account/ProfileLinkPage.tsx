@@ -48,12 +48,14 @@ function UnknownMember() {
 
 function Inviter({ profile }: { readonly profile: PublicProfile }) {
   const { profileLink } = useTexts()
-  const { username, badgeColor } = profile
+  const { username, badgeColor, tier } = profile
   useEffect(() => keepInviter(username), [username])
   return (
     <>
       <div className={styles.badge}>
-        <Badge color={badgeColor}>{initialOf(username)}</Badge>
+        <Badge color={badgeColor} tier={tier}>
+          {initialOf(username)}
+        </Badge>
       </div>
       <StickerTitle size="lg">{profileLink.title(username)}</StickerTitle>
     </>

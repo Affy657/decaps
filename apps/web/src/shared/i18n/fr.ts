@@ -942,6 +942,7 @@ export const fr = {
   },
   levelUp: {
     title: 'Niveau gagné',
+    seePath: 'Voir le chemin',
     level: 'Niveau',
     text: (level: number) => `Tu passes au niveau ${level}`,
     next: (experience: number, level: number) =>
@@ -961,6 +962,29 @@ export const fr = {
     correction: 'Une correction acceptée',
     rules:
       'Ce qui touche au catalogue compte une fois vérifié. La couleur, le style et la marque comptent dès que la fiche les donne. Chaque niveau demande un peu plus d’XP que le précédent. Supprimer une bière ou un format retire ses XP.',
+  },
+  tiers: {
+    path: 'Chemin des capsules',
+    names: {
+      copper: 'Cuivre',
+      silver: 'Argent',
+      gold: 'Or',
+      ruby: 'Rubis',
+      emerald: 'Émeraude',
+      brewer: 'Brasseur',
+    },
+    capsules: {
+      copper: 'Capsule Cuivre',
+      silver: 'Capsule Argent',
+      gold: 'Capsule Or',
+      ruby: 'Capsule Rubis',
+      emerald: 'Capsule Émeraude',
+      brewer: 'Capsule Brasseur',
+    },
+    next: (name: string, level: number) => `capsule ${name} au niveau ${level}`,
+    at: (level: number) => `niveau ${level}`,
+    reached: 'Gagnée',
+    locked: 'À gagner',
   },
   firstTimes: {
     title: 'Tes premières fois',

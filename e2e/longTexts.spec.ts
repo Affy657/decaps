@@ -29,6 +29,7 @@ const FAVORITES = BEERS.map(({ id, name }) => ({
 const MEMBERS = ['Capucine', 'Anne-Charlotte_Marie', 'W'.repeat(20)].map((username) => ({
   username,
   badgeColor: 'green',
+  tier: 'brewer',
   photo: null,
   beerCount: 57,
   followed: true,
@@ -53,6 +54,7 @@ async function openLongTexts(page: Page, address: string) {
     route.fulfill({
       json: {
         ...PROFILE,
+        tier: 'brewer',
         username: 'W'.repeat(20),
         description: 'W'.repeat(80),
         favorites: FAVORITES,

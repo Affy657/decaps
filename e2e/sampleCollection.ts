@@ -119,7 +119,21 @@ function toBeer([name, color, style, alcoholByVolume, rating, liked, scans]: Sam
 export const SAMPLE_COLLECTION = {
   beers: SAMPLES.map(toBeer),
   favorites: ['postiche', 'la-factice-ambree', 'trois-bobards'],
-  progress: { experience: 235, level: 5, levelProgress: 0.6, remainingExperience: 20 },
+  progress: {
+    experience: 235,
+    level: 5,
+    levelProgress: 0.6,
+    remainingExperience: 20,
+    tier: 'copper',
+  },
+  tiers: [
+    { tier: 'copper', level: 3, remainingExperience: 0 },
+    { tier: 'silver', level: 6, remainingExperience: 20 },
+    { tier: 'gold', level: 10, remainingExperience: 315 },
+    { tier: 'ruby', level: 15, remainingExperience: 965 },
+    { tier: 'emerald', level: 20, remainingExperience: 1865 },
+    { tier: 'brewer', level: 30, remainingExperience: 4415 },
+  ],
   firstTimes: {
     colors: ['blonde', 'white', 'amber', 'red', 'brown'],
     styles: ['lager', 'ipa', 'abbey', 'tripel', 'fruit'],

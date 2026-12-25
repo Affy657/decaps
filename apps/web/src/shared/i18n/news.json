@@ -2,6 +2,14 @@
   "pending": {
     "added": [
       {
+        "fr": "Ta pastille change avec ton niveau : Cuivre au niveau 3, puis Argent, Or, Rubis, Émeraude et Brasseur. Tes amis la voient partout.",
+        "en": "Your badge changes with your level: Copper at level 3, then Silver, Gold, Ruby, Emerald and Brewer. Your friends see it everywhere."
+      },
+      {
+        "fr": "Touche ton niveau pour suivre le chemin des capsules et voir ce qu’il te manque pour la prochaine.",
+        "en": "Tap your level to follow the path of the caps and see what is left before the next one."
+      },
+      {
         "fr": "En te comparant à un membre, touche la capsule « en commun » : tu vois toutes les bières que vous avez tous les deux, avec vos deux notes.",
         "en": "When you compare yourself with a member, tap the “in common” cap: you see every beer you both have, with both ratings."
       }

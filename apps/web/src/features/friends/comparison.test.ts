@@ -4,7 +4,13 @@ import { toRating } from '@/shared/domain/rating'
 import { SAMPLE_PROFILE } from '@/shared/test/answers'
 import { favoriteColorOf, myStatistics } from './comparison'
 
-const PROGRESS = { experience: 120, level: 5, levelProgress: 0.6, remainingExperience: 20 }
+const PROGRESS = {
+  experience: 120,
+  level: 5,
+  levelProgress: 0.6,
+  remainingExperience: 20,
+  tier: 'copper',
+} as const
 
 describe('myStatistics', () => {
   it('counts my collection like the profile of a member', () => {
@@ -22,6 +28,7 @@ describe('myStatistics', () => {
     expect(myStatistics(SAMPLE_PROFILE, collection)).toEqual({
       username: 'Adrien',
       badgeColor: 'green',
+      tier: 'copper',
       photo: null,
       beerCount: 3,
       colors: [
