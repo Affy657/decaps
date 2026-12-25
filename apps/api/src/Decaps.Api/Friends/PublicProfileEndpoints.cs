@@ -33,10 +33,16 @@ public static class PublicProfileEndpoints
         string username,
         IFriendStore friends,
         IWebPage webPage,
+        HttpContext context,
         CancellationToken cancellationToken)
     {
         var profile = await FindAsync(username, friends, cancellationToken);
         var page = await webPage.ReadAsync(cancellationToken);
+        foreach (var (name, value) in page.Protections)
+        {
+            context.Response.Headers[name] = value;
+        }
+
         return profile is null
             ? Html(page.Html, StatusCodes.Status404NotFound)
             : Html(ProfilePreview.For(profile, page.Address).WriteInto(page.Html), StatusCodes.Status200OK);

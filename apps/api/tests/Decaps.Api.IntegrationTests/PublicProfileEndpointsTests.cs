@@ -78,6 +78,25 @@ public sealed class PublicProfileEndpointsTests(PostgresApiFixture api) : IClass
     }
 
     [Fact]
+    public async Task Protects_the_page_like_the_rest_of_the_site()
+    {
+        using var member = await api.CreateMemberClientAsync(name: $"Nora{_suffix}");
+        using var client = api.CreateClient();
+
+        foreach (var address in new[] { $"/Nora{_suffix}", "/nobody" })
+        {
+            using var response = await client.GetAsync(
+                new Uri(address, UriKind.Relative),
+                TestContext.Current.CancellationToken);
+
+            foreach (var (name, value) in SampleWebPage.Protections)
+            {
+                response.Headers.GetValues(name).Should().Equal([value], $"{address} sends {name}");
+            }
+        }
+    }
+
+    [Fact]
     public async Task Asks_the_database_nothing_about_a_file_that_the_app_does_not_have()
     {
         using var member = await api.CreateMemberClientAsync(name: "favicon.ico");

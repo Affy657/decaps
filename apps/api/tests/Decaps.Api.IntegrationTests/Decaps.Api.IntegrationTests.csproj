@@ -13,6 +13,7 @@
     <None Include="../../../../catalogue/*.json" LinkBase="catalogue" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../../docs/access-matrix.md" Link="access-matrix.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../web/index.html" Link="index.html" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../infra/firebase-hosting.json" Link="firebase-hosting.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../../package.json" Link="package.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
