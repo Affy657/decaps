@@ -37,6 +37,7 @@ The CI plays eight groups in parallel. Their steps are in `scripts/verify-groups
 - A new check joins a group, so that it runs the same way on a computer and in the CI. The `quick` group stays under a minute.
 - **Coverage: at least 95% of lines and 90% of branches**, on the front, on the rules in `scripts` and on each API project. A front file also has its own floor of 80%, and an API project that no test loads fails the check. The floors are in `apps/web/vite.config.ts`, `package.json` and `scripts/check-api-coverage.mjs`.
 - A coverage threshold only goes up. Raise it when the measure passes it for good.
+- **A browser test that passes only on its second try stays green, and shows as a `Flaky test` warning** on the run of the CI, with its trace. Its cause is looked for right away: it is either a race in the test or a real fault that a member can meet.
 - **Fix the cause, not the gate.** Never lower a threshold, skip a test or widen an ignore list to turn a check green.
 - A rule in `scripts` is a pure function in a `*-rules.mjs` file, with its `node --test` next to it.
 - In a workflow, each action is pinned to the exact commit of its version, with the version in a comment.
