@@ -30,14 +30,20 @@ export function newBarcode(): string {
   return `${digits}${(10 - (sum % 10)) % 10}`
 }
 
-export async function readSignInCode(email: string): Promise<string> {
+function findSignInCodes(email: string): string[] {
   const line = new RegExp(String.raw`Sign-in code: (\d{6}) for ${email}`, 'g')
-  let code: string | undefined
+  return Array.from(outputOf(READ_LOGS).matchAll(line), ([, code]) => code ?? '')
+}
+
+export async function readSignInCode(email: string, past: string[] = []): Promise<string> {
+  let codes = past
   await expect(() => {
-    code = [...outputOf(READ_LOGS).matchAll(line)].at(-1)?.[1]
-    expect(code, `the log of the API holds a code for ${email}`).toBeDefined()
+    codes = findSignInCodes(email)
+    expect(codes.length, `the log of the API holds a new code for ${email}`).toBeGreaterThan(
+      past.length,
+    )
   }).toPass({ timeout: 20_000 })
-  return code ?? ''
+  return codes.at(-1) ?? ''
 }
 
 async function send(request: APIRequestContext, address: string, body: object) {
@@ -47,10 +53,11 @@ async function send(request: APIRequestContext, address: string, body: object) {
 }
 
 export async function openSession(request: APIRequestContext, email: string): Promise<boolean> {
+  const past = findSignInCodes(email)
   await send(request, '/api/auth/codes', {
     data: { email, language: LANGUAGE, invitation: INVITATION },
   })
-  const code = await readSignInCode(email)
+  const code = await readSignInCode(email, past)
   const session = await send(request, '/api/auth/sessions', { data: { email, code } })
   const { profileNeeded } = await session.json()
   return profileNeeded
@@ -85,4 +92,10 @@ export async function addBeer(page: Page, name: string): Promise<void> {
       photo: PHOTO,
     },
   })
+}
+
+export async function readCollection(page: Page): Promise<unknown[]> {
+  const response = await page.request.get('/api/me/collection')
+  const { beers } = await response.json()
+  return beers
 }

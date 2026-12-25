@@ -4,13 +4,14 @@ import { drawBarcodePicture } from './barcode'
 const FIRST_PICTURE_DELAY_MS = 1000
 
 async function reattachSilentCameras(page: Page): Promise<void> {
-  await page.addInitScript((delay) => {
+  await page.addInitScript((firstDelay) => {
     const play: (this: HTMLMediaElement) => Promise<void> = Object.getOwnPropertyDescriptor(
       HTMLMediaElement.prototype,
       'play',
     )?.value
     HTMLMediaElement.prototype.play = async function playOnceAPictureArrives() {
       const camera = this.srcObject
+      let delay = firstDelay
       while (this.srcObject === camera) {
         const playing = play.call(this).then(() => true)
         const silence = new Promise<boolean>((resolve) => {
@@ -20,6 +21,7 @@ async function reattachSilentCameras(page: Page): Promise<void> {
         playing.catch(() => undefined)
         this.srcObject = null
         this.srcObject = camera
+        delay *= 2
       }
     }
   }, FIRST_PICTURE_DELAY_MS)

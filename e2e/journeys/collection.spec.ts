@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { showToCamera } from '../camera'
-import { recordScan, signUp } from './member'
+import { readCollection, recordScan, signUp } from './member'
 
 const BARCODE = '2000000000015'
 const BEER = 'La Factice Blonde'
@@ -34,9 +34,12 @@ test('a member rates and likes a beer, removes it, then takes it back', async ({
   await expect(like).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('slider', { name: 'Ta note' })).toHaveValue('4')
   await page.getByRole('button', { name: 'Supprimer la bière' }).click()
+  const removed = page.waitForResponse((response) => response.request().method() === 'DELETE')
   await page.getByRole('dialog').getByRole('button', { name: 'Supprimer la bière' }).click()
+  expect((await removed).ok()).toBe(true)
   await expect(page).toHaveURL('/app/collection')
   await expect(card).toBeHidden()
+  expect(await readCollection(page)).toEqual([])
   const restored = page.waitForResponse((response) => response.url().endsWith('/restore'))
   await page.getByRole('button', { name: 'Annuler' }).click()
   expect((await restored).ok()).toBe(true)

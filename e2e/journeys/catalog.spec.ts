@@ -32,6 +32,7 @@ test('the admin approves an added beer, and handles a reported profile', async (
   browser,
 }) => {
   const beer = newName('Canular ')
+  const variant = newName('Cerise')
   const author = await signUp(page, 'Auteur')
   await addBeer(page, beer)
 
@@ -42,24 +43,31 @@ test('the admin approves an added beer, and handles a reported profile', async (
   await admin.getByRole('button', { name: 'Envoyer le signalement' }).click()
   await expect(admin.getByRole('dialog', { name: 'Signalement envoyé' })).toBeVisible()
 
+  const queue = admin.getByRole('heading', { name: 'À vérifier', level: 1 })
+  const reportedProfile = admin.getByRole('link', { name: new RegExp(`^${author}`) })
   await admin.goto('/app/settings')
   await admin.getByRole('link', { name: /^À vérifier/ }).click()
   await admin.getByRole('link', { name: new RegExp(`^${beer}`) }).click()
   await admin.getByLabel('Marque').fill('Canular')
-  await admin.getByLabel('Variante').fill('Cerise')
+  await admin.getByLabel('Variante').fill(variant)
   await admin.getByRole('radio', { name: 'Rouge' }).check()
   await admin.getByRole('button', { name: 'Valider la fiche' }).click()
-  await expect(admin.getByRole('heading', { name: 'À vérifier', level: 1 })).toBeVisible()
-  await expect(admin.getByRole('link', { name: new RegExp(`^${beer}`) })).toBeHidden()
+  await expect(queue).toBeVisible()
+  await expect(reportedProfile).toBeVisible()
+  await expect(
+    admin.getByRole('link', { name: new RegExp(`^(${beer}|Canular ${variant})`) }),
+  ).toBeHidden()
 
-  await admin.getByRole('link', { name: new RegExp(`^${author}`) }).click()
+  await reportedProfile.click()
   await admin.getByRole('button', { name: 'Retirer ce contenu' }).click()
   await admin.getByRole('dialog').getByRole('button', { name: 'Retirer ce contenu' }).click()
-  await expect(admin.getByRole('link', { name: new RegExp(`^${author}`) })).toBeHidden()
+  await expect(queue).toBeVisible()
+  await expect(reportedProfile).toBeHidden()
 
   await page.goto('/app/collection')
-  await expect(page.getByRole('link', { name: /^Canular Cerise/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: new RegExp(`^Canular ${variant}`) })).toBeVisible()
   await page.goto('/app/profile')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect(page.getByText(author)).toBeHidden()
   await office.close()
 })
