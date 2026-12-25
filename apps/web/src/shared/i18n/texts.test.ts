@@ -33,8 +33,12 @@ describe.each(LANGUAGES)('texts in %s', (language) => {
 })
 
 describe('news', () => {
-  it('tells what the version of the app brings', () => {
-    expect(news.versions[0]?.version).toBe(import.meta.env.VITE_APP_VERSION)
+  it('starts with the latest version, never ahead of the app', () => {
+    const newestFirst = new Intl.Collator('en', { numeric: true })
+    const versions = [import.meta.env.VITE_APP_VERSION, ...news.versions.map((one) => one.version)]
+    expect(versions).toEqual(
+      versions.toSorted((first, second) => newestFirst.compare(second, first)),
+    )
   })
 
   it('leaves no version silent', () => {

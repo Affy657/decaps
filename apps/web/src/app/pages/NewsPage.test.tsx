@@ -14,12 +14,6 @@ function renderNews(language?: Language) {
 const versionNamed = (name: string) => screen.getByRole('region', { name })
 
 describe('NewsPage', () => {
-  it('starts with the version of the app', () => {
-    renderNews()
-    const [latest] = screen.getAllByRole('heading', { level: 2 })
-    expect(latest).toHaveTextContent(`Version ${import.meta.env.VITE_APP_VERSION}`)
-  })
-
   it('says when a version came and what it brought, by kind', () => {
     renderNews()
     const version = versionNamed('Version 0.9.1')

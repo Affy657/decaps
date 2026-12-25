@@ -16,7 +16,7 @@ if (!isNewer(version, manifest.version)) {
 }
 
 const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })
-const releasedNews = releaseNews(news, version, today)
+const releasedNews = releaseNews(news, changelog, { version, date: today })
 const releasedChangelog = releaseChangelog(changelog, version, today)
 const asJson = (content) => `${JSON.stringify(content, null, 2)}\n`
 

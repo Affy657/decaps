@@ -2,6 +2,7 @@ const PENDING_HEADING = '## [Unreleased]'
 const NOVELTY = 'Added'
 const HEADINGS = new Set([NOVELTY, 'Changed', 'Fixed', 'Removed'])
 const PULL_REQUEST_SUFFIX = / \(#\d+\)$/
+const ENTRY = /^- /m
 const VERSION = /^(\d+)\.(\d+)\.(\d+)$/
 
 function sectionAfter(changelog, heading) {
@@ -28,7 +29,7 @@ export function isNewer(candidate, current) {
 export function nextVersion(current, changelog) {
   const pending = sectionAfter(changelog, PENDING_HEADING)
   if (pending === null) throw new Error(`The changelog has no "${PENDING_HEADING}" section.`)
-  if (!/^- /m.test(pending)) throw new Error('Nothing to release: the pending section is empty.')
+  if (!ENTRY.test(pending)) throw new Error('Nothing to release: the pending section is empty.')
 
   const headings = [...pending.matchAll(/^### (.+)$/gm)].map(([, title]) => title.trim())
   const unknown = headings.find((title) => !HEADINGS.has(title))
@@ -45,10 +46,12 @@ export function releaseChangelog(changelog, version, date) {
   return changelog.replace(PENDING_HEADING, `${PENDING_HEADING}\n\n## [${version}] - ${date}`)
 }
 
-export function releaseNews({ pending, versions }, version, date) {
+export function releaseNews(news, changelog, { version, date }) {
+  const { pending, versions } = news
   const kinds = Object.entries(pending)
   if (kinds.every(([, changes]) => changes.length === 0)) {
-    throw new Error('Nothing to tell the members: write the "pending" part of news.json.')
+    if (!ENTRY.test(sectionAfter(changelog, PENDING_HEADING))) return news
+    throw new Error('The changelog has news for the members: write them in news.json.')
   }
   return {
     pending: Object.fromEntries(kinds.map(([kind]) => [kind, []])),
