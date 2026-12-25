@@ -1,4 +1,5 @@
-import { useId } from 'react'
+import { useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link } from 'react-router'
 import type { FriendWithBeer } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
@@ -27,24 +28,39 @@ function Friend({ friend }: { readonly friend: FriendWithBeer }) {
   )
 }
 
+const FOLDED_FRIENDS = 6
+
 type FriendsWithBeerProps = {
   readonly title: string
   readonly friends: readonly FriendWithBeer[]
 }
 
 export function FriendsWithBeer({ title, friends }: FriendsWithBeerProps) {
+  const texts = useTexts()
   const id = useId()
+  const [unfolded, setUnfolded] = useState(false)
+  const listRef = useRef<HTMLUListElement>(null)
+  const unfold = () => {
+    flushSync(() => setUnfolded(true))
+    listRef.current?.querySelectorAll('a').item(FOLDED_FRIENDS).focus()
+  }
   if (friends.length === 0) return null
+  const shown = unfolded ? friends : friends.slice(0, FOLDED_FRIENDS)
   return (
     <section className={styles.section}>
       <h2 id={id} className={styles.title}>
         {title}
       </h2>
-      <ul className={styles.friends} aria-labelledby={id}>
-        {friends.map((friend) => (
+      <ul ref={listRef} className={styles.friends} aria-labelledby={id}>
+        {shown.map((friend) => (
           <Friend key={friend.username} friend={friend} />
         ))}
       </ul>
+      {shown.length < friends.length && (
+        <button type="button" className={styles.more} onClick={unfold}>
+          {texts.common.more(friends.length - FOLDED_FRIENDS)}
+        </button>
+      )}
     </section>
   )
 }

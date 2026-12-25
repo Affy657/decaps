@@ -125,6 +125,7 @@ const monthFormat = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'nu
 export const fr = {
   memberLanguage: MEMBER_LANGUAGES.fr,
   common: {
+    more: (count: number) => (count > 1 ? `Voir les ${count} autres` : 'Voir l’autre'),
     back: 'Retour',
     unreachable: 'Le serveur ne répond pas. Vérifie ta connexion, puis réessaie.',
     appName: "Décaps'",
@@ -313,7 +314,6 @@ export const fr = {
     uncapped: (count: number) => `a décapsulé ${beersCount(count)}`,
     discovered: 'Du jamais vu',
     day: (date: Date, now: Date) => withFirst(frenchDayName(date, now)),
-    more: (count: number) => (count > 1 ? `Voir les ${count} autres` : 'Voir l’autre'),
     loading: 'Les dernières bières de tes amis arrivent.',
     emptyTitle: 'Rien de neuf',
     emptyText: 'Suis tes amis pour voir leurs dernières bières ici.',

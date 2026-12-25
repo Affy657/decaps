@@ -33,6 +33,7 @@ The CI plays eight groups in parallel. Their steps are in `scripts/verify-groups
 | `security` | forgotten secrets, vulnerable packages, Docker image of the API |
 | `infrastructure` | formatting, validity and tests of Terraform, dangerous settings, a backup restored for real |
 
+- The CI cuts `browser`, its longest group, in two parts. The `Browser tests` job gathers them, because GitHub requires a check by its name before a merge.
 - `pnpm run check:workflows` checks the workflows. The CI runs it with `security`.
 - A new check joins a group, so that it runs the same way on a computer and in the CI. The `quick` group stays under a minute.
 - **Coverage: at least 95% of lines and 90% of branches**, on the front, on the rules in `scripts` and on each API project. A front file also has its own floor of 80%, and an API project that no test loads fails the check. The floors are in `apps/web/vite.config.ts`, `package.json` and `scripts/check-api-coverage.mjs`.
