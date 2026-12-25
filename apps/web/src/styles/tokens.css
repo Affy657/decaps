@@ -265,6 +265,7 @@
   --key-height: 3.25rem;
   --entry-photo-size: 7rem;
   --barcode-width: 14rem;
+  --qr-code-size: min(16rem, 62vw, 32dvh);
   --barcode-height: 6.5rem;
   --cap-icon-size: 3.25rem;
   --cap-size-min: 6.5rem;
@@ -288,6 +289,11 @@
   --compared-figure-width: 6.625rem;
   --member-badge-size: 7rem;
   --average-cap-size: 9rem;
+  --own-average-cap-size: 5.5rem;
+  --own-pile-width: min(2.75rem, 11.5vw);
+  --own-band-height: 5.5rem;
+  --shelf-frame-width: min(3.75rem, 14.5vw);
+  --count-cap-size: 2.375rem;
   --follow-width: 7.75rem;
   --follow-narrow-width: 6.25rem;
   --row-frame-width: clamp(3.5rem, 17.5vw, 4.25rem);

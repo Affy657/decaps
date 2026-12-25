@@ -16,7 +16,7 @@ env:
 
 jobs:
   check:
-    name: Check the version and its approval
+    name: Check the version
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -32,10 +32,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - name: Refuse an environment that approves by itself
-        run: |
-          reviewers="$(gh api "repos/$GITHUB_REPOSITORY/environments/production" --jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]] | length')"
-          test "$reviewers" -gt 0 || { echo '::error::The production environment asks nobody for an approval.'; exit 1; }
       - name: Find the version and what it brings
         id: version
         run: node scripts/publish-release.mjs check

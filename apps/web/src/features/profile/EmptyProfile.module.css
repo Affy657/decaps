@@ -1,16 +1,3 @@
-.badge {
-  --cap-size: var(--badge-size-lg);
-  --cap-font-size: var(--badge-initial-size);
-
-  display: grid;
-  justify-items: center;
-  padding: var(--space-3) var(--page-gutter) var(--space-2);
-}
-
-.badge > * {
-  transform: rotate(-6deg);
-}
-
 .frames {
   --frame-columns: 4;
 }

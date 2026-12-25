@@ -4,8 +4,13 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **A QR code to share**: sharing your profile now shows a QR code in the colors of the app, that a friend scans with their camera. Another one lets them sign up.
+
 ### Changed
 
+- **Your profile has a new look**: your photo in full, your level across the whole width, your first favorite in large, your beers in piles of caps by color, and your formats as icons. Touch a pile to see its beers in your collection.
 - **Real buttons everywhere**: the small actions that were an underlined text, such as "Scan another" or "Remove the beer", are now small white buttons.
 
 ## [0.8.0] - 2026-12-25

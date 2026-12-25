@@ -1,11 +1,11 @@
+import { pileCaps } from '@/features/beers/pileCaps'
+import { PileOfCaps } from '@/features/beers/PileOfCaps'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { useTexts } from '@/shared/i18n/useTexts'
 import type { MemberStatistics } from './comparison'
 import styles from './FacingPiles.module.css'
 import { GhostPile } from './GhostPiles'
-import { pileCaps } from './pileCaps'
-import { PileOfCaps } from './PileOfCaps'
 
 const TALLEST_PILE = 14
 const GHOST_HEIGHTS = { left: 12, right: 9 }

@@ -254,7 +254,11 @@ export const en: Texts = {
       `To sign up, also ask ${name} for the invitation link. If you have an account, sign in.`,
     share: 'Share my profile',
     sheetTitle: 'Your profile link',
-    inviteTitle: 'No account yet?',
+    invitationTitle: 'Your invitation',
+    kinds: 'Link to share',
+    mine: 'My profile',
+    code: 'QR code of your profile',
+    invitationCode: 'QR code of your invitation',
     inviteText:
       'During the beta, this link is needed to sign up. It also leads to your profile. Keep it for your friends.',
     invite: 'Invite a friend',
@@ -271,6 +275,8 @@ export const en: Texts = {
     averageRating: 'Average rating',
     noRating: 'No rating yet',
     uncolored: 'To be set',
+    otherColor: 'Other',
+    allFormats: 'See all',
     missing: 'This member does not exist',
     missingText: 'This profile no longer exists, or the link is incomplete.',
     seeFriends: 'See my friends',
@@ -283,7 +289,6 @@ export const en: Texts = {
     loading: 'Your profile is on its way',
     emptyTitle: '0 beers, for now',
     scan: 'Scan a beer',
-    format: (kind: string, volume: string) => `${kind} ${volume}`,
   },
   sentBeers: {
     title: 'Beers sent',
@@ -848,6 +853,7 @@ export const en: Texts = {
     next: (experience, level) => `${experience} XP to go before level ${level}.`,
   },
   myLevel: {
+    experience: (experience) => `${decimalFormat.format(experience)} XP`,
     total: (experience) => `${decimalFormat.format(experience)} XP in total`,
     gains: 'What gives XP',
     newBeer: 'A new beer',

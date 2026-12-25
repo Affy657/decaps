@@ -189,6 +189,10 @@ The `Badge` of a member as the API gives them, photo included. Lists and profile
 
 A share that is known, such as the level. `ratio` goes from 0 to 1, and `ariaLabel` says of what.
 
+### QrCode
+
+A link that a phone reads from the screen: the modules in brown on the yellow of the app, caps in the three eyes and the cap of the app in the middle. It keeps the same colors in both themes, because a reader needs dark on light. `ariaLabel` says where it leads. A shorter link makes bigger modules, easier to read from afar. Offer the same link in another way next to it, for someone on this phone.
+
 ### Spinner
 
 A wait with an unknown end, under a second or two. A list that loads fills its frames instead, with the `filling` look.
@@ -197,7 +201,7 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### PageHeader
 
-The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, `action` a button that follows the title, `subtitle` a line under it, and the children are the actions on the right. A title too long shrinks until its longest word fits on a line and the whole title in about five, thanks to `fittingWords`. `info` adds an `InfoBubble` after the title.
+The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right. A title too long shrinks until its longest word fits on a line and the whole title in about five, thanks to `fittingWords`. `info` adds an `InfoBubble` after the title.
 
 ### Sheet
 
