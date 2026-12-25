@@ -13,6 +13,7 @@ public sealed class FeedbackTests
     [InlineData("Two ideas:\r\n\r\n- sort\r- search", "Two ideas:\n\n- sort\n- search")]
     [InlineData("Sort\u0000 by\u0007 brand", "Sort by brand")]
     [InlineData("A\tB 🍺", "A\tB 🍺")]
+    [InlineData("👩\u200D💻", "👩\u200D💻")]
     public void Keeps_the_lines_and_drops_what_nobody_typed(string typed, string kept)
     {
         FeedbackText.TryCreate(typed, out var text).Should().BeTrue();
@@ -25,6 +26,7 @@ public sealed class FeedbackTests
     [InlineData("")]
     [InlineData(" \n ")]
     [InlineData("\u0000")]
+    [InlineData("\u200B \u200D")]
     public void Refuses_a_text_that_says_nothing(string? typed) =>
         FeedbackText.TryCreate(typed, out _).Should().BeFalse();
 

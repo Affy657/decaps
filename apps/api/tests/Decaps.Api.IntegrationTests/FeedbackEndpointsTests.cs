@@ -57,6 +57,14 @@ public sealed class FeedbackEndpointsTests(PostgresApiFixture api) : IClassFixtu
     }
 
     [Fact]
+    public async Task Receives_once_what_arrives_several_times_at_once()
+    {
+        await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => SendAsync(FeedbackKind.Idea, "Sort by brand.")));
+
+        (await ReadFeedbackAsync()).Should().ContainSingle();
+    }
+
+    [Fact]
     public async Task Leaves_the_list_once_handled_and_stays_in_the_database()
     {
         await SendAsync(FeedbackKind.Idea, "Sort by brand.");
@@ -104,7 +112,21 @@ public sealed class FeedbackEndpointsTests(PostgresApiFixture api) : IClassFixtu
         using var response = await PostAsync(new { kind = "other", text = "One too many." });
 
         (await RefusalOfAsync(response)).Should().Be((HttpStatusCode.TooManyRequests, ErrorCode.TooManyFeedback));
+        await SendAsync(FeedbackKind.Other, $"Number {SendFeedback.DailyLimit}");
         (await ReadFeedbackAsync()).Should().HaveCount(SendFeedback.DailyLimit);
+    }
+
+    [Fact]
+    public async Task Accepts_more_the_next_day()
+    {
+        for (var number = 1; number <= SendFeedback.DailyLimit; number++)
+        {
+            await SendAsync(FeedbackKind.Other, $"Number {number}");
+        }
+
+        await SendTheDayBeforeAsync([.. (await ReadFeedbackAsync()).Select(feedback => new FeedbackId(feedback.Id))]);
+
+        await SendAsync(FeedbackKind.Other, "A new day.");
     }
 
     [Fact]
@@ -152,6 +174,13 @@ public sealed class FeedbackEndpointsTests(PostgresApiFixture api) : IClassFixtu
             TestContext.Current.CancellationToken);
         return response.StatusCode;
     }
+
+    private Task<int> SendTheDayBeforeAsync(IReadOnlyList<FeedbackId> sent) => api.InDatabaseAsync(context =>
+        context.Feedback
+            .Where(feedback => sent.Contains(feedback.Id))
+            .ExecuteUpdateAsync(
+                feedback => feedback.SetProperty(one => one.SentAt, one => one.SentAt.AddDays(-1)),
+                TestContext.Current.CancellationToken));
 
     private Task<int> CountAsync(Guid id) => api.InDatabaseAsync(context =>
         context.Feedback.CountAsync(feedback => feedback.Id == new FeedbackId(id), TestContext.Current.CancellationToken));

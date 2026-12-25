@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Decaps.Domain.Reviews;
 
 public readonly record struct FeedbackText
@@ -15,11 +17,14 @@ public readonly record struct FeedbackText
     {
         var typed = (candidate ?? string.Empty).ReplaceLineEndings("\n").Where(IsTyped);
         var kept = string.Concat(typed).Trim();
-        var isValid = kept.Length is > 0 and <= MaximumLength;
+        var isValid = kept.Length <= MaximumLength && kept.Any(IsVisible);
         text = isValid ? new FeedbackText(kept) : default;
         return isValid;
     }
 
     private static bool IsTyped(char character) =>
         character is LineBreak or Tab || !char.IsControl(character);
+
+    private static bool IsVisible(char character) =>
+        !char.IsWhiteSpace(character) && char.GetUnicodeCategory(character) != UnicodeCategory.Format;
 }

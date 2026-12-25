@@ -96,6 +96,16 @@ describe('FeedbackPage', () => {
     expect(sent()).toHaveLength(1)
   })
 
+  it('leaves the keyboard where it is while the message leaves', async () => {
+    const { promise } = heldAnswer()
+    open(() => promise)
+    await userEvent.type(field(), 'Trier par marque.')
+    await userEvent.type(screen.getByRole('radio', { name: 'Une idée' }), '{Enter}')
+    expect(screen.getByRole('button', { name: 'Envoyer' })).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByRole('radio', { name: 'Une idée' })).toBeEnabled()
+    expect(screen.getByRole('radio', { name: 'Une idée' })).toHaveFocus()
+  })
+
   it('offers to write another one', async () => {
     open()
     await userEvent.click(screen.getByRole('radio', { name: 'Un problème' }))
@@ -103,6 +113,7 @@ describe('FeedbackPage', () => {
     await press('Envoyer')
     await screen.findByRole('heading', { name: 'Merci !' })
     await press('Écrire un autre message')
+    expect(screen.getByRole('heading', { name: 'Envoyer un retour' })).toHaveFocus()
     expect(field()).toHaveValue('')
     expect(screen.getByRole('radio', { name: 'Une idée' })).toBeChecked()
   })

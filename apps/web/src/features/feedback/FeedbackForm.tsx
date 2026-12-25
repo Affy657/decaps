@@ -7,6 +7,7 @@ import { Button } from '@/shared/components/Button/Button'
 import { ChoiceCard } from '@/shared/components/ChoiceCard/ChoiceCard'
 import { Field } from '@/shared/components/Field/Field'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
+import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './FeedbackForm.module.css'
 import type { useSendFeedback } from './useSendFeedback'
@@ -38,7 +39,7 @@ export function FeedbackForm({ sending, onBack }: FeedbackFormProps) {
   }
 
   return (
-    <Screen title={feedback.title} onBack={onBack}>
+    <Screen title={feedback.title} titleRef={focusOnMount} onBack={onBack}>
       <p className={styles.intro}>{feedback.intro}</p>
       <FoamPanel>
         <form
@@ -49,7 +50,7 @@ export function FeedbackForm({ sending, onBack }: FeedbackFormProps) {
             send()
           }}
         >
-          <fieldset className={styles.kinds} disabled={sending.isPending}>
+          <fieldset className={styles.kinds}>
             <legend className={styles.legend}>{feedback.kind}</legend>
             {KINDS.map((choice) => (
               <ChoiceCard
