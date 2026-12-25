@@ -21,7 +21,7 @@ public sealed class EfApprovedAdditions(DecapsDbContext context, TimeProvider ti
                 && addition.MemberId != null
             join beer in context.Beers on addition.BeerId equals (BeerId?)beer.Id
             orderby addition.AddedAt, addition.Id
-            select new { addition.Id, Member = addition.MemberId!.Value, Beer = beer.Id, beer.Name })
+            select new { addition.Id, addition.MemberId, Beer = beer.Id, beer.Name })
             .ToListAsync(cancellationToken);
         var taken = new List<(MemberId, Notification.AdditionApproved)>();
         foreach (var approved in waiting)
@@ -33,9 +33,9 @@ public sealed class EfApprovedAdditions(DecapsDbContext context, TimeProvider ti
                         addition => EF.Property<DateTimeOffset?>(addition, AdditionConfiguration.AnnouncedAt),
                         time.GetUtcNow()),
                     cancellationToken);
-            if (marked == 1)
+            if (marked == 1 && approved.MemberId is { } member)
             {
-                taken.Add((approved.Member, new Notification.AdditionApproved(approved.Beer, approved.Name)));
+                taken.Add((member, new Notification.AdditionApproved(approved.Beer, approved.Name)));
             }
         }
 
