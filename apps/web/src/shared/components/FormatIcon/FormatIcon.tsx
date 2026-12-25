@@ -5,6 +5,9 @@ import {
   canLines,
   canOutline,
   FORMAT_SHAPES,
+  handleOutline,
+  linesAcross,
+  swingTopWire,
   type Bottle,
   type Can,
   type Keg,
@@ -12,8 +15,11 @@ import {
 
 const OUTLINE_WIDTH = 2.6
 const DETAIL_WIDTH = 2
+const KEG_TAP_OFFSET = 5
 const HOOP_WIDTH = 2.4
 const CAPSULE_OVERHANG = 1.5
+const STOPPER_WIDTH = 7
+const SCREW_OVERHANG = 2.5
 const LABEL_INSET = 1.5
 const LABEL_TOP = 0.62
 const LABEL_HEIGHT = 0.2
@@ -35,32 +41,70 @@ function CanDrawing({ can }: { readonly can: Can }) {
   )
 }
 
-function BottleDrawing({ bottle }: { readonly bottle: Bottle }) {
-  const { width, height, neckInset } = bottle
+function Closure({ bottle }: { readonly bottle: Bottle }) {
+  const { width, neckInset, closure } = bottle
   const neck = width * neckInset
+  if (closure === 'swingTop') {
+    return (
+      <>
+        <path className={styles.line} d={swingTopWire(bottle)} strokeWidth={DETAIL_WIDTH} />
+        <rect
+          className={styles.closure}
+          x={(width - STOPPER_WIDTH) / 2}
+          y="-5"
+          width={STOPPER_WIDTH}
+          height="9"
+          rx="2.5"
+        />
+      </>
+    )
+  }
+  const overhang = closure === 'screw' ? SCREW_OVERHANG : CAPSULE_OVERHANG
+  return (
+    <rect
+      className={styles.closure}
+      x={neck - overhang}
+      width={width - 2 * (neck - overhang)}
+      height="6"
+      rx="1.5"
+    />
+  )
+}
+
+function BottleDrawing({ bottle }: { readonly bottle: Bottle }) {
+  const { width, height, hasLabel, rings, hasHandle } = bottle
   return (
     <>
+      {hasHandle && (
+        <path className={styles.line} d={handleOutline(bottle)} strokeWidth={OUTLINE_WIDTH} />
+      )}
       <path
         className={styles.container}
         d={bottleOutline(bottle)}
         strokeWidth={OUTLINE_WIDTH}
         strokeLinejoin="round"
       />
-      <rect
-        className={styles.closure}
-        x={neck - CAPSULE_OVERHANG}
-        width={width - 2 * (neck - CAPSULE_OVERHANG)}
-        height="6"
-        rx="1.5"
-      />
-      <rect
-        className={styles.label}
-        x={LABEL_INSET}
-        y={height * LABEL_TOP}
-        width={width - 2 * LABEL_INSET}
-        height={height * LABEL_HEIGHT}
-        strokeWidth={DETAIL_WIDTH}
-      />
+      <Closure bottle={bottle} />
+      {hasLabel && (
+        <rect
+          className={styles.label}
+          x={LABEL_INSET}
+          y={height * LABEL_TOP}
+          width={width - 2 * LABEL_INSET}
+          height={height * LABEL_HEIGHT}
+          strokeWidth={DETAIL_WIDTH}
+        />
+      )}
+      {rings.length > 0 && (
+        <path
+          className={styles.line}
+          d={linesAcross(
+            width,
+            rings.map((ring) => height * ring),
+          )}
+          strokeWidth={DETAIL_WIDTH}
+        />
+      )}
     </>
   )
 }
@@ -69,7 +113,13 @@ function KegDrawing({ keg }: { readonly keg: Keg }) {
   const { width, height, hoops } = keg
   return (
     <>
-      <rect className={styles.closure} x="17" y="-5" width="11" height="8" />
+      <rect
+        className={styles.closure}
+        x={width / 2 - KEG_TAP_OFFSET}
+        y="-5"
+        width="11"
+        height="8"
+      />
       <rect
         className={styles.container}
         width={width}
@@ -77,11 +127,7 @@ function KegDrawing({ keg }: { readonly keg: Keg }) {
         rx="9"
         strokeWidth={OUTLINE_WIDTH}
       />
-      <path
-        className={styles.line}
-        d={hoops.map((hoop) => `M0 ${hoop}h${width}`).join('')}
-        strokeWidth={HOOP_WIDTH}
-      />
+      <path className={styles.line} d={linesAcross(width, hoops)} strokeWidth={HOOP_WIDTH} />
     </>
   )
 }
