@@ -3,7 +3,7 @@ import { useProfile } from '@/features/account/useProfile'
 import type { Collection } from '@/features/collection/collectedBeer'
 import { useCollection } from '@/features/collection/useCollection'
 import { OutageScreen } from '@/features/outage/OutageScreen'
-import type { Profile } from '@/shared/api/client'
+import type { Profile, Tier } from '@/shared/api/client'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { averageRatingOf, countColors, countFormats, rankColors } from './collectionStatistics'
@@ -36,17 +36,20 @@ function MyBeers({ collection }: { readonly collection: Collection }) {
 
 type ProfileScreenProps = {
   readonly profile: Profile
+  readonly tier?: Tier | null
   readonly level?: ReactNode
   readonly children: ReactNode
 }
 
-function ProfileScreen({ profile, level, children }: ProfileScreenProps) {
+function ProfileScreen({ profile, tier = null, level, children }: ProfileScreenProps) {
   return (
     <main className={styles.page}>
       <div className={styles.bubbles}>
         <Bubbles moving />
       </div>
-      <ProfileHeader profile={profile}>{level}</ProfileHeader>
+      <ProfileHeader profile={profile} tier={tier}>
+        {level}
+      </ProfileHeader>
       <div className={styles.content}>{children}</div>
     </main>
   )
@@ -59,7 +62,11 @@ export function ProfilePage() {
 
   if (collection !== undefined) {
     return (
-      <ProfileScreen profile={profile} level={<MyLevel {...collection} />}>
+      <ProfileScreen
+        profile={profile}
+        tier={collection.progress.tier}
+        level={<MyLevel {...collection} profile={profile} />}
+      >
         {collection.beers.length === 0 ? <EmptyProfile /> : <MyBeers collection={collection} />}
       </ProfileScreen>
     )

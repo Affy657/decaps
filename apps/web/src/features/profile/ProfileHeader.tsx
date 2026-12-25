@@ -1,7 +1,7 @@
 import { Pencil, Settings2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
-import type { Profile } from '@/shared/api/client'
+import type { Profile, Tier } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { FoamBand } from '@/shared/components/Foam/FoamBand'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
@@ -13,10 +13,11 @@ import { ShareProfile } from './ShareProfile'
 
 type ProfileHeaderProps = {
   readonly profile: Profile
+  readonly tier: Tier | null
   readonly children: ReactNode
 }
 
-export function ProfileHeader({ profile, children }: ProfileHeaderProps) {
+export function ProfileHeader({ profile, tier, children }: ProfileHeaderProps) {
   const texts = useTexts()
   const navigate = useNavigate()
   const { username, description, memberSince } = profile
@@ -29,7 +30,7 @@ export function ProfileHeader({ profile, children }: ProfileHeaderProps) {
         <div className={styles.top}>
           <ShareProfile username={username} />
           <Link className={styles.badge} to={PATHS.editProfile} aria-label={texts.profile.edit}>
-            <MemberBadge member={profile} />
+            <MemberBadge member={{ ...profile, tier }} />
             <span className={styles.edit}>
               <Pencil className={styles.pencil} aria-hidden="true" />
             </span>

@@ -20,6 +20,7 @@ import styles from './FeedbackSpecimens.module.css'
 import { Row, Specimen } from './Specimen'
 
 const BADGE_COLORS = ['black', 'blonde', 'amber', 'red', 'brown', 'green'] as const
+const TIERS = ['copper', 'silver', 'gold', 'ruby', 'emerald', 'brewer'] as const
 const SAMPLE_PHOTO = photoOf({ name: 'Postiche', format: 'can50' }) ?? null
 const SAMPLE_LINKS = [
   'https://decaps.web.app/Lucas',
@@ -143,6 +144,27 @@ export function FeedbackSpecimens() {
             member={{
               username: texts.design.sampleMember,
               badgeColor: 'green',
+              photo: SAMPLE_PHOTO,
+            }}
+          />
+        </Row>
+        <Row>
+          {TIERS.map((tier, place) => (
+            <MemberBadge
+              key={tier}
+              member={{
+                username: texts.design.sampleMember,
+                badgeColor: BADGE_COLORS[place] ?? 'green',
+                tier,
+                photo: null,
+              }}
+            />
+          ))}
+          <MemberBadge
+            member={{
+              username: texts.design.sampleMember,
+              badgeColor: 'green',
+              tier: 'brewer',
               photo: SAMPLE_PHOTO,
             }}
           />

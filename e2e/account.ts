@@ -20,7 +20,13 @@ export const PROFILE = {
   memberSince: '2026-12-24T12:00:00Z',
 }
 
-const PUBLIC_PROFILE = { username: 'Lucas', badgeColor: 'green', beerCount: 41, formatCount: 52 }
+const PUBLIC_PROFILE = {
+  username: 'Lucas',
+  badgeColor: 'green',
+  tier: 'emerald',
+  beerCount: 41,
+  formatCount: 52,
+}
 const LUCAS = {
   ...PUBLIC_PROFILE,
   photo: null,
@@ -45,7 +51,7 @@ const LUCAS = {
   followed: false,
   colors: [{ color: 'blonde', beerCount: 41 }],
   averageRating: 3.8,
-  level: 4,
+  level: 21,
   commonBeerCount: 19,
 }
 
@@ -62,8 +68,22 @@ const CATALOG_BEER = {
   alcoholByVolume: 4.5,
   catalogPhoto: null,
   friends: [
-    { username: 'Lucas', badgeColor: 'green', photo: null, formats: ['bottle33'], rating: 4.5 },
-    { username: 'Manon', badgeColor: 'amber', photo: null, formats: ['can50'], rating: null },
+    {
+      username: 'Lucas',
+      badgeColor: 'green',
+      tier: 'emerald',
+      photo: null,
+      formats: ['bottle33'],
+      rating: 4.5,
+    },
+    {
+      username: 'Manon',
+      badgeColor: 'amber',
+      tier: null,
+      photo: null,
+      formats: ['can50'],
+      rating: null,
+    },
   ],
   totals: { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 },
   isChecked: true,
@@ -82,9 +102,12 @@ const PUBLIC_BEER = {
 }
 
 const MY_PLACE = 13
+const BADGE_COLORS = ['green', 'amber', 'red', 'brown', 'blonde', 'black']
+const TIERS = ['brewer', 'emerald', 'ruby', 'gold', 'silver', 'copper', null]
 const PILES = Array.from({ length: 16 }, (_, place) => ({
   username: place === MY_PLACE ? 'Adrien' : `Membre${place}`,
-  badgeColor: 'green',
+  badgeColor: BADGE_COLORS[place % BADGE_COLORS.length],
+  tier: TIERS[place % TIERS.length],
   photo: null,
   isYou: place === MY_PLACE,
   beerCount: 160 - place * 10,
@@ -92,8 +115,15 @@ const PILES = Array.from({ length: 16 }, (_, place) => ({
 }))
 
 const FOLLOWERS = [
-  { username: 'Lucie', badgeColor: 'brown', photo: null, beerCount: 22, followed: false },
-  { username: 'Hugo', badgeColor: 'black', photo: null, beerCount: 5, followed: true },
+  {
+    username: 'Lucie',
+    badgeColor: 'brown',
+    tier: 'ruby',
+    photo: null,
+    beerCount: 22,
+    followed: false,
+  },
+  { username: 'Hugo', badgeColor: 'black', tier: null, photo: null, beerCount: 5, followed: true },
 ]
 
 export async function answerCollection(page: Page): Promise<void> {

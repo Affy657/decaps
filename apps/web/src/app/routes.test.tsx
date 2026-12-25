@@ -36,6 +36,7 @@ function screensOf(branch: readonly RouteObject[]): readonly RouteObject[] {
 const LUCAS: MemberProfile = {
   username: 'Lucas',
   badgeColor: 'red',
+  tier: null,
   photo: null,
   description: '',
   memberSince: '2026-12-24T12:00:00Z',
@@ -160,6 +161,8 @@ describe('routes', () => {
     ['/app/friends/following', '0 ami'],
     ['/app/friends/followers', '0 te suit'],
     ['/app/members/Lucas', 'Lucas'],
+    ['/app/members/Lucas/comparison', 'Toi et Lucas'],
+    ['/app/members/Lucas/comparison/beers', 'En commun'],
     ['/app/activity', 'Actualité'],
   ])('opens %s', async (path, title) => {
     stubApi({
@@ -168,7 +171,9 @@ describe('routes', () => {
       'GET /me/following': () => Response.json([]),
       'GET /me/followers': () => Response.json([]),
       'GET /me/feed': () => Response.json([]),
+      'GET /me/collection': () => Response.json(collectionOf()),
       'GET /members/Lucas': () => Response.json(LUCAS),
+      'GET /members/Lucas/collection': () => Response.json([]),
     })
     renderAt(path)
     expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()

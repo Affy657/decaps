@@ -82,6 +82,8 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
 const frenchDayName = dayNamesIn('fr-FR')
 const STARTS_WITH_A_VOWEL = /^[aeiouhàâäéèêëîïôöùûüœæ]/i
 const ofMember = (name: string) => (STARTS_WITH_A_VOWEL.test(name) ? `d’${name}` : `de ${name}`)
+const ratingOutOfFive = (rating: number | null) =>
+  rating === null ? 'sans note' : `${decimalFormat.format(rating)} sur 5`
 const withFirst = (date: string) => date.replace(/^1 /, '1er ')
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 
@@ -423,6 +425,8 @@ export const fr = {
     collections: 'Vos collections',
     inCommon: 'en commun',
     beersInCommon: (count: number) => `${beersCount(count)} en commun`,
+    commonBeers: 'En commun',
+    noCommonBeer: 'Pas encore de bière en commun',
     statistics: 'Statistiques',
     formats: 'Formats',
     level: 'Niveau',
@@ -436,8 +440,8 @@ export const fr = {
     agreement: (percent: number) => `${percent}\u00a0% d’accord`,
     fewRatings: 'Pas encore assez de notes en commun',
     mostDivisive: 'La bière qui vous sépare le plus',
-    ratings: (mine: number, member: string, theirs: number) =>
-      `toi ${decimalFormat.format(mine)} sur 5, ${member} ${decimalFormat.format(theirs)} sur 5`,
+    ratings: (mine: number | null, member: string, theirs: number | null) =>
+      `toi ${ratingOutOfFive(mine)}, ${member} ${ratingOutOfFive(theirs)}`,
   },
   memberCollection: {
     screen: 'Collection d’un membre',
@@ -943,6 +947,7 @@ export const fr = {
   },
   levelUp: {
     title: 'Niveau gagné',
+    seePath: 'Voir le chemin',
     level: 'Niveau',
     text: (level: number) => `Tu passes au niveau ${level}`,
     next: (experience: number, level: number) =>
@@ -962,6 +967,29 @@ export const fr = {
     correction: 'Une correction acceptée',
     rules:
       'Ce qui touche au catalogue compte une fois vérifié. La couleur, le style et la marque comptent dès que la fiche les donne. Chaque niveau demande un peu plus d’XP que le précédent. Supprimer une bière ou un format retire ses XP.',
+  },
+  tiers: {
+    path: 'Chemin des capsules',
+    names: {
+      copper: 'Cuivre',
+      silver: 'Argent',
+      gold: 'Or',
+      ruby: 'Rubis',
+      emerald: 'Émeraude',
+      brewer: 'Brasseur',
+    },
+    capsules: {
+      copper: 'Capsule Cuivre',
+      silver: 'Capsule Argent',
+      gold: 'Capsule Or',
+      ruby: 'Capsule Rubis',
+      emerald: 'Capsule Émeraude',
+      brewer: 'Capsule Brasseur',
+    },
+    next: (name: string, level: number) => `capsule ${name} au niveau ${level}`,
+    at: (level: number) => `niveau ${level}`,
+    reached: 'Gagnée',
+    locked: 'À gagner',
   },
   firstTimes: {
     title: 'Tes premières fois',

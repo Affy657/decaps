@@ -49,6 +49,6 @@ public sealed class ProfilePreviewTests
     private static PublicProfile ProfileOf(string name, MemberLanguage language, int beers = 0, int formats = 0)
     {
         Username.TryCreate(name, out var username);
-        return new PublicProfile(username, BadgeColor.Amber, language, beers, formats);
+        return new PublicProfile(username, BadgeColor.Amber, Tier: null, language, beers, formats);
     }
 }

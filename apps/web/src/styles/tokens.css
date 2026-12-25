@@ -52,6 +52,26 @@
   --badge-brown: #80482a;
   --badge-green: #1f7a55;
 
+  --tier-copper-light: #f0a272;
+  --tier-copper-metal: #c9672f;
+  --tier-copper-dark: #94431a;
+  --tier-silver-light: #f4f1ec;
+  --tier-silver-metal: #b9b4ad;
+  --tier-silver-dark: #7f7a74;
+  --tier-gold-light: #ffe99a;
+  --tier-gold-metal: #f0b400;
+  --tier-gold-dark: #b87900;
+  --tier-ruby-light: #f0564a;
+  --tier-ruby-metal: #c01f18;
+  --tier-ruby-dark: #7e0f0b;
+  --tier-emerald-light: #4db487;
+  --tier-emerald-metal: #1f7a55;
+  --tier-emerald-dark: #0f4b33;
+  --tier-brewer-light: #5a3a28;
+  --tier-brewer-metal: #2e1207;
+  --tier-brewer-dark: #160702;
+  --tier-barley: #e08600;
+
   --frame-blonde: #ffe27d;
   --frame-white: #fff4d6;
   --frame-amber: #f79a35;
@@ -243,6 +263,7 @@
 
   --opacity-busy: 0.7;
   --opacity-rays: 0.6;
+  --opacity-locked: 0.5;
   --opacity-foam-shadow: 0.28;
 
   --tap-target-min: 2.75rem;
@@ -300,6 +321,8 @@
   --compared-figure-width: 6.625rem;
   --divisive-beer-width: 6rem;
   --member-badge-size: 7rem;
+  --path-badge-size: 4rem;
+  --path-line-width: 0.5rem;
   --average-cap-size: 9rem;
   --own-average-cap-size: 5.5rem;
   --own-pile-width: min(2.75rem, 11.5vw);

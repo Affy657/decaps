@@ -4,6 +4,7 @@ import type {
   ExperienceGains,
   FriendWithBeer,
   OwnedBeer,
+  TierStep,
 } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import { UNKNOWN_TASTE } from '@/shared/domain/taste'
@@ -19,6 +20,15 @@ export const EXPERIENCE_GAINS: ExperienceGains = {
   newCode: 5,
   correction: 5,
 }
+
+const TIERS: TierStep[] = [
+  { tier: 'copper', level: 3, remainingExperience: 0 },
+  { tier: 'silver', level: 6, remainingExperience: 20 },
+  { tier: 'gold', level: 10, remainingExperience: 430 },
+  { tier: 'ruby', level: 15, remainingExperience: 1080 },
+  { tier: 'emerald', level: 20, remainingExperience: 1980 },
+  { tier: 'brewer', level: 30, remainingExperience: 4530 },
+]
 
 export function ownedBeer(changes: Partial<OwnedBeer> = {}): OwnedBeer {
   return {
@@ -52,6 +62,7 @@ export function friendWithBeer(facts: Partial<FriendWithBeer> = {}): FriendWithB
   return {
     username: 'Lucas',
     badgeColor: 'green',
+    tier: null,
     photo: null,
     formats: ['bottle33'],
     rating: null,
@@ -81,7 +92,14 @@ export function collectionOf(...beers: readonly OwnedBeer[]): CollectionAnswer {
   return {
     beers: [...beers],
     favorites: [],
-    progress: { experience: 120, level: 5, levelProgress: 0.6, remainingExperience: 20 },
+    progress: {
+      experience: 120,
+      level: 5,
+      levelProgress: 0.6,
+      remainingExperience: 20,
+      tier: 'copper',
+    },
+    tiers: TIERS,
     firstTimes: { colors: ['blonde', 'amber'], styles: ['lager', 'stout'], brandCount: 3 },
     experienceGains: EXPERIENCE_GAINS,
   }
