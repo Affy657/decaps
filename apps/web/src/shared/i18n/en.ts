@@ -966,6 +966,7 @@ export const en: Texts = {
     filterGroups: {
       color: 'Color',
       style: 'Style',
+      format: 'Format',
       container: 'Container',
       size: 'Size',
       opinions: { you: 'Your rating', member: 'Their rating' },

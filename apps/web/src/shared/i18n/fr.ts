@@ -975,6 +975,7 @@ export const fr = {
     filterGroups: {
       color: 'Couleur',
       style: 'Style',
+      format: 'Format',
       container: 'Contenant',
       size: 'Taille',
       opinions: { you: 'Ta note', member: 'Sa note' },

@@ -162,6 +162,16 @@ describe('ProfilePage', () => {
     expect(screen.queryByRole('button', { name: 'Tout voir' })).not.toBeInTheDocument()
   })
 
+  it('leads from a format to the beers that I have in it', async () => {
+    answerWith({})
+    openProfile()
+    const formats = within(await screen.findByRole('list', { name: '3 formats' }))
+    expect(formats.getAllByRole('link').map((format) => format.getAttribute('href'))).toEqual([
+      '/app/collection?filters=bottle33',
+      '/app/collection?filters=can50',
+    ])
+  })
+
   it('lines up every format that I have, and shows them all at once in a sheet', async () => {
     const formats = (['slimCan25', 'can33', 'can44', 'can50'] as const).map((format) =>
       Object.assign(formatWith(format), { volumeCentiliters: null }),
@@ -173,6 +183,7 @@ describe('ProfilePage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Tout voir' }))
     const sheet = within(screen.getByRole('dialog', { name: '4 formats' }))
     expect(sheet.getAllByRole('listitem')).toHaveLength(4)
+    expect(sheet.getAllByRole('link')).toHaveLength(4)
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(sheet.getByRole('button', { name: 'Fermer' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

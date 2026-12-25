@@ -30,12 +30,16 @@
   padding: var(--space-1) var(--space-1) var(--space-3) var(--space-3);
 }
 
-.colors {
+.chips {
   display: flex;
   flex: none;
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3) var(--space-3) var(--space-2);
   border: 0;
+}
+
+.chips + .chips {
+  padding-left: 0;
 }
 
 .search {

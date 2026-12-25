@@ -4,6 +4,10 @@
       {
         "fr": "Note le goût d’une bière : amère, sucrée, acide, fruitée ou grillée. Sa fiche montre le goût moyen dès que trois membres l’ont noté.",
         "en": "Note the taste of a beer: bitter, sweet, sour, fruity or roasted. Its page shows the average taste once three members have noted it."
+      },
+      {
+        "fr": "Touche un format sur ton profil : ta collection s’ouvre sur les bières que tu as dans ce format.",
+        "en": "Tap a format on your profile: your collection opens on the beers you have in it."
       }
     ],
     "changed": [

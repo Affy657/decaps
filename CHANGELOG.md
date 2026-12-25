@@ -7,6 +7,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 ### Added
 
 - **Note the taste of a beer**: bitter, sweet, sour, fruity or roasted, from one to five caps. The page of each beer shows the average taste, as soon as three members have noted it.
+- **From a format to its beers**: tap a format on your profile, and your collection opens on the beers that you have in it. The format shows at the top, next to the colors, and a tap removes it.
 
 ### Changed
 

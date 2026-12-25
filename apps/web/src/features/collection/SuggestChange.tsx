@@ -83,7 +83,7 @@ export function SuggestChange({ beer }: { readonly beer: CollectedBeer }) {
         title={suggestChange.wrong}
         problem={draft === null ? shownProblem : undefined}
         options={CHANGEABLE_FIELDS}
-        names={suggestChange.fields}
+        nameOf={(field) => suggestChange.fields[field]}
         isSelected={(field) => field === draft?.field}
         onPress={(field) => write(field, field === 'name' ? beer.name : '')}
       />
