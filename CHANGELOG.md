@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **What's new**: the settings show the version of the app, and lead to what each version brought, in simple words.
+
 ## [0.9.2] - 2026-12-25
 
 ### Fixed

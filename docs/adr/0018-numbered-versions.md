@@ -29,7 +29,9 @@ Adrien wants to follow what changes, keep a history and roll back easily. Today,
 
 **Deploying means choosing a number. Rolling back too**: same button, previous number, without rebuilding anything.
 
-`pnpm run release` computes the number and dates the changelog. `pnpm run release:publish` creates the tag and the release, only if the CI is green. Since [0023](0023-release-when-ready.md), the `Release` workflow does it.
+**Members read the news of each version in the app**, from the settings, next to its number. They are written for them, in French and English, in `apps/web/src/shared/i18n/news.json`. The changelog stays the full record, in English.
+
+`pnpm run release` computes the number, and dates the changelog and the news. `pnpm run release:publish` creates the tag and the release, only if the CI is green. Since [0023](0023-release-when-ready.md), the `Release` workflow does it.
 
 ## Alternatives ruled out
 

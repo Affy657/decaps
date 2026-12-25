@@ -6,6 +6,7 @@ import {
   LogOut,
   MessageCircle,
   Pencil,
+  Sparkles,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from '@/shared/components/Button/Button'
@@ -63,6 +64,12 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
         <section className={styles.section}>
           <h2 className={styles.heading}>{texts.about.title}</h2>
           <Card className={styles.rows}>
+            <SettingsLink
+              icon={Sparkles}
+              label={texts.news.title}
+              value={texts.news.version(import.meta.env.VITE_APP_VERSION)}
+              to={PATHS.news}
+            />
             <SettingsLink
               icon={MessageCircle}
               label={texts.memberFeedback.title}

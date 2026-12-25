@@ -9,6 +9,7 @@ import {
 } from '../domain/format'
 import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
+import type { Wording } from './news'
 import { pluralsIn } from './plurals'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
@@ -587,6 +588,13 @@ export const fr = {
     title: 'À propos',
     privacy: 'Confidentialité',
     legalNotice: 'Mentions légales',
+  },
+  news: {
+    title: 'Nouveautés',
+    version: (number: string) => `Version ${number}`,
+    day: (date: Date) => withFirst(dateFormat.format(date)),
+    kinds: { added: 'Nouveau', changed: 'Amélioré', fixed: 'Corrigé' },
+    wording: ({ fr: words }: Wording) => words,
   },
   privacy: {
     summary:

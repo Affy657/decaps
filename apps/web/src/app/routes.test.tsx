@@ -169,6 +169,15 @@ describe('routes', () => {
     expect(address()).toBe('/app/feedback')
   })
 
+  it('shows the version in the settings, and leads to what it brings', async () => {
+    const address = renderAt('/app/settings')
+    const row = await screen.findByRole('link', { name: /^Nouveautés/ })
+    expect(row).toHaveTextContent(`Version ${import.meta.env.VITE_APP_VERSION}`)
+    await userEvent.click(row)
+    expect(await screen.findByRole('heading', { name: 'Nouveautés', level: 1 })).toBeInTheDocument()
+    expect(address()).toBe('/app/news')
+  })
+
   it('hides the admin pages from the other members', async () => {
     const requests = stubApi(MEMBER)
     renderAt('/app/admin/reviews')

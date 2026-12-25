@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { en } from './en'
 import { fr } from './fr'
 import { LANGUAGES } from './languages'
+import { news, type Changes } from './news'
 import { loadTexts } from './texts'
 
 const FORBIDDEN_TYPOGRAPHY = /[\u2013\u2014\u00b7\u2190-\u21ff]/
@@ -14,6 +15,8 @@ function sentencesOf(value: unknown): string[] {
   return Object.values(value as object).flatMap(sentencesOf)
 }
 
+const wordingsOf = ({ added, changed, fixed }: Changes) => [...added, ...changed, ...fixed]
+
 describe('loadTexts', () => {
   it('loads the texts of the chosen language', async () => {
     expect(await loadTexts('fr')).toBe(fr)
@@ -24,6 +27,26 @@ describe('loadTexts', () => {
 describe.each(LANGUAGES)('texts in %s', (language) => {
   it('leaves no text empty and follows the typography rules', async () => {
     const sentences = sentencesOf(await loadTexts(language))
+    expect(sentences.filter((sentence) => sentence.trim() === '')).toEqual([])
+    expect(sentences.filter((sentence) => FORBIDDEN_TYPOGRAPHY.test(sentence))).toEqual([])
+  })
+})
+
+describe('news', () => {
+  it('starts with the latest version, never ahead of the app', () => {
+    const newestFirst = new Intl.Collator('en', { numeric: true })
+    const versions = [import.meta.env.VITE_APP_VERSION, ...news.versions.map((one) => one.version)]
+    expect(versions).toEqual(
+      versions.toSorted((first, second) => newestFirst.compare(second, first)),
+    )
+  })
+
+  it('leaves no version silent', () => {
+    expect(news.versions.filter((version) => wordingsOf(version).length === 0)).toEqual([])
+  })
+
+  it('leaves no text empty and follows the typography rules', () => {
+    const sentences = [news.pending, ...news.versions].flatMap(wordingsOf).flatMap(sentencesOf)
     expect(sentences.filter((sentence) => sentence.trim() === '')).toEqual([])
     expect(sentences.filter((sentence) => FORBIDDEN_TYPOGRAPHY.test(sentence))).toEqual([])
   })
