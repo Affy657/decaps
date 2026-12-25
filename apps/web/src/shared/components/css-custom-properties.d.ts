@@ -2,6 +2,6 @@ export {}
 
 declare module 'react' {
   interface CSSProperties {
-    [customProperty: `--${string}`]: string
+    [customProperty: `--${string}`]: string | number
   }
 }

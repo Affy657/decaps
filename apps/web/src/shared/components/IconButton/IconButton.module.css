@@ -1,4 +1,5 @@
 .button {
+  position: relative;
   display: grid;
   place-items: center;
   width: var(--tap-target-min);
@@ -6,16 +7,18 @@
   border-radius: var(--radius-full);
   color: var(--color-text);
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-standard);
+  transition: scale var(--duration-pop) var(--ease-pop);
 }
 
 .button:active {
-  transform: scale(0.94);
+  scale: 0.84;
+  transition: scale var(--duration-fast) var(--ease-standard);
 }
 
 .icon {
   width: var(--icon-size-lg);
   height: var(--icon-size-lg);
+  transition: fill var(--duration-fast);
 }
 
 .raised,

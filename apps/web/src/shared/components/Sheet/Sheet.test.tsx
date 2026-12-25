@@ -1,10 +1,33 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { Sheet } from './Sheet'
 
 const TITLE = 'Which one is it?'
+
+function sheet(open: boolean, onClose = () => undefined) {
+  return (
+    <Sheet open={open} title={TITLE} closeLabel="Close" onClose={onClose}>
+      Content
+    </Sheet>
+  )
+}
+
+function slideAway() {
+  const animation = new EventTarget()
+  const finished = new Promise<void>((resolve) => {
+    animation.addEventListener('finish', () => resolve())
+  })
+  vi.spyOn(Element.prototype, 'getAnimations').mockReturnValue([
+    { finished } as unknown as Animation,
+  ])
+  return { finished, finish: () => animation.dispatchEvent(new Event('finish')) }
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 describe('Sheet', () => {
   it('shows its title and content when open', () => {
@@ -59,17 +82,74 @@ describe('Sheet', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
+  it('asks before the browser closes it, so that it can slide away', () => {
+    const onClose = vi.fn()
+    render(sheet(true, onClose))
+    const isLetThrough = fireEvent(
+      screen.getByRole('dialog'),
+      new Event('cancel', { cancelable: true }),
+    )
+    expect(isLetThrough).toBe(false)
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('leaves the cancel of a field to the field', () => {
+    const onClose = vi.fn()
+    render(sheet(true, onClose))
+    fireEvent(screen.getByText('Content'), new Event('cancel', { bubbles: true, cancelable: true }))
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('shows itself again when it has to stay open', () => {
+    render(sheet(true))
+    act(() => screen.getByRole<HTMLDialogElement>('dialog').close())
+    expect(screen.getByRole('dialog', { name: TITLE })).toHaveAttribute('open')
+  })
+
   it('closes the native dialog without reporting it back', () => {
     const onClose = vi.fn()
-    const sheet = (open: boolean) => (
-      <Sheet open={open} title={TITLE} closeLabel="Close" onClose={onClose}>
-        Content
-      </Sheet>
-    )
-    const { rerender } = render(sheet(true))
-    rerender(sheet(false))
+    const { rerender } = render(sheet(true, onClose))
+    rerender(sheet(false, onClose))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('stays above the page until it has slid away, out of reach', async () => {
+    const slide = slideAway()
+    const { container, rerender } = render(sheet(true))
+    rerender(sheet(false))
+    expect(screen.getByText('Content')).toBeInTheDocument()
+    expect(container.querySelector('dialog')).toHaveAttribute('inert')
+    expect(container.querySelector('dialog')).toHaveAttribute('open')
+
+    slide.finish()
+    await waitFor(() => expect(screen.queryByText('Content')).not.toBeInTheDocument())
+    expect(container.querySelector('dialog')).not.toHaveAttribute('open')
+  })
+
+  it('does not change its words while it slides away', () => {
+    slideAway()
+    const { rerender } = render(sheet(true))
+    rerender(
+      <Sheet open={false} title="Nothing left" closeLabel="Close" onClose={() => undefined}>
+        Empty
+      </Sheet>,
+    )
+    expect(screen.getByText(TITLE)).toBeInTheDocument()
+    expect(screen.getByText('Content')).toBeInTheDocument()
+  })
+
+  it('stays filled when it reopens while it slides away', async () => {
+    const slide = slideAway()
+    const { rerender } = render(sheet(true))
+    rerender(sheet(false))
+    rerender(sheet(true))
+    await act(async () => {
+      slide.finish()
+      await slide.finished
+    })
+    expect(screen.getByRole('dialog', { name: TITLE })).toBeInTheDocument()
+    expect(screen.getByText('Content')).toBeInTheDocument()
   })
 
   it('stays open when its content is pressed', async () => {

@@ -10,6 +10,7 @@ import { OutcomeActions } from './OutcomeActions'
 import { OutcomeScreen } from './OutcomeScreen'
 import screenStyles from './OutcomeScreen.module.css'
 import slapStyles from './slap.module.css'
+import { Spray } from './Spray'
 
 type LevelUpProps = {
   readonly progress: Progress
@@ -25,18 +26,21 @@ export function LevelUp({ progress, onScanAgain }: LevelUpProps) {
       title={texts.levelUp.title}
       foamy
       stage={
-        <div
-          className={clsx(slapStyles.slap, styles.cap)}
-          aria-hidden="true"
-          onAnimationStart={landCap}
-        >
-          <Cap>
-            <span className={styles.words}>
-              {texts.levelUp.level}
-              <span className={styles.level}>{level}</span>
-            </span>
-          </Cap>
-        </div>
+        <>
+          <div
+            className={clsx(slapStyles.slap, styles.cap)}
+            aria-hidden="true"
+            onAnimationStart={landCap}
+          >
+            <Cap>
+              <span className={styles.words}>
+                {texts.levelUp.level}
+                <span className={styles.level}>{level}</span>
+              </span>
+            </Cap>
+          </div>
+          <Spray of="caps" />
+        </>
       }
     >
       <h2 className={screenStyles.name}>{texts.levelUp.text(level)}</h2>

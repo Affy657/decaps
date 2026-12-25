@@ -1,0 +1,60 @@
+.spray {
+  position: absolute;
+  left: 50%;
+  bottom: 42cqh;
+  pointer-events: none;
+}
+
+.foam {
+  --spray-at: calc(var(--reveal-cap) * 0.38);
+}
+
+.caps {
+  --spray-at: calc(var(--reveal-beer-at) + var(--reveal-beer) * 0.5);
+}
+
+.drop {
+  --drop-size: calc(var(--size) * var(--space-5));
+  --cap-size: var(--drop-size);
+  --cap-shadow: 0 0 0 transparent;
+
+  position: absolute;
+  width: var(--drop-size);
+  height: var(--drop-size);
+  border-radius: var(--radius-full);
+  animation: fly var(--duration-spray) calc(var(--spray-at) + var(--late) * var(--spray-step)) both;
+}
+
+.foam .drop {
+  background: var(--color-foam);
+}
+
+.caps .drop {
+  --drop-size: calc(var(--size) * var(--space-8));
+}
+
+@keyframes fly {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+    animation-timing-function: var(--ease-standard);
+  }
+
+  6% {
+    opacity: 1;
+  }
+
+  42% {
+    transform: translate(calc(var(--across) * 0.6cqw), calc(var(--up) * -1cqh)) rotate(200deg);
+    animation-timing-function: var(--ease-leave);
+  }
+
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--across) * 1.1cqw), 34cqh) scale(0.7) rotate(420deg);
+  }
+}

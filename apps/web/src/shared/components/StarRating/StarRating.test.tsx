@@ -11,6 +11,15 @@ vi.mock('@/shared/feedback/vibrations')
 const rating = (value: number) => toRating(value) as Rating
 const formatValue = (value: Rating | null) => (value === null ? 'pas notée' : `${value} sur 5`)
 
+const rate = (value: number | null) => (
+  <StarRating
+    value={value === null ? null : rating(value)}
+    ariaLabel="Ta note"
+    formatValue={formatValue}
+    onChange={() => undefined}
+  />
+)
+
 describe('StarRating', () => {
   it('shows the rating as text when it is read only', () => {
     render(<StarRating value={rating(3.5)} ariaLabel="Note" formatValue={formatValue} />)
@@ -89,6 +98,18 @@ describe('StarRating', () => {
       />,
     )
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('fills one star after the other, from the last one that was full', () => {
+    const ranks = () =>
+      [...container.querySelectorAll<HTMLElement>('[data-star]')].map((star) =>
+        star.style.getPropertyValue('--star-rank'),
+      )
+    const { container, rerender } = render(rate(null))
+    rerender(rate(3))
+    expect(ranks()).toEqual(['0', '1', '2', '3', '4'])
+    rerender(rate(5))
+    expect(ranks()).toEqual(['0', '0', '0', '0', '1'])
   })
 
   it('is felt at each star', () => {

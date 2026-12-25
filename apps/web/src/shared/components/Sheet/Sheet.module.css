@@ -11,14 +11,21 @@
 }
 
 .sheet::backdrop {
-  background: var(--color-scrim);
+  background: transparent;
 }
 
 .scrim {
   position: absolute;
   inset: 0;
   width: 100%;
+  background: var(--color-scrim);
   cursor: pointer;
+  animation: darken var(--duration-sheet) var(--ease-standard) backwards;
+  transition: opacity var(--duration-sheet-exit) var(--ease-standard);
+}
+
+.leaving .scrim {
+  opacity: 0;
 }
 
 .panel {
@@ -32,8 +39,14 @@
   max-height: var(--sheet-max-height);
   margin-inline: auto;
   overflow-x: clip;
+  box-shadow: 0 var(--space-10) 0 var(--color-surface);
   pointer-events: none;
-  animation: rise var(--duration-sheet) var(--ease-standard) both;
+  animation: rise var(--duration-sheet) var(--ease-land) backwards;
+  transition: translate var(--duration-sheet-exit) var(--ease-leave);
+}
+
+.leaving .panel {
+  translate: 0 100%;
 }
 
 .header,
@@ -85,5 +98,11 @@
 
   to {
     transform: none;
+  }
+}
+
+@keyframes darken {
+  from {
+    opacity: 0;
   }
 }

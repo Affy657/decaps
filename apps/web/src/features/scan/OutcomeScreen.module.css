@@ -1,4 +1,6 @@
 .screen {
+  --reveal-level-at: 2200ms;
+
   position: relative;
   display: grid;
   grid-template: minmax(var(--stage-min-height), 1fr) auto / minmax(0, 1fr);

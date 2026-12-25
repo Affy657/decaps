@@ -21,12 +21,11 @@
   border-radius: var(--radius-full);
   background: var(--color-progress);
   animation: fill var(--reveal-level) ease-out var(--reveal-level-at) both;
-  transform-origin: left;
 }
 
 @keyframes fill {
   from {
-    transform: scaleX(0.7);
+    transform: translateX(-100%);
   }
 
   to {

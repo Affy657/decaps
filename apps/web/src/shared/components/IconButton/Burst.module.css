@@ -1,0 +1,18 @@
+.burst {
+  position: absolute;
+  inset: calc(-1 * var(--space-3));
+  background: repeating-conic-gradient(var(--color-heart) 0 14deg, transparent 14deg 45deg);
+  mask: radial-gradient(closest-side, transparent 62%, black 63% 98%, transparent);
+  pointer-events: none;
+  scale: 0;
+}
+
+.on {
+  opacity: 0;
+  rotate: 24deg;
+  scale: 1;
+  transition:
+    scale var(--duration-burst) var(--ease-standard),
+    rotate var(--duration-burst) var(--ease-standard),
+    opacity var(--duration-burst) var(--ease-leave);
+}
