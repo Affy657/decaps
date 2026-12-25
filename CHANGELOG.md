@@ -6,7 +6,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
-- **Note the taste of a beer**: bitter, sweet, sour, fruity or roasted, from one to five caps. The page of each beer shows the average taste of all the members who noted it.
+- **Note the taste of a beer**: bitter, sweet, sour, fruity or roasted, from one to five caps. The page of each beer shows the average taste, as soon as three members have noted it.
 - **Notifications**: your phone tells you when a member follows you, or when a beer that you added is approved, even with the app closed. You turn them on in the settings. On iPhone, the app must be on the Home Screen.
 
 ## [0.11.0] - 2026-12-25

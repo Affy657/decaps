@@ -383,21 +383,23 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     {
         var beer = await api.AddBeerAsync();
         var page = $"/beers/{beer.Value}";
-        using var stranger = await api.CreateMemberClientAsync(collected: beer);
-        using var other = await api.CreateMemberClientAsync(collected: beer);
+        using var first = await api.CreateMemberClientAsync(collected: beer);
+        using var second = await api.CreateMemberClientAsync(collected: beer);
+        using var third = await api.CreateMemberClientAsync(collected: beer);
+        await DescribeAsync(first, beer, new { bitter = 5, fruity = 2 });
+        await DescribeAsync(second, beer, new { bitter = 2 });
         (await ReadAsync<BeerResponse>(_adrien, page)).TasteProfile.Should().BeNull();
 
-        await DescribeAsync(stranger, beer, new { bitter = 5, fruity = 2 });
-        await DescribeAsync(other, beer, new { bitter = 2 });
+        await DescribeAsync(third, beer, new { bitter = 2 });
 
         (await ReadAsync<BeerResponse>(_adrien, page)).TasteProfile.Should().Be(
-            new TasteProfileResponse(Members: 2, Bitter: 3.5m, Sweet: null, Sour: null, Fruity: 2, Roasted: null));
+            new TasteProfileResponse(Members: 3, Bitter: 3, Sweet: null, Sour: null, Fruity: 2, Roasted: null));
 
-        using var removed = await other.DeleteAsync(
+        using var removed = await third.DeleteAsync(
             new Uri($"/me/collection/{beer.Value}", UriKind.Relative),
             TestContext.Current.CancellationToken);
 
-        (await ReadAsync<BeerResponse>(_adrien, page)).TasteProfile.Should().BeEquivalentTo(new { Members = 1, Bitter = 5m });
+        (await ReadAsync<BeerResponse>(_adrien, page)).TasteProfile.Should().BeNull();
     }
 
     [Fact]

@@ -691,7 +691,7 @@ export const en: Texts = {
         title: 'What other members see',
         paragraphs: [
           'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
-          'The taste that you note counts in the average of the beer, without your name. When few members have noted it, yours can be guessed.',
+          'The taste that you note counts in the average of the beer, without your name. It only shows from three members.',
           'Without an account, the link to your profile only shows your username, your badge and how many beers and formats you have.',
         ],
         entries: [],

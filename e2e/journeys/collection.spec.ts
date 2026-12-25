@@ -41,7 +41,6 @@ test('a member rates, describes and likes a beer, removes it, then takes it back
   const described = page.waitForResponse((response) => response.url().endsWith('/taste'))
   await page.getByRole('button', { name: 'Valider' }).click()
   expect((await described).ok()).toBe(true)
-  await expect(page.getByRole('progressbar', { name: 'Amère' })).toBeVisible()
 
   await page.reload()
   await expect(page.getByRole('button', { name: 'Goût noté' })).toBeVisible()

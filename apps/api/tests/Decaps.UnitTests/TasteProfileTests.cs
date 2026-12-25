@@ -14,6 +14,15 @@ public sealed class TasteProfileTests
     }
 
     [Fact]
+    public void Stays_hidden_until_three_members_noted_the_taste_so_that_none_is_recognized()
+    {
+        var taste = new Taste { Bitter = IntensityOf(5) };
+
+        TasteProfile.Of([taste, taste, Taste.Unknown]).Should().BeNull();
+        TasteProfile.Of([taste, taste, taste]).Should().NotBeNull();
+    }
+
+    [Fact]
     public void Averages_each_flavor_over_the_members_who_noted_it()
     {
         var profile = TasteProfile.Of(

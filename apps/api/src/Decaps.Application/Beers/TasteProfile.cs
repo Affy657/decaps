@@ -10,10 +10,12 @@ public sealed record TasteProfile(
     decimal? Fruity,
     decimal? Roasted)
 {
+    private const int EnoughMembersToBlendIn = 3;
+
     public static TasteProfile? Of(IEnumerable<Taste> tastes)
     {
         var described = tastes.Where(taste => taste != Taste.Unknown).ToList();
-        return described.Count == 0
+        return described.Count < EnoughMembersToBlendIn
             ? null
             : new TasteProfile(
                 described.Count,

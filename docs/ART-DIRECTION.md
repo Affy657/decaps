@@ -138,7 +138,7 @@ Cute little drawings, blue or pink background, a page made only of caps, text th
 
 - **Beer page**: the rating comes first as long as the beer is not rated. After that, friends come first.
 - **Rating**: a star is worth one, tapping it again is worth a half, "Retirer" clears it.
-- **Taste**: one row under the stars opens a sheet, with five caps per flavor. Touching the same cap again clears the flavor. The average of the members is five bars on the page of the beer.
+- **Taste**: one row under the stars opens a sheet, with five caps per flavor. Touching the same cap again clears the flavor. The average of the members is five bars with their figure, on the page of the beer.
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
 - **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
 - **"Taper le code"** replaces "Saisir le code". It accepts 8 or 13 digits.
