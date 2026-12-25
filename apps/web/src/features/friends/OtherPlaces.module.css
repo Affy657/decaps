@@ -1,0 +1,88 @@
+.places {
+  list-style: none;
+}
+
+.place + .place {
+  border-top: 2px dashed var(--color-separator);
+}
+
+.link {
+  --cap-size: var(--rank-badge-size);
+  --cap-shadow: var(--shadow-hard);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2-5);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+}
+
+.rank {
+  flex: none;
+  width: var(--rank-width);
+  font: var(--font-label);
+  font-size: var(--font-size-md);
+  text-align: center;
+}
+
+.words {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.bar {
+  display: flex;
+  width: calc(100% * var(--bar-length));
+  min-width: var(--space-2-5);
+  height: var(--space-2-5);
+  overflow: hidden;
+  border: 1px solid var(--color-side-line);
+  border-radius: var(--radius-full);
+  transform-origin: left;
+  animation: fill var(--duration-pop) var(--ease-land)
+    calc(var(--arrival-rank) * var(--arrival-step)) backwards;
+}
+
+@keyframes fill {
+  from {
+    scale: 0 1;
+  }
+}
+
+.part {
+  flex: 0 0 0;
+  background: var(--side-color);
+}
+
+.count {
+  font: var(--font-label);
+}
+
+.mine {
+  margin-inline: calc(-1 * var(--space-2));
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+}
+
+.place.mine,
+.mine + .place,
+.place.afterGap {
+  border-top-color: transparent;
+}
+
+.mine .link {
+  padding-inline: var(--space-2);
+}
+
+.afterGap::before {
+  display: block;
+  width: 0;
+  height: var(--space-6);
+  margin: 0 var(--space-3) var(--space-2);
+  border-left: var(--space-1) dotted currentcolor;
+  content: '';
+}

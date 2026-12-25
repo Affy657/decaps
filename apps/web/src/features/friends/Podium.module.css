@@ -1,0 +1,44 @@
+.podium {
+  --pile-width: var(--podium-pile-width);
+  --cap-size: var(--podium-badge-size);
+
+  position: relative;
+  z-index: var(--layer-content);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  width: 100%;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  list-style: none;
+}
+
+.first {
+  --cap-size: var(--winner-badge-size);
+  --cap-font-size: var(--font-size-3xl);
+
+  order: 2;
+}
+
+.second {
+  order: 1;
+}
+
+.third {
+  order: 3;
+}
+
+.free {
+  position: relative;
+  display: block;
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+}
+
+.plus {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  place-items: center;
+  height: var(--pile-badge-size);
+  font: var(--font-heading);
+}

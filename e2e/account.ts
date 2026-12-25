@@ -8,6 +8,7 @@ const MEMBER_COLLECTION_REQUEST = /\/api\/members\/Lucas\/collection$/
 const PUBLIC_PROFILE_REQUEST = /\/api\/profiles\/lucas$/
 const COLLECTION_REQUEST = /\/api\/me\/collection$/
 const LEADERBOARD_REQUEST = /\/api\/me\/leaderboard$/
+const FOLLOWERS_REQUEST = /\/api\/me\/followers$/
 const BEER_REQUEST = /\/api\/beers\/[^/]+$/
 export const PROFILE = {
   username: 'Adrien',
@@ -47,18 +48,20 @@ const CATALOG_BEER = {
   ],
 }
 
-const PILES = [90, 80, 70, 60, 50, 40, 30, 20].map((beerCount, place) => ({
-  username: place === 6 ? 'Adrien' : `Membre${place}`,
+const MY_PLACE = 13
+const PILES = Array.from({ length: 16 }, (_, place) => ({
+  username: place === MY_PLACE ? 'Adrien' : `Membre${place}`,
   badgeColor: 'green',
   photo: null,
-  isYou: place === 6,
-  beerCount,
-  colors: [{ color: 'blonde', beerCount }],
+  isYou: place === MY_PLACE,
+  beerCount: 160 - place * 10,
+  colors: [{ color: 'blonde', beerCount: 160 - place * 10 }],
 }))
 
-export async function answerLeaderboard(page: Page): Promise<void> {
-  await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
-}
+const FOLLOWERS = [
+  { username: 'Lucie', badgeColor: 'brown', photo: null, beerCount: 22, followed: false },
+  { username: 'Hugo', badgeColor: 'black', photo: null, beerCount: 5, followed: true },
+]
 
 export async function answerCollection(page: Page): Promise<void> {
   await page.route(COLLECTION_REQUEST, (route) => route.fulfill({ json: SAMPLE_COLLECTION }))
@@ -72,7 +75,14 @@ export async function answerMember(page: Page): Promise<void> {
     route.fulfill({ json: SAMPLE_COLLECTION.beers }),
   )
   await page.route(BEER_REQUEST, (route) => route.fulfill({ json: CATALOG_BEER }))
+  await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
+  await page.route(FOLLOWERS_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
   await answerCollection(page)
+}
+
+export async function openAllPiles(page: Page, address: string): Promise<void> {
+  await page.addInitScript(() => localStorage.setItem('leaderboard-view', 'piles'))
+  await openAsMember(page, address)
 }
 
 export async function openAsMember(page: Page, address: string): Promise<void> {

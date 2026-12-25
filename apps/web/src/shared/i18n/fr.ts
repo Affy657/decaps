@@ -335,8 +335,14 @@ export const fr = {
     followersTitle: 'Qui te suit',
     memberTitle: 'Profil d’un membre',
     leaderboard: 'Classement',
-    yourRank: (rank: number, members: number) =>
-      `Tu as la ${rank}${rank === 1 ? 're' : 'e'} place sur ${members}.`,
+    podium: 'Podium',
+    seePodium: 'Voir le podium',
+    seeAllPiles: 'Voir toutes les piles',
+    seeWholeLeaderboard: 'Voir tout le classement',
+    seeAll: 'Tout voir',
+    seeAllOf: (title: string) => `Tout voir : ${title}`,
+    ranked: (name: string, count: number, rank: string) =>
+      `${name}, ${beersCount(count)}, ${rank} place`,
     leaderboardRule: 'On compte les bières différentes, jamais la quantité.',
     you: 'Toi',
     following: (count: number) => countOf(count, 'ami', 'amis'),

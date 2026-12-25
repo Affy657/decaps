@@ -98,11 +98,11 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **After a scan**, about 2 seconds: the cap shakes, pops, foam sprays and swells, the beer sticks on, the cap falls back and becomes "47e bière".
 - **A level gained**: the big cap falls from the top of the screen, turning, with four small caps that stay around it.
 - **A beer that you already have, a new format**: the round cap and the format tag fall from the top of the screen, turning.
-- **The piles of caps**, among friends, without a friend and side by side: every cap falls from the top of the screen, the bottom one first, all the piles at the same time.
+- **The piles of caps**, on the podium, in the view of all the piles, without a friend and side by side: every cap falls from the top of the screen, the bottom one first, all the piles at the same time.
 - **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other. A heart bursts into short rays.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
 - **From a screen to the next**: a page slides in from the right and leaves the same way, a tab fades in while its mark slides along the bar, the scan rises from the bottom. The photo of a beer grows from its tile into its page, and shrinks back. A swipe that the phone already animates is left alone.
-- **What you gathered arrives in turn**: the piles of caps of your profile, and the caps of the colors of another one, fall from the top of the screen, and the beers unfolded in the activity pop one by one.
+- **What you gathered arrives in turn**: the piles of caps of your profile, and the caps of the colors of another one, fall from the top of the screen, the bars of the leaderboard fill one after the other, and the beers unfolded in the activity pop one by one.
 - **Loading**: the frames fill with beer.
 - **Reduced motion**: if the phone asks for it, the screen arrives finished.
 
@@ -139,7 +139,7 @@ Cute little drawings, blue or pink background, a page made only of caps, text th
 - **Beer page**: the rating comes first as long as the beer is not rated. After that, friends come first.
 - **Rating**: a star is worth one, tapping it again is worth a half, "Retirer" clears it.
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
-- **Leaderboard**: stacks of caps in the colors of the beers.
+- **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
 - **"Taper le code"** replaces "Saisir le code". It accepts 8 or 13 digits.
 - **After a scan**, the main button is "Voir ma collection", never "Scanner une autre bière", so as not to encourage one beer after another.
 - **The 18+ checkbox** is empty at the start.
@@ -208,6 +208,16 @@ Two more were built without a drawing, from the same blocks as "Vérifie la fich
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost |
 | The average rating and the formats, on the foam | The four most frequent formats as icons. "Tout voir" opens the others in a sheet |
+
+"Amis" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
+
+| From top to bottom | What it does |
+|---|---|
+| The buttons next to the title | See all the piles or go back to the podium, find a friend, share your link. The phone remembers the view. With three members or fewer, the podium holds everyone and there is no other view |
+| The podium | The first three in piles of caps, 13 caps at most, the first one in the middle. Each badge wears its rank, and equal piles share it. A free place leads to the search |
+| The other places, on the foam | One row each, with a bar in the colors of the beers. A long ranking stops after seven rows and always shows yours, between its neighbors when it is further down. "Voir tout le classement" opens the rest |
+| All the piles, in the other view | Every member in a row that scrolls sideways, opened on your pile |
+| Who follows you | Two members that you do not follow yet, with the button to follow them. "Tout voir" leads to all of them |
 
 ## What the mockup lacks
 
