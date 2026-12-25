@@ -10,6 +10,11 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Follow back in one touch**: the members who follow you, and that you do not follow yet, appear under the leaderboard.
 - **Real buttons everywhere**: the small actions that were an underlined text, such as "Scan another" or "Remove the beer", are now small white buttons.
 
+### Fixed
+
+- **Beers sent** counts and lists all of them, no longer only the last 50.
+- **A member whose additions are blocked** can no longer change the format of a beer for everyone.
+
 ## [0.9.0] - 2026-12-25
 
 ### Added

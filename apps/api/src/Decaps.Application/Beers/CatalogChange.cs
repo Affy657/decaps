@@ -5,4 +5,5 @@ public enum CatalogChange
     Done,
     NotFound,
     BeerToCheck,
+    Blocked,
 }

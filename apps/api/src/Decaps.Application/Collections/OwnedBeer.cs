@@ -17,6 +17,7 @@ public sealed record OwnedBeer(
         Beer beer,
         CollectedBeer collected,
         bool hasOwnPhoto,
+        bool isBlocked,
         IReadOnlyDictionary<Gtin, BeerCode> codes) => new(
         beer,
         collected.AddedAt,
@@ -26,11 +27,11 @@ public sealed record OwnedBeer(
         hasOwnPhoto,
         [.. collected.Formats
             .OrderBy(format => format.AddedAt)
-            .Select(format => DescribeFormat(format, collected.MemberId, codes.GetValueOrDefault(format.Code)))]);
+            .Select(format => DescribeFormat(format, isBlocked ? null : collected.MemberId, codes.GetValueOrDefault(format.Code)))]);
 
-    private static OwnedFormat DescribeFormat(CollectedFormat format, MemberId member, BeerCode? code) => new(
+    private static OwnedFormat DescribeFormat(CollectedFormat format, MemberId? corrector, BeerCode? code) => new(
         format.Format,
         code?.VolumeCentiliters,
         format.AddedAt,
-        code?.FormatPickedBy == member ? format.Code : null);
+        corrector is not null && code?.FormatPickedBy == corrector ? format.Code : null);
 }

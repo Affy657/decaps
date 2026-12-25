@@ -68,12 +68,14 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
         var photographed = await context.PhotosOf(member).Select(addition => addition.BeerId).ToHashSetAsync(cancellationToken);
 
         var help = await context.ReadHelpAsync(member, cancellationToken);
+        var isBlocked = await context.IsBlockedAsync(member, cancellationToken);
 
         return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(
             owned.beer,
             owned.collected,
             photographed.Contains(owned.beer.Id),
-            codes))], help);
+            isBlocked,
+            codes))], help, isBlocked);
     }
 
     private Task<int> LockAsync(CollectedBeer collected, CancellationToken cancellationToken) =>

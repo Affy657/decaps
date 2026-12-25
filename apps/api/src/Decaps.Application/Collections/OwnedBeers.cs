@@ -4,7 +4,7 @@ using Decaps.Domain.Collections;
 
 namespace Decaps.Application.Collections;
 
-public sealed record OwnedBeers(IReadOnlyList<OwnedBeer> Beers, CatalogHelp Help)
+public sealed record OwnedBeers(IReadOnlyList<OwnedBeer> Beers, CatalogHelp Help, bool IsBlocked)
 {
     public IEnumerable<BeerId> Favorites => Beers
         .Where(owned => owned.FavoritePosition is not null)

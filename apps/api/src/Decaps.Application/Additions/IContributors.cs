@@ -6,7 +6,7 @@ public interface IContributors
 {
     Task<MemberAdditions?> FindAdditionsAsync(Username member, int limit, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<MemberAddition>> ReadLatestAsync(MemberId member, int limit, CancellationToken cancellationToken);
+    Task<IReadOnlyList<MemberAddition>> ReadAllAsync(MemberId member, CancellationToken cancellationToken);
 
     Task<bool> BlockAsync(Username member, CancellationToken cancellationToken);
 

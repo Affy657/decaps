@@ -30,11 +30,12 @@ internal sealed class InMemoryCollections(InMemoryCatalog catalog) : ICollection
     }
 
     public Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken) =>
-        Task.FromResult(new OwnedBeers([.. _stored.Where(collected => collected.MemberId == member).Select(View)], CatalogHelp.None));
+        Task.FromResult(new OwnedBeers([.. _stored.Where(collected => collected.MemberId == member).Select(View)], CatalogHelp.None, IsBlocked: false));
 
     private OwnedBeer View(CollectedBeer collected) => OwnedBeer.From(
         catalog.BeerOf(collected.BeerId),
         collected,
         hasOwnPhoto: false,
+        isBlocked: false,
         new Dictionary<Gtin, BeerCode>());
 }

@@ -27,35 +27,13 @@ public sealed class EfContributors(DecapsDbContext context, TimeProvider time) :
             found,
             await additions.CountAsync(cancellationToken),
             await additions.CountAsync(addition => addition.Status == ReviewStatus.Rejected, cancellationToken),
-            await ReadLatestAsync(found.Id, limit, cancellationToken));
+            await ReadAsync(
+                additions.OrderByDescending(addition => addition.AddedAt).Take(limit),
+                cancellationToken));
     }
 
-    public async Task<IReadOnlyList<MemberAddition>> ReadLatestAsync(
-        MemberId member,
-        int limit,
-        CancellationToken cancellationToken)
-    {
-        var latest = await context.Additions
-            .Where(addition => addition.MemberId == member)
-            .OrderByDescending(addition => addition.AddedAt)
-            .Take(limit)
-            .LeftJoin(
-                context.Beers,
-                addition => addition.BeerId,
-                beer => (BeerId?)beer.Id,
-                (addition, beer) => new { addition, beer })
-            .OrderByDescending(added => added.addition.AddedAt)
-            .AsNoTracking()
-            .ToListAsync(cancellationToken);
-        return [.. latest.Select(added => new MemberAddition(
-            added.addition.Id,
-            added.beer?.Id,
-            added.beer?.Name ?? added.addition.Name?.Value,
-            added.addition.IsNewBeer,
-            added.addition.Status,
-            added.addition.AddedAt,
-            added.addition.Photo is not null))];
-    }
+    public Task<IReadOnlyList<MemberAddition>> ReadAllAsync(MemberId member, CancellationToken cancellationToken) =>
+        ReadAsync(context.Additions.Where(addition => addition.MemberId == member), cancellationToken);
 
     public async Task<bool> BlockAsync(Username member, CancellationToken cancellationToken)
     {
@@ -75,4 +53,27 @@ public sealed class EfContributors(DecapsDbContext context, TimeProvider time) :
             .ExecuteUpdateAsync(
                 change => change.SetProperty(candidate => candidate.AdditionsBlockedAt, (DateTimeOffset?)null),
                 cancellationToken) > 0;
+
+    private async Task<IReadOnlyList<MemberAddition>> ReadAsync(
+        IQueryable<Addition> additions,
+        CancellationToken cancellationToken)
+    {
+        var read = await additions
+            .LeftJoin(
+                context.Beers,
+                addition => addition.BeerId,
+                beer => (BeerId?)beer.Id,
+                (addition, beer) => new { addition, beer })
+            .OrderByDescending(added => added.addition.AddedAt)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+        return [.. read.Select(added => new MemberAddition(
+            added.addition.Id,
+            added.beer?.Id,
+            added.beer?.Name ?? added.addition.Name?.Value,
+            added.addition.IsNewBeer,
+            added.addition.Status,
+            added.addition.AddedAt,
+            added.addition.Photo is not null))];
+    }
 }

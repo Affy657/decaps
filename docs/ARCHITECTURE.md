@@ -194,7 +194,7 @@ They are not asked for the style, alcohol content or color: those are on the lab
 
 `publish` applies the whole batch in a single transaction: a wrong line publishes nothing. It replaces an entry by the one of the batch, so a correction made in the app since `fetch`, or a format that a member picked for a code, is lost. A photo of a batch that failed may stay in the storage, where nothing refers to it.
 
-**Limit**: 30 additions per member over the last 24 hours, whatever became of them. The admin can block the additions of a member, who still scans the beers of the catalog and picks the format of a code that has none.
+**Limit**: 30 additions per member over the last 24 hours, whatever became of them. The admin can block the additions of a member, who still scans the beers of the catalog and picks the format of a code that has none, but no longer corrects a format.
 
 ---
 
