@@ -109,6 +109,8 @@ const errors: Record<ApiErrorCode, string> = {
   beerToCheck: 'Cette fiche est encore à vérifier. Valide-la d’abord.',
   invalidDescription: 'Écris 80 caractères au plus.',
   invalidFavorites: 'Choisis 4 bières au plus.',
+  invalidFeedback: 'Écris ton message, en 1\u00a0000 caractères au plus.',
+  tooManyFeedback: 'Tu as envoyé 20 messages en un jour. Réessaie dans quelques heures.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -212,6 +214,26 @@ export const fr = {
     send: 'Envoyer le signalement',
     sentTitle: 'Signalement envoyé',
     sentText: 'Merci. On regarde ce profil au plus vite.',
+  },
+  feedback: {
+    title: 'Envoyer un retour',
+    invitation: 'Une idée, un problème, une question',
+    intro: 'Dis-nous ce qui rendrait Décaps’ meilleur. Ton pseudo part avec ton message.',
+    kind: 'C’est plutôt',
+    kinds: { idea: 'Une idée', problem: 'Un problème', other: 'Autre chose' },
+    text: 'Ton message',
+    hints: {
+      idea: 'Qu’est-ce que tu aimerais pouvoir faire ?',
+      problem: 'Qu’est-ce qui s’est passé, et sur quel écran ?',
+      other: 'Une question, une remarque, ce que tu veux.',
+    },
+    length: (count: number, most: number) =>
+      `${decimalFormat.format(count)} sur ${decimalFormat.format(most)}`,
+    missing: 'Écris d’abord ton message.',
+    sentTitle: 'Merci !',
+    sentText: 'Ton message est bien arrivé. On les lit tous, même si on ne répond pas ici.',
+    backToSettings: 'Revenir aux réglages',
+    writeAnother: 'Écrire un autre message',
   },
   profileLink: {
     title: (name: string) => `${name} t’invite`,
@@ -337,6 +359,7 @@ export const fr = {
     newCodes: 'Nouveaux codes-barres',
     disputedCodes: 'Codes contestés',
     suggestedChanges: 'Changements proposés',
+    memberFeedback: 'Retours des membres',
     addedBy: (day: string, member: string | null) =>
       member === null ? `${day}, compte supprimé` : `${day}, par ${member}`,
     seeAdditions: (member: string) => `Voir les ajouts de ${member}`,
@@ -435,6 +458,13 @@ export const fr = {
       description: 'Sa description est effacée. Le membre garde son compte et sa collection.',
     },
     ignoreReport: 'Ignorer le signalement',
+    feedbackTitle: 'Retour d’un membre',
+    received: {
+      idea: (day: string) => `${day}, une idée`,
+      problem: (day: string) => `${day}, un problème`,
+      other: (day: string) => `${day}, autre chose`,
+    },
+    handleFeedback: 'Marquer comme traité',
     mergeThis: 'Fusionner avec une autre',
     mergeTwo: 'Fusionner deux fiches',
     mergeWith: 'Fusionner avec',
@@ -528,6 +558,10 @@ export const fr = {
           {
             name: 'Les profils que tu signales',
             text: 'Ce que tu signales, pour que l’admin décide. Le membre signalé ne sait jamais que c’est toi. Le signalement reste, sans ton nom, après la suppression du compte.',
+          },
+          {
+            name: 'Les retours que tu envoies',
+            text: 'Ton message et ton pseudo, que seul l’admin lit, jusqu’à la suppression du compte.',
           },
           {
             name: 'Tes connexions et les codes envoyés',

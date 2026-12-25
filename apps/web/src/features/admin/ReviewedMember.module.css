@@ -16,7 +16,7 @@
   overflow-wrap: anywhere;
 }
 
-.description {
+.words {
   font-weight: var(--font-weight-bold);
   white-space: pre-line;
   overflow-wrap: anywhere;

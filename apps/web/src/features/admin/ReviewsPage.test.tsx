@@ -9,6 +9,7 @@ import {
   additionWith,
   changeWith,
   claimWith,
+  feedbackWith,
   reportWith,
   reviewsWith,
 } from './testReviews'
@@ -87,16 +88,35 @@ describe('ReviewsPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('lists what the members wrote, with its author', async () => {
+    answerWith({
+      feedback: [
+        feedbackWith({ text: 'Trier par marque.' }),
+        feedbackWith({ id: 'feedback-2', kind: 'problem', text: 'La lampe reste allumée.' }),
+      ],
+    })
+    const { container } = openAdmin('/app/admin/reviews')
+    const received = within(await screen.findByRole('list', { name: 'Retours des membres' }))
+    const links = received.getAllByRole('link')
+    expect(links.map((link) => link.textContent)).toEqual([
+      'LTrier par marque.Aujourd’hui, une idée, par Lucas',
+      'LLa lampe reste allumée.Aujourd’hui, un problème, par Lucas',
+    ])
+    expect(links[0]).toHaveAttribute('href', '/app/admin/feedback/feedback-1')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
   it('counts everything that waits', async () => {
     answerWith({
       additions: [additionWith()],
       claims: [claimWith()],
       changeRequests: [changeWith()],
       reports: [reportWith()],
+      feedback: [feedbackWith()],
     })
     openAdmin('/app/admin/reviews')
     await screen.findByRole('list', { name: 'Codes contestés' })
-    expect(screen.getByText('4')).toBeInTheDocument()
+    expect(screen.getByText('5')).toBeInTheDocument()
   })
 
   it('keeps a kind without anything to check out of the page', async () => {
@@ -108,6 +128,7 @@ describe('ReviewsPage', () => {
       'Nouveaux codes-barres',
       'Codes contestés',
       'Changements proposés',
+      'Retours des membres',
     ]) {
       expect(screen.queryByText(title)).not.toBeInTheDocument()
     }

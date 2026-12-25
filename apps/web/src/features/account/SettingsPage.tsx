@@ -1,4 +1,12 @@
-import { ChevronLeft, CircleUserRound, Info, Lock, LogOut, Pencil } from 'lucide-react'
+import {
+  ChevronLeft,
+  CircleUserRound,
+  Info,
+  Lock,
+  LogOut,
+  MessageCircle,
+  Pencil,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
@@ -53,6 +61,12 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
         <section className={styles.section}>
           <h2 className={styles.heading}>{texts.about.title}</h2>
           <Card className={styles.rows}>
+            <SettingsLink
+              icon={MessageCircle}
+              label={texts.feedback.title}
+              hint={texts.feedback.invitation}
+              to={PATHS.feedback}
+            />
             <SettingsLink icon={Lock} label={texts.about.privacy} to={PATHS.privacy} />
             <SettingsLink icon={Info} label={texts.about.legalNotice} to={PATHS.legalNotice} />
           </Card>

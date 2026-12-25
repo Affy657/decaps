@@ -1,0 +1,29 @@
+import { expect, test } from '@playwright/test'
+import { ADMIN_STATE, newName, signUp } from './member'
+
+test('a member proposes an idea, and the admin reads it then handles it', async ({
+  page,
+  browser,
+}) => {
+  const idea = newName('Trier par marque ')
+  const author = await signUp(page, 'Idee')
+  await page.goto('/app/settings')
+  await page.getByRole('link', { name: /^Envoyer un retour/ }).click()
+  await page.getByLabel('Ton message').fill(`${idea}\nEt par style.`)
+  await page.getByRole('button', { name: 'Envoyer' }).click()
+  await expect(page.getByRole('heading', { name: 'Merci !' })).toBeVisible()
+  await page.getByRole('button', { name: 'Revenir aux réglages' }).click()
+  await expect(page.getByRole('heading', { name: 'Réglages' })).toBeVisible()
+
+  const office = await browser.newContext({ storageState: ADMIN_STATE })
+  const admin = await office.newPage()
+  const received = admin.getByRole('link', { name: new RegExp(idea) })
+  await admin.goto('/app/admin/reviews')
+  await received.click()
+  await expect(admin.getByRole('heading', { name: author })).toBeVisible()
+  await expect(admin.getByText('Et par style.')).toBeVisible()
+  await admin.getByRole('button', { name: 'Marquer comme traité' }).click()
+  await expect(admin.getByRole('heading', { name: 'À vérifier', level: 1 })).toBeVisible()
+  await expect(received).toBeHidden()
+  await office.close()
+})

@@ -116,6 +116,8 @@ const errors: Record<ApiErrorCode, string> = {
   beerToCheck: 'This beer is still to check. Approve it first.',
   invalidDescription: 'Write up to 80 characters.',
   invalidFavorites: 'Pick up to 4 beers.',
+  invalidFeedback: 'Write your message, in up to 1,000 characters.',
+  tooManyFeedback: 'You sent 20 messages within a day. Try again in a few hours.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -219,6 +221,25 @@ export const en: Texts = {
     send: 'Send the report',
     sentTitle: 'Report sent',
     sentText: 'Thank you. We will look at this profile as soon as we can.',
+  },
+  feedback: {
+    title: 'Send feedback',
+    invitation: 'An idea, a problem, a question',
+    intro: 'Tell us what would make Décaps’ better. Your username goes with your message.',
+    kind: 'It is rather',
+    kinds: { idea: 'An idea', problem: 'A problem', other: 'Something else' },
+    text: 'Your message',
+    hints: {
+      idea: 'What would you like to be able to do?',
+      problem: 'What happened, and on which screen?',
+      other: 'A question, a remark, anything you like.',
+    },
+    length: (count, most) => `${decimalFormat.format(count)} of ${decimalFormat.format(most)}`,
+    missing: 'Write your message first.',
+    sentTitle: 'Thank you!',
+    sentText: 'Your message has arrived. We read them all, even if we do not answer here.',
+    backToSettings: 'Back to the settings',
+    writeAnother: 'Write another message',
   },
   profileLink: {
     title: (name: string) => `${name} invites you`,
@@ -343,6 +364,7 @@ export const en: Texts = {
     newCodes: 'New barcodes',
     disputedCodes: 'Disputed codes',
     suggestedChanges: 'Suggested changes',
+    memberFeedback: 'Feedback from members',
     addedBy: (day, member) =>
       member === null ? `${day}, deleted account` : `${day}, by ${member}`,
     seeAdditions: (member) => `See what ${member} added`,
@@ -442,6 +464,13 @@ export const en: Texts = {
       description: 'Their description is erased. The member keeps their account and collection.',
     },
     ignoreReport: 'Ignore the report',
+    feedbackTitle: 'Feedback from a member',
+    received: {
+      idea: (day) => `${day}, an idea`,
+      problem: (day) => `${day}, a problem`,
+      other: (day) => `${day}, something else`,
+    },
+    handleFeedback: 'Mark as handled',
     mergeThis: 'Merge with another',
     mergeTwo: 'Merge two beer pages',
     mergeWith: 'Merge with',
@@ -532,6 +561,10 @@ export const en: Texts = {
           {
             name: 'The profiles you report',
             text: 'What you report, so that the admin can decide. The member you report never learns that it was you. The report stays, without your name, after the account is deleted.',
+          },
+          {
+            name: 'The feedback you send',
+            text: 'Your message and your username, which only the admin reads, until you delete your account.',
           },
           {
             name: 'Your sessions and the codes we sent',

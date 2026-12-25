@@ -31,6 +31,7 @@ const SCREENS = [
     '/app/profile/favorites',
     '/app/members/Lucas',
     '/app/settings',
+    '/app/feedback',
     '/app/scan',
   ].map((address) => ({ address, name: address, open: openAsMember })),
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },

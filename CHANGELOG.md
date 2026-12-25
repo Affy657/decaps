@@ -8,6 +8,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 - **Light or dark**: choose the theme in the settings, or keep following your phone, as before.
 - **Find a beer in your collection**: search by name, without minding accents, and filter by style.
+- **Send feedback**: an idea, a problem or a question? Write to us from the settings, under "About".
+- **The feedback of the members** joins the list of the admin, who marks each message as handled.
 
 ### Fixed
 
