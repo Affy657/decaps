@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Changed
+
+- **The top of your collection** counts your formats too, next to your beers.
+
 ## [0.12.0] - 2026-12-25
 
 ### Added

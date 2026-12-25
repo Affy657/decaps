@@ -8,12 +8,13 @@ import styles from './PageHeader.module.css'
 type PageHeaderProps = {
   readonly title: string
   readonly titleRef?: Ref<HTMLHeadingElement>
+  readonly detail?: string | undefined
   readonly info?: Explanation | undefined
   readonly start?: ReactNode
   readonly children?: ReactNode
 }
 
-export function PageHeader({ title, titleRef, info, start, children }: PageHeaderProps) {
+export function PageHeader({ title, titleRef, detail, info, start, children }: PageHeaderProps) {
   return (
     <div className={styles.band} data-surface="light">
       <FoamBand />
@@ -30,6 +31,7 @@ export function PageHeader({ title, titleRef, info, start, children }: PageHeade
               {title}
             </h1>
           </WithInfo>
+          {detail !== undefined && <p className={styles.detail}>{detail}</p>}
         </div>
         {children}
       </div>

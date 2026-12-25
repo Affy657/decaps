@@ -34,11 +34,15 @@ function CollectionScreen() {
       </>
     )
   }
+  const formatCount = collection.beers.flatMap(({ formats }) => formats).length
   return (
     <ArrangedBeers
       beers={collection.beers}
       owner="you"
-      header={{ title: texts.collection.beers(collection.beers.length) }}
+      header={{
+        title: texts.collection.beers(collection.beers.length),
+        detail: texts.collection.formats(formatCount),
+      }}
     />
   )
 }

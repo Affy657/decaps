@@ -1,7 +1,12 @@
 {
   "pending": {
     "added": [],
-    "changed": [],
+    "changed": [
+      {
+        "fr": "En haut de ta collection, le nombre de formats s’affiche à côté du nombre de bières.",
+        "en": "At the top of your collection, the number of formats shows next to the number of beers."
+      }
+    ],
     "fixed": []
   },
   "versions": [
