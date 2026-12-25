@@ -37,6 +37,12 @@
   font: var(--font-section);
 }
 
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+}
+
 .link {
   display: inline-flex;
   align-items: center;

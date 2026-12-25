@@ -40,6 +40,12 @@ describe('FriendsPage', () => {
     ])
   })
 
+  it('says my rank, the same as a friend who has as many beers', async () => {
+    answerWith([...PILES, pileWith({ username: 'Zoé', beerCount: 47 })])
+    openFriends('/app/friends')
+    expect(await screen.findByText('Tu as la 2e place sur 4.')).toBeInTheDocument()
+  })
+
   it('counts my friends and who follows me', async () => {
     answerWith(PILES, [memberWith(), memberWith({ username: 'Lucie' })])
     openFriends('/app/friends')
@@ -84,7 +90,7 @@ describe('FriendsPage', () => {
     })
     openFriends('/app/friends')
     expect(screen.getByRole('status')).toHaveTextContent('On empile les capsules')
-    expect(screen.getByRole('link', { name: 'Trouver un ami par son pseudo' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Chercher par pseudo' })).toHaveAttribute(
       'href',
       '/app/friends/search',
     )

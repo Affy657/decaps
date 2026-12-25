@@ -380,6 +380,10 @@ describe('ScanPage', () => {
       screen.getByText('Scannée le 12 novembre 2026. Rien ne change dans ta collection.'),
     ).toBeInTheDocument()
     expect(screen.getByText('2,5')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toHaveAttribute(
+      'href',
+      '/app/collection/postiche',
+    )
     await press('Pas la bonne ?')
     expect(screen.getByText(/Ce code donne La Factice Blonde/)).toBeInTheDocument()
   })

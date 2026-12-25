@@ -10,7 +10,7 @@ import { memberWith } from './testFriends'
 const LUCAS = memberWith({ username: 'Lucas', beerCount: 41, followed: true })
 const LUCIE = memberWith({ username: 'Lucie', beerCount: 9, followed: false })
 
-const field = () => screen.getByRole('searchbox', { name: 'Trouver un ami par son pseudo' })
+const field = () => screen.getByRole('searchbox', { name: 'Chercher par pseudo' })
 
 describe('FindFriendPage', () => {
   afterEach(() => {
