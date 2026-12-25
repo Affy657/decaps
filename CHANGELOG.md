@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Fixed
+
+- **No more blue flash** over a button or a link when you touch it.
+
 ## [0.14.0] - 2026-12-25
 
 ### Added
