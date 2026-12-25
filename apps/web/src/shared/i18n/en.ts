@@ -653,6 +653,72 @@ export const en: Texts = {
     privacy: 'Privacy',
     legalNotice: 'Legal notice',
   },
+  tools: {
+    title: 'Tools',
+    factsTitle: 'Facts about alcohol',
+    source: (name) => `Source: ${name}`,
+    call: (phoneNumber) => `Call ${phoneNumber}`,
+    checkedOn: (date) => `Figures checked on ${dateFormat.format(date)}.`,
+    facts: {
+      driving: {
+        title: 'Driving in France',
+        figures: [
+          { name: 'Forbidden from', value: '0.5\u00a0g/L' },
+          { name: 'New license, from', value: '0.2\u00a0g/L' },
+        ],
+        paragraphs: [
+          'Have you been drinking? Do not drive: let someone who drank nothing take the wheel, or sleep there.',
+          'With a probationary license or as an accompanied learner, a single unit of alcohol can be enough to reach the limit.',
+          'From there, you lose 6\u00a0points and usually pay a €135 fine. From 0.8\u00a0g/L, it is a criminal offense: up to 3\u00a0years in prison and a €9,000 fine.',
+        ],
+      },
+      unwellFriend: {
+        title: 'A friend is unwell',
+        figures: [],
+        paragraphs: [
+          'Are they unusually drowsy? Lay them on their side, in the recovery position. Cover them, talk to them and stay with them.',
+          'Do they not answer, breathe badly or have cold skin? Call right away. When in doubt, call too.',
+        ],
+      },
+      unit: {
+        title: 'A unit of alcohol',
+        figures: [
+          { name: 'Pure alcohol', value: '10\u00a0g' },
+          { name: 'Beer at 5%', value: '25\u00a0cl' },
+        ],
+        paragraphs: ['A 50\u00a0cl can at 8% already counts for 3.2 units of alcohol.'],
+      },
+      soberingUp: {
+        title: 'Sobering up',
+        figures: [
+          { name: 'One unit adds', value: '0.20 to 0.25\u00a0g/L' },
+          { name: 'One hour removes', value: '0.10 to 0.15\u00a0g/L' },
+        ],
+        paragraphs: [
+          'Only time brings the level down. Neither coffee nor any trick makes it faster.',
+          'These are averages, and your body may react differently. Never use them to decide to drive.',
+        ],
+      },
+      health: {
+        title: 'Lowering the risks',
+        figures: [
+          { name: 'A day, at most', value: '2 units' },
+          { name: 'A week, at most', value: '10 units' },
+          { name: 'Without alcohol, at least', value: '2 days a week' },
+        ],
+        paragraphs: [
+          'And no alcohol at all while pregnant or breastfeeding, with some medicines, or if you drive.',
+        ],
+      },
+      talking: {
+        title: 'Talking about it',
+        figures: [],
+        paragraphs: [
+          'For you or someone close, Alcool info service answers in French every day from 8\u00a0am to 11\u00a0pm. The call is anonymous, at the normal rate.',
+        ],
+      },
+    },
+  },
   news: {
     title: 'What’s new',
     version: (number) => `Version ${number}`,

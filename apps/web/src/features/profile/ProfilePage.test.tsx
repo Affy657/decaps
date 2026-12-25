@@ -351,4 +351,14 @@ describe('ProfilePage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Réglages' }))
     expect(address()).toBe('/app/settings')
   })
+
+  it.each([
+    ['a filled collection', {}],
+    ['an empty collection', { beers: [] }],
+  ])('opens the tools, with %s', async (_, collection) => {
+    answerWith(collection)
+    const { address } = openProfile()
+    await userEvent.click(await screen.findByRole('button', { name: 'Outils' }))
+    expect(address()).toBe('/app/tools')
+  })
 })
