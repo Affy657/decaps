@@ -4,7 +4,6 @@ public enum ErrorCode
 {
     Unexpected,
     InvalidGtin,
-    UnknownGtin,
     InvalidEmail,
     TooManyCodes,
     NoMoreCodesForNow,

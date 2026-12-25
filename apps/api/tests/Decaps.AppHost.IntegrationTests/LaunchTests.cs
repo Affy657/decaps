@@ -10,7 +10,7 @@ public sealed class LaunchTests
     private static readonly TimeSpan StartupTimeout = TimeSpan.FromMinutes(5);
 
     [Fact]
-    public async Task One_command_serves_the_catalog_through_the_app()
+    public async Task One_command_serves_the_api_and_its_database_through_the_app()
     {
         using var startup = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         startup.CancelAfter(StartupTimeout);
@@ -21,7 +21,7 @@ public sealed class LaunchTests
 
         await app.ResourceNotifications.WaitForResourceHealthyAsync("web", startup.Token);
         using var web = app.CreateHttpClient("web");
-        using var response = await web.GetAsync(new Uri("/api/codes/02000000000015", UriKind.Relative), startup.Token);
+        using var response = await web.GetAsync(new Uri("/api/health/ready", UriKind.Relative), startup.Token);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }

@@ -233,4 +233,4 @@ They are all kept. What remains is choosing when.
 | A code without a format takes the beer's default container | The app asks the first member | 4 |
 | Loading the catalog deletes the codes missing from the files | It only adds, as soon as a member exists | 4 |
 | Photos of the invented beers are bundled with the front | The API gives the address of each photo | 4 |
-| `GET /codes/{gtin}` | `POST /me/scans` alone: the front no longer calls the first one | 4 |
+| `GET /codes/{gtin}` | `POST /me/scans` alone. Done after 0.6.1 | 4 |

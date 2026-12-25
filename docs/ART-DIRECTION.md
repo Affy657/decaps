@@ -51,6 +51,7 @@ The beer becomes a stout and the foam turns beige. Bottles, white cards, sticker
 | Main button on foam | `#2E1207`, text `#FFC414` | unchanged |
 | Bottom bar | `#FFFFFF`, text `#2E1207` | `#3A1A0C`, text `#FFE9C2` |
 | Scan capsule in the bottom bar | `#2E1207`, icon `#FFC414` | `#FFC414`, icon `#2E1207` |
+| Current page in the bottom bar | Behind its icon, a pill in the colors of the scan capsule | The same |
 | Rays behind a big moment | `#FFD84F` | `#5A2C16` |
 | Progress track | `#D98A00` | `#6B3A20` |
 | Loading shapes | `#FFE27D`, `#FFD75E` | `#6B3A20`, `#7A4526` |

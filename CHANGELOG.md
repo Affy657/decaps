@@ -11,6 +11,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Two switches** in the settings turn off the sounds and the vibrations.
 - **Light or dark**: choose the theme in the settings, or keep following your phone, as before.
 
+### Fixed
+
+- **The bottom bar** shows at a glance which page you are on: its icon stands out.
+
 ## [0.6.1] - 2026-12-25
 
 ### Fixed
