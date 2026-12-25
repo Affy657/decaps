@@ -36,6 +36,7 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
         root.GetProperty("beerCount").GetInt32().Should().Be(1);
         root.GetProperty("earnedExperience").GetInt32().Should().Be(10);
         root.GetProperty("beer").GetProperty("name").GetString().Should().Be("La Factice Blonde");
+        root.GetProperty("beer").GetProperty("style").GetString().Should().Be("abbey");
         root.GetProperty("beer").GetProperty("formats")[0].GetProperty("volumeCentiliters").GetDecimal().Should().Be(50);
         root.GetProperty("progress").Deserialize<ProgressResponse>(ApiJson.Options)
             .Should().Be(new ProgressResponse(Experience: 10, Level: 1, LevelProgress: 0, RemainingExperience: 20));
