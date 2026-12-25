@@ -1,4 +1,4 @@
-# 0026 Breweries and stories
+# 0027 Breweries and stories
 
 - Status: Accepted
 - Date: 2026-12-25

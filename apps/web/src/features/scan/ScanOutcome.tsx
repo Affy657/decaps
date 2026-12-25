@@ -33,7 +33,13 @@ type AdditionProps = {
 function Addition({ answer, isNeverSeen, onDispute, ...actions }: AdditionProps) {
   const [isLevelShown, setIsLevelShown] = useState(false)
   if (isLevelShown) {
-    return <LevelUp progress={answer.progress} onScanAgain={actions.onScanAgain} />
+    return (
+      <LevelUp
+        progress={answer.progress}
+        gainedTier={answer.gainedTier}
+        onScanAgain={actions.onScanAgain}
+      />
+    )
   }
   const onSeeLevel = hasGainedLevel(answer.progress, answer.earnedExperience)
     ? () => setIsLevelShown(true)

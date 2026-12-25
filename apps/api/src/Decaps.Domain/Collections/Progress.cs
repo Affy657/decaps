@@ -26,6 +26,13 @@ public sealed record Progress
 
     public double LevelProgress => 1 - ((double)RemainingExperience / (LevelStep * (Level + 1)));
 
+    public Tier? Tier => TierStep.All.LastOrDefault(step => step.Level <= Level)?.Tier;
+
+    public int RemainingExperienceBefore(TierStep step) => Math.Max(0, ExperienceAt(step.Level) - Experience);
+
+    public Tier? TierGainedWith(int experience) =>
+        new Progress(Experience - experience).Tier == Tier ? null : Tier;
+
     public static Progress From(int beers, int formats, FirstTimes firstTimes, CatalogHelp help) =>
         new((beers * NewBeerExperience) + ((formats - beers) * NewFormatExperience) + firstTimes.Experience + help.Experience);
 

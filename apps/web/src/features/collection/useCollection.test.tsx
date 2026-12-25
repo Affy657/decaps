@@ -7,7 +7,13 @@ import { addToCollection } from './collectionCache'
 import { beerWith, collectionOf, ownedBeer } from './testBeers'
 import { useCollection } from './useCollection'
 
-const PROGRESS = { experience: 130, level: 6, levelProgress: 0, remainingExperience: 60 }
+const PROGRESS = {
+  experience: 130,
+  level: 6,
+  levelProgress: 0,
+  remainingExperience: 60,
+  tier: null,
+}
 
 function read() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })

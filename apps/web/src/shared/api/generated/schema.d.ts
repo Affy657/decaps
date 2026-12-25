@@ -1252,6 +1252,7 @@ export interface components {
             beers: components["schemas"]["OwnedBeerResponse"][];
             favorites: string[];
             progress: components["schemas"]["ProgressResponse"];
+            tiers: components["schemas"]["TierStepResponse"][];
             firstTimes: components["schemas"]["FirstTimesResponse"];
             experienceGains: components["schemas"]["ExperienceGainsResponse"];
         };
@@ -1327,6 +1328,7 @@ export interface components {
         FriendBeerResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            tier: null | components["schemas"]["Tier"];
             memberPhoto: null | string;
             /** Format: uuid */
             beerId: string;
@@ -1343,6 +1345,7 @@ export interface components {
         FriendWithBeerResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            tier: null | components["schemas"]["Tier"];
             photo: null | string;
             formats: components["schemas"]["BeerFormat"][];
             /** Format: double */
@@ -1417,6 +1420,7 @@ export interface components {
         MemberProfileResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            tier: null | components["schemas"]["Tier"];
             photo: null | string;
             description: string;
             /** Format: date-time */
@@ -1438,6 +1442,7 @@ export interface components {
         MemberSummaryResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            tier: null | components["schemas"]["Tier"];
             photo: null | string;
             /** Format: int32 */
             beerCount: number;
@@ -1502,6 +1507,7 @@ export interface components {
         PileResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            tier: null | components["schemas"]["Tier"];
             photo: null | string;
             isYou: boolean;
             /** Format: int32 */
@@ -1539,6 +1545,7 @@ export interface components {
             levelProgress: number;
             /** Format: int32 */
             remainingExperience: number;
+            tier: null | components["schemas"]["Tier"];
         };
         PublicBeerResponse: {
             name: string;
@@ -1554,6 +1561,7 @@ export interface components {
         PublicProfileResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
+            tier: null | components["schemas"]["Tier"];
             /** Format: int32 */
             beerCount: number;
             /** Format: int32 */
@@ -1624,6 +1632,7 @@ export interface components {
             earnedExperience: number;
             newTraits: components["schemas"]["NewTraitsResponse"];
             experienceGains: components["schemas"]["ExperienceGainsResponse"];
+            gainedTier: null | components["schemas"]["Tier"];
             progress: components["schemas"]["ProgressResponse"];
         };
         ScanResponseNewFormat: {
@@ -1634,6 +1643,7 @@ export interface components {
             isFormatPicked: boolean;
             /** Format: int32 */
             earnedExperience: number;
+            gainedTier: null | components["schemas"]["Tier"];
             progress: components["schemas"]["ProgressResponse"];
         };
         ScanResponsePack: {
@@ -1707,6 +1717,15 @@ export interface components {
             fruity: null | number;
             /** Format: int32 */
             roasted: null | number;
+        };
+        /** @enum {unknown} */
+        Tier: "copper" | "silver" | "gold" | "ruby" | "emerald" | "brewer";
+        TierStepResponse: {
+            tier: components["schemas"]["Tier"];
+            /** Format: int32 */
+            level: number;
+            /** Format: int32 */
+            remainingExperience: number;
         };
     };
     responses: never;
