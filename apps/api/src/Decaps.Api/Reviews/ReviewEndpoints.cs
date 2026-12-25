@@ -45,17 +45,20 @@ public static class ReviewEndpoints
         IAdditionReview review,
         ICorrectionReview corrections,
         IReportReview reportReview,
+        IFeedbackReview feedbackReview,
         CancellationToken cancellationToken)
     {
         var additions = await review.ReadQueueAsync(QueueLimit, cancellationToken);
         var claims = await corrections.ReadClaimsAsync(QueueLimit, cancellationToken);
         var changes = await corrections.ReadChangesAsync(QueueLimit, cancellationToken);
         var reports = await reportReview.ReadReportsAsync(QueueLimit, cancellationToken);
+        var feedback = await feedbackReview.ReadFeedbackAsync(QueueLimit, cancellationToken);
         return TypedResults.Ok(new ReviewsResponse(
             [.. additions.Select(AdditionToCheckResponse.From)],
             [.. claims.Select(ClaimToCheckResponse.From)],
             [.. changes.Select(ChangeToCheckResponse.From)],
-            [.. reports.Select(ReportToCheckResponse.From)]));
+            [.. reports.Select(ReportToCheckResponse.From)],
+            [.. feedback.Select(FeedbackToCheckResponse.From)]));
     }
 
     private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> ReadPhotoAsync(

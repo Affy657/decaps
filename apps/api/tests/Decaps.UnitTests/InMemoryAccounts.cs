@@ -17,18 +17,19 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
 
     public string Hash(EmailHash email, LoginDigits digits) => $"{digits.Value} for {email.Value}";
 
-    public Task<TimeSpan> AddUnlessTooManyAsync(LoginCode code, CancellationToken cancellationToken)
+    public Task<LoginCodeAnswer> AddUnlessTooManyAsync(LoginCode code, CancellationToken cancellationToken)
     {
         var history = new LoginCodeHistory(
             [.. Codes.Where(other => other.EmailHash == code.EmailHash).Select(other => other.SentAt)],
-            [.. Codes.Where(other => other.IsEmailed).Select(other => other.SentAt)]);
-        var wait = LoginCodeLimits.WaitAfter(history, code.SentAt);
-        if (wait <= TimeSpan.Zero)
+            [.. Codes.Where(other => other.IsEmailed).Select(other => other.SentAt)],
+            [.. Codes.Where(other => other.IsInvited).Select(other => other.SentAt)]);
+        var answer = LoginCodeLimits.AnswerTo(code, history);
+        if (answer is LoginCodeAnswer.Allowed)
         {
             Codes.Add(code);
         }
 
-        return Task.FromResult(wait);
+        return Task.FromResult(answer);
     }
 
     public Task<LoginAttempt?> TakeAttemptAsync(EmailHash email, DateTimeOffset now, CancellationToken cancellationToken)

@@ -26,4 +26,6 @@ public enum ErrorCode
     BeerToCheck,
     InvalidDescription,
     InvalidFavorites,
+    InvalidFeedback,
+    TooManyFeedback,
 }

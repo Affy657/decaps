@@ -49,6 +49,15 @@ const REPORT = {
   description: 'Une description à revoir',
   reportedAt: NOW,
 }
+const FEEDBACK = {
+  id: 'received-idea',
+  kind: 'idea',
+  text: 'Trier la collection par marque.',
+  username: 'Lucas',
+  badgeColor: 'green',
+  photo: null,
+  sentAt: NOW,
+}
 const ENTRIES = [
   {
     id: 'la-factice',
@@ -84,6 +93,7 @@ const ANSWERS = {
     claims: [CLAIM, { ...CLAIM, id: 'typed-name', right: null, name: 'Factice' }],
     changeRequests: [CHANGE],
     reports: [REPORT],
+    feedback: [FEEDBACK],
   },
   '/api/admin/beers': ENTRIES,
   '/api/admin/beers/la-factice': {
@@ -119,6 +129,7 @@ export const ADMIN_SCREENS = [
   '/app/admin/changes/other-color',
   '/app/admin/beers/la-factice',
   '/app/admin/reports/reported-description',
+  '/app/admin/feedback/received-idea',
   '/app/admin/merge?beer=la-factice&name=La+Factice&other=factice&otherName=Factice',
   '/app/admin/members/Lucas',
 ]

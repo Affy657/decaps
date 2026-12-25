@@ -9,8 +9,8 @@ export function useSendCode() {
   return useMutation({
     networkMode: 'always',
     mutationFn: async (email: string) => {
-      await sendCode(email, memberLanguage, readInvitation())
-      return keepPendingCode(email)
+      const membersOnly = await sendCode(email, memberLanguage, readInvitation())
+      return keepPendingCode(email, membersOnly)
     },
   })
 }

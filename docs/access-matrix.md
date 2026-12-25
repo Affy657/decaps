@@ -70,6 +70,7 @@ A cell changes when the rule changes, never to make the test pass.
 | `PATCH /me` | 401 | yes | yes | yes |
 | `PUT /me/photo` | 401 | yes | yes | yes |
 | `DELETE /me/photo` | 401 | yes | yes | yes |
+| `POST /me/feedback` | 401 | yes | yes | yes |
 | `POST /me/scans` | 401 | yes | yes | yes |
 | `GET /beers` | 401 | yes | yes | yes |
 | `POST /codes` | 401 | yes | yes | yes |
@@ -120,6 +121,7 @@ Any member may read the profile and the collection of any other, without the hea
 | `PUT /admin/change-requests/{changeRequest}/rejection` | 401 | 404 | 404 | yes |
 | `PUT /admin/reports/{report}/approval` | 401 | 404 | 404 | yes |
 | `PUT /admin/reports/{report}/rejection` | 401 | 404 | 404 | yes |
+| `PUT /admin/feedback/{feedback}/handling` | 401 | 404 | 404 | yes |
 | `GET /admin/members/{username}/additions` | 401 | 404 | 404 | yes |
 | `PUT /admin/members/{username}/addition-block` | 401 | 404 | 404 | yes |
 | `DELETE /admin/members/{username}/addition-block` | 401 | 404 | 404 | yes |

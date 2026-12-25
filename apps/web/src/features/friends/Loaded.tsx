@@ -7,6 +7,8 @@ import { Card } from '@/shared/components/Card/Card'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './Loaded.module.css'
 
+const NO_NETWORK = new Error('Offline')
+
 type LoadedProps<Data> = {
   readonly query: UseQueryResult<Data>
   readonly loading: ReactElement
@@ -25,7 +27,7 @@ export function Loaded<Data>({ query, loading, children }: LoadedProps<Data>) {
   return (
     <div className={styles.failure}>
       <Card>
-        <Problem error={error ?? new Error('Offline')} />
+        <Problem error={error ?? NO_NETWORK} />
       </Card>
       <Button onClick={retry}>{texts.common.retry}</Button>
     </div>

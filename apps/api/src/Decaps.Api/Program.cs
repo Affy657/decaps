@@ -16,6 +16,7 @@ using Decaps.Application.Friends;
 using Decaps.Application.Maintenance;
 using Decaps.Application.Members;
 using Decaps.Application.Photos;
+using Decaps.Application.Reviews;
 using Decaps.Infrastructure;
 
 const string ContractGenerator = "GetDocument.Insider";
@@ -62,6 +63,7 @@ builder.Services.AddScoped<RemoveCollected>();
 builder.Services.AddScoped<SearchBeers>();
 builder.Services.AddScoped<SearchCatalogEntries>();
 builder.Services.AddScoped<ReplaceCatalogPhoto>();
+builder.Services.AddScoped<SendFeedback>();
 builder.Services.AddScoped<SendLoginCode>();
 builder.Services.AddScoped<StartGoogleSignIn>();
 builder.Services.AddScoped<WelcomePerson>();
@@ -116,5 +118,6 @@ app.MapCorrectionEndpoints();
 app.MapRemovalEndpoints();
 app.MapReviewEndpoints();
 app.MapReportEndpoints();
+app.MapFeedbackEndpoints();
 
 await app.RunAsync();

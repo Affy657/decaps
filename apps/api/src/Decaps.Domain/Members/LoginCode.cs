@@ -22,16 +22,24 @@ public sealed class LoginCode
 
     public bool IsEmailed { get; private init; }
 
+    public bool IsInvited { get; private init; }
+
     public int AttemptsLeft { get; private init; }
 
-    public static LoginCode Send(EmailHash email, string codeHash, DateTimeOffset sentAt, bool isEmailed) => new()
-    {
-        Id = new LoginCodeId(Guid.CreateVersion7(sentAt)),
-        EmailHash = email,
-        CodeHash = codeHash,
-        SentAt = sentAt,
-        ExpiresAt = sentAt + Lifetime,
-        IsEmailed = isEmailed,
-        AttemptsLeft = Attempts,
-    };
+    public static LoginCode Send(
+        EmailHash email,
+        string codeHash,
+        DateTimeOffset sentAt,
+        bool isEmailed,
+        bool isInvited = false) => new()
+        {
+            Id = new LoginCodeId(Guid.CreateVersion7(sentAt)),
+            EmailHash = email,
+            CodeHash = codeHash,
+            SentAt = sentAt,
+            ExpiresAt = sentAt + Lifetime,
+            IsEmailed = isEmailed,
+            IsInvited = isInvited,
+            AttemptsLeft = Attempts,
+        };
 }

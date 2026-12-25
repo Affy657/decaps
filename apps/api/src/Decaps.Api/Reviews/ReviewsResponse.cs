@@ -93,8 +93,28 @@ public sealed record ReportToCheckResponse(
         toCheck.Report.ReportedAt);
 }
 
+public sealed record FeedbackToCheckResponse(
+    Guid Id,
+    FeedbackKind Kind,
+    string Text,
+    string Username,
+    BadgeColor BadgeColor,
+    string? Photo,
+    DateTimeOffset SentAt)
+{
+    public static FeedbackToCheckResponse From(FeedbackToCheck toCheck) => new(
+        toCheck.Feedback.Id.Value,
+        toCheck.Feedback.Kind,
+        toCheck.Feedback.Text.Value,
+        toCheck.Member.Username.Value,
+        toCheck.Member.BadgeColor,
+        ProfilePhotoEndpoints.AddressOf(toCheck.Member.Photo?.Name),
+        toCheck.Feedback.SentAt);
+}
+
 public sealed record ReviewsResponse(
     IReadOnlyList<AdditionToCheckResponse> Additions,
     IReadOnlyList<ClaimToCheckResponse> Claims,
     IReadOnlyList<ChangeToCheckResponse> ChangeRequests,
-    IReadOnlyList<ReportToCheckResponse> Reports);
+    IReadOnlyList<ReportToCheckResponse> Reports,
+    IReadOnlyList<FeedbackToCheckResponse> Feedback);

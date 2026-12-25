@@ -8,6 +8,9 @@ import { COLLECTION_KEY } from './collectionCache'
 import { beerWith, collectionOf } from './testBeers'
 import { useOpinion } from './useOpinion'
 import { useUnsavedChange } from './useUnsavedChange'
+import { vibrate } from '@/shared/feedback/vibrations'
+
+vi.mock('@/shared/feedback/vibrations')
 
 const noContent = () => new Response(null, { status: 204 })
 const ONE_HOUR_MS = 3_600_000
@@ -148,5 +151,18 @@ describe('useOpinion', () => {
     first.release(noContent())
     await waitFor(() => expect(requests).toHaveLength(2))
     await waitFor(() => expect(kept()?.[0]?.rating).toBe(3.5))
+  })
+
+  it('is felt when a beer is liked, not when the heart is taken back', async () => {
+    stubApi({
+      'PUT /me/collection/pipeau/like': noContent,
+      'DELETE /me/collection/pipeau/like': noContent,
+    })
+    const { result } = open()
+    act(() => result.current.toggleLike())
+    expect(vibrate).toHaveBeenCalledExactlyOnceWith('like')
+    await waitFor(() => expect(result.current.liked).toBe(true))
+    act(() => result.current.toggleLike())
+    expect(vibrate).toHaveBeenCalledOnce()
   })
 })

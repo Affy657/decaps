@@ -101,7 +101,7 @@ const errors: Record<ApiErrorCode, string> = {
   wrongCode: 'This is not the right code',
   expiredCode: 'This code no longer works. Ask for a new one.',
   adultsOnly: 'Décaps’ is for people aged 18 and over.',
-  invalidUsername: '2 to 20 letters or digits, without spaces',
+  invalidUsername: '2 to 20 letters or digits, without spaces or a dot at the end',
   usernameTaken: 'This username is already taken',
   signUpExpired: 'Sign in again to create your profile.',
   notInvited: 'To sign up, open your invitation link first.',
@@ -116,6 +116,8 @@ const errors: Record<ApiErrorCode, string> = {
   beerToCheck: 'This beer is still to check. Approve it first.',
   invalidDescription: 'Write up to 80 characters.',
   invalidFavorites: 'Pick up to 4 beers.',
+  invalidFeedback: 'Write your message, in up to 1,000 characters.',
+  tooManyFeedback: 'You sent 20 messages within a day. Try again in a few hours.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -147,6 +149,7 @@ export const en: Texts = {
     containerKinds,
     formatKinds,
     alcohol: (percent) => `${decimalFormat.format(percent)}%`,
+    alcoholUnits: (count) => countOf(count, 'unit', 'units'),
     volume: (centiliters) =>
       centiliters < CENTILITERS_PER_LITER
         ? `${decimalFormat.format(centiliters)} cl`
@@ -186,6 +189,8 @@ export const en: Texts = {
     codeText: (email) => `We sent a code to ${email}. It lasts 10 minutes.`,
     codeTextIfMember: (email) =>
       `If an account exists for ${email}, a code is on its way. It lasts 10 minutes.`,
+    codeTextMembersOnly: (email) =>
+      `If an account exists for ${email}, a code is on its way. To sign up, continue with Google, or try again tomorrow.`,
     noAccount: 'No account yet? First open the invitation link you received.',
     code: '6-digit code',
     openSession: 'Sign in',
@@ -220,6 +225,25 @@ export const en: Texts = {
     send: 'Send the report',
     sentTitle: 'Report sent',
     sentText: 'Thank you. We will look at this profile as soon as we can.',
+  },
+  memberFeedback: {
+    title: 'Send feedback',
+    invitation: 'An idea, a problem, a question',
+    intro: 'Tell us what would make Décaps’ better. Your username goes with your message.',
+    kind: 'It is rather',
+    kinds: { idea: 'An idea', problem: 'A problem', other: 'Something else' },
+    text: 'Your message',
+    hints: {
+      idea: 'What would you like to be able to do?',
+      problem: 'What happened, and on which screen?',
+      other: 'A question, a remark, anything you like.',
+    },
+    length: (count, most) => `${decimalFormat.format(count)} of ${decimalFormat.format(most)}`,
+    missing: 'Write your message first.',
+    sentTitle: 'Thank you!',
+    sentText: 'Your message has arrived. We read them all, even if we do not answer here.',
+    backToSettings: 'Back to the settings',
+    writeAnother: 'Write another message',
   },
   profileLink: {
     title: (name: string) => `${name} invites you`,
@@ -368,6 +392,7 @@ export const en: Texts = {
     newCodes: 'New barcodes',
     disputedCodes: 'Disputed codes',
     suggestedChanges: 'Suggested changes',
+    memberFeedback: 'Feedback from members',
     addedBy: (day, member) =>
       member === null ? `${day}, deleted account` : `${day}, by ${member}`,
     seeAdditions: (member) => `See what ${member} added`,
@@ -467,6 +492,13 @@ export const en: Texts = {
       description: 'Their description is erased. The member keeps their account and collection.',
     },
     ignoreReport: 'Ignore the report',
+    feedbackTitle: 'Feedback from a member',
+    received: {
+      idea: (day) => `${day}, an idea`,
+      problem: (day) => `${day}, a problem`,
+      other: (day) => `${day}, something else`,
+    },
+    handleFeedback: 'Mark as handled',
     mergeThis: 'Merge with another',
     mergeTwo: 'Merge two beer pages',
     mergeWith: 'Merge with',
@@ -510,6 +542,10 @@ export const en: Texts = {
     title: 'Theme',
     scope: 'It only changes on this device.',
     choices: { phone: 'Same as the phone', light: 'Light', dark: 'Dark' },
+  },
+  feedback: {
+    sounds: { title: 'Sounds', hint: 'The psst of the cap' },
+    vibrations: { title: 'Vibrations', hint: 'Small taps under your finger' },
   },
   about: {
     title: 'About',
@@ -557,6 +593,10 @@ export const en: Texts = {
           {
             name: 'The profiles you report',
             text: 'What you report, so that the admin can decide. The member you report never learns that it was you. The report stays, without your name, after the account is deleted.',
+          },
+          {
+            name: 'The feedback you send',
+            text: 'Your message and your username, which only the admin reads, until you delete your account.',
           },
           {
             name: 'Your sessions and the codes we sent',
@@ -822,6 +862,8 @@ export const en: Texts = {
       name: 'Name, A to Z',
       strongest: 'Strongest',
       lightest: 'Lightest',
+      mostUnits: 'Most units of alcohol',
+      fewestUnits: 'Fewest units of alcohol',
       largestFormat: 'Largest format',
     },
     filterGroups: {
@@ -830,7 +872,8 @@ export const en: Texts = {
       container: 'Container',
       size: 'Size',
       opinions: { you: 'Your rating', member: 'Their rating' },
-      strength: 'Alcohol',
+      strength: 'Strength',
+      units: 'Units of alcohol',
     },
     sizes: beerSizes,
     opinions: {
@@ -840,6 +883,11 @@ export const en: Texts = {
       unrated: 'Not rated',
     },
     strengths: { light: 'Under 5%', medium: '5 to 7%', strong: 'Over 7%' },
+    units: {
+      upToOneUnit: 'Up to 1 unit',
+      oneToTwoUnits: '1 to 2 units',
+      moreThanTwoUnits: 'Over 2 units',
+    },
     clear: 'Clear all',
     show: (count) => `See ${beersCount(count)}`,
     noMatchTitle: 'No beer matches',
@@ -857,6 +905,8 @@ export const en: Texts = {
     removeRating: 'Remove',
     yourFormats: (count) => (count === 1 ? 'Your format' : `Your ${count} formats`),
     scannedOn: (date) => dayFormat.format(date),
+    friendsFormats: 'Your friends’ formats',
+    alcoholUnitRule: 'One unit of alcohol is 10 g of pure alcohol, as in 25 cl of beer at 5%.',
     unsavedRating: 'Your rating is not saved',
     unsavedLike: 'Your heart is not saved',
     friendsHaveIt: (friends) =>

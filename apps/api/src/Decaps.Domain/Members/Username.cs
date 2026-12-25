@@ -42,6 +42,17 @@ public readonly record struct Username
         return true;
     }
 
+    public static bool TryChoose(string? candidate, out Username username)
+    {
+        if (candidate?.EndsWith('.') != true)
+        {
+            return TryCreate(candidate, out username);
+        }
+
+        username = default;
+        return false;
+    }
+
     public static Username Neutral(MemberLanguage language)
     {
         var word = language == MemberLanguage.French ? "membre" : "member";

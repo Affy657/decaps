@@ -1,5 +1,3 @@
-using Decaps.Domain.Photos;
-
 namespace Decaps.Domain.Members;
 
 public sealed class Member
@@ -71,5 +69,9 @@ public sealed class Member
         }
     }
 
-    public void Show(PhotoName? photo) => Photo = photo is { } name ? ProfilePhoto.Of(Id, name) : null;
+    public void Show(ProfilePhoto? photo)
+    {
+        photo?.EndAnnouncement();
+        Photo = photo;
+    }
 }

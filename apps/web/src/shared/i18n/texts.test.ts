@@ -53,6 +53,22 @@ describe('plurals', () => {
   })
 })
 
+describe('the alcohol units', () => {
+  it('follow the French plural, which starts at two', () => {
+    expect([0, 1, 1.3, 2, 3.6].map(fr.beer.alcoholUnits)).toEqual([
+      '0 unité',
+      '1 unité',
+      '1,3 unité',
+      '2 unités',
+      '3,6 unités',
+    ])
+  })
+
+  it('follow the English plural, where only one is singular', () => {
+    expect([0, 1, 1.3].map(en.beer.alcoholUnits)).toEqual(['0 units', '1 unit', '1.3 units'])
+  })
+})
+
 describe('the rank of a beer', () => {
   it('is an ordinal in French', () => {
     expect([1, 2, 47].map(fr.beer.rank)).toEqual(['1re', '2e', '47e'])

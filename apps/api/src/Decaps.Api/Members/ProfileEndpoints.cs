@@ -42,7 +42,7 @@ public static class ProfileEndpoints
             return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.AdultsOnly);
         }
 
-        if (!Username.TryCreate(body.Username, out var username))
+        if (!Username.TryChoose(body.Username, out var username))
         {
             return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.InvalidUsername);
         }
@@ -90,7 +90,7 @@ public static class ProfileEndpoints
         IAdminList admins,
         CancellationToken cancellationToken)
     {
-        Username? username = Username.TryCreate(body.Username, out var chosen) ? chosen : null;
+        Username? username = Username.TryChoose(body.Username, out var chosen) ? chosen : null;
         if (body.Username is not null && username is null)
         {
             return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.InvalidUsername);

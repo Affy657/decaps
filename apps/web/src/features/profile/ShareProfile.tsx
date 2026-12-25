@@ -5,6 +5,7 @@ import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
+import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { profileLinkPath } from '@/shared/paths'
 import styles from './ShareProfile.module.css'
@@ -24,6 +25,7 @@ export function ShareProfile({ username, backLabel, button }: ShareProfileProps)
   const copying = useMutation({
     networkMode: 'always',
     mutationFn: async () => navigator.clipboard.writeText(address),
+    onSuccess: () => vibrate('success'),
   })
   const sharing = useMutation({
     networkMode: 'always',

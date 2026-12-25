@@ -106,6 +106,10 @@
   font-weight: var(--font-weight-heavy);
 }
 
+.units {
+  display: block;
+}
+
 .date {
   display: block;
   font-size: var(--font-size-sm);

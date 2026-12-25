@@ -3,6 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { Chip } from './Chip'
+import { vibrate } from '@/shared/feedback/vibrations'
+
+vi.mock('@/shared/feedback/vibrations')
 
 describe('Chip', () => {
   it('reports whether it is selected', () => {
@@ -24,5 +27,11 @@ describe('Chip', () => {
       </Chip>,
     )
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('is felt under the finger', async () => {
+    render(<Chip>Blonde</Chip>)
+    await userEvent.click(screen.getByRole('button', { name: 'Blonde' }))
+    expect(vibrate).toHaveBeenCalledExactlyOnceWith('tap')
   })
 })

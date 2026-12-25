@@ -17,6 +17,7 @@ export const PATHS = {
   editProfile: '/app/profile/edit',
   favorites: '/app/profile/favorites',
   settings: '/app/settings',
+  feedback: '/app/feedback',
   privacy: '/privacy',
   legalNotice: '/legal',
   reviews: '/app/admin/reviews',
@@ -24,6 +25,7 @@ export const PATHS = {
   changes: '/app/admin/changes',
   catalog: '/app/admin/beers',
   reports: '/app/admin/reports',
+  receivedFeedback: '/app/admin/feedback',
   merge: '/app/admin/merge',
   memberAdditions: '/app/admin/members',
 } as const

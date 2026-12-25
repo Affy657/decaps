@@ -10,6 +10,7 @@ import {
   STRENGTH_FILTERS,
   stylesIn,
   toggleFilter,
+  UNIT_FILTERS,
   type BeerOwner,
   type CollectionFilter,
   type FilterChange,
@@ -62,7 +63,8 @@ export function FilterSheet({
   onClose,
 }: FilterSheetProps) {
   const texts = useTexts()
-  const { filterGroups, colorGroups, sizes, opinions, strengths, clear, show } = texts.collection
+  const { filterGroups, colorGroups, sizes, opinions, strengths, units, clear, show } =
+    texts.collection
   const shared = { filters, onFilter }
   const styleOptions = stylesIn(beers, filters)
   return (
@@ -116,6 +118,7 @@ export function FilterSheet({
           names={strengths}
           {...shared}
         />
+        <FilterGroup title={filterGroups.units} options={UNIT_FILTERS} names={units} {...shared} />
       </div>
     </Sheet>
   )
