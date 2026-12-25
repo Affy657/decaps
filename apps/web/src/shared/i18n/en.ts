@@ -556,8 +556,8 @@ export const en: Texts = {
     choices: { phone: 'Same as the phone', light: 'Light', dark: 'Dark' },
   },
   feedback: {
-    sounds: { title: 'Sounds', hint: 'The psst of the cap' },
-    vibrations: { title: 'Vibrations', hint: 'Small taps under your finger' },
+    sounds: 'Sounds',
+    vibrations: 'Vibrations',
   },
   about: {
     title: 'About',
