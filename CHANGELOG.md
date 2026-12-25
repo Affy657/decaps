@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **Tools**, from the toolbox on your profile: the facts to know about alcohol. The limits to drive in France, new license included, what to do when a friend is unwell, what a unit is, and who to call. Each figure has its official source.
+
 ## [0.14.0] - 2026-12-25
 
 ### Added

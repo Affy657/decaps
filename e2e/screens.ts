@@ -36,6 +36,7 @@ export const SCREENS = [
     '/app/members/Lucas/comparison',
     '/app/settings',
     '/app/feedback',
+    '/app/tools',
     '/app/scan',
   ].map((address) => ({ address, name: address, open: openAsMember })),
   { address: '/app/friends', name: 'all the piles', open: openAllPiles },

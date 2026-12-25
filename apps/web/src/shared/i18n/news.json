@@ -1,6 +1,11 @@
 {
   "pending": {
-    "added": [],
+    "added": [
+      {
+        "fr": "Ouvre les Outils depuis ton profil : les repères à connaître sur l’alcool, comme les limites pour conduire, jeune permis compris, et qui appeler si un ami va mal.",
+        "en": "Open the Tools from your profile: the facts to know about alcohol, such as the limits to drive in France, new license included, and who to call if a friend is unwell."
+      }
+    ],
     "changed": [],
     "fixed": []
   },

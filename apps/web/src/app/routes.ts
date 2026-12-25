@@ -150,6 +150,11 @@ const memberRoutes: RouteObject[] = [
     ...named(({ news }) => news.title),
     lazy: async () => ({ Component: (await import('./pages/NewsPage')).NewsPage }),
   },
+  {
+    path: PATHS.tools,
+    ...named(({ tools }) => tools.title),
+    lazy: async () => ({ Component: (await import('@/features/tools/ToolsPage')).ToolsPage }),
+  },
   { Component: AdminRoute, children: adminRoutes },
   {
     path: PATHS.editProfile,

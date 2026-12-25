@@ -226,6 +226,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 **My profile**
 - Username, photo or badge, description, statistics, 4 favorites.
 - Level and remaining XP, with what gives how much XP.
+- Tools: the facts about alcohol, from official sources.
 
 **Admin (you only)**
 - Queue of new entries: approve, correct, merge, reject.

@@ -291,6 +291,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `outage` |
 | `account` | Arrival, sign-in, settings, language, theme, notifications, installation, account deletion | `beers` |
 | `feedback` | Sending an idea, a problem or a question | `account`, `friends` |
+| `tools` | The facts about alcohol, and later the calculators | `friends` |
 | `admin` | To check, correct, merge, a member's additions, reports, the feedback of the members | `beers`, `account`, `friends`, `identify` |
 
 **Rules**
