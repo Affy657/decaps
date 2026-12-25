@@ -313,7 +313,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 
 - **Two environments**: the workstation, and production. No permanent staging.
 - **Pushing deploys nothing.** We deploy by hand from GitHub Actions, when the verification is green.
-- **Order of a deployment**: Docker image, database migration by the `migrate` command of that image, new API version without traffic, check, switch, then front end, and a check of the site from outside. A new version first waits for an approval and for a backup, see [0021](adr/0021-release-from-github.md).
+- **Order of a deployment**: Docker image, database migration by the `migrate` command of that image, new API version without traffic, check, switch, then front end, and a check of the site from outside. A new version first waits for a backup, see [0023](adr/0023-release-when-ready.md).
 - **Every delivery has a number**, and rolling back means redeploying the previous number. A migration therefore stays compatible with the previous version. See [0018](adr/0018-numbered-versions.md).
 - **CI and Terraform**: the setup and the buttons are in [infra](../infra/README.md), the reasons in [0016](adr/0016-ci-cd-github-actions.md) and [0017](adr/0017-infrastructure-in-terraform.md).
 - **No account key** in GitHub: identity federation, as on Movie Picker.

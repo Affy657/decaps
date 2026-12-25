@@ -1,6 +1,6 @@
 # 0021 A release from GitHub, approved from a phone
 
-- Status: Accepted
+- Status: Replaced by [0023](0023-release-when-ready.md)
 - Date: 2026-12-25
 
 ## Context
