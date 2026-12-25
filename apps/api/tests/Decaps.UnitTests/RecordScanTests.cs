@@ -102,6 +102,14 @@ public sealed class RecordScanTests
     }
 
     [Fact]
+    public async Task Tells_the_member_when_the_format_of_the_code_is_their_pick()
+    {
+        (await CollectAsync(UnsortedCode, BeerFormat.Magnum150)).IsFormatPicked.Should().BeTrue();
+        (await CollectAsync(UnsortedCode)).IsFormatPicked.Should().BeTrue();
+        (await CollectAsync(CanCode)).IsFormatPicked.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Believes_the_catalog_rather_than_the_member()
     {
         (await CollectAsync(CanCode, BeerFormat.Magnum150)).Format.Should().Be(BeerFormat.Can33);

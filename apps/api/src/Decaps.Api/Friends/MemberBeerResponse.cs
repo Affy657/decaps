@@ -1,9 +1,10 @@
-using Decaps.Api.Collections;
 using Decaps.Api.Photos;
 using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
 
 namespace Decaps.Api.Friends;
+
+public sealed record MemberFormatResponse(BeerFormat Format, decimal? VolumeCentiliters, DateTimeOffset AddedAt);
 
 public sealed record MemberBeerResponse(
     Guid Id,
@@ -14,7 +15,7 @@ public sealed record MemberBeerResponse(
     DateTimeOffset AddedAt,
     decimal? Rating,
     CatalogPhotoResponse? CatalogPhoto,
-    IReadOnlyList<OwnedFormatResponse> Formats)
+    IReadOnlyList<MemberFormatResponse> Formats)
 {
     public static MemberBeerResponse From(OwnedBeer owned) => new(
         owned.Beer.Id.Value,
@@ -25,5 +26,6 @@ public sealed record MemberBeerResponse(
         owned.AddedAt,
         owned.Rating?.Stars,
         CatalogPhotoResponse.From(owned.Beer.Photo),
-        OwnedFormatResponse.From(owned.Formats));
+        [.. owned.Formats.Select(format =>
+            new MemberFormatResponse(format.Format, format.VolumeCentiliters, format.AddedAt))]);
 }

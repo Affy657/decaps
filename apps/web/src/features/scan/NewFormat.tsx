@@ -12,10 +12,11 @@ import type { AnswerTo } from './useScan'
 type NewFormatProps = {
   readonly answer: AnswerTo<'newFormat'>
   readonly onSeeLevel?: (() => void) | undefined
+  readonly onChangeFormat?: (() => void) | undefined
   readonly onScanAgain: () => void
 }
 
-export function NewFormat({ answer, onSeeLevel, onScanAgain }: NewFormatProps) {
+export function NewFormat({ answer, ...actions }: NewFormatProps) {
   const texts = useTexts()
   const { beer, format, earnedExperience, progress } = answer
   const other = beer.formats.find((owned) => owned.format !== format)
@@ -35,7 +36,7 @@ export function NewFormat({ answer, onSeeLevel, onScanAgain }: NewFormatProps) {
       <BeerWords beer={beer} />
       <Card className={styles.note}>{texts.newFormat.text}</Card>
       <EarnedExperience experience={earnedExperience} progress={progress} />
-      <OutcomeActions beerId={beer.id} onSeeLevel={onSeeLevel} onScanAgain={onScanAgain} />
+      <OutcomeActions beerId={beer.id} {...actions} />
     </OutcomeScreen>
   )
 }

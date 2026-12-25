@@ -19,7 +19,10 @@ const blonde = beerWith({
 })
 const noContent = () => new Response(null, { status: 204 })
 
-function renderNewBeer(beer: CollectedBeer, language?: Language, onScanAgain = vi.fn()) {
+type Setting = { readonly language?: Language; readonly beerCount?: number }
+
+function renderNewBeer(beer: CollectedBeer, { language, beerCount = 19 }: Setting = {}) {
+  const onScanAgain = vi.fn()
   render(
     withApp(
       <MemoryRouter>
@@ -29,7 +32,8 @@ function renderNewBeer(beer: CollectedBeer, language?: Language, onScanAgain = v
               outcome: 'newBeer',
               beer,
               format: beer.formats[0].format,
-              beerCount: 19,
+              isFormatPicked: false,
+              beerCount,
               earnedExperience: 10,
               progress: PROGRESS,
             }}
@@ -54,8 +58,16 @@ describe('NewBeer', () => {
     expect(screen.getByText('50 cl')).toBeInTheDocument()
   })
 
+  it.each([
+    [1, 1],
+    [2, 0],
+  ])('suggests to install the app on the first beer only, beer %i', (beerCount, suggestions) => {
+    renderNewBeer(blonde, { beerCount })
+    expect(screen.queryAllByRole('button', { name: 'Installer l’appli' })).toHaveLength(suggestions)
+  })
+
   it('speaks English and keeps the name of the beer', () => {
-    renderNewBeer(blonde, 'en')
+    renderNewBeer(blonde, { language: 'en' })
     expect(screen.getByRole('heading', { name: 'New beer' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
     expect(screen.getByText('Blonde, lager, 5.5%')).toBeInTheDocument()

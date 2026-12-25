@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { openAsMember } from './account'
 import { findWeakTexts, showWholePage } from './contrast'
-import { addUnknownBeer, beer, gained, progress, scan } from './scan'
+import { addUnknownBeer, gained, progress, scan } from './scan'
 
 const ANSWERS = [
   {
@@ -9,7 +9,7 @@ const ANSWERS = [
     answer: { ...gained, outcome: 'newBeer', beerCount: 19, progress },
   },
   { heading: 'Nouveau format', answer: { ...gained, outcome: 'newFormat', progress } },
-  { heading: 'Tu l’as déjà', answer: { beer, format: 'can50', outcome: 'alreadyOwned' } },
+  { heading: 'Tu l’as déjà', answer: { ...gained, outcome: 'alreadyOwned' } },
   {
     heading: 'Quel format ?',
     answer: { outcome: 'formatNeeded', beerId: 'sornette', beerName: 'Sornette' },

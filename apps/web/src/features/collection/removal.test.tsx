@@ -19,8 +19,18 @@ const AMBER = ownedBeer({
   id: 'ambree',
   name: 'La Factice Ambrée',
   formats: [
-    { format: 'bottle33', volumeCentiliters: 33, addedAt: '2026-11-14T20:00:00Z' },
-    { format: 'bottle75', volumeCentiliters: 75, addedAt: '2026-12-19T20:00:00Z' },
+    {
+      format: 'bottle33',
+      volumeCentiliters: 33,
+      addedAt: '2026-11-14T20:00:00Z',
+      correctableCode: null,
+    },
+    {
+      format: 'bottle75',
+      volumeCentiliters: 75,
+      addedAt: '2026-12-19T20:00:00Z',
+      correctableCode: null,
+    },
   ],
 })
 const AMBER_WITHOUT_75 = { ...AMBER, formats: AMBER.formats.slice(0, 1) }

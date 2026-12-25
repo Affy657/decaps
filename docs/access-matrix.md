@@ -77,6 +77,7 @@ A cell changes when the rule changes, never to make the test pass.
 | `POST /codes` | 401 | yes | yes | yes |
 | `GET /me/additions` | 401 | yes | yes | yes |
 | `POST /codes/{gtin}/claims` | 401 | 404 | yes | 404 |
+| `PUT /codes/{gtin}/format` | 401 | 404 | yes | 404 |
 | `POST /beers/{beer}/change-requests` | 401 | yes | yes | yes |
 | `GET /me/collection` | 401 | yes | yes | yes |
 | `PUT /me/favorites` | 401 | 404 | yes | 404 |

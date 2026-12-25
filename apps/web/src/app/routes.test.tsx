@@ -48,9 +48,20 @@ const LUCAS: MemberProfile = {
   level: 1,
 }
 
+const CORRECTABLE = ownedBeer({
+  formats: [
+    {
+      format: 'bottle33',
+      volumeCentiliters: 33,
+      addedAt: '2026-12-01T20:00:00Z',
+      correctableCode: '02000000000015',
+    },
+  ],
+})
+
 const MEMBER = {
   'GET /me': () => Response.json(SAMPLE_PROFILE),
-  'GET /me/collection': () => Response.json(collectionOf(ownedBeer())),
+  'GET /me/collection': () => Response.json(collectionOf(CORRECTABLE)),
 }
 
 describe('routes', () => {
@@ -213,6 +224,7 @@ describe('routes', () => {
     ['/app/collection', "Collection | Décaps'"],
     ['/app/scan', "Scanner | Décaps'"],
     ['/app/settings', "Réglages | Décaps'"],
+    ['/app/collection/postiche/formats/bottle33', "Quel format ? | Décaps'"],
     ['/nowhere/else', "Page introuvable | Décaps'"],
   ])('names the window at %s', async (path, title) => {
     renderAt(path)

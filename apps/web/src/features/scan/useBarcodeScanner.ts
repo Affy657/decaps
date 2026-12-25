@@ -3,6 +3,7 @@ import { onCameraLost, openBackCamera, stopCamera } from '@/shared/camera'
 import { firstGtin, type Gtin } from '@/shared/domain/gtin'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { useLight } from '@/shared/useLight'
+import { forgetAccess, hasFilmedBefore, isCameraAllowed, rememberAccess } from './cameraAccess'
 import { createDetector, pickEngine, type Detector, type Engine } from './detector'
 
 export type ScannerStatus =
@@ -62,7 +63,9 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
   const lastReadRef = useRef<Gtin | null>(null)
   const emptyFramesRef = useRef(0)
   const unreadableFramesRef = useRef(0)
-  const [status, setStatus] = useState<ScannerStatus>('idle')
+  const [status, setStatus] = useState<ScannerStatus>(() =>
+    hasFilmedBefore() ? 'resuming' : 'idle',
+  )
   const [error, setError] = useState<ScannerError | null>(null)
   const { light, connect: connectLight, toggle: toggleLight } = useLight(status === 'scanning')
 
@@ -150,6 +153,7 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
         stopCamera(stream)
         return
       }
+      rememberAccess()
       streamRef.current = stream
       connectLight(stream)
       onCameraLost(stream, () => {
@@ -161,7 +165,10 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
       await video.play()
       if (visit === visitRef.current) beginScan()
     } catch (cause) {
-      if (visit === visitRef.current) fail(toScannerError(cause))
+      if (visit !== visitRef.current) return
+      const failure = toScannerError(cause)
+      if (failure === 'camera-denied') forgetAccess()
+      fail(failure)
     }
   }, [beginScan, connectLight, fail, leaveCamera])
 
@@ -171,21 +178,32 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
     return open()
   }, [open])
 
+  const resume = useCallback(() => {
+    setStatus('resuming')
+    void open()
+  }, [open])
+
   const scan = useCallback(() => {
     if (streamRef.current === null) {
-      setStatus('resuming')
-      void open()
+      resume()
       return
     }
     setStatus('scanning')
     videoRef.current?.play().then(beginScan, () => fail('camera-failed'))
-  }, [beginScan, fail, open])
+  }, [beginScan, fail, resume])
 
   const stop = useCallback(() => {
     leaveCamera()
     setError(null)
     setStatus('stopped')
   }, [leaveCamera])
+
+  useEffect(() => {
+    const visit = visitRef.current
+    void isCameraAllowed().then((isAllowed) => {
+      if (isAllowed && visit === visitRef.current) resume()
+    })
+  }, [resume])
 
   useEffect(() => leaveCamera, [leaveCamera])
 

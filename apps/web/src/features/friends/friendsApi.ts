@@ -33,7 +33,14 @@ export async function readMemberCollection(username: string): Promise<readonly C
   const beers = dataOf(
     await apiClient.GET('/members/{username}/collection', { params: { path: { username } } }),
   )
-  return beers.map((beer) => toCollectedBeer({ ...beer, liked: false, photo: null }))
+  return beers.map(({ formats, ...beer }) =>
+    toCollectedBeer({
+      ...beer,
+      liked: false,
+      photo: null,
+      formats: formats.map((format) => ({ ...format, correctableCode: null })),
+    }),
+  )
 }
 
 export async function readFeed(): Promise<readonly FriendBeer[]> {

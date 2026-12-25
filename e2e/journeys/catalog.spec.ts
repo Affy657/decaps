@@ -23,7 +23,6 @@ test('a member adds a beer that the catalog does not know, and the next scan fin
   await expect(page.getByRole('heading', { name: 'Du jamais vu' })).toBeVisible()
 
   await page.goto('/app/scan')
-  await page.getByRole('button', { name: 'Lancer la caméra' }).click()
   await expect(page.getByRole('heading', { name: 'Tu l’as déjà' })).toBeVisible()
   await expect(page.getByText(beer)).toBeVisible()
 })

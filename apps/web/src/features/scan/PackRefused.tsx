@@ -4,9 +4,9 @@ import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { useVibrationWhen } from '@/shared/feedback/useVibrationWhen'
-import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
+import { arriveAtTop } from '@/shared/arriveAtTop'
 import styles from './PackRefused.module.css'
 import { ScanPicture } from './ScanPicture'
 
@@ -18,7 +18,7 @@ export function PackRefused({ onScanAgain }: { readonly onScanAgain: () => void 
   return (
     <MessageScreen
       title={texts.pack.title}
-      titleRef={focusOnMount}
+      titleRef={arriveAtTop}
       description={texts.pack.text}
       picture={
         <ScanPicture icon={X} tone="red" straight>

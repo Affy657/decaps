@@ -1,4 +1,5 @@
 using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
 
 namespace Decaps.Application.Beers;
 
@@ -6,7 +7,7 @@ public interface IBeerCatalog
 {
     Task<CatalogMatch?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken);
 
-    Task FillFormatAsync(Gtin gtin, BeerFormat format, CancellationToken cancellationToken);
+    Task FillFormatAsync(Gtin gtin, BeerFormat format, MemberId pickedBy, CancellationToken cancellationToken);
 
     Task<bool> HasAsync(BeerId beer, CancellationToken cancellationToken);
 

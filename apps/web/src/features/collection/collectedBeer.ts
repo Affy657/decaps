@@ -1,7 +1,10 @@
 import type { ExperienceGains, OwnedBeer, Progress } from '@/shared/api/client'
 import { toRating, type Rating } from '@/shared/domain/rating'
 
-export type CollectedFormat = Pick<OwnedBeer['formats'][number], 'format' | 'addedAt'>
+export type CollectedFormat = Pick<
+  OwnedBeer['formats'][number],
+  'format' | 'addedAt' | 'correctableCode'
+>
 
 export type CollectedBeer = Readonly<
   Pick<

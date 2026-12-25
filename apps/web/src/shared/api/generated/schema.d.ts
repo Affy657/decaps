@@ -484,6 +484,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/codes/{gtin}/format": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["CorrectFormat"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/beers/{beer}/change-requests": {
         parameters: {
             query?: never;
@@ -1093,6 +1109,9 @@ export interface components {
             /** Format: date-time */
             sentAt: string;
         };
+        FormatBody: {
+            format: components["schemas"]["BeerFormat"];
+        };
         FriendBeerResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
@@ -1172,7 +1191,14 @@ export interface components {
             /** Format: double */
             rating: null | number;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
-            formats: components["schemas"]["OwnedFormatResponse"][];
+            formats: components["schemas"]["MemberFormatResponse"][];
+        };
+        MemberFormatResponse: {
+            format: components["schemas"]["BeerFormat"];
+            /** Format: double */
+            volumeCentiliters: null | number;
+            /** Format: date-time */
+            addedAt: string;
         };
         /** @enum {unknown} */
         MemberLanguage: "french" | "english";
@@ -1253,6 +1279,7 @@ export interface components {
             volumeCentiliters: null | number;
             /** Format: date-time */
             addedAt: string;
+            correctableCode: null | string;
         };
         PileResponse: {
             username: string;
@@ -1344,6 +1371,7 @@ export interface components {
             outcome: "alreadyOwned";
             beer: components["schemas"]["OwnedBeerResponse"];
             format: components["schemas"]["BeerFormat"];
+            isFormatPicked: boolean;
         };
         ScanResponseFormatNeeded: {
             /** @enum {string} */
@@ -1357,6 +1385,7 @@ export interface components {
             outcome: "newBeer";
             beer: components["schemas"]["OwnedBeerResponse"];
             format: components["schemas"]["BeerFormat"];
+            isFormatPicked: boolean;
             /** Format: int32 */
             beerCount: number;
             /** Format: int32 */
@@ -1368,6 +1397,7 @@ export interface components {
             outcome: "newFormat";
             beer: components["schemas"]["OwnedBeerResponse"];
             format: components["schemas"]["BeerFormat"];
+            isFormatPicked: boolean;
             /** Format: int32 */
             earnedExperience: number;
             progress: components["schemas"]["ProgressResponse"];
@@ -2796,6 +2826,57 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ClaimBody"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    CorrectFormat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gtin: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormatBody"];
             };
         };
         responses: {

@@ -1,5 +1,6 @@
 import { clsx } from 'clsx'
 import { Heart } from 'lucide-react'
+import { InstallSuggestion } from '@/features/account/InstallSuggestion'
 import { UnsavedChange } from '@/features/collection/UnsavedChange'
 import { useOpinion } from '@/features/collection/useOpinion'
 import { Card } from '@/shared/components/Card/Card'
@@ -21,6 +22,7 @@ type NewBeerProps = {
   readonly isNeverSeen?: boolean
   readonly onSeeLevel?: (() => void) | undefined
   readonly onDispute?: (() => void) | undefined
+  readonly onChangeFormat?: (() => void) | undefined
   readonly onScanAgain: () => void
 }
 
@@ -38,13 +40,7 @@ function Rank({ position }: { readonly position: number }) {
   )
 }
 
-export function NewBeer({
-  answer,
-  isNeverSeen = false,
-  onSeeLevel,
-  onDispute,
-  onScanAgain,
-}: NewBeerProps) {
+export function NewBeer({ answer, isNeverSeen = false, ...actions }: NewBeerProps) {
   const texts = useTexts()
   const { beer, format, beerCount, earnedExperience, progress } = answer
   const opinion = useOpinion(beer)
@@ -79,7 +75,8 @@ export function NewBeer({
       </Card>
       <UnsavedChange />
       <EarnedExperience experience={earnedExperience} progress={progress} />
-      <OutcomeActions onSeeLevel={onSeeLevel} onDispute={onDispute} onScanAgain={onScanAgain} />
+      {beerCount === 1 && <InstallSuggestion />}
+      <OutcomeActions {...actions} />
     </OutcomeScreen>
   )
 }

@@ -6,8 +6,8 @@ import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import type { Gtin } from '@/shared/domain/gtin'
 import { vibrate } from '@/shared/feedback/vibrations'
-import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { arriveAtTop } from '@/shared/arriveAtTop'
 import { Bars } from './Bars'
 import styles from './TypeCode.module.css'
 import { LONGEST_CODE, onlyDigits, readTypedCode, type TypingProblem } from './typedCode'
@@ -49,7 +49,7 @@ export function TypeCode({ sending = false, onCode, onBack }: TypeCodeProps) {
     <div className={styles.page}>
       <PageHeader
         title={typeCode.title}
-        titleRef={focusOnMount}
+        titleRef={arriveAtTop}
         start={
           <IconButton
             icon={ChevronLeft}

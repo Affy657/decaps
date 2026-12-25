@@ -40,3 +40,26 @@ test('a member types a code instead of filming it', async ({ page }) => {
   await page.getByRole('button', { name: 'Valider le code' }).click()
   await expect(page.getByRole('heading', { name: 'Les packs ne comptent pas' })).toBeVisible()
 })
+
+test('a phone that already filmed opens the camera at once', async ({ page }) => {
+  await scan(page, { outcome: 'pack' })
+  const refusal = page.getByRole('heading', { name: 'Les packs ne comptent pas' })
+  await expect(refusal).toBeVisible()
+  await page.goto('/app/collection')
+  await page.getByRole('link', { name: 'Scanner' }).click()
+  await expect(refusal).toBeVisible()
+})
+
+test('the answer to a typed code is shown from its top', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await openAsMember(page, '/app/scan')
+  await page.route(/\/api\/me\/scans$/, (route) =>
+    route.fulfill({
+      json: { ...gained, outcome: 'alreadyOwned', addedAt: '2026-12-20T18:00:00Z' },
+    }),
+  )
+  await page.getByRole('button', { name: 'Taper le code' }).click()
+  await page.getByRole('textbox', { name: 'Chiffres du code' }).fill(CODE)
+  await page.getByRole('button', { name: 'Valider le code' }).click()
+  await expect(page.getByRole('heading', { name: 'Tu l’as déjà' })).toBeInViewport()
+})
