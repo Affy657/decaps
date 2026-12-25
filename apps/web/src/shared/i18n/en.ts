@@ -132,6 +132,7 @@ const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'nu
 export const en: Texts = {
   memberLanguage: MEMBER_LANGUAGES.en,
   common: {
+    more: (count) => (count > 1 ? `See the ${count} others` : 'See the other one'),
     back: 'Back',
     unreachable: 'The server is not answering. Check your connection, then try again.',
     appName: "Décaps'",
@@ -333,7 +334,6 @@ export const en: Texts = {
     uncapped: (count) => `uncapped ${beersCount(count)}`,
     discovered: 'Never seen before',
     day: dayNamesIn('en-US'),
-    more: (count) => (count > 1 ? `See the ${count} others` : 'See the other one'),
     loading: 'Your friends’ latest beers are on their way.',
     emptyTitle: 'Nothing new',
     emptyText: 'Follow your friends to see their latest beers here.',

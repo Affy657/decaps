@@ -6,6 +6,14 @@
   width: var(--follow-width);
 }
 
+@media (max-width: 22rem) {
+  .row {
+    --button-gutter: var(--space-1);
+
+    width: var(--follow-narrow-width);
+  }
+}
+
 .profile,
 .problem {
   flex-basis: 100%;

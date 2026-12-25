@@ -1,0 +1,159 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { openAsMember, PROFILE } from './account'
+import { SAMPLE_COLLECTION } from './sampleCollection'
+import { CODE } from './scan'
+
+const LONG_NAME = 'La Très Véritable et Très Ancienne Bière Inventée du Canular '
+  .repeat(3)
+  .slice(0, 160)
+const LONG_WORD = 'Anticonstitutionnellement'.repeat(3)
+const FORMATS = ['bottle33', 'can50', 'bottle75', 'keg500'].map((format) => ({
+  format,
+  volumeCentiliters: null,
+  addedAt: '2026-12-22T12:00:00Z',
+}))
+const [sample] = SAMPLE_COLLECTION.beers
+const BEERS = [
+  { ...sample, id: 'long-name', name: LONG_NAME, formats: FORMATS },
+  { ...sample, id: 'long-word', name: LONG_WORD, formats: FORMATS.slice(0, 1) },
+]
+const FAVORITES = BEERS.map(({ id, name }) => ({
+  beerId: id,
+  beerName: name,
+  beerColor: 'red',
+  catalogPhoto: null,
+  format: 'can50',
+}))
+const MEMBERS = ['Capucine', 'Anne-Charlotte_Marie', 'W'.repeat(20)].map((username) => ({
+  username,
+  badgeColor: 'green',
+  photo: null,
+  beerCount: 57,
+  followed: true,
+}))
+
+async function openLongTexts(page: Page, address: string) {
+  await openAsMember(page, '/legal')
+  await page.route(/\/api\/me\/collection$/, (route) =>
+    route.fulfill({ json: { ...SAMPLE_COLLECTION, beers: BEERS, favorites: ['long-name'] } }),
+  )
+  await page.route(/\/api\/me\/following$/, (route) => route.fulfill({ json: MEMBERS }))
+  await page.route(/\/api\/members\/Lucas$/, (route) =>
+    route.fulfill({
+      json: {
+        ...PROFILE,
+        username: 'W'.repeat(20),
+        description: 'W'.repeat(80),
+        favorites: FAVORITES,
+        followed: true,
+        beerCount: 57,
+        formatCount: 87,
+        colors: [{ color: 'blonde', beerCount: 57 }],
+        averageRating: 3.8,
+        level: 4,
+      },
+    }),
+  )
+  await page.route(/\/api\/me\/scans$/, (route) =>
+    route.fulfill({ json: { outcome: 'alreadyOwned', beer: BEERS[1], format: 'bottle33' } }),
+  )
+  await page.goto(address)
+}
+
+const cutText = (texts: Locator) =>
+  texts.evaluateAll((elements) =>
+    elements
+      .filter((element) => {
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        const { left, right } = range.getBoundingClientRect()
+        return left < 0 || right > window.innerWidth
+      })
+      .map(({ textContent }) => textContent),
+  )
+
+const linesOf = (text: Locator) =>
+  text.evaluate(
+    (element) => element.clientHeight / Number.parseFloat(getComputedStyle(element).lineHeight),
+  )
+
+test.use({
+  viewport: { width: 320, height: 568 },
+  contextOptions: { reducedMotion: 'reduce' },
+  serviceWorkers: 'block',
+})
+
+for (const address of [
+  '/app/collection',
+  '/app/collection?layout=list',
+  '/app/collection/long-name',
+  '/app/collection/long-word',
+  '/app/friends/following',
+  '/app/members/Lucas',
+  '/app/profile',
+  '/app/profile/favorites',
+]) {
+  test(`${address} stays as wide as the phone with long texts`, async ({ page }) => {
+    await openLongTexts(page, address)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await page.waitForLoadState('networkidle')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    expect(await cutText(page.locator('h1, h2, main p'))).toEqual([])
+  })
+}
+
+test('a scan shows the whole name of a beer', async ({ page }) => {
+  await openLongTexts(page, '/app/scan')
+  await page.getByRole('button', { name: 'Taper le code' }).click()
+  await page.getByRole('textbox', { name: 'Chiffres du code' }).fill(CODE)
+  await page.getByRole('button', { name: 'Valider le code' }).click()
+  const name = page.getByRole('heading', { name: LONG_WORD })
+  await expect(name).toBeVisible()
+  expect(await cutText(name)).toEqual([])
+})
+
+test('the question before removing a beer shows its whole name', async ({ page }) => {
+  await openLongTexts(page, '/app/collection/long-word')
+  await page.getByRole('button', { name: 'Supprimer la bière' }).click()
+  const question = page.getByRole('dialog').getByRole('heading')
+  await expect(question).toBeVisible()
+  expect(await cutText(question)).toEqual([])
+})
+
+for (const layout of ['cards', 'list']) {
+  test(`a long name stops after three lines in the ${layout} of the collection`, async ({
+    page,
+  }) => {
+    await openLongTexts(page, `/app/collection?layout=${layout}`)
+    for (const name of [LONG_NAME, LONG_WORD]) {
+      const shown = page.getByText(name)
+      await expect(shown).toBeVisible()
+      expect(await linesOf(shown)).toBeLessThan(4)
+    }
+  })
+}
+
+test('a long name leaves room for the rest of the beer page', async ({ page }) => {
+  await openLongTexts(page, '/app/collection/long-name')
+  const title = page.getByRole('heading', { level: 1 })
+  await expect(title).toBeVisible()
+  expect((await title.boundingBox())?.height).toBeLessThan(568 / 3)
+})
+
+test('three formats stay away from the edges of a small phone', async ({ page }) => {
+  await openLongTexts(page, '/app/collection/long-name')
+  const formats = page.getByRole('main').getByRole('list').first().getByRole('listitem')
+  await expect(formats).toHaveCount(3)
+  const boxes = await Promise.all([formats.first().boundingBox(), formats.last().boundingBox()])
+  expect(boxes[0]?.x).toBeGreaterThanOrEqual(8)
+  expect((boxes[1]?.x ?? 0) + (boxes[1]?.width ?? 0)).toBeLessThanOrEqual(312)
+})
+
+test('a usual username stays on one line next to its button', async ({ page }) => {
+  await openLongTexts(page, '/app/friends/following')
+  const username = page.getByText('Capucine', { exact: true })
+  await expect(username).toBeVisible()
+  expect(await linesOf(username)).toBeLessThan(2)
+  const button = page.getByRole('button', { name: 'Ne plus suivre Capucine' })
+  expect((await button.boundingBox())?.height).toBeLessThan(64)
+})

@@ -35,12 +35,15 @@
 .details {
   position: relative;
   padding: 0 var(--page-gutter) calc(var(--space-2) + var(--safe-bottom));
+  container-type: inline-size;
   color: var(--color-on-beer);
   animation: arrive var(--reveal-details) ease-out var(--reveal-details-at) both;
 }
 
 .name {
   font: var(--font-heading);
+  font-size: clamp(var(--font-size-md), var(--fitting-size), var(--font-size-2xl));
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
