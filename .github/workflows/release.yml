@@ -1,0 +1,67 @@
+name: Release
+run-name: Publish and deploy the version ready on master
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  check:
+    name: Check the version and its approval
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Refuse an environment that approves by itself
+        run: |
+          reviewers="$(gh api "repos/$GITHUB_REPOSITORY/environments/production" --jq '[.protection_rules[]? | select(.type == "required_reviewers") | .reviewers[]] | length')"
+          test "$reviewers" -gt 0 || { echo '::error::The production environment asks nobody for an approval.'; exit 1; }
+      - name: Find the version and what it brings
+        id: version
+        run: node scripts/publish-release.mjs check
+
+  release:
+    name: Publish and deploy ${{ needs.check.outputs.version }}
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: production
+    permissions:
+      actions: write
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Save the database
+        run: node scripts/run-workflow.mjs backup.yml
+      - name: Publish the release
+        run: node scripts/publish-release.mjs publish
+      - name: Deploy it
+        run: node scripts/run-workflow.mjs deploy.yml "$VERSION"

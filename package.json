@@ -21,7 +21,7 @@
     "test:coverage": "pnpm --filter web test:coverage",
     "test:api": "dotnet test --solution apps/api/Decaps.slnx -c Release",
     "test:api:coverage": "cd apps/api && dotnet tool restore && dotnet dotnet-coverage collect --settings coverage.xml --output-format cobertura --output coverage/cobertura.xml \"dotnet test --solution Decaps.slnx -c Release\" && node ../../scripts/check-api-coverage.mjs",
-    "test:scripts": "node --test --experimental-test-coverage --test-coverage-include=\"scripts/verify-groups.mjs\" --test-coverage-include=\"scripts/deployment*.mjs\" --test-coverage-include=\"scripts/*-rules.mjs\" --test-coverage-include=\"scripts/site.mjs\" --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=95 \"scripts/*.test.mjs\"",
+    "test:scripts": "node --test --experimental-test-coverage --test-coverage-include=\"scripts/verify-groups.mjs\" --test-coverage-include=\"scripts/deployment*.mjs\" --test-coverage-include=\"scripts/*-rules.mjs\" --test-coverage-include=\"scripts/site.mjs\" --test-coverage-include=\"scripts/workflow-run.mjs\" --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=95 \"scripts/*.test.mjs\"",
     "test:e2e": "playwright test",
     "test:journeys": "playwright test --config playwright.journeys.config.ts",
     "test:design": "playwright test --config playwright.design.config.ts",
