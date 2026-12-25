@@ -9,17 +9,18 @@ import type { FormatCount } from './collectionStatistics'
 import styles from './MyFormats.module.css'
 import { SectionHeading } from './SectionHeading'
 
-const FORMATS_IN_VIEW = 4
+const FORMATS_IN_VIEW = 3
 
-type FormatsProps = {
+type FormatListProps = {
   readonly title: string
+  readonly className: string | undefined
   readonly formats: readonly FormatCount[]
 }
 
-function FormatList({ title, formats }: FormatsProps) {
+function FormatList({ title, className, formats }: FormatListProps) {
   const { beer } = useTexts()
   return (
-    <ul className={styles.formats} aria-label={title}>
+    <ul className={className} aria-label={title}>
       {formats.map(({ format, count }) => (
         <li key={format} className={styles.format}>
           <span className={styles.icon}>
@@ -49,9 +50,9 @@ export function MyFormats({ formats }: { readonly formats: readonly FormatCount[
           </Button>
         )}
       </SectionHeading>
-      <FormatList title={title} formats={formats.slice(0, FORMATS_IN_VIEW)} />
+      <FormatList title={title} className={styles.row} formats={formats} />
       <Sheet open={open} title={title} closeLabel={common.close} onClose={() => setOpen(false)}>
-        <FormatList title={title} formats={formats} />
+        <FormatList title={title} className={styles.grid} formats={formats} />
       </Sheet>
     </section>
   )

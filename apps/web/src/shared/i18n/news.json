@@ -6,7 +6,16 @@
         "en": "Scan the QR code of a friend with the scan of the app: their profile opens at once."
       }
     ],
-    "changed": [],
+    "changed": [
+      {
+        "fr": "Sur ton profil, les piles de capsules ne tombent plus.",
+        "en": "On your profile, the piles of caps no longer fall."
+      },
+      {
+        "fr": "Tes formats défilent sur le côté, et « Tout voir » les montre tous d’un coup.",
+        "en": "Your formats scroll sideways, and “See all” shows them all at once."
+      }
+    ],
     "fixed": []
   },
   "versions": [
