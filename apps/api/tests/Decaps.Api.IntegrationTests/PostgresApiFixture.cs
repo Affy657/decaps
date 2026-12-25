@@ -131,7 +131,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     {
         var photo = Photos.Add(SamplePhotos.Jpeg(480, 480));
         var member = JoinMember(TimeProvider.System.GetUtcNow());
-        member.Show(photo);
+        member.Show(ProfilePhoto.Announce(photo, TimeProvider.System.GetUtcNow()));
         await SaveAsync(member);
         return Guid.ParseExact(photo.Value, "N");
     }
@@ -219,6 +219,16 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         var report = Report.Open(reporter.Id, reported, ReportSubject.Username, now)!;
         await SaveAsync(reporter, reported, report);
         return report.Id;
+    }
+
+    public async Task<FeedbackId> AddFeedbackAsync()
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        var member = JoinMember(now);
+        FeedbackText.TryCreate("Sort by brand.", out var text);
+        var feedback = Feedback.Send(member.Id, FeedbackKind.Idea, text, now);
+        await SaveAsync(member, feedback);
+        return feedback.Id;
     }
 
     private Task<int> SaveAsync(params object[] entities) => InDatabaseAsync(context =>

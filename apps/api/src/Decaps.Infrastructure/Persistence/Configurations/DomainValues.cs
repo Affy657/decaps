@@ -25,6 +25,10 @@ internal static class DomainValues
         model.Properties<ChangeRequestId>().HaveConversion<ChangeRequestIdConverter>();
         model.Properties<CodeClaimId>().HaveConversion<CodeClaimIdConverter>();
         model.Properties<ReportId>().HaveConversion<ReportIdConverter>();
+        model.Properties<FeedbackId>().HaveConversion<FeedbackIdConverter>();
+        model.Properties<FeedbackText>()
+            .HaveConversion<FeedbackTextConverter>()
+            .HaveMaxLength(FeedbackText.MaximumLength);
         model.Properties<BeerName>().HaveConversion<BeerNameConverter>().HaveMaxLength(BeerName.MaximumLength);
         model.Properties<PhotoName>().HaveConversion<PhotoNameConverter>().HaveMaxLength(PhotoNameLength);
         model.Properties<Gtin>().HaveConversion<GtinConverter>().HaveMaxLength(GtinLength);
@@ -66,6 +70,13 @@ internal static class DomainValues
                 : throw Corrupted("profile description", value);
     }
 
+    private sealed class FeedbackTextConverter()
+        : ValueConverter<FeedbackText, string>(text => text.Value, value => ToFeedbackText(value))
+    {
+        private static FeedbackText ToFeedbackText(string value) =>
+            FeedbackText.TryCreate(value, out var text) ? text : throw Corrupted("feedback", value);
+    }
+
     private sealed class BeerNameConverter() : ValueConverter<BeerName, string>(name => name.Value, value => ToBeerName(value))
     {
         private static BeerName ToBeerName(string value) =>
@@ -85,6 +96,9 @@ internal static class DomainValues
         : ValueConverter<CodeClaimId, Guid>(id => id.Value, value => new CodeClaimId(value));
 
     private sealed class ReportIdConverter() : ValueConverter<ReportId, Guid>(id => id.Value, value => new ReportId(value));
+
+    private sealed class FeedbackIdConverter()
+        : ValueConverter<FeedbackId, Guid>(id => id.Value, value => new FeedbackId(value));
 
     private sealed class BeerIdConverter() : ValueConverter<BeerId, Guid>(id => id.Value, value => new BeerId(value));
 

@@ -4,6 +4,9 @@ import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 import { toRating, type Rating } from '../../domain/rating'
 import { StarRating } from './StarRating'
+import { vibrate } from '@/shared/feedback/vibrations'
+
+vi.mock('@/shared/feedback/vibrations')
 
 const rating = (value: number) => toRating(value) as Rating
 const formatValue = (value: Rating | null) => (value === null ? 'pas notée' : `${value} sur 5`)
@@ -86,5 +89,14 @@ describe('StarRating', () => {
       />,
     )
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('is felt at each star', () => {
+    render(
+      <StarRating value={null} ariaLabel="Ta note" formatValue={formatValue} onChange={vi.fn()} />,
+    )
+    vi.mocked(vibrate).mockClear()
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '4.5' } })
+    expect(vibrate).toHaveBeenCalledExactlyOnceWith('tap')
   })
 })

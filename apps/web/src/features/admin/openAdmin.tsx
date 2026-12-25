@@ -7,6 +7,7 @@ import { ChangePage } from './ChangePage'
 import { ClaimPage } from './ClaimPage'
 import { EntryPage } from './EntryPage'
 import { MemberAdditionsPage } from './MemberAdditionsPage'
+import { MemberFeedbackPage } from './MemberFeedbackPage'
 import { MergePage } from './MergePage'
 import { ReportPage } from './ReportPage'
 import { ReviewPage } from './ReviewPage'
@@ -20,6 +21,7 @@ const PAGES = [
   { path: PATHS.catalog, Component: CatalogPage },
   { path: `${PATHS.catalog}/:beerId`, Component: EntryPage },
   { path: `${PATHS.reports}/:reportId`, Component: ReportPage },
+  { path: `${PATHS.receivedFeedback}/:feedbackId`, Component: MemberFeedbackPage },
   { path: PATHS.merge, Component: MergePage },
   { path: `${PATHS.memberAdditions}/:username`, Component: MemberAdditionsPage },
 ]

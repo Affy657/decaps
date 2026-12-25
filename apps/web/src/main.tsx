@@ -14,6 +14,7 @@ import { hasUnsavedWork } from './app/unsavedWork'
 import { watchInstallationOffer } from './features/account/installation'
 import { createQueryClient } from './shared/api/queryClient'
 import { startErrorTracking } from './shared/errors/startErrorTracking'
+import { prepareSounds } from './shared/feedback/sounds'
 import { languageOf, readLanguageChoice } from './shared/i18n/languages'
 import { loadTexts } from './shared/i18n/texts'
 import { TextsProvider } from './shared/i18n/TextsProvider'
@@ -38,6 +39,7 @@ const container = document.getElementById('root')
 if (container === null) throw new Error('The #root element is missing.')
 
 watchInstallationOffer()
+prepareSounds(document)
 colorBrowserBars(shownThemeChoice())
 
 const language = languageOf(readLanguageChoice())

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { OwnedBeer } from '@/shared/api/client'
 import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
+import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { withApp } from '@/shared/test/withApp'
 import { BeerPage } from './BeerPage'
 import { CollectionPage } from './CollectionPage'
@@ -82,6 +83,7 @@ describe('removing from the collection', () => {
     vi.useRealTimers()
     onlineManager.setOnline(true)
     vi.unstubAllGlobals()
+    removeVibrator()
   })
 
   it('removes one format, and stays on the beer', async () => {
@@ -93,7 +95,9 @@ describe('removing from the collection', () => {
     const sheet = screen.getByRole('dialog', { name: 'Que veux-tu supprimer ?' })
     expect(within(sheet).getByText('Scanné le 14 novembre')).toBeInTheDocument()
     expect(await axe(page.container)).toHaveNoViolations()
+    const vibrator = stubVibrator()
     await press('Supprimer Bouteille 75 cl')
+    expect(vibrator).toHaveBeenCalledOnce()
     expect(await screen.findByRole('status')).toHaveTextContent('Format supprimé : bouteille 75 cl')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Ton format' })).toBeInTheDocument()

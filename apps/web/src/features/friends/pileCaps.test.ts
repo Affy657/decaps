@@ -29,6 +29,11 @@ describe('pileCaps', () => {
     expect(pileCaps([{ color: 'blonde', beerCount: 30 }], 60)).toHaveLength(10)
   })
 
+  it('stops at the height that the screen has room for', () => {
+    expect(pileCaps([{ color: 'blonde', beerCount: 60 }], 60, 14)).toHaveLength(14)
+    expect(pileCaps([{ color: 'blonde', beerCount: 30 }], 60, 14)).toHaveLength(7)
+  })
+
   it('keeps one cap for a small collection next to a huge one', () => {
     expect(pileCaps([{ color: 'red', beerCount: 1 }], 400)).toEqual(['red'])
   })

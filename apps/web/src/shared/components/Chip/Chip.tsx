@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
 import type { ReactNode } from 'react'
 import type { BeerColor } from '../../domain/beer'
+import { vibrate } from '../../feedback/vibrations'
 import styles from './Chip.module.css'
 
 type ChipProps = {
@@ -21,11 +22,16 @@ export function Chip({
   const colorStyle =
     beerColor === undefined ? undefined : { '--chip-color': `var(--beer-${beerColor})` }
 
+  const tap = () => {
+    vibrate('tap')
+    onClick?.()
+  }
+
   return (
     <button
       type="button"
       aria-pressed={selected}
-      onClick={onClick}
+      onClick={tap}
       className={clsx(
         styles.chip,
         filled && styles.filled,

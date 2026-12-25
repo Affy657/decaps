@@ -52,6 +52,10 @@ describe('filterBeers', () => {
       ['amber', 'blonde'],
     ],
     [['ipa', 'blonde'], []],
+    [['upToOneUnit'], []],
+    [['oneToTwoUnits'], ['amber', 'blonde']],
+    [['moreThanTwoUnits'], ['amber', 'brown']],
+    [['moreThanTwoUnits', 'cl33'], []],
   ])('keeps the beers that match %j', (filters, ids) => {
     expect(filterBeers(BEERS, filters).map(({ id }) => id)).toEqual(ids)
   })
@@ -59,6 +63,23 @@ describe('filterBeers', () => {
   it('leaves a beer of unknown strength out of every strength', () => {
     const unknown = beerWith({ alcoholByVolume: null })
     expect(filterBeers([unknown], ['light', 'medium', 'strong'])).toEqual([])
+  })
+})
+
+describe('the filters on alcohol units', () => {
+  it.each<[CollectionFilter, string[]]>([
+    ['upToOneUnit', ['none', 'one']],
+    ['oneToTwoUnits', ['two']],
+    ['moreThanTwoUnits', ['more']],
+  ])('put each beer on one side only: %s', (filter, ids) => {
+    const beers = [
+      beerWith({ id: 'none', alcoholByVolume: 0, formats: [formatWith('can33')] }),
+      beerWith({ id: 'one', alcoholByVolume: 5, formats: [formatWith('bottle25')] }),
+      beerWith({ id: 'two', alcoholByVolume: 5, formats: [formatWith('can50')] }),
+      beerWith({ id: 'more', alcoholByVolume: 5.4, formats: [formatWith('can50')] }),
+      beerWith({ id: 'unknown', alcoholByVolume: null, formats: [formatWith('can50')] }),
+    ]
+    expect(filterBeers(beers, [filter]).map(({ id }) => id)).toEqual(ids)
   })
 })
 

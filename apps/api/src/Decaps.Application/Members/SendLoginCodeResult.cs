@@ -6,7 +6,7 @@ public abstract record SendLoginCodeResult
     {
     }
 
-    public sealed record Sent : SendLoginCodeResult;
+    public sealed record Sent(bool MembersOnly) : SendLoginCodeResult;
 
     public sealed record TooMany(TimeSpan Wait) : SendLoginCodeResult;
 

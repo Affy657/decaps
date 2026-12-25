@@ -206,8 +206,8 @@ They are all kept. What remains is choosing when.
 | Icon and launch screen | MVP, stage 2 | A PWA needs them anyway. |
 | Level gained | MVP, stage 4 | Reuses the building blocks of "New beer". |
 | Link preview | MVP, stage 6 | Simple version: up-to-date title and figures, fixed image. The image with your beers comes later. |
-| "You and Lucas" | Right after opening | Only useful once friends have a collection. |
-| "Psst" sound and vibration of the cap | Right after opening | A small extra, with a setting to plan. |
+| "You and Lucas" | Built | Opened from the profile of a member. |
+| "Psst" sound and vibration of the cap | Done after 0.6.1 | With a setting for each. |
 
 ---
 

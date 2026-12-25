@@ -50,6 +50,17 @@ describe('EditProfilePage', () => {
     ])
   })
 
+  it('sends no username when I leave mine as it is', async () => {
+    const requests = answerWith(() => Response.json(SAMPLE_PROFILE))
+    openProfile(EDIT)
+    await userEvent.click(await screen.findByRole('radio', { name: 'Rouge' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Enregistrer' }))
+    await screen.findByRole('heading', { name: 'Adrien' })
+    expect(changesIn(requests)).toEqual([
+      { username: null, badgeColor: 'red', description: 'Les blondes.' },
+    ])
+  })
+
   it('keeps the description on one line, and stops it at 80 characters', async () => {
     answerWith(() => Response.json(SAMPLE_PROFILE))
     openProfile(EDIT)

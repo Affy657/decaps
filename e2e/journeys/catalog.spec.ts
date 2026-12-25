@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { showToCamera } from '../camera'
+import { test } from './journey'
 import { ADMIN_STATE, addBeer, newBarcode, newName, signUp } from './member'
 
 test('a member adds a beer that the catalog does not know, and the next scan finds it', async ({
@@ -34,7 +35,7 @@ test('the admin approves an added beer, and handles a reported profile', async (
   const beer = newName('Canular ')
   const variant = newName('Cerise')
   const author = await signUp(page, 'Auteur')
-  await addBeer(page, beer)
+  await addBeer(page.request, beer)
 
   const office = await browser.newContext({ storageState: ADMIN_STATE })
   const admin = await office.newPage()

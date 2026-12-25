@@ -1,4 +1,12 @@
-import { ChevronLeft, CircleUserRound, Info, Lock, LogOut, Pencil } from 'lucide-react'
+import {
+  ChevronLeft,
+  CircleUserRound,
+  Info,
+  Lock,
+  LogOut,
+  MessageCircle,
+  Pencil,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
@@ -8,6 +16,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { DeleteAccount } from './DeleteAccount'
+import { FeedbackSettings } from './FeedbackSettings'
 import { InstallApp } from './InstallApp'
 import { LanguageSetting } from './LanguageSetting'
 import { Problem } from './Problem'
@@ -46,6 +55,7 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
             <SettingsLink icon={Pencil} label={texts.profile.edit} to={PATHS.editProfile} />
             <LanguageSetting />
             <ThemeSetting />
+            <FeedbackSettings />
             <InstallApp />
             {children}
           </Card>
@@ -53,6 +63,12 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
         <section className={styles.section}>
           <h2 className={styles.heading}>{texts.about.title}</h2>
           <Card className={styles.rows}>
+            <SettingsLink
+              icon={MessageCircle}
+              label={texts.memberFeedback.title}
+              hint={texts.memberFeedback.invitation}
+              to={PATHS.feedback}
+            />
             <SettingsLink icon={Lock} label={texts.about.privacy} to={PATHS.privacy} />
             <SettingsLink icon={Info} label={texts.about.legalNotice} to={PATHS.legalNotice} />
           </Card>

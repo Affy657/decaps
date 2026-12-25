@@ -54,6 +54,8 @@ const formatKinds: Record<FormatKind, string> = {
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
 const frenchDayName = dayNamesIn('fr-FR')
+const STARTS_WITH_A_VOWEL = /^[aeiouhàâäéèêëîïôöùûüœæ]/i
+const ofMember = (name: string) => (STARTS_WITH_A_VOWEL.test(name) ? `d’${name}` : `de ${name}`)
 const withFirst = (date: string) => date.replace(/^1 /, '1er ')
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 
@@ -94,7 +96,7 @@ const errors: Record<ApiErrorCode, string> = {
   wrongCode: 'Ce n’est pas le bon code',
   expiredCode: 'Ce code n’est plus valable. Demandes-en un nouveau.',
   adultsOnly: 'Décaps’ est réservé aux 18 ans et plus.',
-  invalidUsername: 'De 2 à 20 lettres ou chiffres, sans espace',
+  invalidUsername: 'De 2 à 20 lettres ou chiffres, sans espace ni point à la fin',
   usernameTaken: 'Ce pseudo est déjà pris',
   signUpExpired: 'Reconnecte-toi pour créer ton profil.',
   notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
@@ -109,6 +111,8 @@ const errors: Record<ApiErrorCode, string> = {
   beerToCheck: 'Cette fiche est encore à vérifier. Valide-la d’abord.',
   invalidDescription: 'Écris 80 caractères au plus.',
   invalidFavorites: 'Choisis 4 bières au plus.',
+  invalidFeedback: 'Écris ton message, en 1\u00a0000 caractères au plus.',
+  tooManyFeedback: 'Tu as envoyé 20 messages en un jour. Réessaie dans quelques heures.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -140,6 +144,7 @@ export const fr = {
     containerKinds,
     formatKinds,
     alcohol: (percent: number) => `${decimalFormat.format(percent)}\u00a0%`,
+    alcoholUnits: (count: number) => countOf(count, 'unité', 'unités'),
     volume: (centiliters: number) =>
       centiliters < CENTILITERS_PER_LITER
         ? `${decimalFormat.format(centiliters)} cl`
@@ -179,6 +184,8 @@ export const fr = {
     codeText: (email: string) => `On a envoyé un code à ${email}. Il dure 10 minutes.`,
     codeTextIfMember: (email: string) =>
       `Si un compte existe pour ${email}, un code vient de partir. Il dure 10 minutes.`,
+    codeTextMembersOnly: (email: string) =>
+      `Si un compte existe pour ${email}, un code vient de partir. Pour t’inscrire, continue avec Google, ou réessaie demain.`,
     noAccount: 'Pas encore de compte ? Ouvre d’abord le lien d’invitation que tu as reçu.',
     code: 'Code à 6 chiffres',
     openSession: 'Me connecter',
@@ -213,6 +220,26 @@ export const fr = {
     send: 'Envoyer le signalement',
     sentTitle: 'Signalement envoyé',
     sentText: 'Merci. On regarde ce profil au plus vite.',
+  },
+  memberFeedback: {
+    title: 'Envoyer un retour',
+    invitation: 'Une idée, un problème, une question',
+    intro: 'Dis-nous ce qui rendrait Décaps’ meilleur. Ton pseudo part avec ton message.',
+    kind: 'C’est plutôt',
+    kinds: { idea: 'Une idée', problem: 'Un problème', other: 'Autre chose' },
+    text: 'Ton message',
+    hints: {
+      idea: 'Qu’est-ce que tu aimerais pouvoir faire ?',
+      problem: 'Qu’est-ce qui s’est passé, et sur quel écran ?',
+      other: 'Une question, une remarque, ce que tu veux.',
+    },
+    length: (count: number, most: number) =>
+      `${decimalFormat.format(count)} sur ${decimalFormat.format(most)}`,
+    missing: 'Écris d’abord ton message.',
+    sentTitle: 'Merci !',
+    sentText: 'Ton message est bien arrivé. On les lit tous, même si on ne répond pas ici.',
+    backToSettings: 'Revenir aux réglages',
+    writeAnother: 'Écrire un autre message',
   },
   profileLink: {
     title: (name: string) => `${name} t’invite`,
@@ -310,6 +337,21 @@ export const fr = {
     noFollowersTitle: 'Personne ne te suit encore',
     noFollowersText: 'Envoie ton lien à tes amis pour qu’ils te suivent.',
   },
+  comparison: {
+    screen: 'Comparaison avec un membre',
+    title: (name: string) => `Toi et ${name}`,
+    compare: 'Comparer nos collections',
+    collections: 'Vos collections',
+    inCommon: 'en commun',
+    beersInCommon: (count: number) => `${beersCount(count)} en commun`,
+    statistics: 'Statistiques',
+    formats: 'Formats',
+    level: 'Niveau',
+    averageRating: 'Note moyenne',
+    favoriteColor: 'Couleur préférée',
+    none: 'Aucune',
+    seeProfile: 'Voir son profil',
+  },
   activity: {
     title: 'Actualité',
     uncapped: (count: number) => `a décapsulé ${beersCount(count)}`,
@@ -339,9 +381,10 @@ export const fr = {
     newCodes: 'Nouveaux codes-barres',
     disputedCodes: 'Codes contestés',
     suggestedChanges: 'Changements proposés',
+    memberFeedback: 'Retours des membres',
     addedBy: (day: string, member: string | null) =>
       member === null ? `${day}, compte supprimé` : `${day}, par ${member}`,
-    seeAdditions: (member: string) => `Voir les ajouts de ${member}`,
+    seeAdditions: (member: string) => `Voir les ajouts ${ofMember(member)}`,
     nothingTitle: 'Tout est vérifié',
     nothingText: 'Ce que les membres ajoutent ou proposent arrivera ici.',
     handledTitle: 'C’est déjà traité',
@@ -437,6 +480,13 @@ export const fr = {
       description: 'Sa description est effacée. Le membre garde son compte et sa collection.',
     },
     ignoreReport: 'Ignorer le signalement',
+    feedbackTitle: 'Retour d’un membre',
+    received: {
+      idea: (day: string) => `${day}, une idée`,
+      problem: (day: string) => `${day}, un problème`,
+      other: (day: string) => `${day}, autre chose`,
+    },
+    handleFeedback: 'Marquer comme traité',
     mergeThis: 'Fusionner avec une autre',
     mergeTwo: 'Fusionner deux fiches',
     mergeWith: 'Fusionner avec',
@@ -462,7 +512,7 @@ export const fr = {
     statuses: { toCheck: 'À vérifier', approved: 'Validée', rejected: 'Refusée' },
     block: 'Bloquer ses ajouts',
     blockHint: 'Bloquer empêche seulement de créer de nouvelles fiches.',
-    blockQuestion: (member: string) => `Bloquer les ajouts de ${member} ?`,
+    blockQuestion: (member: string) => `Bloquer les ajouts ${ofMember(member)} ?`,
     blockText:
       'Plus aucune nouvelle fiche de sa part. Son compte, sa collection et ses notes restent. Ses fiches à vérifier restent dans la liste, et tu peux débloquer quand tu veux.',
     cancel: 'Annuler',
@@ -482,6 +532,10 @@ export const fr = {
     title: 'Thème',
     scope: 'Il ne change que sur cet appareil.',
     choices: { phone: 'Celui du téléphone', light: 'Clair', dark: 'Sombre' },
+  },
+  feedback: {
+    sounds: { title: 'Sons', hint: 'Le pschitt de la capsule' },
+    vibrations: { title: 'Vibrations', hint: 'De petits retours sous le doigt' },
   },
   about: {
     title: 'À propos',
@@ -530,6 +584,10 @@ export const fr = {
           {
             name: 'Les profils que tu signales',
             text: 'Ce que tu signales, pour que l’admin décide. Le membre signalé ne sait jamais que c’est toi. Le signalement reste, sans ton nom, après la suppression du compte.',
+          },
+          {
+            name: 'Les retours que tu envoies',
+            text: 'Ton message et ton pseudo, que seul l’admin lit, jusqu’à la suppression du compte.',
           },
           {
             name: 'Tes connexions et les codes envoyés',
@@ -804,6 +862,8 @@ export const fr = {
       name: 'Nom, de A à Z',
       strongest: 'Degré le plus fort',
       lightest: 'Degré le plus léger',
+      mostUnits: 'Le plus d’unités d’alcool',
+      fewestUnits: 'Le moins d’unités d’alcool',
       largestFormat: 'Format le plus grand',
     },
     filterGroups: {
@@ -813,6 +873,7 @@ export const fr = {
       size: 'Taille',
       opinion: 'Ta note',
       strength: 'Degré',
+      units: 'Unités d’alcool',
     },
     sizes: beerSizes,
     opinions: {
@@ -822,6 +883,11 @@ export const fr = {
       unrated: 'Pas notées',
     },
     strengths: { light: 'Moins de 5 %', medium: '5 à 7 %', strong: 'Plus de 7 %' },
+    units: {
+      upToOneUnit: 'Jusqu’à 1 unité',
+      oneToTwoUnits: '1 à 2 unités',
+      moreThanTwoUnits: 'Plus de 2 unités',
+    },
     clear: 'Tout effacer',
     show: (count: number) => `Voir ${beersCount(count)}`,
     noMatchTitle: 'Aucune bière ne correspond',
@@ -839,6 +905,9 @@ export const fr = {
     removeRating: 'Retirer',
     yourFormats: (count: number) => (count > 1 ? `Tes ${count} formats` : 'Ton format'),
     scannedOn: (date: Date) => withFirst(dayFormat.format(date)),
+    friendsFormats: 'Les formats de tes amis',
+    alcoholUnitRule:
+      'Une unité d’alcool, c’est 10 g d’alcool pur, comme dans 25 cl de bière à 5\u00a0%.',
     unsavedRating: 'Ta note n’est pas enregistrée',
     unsavedLike: 'Ton cœur n’est pas enregistré',
     friendsHaveIt: (friends: readonly { readonly username: string }[]) =>

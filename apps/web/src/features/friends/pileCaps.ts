@@ -7,6 +7,7 @@ const FROM_TOP_TO_BOTTOM = ['blonde', 'amber', 'white', 'red', 'brown', 'black',
 export function pileCaps(
   colors: readonly Pile['colors'][number][],
   tallestBeerCount: number,
+  tallestPile = TALLEST_PILE,
 ): (BeerColor | null)[] {
   const beers = FROM_TOP_TO_BOTTOM.flatMap((color) =>
     colors
@@ -14,7 +15,7 @@ export function pileCaps(
       .flatMap(({ beerCount }) => Array.from({ length: beerCount }, () => color)),
   )
   if (beers.length === 0) return []
-  const beersPerCap = Math.max(1, tallestBeerCount / TALLEST_PILE)
+  const beersPerCap = Math.max(1, tallestBeerCount / tallestPile)
   const height = Math.max(1, Math.round(beers.length / beersPerCap))
   return Array.from({ length: height }, (_, position) =>
     beers.at(Math.floor(((position + 0.5) * beers.length) / height)),

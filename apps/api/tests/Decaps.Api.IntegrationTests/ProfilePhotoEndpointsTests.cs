@@ -5,7 +5,9 @@ using Decaps.Api.Errors;
 using Decaps.Api.Friends;
 using Decaps.Api.Members;
 using Decaps.Application.Maintenance;
+using Decaps.Application.Members;
 using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -107,6 +109,17 @@ public sealed class ProfilePhotoEndpointsTests(PostgresApiFixture api) : IClassF
     }
 
     [Fact]
+    public async Task Erases_at_night_a_photo_that_nobody_ends_up_showing()
+    {
+        var lost = await AnnounceAsync(DateTimeOffset.UtcNow.AddHours(-1));
+        var onItsWay = await AnnounceAsync(DateTimeOffset.UtcNow.AddMinutes(-59));
+
+        await EraseAsync();
+
+        api.Photos.Photos.Keys.Should().Contain(onItsWay).And.NotContain(lost);
+    }
+
+    [Fact]
     public async Task Keeps_one_photo_when_several_arrive_together()
     {
         await Task.WhenAll(Enumerable.Range(0, 6).Select(_ => SendPhotoAsync(Portrait)));
@@ -168,6 +181,15 @@ public sealed class ProfilePhotoEndpointsTests(PostgresApiFixture api) : IClassF
             content: null,
             TestContext.Current.CancellationToken);
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    private async Task<PhotoName> AnnounceAsync(DateTimeOffset now)
+    {
+        var photo = api.Photos.Add(Portrait);
+        using var scope = api.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IProfilePhotoStore>()
+            .AnnounceAsync(photo, now, TestContext.Current.CancellationToken);
+        return photo;
     }
 
     private async Task EraseAsync()

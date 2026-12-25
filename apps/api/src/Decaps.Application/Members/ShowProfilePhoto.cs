@@ -4,7 +4,7 @@ using Decaps.Domain.Photos;
 
 namespace Decaps.Application.Members;
 
-public sealed class ShowProfilePhoto(IProfilePhotoStore profilePhotos, IPhotoStore photos)
+public sealed class ShowProfilePhoto(IProfilePhotoStore profilePhotos, IPhotoStore photos, TimeProvider time)
 {
     public async Task<Member?> ReplaceAsync(MemberId member, Photo taken, CancellationToken cancellationToken)
     {
@@ -14,6 +14,7 @@ public sealed class ShowProfilePhoto(IProfilePhotoStore profilePhotos, IPhotoSto
         }
 
         var name = PhotoName.Generate();
+        await profilePhotos.AnnounceAsync(name, time.GetUtcNow(), CancellationToken.None);
         await photos.SaveAsync(name, prepared, CancellationToken.None);
         return await profilePhotos.ReplaceAsync(member, name, CancellationToken.None);
     }

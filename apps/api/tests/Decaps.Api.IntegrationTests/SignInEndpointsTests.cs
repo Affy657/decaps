@@ -10,11 +10,15 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Decaps.Api.IntegrationTests;
 
-public sealed class SignInEndpointsTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>
+public sealed class SignInEndpointsTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>, IAsyncLifetime
 {
     private static int _people;
 
     private readonly string _email = $"person{Interlocked.Increment(ref _people)}@example.com";
+
+    public ValueTask InitializeAsync() => new(ForgetSentCodesAsync());
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Fact]
     public async Task Goes_from_an_email_to_a_profile_then_signs_out_and_back_in()
@@ -142,6 +146,29 @@ public sealed class SignInEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Answers_everyone_alike_when_the_invitation_has_used_up_its_emails()
+    {
+        using var phone = api.CreateClient();
+        await SignInAsync(phone, email: $"member-{_email}");
+        using var created = await CreateProfileAsync(phone, "Fidèle");
+        await ForgetSentCodesAsync();
+        await SpendTheEmailsOfTheInvitationAsync();
+
+        using var member = await AskCodeAsync(phone, email: $"member-{_email}");
+        using var stranger = await AskCodeAsync(phone);
+
+        foreach (var answer in new[] { member, stranger })
+        {
+            answer.StatusCode.Should().Be(HttpStatusCode.Accepted);
+            (await answer.Content.ReadFromJsonAsync<LoginCodeResponse>(ApiJson.Options, Cancelled))
+                .Should().Be(new LoginCodeResponse(MembersOnly: true));
+        }
+
+        api.Codes.For($"member-{_email}").Should().NotBeNull();
+        api.Codes.CountFor(_email).Should().Be(0);
+    }
+
+    [Fact]
     public async Task Opens_the_account_of_an_admin_without_an_invitation()
     {
         using var phone = api.CreateClient();
@@ -169,6 +196,8 @@ public sealed class SignInEndpointsTests(PostgresApiFixture api) : IClassFixture
         await ShouldRefuseAsync(tooYoung, HttpStatusCode.BadRequest, "adultsOnly");
         using var unreadable = await CreateProfileAsync(phone, "Lu cie");
         await ShouldRefuseAsync(unreadable, HttpStatusCode.BadRequest, "invalidUsername");
+        using var dotted = await CreateProfileAsync(phone, "Lucie.");
+        await ShouldRefuseAsync(dotted, HttpStatusCode.BadRequest, "invalidUsername");
         using var taken = await CreateProfileAsync(phone, "eloi");
         await ShouldRefuseAsync(taken, HttpStatusCode.Conflict, "usernameTaken");
         using var corrected = await CreateProfileAsync(phone, "Lucie");
@@ -397,6 +426,14 @@ public sealed class SignInEndpointsTests(PostgresApiFixture api) : IClassFixture
         await scope.ServiceProvider.GetRequiredService<DecapsDbContext>().Database
             .ExecuteSqlAsync($"UPDATE login_codes SET sent_at = sent_at - interval '1 minute'", Cancelled);
     }
+
+    private Task<int> SpendTheEmailsOfTheInvitationAsync() => api.InDatabaseAsync(context =>
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        context.AddRange(Enumerable.Range(0, 30).Select(person =>
+            LoginCode.Send(new EmailHash($"person {person}"), "code", now, isEmailed: true, isInvited: true)));
+        return context.SaveChangesAsync(Cancelled);
+    });
 
     private async Task ForgetSentCodesAsync()
     {

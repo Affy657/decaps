@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { openProfile } from './testProfile'
 
 const LINK = `${window.location.origin}/%C3%89lo_die`
@@ -30,6 +31,7 @@ describe('ShareProfile', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals()
+    removeVibrator()
     vi.restoreAllMocks()
     offerSharing(undefined)
   })
@@ -38,8 +40,10 @@ describe('ShareProfile', () => {
     const { container, sheet, user, writeText } = await openSheet()
     expect(sheet.getByText(`${window.location.host}/Élo_die`)).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+    const vibrator = stubVibrator()
     await user.click(sheet.getByRole('button', { name: 'Copier le lien' }))
     expect(await sheet.findByText('Lien copié')).toBeInTheDocument()
+    expect(vibrator).toHaveBeenCalledOnce()
     expect(writeText).toHaveBeenCalledWith(LINK)
   })
 

@@ -8,6 +8,7 @@ import {
   changeWith,
   reportWith,
   claimWith,
+  feedbackWith,
   memberAdditionsWith,
   reviewsWith,
   wholeEntryWith,
@@ -42,6 +43,7 @@ const LUCAS: MemberProfile = {
   beerCount: 0,
   colors: [],
   formatCount: 0,
+  commonBeerCount: 0,
   averageRating: null,
   level: 1,
 }
@@ -74,7 +76,7 @@ describe('routes', () => {
     stubApi({ 'GET /me': visitor })
     localStorage.setItem(
       'pending-code',
-      JSON.stringify({ email: 'prenom@exemple.fr', sentAt: Date.now() }),
+      JSON.stringify({ email: 'prenom@exemple.fr', sentAt: Date.now(), membersOnly: false }),
     )
     const address = renderAt('/app')
     await waitFor(() => expect(address()).toBe('/app/sign-in/code'))
@@ -147,6 +149,15 @@ describe('routes', () => {
     expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()
   })
 
+  it('leads a member from the settings to the feedback form', async () => {
+    const address = renderAt('/app/settings')
+    await userEvent.click(await screen.findByRole('link', { name: /^Envoyer un retour/ }))
+    expect(
+      await screen.findByRole('heading', { name: 'Envoyer un retour', level: 1 }),
+    ).toBeInTheDocument()
+    expect(address()).toBe('/app/feedback')
+  })
+
   it('hides the admin pages from the other members', async () => {
     const requests = stubApi(MEMBER)
     renderAt('/app/admin/reviews')
@@ -178,6 +189,7 @@ describe('routes', () => {
     { path: '/app/admin/beers', title: 'Corriger une fiche' },
     { path: '/app/admin/beers/canular-cerise', title: 'Corriger la fiche' },
     { path: '/app/admin/reports/report-1', title: 'Profil signalé' },
+    { path: '/app/admin/feedback/feedback-1', title: 'Retour d’un membre' },
   ])('shows the admin $path', async ({ path, title }) => {
     stubApi({
       ...MEMBER,
@@ -188,6 +200,7 @@ describe('routes', () => {
             claims: [claimWith()],
             changeRequests: [changeWith()],
             reports: [reportWith()],
+            feedback: [feedbackWith()],
           }),
         ),
       'GET /admin/beers/canular-cerise': () => Response.json(wholeEntryWith()),

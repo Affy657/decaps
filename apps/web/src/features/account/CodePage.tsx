@@ -17,9 +17,10 @@ function CodeEntry({ pending }: { readonly pending: PendingCode }) {
   const navigate = useNavigate()
   const sending = useSendCode()
   const opening = useOpenSession()
-  const { email, sentAt } = sending.data ?? pending
+  const { email, sentAt, membersOnly } = sending.data ?? pending
   const expired = isExpired(opening.error)
-  const codeText = readInvitation() === null ? texts.signIn.codeTextIfMember : texts.signIn.codeText
+  const invitedText = membersOnly ? texts.signIn.codeTextMembersOnly : texts.signIn.codeText
+  const codeText = readInvitation() === null ? texts.signIn.codeTextIfMember : invitedText
 
   const changeEmail = () => {
     if (expired) forgetPendingCode()

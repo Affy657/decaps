@@ -73,6 +73,7 @@ public sealed class ProfileEndpointsTests(PostgresApiFixture api) : IClassFixtur
     [Fact]
     public async Task Refuses_a_username_or_a_description_that_cannot_be_shown()
     {
+        await ShouldRefuseAsync(new { username = "jean." }, HttpStatusCode.BadRequest, ErrorCode.InvalidUsername);
         await ShouldRefuseAsync(new { username = "a b" }, HttpStatusCode.BadRequest, ErrorCode.InvalidUsername);
         await ShouldRefuseAsync(
             new { description = new string('a', ProfileDescription.MaximumLength + 1) },

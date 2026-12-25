@@ -17,6 +17,7 @@ import {
   correctCode,
   detachCode,
   giveCodeTo,
+  handleFeedback,
   merge,
   readEntry,
   readMemberAdditions,
@@ -46,8 +47,10 @@ export function useReviews(enabled = true) {
   return useQuery({ queryKey: [...ADMIN_KEY, 'reviews'], queryFn: readReviews, enabled })
 }
 
-export const countReviews = ({ additions, claims, changeRequests, reports }: Reviews) =>
-  additions.length + claims.length + changeRequests.length + reports.length
+export const countReviews = (reviews: Reviews) => {
+  const { additions, claims, changeRequests, reports, feedback } = reviews
+  return [additions, claims, changeRequests, reports, feedback].flat().length
+}
 
 export function useCatalogSearch(name: string) {
   return useQuery({
@@ -152,6 +155,10 @@ export function useApproveReport(report: string) {
 
 export function useRejectReport(report: string) {
   return useReviewChange(() => rejectReport(report))
+}
+
+export function useHandleFeedback(feedback: string) {
+  return useReviewChange(() => handleFeedback(feedback))
 }
 
 type MergedBeers = {
