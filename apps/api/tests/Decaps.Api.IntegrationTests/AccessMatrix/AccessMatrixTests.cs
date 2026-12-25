@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
+using Decaps.Api.Friends;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
@@ -267,8 +268,9 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                 "profilePhoto" => contribution.ToString("N"),
                 var name => ParameterValues[name],
             }) + Queries.GetValueOrDefault(route);
+        var address = route.Contains(OutsideTheApi.Name, StringComparison.Ordinal) ? path : $"/api{path}";
         var methods = method == AnyMethod ? EveryMethod : [HttpMethod.Parse(method)];
-        return methods.Select(verb => (verb, new Uri(path, UriKind.Relative)));
+        return methods.Select(verb => (verb, new Uri(address, UriKind.Relative)));
     }
 
     private static string AnswerOf(string route, HttpResponseMessage response) =>

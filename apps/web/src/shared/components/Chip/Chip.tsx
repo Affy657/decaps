@@ -8,6 +8,7 @@ type ChipProps = {
   readonly selected?: boolean
   readonly beerColor?: BeerColor
   readonly filled?: boolean
+  readonly ariaLabel?: string
   readonly onClick?: () => void
   readonly children: ReactNode
 }
@@ -16,6 +17,7 @@ export function Chip({
   selected = false,
   beerColor,
   filled = false,
+  ariaLabel,
   onClick,
   children,
 }: ChipProps) {
@@ -30,6 +32,7 @@ export function Chip({
   return (
     <button
       type="button"
+      aria-label={ariaLabel}
       aria-pressed={selected}
       onClick={tap}
       className={clsx(

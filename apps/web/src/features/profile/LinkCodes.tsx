@@ -6,7 +6,7 @@ import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { QrCode } from '@/shared/components/QrCode/QrCode'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './LinkCodes.module.css'
-import { useCopy } from './useLinkSharing'
+import { useCopy } from '@/shared/useLinkSharing'
 
 type CopyAnswerProps = {
   readonly copying: ReturnType<typeof useCopy>

@@ -13,6 +13,7 @@ import { pluralsIn } from './plurals'
 import type { Texts } from './texts'
 
 const decimalFormat = new Intl.NumberFormat('en-US')
+const shortFormat = new Intl.NumberFormat('en-US', { notation: 'compact' })
 const averageFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1 })
 const ordinalRules = new Intl.PluralRules('en-US', { type: 'ordinal' })
 const ordinalSuffixes: Record<Intl.LDMLPluralRule, string> = {
@@ -693,6 +694,7 @@ export const en: Texts = {
           'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
           'The taste that you note counts in the average of the beer, without your name. It only shows from three members.',
           'Without an account, the link to your profile only shows your username, your badge and how many beers and formats you have.',
+          'Your ratings, your hearts and your tastes also count, without your name, in the totals of each beer, visible even without an account.',
         ],
         entries: [],
       },
@@ -1001,7 +1003,15 @@ export const en: Texts = {
     rate: 'Your rating',
     rateHint: 'Tap the same star again for a half.',
     removeRating: 'Remove',
-    yourFormats: (count) => (count === 1 ? 'Your format' : `Your ${count} formats`),
+    yourFormats: 'Your formats',
+    formats: 'Formats',
+    moreActions: 'More actions',
+    everyMember: 'All members',
+    count: (count) => shortFormat.format(count),
+    ratings: (count) => countOf(count, 'rating', 'ratings'),
+    likes: 'liked it',
+    haveIt: 'have it',
+    openApp: 'Open Décaps’',
     scannedOn: (date) => dayFormat.format(date),
     friendsFormats: 'Your friends’ formats',
     unsavedRating: 'Your rating is not saved',
@@ -1017,7 +1027,7 @@ export const en: Texts = {
     missing: 'This beer is no longer in the catalog',
   },
   removal: {
-    open: 'Remove a format or the beer',
+    open: 'Remove',
     whatToRemove: 'What do you want to remove?',
     beerAndFormats: (name, count) => `${name}, ${count} formats`,
     scannedOn: (date) => `Scanned on ${dayFormat.format(date)}`,

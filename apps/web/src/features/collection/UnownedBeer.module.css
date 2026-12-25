@@ -1,0 +1,25 @@
+.scan {
+  --cap-shadow: var(--shadow-hard);
+  --cap-size: var(--row-cap-size);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding: var(--space-3) var(--space-3-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.title {
+  display: block;
+  font: var(--font-label);
+}

@@ -1,6 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { vibrate } from '@/shared/feedback/vibrations'
-import { useTexts } from '@/shared/i18n/useTexts'
+import { vibrate } from './feedback/vibrations'
 
 export const canShare = () => typeof navigator.share === 'function'
 
@@ -12,10 +11,11 @@ export function useCopy(address: string) {
   })
 }
 
-export function useShare(address: string) {
-  const { common } = useTexts()
+type SharedLink = { readonly title: string; readonly address: string }
+
+export function useShare({ title, address }: SharedLink) {
   return useMutation({
     networkMode: 'always',
-    mutationFn: async () => navigator.share({ title: common.appName, url: address }),
+    mutationFn: async () => navigator.share({ title, url: address }),
   })
 }

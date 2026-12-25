@@ -1,5 +1,3 @@
-using System.Net.Mime;
-using System.Text;
 using Decaps.Api.Errors;
 using Decaps.Application.Friends;
 using Decaps.Domain.Members;
@@ -37,15 +35,11 @@ public static class PublicProfileEndpoints
         CancellationToken cancellationToken)
     {
         var profile = await FindAsync(username, friends, cancellationToken);
-        var page = await webPage.ReadAsync(cancellationToken);
-        foreach (var (name, value) in page.Protections)
-        {
-            context.Response.Headers[name] = value;
-        }
-
-        return profile is null
-            ? Html(page.Html, StatusCodes.Status404NotFound)
-            : Html(ProfilePreview.For(profile, page.Address).WriteInto(page.Html), StatusCodes.Status200OK);
+        return await LinkPage.OpenAsync(
+            webPage,
+            context,
+            app => profile is null ? null : ProfilePreview.For(profile, app),
+            cancellationToken);
     }
 
     private static async Task<PublicProfile?> FindAsync(
@@ -55,7 +49,4 @@ public static class PublicProfileEndpoints
         Username.TryCreate(username, out var known) && !known.IsAddressOfTheApp
             ? await friends.ReadPublicProfileAsync(known, cancellationToken)
             : null;
-
-    private static ContentHttpResult Html(string page, int status) =>
-        TypedResults.Content(page, MediaTypeNames.Text.Html, Encoding.UTF8, status);
 }

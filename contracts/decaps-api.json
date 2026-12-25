@@ -833,6 +833,47 @@
         }
       }
     },
+    "/beers/{beer}/public": {
+      "get": {
+        "tags": [
+          "PublicBeerEndpoints"
+        ],
+        "operationId": "ReadPublicBeer",
+        "parameters": [
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicBeerResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/collection/{beer}/rating": {
       "put": {
         "tags": [
@@ -3735,6 +3776,8 @@
           "alcoholByVolume",
           "catalogPhoto",
           "friends",
+          "totals",
+          "isChecked",
           "tasteProfile"
         ],
         "type": "object",
@@ -3801,6 +3844,12 @@
               "$ref": "#/components/schemas/FriendWithBeerResponse"
             }
           },
+          "totals": {
+            "$ref": "#/components/schemas/BeerTotalsResponse"
+          },
+          "isChecked": {
+            "type": "boolean"
+          },
           "tasteProfile": {
             "oneOf": [
               {
@@ -3863,6 +3912,39 @@
                 "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
+          }
+        }
+      },
+      "BeerTotalsResponse": {
+        "required": [
+          "memberCount",
+          "ratingCount",
+          "averageRating",
+          "likeCount"
+        ],
+        "type": "object",
+        "properties": {
+          "memberCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ratingCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "averageRating": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "likeCount": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -5351,6 +5433,80 @@
           }
         }
       },
+      "PublicBeerResponse": {
+        "required": [
+          "name",
+          "style",
+          "color",
+          "alcoholByVolume",
+          "catalogPhoto",
+          "formats",
+          "totals",
+          "tasteProfile"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "style": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerStyle"
+              }
+            ]
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          },
+          "alcoholByVolume": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
+              }
+            ]
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerFormat"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/BeerTotalsResponse"
+          },
+          "tasteProfile": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TasteProfileResponse"
+              }
+            ]
+          }
+        }
+      },
       "PublicProfileResponse": {
         "required": [
           "username",
@@ -6000,6 +6156,9 @@
     },
     {
       "name": "PublicProfileEndpoints"
+    },
+    {
+      "name": "PublicBeerEndpoints"
     },
     {
       "name": "OpinionEndpoints"

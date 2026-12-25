@@ -1,8 +1,7 @@
 const WORDS = /[^\s-]+/g
-const TITLE_WIDTH = '(100cqi - var(--beside-title, 0px))'
 const FITTING_SIZE = `min(
-  ${TITLE_WIDTH} / (var(--longest-word) * var(--title-letter)),
-  ${TITLE_WIDTH} * var(--title-lines) / (var(--title-length) * var(--title-letter))
+  100cqi / (var(--longest-word) * var(--title-letter)),
+  100cqi * var(--title-lines) / (var(--title-length) * var(--title-letter))
 )`
 
 export function fittingWords(title: string) {

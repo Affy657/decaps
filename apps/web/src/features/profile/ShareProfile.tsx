@@ -10,11 +10,11 @@ import { profileLinkPath } from '@/shared/paths'
 import { InvitationCode, ProfileCode } from './LinkCodes'
 import { MissingInvitation } from './MissingInvitation'
 import styles from './ShareProfile.module.css'
-import { canShare, useShare } from './useLinkSharing'
+import { canShare, useShare } from '@/shared/useLinkSharing'
 
 function SendButton({ address }: { readonly address: string }) {
-  const { profileLink } = useTexts()
-  const sharing = useShare(address)
+  const { common, profileLink } = useTexts()
+  const sharing = useShare({ title: common.appName, address })
   return (
     <Button fullWidth onClick={() => sharing.mutate()}>
       <Share aria-hidden="true" />

@@ -13,6 +13,11 @@ describe('Chip', () => {
     expect(screen.getByRole('button', { name: 'Blonde' })).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('can say more than it shows', () => {
+    render(<Chip ariaLabel="Bouteille 33 cl">33 cl</Chip>)
+    expect(screen.getByRole('button', { name: 'Bouteille 33 cl' })).toHaveTextContent('33 cl')
+  })
+
   it('calls onClick when pressed', async () => {
     const onClick = vi.fn()
     render(<Chip onClick={onClick}>Blonde</Chip>)

@@ -1,0 +1,18 @@
+.page {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.panel {
+  position: relative;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.details {
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding: 0 var(--page-gutter) var(--space-10);
+  container-type: inline-size;
+}

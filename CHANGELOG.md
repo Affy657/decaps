@@ -6,11 +6,14 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
+- **What everyone thinks of a beer**: its page shows the average rating, the hearts and the number of members who have it. Never a name, and the Privacy page says it too.
+- **Send a beer to anyone**: "Share" in the menu of its page gives a link that opens without an account. It shows the beer and those totals, nothing about you.
 - **Note the taste of a beer**: bitter, sweet, sour, fruity or roasted, from one to five caps. The page of each beer shows the average taste, as soon as three members have noted it.
 - **From a format to its beers**: tap a format on your profile, and your collection opens on the beers that you have in it. The format shows at the top, next to the colors, and a tap removes it.
 
 ### Changed
 
+- **The page of a beer has a new look**: the beer in large, and one touch on a format shows it. Suggesting a change and removing are now in the menu at the top.
 - **The top of your collection** counts your formats too, next to your beers.
 
 ## [0.12.0] - 2026-12-25
