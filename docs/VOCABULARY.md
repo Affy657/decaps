@@ -11,6 +11,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Collection | Collection | The beers you have scanned | Rayon, frigo |
 | Format | Format | The container and its volume | Variante |
 | Unité d'alcool | Unit of alcohol | 10 g of pure alcohol, the French standard glass, counted for each format of a beer | Verre, dose |
+| Sans alcool | Alcohol-free | A beer that holds 1.2% of alcohol at most, the French limit for that name | 0 % |
 | Catalogue | Catalog | All the beers known to Décaps' | Base |
 | Fiche | Beer page | The information about a beer | Page bière |
 | Brasserie | Brewery | Who brews a beer. One brewery can have several brands | Marque, producteur |

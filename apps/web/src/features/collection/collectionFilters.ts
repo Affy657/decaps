@@ -16,7 +16,7 @@ import {
 } from '@/shared/domain/format'
 import type { CollectedBeer, CollectedFormat } from './collectedBeer'
 
-export const STRENGTH_FILTERS = ['light', 'medium', 'strong'] as const
+export const STRENGTH_FILTERS = ['alcoholFree', 'light', 'medium', 'strong'] as const
 export const UNIT_FILTERS = ['upToOneUnit', 'oneToTwoUnits', 'moreThanTwoUnits'] as const
 
 const LIKED_FILTERS = ['liked'] as const
@@ -50,14 +50,18 @@ export const COLLECTION_FILTERS: readonly CollectionFilter[] = [
 
 export type FilterChange = (filters: readonly CollectionFilter[]) => readonly CollectionFilter[]
 
+const ALCOHOL_FREE_AT_MOST = 1.2
 const MEDIUM_STRENGTH = { from: 5, to: 7 }
 const FEW_UNITS = 1
 const SOME_UNITS = 2
 
-function strengthOf({ alcoholByVolume }: CollectedBeer): (typeof STRENGTH_FILTERS)[number] | null {
-  if (alcoholByVolume === null) return null
-  if (alcoholByVolume < MEDIUM_STRENGTH.from) return 'light'
-  return alcoholByVolume > MEDIUM_STRENGTH.to ? 'strong' : 'medium'
+function strengthsOf({
+  alcoholByVolume,
+}: CollectedBeer): readonly (typeof STRENGTH_FILTERS)[number][] {
+  if (alcoholByVolume === null) return []
+  if (alcoholByVolume <= ALCOHOL_FREE_AT_MOST) return ['alcoholFree', 'light']
+  if (alcoholByVolume < MEDIUM_STRENGTH.from) return ['light']
+  return alcoholByVolume > MEDIUM_STRENGTH.to ? ['strong'] : ['medium']
 }
 
 function matchesBeer(beer: CollectedBeer, filter: BeerFilter): boolean {
@@ -71,7 +75,7 @@ function matchesBeer(beer: CollectedBeer, filter: BeerFilter): boolean {
     case 'unrated':
       return beer.rating === null
     default:
-      return filter === beer.color || filter === beer.style || filter === strengthOf(beer)
+      return [beer.color, beer.style, ...strengthsOf(beer)].includes(filter)
   }
 }
 

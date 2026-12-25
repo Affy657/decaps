@@ -280,6 +280,16 @@ describe('CollectionPage', () => {
     expect(screen.getByRole('button', { name: 'Voir 1 bière' })).toBeInTheDocument()
   })
 
+  it('filters the beers without alcohol', async () => {
+    collect([BLONDE, beerWith({ id: 'sober', name: 'Sobre Test', alcoholByVolume: 0 })])
+    open()
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
+    const strengths = within(screen.getByRole('group', { name: 'Degré' }))
+    await userEvent.click(strengths.getByRole('button', { name: 'Sans alcool' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Voir 1 bière' }))
+    expect(shownBeers()).toEqual(['Sobre Test'])
+  })
+
   it('filters by units of alcohol, whatever the format that holds them', async () => {
     open()
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))

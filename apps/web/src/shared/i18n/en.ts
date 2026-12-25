@@ -1049,7 +1049,12 @@ export const en: Texts = {
       threeStars: '3 stars and up',
       unrated: 'Not rated',
     },
-    strengths: { light: 'Under 5%', medium: '5 to 7%', strong: 'Over 7%' },
+    strengths: {
+      alcoholFree: 'Alcohol-free',
+      light: 'Under 5%',
+      medium: '5 to 7%',
+      strong: 'Over 7%',
+    },
     units: {
       upToOneUnit: 'Up to 1 unit',
       oneToTwoUnits: '1 to 2 units',

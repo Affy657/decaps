@@ -1058,7 +1058,12 @@ export const fr = {
       threeStars: '3 étoiles et plus',
       unrated: 'Pas notées',
     },
-    strengths: { light: 'Moins de 5 %', medium: '5 à 7 %', strong: 'Plus de 7 %' },
+    strengths: {
+      alcoholFree: 'Sans alcool',
+      light: 'Moins de 5 %',
+      medium: '5 à 7 %',
+      strong: 'Plus de 7 %',
+    },
     units: {
       upToOneUnit: 'Jusqu’à 1 unité',
       oneToTwoUnits: '1 à 2 unités',
