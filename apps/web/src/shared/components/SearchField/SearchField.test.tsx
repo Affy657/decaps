@@ -5,6 +5,13 @@ import { axe } from 'vitest-axe'
 import { SearchField } from './SearchField'
 
 describe('SearchField', () => {
+  it('puts the keyboard of the phone away once the search is confirmed', async () => {
+    render(<SearchField focused label="Chercher" value="rou" onChange={vi.fn()} />)
+    expect(screen.getByRole('searchbox')).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.getByRole('searchbox')).not.toHaveFocus()
+  })
+
   it('tells what is typed', async () => {
     const onChange = vi.fn()
     render(<SearchField label="Find a beer" value="" onChange={onChange} />)

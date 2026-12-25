@@ -4,6 +4,14 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Fixed
+
+- **Deleting a beer** no longer shows "Not in your collection" for a moment before going back.
+- **A search in your collection** is still there when you come back to it, finds "Cœur" when you type "coeur", and puts the keyboard away once you confirm it.
+- **Two formats of the same size**, a can and a bottle of 33 cl, say which is which on the page of the beer.
+- **Feedback that you have not sent** is no longer lost without a word when you leave.
+- **The app opens** on your collection at once, without sliding in, and the bar of the browser takes your theme from the start.
+
 ## [0.7.0] - 2026-12-25
 
 ### Added

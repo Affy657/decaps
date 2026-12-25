@@ -205,6 +205,31 @@ describe('CollectionPage', () => {
     expect(shownBeers()).toHaveLength(2)
   })
 
+  it('finds the search again after a tap on the tab, then on the way back', async () => {
+    const { router } = open()
+    await userEvent.click(screen.getByRole('button', { name: 'Chercher une bière' }))
+    await userEvent.type(screen.getByRole('searchbox'), 'rou')
+    await act(async () => router.navigate('/app/collection'))
+    expect(shownBeers()).toHaveLength(2)
+    await act(async () => router.navigate(-1))
+    expect(screen.getByRole('searchbox')).toHaveValue('rou')
+    expect(screen.getByRole('searchbox')).not.toHaveFocus()
+    expect(shownBeers()).toEqual(['Rouge Test'])
+  })
+
+  it.each([
+    [
+      'its button',
+      () => userEvent.click(screen.getByRole('button', { name: 'Fermer la recherche' })),
+    ],
+    ['Escape', () => userEvent.keyboard('{Escape}')],
+  ])('gives the focus back to the search button when %s closes the field', async (_, close) => {
+    open()
+    await userEvent.click(screen.getByRole('button', { name: 'Chercher une bière' }))
+    await close()
+    expect(screen.getByRole('button', { name: 'Chercher une bière' })).toHaveFocus()
+  })
+
   it('searches among the filtered beers, and clears both at once', async () => {
     open('/app/collection?filters=blonde&search=rouge')
     expect(screen.getByRole('button', { name: 'Filtrer, 1 filtre actif' })).toBeInTheDocument()

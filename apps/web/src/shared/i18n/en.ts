@@ -865,9 +865,9 @@ export const en: Texts = {
   rightFormat: {
     open: 'Change the format',
     change: 'Change',
-    changeOf: (format) => `Change the format ${format}`,
+    changeOf: (format) => `Change the format: ${format}`,
     text: 'If you change the format of this code, it changes for everyone.',
-    corrected: (beer, format) => `${beer} is now a ${format}.`,
+    corrected: (beer, format) => `The format of ${beer} is now: ${format}.`,
   },
   pack: {
     title: 'Packs do not count',

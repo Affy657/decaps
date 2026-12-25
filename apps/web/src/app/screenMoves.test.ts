@@ -6,16 +6,17 @@ type Listener = Parameters<Parameters<typeof moveScreens>[0]['subscribe']>[0]
 
 const OPTIONS = { deletedFetchers: [], newErrors: null, flushSync: false }
 
-const at = (pathname: string, historyAction = NavigationType.Push) =>
+const at = (pathname: string, historyAction = NavigationType.Push, initialized = true) =>
   ({
+    initialized,
     location: { pathname, search: '', hash: '', key: pathname, state: null },
     historyAction,
   }) as Parameters<Listener>[0]
 
-function routerAt(pathname: string) {
+function routerAt(pathname: string, initialized: boolean) {
   const listeners: Listener[] = []
   const router = {
-    state: at(pathname),
+    state: at(pathname, NavigationType.Pop, initialized),
     subscribe: (added: Listener) => {
       listeners.push(added)
       return () => undefined
@@ -30,8 +31,8 @@ function routerAt(pathname: string) {
   }
 }
 
-function follow(pathname: string) {
-  const { router, go } = routerAt(pathname)
+function follow(pathname: string, initialized = true) {
+  const { router, go } = routerAt(pathname, initialized)
   const moves: string[] = []
   const seen = vi.fn<Listener>()
   const moving = moveScreens(router, (move, show) => {
@@ -76,6 +77,15 @@ describe('moveScreens', () => {
     go(next)
     expect(moves).toEqual(['forward'])
     expect(seen).toHaveBeenCalledExactlyOnceWith(next, OPTIONS)
+  })
+
+  it('shows the first screen without a move, even after a redirection', () => {
+    const { moves, seen, go } = follow('/app', false)
+    go(at('/app/collection', NavigationType.Replace))
+    expect(moves).toEqual([])
+    expect(seen).toHaveBeenCalledOnce()
+    go(at('/app/profile'))
+    expect(moves).toEqual(['tab'])
   })
 
   it('stays still when only the filters change', () => {

@@ -35,8 +35,10 @@ describe('MergePage', () => {
   it('picks the two beer pages, then merges them', async () => {
     const { merges, router } = open('/app/admin/merge')
     expect(screen.getByRole('heading', { name: 'Fusionner deux fiches' })).toBeInTheDocument()
+    expect(screen.queryByText(/Tape au moins/)).not.toBeInTheDocument()
+    await search('f')
     expect(screen.getByText('Tape au moins 2 lettres de son nom.')).toBeInTheDocument()
-    await search('factice')
+    await search('actice')
     await userEvent.click(await screen.findByRole('link', { name: /^Factice Ambrée/ }))
     expect(await screen.findByRole('heading', { name: 'Fusionner avec' })).toBeInTheDocument()
     await search('factice')

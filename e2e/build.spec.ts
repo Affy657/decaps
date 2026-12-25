@@ -139,6 +139,8 @@ test.describe('without the service worker, which would bring the app back', () =
       await page.route(/\/assets\/.+\.js$/, (route) => route.abort())
       await page.reload()
       await expect(page.locator('html')).toHaveCSS('background-color', background)
+      await expect(page.locator(`meta[data-bar="${chosen}"]`)).toHaveAttribute('media', 'all')
+      await expect(page.locator(`meta[data-bar="${phone}"]`)).toHaveAttribute('media', 'not all')
       await expect(page.locator('#root')).toBeEmpty()
     })
   }

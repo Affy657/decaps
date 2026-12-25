@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { NavigationType, useNavigationType, useSearchParams } from 'react-router'
 import { keep, readKept } from '@/shared/storage'
 import type { FilterChange } from './collectionFilters'
 import { parseView, serializeView, type Arrangement, type CollectionView } from './collectionView'
@@ -14,6 +14,7 @@ const rememberView = (view: CollectionView) =>
 
 export function useCollectionView() {
   const [params, setParams] = useSearchParams()
+  const isReturn = useNavigationType() === NavigationType.Pop
   const latestParams = useRef(params)
   const { search: addressedSearch } = parseView(params)
   const [search, setSearch] = useState(addressedSearch)
@@ -21,7 +22,7 @@ export function useCollectionView() {
 
   if (addressedSearch !== lastAddressedSearch) {
     setLastAddressedSearch(addressedSearch)
-    if (addressedSearch === null) setSearch(null)
+    if (addressedSearch === null || isReturn) setSearch(addressedSearch)
   }
 
   useEffect(() => {
