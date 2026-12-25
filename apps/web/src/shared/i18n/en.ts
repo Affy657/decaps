@@ -1003,6 +1003,7 @@ export const en: Texts = {
     rate: 'Your rating',
     rateHint: 'Tap the same star again for a half.',
     removeRating: 'Remove',
+    colorAndStyle: 'Color and style',
     yourFormats: 'Your formats',
     formats: 'Formats',
     moreActions: 'More actions',

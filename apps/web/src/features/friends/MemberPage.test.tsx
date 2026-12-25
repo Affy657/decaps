@@ -92,6 +92,22 @@ describe('MemberPage', () => {
     expect(await screen.findByText('Ce membre n’existe pas, ou plus.')).toBeInTheDocument()
   })
 
+  it('leads from a color to the beers of the member that have it', async () => {
+    answerWith(
+      profileWith({
+        colors: [
+          { color: 'blonde', beerCount: 2 },
+          { color: null, beerCount: 1 },
+        ],
+      }),
+    )
+    openFriends('/app/members/Lucas')
+    const colors = within(await screen.findByRole('list', { name: '3 bières' }))
+    expect(colors.getAllByRole('link').map((color) => color.getAttribute('href'))).toEqual([
+      '/app/members/Lucas/collection?filters=blonde',
+    ])
+  })
+
   it('counts the beers whose color is not known yet', async () => {
     answerWith(profileWith({ colors: [{ color: null, beerCount: 3 }] }))
     openFriends('/app/members/Lucas')

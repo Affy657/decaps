@@ -144,6 +144,15 @@ describe('ProfilePage', () => {
     expect(screen.getByText('3,5')).toBeInTheDocument()
   })
 
+  it('leads from my average rating to my beers, the best rated first', async () => {
+    answerWith({})
+    openProfile()
+    expect(await screen.findByRole('link', { name: /Note moyenne/ })).toHaveAttribute(
+      'href',
+      '/app/collection?order=bestRated',
+    )
+  })
+
   it('leaves out the average rating until a beer is rated', async () => {
     answerWith({ beers: [ownedBeer({ rating: null })] })
     openProfile()

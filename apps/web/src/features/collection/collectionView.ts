@@ -1,4 +1,4 @@
-import { PATHS } from '@/shared/paths'
+import { memberCollectionPath, PATHS } from '@/shared/paths'
 import { COLLECTION_FILTERS, type CollectionFilter } from './collectionFilters'
 import { COLLECTION_ORDERS, type CollectionOrder } from './collectionOrder'
 
@@ -45,5 +45,16 @@ export function serializeView({ layout, order, filters, search }: CollectionView
   return params
 }
 
+const viewPath = (
+  collection: string,
+  view: { filters: CollectionFilter } | { order: CollectionOrder },
+) => `${collection}?${new URLSearchParams(view).toString()}`
+
 export const filteredCollectionPath = (filter: CollectionFilter) =>
-  `${PATHS.collection}?${new URLSearchParams({ filters: filter }).toString()}`
+  viewPath(PATHS.collection, { filters: filter })
+
+export const filteredMemberCollectionPath = (username: string, filter: CollectionFilter) =>
+  viewPath(memberCollectionPath(username), { filters: filter })
+
+export const sortedCollectionPath = (order: CollectionOrder) =>
+  viewPath(PATHS.collection, { order })

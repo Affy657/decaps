@@ -89,7 +89,8 @@ describe('BeerPage', () => {
   it('shows one format in large, and the others on demand', async () => {
     const { container } = open('/app/collection/la-factice-ambree')
     expect(await screen.findByRole('heading', { name: 'La Factice Ambrée' })).toHaveFocus()
-    expect(screen.getByText('Ambrée, 6 %')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ambrée' })).toBeInTheDocument()
+    expect(screen.getByText('6 %')).toBeInTheDocument()
     expect(screen.getByText('14 décembre')).toBeInTheDocument()
     expect(screen.getByRole('img', { name: '1,6 unité d’alcool' })).toHaveTextContent('1,6')
     const choice = within(screen.getByRole('group', { name: 'Tes formats' }))
@@ -105,6 +106,22 @@ describe('BeerPage', () => {
     expect(screen.queryByText('14 décembre')).not.toBeInTheDocument()
     expect(screen.getByRole('img', { name: '3,6 unités d’alcool' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('leads from the color and the style of my beer to my others that share them', async () => {
+    open('/app/collection/pipeau')
+    const facts = within(await screen.findByRole('list', { name: 'Couleur et style' }))
+    expect(facts.getAllByRole('link').map((fact) => fact.getAttribute('href'))).toEqual([
+      '/app/collection?filters=blonde',
+      '/app/collection?filters=lager',
+    ])
+  })
+
+  it('only tells the facts of a beer that I do not have', async () => {
+    stubApi({ ...ANSWERS, 'GET /beers/postiche': () => Response.json(catalogBeerWith()) })
+    open('/app/collection/postiche')
+    expect(await screen.findByText('Ambrée, 7,8 %')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ambrée' })).not.toBeInTheDocument()
   })
 
   it('offers no choice for a single format', async () => {
