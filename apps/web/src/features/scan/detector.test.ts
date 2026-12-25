@@ -153,6 +153,16 @@ describe('the zxing detector', () => {
     expect(readBarcodes).toHaveBeenCalledTimes(2)
   })
 
+  it('stops at the first attempt that reads the profile of a friend on a photo', async () => {
+    const text = `${window.location.origin}/Lucas`
+    vi.mocked(readBarcodes).mockResolvedValueOnce([
+      readResult({ isValid: true, text, format: 'QRCode' }),
+    ])
+    const detector = await createDetector('zxing')
+    await expect(detector.detect(photo)).resolves.toEqual([{ rawValue: text, format: 'qr_code' }])
+    expect(readBarcodes).toHaveBeenCalledOnce()
+  })
+
   it('never enlarges a small photo', async () => {
     const detector = await createDetector('zxing')
     await detector.detect({ width: 800, height: 600 } as ImageBitmap)

@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
-import { drawBarcodePicture } from './barcode'
+import { drawBarcodePicture, type Format } from './barcode'
 
+const HEIGHTS: Record<Format, number> = { EAN13: 300, QRCode: 600 }
 const FIRST_PICTURE_DELAY_MS = 1000
 
 async function reattachSilentCameras(page: Page): Promise<void> {
@@ -27,10 +28,14 @@ async function reattachSilentCameras(page: Page): Promise<void> {
   }, FIRST_PICTURE_DELAY_MS)
 }
 
-export async function showToCamera(page: Page, code: string): Promise<void> {
+export async function showToCamera(
+  page: Page,
+  code: string,
+  format: Format = 'EAN13',
+): Promise<void> {
   await reattachSilentCameras(page)
   await page.addInitScript(
-    (picture) => {
+    ({ picture, height }) => {
       const barcodeUrl = URL.createObjectURL(new Blob([picture], { type: 'image/svg+xml' }))
       const getUserMedia = async () => {
         const barcode = new Image()
@@ -45,12 +50,12 @@ export async function showToCamera(page: Page, code: string): Promise<void> {
           context.fillStyle = 'white'
           context.fillRect(0, 0, canvas.width, canvas.height)
           context.imageSmoothingEnabled = false
-          context.drawImage(barcode, 240, 400, 600, 300)
+          context.drawImage(barcode, 240, 400, 600, height)
         }, 50)
         return canvas.captureStream(20)
       }
       Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia } })
     },
-    await drawBarcodePicture(code, 'EAN13'),
+    { picture: await drawBarcodePicture(code, format), height: HEIGHTS[format] },
   )
 }

@@ -41,7 +41,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Level | It rises with **XP** (2026-12-23), see [the scale](#xp-and-levels). |
 | Collection | No empty slots: we show what has been scanned. |
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
-| Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
+| Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code that the scan of the app reads. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
 | A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings. Their hearts and the photos they took stay theirs. No location. |
 | Leaderboard | You and your friends, by number of different beers. |
@@ -143,9 +143,10 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 | Pack | Packs do not count, scan a bottle or a can |
 | Code without a known format | "Which format?" |
 | Unknown code | Photo of the beer |
+| QR code of a member | Their profile. Any other QR code is ignored, since a beer often carries one |
 
 **Barcodes in a PWA**
-- Formats read: EAN-13, EAN-8, UPC, and the **GS1 Digital Link** QR code, which holds the same number.
+- Formats read: EAN-13, EAN-8, UPC, and the **GS1 Digital Link** QR code, which holds the same number. The QR code of a profile or of an invitation is read too, when it leads to the address of the app itself.
 - Android: native reading, validated. iPhone: ZXing, **not validated yet**.
 
 **The photo of an unknown beer** serves two purposes: reading the label and making the catalog photo. Both happen in our sessions, not in the app.
