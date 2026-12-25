@@ -1,6 +1,6 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
-type Color = readonly [red: number, green: number, blue: number]
+export type Color = readonly [red: number, green: number, blue: number]
 
 type TextColor = readonly [...Color, alpha: number]
 
@@ -175,7 +175,7 @@ function luminance([red, green, blue]: Color): number {
   return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue)
 }
 
-function contrastBetween(first: Color, second: Color): number {
+export function contrastBetween(first: Color, second: Color): number {
   const [dark = 0, light = 0] = [luminance(first), luminance(second)].toSorted((a, b) => a - b)
   return (light + 0.05) / (dark + 0.05)
 }
@@ -219,6 +219,23 @@ async function photograph(page: Page, textColor: string): Promise<string> {
     style: paintTextIn(textColor),
   })
   return picture.toString('base64')
+}
+
+export async function backgroundOf(element: Locator): Promise<Color> {
+  const [red = 0, green = 0, blue = 0] = await element.evaluate((painted) => {
+    const layers: string[] = []
+    for (let layer: Element | null = painted; layer !== null; layer = layer.parentElement) {
+      layers.unshift(getComputedStyle(layer).backgroundColor)
+    }
+    const context = new OffscreenCanvas(1, 1).getContext('2d')
+    if (context === null) throw new Error('No canvas to read the color')
+    for (const color of layers) {
+      context.fillStyle = color
+      context.fillRect(0, 0, 1, 1)
+    }
+    return [...context.getImageData(0, 0, 1, 1).data]
+  })
+  return [red, green, blue]
 }
 
 export async function showWholePage(page: Page): Promise<void> {

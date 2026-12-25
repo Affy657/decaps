@@ -36,6 +36,19 @@
   font-weight: var(--font-weight-bold);
 }
 
+.mark {
+  display: grid;
+  place-items: center;
+  width: var(--bar-mark-width);
+  height: var(--bar-mark-height);
+  border-radius: var(--radius-full);
+}
+
+.current .mark {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
 .icon {
   width: var(--bar-icon-size);
   height: var(--bar-icon-size);

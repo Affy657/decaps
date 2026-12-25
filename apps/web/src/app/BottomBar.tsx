@@ -15,7 +15,9 @@ type TabProps = {
 function Tab({ to, icon: Icon, children }: TabProps) {
   return (
     <NavLink to={to} className={({ isActive }) => clsx(styles.tab, isActive && styles.current)}>
-      <Icon className={styles.icon} aria-hidden="true" />
+      <span className={styles.mark}>
+        <Icon className={styles.icon} aria-hidden="true" />
+      </span>
       {children}
     </NavLink>
   )

@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Fixed
+
+- **The bottom bar** shows at a glance which page you are on: its icon stands out.
+
 ## [0.6.1] - 2026-12-25
 
 ### Fixed
