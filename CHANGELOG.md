@@ -4,13 +4,15 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
-### Added
-
-- **Simulate a new beer**: from the scan, the admin replays the arrival of a new beer, and nothing is saved. This button goes away before version 1.0.0.
-
 ### Changed
 
 - **Your profile has a new look**: your photo in full, your level across the whole width, your first favorite in large, your beers in piles of caps by color, and your formats as icons. Touch a pile to see its beers in your collection.
+
+## [0.8.0] - 2026-12-25
+
+### Added
+
+- **Simulate a new beer**: from the scan, the admin replays the arrival of a new beer, and nothing is saved. This button goes away before version 1.0.0.
 
 ## [0.7.0] - 2026-12-25
 
