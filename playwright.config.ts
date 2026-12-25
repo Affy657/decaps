@@ -18,6 +18,16 @@ const CHROMIUM_BUILD_TESTS = ['notifications.spec.ts']
 const reuseExistingServer = process.env.CI === undefined
 const { BROWSER_PART: part, BROWSER_PARTS: parts } = process.env
 
+const phoneSize = (name: string, device: string) => ({
+  name,
+  testMatch: 'phoneSizes.spec.ts',
+  use: {
+    ...devices[device],
+    baseURL: DEV_URL,
+    screenshot: 'on',
+  } as const,
+})
+
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
@@ -50,6 +60,9 @@ export default defineConfig({
       testMatch: BUILD_TESTS,
       use: { ...devices['iPhone 15'], baseURL: BUILD_URL },
     },
+    phoneSize('small-iphone', 'iPhone SE'),
+    phoneSize('narrow-android', 'Galaxy S24'),
+    ...(process.env.CI === undefined ? [phoneSize('large-iphone', 'iPhone 17 Pro Max')] : []),
   ],
   webServer: [
     { command: 'pnpm run dev:web', url: DEV_URL, reuseExistingServer },
