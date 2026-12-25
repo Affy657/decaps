@@ -4,6 +4,11 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Fixed
+
+- **Beers sent** counts and lists all of them, no longer only the last 50.
+- **A member whose additions are blocked** can no longer change the format of a beer for everyone.
+
 ## [0.9.0] - 2026-12-25
 
 ### Added

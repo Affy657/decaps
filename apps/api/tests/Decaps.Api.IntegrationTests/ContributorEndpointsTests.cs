@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using AwesomeAssertions;
 using Decaps.Api.Additions;
+using Decaps.Api.Collections;
 using Decaps.Api.Members;
 using Decaps.Api.Reviews;
 using Decaps.Domain.Additions;
@@ -77,6 +78,31 @@ public sealed class ContributorEndpointsTests(PostgresApiFixture api) : IClassFi
     }
 
     [Fact]
+    public async Task Gives_a_member_every_addition_they_ever_made()
+    {
+        const int Count = 60;
+        await api.InDatabaseAsync(async context =>
+        {
+            Username.TryCreate(_username, out var username);
+            var lucas = await context.Members.SingleAsync(
+                member => member.Username == username,
+                TestContext.Current.CancellationToken);
+            context.Additions.AddRange(Enumerable.Range(0, Count).Select(day => Addition.OfNewCode(
+                new Submission(
+                    lucas.Id,
+                    SampleCodes.Next(),
+                    BeerFormat.Can33,
+                    PhotoName.Generate(),
+                    TimeProvider.System.GetUtcNow().AddDays(-day)),
+                PostgresApiFixture.Blonde)));
+            return await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+
+        (await ReadOwnAsync(_lucas)).Should().HaveCount(Count)
+            .And.BeInDescendingOrder(addition => addition.AddedAt);
+    }
+
+    [Fact]
     public async Task Shows_the_photo_of_an_addition_until_it_is_erased()
     {
         await AddAsync("Canular Cerise");
@@ -121,6 +147,21 @@ public sealed class ContributorEndpointsTests(PostgresApiFixture api) : IClassFi
         (await ReadProfileAsync()).AdditionsBlocked.Should().BeFalse();
     }
 
+    [Fact]
+    public async Task Refuses_the_format_corrections_of_a_member_until_the_admin_unblocks_them()
+    {
+        var code = SampleCodes.Next();
+        await AddAsync("Canular Cerise", code: code);
+        (await ReadCorrectableCodeAsync()).Should().Be(code.Value);
+
+        await BlockAsync(HttpMethod.Put);
+        (await ReadCorrectableCodeAsync()).Should().BeNull();
+        (await CorrectFormatAsync(code)).Should().Be(HttpStatusCode.Forbidden);
+
+        await BlockAsync(HttpMethod.Delete);
+        (await CorrectFormatAsync(code)).Should().Be(HttpStatusCode.NoContent);
+    }
+
     [Theory]
     [InlineData("Nobody")]
     [InlineData("%20")]
@@ -135,10 +176,28 @@ public sealed class ContributorEndpointsTests(PostgresApiFixture api) : IClassFi
         (await BlockAsync(HttpMethod.Delete, username)).Should().Be(HttpStatusCode.NotFound);
     }
 
-    private async Task<HttpStatusCode> AddAsync(string? name, BeerId? beer = null)
+    private async Task<string?> ReadCorrectableCodeAsync()
+    {
+        var collection = await _lucas.GetFromJsonAsync<CollectionResponse>(
+            new Uri("/me/collection", UriKind.Relative),
+            ApiJson.Options,
+            TestContext.Current.CancellationToken);
+        return collection!.Beers.Single().Formats.Single().CorrectableCode;
+    }
+
+    private async Task<HttpStatusCode> CorrectFormatAsync(Gtin code)
+    {
+        using var response = await _lucas.PutAsJsonAsync(
+            new Uri($"/codes/{code}/format", UriKind.Relative),
+            new { format = "can50" },
+            TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
+    private async Task<HttpStatusCode> AddAsync(string? name, BeerId? beer = null, Gtin? code = null)
     {
         using var content = SampleForms.ContentOf(
-            SampleForms.Addition(Guid.CreateVersion7(), SampleCodes.Next().Value, name, beer?.Value));
+            SampleForms.Addition(Guid.CreateVersion7(), (code ?? SampleCodes.Next()).Value, name, beer?.Value));
         using var response = await _lucas.PostAsync(
             new Uri("/codes", UriKind.Relative),
             content,

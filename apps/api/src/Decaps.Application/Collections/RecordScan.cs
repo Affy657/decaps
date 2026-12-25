@@ -66,12 +66,17 @@ public sealed class RecordScan(
 
         var collection = await collections.ReadAsync(request.Member, cancellationToken);
         var owned = collection.Beers.FirstOrDefault(candidate => candidate.Beer.Id == collected.BeerId)
-            ?? OwnedBeer.From(beer, collected, hasOwnPhoto: false, new Dictionary<Gtin, BeerCode> { [request.Code] = code });
+            ?? OwnedBeer.From(
+                beer,
+                collected,
+                hasOwnPhoto: false,
+                collection.IsBlocked,
+                new Dictionary<Gtin, BeerCode> { [request.Code] = code });
         return new ScanResult.Collected(
             collected.OutcomeOf(scan.Id),
             owned,
             kept,
-            code.Format is null || code.FormatPickedBy == request.Member,
+            !collection.IsBlocked && (code.Format is null || code.FormatPickedBy == request.Member),
             collection);
     }
 

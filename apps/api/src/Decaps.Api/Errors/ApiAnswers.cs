@@ -11,14 +11,17 @@ internal static class ApiAnswers
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.Unexpected);
 
     public static Results<NoContent, ProblemHttpResult> AnswerOf(CatalogChange change) =>
-        change == CatalogChange.BeerToCheck
-            ? ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.BeerToCheck)
-            : DoneOrNotFound(change == CatalogChange.Done);
+        change switch
+        {
+            CatalogChange.BeerToCheck => ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.BeerToCheck),
+            CatalogChange.Blocked => ApiProblems.Problem(StatusCodes.Status403Forbidden, ErrorCode.AdditionsBlocked),
+            _ => DoneOrNotFound(change == CatalogChange.Done),
+        };
 
     public static Results<NoContent, ProblemHttpResult> BadRequest() =>
         ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.Unexpected);
 
-    public static void ProducesChangeProblems(this RouteHandlerBuilder route) =>
+    public static RouteHandlerBuilder ProducesChangeProblems(this RouteHandlerBuilder route) =>
         route
             .ProducesApiProblem(StatusCodes.Status400BadRequest)
             .ProducesApiProblem(StatusCodes.Status401Unauthorized)

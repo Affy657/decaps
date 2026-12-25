@@ -110,6 +110,15 @@ public sealed class RecordScanTests
     }
 
     [Fact]
+    public async Task Keeps_the_pick_quiet_while_the_additions_of_the_member_are_blocked()
+    {
+        _collections.IsBlocked = true;
+
+        (await CollectAsync(UnsortedCode, BeerFormat.Magnum150)).IsFormatPicked.Should().BeFalse();
+        (await CollectAsync(UnsortedCode)).IsFormatPicked.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Believes_the_catalog_rather_than_the_member()
     {
         (await CollectAsync(CanCode, BeerFormat.Magnum150)).Format.Should().Be(BeerFormat.Can33);

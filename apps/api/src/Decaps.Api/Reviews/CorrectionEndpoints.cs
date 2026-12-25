@@ -13,7 +13,10 @@ public static class CorrectionEndpoints
     public static IEndpointRouteBuilder MapCorrectionEndpoints(this IEndpointRouteBuilder routes)
     {
         routes.MapPost("/codes/{gtin}/claims", ClaimAsync).WithName("ClaimCode").ProducesChangeProblems();
-        routes.MapPut("/codes/{gtin}/format", CorrectFormatAsync).WithName("CorrectFormat").ProducesChangeProblems();
+        routes.MapPut("/codes/{gtin}/format", CorrectFormatAsync)
+            .WithName("CorrectFormat")
+            .ProducesChangeProblems()
+            .ProducesApiProblem(StatusCodes.Status403Forbidden);
         routes.MapPost("/beers/{beer}/change-requests", SuggestAsync).WithName("SuggestChange").ProducesChangeProblems();
         return routes;
     }

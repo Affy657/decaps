@@ -10,9 +10,7 @@ namespace Decaps.Infrastructure.Persistence;
 public sealed class EfAdditionStore(DecapsDbContext context) : IAdditionStore
 {
     public Task<bool> IsBlockedAsync(MemberId member, CancellationToken cancellationToken) =>
-        context.Members.AnyAsync(
-            candidate => candidate.Id == member && candidate.AdditionsBlockedAt != null,
-            cancellationToken);
+        context.IsBlockedAsync(member, cancellationToken);
 
     public Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
         context.Additions.CountAsync(

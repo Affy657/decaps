@@ -32,8 +32,8 @@ public static class ContributorEndpoints
         IContributors contributors,
         CancellationToken cancellationToken)
     {
-        var latest = await contributors.ReadLatestAsync(user.GetMemberId(), LatestLimit, cancellationToken);
-        return TypedResults.Ok<IReadOnlyList<OwnAdditionResponse>>([.. latest.Select(OwnAdditionResponse.From)]);
+        var additions = await contributors.ReadAllAsync(user.GetMemberId(), cancellationToken);
+        return TypedResults.Ok<IReadOnlyList<OwnAdditionResponse>>([.. additions.Select(OwnAdditionResponse.From)]);
     }
 
     private static async Task<Results<Ok<MemberAdditionsResponse>, ProblemHttpResult>> ReadAsync(

@@ -12,6 +12,8 @@ internal sealed class InMemoryCollectionStore(Beer entry) : ICollectionStore
 
     public CollectedBeer? SavedMeanwhile { get; set; }
 
+    public bool IsBlocked { get; set; }
+
     public bool IsEmpty => Stored is null;
 
     public Task<CollectedBeer?> FindAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
@@ -32,8 +34,8 @@ internal sealed class InMemoryCollectionStore(Beer entry) : ICollectionStore
     }
 
     public Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken) =>
-        Task.FromResult(new OwnedBeers(Stored is { IsOwned: true } owned ? [View(owned)] : [], CatalogHelp.None));
+        Task.FromResult(new OwnedBeers(Stored is { IsOwned: true } owned ? [View(owned)] : [], CatalogHelp.None, IsBlocked));
 
     private OwnedBeer View(CollectedBeer collected) =>
-        OwnedBeer.From(entry, collected, hasOwnPhoto: false, new Dictionary<Gtin, BeerCode>());
+        OwnedBeer.From(entry, collected, hasOwnPhoto: false, IsBlocked, new Dictionary<Gtin, BeerCode>());
 }
