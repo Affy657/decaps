@@ -1,6 +1,6 @@
 import type { BeerField } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { capitalized } from './capitalized'
+import { capitalized } from '@/shared/capitalized'
 
 function nameOf(names: Readonly<Record<string, string>>, code: string): string {
   const known = Object.entries(names).find(([key]) => key.toLowerCase() === code.toLowerCase())

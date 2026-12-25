@@ -1,6 +1,8 @@
-import { ArrowDownUp, Funnel } from 'lucide-react'
+import { ArrowDownUp, Funnel, Search } from 'lucide-react'
+import { useState } from 'react'
 import { Chip } from '@/shared/components/Chip/Chip'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { isBeerColor } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
 import type { CollectedBeer } from './collectedBeer'
@@ -17,7 +19,9 @@ import styles from './CollectionToolbar.module.css'
 type CollectionToolbarProps = {
   readonly beers: readonly CollectedBeer[]
   readonly filters: readonly CollectionFilter[]
+  readonly search: string | null
   readonly onFilter: (change: FilterChange) => void
+  readonly onSearch: (text: string | null) => void
   readonly onOpenArrange: () => void
   readonly onOpenFilters: () => void
 }
@@ -25,11 +29,14 @@ type CollectionToolbarProps = {
 export function CollectionToolbar({
   beers,
   filters,
+  search,
   onFilter,
+  onSearch,
   onOpenArrange,
   onOpenFilters,
 }: CollectionToolbarProps) {
   const texts = useTexts()
+  const [isOpenedHere, setIsOpenedHere] = useState(false)
   const colorless = withoutColors(filters)
   const countable = filterBeers(beers, colorless)
   const hasColor = filters.some(isBeerColor)
@@ -37,6 +44,17 @@ export function CollectionToolbar({
   return (
     <div className={styles.toolbar}>
       <div className={styles.buttons}>
+        {search === null && (
+          <IconButton
+            icon={Search}
+            ariaLabel={texts.collection.search}
+            variant="raised"
+            onClick={() => {
+              setIsOpenedHere(true)
+              onSearch('')
+            }}
+          />
+        )}
         <IconButton
           icon={ArrowDownUp}
           ariaLabel={texts.collection.arrange}
@@ -54,22 +72,34 @@ export function CollectionToolbar({
           onClick={onOpenFilters}
         />
       </div>
-      <fieldset className={styles.colors} aria-label={texts.collection.colors}>
-        <Chip selected={!hasColor} onClick={() => onFilter(withoutColors)}>
-          {texts.collection.all(countable.length)}
-        </Chip>
-        {countByColor(countable, filters).map(({ color, count }) => (
-          <Chip
-            key={color}
-            filled
-            beerColor={color}
-            selected={filters.includes(color)}
-            onClick={() => onFilter((current) => toggleFilter(current, color))}
-          >
-            {`${texts.collection.colorGroups[color]} ${count}`}
+      {search === null ? (
+        <fieldset className={styles.colors} aria-label={texts.collection.colors}>
+          <Chip selected={!hasColor} onClick={() => onFilter(withoutColors)}>
+            {texts.collection.all(countable.length)}
           </Chip>
-        ))}
-      </fieldset>
+          {countByColor(countable, filters).map(({ color, count }) => (
+            <Chip
+              key={color}
+              filled
+              beerColor={color}
+              selected={filters.includes(color)}
+              onClick={() => onFilter((current) => toggleFilter(current, color))}
+            >
+              {`${texts.collection.colorGroups[color]} ${count}`}
+            </Chip>
+          ))}
+        </fieldset>
+      ) : (
+        <div className={styles.search}>
+          <SearchField
+            focused={isOpenedHere}
+            label={texts.collection.search}
+            value={search}
+            onChange={onSearch}
+            close={{ label: texts.collection.closeSearch, onClose: () => onSearch(null) }}
+          />
+        </div>
+      )}
     </div>
   )
 }

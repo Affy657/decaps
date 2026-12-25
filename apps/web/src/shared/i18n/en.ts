@@ -781,6 +781,8 @@ export const en: Texts = {
     liked: 'liked',
     remaining: (experience) => `${experience} XP to go`,
     arrange: 'Display and sort',
+    search: 'Find a beer',
+    closeSearch: 'Close the search',
     filter: 'Filter',
     activeFilters: (count) => `Filter, ${countOf(count, 'active filter', 'active filters')}`,
     colors: 'Colors',
@@ -800,6 +802,7 @@ export const en: Texts = {
     },
     filterGroups: {
       color: 'Color',
+      style: 'Style',
       container: 'Container',
       size: 'Size',
       opinion: 'Your rating',

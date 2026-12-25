@@ -785,6 +785,8 @@ export const fr = {
     liked: 'aimée',
     remaining: (experience: number) => `Encore ${experience} XP`,
     arrange: 'Affichage et tri',
+    search: 'Chercher une bière',
+    closeSearch: 'Fermer la recherche',
     filter: 'Filtrer',
     activeFilters: (count: number) =>
       `Filtrer, ${countOf(count, 'filtre actif', 'filtres actifs')}`,
@@ -805,6 +807,7 @@ export const fr = {
     },
     filterGroups: {
       color: 'Couleur',
+      style: 'Style',
       container: 'Contenant',
       size: 'Taille',
       opinion: 'Ta note',

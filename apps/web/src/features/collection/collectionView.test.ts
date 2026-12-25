@@ -12,16 +12,27 @@ describe('the view of the collection in the address', () => {
       layout: 'list',
       order: 'bestRated',
       filters: ['amber', 'bottle'],
+      search: 'chimère & co',
     }
     expect(parseView(serializeView(view))).toEqual(view)
   })
 
   it('falls back on the remembered view', () => {
-    const remembered: CollectionView = { layout: 'list', order: 'name', filters: [] }
+    const remembered: CollectionView = {
+      layout: 'list',
+      order: 'name',
+      filters: [],
+      search: null,
+    }
     expect(parseView(new URLSearchParams('order=oldest'), remembered)).toEqual({
       ...remembered,
       order: 'oldest',
     })
+  })
+
+  it('tells an open search that is still empty from no search', () => {
+    expect(parseView(serializeView({ ...DEFAULT_VIEW, search: '' })).search).toBe('')
+    expect(parseView(new URLSearchParams()).search).toBeNull()
   })
 
   it('ignores what it does not know', () => {
