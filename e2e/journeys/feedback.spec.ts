@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test } from './journey'
 import { ADMIN_STATE, newName, signUp } from './member'
 
 test('a member proposes an idea, and the admin reads it then handles it', async ({

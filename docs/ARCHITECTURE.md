@@ -353,6 +353,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | Components | Every building block, in light and dark, accessibility included |
 | Browser | The screens with a fake API: scan, contrast, removal, headers of the site online |
 | Complete journeys | Seven journeys on the whole app, with the real API and a real Postgres: arrival, new beer, unknown beer, rating and deletion, following a friend, sending feedback, admin |
+| Going back | The API of the last published version reads and writes in the database that the journeys left |
 | Real phone | Mandatory at the end of every stage |
 
 Email sending is replaced by a test double in the automated tests, which therefore do not depend on the network. The complete journeys read the sign-in codes in the log of the API.
