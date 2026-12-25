@@ -56,13 +56,16 @@ export function moveScreens<Moved extends Router>(router: Moved, play: typeof pl
 
   const subscribe: Router['subscribe'] = (listener) => {
     let { pathname: shown } = router.state.location
+    let isStarted = router.state.initialized
     const inOrder = showInOrder()
     return router.subscribe((state, options) => {
       const from = shown
       shown = state.location.pathname
       const to = shown
       const isReturn = state.historyAction === NavigationType.Pop
-      const isStill = from === to || (isReturn && isSwiped)
+      const isFirst = !isStarted
+      isStarted = state.initialized
+      const isStill = isFirst || from === to || (isReturn && isSwiped)
       const show = () => listener(state, options)
       const move = () => play(moveBetween(from, to, state.historyAction), show)
       if (isStill) inOrder.now(show)

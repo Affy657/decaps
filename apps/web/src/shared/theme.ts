@@ -18,7 +18,7 @@ function barMedia(theme: Theme, choice: ThemeChoice): string {
   return choice === theme ? 'all' : 'not all'
 }
 
-export function colorBrowserBars(choice: ThemeChoice): void {
+function colorBrowserBars(choice: ThemeChoice): void {
   for (const theme of THEMES) {
     document
       .querySelector(`meta[name="theme-color"][data-bar="${theme}"]`)

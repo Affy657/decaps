@@ -19,6 +19,7 @@ const SEARCH_KEY = 'username'
 function SearchResults({ username }: { readonly username: string }) {
   const texts = useTexts()
   const search = useMemberSearch(useSettled(username))
+  if (username === '') return null
   if (!isSearchable(username)) {
     return <p className={styles.hint}>{texts.friends.tooShort}</p>
   }

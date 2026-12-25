@@ -97,7 +97,7 @@ export function ChooseEntry({ except, startWith = '', pathOf }: ChooseEntryProps
           )}
         </Loaded>
       ) : (
-        <p className={styles.hint}>{admin.tooShort}</p>
+        name !== '' && <p className={styles.hint}>{admin.tooShort}</p>
       )}
     </>
   )

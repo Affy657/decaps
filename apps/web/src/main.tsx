@@ -20,7 +20,6 @@ import { prepareSounds } from './shared/feedback/sounds'
 import { languageOf, readLanguageChoice } from './shared/i18n/languages'
 import { loadTexts } from './shared/i18n/texts'
 import { TextsProvider } from './shared/i18n/TextsProvider'
-import { colorBrowserBars, shownThemeChoice } from './shared/theme'
 
 const queryClient = createQueryClient()
 const router = createBrowserRouter(routes)
@@ -42,7 +41,6 @@ if (container === null) throw new Error('The #root element is missing.')
 
 watchInstallationOffer()
 prepareSounds(document)
-colorBrowserBars(shownThemeChoice())
 
 const language = languageOf(readLanguageChoice())
 const texts = await loadTexts(language)

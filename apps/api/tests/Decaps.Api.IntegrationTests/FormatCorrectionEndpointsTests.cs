@@ -119,18 +119,28 @@ public sealed class FormatCorrectionEndpointsTests(PostgresApiFixture api)
     [Fact]
     public async Task Adds_the_right_format_when_another_code_had_filled_the_wrong_one()
     {
-        var known = SampleCodes.Next();
-        await api.InDatabaseAsync(context =>
-        {
-            context.BeerCodes.Add(BeerCode.Of(known, _beer, BeerFormat.Can33, 33));
-            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
-        });
+        var known = await AddKnownCodeAsync(BeerFormat.Can33, 33);
         await ScanAsync(_lucas, gtin: known.Value);
         await ScanAsync(_lucas, "can33");
 
         (await CorrectAsync(_lucas, "can50")).Should().Be(HttpStatusCode.NoContent);
 
         (await FormatsOfAsync(_lucas)).Should().Equal(BeerFormat.Can33, BeerFormat.Can50);
+    }
+
+    [Fact]
+    public async Task Gives_the_others_their_format_back_when_a_mistaken_correction_is_undone()
+    {
+        var known = await AddKnownCodeAsync(BeerFormat.Can50, 50);
+        await ScanAsync(_lucas, "can33");
+        await ScanAsync(_manon);
+        await ScanAsync(_manon, gtin: known.Value);
+
+        await CorrectAsync(_lucas, "can50");
+        (await FormatsOfAsync(_manon)).Should().Equal(BeerFormat.Can50);
+        await CorrectAsync(_lucas, "can33");
+
+        (await FormatsOfAsync(_manon)).Should().BeEquivalentTo([BeerFormat.Can33, BeerFormat.Can50]);
     }
 
     [Fact]
@@ -174,6 +184,17 @@ public sealed class FormatCorrectionEndpointsTests(PostgresApiFixture api)
         left.EnsureSuccessStatusCode();
 
         (await FormatOfTheCodeAsync()).Should().Be(BeerFormat.Can33);
+    }
+
+    private async Task<Gtin> AddKnownCodeAsync(BeerFormat format, decimal volume)
+    {
+        var known = SampleCodes.Next();
+        await api.InDatabaseAsync(context =>
+        {
+            context.BeerCodes.Add(BeerCode.Of(known, _beer, format, volume));
+            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        return known;
     }
 
     private async Task<JsonElement> ScanAsync(HttpClient member, string? format = null, string? gtin = null)

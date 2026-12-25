@@ -4,6 +4,7 @@ import { Chip } from '@/shared/components/Chip/Chip'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { isBeerColor } from '@/shared/domain/beer'
+import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import type { CollectedBeer } from './collectedBeer'
 import {
@@ -36,21 +37,24 @@ export function CollectionToolbar({
   onOpenFilters,
 }: CollectionToolbarProps) {
   const texts = useTexts()
-  const [isOpenedHere, setIsOpenedHere] = useState(false)
+  const [focused, setFocused] = useState<'field' | 'button' | null>(null)
   const colorless = withoutColors(filters)
   const countable = filterBeers(beers, colorless)
   const hasColor = filters.some(isBeerColor)
+
+  if (search === null && focused === 'field') setFocused(null)
 
   return (
     <div className={styles.toolbar}>
       <div className={styles.buttons}>
         {search === null && (
           <IconButton
+            ref={focused === 'button' ? focusOnMount : undefined}
             icon={Search}
             ariaLabel={texts.collection.search}
             variant="raised"
             onClick={() => {
-              setIsOpenedHere(true)
+              setFocused('field')
               onSearch('')
             }}
           />
@@ -92,11 +96,17 @@ export function CollectionToolbar({
       ) : (
         <div className={styles.search}>
           <SearchField
-            focused={isOpenedHere}
+            focused={focused === 'field'}
             label={texts.collection.search}
             value={search}
             onChange={onSearch}
-            close={{ label: texts.collection.closeSearch, onClose: () => onSearch(null) }}
+            close={{
+              label: texts.collection.closeSearch,
+              onClose: () => {
+                setFocused('button')
+                onSearch(null)
+              },
+            }}
           />
         </div>
       )}

@@ -6,6 +6,8 @@ describe('withoutName', () => {
     ['https://decaps.example/camille', 'https://decaps.example/someone'],
     ['/camille', '/someone'],
     ['/camille/', '/someone'],
+    ['/camille?invitation=a-code', '/someone'],
+    ['https://decaps.example/camille/?invitation=a-code#top', 'https://decaps.example/someone'],
     ['/app/members/camille', '/app/members/someone'],
     ['/app/admin/members/camille', '/app/admin/members/someone'],
     ['/api/members/camille/reports', '/api/members/someone/reports'],
@@ -18,6 +20,8 @@ describe('withoutName', () => {
   it.each([
     '/',
     '/app',
+    '/app?from=home',
+    '/?theme=dark',
     '/app/',
     '/privacy',
     '/legal/',

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { chooseTheme, colorBrowserBars, shownThemeChoice } from './theme'
+import { chooseTheme, shownThemeChoice } from './theme'
 
 const barMedia = (theme: string) =>
   document.querySelector(`meta[data-bar="${theme}"]`)?.getAttribute('media')
@@ -17,9 +17,6 @@ describe('the theme', () => {
 
   it('follows the phone until the member chooses', () => {
     expect(shownThemeChoice()).toBe('phone')
-    colorBrowserBars('phone')
-    expect(barMedia('light')).toBe('(prefers-color-scheme: light)')
-    expect(barMedia('dark')).toBe('(prefers-color-scheme: dark)')
   })
 
   it.each([
@@ -40,6 +37,7 @@ describe('the theme', () => {
     expect(shownThemeChoice()).toBe('phone')
     expect(document.documentElement).not.toHaveAttribute('data-theme')
     expect(localStorage.getItem('theme')).toBeNull()
+    expect(barMedia('light')).toBe('(prefers-color-scheme: light)')
     expect(barMedia('dark')).toBe('(prefers-color-scheme: dark)')
   })
 

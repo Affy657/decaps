@@ -2,6 +2,8 @@ import { Lightbulb, MessageCircle, TriangleAlert } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { Problem } from '@/features/account/Problem'
 import { Screen } from '@/features/friends/Screen'
+import { UnsavedChanges } from '@/features/profile/UnsavedChanges'
+import { useUnsavedChanges } from '@/features/profile/useUnsavedChanges'
 import type { FeedbackKind } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { ChoiceCard } from '@/shared/components/ChoiceCard/ChoiceCard'
@@ -30,6 +32,7 @@ export function FeedbackForm({ sending, onBack }: FeedbackFormProps) {
   const [typed, setTyped] = useState('')
   const [isChecked, setIsChecked] = useState(false)
   const text = typed.trim()
+  const { blocker } = useUnsavedChanges(text !== '' && !sending.isSuccess)
 
   const send = () => {
     if (sending.isPending) return
@@ -93,6 +96,7 @@ export function FeedbackForm({ sending, onBack }: FeedbackFormProps) {
           </Button>
         </form>
       </FoamPanel>
+      <UnsavedChanges blocker={blocker} />
     </Screen>
   )
 }

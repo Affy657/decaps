@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -19,7 +19,7 @@ function open(answer: () => Response | Promise<Response> = noContent) {
     { initialEntries: ['/app/feedback'] },
   )
   const page = render(withApp(<RouterProvider router={router} />))
-  return { ...page, sent: () => requests.map(({ body }) => body) }
+  return { ...page, router, sent: () => requests.map(({ body }) => body) }
 }
 
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
@@ -52,6 +52,24 @@ describe('FeedbackPage', () => {
     await press('Envoyer')
     await screen.findByRole('heading', { name: 'Merci !' })
     expect(sent()).toEqual([{ kind, text: 'La lampe reste allumée.' }])
+  })
+
+  it('warns before losing a message that was not sent', async () => {
+    const { router } = open()
+    await userEvent.type(field(), 'Trier par marque.')
+    await act(async () => router.navigate('/app/settings'))
+    expect(screen.getByRole('dialog', { name: 'Partir sans enregistrer ?' })).toBeVisible()
+    await press('Rester ici')
+    expect(field()).toHaveValue('Trier par marque.')
+    await act(async () => router.navigate('/app/settings'))
+    await press('Partir sans enregistrer')
+    expect(await screen.findByText('The settings')).toBeInTheDocument()
+  })
+
+  it('leaves at once when nothing is written', async () => {
+    open()
+    await press('Retour')
+    expect(await screen.findByText('The settings')).toBeInTheDocument()
   })
 
   it('asks for a text before sending', async () => {
