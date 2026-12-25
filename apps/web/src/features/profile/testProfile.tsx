@@ -17,5 +17,9 @@ export function openProfile(path: string = PATHS.profile) {
     { initialEntries: [path] },
   )
   const { container } = render(withApp(<RouterProvider router={router} />))
-  return { container, address: () => router.state.location.pathname }
+  return {
+    container,
+    address: () => router.state.location.pathname,
+    search: () => router.state.location.search,
+  }
 }

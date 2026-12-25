@@ -1,6 +1,6 @@
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode, SubmitEvent } from 'react'
-import type { BadgeColor } from '@/shared/api/client'
+import type { BadgeColor, Tier } from '@/shared/api/client'
 import { Badge } from '@/shared/components/Badge/Badge'
 import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
@@ -14,6 +14,7 @@ type ProfileFormScreenProps = {
   readonly title: string
   readonly username: string
   readonly badgeColor: BadgeColor
+  readonly tier?: Tier | null | undefined
   readonly photo?: string | null
   readonly photoSetting?: ReactNode
   readonly onBack: () => void
@@ -25,6 +26,7 @@ export function ProfileFormScreen({
   title,
   username,
   badgeColor,
+  tier,
   photo = null,
   photoSetting,
   onBack,
@@ -52,7 +54,7 @@ export function ProfileFormScreen({
       <div className={styles.badge}>
         <Bubbles />
         <div className={styles.picture}>
-          <Badge color={badgeColor} photo={photo}>
+          <Badge color={badgeColor} tier={tier} photo={photo}>
             {username.trim() !== '' && initialOf(username)}
           </Badge>
           {photoSetting}

@@ -1,11 +1,12 @@
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { beerPath, PATHS } from '@/shared/paths'
+import { beerPath, myLevelPath, PATHS } from '@/shared/paths'
 import styles from './OutcomeActions.module.css'
 
 type OutcomeActionsProps = {
   readonly beerId?: string
+  readonly showsPath?: boolean
   readonly onSeeLevel?: (() => void) | undefined
   readonly onDispute?: (() => void) | undefined
   readonly onChangeFormat?: (() => void) | undefined
@@ -14,6 +15,7 @@ type OutcomeActionsProps = {
 
 export function OutcomeActions({
   beerId,
+  showsPath = false,
   onSeeLevel,
   onDispute,
   onChangeFormat,
@@ -28,6 +30,11 @@ export function OutcomeActions({
         <Button fullWidth onClick={onSeeLevel}>
           {texts.newBeer.seeLevel}
         </Button>
+      )}
+      {showsPath && (
+        <ButtonLink variant="secondary" to={myLevelPath}>
+          {texts.levelUp.seePath}
+        </ButtonLink>
       )}
       <div className={styles.others}>
         <Button variant="ghost" onClick={onScanAgain}>
