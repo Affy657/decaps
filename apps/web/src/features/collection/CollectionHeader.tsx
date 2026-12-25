@@ -9,11 +9,12 @@ import { useLeavingHeader } from './useLeavingHeader'
 
 export type CollectionHeaderProps = {
   readonly title: string
+  readonly detail?: string
   readonly onBack?: () => void
   readonly children?: ReactNode
 }
 
-export function CollectionHeader({ title, onBack, children }: CollectionHeaderProps) {
+export function CollectionHeader({ title, detail, onBack, children }: CollectionHeaderProps) {
   const texts = useTexts()
   const { headerRef, awayHeight, comeBack } = useLeavingHeader()
   return (
@@ -25,6 +26,7 @@ export function CollectionHeader({ title, onBack, children }: CollectionHeaderPr
     >
       <PageHeader
         title={title}
+        detail={detail}
         start={
           onBack && (
             <IconButton

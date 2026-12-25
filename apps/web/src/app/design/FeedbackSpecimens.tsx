@@ -37,6 +37,9 @@ function PageHeaderSpecimen() {
         </PageHeader>
       </div>
       <div className={styles.screenTop}>
+        <PageHeader title={texts.collection.beers(19)} detail={texts.collection.formats(28)} />
+      </div>
+      <div className={styles.screenTop}>
         <PageHeader
           title={texts.design.longBeer}
           start={
