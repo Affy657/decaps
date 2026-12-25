@@ -424,6 +424,61 @@ public sealed class CollectedBeerTests
         DatedFormatsOf(kept).Should().BeEquivalentTo(DatedFormatsOf(duplicate));
     }
 
+    [Fact]
+    public void Gives_back_the_format_of_a_code_that_was_corrected_by_mistake()
+    {
+        var mistaken = ScanOf(BeerFormat.Can33, Yesterday) with { Code = SampleCodes.Next() };
+        var collected = CollectedBeer.Uncap(Member, Beer, mistaken);
+        collected.Add(ScanOf(BeerFormat.Can50, Today));
+
+        collected.CorrectFormat(mistaken.Code, BeerFormat.Can33, BeerFormat.Can50, Today);
+        FormatsOf(collected).Should().Equal(BeerFormat.Can50);
+        collected.CorrectFormat(mistaken.Code, BeerFormat.Can50, BeerFormat.Can33, Today);
+
+        DatedFormatsOf(collected).Should().BeEquivalentTo([(BeerFormat.Can33, Yesterday), (BeerFormat.Can50, Today)]);
+    }
+
+    [Fact]
+    public void Follows_a_code_that_is_corrected_again_to_another_format()
+    {
+        var mistaken = ScanOf(BeerFormat.Can33, Yesterday) with { Code = SampleCodes.Next() };
+        var collected = CollectedBeer.Uncap(Member, Beer, mistaken);
+        collected.Add(ScanOf(BeerFormat.Can50, Today));
+
+        collected.CorrectFormat(mistaken.Code, BeerFormat.Can33, BeerFormat.Can50, Today);
+        collected.CorrectFormat(mistaken.Code, BeerFormat.Can50, BeerFormat.Can44, Today);
+
+        DatedFormatsOf(collected).Should().BeEquivalentTo([(BeerFormat.Can44, Yesterday), (BeerFormat.Can50, Today)]);
+    }
+
+    [Fact]
+    public void Leaves_out_a_format_that_was_removed_before_the_correction()
+    {
+        var removed = ScanOf(BeerFormat.Can33, Yesterday) with { Code = SampleCodes.Next() };
+        var collected = CollectedBeer.Uncap(Member, Beer, removed);
+        collected.Add(ScanOf(BeerFormat.Can50, Today));
+        collected.RemoveFormat(BeerFormat.Can33, Today);
+
+        collected.CorrectFormat(removed.Code, BeerFormat.Can33, BeerFormat.Can50, Today);
+        collected.CorrectFormat(removed.Code, BeerFormat.Can50, BeerFormat.Can33, Today);
+
+        FormatsOf(collected).Should().Equal(BeerFormat.Can50);
+    }
+
+    [Fact]
+    public void Stays_removed_when_the_correction_of_a_code_is_undone()
+    {
+        var mistaken = ScanOf(BeerFormat.Can33, Yesterday) with { Code = SampleCodes.Next() };
+        var collected = CollectedBeer.Uncap(Member, Beer, mistaken);
+        collected.Add(ScanOf(BeerFormat.Can50, Today));
+        collected.CorrectFormat(mistaken.Code, BeerFormat.Can33, BeerFormat.Can50, Today);
+        collected.Remove(Today.AddHours(1));
+
+        collected.CorrectFormat(mistaken.Code, BeerFormat.Can50, BeerFormat.Can33, Today.AddHours(2));
+
+        collected.IsOwned.Should().BeFalse();
+    }
+
     private static IEnumerable<BeerFormat> FormatsOf(CollectedBeer collected) =>
         collected.Formats.Select(format => format.Format);
 

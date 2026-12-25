@@ -44,6 +44,7 @@ internal static class CollectedCodes
         this DecapsDbContext context,
         BeerCode code,
         BeerFormat right,
+        DateTimeOffset at,
         CancellationToken cancellationToken)
     {
         if (code.Format is not { } wrong || wrong == right)
@@ -52,11 +53,12 @@ internal static class CollectedCodes
         }
 
         var filled = await context.CollectedBeers
-            .Where(collected => collected.Formats.Any(format => format.Code == code.Gtin && format.Format == wrong))
+            .Where(collected => collected.Formats.Any(format =>
+                format.Code == code.Gtin && (format.Format == wrong || format.RemovedAt != null)))
             .ToListAsync(cancellationToken);
         foreach (var collected in filled)
         {
-            collected.CorrectFormat(code.Gtin, wrong, right);
+            collected.CorrectFormat(code.Gtin, wrong, right, at);
             context.MarkChanged(collected);
         }
     }

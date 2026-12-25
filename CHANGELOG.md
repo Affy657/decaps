@@ -11,6 +11,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Two formats of the same size**, a can and a bottle of 33 cl, say which is which on the page of the beer.
 - **Feedback that you have not sent** is no longer lost without a word when you leave.
 - **The app opens** on your collection at once, without sliding in, and the bar of the browser takes your theme from the start.
+- **Correcting a format by mistake**, then putting the right one back the same day, no longer takes a format away from your friends.
 
 ## [0.7.0] - 2026-12-25
 

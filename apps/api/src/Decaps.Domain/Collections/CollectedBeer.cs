@@ -97,21 +97,16 @@ public sealed class CollectedBeer
 
     public void Discard(Gtin code) => _formats.RemoveAll(format => format.Code == code);
 
-    public void CorrectFormat(Gtin code, BeerFormat wrong, BeerFormat right)
+    public void CorrectFormat(Gtin code, BeerFormat wrong, BeerFormat right, DateTimeOffset at)
     {
-        if (_formats.Find(format => format.Format == wrong && format.Code == code) is not { } corrected)
+        if (_formats.Find(format => format.Code == code && format.Format == wrong) is { } corrected)
         {
-            return;
+            Correct(corrected, right, at);
         }
-
-        _formats.Remove(corrected);
-        if (Find(right) is not { } known)
+        else if (IsOwned && _formats.Find(format => format.Code == code && format.RemovedAt is not null) is { } setAside)
         {
-            _formats.Add(corrected.As(right));
-        }
-        else if (corrected.RemovedAt is null && known.RemovedAt is not null)
-        {
-            known.CopyFrom(corrected);
+            setAside.Restore();
+            Correct(setAside, right, at);
         }
     }
 
@@ -179,6 +174,31 @@ public sealed class CollectedBeer
         }
 
         return FormatOf(scan) is null ? ScanOutcome.AlreadyOwned : ScanOutcome.NewFormat;
+    }
+
+    private void Correct(CollectedFormat corrected, BeerFormat right, DateTimeOffset at)
+    {
+        var known = Find(right);
+        if (known == corrected)
+        {
+            return;
+        }
+
+        if (known is { RemovedAt: null } && corrected.RemovedAt is null)
+        {
+            corrected.Remove(at);
+            return;
+        }
+
+        _formats.Remove(corrected);
+        if (known is null)
+        {
+            _formats.Add(corrected.As(right));
+        }
+        else if (corrected.RemovedAt is null)
+        {
+            known.CopyFrom(corrected);
+        }
     }
 
     private void StartWith(BeerScan scan)
