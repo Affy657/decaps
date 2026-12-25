@@ -52,6 +52,7 @@ builder.Services.AddScoped<EraseExpired>();
 builder.Services.AddScoped<FindSignedInMember>();
 builder.Services.AddScoped<FollowMember>();
 builder.Services.AddScoped<GiveOpinion>();
+builder.Services.AddScoped<LookUpCode>();
 builder.Services.AddScoped<NotifyMember>();
 builder.Services.AddScoped<OpenGoogleSession>();
 builder.Services.AddScoped<OpenSession>();

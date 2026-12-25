@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Decaps.Api.Friends;
 using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
@@ -6,6 +7,8 @@ using Decaps.Domain.Collections;
 namespace Decaps.Api.Collections;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "outcome")]
+[JsonDerivedType(typeof(NotOwned), "notOwned")]
+[JsonDerivedType(typeof(OtherFormatOwned), "otherFormatOwned")]
 [JsonDerivedType(typeof(NewBeer), "newBeer")]
 [JsonDerivedType(typeof(NewFormat), "newFormat")]
 [JsonDerivedType(typeof(AlreadyOwned), "alreadyOwned")]
@@ -19,6 +22,8 @@ public abstract record ScanResponse
         ScanResult.UnknownCode => new UnknownCode(),
         ScanResult.Pack => new Pack(),
         ScanResult.FormatNeeded needed => new FormatNeeded(needed.Beer.Id.Value, needed.Beer.Name),
+        ScanResult.NotOwned missing => new NotOwned(BeerResponse.From(missing.Beer), missing.Format),
+        ScanResult.OtherFormatOwned other => new OtherFormatOwned(OwnedBeerResponse.From(other.Beer), other.Format),
         ScanResult.Collected collected => From(collected),
         _ => throw new InvalidOperationException($"Unknown scan result: {result}"),
     };
@@ -54,6 +59,10 @@ public abstract record ScanResponse
         };
     }
 }
+
+public sealed record NotOwned(BeerResponse CatalogBeer, BeerFormat? Format) : ScanResponse;
+
+public sealed record OtherFormatOwned(OwnedBeerResponse Beer, BeerFormat? Format) : ScanResponse;
 
 public sealed record NewBeer(
     OwnedBeerResponse Beer,
