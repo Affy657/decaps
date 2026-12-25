@@ -5,6 +5,7 @@ import type { components, paths } from './generated/schema'
 export type CatalogPhoto = components['schemas']['CatalogPhotoResponse']
 export type OwnedBeer = components['schemas']['OwnedBeerResponse']
 export type CollectionAnswer = components['schemas']['CollectionResponse']
+export type ExperienceGains = components['schemas']['ExperienceGainsResponse']
 export type Progress = components['schemas']['ProgressResponse']
 export type ScanRequest = components['schemas']['ScanBody']
 export type Profile = components['schemas']['ProfileResponse']
@@ -39,6 +40,7 @@ export type CatalogEntry = components['schemas']['CatalogEntryResponse']
 export type WholeEntry = components['schemas']['CatalogBeerResponse']
 export type EntryCode = components['schemas']['CatalogCodeResponse']
 export type MemberAddition = components['schemas']['MemberAdditionResponse']
+export type OwnAddition = components['schemas']['OwnAdditionResponse']
 export type MemberAdditions = components['schemas']['MemberAdditionsResponse']
 
 const LONGEST_WAIT_MS = 20_000

@@ -555,6 +555,36 @@
         }
       }
     },
+    "/me/invitation": {
+      "get": {
+        "tags": [
+          "ProfileEndpoints"
+        ],
+        "operationId": "ReadInvitation",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/photo": {
       "put": {
         "tags": [
@@ -1519,6 +1549,39 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/additions": {
+      "get": {
+        "tags": [
+          "ContributorEndpoints"
+        ],
+        "operationId": "ReadOwnAdditions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OwnAdditionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3925,7 +3988,8 @@
         "required": [
           "beers",
           "favorites",
-          "progress"
+          "progress",
+          "experienceGains"
         ],
         "type": "object",
         "properties": {
@@ -3944,6 +4008,9 @@
           },
           "progress": {
             "$ref": "#/components/schemas/ProgressResponse"
+          },
+          "experienceGains": {
+            "$ref": "#/components/schemas/ExperienceGainsResponse"
           }
         }
       },
@@ -3999,6 +4066,38 @@
           "invalidFeedback",
           "tooManyFeedback"
         ]
+      },
+      "ExperienceGainsResponse": {
+        "required": [
+          "newBeer",
+          "newFormat",
+          "discoveredBeer",
+          "newCode",
+          "correction"
+        ],
+        "type": "object",
+        "properties": {
+          "newBeer": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newFormat": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "discoveredBeer": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "correction": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "FavoriteBeerResponse": {
         "required": [
@@ -4255,6 +4354,17 @@
       "IFormFile": {
         "type": "string",
         "format": "binary"
+      },
+      "InvitationResponse": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        }
       },
       "LoginCodeBody": {
         "required": [
@@ -4604,6 +4714,46 @@
           },
           "adultConfirmed": {
             "type": "boolean"
+          }
+        }
+      },
+      "OwnAdditionResponse": {
+        "required": [
+          "id",
+          "beerId",
+          "beerName",
+          "isNewBeer",
+          "status",
+          "addedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "beerId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "beerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isNewBeer": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReviewStatus"
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -5386,6 +5536,9 @@
       "name": "FriendEndpoints"
     },
     {
+      "name": "ContributorEndpoints"
+    },
+    {
       "name": "CorrectionEndpoints"
     },
     {
@@ -5399,9 +5552,6 @@
     },
     {
       "name": "CatalogAdminEndpoints"
-    },
-    {
-      "name": "ContributorEndpoints"
     },
     {
       "name": "ReviewEndpoints"

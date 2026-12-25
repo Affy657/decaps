@@ -19,7 +19,9 @@ import { useGoBack } from '@/shared/useGoBack'
 import { afterTap, favoriteBeersOf, favoritesFirst, isFull } from './favoriteChoice'
 import styles from './FavoritesPage.module.css'
 import { FAVORITE_PLACES } from './FavoriteTiles'
+import { UnsavedChanges } from './UnsavedChanges'
 import { useReplaceFavorites } from './useReplaceFavorites'
+import { useUnsavedChanges } from './useUnsavedChanges'
 
 const NOT_CHOSEN = -1
 
@@ -93,15 +95,23 @@ type FavoriteChoiceProps = {
 function FavoriteChoice({ collection, onBack }: FavoriteChoiceProps) {
   const texts = useTexts()
   const replacement = useReplaceFavorites()
-  const [chosen, setChosen] = useState<readonly string[]>(() =>
-    favoriteBeersOf(collection).map(({ id }) => id),
-  )
+  const saved = favoriteBeersOf(collection).map(({ id }) => id)
+  const [chosen, setChosen] = useState<readonly string[]>(saved)
   const [refused, setRefused] = useState(false)
+  const { blocker, markSaved } = useUnsavedChanges(chosen.join() !== saved.join())
 
   const tap = (beer: string) => {
     setRefused(isFull(chosen) && !chosen.includes(beer))
     setChosen(afterTap(chosen, beer))
   }
+
+  const save = () =>
+    replacement.mutate(chosen, {
+      onSuccess: () => {
+        markSaved()
+        onBack()
+      },
+    })
 
   return (
     <FavoritesScreen count={chosen.length} onBack={onBack}>
@@ -122,15 +132,12 @@ function FavoriteChoice({ collection, onBack }: FavoriteChoiceProps) {
         <div className={styles.save}>
           <output className={styles.refusal}>{refused && texts.favorites.full}</output>
           <Problem error={replacement.error} />
-          <Button
-            fullWidth
-            loading={replacement.isPending}
-            onClick={() => replacement.mutate(chosen, { onSuccess: onBack })}
-          >
+          <Button fullWidth loading={replacement.isPending} onClick={save}>
             {texts.favorites.save}
           </Button>
         </div>
       </div>
+      <UnsavedChanges blocker={blocker} />
     </FavoritesScreen>
   )
 }

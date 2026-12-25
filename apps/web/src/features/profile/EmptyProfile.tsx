@@ -8,6 +8,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import styles from './EmptyProfile.module.css'
 import { FAVORITE_PLACES } from './FavoriteTiles'
+import { SentBeers } from './SentBeers'
 
 export function EmptyProfile({ profile }: { readonly profile: Profile }) {
   const texts = useTexts()
@@ -28,6 +29,7 @@ export function EmptyProfile({ profile }: { readonly profile: Profile }) {
           <ScanBarcode aria-hidden="true" />
           {texts.profile.scan}
         </ButtonLink>
+        <SentBeers />
       </FoamPanel>
     </>
   )

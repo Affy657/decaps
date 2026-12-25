@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -59,6 +59,34 @@ describe('EditProfilePage', () => {
     expect(changesIn(requests)).toEqual([
       { username: null, badgeColor: 'red', description: 'Les blondes.' },
     ])
+  })
+
+  it('warns before leaving what I wrote, then lets me stay or leave', async () => {
+    const requests = answerWith(() => Response.json(SAMPLE_PROFILE))
+    const { container, address } = openProfile(EDIT)
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Description' }), ' Et tout.')
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    const warning = await screen.findByRole('dialog', { name: 'Partir sans enregistrer ?' })
+    expect(address()).toBe(EDIT)
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(within(warning).getByRole('button', { name: 'Rester ici' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Description' })).toHaveValue(
+      'Les blondes. Et tout.',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Partir sans enregistrer' }))
+    await waitFor(() => expect(address()).toBe('/app/profile'))
+    expect(changesIn(requests)).toEqual([])
+  })
+
+  it('lets me leave at once when I changed nothing', async () => {
+    answerWith(() => Response.json(SAMPLE_PROFILE))
+    const { address } = openProfile(EDIT)
+    const username = await screen.findByRole('textbox', { name: 'Pseudo' })
+    await userEvent.type(username, 'x{backspace}')
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    await waitFor(() => expect(address()).toBe('/app/profile'))
   })
 
   it('keeps the description on one line, and stops it at 80 characters', async () => {

@@ -2,7 +2,7 @@ using Decaps.Domain.Members;
 
 namespace Decaps.Application.Members;
 
-public sealed class PrivateBeta(IMemberStore members, IAdminList admins, IInvitationCheck invitations)
+public sealed class PrivateBeta(IMemberStore members, IAdminList admins, IInvitation invitations)
 {
     public async Task<bool> WelcomesAsync(EmailHash email, string? invitation, CancellationToken cancellationToken) =>
         invitations.Accepts(invitation)

@@ -253,8 +253,13 @@ export const en: Texts = {
       `To sign up, also ask ${name} for the invitation link. If you have an account, sign in.`,
     share: 'Share my profile',
     sheetTitle: 'Your profile link',
-    sheetText:
-      'Send it to your friends so that they follow you. If they have no account, send them your invitation link too.',
+    sheetText: 'Send it to your friends so that they follow you.',
+    inviteTitle: 'No account yet?',
+    inviteText:
+      'During the beta, this link is needed to sign up. It also leads to your profile. Keep it for your friends.',
+    invite: 'Invite a friend',
+    invitationCopied: 'Invitation link copied',
+    invitationNotCopied: 'The copy did not work. Try again.',
     copy: 'Copy the link',
     copied: 'Link copied',
     notCopied: 'The copy did not work. Press and hold the link to copy it.',
@@ -283,11 +288,34 @@ export const en: Texts = {
     scan: 'Scan a beer',
     format: (kind: string, volume: string) => `${kind} ${volume}`,
   },
+  sentBeers: {
+    title: 'Beers sent',
+    checked: 'We check every beer that you add. Once accepted, it earns you XP.',
+    count: (toCheck: number, approved: number, rejected: number) =>
+      [
+        toCheck > 0 && `${toCheck} being checked`,
+        approved > 0 && `${approved} accepted`,
+        rejected > 0 && `${rejected} refused`,
+      ]
+        .filter(Boolean)
+        .join(', '),
+    newBeer: (day: string) => `${day}, new beer`,
+    newCode: (day: string) => `${day}, new code`,
+    deleted: 'Beer removed',
+    empty: 'You have not sent anything yet.',
+    statuses: { toCheck: 'Being checked', approved: 'Accepted', rejected: 'Refused' },
+  },
   editProfile: {
     title: 'My profile',
     description: 'Description',
     length: (count: number, most: number) => `${count} of ${most}`,
     save: 'Save',
+  },
+  unsavedChanges: {
+    title: 'Leave without saving?',
+    text: 'Your changes will be lost.',
+    stay: 'Stay here',
+    leave: 'Leave without saving',
   },
   profilePhoto: {
     title: 'Profile photo',
@@ -784,7 +812,7 @@ export const en: Texts = {
     add: 'Add to the catalog',
     neverSeen: 'Never seen before',
     thanks:
-      'It was not in the catalog, thank you! It joins your collection, and we are checking its entry.',
+      'It was not in the catalog, thank you! It joins your collection, and we are checking its entry. You can follow it in your profile.',
     blockedTitle: 'Your additions are blocked',
     blockedText:
       'This beer is not in the catalog, and you can no longer create a beer page. The other beers can still be scanned.',
@@ -839,6 +867,18 @@ export const en: Texts = {
     text: (level) => `You reached level ${level}`,
     next: (experience, level) => `${experience} XP to go before level ${level}.`,
   },
+  myLevel: {
+    total: (experience) => `${decimalFormat.format(experience)} XP in total`,
+    gains: 'What gives XP',
+    newBeer: 'A new beer',
+    discoveredBeer: 'On top, if the catalog did not have it',
+    newFormat: 'A new format of a beer that you have',
+    newCode: 'A barcode that the catalog did not have',
+    correction: 'An accepted correction',
+    checked: 'What concerns the catalog counts once checked.',
+    rules:
+      'Each level takes a little more XP than the previous one. Deleting a beer or a format removes its XP.',
+  },
   whichFormat: {
     title: 'Which format?',
     text: (beer) => `This code of ${beer} has no format yet. Choose what you have in your hand.`,
@@ -855,7 +895,6 @@ export const en: Texts = {
     formats: formatsCount,
     rating: (stars) => `rated ${decimalFormat.format(stars)} out of 5`,
     liked: 'liked',
-    remaining: (experience) => `${experience} XP to go`,
     arrange: 'Display and sort',
     search: 'Find a beer',
     closeSearch: 'Close the search',

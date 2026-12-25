@@ -53,10 +53,10 @@ describe('CollectionPage', () => {
 
   afterEach(() => vi.restoreAllMocks())
 
-  it('announces the count, the level, and what each card shows', () => {
+  it('announces the count, and what each card shows', () => {
     open()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2 bières')
-    expect(screen.getByText('Encore 20 XP')).toBeInTheDocument()
+    expect(screen.queryByText(/XP/)).not.toBeInTheDocument()
     const card = screen.getByRole('link', {
       name: 'Rouge Test, Rouge, note 4,5 sur 5, aimée, 2 formats',
     })

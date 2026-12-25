@@ -74,8 +74,10 @@ public sealed class GoogleSignInTests
                 new FixedTime(now))
             .ExecuteAsync(code, ScreenKey, invitation: null, TestContext.Current.CancellationToken);
 
-    private sealed class NoInvitation : IInvitationCheck
+    private sealed class NoInvitation : IInvitation
     {
+        public string Code => string.Empty;
+
         public bool Accepts(string? invitation) => false;
     }
 }

@@ -228,9 +228,11 @@ public sealed class SendLoginCodeTests
         }
     }
 
-    private sealed class SingleInvitation : IInvitationCheck
+    private sealed class SingleInvitation : IInvitation
     {
-        public bool Accepts(string? invitation) => invitation == Invitation;
+        public string Code => Invitation;
+
+        public bool Accepts(string? invitation) => invitation == Code;
     }
 
     private sealed class RecordingSender : ILoginCodeSender

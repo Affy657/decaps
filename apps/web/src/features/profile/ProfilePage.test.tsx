@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { collectionOf, formatWith, ownedBeer } from '@/features/collection/testBeers'
-import type { CollectionAnswer, Profile } from '@/shared/api/client'
+import type { CollectionAnswer, OwnAddition, Profile } from '@/shared/api/client'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openProfile } from './testProfile'
 
@@ -18,8 +18,13 @@ const POSTICHE = ownedBeer({
 })
 const PIPEAU = ownedBeer({ id: 'pipeau', name: 'Pipeau', color: 'brown', rating: 3 })
 
-function answerWith(collection: Partial<CollectionAnswer>, profile: Partial<Profile> = {}) {
+function answerWith(
+  collection: Partial<CollectionAnswer>,
+  profile: Partial<Profile> = {},
+  additions: readonly OwnAddition[] = [],
+) {
   return stubApi({
+    'GET /me/additions': () => Response.json(additions),
     'GET /me': () => Response.json({ ...SAMPLE_PROFILE, ...profile }),
     'GET /me/collection': () => Response.json({ ...collectionOf(POSTICHE, PIPEAU), ...collection }),
   })
@@ -45,6 +50,37 @@ describe('ProfilePage', () => {
       'href',
       '/app/profile/favorites',
     )
+  })
+
+  it.each([
+    ['a filled collection', {}],
+    ['an empty collection', { beers: [] }],
+  ])('sums up the beers that I sent, with %s', async (_, collection) => {
+    const sent = {
+      id: 'first',
+      beerId: null,
+      beerName: 'Postiche',
+      isNewBeer: true,
+      status: 'toCheck',
+      addedAt: '2026-12-01T12:00:00Z',
+    } as const satisfies OwnAddition
+    answerWith(collection, {}, [
+      sent,
+      { ...sent, id: 'second', status: 'approved' },
+      { ...sent, id: 'third', status: 'approved' },
+      { ...sent, id: 'fourth', status: 'rejected' },
+    ])
+    openProfile()
+    const link = await screen.findByRole('link', { name: /Bières envoyées/ })
+    expect(link).toHaveTextContent('1 en vérification, 2 acceptées, 1 refusée')
+    expect(link).toHaveAttribute('href', '/app/profile/sent-beers')
+  })
+
+  it('keeps quiet about the beers sent as long as there are none', async () => {
+    answerWith({})
+    openProfile()
+    await screen.findByRole('list', { name: '2 bières' })
+    expect(screen.queryByRole('link', { name: /Bières envoyées/ })).not.toBeInTheDocument()
   })
 
   it('asks for favorites as long as I have none', async () => {
@@ -75,8 +111,28 @@ describe('ProfilePage', () => {
       'Bouteille 33 cl2',
       'Canette 50 cl1',
     ])
-    expect(screen.getByText('Niveau 5').parentElement).toHaveTextContent('Niveau 5, encore 20 XP')
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('explains my level, and what gives how much XP', async () => {
+    answerWith({})
+    const { container } = openProfile()
+    const level = await screen.findByRole('button', { name: 'Niveau 5, encore 20 XP' })
+    expect(within(level).getByRole('progressbar')).toHaveValue(60)
+    await userEvent.click(level)
+    const details = within(screen.getByRole('dialog', { name: 'Niveau 5' }))
+    expect(details.getByText('120 XP en tout')).toBeInTheDocument()
+    expect(details.getByText('Encore 20 XP avant le niveau 6.')).toBeInTheDocument()
+    expect(details.getAllByRole('listitem').map((gain) => gain.textContent)).toEqual([
+      'Une nouvelle bière+10 XP',
+      'En plus, si elle manquait au catalogue+20 XP',
+      'Un nouveau format d’une bière que tu as+5 XP',
+      'Un code-barres qui manquait au catalogue+5 XP',
+      'Une correction acceptée+5 XP',
+    ])
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(details.getByRole('button', { name: 'Fermer' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('introduces me with my description', async () => {

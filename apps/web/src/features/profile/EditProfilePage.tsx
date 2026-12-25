@@ -12,6 +12,8 @@ import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { DescriptionField } from './DescriptionField'
 import { PhotoSetting } from './PhotoSetting'
+import { UnsavedChanges } from './UnsavedChanges'
+import { useUnsavedChanges } from './useUnsavedChanges'
 
 function ProfileForm({ profile }: { readonly profile: Profile }) {
   const texts = useTexts()
@@ -21,37 +23,48 @@ function ProfileForm({ profile }: { readonly profile: Profile }) {
   const [badgeColor, setBadgeColor] = useState(profile.badgeColor)
   const [description, setDescription] = useState(profile.description)
 
+  const edited = { username: username.trim(), badgeColor, description: description.trim() }
+  const { blocker, markSaved } = useUnsavedChanges(
+    edited.username !== profile.username ||
+      edited.badgeColor !== profile.badgeColor ||
+      edited.description !== profile.description,
+  )
+
   const save = () => {
     if (edition.isPending) return
-    const chosen = username.trim()
+    const { username: chosen } = edited
     edition.mutate(
+      { ...edited, username: chosen === profile.username ? null : chosen },
       {
-        username: chosen === profile.username ? null : chosen,
-        badgeColor,
-        description: description.trim(),
+        onSuccess: () => {
+          markSaved()
+          goBack()
+        },
       },
-      { onSuccess: goBack },
     )
   }
 
   return (
-    <ProfileFormScreen
-      title={texts.editProfile.title}
-      username={username}
-      badgeColor={badgeColor}
-      photo={profile.photo}
-      photoSetting={<PhotoSetting hasPhoto={profile.photo !== null} />}
-      onBack={goBack}
-      onSubmit={save}
-    >
-      <UsernameField value={username} error={edition.error} onChange={setUsername} />
-      <BadgeChoice value={badgeColor} onChange={setBadgeColor} />
-      <DescriptionField value={description} onChange={setDescription} />
-      <Problem error={isAboutUsername(edition.error) ? null : edition.error} />
-      <Button type="submit" fullWidth loading={edition.isPending}>
-        {texts.editProfile.save}
-      </Button>
-    </ProfileFormScreen>
+    <>
+      <ProfileFormScreen
+        title={texts.editProfile.title}
+        username={username}
+        badgeColor={badgeColor}
+        photo={profile.photo}
+        photoSetting={<PhotoSetting hasPhoto={profile.photo !== null} />}
+        onBack={goBack}
+        onSubmit={save}
+      >
+        <UsernameField value={username} error={edition.error} onChange={setUsername} />
+        <BadgeChoice value={badgeColor} onChange={setBadgeColor} />
+        <DescriptionField value={description} onChange={setDescription} />
+        <Problem error={isAboutUsername(edition.error) ? null : edition.error} />
+        <Button type="submit" fullWidth loading={edition.isPending}>
+          {texts.editProfile.save}
+        </Button>
+      </ProfileFormScreen>
+      <UnsavedChanges blocker={blocker} />
+    </>
   )
 }
 

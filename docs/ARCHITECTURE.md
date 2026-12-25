@@ -146,9 +146,9 @@ All routes are under `/api`, except the page of a profile link, `GET /{username}
 |---|---|
 | Public | `GET /health`, `GET /health/ready`, `GET /photos/{photo}/{size}`, `GET /profiles/{username}` |
 | Sign-in | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google`, `GET /auth/google/return`, `POST /auth/google/sessions` |
-| My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites`, `POST /me/feedback` |
+| My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites`, `POST /me/feedback`, `GET /me/invitation` |
 | Scanning | `POST /me/scans` |
-| Unknown beer | `GET /beers?search=`, `POST /codes`, `GET /me/collection/{beer}/photo`, `POST /codes/{gtin}/claims`, `POST /beers/{beer}/change-requests` |
+| Unknown beer | `GET /beers?search=`, `POST /codes`, `GET /me/additions`, `GET /me/collection/{beer}/photo`, `POST /codes/{gtin}/claims`, `POST /beers/{beer}/change-requests` |
 | My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `POST /me/collection/{beer}/restore`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/formats/{format}/restore` |
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}` |
@@ -256,7 +256,7 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 - **Google is only believed about addresses it manages**: Gmail, and organizations hosted by Google. For any other address, its owner may have changed since Google checked it, so the person uses the email code.
 - **The code** lasts 10 minutes, accepts 5 attempts, works once, and is only kept as a hash. An address receives one code every 30 seconds, 5 per hour and 10 per day at most. The whole app sends 50 a day, because the free offer of Resend gives 100, shared with Movie Picker. The invitation link sends 30 of them at most, so that invented addresses cannot keep the members out: after that, only a member still receives a code. The answer says so to everyone who holds the link, without looking at who has an account. Someone who creates several accounts with the link could still use up the other 20. When the wait exceeds an hour, the app says so and points to Google. A code that no email carried opens nothing.
 - **The email address is not kept in clear text**: a hash made with a secret key is enough to find the account, whether the member uses Google or the code.
-- **The beta is private**: a secret invitation link, `/?invitation=<code>`, which Adrien switches off by changing the code. Without it, the home screen shows "Bêta privée". Members still sign in without it, and an admin creates their account without it. A stranger gets the same answer as a member, after the same 2 seconds, but no email, so that nobody can find out who has an account. For the same reason, a member without the link is not told when the email could not leave.
+- **The beta is private**: a secret invitation link, `/?invitation=<code>`, which Adrien switches off by changing the code. A member reads the code from `GET /me/invitation` and sends it on their profile link, `/<username>?invitation=<code>`. Without it, the home screen shows "Bêta privée". Members still sign in without it, and an admin creates their account without it. A stranger gets the same answer as a member, after the same 2 seconds, but no email, so that nobody can find out who has an account. For the same reason, a member without the link is not told when the email could not leave.
 - **First sign-in**: the API answers "profile to create", and the app opens the screen. The person has 30 minutes to finish it. Until then the cookie carries a sign-up, which opens nothing else. The session replaces it once the profile exists, and lasts 180 days.
 - **Admin**: a list of email addresses in the server configuration, `Admin__Emails`, compared by their hash. Nothing in the database allows anyone to become an admin.
 

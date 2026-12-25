@@ -249,8 +249,13 @@ export const fr = {
       `Pour t’inscrire, demande aussi le lien d’invitation à ${name}. Si tu as un compte, connecte-toi.`,
     share: 'Partager mon profil',
     sheetTitle: 'Ton lien de profil',
-    sheetText:
-      'Envoie-le à tes amis pour qu’ils te suivent. S’ils n’ont pas de compte, envoie-leur aussi ton lien d’invitation.',
+    sheetText: 'Envoie-le à tes amis pour qu’ils te suivent.',
+    inviteTitle: 'Et sans compte ?',
+    inviteText:
+      'Pendant la bêta, il faut ce lien pour s’inscrire. Il mène aussi à ton profil. Garde-le pour tes amis.',
+    invite: 'Inviter un ami',
+    invitationCopied: 'Lien d’invitation copié',
+    invitationNotCopied: 'La copie n’a pas marché. Réessaie.',
     copy: 'Copier le lien',
     copied: 'Lien copié',
     notCopied: 'La copie n’a pas marché. Appuie longtemps sur le lien pour le copier.',
@@ -279,11 +284,34 @@ export const fr = {
     scan: 'Scanner une bière',
     format: (kind: string, volume: string) => `${kind} ${volume}`,
   },
+  sentBeers: {
+    title: 'Bières envoyées',
+    checked: 'On vérifie chaque bière que tu ajoutes. Acceptée, elle te rapporte de l’XP.',
+    count: (toCheck: number, approved: number, rejected: number) =>
+      [
+        toCheck > 0 && `${toCheck} en vérification`,
+        approved > 0 && `${approved} ${approved > 1 ? 'acceptées' : 'acceptée'}`,
+        rejected > 0 && `${rejected} ${rejected > 1 ? 'refusées' : 'refusée'}`,
+      ]
+        .filter(Boolean)
+        .join(', '),
+    newBeer: (day: string) => `${day}, nouvelle bière`,
+    newCode: (day: string) => `${day}, nouveau code`,
+    deleted: 'Bière retirée',
+    empty: 'Tu n’as encore rien envoyé.',
+    statuses: { toCheck: 'En vérification', approved: 'Acceptée', rejected: 'Refusée' },
+  },
   editProfile: {
     title: 'Mon profil',
     description: 'Description',
     length: (count: number, most: number) => `${count} sur ${most}`,
     save: 'Enregistrer',
+  },
+  unsavedChanges: {
+    title: 'Partir sans enregistrer ?',
+    text: 'Tes changements seront perdus.',
+    stay: 'Rester ici',
+    leave: 'Partir sans enregistrer',
   },
   profilePhoto: {
     title: 'Photo de profil',
@@ -787,7 +815,7 @@ export const fr = {
     add: 'Ajouter au catalogue',
     neverSeen: 'Du jamais vu',
     thanks:
-      'Elle n’était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche.',
+      'Elle n’était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche. Tu peux suivre ça dans ton profil.',
     blockedTitle: 'Tes ajouts sont bloqués',
     blockedText:
       'Cette bière n’est pas au catalogue, et tu ne peux plus créer de fiche. Les autres bières se scannent toujours.',
@@ -845,6 +873,18 @@ export const fr = {
     next: (experience: number, level: number) =>
       `Encore ${experience} XP avant le niveau ${level}.`,
   },
+  myLevel: {
+    total: (experience: number) => `${decimalFormat.format(experience)} XP en tout`,
+    gains: 'Ce qui rapporte des XP',
+    newBeer: 'Une nouvelle bière',
+    discoveredBeer: 'En plus, si elle manquait au catalogue',
+    newFormat: 'Un nouveau format d’une bière que tu as',
+    newCode: 'Un code-barres qui manquait au catalogue',
+    correction: 'Une correction acceptée',
+    checked: 'Ce qui touche au catalogue compte une fois vérifié.',
+    rules:
+      'Chaque niveau demande un peu plus d’XP que le précédent. Supprimer une bière ou un format retire ses XP.',
+  },
   whichFormat: {
     title: 'Quel format ?',
     text: (beer: string) =>
@@ -862,7 +902,6 @@ export const fr = {
     formats: formatsCount,
     rating: (stars: number) => `note ${decimalFormat.format(stars)} sur 5`,
     liked: 'aimée',
-    remaining: (experience: number) => `Encore ${experience} XP`,
     arrange: 'Affichage et tri',
     search: 'Chercher une bière',
     closeSearch: 'Fermer la recherche',

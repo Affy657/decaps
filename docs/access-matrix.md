@@ -68,12 +68,14 @@ A cell changes when the rule changes, never to make the test pass.
 | `GET /me` | 401 | yes | yes | yes |
 | `DELETE /me` | 401 | yes | yes | yes |
 | `PATCH /me` | 401 | yes | yes | yes |
+| `GET /me/invitation` | 401 | yes | yes | yes |
 | `PUT /me/photo` | 401 | yes | yes | yes |
 | `DELETE /me/photo` | 401 | yes | yes | yes |
 | `POST /me/feedback` | 401 | yes | yes | yes |
 | `POST /me/scans` | 401 | yes | yes | yes |
 | `GET /beers` | 401 | yes | yes | yes |
 | `POST /codes` | 401 | yes | yes | yes |
+| `GET /me/additions` | 401 | yes | yes | yes |
 | `POST /codes/{gtin}/claims` | 401 | 404 | yes | 404 |
 | `POST /beers/{beer}/change-requests` | 401 | yes | yes | yes |
 | `GET /me/collection` | 401 | yes | yes | yes |

@@ -9,6 +9,7 @@ public sealed record MemberAddition(
     AdditionId Id,
     BeerId? BeerId,
     string? BeerName,
+    bool IsNewBeer,
     ReviewStatus Status,
     DateTimeOffset AddedAt,
     bool HasPhoto);

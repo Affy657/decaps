@@ -1,16 +1,14 @@
-import { useMutation } from '@tanstack/react-query'
 import { Copy, Share } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
-import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { profileLinkPath } from '@/shared/paths'
+import { InviteFriend } from './InviteFriend'
 import styles from './ShareProfile.module.css'
-
-const canShare = () => typeof navigator.share === 'function'
+import { canShare, useLinkSharing } from './useLinkSharing'
 
 type ShareProfileProps = {
   readonly username: string
@@ -22,15 +20,7 @@ export function ShareProfile({ username, backLabel, button }: ShareProfileProps)
   const { common, profileLink } = useTexts()
   const [open, setOpen] = useState(false)
   const address = new URL(profileLinkPath(username), window.location.origin).href
-  const copying = useMutation({
-    networkMode: 'always',
-    mutationFn: async () => navigator.clipboard.writeText(address),
-    onSuccess: () => vibrate('success'),
-  })
-  const sharing = useMutation({
-    networkMode: 'always',
-    mutationFn: async () => navigator.share({ title: common.appName, url: address }),
-  })
+  const { copying, sharing } = useLinkSharing(address)
 
   const start = () => {
     copying.reset()
@@ -77,7 +67,8 @@ export function ShareProfile({ username, backLabel, button }: ShareProfileProps)
               {profileLink.send}
             </Button>
           )}
-          <Button variant="secondary" fullWidth onClick={close}>
+          <InviteFriend profileAddress={address} />
+          <Button variant="ghost" fullWidth onClick={close}>
             {backLabel ?? profileLink.back}
           </Button>
         </div>
