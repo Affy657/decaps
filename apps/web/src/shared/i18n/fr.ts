@@ -13,6 +13,7 @@ import type { Wording } from './news'
 import { pluralsIn } from './plurals'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
+const averageFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1 })
 
 const beerColors: Record<BeerColor, string> = {
   blonde: 'Blonde',
@@ -176,6 +177,8 @@ export const fr = {
     note: 'Noter le goût',
     noted: 'Goût noté',
     level: (level: number) => `${level} sur 5`,
+    average: (average: number) => `${averageFormat.format(average)} sur 5`,
+    averageNumber: (average: number) => averageFormat.format(average),
     notedBy: (count: number) => `Noté par ${countOf(count, 'membre', 'membres')}`,
     hint: 'Grillée, c’est le caramel, le café ou le chocolat. Retouche la même capsule pour l’enlever.',
     confirm: 'Valider',
@@ -654,7 +657,7 @@ export const fr = {
           },
           {
             name: 'Ta collection',
-            text: 'Tes bières scannées, tes notes et tes cœurs, jusqu’à ce que tu les retires ou que tu supprimes ton compte.',
+            text: 'Tes bières scannées, tes notes, les goûts que tu notes et tes cœurs, jusqu’à ce que tu les retires ou que tu supprimes ton compte.',
           },
           {
             name: 'Les amis que tu suis',
@@ -690,7 +693,7 @@ export const fr = {
         title: 'Ce que voient les autres membres',
         paragraphs: [
           'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
-          'Le goût que tu notes compte dans la moyenne de la bière, sans ton nom.',
+          'Le goût que tu notes compte dans la moyenne de la bière, sans ton nom. Si peu de membres l’ont noté, on peut deviner le tien.',
           'Sans compte, le lien de ton profil montre seulement ton pseudo, ta pastille et combien de bières et de formats tu as.',
         ],
         entries: [],

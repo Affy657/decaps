@@ -39,4 +39,7 @@ export const UNKNOWN_TASTE: Taste = {
   roasted: null,
 }
 
-export const isUnknownTaste = (taste: Taste) => FLAVORS.every((flavor) => taste[flavor] === null)
+export const isSameTaste = (one: Taste, other: Taste) =>
+  FLAVORS.every((flavor) => one[flavor] === other[flavor])
+
+export const isUnknownTaste = (taste: Taste) => isSameTaste(taste, UNKNOWN_TASTE)

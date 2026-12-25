@@ -27,6 +27,18 @@ public sealed class TasteProfileTests
         profile.Should().Be(new TasteProfile(Members: 3, Bitter: 4.3m, Sweet: 1, Sour: null, Fruity: null, Roasted: 2));
     }
 
+    [Fact]
+    public void Rounds_half_a_tenth_up()
+    {
+        var profile = TasteProfile.Of(
+        [
+            new Taste { Sour = IntensityOf(4) },
+            .. Enumerable.Repeat(new Taste { Sour = IntensityOf(3) }, 3),
+        ]);
+
+        profile!.Sour.Should().Be(3.3m);
+    }
+
     private static Intensity IntensityOf(int level)
     {
         Intensity.TryCreate(level, out var intensity);

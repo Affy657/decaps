@@ -4,7 +4,7 @@ import { FLAVOR_ICONS } from '@/features/beers/flavorIcons'
 import { Button } from '@/shared/components/Button/Button'
 import { LevelScale } from '@/shared/components/LevelScale/LevelScale'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
-import { FLAVORS, isUnknownTaste, type Taste } from '@/shared/domain/taste'
+import { FLAVORS, isSameTaste, isUnknownTaste, type Taste } from '@/shared/domain/taste'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './TasteNote.module.css'
 
@@ -23,7 +23,7 @@ export function TasteNote({ taste, onDescribe }: TasteNoteProps) {
   }
   const confirm = () => {
     setIsOpen(false)
-    onDescribe(draft)
+    if (!isSameTaste(draft, taste)) onDescribe(draft)
   }
   return (
     <>

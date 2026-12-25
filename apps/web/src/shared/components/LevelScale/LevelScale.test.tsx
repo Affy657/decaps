@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Hop } from 'lucide-react'
 import { describe, expect, it, vi } from 'vitest'
@@ -43,6 +43,15 @@ describe('LevelScale', () => {
     const { onChange } = renderScale(toIntensity(4))
     expect(screen.getByRole('radio', { name: '4 sur 5' })).toBeChecked()
     await userEvent.click(screen.getByRole('radio', { name: '4 sur 5' }))
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(null)
+  })
+
+  it('takes the answer back with the space bar on the chosen level only', () => {
+    const { onChange } = renderScale(toIntensity(4))
+    fireEvent.keyDown(screen.getByRole('radio', { name: '3 sur 5' }), { key: ' ' })
+    fireEvent.keyDown(screen.getByRole('radio', { name: '4 sur 5' }), { key: 'Tab' })
+    expect(onChange).not.toHaveBeenCalled()
+    fireEvent.keyDown(screen.getByRole('radio', { name: '4 sur 5' }), { key: ' ' })
     expect(onChange).toHaveBeenCalledExactlyOnceWith(null)
   })
 })

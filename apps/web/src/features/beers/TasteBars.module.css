@@ -27,11 +27,10 @@
 }
 
 .bars {
-  --color-track: var(--color-line);
-  --color-progress: var(--color-format);
+  --color-track: color-mix(in srgb, var(--color-line) 45%, var(--color-surface-raised));
 
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   gap: var(--space-3) var(--space-2);
   list-style: none;
 }
@@ -46,6 +45,12 @@
 .icon {
   width: var(--icon-size);
   height: var(--icon-size);
+}
+
+.average {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-bold);
+  text-align: right;
 }
 
 .name {

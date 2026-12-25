@@ -165,7 +165,7 @@ One answer among a few, on a white card, with a cap on the right that is checked
 
 ### CoveringRadio
 
-The invisible radio button that covers a drawn answer: the whole answer takes the touch, and the keyboard and the screen reader keep a real radio button. The label around it is `position: relative`, draws the chosen state and the focus. `ChoiceCard` and `LevelScale` use it.
+The invisible radio button that covers a drawn answer: the whole answer takes the touch, and the keyboard and the screen reader keep a real radio button. The label around it is `position: relative`, draws the chosen state and the focus. Every drawn answer uses it, such as `ChoiceCard` and `LevelScale`, where `/design` shows it: alone, it draws nothing.
 
 ### Toggle
 
@@ -177,7 +177,7 @@ A rating from half a star to five. A tap gives a whole star, a second tap on the
 
 ### LevelScale
 
-A level from one to five, in caps, for one named thing such as a flavor. Touching the level that is already chosen clears it. For a keyboard or a screen reader it is a group of radio buttons. When the name and the five caps do not fit on one line, the caps go below.
+A level from one to five, in caps, for one named thing such as a flavor. Touching the level that is already chosen clears it, and so does the space bar. For a keyboard or a screen reader it is a group of radio buttons. When the name and the five caps do not fit on one line, the caps go below.
 
 ## Content
 
@@ -195,7 +195,7 @@ The `Badge` of a member as the API gives them, photo included. Lists and profile
 
 ### ProgressBar
 
-A share that is known, such as the level. `ratio` goes from 0 to 1, and `ariaLabel` says of what.
+A share that is known, such as the level. `ratio` goes from 0 to 1, and `ariaLabel` says of what. `ariaValueText` replaces the percentage read aloud when the share means something else, such as 3.4 out of 5.
 
 ### QrCode
 

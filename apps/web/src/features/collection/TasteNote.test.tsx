@@ -44,4 +44,12 @@ describe('TasteNote', () => {
     expect(level('Amère', '4 sur 5')).toBeChecked()
     expect(onDescribe).not.toHaveBeenCalled()
   })
+
+  it('sends nothing when it is confirmed without a change', async () => {
+    const onDescribe = open(BITTER)
+    await userEvent.click(screen.getByRole('button', { name: 'Goût noté' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Valider' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(onDescribe).not.toHaveBeenCalled()
+  })
 })

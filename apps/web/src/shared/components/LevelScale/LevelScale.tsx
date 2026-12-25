@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { useId } from 'react'
+import { useId, type KeyboardEvent } from 'react'
 import { INTENSITIES, type Intensity } from '../../domain/taste'
 import { vibrate } from '../../feedback/vibrations'
 import { Cap } from '../Cap/Cap'
@@ -20,6 +20,11 @@ export function LevelScale({ icon: Icon, name, value, formatLevel, onChange }: L
     vibrate('tap')
     onChange(level)
   }
+  const clearWithSpace = (event: KeyboardEvent) => {
+    if (event.key !== ' ') return
+    event.preventDefault()
+    select(null)
+  }
   return (
     <div role="radiogroup" aria-labelledby={id} className={styles.scale}>
       <span id={id} className={styles.name}>
@@ -36,6 +41,7 @@ export function LevelScale({ icon: Icon, name, value, formatLevel, onChange }: L
               checked={level === value}
               onChange={() => select(level)}
               onClick={level === value ? () => select(null) : undefined}
+              onKeyDown={level === value ? clearWithSpace : undefined}
             />
           </label>
         ))}

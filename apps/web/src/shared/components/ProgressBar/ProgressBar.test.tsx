@@ -13,6 +13,11 @@ describe('ProgressBar', () => {
     expect(screen.getByRole('progressbar', { name: 'Level 10' })).toHaveAttribute('value', percent)
   })
 
+  it('says its value in words when the share means something else', () => {
+    render(<ProgressBar ratio={0.68} ariaLabel="Bitter" ariaValueText="3.4 out of 5" />)
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '3.4 out of 5')
+  })
+
   it('has no accessibility violation', async () => {
     const { container } = render(<ProgressBar ratio={0.5} ariaLabel="Level 10" />)
     expect(await axe(container)).toHaveNoViolations()

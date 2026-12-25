@@ -28,7 +28,14 @@ export function TasteBars({ profile }: { readonly profile: TasteProfile }) {
               <li key={flavor} className={styles.bar}>
                 <Icon className={styles.icon} aria-hidden="true" />
                 <span className={styles.name}>{taste.flavors[flavor]}</span>
-                <ProgressBar ratio={average / MAX_INTENSITY} ariaLabel={taste.flavors[flavor]} />
+                <ProgressBar
+                  ratio={average / MAX_INTENSITY}
+                  ariaLabel={taste.flavors[flavor]}
+                  ariaValueText={taste.average(average)}
+                />
+                <span className={styles.average} aria-hidden="true">
+                  {taste.averageNumber(average)}
+                </span>
               </li>
             )
           })}

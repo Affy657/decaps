@@ -92,12 +92,16 @@ describe('useOpinion', () => {
   })
 
   it('keeps the taste, and asks for the average again once it is saved', async () => {
-    const requests = stubApi({ 'PUT /me/collection/pipeau/taste': noContent })
+    const saved = heldAnswer()
+    const requests = stubApi({ 'PUT /me/collection/pipeau/taste': () => saved.promise })
     const { result, client } = open()
     client.setQueryData(['beers', 'pipeau'], {})
     const taste = { ...UNKNOWN_TASTE, bitter: toIntensity(4) }
     act(() => result.current.describe(taste))
-    await waitFor(() => expect(result.current.taste).toEqual(taste))
+    await waitFor(() => expect(requests).toHaveLength(1))
+    expect(result.current.taste).toEqual(taste)
+    expect(client.getQueryState(['beers', 'pipeau'])?.isInvalidated).toBe(false)
+    saved.release(noContent())
     await waitFor(() => expect(client.getQueryState(['beers', 'pipeau'])?.isInvalidated).toBe(true))
     expect(requests).toEqual([{ route: 'PUT /me/collection/pipeau/taste', body: taste }])
   })
