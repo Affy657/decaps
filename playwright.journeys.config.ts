@@ -1,8 +1,10 @@
 import { defineConfig, devices } from '@playwright/test'
 import { DOCKER_BROWSER, DOCKER_BROWSER_SERVER } from './e2e/dockerBrowser'
+import { PREVIOUS_VERSION_SERVER } from './e2e/previousVersion'
 
 const APP_URL = 'http://localhost:5184'
 const READY_URL = 'http://localhost:5183/api/health/ready'
+const GOING_BACK = 'goingBack.spec.ts'
 const reuseExistingServer = process.env.CI === undefined
 
 export default defineConfig({
@@ -24,8 +26,19 @@ export default defineConfig({
   },
   projects: [
     { name: 'admin', testMatch: 'admin.setup.ts' },
-    { name: 'android', use: { ...devices['Pixel 7'] }, dependencies: ['admin'] },
-    { name: 'iphone', use: { ...devices['iPhone 15'] }, dependencies: ['admin'] },
+    {
+      name: 'android',
+      testIgnore: GOING_BACK,
+      use: { ...devices['Pixel 7'] },
+      dependencies: ['admin'],
+    },
+    {
+      name: 'iphone',
+      testIgnore: GOING_BACK,
+      use: { ...devices['iPhone 15'] },
+      dependencies: ['admin'],
+    },
+    { name: 'previous version', testMatch: GOING_BACK, dependencies: ['android', 'iphone'] },
   ],
   webServer: [
     {
@@ -41,6 +54,7 @@ export default defineConfig({
       timeout: 180_000,
       reuseExistingServer,
     },
+    PREVIOUS_VERSION_SERVER,
     DOCKER_BROWSER_SERVER,
   ],
 })
