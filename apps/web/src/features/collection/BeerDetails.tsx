@@ -23,7 +23,7 @@ import { RemovalSheet } from './RemovalSheet'
 import { useCollectionBehind } from './shownCollection'
 import { useBeer } from './useBeer'
 import { useOpinion } from './useOpinion'
-import { useRemoval } from './useRemoval'
+import { useRemoval, useRemovalOnLeave } from './useRemoval'
 
 function BigRating({ rating }: { readonly rating: Rating | null }) {
   const texts = useTexts()
@@ -95,15 +95,16 @@ function Removal({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
   const navigate = useNavigate()
   const remove = useRemoval()
+  const removeOnLeave = useRemovalOnLeave(beer)
   const search = useCollectionBehind()
   const [isOpen, setIsOpen] = useState(false)
   const removeFormat = (format: BeerFormat) => {
     setIsOpen(false)
     remove(beer, format)
   }
-  const removeBeer = async () => {
-    await navigate({ pathname: PATHS.collection, search }, { replace: true })
-    remove(beer, null)
+  const removeBeer = () => {
+    removeOnLeave()
+    void navigate({ pathname: PATHS.collection, search }, { replace: true })
   }
   return (
     <>
@@ -116,7 +117,7 @@ function Removal({ beer }: { readonly beer: CollectedBeer }) {
         open={isOpen}
         onClose={() => setIsOpen(false)}
         onRemoveFormat={removeFormat}
-        onRemoveBeer={() => void removeBeer()}
+        onRemoveBeer={removeBeer}
       />
     </>
   )

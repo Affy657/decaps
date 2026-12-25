@@ -32,6 +32,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: 'Supprimer toute la bière' }).click()
       await expect(page.getByRole('heading', { name: '18 bières' })).toBeVisible()
       await expect(page.getByRole('status')).toContainText('La Factice Ambrée est supprimée')
+      await expect(page.locator('output')).toHaveCSS('opacity', '1')
       expect(await findWeakTexts(page, 'output')).toEqual([])
       await page.getByRole('button', { name: 'Annuler' }).click()
       await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()

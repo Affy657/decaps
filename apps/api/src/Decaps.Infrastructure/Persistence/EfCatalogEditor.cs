@@ -77,7 +77,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
 
                 if (code.BeerId == stored.BeerId && code.Format is { } right)
                 {
-                    await context.CorrectFormatAsync(stored, right, cancellationToken);
+                    await context.CorrectFormatAsync(stored, right, time.GetUtcNow(), cancellationToken);
                 }
 
                 context.Entry(stored).CurrentValues.SetValues(code);

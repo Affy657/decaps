@@ -118,6 +118,7 @@
   height: var(--chip-dot-size);
 }
 
+.kind,
 .date {
   display: block;
   font-size: var(--font-size-sm);

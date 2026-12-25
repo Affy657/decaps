@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import type { BeerFormat } from '@/shared/domain/format'
 import { vibrate } from '@/shared/feedback/vibrations'
 import type { CollectedBeer, Collection } from './collectedBeer'
@@ -14,6 +15,18 @@ export function useRemoval() {
     vibrate('removed')
     const levelBefore = collection?.progress.level ?? null
     changeCollection({ beer, format, levelBefore, part: 'removed', value: true, isRepeated: false })
+  }
+}
+
+export function useRemovalOnLeave(beer: CollectedBeer) {
+  const remove = useRemoval()
+  const isLeavingRef = useRef(false)
+  const removeOnceNextScreenReads = useEffectEvent(() => {
+    if (isLeavingRef.current) queueMicrotask(() => remove(beer, null))
+  })
+  useEffect(() => () => removeOnceNextScreenReads(), [])
+  return () => {
+    isLeavingRef.current = true
   }
 }
 

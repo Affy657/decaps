@@ -132,6 +132,19 @@ describe('BeerPage', () => {
     expect(changes[0]).toHaveAttribute('href', '/app/collection/postiche/formats/can50')
   })
 
+  it('tells apart two formats of the same volume, and only those', async () => {
+    const beer = ownedBeer({
+      formats: formats(['can33', 33, '14'], ['bottle33', 33, '15'], ['can50', 50, '16']),
+    })
+    stubApi({ 'GET /me/collection': () => Response.json(collectionOf(beer)) })
+    open('/app/collection/postiche')
+    const list = await screen.findByRole('list', { name: 'Tes 3 formats' })
+    const shown = within(list).getAllByRole('listitem')
+    expect(shown[0]).toHaveTextContent(/33 cl\s*Canette/)
+    expect(shown[1]).toHaveTextContent(/33 cl\s*Bouteille/)
+    expect(shown[2]).not.toHaveTextContent('Canette')
+  })
+
   it('writes the first day of a month in full', async () => {
     const beer = ownedBeer({ formats: formats(['can50', 50, '01']) })
     stubApi({ 'GET /me/collection': () => Response.json(collectionOf(beer)) })

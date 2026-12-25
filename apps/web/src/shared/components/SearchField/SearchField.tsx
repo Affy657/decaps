@@ -14,8 +14,9 @@ type SearchFieldProps = {
 }
 
 export function SearchField({ label, value, focused = false, onChange, close }: SearchFieldProps) {
-  const closeOnEscape = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') close?.onClose()
+  const leaveOnKey = ({ key, currentTarget }: KeyboardEvent<HTMLInputElement>) => {
+    if (key === 'Escape') close?.onClose()
+    if (key === 'Enter') currentTarget.blur()
   }
   return (
     <div className={styles.field}>
@@ -33,7 +34,7 @@ export function SearchField({ label, value, focused = false, onChange, close }: 
         spellCheck={false}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        onKeyDown={closeOnEscape}
+        onKeyDown={leaveOnKey}
       />
       {close !== undefined && (
         <div className={styles.close}>

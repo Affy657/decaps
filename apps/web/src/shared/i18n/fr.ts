@@ -783,11 +783,11 @@ export const fr = {
   },
   identify: {
     photoTitle: 'Nouveau code',
-    photoText: 'Prends la bière entière',
+    photoText: 'Photographie la bière entière',
     takePhoto: 'Prendre la photo',
     pickPhoto: 'Prendre une photo',
     noCameraTitle: 'Ajoute une photo',
-    noCameraText: 'Prends la bière entière.',
+    noCameraText: 'Photographie la bière entière.',
     checkTitle: 'Vérifie la fiche',
     photo: 'Ta photo de la bière',
     retakePhoto: 'Reprendre la photo',

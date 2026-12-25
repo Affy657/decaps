@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { BeerFrame, type BeerFrameProps } from '@/features/beers/BeerFrame'
 import { WithInfo } from '@/shared/components/InfoBubble/InfoBubble'
 import { alcoholUnitsIn } from '@/shared/domain/alcohol'
-import { volumeOf, type BeerFormat } from '@/shared/domain/format'
+import { FORMAT_KINDS, volumeOf, type BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './BeerDetails.module.css'
 import { formatInSentence } from './formatName'
@@ -26,6 +26,8 @@ export function Formats({ title, beer, formats }: FormatsProps) {
   const texts = useTexts()
   if (formats.length === 0) return null
   const { alcoholByVolume } = beer
+  const volumes = formats.map(({ format }) => volumeOf(format))
+  const isShared = (volume: number) => volumes.filter((other) => other === volume).length > 1
   const unitRule = {
     ariaLabel: texts.common.about(texts.beer.alcoholUnitName),
     icon: Beer,
@@ -40,11 +42,15 @@ export function Formats({ title, beer, formats }: FormatsProps) {
       </WithInfo>
       <ul className={styles.formats} aria-labelledby={id}>
         {formats.map(({ format, addedAt, correctionPath }) => {
+          const volume = volumeOf(format)
           const units = alcoholUnitsIn(format, alcoholByVolume)
           return (
             <li key={format}>
               <BeerFrame beer={beer} format={format} />
-              <strong className={styles.volume}>{texts.beer.volume(volumeOf(format))}</strong>
+              <strong className={styles.volume}>{texts.beer.volume(volume)}</strong>
+              {isShared(volume) && (
+                <span className={styles.kind}>{texts.beer.formatKinds[FORMAT_KINDS[format]]}</span>
+              )}
               {units !== null && (
                 <span
                   className={styles.units}

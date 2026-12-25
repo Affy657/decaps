@@ -50,6 +50,7 @@ describe('FindFriendPage', () => {
   it('asks for two letters before searching', async () => {
     const requests = stubApi({})
     openFriends('/app/friends/search')
+    expect(screen.queryByText(/Tape au moins/)).not.toBeInTheDocument()
     await userEvent.type(field(), 'l')
     expect(screen.getByText('Tape au moins 2 lettres de son pseudo.')).toBeInTheDocument()
     expect(requests).toHaveLength(0)
