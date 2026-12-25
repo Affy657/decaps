@@ -4,6 +4,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-25
+
 ### Added
 
 - **Simulate a new beer**: from the scan, the admin replays the arrival of a new beer, and nothing is saved. This button goes away before version 1.0.0.
