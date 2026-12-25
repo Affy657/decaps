@@ -57,4 +57,46 @@ public sealed class ProgressTests
         progress.RemainingExperience.Should().Be(remaining);
         progress.LevelProgress.Should().BeApproximately(ratio, 0.0001);
     }
+
+    [Theory]
+    [InlineData(5, null)]
+    [InlineData(6, Tier.Copper)]
+    [InlineData(20, Tier.Copper)]
+    [InlineData(21, Tier.Silver)]
+    [InlineData(55, Tier.Gold)]
+    [InlineData(120, Tier.Ruby)]
+    [InlineData(210, Tier.Emerald)]
+    [InlineData(465, Tier.Brewer)]
+    [InlineData(900, Tier.Brewer)]
+    public void Reaches_a_tier_at_some_levels(int beers, Tier? expected)
+    {
+        ProgressOf(beers).Tier.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Tells_what_is_left_before_each_tier()
+    {
+        var progress = ProgressOf(25);
+
+        TierStep.All.Select(step => (step.Tier, step.Level, progress.RemainingExperienceBefore(step)))
+            .Should().Equal(
+                (Tier.Copper, 3, 0),
+                (Tier.Silver, 6, 0),
+                (Tier.Gold, 10, 300),
+                (Tier.Ruby, 15, 950),
+                (Tier.Emerald, 20, 1850),
+                (Tier.Brewer, 30, 4400));
+    }
+
+    [Theory]
+    [InlineData(5, 10, null)]
+    [InlineData(6, 10, Tier.Copper)]
+    [InlineData(7, 10, null)]
+    [InlineData(7, 25, Tier.Copper)]
+    public void Tells_the_tier_that_the_last_experience_gave(int beers, int earned, Tier? expected)
+    {
+        ProgressOf(beers).TierGainedWith(earned).Should().Be(expected);
+    }
+
+    private static Progress ProgressOf(int beers) => Progress.From(beers, beers, FirstTimes.None, CatalogHelp.None);
 }

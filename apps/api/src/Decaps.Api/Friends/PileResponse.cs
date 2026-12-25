@@ -1,5 +1,6 @@
 using Decaps.Api.Members;
 using Decaps.Application.Friends;
+using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 
 namespace Decaps.Api.Friends;
@@ -7,6 +8,7 @@ namespace Decaps.Api.Friends;
 public sealed record PileResponse(
     string Username,
     BadgeColor BadgeColor,
+    Tier? Tier,
     string? Photo,
     bool IsYou,
     int BeerCount,
@@ -15,6 +17,7 @@ public sealed record PileResponse(
     public static PileResponse From(Pile pile) => new(
         pile.Username.Value,
         pile.BadgeColor,
+        pile.Tier,
         ProfilePhotoEndpoints.AddressOf(pile.Photo),
         pile.IsYou,
         pile.BeerCount,

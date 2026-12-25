@@ -75,7 +75,7 @@ The yellow corners that say where to aim, over the image of the camera. It darke
 
 ### Cap
 
-A round cap for a figure, a word or an icon, never the photo of a beer. `photo` fills it with the photo of a member, through `Badge`.
+A round cap for a figure, a word or an icon, never the photo of a beer. `photo` fills it with the photo of a member and `tier` rings it, both through `Badge`.
 
 | Tone | Use |
 |---|---|
@@ -191,11 +191,11 @@ A white panel for details. `as` picks the right tag, such as `li` in a list. Its
 
 ### Badge
 
-The cap of a member: their initial, on the color that they picked. Empty while the username is not typed yet. Screen readers skip it, so the username is written next to it. `photo` takes the place of the initial, which comes back when the photo does not load.
+The cap of a member: their initial, on the color that they picked. Empty while the username is not typed yet. Screen readers skip it, so the username is written next to it. `photo` takes the place of the initial, which comes back when the photo does not load. `tier` puts a ring around the face, from copper to brewer. Hop leaves and barley ears stick out by a sixth of the cap on each side, so leave room for them.
 
 ### MemberBadge
 
-The `Badge` of a member as the API gives them, photo included. Lists and profiles use it. `Badge` stays for a username or a color that is still being chosen.
+The `Badge` of a member as the API gives them, photo and tier included. Lists and profiles use it. `Badge` stays for a username or a color that is still being chosen.
 
 ### ProgressBar
 

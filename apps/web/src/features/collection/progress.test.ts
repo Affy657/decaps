@@ -6,6 +6,7 @@ const progressAt = (experienceInLevel: number, levelCost: number) => ({
   level: 5,
   levelProgress: experienceInLevel / levelCost,
   remainingExperience: levelCost - experienceInLevel,
+  tier: null,
 })
 
 describe('hasGainedLevel', () => {
