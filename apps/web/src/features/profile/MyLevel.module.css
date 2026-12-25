@@ -1,29 +1,44 @@
 .level {
-  --color-track: var(--color-surface);
-
   display: grid;
-  flex: none;
-  gap: var(--space-1);
-  min-height: var(--tap-target-min);
-  padding: var(--space-1) var(--space-3) var(--space-1-5);
-  border-radius: var(--radius-md);
-  background: var(--color-highlight);
+  gap: var(--space-1-5);
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-3-5) var(--space-2-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
   box-shadow: var(--shadow-hard);
+  color: var(--color-text);
   font-size: var(--font-size-sm);
-  line-height: var(--line-height-tight);
+  font-weight: var(--font-weight-bold);
   text-align: start;
+  cursor: pointer;
   transition: scale var(--duration-pop) var(--ease-pop);
 }
 
+.level:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
 .level:active {
-  scale: 0.95;
+  scale: 0.97;
   transition: scale var(--duration-fast) var(--ease-standard);
 }
 
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 .number {
-  font-family: var(--font-family-title);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-title);
+  font: var(--font-section);
+}
+
+.chevron {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
 }
 
 .details {
@@ -62,5 +77,6 @@
 .earned {
   flex: none;
   font-family: var(--font-family-title);
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-title);
 }

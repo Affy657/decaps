@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
-import pileStyles from './PileOfCaps.module.css'
+import pileStyles from '@/features/beers/PileOfCaps.module.css'
 import { memberWith, pileWith } from './testFriends'
 
 const PILES = [

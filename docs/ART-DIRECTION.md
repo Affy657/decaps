@@ -102,7 +102,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other. A heart bursts into short rays.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
 - **From a screen to the next**: a page slides in from the right and leaves the same way, a tab fades in while its mark slides along the bar, the scan rises from the bottom. The photo of a beer grows from its tile into its page, and shrinks back. A swipe that the phone already animates is left alone.
-- **What you gathered arrives in turn**: the caps of the colors of a profile fall from the top of the screen, and the beers unfolded in the activity pop one by one.
+- **What you gathered arrives in turn**: the piles of caps of your profile, and the caps of the colors of another one, fall from the top of the screen, and the beers unfolded in the activity pop one by one.
 - **Loading**: the frames fill with beer.
 - **Reduced motion**: if the phone asks for it, the screen arrives finished.
 
@@ -198,6 +198,16 @@ Two more were built without a drawing, from the same blocks as "Vérifie la fich
 |---|---|
 | "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |
 | "Proposer un changement" | Opened from the bottom of a beer page. Asks what is wrong, then the right value |
+
+"Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The profile of another member keeps the first drawing.
+
+| From top to bottom | What it does |
+|---|---|
+| The badge or the photo, half on the foam | Opens the changes of the profile. The sharing and the settings are on each side |
+| The level, across the whole width | Shows the XP and what remains before the next level, and opens what gives how much |
+| The favorites | The first one in large, the three others in a column, with their names beside them |
+| The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost |
+| The average rating and the formats, on the foam | The four most frequent formats as icons. "Tout voir" opens the others in a sheet |
 
 ## What the mockup lacks
 

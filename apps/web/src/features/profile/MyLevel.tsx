@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import type { Collection } from '@/features/collection/collectedBeer'
 import type { ExperienceGains } from '@/shared/api/client'
@@ -45,10 +46,11 @@ function LevelDetails({ progress, experienceGains }: MyLevelProps) {
 }
 
 export function MyLevel(props: MyLevelProps) {
-  const { common, newBeer } = useTexts()
+  const { common, myLevel, newBeer } = useTexts()
   const [open, setOpen] = useState(false)
-  const { level, levelProgress, remainingExperience } = props.progress
+  const { experience, level, levelProgress, remainingExperience } = props.progress
   const words = newBeer.level(level)
+  const total = myLevel.experience(experience)
   const remaining = newBeer.remaining(remainingExperience)
   const close = () => setOpen(false)
   return (
@@ -56,12 +58,19 @@ export function MyLevel(props: MyLevelProps) {
       <button
         type="button"
         className={styles.level}
-        aria-label={`${words}, ${remaining}`}
+        data-surface="light"
+        aria-label={`${words}, ${total}, ${remaining}`}
         onClick={() => setOpen(true)}
       >
-        <strong className={styles.number}>{words}</strong>
+        <span className={styles.line}>
+          <strong className={styles.number}>{words}</strong>
+          <strong className={styles.earned}>{total}</strong>
+        </span>
         <ProgressBar ratio={levelProgress} ariaLabel={words} />
-        <span>{remaining}</span>
+        <span className={styles.line}>
+          {remaining}
+          <ChevronRight className={styles.chevron} aria-hidden="true" />
+        </span>
       </button>
       <Sheet open={open} title={words} closeLabel={common.close} onClose={close}>
         <LevelDetails {...props} />
