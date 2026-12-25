@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import type { MemberSummary } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
+import { fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { memberPath } from '@/shared/paths'
 import { FollowButton } from './FollowButton'
@@ -19,7 +20,9 @@ function MemberRow({ member }: { readonly member: MemberSummary }) {
       >
         <MemberBadge member={member} />
         <span className={styles.words}>
-          <span className={styles.name}>{username}</span>
+          <span className={styles.name} style={fittingWords(username)}>
+            {username}
+          </span>
           <span className={styles.count}>{texts.collection.beers(beerCount)}</span>
         </span>
       </Link>

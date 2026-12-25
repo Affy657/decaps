@@ -20,9 +20,12 @@
 }
 
 .name {
-  display: block;
+  display: -webkit-box;
+  overflow: hidden;
   font: var(--font-label);
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
 }
 
 @media (max-width: 22rem) {
