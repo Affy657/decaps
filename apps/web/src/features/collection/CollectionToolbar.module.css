@@ -1,7 +1,5 @@
 .toolbar {
   position: relative;
-  display: flex;
-  align-items: center;
   max-width: var(--page-max-width);
   margin-inline: auto;
 }
@@ -16,28 +14,31 @@
   content: '';
 }
 
-.buttons {
+.row {
   position: relative;
   display: flex;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-1) var(--space-3) var(--space-3);
-}
-
-.colors {
-  position: relative;
-  display: flex;
-  flex: 1;
-  gap: var(--space-2);
-  min-width: 0;
-  padding: var(--space-1) var(--space-3) var(--space-3) var(--space-2);
-  border: 0;
+  align-items: center;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
+.buttons {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-3) var(--space-3);
+}
+
+.colors {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-3) var(--space-2);
+  border: 0;
+}
+
 .search {
-  position: relative;
   flex: 1;
   min-width: 0;
   padding: var(--space-1) var(--space-3) var(--space-3) var(--space-1);
