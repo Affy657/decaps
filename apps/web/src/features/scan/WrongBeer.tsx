@@ -1,21 +1,14 @@
-import { Check } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { BeerForm } from '@/features/beers/BeerForm'
 import { BeerNameField } from '@/features/identify/BeerNameField'
 import { beerOf, UNNAMED, type NamedBeer } from '@/features/identify/draft'
 import { problemText } from '@/shared/api/problem'
 import { BackStep } from '@/shared/BackStep'
-import { Button } from '@/shared/components/Button/Button'
-import { ButtonLink } from '@/shared/components/Button/ButtonLink'
-import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { isBeerName, keptBeerName } from '@/shared/domain/beer'
 import type { Gtin } from '@/shared/domain/gtin'
-import { focusOnMount } from '@/shared/focusOnMount'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { PATHS } from '@/shared/paths'
-import { BarcodeCard } from './BarcodeCard'
-import { ScanPicture } from './ScanPicture'
+import { Corrected } from './Corrected'
 import { useDispute } from './useDispute'
 
 type DisputedBeer = { readonly id: string; readonly name: string }
@@ -36,25 +29,16 @@ type SentProps = {
   readonly onScanAgain: () => void
 }
 
-function Sent({ gtin, right, onScanAgain }: SentProps) {
-  const { newBeer, wrongBeer } = useTexts()
-  const isKnown = right.knownBeer !== null
-  return (
-    <MessageScreen
-      title={isKnown ? wrongBeer.correctedTitle : wrongBeer.notedTitle}
-      titleRef={focusOnMount}
-      description={isKnown ? wrongBeer.correctedText(right.name) : wrongBeer.notedText}
-      picture={
-        <ScanPicture icon={Check} capPosition="below">
-          <BarcodeCard gtin={gtin} />
-        </ScanPicture>
-      }
-    >
-      <ButtonLink to={PATHS.collection}>{newBeer.seeCollection}</ButtonLink>
-      <Button variant="ghost" onClick={onScanAgain}>
-        {newBeer.scanAnother}
-      </Button>
-    </MessageScreen>
+function Sent({ right, ...corrected }: SentProps) {
+  const { wrongBeer } = useTexts()
+  return right.knownBeer === null ? (
+    <Corrected {...corrected} title={wrongBeer.notedTitle} text={wrongBeer.notedText} />
+  ) : (
+    <Corrected
+      {...corrected}
+      title={wrongBeer.correctedTitle}
+      text={wrongBeer.correctedText(right.name)}
+    />
   )
 }
 

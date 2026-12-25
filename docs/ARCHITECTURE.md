@@ -120,7 +120,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 - **A beer still to check receives nothing**: neither another beer by a merge, nor an approved or corrected code. Rejecting it would delete them.
 - **Merging a beer to check** into one we already had approves the addition as a new code: the member helped, but discovered nothing. The activity feed marks a beer as discovered by the friend who added its entry, from the first day. A merge before the check takes the mark away, a merge after it does not, as for the XP.
 - **Merging two entries** happens in a single transaction: codes, ratings, formats, favorites and photos move to the entry we keep. A member who has both keeps the rating of the entry we keep, the heart of either, and the older date. A claim between the two entries is settled.
-- **Detaching a code** makes it unknown again and rejects the claims and the new code that waited on it. A new beer still to check stays in the queue, without its code. The collections stay as they are, as when a code moves to another entry. Correcting the format of a code corrects it in the collections that this code filled.
+- **Detaching a code** makes it unknown again and rejects the claims and the new code that waited on it. A new beer still to check stays in the queue, without its code. The collections stay as they are, as when a code moves to another entry. Correcting the format of a code corrects it in the collections that this code filled. The member who picked the format of a code corrects it the same way, until the admin settles it.
 - **Deleting an entry** also deletes its codes, except those of packs, which stay known as packs, and takes the beer out of the collections. A beer scanned with a code that has since moved to another entry stays: the collection does not need the code any more.
 
 ### Loading the catalog
@@ -148,7 +148,7 @@ All routes are under `/api`, except the page of a profile link, `GET /{username}
 | Sign-in | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google`, `GET /auth/google/return`, `POST /auth/google/sessions` |
 | My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites`, `POST /me/feedback`, `GET /me/invitation` |
 | Scanning | `POST /me/scans` |
-| Unknown beer | `GET /beers?search=`, `POST /codes`, `GET /me/additions`, `GET /me/collection/{beer}/photo`, `POST /codes/{gtin}/claims`, `POST /beers/{beer}/change-requests` |
+| Unknown beer | `GET /beers?search=`, `POST /codes`, `GET /me/collection/{beer}/photo`, `POST /codes/{gtin}/claims`, `PUT /codes/{gtin}/format`, `POST /beers/{beer}/change-requests` |
 | My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `POST /me/collection/{beer}/restore`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/formats/{format}/restore` |
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}` |
@@ -283,7 +283,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 |---|---|---|
 | `beers` | Crimped frame, thumbnail, beer page | nothing |
 | `collection` | Cards, list, sorting, filters, rating, deletion, a beer that only friends have | `beers`, `outage` |
-| `scan` | Camera, code by hand, results | `beers`, `collection` |
+| `scan` | Camera, code by hand, results | `beers`, `collection`, `identify`, `account` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile and collection, the comparison with a member | `beers`, `account`, `collection`, `profile` |
 | `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `outage` |

@@ -1,3 +1,5 @@
+using Decaps.Domain.Members;
+
 namespace Decaps.Domain.Beers;
 
 public sealed record BeerCode
@@ -18,8 +20,13 @@ public sealed record BeerCode
 
     public decimal? VolumeCentiliters { get; private init; }
 
+    public MemberId? FormatPickedBy { get; private init; }
+
     public static BeerCode Of(Gtin gtin, BeerId beer, BeerFormat? format, decimal? volumeCentiliters) =>
         new() { Gtin = gtin, BeerId = beer, Format = format, VolumeCentiliters = volumeCentiliters };
+
+    public BeerCode WithFormatPickedBy(MemberId member, BeerFormat format) =>
+        this with { Format = format, FormatPickedBy = member };
 
     public static BeerCode OfPack(Gtin gtin, BeerId? beer) =>
         new() { Gtin = gtin, IsPack = true, BeerId = beer };

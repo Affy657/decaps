@@ -25,6 +25,7 @@ const formats = (...list: readonly (readonly [BeerFormat, number, string])[]) =>
     format,
     volumeCentiliters,
     addedAt: `2026-12-${day}T20:00:00Z`,
+    correctableCode: null,
   }))
 const AMBER = ownedBeer({
   id: 'la-factice-ambree',
@@ -102,6 +103,20 @@ describe('BeerPage', () => {
       'href',
       '/app/collection/pipeau/change',
     )
+  })
+
+  it('leads to the right format, for the formats that I picked', async () => {
+    const [picked, given] = formats(['can50', 50, '14'], ['bottle33', 33, '16'])
+    if (picked === undefined || given === undefined) throw new Error('A format is missing.')
+    const beer = ownedBeer({
+      formats: [{ ...picked, correctableCode: '02000000000015' }, given],
+    })
+    stubApi({ 'GET /me/collection': () => Response.json(collectionOf(beer)) })
+    open('/app/collection/postiche')
+    const changes = await screen.findAllByRole('link', { name: /Changer le format/ })
+    expect(changes).toHaveLength(1)
+    expect(changes[0]).toHaveAccessibleName('Changer le format canette 50 cl')
+    expect(changes[0]).toHaveAttribute('href', '/app/collection/postiche/formats/can50')
   })
 
   it('writes the first day of a month in full', async () => {

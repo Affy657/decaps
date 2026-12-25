@@ -13,7 +13,7 @@ import {
   type BeerFormat,
 } from '@/shared/domain/format'
 import { vibrate } from '@/shared/feedback/vibrations'
-import { focusOnMount } from '@/shared/focusOnMount'
+import { arriveAtTop } from '@/shared/arriveAtTop'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './WhichFormat.module.css'
 
@@ -28,6 +28,7 @@ type WhichFormatProps = {
   readonly text: string
   readonly initialFormat?: BeerFormat | null
   readonly isSending?: boolean
+  readonly problem?: string | undefined
   readonly onChoose: (format: BeerFormat) => void
   readonly onBack: () => void
 }
@@ -36,6 +37,7 @@ export function WhichFormat({
   text,
   initialFormat = null,
   isSending = false,
+  problem,
   onChoose,
   onBack,
 }: WhichFormatProps) {
@@ -53,7 +55,7 @@ export function WhichFormat({
     <form className={styles.screen} onSubmit={submit}>
       <PageHeader
         title={texts.whichFormat.title}
-        titleRef={focusOnMount}
+        titleRef={arriveAtTop}
         start={
           <IconButton
             icon={ChevronLeft}
@@ -93,6 +95,11 @@ export function WhichFormat({
       </div>
       {chosen !== null && (
         <div className={styles.confirm}>
+          {problem !== undefined && (
+            <p role="alert" className={styles.problem}>
+              {problem}
+            </p>
+          )}
           <Button type="submit" fullWidth loading={isSending}>
             {texts.whichFormat.confirm}
           </Button>

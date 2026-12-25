@@ -736,6 +736,7 @@ export const en: Texts = {
   },
   installation: {
     open: 'Install the app',
+    suggestion: 'Keep Décaps’ on your home screen',
     title: 'Install Décaps’',
     ways: {
       offer: 'It opens in full screen from your home screen.',
@@ -884,6 +885,15 @@ export const en: Texts = {
     text: (beer) => `This code of ${beer} has no format yet. Choose what you have in your hand.`,
     groups: { can: 'Cans', bottle: 'Bottles', large: 'Large formats' },
     confirm: 'Confirm this format',
+  },
+  rightFormat: {
+    open: 'Change the format',
+    change: 'Change',
+    changeOf: (format) => `Change the format ${format}`,
+    text: (beer) =>
+      `You picked the format of this code of ${beer}. If you change it, it changes for everyone.`,
+    corrected: (beer, format) =>
+      `${beer} is now a ${format} in your collection, and for everyone who scans this code.`,
   },
   pack: {
     title: 'Packs do not count',

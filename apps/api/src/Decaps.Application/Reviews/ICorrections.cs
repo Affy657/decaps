@@ -11,6 +11,12 @@ public interface ICorrections
 
     Task<CatalogChange> ClaimAsync(MemberId member, Gtin code, RightBeer right, CancellationToken cancellationToken);
 
+    Task<CatalogChange> CorrectFormatAsync(
+        MemberId member,
+        Gtin code,
+        BeerFormat right,
+        CancellationToken cancellationToken);
+
     Task<CatalogChange> SuggestAsync(
         MemberId member,
         BeerId beer,

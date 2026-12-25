@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { heldAnswer } from '@/shared/test/answers'
 import { createDetector, pickEngine, type DetectedCode } from './detector'
 import { useBarcodeScanner } from './useBarcodeScanner'
 
@@ -52,9 +53,15 @@ function detectInOrder(...frames: DetectedCode[][]) {
 const onRead = vi.fn()
 
 function renderScanner(element = fakeVideo()) {
-  const rendered = renderHook(() => useBarcodeScanner(onRead))
-  rendered.result.current.videoRef.current = element
-  return rendered
+  return renderHook(() => {
+    const scanner = useBarcodeScanner(onRead)
+    scanner.videoRef.current = element
+    return scanner
+  })
+}
+
+function answerPermission(query: () => Promise<{ readonly state: PermissionState }>) {
+  Object.defineProperty(navigator, 'permissions', { configurable: true, value: { query } })
 }
 
 async function readOneCode() {
@@ -76,12 +83,64 @@ describe('useBarcodeScanner', () => {
 
   afterEach(() => {
     Reflect.deleteProperty(navigator, 'vibrate')
+    Reflect.deleteProperty(navigator, 'permissions')
+    localStorage.clear()
     vi.clearAllMocks()
   })
 
   it('starts idle', () => {
     detectInOrder()
     expect(renderScanner().result.current.status).toBe('idle')
+  })
+
+  it('films at once when the camera is already allowed', async () => {
+    answerPermission(() => Promise.resolve({ state: 'granted' }))
+    detectInOrder()
+    const { result } = renderScanner()
+    await waitFor(() => expect(result.current.status).toBe('scanning'))
+  })
+
+  it('films at once when it already filmed on this phone', async () => {
+    detectInOrder([VALID_CODE])
+    const first = renderScanner()
+    await act(() => first.result.current.start())
+    first.unmount()
+    const { result } = renderScanner()
+    expect(result.current.status).toBe('resuming')
+    await waitFor(() => expect(result.current.status).toBe('scanning'))
+  })
+
+  it.each([
+    ['nobody chose yet', () => Promise.resolve({ state: 'prompt' as const })],
+    ['the phone does not say', () => Promise.reject(new TypeError('Unknown permission'))],
+  ])('waits for a tap when %s', async (_, query) => {
+    answerPermission(query)
+    detectInOrder()
+    const { result } = renderScanner()
+    await act(async () => undefined)
+    expect(result.current.status).toBe('idle')
+    expect(getUserMedia).not.toHaveBeenCalled()
+  })
+
+  it('waits for a tap again once the camera is refused', async () => {
+    detectInOrder()
+    const allowed = renderScanner()
+    await act(() => allowed.result.current.start())
+    allowed.unmount()
+    getUserMedia.mockRejectedValue(new DOMException('No', 'NotAllowedError'))
+    const refused = renderScanner()
+    await waitFor(() => expect(refused.result.current.error).toBe('camera-denied'))
+    refused.unmount()
+    expect(renderScanner().result.current.status).toBe('idle')
+  })
+
+  it('does not film behind a member who already left', async () => {
+    const permission = heldAnswer()
+    answerPermission(async () => (await permission.promise).json())
+    detectInOrder()
+    renderScanner().unmount()
+    await act(async () => permission.release(Response.json({ state: 'granted' })))
+    expect(getUserMedia).not.toHaveBeenCalled()
   })
 
   it('reports each code once', async () => {

@@ -85,5 +85,6 @@ public sealed class AddUnknownBeer(
     }
 
     private static BeerCode CodeOf(Submission submission, BeerId beer) =>
-        BeerCode.Of(submission.Code, beer, submission.Format, volumeCentiliters: null);
+        BeerCode.Of(submission.Code, beer, format: null, volumeCentiliters: null)
+            .WithFormatPickedBy(submission.Member, submission.Format);
 }

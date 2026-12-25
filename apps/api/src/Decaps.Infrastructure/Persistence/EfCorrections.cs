@@ -55,6 +55,36 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
             },
             cancellationToken);
 
+    public Task<CatalogChange> CorrectFormatAsync(
+        MemberId member,
+        Gtin code,
+        BeerFormat right,
+        CancellationToken cancellationToken) =>
+        context.SaveAsync(
+            async () =>
+            {
+                var stored = await context.BeerCodes.SingleOrDefaultAsync(
+                    candidate => candidate.Gtin == code && candidate.FormatPickedBy == member,
+                    cancellationToken);
+                if (stored?.BeerId is not { } given)
+                {
+                    return CatalogChange.NotFound;
+                }
+
+                await context.CorrectFormatAsync(stored, right, cancellationToken);
+                if (await context.ReadFilledByAsync(code, member, cancellationToken) is [])
+                {
+                    var claimed = await FindClaimedBeerAsync(member, code, cancellationToken);
+                    var now = time.GetUtcNow();
+                    var scan = new BeerScan(new ScanId(Guid.CreateVersion7(now)), code, right, now);
+                    await context.CollectAsync(member, claimed?.Id ?? given, scan, cancellationToken);
+                }
+
+                context.Entry(stored).CurrentValues.SetValues(stored.WithFormatPickedBy(member, right));
+                return CatalogChange.Done;
+            },
+            cancellationToken);
+
     public Task<CatalogChange> SuggestAsync(
         MemberId member,
         BeerId beer,

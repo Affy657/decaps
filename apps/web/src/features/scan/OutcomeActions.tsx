@@ -8,6 +8,7 @@ type OutcomeActionsProps = {
   readonly beerId?: string
   readonly onSeeLevel?: (() => void) | undefined
   readonly onDispute?: (() => void) | undefined
+  readonly onChangeFormat?: (() => void) | undefined
   readonly onScanAgain: () => void
 }
 
@@ -15,6 +16,7 @@ export function OutcomeActions({
   beerId,
   onSeeLevel,
   onDispute,
+  onChangeFormat,
   onScanAgain,
 }: OutcomeActionsProps) {
   const texts = useTexts()
@@ -34,6 +36,11 @@ export function OutcomeActions({
         {onDispute !== undefined && (
           <Button variant="ghost" onClick={onDispute}>
             {texts.wrongBeer.title}
+          </Button>
+        )}
+        {onChangeFormat !== undefined && (
+          <Button variant="ghost" onClick={onChangeFormat}>
+            {texts.rightFormat.open}
           </Button>
         )}
         {beerId !== undefined && (

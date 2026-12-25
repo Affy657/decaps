@@ -23,6 +23,8 @@ type AimingProps = {
   readonly onType: () => void
 }
 
+const isOpening = (status: ScannerStatus) => status === 'starting' || status === 'resuming'
+
 const isFilming = (status: ScannerStatus) =>
   status === 'resuming' || status === 'scanning' || status === 'read'
 
@@ -81,7 +83,7 @@ export function ScanPage() {
 
   const type = () => {
     setIsTyping(true)
-    if (status === 'starting' || status === 'scanning') camera.stop()
+    if (isOpening(status) || status === 'scanning') camera.stop()
   }
   const leaveTyping = () => {
     setIsTyping(false)

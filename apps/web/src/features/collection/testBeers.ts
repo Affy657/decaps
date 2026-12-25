@@ -16,7 +16,14 @@ export function ownedBeer(changes: Partial<OwnedBeer> = {}): OwnedBeer {
     addedAt: '2026-12-01T20:00:00Z',
     rating: null,
     liked: false,
-    formats: [{ format: 'bottle33', volumeCentiliters: 33, addedAt: '2026-12-01T20:00:00Z' }],
+    formats: [
+      {
+        format: 'bottle33',
+        volumeCentiliters: 33,
+        addedAt: '2026-12-01T20:00:00Z',
+        correctableCode: null,
+      },
+    ],
     ...changes,
   }
 }
@@ -65,5 +72,5 @@ export function beerWith(changes: Partial<CollectedBeer> = {}): CollectedBeer {
 }
 
 export function formatWith(format: BeerFormat, day = '01'): CollectedFormat {
-  return { format, addedAt: `2026-12-${day}T20:00:00Z` }
+  return { format, addedAt: `2026-12-${day}T20:00:00Z`, correctableCode: null }
 }

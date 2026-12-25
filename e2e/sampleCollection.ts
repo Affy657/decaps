@@ -95,6 +95,7 @@ const toFormat = ([format, day]: Scan) => ({
   format,
   volumeCentiliters: null,
   addedAt: `${day}T12:00:00Z`,
+  correctableCode: null,
 })
 
 function toBeer([name, color, style, alcoholByVolume, rating, liked, scans]: SampleBeer) {

@@ -42,19 +42,13 @@ public sealed class RecordScan(
             return new ScanResult.FormatNeeded(beer);
         }
 
-        var result = await TryCollectAsync(request, beer, match.Code.VolumeCentiliters, format, cancellationToken);
-        if (result is not null && match.Code.Format is null)
-        {
-            await catalog.FillFormatAsync(request.Code, result.Format, cancellationToken);
-        }
-
-        return result;
+        return await TryCollectAsync(request, beer, match.Code, format, cancellationToken);
     }
 
     private async Task<ScanResult.Collected?> TryCollectAsync(
         ScanRequest request,
         Beer beer,
-        decimal? volume,
+        BeerCode code,
         BeerFormat format,
         CancellationToken cancellationToken)
     {
@@ -64,13 +58,20 @@ public sealed class RecordScan(
             return null;
         }
 
+        var kept = collected.FormatOf(scan.Id) ?? format;
+        if (code.Format is null)
+        {
+            await catalog.FillFormatAsync(request.Code, kept, request.Member, cancellationToken);
+        }
+
         var collection = await collections.ReadAsync(request.Member, cancellationToken);
         var owned = collection.Beers.FirstOrDefault(candidate => candidate.Beer.Id == collected.BeerId)
-            ?? OwnedBeer.From(beer, collected, hasOwnPhoto: false, new Dictionary<Gtin, decimal?> { [request.Code] = volume });
+            ?? OwnedBeer.From(beer, collected, hasOwnPhoto: false, new Dictionary<Gtin, BeerCode> { [request.Code] = code });
         return new ScanResult.Collected(
             collected.OutcomeOf(scan.Id),
             owned,
-            collected.FormatOf(scan.Id) ?? format,
+            kept,
+            code.Format is null || code.FormatPickedBy == request.Member,
             collection);
     }
 

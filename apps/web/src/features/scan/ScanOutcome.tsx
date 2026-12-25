@@ -9,8 +9,8 @@ import { Button } from '@/shared/components/Button/Button'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import type { Gtin } from '@/shared/domain/gtin'
 import { useVibrationWhen } from '@/shared/feedback/useVibrationWhen'
-import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { arriveAtTop } from '@/shared/arriveAtTop'
 import { AlreadyOwned } from './AlreadyOwned'
 import { BarcodeCard } from './BarcodeCard'
 import { LevelUp } from './LevelUp'
@@ -20,17 +20,21 @@ import { PackRefused } from './PackRefused'
 import { ScanPicture } from './ScanPicture'
 import type { AnswerTo, ScanAnswer, useScan } from './useScan'
 import { WrongBeer } from './WrongBeer'
+import { WrongFormat } from './WrongFormat'
 
 type AdditionProps = {
   readonly answer: AnswerTo<'newBeer' | 'newFormat'>
   readonly isNeverSeen: boolean
   readonly onDispute: () => void
+  readonly onChangeFormat?: (() => void) | undefined
   readonly onScanAgain: () => void
 }
 
-function Addition({ answer, isNeverSeen, onDispute, onScanAgain }: AdditionProps) {
+function Addition({ answer, isNeverSeen, onDispute, ...actions }: AdditionProps) {
   const [isLevelShown, setIsLevelShown] = useState(false)
-  if (isLevelShown) return <LevelUp progress={answer.progress} onScanAgain={onScanAgain} />
+  if (isLevelShown) {
+    return <LevelUp progress={answer.progress} onScanAgain={actions.onScanAgain} />
+  }
   const onSeeLevel = hasGainedLevel(answer.progress, answer.earnedExperience)
     ? () => setIsLevelShown(true)
     : undefined
@@ -40,10 +44,10 @@ function Addition({ answer, isNeverSeen, onDispute, onScanAgain }: AdditionProps
       isNeverSeen={isNeverSeen}
       onSeeLevel={onSeeLevel}
       onDispute={isNeverSeen ? undefined : onDispute}
-      onScanAgain={onScanAgain}
+      {...actions}
     />
   ) : (
-    <NewFormat answer={answer} onSeeLevel={onSeeLevel} onScanAgain={onScanAgain} />
+    <NewFormat answer={answer} onSeeLevel={onSeeLevel} {...actions} />
   )
 }
 
@@ -55,20 +59,33 @@ type CollectedProps = {
 }
 
 function Collected({ gtin, answer, isNeverSeen, onScanAgain }: CollectedProps) {
-  const [isDisputed, setIsDisputed] = useState(false)
-  const giveUp = () => setIsDisputed(false)
-  const actions = { onDispute: () => setIsDisputed(true), onScanAgain }
+  const [doubt, setDoubt] = useState<'beer' | 'format' | null>(null)
+  const giveUp = () => setDoubt(null)
+  const actions = {
+    onDispute: () => setDoubt('beer'),
+    onChangeFormat: answer.isFormatPicked ? () => setDoubt('format') : undefined,
+    onScanAgain,
+  }
   return (
     <>
-      <Activity mode={isDisputed ? 'hidden' : 'visible'}>
+      <Activity mode={doubt === null ? 'visible' : 'hidden'}>
         {answer.outcome === 'alreadyOwned' ? (
           <AlreadyOwned answer={answer} {...actions} />
         ) : (
           <Addition answer={answer} isNeverSeen={isNeverSeen} {...actions} />
         )}
       </Activity>
-      {isDisputed && (
+      {doubt === 'beer' && (
         <WrongBeer gtin={gtin} beer={answer.beer} onBack={giveUp} onScanAgain={onScanAgain} />
+      )}
+      {doubt === 'format' && (
+        <WrongFormat
+          gtin={gtin}
+          beerName={answer.beer.name}
+          format={answer.format}
+          onBack={giveUp}
+          onScanAgain={onScanAgain}
+        />
       )}
     </>
   )
@@ -90,7 +107,7 @@ function ScanProblem({ gtin, problem, isRetrying, onRetry, onScanAgain }: ScanPr
     <MessageScreen
       tone="error"
       title={problemTitle(problem, texts)}
-      titleRef={focusOnMount}
+      titleRef={arriveAtTop}
       {...(isOffline && { description: texts.scan.offlineHint })}
       picture={
         <ScanPicture icon={isOffline ? WifiOff : CircleHelp} tone="red" capPosition="below">

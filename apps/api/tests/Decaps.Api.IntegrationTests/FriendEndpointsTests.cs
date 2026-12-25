@@ -156,6 +156,17 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Keeps_the_codes_that_a_member_can_correct_out_of_their_collection()
+    {
+        await AddToCatalogAsync(_lucas, SampleCodes.Next());
+
+        var beers = await ReadAsync<JsonElement[]>(_adrien, $"/members/{Lucas}/collection");
+
+        beers.SelectMany(beer => beer.GetProperty("formats").EnumerateArray())
+            .Should().NotBeEmpty().And.OnlyContain(format => !HasField(format, "correctableCode"));
+    }
+
+    [Fact]
     public async Task Leaves_the_removed_beers_out_of_the_collection_of_a_member()
     {
         await RemoveAsync();

@@ -79,7 +79,7 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
 
         var stored = await api.InDatabaseAsync(context =>
             context.BeerCodes.AsNoTracking().SingleAsync(known => known.Gtin == code, TestContext.Current.CancellationToken));
-        stored.Should().Be(BeerCode.Of(code, PostgresApiFixture.Blonde, BeerFormat.Bottle33, 35.5m));
+        (stored.Format, stored.VolumeCentiliters).Should().Be((BeerFormat.Bottle33, 35.5m));
     }
 
     [Fact]

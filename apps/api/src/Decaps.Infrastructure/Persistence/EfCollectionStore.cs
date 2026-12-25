@@ -59,10 +59,11 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
             .OrderByDescending(collected => collected.AddedAt)
             .Join(context.Beers, collected => collected.BeerId, beer => beer.Id, (collected, beer) => new { collected, beer })
             .ToListAsync(cancellationToken);
-        var codes = beers.SelectMany(owned => owned.collected.Formats).Select(format => format.Code).ToHashSet();
-        var volumes = await context.BeerCodes
-            .Where(code => codes.Contains(code.Gtin))
-            .ToDictionaryAsync(code => code.Gtin, code => code.VolumeCentiliters, cancellationToken);
+        var scanned = beers.SelectMany(owned => owned.collected.Formats).Select(format => format.Code).ToHashSet();
+        var codes = await context.BeerCodes
+            .AsNoTracking()
+            .Where(code => scanned.Contains(code.Gtin))
+            .ToDictionaryAsync(code => code.Gtin, cancellationToken);
 
         var photographed = await context.PhotosOf(member).Select(addition => addition.BeerId).ToHashSetAsync(cancellationToken);
 
@@ -72,7 +73,7 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
             owned.beer,
             owned.collected,
             photographed.Contains(owned.beer.Id),
-            volumes))], help);
+            codes))], help);
     }
 
     private Task<int> LockAsync(CollectedBeer collected, CancellationToken cancellationToken) =>
