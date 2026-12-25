@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **Notifications**: your phone tells you when a member follows you, or when a beer that you added is approved, even with the app closed. You turn them on in the settings. On iPhone, the app must be on the Home Screen.
+
 ## [0.10.0] - 2026-12-25
 
 ### Added

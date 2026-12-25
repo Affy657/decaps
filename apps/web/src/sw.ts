@@ -2,6 +2,7 @@ import { cacheNames, clientsClaim } from 'workbox-core'
 import { cleanupOutdatedCaches, PrecacheController, PrecacheRoute } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
 import { downloadTogether } from './app/downloadTogether'
+import { openNotification, showNotification } from './app/notifications'
 
 declare const self: ServiceWorkerGlobalScope
 
@@ -24,6 +25,16 @@ cleanupOutdatedCaches()
 
 self.addEventListener('install', (event) => event.waitUntil(install(event)))
 self.addEventListener('activate', (event) => event.waitUntil(precache.activate(event)))
+
+self.addEventListener('push', (event) => {
+  if (event.data !== null) {
+    event.waitUntil(showNotification(self.registration, event.data.json()))
+  }
+})
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  event.waitUntil(openNotification(self.clients, String(event.notification.data)))
+})
 
 registerRoute(new PrecacheRoute(precache))
 registerRoute(

@@ -1,0 +1,63 @@
+const APP_ICON = '/icon-192.png'
+const STATUS_BAR_ICON = '/icon-notification.png'
+
+type Written = {
+  readonly title: string
+  readonly lang: string
+  readonly tag: string
+  readonly navigate: string
+}
+
+type OpenApp = {
+  readonly focus: () => Promise<unknown>
+  readonly postMessage: (message: unknown) => void
+}
+
+type Phone = {
+  readonly matchAll: (options: { readonly type: 'window' }) => Promise<readonly OpenApp[]>
+  readonly openWindow: (path: string) => Promise<unknown>
+}
+
+const WRITTEN_FIELDS = ['title', 'lang', 'tag', 'navigate']
+
+const fieldOf = (value: unknown, name: string): unknown =>
+  typeof value === 'object' && value !== null ? Reflect.get(value, name) : undefined
+
+const isWritten = (value: unknown): value is Written =>
+  WRITTEN_FIELDS.every((name) => typeof fieldOf(value, name) === 'string')
+
+export async function showNotification(
+  phone: Pick<ServiceWorkerRegistration, 'showNotification'>,
+  message: unknown,
+): Promise<void> {
+  const written = fieldOf(message, 'notification')
+  if (!isWritten(written) || !URL.canParse(written.navigate)) return
+  await phone.showNotification(written.title, {
+    lang: written.lang,
+    tag: written.tag,
+    icon: APP_ICON,
+    badge: STATUS_BAR_ICON,
+    data: new URL(written.navigate).pathname,
+  })
+}
+
+export async function openNotification(phone: Phone, path: string): Promise<void> {
+  const [app] = await phone.matchAll({ type: 'window' })
+  if (app === undefined) {
+    await phone.openWindow(path)
+    return
+  }
+  // oxlint-disable-next-line unicorn/require-post-message-target-origin
+  app.postMessage({ visit: path })
+  await app.focus()
+}
+
+export function visitFromNotifications(
+  worker: EventTarget | undefined,
+  visit: (path: string) => void,
+): void {
+  worker?.addEventListener('message', (event) => {
+    const path = fieldOf(fieldOf(event, 'data'), 'visit')
+    if (typeof path === 'string') visit(path)
+  })
+}

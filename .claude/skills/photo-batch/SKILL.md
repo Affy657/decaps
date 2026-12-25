@@ -15,12 +15,13 @@ A batch lives in one folder under `data/`. It starts from the queue of the membe
 dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- fetch data/<batch>
 ```
 
-`--no-launch-profile` matters: without it, the command runs in development mode whatever the settings say. Both commands read three settings, on this computer only and never in an online session:
+`--no-launch-profile` matters: without it, the command runs in development mode whatever the settings say. Both commands read four settings, on this computer only and never in an online session:
 
 | Setting | Value |
 |---|---|
 | `ConnectionStrings__Decaps` | The production database, from Secret Manager |
 | `Photos__Bucket` | The bucket of the photos, `<project>-member-photos` |
+| `Auth__EmailHashKey` | The key that signs the notifications, from Secret Manager. With another value, no phone accepts them |
 | Google credentials | `gcloud auth application-default login` |
 
 `queue.json` then holds:
@@ -79,4 +80,4 @@ Write `publication.json` in the same folder. Every list is required, even empty:
 dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- publish data/<batch>
 ```
 
-A wrong line publishes nothing and says which one. A beer that nobody added yet is created first, with a `beers.json` and a `codes.json` loaded by `dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- <folder>`, then `fetch` gives its `id`.
+A wrong line publishes nothing and says which one. Once the batch is saved, each member receives a notification for their approved beers. A beer that nobody added yet is created first, with a `beers.json` and a `codes.json` loaded by `dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- <folder>`, then `fetch` gives its `id`.

@@ -581,6 +581,12 @@ export const en: Texts = {
     scope: 'It only changes on this device.',
     choices: { phone: 'Same as the phone', light: 'Light', dark: 'Dark' },
   },
+  notifications: {
+    title: 'Notifications',
+    scope: 'When a member follows you, or when your beer is approved.',
+    blocked: 'Notifications are blocked. Allow them for Décaps’ in the settings of your phone.',
+    installFirst: 'On iPhone, notifications arrive in the installed app. It happens in Safari.',
+  },
   feedback: {
     sounds: 'Sounds',
     vibrations: 'Vibrations',
@@ -644,6 +650,10 @@ export const en: Texts = {
             text: 'Your message and your username, which only the admin reads, until you delete your account.',
           },
           {
+            name: 'The notification address of your phone',
+            text: 'If you turn on notifications, until you turn them off, sign out or delete your account.',
+          },
+          {
             name: 'Your sessions and the codes we sent',
             text: 'For security. They are erased the night after they expire, one day later for the codes.',
           },
@@ -686,6 +696,10 @@ export const en: Texts = {
           {
             name: 'Google, if you sign in with it',
             text: 'The fact that you sign in to Décaps’, under the rules of Google.',
+          },
+          {
+            name: 'Apple, Google, Mozilla or Microsoft, if you turn on notifications',
+            text: 'The maker of your phone or your browser carries the notification, encrypted: they know that there is one, but cannot read it.',
           },
           {
             name: 'Anthropic',

@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { forgetNotifyingPhone, stubNotifyingPhone } from '@/shared/test/notifyingPhone'
 import { useOpenSession } from './useOpenSession'
 import { useCreateProfile, useSignOut } from './useProfile'
 
@@ -18,7 +19,7 @@ function clientOfTheLastMember() {
 }
 
 afterEach(() => {
-  vi.unstubAllGlobals()
+  forgetNotifyingPhone()
   localStorage.clear()
 })
 
@@ -31,6 +32,15 @@ describe('what the phone knows of a member', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(client.getQueryData(COLLECTION_KEY)).toBeUndefined()
     expect(client.getQueryData(['profile'])).toBeNull()
+  })
+
+  it('takes the notifications along when they sign out', async () => {
+    const { subscription } = stubNotifyingPhone({ permission: 'granted', subscribed: true })
+    stubApi({ 'DELETE /auth/sessions': () => new Response(null, { status: 204 }) })
+    const { wrapper } = clientOfTheLastMember()
+    const { result } = renderHook(useSignOut, { wrapper })
+    act(() => result.current.mutate())
+    await waitFor(() => expect(subscription.unsubscribe).toHaveBeenCalledOnce())
   })
 
   it('goes away when someone else signs in', async () => {

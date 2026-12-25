@@ -580,6 +580,14 @@ export const fr = {
     scope: 'Il ne change que sur cet appareil.',
     choices: { phone: 'Celui du téléphone', light: 'Clair', dark: 'Sombre' },
   },
+  notifications: {
+    title: 'Notifications',
+    scope: 'Quand un membre te suit, ou quand ta bière est validée.',
+    blocked:
+      'Les notifications sont bloquées. Autorise-les pour Décaps’ dans les réglages de ton téléphone.',
+    installFirst:
+      'Sur iPhone, les notifications arrivent dans l’appli installée. Ça se passe dans Safari.',
+  },
   feedback: {
     sounds: 'Sons',
     vibrations: 'Vibrations',
@@ -644,6 +652,10 @@ export const fr = {
             text: 'Ton message et ton pseudo, que seul l’admin lit, jusqu’à la suppression du compte.',
           },
           {
+            name: 'L’adresse de notification de ton téléphone',
+            text: 'Si tu actives les notifications, jusqu’à ce que tu les coupes, que tu te déconnectes ou que tu supprimes ton compte.',
+          },
+          {
             name: 'Tes connexions et les codes envoyés',
             text: 'Pour la sécurité. Ils sont effacés dans la nuit une fois expirés, un jour plus tard pour les codes.',
           },
@@ -686,6 +698,10 @@ export const fr = {
           {
             name: 'Google, si tu te connectes avec',
             text: 'Le fait que tu te connectes à Décaps’, selon les règles de Google.',
+          },
+          {
+            name: 'Apple, Google, Mozilla ou Microsoft, si tu actives les notifications',
+            text: 'Celui qui a fait ton téléphone ou ton navigateur transporte la notification, chiffrée : il sait qu’il y en a une, sans pouvoir la lire.',
           },
           {
             name: 'Anthropic',

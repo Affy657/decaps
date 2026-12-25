@@ -1,0 +1,3 @@
+.setting:has([role='alert']) {
+  padding-block-end: var(--space-2);
+}

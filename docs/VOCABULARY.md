@@ -28,4 +28,5 @@ These words are the ones of the interface, in its two languages. The other words
 | Thème | Theme | Light, dark, or the one of the phone | Mode, apparence |
 | Signaler | Report | Warn the admin about a problem on a profile | Dénoncer |
 | Nouveautés | What's new | What each version of the app brought, for the members | Changelog, notes de version |
+| Notification | Notification | A message that the phone shows while the app is closed | Alerte, push |
 | Retour | Feedback | An idea, a problem or a question that a member sends to the admin | Avis |

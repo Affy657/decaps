@@ -1,3 +1,4 @@
+using System.Buffers.Text;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
@@ -47,6 +48,12 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         ["POST /me"] = new { username = "Newcomer", badgeColor = "green", language = "french", adultConfirmed = true },
         ["PATCH /me"] = new { description = "Ambers first." },
         ["PUT /me/photo"] = SampleForms.ProfilePhoto(SamplePhotos.Jpeg(480, 480)),
+        ["PUT /me/device"] = new
+        {
+            address = "https://web.push.apple.com/device",
+            publicKey = Base64Url.EncodeToString([4, .. new byte[64]]),
+            secret = Base64Url.EncodeToString(new byte[16]),
+        },
         ["PUT /me/favorites"] = new { beers = new[] { PostgresApiFixture.Blonde.Value } },
         ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
         ["PUT /admin/beers/{beer}"] = new

@@ -43,6 +43,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
 | Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
+| Notifications | When a member follows you, and when a beer that you added is approved (2026-12-25). Off until you turn them on in the settings. They are about you and never encourage drinking, so the beers of your friends send none. |
 | A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings. Their hearts and the photos they took stay theirs. No location. |
 | Leaderboard | You and your friends, by number of different beers. |
 | Comparison | Your statistics next to those of a member, and **how many beers you both have**. |
@@ -198,7 +199,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 **Scanning**
 - Continuous scanning, flashlight, code typed by hand.
 - New beer, new format, "You already have it", pack refused.
-- Unknown code: photo, name, format.
+- Unknown code: photo, name, format, then a notification once the beer is approved.
 - "Not the right one?" to dispute a beer.
 - "Suggest a change" on a beer page.
 
@@ -211,7 +212,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 **Friends**
 - Search, follow, unfollow, share your link.
 - Leaderboard and activity feed, with a special cap when a friend discovers a beer nobody had recorded.
-- See who follows me.
+- See who follows me, and receive a notification when somebody new does.
 - A member's profile: description, favorites, statistics.
 - Report a profile.
 
@@ -227,7 +228,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 
 **Before opening to the public**: block a member.
 
-**Outside the MVP**: notifications, written reviews, badges, rarity, offline mode, sharing cards on social networks, and the whole [backlog](BACKLOG.md).
+**Outside the MVP**: written reviews, badges, rarity, offline mode, sharing cards on social networks, and the whole [backlog](BACKLOG.md).
 
 **Extra ideas from the mockup**: the place of each one is proposed in the [development plan](DEVELOPMENT-PLAN.md#the-extra-ideas-from-the-mockup).
 

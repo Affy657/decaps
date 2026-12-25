@@ -13,6 +13,7 @@ const DEV_TESTS = [
   'underlinedActions.spec.ts',
 ]
 const BUILD_TESTS = ['build.spec.ts', 'scan.spec.ts']
+const CHROMIUM_BUILD_TESTS = ['notifications.spec.ts']
 const reuseExistingServer = process.env.CI === undefined
 const { BROWSER_PART: part, BROWSER_PARTS: parts } = process.env
 
@@ -40,7 +41,7 @@ export default defineConfig({
     },
     {
       name: 'android-build',
-      testMatch: BUILD_TESTS,
+      testMatch: [...BUILD_TESTS, ...CHROMIUM_BUILD_TESTS],
       use: { ...devices['Pixel 7'], baseURL: BUILD_URL },
     },
     {

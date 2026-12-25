@@ -3,6 +3,7 @@ using Decaps.Api.Errors;
 using Decaps.Api.Members;
 using Decaps.Api.Photos;
 using Decaps.Application.Beers;
+using Decaps.Application.Notifications;
 using Decaps.Application.Photos;
 using Decaps.Domain.Beers;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -88,11 +89,18 @@ public static class CatalogAdminEndpoints
     private static async Task<Results<NoContent, ProblemHttpResult>> MergeBeersAsync(
         MergeBody body,
         ICatalogEditor catalog,
-        CancellationToken cancellationToken) =>
-        body.Kept == body.Duplicate
-            ? ApiAnswers.BadRequest()
-            : ApiAnswers.AnswerOf(
-                await catalog.MergeAsync(new BeerId(body.Kept), new BeerId(body.Duplicate), cancellationToken));
+        AnnounceApprovals announceApprovals,
+        CancellationToken cancellationToken)
+    {
+        if (body.Kept == body.Duplicate)
+        {
+            return ApiAnswers.BadRequest();
+        }
+
+        var change = await catalog.MergeAsync(new BeerId(body.Kept), new BeerId(body.Duplicate), cancellationToken);
+        await announceApprovals.ExecuteAsync(CancellationToken.None);
+        return ApiAnswers.AnswerOf(change);
+    }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> CorrectCodeAsync(
         string gtin,

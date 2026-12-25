@@ -24,11 +24,12 @@ function SafariSteps() {
 
 type InstallSheetProps = {
   readonly way: InstallationWay
+  readonly reason?: string
   readonly open: boolean
   readonly onClose: () => void
 }
 
-export function InstallSheet({ way, open, onClose }: InstallSheetProps) {
+export function InstallSheet({ way, reason, open, onClose }: InstallSheetProps) {
   const { common, installation } = useTexts()
   const install = () => {
     acceptOffer()
@@ -40,7 +41,7 @@ export function InstallSheet({ way, open, onClose }: InstallSheetProps) {
       <div className={styles.content}>
         <div className={styles.promise}>
           <img className={styles.app} src={APP_ICON} alt="" />
-          {way !== 'offer' && <p>{installation.ways[way]}</p>}
+          {way !== 'offer' && <p>{reason ?? installation.ways[way]}</p>}
         </div>
         {way === 'safari' && <SafariSteps />}
         {way === 'offer' ? (
