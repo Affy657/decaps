@@ -160,6 +160,24 @@ describe('BeerPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('folds a long list of friends, then shows them all', async () => {
+    const names = ['Lucas', 'Inès', 'Manon', 'Camille', 'Théo', 'Marius', 'Zoé', 'Bob']
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/pipeau': () =>
+        Response.json(
+          catalogBeerWith({ friends: names.map((username) => friendWithBeer({ username })) }),
+        ),
+    })
+    open('/app/collection/pipeau')
+    const friends = within(await screen.findByRole('list', { name: '8 amis l’ont aussi' }))
+    expect(friends.getAllByRole('link')).toHaveLength(6)
+    await userEvent.click(screen.getByRole('button', { name: 'Voir les 2 autres' }))
+    expect(friends.getAllByRole('link')).toHaveLength(8)
+    expect(friends.getByRole('link', { name: /^Zoé/ })).toHaveFocus()
+    expect(screen.queryByRole('button', { name: /^Voir/ })).not.toBeInTheDocument()
+  })
+
   it('stays quiet when no friend has the beer', async () => {
     const requests = stubApi({
       ...ANSWERS,

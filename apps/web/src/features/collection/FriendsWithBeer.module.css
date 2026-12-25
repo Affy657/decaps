@@ -31,3 +31,12 @@
   font-weight: var(--font-weight-bold);
   overflow-wrap: anywhere;
 }
+
+.more {
+  min-height: var(--tap-target-min);
+  margin-top: var(--space-2);
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}

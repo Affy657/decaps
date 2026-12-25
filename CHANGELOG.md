@@ -17,6 +17,9 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 - **The bottom bar** shows at a glance which page you are on: its icon stands out.
 - **Codes by email**: invented addresses can no longer use up all the emails of the day. Members keep receiving their code.
+- **Very long names** no longer push the rest away: three lines at most in your collection and in the activity, and a smaller title on the page of the beer and after a scan.
+- **On a small phone**, a usual name of a friend stays whole next to the button, and a long description no longer widens their profile.
+- **A beer that many friends have** shows six of them, then the others when you ask.
 
 ## [0.6.1] - 2026-12-25
 

@@ -49,13 +49,7 @@
   --beside-title: var(--beer-cap-size);
 
   font: var(--font-heading);
-  font-size: min(
-    var(--font-size-2xl),
-    max(
-      var(--font-size-md),
-      calc((100cqi - var(--beside-title, 0px)) / (var(--longest-word) * var(--title-letter)))
-    )
-  );
+  font-size: clamp(var(--font-size-md), var(--fitting-size), var(--font-size-2xl));
   overflow-wrap: break-word;
 }
 
