@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Cap } from '@/shared/components/Cap/Cap'
+import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
@@ -9,7 +10,6 @@ import styles from './FindFriendPage.module.css'
 import { Loaded } from './Loaded'
 import { LoadingMembers, MemberList } from './MemberList'
 import { Screen } from './Screen'
-import { SearchField } from './SearchField'
 import { ShareMyLink } from './ShareMyLink'
 import { isSearchable, useMemberSearch } from './useFriends'
 import { useSettled } from './useSettled'
@@ -61,7 +61,14 @@ export function FindFriendPage() {
 
   return (
     <Screen title={texts.friends.find} onBack={goBack}>
-      <SearchField label={texts.friends.findByUsername} value={username} onChange={search} />
+      <div className={styles.search}>
+        <SearchField
+          focused
+          label={texts.friends.findByUsername}
+          value={username}
+          onChange={search}
+        />
+      </div>
       <SearchResults username={username.trim()} />
     </Screen>
   )

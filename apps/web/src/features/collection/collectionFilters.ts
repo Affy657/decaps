@@ -1,4 +1,10 @@
-import { BEER_COLORS, isBeerColor, type BeerColor } from '@/shared/domain/beer'
+import {
+  BEER_COLORS,
+  BEER_STYLES,
+  isBeerColor,
+  type BeerColor,
+  type BeerStyle,
+} from '@/shared/domain/beer'
 import { BEER_SIZES, CONTAINER_KINDS, containerOf, sizeOf } from '@/shared/domain/format'
 import type { CollectedBeer, CollectedFormat } from './collectedBeer'
 
@@ -7,7 +13,13 @@ export const STRENGTH_FILTERS = ['light', 'medium', 'strong'] as const
 const LIKED_FILTERS = ['liked'] as const
 const RATING_FILTERS = ['fourStars', 'threeStars', 'unrated'] as const
 export const OPINION_FILTERS = [...LIKED_FILTERS, ...RATING_FILTERS] as const
-const BEER_FILTER_GROUPS = [BEER_COLORS, LIKED_FILTERS, RATING_FILTERS, STRENGTH_FILTERS] as const
+const BEER_FILTER_GROUPS = [
+  BEER_COLORS,
+  BEER_STYLES,
+  LIKED_FILTERS,
+  RATING_FILTERS,
+  STRENGTH_FILTERS,
+] as const
 const FORMAT_FILTER_GROUPS = [CONTAINER_KINDS, BEER_SIZES] as const
 
 type BeerFilter = (typeof BEER_FILTER_GROUPS)[number][number]
@@ -40,7 +52,7 @@ function matchesBeer(beer: CollectedBeer, filter: BeerFilter): boolean {
     case 'unrated':
       return beer.rating === null
     default:
-      return filter === beer.color || filter === strengthOf(beer)
+      return filter === beer.color || filter === beer.style || filter === strengthOf(beer)
   }
 }
 
@@ -93,6 +105,15 @@ export function countByColor(
   }))
     .filter(({ color, count }) => count > 0 || filters.includes(color))
     .toSorted((first, second) => second.count - first.count)
+}
+
+export function stylesIn(
+  beers: readonly CollectedBeer[],
+  filters: readonly CollectionFilter[],
+): readonly BeerStyle[] {
+  return BEER_STYLES.filter(
+    (style) => filters.includes(style) || beers.some((beer) => beer.style === style),
+  )
 }
 
 export function withoutColors(filters: readonly CollectionFilter[]): readonly CollectionFilter[] {
