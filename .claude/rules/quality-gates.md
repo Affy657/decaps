@@ -20,7 +20,7 @@ paths:
 
 # Quality gates
 
-The CI plays seven groups in parallel. Their steps are in `scripts/verify-groups.mjs`:
+The CI plays eight groups in parallel. Their steps are in `scripts/verify-groups.mjs`:
 
 | Group | Checks |
 |---|---|
@@ -28,6 +28,7 @@ The CI plays seven groups in parallel. Their steps are in `scripts/verify-groups
 | `web` | tests with coverage thresholds, build |
 | `api` | formatting, build with analyzers, contract, architecture tests, tests on a real Postgres with coverage thresholds |
 | `browser` | Chromium and WebKit, in development and on the final build, contrast of the texts |
+| `journeys` | the complete journeys on the whole app: the final build, the real API, a real Postgres |
 | `design` | reference screenshots of `/design` |
 | `security` | forgotten secrets, vulnerable packages, Docker image of the API |
 | `infrastructure` | formatting, validity and tests of Terraform, dangerous settings, a backup restored for real |

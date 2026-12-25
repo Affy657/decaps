@@ -1,0 +1,48 @@
+import { expect, test } from '@playwright/test'
+import { showToCamera } from '../camera'
+import { readCollection, recordScan, signUp } from './member'
+
+const BARCODE = '2000000000015'
+const BEER = 'La Factice Blonde'
+
+test('a member scans a new beer, which stays in the collection', async ({ page }) => {
+  await showToCamera(page, BARCODE)
+  await signUp(page, 'Scan')
+  await page.goto('/app/scan')
+  await page.getByRole('button', { name: 'Lancer la caméra' }).click()
+  await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
+  await page.goto('/app/collection')
+  await expect(page.getByRole('heading', { name: '1 bière' })).toBeVisible()
+  await expect(page.getByRole('link', { name: new RegExp(`^${BEER}`) })).toBeVisible()
+})
+
+test('a member rates and likes a beer, removes it, then takes it back', async ({ page }) => {
+  await signUp(page, 'Note')
+  await recordScan(page, BARCODE)
+  await page.goto('/app/collection')
+  const card = page.getByRole('link', { name: new RegExp(`^${BEER}`) })
+  await card.click()
+  const like = page.getByRole('button', { name: 'Aimer cette bière' })
+  const liked = page.waitForResponse((response) => response.url().endsWith('/like'))
+  await like.click()
+  expect((await liked).ok()).toBe(true)
+  const rated = page.waitForResponse((response) => response.url().endsWith('/rating'))
+  await page.locator('[data-star="4"]').click()
+  expect((await rated).ok()).toBe(true)
+
+  await page.reload()
+  await expect(like).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('slider', { name: 'Ta note' })).toHaveValue('4')
+  await page.getByRole('button', { name: 'Supprimer la bière' }).click()
+  const removed = page.waitForResponse((response) => response.request().method() === 'DELETE')
+  await page.getByRole('dialog').getByRole('button', { name: 'Supprimer la bière' }).click()
+  expect((await removed).ok()).toBe(true)
+  await expect(page).toHaveURL('/app/collection')
+  await expect(card).toBeHidden()
+  expect(await readCollection(page)).toEqual([])
+  const restored = page.waitForResponse((response) => response.url().endsWith('/restore'))
+  await page.getByRole('button', { name: 'Annuler' }).click()
+  expect((await restored).ok()).toBe(true)
+  await page.reload()
+  await expect(card).toHaveAccessibleName(/note 4 sur 5/)
+})

@@ -3,7 +3,7 @@
   "ignoreExportsUsedInFile": true,
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.test.mjs", "e2e/*.spec.ts"],
+      "entry": ["scripts/*.test.mjs", "e2e/**/*.spec.ts", "e2e/**/*.setup.ts"],
       "project": ["scripts/**/*.mjs", "e2e/**/*.ts"],
       "ignoreBinaries": ["dnx"]
     },

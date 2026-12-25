@@ -21,6 +21,7 @@
     "scripts",
     "playwright.config.ts",
     "playwright.design.config.ts",
+    "playwright.journeys.config.ts",
     "eslint.config.mjs"
   ]
 }
