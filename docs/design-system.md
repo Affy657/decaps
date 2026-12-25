@@ -165,7 +165,7 @@ One answer among a few, on a white card, with a cap on the right that is checked
 
 ### CoveringRadio
 
-The invisible radio button that covers a drawn answer: the whole answer takes the touch, and the keyboard and the screen reader keep a real radio button. The label around it is `position: relative`, draws the chosen state and the focus. Every drawn answer uses it, such as `ChoiceCard` and `LevelScale`, where `/design` shows it: alone, it draws nothing.
+The invisible radio button that covers a drawn answer: the whole answer takes the touch, and the keyboard and the screen reader keep a real radio button. The label around it is `position: relative`, draws the chosen state and the focus. Every drawn answer uses it, such as `ChoiceCard` and `LevelScale`.
 
 ### Toggle
 
