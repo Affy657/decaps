@@ -4,6 +4,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-25
+
 ### Added
 
 - **What everyone thinks of a beer**: its page shows the average rating, the hearts and the number of members who have it. Never a name, and the Privacy page says it too.
