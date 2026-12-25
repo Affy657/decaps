@@ -3,6 +3,7 @@ import { useId, useState } from 'react'
 import { Card } from '@/shared/components/Card/Card'
 import { ChoiceCard } from '@/shared/components/ChoiceCard/ChoiceCard'
 import { Field } from '@/shared/components/Field/Field'
+import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { MAX_RATING, MIN_RATING, toRating, type Rating } from '@/shared/domain/rating'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -32,6 +33,18 @@ function StarRatingSpecimen() {
           />
         ))}
       </Card>
+    </Specimen>
+  )
+}
+
+function SearchFieldSpecimen() {
+  const { collection, design } = useTexts()
+  const [typed, setTyped] = useState(design.longBeer)
+  const close = { label: collection.closeSearch, onClose: () => setTyped('') }
+  return (
+    <Specimen name="SearchField">
+      <SearchField label={design.fieldLabel} value="" onChange={setTyped} />
+      <SearchField label={design.fieldLabel} value={typed} onChange={setTyped} close={close} />
     </Specimen>
   )
 }
@@ -74,6 +87,7 @@ export function InputSpecimens() {
           {(control) => <input {...control} defaultValue={texts.design.longBeer} />}
         </Field>
       </Specimen>
+      <SearchFieldSpecimen />
       <ChoiceCardSpecimen />
       <StarRatingSpecimen />
     </>

@@ -176,6 +176,60 @@ describe('CollectionPage', () => {
     expect(shownBeers()).toHaveLength(2)
   })
 
+  it('finds a beer by its name, and shows them all again once the search is closed', async () => {
+    const { router } = open()
+    await userEvent.click(screen.getByRole('button', { name: 'Chercher une bière' }))
+    const field = screen.getByRole('searchbox', { name: 'Chercher une bière' })
+    expect(field).toHaveFocus()
+    await userEvent.type(field, 'rou')
+    expect(field).toHaveValue('rou')
+    expect(shownBeers()).toEqual(['Rouge Test'])
+    expect(router.state.location.search).toBe('?layout=cards&order=newest&search=rou')
+    await userEvent.click(screen.getByRole('button', { name: 'Fermer la recherche' }))
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+    expect(shownBeers()).toHaveLength(2)
+    expect(router.state.location.search).toBe('?layout=cards&order=newest')
+  })
+
+  it('finds the search again on the way back, without opening the keyboard', () => {
+    open('/app/collection?search=rouge')
+    expect(screen.getByRole('searchbox')).toHaveValue('rouge')
+    expect(screen.getByRole('searchbox')).not.toHaveFocus()
+    expect(shownBeers()).toEqual(['Rouge Test'])
+  })
+
+  it('closes the search when the tab of the collection is tapped again', async () => {
+    const { router } = open('/app/collection?search=rouge')
+    await act(async () => router.navigate('/app/collection'))
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+    expect(shownBeers()).toHaveLength(2)
+  })
+
+  it('searches among the filtered beers, and clears both at once', async () => {
+    open('/app/collection?filters=blonde&search=rouge')
+    expect(screen.getByRole('button', { name: 'Filtrer, 1 filtre actif' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Aucune bière ne correspond' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Tout effacer' }))
+    expect(shownBeers()).toHaveLength(2)
+  })
+
+  it('offers the styles of the collection as filters', async () => {
+    collect([BLONDE, { ...RED, style: 'ipa' }])
+    open()
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
+    const styles = within(screen.getByRole('group', { name: 'Style' }))
+    expect(styles.getAllByRole('button').map((chip) => chip.textContent)).toEqual(['Lager', 'IPA'])
+    await userEvent.click(styles.getByRole('button', { name: 'IPA' }))
+    expect(screen.getByRole('button', { name: 'Voir 1 bière' })).toBeInTheDocument()
+  })
+
+  it('leaves the styles out when no beer has one yet', async () => {
+    collect([{ ...BLONDE, style: null }])
+    open()
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
+    expect(screen.queryByRole('group', { name: 'Style' })).not.toBeInTheDocument()
+  })
+
   it('says how to start when it is empty', () => {
     collect([])
     open()
@@ -207,13 +261,15 @@ describe('CollectionPage', () => {
     expect(screen.getByRole('heading', { name: '1 bière' })).toBeInTheDocument()
   })
 
-  it.each(['/app/collection', '/app/collection?layout=list', '/app/collection?filters=black'])(
-    'is accessible at %s',
-    async (address) => {
-      const { container } = open(address)
-      expect(await axe(container)).toHaveNoViolations()
-    },
-  )
+  it.each([
+    '/app/collection',
+    '/app/collection?layout=list',
+    '/app/collection?filters=black',
+    '/app/collection?search=rouge',
+  ])('is accessible at %s', async (address) => {
+    const { container } = open(address)
+    expect(await axe(container)).toHaveNoViolations()
+  })
 
   it('has accessible sheets', async () => {
     const { container } = open()

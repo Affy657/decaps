@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { toRating } from '@/shared/domain/rating'
-import { countByColor, filterBeers, type CollectionFilter } from './collectionFilters'
+import { countByColor, filterBeers, stylesIn, type CollectionFilter } from './collectionFilters'
 import { beerWith, formatWith } from './testBeers'
 
 const amber = beerWith({
   id: 'amber',
   color: 'amber',
+  style: 'ipa',
   alcoholByVolume: 6,
   rating: toRating(4.5),
   liked: true,
@@ -20,6 +21,7 @@ const blonde = beerWith({
 const brown = beerWith({
   id: 'brown',
   color: 'brown',
+  style: null,
   alcoholByVolume: 7.5,
   formats: [formatWith('keg500')],
 })
@@ -44,6 +46,12 @@ describe('filterBeers', () => {
     [['medium'], ['amber']],
     [['strong'], ['brown']],
     [['amber', 'strong'], []],
+    [['ipa'], ['amber']],
+    [
+      ['ipa', 'lager'],
+      ['amber', 'blonde'],
+    ],
+    [['ipa', 'blonde'], []],
   ])('keeps the beers that match %j', (filters, ids) => {
     expect(filterBeers(BEERS, filters).map(({ id }) => id)).toEqual(ids)
   })
@@ -69,5 +77,15 @@ describe('countByColor', () => {
       { color: 'amber', count: 1 },
       { color: 'red', count: 0 },
     ])
+  })
+})
+
+describe('stylesIn', () => {
+  it('lists the styles of the collection, in the order of the catalog', () => {
+    expect(stylesIn([amber, brown, blonde], [])).toEqual(['lager', 'ipa'])
+  })
+
+  it('keeps a chosen style that has no beer left', () => {
+    expect(stylesIn([blonde], ['stout', 'red'])).toEqual(['lager', 'stout'])
   })
 })

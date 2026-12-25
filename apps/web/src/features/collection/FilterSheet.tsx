@@ -4,9 +4,11 @@ import { BEER_COLORS } from '@/shared/domain/beer'
 import { BEER_SIZES, CONTAINER_KINDS } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { ChipGroup } from './ChipGroup'
+import type { CollectedBeer } from './collectedBeer'
 import {
   OPINION_FILTERS,
   STRENGTH_FILTERS,
+  stylesIn,
   toggleFilter,
   type CollectionFilter,
   type FilterChange,
@@ -41,16 +43,25 @@ function FilterGroup<Filter extends CollectionFilter>({
 
 type FilterSheetProps = {
   readonly open: boolean
+  readonly beers: readonly CollectedBeer[]
   readonly filters: readonly CollectionFilter[]
   readonly resultCount: number
   readonly onFilter: (change: FilterChange) => void
   readonly onClose: () => void
 }
 
-export function FilterSheet({ open, filters, resultCount, onFilter, onClose }: FilterSheetProps) {
+export function FilterSheet({
+  open,
+  beers,
+  filters,
+  resultCount,
+  onFilter,
+  onClose,
+}: FilterSheetProps) {
   const texts = useTexts()
   const { filterGroups, colorGroups, sizes, opinions, strengths, clear, show } = texts.collection
   const shared = { filters, onFilter }
+  const styleOptions = stylesIn(beers, filters)
   return (
     <Sheet
       open={open}
@@ -75,6 +86,14 @@ export function FilterSheet({ open, filters, resultCount, onFilter, onClose }: F
           names={colorGroups}
           {...shared}
         />
+        {styleOptions.length > 0 && (
+          <FilterGroup
+            title={filterGroups.style}
+            options={styleOptions}
+            names={texts.beer.styles}
+            {...shared}
+          />
+        )}
         <FilterGroup
           title={filterGroups.container}
           options={CONTAINER_KINDS}
