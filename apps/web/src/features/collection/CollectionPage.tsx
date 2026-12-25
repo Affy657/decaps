@@ -7,6 +7,7 @@ import { ArrangeSheet } from './ArrangeSheet'
 import { BeerCard } from './BeerCard'
 import { BeerRow } from './BeerRow'
 import type { CollectedBeer, Collection } from './collectedBeer'
+import { searchBeers } from './beerSearch'
 import { filterBeers } from './collectionFilters'
 import { CollectionHeader } from './CollectionHeader'
 import { sortBeers } from './collectionOrder'
@@ -41,9 +42,10 @@ function BeerList({ beers, layout }: BeerListProps) {
 
 function FilledCollection({ collection }: { readonly collection: Collection }) {
   const texts = useTexts()
-  const { view, changeView, changeFilters } = useCollectionView()
+  const { view, changeView, changeFilters, changeSearch, clear } = useCollectionView()
   const [openSheet, setOpenSheet] = useState<'arrange' | 'filters' | null>(null)
-  const shownBeers = sortBeers(filterBeers(collection.beers, view.filters), view.order)
+  const foundBeers = searchBeers(filterBeers(collection.beers, view.filters), view.search ?? '')
+  const shownBeers = sortBeers(foundBeers, view.order)
   const closeSheet = () => setOpenSheet(null)
 
   return (
@@ -55,7 +57,9 @@ function FilledCollection({ collection }: { readonly collection: Collection }) {
         <CollectionToolbar
           beers={collection.beers}
           filters={view.filters}
+          search={view.search}
           onFilter={changeFilters}
+          onSearch={changeSearch}
           onOpenArrange={() => setOpenSheet('arrange')}
           onOpenFilters={() => setOpenSheet('filters')}
         />
@@ -66,7 +70,7 @@ function FilledCollection({ collection }: { readonly collection: Collection }) {
         ) : (
           <div className={styles.noMatch}>
             <h2 className={styles.noMatchTitle}>{texts.collection.noMatchTitle}</h2>
-            <Button onClick={() => changeFilters(() => [])}>{texts.collection.clear}</Button>
+            <Button onClick={clear}>{texts.collection.clear}</Button>
           </div>
         )}
       </div>
@@ -78,6 +82,7 @@ function FilledCollection({ collection }: { readonly collection: Collection }) {
       />
       <FilterSheet
         open={openSheet === 'filters'}
+        beers={collection.beers}
         filters={view.filters}
         resultCount={shownBeers.length}
         onFilter={changeFilters}

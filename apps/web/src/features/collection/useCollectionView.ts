@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { keep, readKept } from '@/shared/storage'
 import type { FilterChange } from './collectionFilters'
@@ -10,11 +10,19 @@ const rememberedView = (): CollectionView =>
   parseView(new URLSearchParams(readKept(REMEMBERED_VIEW) ?? ''))
 
 const rememberView = (view: CollectionView) =>
-  keep(REMEMBERED_VIEW, serializeView({ ...view, filters: [] }).toString())
+  keep(REMEMBERED_VIEW, serializeView({ ...view, filters: [], search: null }).toString())
 
 export function useCollectionView() {
   const [params, setParams] = useSearchParams()
   const latestParams = useRef(params)
+  const { search: addressedSearch } = parseView(params)
+  const [search, setSearch] = useState(addressedSearch)
+  const [lastAddressedSearch, setLastAddressedSearch] = useState(addressedSearch)
+
+  if (addressedSearch !== lastAddressedSearch) {
+    setLastAddressedSearch(addressedSearch)
+    if (addressedSearch === null) setSearch(null)
+  }
 
   useEffect(() => {
     latestParams.current = params
@@ -38,5 +46,21 @@ export function useCollectionView() {
     show({ ...view, filters: change(view.filters) })
   }
 
-  return { view: parseView(params, rememberedView()), changeView, changeFilters }
+  const changeSearch = (text: string | null) => {
+    setSearch(text)
+    show({ ...currentView(), search: text })
+  }
+
+  const clear = () => {
+    setSearch(null)
+    show({ ...currentView(), filters: [], search: null })
+  }
+
+  return {
+    view: { ...parseView(params, rememberedView()), search },
+    changeView,
+    changeFilters,
+    changeSearch,
+    clear,
+  }
 }

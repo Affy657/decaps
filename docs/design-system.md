@@ -149,6 +149,10 @@ An action that an icon is enough to understand. `ariaLabel` is required. `presse
 
 The label, the control and its help. It gives the control its identifier, its link to the help and its invalid state. An error replaces the hint, in red with an icon and in words: the color alone is not enough. The control keeps 16 px, otherwise Safari zooms in.
 
+### SearchField
+
+A round field with a magnifier, that searches as you type. `focused` opens the keyboard when it appears: use it right after a tap, never on the way back to a screen. `close` adds the cross, and the Escape key does the same.
+
 ### ChoiceCard
 
 One answer among a few, on a white card, with a cap on the right that is checked once chosen. Cards with the same `group` answer the same question: put them in a `fieldset` with a name. `icon` helps to tell the answers apart.

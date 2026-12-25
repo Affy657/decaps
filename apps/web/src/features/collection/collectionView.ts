@@ -11,9 +11,15 @@ export type Arrangement = {
 
 export type CollectionView = Arrangement & {
   readonly filters: readonly CollectionFilter[]
+  readonly search: string | null
 }
 
-export const DEFAULT_VIEW: CollectionView = { layout: 'cards', order: 'newest', filters: [] }
+export const DEFAULT_VIEW: CollectionView = {
+  layout: 'cards',
+  order: 'newest',
+  filters: [],
+  search: null,
+}
 
 const FILTER_SEPARATOR = ','
 
@@ -27,11 +33,13 @@ export function parseView(params: URLSearchParams, fallback = DEFAULT_VIEW): Col
     layout: known(COLLECTION_LAYOUTS, params.get('layout')) ?? fallback.layout,
     order: known(COLLECTION_ORDERS, params.get('order')) ?? fallback.order,
     filters: filters.flatMap((filter) => known(COLLECTION_FILTERS, filter) ?? []),
+    search: params.get('search'),
   }
 }
 
-export function serializeView({ layout, order, filters }: CollectionView): URLSearchParams {
+export function serializeView({ layout, order, filters, search }: CollectionView): URLSearchParams {
   const params = new URLSearchParams({ layout, order })
   if (filters.length > 0) params.set('filters', filters.join(FILTER_SEPARATOR))
+  if (search !== null) params.set('search', search)
   return params
 }
