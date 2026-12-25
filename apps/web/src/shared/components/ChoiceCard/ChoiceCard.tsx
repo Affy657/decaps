@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { vibrate } from '../../feedback/vibrations'
 import { Cap } from '../Cap/Cap'
 import { Card } from '../Card/Card'
+import { CoveringRadio } from '../CoveringRadio/CoveringRadio'
 import styles from './ChoiceCard.module.css'
 
 type ChoiceCardProps = {
@@ -21,13 +22,7 @@ export function ChoiceCard({ icon: Icon, group, chosen, onChoose, children }: Ch
   return (
     <Card>
       <label className={styles.choice}>
-        <input
-          type="radio"
-          name={group}
-          className={styles.radio}
-          checked={chosen}
-          onChange={choose}
-        />
+        <CoveringRadio name={group} checked={chosen} onChange={choose} />
         {Icon && <Icon className={styles.icon} aria-hidden="true" />}
         <span className={styles.name}>{children}</span>
         <span className={styles.mark}>

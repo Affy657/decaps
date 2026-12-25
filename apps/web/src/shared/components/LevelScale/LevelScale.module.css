@@ -1,0 +1,48 @@
+.scale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-1);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-weight: var(--font-weight-bold);
+}
+
+.icon {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+}
+
+.levels {
+  display: flex;
+  margin-left: auto;
+}
+
+.level {
+  --cap-size: var(--option-cap-size);
+  --cap-shadow: var(--shadow-hard);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: scale var(--duration-pop) var(--ease-pop);
+}
+
+.level:active {
+  scale: 0.8;
+  transition: scale var(--duration-fast) var(--ease-standard);
+}
+
+.level:has(:focus-visible) {
+  box-shadow: var(--shadow-focus);
+}

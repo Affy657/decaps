@@ -91,12 +91,13 @@ A cell changes when the rule changes, never to make the test pass.
 | `POST /me/collection/{beer}/formats/{format}/restore` | 401 | 404 | yes | 404 |
 | `PUT /me/collection/{beer}/rating` | 401 | 404 | yes | 404 |
 | `DELETE /me/collection/{beer}/rating` | 401 | 404 | yes | 404 |
+| `PUT /me/collection/{beer}/taste` | 401 | 404 | yes | 404 |
 | `PUT /me/collection/{beer}/like` | 401 | 404 | yes | 404 |
 | `DELETE /me/collection/{beer}/like` | 401 | 404 | yes | 404 |
 
 ## Friends
 
-Any member may read the profile and the collection of any other, without the hearts nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. The page of a beer names only the friends of the reader who have it.
+Any member may read the profile and the collection of any other, without the hearts, the tastes nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. The page of a beer names only the friends of the reader who have it, and gives the average taste of all the members without a name, once three of them noted it.
 
 | Route | Visitor | Member | Author | Admin |
 |---|---|---|---|---|

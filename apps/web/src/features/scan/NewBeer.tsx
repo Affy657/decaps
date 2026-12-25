@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
 import { Heart } from 'lucide-react'
 import { InstallSuggestion } from '@/features/account/InstallSuggestion'
+import { TasteNote } from '@/features/collection/TasteNote'
 import { UnsavedChange } from '@/features/collection/UnsavedChange'
 import { useOpinion } from '@/features/collection/useOpinion'
 import { Card } from '@/shared/components/Card/Card'
@@ -66,18 +67,21 @@ export function NewBeer({
       <BeerWords beer={beer} />
       {isNeverSeen && <Card className={screenStyles.note}>{texts.identify.thanks}</Card>}
       <Card className={styles.opinion}>
-        <StarRating
-          value={opinion.rating}
-          ariaLabel={texts.beer.ratingLabel}
-          formatValue={texts.beer.ratingValue}
-          onChange={opinion.rate}
-        />
-        <IconButton
-          icon={Heart}
-          ariaLabel={texts.beer.like}
-          pressed={opinion.liked}
-          onClick={opinion.toggleLike}
-        />
+        <div className={styles.rating}>
+          <StarRating
+            value={opinion.rating}
+            ariaLabel={texts.beer.ratingLabel}
+            formatValue={texts.beer.ratingValue}
+            onChange={opinion.rate}
+          />
+          <IconButton
+            icon={Heart}
+            ariaLabel={texts.beer.like}
+            pressed={opinion.liked}
+            onClick={opinion.toggleLike}
+          />
+        </div>
+        <TasteNote taste={opinion.taste} onDescribe={opinion.describe} />
       </Card>
       <UnsavedChange />
       <EarnedExperience experience={earnedExperience} progress={progress} />

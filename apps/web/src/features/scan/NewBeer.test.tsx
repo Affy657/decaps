@@ -118,6 +118,16 @@ describe('NewBeer', () => {
     expect(requests).toHaveLength(2)
   })
 
+  it('says when the taste is not saved', async () => {
+    stubApi({ 'PUT /me/collection/la-factice-blonde/taste': refusal(500, 'unexpected') })
+    renderNewBeer(blonde)
+    await userEvent.click(screen.getByRole('button', { name: 'Noter le goût' }))
+    await userEvent.click(screen.getAllByRole('radio', { name: '3 sur 5' })[0] as HTMLElement)
+    await userEvent.click(screen.getByRole('button', { name: 'Valider' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ton goût n’est pas enregistré')
+    expect(screen.getByRole('button', { name: 'Goût noté' })).toBeInTheDocument()
+  })
+
   it('says when the rating is not saved', async () => {
     stubApi({ 'PUT /me/collection/la-factice-blonde/rating': refusal(500, 'unexpected') })
     renderNewBeer(blonde)

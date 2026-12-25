@@ -1055,6 +1055,70 @@
         }
       }
     },
+    "/me/collection/{beer}/taste": {
+      "put": {
+        "tags": [
+          "OpinionEndpoints"
+        ],
+        "operationId": "DescribeBeer",
+        "parameters": [
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TasteBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/favorites": {
       "put": {
         "tags": [
@@ -3670,7 +3734,8 @@
           "color",
           "alcoholByVolume",
           "catalogPhoto",
-          "friends"
+          "friends",
+          "tasteProfile"
         ],
         "type": "object",
         "properties": {
@@ -3735,6 +3800,16 @@
             "items": {
               "$ref": "#/components/schemas/FriendWithBeerResponse"
             }
+          },
+          "tasteProfile": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TasteProfileResponse"
+              }
+            ]
           }
         }
       },
@@ -4999,6 +5074,7 @@
           "addedAt",
           "rating",
           "liked",
+          "taste",
           "photo",
           "catalogPhoto",
           "formats"
@@ -5064,6 +5140,9 @@
           },
           "liked": {
             "type": "boolean"
+          },
+          "taste": {
+            "$ref": "#/components/schemas/TasteResponse"
           },
           "photo": {
             "type": [
@@ -5750,6 +5829,145 @@
         "properties": {
           "profileNeeded": {
             "type": "boolean"
+          }
+        }
+      },
+      "TasteBody": {
+        "type": "object",
+        "properties": {
+          "bitter": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "sweet": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "sour": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "fruity": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "roasted": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "TasteProfileResponse": {
+        "required": [
+          "members",
+          "bitter",
+          "sweet",
+          "sour",
+          "fruity",
+          "roasted"
+        ],
+        "type": "object",
+        "properties": {
+          "members": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bitter": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "sweet": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "sour": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "fruity": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "roasted": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "TasteResponse": {
+        "required": [
+          "bitter",
+          "sweet",
+          "sour",
+          "fruity",
+          "roasted"
+        ],
+        "type": "object",
+        "properties": {
+          "bitter": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "sweet": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "sour": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "fruity": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "roasted": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       }

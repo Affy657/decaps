@@ -1,6 +1,7 @@
 import { ScanBarcode } from 'lucide-react'
 import { Link } from 'react-router'
 import { factsOf } from '@/features/beers/beerFacts'
+import { TasteBars } from '@/features/beers/TasteBars'
 import type { CatalogBeer } from '@/shared/api/client'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { fittingWords } from '@/shared/fittingWords'
@@ -14,7 +15,7 @@ import { FriendsWithBeer } from './FriendsWithBeer'
 
 export function UnownedBeer({ beer }: { readonly beer: CatalogBeer }) {
   const texts = useTexts()
-  const { name, friends } = beer
+  const { name, friends, tasteProfile } = beer
   const formats = [...new Set(friends.flatMap((friend) => friend.formats))].map((format) => ({
     format,
   }))
@@ -36,6 +37,7 @@ export function UnownedBeer({ beer }: { readonly beer: CatalogBeer }) {
               {texts.beerPage.scanToRate}
             </span>
           </Link>
+          {tasteProfile !== null && <TasteBars profile={tasteProfile} />}
           <FriendsWithBeer title={texts.beerPage.atFriends} friends={friends} />
           <Formats title={texts.beerPage.friendsFormats} beer={beer} formats={formats} />
         </div>
