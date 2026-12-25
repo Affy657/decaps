@@ -149,7 +149,8 @@ export const en: Texts = {
     containerKinds,
     formatKinds,
     alcohol: (percent) => `${decimalFormat.format(percent)}%`,
-    alcoholUnits: (count) => countOf(count, 'unit', 'units'),
+    alcoholUnits: (count) => countOf(count, 'unit of alcohol', 'units of alcohol'),
+    alcoholUnitsNumber: (count) => decimalFormat.format(count),
     volume: (centiliters) =>
       centiliters < CENTILITERS_PER_LITER
         ? `${decimalFormat.format(centiliters)} cl`
@@ -915,7 +916,6 @@ export const en: Texts = {
     yourFormats: (count) => (count === 1 ? 'Your format' : `Your ${count} formats`),
     scannedOn: (date) => dayFormat.format(date),
     friendsFormats: 'Your friends’ formats',
-    alcoholUnitRule: 'One unit of alcohol is 10 g of pure alcohol, as in 25 cl of beer at 5%.',
     unsavedRating: 'Your rating is not saved',
     unsavedLike: 'Your heart is not saved',
     friendsHaveIt: (friends) =>

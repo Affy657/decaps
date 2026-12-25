@@ -107,7 +107,15 @@
 }
 
 .units {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.unitIcon {
+  width: var(--chip-dot-size);
+  height: var(--chip-dot-size);
 }
 
 .date {

@@ -57,12 +57,13 @@ describe('BeerPage', () => {
     expect(screen.getByRole('heading', { name: 'Tes 3 formats' })).toBeInTheDocument()
     expect(screen.getByText('14 décembre')).toBeInTheDocument()
     const formatList = within(screen.getByRole('list', { name: 'Tes 3 formats' }))
-    expect(formatList.getAllByText(/unité/).map((units) => units.textContent)).toEqual([
-      '1,6 unité',
-      '1,2 unité',
-      '3,6 unités',
+    const units = formatList.getAllByRole('img', { name: /unités? d’alcool$/ })
+    expect(units.map((unit) => [unit.getAttribute('aria-label'), unit.textContent])).toEqual([
+      ['1,6 unité d’alcool', '1,6'],
+      ['1,2 unité d’alcool', '1,2'],
+      ['3,6 unités d’alcool', '3,6'],
     ])
-    expect(screen.getByText(/Une unité d’alcool, c’est 10 g d’alcool pur/)).toBeInTheDocument()
+    expect(screen.queryByText(/10 g/)).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -71,7 +72,7 @@ describe('BeerPage', () => {
     stubApi({ 'GET /me/collection': () => Response.json(collectionOf(beer)) })
     open('/app/collection/postiche')
     expect(await screen.findByRole('list', { name: 'Ton format' })).toBeInTheDocument()
-    expect(screen.queryByText(/unité/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /unité/ })).not.toBeInTheDocument()
   })
 
   it('rates, refines to a half, then removes the rating', async () => {
@@ -224,9 +225,9 @@ describe('BeerPage', () => {
     expect(screen.getByText('Ambrée, 7,8 %')).toBeInTheDocument()
     const formatList = within(screen.getByRole('list', { name: 'Les formats de tes amis' }))
     expect(formatList.getByText('33 cl')).toBeInTheDocument()
-    expect(formatList.getByText('2,1 unités')).toBeInTheDocument()
+    expect(formatList.getByRole('img', { name: '2,1 unités d’alcool' })).toBeInTheDocument()
     expect(formatList.getByText('50 cl')).toBeInTheDocument()
-    expect(formatList.getByText('3,1 unités')).toBeInTheDocument()
+    expect(formatList.getByRole('img', { name: '3,1 unités d’alcool' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Pas dans ta collection/ })).toHaveAttribute(
       'href',
       '/app/scan',
@@ -245,7 +246,7 @@ describe('BeerPage', () => {
     open('/app/collection/sornette')
     expect(await screen.findByRole('heading', { name: 'Sornette' })).toBeInTheDocument()
     expect(screen.queryByText('Chez tes amis')).not.toBeInTheDocument()
-    expect(screen.queryByText(/unité/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /unité/ })).not.toBeInTheDocument()
   })
 
   it('shows a beer of the friends after a second try', async () => {
