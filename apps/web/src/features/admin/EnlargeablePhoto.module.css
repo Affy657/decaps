@@ -1,0 +1,28 @@
+.small {
+  position: relative;
+  display: block;
+  border-radius: var(--radius-lg);
+}
+
+.small:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.hint {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+  border-radius: var(--radius-full);
+  background: var(--color-highlight);
+  box-shadow: var(--shadow-hard);
+}
+
+.large {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-md);
+}

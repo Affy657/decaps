@@ -1074,6 +1074,8 @@ export interface components {
         MemberAdditionResponse: {
             /** Format: uuid */
             id: string;
+            /** Format: uuid */
+            beerId: null | string;
             beerName: null | string;
             status: components["schemas"]["ReviewStatus"];
             /** Format: date-time */

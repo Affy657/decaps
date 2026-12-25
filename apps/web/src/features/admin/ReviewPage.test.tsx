@@ -59,6 +59,19 @@ const variant = () => screen.findByLabelText('Variante')
 describe('ReviewPage', () => {
   afterEach(() => vi.unstubAllGlobals())
 
+  it('enlarges the photo of the member, to read the label', async () => {
+    const { container } = review()
+    await clickButton('Agrandir la photo')
+    const sheet = within(screen.getByRole('dialog', { name: 'Canular Cerise' }))
+    expect(sheet.getByRole('img', { name: 'Photo envoyée' })).toHaveAttribute(
+      'src',
+      '/api/admin/additions/addition-1/photo',
+    )
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(sheet.getByRole('button', { name: 'Fermer' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('shows who added the beer, and its barcode', async () => {
     const { container } = review()
     expect(await screen.findByRole('heading', { name: 'Corriger la fiche' })).toBeInTheDocument()

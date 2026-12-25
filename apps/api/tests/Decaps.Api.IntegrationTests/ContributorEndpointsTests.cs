@@ -54,6 +54,7 @@ public sealed class ContributorEndpointsTests(PostgresApiFixture api) : IClassFi
             ("Postiche Soleil", ReviewStatus.ToCheck),
             ("Pipeau", ReviewStatus.Approved),
             ("Canular Cerise", ReviewStatus.Rejected));
+        additions.Latest.Select(addition => addition.BeerId is null).Should().Equal(false, false, true);
     }
 
     [Fact]

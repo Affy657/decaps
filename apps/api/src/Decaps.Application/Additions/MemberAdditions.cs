@@ -1,4 +1,5 @@
 using Decaps.Domain.Additions;
+using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
 
@@ -6,6 +7,7 @@ namespace Decaps.Application.Additions;
 
 public sealed record MemberAddition(
     AdditionId Id,
+    BeerId? BeerId,
     string? BeerName,
     ReviewStatus Status,
     DateTimeOffset AddedAt,

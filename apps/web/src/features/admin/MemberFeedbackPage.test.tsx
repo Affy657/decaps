@@ -36,6 +36,10 @@ describe('MemberFeedbackPage', () => {
     expect(screen.getByText(/^Trier par marque/).textContent).toBe(
       'Trier par marque.\nEt par style.',
     )
+    expect(screen.getByRole('link', { name: 'Voir son profil' })).toHaveAttribute(
+      'href',
+      '/app/members/Lucas',
+    )
     expect(await axe(container)).toHaveNoViolations()
   })
 

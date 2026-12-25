@@ -4238,6 +4238,7 @@
       "MemberAdditionResponse": {
         "required": [
           "id",
+          "beerId",
           "beerName",
           "status",
           "addedAt",
@@ -4247,6 +4248,13 @@
         "properties": {
           "id": {
             "type": "string",
+            "format": "uuid"
+          },
+          "beerId": {
+            "type": [
+              "null",
+              "string"
+            ],
             "format": "uuid"
           },
           "beerName": {
