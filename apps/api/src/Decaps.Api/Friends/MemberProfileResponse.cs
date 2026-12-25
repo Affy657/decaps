@@ -16,7 +16,8 @@ public sealed record MemberProfileResponse(
     IReadOnlyList<ColorCountResponse> Colors,
     int FormatCount,
     decimal? AverageRating,
-    int Level)
+    int Level,
+    int CommonBeerCount)
 {
     public static MemberProfileResponse From(MemberProfile profile) => new(
         profile.Member.Username.Value,
@@ -30,5 +31,6 @@ public sealed record MemberProfileResponse(
         [.. profile.Statistics.Colors.Select(ColorCountResponse.From)],
         profile.Statistics.FormatCount,
         profile.Statistics.AverageRating,
-        profile.Statistics.Progress.Level);
+        profile.Statistics.Progress.Level,
+        profile.CommonBeerCount);
 }

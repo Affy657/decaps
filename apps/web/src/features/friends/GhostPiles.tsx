@@ -7,7 +7,7 @@ const LEFT_HEIGHTS = [14, 12]
 const RIGHT_HEIGHTS = [9, 6]
 const MIDDLE_HEIGHT = 10
 
-function GhostPile({ height }: { readonly height: number }) {
+export function GhostPile({ height }: { readonly height: number }) {
   return (
     <span className={styles.column} aria-hidden="true">
       <GhostBadge />

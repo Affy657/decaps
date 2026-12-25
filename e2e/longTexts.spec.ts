@@ -51,6 +51,7 @@ async function openLongTexts(page: Page, address: string) {
         colors: [{ color: 'blonde', beerCount: 57 }],
         averageRating: 3.8,
         level: 4,
+        commonBeerCount: 19,
       },
     }),
   )
@@ -90,6 +91,7 @@ for (const address of [
   '/app/collection/long-word',
   '/app/friends/following',
   '/app/members/Lucas',
+  '/app/members/Lucas/comparison',
   '/app/profile',
   '/app/profile/favorites',
 ]) {

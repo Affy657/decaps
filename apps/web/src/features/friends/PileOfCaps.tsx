@@ -15,7 +15,8 @@ type PileOfCapsProps = {
 }
 
 export function PileOfCaps({ caps, ghost = false }: PileOfCapsProps) {
-  const height = caps.length === 0 ? 0 : (caps.length - 1) * CAP_STEP + CAP_HEIGHT
+  if (caps.length === 0) return null
+  const height = (caps.length - 1) * CAP_STEP + CAP_HEIGHT
   const fromTheBottom = caps.toReversed().map((color, position) => ({
     position,
     style: { '--side-color': `var(--beer-${color ?? 'uncolored'})` },
@@ -25,7 +26,6 @@ export function PileOfCaps({ caps, ghost = false }: PileOfCapsProps) {
     <svg
       className={clsx(styles.pile, ghost && styles.ghost)}
       viewBox={`0 0 ${PILE_WIDTH} ${height}`}
-      height={height}
       aria-hidden="true"
     >
       <g className={styles.edge}>

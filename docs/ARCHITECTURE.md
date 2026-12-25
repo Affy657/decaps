@@ -284,7 +284,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `collection` | Cards, list, sorting, filters, rating, deletion, a beer that only friends have | `beers`, `outage` |
 | `scan` | Camera, code by hand, results | `beers`, `collection` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
-| `friends` | Friends, leaderboard, activity feed, a member's profile | `beers`, `account`, `profile` |
+| `friends` | Friends, leaderboard, activity feed, a member's profile, the comparison with a member | `beers`, `account`, `collection`, `profile` |
 | `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `outage` |
 | `account` | Arrival, sign-in, settings, language, theme, installation, account deletion | `beers` |
 | `admin` | To check, correct, merge, a member's additions, reports | `beers`, `account`, `friends`, `identify` |
@@ -351,6 +351,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | Components | Every building block, in light and dark, accessibility included |
 | Browser | The screens with a fake API: scan, contrast, removal, headers of the site online |
 | Complete journeys | Six journeys on the whole app, with the real API and a real Postgres: arrival, new beer, unknown beer, rating and deletion, following a friend, admin |
+| Going back | The API of the last published version reads and writes in the database that the journeys left |
 | Real phone | Mandatory at the end of every stage |
 
 Email sending is replaced by a test double in the automated tests, which therefore do not depend on the network. The complete journeys read the sign-in codes in the log of the API.
