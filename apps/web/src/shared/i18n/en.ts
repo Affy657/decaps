@@ -184,6 +184,7 @@ export const en: Texts = {
     noun: 'beer',
     ratingLabel: 'Your rating',
     ratingNumber: (stars) => decimalFormat.format(stars),
+    ratingCap: (stars) => (stars === null ? 'Rate it' : decimalFormat.format(stars)),
     ratingValue: (stars) =>
       stars === null ? 'not rated yet' : `${decimalFormat.format(stars)} out of 5`,
     like: 'Like this beer',
@@ -1056,9 +1057,9 @@ export const en: Texts = {
   },
   beerPage: {
     title: 'Beer',
-    unrated: 'Rate it',
     rate: 'Your rating',
-    rateHint: 'Tap the same star again for a half.',
+    rateHint:
+      'Slide your finger along the stars for a half. All the way to the left, the rating goes away.',
     removeRating: 'Remove',
     colorAndStyle: 'Color and style',
     yourFormats: 'Your formats',

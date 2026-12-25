@@ -99,7 +99,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **A level gained**: the big cap falls from the top of the screen, turning, with four small caps that stay around it. When the level gives a new ring, the badge of the member falls in its place, with the ring on.
 - **A beer that you already have, a new format**: the round cap and the format tag fall from the top of the screen, turning.
 - **The piles of caps**, on the podium, in the view of all the piles, without a friend and side by side: every cap falls from the top of the screen, the bottom one first, all the piles at the same time.
-- **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other. A heart bursts into short rays.
+- **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other on a tap, and grow under a finger that slides. A heart bursts into short rays.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
 - **From a screen to the next**: a page slides in from the right and leaves the same way, a tab fades in while its mark slides along the bar, the scan rises from the bottom. The photo of a beer grows from its tile into its page, and shrinks back. A swipe that the phone already animates is left alone.
 - **What you gathered arrives in turn**: the caps of the colors of a friend's profile fall from the top of the screen, the bars of the leaderboard fill one after the other, and the beers unfolded in the activity pop one by one.
@@ -137,7 +137,7 @@ Cute little drawings, blue or pink background, a page made only of caps, text th
 ## Screen choices approved with the mockup
 
 - **Beer page**: one format in large, then your rating, your friends and all the members. See its [new drawing](#screens-added-after-the-canvas).
-- **Rating**: a star is worth one, tapping it again is worth a half, "Retirer" clears it.
+- **Rating**: the finger slides along the stars by halves, and the cap with the figure follows above it. A tap is worth a whole star, tapping it again a half less. Sliding before the first star clears it, like "Retirer". Chosen by Adrien on 2026-12-25 over buttons for more and less.
 - **Taste**: one row under the stars opens a sheet, with five caps per flavor. Touching the same cap again clears the flavor. The average of the members is five bars with their figure, on the page of the beer.
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
 - **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
@@ -165,7 +165,7 @@ The outlines of the mockup are Python functions, in `mockups/foam-and-caps/sourc
 | Heart | `heart` in `common.py`, with a thick white outline | `Heart`, a sticker next to the rating cap |
 | Format icons | "Quel format ?" in the navigable mockup | `FormatIcon`, one drawing for each format |
 | App icon | "Icône de l'appli" in the navigable mockup | `icon.svg` in `apps/web/public`. The PNG files are drawn from it. The maskable one and the one for iPhone have square corners, because the phone rounds them itself |
-| Buttons, fields, sheet, stars | `cta`, `field`, `sheet` | `Button`, `Field`, `Sheet`, `StarRating` |
+| Buttons, fields, sheet, stars | `cta`, `field`, `sheet` | `Button`, `Field`, `Sheet`, `StarRating`, `RatingInput` |
 
 ## What was rejected along the way
 

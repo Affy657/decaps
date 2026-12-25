@@ -18,6 +18,10 @@
       {
         "fr": "Dans les filtres, la taille ne propose plus que celles de ta collection, au volume exact.",
         "en": "In the filters, the size only offers those of your collection, with the exact volume."
+      },
+      {
+        "fr": "Glisse le doigt sur les étoiles pour noter une bière, demies comprises. Tout à gauche, la note s’enlève.",
+        "en": "Slide your finger along the stars to rate a beer, halves included. All the way to the left, the rating goes away."
       }
     ],
     "fixed": [
