@@ -2,6 +2,7 @@ import { Problem } from '@/features/account/Problem'
 import type { MemberSummary } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
+import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './FollowButton.module.css'
 import { useToggleFollow } from './useFriends'
@@ -15,6 +16,8 @@ export function FollowButton({ member, place }: FollowButtonProps) {
   const { friends } = useTexts()
   const toggling = useToggleFollow(member)
   const { username, followed } = member
+  const toggle = () =>
+    toggling.mutate(undefined, { onSuccess: () => vibrate(followed ? 'tap' : 'success') })
   return (
     <>
       <div className={styles[place]}>
@@ -23,7 +26,7 @@ export function FollowButton({ member, place }: FollowButtonProps) {
           variant={followed ? 'secondary' : 'primary'}
           loading={toggling.isPending}
           aria-label={followed ? friends.unfollowMember(username) : friends.followMember(username)}
-          onClick={() => toggling.mutate()}
+          onClick={toggle}
         >
           {followed ? friends.unfollow : friends.follow}
         </Button>

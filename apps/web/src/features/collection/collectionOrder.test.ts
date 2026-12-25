@@ -35,8 +35,23 @@ describe('sortBeers', () => {
     ['strongest', ['pipeau', 'ecume', 'toc']],
     ['lightest', ['ecume', 'pipeau', 'toc']],
     ['largestFormat', ['ecume', 'pipeau', 'toc']],
+    ['mostUnits', ['pipeau', 'ecume', 'toc']],
+    ['fewestUnits', ['ecume', 'pipeau', 'toc']],
   ])('sorts by %s', (order, ids) => {
     expect(sortBeers(BEERS, order).map(({ id }) => id)).toEqual(ids)
+  })
+
+  it('compares the format that holds the most units, or the fewest', () => {
+    const mixed = beerWith({ id: 'mixed', formats: [formatWith('can33'), formatWith('bottle75')] })
+    const single = beerWith({ id: 'single', formats: [formatWith('can50')] })
+    const small = beerWith({ id: 'small', formats: [formatWith('bottle25')] })
+    const beers = [single, small, mixed]
+    expect(sortBeers(beers, 'mostUnits').map(({ id }) => id)).toEqual(['mixed', 'single', 'small'])
+    expect(sortBeers(beers, 'fewestUnits').map(({ id }) => id)).toEqual([
+      'small',
+      'mixed',
+      'single',
+    ])
   })
 
   it('keeps the newest first between two equal beers', () => {

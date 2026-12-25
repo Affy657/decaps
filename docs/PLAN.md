@@ -45,9 +45,11 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
 | A member's profile | **Their statistics and favorites**, not their full collection. No location. |
 | Leaderboard | You and your friends, by number of different beers. |
+| Comparison | Your statistics next to those of a member, and **how many beers you both have**. |
 | Profile picture | A photo, or a colored badge with the initial. |
 | Ratings | From 0.5 to 5 stars, and a heart, on the beers of your own collection. |
 | Reporting | A member can report a profile. Their name is never shown. |
+| Feedback | A member sends an idea, a problem or a question from the settings (2026-12-25). It reaches the admin with their username, and no email leaves. |
 | Cost | **As cheap as possible**. |
 | Scope | **Simple and effective**. No rarity, no badges. What comes next depends on usage. |
 | Platform | PWA (installable web app). |
@@ -203,7 +205,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 **Collection**
 - Beer counter, level and remaining XP.
 - Cards or list, sorting and filters.
-- Beer page: photo, formats, style, alcohol content, rating, heart, and the friends who have it.
+- Beer page: photo, formats, style, alcohol content, units of alcohol per format, rating, heart, and the friends who have it.
 - Delete a format or the beer, with an undo.
 
 **Friends**
@@ -220,6 +222,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 - Queue of new entries: approve, correct, merge, reject.
 - Changes suggested by members, and blocking a member's additions.
 - Handle reports.
+- Read the feedback of the members.
 
 **Before opening to the public**: block a member.
 

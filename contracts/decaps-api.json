@@ -1899,6 +1899,59 @@
         }
       }
     },
+    "/me/feedback": {
+      "post": {
+        "tags": [
+          "FeedbackEndpoints"
+        ],
+        "operationId": "SendFeedback",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/beers": {
       "get": {
         "tags": [
@@ -3046,6 +3099,60 @@
           }
         }
       }
+    },
+    "/admin/feedback/{feedback}/handling": {
+      "put": {
+        "tags": [
+          "FeedbackEndpoints"
+        ],
+        "operationId": "HandleFeedback",
+        "parameters": [
+          {
+            "name": "feedback",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3835,7 +3942,9 @@
           "additionsBlocked",
           "beerToCheck",
           "invalidDescription",
-          "invalidFavorites"
+          "invalidFavorites",
+          "invalidFeedback",
+          "tooManyFeedback"
         ]
       },
       "FavoriteBeerResponse": {
@@ -3892,6 +4001,68 @@
               "type": "string",
               "format": "uuid"
             }
+          }
+        }
+      },
+      "FeedbackBody": {
+        "required": [
+          "kind",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/FeedbackKind"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "FeedbackKind": {
+        "enum": [
+          "idea",
+          "problem",
+          "other"
+        ]
+      },
+      "FeedbackToCheckResponse": {
+        "required": [
+          "id",
+          "kind",
+          "text",
+          "username",
+          "badgeColor",
+          "photo",
+          "sentAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FeedbackKind"
+          },
+          "text": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -4163,7 +4334,8 @@
           "colors",
           "formatCount",
           "averageRating",
-          "level"
+          "level",
+          "commonBeerCount"
         ],
         "type": "object",
         "properties": {
@@ -4217,6 +4389,10 @@
             "format": "double"
           },
           "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "commonBeerCount": {
             "type": "integer",
             "format": "int32"
           }
@@ -4678,7 +4854,8 @@
           "additions",
           "claims",
           "changeRequests",
-          "reports"
+          "reports",
+          "feedback"
         ],
         "type": "object",
         "properties": {
@@ -4704,6 +4881,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ReportToCheckResponse"
+            }
+          },
+          "feedback": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedbackToCheckResponse"
             }
           }
         }
@@ -5072,6 +5255,9 @@
     },
     {
       "name": "ReportEndpoints"
+    },
+    {
+      "name": "FeedbackEndpoints"
     },
     {
       "name": "CatalogAdminEndpoints"

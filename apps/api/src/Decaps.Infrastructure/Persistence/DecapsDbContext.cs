@@ -18,6 +18,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
 
     public DbSet<Report> Reports => Set<Report>();
 
+    public DbSet<Feedback> Feedback => Set<Feedback>();
+
     public DbSet<BeerCode> BeerCodes => Set<BeerCode>();
 
     public DbSet<Addition> Additions => Set<Addition>();

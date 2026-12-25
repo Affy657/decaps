@@ -143,6 +143,21 @@ describe('MemberPage', () => {
     expect(await screen.findByText('Pas encore de note')).toBeInTheDocument()
   })
 
+  it('leads to the comparison of our collections', async () => {
+    answerWith(profileWith())
+    openFriends('/app/members/Lucas')
+    expect(await screen.findByRole('link', { name: 'Comparer nos collections' })).toHaveAttribute(
+      'href',
+      '/app/members/Lucas/comparison',
+    )
+  })
+
+  it('elides the name of a member that starts with a vowel', async () => {
+    answerWith(profileWith({ username: 'Inès' }), true)
+    openFriends('/app/members/Lucas')
+    expect(await screen.findByRole('link', { name: 'Voir les ajouts d’Inès' })).toBeInTheDocument()
+  })
+
   it('leads the admin alone to what the member added', async () => {
     answerWith(profileWith(), true)
     openFriends('/app/members/Lucas')

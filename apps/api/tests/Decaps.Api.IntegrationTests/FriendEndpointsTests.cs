@@ -130,6 +130,19 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         });
     }
 
+    [Fact]
+    public async Task Counts_the_beers_that_you_and_the_member_both_have_whatever_the_format()
+    {
+        await AddToCatalogAsync(_adrien, SampleCodes.Next());
+        (await ReadCommonBeerCountAsync()).Should().Be(0);
+
+        await ScanAsync(_adrien, PostgresApiFixture.KnownCode, "bottle33");
+        (await ReadCommonBeerCountAsync()).Should().Be(1);
+
+        await RemoveAsync();
+        (await ReadCommonBeerCountAsync()).Should().Be(0);
+    }
+
     [Theory]
     [InlineData("nobody")]
     [InlineData("%25")]
@@ -349,6 +362,9 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         (await ReadAsync<PileResponse[]>(_adrien, "/me/leaderboard")).Should().OnlyContain(pile => pile.BeerCount == 0);
         (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed")).Should().BeEmpty();
     }
+
+    private async Task<int> ReadCommonBeerCountAsync() =>
+        (await ReadAsync<MemberProfileResponse>(_adrien, $"/members/{Lucas}")).CommonBeerCount;
 
     private static Task<MemberSummaryResponse[]> ReadMembersAsync(HttpClient reader, string path) =>
         ReadAsync<MemberSummaryResponse[]>(reader, path);

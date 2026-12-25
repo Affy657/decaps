@@ -106,6 +106,7 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | `collection_formats` | member, beer, format, scanned code, scan number, date, deletion date | One row per member, beer and format. |
 | `profile_photos` | profile picture, owner | One per member. Without an owner any more, because it was replaced or the member left, it is hidden at once and erased the following night. The photo of a beer is on its entry, and a member's photo of a beer is on its addition, never published as is. |
 | `reports` | reported profile, subject, reported content, reporting member, status, dates | A single open report per reporter, member and subject: a new one replaces it. The admin sees the same content once, only while the member still shows it, and answers every report about it together. The name of the reporter is never shown. Erased the night after the member stops showing the content. |
+| `feedback` | kind, message, member, date, date it was handled | Created from the settings. The same open message sent twice is kept once. The admin sees who wrote it. |
 
 **Choices to remember**
 
@@ -145,14 +146,14 @@ All routes are under `/api`, except the page of a profile link, `GET /{username}
 |---|---|
 | Public | `GET /health`, `GET /health/ready`, `GET /photos/{photo}/{size}`, `GET /profiles/{username}` |
 | Sign-in | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google`, `GET /auth/google/return`, `POST /auth/google/sessions` |
-| My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites` |
+| My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites`, `POST /me/feedback` |
 | Scanning | `POST /me/scans` |
 | Unknown beer | `GET /beers?search=`, `POST /codes`, `GET /me/collection/{beer}/photo`, `POST /codes/{gtin}/claims`, `POST /beers/{beer}/change-requests` |
 | My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `POST /me/collection/{beer}/restore`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/formats/{format}/restore` |
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}` |
 | Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `POST /members/{username}/reports` |
-| Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `GET /admin/beers`, `GET`, `PUT`, `DELETE /admin/beers/{beer}`, `PUT /admin/beers/{beer}/photo`, `POST /admin/beers/merge`, `PUT`, `DELETE /admin/codes/{gtin}`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection` |
+| Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `GET /admin/beers`, `GET`, `PUT`, `DELETE /admin/beers/{beer}`, `PUT /admin/beers/{beer}/photo`, `POST /admin/beers/merge`, `PUT`, `DELETE /admin/codes/{gtin}`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection`, `PUT /admin/feedback/{feedback}/handling` |
 
 **Rules**
 
@@ -284,10 +285,11 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `collection` | Cards, list, sorting, filters, rating, deletion, a beer that only friends have | `beers`, `outage` |
 | `scan` | Camera, code by hand, results | `beers`, `collection` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
-| `friends` | Friends, leaderboard, activity feed, a member's profile | `beers`, `account`, `profile` |
+| `friends` | Friends, leaderboard, activity feed, a member's profile, the comparison with a member | `beers`, `account`, `collection`, `profile` |
 | `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `outage` |
 | `account` | Arrival, sign-in, settings, language, theme, installation, account deletion | `beers` |
-| `admin` | To check, correct, merge, a member's additions, reports | `beers`, `account`, `friends`, `identify` |
+| `feedback` | Sending an idea, a problem or a question | `account`, `friends` |
+| `admin` | To check, correct, merge, a member's additions, reports, the feedback of the members | `beers`, `account`, `friends`, `identify` |
 
 **Rules**
 
@@ -331,10 +333,10 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 ## 11. Security and personal data
 
 - **Permissions**: [a matrix](access-matrix.md) says who can do what, route by route, and the tests replay it. See [0019](adr/0019-access-matrix.md).
-- **Limits**: number of calls per member, photo weight, 30 additions per member per day.
+- **Limits**: number of calls per member, photo weight, 30 additions and 20 feedback messages per member per day.
 - **Secrets**: in Secret Manager in production, in the .NET user secrets on the workstation.
-- **What we keep**: username, description, photo, collection and ratings. No email address in the database, no location, no date of birth.
-- **Deleting your account** erases the collection, the photos, the follows, the sessions and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
+- **What we keep**: username, description, photo, collection, ratings and the feedback sent. No email address in the database, no location, no date of birth.
+- **Deleting your account** erases the collection, the photos, the follows, the feedback, the sessions and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
 - **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries.
 - **Usage measurement**: queries on our own database, without a tracker. So no cookie banner to plan for that.
 - **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text, no parameter of an address and no username: an address that holds one says `someone` instead, and nothing leaves while the app works.
@@ -350,7 +352,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | API on a real Postgres | Every route, permissions, repeated scans, merging, undone deletion |
 | Components | Every building block, in light and dark, accessibility included |
 | Browser | The screens with a fake API: scan, contrast, removal, headers of the site online |
-| Complete journeys | Six journeys on the whole app, with the real API and a real Postgres: arrival, new beer, unknown beer, rating and deletion, following a friend, admin |
+| Complete journeys | Seven journeys on the whole app, with the real API and a real Postgres: arrival, new beer, unknown beer, rating and deletion, following a friend, sending feedback, admin |
 | Going back | The API of the last published version reads and writes in the database that the journeys left |
 | Real phone | Mandatory at the end of every stage |
 

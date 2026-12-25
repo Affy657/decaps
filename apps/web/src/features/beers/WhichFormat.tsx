@@ -12,6 +12,7 @@ import {
   volumeOf,
   type BeerFormat,
 } from '@/shared/domain/format'
+import { vibrate } from '@/shared/feedback/vibrations'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './WhichFormat.module.css'
@@ -40,6 +41,10 @@ export function WhichFormat({
 }: WhichFormatProps) {
   const texts = useTexts()
   const [chosen, setChosen] = useState(initialFormat)
+  const choose = (format: BeerFormat) => {
+    vibrate('tap')
+    setChosen(format)
+  }
   const submit = (event: SubmitEvent) => {
     event.preventDefault()
     if (chosen !== null && !isSending) onChoose(chosen)
@@ -71,7 +76,7 @@ export function WhichFormat({
                     name="format"
                     className={styles.radio}
                     checked={format === chosen}
-                    onChange={() => setChosen(format)}
+                    onChange={() => choose(format)}
                   />
                   <span className={styles.icon}>
                     <FormatIcon format={format} />

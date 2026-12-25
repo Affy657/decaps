@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Decaps.Infrastructure.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class AnnouncedProfilePhotos : Migration
+    public partial class InvitedCodesAndAnnouncedPhotos : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -16,6 +16,13 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                 table: "profile_photos",
                 type: "timestamp with time zone",
                 nullable: true);
+
+            migrationBuilder.AddColumn<bool>(
+                name: "is_invited",
+                table: "login_codes",
+                type: "boolean",
+                nullable: false,
+                defaultValue: false);
         }
 
         /// <inheritdoc />
@@ -24,6 +31,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
             migrationBuilder.DropColumn(
                 name: "announced_at",
                 table: "profile_photos");
+
+            migrationBuilder.DropColumn(
+                name: "is_invited",
+                table: "login_codes");
         }
     }
 }

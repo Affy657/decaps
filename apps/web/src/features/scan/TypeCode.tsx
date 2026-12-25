@@ -5,6 +5,7 @@ import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import type { Gtin } from '@/shared/domain/gtin'
+import { vibrate } from '@/shared/feedback/vibrations'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { Bars } from './Bars'
@@ -30,11 +31,18 @@ export function TypeCode({ sending = false, onCode, onBack }: TypeCodeProps) {
     setDigits(onlyDigits(typed))
     setProblem(null)
   }
+  const press = (typed: string) => {
+    vibrate('tap')
+    type(typed)
+  }
   const confirm = () => {
     if (sending) return
     const code = readTypedCode(digits)
     if ('gtin' in code) onCode(code.gtin)
-    else setProblem(code.problem)
+    else {
+      vibrate('refused')
+      setProblem(code.problem)
+    }
   }
 
   return (
@@ -99,7 +107,7 @@ export function TypeCode({ sending = false, onCode, onBack }: TypeCodeProps) {
               key={key}
               type="button"
               className={styles.key}
-              onClick={() => type(digits + key)}
+              onClick={() => press(digits + key)}
             >
               {key}
             </button>
@@ -108,11 +116,11 @@ export function TypeCode({ sending = false, onCode, onBack }: TypeCodeProps) {
             type="button"
             className={clsx(styles.key, styles.erase)}
             aria-label={typeCode.erase}
-            onClick={() => type(digits.slice(0, -1))}
+            onClick={() => press(digits.slice(0, -1))}
           >
             <Delete aria-hidden="true" />
           </button>
-          <button type="button" className={styles.key} onClick={() => type(`${digits}0`)}>
+          <button type="button" className={styles.key} onClick={() => press(`${digits}0`)}>
             {0}
           </button>
           <button

@@ -99,6 +99,26 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **Loading**: the frames fill with beer.
 - **Reduced motion**: if the phone asks for it, the screen arrives finished.
 
+## Sound and touch
+
+Both live in `shared/feedback`. The settings turn off each one on its own, on this device only.
+
+| Moment | Sound | Vibration |
+|---|---|---|
+| The cap shakes, pops, then falls back | "pschitt", then a clink | three small ones, a strong one, then a medium one |
+| A new format, or the rating of a beer already there | clink when the cap lands | medium |
+| A level gained | "pschitt" | two, the second stronger |
+| A code read by the camera | none | one long |
+| A rating, a filter, an answer, a key, a switch | none | one tiny |
+| A heart, a friend followed, a link copied | none | two, the second stronger |
+| Something removed | none | medium |
+| A pack, a wrong code, an error | none | two equal ones |
+
+- **Only the cap makes a sound.** The rest is felt, so that the app stays discreet in a bar.
+- **A button that only opens a page does not vibrate**: when everything vibrates, nothing is noticed.
+- **The sounds are computed**, not recorded: no file to load, and no license.
+- **On an iPhone**, a site cannot vibrate, so the setting is hidden there. The sounds follow its silent switch.
+
 ## Straight or tilted
 
 Lists are always straight. Only one thing tilts per screen, by 8 degrees at most. The scan and "New beer" are the exception: their stickers tilt as in the mockup.
@@ -187,3 +207,4 @@ Noted on 2026-12-23 by comparing the screens with the data model. Nothing blocki
 | The admin cannot change the photo of a beer page | A button on "Corriger la fiche" |
 | The admin cannot say that a code belongs to a pack, nor detach it from a beer | A list of the codes on "Corriger la fiche" |
 | "Pas la bonne ?" leads nowhere on the admin side | A "Codes contestés" section on "À vérifier" |
+| A member cannot write to the admin | "Envoyer un retour" in the settings with its form, and a "Retours des membres" section on "À vérifier" |

@@ -221,6 +221,16 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return report.Id;
     }
 
+    public async Task<FeedbackId> AddFeedbackAsync()
+    {
+        var now = TimeProvider.System.GetUtcNow();
+        var member = JoinMember(now);
+        FeedbackText.TryCreate("Sort by brand.", out var text);
+        var feedback = Feedback.Send(member.Id, FeedbackKind.Idea, text, now);
+        await SaveAsync(member, feedback);
+        return feedback.Id;
+    }
+
     private Task<int> SaveAsync(params object[] entities) => InDatabaseAsync(context =>
     {
         context.AddRange(entities);

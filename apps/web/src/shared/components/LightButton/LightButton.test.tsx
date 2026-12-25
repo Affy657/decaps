@@ -5,6 +5,9 @@ import { axe } from 'vitest-axe'
 import { withTexts } from '@/shared/test/withTexts'
 import type { Light } from '@/shared/useLight'
 import { LightButton } from './LightButton'
+import { vibrate } from '@/shared/feedback/vibrations'
+
+vi.mock('@/shared/feedback/vibrations')
 
 function renderLight(light: Light) {
   const onToggle = vi.fn()
@@ -25,5 +28,11 @@ describe('LightButton', () => {
   it('stays away from a phone without a lamp', () => {
     renderLight('absent')
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('is felt under the finger', async () => {
+    renderLight('off')
+    await userEvent.click(screen.getByRole('button'))
+    expect(vibrate).toHaveBeenCalledWith('tap')
   })
 })

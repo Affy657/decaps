@@ -5,6 +5,7 @@ import { createQueryClient } from '@/shared/api/queryClient'
 import { PATHS } from '@/shared/paths'
 import { withTexts } from '@/shared/test/withTexts'
 import { ActivityPage } from './ActivityPage'
+import { ComparisonPage } from './ComparisonPage'
 import { FindFriendPage } from './FindFriendPage'
 import { FollowersPage, FollowingPage } from './MembersPage'
 import { FriendsPage } from './FriendsPage'
@@ -16,6 +17,7 @@ const PAGES = [
   { path: PATHS.following, Component: FollowingPage },
   { path: PATHS.followers, Component: FollowersPage },
   { path: `${PATHS.members}/:username`, Component: MemberPage },
+  { path: `${PATHS.members}/:username/comparison`, Component: ComparisonPage },
   { path: PATHS.activity, Component: ActivityPage },
   { path: PATHS.profile, element: 'My profile' },
 ]

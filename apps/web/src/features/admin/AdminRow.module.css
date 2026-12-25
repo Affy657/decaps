@@ -39,6 +39,13 @@
   overflow-wrap: anywhere;
 }
 
+.shortened {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 .detail {
   font-weight: var(--font-weight-bold);
 }

@@ -4,6 +4,9 @@ import { Palette } from 'lucide-react'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { ChoiceCard } from './ChoiceCard'
+import { vibrate } from '@/shared/feedback/vibrations'
+
+vi.mock('@/shared/feedback/vibrations')
 
 function showChoices(onChoose: () => void = vi.fn()) {
   return render(
@@ -31,5 +34,11 @@ describe('ChoiceCard', () => {
     showChoices(choose)
     await userEvent.click(screen.getByRole('radio', { name: 'Amber' }))
     expect(choose).toHaveBeenCalledOnce()
+  })
+
+  it('is felt under the finger', async () => {
+    showChoices()
+    await userEvent.click(screen.getByRole('radio', { name: 'Amber' }))
+    expect(vibrate).toHaveBeenCalledWith('tap')
   })
 })

@@ -8,6 +8,7 @@ import { BackStep } from '@/shared/BackStep'
 import { Button } from '@/shared/components/Button/Button'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import type { Gtin } from '@/shared/domain/gtin'
+import { useVibrationWhen } from '@/shared/feedback/useVibrationWhen'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { AlreadyOwned } from './AlreadyOwned'
@@ -83,6 +84,7 @@ type ScanProblemProps = {
 
 function ScanProblem({ gtin, problem, isRetrying, onRetry, onScanAgain }: ScanProblemProps) {
   const texts = useTexts()
+  useVibrationWhen(!isRetrying, 'refused')
   const isOffline = problem === 'offline'
   return (
     <MessageScreen
