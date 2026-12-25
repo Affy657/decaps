@@ -17,4 +17,4 @@ const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' 
 writeFileSync(CHANGELOG, releaseChangelog(changelog, version, today))
 writeFileSync(MANIFEST, `${JSON.stringify({ ...manifest, version }, null, 2)}\n`)
 
-console.log(`Ready: commit "chore(release): ${version}", push, then run release:publish.`)
+console.log(`Ready: commit "chore(release): ${version}", merge it, then run the Release workflow.`)
