@@ -324,6 +324,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/members/{username}/collection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadMemberCollection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/following/{username}": {
         parameters: {
             query?: never;
@@ -1092,6 +1108,21 @@ export interface components {
             /** Format: int32 */
             rejectedCount: number;
             latest: components["schemas"]["MemberAdditionResponse"][];
+        };
+        MemberBeerResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            style: null | components["schemas"]["BeerStyle"];
+            color: null | components["schemas"]["BeerColor"];
+            /** Format: double */
+            alcoholByVolume: null | number;
+            /** Format: date-time */
+            addedAt: string;
+            /** Format: double */
+            rating: null | number;
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            formats: components["schemas"]["OwnedFormatResponse"][];
         };
         /** @enum {unknown} */
         MemberLanguage: "french" | "english";
@@ -2331,6 +2362,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberProfileResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadMemberCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberBeerResponse"][];
                 };
             };
             /** @description Unauthorized */

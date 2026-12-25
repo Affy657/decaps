@@ -285,7 +285,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `collection` | Cards, list, sorting, filters, rating, deletion, a beer that only friends have | `beers`, `outage` |
 | `scan` | Camera, code by hand, results | `beers`, `collection` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
-| `friends` | Friends, leaderboard, activity feed, a member's profile, the comparison with a member | `beers`, `account`, `collection`, `profile` |
+| `friends` | Friends, leaderboard, activity feed, a member's profile and collection, the comparison with a member | `beers`, `account`, `collection`, `profile` |
 | `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `outage` |
 | `account` | Arrival, sign-in, settings, language, theme, installation, account deletion | `beers` |
 | `feedback` | Sending an idea, a problem or a question | `account`, `friends` |

@@ -10,6 +10,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Vibrations** under your finger: a rating, a heart, a filter, a friend you follow, and each beat of the cap. An iPhone does not let a site vibrate.
 - **Two switches** in the settings turn off the sounds and the vibrations.
 - **You and a friend**: from a member's profile, put your two collections side by side, with the number of beers you have in common, your formats, your levels, your average ratings and your favorite colors.
+- **The collection of a member**: open it from their profile to see all their beers and the ratings they gave, with the same search, sorting and filters as yours.
 - **Light or dark**: choose the theme in the settings, or keep following your phone, as before.
 - **Find a beer in your collection**: search by name, without minding accents, and filter by style.
 - **Send feedback**: an idea, a problem or a question? Write to us from the settings, under "About".

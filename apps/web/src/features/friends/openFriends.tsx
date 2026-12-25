@@ -9,6 +9,7 @@ import { ComparisonPage } from './ComparisonPage'
 import { FindFriendPage } from './FindFriendPage'
 import { FollowersPage, FollowingPage } from './MembersPage'
 import { FriendsPage } from './FriendsPage'
+import { MemberCollectionPage } from './MemberCollectionPage'
 import { MemberPage } from './MemberPage'
 
 const PAGES = [
@@ -18,6 +19,8 @@ const PAGES = [
   { path: PATHS.followers, Component: FollowersPage },
   { path: `${PATHS.members}/:username`, Component: MemberPage },
   { path: `${PATHS.members}/:username/comparison`, Component: ComparisonPage },
+  { path: `${PATHS.members}/:username/collection`, Component: MemberCollectionPage },
+  { path: `${PATHS.collection}/:beerId`, element: 'A beer' },
   { path: PATHS.activity, Component: ActivityPage },
   { path: PATHS.profile, element: 'My profile' },
 ]
