@@ -4,13 +4,16 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **The totals of a beer**: the Privacy page says that your ratings and your hearts count in them, without your name, even for someone without an account. The page that shows them comes next.
+
 ## [0.11.0] - 2026-12-25
 
 ### Added
 
 - **Your shared tastes**: comparing yourself with a member now shows how much your ratings agree, in percent, and the beer that divides you the most.
 - **Scan the QR code of a friend**: the scan of the app reads it like a beer, and opens their profile at once. "Find a friend" leads there too.
-- **The totals of a beer**: the Privacy page says that your ratings and your hearts count in them, without your name, even for someone without an account. The page that shows them comes next.
 
 ### Changed
 
