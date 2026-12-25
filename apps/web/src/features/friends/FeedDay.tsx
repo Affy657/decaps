@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { Sparkles } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -9,12 +10,18 @@ import { Cap } from '@/shared/components/Cap/Cap'
 import { toRating } from '@/shared/domain/rating'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath, memberPath } from '@/shared/paths'
+import { arrivalRank } from './arrivalRank'
 import styles from './FeedDay.module.css'
 import type { FeedGroup } from './groupFeed'
 
 const FOLDED_BEERS = 6
 
-function FeedBeer({ beer }: { readonly beer: FriendBeer }) {
+type FeedBeerProps = {
+  readonly beer: FriendBeer
+  readonly unfoldedRank: number
+}
+
+function FeedBeer({ beer, unfoldedRank }: FeedBeerProps) {
   const { beerId, beerName, catalogPhoto, beerColor, format, discovered } = beer
   const texts = useTexts()
   const rating = beer.rating === null ? null : toRating(beer.rating)
@@ -26,7 +33,10 @@ function FeedBeer({ beer }: { readonly beer: FriendBeer }) {
     .filter(Boolean)
     .join(', ')
   return (
-    <li>
+    <li
+      className={clsx(unfoldedRank >= 0 && styles.unfolded)}
+      style={{ '--arrival-rank': arrivalRank(unfoldedRank) }}
+    >
       <Link className={styles.beer} to={beerPath(beerId)} aria-label={label}>
         <BeerTile
           beer={{ name: beerName, color: beerColor, catalogPhoto }}
@@ -77,8 +87,8 @@ export function FeedDay({ group, today }: FeedDayProps) {
         </div>
       </header>
       <ul ref={listRef} className={styles.beers}>
-        {shown.map((beer) => (
-          <FeedBeer key={beer.beerId} beer={beer} />
+        {shown.map((beer, position) => (
+          <FeedBeer key={beer.beerId} beer={beer} unfoldedRank={position - FOLDED_BEERS} />
         ))}
       </ul>
       {!unfolded && (

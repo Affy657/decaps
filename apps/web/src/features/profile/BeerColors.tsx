@@ -17,14 +17,14 @@ export function BeerColors({ beerCount, colors }: BeerColorsProps) {
     <section>
       <h2 className={styles.title}>{title}</h2>
       <ul className={styles.colors} aria-label={title}>
-        {BEER_COLORS.map((color) => (
-          <li key={color} className={styles[color]}>
+        {BEER_COLORS.map((color, position) => (
+          <li key={color} className={styles[color]} style={{ '--arrival-rank': position }}>
             <Cap>{colors.find((counted) => counted.color === color)?.beerCount ?? 0}</Cap>
             <span className={styles.color}>{texts.collection.colorGroups[color]}</span>
           </li>
         ))}
         {uncolored !== undefined && (
-          <li className={styles.uncolored}>
+          <li className={styles.uncolored} style={{ '--arrival-rank': BEER_COLORS.length }}>
             <Cap>{uncolored.beerCount}</Cap>
             <span className={styles.color}>{texts.profile.uncolored}</span>
           </li>

@@ -102,6 +102,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other. A heart bursts into short rays.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
 - **From a screen to the next**: a page slides in from the right and leaves the same way, a tab fades in while its mark slides along the bar, the scan rises from the bottom. The photo of a beer grows from its tile into its page, and shrinks back. A swipe that the phone already animates is left alone.
+- **What you gathered arrives in turn**: the caps of the colors of a profile fall from the top of the screen, and the beers unfolded in the activity pop one by one.
 - **Loading**: the frames fill with beer.
 - **Reduced motion**: if the phone asks for it, the screen arrives finished.
 
@@ -115,10 +116,10 @@ Both live in `shared/feedback`. The settings turn off each one on its own, on th
 | A new format, or the rating of a beer already there | clink when the cap lands | medium |
 | A level gained | "pschitt" | two, the second stronger |
 | A code read by the camera | none | one long |
-| A rating, a filter, an answer, a key, a switch | none | one tiny |
+| A rating, a filter, an answer, a key, a switch, a favorite beer, the color of a badge | none | one tiny |
 | A heart, a friend followed, a link copied | none | two, the second stronger |
 | Something removed | none | medium |
-| A pack, a wrong code, an error | none | two equal ones |
+| A pack, a wrong code, a fifth favorite, an error | none | two equal ones |
 
 - **Only the cap makes a sound.** The rest is felt, so that the app stays discreet in a bar.
 - **A button that only opens a page does not vibrate**: when everything vibrates, nothing is noticed.

@@ -39,6 +39,18 @@
   list-style: none;
 }
 
+.unfolded {
+  animation: arrive var(--duration-pop) var(--ease-land)
+    calc(var(--arrival-rank) * var(--arrival-step)) backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
 .beer {
   display: block;
   color: inherit;

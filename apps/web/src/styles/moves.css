@@ -14,15 +14,12 @@
 }
 
 ::view-transition-group(current-tab) {
+  z-index: 2;
   animation-timing-function: var(--ease-bounce);
 }
 
 ::view-transition-group(bottom-bar) {
   z-index: 1;
-}
-
-::view-transition-group(current-tab) {
-  z-index: 2;
 }
 
 :root:active-view-transition-type(tab)::view-transition-new(screen) {

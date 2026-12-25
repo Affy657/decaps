@@ -21,6 +21,11 @@
   display: grid;
   border-radius: var(--radius-full);
   cursor: pointer;
+  transition: scale var(--duration-pop) var(--ease-pop);
+}
+
+.color:active {
+  scale: 0.84;
 }
 
 .color:has(:focus-visible) {
@@ -39,9 +44,11 @@
   width: var(--icon-size);
   height: var(--icon-size);
   stroke-width: 4;
-  visibility: hidden;
+  scale: 0;
+  transition: scale var(--duration-fast) var(--ease-standard);
 }
 
 .chosen {
-  visibility: visible;
+  scale: 1;
+  transition: scale var(--duration-pop) var(--ease-pop);
 }

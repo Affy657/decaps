@@ -13,6 +13,7 @@ import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
+import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
@@ -97,11 +98,13 @@ function FavoriteChoice({ collection, onBack }: FavoriteChoiceProps) {
   const replacement = useReplaceFavorites()
   const saved = favoriteBeersOf(collection).map(({ id }) => id)
   const [chosen, setChosen] = useState<readonly string[]>(saved)
-  const [refused, setRefused] = useState(false)
+  const [refusals, setRefusals] = useState(0)
   const { blocker, markSaved } = useUnsavedChanges(chosen.join() !== saved.join())
 
   const tap = (beer: string) => {
-    setRefused(isFull(chosen) && !chosen.includes(beer))
+    const isRefused = isFull(chosen) && !chosen.includes(beer)
+    vibrate(isRefused ? 'refused' : 'tap')
+    setRefusals(isRefused ? refusals + 1 : 0)
     setChosen(afterTap(chosen, beer))
   }
 
@@ -129,7 +132,13 @@ function FavoriteChoice({ collection, onBack }: FavoriteChoiceProps) {
       <div className={styles.footer} data-surface="light">
         <FoamEdge />
         <div className={styles.save}>
-          <output className={styles.refusal}>{refused && texts.favorites.full}</output>
+          <output className={styles.refusal}>
+            {refusals > 0 && (
+              <span key={refusals} className={styles.shaken}>
+                {texts.favorites.full}
+              </span>
+            )}
+          </output>
           <Problem error={replacement.error} />
           <Button fullWidth loading={replacement.isPending} onClick={save}>
             {texts.favorites.save}

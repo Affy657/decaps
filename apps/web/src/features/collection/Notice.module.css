@@ -7,6 +7,14 @@
   border: var(--outline-width) solid var(--color-outline);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-hard);
+  animation: arrive var(--duration-pop) var(--ease-land) backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 100%;
+  }
 }
 
 .alert {
