@@ -271,7 +271,6 @@ export const fr = {
     noRating: 'Pas encore de note',
     uncolored: 'À préciser',
     otherColor: 'Autre',
-    allFormats: 'Tout voir',
     missing: 'Ce membre n’existe pas',
     missingText: 'Ce profil n’existe plus, ou le lien est incomplet.',
     seeFriends: 'Voir mes amis',

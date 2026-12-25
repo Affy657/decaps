@@ -276,7 +276,6 @@ export const en: Texts = {
     noRating: 'No rating yet',
     uncolored: 'To be set',
     otherColor: 'Other',
-    allFormats: 'See all',
     missing: 'This member does not exist',
     missingText: 'This profile no longer exists, or the link is incomplete.',
     seeFriends: 'See my friends',
