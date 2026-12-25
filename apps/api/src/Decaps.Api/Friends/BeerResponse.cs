@@ -13,7 +13,8 @@ public sealed record BeerResponse(
     BeerColor? Color,
     decimal? AlcoholByVolume,
     CatalogPhotoResponse? CatalogPhoto,
-    IReadOnlyList<FriendWithBeerResponse> Friends)
+    IReadOnlyList<FriendWithBeerResponse> Friends,
+    BeerTotalsResponse Totals)
 {
     public static BeerResponse From(BeerAmongFriends known) => new(
         known.Beer.Id.Value,
@@ -24,5 +25,6 @@ public sealed record BeerResponse(
         known.Beer.Color,
         known.Beer.AlcoholByVolume,
         CatalogPhotoResponse.From(known.Beer.Photo),
-        [.. known.Friends.Select(FriendWithBeerResponse.From)]);
+        [.. known.Friends.Select(FriendWithBeerResponse.From)],
+        BeerTotalsResponse.From(known.Totals));
 }

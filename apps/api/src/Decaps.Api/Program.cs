@@ -108,6 +108,7 @@ app.MapPhotoEndpoints();
 app.MapProfileEndpoints();
 app.MapProfilePhotoEndpoints();
 app.MapPublicProfileEndpoints();
+app.MapPublicBeerEndpoints();
 app.MapOpinionEndpoints();
 app.MapFavoriteEndpoints();
 app.MapAdditionEndpoints();

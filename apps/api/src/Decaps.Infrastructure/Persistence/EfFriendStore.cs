@@ -3,6 +3,7 @@ using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
+using Decaps.Domain.Reviews;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -190,7 +191,29 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                     .ToList(),
                 owned.collected.Rating))
             .ToListAsync(cancellationToken);
-        return new BeerAmongFriends(described, friends);
+        return new BeerAmongFriends(described, friends, await ReadTotalsAsync(beer, cancellationToken));
+    }
+
+    public async Task<PublicBeer?> ReadPublicBeerAsync(BeerId beer, CancellationToken cancellationToken)
+    {
+        var checkedBeers = context.Beers.AsNoTracking().Where(known => !context.Additions.Any(addition =>
+            addition.BeerId == known.Id && addition.Name != null && addition.Status != ReviewStatus.Approved));
+        if (await checkedBeers.SingleOrDefaultAsync(known => known.Id == beer, cancellationToken)
+            is not { } described)
+        {
+            return null;
+        }
+
+        var formats = await Collected
+            .Where(collected => collected.BeerId == beer)
+            .SelectMany(collected => collected.Formats)
+            .Where(format => format.RemovedAt == null)
+            .GroupBy(format => format.Format)
+            .OrderByDescending(owned => owned.Count())
+            .ThenBy(owned => owned.Key)
+            .Select(owned => owned.Key)
+            .ToListAsync(cancellationToken);
+        return new PublicBeer(described, formats, await ReadTotalsAsync(beer, cancellationToken));
     }
 
     public async Task<IReadOnlyList<FriendBeer>> ReadLatestBeersAsync(
@@ -227,6 +250,12 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                     && addition.BeerId == added.beer.Id
                     && addition.Name != null)))
             .ToListAsync(cancellationToken);
+
+    private async Task<BeerTotals> ReadTotalsAsync(BeerId beer, CancellationToken cancellationToken) =>
+        new(await Collected
+            .Where(collected => collected.BeerId == beer)
+            .Select(collected => new BeerOpinion(collected.Rating, collected.IsLiked))
+            .ToListAsync(cancellationToken));
 
     private IQueryable<Member> FollowedBy(MemberId member) =>
         context.Members.Where(candidate =>

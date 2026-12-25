@@ -655,6 +655,7 @@ export const en: Texts = {
         paragraphs: [
           'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
           'Without an account, the link to your profile only shows your username, your badge and how many beers and formats you have.',
+          'Your ratings and your hearts also count, without your name, in the totals of each beer, visible even without an account.',
         ],
         entries: [],
       },

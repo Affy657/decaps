@@ -45,6 +45,7 @@ A cell changes when the rule changes, never to make the test pass.
 | `GET /openapi/{documentName}.json` | yes | yes | yes | yes |
 | `GET /photos/{photo}/{size}` | yes | yes | yes | yes |
 | `GET /profiles/{username}` | yes | yes | yes | yes |
+| `GET /beers/{beer}/public` | yes | yes | yes | yes |
 | `GET /{username:outsideTheApi}` | yes | yes | yes | yes |
 
 ## Sign-in
@@ -93,7 +94,7 @@ A cell changes when the rule changes, never to make the test pass.
 
 ## Friends
 
-Any member may read the profile and the collection of any other, without the hearts nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. The page of a beer names only the friends of the reader who have it.
+Any member may read the profile and the collection of any other, without the hearts nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. The page of a beer names only the friends of the reader who have it, and counts everyone. Its public page counts too, names nobody, and answers `404` until an admin has checked a beer that a member added.
 
 | Route | Visitor | Member | Author | Admin |
 |---|---|---|---|---|

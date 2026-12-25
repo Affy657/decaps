@@ -361,6 +361,19 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Counts_every_member_in_the_totals_of_a_beer_not_only_the_friends()
+    {
+        var beer = await api.AddBeerAsync();
+        await api.CollectAsync(Adrien, [beer]);
+        await api.CollectAsync(Lucas, [beer]);
+
+        var shown = await ReadAsync<BeerResponse>(_adrien, $"/beers/{beer.Value}");
+
+        shown.Friends.Should().BeEmpty();
+        shown.Totals.Should().Be(new BeerTotalsResponse(MemberCount: 2, RatingCount: 0, AverageRating: null, LikeCount: 0));
+    }
+
+    [Fact]
     public async Task Leaves_yourself_and_the_removed_formats_out_of_the_page_of_a_beer()
     {
         await FollowAsync(Lucas);

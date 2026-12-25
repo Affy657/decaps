@@ -655,6 +655,7 @@ export const fr = {
         paragraphs: [
           'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
           'Sans compte, le lien de ton profil montre seulement ton pseudo, ta pastille et combien de bières et de formats tu as.',
+          'Tes notes et tes cœurs comptent aussi, sans ton nom, dans les totaux de chaque bière, visibles même sans compte.',
         ],
         entries: [],
       },
