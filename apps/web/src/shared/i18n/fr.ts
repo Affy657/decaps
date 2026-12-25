@@ -744,6 +744,7 @@ export const fr = {
     lightOn: 'Allumer la lampe',
     lightOff: 'Éteindre la lampe',
     again: 'Scanner une autre bière',
+    simulate: 'Simuler une nouvelle bière',
     serverDown: 'Le serveur ne répond pas',
     offline: 'Pas de réseau',
     offlineHint: 'La fiche s’affichera dès que la connexion reviendra.',

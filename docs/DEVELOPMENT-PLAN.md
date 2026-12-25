@@ -175,7 +175,8 @@ This is the heart of the app. Adding an unknown beer is part of it, because the 
 3. Full pass: accessibility, speed, security, permissions.
 4. Restoring a backup, for real.
 5. **Trial 8, on a real iPhone**, from installation to scanning. Rehearsal of a rollback.
-6. Opening to 3 to 5 close friends, fixes, then to everyone around you.
+6. Remove the button of the scan that simulates a new beer, which only the admin sees: `SimulatedBeer` and what uses it.
+7. Opening to 3 to 5 close friends, fixes, then to everyone around you.
 
 **Finished when**: they use it without you explaining.
 

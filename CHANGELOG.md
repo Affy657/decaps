@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **Simulate a new beer**: from the scan, the admin replays the arrival of a new beer, and nothing is saved. This button goes away before version 1.0.0.
+
 ### Fixed
 
 - **Deleting a beer** no longer shows "Not in your collection" for a moment before going back.
