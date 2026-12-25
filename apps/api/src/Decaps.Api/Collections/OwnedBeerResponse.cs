@@ -4,7 +4,11 @@ using Decaps.Domain.Beers;
 
 namespace Decaps.Api.Collections;
 
-public sealed record OwnedFormatResponse(BeerFormat Format, decimal? VolumeCentiliters, DateTimeOffset AddedAt);
+public sealed record OwnedFormatResponse(BeerFormat Format, decimal? VolumeCentiliters, DateTimeOffset AddedAt)
+{
+    public static IReadOnlyList<OwnedFormatResponse> From(IEnumerable<OwnedFormat> formats) =>
+        [.. formats.Select(format => new OwnedFormatResponse(format.Format, format.VolumeCentiliters, format.AddedAt))];
+}
 
 public sealed record OwnedBeerResponse(
     Guid Id,
@@ -34,6 +38,5 @@ public sealed record OwnedBeerResponse(
         owned.IsLiked,
         owned.Beer.Photo is null && owned.HasOwnPhoto ? $"{ApiAddress.Base}/me/collection/{owned.Beer.Id.Value}/photo" : null,
         CatalogPhotoResponse.From(owned.Beer.Photo),
-        [.. owned.Formats.Select(format =>
-            new OwnedFormatResponse(format.Format, format.VolumeCentiliters, format.AddedAt))]);
+        OwnedFormatResponse.From(owned.Formats));
 }

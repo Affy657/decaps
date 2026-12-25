@@ -207,6 +207,7 @@ They are all kept. What remains is choosing when.
 | Level gained | MVP, stage 4 | Reuses the building blocks of "New beer". |
 | Link preview | MVP, stage 6 | Simple version: up-to-date title and figures, fixed image. The image with your beers comes later. |
 | "You and Lucas" | Built | Opened from the profile of a member. |
+| The collection of a member | Not in the mockup | Built like your own collection, opened from their profile or from "You and Lucas". |
 | "Psst" sound and vibration of the cap | Right after opening | A small extra, with a setting to plan. |
 
 ---

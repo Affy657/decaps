@@ -43,7 +43,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
 | Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
-| A member's profile | **Their statistics and favorites**, not their full collection. No location. |
+| A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings. Their hearts and the photos they took stay theirs. No location. |
 | Leaderboard | You and your friends, by number of different beers. |
 | Comparison | Your statistics next to those of a member, and **how many beers you both have**. |
 | Profile picture | A photo, or a colored badge with the initial. |

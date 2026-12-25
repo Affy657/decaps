@@ -12,7 +12,15 @@ export const STRENGTH_FILTERS = ['light', 'medium', 'strong'] as const
 
 const LIKED_FILTERS = ['liked'] as const
 const RATING_FILTERS = ['fourStars', 'threeStars', 'unrated'] as const
-export const OPINION_FILTERS = [...LIKED_FILTERS, ...RATING_FILTERS] as const
+const OPINION_FILTERS = [...LIKED_FILTERS, ...RATING_FILTERS] as const
+
+export type BeerOwner = 'you' | 'member'
+
+export const OPINIONS_SEEN_OF: Record<BeerOwner, readonly (typeof OPINION_FILTERS)[number][]> = {
+  you: OPINION_FILTERS,
+  member: RATING_FILTERS,
+}
+
 const BEER_FILTER_GROUPS = [
   BEER_COLORS,
   BEER_STYLES,

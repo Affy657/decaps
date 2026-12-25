@@ -89,12 +89,13 @@ A cell changes when the rule changes, never to make the test pass.
 
 ## Friends
 
-Any member may read the profile of any other, and follow without asking. A follow belongs to the one who follows. The page of a beer names only the friends of the reader who have it.
+Any member may read the profile and the collection of any other, without the hearts nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. The page of a beer names only the friends of the reader who have it.
 
 | Route | Visitor | Member | Author | Admin |
 |---|---|---|---|---|
 | `GET /members` | 401 | yes | yes | yes |
 | `GET /members/{username}` | 401 | yes | yes | yes |
+| `GET /members/{username}/collection` | 401 | yes | yes | yes |
 | `GET /profile-photos/{profilePhoto}` | 401 | yes | yes | yes |
 | `PUT /me/following/{username}` | 401 | yes | yes | yes |
 | `DELETE /me/following/{username}` | 401 | yes | yes | yes |

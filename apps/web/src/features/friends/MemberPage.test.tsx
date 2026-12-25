@@ -143,10 +143,19 @@ describe('MemberPage', () => {
     expect(await screen.findByText('Pas encore de note')).toBeInTheDocument()
   })
 
+  it('leads to the collection of the member', async () => {
+    answerWith(profileWith())
+    openFriends('/app/members/Lucas')
+    expect(await screen.findByRole('link', { name: 'Sa collection' })).toHaveAttribute(
+      'href',
+      '/app/members/Lucas/collection',
+    )
+  })
+
   it('leads to the comparison of our collections', async () => {
     answerWith(profileWith())
     openFriends('/app/members/Lucas')
-    expect(await screen.findByRole('link', { name: 'Comparer nos collections' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Comparer' })).toHaveAttribute(
       'href',
       '/app/members/Lucas/comparison',
     )

@@ -1,0 +1,65 @@
+import type { UseQueryResult } from '@tanstack/react-query'
+import { useParams } from 'react-router'
+import { GhostFrames } from '@/features/beers/FrameGrid'
+import { ArrangedBeers } from '@/features/collection/ArrangedBeers'
+import type { CollectedBeer } from '@/features/collection/collectedBeer'
+import { CollectionHeader } from '@/features/collection/CollectionHeader'
+import { LoadingCollection } from '@/features/collection/LoadingCollection'
+import { Bubbles } from '@/shared/components/Rays/Bubbles'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { memberPath } from '@/shared/paths'
+import { useGoBack } from '@/shared/useGoBack'
+import { EmptyPanel } from './EmptyPanel'
+import { Loaded } from './Loaded'
+import styles from './MemberCollectionPage.module.css'
+import { MemberGate } from './MemberGate'
+import { useMemberCollection } from './useFriends'
+
+const FRAMES = 6
+
+type MemberBeersProps = {
+  readonly username: string
+  readonly beers: UseQueryResult<readonly CollectedBeer[]>
+}
+
+function MemberBeers({ username, beers }: MemberBeersProps) {
+  const texts = useTexts()
+  const goBack = useGoBack(memberPath(username))
+  const title = texts.memberCollection.title(username)
+  if (beers.data !== undefined && beers.data.length > 0) {
+    return <ArrangedBeers beers={beers.data} owner="member" header={{ title, onBack: goBack }} />
+  }
+  return (
+    <>
+      <CollectionHeader title={title} onBack={goBack} />
+      <div className={styles.content}>
+        <Loaded query={beers} loading={<LoadingCollection text={texts.memberCollection.loading} />}>
+          {() => (
+            <EmptyPanel
+              picture={<GhostFrames count={FRAMES} />}
+              title={texts.memberCollection.emptyTitle}
+              text={texts.memberCollection.emptyText(username)}
+            />
+          )}
+        </Loaded>
+      </div>
+    </>
+  )
+}
+
+export function MemberCollectionPage() {
+  const { username = '' } = useParams()
+  const beers = useMemberCollection(username)
+  return (
+    <MemberGate>
+      {({ data: member }) => (
+        <main className={styles.page}>
+          <div className={styles.bubbles}>
+            <Bubbles moving />
+          </div>
+          <MemberBeers username={member?.username ?? username} beers={beers} />
+        </main>
+      )}
+    </MemberGate>
+  )
+}

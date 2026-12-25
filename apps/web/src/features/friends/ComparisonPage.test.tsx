@@ -61,12 +61,12 @@ describe('ComparisonPage', () => {
     ])
   })
 
-  it('leads to the profile of the member', async () => {
+  it('leads to the collection of the member', async () => {
     answerWith(profileWith())
     openFriends(ADDRESS)
-    expect(await screen.findByRole('link', { name: 'Voir son profil' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Voir sa collection' })).toHaveAttribute(
       'href',
-      '/app/members/Lucas',
+      '/app/members/Lucas/collection',
     )
   })
 

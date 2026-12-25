@@ -4,6 +4,7 @@ import { SAMPLE_COLLECTION } from './sampleCollection'
 const API_REQUEST = /^https?:\/\/[^/]+\/api\//
 const PROFILE_REQUEST = /\/api\/me$/
 const MEMBER_REQUEST = /\/api\/members\/Lucas$/
+const MEMBER_COLLECTION_REQUEST = /\/api\/members\/Lucas\/collection$/
 const PUBLIC_PROFILE_REQUEST = /\/api\/profiles\/lucas$/
 const COLLECTION_REQUEST = /\/api\/me\/collection$/
 const LEADERBOARD_REQUEST = /\/api\/me\/leaderboard$/
@@ -67,6 +68,9 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(API_REQUEST, (route) => route.fulfill({ status: 204 }))
   await page.route(PROFILE_REQUEST, (route) => route.fulfill({ json: PROFILE }))
   await page.route(MEMBER_REQUEST, (route) => route.fulfill({ json: LUCAS }))
+  await page.route(MEMBER_COLLECTION_REQUEST, (route) =>
+    route.fulfill({ json: SAMPLE_COLLECTION.beers }),
+  )
   await page.route(BEER_REQUEST, (route) => route.fulfill({ json: CATALOG_BEER }))
   await answerCollection(page)
 }

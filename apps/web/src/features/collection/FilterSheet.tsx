@@ -6,10 +6,11 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { ChipGroup } from './ChipGroup'
 import type { CollectedBeer } from './collectedBeer'
 import {
-  OPINION_FILTERS,
+  OPINIONS_SEEN_OF,
   STRENGTH_FILTERS,
   stylesIn,
   toggleFilter,
+  type BeerOwner,
   type CollectionFilter,
   type FilterChange,
 } from './collectionFilters'
@@ -44,6 +45,7 @@ function FilterGroup<Filter extends CollectionFilter>({
 type FilterSheetProps = {
   readonly open: boolean
   readonly beers: readonly CollectedBeer[]
+  readonly owner: BeerOwner
   readonly filters: readonly CollectionFilter[]
   readonly resultCount: number
   readonly onFilter: (change: FilterChange) => void
@@ -53,6 +55,7 @@ type FilterSheetProps = {
 export function FilterSheet({
   open,
   beers,
+  owner,
   filters,
   resultCount,
   onFilter,
@@ -102,8 +105,8 @@ export function FilterSheet({
         />
         <FilterGroup title={filterGroups.size} options={BEER_SIZES} names={sizes} {...shared} />
         <FilterGroup
-          title={filterGroups.opinion}
-          options={OPINION_FILTERS}
+          title={filterGroups.opinions[owner]}
+          options={OPINIONS_SEEN_OF[owner]}
           names={opinions}
           {...shared}
         />

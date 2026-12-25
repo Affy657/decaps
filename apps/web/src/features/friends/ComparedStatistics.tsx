@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { memberPath } from '@/shared/paths'
+import { memberCollectionPath } from '@/shared/paths'
 import styles from './ComparedStatistics.module.css'
 import { favoriteColorOf, type MemberStatistics } from './comparison'
 
@@ -50,8 +50,8 @@ export function ComparedStatistics({ mine, theirs }: ComparedStatisticsProps) {
           {row(comparison.favoriteColor, colorOf)}
         </tbody>
       </table>
-      <ButtonLink variant="secondary" to={memberPath(theirs.username)}>
-        {comparison.seeProfile}
+      <ButtonLink variant="secondary" to={memberCollectionPath(theirs.username)}>
+        {comparison.seeCollection}
       </ButtonLink>
     </FoamPanel>
   )
