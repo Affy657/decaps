@@ -70,6 +70,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         ["POST /codes/{gtin}/claims"] = new { beerId = PostgresApiFixture.Blonde.Value },
         ["POST /beers/{beer}/change-requests"] = new { field = "color", value = "amber" },
         ["POST /members/{username}/reports"] = new { subject = "username" },
+        ["POST /me/feedback"] = new { kind = "idea", text = "Sort by brand." },
         ["POST /me/scans"] = new { scanId = Guid.CreateVersion7(), gtin = PostgresApiFixture.CanCode, format = (string?)null },
     };
 
@@ -193,6 +194,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         "profilePhoto" => await api.AddProfilePhotoAsync(),
         "changeRequest" => (await api.AddChangeRequestAsync(beer)).Value,
         "report" => (await api.AddReportAsync()).Value,
+        "feedback" => (await api.AddFeedbackAsync()).Value,
         _ => Guid.Empty,
     };
 
@@ -234,7 +236,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                 "beer" => beer.Value.ToString(),
                 "gtin" => code,
                 "photo" => photo.Value,
-                "addition" or "claim" or "changeRequest" or "report" => contribution.ToString(),
+                "addition" or "claim" or "changeRequest" or "report" or "feedback" => contribution.ToString(),
                 "profilePhoto" => contribution.ToString("N"),
                 var name => ParameterValues[name],
             }) + Queries.GetValueOrDefault(route);
