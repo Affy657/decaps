@@ -49,6 +49,8 @@ export const memberCollectionPath = (username: string) => `${memberPath(username
 
 export const comparisonPath = (username: string) => `${memberPath(username)}/comparison`
 
+export const commonBeersPath = (username: string) => `${comparisonPath(username)}/beers`
+
 export const profileLinkPath = (username: string) => `/${encodeURIComponent(username)}`
 
 const PROFILE_LINK_PATH = /^\/([^/]+)$/

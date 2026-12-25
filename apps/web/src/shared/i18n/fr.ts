@@ -82,6 +82,8 @@ const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
 const frenchDayName = dayNamesIn('fr-FR')
 const STARTS_WITH_A_VOWEL = /^[aeiouhàâäéèêëîïôöùûüœæ]/i
 const ofMember = (name: string) => (STARTS_WITH_A_VOWEL.test(name) ? `d’${name}` : `de ${name}`)
+const ratingOutOfFive = (rating: number | null) =>
+  rating === null ? 'sans note' : `${decimalFormat.format(rating)} sur 5`
 const withFirst = (date: string) => date.replace(/^1 /, '1er ')
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 
@@ -418,6 +420,8 @@ export const fr = {
     collections: 'Vos collections',
     inCommon: 'en commun',
     beersInCommon: (count: number) => `${beersCount(count)} en commun`,
+    commonBeers: 'En commun',
+    noCommonBeer: 'Pas encore de bière en commun',
     statistics: 'Statistiques',
     formats: 'Formats',
     level: 'Niveau',
@@ -431,8 +435,8 @@ export const fr = {
     agreement: (percent: number) => `${percent}\u00a0% d’accord`,
     fewRatings: 'Pas encore assez de notes en commun',
     mostDivisive: 'La bière qui vous sépare le plus',
-    ratings: (mine: number, member: string, theirs: number) =>
-      `toi ${decimalFormat.format(mine)} sur 5, ${member} ${decimalFormat.format(theirs)} sur 5`,
+    ratings: (mine: number | null, member: string, theirs: number | null) =>
+      `toi ${ratingOutOfFive(mine)}, ${member} ${ratingOutOfFive(theirs)}`,
   },
   memberCollection: {
     screen: 'Collection d’un membre',
