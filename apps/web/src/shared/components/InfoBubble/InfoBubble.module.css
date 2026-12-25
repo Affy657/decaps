@@ -1,5 +1,5 @@
 .row {
-  position: relative;
+  position: var(--bubble-anchor, relative);
   display: flex;
   flex: 1;
   align-items: center;
@@ -41,7 +41,7 @@
   z-index: var(--layer-header);
   top: calc(100% + var(--space-1));
   right: 0;
-  left: 0;
+  left: var(--bubble-start, 0);
   padding: var(--space-3) var(--space-4);
   border: var(--badge-outline) solid var(--color-foam);
   border-radius: var(--radius-md);

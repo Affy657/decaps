@@ -17,6 +17,23 @@ test('a member scans a new beer, which stays in the collection', async ({ page }
   await expect(page.getByRole('link', { name: new RegExp(`^${BEER}`) })).toBeVisible()
 })
 
+test('a visitor opens the link of a beer without an account', async ({ page, browser }) => {
+  await signUp(page, 'Lien')
+  await recordScan(page.request, BARCODE)
+  await page.goto('/app/collection')
+  await page.getByRole('link', { name: new RegExp(`^${BEER}`) }).click()
+  await expect(page.getByRole('heading', { name: BEER })).toBeVisible()
+  const link = page.url().replace('/app/collection/', '/beers/')
+  const elsewhere = await browser.newContext()
+  const visitor = await elsewhere.newPage()
+  await visitor.goto(link)
+  await expect(visitor.getByRole('heading', { name: BEER })).toBeVisible()
+  await expect(visitor.getByRole('link', { name: 'Ouvrir Décaps’' })).toBeVisible()
+  await elsewhere.close()
+  await page.goto(link)
+  await expect(page).toHaveURL(/\/app\/collection\//)
+})
+
 test('a member rates and likes a beer, removes it, then takes it back', async ({ page }) => {
   await signUp(page, 'Note')
   await recordScan(page.request, BARCODE)
@@ -34,6 +51,7 @@ test('a member rates and likes a beer, removes it, then takes it back', async ({
   await page.reload()
   await expect(like).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('slider', { name: 'Ta note' })).toHaveValue('4')
+  await page.getByRole('button', { name: 'Plus d’actions' }).click()
   await page.getByRole('button', { name: 'Supprimer la bière' }).click()
   const removed = page.waitForResponse((response) => response.request().method() === 'DELETE')
   await page.getByRole('dialog').getByRole('button', { name: 'Supprimer la bière' }).click()

@@ -13,6 +13,7 @@ import type { Wording } from './news'
 import { pluralsIn } from './plurals'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
+const shortFormat = new Intl.NumberFormat('fr-FR', { notation: 'compact' })
 
 const beerColors: Record<BeerColor, string> = {
   blonde: 'Blonde',
@@ -990,7 +991,15 @@ export const fr = {
     rate: 'Ta note',
     rateHint: 'Retouche la même étoile pour une demie.',
     removeRating: 'Retirer',
-    yourFormats: (count: number) => (count > 1 ? `Tes ${count} formats` : 'Ton format'),
+    yourFormats: 'Tes formats',
+    formats: 'Formats',
+    moreActions: 'Plus d’actions',
+    everyMember: 'Tous les membres',
+    count: (count: number) => shortFormat.format(count),
+    ratings: (count: number) => countOf(count, 'note', 'notes'),
+    likes: 'j’aime',
+    haveIt: 'l’ont',
+    openApp: 'Ouvrir Décaps’',
     scannedOn: (date: Date) => withFirst(dayFormat.format(date)),
     friendsFormats: 'Les formats de tes amis',
     unsavedRating: 'Ta note n’est pas enregistrée',
@@ -1005,7 +1014,7 @@ export const fr = {
     missing: 'Cette bière n’est plus au catalogue',
   },
   removal: {
-    open: 'Supprimer un format ou la bière',
+    open: 'Supprimer',
     whatToRemove: 'Que veux-tu supprimer ?',
     beerAndFormats: (name: string, count: number) => `${name}, ${count} formats`,
     scannedOn: (date: Date) => `Scanné le ${withFirst(dayFormat.format(date))}`,

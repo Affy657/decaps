@@ -14,7 +14,8 @@ public sealed record BeerResponse(
     decimal? AlcoholByVolume,
     CatalogPhotoResponse? CatalogPhoto,
     IReadOnlyList<FriendWithBeerResponse> Friends,
-    BeerTotalsResponse Totals)
+    BeerTotalsResponse Totals,
+    bool IsChecked)
 {
     public static BeerResponse From(BeerAmongFriends known) => new(
         known.Beer.Id.Value,
@@ -26,5 +27,6 @@ public sealed record BeerResponse(
         known.Beer.AlcoholByVolume,
         CatalogPhotoResponse.From(known.Beer.Photo),
         [.. known.Friends.Select(FriendWithBeerResponse.From)],
-        BeerTotalsResponse.From(known.Totals));
+        BeerTotalsResponse.From(known.Totals),
+        known.IsChecked);
 }

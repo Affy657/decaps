@@ -3,35 +3,56 @@
 }
 
 .title {
-  padding-bottom: var(--space-2-5);
   font: var(--font-section);
 }
 
 .friends {
-  --cap-font-size: var(--font-size-lg);
-  --cap-shadow: var(--shadow-hard);
-  --cap-size: var(--round-button-size);
-
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3) var(--space-5);
+  gap: var(--space-4);
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding: var(--space-3) var(--page-gutter) var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   list-style: none;
 }
 
+.place {
+  flex: none;
+  width: var(--friend-width);
+}
+
 .friend {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
   gap: var(--space-2);
-  min-height: var(--tap-target-min);
   color: inherit;
   text-decoration: none;
 }
 
-.name {
-  font-weight: var(--font-weight-bold);
-  overflow-wrap: anywhere;
+.badge {
+  --cap-font-size: var(--font-size-title-sm);
+  --cap-shadow: var(--shadow-hard);
+  --cap-size: var(--podium-badge-size);
+
+  position: relative;
 }
 
-.more {
-  padding-top: var(--space-3);
+.rating {
+  --cap-font-size: var(--font-size-sm);
+  --cap-size: var(--count-cap-size);
+
+  position: absolute;
+  right: var(--badge-overhang);
+  bottom: calc(-1 * var(--space-1));
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

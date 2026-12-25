@@ -1,7 +1,21 @@
 {
   "pending": {
-    "added": [],
-    "changed": [],
+    "added": [
+      {
+        "fr": "Sur la page d’une bière, tu vois la note moyenne, les j’aime et le nombre de membres qui l’ont.",
+        "en": "On the page of a beer, you see its average rating, its likes and how many members have it."
+      },
+      {
+        "fr": "Envoie une bière à n’importe qui : « Partager », dans son menu, donne un lien qui s’ouvre sans compte.",
+        "en": "Send a beer to anyone: “Share”, in its menu, gives a link that opens without an account."
+      }
+    ],
+    "changed": [
+      {
+        "fr": "La page d’une bière change de tête : la bouteille en grand, et tu touches un format pour le voir.",
+        "en": "The page of a beer has a new look: the bottle in large, and you touch a format to see it."
+      }
+    ],
     "fixed": []
   },
   "versions": [

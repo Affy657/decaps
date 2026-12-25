@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { OutageScreen } from '@/features/outage/OutageScreen'
 import type { Problem } from '@/shared/api/problem'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
@@ -21,7 +22,7 @@ export function BeerOutage({ problem, onRetry }: BeerOutageProps) {
   )
 }
 
-export function LeftCatalog() {
+export function MissingBeer({ children }: { readonly children: ReactNode }) {
   const texts = useTexts()
   return (
     <main className={styles.missing}>
@@ -30,8 +31,17 @@ export function LeftCatalog() {
         titleRef={focusOnMount}
         picture={<Cap>{texts.common.appName}</Cap>}
       >
-        <ButtonLink to={PATHS.collection}>{texts.newBeer.seeCollection}</ButtonLink>
+        {children}
       </MessageScreen>
     </main>
+  )
+}
+
+export function LeftCatalog() {
+  const { newBeer } = useTexts()
+  return (
+    <MissingBeer>
+      <ButtonLink to={PATHS.collection}>{newBeer.seeCollection}</ButtonLink>
+    </MissingBeer>
   )
 }

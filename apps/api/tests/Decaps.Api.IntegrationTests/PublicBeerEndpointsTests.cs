@@ -105,6 +105,7 @@ public sealed class PublicBeerEndpointsTests(PostgresApiFixture api) : IClassFix
         var beer = addition.BeerId!.Value;
 
         (await ReadAsync<ApiProblem>(beer, HttpStatusCode.NotFound)).Code.Should().Be(ErrorCode.Unexpected);
+        (await member.ReadAsync<BeerResponse>($"/api/beers/{beer.Value}")).IsChecked.Should().BeFalse();
 
         using var admin = await api.CreateAdminClientAsync();
         using var approved = await admin.PutAsync(
@@ -114,12 +115,38 @@ public sealed class PublicBeerEndpointsTests(PostgresApiFixture api) : IClassFix
         approved.EnsureSuccessStatusCode();
 
         (await ReadAsync<PublicBeerResponse>(beer, HttpStatusCode.OK)).Name.Should().Be("Canular Cerise");
+        (await member.ReadAsync<BeerResponse>($"/api/beers/{beer.Value}")).IsChecked.Should().BeTrue();
     }
 
     [Fact]
     public async Task Says_when_the_beer_does_not_exist() =>
         (await ReadAsync<ApiProblem>(new BeerId(Guid.CreateVersion7()), HttpStatusCode.NotFound))
             .Code.Should().Be(ErrorCode.Unexpected);
+
+    [Fact]
+    public async Task Presents_the_beer_to_the_conversation_where_the_link_is_sent()
+    {
+        var beer = await api.AddBeerAsync();
+
+        var (status, response) = await OpenAsync($"/beers/{beer.Value}");
+
+        status.Should().Be(HttpStatusCode.OK);
+        response.Should().Contain("<title>Postiche Lune</title>")
+            .And.Contain($"<meta property=\"og:url\" content=\"http://localhost:5183/beers/{beer.Value}\" />")
+            .And.Contain("<meta name=\"robots\" content=\"noindex\" />")
+            .And.Contain("<div id=\"root\"></div>");
+    }
+
+    [Theory]
+    [InlineData("/beers/01890000-0000-7000-8000-000000000000")]
+    [InlineData("/beers/lune")]
+    public async Task Opens_the_app_as_it_is_when_no_beer_has_this_address(string address)
+    {
+        var (status, response) = await OpenAsync(address);
+
+        status.Should().Be(HttpStatusCode.NotFound);
+        response.Should().Be(SampleWebPage.Html);
+    }
 
     private static Uri PathOf(BeerId beer, string action = "") =>
         new($"/me/collection/{beer.Value}{action}", UriKind.Relative);
@@ -143,5 +170,15 @@ public sealed class PublicBeerEndpointsTests(PostgresApiFixture api) : IClassFix
     {
         using var visitor = api.CreateClient();
         return await visitor.ReadAsync<T>($"/beers/{beer.Value}/public", expected);
+    }
+
+    private async Task<(HttpStatusCode Status, string Html)> OpenAsync(string address)
+    {
+        using var visitor = api.CreateClient();
+        using var response = await visitor.GetAsync(
+            new Uri(address, UriKind.Relative),
+            TestContext.Current.CancellationToken);
+        response.Headers.GetValues("X-Frame-Options").Should().Equal("DENY");
+        return (response.StatusCode, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
     }
 }

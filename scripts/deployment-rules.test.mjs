@@ -156,11 +156,19 @@ describe('names shared with Terraform', () => {
     assert.deepEqual(api, { glob: '/api/**', run: { serviceId: API_SERVICE, region: REGION } })
   })
 
-  it('let the API serve the page of a member, and nothing else outside /api', () => {
-    for (const address of ['/adrien', '/Zo%C3%A9', '/jean.michel']) {
+  it('let the API serve the page of a member and of a beer, and nothing else outside /api', () => {
+    for (const address of ['/adrien', '/Zo%C3%A9', '/jean.michel', '/beers/3']) {
       assert.equal(servedBy(address), API_SERVICE, address)
     }
-    for (const address of ['/app', '/app/collection/1', '/design', '/legal', '/privacy', '/a/b']) {
+    for (const address of [
+      '/app',
+      '/app/collection/1',
+      '/design',
+      '/legal',
+      '/privacy',
+      '/a/b',
+      '/beers/3/4',
+    ]) {
       assert.equal(servedBy(address), '/index.html', address)
     }
     assert.equal(servedBy('/assets/gone.js'), undefined)

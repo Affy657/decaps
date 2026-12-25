@@ -4,11 +4,19 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **What everyone thinks of a beer**: its page shows the average rating, the hearts and the number of members who have it. Never a name, and the Privacy page says it too.
+- **Send a beer to anyone**: "Share" in the menu of its page gives a link that opens without an account. It shows the beer and those totals, nothing about you.
+
+### Changed
+
+- **The page of a beer has a new look**: the beer in large, and one touch on a format shows it. Suggesting a change and removing are now in the menu at the top.
+
 ## [0.12.0] - 2026-12-25
 
 ### Added
 
-- **The totals of a beer**: the Privacy page says that your ratings and your hearts count in them, without your name, even for someone without an account. The page that shows them comes next.
 - **Notifications**: your phone tells you when a member follows you, or when a beer that you added is approved, even with the app closed. You turn them on in the settings. On iPhone, the app must be on the Home Screen.
 
 ## [0.11.0] - 2026-12-25

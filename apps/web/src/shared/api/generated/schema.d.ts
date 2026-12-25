@@ -1014,6 +1014,7 @@ export interface components {
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
             friends: components["schemas"]["FriendWithBeerResponse"][];
             totals: components["schemas"]["BeerTotalsResponse"];
+            isChecked: boolean;
         };
         /** @enum {unknown} */
         BeerStyle: "lager" | "paleAle" | "ipa" | "abbey" | "trappist" | "tripel" | "farmhouse" | "stout" | "sour" | "fruit" | "radler";

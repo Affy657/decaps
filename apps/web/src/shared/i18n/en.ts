@@ -13,6 +13,7 @@ import { pluralsIn } from './plurals'
 import type { Texts } from './texts'
 
 const decimalFormat = new Intl.NumberFormat('en-US')
+const shortFormat = new Intl.NumberFormat('en-US', { notation: 'compact' })
 const ordinalRules = new Intl.PluralRules('en-US', { type: 'ordinal' })
 const ordinalSuffixes: Record<Intl.LDMLPluralRule, string> = {
   zero: 'th',
@@ -981,7 +982,15 @@ export const en: Texts = {
     rate: 'Your rating',
     rateHint: 'Tap the same star again for a half.',
     removeRating: 'Remove',
-    yourFormats: (count) => (count === 1 ? 'Your format' : `Your ${count} formats`),
+    yourFormats: 'Your formats',
+    formats: 'Formats',
+    moreActions: 'More actions',
+    everyMember: 'All members',
+    count: (count) => shortFormat.format(count),
+    ratings: (count) => countOf(count, 'rating', 'ratings'),
+    likes: 'liked it',
+    haveIt: 'have it',
+    openApp: 'Open Décaps’',
     scannedOn: (date) => dayFormat.format(date),
     friendsFormats: 'Your friends’ formats',
     unsavedRating: 'Your rating is not saved',
@@ -996,7 +1005,7 @@ export const en: Texts = {
     missing: 'This beer is no longer in the catalog',
   },
   removal: {
-    open: 'Remove a format or the beer',
+    open: 'Remove',
     whatToRemove: 'What do you want to remove?',
     beerAndFormats: (name, count) => `${name}, ${count} formats`,
     scannedOn: (date) => `Scanned on ${dayFormat.format(date)}`,

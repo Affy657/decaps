@@ -141,7 +141,7 @@ In production, our own files are used to fill an empty database. As soon as a me
 
 ## 5. The API
 
-All routes are under `/api`, except the page of a profile link, `GET /{username}`. A username never takes the first word of a route. A route is **closed by default**: it requires an account, except those on the public list. An address that does not exist answers a visitor like a closed route.
+All routes are under `/api`, except the pages that a link opens, `GET /{username}` for a profile and `GET /beers/{beer}` for a beer. A username never takes the first word of a route. A route is **closed by default**: it requires an account, except those on the public list. An address that does not exist answers a visitor like a closed route.
 
 | Area | Routes |
 |---|---|
@@ -274,6 +274,7 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 | `/` | Home. A signed-in member goes straight to their collection |
 | `/app/...` | All the screens that need an account, and the ones that lead to it: email, code, new profile |
 | `/adrien` | A member's public profile. The API serves this page, so that WhatsApp shows a preview |
+| `/beers/<id>` | The public page of a beer, with its totals and no name. The API serves it too, for the same preview |
 | `/privacy`, `/legal` | Public pages |
 
 Keeping everything under `/app` prevents a username from one day taking the address of a screen. What remains forbidden is a short list of words and the names that end like a file, checked by a test. A username cannot end with a dot either: messaging apps leave it out of the link.
@@ -403,7 +404,7 @@ Estimate for 100 active members. Prices were recorded on 2026-12-23.
 | API error | stable code | the language file |
 | Username and description | the member's text | as is |
 
-Three texts leave the server: the email with the code, in the language that the app asks for, the notifications, in the one of the member, and the preview of a profile link, in the one that the member had when they joined.
+Four texts leave the server: the email with the code, in the language that the app asks for, the notifications, in the one of the member, the preview of a profile link, in the one that the member had when they joined, and the preview of a beer link, in French, since nobody knows who will read it.
 
 ---
 
@@ -427,7 +428,7 @@ Three texts leave the server: the email with the code, in the language that the 
 | `Photos__Bucket` | the photo storage | no | Terraform |
 | `Photos__EmulatorUrl` | the emulator of the photo storage, on the workstation | no | absent |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | the collector of traces and logs, optional, set by Aspire on the workstation | no | absent |
-| `App__PublicUrl` | the address of the app, for the page of a profile link | no | `appsettings.json` |
+| `App__PublicUrl` | the address of the app, for the pages that a link opens | no | `appsettings.json` |
 | `Sentry__Dsn` | error tracking of the API, off without it | no | Terraform |
 | `VITE_SENTRY_DSN` | error tracking of the front end, off without it | no | GitHub variable, read by `Deploy` |
 

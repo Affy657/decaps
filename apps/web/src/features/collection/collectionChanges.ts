@@ -12,6 +12,7 @@ import type { BeerFormat } from '@/shared/domain/format'
 import type { Rating } from '@/shared/domain/rating'
 import type { CollectedBeer } from './collectedBeer'
 import { changeOpinion, giveBack, readAgain, removeFromCollection } from './collectionCache'
+import { beerKey } from './useBeer'
 
 const CHANGE_KEY = ['collectionChange']
 
@@ -104,7 +105,9 @@ export function useChangeCollection() {
     mutationFn: send,
     onMutate: (change) => show(queryClient, change),
     onSuccess: async (_, change) => {
-      if (isLast(change)) await show(queryClient, change)
+      if (!isLast(change)) return
+      await show(queryClient, change)
+      void queryClient.invalidateQueries({ queryKey: beerKey(change.beer.id) })
     },
     onError: async (error, change) => {
       if (hasLeftCollection(error)) {

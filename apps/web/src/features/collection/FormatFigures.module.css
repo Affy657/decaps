@@ -1,0 +1,43 @@
+.figures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.volume {
+  color: var(--color-text);
+  filter: drop-shadow(var(--shadow-hard));
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-sticker-lg);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+  -webkit-text-stroke: var(--sticker-stroke) var(--color-outline);
+  paint-order: stroke fill;
+}
+
+.kind {
+  padding-bottom: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.units {
+  --bubble-start: calc(-100% - var(--space-4));
+
+  align-self: stretch;
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--space-8);
+  font-weight: var(--font-weight-medium);
+}
+
+.icon {
+  flex: none;
+  width: var(--chip-dot-size);
+  height: var(--chip-dot-size);
+}

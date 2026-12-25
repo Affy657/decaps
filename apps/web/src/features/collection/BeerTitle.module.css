@@ -1,0 +1,22 @@
+.name {
+  font: var(--font-heading);
+  font-size: clamp(var(--font-size-md), var(--fitting-size), var(--font-size-2xl));
+  overflow-wrap: break-word;
+}
+
+.facts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  padding-top: var(--space-2);
+}
+
+.color {
+  flex: none;
+  width: var(--chip-dot-size);
+  height: var(--chip-dot-size);
+  margin-inline-start: 2px;
+  border-radius: var(--radius-full);
+  background: var(--beer-color);
+  box-shadow: 0 0 0 2px var(--color-text);
+}

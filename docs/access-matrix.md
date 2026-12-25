@@ -47,6 +47,7 @@ A cell changes when the rule changes, never to make the test pass.
 | `GET /profiles/{username}` | yes | yes | yes | yes |
 | `GET /beers/{beer}/public` | yes | yes | yes | yes |
 | `GET /{username:outsideTheApi}` | yes | yes | yes | yes |
+| `GET /beers/{beer:outsideTheApi}` | yes | yes | yes | yes |
 
 ## Sign-in
 

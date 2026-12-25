@@ -344,7 +344,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         await RateAsync(4);
         await _lucas.ScanAsync(PostgresApiFixture.KnownCode, "bottle33");
 
-        var beer = await ReadAsync<BeerResponse>(_adrien, $"/beers/{PostgresApiFixture.Blonde.Value}");
+        var beer = await ReadAsync<BeerResponse>(_adrien, $"/api/beers/{PostgresApiFixture.Blonde.Value}");
 
         beer.Should().BeEquivalentTo(new
         {
@@ -367,7 +367,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         await api.CollectAsync(Adrien, [beer]);
         await api.CollectAsync(Lucas, [beer]);
 
-        var shown = await ReadAsync<BeerResponse>(_adrien, $"/beers/{beer.Value}");
+        var shown = await ReadAsync<BeerResponse>(_adrien, $"/api/beers/{beer.Value}");
 
         shown.Friends.Should().BeEmpty();
         shown.Totals.Should().Be(new BeerTotalsResponse(MemberCount: 2, RatingCount: 0, AverageRating: null, LikeCount: null));
@@ -379,7 +379,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         await FollowAsync(Lucas);
         await _lucas.ScanAsync(PostgresApiFixture.KnownCode, "bottle33");
         await RemoveAsync("/formats/can50");
-        var page = $"/beers/{PostgresApiFixture.Blonde.Value}";
+        var page = $"/api/beers/{PostgresApiFixture.Blonde.Value}";
 
         (await ReadAsync<BeerResponse>(_adrien, page)).Friends.Should().ContainSingle()
             .Which.Formats.Should().Equal(BeerFormat.Bottle33);
@@ -394,7 +394,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     public async Task Says_when_the_beer_does_not_exist()
     {
         using var response = await _adrien.GetAsync(
-            new Uri($"/beers/{Guid.CreateVersion7()}", UriKind.Relative),
+            new Uri($"/api/beers/{Guid.CreateVersion7()}", UriKind.Relative),
             TestContext.Current.CancellationToken);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);

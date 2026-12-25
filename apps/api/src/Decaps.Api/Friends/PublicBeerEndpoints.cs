@@ -13,6 +13,9 @@ public static class PublicBeerEndpoints
             .WithName("ReadPublicBeer")
             .AllowAnonymous()
             .ProducesApiProblem(StatusCodes.Status404NotFound);
+        routes.MapGet($"/beers/{{beer:{OutsideTheApi.Name}}}", OpenPageAsync)
+            .ExcludeFromDescription()
+            .AllowAnonymous();
         return routes;
     }
 
@@ -23,4 +26,21 @@ public static class PublicBeerEndpoints
         await friends.ReadPublicBeerAsync(new BeerId(beer), cancellationToken) is { } shown
             ? TypedResults.Ok(PublicBeerResponse.From(shown))
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.Unexpected);
+
+    private static async Task<ContentHttpResult> OpenPageAsync(
+        string beer,
+        IFriendStore friends,
+        IWebPage webPage,
+        HttpContext context,
+        CancellationToken cancellationToken)
+    {
+        var shown = Guid.TryParse(beer, out var known)
+            ? await friends.ReadPublicBeerAsync(new BeerId(known), cancellationToken)
+            : null;
+        return await LinkPage.OpenAsync(
+            webPage,
+            context,
+            app => shown is null ? null : BeerPreview.For(shown, app),
+            cancellationToken);
+    }
 }

@@ -77,13 +77,18 @@ function open(beer: string, answers: Parameters<typeof stubApi>[0], start = [PIP
 const press = async (name: string | RegExp) =>
   userEvent.click(await screen.findByRole('button', { name }))
 
+async function askToRemove(name: string) {
+  await press('Plus d’actions')
+  await press(name)
+}
+
 async function rate(stars: number) {
   await screen.findByRole('slider', { name: 'Ta note' })
   await userEvent.click(document.querySelector(`[data-star="${stars}"]`) as Element)
 }
 
 async function removePipeau() {
-  await press('Supprimer la bière')
+  await askToRemove('Supprimer la bière')
   const sheet = screen.getByRole('dialog', { name: 'Supprimer Pipeau ?' })
   await userEvent.click(within(sheet).getByRole('button', { name: 'Supprimer la bière' }))
 }
@@ -101,7 +106,7 @@ describe('removing from the collection', () => {
       'DELETE /me/collection/ambree/formats/bottle75': () =>
         page.nowHolds(PIPEAU, AMBER_WITHOUT_75),
     })
-    await press('Supprimer un format ou la bière')
+    await askToRemove('Supprimer')
     const sheet = screen.getByRole('dialog', { name: 'Que veux-tu supprimer ?' })
     expect(within(sheet).getByText('Scanné le 14 novembre')).toBeInTheDocument()
     expect(await axe(page.container)).toHaveNoViolations()
@@ -110,7 +115,7 @@ describe('removing from the collection', () => {
     expect(vibrator).toHaveBeenCalledOnce()
     expect(await screen.findByRole('status')).toHaveTextContent('Format supprimé : bouteille 75 cl')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Ton format' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Tes formats' })).not.toBeInTheDocument()
     expect(page.sent()).toEqual(['DELETE /me/collection/ambree/formats/bottle75'])
   })
 
@@ -131,10 +136,10 @@ describe('removing from the collection', () => {
         page.nowHolds(PIPEAU, AMBER_WITHOUT_75),
       'POST /me/collection/ambree/formats/bottle75/restore': () => page.nowHolds(PIPEAU, AMBER),
     })
-    await press('Supprimer un format ou la bière')
+    await askToRemove('Supprimer')
     await press('Supprimer Bouteille 75 cl')
     await press('Annuler')
-    expect(await screen.findByRole('heading', { name: 'Tes 2 formats' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Bouteille 75 cl' })).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     await waitFor(() =>
       expect(page.sent()).toEqual([
@@ -149,7 +154,7 @@ describe('removing from the collection', () => {
       'DELETE /me/collection/pipeau': () => page.nowHolds(AMBER),
       'POST /me/collection/pipeau/restore': () => page.nowHolds(PIPEAU, AMBER),
     })
-    await press('Supprimer la bière')
+    await askToRemove('Supprimer la bière')
     expect(screen.getByText(/Tu auras 6 secondes pour annuler/)).toBeInTheDocument()
     await press('Garder la bière')
     await removePipeau()
@@ -162,7 +167,7 @@ describe('removing from the collection', () => {
 
   it('removes a beer with all its formats', async () => {
     const page = open('ambree', { 'DELETE /me/collection/ambree': () => page.nowHolds(PIPEAU) })
-    await press('Supprimer un format ou la bière')
+    await askToRemove('Supprimer')
     await press('Supprimer toute la bière')
     expect(await screen.findByRole('heading', { name: '1 bière' })).toBeInTheDocument()
     expect(page.sent()).toEqual(['DELETE /me/collection/ambree'])
@@ -170,7 +175,7 @@ describe('removing from the collection', () => {
 
   it('keeps the beer when the member changes their mind', async () => {
     const page = open('pipeau', {})
-    await press('Supprimer la bière')
+    await askToRemove('Supprimer la bière')
     await press('Garder la bière')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(page.sent()).toEqual([])
@@ -178,7 +183,7 @@ describe('removing from the collection', () => {
 
   it('says only that the beer is not removed while there is no network', async () => {
     const page = open('pipeau', { 'DELETE /me/collection/pipeau': () => page.nowHolds(AMBER) })
-    await screen.findByRole('button', { name: 'Supprimer la bière' })
+    await screen.findByRole('button', { name: 'Plus d’actions' })
     onlineManager.setOnline(false)
     await removePipeau()
     expect(await screen.findByRole('alert')).toHaveTextContent('Pipeau n’est pas supprimée')
@@ -194,7 +199,7 @@ describe('removing from the collection', () => {
       'DELETE /me/collection/ambree/formats/bottle75': () =>
         page.nowHolds(PIPEAU, AMBER_WITHOUT_75),
     })
-    await press('Supprimer un format ou la bière')
+    await askToRemove('Supprimer')
     await press('Supprimer Bouteille 75 cl')
     await screen.findByRole('status')
     act(() => {
@@ -265,7 +270,7 @@ describe('removing from the collection', () => {
     })
     await rate(2)
     await userEvent.click(await screen.findByRole('link', { name: 'Go to the amber beer' }))
-    await press('Supprimer un format ou la bière')
+    await askToRemove('Supprimer')
     await press('Supprimer toute la bière')
     expect(await screen.findByRole('heading', { name: '2 bières' })).toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent('Ta note n’est pas enregistrée')
@@ -294,14 +299,14 @@ describe('removing from the collection', () => {
       'DELETE /me/collection/pipeau': () => page.nowHolds(AMBER),
       'DELETE /me/collection/ambree': () => second.promise,
     })
-    await screen.findByRole('button', { name: 'Supprimer la bière' })
+    await screen.findByRole('button', { name: 'Plus d’actions' })
     const firstRead = heldAnswer()
     page.server.held = firstRead.promise
     await removePipeau()
     await waitFor(() => expect(page.reads()).toBe(2))
     page.server.held = null
     await userEvent.click(await screen.findByRole('link', { name: 'Go to the amber beer' }))
-    await press('Supprimer un format ou la bière')
+    await askToRemove('Supprimer')
     await press('Supprimer toute la bière')
     await waitFor(() => expect(page.sent()).toHaveLength(2))
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
@@ -326,7 +331,7 @@ describe('removing from the collection', () => {
 
   it('shows the beer again when the server is down, even for the next read', async () => {
     const page = open('pipeau', { 'DELETE /me/collection/pipeau': refusal(400, 'unexpected') })
-    await screen.findByRole('button', { name: 'Supprimer la bière' })
+    await screen.findByRole('button', { name: 'Plus d’actions' })
     page.server.held = Promise.resolve(refusal(400, 'unexpected')())
     await removePipeau()
     expect(await screen.findByRole('alert')).toHaveTextContent('Pipeau n’est pas supprimée')
@@ -363,7 +368,7 @@ describe('removing from the collection', () => {
       'GET /health/ready': noContent,
       'DELETE /me/collection/pipeau': () => page.nowHolds(AMBER),
     })
-    await screen.findByRole('button', { name: 'Supprimer la bière' })
+    await screen.findByRole('button', { name: 'Plus d’actions' })
     onlineManager.setOnline(false)
     await removePipeau()
     await press('Réessayer')
