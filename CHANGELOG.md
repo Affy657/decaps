@@ -8,6 +8,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 - **Light or dark**: choose the theme in the settings, or keep following your phone, as before.
 - **Find a beer in your collection**: search by name, without minding accents, and filter by style.
+- **Units of alcohol**: the page of a beer says how many units each format holds, and what a unit is. You can also sort and filter your collection by units.
 
 ### Fixed
 

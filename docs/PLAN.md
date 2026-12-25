@@ -203,7 +203,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 **Collection**
 - Beer counter, level and remaining XP.
 - Cards or list, sorting and filters.
-- Beer page: photo, formats, style, alcohol content, rating, heart, and the friends who have it.
+- Beer page: photo, formats, style, alcohol content, units of alcohol per format, rating, heart, and the friends who have it.
 - Delete a format or the beer, with an undo.
 
 **Friends**

@@ -139,6 +139,7 @@ export const fr = {
     containerKinds,
     formatKinds,
     alcohol: (percent: number) => `${decimalFormat.format(percent)}\u00a0%`,
+    alcoholUnits: (count: number) => countOf(count, 'unité', 'unités'),
     volume: (centiliters: number) =>
       centiliters < CENTILITERS_PER_LITER
         ? `${decimalFormat.format(centiliters)} cl`
@@ -802,6 +803,8 @@ export const fr = {
       name: 'Nom, de A à Z',
       strongest: 'Degré le plus fort',
       lightest: 'Degré le plus léger',
+      mostUnits: 'Le plus d’unités d’alcool',
+      fewestUnits: 'Le moins d’unités d’alcool',
       largestFormat: 'Format le plus grand',
     },
     filterGroups: {
@@ -811,6 +814,7 @@ export const fr = {
       size: 'Taille',
       opinion: 'Ta note',
       strength: 'Degré',
+      units: 'Unités d’alcool',
     },
     sizes: beerSizes,
     opinions: {
@@ -820,6 +824,11 @@ export const fr = {
       unrated: 'Pas notées',
     },
     strengths: { light: 'Moins de 5 %', medium: '5 à 7 %', strong: 'Plus de 7 %' },
+    units: {
+      upToOneUnit: 'Jusqu’à 1 unité',
+      oneToTwoUnits: '1 à 2 unités',
+      moreThanTwoUnits: 'Plus de 2 unités',
+    },
     clear: 'Tout effacer',
     show: (count: number) => `Voir ${beersCount(count)}`,
     noMatchTitle: 'Aucune bière ne correspond',
@@ -837,6 +846,9 @@ export const fr = {
     removeRating: 'Retirer',
     yourFormats: (count: number) => (count > 1 ? `Tes ${count} formats` : 'Ton format'),
     scannedOn: (date: Date) => withFirst(dayFormat.format(date)),
+    friendsFormats: 'Les formats de tes amis',
+    alcoholUnitRule:
+      'Une unité d’alcool, c’est 10 g d’alcool pur, comme dans 25 cl de bière à 5\u00a0%.',
     unsavedRating: 'Ta note n’est pas enregistrée',
     unsavedLike: 'Ton cœur n’est pas enregistré',
     friendsHaveIt: (friends: readonly { readonly username: string }[]) =>

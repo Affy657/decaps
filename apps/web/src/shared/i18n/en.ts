@@ -146,6 +146,7 @@ export const en: Texts = {
     containerKinds,
     formatKinds,
     alcohol: (percent) => `${decimalFormat.format(percent)}%`,
+    alcoholUnits: (count) => countOf(count, 'unit', 'units'),
     volume: (centiliters) =>
       centiliters < CENTILITERS_PER_LITER
         ? `${decimalFormat.format(centiliters)} cl`
@@ -797,6 +798,8 @@ export const en: Texts = {
       name: 'Name, A to Z',
       strongest: 'Strongest',
       lightest: 'Lightest',
+      mostUnits: 'Most units of alcohol',
+      fewestUnits: 'Fewest units of alcohol',
       largestFormat: 'Largest format',
     },
     filterGroups: {
@@ -805,7 +808,8 @@ export const en: Texts = {
       container: 'Container',
       size: 'Size',
       opinion: 'Your rating',
-      strength: 'Alcohol',
+      strength: 'Strength',
+      units: 'Units of alcohol',
     },
     sizes: beerSizes,
     opinions: {
@@ -815,6 +819,11 @@ export const en: Texts = {
       unrated: 'Not rated',
     },
     strengths: { light: 'Under 5%', medium: '5 to 7%', strong: 'Over 7%' },
+    units: {
+      upToOneUnit: 'Up to 1 unit',
+      oneToTwoUnits: '1 to 2 units',
+      moreThanTwoUnits: 'Over 2 units',
+    },
     clear: 'Clear all',
     show: (count) => `See ${beersCount(count)}`,
     noMatchTitle: 'No beer matches',
@@ -832,6 +841,8 @@ export const en: Texts = {
     removeRating: 'Remove',
     yourFormats: (count) => (count === 1 ? 'Your format' : `Your ${count} formats`),
     scannedOn: (date) => dayFormat.format(date),
+    friendsFormats: 'Your friends’ formats',
+    alcoholUnitRule: 'One unit of alcohol is 10 g of pure alcohol, as in 25 cl of beer at 5%.',
     unsavedRating: 'Your rating is not saved',
     unsavedLike: 'Your heart is not saved',
     friendsHaveIt: (friends) =>
