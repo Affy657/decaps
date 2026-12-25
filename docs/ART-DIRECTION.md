@@ -207,7 +207,7 @@ Two more were built without a drawing, from the same blocks as "Vérifie la fich
 | The level, across the whole width | Shows the XP and what remains before the next level, and opens what gives how much |
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
-| The average rating and the formats, on the foam | The formats as icons in a row, the most frequent first, that scrolls sideways. One is cut at the edge to show that others follow |
+| The average rating and the formats, on the foam | The formats as icons in a row, the most frequent first, that scrolls sideways. One is cut at the edge to show that others follow. Beyond three, "Tout voir" shows them all at once in a sheet |
 
 "Amis" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
 

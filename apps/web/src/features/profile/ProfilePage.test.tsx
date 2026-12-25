@@ -159,16 +159,23 @@ describe('ProfilePage', () => {
       '33 cl Bouteille 2',
       '50 cl Canette 1',
     ])
+    expect(screen.queryByRole('button', { name: 'Tout voir' })).not.toBeInTheDocument()
   })
 
-  it('lines up every format that I have', async () => {
-    const formats = (['slimCan25', 'can33', 'can44', 'can50', 'can56'] as const).map((format) =>
+  it('lines up every format that I have, and shows them all at once in a sheet', async () => {
+    const formats = (['slimCan25', 'can33', 'can44', 'can50'] as const).map((format) =>
       Object.assign(formatWith(format), { volumeCentiliters: null }),
     )
     answerWith({ beers: [ownedBeer({ formats })] })
-    openProfile()
-    const shown = within(await screen.findByRole('list', { name: '5 formats' }))
-    expect(shown.getAllByRole('listitem')).toHaveLength(5)
+    const { container } = openProfile()
+    const row = within(await screen.findByRole('list', { name: '4 formats' }))
+    expect(row.getAllByRole('listitem')).toHaveLength(4)
+    await userEvent.click(screen.getByRole('button', { name: 'Tout voir' }))
+    const sheet = within(screen.getByRole('dialog', { name: '4 formats' }))
+    expect(sheet.getAllByRole('listitem')).toHaveLength(4)
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(sheet.getByRole('button', { name: 'Fermer' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('explains my level, and what gives how much XP', async () => {
