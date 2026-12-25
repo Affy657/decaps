@@ -43,7 +43,9 @@ test('an invited person goes from the link to a new profile', async ({ page }) =
       ? route.fulfill({ json: PROFILE })
       : route.fulfill({ status: 401, json: {} }),
   )
-  await page.route(/\/api\/auth\/codes$/, (route) => route.fulfill({ status: 202 }))
+  await page.route(/\/api\/auth\/codes$/, (route) =>
+    route.fulfill({ status: 202, json: { membersOnly: false } }),
+  )
   await page.route(/\/api\/auth\/sessions$/, (route) =>
     route.fulfill({ json: { profileNeeded: true } }),
   )

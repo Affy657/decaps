@@ -39,6 +39,28 @@ public sealed class UsernameTests
     }
 
     [Theory]
+    [InlineData("jean", true)]
+    [InlineData("jean.luc", true)]
+    [InlineData("jean-", true)]
+    [InlineData("jean.", false)]
+    [InlineData("jean..", false)]
+    [InlineData("a", false)]
+    public void Lets_nobody_choose_a_name_whose_link_would_lose_its_end(string candidate, bool isAllowed)
+    {
+        Username.TryChoose(candidate, out var username).Should().Be(isAllowed);
+
+        username.Value.Should().Be(isAllowed ? candidate : null);
+    }
+
+    [Fact]
+    public void Still_reads_a_name_that_was_chosen_before_with_a_dot_at_its_end()
+    {
+        Username.TryCreate("jean.", out var username).Should().BeTrue();
+
+        username.Value.Should().Be("jean.");
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("a")]

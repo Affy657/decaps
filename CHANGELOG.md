@@ -8,9 +8,14 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 - **Light or dark**: choose the theme in the settings, or keep following your phone, as before.
 
+### Changed
+
+- **Usernames** can no longer end with a dot, since a messaging app leaves it out of the link to your profile.
+
 ### Fixed
 
 - **The bottom bar** shows at a glance which page you are on: its icon stands out.
+- **Codes by email**: invented addresses can no longer use up all the emails of the day. Members keep receiving their code.
 
 ## [0.6.1] - 2026-12-25
 

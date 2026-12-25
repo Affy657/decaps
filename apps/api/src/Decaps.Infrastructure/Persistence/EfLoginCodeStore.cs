@@ -6,7 +6,7 @@ namespace Decaps.Infrastructure.Persistence;
 
 public sealed class EfLoginCodeStore(DecapsDbContext context) : ILoginCodeStore
 {
-    public Task<TimeSpan> AddUnlessTooManyAsync(LoginCode code, CancellationToken cancellationToken) =>
+    public Task<LoginCodeAnswer> AddUnlessTooManyAsync(LoginCode code, CancellationToken cancellationToken) =>
         context.Database.CreateExecutionStrategy().ExecuteAsync(
             async cancelled =>
             {
@@ -14,8 +14,8 @@ public sealed class EfLoginCodeStore(DecapsDbContext context) : ILoginCodeStore
                 await context.Database.ExecuteSqlAsync(
                     $"LOCK TABLE login_codes IN SHARE ROW EXCLUSIVE MODE",
                     cancelled);
-                var wait = await ReadWaitAsync(code, cancelled);
-                if (wait <= TimeSpan.Zero)
+                var answer = LoginCodeLimits.AnswerTo(code, await ReadHistoryAsync(code, cancelled));
+                if (answer is LoginCodeAnswer.Allowed)
                 {
                     context.ChangeTracker.Clear();
                     context.LoginCodes.Add(code);
@@ -23,7 +23,7 @@ public sealed class EfLoginCodeStore(DecapsDbContext context) : ILoginCodeStore
                     await transaction.CommitAsync(cancelled);
                 }
 
-                return wait;
+                return answer;
             },
             cancellationToken);
 
@@ -62,16 +62,16 @@ public sealed class EfLoginCodeStore(DecapsDbContext context) : ILoginCodeStore
                 update => update.SetProperty(candidate => candidate.ExpiresAt, candidate => candidate.SentAt),
                 cancellationToken) > 0;
 
-    private async Task<TimeSpan> ReadWaitAsync(LoginCode code, CancellationToken cancellationToken)
+    private async Task<LoginCodeHistory> ReadHistoryAsync(LoginCode code, CancellationToken cancellationToken)
     {
         var kept = await context.LoginCodes
             .Where(other => other.SentAt > code.SentAt - LoginCodeLimits.Memory)
             .Where(other => other.IsEmailed || other.EmailHash == code.EmailHash)
-            .Select(other => new { other.EmailHash, other.IsEmailed, other.SentAt })
+            .Select(other => new { other.EmailHash, other.IsEmailed, other.IsInvited, other.SentAt })
             .ToListAsync(cancellationToken);
-        var history = new LoginCodeHistory(
+        return new LoginCodeHistory(
             [.. kept.Where(other => other.EmailHash == code.EmailHash).Select(other => other.SentAt)],
-            [.. kept.Where(other => other.IsEmailed).Select(other => other.SentAt)]);
-        return LoginCodeLimits.WaitAfter(history, code.SentAt);
+            [.. kept.Where(other => other.IsEmailed).Select(other => other.SentAt)],
+            [.. kept.Where(other => other.IsInvited).Select(other => other.SentAt)]);
     }
 }

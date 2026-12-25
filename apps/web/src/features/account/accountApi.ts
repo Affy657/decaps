@@ -29,8 +29,10 @@ export async function sendCode(
   email: string,
   language: MemberLanguage,
   invitation: string | null,
-): Promise<void> {
-  checkAnswer(await apiClient.POST('/auth/codes', { body: { email, language, invitation } }))
+): Promise<boolean> {
+  const answer = await apiClient.POST('/auth/codes', { body: { email, language, invitation } })
+  checkAnswer(answer)
+  return answer.data?.membersOnly ?? false
 }
 
 export async function openSession(email: string, code: string): Promise<boolean> {

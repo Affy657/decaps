@@ -4,7 +4,7 @@ namespace Decaps.Application.Members;
 
 public interface ILoginCodeStore
 {
-    Task<TimeSpan> AddUnlessTooManyAsync(LoginCode code, CancellationToken cancellationToken);
+    Task<LoginCodeAnswer> AddUnlessTooManyAsync(LoginCode code, CancellationToken cancellationToken);
 
     Task<LoginAttempt?> TakeAttemptAsync(EmailHash email, DateTimeOffset now, CancellationToken cancellationToken);
 

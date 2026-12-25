@@ -23,8 +23,13 @@ function ProfileForm({ profile }: { readonly profile: Profile }) {
 
   const save = () => {
     if (edition.isPending) return
+    const chosen = username.trim()
     edition.mutate(
-      { username: username.trim(), badgeColor, description: description.trim() },
+      {
+        username: chosen === profile.username ? null : chosen,
+        badgeColor,
+        description: description.trim(),
+      },
       { onSuccess: goBack },
     )
   }

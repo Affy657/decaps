@@ -1019,6 +1019,9 @@ export interface components {
             language: components["schemas"]["MemberLanguage"];
             invitation?: null | string;
         };
+        LoginCodeResponse: {
+            membersOnly: boolean;
+        };
         MemberAdditionResponse: {
             /** Format: uuid */
             id: string;
@@ -1384,7 +1387,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["LoginCodeResponse"];
+                };
             };
             /** @description Bad Request */
             400: {

@@ -231,7 +231,7 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 
 - The photo is shrunk and redrawn on the phone, so its GPS position disappears.
 - It is sent as WebP if the browser can write it, otherwise as JPEG, which still seems to be the case for Safari.
-- The API checks the type, the dimensions (1,600 pixels at most, 640 for a profile picture) and the weight (2 MB at most), then stores the file under a name that cannot be guessed. It also takes what the camera wrote out of a profile picture, since the other members see it.
+- The API checks the type, the dimensions (1,600 pixels at most, 640 for a profile picture) and the weight (2 MB at most), then stores the file under a name that cannot be guessed. The database hears of a profile picture before the storage, so that the night erases it if it is not shown within the hour. It also takes what the camera wrote out of a profile picture, since the other members see it.
 - The bucket is private. The API serves a photo itself: a beer to the member who took it, a profile picture to every member.
 - On the workstation and in the tests, an emulator of Cloud Storage takes its place.
 
@@ -253,7 +253,7 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 - **The session** follows the Movie Picker principle: a `__session` cookie the page cannot read, and the session in the database, so it can be revoked immediately. Firebase Auth is therefore not used.
 - **The return from Google** goes through a single-use code, valid for 2 minutes, which the app exchanges for its session. The home screen keeps a random key and only sends its hash to Google, so nobody else can use that code. See [0008](adr/0008-sign-in-handled-by-the-api.md).
 - **Google is only believed about addresses it manages**: Gmail, and organizations hosted by Google. For any other address, its owner may have changed since Google checked it, so the person uses the email code.
-- **The code** lasts 10 minutes, accepts 5 attempts, works once, and is only kept as a hash. An address receives one code every 30 seconds, 5 per hour and 10 per day at most. The whole app sends 50 a day, because the free offer of Resend gives 100, shared with Movie Picker. When the wait exceeds an hour, the app says so and points to Google. A code that no email carried opens nothing.
+- **The code** lasts 10 minutes, accepts 5 attempts, works once, and is only kept as a hash. An address receives one code every 30 seconds, 5 per hour and 10 per day at most. The whole app sends 50 a day, because the free offer of Resend gives 100, shared with Movie Picker. The invitation link sends 30 of them at most, so that invented addresses cannot keep the members out: after that, only a member still receives a code. The answer says so to everyone who holds the link, without looking at who has an account. Someone who creates several accounts with the link could still use up the other 20. When the wait exceeds an hour, the app says so and points to Google. A code that no email carried opens nothing.
 - **The email address is not kept in clear text**: a hash made with a secret key is enough to find the account, whether the member uses Google or the code.
 - **The beta is private**: a secret invitation link, `/?invitation=<code>`, which Adrien switches off by changing the code. Without it, the home screen shows "Bêta privée". Members still sign in without it, and an admin creates their account without it. A stranger gets the same answer as a member, after the same 2 seconds, but no email, so that nobody can find out who has an account. For the same reason, a member without the link is not told when the email could not leave.
 - **First sign-in**: the API answers "profile to create", and the app opens the screen. The person has 30 minutes to finish it. Until then the cookie carries a sign-up, which opens nothing else. The session replaces it once the profile exists, and lasts 180 days.
@@ -274,7 +274,7 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 | `/adrien` | A member's public profile. The API serves this page, so that WhatsApp shows a preview |
 | `/privacy`, `/legal` | Public pages |
 
-Keeping everything under `/app` prevents a username from one day taking the address of a screen. What remains forbidden is a short list of words and the names that end like a file, checked by a test.
+Keeping everything under `/app` prevents a username from one day taking the address of a screen. What remains forbidden is a short list of words and the names that end like a file, checked by a test. A username cannot end with a dot either: messaging apps leave it out of the link.
 
 **The features**
 

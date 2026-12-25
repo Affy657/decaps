@@ -131,7 +131,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     {
         var photo = Photos.Add(SamplePhotos.Jpeg(480, 480));
         var member = JoinMember(TimeProvider.System.GetUtcNow());
-        member.Show(photo);
+        member.Show(ProfilePhoto.Announce(photo, TimeProvider.System.GetUtcNow()));
         await SaveAsync(member);
         return Guid.ParseExact(photo.Value, "N");
     }

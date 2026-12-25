@@ -74,7 +74,7 @@ describe('routes', () => {
     stubApi({ 'GET /me': visitor })
     localStorage.setItem(
       'pending-code',
-      JSON.stringify({ email: 'prenom@exemple.fr', sentAt: Date.now() }),
+      JSON.stringify({ email: 'prenom@exemple.fr', sentAt: Date.now(), membersOnly: false }),
     )
     const address = renderAt('/app')
     await waitFor(() => expect(address()).toBe('/app/sign-in/code'))
