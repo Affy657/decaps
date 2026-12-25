@@ -4,6 +4,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-25
+
 ### Added
 
 - **A QR code to share**: sharing your profile now shows a QR code in the colors of the app, that a friend scans with their camera. Another one lets them sign up.
@@ -14,6 +16,15 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **The page of your friends has a new look**: a podium for the first three, then everyone in a list with their rank and their colors. A button shows all the piles of caps side by side, as before.
 - **Follow back in one touch**: the members who follow you, and that you do not follow yet, appear under the leaderboard.
 - **Real buttons everywhere**: the small actions that were an underlined text, such as "Scan another" or "Remove the beer", are now small white buttons.
+
+### Fixed
+
+- **Deleting a beer** no longer shows "Not in your collection" for a moment before going back.
+- **A search in your collection** is still there when you come back to it, finds "Cœur" when you type "coeur", and puts the keyboard away once you confirm it.
+- **Two formats of the same size**, a can and a bottle of 33 cl, say which is which on the page of the beer.
+- **Feedback that you have not sent** is no longer lost without a word when you leave.
+- **The app opens** on your collection at once, without sliding in, and the bar of the browser takes your theme from the start.
+- **Correcting a format by mistake**, then putting the right one back the same day, no longer takes a format away from your friends.
 
 ## [0.8.0] - 2026-12-25
 

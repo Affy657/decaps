@@ -71,11 +71,11 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
                     return CatalogChange.NotFound;
                 }
 
-                await context.CorrectFormatAsync(stored, right, cancellationToken);
+                var now = time.GetUtcNow();
+                await context.CorrectFormatAsync(stored, right, now, cancellationToken);
                 if (await context.ReadFilledByAsync(code, member, cancellationToken) is [])
                 {
                     var claimed = await FindClaimedBeerAsync(member, code, cancellationToken);
-                    var now = time.GetUtcNow();
                     var scan = new BeerScan(new ScanId(Guid.CreateVersion7(now)), code, right, now);
                     await context.CollectAsync(member, claimed?.Id ?? given, scan, cancellationToken);
                 }

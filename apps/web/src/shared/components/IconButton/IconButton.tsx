@@ -1,5 +1,6 @@
 import { clsx } from 'clsx'
 import type { LucideIcon } from 'lucide-react'
+import type { Ref } from 'react'
 import { vibrate } from '../../feedback/vibrations'
 import { Burst } from './Burst'
 import styles from './IconButton.module.css'
@@ -9,6 +10,7 @@ type IconButtonProps = {
   readonly ariaLabel: string
   readonly pressed?: boolean
   readonly variant?: 'plain' | 'raised' | 'highlighted' | 'danger'
+  readonly ref?: Ref<HTMLButtonElement> | undefined
   readonly onClick?: () => void
 }
 
@@ -17,6 +19,7 @@ export function IconButton({
   ariaLabel,
   pressed,
   variant = 'plain',
+  ref,
   onClick,
 }: IconButtonProps) {
   const tap = () => {
@@ -26,6 +29,7 @@ export function IconButton({
 
   return (
     <button
+      ref={ref}
       type="button"
       aria-label={ariaLabel}
       aria-pressed={pressed}
