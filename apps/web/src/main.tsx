@@ -28,7 +28,7 @@ const router = createBrowserRouter(routes)
 reloadOnUpdate(navigator.serviceWorker, document, {
   onPageChange: (listener) => onPageChange(router, listener),
   isBusy: () => hasUnsavedWork(queryClient),
-  isResting: () => isRestingPage(location.pathname, document),
+  isResting: () => isRestingPage(window),
   reload: () => location.reload(),
 })
 lookForUpdates(document, navigator.serviceWorker)

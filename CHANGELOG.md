@@ -6,7 +6,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Fixed
 
-- **A new version arrives much faster**: a few seconds instead of twenty or more on a phone network. It also shows when you come back to the app, without waiting for you to open another page. What you have started stays in place.
+- **A new version arrives much faster**: a few seconds instead of twenty or more on a phone network. It also shows when you come back to the app, unless you were in the middle of a page: then it waits for the next one.
 
 ## [0.9.1] - 2026-12-25
 

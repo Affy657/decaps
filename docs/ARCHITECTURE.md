@@ -295,7 +295,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 
 - **Dark mode is planned from the very first tokens.** Adding it afterwards would cost much more. It follows the phone, or the choice that the member made on this device. `public/theme.js` applies that choice before the first paint, because the app starts too late to avoid a flash of the other theme.
 - **The foam and the crimped edges are single SVG outlines written in the page**, not hundreds of shapes. They take the colors of the theme, which an exported image cannot do.
-- **A new version shows by itself.** The app looks for it when it opens and when it comes back on the screen. It reloads at once if nobody has touched it since, and otherwise on the next page, or when the member leaves the app. Coming back only reloads the four main pages, without an open panel, and never over unsaved work.
+- **A new version shows by itself.** The app looks for it when it opens and when it comes back on the screen. It reloads at once if nobody has touched it since, and otherwise on the next page, or when the member leaves the app. Leaving or coming back only reloads the four main pages, at the top, without an open panel, and never over unsaved work: a reload loses the place in a list.
 - **A smoothness check**: 200 beers on screen on the OnePlus, without stutter.
 
 **The limits to hold**

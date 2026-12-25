@@ -78,7 +78,7 @@ test('the app opens without a network once it is on the phone', async ({
   await expect(page.getByRole('heading', { name: 'Pas de réseau' })).toBeVisible()
 })
 
-test('a version that arrives while a member uses the app shows once they leave it', async ({
+test('a version that arrives while a member uses the app shows once they leave it, at the top of a page', async ({
   page,
 }) => {
   await openAsMember(page, '/app/friends')
@@ -90,7 +90,15 @@ test('a version that arrives while a member uses the app shows once they leave i
     }
   })
   await expect(page.locator('html[data-version="old"]')).toBeAttached()
-  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await page.evaluate(() => {
+    window.scrollTo(0, 300)
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
+  await expect(page.locator('html[data-version="old"]')).toBeAttached()
+  await page.evaluate(() => {
+    window.scrollTo(0, 0)
+    document.dispatchEvent(new Event('visibilitychange'))
+  })
   await expect(page.locator('html[data-version="old"]')).not.toBeAttached()
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
