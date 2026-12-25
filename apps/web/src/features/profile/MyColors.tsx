@@ -19,7 +19,7 @@ function ColorPile({ color, beerCount, tallest }: ColorPileProps) {
   const pile = (
     <>
       <strong className={clsx(styles.count, isEmpty && styles.unseen)}>{beerCount}</strong>{' '}
-      <PileOfCaps falling={!isEmpty} ghost={isEmpty} caps={caps} />
+      <PileOfCaps ghost={isEmpty} caps={caps} />
       <span className={styles.color}>
         {color === null ? profile.otherColor : beer.colors[color]}
       </span>

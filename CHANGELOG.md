@@ -7,6 +7,12 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 ### Added
 
 - **Notifications**: your phone tells you when a member follows you, or when a beer that you added is approved, even with the app closed. You turn them on in the settings. On iPhone, the app must be on the Home Screen.
+- **Scan the QR code of a friend**: the scan of the app reads it like a beer, and opens their profile at once. "Find a friend" leads there too.
+
+### Changed
+
+- **Your profile stays still**: its piles of caps no longer fall from the top of the screen.
+- **Your formats scroll sideways** on your profile: all of them are in one row, and "See all" still shows them at once.
 
 ## [0.10.0] - 2026-12-25
 

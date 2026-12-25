@@ -45,5 +45,19 @@ export const comparisonPath = (username: string) => `${memberPath(username)}/com
 
 export const profileLinkPath = (username: string) => `/${encodeURIComponent(username)}`
 
+const PROFILE_LINK_PATH = /^\/([^/]+)$/
+const PAGES = new Set<string>(Object.values(PATHS))
+
+export function usernameInLink(link: string): string | null {
+  try {
+    const { origin, pathname } = new URL(link)
+    if (origin !== window.location.origin || PAGES.has(pathname)) return null
+    const username = PROFILE_LINK_PATH.exec(pathname)?.[1]
+    return username === undefined ? null : decodeURIComponent(username)
+  } catch {
+    return null
+  }
+}
+
 export const memberAdditionsPath = (username: string) =>
   `${PATHS.memberAdditions}/${encodeURIComponent(username)}`

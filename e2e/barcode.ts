@@ -12,7 +12,7 @@ type Writer = {
 
 export const requireFromWeb = createRequire(join(process.cwd(), 'apps/web/package.json'))
 
-type Format = 'EAN13' | 'QRCode'
+export type Format = 'EAN13' | 'QRCode'
 
 export async function drawBarcodePicture(text: string, format: Format): Promise<string> {
   const { prepareZXingModule, writeBarcode }: Writer = requireFromWeb('zxing-wasm/writer')

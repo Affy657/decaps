@@ -1,4 +1,4 @@
-import { firstGtin } from '@/shared/domain/gtin'
+import { firstUsefulCode } from './scannedCode'
 
 export type Engine = 'native' | 'zxing'
 
@@ -165,7 +165,7 @@ async function createZxingDetector(): Promise<Detector> {
   ): Promise<DetectedCode[]> => {
     if (pass === undefined) return []
     const codes = await readCodes(photo, pass)
-    if (firstGtin(codes) !== null) return codes
+    if (firstUsefulCode(codes) !== null) return codes
     await letThePageMove()
     return readStill(photo, nextPasses)
   }

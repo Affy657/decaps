@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { toGtin } from '@/shared/domain/gtin'
 import { withApp } from '@/shared/test/withApp'
 import { ReadCodePhoto } from './ReadCodePhoto'
 import { readPhoto } from './readPhoto'
@@ -19,10 +18,10 @@ beforeEach(() => {
 const pick = () => userEvent.upload(screen.getByLabelText('Prendre le code en photo'), PHOTO)
 
 it('gives the code that is on the photo', async () => {
-  const gtin = toGtin('2000000000015', 'ean_13')
-  vi.mocked(readPhoto).mockResolvedValue(gtin)
+  const code = { kind: 'member', username: 'Lucas' } as const
+  vi.mocked(readPhoto).mockResolvedValue(code)
   await pick()
-  await vi.waitFor(() => expect(onCode).toHaveBeenCalledWith(gtin))
+  await vi.waitFor(() => expect(onCode).toHaveBeenCalledWith(code))
 })
 
 it('says what to do when the photo shows no code', async () => {
