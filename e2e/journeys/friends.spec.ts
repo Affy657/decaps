@@ -30,8 +30,8 @@ test('a member follows a friend, sees them in the leaderboard, the activity and 
   await expect(page.getByRole('heading', { name: BEER })).toBeVisible()
   await expect(page.getByRole('link', { name: new RegExp(`^${friend},`) })).toBeVisible()
 
-  await recordScan(page, BARCODE)
-  await recordScan(page, OTHER_BARCODE)
+  await recordScan(page.request, BARCODE)
+  await recordScan(page.request, OTHER_BARCODE)
   await page.goto(`/app/members/${friend}`)
   await page.getByRole('link', { name: 'Comparer nos collections' }).click()
   await expect(page.getByRole('heading', { name: `Toi et ${friend}` })).toBeVisible()
