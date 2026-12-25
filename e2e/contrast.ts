@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 
-export type Color = readonly [red: number, green: number, blue: number]
+type Color = readonly [red: number, green: number, blue: number]
 
 type TextColor = readonly [...Color, alpha: number]
 
