@@ -23,7 +23,7 @@ type FeedbackFormProps = {
 }
 
 export function FeedbackForm({ sending, onBack }: FeedbackFormProps) {
-  const { common, feedback } = useTexts()
+  const { common, memberFeedback } = useTexts()
   const group = useId()
   const textarea = useRef<HTMLTextAreaElement>(null)
   const [kind, setKind] = useState<FeedbackKind>('idea')
@@ -39,8 +39,8 @@ export function FeedbackForm({ sending, onBack }: FeedbackFormProps) {
   }
 
   return (
-    <Screen title={feedback.title} titleRef={focusOnMount} onBack={onBack}>
-      <p className={styles.intro}>{feedback.intro}</p>
+    <Screen title={memberFeedback.title} titleRef={focusOnMount} onBack={onBack}>
+      <p className={styles.intro}>{memberFeedback.intro}</p>
       <FoamPanel>
         <form
           className={styles.form}
@@ -51,7 +51,7 @@ export function FeedbackForm({ sending, onBack }: FeedbackFormProps) {
           }}
         >
           <fieldset className={styles.kinds}>
-            <legend className={styles.legend}>{feedback.kind}</legend>
+            <legend className={styles.legend}>{memberFeedback.kind}</legend>
             {KINDS.map((choice) => (
               <ChoiceCard
                 key={choice}
@@ -60,15 +60,15 @@ export function FeedbackForm({ sending, onBack }: FeedbackFormProps) {
                 chosen={choice === kind}
                 onChoose={() => setKind(choice)}
               >
-                {feedback.kinds[choice]}
+                {memberFeedback.kinds[choice]}
               </ChoiceCard>
             ))}
           </fieldset>
           <Field
-            label={feedback.text}
-            aside={feedback.length(typed.length, MAXIMUM_LENGTH)}
-            hint={feedback.hints[kind]}
-            error={isChecked && text === '' ? feedback.missing : undefined}
+            label={memberFeedback.text}
+            aside={memberFeedback.length(typed.length, MAXIMUM_LENGTH)}
+            hint={memberFeedback.hints[kind]}
+            error={isChecked && text === '' ? memberFeedback.missing : undefined}
           >
             {(control) => (
               <textarea

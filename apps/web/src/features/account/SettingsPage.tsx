@@ -16,6 +16,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { DeleteAccount } from './DeleteAccount'
+import { FeedbackSettings } from './FeedbackSettings'
 import { InstallApp } from './InstallApp'
 import { LanguageSetting } from './LanguageSetting'
 import { Problem } from './Problem'
@@ -54,6 +55,7 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
             <SettingsLink icon={Pencil} label={texts.profile.edit} to={PATHS.editProfile} />
             <LanguageSetting />
             <ThemeSetting />
+            <FeedbackSettings />
             <InstallApp />
             {children}
           </Card>
@@ -63,8 +65,8 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
           <Card className={styles.rows}>
             <SettingsLink
               icon={MessageCircle}
-              label={texts.feedback.title}
-              hint={texts.feedback.invitation}
+              label={texts.memberFeedback.title}
+              hint={texts.memberFeedback.invitation}
               to={PATHS.feedback}
             />
             <SettingsLink icon={Lock} label={texts.about.privacy} to={PATHS.privacy} />

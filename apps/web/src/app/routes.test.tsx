@@ -43,6 +43,7 @@ const LUCAS: MemberProfile = {
   beerCount: 0,
   colors: [],
   formatCount: 0,
+  commonBeerCount: 0,
   averageRating: null,
   level: 1,
 }

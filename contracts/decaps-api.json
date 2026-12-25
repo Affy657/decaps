@@ -4316,7 +4316,8 @@
           "colors",
           "formatCount",
           "averageRating",
-          "level"
+          "level",
+          "commonBeerCount"
         ],
         "type": "object",
         "properties": {
@@ -4370,6 +4371,10 @@
             "format": "double"
           },
           "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "commonBeerCount": {
             "type": "integer",
             "format": "int32"
           }

@@ -149,6 +149,7 @@ export const en: Texts = {
     containerKinds,
     formatKinds,
     alcohol: (percent) => `${decimalFormat.format(percent)}%`,
+    alcoholUnits: (count) => countOf(count, 'unit', 'units'),
     volume: (centiliters) =>
       centiliters < CENTILITERS_PER_LITER
         ? `${decimalFormat.format(centiliters)} cl`
@@ -223,7 +224,7 @@ export const en: Texts = {
     sentTitle: 'Report sent',
     sentText: 'Thank you. We will look at this profile as soon as we can.',
   },
-  feedback: {
+  memberFeedback: {
     title: 'Send feedback',
     invitation: 'An idea, a problem, a question',
     intro: 'Tell us what would make Décaps’ better. Your username goes with your message.',
@@ -336,6 +337,21 @@ export const en: Texts = {
     followersHint: 'To see their beers, follow them back.',
     noFollowersTitle: 'Nobody follows you yet',
     noFollowersText: 'Send your link to your friends so that they follow you.',
+  },
+  comparison: {
+    screen: 'Comparison with a member',
+    title: (name) => `You and ${name}`,
+    compare: 'Compare our collections',
+    collections: 'Your collections',
+    inCommon: 'in common',
+    beersInCommon: (count) => `${beersCount(count)} in common`,
+    statistics: 'Statistics',
+    formats: 'Formats',
+    level: 'Level',
+    averageRating: 'Average rating',
+    favoriteColor: 'Favorite color',
+    none: 'None',
+    seeProfile: 'See their profile',
   },
   activity: {
     title: 'Activity',
@@ -516,6 +532,10 @@ export const en: Texts = {
     title: 'Theme',
     scope: 'It only changes on this device.',
     choices: { phone: 'Same as the phone', light: 'Light', dark: 'Dark' },
+  },
+  feedback: {
+    sounds: { title: 'Sounds', hint: 'The psst of the cap' },
+    vibrations: { title: 'Vibrations', hint: 'Small taps under your finger' },
   },
   about: {
     title: 'About',
@@ -832,6 +852,8 @@ export const en: Texts = {
       name: 'Name, A to Z',
       strongest: 'Strongest',
       lightest: 'Lightest',
+      mostUnits: 'Most units of alcohol',
+      fewestUnits: 'Fewest units of alcohol',
       largestFormat: 'Largest format',
     },
     filterGroups: {
@@ -840,7 +862,8 @@ export const en: Texts = {
       container: 'Container',
       size: 'Size',
       opinion: 'Your rating',
-      strength: 'Alcohol',
+      strength: 'Strength',
+      units: 'Units of alcohol',
     },
     sizes: beerSizes,
     opinions: {
@@ -850,6 +873,11 @@ export const en: Texts = {
       unrated: 'Not rated',
     },
     strengths: { light: 'Under 5%', medium: '5 to 7%', strong: 'Over 7%' },
+    units: {
+      upToOneUnit: 'Up to 1 unit',
+      oneToTwoUnits: '1 to 2 units',
+      moreThanTwoUnits: 'Over 2 units',
+    },
     clear: 'Clear all',
     show: (count) => `See ${beersCount(count)}`,
     noMatchTitle: 'No beer matches',
@@ -867,6 +895,8 @@ export const en: Texts = {
     removeRating: 'Remove',
     yourFormats: (count) => (count === 1 ? 'Your format' : `Your ${count} formats`),
     scannedOn: (date) => dayFormat.format(date),
+    friendsFormats: 'Your friends’ formats',
+    alcoholUnitRule: 'One unit of alcohol is 10 g of pure alcohol, as in 25 cl of beer at 5%.',
     unsavedRating: 'Your rating is not saved',
     unsavedLike: 'Your heart is not saved',
     friendsHaveIt: (friends) =>

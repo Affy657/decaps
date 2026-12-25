@@ -11,7 +11,7 @@ import styles from './FeedbackPage.module.css'
 import { useSendFeedback } from './useSendFeedback'
 
 export function FeedbackPage() {
-  const { feedback } = useTexts()
+  const { memberFeedback } = useTexts()
   const goBack = useGoBack(PATHS.settings)
   const sending = useSendFeedback()
 
@@ -19,9 +19,9 @@ export function FeedbackPage() {
   return (
     <main className={styles.sent}>
       <MessageScreen
-        title={feedback.sentTitle}
+        title={memberFeedback.sentTitle}
         titleRef={focusOnMount}
-        description={feedback.sentText}
+        description={memberFeedback.sentText}
         picture={
           <Cap>
             <Check className={styles.check} aria-hidden="true" />
@@ -29,10 +29,10 @@ export function FeedbackPage() {
         }
       >
         <Button fullWidth onClick={goBack}>
-          {feedback.backToSettings}
+          {memberFeedback.backToSettings}
         </Button>
         <Button variant="secondary" fullWidth onClick={sending.reset}>
-          {feedback.writeAnother}
+          {memberFeedback.writeAnother}
         </Button>
       </MessageScreen>
     </main>

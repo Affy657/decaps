@@ -54,6 +54,8 @@ const formatKinds: Record<FormatKind, string> = {
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
 const frenchDayName = dayNamesIn('fr-FR')
+const STARTS_WITH_A_VOWEL = /^[aeiouhàâäéèêëîïôöùûüœæ]/i
+const ofMember = (name: string) => (STARTS_WITH_A_VOWEL.test(name) ? `d’${name}` : `de ${name}`)
 const withFirst = (date: string) => date.replace(/^1 /, '1er ')
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 
@@ -142,6 +144,7 @@ export const fr = {
     containerKinds,
     formatKinds,
     alcohol: (percent: number) => `${decimalFormat.format(percent)}\u00a0%`,
+    alcoholUnits: (count: number) => countOf(count, 'unité', 'unités'),
     volume: (centiliters: number) =>
       centiliters < CENTILITERS_PER_LITER
         ? `${decimalFormat.format(centiliters)} cl`
@@ -216,7 +219,7 @@ export const fr = {
     sentTitle: 'Signalement envoyé',
     sentText: 'Merci. On regarde ce profil au plus vite.',
   },
-  feedback: {
+  memberFeedback: {
     title: 'Envoyer un retour',
     invitation: 'Une idée, un problème, une question',
     intro: 'Dis-nous ce qui rendrait Décaps’ meilleur. Ton pseudo part avec ton message.',
@@ -332,6 +335,21 @@ export const fr = {
     noFollowersTitle: 'Personne ne te suit encore',
     noFollowersText: 'Envoie ton lien à tes amis pour qu’ils te suivent.',
   },
+  comparison: {
+    screen: 'Comparaison avec un membre',
+    title: (name: string) => `Toi et ${name}`,
+    compare: 'Comparer nos collections',
+    collections: 'Vos collections',
+    inCommon: 'en commun',
+    beersInCommon: (count: number) => `${beersCount(count)} en commun`,
+    statistics: 'Statistiques',
+    formats: 'Formats',
+    level: 'Niveau',
+    averageRating: 'Note moyenne',
+    favoriteColor: 'Couleur préférée',
+    none: 'Aucune',
+    seeProfile: 'Voir son profil',
+  },
   activity: {
     title: 'Actualité',
     uncapped: (count: number) => `a décapsulé ${beersCount(count)}`,
@@ -364,7 +382,7 @@ export const fr = {
     memberFeedback: 'Retours des membres',
     addedBy: (day: string, member: string | null) =>
       member === null ? `${day}, compte supprimé` : `${day}, par ${member}`,
-    seeAdditions: (member: string) => `Voir les ajouts de ${member}`,
+    seeAdditions: (member: string) => `Voir les ajouts ${ofMember(member)}`,
     nothingTitle: 'Tout est vérifié',
     nothingText: 'Ce que les membres ajoutent ou proposent arrivera ici.',
     handledTitle: 'C’est déjà traité',
@@ -492,7 +510,7 @@ export const fr = {
     statuses: { toCheck: 'À vérifier', approved: 'Validée', rejected: 'Refusée' },
     block: 'Bloquer ses ajouts',
     blockHint: 'Bloquer empêche seulement de créer de nouvelles fiches.',
-    blockQuestion: (member: string) => `Bloquer les ajouts de ${member} ?`,
+    blockQuestion: (member: string) => `Bloquer les ajouts ${ofMember(member)} ?`,
     blockText:
       'Plus aucune nouvelle fiche de sa part. Son compte, sa collection et ses notes restent. Ses fiches à vérifier restent dans la liste, et tu peux débloquer quand tu veux.',
     cancel: 'Annuler',
@@ -512,6 +530,10 @@ export const fr = {
     title: 'Thème',
     scope: 'Il ne change que sur cet appareil.',
     choices: { phone: 'Celui du téléphone', light: 'Clair', dark: 'Sombre' },
+  },
+  feedback: {
+    sounds: { title: 'Sons', hint: 'Le pschitt de la capsule' },
+    vibrations: { title: 'Vibrations', hint: 'De petits retours sous le doigt' },
   },
   about: {
     title: 'À propos',
@@ -838,6 +860,8 @@ export const fr = {
       name: 'Nom, de A à Z',
       strongest: 'Degré le plus fort',
       lightest: 'Degré le plus léger',
+      mostUnits: 'Le plus d’unités d’alcool',
+      fewestUnits: 'Le moins d’unités d’alcool',
       largestFormat: 'Format le plus grand',
     },
     filterGroups: {
@@ -847,6 +871,7 @@ export const fr = {
       size: 'Taille',
       opinion: 'Ta note',
       strength: 'Degré',
+      units: 'Unités d’alcool',
     },
     sizes: beerSizes,
     opinions: {
@@ -856,6 +881,11 @@ export const fr = {
       unrated: 'Pas notées',
     },
     strengths: { light: 'Moins de 5 %', medium: '5 à 7 %', strong: 'Plus de 7 %' },
+    units: {
+      upToOneUnit: 'Jusqu’à 1 unité',
+      oneToTwoUnits: '1 à 2 unités',
+      moreThanTwoUnits: 'Plus de 2 unités',
+    },
     clear: 'Tout effacer',
     show: (count: number) => `Voir ${beersCount(count)}`,
     noMatchTitle: 'Aucune bière ne correspond',
@@ -873,6 +903,9 @@ export const fr = {
     removeRating: 'Retirer',
     yourFormats: (count: number) => (count > 1 ? `Tes ${count} formats` : 'Ton format'),
     scannedOn: (date: Date) => withFirst(dayFormat.format(date)),
+    friendsFormats: 'Les formats de tes amis',
+    alcoholUnitRule:
+      'Une unité d’alcool, c’est 10 g d’alcool pur, comme dans 25 cl de bière à 5\u00a0%.',
     unsavedRating: 'Ta note n’est pas enregistrée',
     unsavedLike: 'Ton cœur n’est pas enregistré',
     friendsHaveIt: (friends: readonly { readonly username: string }[]) =>

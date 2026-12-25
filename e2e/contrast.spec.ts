@@ -30,6 +30,7 @@ const SCREENS = [
     '/app/profile/edit',
     '/app/profile/favorites',
     '/app/members/Lucas',
+    '/app/members/Lucas/comparison',
     '/app/settings',
     '/app/feedback',
     '/app/scan',

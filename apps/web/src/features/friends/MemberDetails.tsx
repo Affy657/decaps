@@ -9,7 +9,7 @@ import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { fittingWords } from '@/shared/fittingWords'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { memberAdditionsPath } from '@/shared/paths'
+import { comparisonPath, memberAdditionsPath } from '@/shared/paths'
 import { FollowButton } from './FollowButton'
 import styles from './MemberDetails.module.css'
 
@@ -36,6 +36,9 @@ export function MemberDetails({ member }: { readonly member: MemberProfile }) {
           <p>{texts.profile.memberSince(new Date(memberSince))}</p>
         </div>
         <FollowButton member={member} place="profile" />
+        <ButtonLink variant="secondary" to={comparisonPath(username)}>
+          {texts.comparison.compare}
+        </ButtonLink>
       </div>
       {favorites.length > 0 && (
         <FavoriteTiles title={texts.profile.theirFavorites}>

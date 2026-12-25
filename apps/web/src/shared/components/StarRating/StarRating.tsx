@@ -9,6 +9,7 @@ import {
   toRating,
   type Rating,
 } from '../../domain/rating'
+import { vibrate } from '../../feedback/vibrations'
 import styles from './StarRating.module.css'
 
 const STAR_POSITIONS = Array.from({ length: MAX_RATING }, (_, index) => index + 1)
@@ -79,7 +80,9 @@ export function StarRating({ value, ariaLabel, formatValue, onChange, rangeRef }
   }
 
   const select = (rating: Rating | null) => {
-    if (rating !== null) onChange(rating)
+    if (rating === null) return
+    vibrate('tap')
+    onChange(rating)
   }
 
   const selectFromKeyboard = (event: ChangeEvent<HTMLInputElement>) =>

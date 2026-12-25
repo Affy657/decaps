@@ -132,7 +132,7 @@ const memberRoutes: RouteObject[] = [
   },
   {
     path: PATHS.feedback,
-    ...named(({ feedback }) => feedback.title),
+    ...named(({ memberFeedback }) => memberFeedback.title),
     lazy: async () => ({
       Component: (await import('@/features/feedback/FeedbackPage')).FeedbackPage,
     }),
@@ -181,6 +181,13 @@ const memberRoutes: RouteObject[] = [
       return null
     },
     lazy: async () => ({ Component: (await import('@/features/friends/MemberPage')).MemberPage }),
+  },
+  {
+    path: `${PATHS.members}/:username/comparison`,
+    ...named(({ comparison }) => comparison.screen),
+    lazy: async () => ({
+      Component: (await import('@/features/friends/ComparisonPage')).ComparisonPage,
+    }),
   },
   {
     Component: MainLayout,
