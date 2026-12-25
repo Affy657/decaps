@@ -1,11 +1,6 @@
 {
   "pending": {
-    "added": [
-      {
-        "fr": "Ton téléphone te prévient quand un membre te suit ou quand ta bière est validée. Active les notifications dans les réglages.",
-        "en": "Your phone tells you when a member follows you or when your beer is approved. Turn on notifications in the settings."
-      }
-    ],
+    "added": [],
     "changed": [
       {
         "fr": "En haut de ta collection, le nombre de formats s’affiche à côté du nombre de bières.",
@@ -15,6 +10,18 @@
     "fixed": []
   },
   "versions": [
+    {
+      "version": "0.12.0",
+      "date": "2026-12-25",
+      "added": [
+        {
+          "fr": "Ton téléphone te prévient quand un membre te suit ou quand ta bière est validée. Active les notifications dans les réglages.",
+          "en": "Your phone tells you when a member follows you or when your beer is approved. Turn on notifications in the settings."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
     {
       "version": "0.11.0",
       "date": "2026-12-25",
