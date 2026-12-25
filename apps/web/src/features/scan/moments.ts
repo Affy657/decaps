@@ -1,5 +1,7 @@
 import type { Moments } from '@/shared/feedback/useMoments'
 
+const FALL_ENDS_AT = 0.7
+
 export const UNCAPPING: Moments = {
   steps: [
     { at: 0.23, vibration: 'shake' },
@@ -12,7 +14,7 @@ export const UNCAPPING: Moments = {
 }
 
 export const CAP_LANDING: Moments = {
-  steps: [{ at: 0.55, sound: 'clink', vibration: 'land' }],
+  steps: [{ at: FALL_ENDS_AT, sound: 'clink', vibration: 'land' }],
   still: { sound: 'clink', vibration: 'land' },
 }
 
@@ -26,6 +28,6 @@ export const LONE_BEER_LANDING: Moments = {
 }
 
 export const LEVEL_LANDING: Moments = {
-  steps: [{ at: 0.55, sound: 'pschitt', vibration: 'success' }],
+  steps: [{ at: FALL_ENDS_AT, sound: 'pschitt', vibration: 'success' }],
   still: { sound: 'pschitt', vibration: 'success' },
 }

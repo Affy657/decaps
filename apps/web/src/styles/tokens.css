@@ -230,7 +230,9 @@
   --reveal-details-at: 1700ms;
   --reveal-level: 600ms;
   --reveal-level-at: 0ms;
-  --reveal-compared: 600ms;
+  --reveal-falling-cap: 560ms;
+  --reveal-next-cap: 45ms;
+  --reveal-level-cap: 700ms;
   --reveal-common: 420ms;
   --reveal-common-at: 480ms;
 

@@ -96,7 +96,9 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 ## Motion
 
 - **After a scan**, about 2 seconds: the cap shakes, pops, foam sprays and swells, the beer sticks on, the cap falls back and becomes "47e bière".
-- **A level gained**: the big cap lands, and small caps fly out like a fountain.
+- **A level gained**: the big cap falls from the top of the screen, turning, with four small caps that stay around it.
+- **A beer that you already have, a new format**: the round cap and the format tag fall from the top of the screen, turning.
+- **The piles of caps**, among friends, without a friend and side by side: every cap falls from the top of the screen, the bottom one first, all the piles at the same time.
 - **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other. A heart bursts into short rays.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
 - **Loading**: the frames fill with beer.

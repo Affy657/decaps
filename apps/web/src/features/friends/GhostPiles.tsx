@@ -7,20 +7,26 @@ const LEFT_HEIGHTS = [14, 12]
 const RIGHT_HEIGHTS = [9, 6]
 const MIDDLE_HEIGHT = 10
 
-export function GhostPile({ height }: { readonly height: number }) {
+type GhostPileProps = {
+  readonly height: number
+  readonly falling?: boolean
+}
+
+export function GhostPile({ height, falling = false }: GhostPileProps) {
   return (
     <span className={styles.column} aria-hidden="true">
       <GhostBadge />
-      <PileOfCaps ghost caps={Array.from({ length: height }, () => 'blonde')} />
+      <PileOfCaps ghost falling={falling} caps={Array.from({ length: height }, () => 'blonde')} />
       <span className={styles.name} />
     </span>
   )
 }
 
-const ghostPiles = (heights: readonly number[]) =>
-  heights.map((height) => <GhostPile key={height} height={height} />)
-
 export function GhostPiles({ children }: { readonly children?: ReactNode }) {
+  const ghostPiles = (heights: readonly number[]) =>
+    heights.map((height) => (
+      <GhostPile key={height} height={height} falling={children !== undefined} />
+    ))
   return (
     <div className={styles.piles}>
       {ghostPiles(LEFT_HEIGHTS)}

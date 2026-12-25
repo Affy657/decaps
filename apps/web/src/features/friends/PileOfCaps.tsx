@@ -12,14 +12,15 @@ const SLIPS = [-2, 0, 1, 0, 0, 0, 0, 1, 1, 0, 2, 0, 1, 1, -2, 0, 0, 0, -2, 0]
 type PileOfCapsProps = {
   readonly caps: readonly (BeerColor | null)[]
   readonly ghost?: boolean
+  readonly falling?: boolean
 }
 
-export function PileOfCaps({ caps, ghost = false }: PileOfCapsProps) {
+export function PileOfCaps({ caps, ghost = false, falling = false }: PileOfCapsProps) {
   if (caps.length === 0) return null
   const height = (caps.length - 1) * CAP_STEP + CAP_HEIGHT
   const fromTheBottom = caps.toReversed().map((color, position) => ({
     position,
-    style: { '--side-color': `var(--beer-${color ?? 'uncolored'})` },
+    style: { '--side-color': `var(--beer-${color ?? 'uncolored'})`, '--caps-below': position },
     place: `translate(${SLIPS[position % SLIPS.length]} ${height - CAP_HEIGHT - position * CAP_STEP})`,
   }))
   return (
@@ -29,12 +30,24 @@ export function PileOfCaps({ caps, ghost = false }: PileOfCapsProps) {
       aria-hidden="true"
     >
       <g className={styles.edge}>
-        {fromTheBottom.map(({ position, place }) => (
-          <path key={position} d={SIDE_CAP} transform={place} />
+        {fromTheBottom.map(({ position, place, style }) => (
+          <path
+            key={position}
+            className={clsx(falling && styles.falling)}
+            d={SIDE_CAP}
+            transform={place}
+            style={style}
+          />
         ))}
       </g>
       {fromTheBottom.map(({ position, place, style }) => (
-        <path key={position} className={styles.cap} d={SIDE_CAP} transform={place} style={style} />
+        <path
+          key={position}
+          className={clsx(styles.cap, falling && styles.falling)}
+          d={SIDE_CAP}
+          transform={place}
+          style={style}
+        />
       ))}
     </svg>
   )

@@ -1,0 +1,49 @@
+.slap {
+  animation: slap var(--landing-duration, var(--reveal-format)) ease-out var(--landing-at) both;
+}
+
+.fall {
+  animation: fall var(--landing-duration, var(--reveal-falling-cap)) var(--landing-at) both;
+}
+
+@keyframes slap {
+  0% {
+    opacity: 0;
+    transform: scale(2) rotate(-16deg);
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  55% {
+    transform: scale(0.93) rotate(2deg);
+  }
+
+  78% {
+    transform: scale(1.03);
+  }
+
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fall {
+  0% {
+    translate: 0 -100cqh;
+    transform: rotate(-200deg);
+    animation-timing-function: var(--ease-leave);
+  }
+
+  70% {
+    translate: 0;
+    transform: rotate(0deg) scale(1.12);
+    animation-timing-function: var(--ease-standard);
+  }
+
+  100% {
+    transform: none;
+  }
+}

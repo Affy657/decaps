@@ -8,12 +8,15 @@ import styles from './Leaderboard.module.css'
 import { pileCaps } from './pileCaps'
 import { PileOfCaps } from './PileOfCaps'
 
+const PILES_IN_VIEW = 7
+
 type PileColumnProps = {
   readonly pile: Pile
   readonly tallest: number
+  readonly falling: boolean
 }
 
-export function PileColumn({ pile, tallest }: PileColumnProps) {
+export function PileColumn({ pile, tallest, falling }: PileColumnProps) {
   const texts = useTexts()
   const { username, beerCount, colors, isYou } = pile
   const name = isYou ? texts.friends.you : username
@@ -25,7 +28,7 @@ export function PileColumn({ pile, tallest }: PileColumnProps) {
     >
       <MemberBadge member={pile} />
       <strong className={styles.count}>{beerCount}</strong>
-      <PileOfCaps caps={pileCaps(colors, tallest)} />
+      <PileOfCaps falling={falling} caps={pileCaps(colors, tallest)} />
       <span className={clsx(styles.name, isYou && styles.you)}>{name}</span>
     </Link>
   )
@@ -37,6 +40,12 @@ function showInTheMiddle(place: HTMLLIElement | null): void {
   list.scrollLeft = place.offsetLeft - (list.clientWidth - place.offsetWidth) / 2
 }
 
+function firstInView(piles: readonly Pile[], mine: Pile | undefined): number {
+  const middle = mine === undefined ? 0 : piles.indexOf(mine)
+  const beforeMine = middle - Math.floor(PILES_IN_VIEW / 2)
+  return Math.max(0, Math.min(beforeMine, piles.length - PILES_IN_VIEW))
+}
+
 function rankIn(piles: readonly Pile[], { beerCount }: Pile): number {
   return 1 + piles.filter((other) => other.beerCount > beerCount).length
 }
@@ -44,13 +53,22 @@ function rankIn(piles: readonly Pile[], { beerCount }: Pile): number {
 export function Leaderboard({ piles }: { readonly piles: readonly Pile[] }) {
   const texts = useTexts()
   const mine = piles.find(({ isYou }) => isYou)
+  const first = firstInView(piles, mine)
   const tallest = Math.max(...piles.map(({ beerCount }) => beerCount))
   return (
     <>
       <ol className={styles.piles} aria-label={texts.friends.leaderboard}>
-        {piles.map((pile) => (
-          <li key={pile.username} ref={pile.isYou ? showInTheMiddle : undefined}>
-            <PileColumn pile={pile} tallest={tallest} />
+        {piles.map((pile, place) => (
+          <li
+            key={pile.username}
+            className={styles.place}
+            ref={pile.isYou ? showInTheMiddle : undefined}
+          >
+            <PileColumn
+              pile={pile}
+              tallest={tallest}
+              falling={place >= first && place < first + PILES_IN_VIEW}
+            />
           </li>
         ))}
       </ol>

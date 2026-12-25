@@ -1,14 +1,28 @@
-.cap {
-  --slap-duration: var(--reveal-beer);
-  --slap-at: var(--reveal-beer-at);
-  --cap-size: min(66cqw, 58cqh);
+.caps {
+  --level-cap-size: min(66cqw, 58cqh);
+  --landing-at: var(--reveal-beer-at);
 
   position: absolute;
-  right: 0;
   bottom: 12cqh;
-  left: 0;
-  display: grid;
-  place-items: center;
+  left: 50%;
+  width: var(--level-cap-size);
+  height: var(--level-cap-size);
+  translate: -50%;
+}
+
+.levelCap {
+  --landing-duration: var(--reveal-level-cap);
+  --cap-size: var(--level-cap-size);
+
+  position: relative;
+}
+
+.smallCap {
+  --cap-size: calc(var(--level-cap-size) * var(--size) / 100);
+
+  position: absolute;
+  top: calc(50% + var(--down) * 1% - var(--cap-size) / 2);
+  left: calc(50% + var(--across) * 1% - var(--cap-size) / 2);
 }
 
 .words {

@@ -2,8 +2,9 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
+import pileStyles from './PileOfCaps.module.css'
 import { memberWith, pileWith } from './testFriends'
 
 const PILES = [
@@ -19,6 +20,8 @@ function answerWith(piles: readonly unknown[], followers: readonly unknown[] = [
     'GET /me/followers': () => Response.json(followers),
   })
 }
+
+const isFalling = (pile: Element) => pile.querySelector(`.${pileStyles['falling']}`) !== null
 
 describe('FriendsPage', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -46,6 +49,22 @@ describe('FriendsPage', () => {
     expect(await screen.findByText('Tu as la 2e place sur 4.')).toBeInTheDocument()
   })
 
+  it.each([
+    { mine: 0, falling: [0, 1, 2, 3, 4, 5, 6] },
+    { mine: 10, falling: [7, 8, 9, 10, 11, 12, 13] },
+    { mine: 20, falling: [14, 15, 16, 17, 18, 19, 20] },
+  ])('drops only the caps in view when my pile is at place $mine', async ({ mine, falling }) => {
+    answerWith(
+      Array.from({ length: 21 }, (_, place) =>
+        pileWith({ username: `Pile ${place}`, isYou: place === mine, beerCount: 41 - place }),
+      ),
+    )
+    openFriends('/app/friends')
+    const leaderboard = await screen.findByRole('list', { name: 'Classement' })
+    const places = within(leaderboard).getAllByRole('listitem').map(isFalling)
+    expect(places.flatMap((falls, place) => (falls ? [place] : []))).toEqual(falling)
+  })
+
   it('counts my friends and who follows me', async () => {
     answerWith(PILES, [memberWith(), memberWith({ username: 'Lucie' })])
     openFriends('/app/friends')
@@ -57,6 +76,22 @@ describe('FriendsPage', () => {
       'href',
       '/app/friends/followers',
     )
+  })
+
+  it('drops the caps of the five piles when I follow nobody, but not while it loads', async () => {
+    const piles = heldAnswer()
+    stubApi({
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+      'GET /me/leaderboard': () => piles.promise,
+      'GET /me/followers': () => Response.json([]),
+    })
+    const { container } = openFriends('/app/friends')
+    await screen.findByText('On empile les capsules')
+    const fallingPiles = () => [...container.querySelectorAll('svg')].filter(isFalling)
+    expect(fallingPiles()).toEqual([])
+    piles.release(Response.json([pileWith({ isYou: true, beerCount: 47 })]))
+    await screen.findByRole('heading', { name: 'Ta pile s’ennuie' })
+    expect(fallingPiles()).toHaveLength(5)
   })
 
   it('invites to find a friend when I follow nobody', async () => {

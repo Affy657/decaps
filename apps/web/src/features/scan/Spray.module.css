@@ -1,36 +1,21 @@
 .spray {
+  --spray-at: calc(var(--reveal-cap) * 0.38);
+
   position: absolute;
   left: 50%;
   bottom: 42cqh;
   pointer-events: none;
 }
 
-.foam {
-  --spray-at: calc(var(--reveal-cap) * 0.38);
-}
-
-.caps {
-  --spray-at: calc(var(--reveal-beer-at) + var(--reveal-beer) * 0.5);
-}
-
 .drop {
   --drop-size: calc(var(--size) * var(--space-5));
-  --cap-size: var(--drop-size);
-  --cap-shadow: 0 0 0 transparent;
 
   position: absolute;
   width: var(--drop-size);
   height: var(--drop-size);
   border-radius: var(--radius-full);
-  animation: fly var(--duration-spray) calc(var(--spray-at) + var(--late) * var(--spray-step)) both;
-}
-
-.foam .drop {
   background: var(--color-foam);
-}
-
-.caps .drop {
-  --drop-size: calc(var(--size) * var(--space-8));
+  animation: fly var(--duration-spray) calc(var(--spray-at) + var(--late) * var(--spray-step)) both;
 }
 
 @keyframes fly {

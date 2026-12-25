@@ -6,8 +6,8 @@ import { FormatTag } from '@/features/beers/FormatTag'
 import { Cap } from '@/shared/components/Cap/Cap'
 import type { BeerFormat } from '@/shared/domain/format'
 import { useMoments } from '@/shared/feedback/useMoments'
+import landingStyles from './landing.module.css'
 import { BEER_LANDING, CAP_LANDING, LONE_BEER_LANDING, UNCAPPING } from './moments'
-import slapStyles from './slap.module.css'
 import styles from './StagedBeer.module.css'
 
 type StagedBeerProps = {
@@ -29,19 +29,19 @@ export function StagedBeer({ beer, format, otherFormat, cap, uncapping = false }
             <BeerPicture beer={beer} format={otherFormat} />
           </div>
         )}
-        <div className={clsx(slapStyles.slap, styles.front)} onAnimationStart={landBeer}>
+        <div className={clsx(landingStyles.slap, styles.front)} onAnimationStart={landBeer}>
           <BeerPicture beer={beer} format={format} />
         </div>
       </div>
       {cap !== undefined && (
         <div
-          className={clsx(styles.cap, uncapping ? styles.uncapping : slapStyles.slap)}
+          className={clsx(styles.cap, uncapping ? styles.uncapping : landingStyles.fall)}
           onAnimationStart={moveCap}
         >
           <Cap>{cap}</Cap>
         </div>
       )}
-      <div className={clsx(slapStyles.slap, styles.format)}>
+      <div className={clsx(uncapping ? landingStyles.slap : landingStyles.fall, styles.format)}>
         <FormatTag format={format} />
       </div>
     </>
