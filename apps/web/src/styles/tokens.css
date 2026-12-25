@@ -255,6 +255,7 @@
   --star-size: 2.375rem;
   --star-target: 3rem;
   --stage-min-height: 22rem;
+  --short-stage-min-height: 17rem;
   --aim-width: min(77vw, 20rem);
   --aim-beer-height: min(46dvh, 24rem);
   --aim-corner: 2.75rem;

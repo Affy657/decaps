@@ -31,7 +31,7 @@ To be settled before building it:
 
 ## Achievements (idea of 2026-12-23)
 
-Give XP for a first time, like the first scan or the first friend followed. Adrien is not sure about the idea: to be reconsidered after trying the scale. The rule stays the same, nothing that encourages drinking.
+The first beer of a color, a style or a brand gives more XP since 2026-12-25, see [the scale](PLAN.md#xp-and-levels). The rest stays an idea: XP for the first scan or the first friend followed. The rule stays the same, nothing that encourages drinking.
 
 ## Storing and moderating beer photos (decision of 2026-12-23)
 

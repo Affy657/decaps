@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using Decaps.Application.Friends;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
 
 namespace Decaps.UnitTests;
 
@@ -17,7 +18,7 @@ public sealed class CollectionStatisticsTests
         statistics.Beers.Should().HaveCount(3);
         statistics.FormatCount.Should().Be(5);
         statistics.Colors.Should().Equal(new ColorCount(BeerColor.Blonde, 1), new ColorCount(BeerColor.Brown, 2));
-        statistics.Progress.Experience.Should().Be(60);
+        statistics.Progress.Experience.Should().Be(30 + 10 + 20 + 20);
     }
 
     [Fact]
@@ -48,5 +49,5 @@ public sealed class CollectionStatisticsTests
     }
 
     private static CollectedBeerFacts BeerOf(BeerColor? color, decimal? stars = null, int formats = 1) =>
-        new(color, stars is { } value && Rating.TryCreate(value, out var rating) ? rating : null, formats);
+        new(new BeerTraits(color, null, null), stars is { } value && Rating.TryCreate(value, out var rating) ? rating : null, formats);
 }

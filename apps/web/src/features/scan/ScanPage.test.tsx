@@ -11,7 +11,7 @@ import { shrinkPhoto } from '@/features/identify/shrinkPhoto'
 import { useBeerCamera } from '@/features/identify/useBeerCamera'
 import type { Collection } from '@/features/collection/collectedBeer'
 import { COLLECTION_KEY } from '@/features/collection/collectionCache'
-import { ownedBeer } from '@/features/collection/testBeers'
+import { EXPERIENCE_GAINS, ownedBeer } from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
@@ -70,6 +70,8 @@ const newBeer = {
   isFormatPicked: false,
   beerCount: 19,
   earnedExperience: 10,
+  newTraits: { color: null, style: null, brand: null },
+  experienceGains: EXPERIENCE_GAINS,
   progress: PROGRESS,
 }
 
@@ -601,6 +603,8 @@ describe('ScanPage', () => {
       isFormatPicked: true,
       beerCount: 20,
       earnedExperience: 10,
+      newTraits: newBeer.newTraits,
+      experienceGains: EXPERIENCE_GAINS,
       progress: PROGRESS,
     })
     readCode()

@@ -1137,6 +1137,7 @@ export interface components {
             beers: components["schemas"]["OwnedBeerResponse"][];
             favorites: string[];
             progress: components["schemas"]["ProgressResponse"];
+            firstTimes: components["schemas"]["FirstTimesResponse"];
             experienceGains: components["schemas"]["ExperienceGainsResponse"];
         };
         ColorCountResponse: {
@@ -1156,6 +1157,12 @@ export interface components {
             newBeer: number;
             /** Format: int32 */
             newFormat: number;
+            /** Format: int32 */
+            newColor: number;
+            /** Format: int32 */
+            newStyle: number;
+            /** Format: int32 */
+            newBrand: number;
             /** Format: int32 */
             discoveredBeer: number;
             /** Format: int32 */
@@ -1190,6 +1197,12 @@ export interface components {
             photo: null | string;
             /** Format: date-time */
             sentAt: string;
+        };
+        FirstTimesResponse: {
+            colors: components["schemas"]["BeerColor"][];
+            styles: components["schemas"]["BeerStyle"][];
+            /** Format: int32 */
+            brandCount: number;
         };
         FormatBody: {
             format: components["schemas"]["BeerFormat"];
@@ -1324,6 +1337,11 @@ export interface components {
             badgeColor: components["schemas"]["BadgeColor"];
             language: components["schemas"]["MemberLanguage"];
             adultConfirmed: boolean;
+        };
+        NewTraitsResponse: {
+            color: null | components["schemas"]["BeerColor"];
+            style: null | components["schemas"]["BeerStyle"];
+            brand: null | string;
         };
         OwnAdditionResponse: {
             /** Format: uuid */
@@ -1487,6 +1505,8 @@ export interface components {
             beerCount: number;
             /** Format: int32 */
             earnedExperience: number;
+            newTraits: components["schemas"]["NewTraitsResponse"];
+            experienceGains: components["schemas"]["ExperienceGainsResponse"];
             progress: components["schemas"]["ProgressResponse"];
         };
         ScanResponseNewFormat: {

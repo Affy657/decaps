@@ -20,5 +20,15 @@ public abstract record ScanResult
         OwnedBeer Beer,
         BeerFormat Format,
         bool IsFormatPicked,
-        OwnedBeers Collection) : ScanResult;
+        OwnedBeers Collection) : ScanResult
+    {
+        public BeerTraits NewTraits => Collection.NewTraitsOf(Beer);
+
+        public int EarnedExperience => Outcome switch
+        {
+            ScanOutcome.NewBeer => Progress.NewBeerExperience + FirstTimes.Of([NewTraits]).Experience,
+            ScanOutcome.NewFormat => Progress.NewFormatExperience,
+            _ => 0,
+        };
+    }
 }

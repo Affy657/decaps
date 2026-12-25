@@ -92,7 +92,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                 collected => collected.BeerId,
                 beer => beer.Id,
                 (collected, beer) => new CollectedBeerFacts(
-                    beer.Color,
+                    new BeerTraits(beer.Color, beer.Style, beer.Brand),
                     collected.Rating,
                     collected.Formats.Count(format => format.RemovedAt == null)))
             .ToListAsync(cancellationToken);

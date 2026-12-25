@@ -20,6 +20,10 @@
   --reveal-level-at: 700ms;
 }
 
+.short {
+  --stage-min-height: var(--short-stage-min-height);
+}
+
 .stage {
   position: relative;
   container-type: size;

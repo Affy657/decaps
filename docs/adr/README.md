@@ -30,6 +30,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0022](0022-screens-move-with-react.md) | Screens that move with the view transitions of React | Accepted |
 | [0023](0023-release-when-ready.md) | A version goes online as soon as it is ready | Accepted |
 | [0024](0024-notifications-by-web-push.md) | Notifications by web push, without a new secret | Accepted |
+| [0025](0025-first-times-give-xp.md) | First times give XP | Accepted |
 
 ## Format
 

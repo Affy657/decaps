@@ -112,6 +112,11 @@ export async function openAsMember(page: Page, address: string): Promise<void> {
   await page.goto(address)
 }
 
+export async function openMyLevel(page: Page, address: string): Promise<void> {
+  await openAsMember(page, address)
+  await page.getByRole('button', { name: /^Niveau \d/ }).click()
+}
+
 export async function openAsVisitor(page: Page, address: string): Promise<void> {
   await page.route(API_REQUEST, (route) => route.fulfill({ status: 401, json: {} }))
   await page.route(PUBLIC_PROFILE_REQUEST, (route) => route.fulfill({ json: PUBLIC_PROFILE }))

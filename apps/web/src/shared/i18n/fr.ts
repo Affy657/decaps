@@ -39,6 +39,29 @@ const beerStyles: Record<BeerStyle, string> = {
   radler: 'panaché',
 }
 
+const firstColors: Record<BeerColor, string> = {
+  blonde: 'Ta première blonde',
+  white: 'Ta première blanche',
+  amber: 'Ta première ambrée',
+  red: 'Ta première rouge',
+  brown: 'Ta première brune',
+  black: 'Ta première noire',
+}
+
+const firstStyles: Record<BeerStyle, string> = {
+  lager: 'Ta première lager',
+  paleAle: 'Ta première pale ale',
+  ipa: 'Ta première IPA',
+  abbey: 'Ta première bière d’abbaye',
+  trappist: 'Ta première trappiste',
+  tripel: 'Ta première triple',
+  farmhouse: 'Ta première bière de garde',
+  stout: 'Ton premier stout',
+  sour: 'Ta première bière acide',
+  fruit: 'Ta première fruitée',
+  radler: 'Ton premier panaché',
+}
+
 const containerKinds: Record<ContainerKind, string> = {
   bottle: 'Bouteille',
   can: 'Canette',
@@ -887,6 +910,9 @@ export const fr = {
     level: (level: number) => `Niveau ${level}`,
     remaining: (experience: number) => `encore ${experience} XP`,
     earned: (experience: number) => `+${experience} XP`,
+    firstColors,
+    firstStyles,
+    newBrand: 'Nouvelle marque',
     seeCollection: 'Voir ma collection',
     scanAnother: 'Scanner une autre',
     seeBeer: 'Voir sa fiche',
@@ -924,10 +950,21 @@ export const fr = {
     newBeer: 'Une nouvelle bière',
     discoveredBeer: 'En plus, si elle manquait au catalogue',
     newFormat: 'Un nouveau format d’une bière que tu as',
+    newColor: 'Une première couleur',
+    newStyle: 'Un premier style',
+    newBrand: 'Une nouvelle marque',
     newCode: 'Un code-barres qui manquait au catalogue',
     correction: 'Une correction acceptée',
     rules:
-      'Ce qui touche au catalogue compte une fois vérifié. Chaque niveau demande un peu plus d’XP que le précédent. Supprimer une bière ou un format retire ses XP.',
+      'Ce qui touche au catalogue compte une fois vérifié. La couleur, le style et la marque comptent dès que la fiche les donne. Chaque niveau demande un peu plus d’XP que le précédent. Supprimer une bière ou un format retire ses XP.',
+  },
+  firstTimes: {
+    title: 'Tes premières fois',
+    colors: 'Couleurs',
+    styles: 'Styles',
+    brands: 'Marques',
+    outOf: (count: number, total: number) => `${count} sur ${total}`,
+    done: 'Dans ta collection',
   },
   whichFormat: {
     title: 'Quel format ?',

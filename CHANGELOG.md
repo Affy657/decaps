@@ -6,6 +6,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
+- **Your first times earn more XP**: the first beer of a color or a style gives 10 XP more, and a new brand 5 more. The beers that you already have count too, so your level can rise at once. After a scan, each gain has its line.
+- **"Your first times"**, in your level: the colors and the styles that you have, those still to find, and how many brands.
 - **From a format to its beers**: tap a format on your profile, and your collection opens on the beers that you have in it. The format shows at the top, next to the colors, and a tap removes it.
 - **More ways into a collection**: the color and the style of a beer open yours on the beers that share them, the colors of a member open theirs, and your average rating shows your beers from the best rated.
 

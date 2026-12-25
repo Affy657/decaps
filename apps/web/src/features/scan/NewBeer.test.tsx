@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
-import { beerWith, formatWith } from '@/features/collection/testBeers'
+import { beerWith, EXPERIENCE_GAINS, formatWith } from '@/features/collection/testBeers'
+import type { NewTraits } from '@/shared/api/client'
 import type { Language } from '@/shared/i18n/languages'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
@@ -19,9 +20,21 @@ const blonde = beerWith({
 })
 const noContent = () => new Response(null, { status: 204 })
 
-type Setting = { readonly language?: Language; readonly beerCount?: number }
+const NOTHING_NEW: NewTraits = { color: null, style: null, brand: null }
 
-function renderNewBeer(beer: CollectedBeer, { language, beerCount = 19 }: Setting = {}) {
+type Setting = {
+  readonly language?: Language
+  readonly beerCount?: number
+  readonly earned?: number
+  readonly newTraits?: NewTraits
+}
+
+const gains = () => screen.getAllByRole('listitem').map((gain) => gain.textContent)
+
+function renderNewBeer(
+  beer: CollectedBeer,
+  { language, beerCount = 19, earned = 10, newTraits = NOTHING_NEW }: Setting = {},
+) {
   const onScanAgain = vi.fn()
   render(
     withApp(
@@ -34,7 +47,9 @@ function renderNewBeer(beer: CollectedBeer, { language, beerCount = 19 }: Settin
               format: beer.formats[0].format,
               isFormatPicked: false,
               beerCount,
-              earnedExperience: 10,
+              earnedExperience: earned,
+              newTraits,
+              experienceGains: EXPERIENCE_GAINS,
               progress: PROGRESS,
             }}
             onScanAgain={onScanAgain}
@@ -84,6 +99,34 @@ describe('NewBeer', () => {
     expect(screen.getByText('Niveau 5')).toBeInTheDocument()
     expect(screen.getByText(/encore 20 XP/)).toBeInTheDocument()
     expect(screen.getByText('+10 XP')).toBeInTheDocument()
+  })
+
+  it('details the XP of a first time', () => {
+    renderNewBeer(blonde, {
+      earned: 35,
+      newTraits: { color: 'black', style: 'stout', brand: 'La Factice' },
+    })
+    expect(gains()).toEqual([
+      'Nouvelle bière+10 XP',
+      'Ta première noire+10 XP',
+      'Ton premier stout+10 XP',
+      'Nouvelle marque+5 XP',
+    ])
+    expect(screen.getByText('+35 XP')).toBeInTheDocument()
+  })
+
+  it('details only what is new', () => {
+    renderNewBeer(blonde, {
+      language: 'en',
+      earned: 20,
+      newTraits: { color: null, style: 'ipa', brand: null },
+    })
+    expect(gains()).toEqual(['New beer+10 XP', 'Your first IPA+10 XP'])
+  })
+
+  it('has nothing to detail when the beer brings no first time', () => {
+    renderNewBeer(blonde)
+    expect(screen.queryByRole('list')).not.toBeInTheDocument()
   })
 
   it('shows the photo of the scanned format', () => {
