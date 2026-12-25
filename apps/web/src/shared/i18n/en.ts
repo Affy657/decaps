@@ -385,6 +385,14 @@ export const en: Texts = {
     favoriteColor: 'Favorite color',
     none: 'None',
     seeCollection: 'See their collection',
+    tastes: 'Your shared tastes',
+    tastesRule: (fewestBeers, percentPerStar) =>
+      `It takes at least ${beersCount(fewestBeers)} rated by you both. On average, each star apart takes away ${percentPerStar}%.`,
+    agreement: (percent) => `${percent}% in agreement`,
+    fewRatings: 'Not enough ratings in common yet',
+    mostDivisive: 'The beer that divides you the most',
+    ratings: (mine, member, theirs) =>
+      `you ${decimalFormat.format(mine)} out of 5, ${member} ${decimalFormat.format(theirs)} out of 5`,
   },
   memberCollection: {
     screen: 'Collection of a member',
