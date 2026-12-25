@@ -51,7 +51,7 @@ export function ComparedStatistics({ mine, theirs }: ComparedStatisticsProps) {
         </tbody>
       </table>
       <ButtonLink variant="secondary" to={memberPath(theirs.username)}>
-        {comparison.seeProfile(theirs.username)}
+        {comparison.seeProfile}
       </ButtonLink>
     </FoamPanel>
   )

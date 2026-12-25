@@ -64,16 +64,10 @@ describe('ComparisonPage', () => {
   it('leads to the profile of the member', async () => {
     answerWith(profileWith())
     openFriends(ADDRESS)
-    expect(await screen.findByRole('link', { name: 'Voir le profil de Lucas' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Voir son profil' })).toHaveAttribute(
       'href',
       '/app/members/Lucas',
     )
-  })
-
-  it('elides the name of a member that starts with a vowel', async () => {
-    answerWith(profileWith({ username: 'Inès' }))
-    openFriends(ADDRESS)
-    expect(await screen.findByRole('link', { name: 'Voir le profil d’Inès' })).toBeInTheDocument()
   })
 
   it('goes back to the profile when it is the first screen opened', async () => {

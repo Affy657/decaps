@@ -8,7 +8,7 @@
   align-items: end;
   margin-bottom: calc(-1 * var(--space-6));
   padding: var(--space-5) var(--page-gutter) 0;
-  overflow-y: clip;
+  overflow: clip;
   list-style: none;
 }
 

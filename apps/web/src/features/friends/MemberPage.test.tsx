@@ -151,6 +151,12 @@ describe('MemberPage', () => {
     )
   })
 
+  it('elides the name of a member that starts with a vowel', async () => {
+    answerWith(profileWith({ username: 'Inès' }), true)
+    openFriends('/app/members/Lucas')
+    expect(await screen.findByRole('link', { name: 'Voir les ajouts d’Inès' })).toBeInTheDocument()
+  })
+
   it('leads the admin alone to what the member added', async () => {
     answerWith(profileWith(), true)
     openFriends('/app/members/Lucas')

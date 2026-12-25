@@ -323,7 +323,7 @@ export const fr = {
     averageRating: 'Note moyenne',
     favoriteColor: 'Couleur préférée',
     none: 'Aucune',
-    seeProfile: (name: string) => `Voir le profil ${ofMember(name)}`,
+    seeProfile: 'Voir son profil',
   },
   activity: {
     title: 'Actualité',

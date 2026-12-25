@@ -327,7 +327,7 @@ export const en: Texts = {
     averageRating: 'Average rating',
     favoriteColor: 'Favorite color',
     none: 'None',
-    seeProfile: (name) => `See ${name}’s profile`,
+    seeProfile: 'See their profile',
   },
   activity: {
     title: 'Activity',
