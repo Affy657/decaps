@@ -1,0 +1,5 @@
+.waiting {
+  display: grid;
+  place-items: center;
+  height: var(--qr-code-size);
+}

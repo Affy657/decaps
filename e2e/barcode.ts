@@ -10,7 +10,7 @@ type Writer = {
   ) => Promise<{ svg: string; error: string }>
 }
 
-const requireFromWeb = createRequire(join(process.cwd(), 'apps/web/package.json'))
+export const requireFromWeb = createRequire(join(process.cwd(), 'apps/web/package.json'))
 
 type Format = 'EAN13' | 'QRCode'
 

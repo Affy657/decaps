@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **A QR code to share**: sharing your profile now shows a QR code in the colors of the app, that a friend scans with their camera. Another one lets them sign up.
+
 ## [0.7.0] - 2026-12-25
 
 ### Added

@@ -249,7 +249,11 @@ export const fr = {
       `Pour t’inscrire, demande aussi le lien d’invitation à ${name}. Si tu as un compte, connecte-toi.`,
     share: 'Partager mon profil',
     sheetTitle: 'Ton lien de profil',
-    inviteTitle: 'Et sans compte ?',
+    invitationTitle: 'Ton invitation',
+    kinds: 'Lien à partager',
+    mine: 'Mon profil',
+    code: 'QR code de ton profil',
+    invitationCode: 'QR code de ton invitation',
     inviteText:
       'Pendant la bêta, il faut ce lien pour s’inscrire. Il mène aussi à ton profil. Garde-le pour tes amis.',
     invite: 'Inviter un ami',
