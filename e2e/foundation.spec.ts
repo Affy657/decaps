@@ -129,6 +129,20 @@ test('a sheet opens, closes on the scrim and gives the focus back', async ({ pag
   await expect(page.locator('html')).toHaveCSS('overflow-y', 'visible')
 })
 
+test('a sheet slides away on Escape, still above the page', async ({ page }) => {
+  await page.goto('/design')
+  const opener = page.getByRole('button', { name: 'Ouvrir la feuille' }).first()
+  await opener.focus()
+  await page.keyboard.press('Enter')
+  const sheet = page.locator('dialog:modal')
+  await expect(sheet).toHaveCount(1)
+  await page.addStyleTag({ content: ':root { --duration-sheet-exit: 2s !important }' })
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveAttribute('inert')
+  await expect(sheet).toHaveCount(0)
+  await expect(opener).toBeFocused()
+})
+
 test('the collection keeps its view and its place after a beer page', async ({ page }) => {
   await openAsMember(page, '/app/collection')
   await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
@@ -136,6 +150,7 @@ test('the collection keeps its view and its place after a beer page', async ({ p
   await page.getByText('Liste', { exact: true }).click()
   await page.getByText('Nom, de A à Z').click()
   await page.getByRole('button', { name: 'Fermer' }).click()
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
   await page
     .getByRole('link', { name: /^Sornette,/ })
     .evaluate((link) => link.scrollIntoView({ block: 'center' }))

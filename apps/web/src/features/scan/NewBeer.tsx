@@ -12,6 +12,7 @@ import styles from './NewBeer.module.css'
 import { OutcomeActions } from './OutcomeActions'
 import { OutcomeScreen } from './OutcomeScreen'
 import screenStyles from './OutcomeScreen.module.css'
+import { Spray } from './Spray'
 import { StagedBeer } from './StagedBeer'
 import type { AnswerTo } from './useScan'
 
@@ -54,7 +55,10 @@ export function NewBeer({
       foamy
       uncapping
       stage={
-        <StagedBeer beer={beer} format={format} cap={<Rank position={beerCount} />} uncapping />
+        <>
+          <Spray of="foam" />
+          <StagedBeer beer={beer} format={format} cap={<Rank position={beerCount} />} uncapping />
+        </>
       }
     >
       <BeerWords beer={beer} />

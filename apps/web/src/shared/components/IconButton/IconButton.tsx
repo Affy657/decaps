@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
 import type { LucideIcon } from 'lucide-react'
 import { vibrate } from '../../feedback/vibrations'
+import { Burst } from './Burst'
 import styles from './IconButton.module.css'
 
 type IconButtonProps = {
@@ -31,6 +32,7 @@ export function IconButton({
       onClick={tap}
       className={clsx(styles.button, styles[variant], pressed === true && styles.pressed)}
     >
+      {pressed !== undefined && <Burst on={pressed} />}
       <Icon className={styles.icon} aria-hidden="true" />
     </button>
   )

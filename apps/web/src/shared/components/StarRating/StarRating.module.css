@@ -25,10 +25,11 @@
 .fill {
   color: transparent;
   fill: var(--color-star);
+  clip-path: inset(0);
 }
 
 .empty .fill {
-  display: none;
+  scale: 0;
 }
 
 .half .fill {
@@ -40,6 +41,25 @@
   min-width: 0;
   display: inline-flex;
   cursor: pointer;
+}
+
+.interactive .star {
+  transition: scale var(--duration-pop) var(--ease-pop);
+}
+
+.interactive .star:active {
+  scale: 0.8;
+  transition: scale var(--duration-fast) var(--ease-standard);
+}
+
+.interactive .fill {
+  transition:
+    scale var(--duration-pop) var(--ease-pop) calc(var(--star-rank) * var(--star-step)),
+    clip-path var(--duration-toggle) var(--ease-standard);
+}
+
+.interactive .empty .fill {
+  transition: scale var(--duration-fast) var(--ease-standard);
 }
 
 .interactive .stars {

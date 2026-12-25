@@ -1,5 +1,7 @@
+import { clsx } from 'clsx'
 import { X } from 'lucide-react'
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode, type SyntheticEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { FoamEdge } from '../Foam/FoamEdge'
 import { IconButton } from '../IconButton/IconButton'
 import styles from './Sheet.module.css'
@@ -13,33 +15,76 @@ type SheetProps = {
   readonly children: ReactNode
 }
 
+function onceStill(element: Element | null, act: () => void): () => void {
+  let isCanceled = false
+  const animations = element?.getAnimations() ?? []
+  if (animations.length === 0) act()
+  else {
+    void Promise.allSettled(animations.map(({ finished }) => finished)).then(() => {
+      if (!isCanceled) act()
+    })
+  }
+  return () => {
+    isCanceled = true
+  }
+}
+
+function useHeld<Value>(value: Value, isHeld: boolean): Value {
+  const [held, setHeld] = useState(value)
+  if (isHeld || held === value) return held
+  setHeld(value)
+  return value
+}
+
 export function Sheet({ open, title, closeLabel, onClose, footer, children }: SheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
   const titleId = useId()
+  const [isFilled, setIsFilled] = useState(open)
+  if (open && !isFilled) setIsFilled(true)
+  const isLeaving = isFilled && !open
+  const shownTitle = useHeld(title, isLeaving)
+  const shownContent = useHeld(children, isLeaving)
+  const shownFooter = useHeld(footer, isLeaving)
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (dialog === null) return
-    if (open && !dialog.open) {
-      dialog.showModal()
+    if (dialog === null) return undefined
+    if (open) {
+      if (!dialog.open) dialog.showModal()
       titleRef.current?.focus()
+      return undefined
     }
-    if (!open && dialog.open) dialog.close()
+    return onceStill(panelRef.current, () => {
+      if (dialog.open) dialog.close()
+      setIsFilled(false)
+    })
   }, [open])
 
+  const askBeforeBrowserClose = (event: SyntheticEvent) => {
+    if (event.target !== event.currentTarget) return
+    event.preventDefault()
+    onClose()
+  }
+
   const reportBrowserClose = () => {
-    if (open) onClose()
+    if (!open) return
+    flushSync(onClose)
+    const dialog = dialogRef.current
+    if (dialog?.hasAttribute('inert') === false) dialog.showModal()
   }
 
   return (
     <dialog
       ref={dialogRef}
-      className={styles.sheet}
+      className={clsx(styles.sheet, isLeaving && styles.leaving)}
       aria-labelledby={titleId}
+      inert={!open}
+      onCancel={askBeforeBrowserClose}
       onClose={reportBrowserClose}
     >
-      {open && (
+      {isFilled && (
         <>
           <button
             type="button"
@@ -48,16 +93,16 @@ export function Sheet({ open, title, closeLabel, onClose, footer, children }: Sh
             aria-hidden="true"
             onClick={onClose}
           />
-          <div className={styles.panel} data-surface="light">
+          <div ref={panelRef} className={styles.panel} data-surface="light">
             <FoamEdge />
             <div className={styles.header}>
               <h2 ref={titleRef} id={titleId} tabIndex={-1} className={styles.title}>
-                {title}
+                {shownTitle}
               </h2>
               <IconButton icon={X} ariaLabel={closeLabel} variant="highlighted" onClick={onClose} />
             </div>
-            <div className={styles.content}>{children}</div>
-            {footer !== undefined && <div className={styles.footer}>{footer}</div>}
+            <div className={styles.content}>{shownContent}</div>
+            {shownFooter !== undefined && <div className={styles.footer}>{shownFooter}</div>}
           </div>
         </>
       )}

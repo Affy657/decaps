@@ -30,9 +30,11 @@ export function ChoiceCard({ icon: Icon, group, chosen, onChoose, children }: Ch
         />
         {Icon && <Icon className={styles.icon} aria-hidden="true" />}
         <span className={styles.name}>{children}</span>
-        <Cap tone={chosen ? 'brown' : 'open'}>
-          {chosen && <Check className={styles.check} aria-hidden="true" />}
-        </Cap>
+        <span className={styles.mark}>
+          <Cap tone={chosen ? 'brown' : 'open'}>
+            {chosen && <Check className={styles.check} aria-hidden="true" />}
+          </Cap>
+        </span>
       </label>
     </Card>
   )
