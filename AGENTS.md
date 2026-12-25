@@ -31,7 +31,7 @@ Décaps' is a PWA for friends: scan the barcode of a beer, add it to your collec
 - **Every commit is signed**, and GitHub shows it as `Verified`. The CI refuses it otherwise. Merge a pull request with `Squash and merge`, which GitHub signs. `Rebase and merge` does not sign.
 - **The CI is the gate**: nothing is released until it is green. Never bypass the `pre-push` hook.
 - **A threshold is never lowered** to let a change through. An exception to a rule is declared in the configuration of the tool, with its reason in the commit.
-- **A visible change adds its line** under `## [Unreleased]` in `CHANGELOG.md`, without jargon, under `Added`, `Changed`, `Fixed` or `Removed`.
+- **A visible change adds its line** under `## [Unreleased]` in `CHANGELOG.md`, without jargon, under `Added`, `Changed`, `Fixed` or `Removed`. What a member notices also goes under `pending` in `apps/web/src/shared/i18n/news.json`, in French and English: the app shows it under "What's new", and `pnpm run release` refuses a version that tells them nothing.
 - **A decision that lasts** gets a record in `docs/adr`. A document changes in the same pull request as the code it describes.
 - **Releasing**, as soon as a version is ready, without asking Adrien, see [0023](docs/adr/0023-release-when-ready.md): `pnpm run release`, commit `chore(release): X.Y.Z`, then the `Release` workflow once that commit is on `master` with a green CI. It saves the database, publishes, deploys and checks the site. Tell Adrien what went online. Never create a tag by hand.
 

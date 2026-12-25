@@ -45,6 +45,17 @@ export function releaseChangelog(changelog, version, date) {
   return changelog.replace(PENDING_HEADING, `${PENDING_HEADING}\n\n## [${version}] - ${date}`)
 }
 
+export function releaseNews({ pending, versions }, version, date) {
+  const kinds = Object.entries(pending)
+  if (kinds.every(([, changes]) => changes.length === 0)) {
+    throw new Error('Nothing to tell the members: write the "pending" part of news.json.')
+  }
+  return {
+    pending: Object.fromEntries(kinds.map(([kind]) => [kind, []])),
+    versions: [{ version, date, ...pending }, ...versions],
+  }
+}
+
 export function releaseNotes(changelog, version) {
   const notes = sectionAfter(changelog, `## [${version}]`)
   if (notes === null) throw new Error(`Version ${version} is not in the changelog.`)

@@ -19,6 +19,7 @@ export const PATHS = {
   sentBeers: '/app/profile/sent-beers',
   settings: '/app/settings',
   feedback: '/app/feedback',
+  news: '/app/news',
   privacy: '/privacy',
   legalNotice: '/legal',
   reviews: '/app/admin/reviews',

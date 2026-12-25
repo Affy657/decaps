@@ -5,6 +5,7 @@ import {
   isReleaseOf,
   nextVersion,
   releaseChangelog,
+  releaseNews,
   releaseNotes,
 } from './release-rules.mjs'
 
@@ -90,6 +91,25 @@ describe('releaseNotes', () => {
 
   it('refuses a version that is not in the changelog', () => {
     assert.throws(() => releaseNotes(changelogWith('', history), '0.3.0'), /0\.3\.0/)
+  })
+})
+
+describe('releaseNews', () => {
+  const nothing = { added: [], changed: [], fixed: [] }
+  const podium = { fr: 'Un podium.', en: 'A podium.' }
+  const first = { version: '0.1.0', date: '2026-12-24', ...nothing, added: [podium] }
+
+  it('puts the pending news first, under their version, and empties the pending ones', () => {
+    const news = { pending: { ...nothing, fixed: [podium] }, versions: [first] }
+    assert.deepEqual(releaseNews(news, '0.1.1', '2026-12-25'), {
+      pending: nothing,
+      versions: [{ version: '0.1.1', date: '2026-12-25', ...nothing, fixed: [podium] }, first],
+    })
+  })
+
+  it('refuses a version that tells the members nothing', () => {
+    const news = { pending: nothing, versions: [first] }
+    assert.throws(() => releaseNews(news, '0.1.1', '2026-12-25'), /news\.json/)
   })
 })
 
