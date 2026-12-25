@@ -23,6 +23,7 @@ export const SCREENS = [
   ...[
     '/app/collection',
     '/app/collection?layout=list&order=name',
+    '/app/collection?filters=bottle33',
     '/app/collection/sornette',
     '/app/collection/beer-of-a-friend',
     '/app/friends',

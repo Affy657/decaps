@@ -38,7 +38,7 @@ export function RightValue({ beer, draft, problem, readOnly, onType }: RightValu
       <ChipGroup
         {...choice}
         options={BEER_COLORS}
-        names={texts.beer.colors}
+        nameOf={(color) => texts.beer.colors[color]}
         isSelected={(color) => color === typed}
       />
     )
@@ -48,7 +48,7 @@ export function RightValue({ beer, draft, problem, readOnly, onType }: RightValu
       <ChipGroup
         {...choice}
         options={BEER_STYLES}
-        names={texts.beer.styles}
+        nameOf={(style) => texts.beer.styles[style]}
         isSelected={(style) => style === typed}
       />
     )

@@ -8,6 +8,10 @@
       {
         "fr": "Touche ton niveau pour voir tes premières fois, et ce qu’il te reste à trouver.",
         "en": "Tap your level to see your first times, and what is still to find."
+      },
+      {
+        "fr": "Touche un format sur ton profil : ta collection s’ouvre sur les bières que tu as dans ce format.",
+        "en": "Tap a format on your profile: your collection opens on the beers you have in it."
       }
     ],
     "changed": [],

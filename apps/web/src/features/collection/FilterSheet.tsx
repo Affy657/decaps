@@ -6,6 +6,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { ChipGroup } from './ChipGroup'
 import type { CollectedBeer } from './collectedBeer'
 import {
+  formatsAmong,
   OPINIONS_SEEN_OF,
   STRENGTH_FILTERS,
   stylesIn,
@@ -16,6 +17,7 @@ import {
   type FilterChange,
 } from './collectionFilters'
 import styles from './FilterSheet.module.css'
+import { formatName } from './formatName'
 
 type FilterGroupProps<Filter extends CollectionFilter> = {
   readonly title: string
@@ -36,7 +38,7 @@ function FilterGroup<Filter extends CollectionFilter>({
     <ChipGroup
       title={title}
       options={options}
-      names={names}
+      nameOf={(option) => names[option]}
       isSelected={(option) => filters.includes(option)}
       onPress={(option) => onFilter((current) => toggleFilter(current, option))}
     />
@@ -67,6 +69,7 @@ export function FilterSheet({
     texts.collection
   const shared = { filters, onFilter }
   const styleOptions = stylesIn(beers, filters)
+  const chosenFormats = formatsAmong(filters)
   return (
     <Sheet
       open={open}
@@ -97,6 +100,15 @@ export function FilterSheet({
             options={styleOptions}
             names={texts.beer.styles}
             {...shared}
+          />
+        )}
+        {chosenFormats.length > 0 && (
+          <ChipGroup
+            title={filterGroups.format}
+            options={chosenFormats}
+            nameOf={(format) => formatName(format, texts)}
+            isSelected={() => true}
+            onPress={(format) => onFilter((current) => toggleFilter(current, format))}
           />
         )}
         <FilterGroup

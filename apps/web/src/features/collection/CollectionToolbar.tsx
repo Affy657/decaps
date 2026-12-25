@@ -10,12 +10,14 @@ import type { CollectedBeer } from './collectedBeer'
 import {
   countByColor,
   filterBeers,
+  formatsAmong,
   toggleFilter,
   withoutColors,
   type CollectionFilter,
   type FilterChange,
 } from './collectionFilters'
 import styles from './CollectionToolbar.module.css'
+import { formatName } from './formatName'
 
 type CollectionToolbarProps = {
   readonly beers: readonly CollectedBeer[]
@@ -41,6 +43,7 @@ export function CollectionToolbar({
   const colorless = withoutColors(filters)
   const countable = filterBeers(beers, colorless)
   const hasColor = filters.some(isBeerColor)
+  const chosenFormats = formatsAmong(filters)
 
   if (search === null && focused === 'field') setFocused(null)
 
@@ -78,22 +81,37 @@ export function CollectionToolbar({
           />
         </div>
         {search === null ? (
-          <fieldset className={styles.colors} aria-label={texts.collection.colors}>
-            <Chip selected={!hasColor} onClick={() => onFilter(withoutColors)}>
-              {texts.collection.all(countable.length)}
-            </Chip>
-            {countByColor(countable, filters).map(({ color, count }) => (
-              <Chip
-                key={color}
-                filled
-                beerColor={color}
-                selected={filters.includes(color)}
-                onClick={() => onFilter((current) => toggleFilter(current, color))}
-              >
-                {`${texts.collection.colorGroups[color]} ${count}`}
+          <>
+            {chosenFormats.length > 0 && (
+              <fieldset className={styles.chips} aria-label={texts.collection.filterGroups.format}>
+                {chosenFormats.map((format) => (
+                  <Chip
+                    key={format}
+                    selected
+                    onClick={() => onFilter((current) => toggleFilter(current, format))}
+                  >
+                    {formatName(format, texts)}
+                  </Chip>
+                ))}
+              </fieldset>
+            )}
+            <fieldset className={styles.chips} aria-label={texts.collection.colors}>
+              <Chip selected={!hasColor} onClick={() => onFilter(withoutColors)}>
+                {texts.collection.all(countable.length)}
               </Chip>
-            ))}
-          </fieldset>
+              {countByColor(countable, filters).map(({ color, count }) => (
+                <Chip
+                  key={color}
+                  filled
+                  beerColor={color}
+                  selected={filters.includes(color)}
+                  onClick={() => onFilter((current) => toggleFilter(current, color))}
+                >
+                  {`${texts.collection.colorGroups[color]} ${count}`}
+                </Chip>
+              ))}
+            </fieldset>
+          </>
         ) : (
           <div className={styles.search}>
             <SearchField

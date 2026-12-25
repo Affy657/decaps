@@ -22,16 +22,28 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  height: 100%;
   padding-block: var(--space-2-5) var(--space-2);
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
   box-shadow: var(--shadow-hard);
+  color: inherit;
   font-size: var(--font-size-sm);
   line-height: var(--line-height-tight);
   text-align: center;
+  text-decoration: none;
 }
 
-.row .format {
+.format:active {
+  scale: 0.95;
+  transition: scale var(--duration-fast) var(--ease-standard);
+}
+
+.format:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.row > li {
   flex: none;
   width: var(--format-width);
 }
