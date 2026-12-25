@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Changed
+
+- **Real buttons everywhere**: the small actions that were an underlined text, such as "Scan another" or "Remove the beer", are now small white buttons.
+
 ## [0.9.0] - 2026-12-25
 
 ### Added
@@ -13,7 +17,6 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 ### Changed
 
 - **Your profile has a new look**: your photo in full, your level across the whole width, your first favorite in large, your beers in piles of caps by color, and your formats as icons. Touch a pile to see its beers in your collection.
-- **Real buttons everywhere**: the small actions that were an underlined text, such as "Scan another" or "Remove the beer", are now small white buttons.
 
 ### Fixed
 
