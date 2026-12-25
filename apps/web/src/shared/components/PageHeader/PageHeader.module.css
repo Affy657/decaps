@@ -24,10 +24,6 @@
   container-type: inline-size;
 }
 
-.withAction {
-  --beside-title: var(--round-button-size);
-}
-
 .title {
   min-width: 0;
   font: var(--font-heading);
@@ -38,12 +34,4 @@
 .afterStart {
   font: var(--font-heading-sm);
   font-size: clamp(var(--font-size-md), var(--fitting-size), var(--font-size-title-sm));
-}
-
-.subtitle {
-  position: relative;
-  max-width: var(--page-max-width);
-  margin-inline: auto;
-  font-weight: var(--font-weight-bold);
-  overflow-wrap: anywhere;
 }

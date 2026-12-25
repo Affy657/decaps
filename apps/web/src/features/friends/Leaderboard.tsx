@@ -1,12 +1,12 @@
 import { clsx } from 'clsx'
 import { Link } from 'react-router'
+import { pileCaps } from '@/features/beers/pileCaps'
+import { PileOfCaps } from '@/features/beers/PileOfCaps'
 import type { Pile } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { memberPath, PATHS } from '@/shared/paths'
 import styles from './Leaderboard.module.css'
-import { pileCaps } from './pileCaps'
-import { PileOfCaps } from './PileOfCaps'
 
 const PILES_IN_VIEW = 7
 

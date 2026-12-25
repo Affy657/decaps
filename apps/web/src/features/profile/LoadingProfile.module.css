@@ -1,47 +1,44 @@
-.title {
-  position: relative;
-  padding: var(--space-2-5) var(--page-gutter) 0;
-  font: var(--font-section);
-}
-
-.frames {
-  --frame-columns: 4;
-}
-
-.colors {
+.level {
   display: grid;
-  flex: 1;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-content: start;
-  justify-items: center;
-  gap: var(--space-5) var(--space-3);
-  padding: var(--space-6) var(--page-gutter);
+  place-items: center;
+  min-height: var(--row-height);
+  margin-top: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--color-veil);
+  font-weight: var(--font-weight-bold);
 }
 
-.color {
-  width: var(--row-cap-size);
-  height: var(--row-cap-size);
-  border-radius: var(--radius-full);
-  background: var(--color-veil);
+.favorites {
+  padding: 0 var(--page-gutter);
+}
+
+.piles {
+  --pile-width: var(--own-pile-width);
+
+  display: flex;
+  flex: 1;
+  align-items: end;
+  justify-content: space-between;
+  padding: var(--space-8) var(--page-gutter);
 }
 
 .statistics {
   display: flex;
   align-items: center;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .cap {
   flex: none;
-  width: var(--average-cap-size);
-  height: var(--average-cap-size);
+  width: var(--own-average-cap-size);
+  height: var(--own-average-cap-size);
   border-radius: var(--radius-full);
   background: var(--color-line);
 }
 
-.lines {
+.line {
   flex: 1;
-  height: calc(var(--average-cap-size) * 0.7);
+  height: var(--tap-target-min);
   border-radius: var(--radius-lg);
   background: var(--color-line);
 }

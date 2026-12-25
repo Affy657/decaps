@@ -10,26 +10,16 @@ type PageHeaderProps = {
   readonly titleRef?: Ref<HTMLHeadingElement>
   readonly info?: Explanation | undefined
   readonly start?: ReactNode
-  readonly action?: ReactNode
-  readonly subtitle?: ReactNode
   readonly children?: ReactNode
 }
 
-export function PageHeader({
-  title,
-  titleRef,
-  info,
-  start,
-  action,
-  subtitle,
-  children,
-}: PageHeaderProps) {
+export function PageHeader({ title, titleRef, info, start, children }: PageHeaderProps) {
   return (
     <div className={styles.band} data-surface="light">
       <FoamBand />
       <div className={styles.content}>
         {start}
-        <div className={clsx(styles.heading, action !== undefined && styles.withAction)}>
+        <div className={styles.heading}>
           <WithInfo info={info}>
             <h1
               ref={titleRef}
@@ -40,11 +30,9 @@ export function PageHeader({
               {title}
             </h1>
           </WithInfo>
-          {action}
         </div>
         {children}
       </div>
-      {subtitle !== undefined && <div className={styles.subtitle}>{subtitle}</div>}
     </div>
   )
 }

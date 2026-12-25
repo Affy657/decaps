@@ -1,27 +1,43 @@
-import { FillingFrames } from '@/features/beers/FrameGrid'
+import { PileOfCaps } from '@/features/beers/PileOfCaps'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
+import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { BEER_COLORS } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { FavoriteShelf } from './FavoriteShelf'
 import { FAVORITE_PLACES } from './FavoriteTiles'
 import styles from './LoadingProfile.module.css'
+import { SectionHeading } from './SectionHeading'
+
+export function LoadingLevel() {
+  const { profile } = useTexts()
+  return <output className={styles.level}>{profile.loading}</output>
+}
 
 export function LoadingProfile() {
-  const texts = useTexts()
+  const { profile } = useTexts()
   return (
     <>
-      <h2 className={styles.title}>{texts.profile.favorites}</h2>
-      <div className={styles.frames}>
-        <FillingFrames count={FAVORITE_PLACES} />
+      <div className={styles.favorites}>
+        <SectionHeading title={profile.favorites} />
+        <div aria-hidden="true">
+          <FavoriteShelf title={profile.favorites}>
+            {Array.from({ length: FAVORITE_PLACES }, (_, place) => (
+              <li key={place}>
+                <CrimpedFrame shape="portrait" look="filling" />
+              </li>
+            ))}
+          </FavoriteShelf>
+        </div>
       </div>
-      <div className={styles.colors} aria-hidden="true">
+      <div className={styles.piles} aria-hidden="true">
         {BEER_COLORS.map((color) => (
-          <span key={color} className={styles.color} />
+          <PileOfCaps key={color} ghost caps={[color, color]} />
         ))}
       </div>
       <FoamPanel>
         <div className={styles.statistics} aria-hidden="true">
           <span className={styles.cap} />
-          <span className={styles.lines} />
+          <span className={styles.line} />
         </div>
       </FoamPanel>
     </>

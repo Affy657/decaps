@@ -1,3 +1,4 @@
+import { PATHS } from '@/shared/paths'
 import { COLLECTION_FILTERS, type CollectionFilter } from './collectionFilters'
 import { COLLECTION_ORDERS, type CollectionOrder } from './collectionOrder'
 
@@ -43,3 +44,6 @@ export function serializeView({ layout, order, filters, search }: CollectionView
   if (search !== null) params.set('search', search)
   return params
 }
+
+export const filteredCollectionPath = (filter: CollectionFilter) =>
+  `${PATHS.collection}?${new URLSearchParams({ filters: filter }).toString()}`
