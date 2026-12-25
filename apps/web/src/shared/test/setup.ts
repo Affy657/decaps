@@ -15,6 +15,7 @@ HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
 }
 
 Element.prototype.getAnimations = () => []
+Element.prototype.scrollIntoView = () => undefined
 
 window.matchMedia ??= () =>
   Object.assign(new EventTarget(), {

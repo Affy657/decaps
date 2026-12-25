@@ -2,6 +2,7 @@ import { Beer } from 'lucide-react'
 import { useId } from 'react'
 import { Link } from 'react-router'
 import { BeerFrame, type BeerFrameProps } from '@/features/beers/BeerFrame'
+import { WithInfo } from '@/shared/components/InfoBubble/InfoBubble'
 import { alcoholUnitsIn } from '@/shared/domain/alcohol'
 import { volumeOf, type BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -25,11 +26,18 @@ export function Formats({ title, beer, formats }: FormatsProps) {
   const texts = useTexts()
   if (formats.length === 0) return null
   const { alcoholByVolume } = beer
+  const unitRule = {
+    ariaLabel: texts.common.about(texts.beer.alcoholUnitName),
+    icon: Beer,
+    text: texts.beer.alcoholUnitRule,
+  }
   return (
     <section className={styles.section}>
-      <h2 id={id} className={styles.sectionTitle}>
-        {title}
-      </h2>
+      <WithInfo info={alcoholByVolume === null ? undefined : unitRule}>
+        <h2 id={id} className={styles.sectionTitle}>
+          {title}
+        </h2>
+      </WithInfo>
       <ul className={styles.formats} aria-labelledby={id}>
         {formats.map(({ format, addedAt, correctionPath }) => {
           const units = alcoholUnitsIn(format, alcoholByVolume)

@@ -46,6 +46,11 @@ export function ReportMember({ member }: { readonly member: MemberProfile }) {
       <Sheet
         open={open}
         title={sending.isSuccess ? report.sentTitle : report.title}
+        info={
+          sending.isSuccess
+            ? undefined
+            : { ariaLabel: common.about(report.title), text: report.text(username) }
+        }
         closeLabel={common.close}
         onClose={() => setOpen(false)}
       >
@@ -53,7 +58,6 @@ export function ReportMember({ member }: { readonly member: MemberProfile }) {
           <output className={styles.choices}>{report.sentText}</output>
         ) : (
           <fieldset className={styles.choices} aria-label={report.title}>
-            <p>{report.text(username)}</p>
             {subjects.map((subject) => (
               <ChoiceCard
                 key={subject}

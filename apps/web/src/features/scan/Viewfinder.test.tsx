@@ -35,7 +35,6 @@ describe('Viewfinder', () => {
   it('says where to aim', () => {
     render(viewfinder())
     expect(screen.getByRole('heading', { name: 'Vise le code-barres' })).toBeInTheDocument()
-    expect(screen.getByText('Il se lit tout seul')).toBeInTheDocument()
   })
 
   it('helps when nothing was read after a few seconds', () => {

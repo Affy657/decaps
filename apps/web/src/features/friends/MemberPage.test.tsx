@@ -65,6 +65,9 @@ describe('MemberPage', () => {
     const sheet = within(screen.getByRole('dialog', { name: /signaler/ }))
     const choices = sheet.getAllByRole('radio').map((radio) => radio.closest('label')?.textContent)
     expect(choices).toEqual(['Son pseudo', 'Sa description'])
+    await userEvent.click(
+      sheet.getByRole('button', { name: 'En savoir plus : Que veux-\u2060tu signaler ?' }),
+    )
     expect(sheet.getByText('Lucas ne saura pas que ça vient de toi.')).toBeInTheDocument()
     expect(sheet.getByRole('radio', { name: 'Son pseudo' })).toBeChecked()
     await userEvent.click(sheet.getByRole('radio', { name: 'Sa description' }))

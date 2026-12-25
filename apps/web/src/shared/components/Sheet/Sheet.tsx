@@ -4,11 +4,13 @@ import { useEffect, useId, useRef, useState, type ReactNode, type SyntheticEvent
 import { flushSync } from 'react-dom'
 import { FoamEdge } from '../Foam/FoamEdge'
 import { IconButton } from '../IconButton/IconButton'
+import { WithInfo, type Explanation } from '../InfoBubble/InfoBubble'
 import styles from './Sheet.module.css'
 
 type SheetProps = {
   readonly open: boolean
   readonly title: string
+  readonly info?: Explanation | undefined
   readonly closeLabel: string
   readonly onClose: () => void
   readonly footer?: ReactNode
@@ -36,7 +38,7 @@ function useHeld<Value>(value: Value, isHeld: boolean): Value {
   return value
 }
 
-export function Sheet({ open, title, closeLabel, onClose, footer, children }: SheetProps) {
+export function Sheet({ open, title, info, closeLabel, onClose, footer, children }: SheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -96,9 +98,11 @@ export function Sheet({ open, title, closeLabel, onClose, footer, children }: Sh
           <div ref={panelRef} className={styles.panel} data-surface="light">
             <FoamEdge />
             <div className={styles.header}>
-              <h2 ref={titleRef} id={titleId} tabIndex={-1} className={styles.title}>
-                {shownTitle}
-              </h2>
+              <WithInfo info={info}>
+                <h2 ref={titleRef} id={titleId} tabIndex={-1} className={styles.title}>
+                  {shownTitle}
+                </h2>
+              </WithInfo>
               <IconButton icon={X} ariaLabel={closeLabel} variant="highlighted" onClick={onClose} />
             </div>
             <div className={styles.content}>{shownContent}</div>

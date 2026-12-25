@@ -6,7 +6,6 @@ import type { BeerFormat } from '@/shared/domain/format'
 import type { Gtin } from '@/shared/domain/gtin'
 import { ApiError } from '@/shared/api/errors'
 import { BackStep } from '@/shared/BackStep'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { AdditionsBlocked } from './AdditionsBlocked'
 import { CheckEntry } from './CheckEntry'
 import { contentOf, EMPTY_DRAFT, type Draft } from './draft'
@@ -27,7 +26,6 @@ type AddBeerProps = {
 }
 
 function Addition({ gtin, scanId, onSaved, onAdded, onCancel }: AddBeerProps) {
-  const { identify } = useTexts()
   const [photo, setPhoto] = useState<TakenPhoto | null>(null)
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [isChoosingFormat, setIsChoosingFormat] = useState(false)
@@ -65,12 +63,7 @@ function Addition({ gtin, scanId, onSaved, onAdded, onCancel }: AddBeerProps) {
     return (
       <>
         <BackStep onBack={keepFormat} />
-        <WhichFormat
-          text={identify.formatText}
-          initialFormat={draft.format}
-          onChoose={chooseFormat}
-          onBack={keepFormat}
-        />
+        <WhichFormat initialFormat={draft.format} onChoose={chooseFormat} onBack={keepFormat} />
       </>
     )
   }

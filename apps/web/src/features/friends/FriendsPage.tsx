@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react'
 import { Link } from 'react-router'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
+import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { EmptyPanel } from './EmptyPanel'
@@ -65,7 +66,6 @@ export function FriendsPage() {
                   </GhostPiles>
                 }
                 title={texts.friends.aloneTitle}
-                text={texts.friends.aloneText}
               >
                 <div className={styles.choices}>
                   <ShareMyLink button={texts.friends.share} />
@@ -82,7 +82,12 @@ export function FriendsPage() {
             <>
               <SearchLink />
               <div className={styles.top}>
-                <h2 className={styles.heading}>{texts.friends.leaderboard}</h2>
+                <InfoBubble
+                  ariaLabel={texts.common.about(texts.friends.leaderboard)}
+                  text={texts.friends.leaderboardRule}
+                >
+                  <h2 className={styles.heading}>{texts.friends.leaderboard}</h2>
+                </InfoBubble>
                 <div className={styles.links}>
                   <Link className={styles.link} to={PATHS.following}>
                     {texts.friends.following(piles.length - 1)}

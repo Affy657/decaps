@@ -64,8 +64,13 @@ export function PhotoSetting({ hasPhoto }: { readonly hasPhoto: boolean }) {
   return (
     <div className={styles.setting}>
       <IconButton icon={Camera} ariaLabel={profilePhoto.change} variant="raised" onClick={start} />
-      <Sheet open={open} title={profilePhoto.title} closeLabel={common.close} onClose={close}>
-        <p className={styles.text}>{profilePhoto.text}</p>
+      <Sheet
+        open={open}
+        title={profilePhoto.title}
+        info={{ ariaLabel: common.about(profilePhoto.title), text: profilePhoto.text }}
+        closeLabel={common.close}
+        onClose={close}
+      >
         <fieldset className={styles.options} disabled={isPending} aria-label={profilePhoto.title}>
           <PictureInput icon={Camera} label={profilePhoto.take} camera="user" onPick={replace} />
           <PictureInput icon={Image} label={profilePhoto.pick} onPick={replace} />

@@ -46,14 +46,8 @@
 }
 
 .rank {
-  padding: 0 var(--space-10) var(--space-1);
-  font: var(--font-heading-sm);
-  text-align: center;
-}
-
-.rule {
   padding: 0 var(--space-10) var(--space-10);
-  font-weight: var(--font-weight-bold);
+  font: var(--font-heading-sm);
   text-align: center;
   text-wrap: balance;
 }

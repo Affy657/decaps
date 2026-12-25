@@ -6,6 +6,7 @@ import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Rating } from '@/shared/domain/rating'
@@ -66,7 +67,12 @@ function Opinion({ rating, onRate }: OpinionProps) {
   }
   return (
     <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>{texts.beerPage.rate}</h2>
+      <InfoBubble
+        ariaLabel={texts.common.about(texts.beerPage.rate)}
+        text={texts.beerPage.rateHint}
+      >
+        <h2 className={styles.sectionTitle}>{texts.beerPage.rate}</h2>
+      </InfoBubble>
       <Card className={styles.opinion}>
         <StarRating
           value={rating}
@@ -81,7 +87,6 @@ function Opinion({ rating, onRate }: OpinionProps) {
           </button>
         )}
       </Card>
-      <p className={styles.hint}>{texts.beerPage.rateHint}</p>
     </section>
   )
 }

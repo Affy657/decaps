@@ -1,8 +1,3 @@
-.intro {
-  padding: var(--space-3) var(--page-gutter);
-  font-weight: var(--font-weight-bold);
-}
-
 .form {
   display: grid;
   gap: var(--space-5);

@@ -44,6 +44,8 @@ const ANSWERS = {
   'PUT /me/collection/pipeau/like': noContent,
 }
 
+const ABOUT_UNITS = 'En savoir plus : unités d’alcool'
+
 describe('BeerPage', () => {
   beforeEach(() => {
     stubApi(ANSWERS)
@@ -68,12 +70,22 @@ describe('BeerPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('tells what a unit of alcohol is to the member who asks', async () => {
+    open('/app/collection/pipeau')
+    const rule = /10 g d’alcool pur/
+    expect(await screen.findByRole('button', { name: ABOUT_UNITS })).toBeInTheDocument()
+    expect(screen.queryByText(rule)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: ABOUT_UNITS }))
+    expect(screen.getByText(rule)).toBeInTheDocument()
+  })
+
   it('stays silent about the alcohol units when the strength is unknown', async () => {
     const beer = ownedBeer({ alcoholByVolume: null })
     stubApi({ 'GET /me/collection': () => Response.json(collectionOf(beer)) })
     open('/app/collection/postiche')
     expect(await screen.findByRole('list', { name: 'Ton format' })).toBeInTheDocument()
     expect(screen.queryByRole('img', { name: /unité/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: ABOUT_UNITS })).not.toBeInTheDocument()
   })
 
   it('rates, refines to a half, then removes the rating', async () => {

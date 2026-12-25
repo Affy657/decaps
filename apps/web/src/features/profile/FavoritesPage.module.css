@@ -18,10 +18,6 @@
   padding-inline: var(--page-gutter);
 }
 
-.text {
-  font-weight: var(--font-weight-bold);
-}
-
 .count {
   font: var(--font-section);
 }

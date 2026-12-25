@@ -2,7 +2,10 @@ import { readdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 
-const OPEN_SHEET = 'OpenSheet'
+const OPENED = [
+  { name: 'Sheet', screenshot: 'OpenSheet' },
+  { name: 'InfoBubble', screenshot: 'OpenInfoBubble' },
+]
 const SHOW_ALONE = `
   main:has([data-alone]) section:not([data-alone], [data-alone] *, :has([data-alone])) {
     display: none;
@@ -37,14 +40,17 @@ for (const theme of ['light', 'dark'] as const) {
     const references = readdirSync(dirname(test.info().snapshotPath('any.png')))
       .filter((file) => file.endsWith(`-${theme}.png`))
       .map((file) => file.replace(`-${theme}.png`, ''))
-    expect(new Set(references)).toEqual(new Set([...names, OPEN_SHEET]))
+    expect(new Set(references)).toEqual(
+      new Set([...names, ...OPENED.map(({ screenshot }) => screenshot)]),
+    )
   })
 
-  test(`the open sheet looks like its ${theme} reference screenshot`, async ({ page }) => {
-    const { showAlone } = await openGallery(page, theme)
-    const specimen = await showAlone('Sheet')
-    await specimen.getByRole('button').click()
-    await expect(page.getByRole('dialog')).toBeVisible()
-    await expect(page).toHaveScreenshot(`${OPEN_SHEET}-${theme}.png`)
-  })
+  for (const { name, screenshot } of OPENED) {
+    test(`the open ${name} looks like its ${theme} reference screenshot`, async ({ page }) => {
+      const { showAlone } = await openGallery(page, theme)
+      const specimen = await showAlone(name)
+      await specimen.getByRole('button').first().click()
+      await expect(page).toHaveScreenshot(`${screenshot}-${theme}.png`)
+    })
+  }
 }

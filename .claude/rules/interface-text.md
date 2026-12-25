@@ -14,6 +14,12 @@ paths:
 - Routes are in English and do not change with the language.
 - The name and brand of a beer are never translated.
 
+## Explanations
+
+- **No sentence explains the interface on a screen.** A clear title, label or icon does the work, and Adrien reads the rest as noise.
+- What is still worth explaining goes in an `InfoBubble`, for the member who looks for it.
+- An error, a confirmation, a consequence that cannot be undone and an empty state stay on the screen.
+
 ## Writing in French
 
 - Use the words of `docs/VOCABULARY.md`: `Amis`, never `Potes`, `Membre`, never `Joueur`.

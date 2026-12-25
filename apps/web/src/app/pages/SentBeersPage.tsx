@@ -52,20 +52,22 @@ function SentBeer({ addition, day, isOwned }: SentBeerProps) {
 }
 
 export function SentBeersPage() {
-  const { sentBeers } = useTexts()
+  const { common, sentBeers } = useTexts()
   const goBack = useGoBack(PATHS.profile)
   const additions = useSentBeers()
   const { collection } = useCollection()
   const dayName = useDayName(additions.dataUpdatedAt)
   const owned = new Set(collection?.beers.map(({ id }) => id))
   return (
-    <Screen title={sentBeers.title} onBack={goBack}>
+    <Screen
+      title={sentBeers.title}
+      info={{ ariaLabel: common.about(sentBeers.title), text: sentBeers.checked }}
+      onBack={goBack}
+    >
       <Loaded query={additions} loading={<LoadingMembers />}>
         {(latest) => (
           <div className={styles.section}>
-            <p className={styles.checked}>
-              {latest.length === 0 ? sentBeers.empty : sentBeers.checked}
-            </p>
+            {latest.length === 0 && <p className={styles.empty}>{sentBeers.empty}</p>}
             <ul className={styles.list} aria-label={sentBeers.title}>
               {latest.map((addition) => (
                 <SentBeer

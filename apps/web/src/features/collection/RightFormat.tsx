@@ -21,7 +21,11 @@ export function RightFormat({ code, beerName, format, onCorrected, onBack }: Rig
   }
   return (
     <WhichFormat
-      text={texts.rightFormat.text(beerName)}
+      beerName={beerName}
+      info={{
+        ariaLabel: texts.common.about(texts.whichFormat.title),
+        text: texts.rightFormat.text,
+      }}
       initialFormat={format}
       isSending={correction.isPending}
       problem={problemText(correction.error, texts)}

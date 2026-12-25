@@ -143,6 +143,10 @@ An action that an icon is enough to understand. `ariaLabel` is required. `presse
 | `highlighted` | the way out of a sheet, or a filter that is on |
 | `danger` | removes one item of a list |
 
+### InfoBubble
+
+A small "i" after a title, for those who want to know more. The explanation opens in a dark bubble under the title, over the content, and leaves with a second tap, a tap elsewhere or Escape, which keeps the sheet around it open. `icon` starts it with the icon that it explains. `Sheet` and `PageHeader` take it through `info`. Without it, the screen must still be clear: an error, a confirmation or a consequence that cannot be undone is never hidden there.
+
 ## Input
 
 ### Field
@@ -191,11 +195,11 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### PageHeader
 
-The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, `action` a button that follows the title, `subtitle` a line under it, and the children are the actions on the right. A title too long shrinks until its longest word fits on a line and the whole title in about five, thanks to `fittingWords`.
+The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, `action` a button that follows the title, `subtitle` a line under it, and the children are the actions on the right. A title too long shrinks until its longest word fits on a line and the whole title in about five, thanks to `fittingWords`. `info` adds an `InfoBubble` after the title.
 
 ### Sheet
 
-A question or a few settings, above the current screen. It is a real modal window: the page behind does not move, Escape and a tap outside close it, the title takes the focus, then the button that opened it gets it back. The main action goes into `footer`, which stays visible when the content scrolls. When it closes, it slides away with its last words, out of reach of a finger and of a screen reader.
+A question or a few settings, above the current screen. It is a real modal window: the page behind does not move, Escape and a tap outside close it, the title takes the focus, then the button that opened it gets it back. The main action goes into `footer`, which stays visible when the content scrolls. When it closes, it slides away with its last words, out of reach of a finger and of a screen reader. `info` adds an `InfoBubble` after the title.
 
 ### MissingFrame
 

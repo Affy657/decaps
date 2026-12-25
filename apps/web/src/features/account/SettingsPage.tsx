@@ -66,7 +66,6 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
             <SettingsLink
               icon={MessageCircle}
               label={texts.memberFeedback.title}
-              hint={texts.memberFeedback.invitation}
               to={PATHS.feedback}
             />
             <SettingsLink icon={Lock} label={texts.about.privacy} to={PATHS.privacy} />
