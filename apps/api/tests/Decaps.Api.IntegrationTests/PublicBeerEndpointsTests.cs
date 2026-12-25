@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using AwesomeAssertions;
+using Decaps.Api.Beers;
 using Decaps.Api.Errors;
 using Decaps.Api.Friends;
 using Decaps.Domain.Beers;
@@ -22,6 +23,9 @@ public sealed class PublicBeerEndpointsTests(PostgresApiFixture api) : IClassFix
         await RateAsync(other, beer, 4);
         await RateAsync(last, beer, 4.5m);
         await LikeAsync(fan, beer);
+        await fan.DescribeAsync(beer, new { bitter = 5 });
+        await other.DescribeAsync(beer, new { bitter = 4 });
+        await last.DescribeAsync(beer, new { bitter = 3 });
 
         var shown = await ReadAsync<PublicBeerResponse>(beer, HttpStatusCode.OK);
 
@@ -32,20 +36,23 @@ public sealed class PublicBeerEndpointsTests(PostgresApiFixture api) : IClassFix
             AlcoholByVolume: null,
             CatalogPhoto: null,
             [BeerFormat.Can50],
-            new BeerTotalsResponse(MemberCount: 3, RatingCount: 3, AverageRating: 4.5m, LikeCount: 1)));
+            new BeerTotalsResponse(MemberCount: 3, RatingCount: 3, AverageRating: 4.5m, LikeCount: 1),
+            new TasteProfileResponse(Members: 3, Bitter: 4, Sweet: null, Sour: null, Fruity: null, Roasted: null)));
     }
 
     [Fact]
-    public async Task Does_not_show_a_visitor_the_rating_nor_the_heart_of_a_single_member()
+    public async Task Does_not_show_a_visitor_the_rating_the_heart_nor_the_taste_of_a_single_member()
     {
         var beer = await api.AddBeerAsync();
         using var member = await api.CreateMemberClientAsync(collected: beer);
         await RateAsync(member, beer, 5);
         await LikeAsync(member, beer);
+        await member.DescribeAsync(beer, new { bitter = 5 });
 
         var shown = await ReadAsync<PublicBeerResponse>(beer, HttpStatusCode.OK);
 
         shown.Totals.Should().Be(new BeerTotalsResponse(MemberCount: 1, RatingCount: 1, AverageRating: null, LikeCount: null));
+        shown.TasteProfile.Should().BeNull();
     }
 
     [Fact]

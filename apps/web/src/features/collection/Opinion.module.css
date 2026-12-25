@@ -19,12 +19,16 @@
   white-space: nowrap;
 }
 
+.card {
+  padding: var(--space-1);
+}
+
 .stars {
   position: relative;
   display: flex;
   align-items: center;
-  padding: var(--space-1);
-  padding-inline-end: calc(var(--rating-cap-size) - var(--space-1));
+  margin-bottom: var(--space-2);
+  padding-inline-end: calc(var(--rating-cap-size) - var(--space-2));
 }
 
 .cap {
@@ -33,7 +37,7 @@
 
   position: absolute;
   top: 50%;
-  right: calc(-1 * var(--space-1));
+  right: calc(-1 * var(--space-2));
   transform: translateY(-50%) rotate(8deg);
 }
 

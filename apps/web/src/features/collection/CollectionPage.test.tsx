@@ -53,6 +53,11 @@ describe('CollectionPage', () => {
 
   afterEach(() => vi.restoreAllMocks())
 
+  it('counts every format next to the beers', () => {
+    open()
+    expect(within(screen.getByRole('banner')).getByText('3 formats')).toBeInTheDocument()
+  })
+
   it('announces the count, and what each card shows', () => {
     open()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('2 bières')

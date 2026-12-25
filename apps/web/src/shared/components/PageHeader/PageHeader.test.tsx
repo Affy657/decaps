@@ -17,4 +17,11 @@ describe('PageHeader', () => {
     ])
     expect(await axe(container)).toHaveNoViolations()
   })
+
+  it('says a detail next to the title, without making it part of the name', async () => {
+    const { container } = render(<PageHeader title="2 beers" detail="3 formats" />)
+    expect(screen.getByRole('heading', { name: '2 beers', level: 1 })).toBeInTheDocument()
+    expect(screen.getByText('3 formats')).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
 })

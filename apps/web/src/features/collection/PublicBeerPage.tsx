@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
+import { TasteBars } from '@/features/beers/TasteBars'
 import { dataOf } from '@/shared/api/answers'
 import { apiClient, type PublicBeer } from '@/shared/api/client'
 import { ApiError } from '@/shared/api/errors'
@@ -39,6 +40,7 @@ function VisitedBeer({ beer }: { readonly beer: PublicBeer }) {
       }
     >
       <EveryMember totals={beer.totals} />
+      {beer.tasteProfile !== null && <TasteBars profile={beer.tasteProfile} />}
       <div className={styles.open}>
         <ButtonLink to={PATHS.home}>{beerPage.openApp}</ButtonLink>
       </div>

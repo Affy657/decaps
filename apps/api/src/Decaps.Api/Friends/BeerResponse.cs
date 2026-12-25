@@ -1,3 +1,4 @@
+using Decaps.Api.Beers;
 using Decaps.Api.Photos;
 using Decaps.Application.Friends;
 using Decaps.Domain.Beers;
@@ -15,7 +16,8 @@ public sealed record BeerResponse(
     CatalogPhotoResponse? CatalogPhoto,
     IReadOnlyList<FriendWithBeerResponse> Friends,
     BeerTotalsResponse Totals,
-    bool IsChecked)
+    bool IsChecked,
+    TasteProfileResponse? TasteProfile)
 {
     public static BeerResponse From(BeerAmongFriends known) => new(
         known.Beer.Id.Value,
@@ -28,5 +30,6 @@ public sealed record BeerResponse(
         CatalogPhotoResponse.From(known.Beer.Photo),
         [.. known.Friends.Select(FriendWithBeerResponse.From)],
         BeerTotalsResponse.From(known.Totals),
-        known.IsChecked);
+        known.IsChecked,
+        TasteProfileResponse.From(known.TasteProfile));
 }

@@ -1,3 +1,4 @@
+using Decaps.Api.Beers;
 using Decaps.Api.Photos;
 using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
@@ -21,6 +22,7 @@ public sealed record OwnedBeerResponse(
     DateTimeOffset AddedAt,
     decimal? Rating,
     bool Liked,
+    TasteResponse Taste,
     string? Photo,
     CatalogPhotoResponse? CatalogPhoto,
     IReadOnlyList<OwnedFormatResponse> Formats)
@@ -36,6 +38,7 @@ public sealed record OwnedBeerResponse(
         owned.AddedAt,
         owned.Rating?.Stars,
         owned.IsLiked,
+        TasteResponse.From(owned.Taste),
         owned.Beer.Photo is null && owned.HasOwnPhoto ? $"{ApiAddress.Base}/me/collection/{owned.Beer.Id.Value}/photo" : null,
         CatalogPhotoResponse.From(owned.Beer.Photo),
         [.. owned.Formats.Select(format =>

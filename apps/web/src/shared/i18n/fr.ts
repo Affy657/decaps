@@ -14,6 +14,7 @@ import { pluralsIn } from './plurals'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
 const shortFormat = new Intl.NumberFormat('fr-FR', { notation: 'compact' })
+const averageFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1 })
 
 const beerColors: Record<BeerColor, string> = {
   blonde: 'Blonde',
@@ -164,6 +165,24 @@ export const fr = {
     ratingValue: (stars: number | null) =>
       stars === null ? 'pas encore notée' : `${decimalFormat.format(stars)} sur 5`,
     like: 'Aimer cette bière',
+  },
+  taste: {
+    title: 'Goût',
+    flavors: {
+      bitter: 'Amère',
+      sweet: 'Sucrée',
+      sour: 'Acide',
+      fruity: 'Fruitée',
+      roasted: 'Grillée',
+    },
+    note: 'Noter le goût',
+    noted: 'Goût noté',
+    level: (level: number) => `${level} sur 5`,
+    average: (average: number) => `${averageFormat.format(average)} sur 5`,
+    averageNumber: (average: number) => averageFormat.format(average),
+    notedBy: (count: number) => `Noté par ${countOf(count, 'membre', 'membres')}`,
+    hint: 'Grillée, c’est le caramel, le café ou le chocolat. Retouche la même capsule pour l’enlever.',
+    confirm: 'Valider',
   },
   errors,
   home: {
@@ -639,7 +658,7 @@ export const fr = {
           },
           {
             name: 'Ta collection',
-            text: 'Tes bières scannées, tes notes et tes cœurs, jusqu’à ce que tu les retires ou que tu supprimes ton compte.',
+            text: 'Tes bières scannées, tes notes, les goûts que tu notes et tes cœurs, jusqu’à ce que tu les retires ou que tu supprimes ton compte.',
           },
           {
             name: 'Les amis que tu suis',
@@ -675,8 +694,9 @@ export const fr = {
         title: 'Ce que voient les autres membres',
         paragraphs: [
           'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
+          'Le goût que tu notes compte dans la moyenne de la bière, sans ton nom. Elle ne s’affiche qu’à partir de trois membres.',
           'Sans compte, le lien de ton profil montre seulement ton pseudo, ta pastille et combien de bières et de formats tu as.',
-          'Tes notes et tes cœurs comptent aussi, sans ton nom, dans les totaux de chaque bière, visibles même sans compte.',
+          'Tes notes, tes cœurs et tes goûts comptent aussi, sans ton nom, dans les totaux de chaque bière, visibles même sans compte.',
         ],
         entries: [],
       },
@@ -1004,6 +1024,7 @@ export const fr = {
     friendsFormats: 'Les formats de tes amis',
     unsavedRating: 'Ta note n’est pas enregistrée',
     unsavedLike: 'Ton cœur n’est pas enregistré',
+    unsavedTaste: 'Ton goût n’est pas enregistré',
     friendsHaveIt: (friends: readonly { readonly username: string }[]) =>
       friends.length > 1
         ? `${friends.length} amis l’ont aussi`
@@ -1021,7 +1042,7 @@ export const fr = {
     removeFormat: (format: string) => `Supprimer ${format}`,
     removeWholeBeer: 'Supprimer toute la bière',
     removeThis: (name: string) => `Supprimer ${name} ?`,
-    warning: 'Ta note et ton cœur seront effacés. Tu auras 6 secondes pour annuler.',
+    warning: 'Ta note, le goût noté et ton cœur seront effacés. Tu auras 6 secondes pour annuler.',
     removeBeer: 'Supprimer la bière',
     keepBeer: 'Garder la bière',
     beerRemoved: (name: string) => `${name} est supprimée`,

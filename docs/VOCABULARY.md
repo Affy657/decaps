@@ -17,6 +17,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Décapsuler | Uncap | Add a new beer, the brand's own verb | Capturer |
 | Note | Rating | From 0.5 to 5 stars | Avis |
 | Goûts en commun | Shared tastes | How close the ratings of two members are, on the beers that both rated | Compatibilité, match |
+| Goût | Taste | What a beer tastes like: five flavors, each from 1 to 5 | Saveur, profil |
 | Aimer | Like | The heart on a beer | Liker |
 | Favoris | Favorites | The 4 beers highlighted on the profile | Top |
 | Classement | Leaderboard | The different beers, between you and your friends | Rang |

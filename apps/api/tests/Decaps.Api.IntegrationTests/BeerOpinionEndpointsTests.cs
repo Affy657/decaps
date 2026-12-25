@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
+using Decaps.Api.Beers;
 using Decaps.Api.Collections;
 
 namespace Decaps.Api.IntegrationTests;
@@ -52,6 +53,27 @@ public sealed class BeerOpinionEndpointsTests(PostgresApiFixture api) : IClassFi
     }
 
     [Fact]
+    public async Task Keeps_the_last_taste_until_it_is_removed()
+    {
+        await SendAsync(HttpMethod.Put, "/taste", new { bitter = 4, sweet = 1 });
+        await SendAsync(HttpMethod.Put, "/taste", new { bitter = 3, roasted = 5 });
+        (await ReadBeerAsync()).Taste.Should().Be(new TasteResponse(Bitter: 3, Sweet: null, Sour: null, Fruity: null, Roasted: 5));
+
+        await SendAsync(HttpMethod.Put, "/taste", new { });
+        (await ReadBeerAsync()).Taste.Should().Be(new TasteResponse(Bitter: null, Sweet: null, Sour: null, Fruity: null, Roasted: null));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(6)]
+    public async Task Refuses_a_taste_with_a_level_that_the_scale_cannot_show(int level)
+    {
+        await SendAsync(HttpMethod.Put, "/taste", new { bitter = 3, sour = level }, HttpStatusCode.BadRequest);
+
+        (await ReadBeerAsync()).Taste.Bitter.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Shows_the_opinion_when_the_beer_is_scanned_again()
     {
         await SendAsync(HttpMethod.Put, "/rating", new { rating = 5 });
@@ -74,6 +96,7 @@ public sealed class BeerOpinionEndpointsTests(PostgresApiFixture api) : IClassFi
 
         await SendAsync(HttpMethod.Put, "/rating", new { rating = 5 });
         await SendAsync(HttpMethod.Put, "/like");
+        await SendAsync(HttpMethod.Put, "/taste", new { bitter = 4 });
 
         (await ReadAsync()).Progress.Should().Be(before);
     }

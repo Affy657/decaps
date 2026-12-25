@@ -14,6 +14,7 @@ import type { Texts } from './texts'
 
 const decimalFormat = new Intl.NumberFormat('en-US')
 const shortFormat = new Intl.NumberFormat('en-US', { notation: 'compact' })
+const averageFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1 })
 const ordinalRules = new Intl.PluralRules('en-US', { type: 'ordinal' })
 const ordinalSuffixes: Record<Intl.LDMLPluralRule, string> = {
   zero: 'th',
@@ -168,6 +169,24 @@ export const en: Texts = {
     ratingValue: (stars) =>
       stars === null ? 'not rated yet' : `${decimalFormat.format(stars)} out of 5`,
     like: 'Like this beer',
+  },
+  taste: {
+    title: 'Taste',
+    flavors: {
+      bitter: 'Bitter',
+      sweet: 'Sweet',
+      sour: 'Sour',
+      fruity: 'Fruity',
+      roasted: 'Roasted',
+    },
+    note: 'Note the taste',
+    noted: 'Taste noted',
+    level: (level) => `${level} out of 5`,
+    average: (average) => `${averageFormat.format(average)} out of 5`,
+    averageNumber: (average) => averageFormat.format(average),
+    notedBy: (count) => `Noted by ${countOf(count, 'member', 'members')}`,
+    hint: 'Roasted means caramel, coffee or chocolate. Tap the same cap again to remove it.',
+    confirm: 'Confirm',
   },
   errors,
   home: {
@@ -637,7 +656,7 @@ export const en: Texts = {
           },
           {
             name: 'Your collection',
-            text: 'The beers you scanned, your ratings and your hearts, until you remove them or delete your account.',
+            text: 'The beers you scanned, your ratings, the tastes you note and your hearts, until you remove them or delete your account.',
           },
           {
             name: 'The friends you follow',
@@ -673,8 +692,9 @@ export const en: Texts = {
         title: 'What other members see',
         paragraphs: [
           'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
+          'The taste that you note counts in the average of the beer, without your name. It only shows from three members.',
           'Without an account, the link to your profile only shows your username, your badge and how many beers and formats you have.',
-          'Your ratings and your hearts also count, without your name, in the totals of each beer, visible even without an account.',
+          'Your ratings, your hearts and your tastes also count, without your name, in the totals of each beer, visible even without an account.',
         ],
         entries: [],
       },
@@ -995,6 +1015,7 @@ export const en: Texts = {
     friendsFormats: 'Your friends’ formats',
     unsavedRating: 'Your rating is not saved',
     unsavedLike: 'Your heart is not saved',
+    unsavedTaste: 'Your taste is not saved',
     friendsHaveIt: (friends) =>
       friends.length > 1
         ? `${friends.length} friends have it too`
@@ -1012,7 +1033,8 @@ export const en: Texts = {
     removeFormat: (format) => `Remove ${format}`,
     removeWholeBeer: 'Remove the whole beer',
     removeThis: (name) => `Remove ${name}?`,
-    warning: 'Your rating and your heart will be erased. You will have 6 seconds to undo.',
+    warning:
+      'Your rating, the taste you noted and your heart will be erased. You will have 6 seconds to undo.',
     removeBeer: 'Remove the beer',
     keepBeer: 'Keep the beer',
     beerRemoved: (name) => `${name} is removed`,

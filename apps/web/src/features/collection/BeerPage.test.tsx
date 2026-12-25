@@ -63,6 +63,29 @@ describe('BeerPage', () => {
     offerSharing(undefined)
   })
 
+  it('shows the average taste of a beer, owned or not', async () => {
+    const tasteProfile = {
+      members: 3,
+      bitter: 4,
+      sweet: null,
+      sour: null,
+      fruity: 2,
+      roasted: null,
+    }
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/pipeau': () => Response.json(catalogBeerWith({ tasteProfile })),
+      'GET /beers/postiche': () => Response.json(catalogBeerWith({ id: 'postiche', tasteProfile })),
+    })
+    const { unmount } = open('/app/collection/pipeau')
+    expect(await screen.findByRole('progressbar', { name: 'Amère' })).toHaveValue(80)
+    expect(screen.getByRole('button', { name: 'Noter le goût' })).toBeInTheDocument()
+    unmount()
+    open('/app/collection/postiche')
+    expect(await screen.findByRole('progressbar', { name: 'Amère' })).toHaveValue(80)
+    expect(screen.queryByRole('button', { name: 'Noter le goût' })).not.toBeInTheDocument()
+  })
+
   it('shows one format in large, and the others on demand', async () => {
     const { container } = open('/app/collection/la-factice-ambree')
     expect(await screen.findByRole('heading', { name: 'La Factice Ambrée' })).toHaveFocus()

@@ -17,6 +17,7 @@ const PIPEAU: PublicBeer = {
   catalogPhoto: null,
   formats: ['bottle33', 'can50'],
   totals: { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 },
+  tasteProfile: { members: 12, bitter: 4, sweet: null, sour: null, fruity: 2, roasted: null },
 }
 
 function openLink() {
@@ -44,6 +45,7 @@ describe('the link of a beer', () => {
       '23 j’aime',
       '48 l’ont',
     ])
+    expect(screen.getByRole('progressbar', { name: 'Amère' })).toHaveValue(80)
     await userEvent.click(screen.getByRole('button', { name: 'Canette 50 cl' }))
     expect(screen.getByRole('img', { name: '3,1 unités d’alcool' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ouvrir Décaps’' })).toHaveAttribute('href', '/')

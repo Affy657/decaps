@@ -199,7 +199,8 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             described,
             friends,
             await ReadTotalsAsync(beer, cancellationToken),
-            await CheckedBeers.AnyAsync(known => known.Id == beer, cancellationToken));
+            await CheckedBeers.AnyAsync(known => known.Id == beer, cancellationToken),
+            await context.ReadTasteProfileAsync(beer, cancellationToken));
     }
 
     public async Task<PublicBeer?> ReadPublicBeerAsync(BeerId beer, CancellationToken cancellationToken)
@@ -219,7 +220,11 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             .ThenBy(owned => owned.Key)
             .Select(owned => owned.Key)
             .ToListAsync(cancellationToken);
-        return new PublicBeer(described, formats, await ReadTotalsAsync(beer, cancellationToken));
+        return new PublicBeer(
+            described,
+            formats,
+            await ReadTotalsAsync(beer, cancellationToken),
+            await context.ReadTasteProfileAsync(beer, cancellationToken));
     }
 
     public async Task<IReadOnlyList<FriendBeer>> ReadLatestBeersAsync(

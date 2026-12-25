@@ -1,4 +1,5 @@
 import { Heart } from 'lucide-react'
+import { TasteBars } from '@/features/beers/TasteBars'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { BeerPanel } from './BeerPanel'
@@ -14,7 +15,7 @@ import { useOpinion } from './useOpinion'
 
 export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
-  const { rating, liked, rate, toggleLike } = useOpinion(beer)
+  const { rating, liked, taste, rate, describe, toggleLike } = useOpinion(beer)
   const { data: known } = useBeer(beer.id)
   return (
     <BeerPanel
@@ -36,7 +37,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
         </BeerStage>
       }
     >
-      <Opinion rating={rating} onRate={rate} />
+      <Opinion rating={rating} onRate={rate} taste={taste} onDescribe={describe} />
       {known !== undefined && (
         <>
           <FriendsWithBeer
@@ -44,6 +45,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
             friends={known.friends}
           />
           <EveryMember totals={known.totals} />
+          {known.tasteProfile !== null && <TasteBars profile={known.tasteProfile} />}
         </>
       )}
     </BeerPanel>

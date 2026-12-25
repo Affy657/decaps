@@ -12,6 +12,9 @@ public sealed class GiveOpinion(ICollectionStore collections)
     public Task<bool> LikeAsync(MemberId member, BeerId beer, bool isLiked, CancellationToken cancellationToken) =>
         ChangeOwnedAsync(member, beer, owned => owned.Like(isLiked), cancellationToken);
 
+    public Task<bool> DescribeAsync(MemberId member, BeerId beer, Taste taste, CancellationToken cancellationToken) =>
+        ChangeOwnedAsync(member, beer, owned => owned.Describe(taste), cancellationToken);
+
     private Task<bool> ChangeOwnedAsync(
         MemberId member,
         BeerId beer,

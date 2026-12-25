@@ -1,3 +1,4 @@
+using Decaps.Api.Beers;
 using Decaps.Api.Photos;
 using Decaps.Application.Friends;
 using Decaps.Domain.Beers;
@@ -11,7 +12,8 @@ public sealed record PublicBeerResponse(
     decimal? AlcoholByVolume,
     CatalogPhotoResponse? CatalogPhoto,
     IReadOnlyList<BeerFormat> Formats,
-    BeerTotalsResponse Totals)
+    BeerTotalsResponse Totals,
+    TasteProfileResponse? TasteProfile)
 {
     public static PublicBeerResponse From(PublicBeer shown) => new(
         shown.Beer.Name,
@@ -20,5 +22,6 @@ public sealed record PublicBeerResponse(
         shown.Beer.AlcoholByVolume,
         CatalogPhotoResponse.From(shown.Beer.Photo),
         shown.Formats,
-        BeerTotalsResponse.ForVisitors(shown.Totals));
+        BeerTotalsResponse.ForVisitors(shown.Totals),
+        TasteProfileResponse.From(shown.TasteProfile));
 }

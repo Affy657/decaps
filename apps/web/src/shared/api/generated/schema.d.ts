@@ -308,6 +308,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/collection/{beer}/taste": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["DescribeBeer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/favorites": {
         parameters: {
             query?: never;
@@ -1015,6 +1031,7 @@ export interface components {
             friends: components["schemas"]["FriendWithBeerResponse"][];
             totals: components["schemas"]["BeerTotalsResponse"];
             isChecked: boolean;
+            tasteProfile: null | components["schemas"]["TasteProfileResponse"];
         };
         /** @enum {unknown} */
         BeerStyle: "lager" | "paleAle" | "ipa" | "abbey" | "trappist" | "tripel" | "farmhouse" | "stout" | "sour" | "fruit" | "radler";
@@ -1334,6 +1351,7 @@ export interface components {
             /** Format: double */
             rating: null | number;
             liked: boolean;
+            taste: components["schemas"]["TasteResponse"];
             photo: null | string;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
             formats: components["schemas"]["OwnedFormatResponse"][];
@@ -1396,6 +1414,7 @@ export interface components {
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
             formats: components["schemas"]["BeerFormat"][];
             totals: components["schemas"]["BeerTotalsResponse"];
+            tasteProfile: null | components["schemas"]["TasteProfileResponse"];
         };
         PublicProfileResponse: {
             username: string;
@@ -1509,6 +1528,44 @@ export interface components {
         };
         SessionResponse: {
             profileNeeded: boolean;
+        };
+        TasteBody: {
+            /** Format: int32 */
+            bitter?: null | number;
+            /** Format: int32 */
+            sweet?: null | number;
+            /** Format: int32 */
+            sour?: null | number;
+            /** Format: int32 */
+            fruity?: null | number;
+            /** Format: int32 */
+            roasted?: null | number;
+        };
+        TasteProfileResponse: {
+            /** Format: int32 */
+            members: number;
+            /** Format: double */
+            bitter: null | number;
+            /** Format: double */
+            sweet: null | number;
+            /** Format: double */
+            sour: null | number;
+            /** Format: double */
+            fruity: null | number;
+            /** Format: double */
+            roasted: null | number;
+        };
+        TasteResponse: {
+            /** Format: int32 */
+            bitter: null | number;
+            /** Format: int32 */
+            sweet: null | number;
+            /** Format: int32 */
+            sour: null | number;
+            /** Format: int32 */
+            fruity: null | number;
+            /** Format: int32 */
+            roasted: null | number;
         };
     };
     responses: never;
@@ -2445,6 +2502,57 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    DescribeBeer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beer: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TasteBody"];
+            };
+        };
         responses: {
             /** @description No Content */
             204: {

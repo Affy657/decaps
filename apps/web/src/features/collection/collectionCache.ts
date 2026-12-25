@@ -5,7 +5,7 @@ import type { CollectedBeer, Collection } from './collectedBeer'
 
 export const COLLECTION_KEY = ['collection']
 
-export type Opinion = Pick<CollectedBeer, 'rating' | 'liked'>
+export type Opinion = Pick<CollectedBeer, 'rating' | 'liked' | 'taste'>
 
 export const readAgain = (queryClient: QueryClient) =>
   queryClient.invalidateQueries({ queryKey: COLLECTION_KEY })

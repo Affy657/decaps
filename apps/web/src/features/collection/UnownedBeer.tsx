@@ -1,6 +1,7 @@
 import { ScanBarcode } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { TasteBars } from '@/features/beers/TasteBars'
 import type { CatalogBeer } from '@/shared/api/client'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -30,7 +31,7 @@ function ShareMenu({ beer }: { readonly beer: CatalogBeer }) {
 
 export function UnownedBeer({ beer }: { readonly beer: CatalogBeer }) {
   const { beerPage } = useTexts()
-  const { friends } = beer
+  const { friends, tasteProfile } = beer
   return (
     <BeerPanel
       beer={beer}
@@ -55,6 +56,7 @@ export function UnownedBeer({ beer }: { readonly beer: CatalogBeer }) {
       </Link>
       <FriendsWithBeer title={beerPage.atFriends} friends={friends} />
       <EveryMember totals={beer.totals} />
+      {tasteProfile !== null && <TasteBars profile={tasteProfile} />}
     </BeerPanel>
   )
 }

@@ -1,3 +1,4 @@
+import { UNKNOWN_TASTE } from '@/shared/domain/taste'
 import { NewBeer } from './NewBeer'
 import type { AnswerTo } from './useScan'
 
@@ -12,6 +13,7 @@ const SIMULATED_ANSWER: AnswerTo<'newBeer'> = {
     addedAt: '2026-12-25T12:00:00Z',
     rating: null,
     liked: false,
+    taste: UNKNOWN_TASTE,
     photo: null,
     catalogPhoto: null,
     formats: [{ format: 'bottle33', addedAt: '2026-12-25T12:00:00Z', correctableCode: null }],

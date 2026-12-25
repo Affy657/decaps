@@ -2,6 +2,7 @@ import { onlineManager, QueryClient } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toRating } from '@/shared/domain/rating'
+import { toIntensity, UNKNOWN_TASTE } from '@/shared/domain/taste'
 import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
 import { withClient } from '@/shared/test/withApp'
 import { COLLECTION_KEY } from './collectionCache'
@@ -26,7 +27,7 @@ function open(beer = PIPEAU) {
   const wrapper = withClient(client)
   const useBoth = () => ({ ...useOpinion(beer), unsaved: useUnsavedChange() })
   const isOutdated = () => client.getQueryState(COLLECTION_KEY)?.isInvalidated
-  return { kept, isOutdated, wrapper, ...renderHook(useBoth, { wrapper }) }
+  return { client, kept, isOutdated, wrapper, ...renderHook(useBoth, { wrapper }) }
 }
 
 describe('useOpinion', () => {
@@ -88,6 +89,21 @@ describe('useOpinion', () => {
     act(() => result.current.unsaved?.saveAgain())
     await waitFor(() => expect(result.current.unsaved).toBeNull())
     expect(requests).toEqual([{ route: 'PUT /me/collection/pipeau/rating', body: { rating: 5 } }])
+  })
+
+  it('keeps the taste, and asks for the average again once it is saved', async () => {
+    const saved = heldAnswer()
+    const requests = stubApi({ 'PUT /me/collection/pipeau/taste': () => saved.promise })
+    const { result, client } = open()
+    client.setQueryData(['beers', 'pipeau'], {})
+    const taste = { ...UNKNOWN_TASTE, bitter: toIntensity(4) }
+    act(() => result.current.describe(taste))
+    await waitFor(() => expect(requests).toHaveLength(1))
+    expect(result.current.taste).toEqual(taste)
+    expect(client.getQueryState(['beers', 'pipeau'])?.isInvalidated).toBe(false)
+    saved.release(noContent())
+    await waitFor(() => expect(client.getQueryState(['beers', 'pipeau'])?.isInvalidated).toBe(true))
+    expect(requests).toEqual([{ route: 'PUT /me/collection/pipeau/taste', body: taste }])
   })
 
   it('reads the collection again when the beer has left it', async () => {

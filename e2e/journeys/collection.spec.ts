@@ -34,7 +34,9 @@ test('a visitor opens the link of a beer without an account', async ({ page, bro
   await expect(page).toHaveURL(/\/app\/collection\//)
 })
 
-test('a member rates and likes a beer, removes it, then takes it back', async ({ page }) => {
+test('a member rates, describes and likes a beer, removes it, then takes it back', async ({
+  page,
+}) => {
   await signUp(page, 'Note')
   await recordScan(page.request, BARCODE)
   await page.goto('/app/collection')
@@ -48,7 +50,17 @@ test('a member rates and likes a beer, removes it, then takes it back', async ({
   await page.locator('[data-star="4"]').click()
   expect((await rated).ok()).toBe(true)
 
+  await page.getByRole('button', { name: 'Noter le goût' }).click()
+  await page
+    .getByRole('radiogroup', { name: 'Amère' })
+    .getByRole('radio', { name: '4 sur 5' })
+    .click()
+  const described = page.waitForResponse((response) => response.url().endsWith('/taste'))
+  await page.getByRole('button', { name: 'Valider' }).click()
+  expect((await described).ok()).toBe(true)
+
   await page.reload()
+  await expect(page.getByRole('button', { name: 'Goût noté' })).toBeVisible()
   await expect(like).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('slider', { name: 'Ta note' })).toHaveValue('4')
   await page.getByRole('button', { name: 'Plus d’actions' }).click()

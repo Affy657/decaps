@@ -93,12 +93,13 @@ A cell changes when the rule changes, never to make the test pass.
 | `POST /me/collection/{beer}/formats/{format}/restore` | 401 | 404 | yes | 404 |
 | `PUT /me/collection/{beer}/rating` | 401 | 404 | yes | 404 |
 | `DELETE /me/collection/{beer}/rating` | 401 | 404 | yes | 404 |
+| `PUT /me/collection/{beer}/taste` | 401 | 404 | yes | 404 |
 | `PUT /me/collection/{beer}/like` | 401 | 404 | yes | 404 |
 | `DELETE /me/collection/{beer}/like` | 401 | 404 | yes | 404 |
 
 ## Friends
 
-Any member may read the profile and the collection of any other, without the hearts nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. The page of a beer names only the friends of the reader who have it, and counts everyone. Its public page counts too, names nobody, and answers `404` until an admin has checked a beer that a member added. So that a total does not give one member away, the hearts are counted from three members who have the beer, and visitors see the average from three ratings.
+Any member may read the profile and the collection of any other, without the hearts, the tastes nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. The page of a beer names only the friends of the reader who have it, and counts everyone. Its public page counts too, names nobody, and answers `404` until an admin has checked a beer that a member added. So that a total does not give one member away, the hearts are counted from three members who have the beer, and visitors see the average from three ratings. The average taste shows once three members noted it.
 
 | Route | Visitor | Member | Author | Admin |
 |---|---|---|---|---|

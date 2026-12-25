@@ -116,7 +116,7 @@ Both live in `shared/feedback`. The settings turn off each one on its own, on th
 | A new format, or the rating of a beer already there | clink when the cap lands | medium |
 | A level gained | "pschitt" | two, the second stronger |
 | A code read by the camera | none | one long |
-| A rating, a filter, an answer, a key, a switch, a favorite beer, the color of a badge | none | one tiny |
+| A rating, a flavor, a filter, an answer, a key, a switch, a favorite beer, the color of a badge | none | one tiny |
 | A heart, a friend followed, a link copied | none | two, the second stronger |
 | Something removed | none | medium |
 | A pack, a wrong code, a fifth favorite, an error | none | two equal ones |
@@ -138,6 +138,7 @@ Cute little drawings, blue or pink background, a page made only of caps, text th
 
 - **Beer page**: one format in large, then your rating, your friends and all the members. See its [new drawing](#screens-added-after-the-canvas).
 - **Rating**: a star is worth one, tapping it again is worth a half, "Retirer" clears it.
+- **Taste**: one row under the stars opens a sheet, with five caps per flavor. Touching the same cap again clears the flavor. The average of the members is five bars with their figure, on the page of the beer.
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
 - **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
 - **"Taper le code"** replaces "Saisir le code". It accepts 8 or 13 digits.
@@ -218,8 +219,9 @@ The beer page was drawn again on 2026-12-25 and approved by Adrien the same day.
 | Your rating | The stars, with the number in a tilted cap that sticks out of the card, the second tilted element of the screen |
 | Your friends who have it | One cap for each friend, with their rating as a medal, in a row that scrolls sideways |
 | All the members | The average rating, the hearts and the owners. The hearts are left out while fewer than three members have the beer, since they would tell who gave them |
+| The average taste | One bar for each flavor, once three members noted the beer |
 
-A link opens the same page without an account. It only keeps the beer and the totals of all the members, with a button that opens the app.
+A link opens the same page without an account. It only keeps the beer, the totals and the average taste of all the members, with a button that opens the app.
 
 "Amis" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
 
