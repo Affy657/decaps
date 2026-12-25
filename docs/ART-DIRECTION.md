@@ -101,6 +101,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **The piles of caps**, among friends, without a friend and side by side: every cap falls from the top of the screen, the bottom one first, all the piles at the same time.
 - **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other. A heart bursts into short rays.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
+- **From a screen to the next**: a page slides in from the right and leaves the same way, a tab fades in while its mark slides along the bar, the scan rises from the bottom. The photo of a beer grows from its tile into its page, and shrinks back. A swipe that the phone already animates is left alone.
 - **Loading**: the frames fill with beer.
 - **Reduced motion**: if the phone asks for it, the screen arrives finished.
 

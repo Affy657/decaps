@@ -8,6 +8,7 @@
   background: var(--color-bar);
   box-shadow: 0 calc(-1 * var(--aim-line)) 0 var(--color-separator);
   color: var(--color-on-beer);
+  view-transition-name: bottom-bar;
 }
 
 .tabs {
@@ -47,6 +48,7 @@
 .current .mark {
   background: var(--color-accent);
   color: var(--color-on-accent);
+  view-transition-name: current-tab;
 }
 
 .icon {

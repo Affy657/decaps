@@ -1,0 +1,133 @@
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--duration-move);
+  animation-timing-function: var(--ease-standard);
+}
+
+::view-transition-old(screen),
+::view-transition-new(screen) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(current-tab) {
+  animation-timing-function: var(--ease-bounce);
+}
+
+::view-transition-group(bottom-bar) {
+  z-index: 1;
+}
+
+::view-transition-group(current-tab) {
+  z-index: 2;
+}
+
+:root:active-view-transition-type(tab)::view-transition-new(screen) {
+  animation: move-pop var(--duration-move) var(--ease-standard) both;
+}
+
+:root:active-view-transition-type(forward)::view-transition-old(screen) {
+  animation: move-behind var(--duration-move) var(--ease-standard) both;
+}
+
+:root:active-view-transition-type(forward)::view-transition-new(screen) {
+  animation: move-in var(--duration-move) var(--ease-standard) both;
+}
+
+:root:active-view-transition-type(back)::view-transition-old(screen) {
+  z-index: 1;
+  animation: move-in var(--duration-move) var(--ease-standard) both;
+  animation-direction: reverse;
+}
+
+:root:active-view-transition-type(back)::view-transition-new(screen) {
+  animation: move-behind var(--duration-move) var(--ease-standard) both;
+  animation-direction: reverse;
+}
+
+:root:active-view-transition-type(rise)::view-transition-new(screen) {
+  animation: move-up var(--duration-move) var(--ease-standard) both;
+}
+
+:root:active-view-transition-type(fall)::view-transition-old(screen) {
+  z-index: 1;
+  animation: move-up var(--duration-move) var(--ease-standard) both;
+  animation-direction: reverse;
+}
+
+:root:active-view-transition-type(fall)::view-transition-new(screen),
+:root:active-view-transition-type(rise)::view-transition-old(screen) {
+  animation: none;
+}
+
+::view-transition-old(bottom-bar) {
+  animation: none;
+}
+
+::view-transition-new(bottom-bar) {
+  display: none;
+}
+
+::view-transition-old(bottom-bar):only-child,
+::view-transition-old(current-tab):only-child {
+  animation: move-down var(--duration-move) var(--ease-standard) both;
+}
+
+::view-transition-new(bottom-bar):only-child,
+::view-transition-new(current-tab):only-child {
+  display: block;
+  animation: move-down var(--duration-move) var(--ease-standard) both;
+  animation-direction: reverse;
+}
+
+::view-transition-group(.opened-beer) {
+  z-index: 1;
+}
+
+::view-transition-old(.opened-beer),
+::view-transition-new(.opened-beer) {
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@keyframes move-pop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes move-in {
+  from {
+    translate: 100%;
+  }
+}
+
+@keyframes move-behind {
+  to {
+    translate: var(--move-distance-behind);
+  }
+}
+
+@keyframes move-down {
+  to {
+    translate: 0 var(--move-distance-bar);
+  }
+}
+
+@keyframes move-up {
+  from {
+    translate: 0 100%;
+  }
+}

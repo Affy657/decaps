@@ -195,6 +195,9 @@
   --duration-fast: 120ms;
   --duration-toggle: 260ms;
   --duration-header: 200ms;
+  --duration-move: 280ms;
+  --move-distance-behind: -28vw;
+  --move-distance-bar: 25vh;
   --duration-sheet: 320ms;
   --duration-sheet-exit: 220ms;
   --duration-pop: 340ms;

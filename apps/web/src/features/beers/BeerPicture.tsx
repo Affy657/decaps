@@ -17,7 +17,7 @@ export function BeerPicture({ beer, format }: BeerPictureProps) {
   const { isBroken, watch } = useBrokenPhoto(cutOut)
   const alt = texts.beer.photo(texts.beer.formatKinds[FORMAT_KINDS[format]], beer.name)
   if (cutOut !== undefined && !isBroken) {
-    return <img ref={watch} className={styles.photo} src={cutOut} alt={alt} />
+    return <img ref={watch} loading="lazy" className={styles.photo} src={cutOut} alt={alt} />
   }
   if (typeof beer.photo === 'string') {
     return (

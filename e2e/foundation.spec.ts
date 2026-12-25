@@ -38,6 +38,37 @@ test('the app says that there is no network, then opens once it is back', async 
   await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
 })
 
+test('only a change of screen moves, each in its own way', async ({ page }) => {
+  const errors = collectConsoleErrors(page)
+  await page.addInitScript(() => {
+    const start = document.startViewTransition.bind(document)
+    document.startViewTransition = (options) => {
+      const [move] = typeof options === 'object' ? [...(options.types ?? [])] : []
+      const { dataset } = document.documentElement
+      dataset['moves'] = `${dataset['moves'] ?? ''} ${move ?? 'unnamed'}`.trim()
+      return start(options)
+    }
+  })
+  await openAsMember(page, '/app/collection')
+  const moves = page.locator('html')
+  await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
+  await page.getByRole('button', { name: 'Affichage et tri' }).click()
+  await page.getByText('Liste', { exact: true }).click()
+  await expect(page).toHaveURL(/layout=list/)
+  await page.getByRole('button', { name: 'Fermer' }).click()
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+  await expect(moves).not.toHaveAttribute('data-moves')
+  await page.locator('a[href*="/app/collection/"]').first().click()
+  await expect(moves).toHaveAttribute('data-moves', 'forward')
+  await page.getByRole('button', { name: 'Retour' }).click()
+  await expect(moves).toHaveAttribute('data-moves', 'forward back')
+  await page.getByRole('link', { name: 'Profil' }).click()
+  await expect(moves).toHaveAttribute('data-moves', 'forward back tab')
+  await page.getByRole('link', { name: 'Scanner' }).click()
+  await expect(moves).toHaveAttribute('data-moves', 'forward back tab rise')
+  expect(errors).toEqual([])
+})
+
 test('an unknown route offers a way back', async ({ page }) => {
   await openAsVisitor(page, '/nowhere/else')
   await expect(page.getByRole('heading', { name: 'Page introuvable' })).toBeVisible()

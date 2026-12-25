@@ -13,6 +13,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **The collection of a member**: open it from their profile to see all their beers and the ratings they gave, with the same search, sorting and filters as yours.
 - **More movement**: foam sprays when the cap pops, stars fill one by one, a heart bursts, buttons spring back and panels slide away.
 - **Caps fall from the top of the screen**: one by one in the piles of your friends, all together when you gain a level, and on the beer when you already have it or find a new format.
+- **Screens follow each other**: a page slides in and out, the scan rises from the bottom, and the photo of a beer grows into its page.
 - **Light or dark**: choose the theme in the settings, or keep following your phone, as before.
 - **Find a beer in your collection**: search by name, without minding accents, and filter by style.
 - **Send feedback**: an idea, a problem or a question? Write to us from the settings, under "About".

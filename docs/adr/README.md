@@ -27,6 +27,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0019](0019-access-matrix.md) | An access matrix replayed by the tests | Accepted |
 | [0020](0020-no-open-food-facts-data.md) | A catalog made from zero, without Open Food Facts anywhere | Accepted |
 | [0021](0021-release-from-github.md) | A release from GitHub, approved from a phone | Accepted |
+| [0022](0022-screens-move-with-react.md) | Screens that move with the view transitions of React | Accepted |
 
 ## Format
 
