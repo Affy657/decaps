@@ -12,6 +12,11 @@ const PIPEAU = {
 } as const
 
 describe('the photo of a beer', () => {
+  it('does not hold the page back while it loads', () => {
+    render(withTexts(<BeerPicture beer={PIPEAU} format="can50" />))
+    expect(screen.getByRole('img', { name: /Pipeau/ })).toHaveAttribute('loading', 'lazy')
+  })
+
   it('gives way to the cap when it does not load', () => {
     render(withTexts(<BeerPicture beer={PIPEAU} format="can50" />))
     fireEvent.error(screen.getByRole('img', { name: /Pipeau/ }))

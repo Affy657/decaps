@@ -11,7 +11,7 @@ type AppProps = {
 export function App({ queryClient, router, onError }: AppProps) {
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} onError={(error) => onError(error)} />
+      <RouterProvider router={router} useTransitions={false} onError={(error) => onError(error)} />
     </QueryClientProvider>
   )
 }

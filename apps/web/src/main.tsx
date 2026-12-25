@@ -2,6 +2,7 @@ import '@fontsource-variable/rubik'
 import '@fontsource/titan-one'
 import './styles/tokens.css'
 import './styles/base.css'
+import './styles/moves.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'
@@ -10,6 +11,7 @@ import { lookForUpdates } from './app/lookForUpdates'
 import { onPageChange } from './app/pageChanges'
 import { reloadOnUpdate } from './app/reloadOnUpdate'
 import { routes } from './app/routes'
+import { moveScreens, playMove } from './app/screenMoves'
 import { hasUnsavedWork } from './app/unsavedWork'
 import { watchInstallationOffer } from './features/account/installation'
 import { createQueryClient } from './shared/api/queryClient'
@@ -49,7 +51,11 @@ document.documentElement.lang = language
 createRoot(container).render(
   <StrictMode>
     <TextsProvider texts={texts}>
-      <App queryClient={queryClient} router={router} onError={(error) => void reportError(error)} />
+      <App
+        queryClient={queryClient}
+        router={moveScreens(router, playMove)}
+        onError={(error) => void reportError(error)}
+      />
     </TextsProvider>
   </StrictMode>,
 )

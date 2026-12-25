@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { BeerFrame } from '@/features/beers/BeerFrame'
+import { OpenedBeer } from '@/features/beers/OpenedBeer'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath } from '@/shared/paths'
 import { beerLabel } from './beerLabel'
@@ -22,9 +23,11 @@ export function BeerRow({ beer }: { readonly beer: CollectedBeer }) {
       state={shown}
       aria-label={beerLabel(beer, texts)}
     >
-      <span className={styles.picture}>
-        <BeerFrame beer={beer} format={formats[0].format} />
-      </span>
+      <OpenedBeer beer={id}>
+        <span className={styles.picture}>
+          <BeerFrame beer={beer} format={formats[0].format} />
+        </span>
+      </OpenedBeer>
       <span className={styles.words}>
         <span className={styles.name}>{name}</span>
         <span className={styles.summary}>{summary}</span>
