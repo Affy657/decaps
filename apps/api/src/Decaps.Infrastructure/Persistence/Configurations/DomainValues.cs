@@ -44,6 +44,7 @@ internal static class DomainValues
         model.Properties<LoginCodeId>().HaveConversion<LoginCodeIdConverter>();
         model.Properties<ScanId>().HaveConversion<ScanIdConverter>();
         model.Properties<Rating>().HaveConversion<RatingConverter>().HavePrecision(2, 1);
+        model.Properties<Intensity>().HaveConversion<IntensityConverter>();
     }
 
     private static InvalidOperationException Corrupted(string kind, string value) =>
@@ -122,6 +123,14 @@ internal static class DomainValues
         : ValueConverter<ScreenHash, string>(hash => hash.Value, value => ScreenHash.Restore(value));
 
     private sealed class ScanIdConverter() : ValueConverter<ScanId, Guid>(id => id.Value, value => new ScanId(value));
+
+    private sealed class IntensityConverter() : ValueConverter<Intensity, short>(intensity => (short)intensity.Level, value => ToIntensity(value))
+    {
+        private static Intensity ToIntensity(short value) =>
+            Intensity.TryCreate(value, out var intensity)
+                ? intensity
+                : throw Corrupted("intensity", value.ToString(CultureInfo.InvariantCulture));
+    }
 
     private sealed class RatingConverter() : ValueConverter<Rating, decimal>(rating => rating.Stars, value => ToRating(value))
     {

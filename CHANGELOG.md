@@ -6,6 +6,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
+- **Note the taste of a beer**: bitter, sweet, sour, fruity or roasted, from one to five caps. The page of each beer shows the average taste, as soon as three members have noted it.
 - **Your first times earn more XP**: the first beer of a color or a style gives 10 XP more, and a new brand 5 more. The beers that you already have count too, so your level can rise at once. After a scan, each gain has its line.
 - **"Your first times"**, in your level: the colors and the styles that you have, those still to find, and how many brands.
 

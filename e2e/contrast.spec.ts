@@ -84,7 +84,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('heading').first()).toBeVisible()
         await page.waitForLoadState('networkidle')
         await showWholePage(page)
-        expect(await findWeakTexts(page)).toEqual([])
+        const isBehindSheet = (await page.locator('dialog[open]').count()) > 0
+        expect(await findWeakTexts(page, isBehindSheet ? 'dialog[open]' : 'body')).toEqual([])
       })
     }
   })

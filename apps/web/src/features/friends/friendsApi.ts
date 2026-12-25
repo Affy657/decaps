@@ -8,6 +8,7 @@ import {
   type Pile,
   type ReportSubject,
 } from '@/shared/api/client'
+import { UNKNOWN_TASTE } from '@/shared/domain/taste'
 
 export async function readLeaderboard(): Promise<readonly Pile[]> {
   return dataOf(await apiClient.GET('/me/leaderboard'))
@@ -37,6 +38,7 @@ export async function readMemberCollection(username: string): Promise<readonly C
     toCollectedBeer({
       ...beer,
       liked: false,
+      taste: UNKNOWN_TASTE,
       photo: null,
       formats: formats.map((format) => ({ ...format, correctableCode: null })),
     }),

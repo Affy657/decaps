@@ -49,6 +49,7 @@ const CATALOG_BEER = {
     { username: 'Lucas', badgeColor: 'green', photo: null, formats: ['bottle33'], rating: 4.5 },
     { username: 'Manon', badgeColor: 'amber', photo: null, formats: ['can50'], rating: null },
   ],
+  tasteProfile: { members: 12, bitter: 1.4, sweet: 3.6, sour: 4.2, fruity: 4.8, roasted: null },
 }
 
 const MY_PLACE = 13
@@ -79,6 +80,12 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
   await page.route(FOLLOWERS_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
   await answerCollection(page)
+}
+
+export async function openTasteSheet(page: Page, address: string) {
+  await openAsMember(page, address)
+  await page.getByRole('button', { name: 'Noter le goût' }).click()
+  await page.getByRole('radio', { name: '4 sur 5' }).first().check()
 }
 
 export async function openAllPiles(page: Page, address: string): Promise<void> {

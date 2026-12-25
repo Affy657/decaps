@@ -1,4 +1,4 @@
-import { Beer, Hop, Tag } from 'lucide-react'
+import { Beer, Wheat, Tag } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { ExperienceGains, NewTraits } from '@/shared/api/client'
 import { Card } from '@/shared/components/Card/Card'
@@ -47,7 +47,7 @@ export function FirstTimes({ newTraits, experienceGains }: FirstTimesProps) {
           </Gain>
         )}
         {style !== null && (
-          <Gain icon={<Hop />} experience={experienceGains.newStyle}>
+          <Gain icon={<Wheat />} experience={experienceGains.newStyle}>
             {newBeer.firstStyles[style]}
           </Gain>
         )}

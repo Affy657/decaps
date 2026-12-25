@@ -2,6 +2,10 @@
   "pending": {
     "added": [
       {
+        "fr": "Note le goût d’une bière : amère, sucrée, acide, fruitée ou grillée. Sa fiche montre le goût moyen dès que trois membres l’ont noté.",
+        "en": "Note the taste of a beer: bitter, sweet, sour, fruity or roasted. Its page shows the average taste once three members have noted it."
+      },
+      {
         "fr": "Une première couleur, un premier style ou une nouvelle marque rapporte plus d’XP. Les bières que tu as déjà comptent aussi, donc ton niveau peut monter d’un coup.",
         "en": "A first color, a first style or a new brand gives more XP. The beers that you already have count too, so your level can rise at once."
       },

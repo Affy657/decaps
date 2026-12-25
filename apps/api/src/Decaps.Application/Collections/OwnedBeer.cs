@@ -9,6 +9,7 @@ public sealed record OwnedBeer(
     DateTimeOffset AddedAt,
     Rating? Rating,
     bool IsLiked,
+    Taste Taste,
     int? FavoritePosition,
     bool HasOwnPhoto,
     IReadOnlyList<OwnedFormat> Formats)
@@ -23,6 +24,7 @@ public sealed record OwnedBeer(
         collected.AddedAt,
         collected.Rating,
         collected.IsLiked,
+        collected.Taste,
         collected.FavoritePosition,
         hasOwnPhoto,
         [.. collected.Formats

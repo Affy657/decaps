@@ -1,5 +1,6 @@
 import type { ExperienceGains, FirstTimes, OwnedBeer, Progress } from '@/shared/api/client'
 import { toRating, type Rating } from '@/shared/domain/rating'
+import { toTaste, type Taste } from '@/shared/domain/taste'
 
 export type CollectedFormat = Pick<
   OwnedBeer['formats'][number],
@@ -21,6 +22,7 @@ export type CollectedBeer = Readonly<
   >
 > & {
   readonly rating: Rating | null
+  readonly taste: Taste
   readonly formats: readonly [CollectedFormat, ...CollectedFormat[]]
 }
 
@@ -36,7 +38,7 @@ type CollectedAnswer = Omit<OwnedBeer, 'brand' | 'variant'>
 
 export function toCollectedBeer(beer: CollectedAnswer): CollectedBeer {
   const { id, name, color, style, alcoholByVolume, addedAt, liked, photo, catalogPhoto } = beer
-  const { rating, formats } = beer
+  const { rating, taste, formats } = beer
   const [firstFormat, ...otherFormats] = formats
   if (firstFormat === undefined) throw new Error(`${name} has no format.`)
   return {
@@ -50,6 +52,7 @@ export function toCollectedBeer(beer: CollectedAnswer): CollectedBeer {
     photo,
     catalogPhoto,
     rating: rating === null ? null : toRating(rating),
+    taste: toTaste(taste),
     formats: [firstFormat, ...otherFormats],
   }
 }

@@ -6,6 +6,7 @@ import type {
   OwnedBeer,
 } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
+import { UNKNOWN_TASTE } from '@/shared/domain/taste'
 import { toCollectedBeer, type CollectedBeer, type CollectedFormat } from './collectedBeer'
 
 export const EXPERIENCE_GAINS: ExperienceGains = {
@@ -33,6 +34,7 @@ export function ownedBeer(changes: Partial<OwnedBeer> = {}): OwnedBeer {
     addedAt: '2026-12-01T20:00:00Z',
     rating: null,
     liked: false,
+    taste: UNKNOWN_TASTE,
     formats: [
       {
         format: 'bottle33',
@@ -67,6 +69,7 @@ export function catalogBeerWith(facts: Partial<CatalogBeer> = {}): CatalogBeer {
     alcoholByVolume: 7.8,
     catalogPhoto: null,
     friends: [],
+    tasteProfile: null,
     ...facts,
   }
 }

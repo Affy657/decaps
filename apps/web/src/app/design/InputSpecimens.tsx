@@ -1,13 +1,18 @@
-import { Palette } from 'lucide-react'
+import { Coffee, Hop, Palette } from 'lucide-react'
 import { useId, useState } from 'react'
+import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
 import { ChoiceCard } from '@/shared/components/ChoiceCard/ChoiceCard'
+import { CoveringRadio } from '@/shared/components/CoveringRadio/CoveringRadio'
 import { Field } from '@/shared/components/Field/Field'
+import { LevelScale } from '@/shared/components/LevelScale/LevelScale'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { Toggle } from '@/shared/components/Toggle/Toggle'
 import { MAX_RATING, MIN_RATING, toRating, type Rating } from '@/shared/domain/rating'
+import { toIntensity } from '@/shared/domain/taste'
 import { useTexts } from '@/shared/i18n/useTexts'
+import styles from './InputSpecimens.module.css'
 import { Row, Specimen } from './Specimen'
 
 const INITIAL_RATING = toRating(3.5)
@@ -34,6 +39,29 @@ function StarRatingSpecimen() {
           />
         ))}
       </Card>
+    </Specimen>
+  )
+}
+
+function LevelScaleSpecimen() {
+  const { design, taste } = useTexts()
+  const [level, setLevel] = useState(toIntensity(3))
+  return (
+    <Specimen name="LevelScale">
+      <LevelScale
+        icon={Hop}
+        name={taste.flavors.bitter}
+        value={level}
+        formatLevel={taste.level}
+        onChange={setLevel}
+      />
+      <LevelScale
+        icon={Coffee}
+        name={design.longLabel}
+        value={null}
+        formatLevel={taste.level}
+        onChange={setLevel}
+      />
     </Specimen>
   )
 }
@@ -73,6 +101,29 @@ function ChoiceCardSpecimen() {
   )
 }
 
+function CoveringRadioSpecimen() {
+  const texts = useTexts()
+  const group = useId()
+  const [chosen, setChosen] = useState<(typeof BADGES)[number]>('green')
+  return (
+    <Specimen name="CoveringRadio">
+      <Row>
+        {BADGES.map((badge) => (
+          <label key={badge} className={styles.answer}>
+            <CoveringRadio
+              name={group}
+              checked={badge === chosen}
+              onChange={() => setChosen(badge)}
+            />
+            <Cap tone={badge === chosen ? 'brown' : 'open'} />
+            {texts.newProfile.badgeColors[badge]}
+          </label>
+        ))}
+      </Row>
+    </Specimen>
+  )
+}
+
 function ToggleSpecimen() {
   const { feedback } = useTexts()
   const [isOn, setIsOn] = useState(true)
@@ -105,8 +156,10 @@ export function InputSpecimens() {
       </Specimen>
       <SearchFieldSpecimen />
       <ChoiceCardSpecimen />
+      <CoveringRadioSpecimen />
       <ToggleSpecimen />
       <StarRatingSpecimen />
+      <LevelScaleSpecimen />
     </>
   )
 }

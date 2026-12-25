@@ -2,6 +2,7 @@ import { Heart, Trash2 } from 'lucide-react'
 import { useReducer, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { factsOf } from '@/features/beers/beerFacts'
+import { TasteBars } from '@/features/beers/TasteBars'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
@@ -11,6 +12,7 @@ import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Rating } from '@/shared/domain/rating'
+import type { Taste } from '@/shared/domain/taste'
 import { fittingWords } from '@/shared/fittingWords'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -22,6 +24,7 @@ import { Formats } from './Formats'
 import { FriendsWithBeer } from './FriendsWithBeer'
 import { RemovalSheet } from './RemovalSheet'
 import { useCollectionBehind } from './shownCollection'
+import { TasteNote } from './TasteNote'
 import { useBeer } from './useBeer'
 import { useOpinion } from './useOpinion'
 import { useRemoval, useRemovalOnLeave } from './useRemoval'
@@ -54,12 +57,19 @@ function FriendsToo({ beer }: { readonly beer: string }) {
   return <FriendsWithBeer title={texts.beerPage.friendsHaveIt(friends)} friends={friends} />
 }
 
+function AverageTaste({ beer }: { readonly beer: string }) {
+  const profile = useBeer(beer).data?.tasteProfile ?? null
+  return profile === null ? null : <TasteBars profile={profile} />
+}
+
 type OpinionProps = {
   readonly rating: Rating | null
   readonly onRate: (rating: Rating | null) => void
+  readonly taste: Taste
+  readonly onDescribe: (taste: Taste) => void
 }
 
-function Opinion({ rating, onRate }: OpinionProps) {
+function Opinion({ rating, onRate, taste, onDescribe }: OpinionProps) {
   const texts = useTexts()
   const rangeRef = useRef<HTMLInputElement>(null)
   const removeRating = () => {
@@ -87,6 +97,7 @@ function Opinion({ rating, onRate }: OpinionProps) {
             {texts.beerPage.removeRating}
           </Button>
         )}
+        <TasteNote taste={taste} onDescribe={onDescribe} />
       </Card>
     </section>
   )
@@ -126,7 +137,7 @@ function Removal({ beer }: { readonly beer: CollectedBeer }) {
 
 export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
-  const { rating, liked, rate, toggleLike } = useOpinion(beer)
+  const { rating, liked, taste, rate, describe, toggleLike } = useOpinion(beer)
   const [wasRated] = useReducer(Boolean, rating !== null)
   return (
     <main className={styles.page}>
@@ -153,7 +164,8 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
           </h1>
           <p className={styles.facts}>{factsOf(beer, texts)}</p>
           {wasRated && <FriendsToo beer={beer.id} />}
-          <Opinion rating={rating} onRate={rate} />
+          <Opinion rating={rating} onRate={rate} taste={taste} onDescribe={describe} />
+          <AverageTaste beer={beer.id} />
           {!wasRated && <FriendsToo beer={beer.id} />}
           <Formats
             title={texts.beerPage.yourFormats(beer.formats.length)}

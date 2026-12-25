@@ -51,6 +51,7 @@ public sealed class OwnedBeersTests
         addedAt,
         Rating: null,
         IsLiked: false,
+        Taste.Unknown,
         FavoritePosition: null,
         HasOwnPhoto: false,
         [new OwnedFormat(BeerFormat.Can33, VolumeCentiliters: null, addedAt, CorrectableCode: null)]);

@@ -17,6 +17,7 @@ internal sealed class CollectedBeerConfiguration : IEntityTypeConfiguration<Coll
         builder.HasOne<Member>().WithMany().HasForeignKey(collected => collected.MemberId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<Beer>().WithMany().HasForeignKey(collected => collected.BeerId).OnDelete(DeleteBehavior.Restrict);
         builder.Property<int>(Version).IsConcurrencyToken();
+        builder.ComplexProperty(collected => collected.Taste);
         builder.OwnsMany(collected => collected.Formats, ConfigureFormats);
     }
 

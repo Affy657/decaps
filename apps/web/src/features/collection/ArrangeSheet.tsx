@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
 import { Check, LayoutGrid, List } from 'lucide-react'
 import { Cap } from '@/shared/components/Cap/Cap'
+import { CoveringRadio } from '@/shared/components/CoveringRadio/CoveringRadio'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ArrangeSheet.module.css'
@@ -33,10 +34,8 @@ export function ArrangeSheet({ open, view, onChange, onClose }: ArrangeSheetProp
               key={layout}
               className={clsx(styles.layout, layout === view.layout && styles.chosenLayout)}
             >
-              <input
-                type="radio"
+              <CoveringRadio
                 name="layout"
-                className={styles.radio}
                 checked={layout === view.layout}
                 onChange={() => onChange({ layout })}
               />
@@ -50,10 +49,8 @@ export function ArrangeSheet({ open, view, onChange, onClose }: ArrangeSheetProp
         <legend className={styles.legend}>{texts.collection.order}</legend>
         {COLLECTION_ORDERS.map((order) => (
           <label key={order} className={styles.order}>
-            <input
-              type="radio"
+            <CoveringRadio
               name="order"
-              className={styles.radio}
               checked={order === view.order}
               onChange={() => onChange({ order })}
             />
