@@ -64,6 +64,8 @@ const formatKinds: Record<FormatKind, string> = {
   keg: 'Keg',
 }
 
+const ratingOutOfFive = (rating: number | null) =>
+  rating === null ? 'without a rating' : `${decimalFormat.format(rating)} out of 5`
 const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
 const dayFormat = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long' })
 
@@ -398,6 +400,8 @@ export const en: Texts = {
     collections: 'Your collections',
     inCommon: 'in common',
     beersInCommon: (count) => `${beersCount(count)} in common`,
+    commonBeers: 'In common',
+    noCommonBeer: 'No beer in common yet',
     statistics: 'Statistics',
     formats: 'Formats',
     level: 'Level',
@@ -412,7 +416,7 @@ export const en: Texts = {
     fewRatings: 'Not enough ratings in common yet',
     mostDivisive: 'The beer that divides you the most',
     ratings: (mine, member, theirs) =>
-      `you ${decimalFormat.format(mine)} out of 5, ${member} ${decimalFormat.format(theirs)} out of 5`,
+      `you ${ratingOutOfFive(mine)}, ${member} ${ratingOutOfFive(theirs)}`,
   },
   memberCollection: {
     screen: 'Collection of a member',

@@ -33,6 +33,7 @@ export const SCREENS = [
     '/app/members/Lucas',
     '/app/members/Lucas/collection',
     '/app/members/Lucas/comparison',
+    '/app/members/Lucas/comparison/beers',
     '/app/settings',
     '/app/feedback',
     '/app/scan',

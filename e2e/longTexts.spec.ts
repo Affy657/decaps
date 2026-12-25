@@ -108,6 +108,7 @@ for (const address of [
   '/app/members/Lucas',
   '/app/members/Lucas/collection',
   '/app/members/Lucas/comparison',
+  '/app/members/Lucas/comparison/beers',
   '/app/profile',
   '/app/profile/favorites',
 ]) {
