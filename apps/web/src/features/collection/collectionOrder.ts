@@ -1,3 +1,4 @@
+import { alcoholUnitsIn } from '@/shared/domain/alcohol'
 import { volumeOf } from '@/shared/domain/format'
 import type { CollectedBeer } from './collectedBeer'
 
@@ -8,6 +9,8 @@ export const COLLECTION_ORDERS = [
   'name',
   'strongest',
   'lightest',
+  'mostUnits',
+  'fewestUnits',
   'largestFormat',
 ] as const
 export type CollectionOrder = (typeof COLLECTION_ORDERS)[number]
@@ -18,6 +21,11 @@ const addedAt = (beer: CollectedBeer) => Date.parse(beer.addedAt)
 const largestVolume = ({ formats }: CollectedBeer) =>
   Math.max(...formats.map(({ format }) => volumeOf(format)))
 
+const unitsOf = ({ formats, alcoholByVolume }: CollectedBeer, unknown: number) =>
+  formats.map(({ format }) => alcoholUnitsIn(format, alcoholByVolume) ?? unknown)
+const mostUnits = (beer: CollectedBeer) => Math.max(...unitsOf(beer, -1))
+const fewestUnits = (beer: CollectedBeer) => Math.min(...unitsOf(beer, Number.MAX_VALUE))
+
 const newestFirst: Comparison = (first, second) => addedAt(second) - addedAt(first)
 
 const COMPARISONS: Record<CollectionOrder, Comparison> = {
@@ -27,6 +35,8 @@ const COMPARISONS: Record<CollectionOrder, Comparison> = {
   name: (first, second) => first.name.localeCompare(second.name),
   strongest: (first, second) => (second.alcoholByVolume ?? -1) - (first.alcoholByVolume ?? -1),
   lightest: (first, second) => (first.alcoholByVolume ?? 100) - (second.alcoholByVolume ?? 100),
+  mostUnits: (first, second) => mostUnits(second) - mostUnits(first),
+  fewestUnits: (first, second) => fewestUnits(first) - fewestUnits(second),
   largestFormat: (first, second) => largestVolume(second) - largestVolume(first),
 }
 

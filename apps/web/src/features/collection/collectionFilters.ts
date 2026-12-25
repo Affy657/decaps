@@ -5,10 +5,12 @@ import {
   type BeerColor,
   type BeerStyle,
 } from '@/shared/domain/beer'
+import { alcoholUnitsIn } from '@/shared/domain/alcohol'
 import { BEER_SIZES, CONTAINER_KINDS, containerOf, sizeOf } from '@/shared/domain/format'
 import type { CollectedBeer, CollectedFormat } from './collectedBeer'
 
 export const STRENGTH_FILTERS = ['light', 'medium', 'strong'] as const
+export const UNIT_FILTERS = ['upToOneUnit', 'oneToTwoUnits', 'moreThanTwoUnits'] as const
 
 const LIKED_FILTERS = ['liked'] as const
 const RATING_FILTERS = ['fourStars', 'threeStars', 'unrated'] as const
@@ -20,7 +22,7 @@ const BEER_FILTER_GROUPS = [
   RATING_FILTERS,
   STRENGTH_FILTERS,
 ] as const
-const FORMAT_FILTER_GROUPS = [CONTAINER_KINDS, BEER_SIZES] as const
+const FORMAT_FILTER_GROUPS = [CONTAINER_KINDS, BEER_SIZES, UNIT_FILTERS] as const
 
 type BeerFilter = (typeof BEER_FILTER_GROUPS)[number][number]
 type FormatFilter = (typeof FORMAT_FILTER_GROUPS)[number][number]
@@ -34,6 +36,8 @@ export const COLLECTION_FILTERS: readonly CollectionFilter[] = [
 export type FilterChange = (filters: readonly CollectionFilter[]) => readonly CollectionFilter[]
 
 const MEDIUM_STRENGTH = { from: 5, to: 7 }
+const FEW_UNITS = 1
+const SOME_UNITS = 2
 
 function strengthOf({ alcoholByVolume }: CollectedBeer): (typeof STRENGTH_FILTERS)[number] | null {
   if (alcoholByVolume === null) return null
@@ -56,8 +60,27 @@ function matchesBeer(beer: CollectedBeer, filter: BeerFilter): boolean {
   }
 }
 
-function matchesFormat({ format }: CollectedFormat, filter: FormatFilter): boolean {
-  return filter === containerOf(format) || filter === sizeOf(format)
+function unitFilterOf(
+  { alcoholByVolume }: CollectedBeer,
+  { format }: CollectedFormat,
+): (typeof UNIT_FILTERS)[number] | null {
+  const units = alcoholUnitsIn(format, alcoholByVolume)
+  if (units === null) return null
+  if (units <= FEW_UNITS) return 'upToOneUnit'
+  return units > SOME_UNITS ? 'moreThanTwoUnits' : 'oneToTwoUnits'
+}
+
+function matchesFormat(
+  beer: CollectedBeer,
+  collected: CollectedFormat,
+  filter: FormatFilter,
+): boolean {
+  const { format } = collected
+  return (
+    filter === containerOf(format) ||
+    filter === sizeOf(format) ||
+    filter === unitFilterOf(beer, collected)
+  )
 }
 
 function passes<Filter extends CollectionFilter>(
@@ -80,7 +103,7 @@ export function filterBeers(
       ) &&
       beer.formats.some((format) =>
         FORMAT_FILTER_GROUPS.every((group) =>
-          passes<FormatFilter>(group, filters, (filter) => matchesFormat(format, filter)),
+          passes<FormatFilter>(group, filters, (filter) => matchesFormat(beer, format, filter)),
         ),
       ),
   )

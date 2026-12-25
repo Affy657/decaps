@@ -1,14 +1,13 @@
 import { Heart, Trash2 } from 'lucide-react'
 import { useReducer, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { BeerFrame } from '@/features/beers/BeerFrame'
 import { factsOf } from '@/features/beers/beerFacts'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
-import { volumeOf, type BeerFormat } from '@/shared/domain/format'
+import type { BeerFormat } from '@/shared/domain/format'
 import type { Rating } from '@/shared/domain/rating'
 import { fittingWords } from '@/shared/fittingWords'
 import { focusOnMount } from '@/shared/focusOnMount'
@@ -17,6 +16,7 @@ import { beerPath, PATHS } from '@/shared/paths'
 import styles from './BeerDetails.module.css'
 import { BeerStage } from './BeerStage'
 import type { CollectedBeer } from './collectedBeer'
+import { Formats } from './Formats'
 import { FriendsWithBeer } from './FriendsWithBeer'
 import { RemovalSheet } from './RemovalSheet'
 import { useCollectionBehind } from './shownCollection'
@@ -86,24 +86,6 @@ function Opinion({ rating, onRate }: OpinionProps) {
   )
 }
 
-function Formats({ beer }: { readonly beer: CollectedBeer }) {
-  const texts = useTexts()
-  return (
-    <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>{texts.beerPage.yourFormats(beer.formats.length)}</h2>
-      <ul className={styles.formats}>
-        {beer.formats.map(({ format, addedAt }) => (
-          <li key={format}>
-            <BeerFrame beer={beer} format={format} />
-            <strong className={styles.volume}>{texts.beer.volume(volumeOf(format))}</strong>
-            <span className={styles.date}>{texts.beerPage.scannedOn(new Date(addedAt))}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
 function Removal({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
   const navigate = useNavigate()
@@ -166,7 +148,11 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
           {wasRated && <FriendsToo beer={beer.id} />}
           <Opinion rating={rating} onRate={rate} />
           {!wasRated && <FriendsToo beer={beer.id} />}
-          <Formats beer={beer} />
+          <Formats
+            title={texts.beerPage.yourFormats(beer.formats.length)}
+            beer={beer}
+            formats={beer.formats}
+          />
           <div className={styles.section}>
             <ButtonLink variant="ghost" to={`${beerPath(beer.id)}/change`}>
               {texts.suggestChange.title}
