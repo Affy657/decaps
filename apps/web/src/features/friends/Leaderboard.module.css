@@ -1,6 +1,6 @@
 .piles {
   position: relative;
-  z-index: var(--layer-header);
+  z-index: var(--layer-content);
   display: grid;
   flex: 1;
   grid-auto-columns: minmax(calc(var(--pile-width) + var(--space-1)), 1fr);

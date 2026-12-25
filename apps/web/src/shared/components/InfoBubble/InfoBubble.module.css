@@ -20,7 +20,7 @@
 
 .button[aria-expanded='true']::after {
   position: absolute;
-  z-index: calc(var(--layer-content) + 1);
+  z-index: calc(var(--layer-header) + 1);
   bottom: calc(-1 * var(--space-1));
   width: var(--space-3);
   height: var(--space-3);
@@ -38,7 +38,7 @@
 
 .bubble {
   position: absolute;
-  z-index: var(--layer-content);
+  z-index: var(--layer-header);
   top: calc(100% + var(--space-1));
   right: 0;
   left: 0;

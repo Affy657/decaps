@@ -3,7 +3,7 @@
   --pile-badge-size: var(--compared-badge-size);
 
   position: relative;
-  z-index: var(--layer-header);
+  z-index: var(--layer-content);
   display: grid;
   flex: 1;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -11,6 +11,10 @@
   margin-bottom: calc(-1 * var(--space-6));
   padding: var(--space-5) var(--page-gutter) 0;
   list-style: none;
+}
+
+.piles + * {
+  z-index: var(--layer-content);
 }
 
 .pile {

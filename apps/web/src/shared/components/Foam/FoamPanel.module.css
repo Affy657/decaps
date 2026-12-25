@@ -1,6 +1,5 @@
 .foam {
   position: relative;
-  z-index: var(--layer-header);
   display: flex;
   flex: 1;
   flex-direction: column;

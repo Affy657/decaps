@@ -188,6 +188,24 @@ test('the leaderboard shows your own pile, however far it is', async ({ page }) 
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
 })
 
+test('the rule of the leaderboard stays in front of the piles', async ({ page }) => {
+  await openAsMember(page, '/app/collection')
+  await answerLeaderboard(page)
+  await page.goto('/app/friends')
+  await page.getByRole('button', { name: 'En savoir plus : Classement' }).click()
+  const rule = page.getByText('On compte les bières différentes, jamais la quantité.')
+  await expect
+    .poll(() =>
+      rule.evaluate((bubble) => {
+        const { left, bottom, width } = bubble.getBoundingClientRect()
+        return [0.1, 0.5, 0.9].every(
+          (across) => document.elementFromPoint(left + width * across, bottom - 6) === bubble,
+        )
+      }),
+    )
+    .toBe(true)
+})
+
 test('a page opened by its address starts at the top', async ({ page }) => {
   await openAsMember(page, '/app/collection')
   await page
