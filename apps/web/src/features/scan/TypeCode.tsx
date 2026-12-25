@@ -50,6 +50,7 @@ export function TypeCode({ sending = false, onCode, onBack }: TypeCodeProps) {
       <PageHeader
         title={typeCode.title}
         titleRef={arriveAtTop}
+        info={{ ariaLabel: common.about(typeCode.title), text: typeCode.hint }}
         start={
           <IconButton
             icon={ChevronLeft}
@@ -60,7 +61,6 @@ export function TypeCode({ sending = false, onCode, onBack }: TypeCodeProps) {
         }
       />
       <div className={styles.code}>
-        <p className={styles.hint}>{typeCode.hint}</p>
         <div className={styles.card}>
           <Bars />
           <div className={styles.digits}>

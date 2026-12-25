@@ -23,7 +23,6 @@ export function EmptyProfile({ profile }: { readonly profile: Profile }) {
       <FoamPanel>
         <div className={styles.words}>
           <h2 className={styles.title}>{texts.profile.emptyTitle}</h2>
-          <p>{texts.profile.emptyText}</p>
         </div>
         <ButtonLink to={PATHS.scan}>
           <ScanBarcode aria-hidden="true" />

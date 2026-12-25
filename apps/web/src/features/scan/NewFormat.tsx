@@ -1,11 +1,9 @@
-import { Card } from '@/shared/components/Card/Card'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { BeerWords } from './BeerWords'
 import { CountCap } from './CountCap'
 import { EarnedExperience } from './EarnedExperience'
 import { OutcomeActions } from './OutcomeActions'
 import { OutcomeScreen } from './OutcomeScreen'
-import styles from './OutcomeScreen.module.css'
 import { StagedBeer } from './StagedBeer'
 import type { AnswerTo } from './useScan'
 
@@ -34,7 +32,6 @@ export function NewFormat({ answer, ...actions }: NewFormatProps) {
       }
     >
       <BeerWords beer={beer} />
-      <Card className={styles.note}>{texts.newFormat.text}</Card>
       <EarnedExperience experience={earnedExperience} progress={progress} />
       <OutcomeActions beerId={beer.id} {...actions} />
     </OutcomeScreen>

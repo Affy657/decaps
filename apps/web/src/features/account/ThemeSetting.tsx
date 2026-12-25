@@ -31,11 +31,11 @@ export function ThemeSetting() {
       <Sheet
         open={open}
         title={theme.title}
+        info={{ ariaLabel: common.about(theme.title), text: theme.scope }}
         closeLabel={common.close}
         onClose={() => setOpen(false)}
       >
         <fieldset className={styles.options} aria-label={theme.title}>
-          <p>{theme.scope}</p>
           {THEME_CHOICES.map((option) => (
             <ChoiceCard
               key={option}

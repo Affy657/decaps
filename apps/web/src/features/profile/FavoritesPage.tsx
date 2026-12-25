@@ -115,7 +115,6 @@ function FavoriteChoice({ collection, onBack }: FavoriteChoiceProps) {
 
   return (
     <FavoritesScreen count={chosen.length} onBack={onBack}>
-      <p className={styles.text}>{texts.favorites.text}</p>
       <ul className={styles.beers}>
         {favoritesFirst(collection).map((beer) => (
           <li key={beer.id}>

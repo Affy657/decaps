@@ -110,12 +110,7 @@ export function CheckEntry({
           <CrimpedFrame photo={photoAddress} />
         </div>
       }
-      intro={
-        <>
-          <p>{identify.checkText}</p>
-          <p className={styles.code}>{identify.code(printedCode(gtin))}</p>
-        </>
-      }
+      intro={<p className={styles.code}>{identify.code(printedCode(gtin))}</p>}
       problem={problem.general}
       sending={sending}
       onBack={onRetakePhoto}

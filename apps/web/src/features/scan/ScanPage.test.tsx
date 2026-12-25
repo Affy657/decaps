@@ -365,7 +365,6 @@ describe('ScanPage', () => {
     })
     renderPage()
     expect(await screen.findByRole('heading', { name: 'Nouveau format' })).toHaveFocus()
-    expect(screen.getByText('Elle compte toujours pour une seule bière.')).toBeInTheDocument()
     expect(screen.getByText('+5 XP')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toHaveAttribute(
       'href',
@@ -395,9 +394,7 @@ describe('ScanPage', () => {
     client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
     expect(await screen.findByRole('heading', { name: 'Tu l’as déjà' })).toHaveFocus()
     expect(keptBeers(client)).toEqual(['postiche'])
-    expect(
-      screen.getByText('Scannée le 12 novembre 2026. Rien ne change dans ta collection.'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Scannée le 12 novembre 2026')).toBeInTheDocument()
     expect(screen.getByText('2,5')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toHaveAttribute(
       'href',
@@ -567,7 +564,7 @@ describe('ScanPage', () => {
     await press('Valider ce format')
     await press('Ajouter au catalogue')
     expect(await screen.findByRole('heading', { name: 'Du jamais vu' })).toHaveFocus()
-    expect(screen.getByText(/pas au catalogue, merci/)).toBeInTheDocument()
+    expect(screen.getByText(/On vérifie sa fiche/)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Bouteille de Canular Cerise' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Pas la bonne ?' })).not.toBeInTheDocument()
     expect(scans[0]?.body).toMatchObject({

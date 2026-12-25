@@ -41,7 +41,7 @@ export function Viewfinder({ aiming, light, onToggleLight, onType }: ViewfinderP
     <div className={styles.viewfinder}>
       <div className={styles.instructions} aria-live="polite">
         <StickerTitle>{needsHelp ? texts.scan.closer : texts.scan.aim}</StickerTitle>
-        <p className={styles.hint}>{needsHelp ? texts.scan.closerHint : texts.scan.aimHint}</p>
+        {needsHelp && <p className={styles.hint}>{texts.scan.closerHint}</p>}
       </div>
       <div className={styles.window}>
         <AimFrame shape="code" sweeping={aiming}>

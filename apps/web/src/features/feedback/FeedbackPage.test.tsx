@@ -47,7 +47,7 @@ describe('FeedbackPage', () => {
   ])('asks what helps to understand "$name"', async ({ name, kind, hint }) => {
     const { sent } = open()
     await userEvent.click(screen.getByRole('radio', { name }))
-    expect(field()).toHaveAccessibleDescription(hint)
+    expect(field()).toHaveAttribute('placeholder', expect.stringMatching(hint))
     await userEvent.type(field(), 'La lampe reste allumée.')
     await press('Envoyer')
     await screen.findByRole('heading', { name: 'Merci !' })

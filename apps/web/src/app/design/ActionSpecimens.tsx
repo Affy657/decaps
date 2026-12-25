@@ -5,8 +5,10 @@ import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Card } from '@/shared/components/Card/Card'
 import { Chip } from '@/shared/components/Chip/Chip'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
+import styles from './ActionSpecimens.module.css'
 import { Row, Specimen } from './Specimen'
 
 function ButtonSpecimen() {
@@ -97,6 +99,27 @@ function IconButtonSpecimen() {
   )
 }
 
+function InfoBubbleSpecimen() {
+  const texts = useTexts()
+  return (
+    <Specimen name="InfoBubble">
+      <InfoBubble
+        ariaLabel={texts.common.about(texts.design.sampleMember)}
+        icon={Heart}
+        text={texts.design.longText}
+      >
+        <h3 className={styles.explained}>{texts.design.sampleMember}</h3>
+      </InfoBubble>
+      <InfoBubble
+        ariaLabel={texts.common.about(texts.design.longBeer)}
+        text={texts.design.emptyText}
+      >
+        <h3 className={styles.explained}>{texts.design.longBeer}</h3>
+      </InfoBubble>
+    </Specimen>
+  )
+}
+
 export function ActionSpecimens() {
   const texts = useTexts()
   return (
@@ -114,6 +137,7 @@ export function ActionSpecimens() {
       </Specimen>
       <ChipSpecimen />
       <IconButtonSpecimen />
+      <InfoBubbleSpecimen />
     </>
   )
 }

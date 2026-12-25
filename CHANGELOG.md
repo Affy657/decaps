@@ -29,6 +29,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **More room for your beers**: in the collection, the count and the filters leave as you scroll down, and come back as soon as you scroll up.
 - **Your level** moves from the collection to your profile, with a bar that fills. Tap it to see what gives how much XP.
 - **The scan opens at once** when the camera is already allowed.
+- **Fewer sentences on the screens**: the explanations wait behind a small "i", next to the title.
 
 ### Fixed
 

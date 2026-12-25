@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Collection } from '@/features/collection/collectedBeer'
 import type { ExperienceGains } from '@/shared/api/client'
+import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -17,7 +18,7 @@ const GAINS = [
 ] as const satisfies readonly (keyof ExperienceGains)[]
 
 function LevelDetails({ progress, experienceGains }: MyLevelProps) {
-  const { levelUp, myLevel, newBeer } = useTexts()
+  const { common, levelUp, myLevel, newBeer } = useTexts()
   const { experience, level, levelProgress, remainingExperience } = progress
   return (
     <div className={styles.details}>
@@ -27,7 +28,9 @@ function LevelDetails({ progress, experienceGains }: MyLevelProps) {
         <p>{levelUp.next(remainingExperience, level + 1)}</p>
       </div>
       <section>
-        <h3 className={styles.title}>{myLevel.gains}</h3>
+        <InfoBubble ariaLabel={common.about(myLevel.gains)} text={myLevel.rules}>
+          <h3 className={styles.title}>{myLevel.gains}</h3>
+        </InfoBubble>
         <ul className={styles.gains}>
           {GAINS.map((gain) => (
             <li key={gain} className={styles.gain}>
@@ -37,8 +40,6 @@ function LevelDetails({ progress, experienceGains }: MyLevelProps) {
           ))}
         </ul>
       </section>
-      <p>{myLevel.checked}</p>
-      <p>{myLevel.rules}</p>
     </div>
   )
 }

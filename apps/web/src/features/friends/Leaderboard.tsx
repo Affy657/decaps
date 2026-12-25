@@ -57,7 +57,6 @@ export function Leaderboard({ piles }: { readonly piles: readonly Pile[] }) {
       {mine !== undefined && (
         <p className={styles.rank}>{texts.friends.yourRank(rankIn(piles, mine), piles.length)}</p>
       )}
-      <p className={styles.rule}>{texts.friends.leaderboardRule}</p>
     </>
   )
 }

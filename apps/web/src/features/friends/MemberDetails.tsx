@@ -63,11 +63,9 @@ export function MemberDetails({ member }: { readonly member: MemberProfile }) {
           <ul className={styles.figures}>
             <li>
               <strong className={styles.figure}>{texts.collection.formats(formatCount)}</strong>
-              {texts.profile.formatsHint}
             </li>
             <li>
               <strong className={styles.figure}>{texts.newBeer.level(level)}</strong>
-              {texts.profile.levelHint}
             </li>
           </ul>
         </div>
