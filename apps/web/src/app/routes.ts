@@ -215,6 +215,13 @@ const memberRoutes: RouteObject[] = [
     }),
   },
   {
+    path: `${PATHS.members}/:username/comparison/beers`,
+    ...named(({ comparison }) => comparison.commonBeers),
+    lazy: async () => ({
+      Component: (await import('@/features/friends/CommonBeersPage')).CommonBeersPage,
+    }),
+  },
+  {
     Component: MainLayout,
     children: [
       {

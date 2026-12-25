@@ -1,5 +1,6 @@
 using Decaps.Application.Additions;
 using Decaps.Application.Beers;
+using Decaps.Application.Breweries;
 using Decaps.Application.Collections;
 using Decaps.Application.Friends;
 using Decaps.Application.Maintenance;
@@ -35,6 +36,7 @@ public static class ServiceCollectionExtensions
                     postgres => postgres.EnableRetryOnFailure(ConnectionRetries, LongestRetryDelay, errorCodesToAdd: null))
                 .UseSnakeCaseNamingConvention())
             .AddScoped<IBeerCatalog, EfBeerCatalog>()
+            .AddScoped<IBreweries, EfBreweries>()
             .AddScoped<ICatalogEditor, EfCatalogEditor>()
             .AddScoped<ICollectionStore, EfCollectionStore>()
             .AddScoped<IProfilePhotoStore, EfProfilePhotoStore>()

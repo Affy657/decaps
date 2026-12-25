@@ -14,7 +14,7 @@ public readonly record struct Username
 
     private static readonly FrozenSet<string> AddressesOfTheApp = FrozenSet.Create(
         StringComparer.OrdinalIgnoreCase,
-        "admin", "api", "app", "assets", "auth", "beers", "codes", "design", "health", "legal", "me", "members",
+        "admin", "api", "app", "assets", "auth", "beers", "breweries", "codes", "design", "health", "legal", "me", "members",
         "openapi", "photos", "privacy", "profile-photos", "profiles");
 
     private static readonly FrozenSet<string> FileExtensions = FrozenSet.Create(

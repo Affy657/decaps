@@ -8,6 +8,10 @@
       {
         "fr": "Touche ton niveau pour suivre le chemin des capsules et voir ce qu’il te manque pour la prochaine.",
         "en": "Tap your level to follow the path of the caps and see what is left before the next one."
+      },
+      {
+        "fr": "En te comparant à un membre, touche la capsule « en commun » : tu vois toutes les bières que vous avez tous les deux, avec vos deux notes.",
+        "en": "When you compare yourself with a member, tap the “in common” cap: you see every beer you both have, with both ratings."
       }
     ],
     "changed": [
@@ -16,7 +20,12 @@
         "en": "The date a member joined is now at the very bottom of their profile."
       }
     ],
-    "fixed": []
+    "fixed": [
+      {
+        "fr": "Plus de reflet bleu sur les boutons et les liens quand tu les touches.",
+        "en": "No more blue flash over buttons and links when you touch them."
+      }
+    ]
   },
   "versions": [
     {

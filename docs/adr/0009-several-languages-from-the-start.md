@@ -9,7 +9,7 @@ The app starts in French, but must be able to speak other languages without a re
 
 ## Decision
 
-**The rule: the database and the API store codes, never sentences. Only the front end speaks a language.**
+**The rule: the database and the API store codes, never sentences. Only the front end speaks a language.** The stories of the catalog are the one exception, see [0027](0027-breweries-and-stories.md).
 
 - **French and English from the very first screen.** A language is a file of texts, typed after the French one: a missing text does not compile. The first visit only loads the one of the phone. The service worker then keeps both, so that changing the phone's language works offline.
 - **Style, color, format and country** become closed lists of codes. The name and the brand of a beer are not translated.

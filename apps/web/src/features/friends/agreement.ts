@@ -1,11 +1,11 @@
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import type { Rating } from '@/shared/domain/rating'
+import { commonBeersOf, type CommonBeer } from './commonBeers'
 
 export const FEWEST_RATED_BEERS = 3
 export const PERCENT_LOST_PER_STAR = 25
 
-export type RatedByBoth = {
-  readonly beer: CollectedBeer
+export type RatedByBoth = CommonBeer & {
   readonly myRating: Rating
   readonly theirRating: Rating
 }
@@ -21,12 +21,9 @@ function ratedByBoth(
   mine: readonly CollectedBeer[],
   theirs: readonly CollectedBeer[],
 ): readonly RatedByBoth[] {
-  const theirRatings = new Map(theirs.map(({ id, rating }) => [id, rating]))
-  return mine.flatMap((beer) => {
-    const theirRating = theirRatings.get(beer.id) ?? null
-    if (beer.rating === null || theirRating === null) return []
-    return [{ beer, myRating: beer.rating, theirRating }]
-  })
+  return commonBeersOf(mine, theirs).flatMap(({ beer, myRating, theirRating }) =>
+    myRating === null || theirRating === null ? [] : [{ beer, myRating, theirRating }],
+  )
 }
 
 export function commonTastesOf(
