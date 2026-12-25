@@ -1,9 +1,17 @@
 import { useEffect } from 'react'
 import { problemText } from '@/shared/api/problem'
 import { vibrate } from '@/shared/feedback/vibrations'
+import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { NotificationsBlocked } from './deviceNotifications'
 import styles from './Problem.module.css'
 import { UnreadablePhoto } from './squarePhoto'
+
+function textOf(error: Error, texts: Texts): string | undefined {
+  if (error instanceof UnreadablePhoto) return texts.errors.invalidPhoto
+  if (error instanceof NotificationsBlocked) return texts.notifications.blocked
+  return problemText(error, texts)
+}
 
 export function Problem({ error }: { readonly error: Error | null }) {
   const texts = useTexts()
@@ -13,7 +21,7 @@ export function Problem({ error }: { readonly error: Error | null }) {
   if (error === null) return null
   return (
     <p role="alert" className={styles.problem}>
-      {error instanceof UnreadablePhoto ? texts.errors.invalidPhoto : problemText(error, texts)}
+      {textOf(error, texts)}
     </p>
   )
 }

@@ -15,7 +15,8 @@ internal static class CommandLine
         string connectionString,
         string? environment = null,
         string? errorTracking = null,
-        string? photoBucket = null)
+        string? photoBucket = null,
+        string? emailHashKey = null)
     {
         var start = new ProcessStartInfo("dotnet", [AssemblyOf(project), .. arguments])
         {
@@ -26,6 +27,7 @@ internal static class CommandLine
         start.Environment["DOTNET_ENVIRONMENT"] = environment;
         start.Environment["Sentry__Dsn"] = errorTracking;
         start.Environment["Photos__Bucket"] = photoBucket;
+        start.Environment["Auth__EmailHashKey"] = emailHashKey;
 
         using var process = Process.Start(start) ?? throw new InvalidOperationException("The command did not start.");
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);

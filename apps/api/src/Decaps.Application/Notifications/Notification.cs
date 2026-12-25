@@ -1,0 +1,15 @@
+using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
+
+namespace Decaps.Application.Notifications;
+
+public abstract record Notification
+{
+    private Notification()
+    {
+    }
+
+    public sealed record NewFollower(Username Follower) : Notification;
+
+    public sealed record AdditionApproved(BeerId Beer, string Name) : Notification;
+}

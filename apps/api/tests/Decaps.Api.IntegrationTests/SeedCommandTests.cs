@@ -53,6 +53,15 @@ public sealed class SeedCommandTests(PostgresApiFixture database) : IClassFixtur
         error.Should().Contain("Photos:Bucket is missing");
     }
 
+    [Fact]
+    public async Task Asks_for_the_key_that_signs_the_notifications_before_a_batch()
+    {
+        var (exitCode, _, error) = await RunBatchAsync("publish", "nowhere", emailHashKey: null);
+
+        exitCode.Should().NotBe(0);
+        error.Should().Contain("Auth:EmailHashKey is missing");
+    }
+
     [Theory]
     [InlineData("publish", "data/my", "batch")]
     [InlineData("fetch", "data/my", "batch")]
@@ -82,8 +91,16 @@ public sealed class SeedCommandTests(PostgresApiFixture database) : IClassFixtur
         Directory.Delete(folder, recursive: true);
     }
 
-    private Task<(int ExitCode, string Output, string Error)> RunBatchAsync(string command, string folder) =>
-        CommandLine.RunAsync("Decaps.Seed", [command, folder], database.ConnectionString, photoBucket: "decaps-member-photos");
+    private Task<(int ExitCode, string Output, string Error)> RunBatchAsync(
+        string command,
+        string folder,
+        string? emailHashKey = "development-email-hash-key") =>
+        CommandLine.RunAsync(
+            "Decaps.Seed",
+            [command, folder],
+            database.ConnectionString,
+            photoBucket: "decaps-member-photos",
+            emailHashKey: emailHashKey);
 
     private Task<(int ExitCode, string Output, string Error)> RunAsync(
         string catalogFolder,
