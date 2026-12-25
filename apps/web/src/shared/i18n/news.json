@@ -14,6 +14,10 @@
       {
         "fr": "Tes formats défilent sur le côté, et « Tout voir » les montre tous d’un coup.",
         "en": "Your formats scroll sideways, and “See all” shows them all at once."
+      },
+      {
+        "fr": "Dans ta collection, les boutons pour chercher, trier et filtrer défilent maintenant avec les couleurs.",
+        "en": "In your collection, the search, sort and filter buttons now scroll along with the colors."
       }
     ],
     "fixed": []
