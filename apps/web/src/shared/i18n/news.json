@@ -1,11 +1,6 @@
 {
   "pending": {
-    "added": [
-      {
-        "fr": "Les réglages montrent la version de l’appli, et ce que chaque version apporte.",
-        "en": "The settings show the version of the app, and what each version brings."
-      }
-    ],
+    "added": [],
     "changed": [
       {
         "fr": "Dans ta collection, les boutons pour chercher, trier et filtrer défilent maintenant avec les couleurs.",
@@ -15,6 +10,18 @@
     "fixed": []
   },
   "versions": [
+    {
+      "version": "0.10.0",
+      "date": "2026-12-25",
+      "added": [
+        {
+          "fr": "Les réglages montrent la version de l’appli, et ce que chaque version apporte.",
+          "en": "The settings show the version of the app, and what each version brings."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
     {
       "version": "0.9.2",
       "date": "2026-12-25",
