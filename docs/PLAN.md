@@ -41,7 +41,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Level | It rises with **XP** (2026-12-23), see [the scale](#xp-and-levels). |
 | Collection | No empty slots: we show what has been scanned. |
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
-| Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
+| Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
 | A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings. Their hearts and the photos they took stay theirs. No location. |
 | Leaderboard | You and your friends, by number of different beers. |
@@ -55,7 +55,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Platform | PWA (installable web app). |
 | Technology | React, .NET 10 API on Cloud Run, Postgres on Neon, Firebase Hosting. **No AI in the app** (2026-12-24): everything is prepared in our sessions. |
 | Sign-in | **Google, or a 6-digit code by email** (2026-12-24). The code replaces the link. |
-| Beta | Private, with a secret invitation link that can be switched off. Every member can send it to a friend, from the sharing of their profile. |
+| Beta | Private, with a secret invitation link that can be switched off. Every member can send it to a friend, or show its QR code, from the sharing of their profile. |
 | Art direction | **"Foam and caps"**, approved on 2026-12-23 with its 96 screens. |
 
 **Rejected ideas, not to be suggested again**: shelf mode, wall of caps, first of the group, to-taste list, tasting notebook, monthly recap.

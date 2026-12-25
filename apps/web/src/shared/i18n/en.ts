@@ -254,7 +254,11 @@ export const en: Texts = {
       `To sign up, also ask ${name} for the invitation link. If you have an account, sign in.`,
     share: 'Share my profile',
     sheetTitle: 'Your profile link',
-    inviteTitle: 'No account yet?',
+    invitationTitle: 'Your invitation',
+    kinds: 'Link to share',
+    mine: 'My profile',
+    code: 'QR code of your profile',
+    invitationCode: 'QR code of your invitation',
     inviteText:
       'During the beta, this link is needed to sign up. It also leads to your profile. Keep it for your friends.',
     invite: 'Invite a friend',
