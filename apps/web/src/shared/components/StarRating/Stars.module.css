@@ -1,5 +1,6 @@
 .stars {
   display: inline-flex;
+  min-width: 0;
   vertical-align: middle;
 }
 
@@ -36,24 +37,18 @@
   clip-path: inset(0 50% 0 0);
 }
 
-.interactive {
-  position: relative;
-  min-width: 0;
-  display: inline-flex;
-  cursor: pointer;
-}
-
 .interactive .star {
   width: var(--star-target);
   min-width: var(--tap-target-min);
   height: var(--star-target);
-  cursor: inherit;
-  transition: scale var(--duration-pop) var(--ease-pop);
+  transition:
+    scale var(--duration-pop) var(--ease-pop),
+    translate var(--duration-pop) var(--ease-pop);
 }
 
-.interactive .star:active {
-  scale: 0.8;
-  transition: scale var(--duration-fast) var(--ease-standard);
+.interactive .touched {
+  scale: 1.22;
+  translate: 0 calc(-1 * var(--space-1));
 }
 
 .interactive .fill {
@@ -64,22 +59,4 @@
 
 .interactive .empty .fill {
   transition: scale var(--duration-fast) var(--ease-standard);
-}
-
-.interactive .stars {
-  min-width: 0;
-}
-
-.range {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.interactive:has(.range:focus-visible) {
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-focus);
 }
