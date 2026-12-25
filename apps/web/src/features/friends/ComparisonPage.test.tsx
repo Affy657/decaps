@@ -3,11 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
-import type { CollectionAnswer, MemberProfile } from '@/shared/api/client'
+import type { CollectionAnswer, MemberBeer, MemberProfile } from '@/shared/api/client'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
 import pileStyles from '@/features/beers/PileOfCaps.module.css'
-import { profileWith } from './testFriends'
+import { memberBeerWith, profileWith } from './testFriends'
 
 const ADDRESS = '/app/members/Lucas/comparison'
 
@@ -16,12 +16,29 @@ const MINE = collectionOf(
   ownedBeer({ id: 'b', color: 'amber' }),
 )
 
-const answerWith = (theirs: MemberProfile, mine: CollectionAnswer = MINE) =>
+const answerWith = (
+  theirs: MemberProfile,
+  mine: CollectionAnswer = MINE,
+  theirBeers: readonly MemberBeer[] = [],
+) =>
   stubApi({
     'GET /me': () => Response.json(SAMPLE_PROFILE),
     'GET /me/collection': () => Response.json(mine),
     'GET /members/Lucas': () => Response.json(theirs),
+    'GET /members/Lucas/collection': () => Response.json(theirBeers),
   })
+
+type RatedByBoth = readonly [name: string, mine: number, theirs: number]
+
+const answerWithRatings = (...ratings: readonly RatedByBoth[]) =>
+  answerWith(
+    profileWith(),
+    collectionOf(...ratings.map(([name, rating]) => ownedBeer({ id: name, name, rating }))),
+    ratings.map(([name, , rating]) => memberBeerWith({ id: name, name, rating })),
+  )
+
+const findTastes = async () =>
+  within(await screen.findByRole('region', { name: 'Vos goûts en commun' }))
 
 const readRows = () =>
   within(screen.getByRole('table', { name: 'Statistiques' }))
@@ -49,6 +66,43 @@ describe('ComparisonPage', () => {
       ['Ambrées', 'Couleur préférée', 'Blondes'],
     ])
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('shows how much our ratings agree, and the beer that divides us the most', async () => {
+    answerWithRatings(['Pipeau', 4, 4], ['Postiche', 5, 1.5], ['Sornette', 3, 3.5])
+    const { container, router } = openFriends(ADDRESS)
+    const tastes = await findTastes()
+    expect(tastes.getByText('66 % d’accord')).toBeInTheDocument()
+    expect(tastes.getByRole('progressbar', { name: 'Vos goûts en commun' })).toHaveValue(66)
+    expect(
+      tastes.getByRole('heading', { name: 'La bière qui vous sépare le plus' }),
+    ).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(
+      tastes.getByRole('link', { name: 'Postiche, toi 5 sur 5, Lucas 1,5 sur 5' }),
+    )
+    expect(router.state.location.pathname).toBe('/app/collection/Postiche')
+  })
+
+  it('names no beer when all our ratings are the same', async () => {
+    answerWithRatings(['Pipeau', 4, 4], ['Postiche', 5, 5], ['Sornette', 3, 3])
+    openFriends(ADDRESS)
+    const tastes = await findTastes()
+    expect(tastes.getByText('100 % d’accord')).toBeInTheDocument()
+    expect(tastes.queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('gives no percentage under three beers rated by both, and says why on request', async () => {
+    answerWithRatings(['Pipeau', 4, 1], ['Postiche', 5, 5])
+    openFriends(ADDRESS)
+    const tastes = await findTastes()
+    expect(tastes.getByText('Pas encore assez de notes en commun')).toBeInTheDocument()
+    expect(tastes.queryByRole('progressbar')).not.toBeInTheDocument()
+    expect(tastes.queryByRole('link')).not.toBeInTheDocument()
+    await userEvent.click(
+      tastes.getByRole('button', { name: 'En savoir plus : Vos goûts en commun' }),
+    )
+    expect(tastes.getByText(/au moins 3 bières/)).toBeInTheDocument()
   })
 
   it('drops the caps of both piles', async () => {
@@ -87,14 +141,19 @@ describe('ComparisonPage', () => {
 
   it('waits for both collections', async () => {
     const mine = heldAnswer()
+    const theirs = heldAnswer()
     stubApi({
       'GET /me': () => Response.json(SAMPLE_PROFILE),
       'GET /me/collection': () => mine.promise,
       'GET /members/Lucas': () => Response.json(profileWith()),
+      'GET /members/Lucas/collection': () => theirs.promise,
     })
-    openFriends(ADDRESS)
+    const { client } = openFriends(ADDRESS)
     expect(await screen.findByText('On empile les capsules')).toBeInTheDocument()
     mine.release(Response.json(MINE))
+    await waitFor(() => expect(client.isFetching()).toBe(1))
+    expect(screen.getByText('On empile les capsules')).toBeInTheDocument()
+    theirs.release(Response.json([]))
     expect(await screen.findByRole('table', { name: 'Statistiques' })).toBeInTheDocument()
   })
 
@@ -104,6 +163,20 @@ describe('ComparisonPage', () => {
       'GET /me': () => Response.json(SAMPLE_PROFILE),
       'GET /me/collection': () => answers.shift() ?? Response.json(MINE),
       'GET /members/Lucas': () => Response.json(profileWith()),
+      'GET /members/Lucas/collection': () => Response.json([]),
+    })
+    openFriends(ADDRESS)
+    await userEvent.click(await screen.findByRole('button', { name: 'Réessayer' }))
+    expect(await screen.findByRole('table', { name: 'Statistiques' })).toBeInTheDocument()
+  })
+
+  it('reads the collection of the member again when it did not arrive', async () => {
+    const answers = [refusal(400, 'unexpected')()]
+    stubApi({
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+      'GET /me/collection': () => Response.json(MINE),
+      'GET /members/Lucas': () => Response.json(profileWith()),
+      'GET /members/Lucas/collection': () => answers.shift() ?? Response.json([]),
     })
     openFriends(ADDRESS)
     await userEvent.click(await screen.findByRole('button', { name: 'Réessayer' }))
