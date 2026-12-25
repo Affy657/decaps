@@ -27,6 +27,7 @@ public abstract record ScanResponse
     {
         var beer = OwnedBeerResponse.From(collected.Beer);
         var beerCount = collected.Collection.Beers.Count;
+        var gainedTier = collected.Collection.Progress.TierGainedWith(collected.EarnedExperience);
         var progress = ProgressResponse.From(collected.Collection.Progress);
         return collected.Outcome switch
         {
@@ -39,9 +40,16 @@ public abstract record ScanResponse
                     collected.EarnedExperience,
                     NewTraitsResponse.From(collected.NewTraits),
                     ExperienceGainsResponse.Current,
+                    gainedTier,
                     progress),
             ScanOutcome.NewFormat =>
-                new NewFormat(beer, collected.Format, collected.IsFormatPicked, collected.EarnedExperience, progress),
+                new NewFormat(
+                    beer,
+                    collected.Format,
+                    collected.IsFormatPicked,
+                    collected.EarnedExperience,
+                    gainedTier,
+                    progress),
             _ => new AlreadyOwned(beer, collected.Format, collected.IsFormatPicked),
         };
     }
@@ -55,6 +63,7 @@ public sealed record NewBeer(
     int EarnedExperience,
     NewTraitsResponse NewTraits,
     ExperienceGainsResponse ExperienceGains,
+    Tier? GainedTier,
     ProgressResponse Progress) : ScanResponse;
 
 public sealed record NewFormat(
@@ -62,6 +71,7 @@ public sealed record NewFormat(
     BeerFormat Format,
     bool IsFormatPicked,
     int EarnedExperience,
+    Tier? GainedTier,
     ProgressResponse Progress) : ScanResponse;
 
 public sealed record AlreadyOwned(OwnedBeerResponse Beer, BeerFormat Format, bool IsFormatPicked) : ScanResponse;

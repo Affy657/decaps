@@ -33,6 +33,7 @@ public sealed class ReadLeaderboardTests
         return new Pile(
             username,
             BadgeColor.Amber,
+            Tier: null,
             Photo: null,
             IsYou: false,
             [new ColorCount(BeerColor.Blonde, blondes), new ColorCount(BeerColor.Brown, browns)]);

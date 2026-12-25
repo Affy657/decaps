@@ -10,9 +10,14 @@
   translate: -50%;
 }
 
+.ringed {
+  --level-cap-size: min(58cqw, 50cqh);
+}
+
 .levelCap {
   --landing-duration: var(--reveal-level-cap);
   --cap-size: var(--level-cap-size);
+  --cap-font-size: var(--font-size-level);
 
   position: relative;
 }

@@ -60,7 +60,13 @@ const answerWith = (status: number, body: unknown) =>
   stubApi({ [SCANS]: () => Response.json(body, { status }) })
 const neverAnswer = () => stubApi({ [SCANS]: () => new Promise<Response>(() => undefined) })
 
-const PROGRESS = { experience: 185, level: 5, levelProgress: 0.55, remainingExperience: 20 }
+const PROGRESS = {
+  experience: 185,
+  level: 5,
+  levelProgress: 0.55,
+  remainingExperience: 20,
+  tier: null,
+}
 const NEW_LEVEL = { experience: 210, level: 6, levelProgress: 0, remainingExperience: 70 }
 const FACTICE = ownedBeer({ id: 'factice', name: 'La Factice Blonde' })
 const newBeer = {
@@ -72,6 +78,7 @@ const newBeer = {
   earnedExperience: 10,
   newTraits: { color: null, style: null, brand: null },
   experienceGains: EXPERIENCE_GAINS,
+  gainedTier: null,
   progress: PROGRESS,
 }
 
@@ -605,6 +612,7 @@ describe('ScanPage', () => {
       earnedExperience: 10,
       newTraits: newBeer.newTraits,
       experienceGains: EXPERIENCE_GAINS,
+      gainedTier: null,
       progress: PROGRESS,
     })
     readCode()

@@ -1,14 +1,30 @@
 import { clsx } from 'clsx'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import type { Tier } from '../../api/client'
 import styles from './Cap.module.css'
-import { CAP_SHAPE_SIZE, CRIMPED_EDGE, CRIMPED_FACE } from './capShapes'
+import { CapRing, CapSides, CapStar } from './CapTier'
+import { CAP_SHAPE_SIZE, CRIMPED_EDGE, CRIMPED_FACE, FACE_IN_RING } from './capShapes'
+
+type FaceProps = {
+  readonly inRing: boolean
+  readonly className?: string | undefined
+}
+
+function Face({ inRing, className }: FaceProps) {
+  return inRing ? (
+    <circle className={className} {...FACE_IN_RING} />
+  ) : (
+    <path className={className} d={CRIMPED_FACE} />
+  )
+}
 
 type CapPhotoProps = {
+  readonly inRing: boolean
   readonly source: string
   readonly onError?: (() => void) | undefined
 }
 
-function CapPhoto({ source, onError }: CapPhotoProps) {
+function CapPhoto({ inRing, source, onError }: CapPhotoProps) {
   const faceId = useId()
   const image = useRef<SVGImageElement>(null)
 
@@ -22,7 +38,7 @@ function CapPhoto({ source, onError }: CapPhotoProps) {
   return (
     <>
       <clipPath id={faceId}>
-        <path d={CRIMPED_FACE} />
+        <Face inRing={inRing} />
       </clipPath>
       <image
         ref={image}
@@ -38,12 +54,13 @@ function CapPhoto({ source, onError }: CapPhotoProps) {
 
 type CapProps = {
   readonly tone?: 'brown' | 'red' | 'open' | 'accent'
+  readonly tier?: Tier | null
   readonly photo?: string
   readonly onPhotoError?: () => void
   readonly children?: ReactNode
 }
 
-export function Cap({ tone = 'brown', photo, onPhotoError, children }: CapProps) {
+export function Cap({ tone = 'brown', tier = null, photo, onPhotoError, children }: CapProps) {
   return (
     <span className={clsx(styles.cap, styles[tone])}>
       <svg
@@ -51,9 +68,14 @@ export function Cap({ tone = 'brown', photo, onPhotoError, children }: CapProps)
         viewBox={`0 0 ${CAP_SHAPE_SIZE} ${CAP_SHAPE_SIZE}`}
         aria-hidden="true"
       >
+        {tier !== null && <CapSides tier={tier} />}
         <path className={styles.edge} d={CRIMPED_EDGE} />
-        <path className={styles.face} d={CRIMPED_FACE} />
-        {photo !== undefined && <CapPhoto source={photo} onError={onPhotoError} />}
+        {tier !== null && <CapRing tier={tier} />}
+        <Face className={styles.face} inRing={tier !== null} />
+        {photo !== undefined && (
+          <CapPhoto inRing={tier !== null} source={photo} onError={onPhotoError} />
+        )}
+        {tier !== null && <CapStar tier={tier} />}
       </svg>
       <span className={styles.content}>{children}</span>
     </span>
