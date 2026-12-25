@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 import { DOCKER_BROWSER, DOCKER_BROWSER_SERVER } from './e2e/dockerBrowser'
 
 const APP_URL = 'http://localhost:5184'
-const CATALOG_URL = 'http://localhost:5183/api/codes/02000000000015'
+const READY_URL = 'http://localhost:5183/api/health/ready'
 const reuseExistingServer = process.env.CI === undefined
 
 export default defineConfig({
@@ -30,7 +30,7 @@ export default defineConfig({
   webServer: [
     {
       command: 'pnpm run dev',
-      url: CATALOG_URL,
+      url: READY_URL,
       timeout: 480_000,
       gracefulShutdown: { signal: 'SIGTERM', timeout: 30_000 },
       reuseExistingServer,
