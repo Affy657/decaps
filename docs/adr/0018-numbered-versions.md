@@ -40,7 +40,7 @@ Adrien wants to follow what changes, keep a history and roll back easily. Today,
 
 ## Consequences
 
-- **The database does not roll back.** A migration adds first, and only removes in a later version. The previous version therefore always works.
+- **The database does not roll back.** A migration adds first, and only removes in a later version. The previous version therefore always works. The CI proves it: the API of the last published version runs on the database that the complete journeys left.
 - The front end rolls back before the API, so that it never calls a route that no longer exists.
 - The API of version N serves the front end of version N-1, which stays installed on phones for a while.
 - The Movie Picker script serves as a model, in a shorter form.
