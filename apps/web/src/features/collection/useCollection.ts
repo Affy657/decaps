@@ -12,12 +12,16 @@ async function readCollection(): Promise<Collection> {
   return { beers: beers.map(toCollectedBeer), favorites, progress }
 }
 
-export function useCollection() {
-  const { data, error, isPaused, refetch } = useQuery({
+export function useCollectionQuery() {
+  return useQuery({
     queryKey: COLLECTION_KEY,
     queryFn: readCollection,
     staleTime: COLLECTION_STALE_TIME_MS,
   })
+}
+
+export function useCollection() {
+  const { data, error, isPaused, refetch } = useCollectionQuery()
   return {
     collection: data,
     problem: problemOf(error, isPaused),

@@ -1077,6 +1077,8 @@ export interface components {
             averageRating: null | number;
             /** Format: int32 */
             level: number;
+            /** Format: int32 */
+            commonBeerCount: number;
         };
         MemberSummaryResponse: {
             username: string;

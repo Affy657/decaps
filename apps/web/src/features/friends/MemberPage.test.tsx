@@ -142,6 +142,15 @@ describe('MemberPage', () => {
     expect(await screen.findByText('Pas encore de note')).toBeInTheDocument()
   })
 
+  it('leads to the comparison of our collections', async () => {
+    answerWith(profileWith())
+    openFriends('/app/members/Lucas')
+    expect(await screen.findByRole('link', { name: 'Comparer nos collections' })).toHaveAttribute(
+      'href',
+      '/app/members/Lucas/comparison',
+    )
+  })
+
   it('leads the admin alone to what the member added', async () => {
     answerWith(profileWith(), true)
     openFriends('/app/members/Lucas')

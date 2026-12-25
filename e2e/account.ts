@@ -27,6 +27,7 @@ const LUCAS = {
   colors: [{ color: 'blonde', beerCount: 41 }],
   averageRating: 3.8,
   level: 4,
+  commonBeerCount: 19,
 }
 
 const CATALOG_BEER = {

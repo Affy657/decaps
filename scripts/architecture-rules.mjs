@@ -5,7 +5,7 @@ const FEATURE_EDGES = {
   admin: ['account', 'beers', 'friends', 'identify'],
   beers: [],
   collection: ['beers', 'outage'],
-  friends: ['account', 'beers', 'profile'],
+  friends: ['account', 'beers', 'collection', 'profile'],
   outage: ['beers'],
   profile: ['account', 'beers', 'collection', 'outage'],
   identify: ['account', 'beers'],
