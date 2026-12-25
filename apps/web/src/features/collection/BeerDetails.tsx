@@ -7,6 +7,7 @@ import { BeerStage } from './BeerStage'
 import type { CollectedBeer } from './collectedBeer'
 import { EveryMember } from './EveryMember'
 import { FriendsWithBeer } from './FriendsWithBeer'
+import { InfoLink } from './InfoLink'
 import { Opinion } from './Opinion'
 import { OwnedBeerMenu } from './OwnedBeerMenu'
 import { collectedFormats } from './shownFormats'
@@ -41,6 +42,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
       <Opinion rating={rating} onRate={rate} taste={taste} onDescribe={describe} />
       {known !== undefined && (
         <>
+          <InfoLink beer={known} />
           <FriendsWithBeer
             title={texts.beerPage.friendsHaveIt(known.friends)}
             friends={known.friends}

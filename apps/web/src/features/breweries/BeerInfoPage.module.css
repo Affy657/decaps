@@ -1,0 +1,14 @@
+.beer {
+  display: grid;
+  justify-items: center;
+  padding: var(--space-4) var(--page-gutter) 0;
+}
+
+.picture {
+  --frame-width: var(--beer-frame-width);
+  --picture-max-height: var(--beer-photo-height);
+  --picture-max-width: 100%;
+
+  display: grid;
+  justify-items: center;
+}

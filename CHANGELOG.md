@@ -9,6 +9,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Your badge changes with your level**: a copper ring at level 3, then silver at 6, gold at 10, ruby at 15, emerald at 20 and brewer at 30. Your friends see it in the leaderboard, the activity, the beers and your profile.
 - **The path of the caps**, in your level: the ring that you have, the next one with the XP still to earn, and the others. A scan that gives you a new ring celebrates it.
 - **The beers you have in common**: when you compare yourself with a member, tap the cap in the middle to see them all, with both ratings side by side.
+- **The info of a beer**: its page opens a new one, with the brewery, the country, the style, the story of the beer and its average taste. The row only shows when we know who brews the beer or its story.
+- **A page for each brewery**: where it is, since when, its story, and how many of its beers you have, out of those in the catalog.
 
 ### Changed
 
