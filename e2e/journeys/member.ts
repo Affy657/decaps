@@ -30,15 +30,22 @@ export function newBarcode(): string {
   return `${digits}${(10 - (sum % 10)) % 10}`
 }
 
-function findSignInCodes(email: string): string[] {
-  const line = new RegExp(String.raw`Sign-in code: (\d{6}) for ${email}`, 'g')
-  return Array.from(outputOf(READ_LOGS).matchAll(line), ([, code]) => code ?? '')
-}
+export const findCodesIn = (log: string, end = '') =>
+  Array.from(
+    log.matchAll(new RegExp(String.raw`Sign-in code: (\d{6})${end}`, 'g')),
+    ([, code]) => code ?? '',
+  )
 
-export async function readSignInCode(email: string, past: string[] = []): Promise<string> {
+const findCodesFor = (email: string) => findCodesIn(outputOf(READ_LOGS), ` for ${email}`)
+
+export async function readSignInCode(
+  email: string,
+  past: string[] = [],
+  findCodes = findCodesFor,
+): Promise<string> {
   let codes = past
   await expect(() => {
-    codes = findSignInCodes(email)
+    codes = findCodes(email)
     expect(codes.length, `the log of the API holds a new code for ${email}`).toBeGreaterThan(
       past.length,
     )
@@ -52,12 +59,16 @@ async function send(request: APIRequestContext, address: string, body: object) {
   return response
 }
 
-export async function openSession(request: APIRequestContext, email: string): Promise<boolean> {
-  const past = findSignInCodes(email)
+export async function openSession(
+  request: APIRequestContext,
+  email: string,
+  findCodes = findCodesFor,
+): Promise<boolean> {
+  const past = findCodes(email)
   await send(request, '/api/auth/codes', {
     data: { email, language: LANGUAGE, invitation: INVITATION },
   })
-  const code = await readSignInCode(email, past)
+  const code = await readSignInCode(email, past, findCodes)
   const session = await send(request, '/api/auth/sessions', { data: { email, code } })
   const { profileNeeded } = await session.json()
   return profileNeeded
@@ -76,14 +87,14 @@ export async function signUp(page: Page, start: string): Promise<string> {
   return username
 }
 
-export async function recordScan(page: Page, barcode: string): Promise<void> {
-  await send(page.request, '/api/me/scans', {
+export async function recordScan(request: APIRequestContext, barcode: string): Promise<void> {
+  await send(request, '/api/me/scans', {
     data: { scanId: randomUUID(), gtin: `0${barcode}`, format: null },
   })
 }
 
-export async function addBeer(page: Page, name: string): Promise<void> {
-  await send(page.request, '/api/codes', {
+export async function addBeer(request: APIRequestContext, name: string): Promise<void> {
+  await send(request, '/api/codes', {
     multipart: {
       scanId: randomUUID(),
       gtin: `0${newBarcode()}`,
@@ -94,8 +105,8 @@ export async function addBeer(page: Page, name: string): Promise<void> {
   })
 }
 
-export async function readCollection(page: Page): Promise<unknown[]> {
-  const response = await page.request.get('/api/me/collection')
+export async function readCollection(request: APIRequestContext): Promise<unknown[]> {
+  const response = await request.get('/api/me/collection')
   const { beers } = await response.json()
   return beers
 }

@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { showToCamera } from '../camera'
+import { test } from './journey'
 import { readCollection, recordScan, signUp } from './member'
 
 const BARCODE = '2000000000015'
@@ -18,7 +19,7 @@ test('a member scans a new beer, which stays in the collection', async ({ page }
 
 test('a member rates and likes a beer, removes it, then takes it back', async ({ page }) => {
   await signUp(page, 'Note')
-  await recordScan(page, BARCODE)
+  await recordScan(page.request, BARCODE)
   await page.goto('/app/collection')
   const card = page.getByRole('link', { name: new RegExp(`^${BEER}`) })
   await card.click()
@@ -39,7 +40,7 @@ test('a member rates and likes a beer, removes it, then takes it back', async ({
   expect((await removed).ok()).toBe(true)
   await expect(page).toHaveURL('/app/collection')
   await expect(card).toBeHidden()
-  expect(await readCollection(page)).toEqual([])
+  expect(await readCollection(page.request)).toEqual([])
   const restored = page.waitForResponse((response) => response.url().endsWith('/restore'))
   await page.getByRole('button', { name: 'Annuler' }).click()
   expect((await restored).ok()).toBe(true)
