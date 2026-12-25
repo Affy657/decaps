@@ -11,6 +11,7 @@ import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { MissingFrame } from '@/shared/components/MessageScreen/MissingFrame'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
+import { QrCode } from '@/shared/components/QrCode/QrCode'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { initialOf } from '@/shared/domain/member'
@@ -20,6 +21,10 @@ import { Row, Specimen } from './Specimen'
 
 const BADGE_COLORS = ['black', 'blonde', 'amber', 'red', 'brown', 'green'] as const
 const SAMPLE_PHOTO = photoOf({ name: 'Postiche', format: 'can50' }) ?? null
+const SAMPLE_LINKS = [
+  'https://decaps.web.app/Lucas',
+  'https://decaps.web.app/Lucas?invitation=an-invented-code-as-long-as-a-real-one',
+]
 const SAMPLE_RATIOS = [0, 0.55, 1]
 
 function PageHeaderSpecimen() {
@@ -143,6 +148,11 @@ export function FeedbackSpecimens() {
       <Specimen name="ProgressBar">
         {SAMPLE_RATIOS.map((ratio) => (
           <ProgressBar key={ratio} ratio={ratio} ariaLabel={texts.newBeer.level(1)} />
+        ))}
+      </Specimen>
+      <Specimen name="QrCode">
+        {SAMPLE_LINKS.map((link) => (
+          <QrCode key={link} value={link} ariaLabel={texts.profileLink.code} />
         ))}
       </Specimen>
       <Specimen name="Spinner">

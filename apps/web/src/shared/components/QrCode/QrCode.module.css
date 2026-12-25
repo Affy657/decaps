@@ -1,0 +1,58 @@
+.tile {
+  display: block;
+  width: var(--qr-code-size);
+  margin-inline: auto;
+  overflow: hidden;
+  border: var(--outline-width) solid var(--color-outline);
+  border-radius: var(--radius-xl);
+  background: var(--color-highlight);
+  box-shadow: var(--shadow-hard-lg);
+  animation: pop var(--duration-pop) var(--ease-land) backwards;
+}
+
+.code {
+  display: block;
+  width: 100%;
+}
+
+.modules {
+  fill: var(--color-cap);
+  stroke: var(--color-cap);
+}
+
+.eye {
+  fill: none;
+  stroke: var(--color-cap);
+}
+
+.pupil {
+  fill: var(--color-cap);
+}
+
+.mark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: land var(--duration-burst) var(--ease-pop) var(--duration-fast) backwards;
+}
+
+.markEdge {
+  fill: var(--color-outline);
+}
+
+.letter {
+  fill: var(--color-on-cap);
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    scale: 1.8;
+  }
+}

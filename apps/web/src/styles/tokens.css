@@ -264,6 +264,7 @@
   --key-height: 3.25rem;
   --entry-photo-size: 7rem;
   --barcode-width: 14rem;
+  --qr-code-size: min(16rem, 62vw, 32dvh);
   --barcode-height: 6.5rem;
   --cap-icon-size: 3.25rem;
   --cap-size-min: 6.5rem;

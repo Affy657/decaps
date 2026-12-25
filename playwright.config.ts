@@ -6,6 +6,7 @@ const DEV_TESTS = [
   'contrast.spec.ts',
   'foundation.spec.ts',
   'longTexts.spec.ts',
+  'qrCode.spec.ts',
   'reader.spec.ts',
   'removal.spec.ts',
   'scanContrast.spec.ts',
