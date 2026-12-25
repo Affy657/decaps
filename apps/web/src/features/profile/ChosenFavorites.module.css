@@ -1,0 +1,45 @@
+.places {
+  --frame-width: var(--shelf-frame-width);
+  --color-veil: var(--color-line);
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.place {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  width: 100%;
+  border-radius: var(--radius-md);
+  color: inherit;
+}
+
+button.place {
+  cursor: pointer;
+  animation: arrive var(--duration-pop) var(--ease-land) backwards;
+}
+
+.format {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  white-space: nowrap;
+}
+
+.more {
+  flex: none;
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+@keyframes arrive {
+  from {
+    scale: 0;
+  }
+}

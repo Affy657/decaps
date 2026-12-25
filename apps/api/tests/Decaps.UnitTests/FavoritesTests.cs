@@ -14,7 +14,7 @@ public sealed class FavoritesTests
     {
         var beers = Some(count);
 
-        Favorites.TryCreate(beers, out var favorites).Should().BeTrue();
+        TryCreate(beers, out var favorites).Should().BeTrue();
 
         favorites!.Beers.Should().Equal(beers);
         beers.Select(favorites.PositionOf).Should().Equal(Enumerable.Range(0, count).Cast<int?>());
@@ -22,13 +22,27 @@ public sealed class FavoritesTests
     }
 
     [Fact]
+    public void Knows_the_format_shown_for_each_beer()
+    {
+        var beers = Some(2);
+
+        Favorites.TryCreate([new(beers[0], BeerFormat.Bottle75), new(beers[1], Format: null)], out var favorites);
+
+        beers.Select(favorites!.FormatOf).Should().Equal(BeerFormat.Bottle75, null);
+        favorites.FormatOf(new BeerId(Guid.CreateVersion7())).Should().BeNull();
+    }
+
+    [Fact]
     public void Refuses_a_fifth_beer_or_the_same_beer_twice()
     {
         var twice = Some(1);
 
-        Favorites.TryCreate(Some(5), out _).Should().BeFalse();
-        Favorites.TryCreate([.. twice, .. twice], out _).Should().BeFalse();
+        TryCreate(Some(5), out _).Should().BeFalse();
+        TryCreate([.. twice, .. twice], out _).Should().BeFalse();
     }
+
+    private static bool TryCreate(IEnumerable<BeerId> beers, out Favorites? favorites) =>
+        Favorites.TryCreate(beers.Select(beer => new Favorite(beer, Format: null)), out favorites);
 
     private static List<BeerId> Some(int count) =>
         [.. Enumerable.Range(0, count).Select(_ => new BeerId(Guid.CreateVersion7()))];

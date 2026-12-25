@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ArrangedBeers.module.css'
@@ -9,7 +9,7 @@ import { searchBeers } from './beerSearch'
 import type { CollectedBeer } from './collectedBeer'
 import { filterBeers, type BeerOwner } from './collectionFilters'
 import { CollectionHeader, type CollectionHeaderProps } from './CollectionHeader'
-import { sortBeers } from './collectionOrder'
+import { putFirst, sortBeers } from './collectionOrder'
 import { CollectionToolbar } from './CollectionToolbar'
 import type { CollectionLayout } from './collectionView'
 import { FilterSheet } from './FilterSheet'
@@ -17,19 +17,29 @@ import { useCollectionView } from './useCollectionView'
 
 const LAYOUTS = { cards: BeerCard, list: BeerRow }
 
+type BeerChoice = {
+  readonly title: string
+  readonly first: readonly string[]
+  readonly renderBeer: (beer: CollectedBeer, layout: CollectionLayout) => ReactNode
+}
+
+function openableBeer(beer: CollectedBeer, layout: CollectionLayout) {
+  const Beer = LAYOUTS[layout]
+  return <Beer beer={beer} />
+}
+
 type BeerListProps = {
   readonly beers: readonly CollectedBeer[]
   readonly layout: CollectionLayout
+  readonly choice: BeerChoice | undefined
 }
 
-function BeerList({ beers, layout }: BeerListProps) {
-  const Beer = LAYOUTS[layout]
+function BeerList({ beers, layout, choice }: BeerListProps) {
+  const renderBeer = choice?.renderBeer ?? openableBeer
   return (
-    <ul className={styles[layout]}>
-      {beers.map((beer) => (
-        <li key={beer.id}>
-          <Beer beer={beer} />
-        </li>
+    <ul className={styles[layout]} aria-label={choice?.title}>
+      {putFirst(beers, choice?.first ?? []).map((beer) => (
+        <li key={beer.id}>{renderBeer(beer, layout)}</li>
       ))}
     </ul>
   )
@@ -39,9 +49,10 @@ type ArrangedBeersProps = {
   readonly beers: readonly CollectedBeer[]
   readonly owner: BeerOwner
   readonly header: Omit<CollectionHeaderProps, 'children'>
+  readonly choice?: BeerChoice
 }
 
-export function ArrangedBeers({ beers, owner, header }: ArrangedBeersProps) {
+export function ArrangedBeers({ beers, owner, header, choice }: ArrangedBeersProps) {
   const texts = useTexts()
   const { view, changeView, changeFilters, changeSearch, clear } = useCollectionView()
   const [openSheet, setOpenSheet] = useState<'arrange' | 'filters' | null>(null)
@@ -64,7 +75,7 @@ export function ArrangedBeers({ beers, owner, header }: ArrangedBeersProps) {
       </CollectionHeader>
       <div className={styles.content}>
         {shownBeers.length > 0 ? (
-          <BeerList beers={shownBeers} layout={view.layout} />
+          <BeerList beers={shownBeers} layout={view.layout} choice={choice} />
         ) : (
           <div className={styles.noMatch}>
             <h2 className={styles.noMatchTitle}>{texts.collection.noMatchTitle}</h2>

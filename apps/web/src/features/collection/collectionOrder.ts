@@ -48,3 +48,11 @@ export function sortBeers(
     (first, second) => COMPARISONS[order](first, second) || newestFirst(first, second),
   )
 }
+
+export function putFirst(
+  beers: readonly CollectedBeer[],
+  first: readonly string[],
+): readonly CollectedBeer[] {
+  const chosen = first.flatMap((id) => beers.find((beer) => beer.id === id) ?? [])
+  return [...chosen, ...beers.filter((beer) => !chosen.includes(beer))]
+}

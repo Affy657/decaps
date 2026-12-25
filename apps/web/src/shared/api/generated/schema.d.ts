@@ -1296,8 +1296,14 @@ export interface components {
             format: components["schemas"]["BeerFormat"];
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
         };
+        FavoriteFormatBody: {
+            /** Format: uuid */
+            beer: string;
+            format: components["schemas"]["BeerFormat"];
+        };
         FavoritesBody: {
             beers: string[];
+            formats?: null | components["schemas"]["FavoriteFormatBody"][];
         };
         FeedbackBody: {
             kind: components["schemas"]["FeedbackKind"];
@@ -1495,6 +1501,7 @@ export interface components {
             photo: null | string;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
             formats: components["schemas"]["OwnedFormatResponse"][];
+            favoriteFormat: null | components["schemas"]["BeerFormat"];
         };
         OwnedFormatResponse: {
             format: components["schemas"]["BeerFormat"];

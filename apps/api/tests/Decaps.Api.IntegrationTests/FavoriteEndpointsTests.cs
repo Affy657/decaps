@@ -49,6 +49,39 @@ public sealed class FavoriteEndpointsTests(PostgresApiFixture api) : IClassFixtu
     }
 
     [Fact]
+    public async Task Shows_the_chosen_format_of_a_favorite()
+    {
+        using var lucas = await api.CreateMemberClientAsync();
+        await ScanAsync(_beers[0], BeerFormat.Bottle75);
+
+        await ChooseAsync(_beers[0], _beers[1]);
+        (await ReadFormatsAsync(lucas)).Should().Equal((null, BeerFormat.Can50), (null, BeerFormat.Can50));
+
+        await ChooseWithFormatAsync(_beers[0], BeerFormat.Bottle75);
+        (await ReadFormatsAsync(lucas)).Should().Equal((BeerFormat.Bottle75, BeerFormat.Bottle75));
+
+        await ChooseAsync(_beers[0]);
+        (await ReadFormatsAsync(lucas)).Should().Equal((BeerFormat.Bottle75, BeerFormat.Bottle75));
+
+        await SendAsync(HttpMethod.Delete, _beers[0], "/formats/bottle75");
+        (await ReadFormatsAsync(lucas)).Should().Equal((null, BeerFormat.Can50));
+
+        await SendAsync(HttpMethod.Post, _beers[0], "/formats/bottle75/restore");
+        (await ReadFormatsAsync(lucas)).Should().Equal((BeerFormat.Bottle75, BeerFormat.Bottle75));
+    }
+
+    [Fact]
+    public async Task Refuses_a_format_that_the_member_does_not_have()
+    {
+        await ChooseAsync(_beers[0]);
+
+        using var response = await PutAsync([_beers[1]], [new(_beers[1].Value, BeerFormat.Can33)]);
+
+        (await RefusalOfAsync(response, HttpStatusCode.NotFound)).Should().Be(ErrorCode.UnknownBeer);
+        (await ReadFavoritesAsync()).Should().Equal(_beers[0]);
+    }
+
+    [Fact]
     public async Task Takes_every_favorite_back()
     {
         await ChooseAsync(_beers[0]);
@@ -110,6 +143,31 @@ public sealed class FavoriteEndpointsTests(PostgresApiFixture api) : IClassFixtu
     private async Task<IEnumerable<BeerId>> ReadFavoritesAsync() =>
         (await _adrien.ReadAsync<CollectionResponse>("/me/collection")).Favorites.Select(beer => new BeerId(beer));
 
+    private async Task<List<(BeerFormat? Chosen, BeerFormat Shown)>> ReadFormatsAsync(HttpClient friend)
+    {
+        var collection = await _adrien.ReadAsync<CollectionResponse>("/me/collection");
+        var profile = await friend.ReadAsync<MemberProfileResponse>($"/members/{_name}");
+        return [.. profile.Favorites.Select(favorite =>
+            (collection.Beers.Single(beer => beer.Id == favorite.BeerId).FavoriteFormat, favorite.Format))];
+    }
+
+    private async Task ScanAsync(BeerId beer, BeerFormat format)
+    {
+        var code = await api.AddCodeAsync(beer);
+        using var response = await _adrien.PostAsJsonAsync(
+            new Uri("/me/scans", UriKind.Relative),
+            new { scanId = Guid.CreateVersion7(), gtin = code.Value, format },
+            ApiJson.Options,
+            TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    private async Task ChooseWithFormatAsync(BeerId beer, BeerFormat format)
+    {
+        using var response = await PutAsync([beer], [new(beer.Value, format)]);
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
     private async Task ChooseAsync(params BeerId[] beers)
     {
         using var response = await PutAsync(beers);
@@ -119,15 +177,23 @@ public sealed class FavoriteEndpointsTests(PostgresApiFixture api) : IClassFixtu
     private async Task<ErrorCode> RefusalOfAsync(IEnumerable<BeerId> beers, HttpStatusCode status)
     {
         using var response = await PutAsync(beers);
+        return await RefusalOfAsync(response, status);
+    }
+
+    private static async Task<ErrorCode> RefusalOfAsync(HttpResponseMessage response, HttpStatusCode status)
+    {
         response.StatusCode.Should().Be(status);
         return (await response.Content.ReadFromJsonAsync<ApiProblem>(
             ApiJson.Options,
             TestContext.Current.CancellationToken))!.Code;
     }
 
-    private Task<HttpResponseMessage> PutAsync(IEnumerable<BeerId> beers) => _adrien.PutAsJsonAsync(
+    private Task<HttpResponseMessage> PutAsync(
+        IEnumerable<BeerId> beers,
+        List<FavoriteFormatBody>? formats = null) => _adrien.PutAsJsonAsync(
         new Uri("/me/favorites", UriKind.Relative),
-        new { beers = beers.Select(beer => beer.Value) },
+        new FavoritesBody([.. beers.Select(beer => beer.Value)], formats),
+        ApiJson.Options,
         TestContext.Current.CancellationToken);
 
     private async Task SendAsync(HttpMethod method, BeerId beer, string path)
