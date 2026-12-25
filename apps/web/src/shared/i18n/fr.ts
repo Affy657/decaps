@@ -266,6 +266,8 @@ export const fr = {
     averageRating: 'Note moyenne',
     noRating: 'Pas encore de note',
     uncolored: 'À préciser',
+    otherColor: 'Autre',
+    allFormats: 'Tout voir',
     missing: 'Ce membre n’existe pas',
     missingText: 'Ce profil n’existe plus, ou le lien est incomplet.',
     seeFriends: 'Voir mes amis',
@@ -278,7 +280,6 @@ export const fr = {
     loading: 'Ton profil arrive',
     emptyTitle: '0 bière, pour l’instant',
     scan: 'Scanner une bière',
-    format: (kind: string, volume: string) => `${kind} ${volume}`,
   },
   sentBeers: {
     title: 'Bières envoyées',
@@ -851,6 +852,7 @@ export const fr = {
       `Encore ${experience} XP avant le niveau ${level}.`,
   },
   myLevel: {
+    experience: (experience: number) => `${decimalFormat.format(experience)} XP`,
     total: (experience: number) => `${decimalFormat.format(experience)} XP en tout`,
     gains: 'Ce qui rapporte des XP',
     newBeer: 'Une nouvelle bière',

@@ -271,6 +271,8 @@ export const en: Texts = {
     averageRating: 'Average rating',
     noRating: 'No rating yet',
     uncolored: 'To be set',
+    otherColor: 'Other',
+    allFormats: 'See all',
     missing: 'This member does not exist',
     missingText: 'This profile no longer exists, or the link is incomplete.',
     seeFriends: 'See my friends',
@@ -283,7 +285,6 @@ export const en: Texts = {
     loading: 'Your profile is on its way',
     emptyTitle: '0 beers, for now',
     scan: 'Scan a beer',
-    format: (kind: string, volume: string) => `${kind} ${volume}`,
   },
   sentBeers: {
     title: 'Beers sent',
@@ -847,6 +848,7 @@ export const en: Texts = {
     next: (experience, level) => `${experience} XP to go before level ${level}.`,
   },
   myLevel: {
+    experience: (experience) => `${decimalFormat.format(experience)} XP`,
     total: (experience) => `${decimalFormat.format(experience)} XP in total`,
     gains: 'What gives XP',
     newBeer: 'A new beer',

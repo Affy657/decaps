@@ -1,5 +1,5 @@
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
-import type { BeerColor } from '@/shared/domain/beer'
+import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
 import type { BeerFormat } from '@/shared/domain/format'
 
 const TENTHS = 10
@@ -25,6 +25,13 @@ export function countColors(beers: readonly CollectedBeer[]): readonly ColorCoun
     color,
     beerCount,
   }))
+}
+
+export function rankColors(colors: readonly ColorCount[]): readonly ColorCount[] {
+  const known = BEER_COLORS.map(
+    (color) => colors.find((counted) => counted.color === color) ?? { color, beerCount: 0 },
+  ).toSorted((one, other) => other.beerCount - one.beerCount)
+  return [...known, ...colors.filter(({ color }) => color === null)]
 }
 
 export function countFormats(beers: readonly CollectedBeer[]): readonly FormatCount[] {

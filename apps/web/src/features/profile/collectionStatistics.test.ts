@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { beerWith, formatWith } from '@/features/collection/testBeers'
 import { toRating } from '@/shared/domain/rating'
-import { averageRatingOf, countColors, countFormats } from './collectionStatistics'
+import { averageRatingOf, countColors, countFormats, rankColors } from './collectionStatistics'
 
 describe('averageRatingOf', () => {
   it('leaves out the beers without a rating, and keeps one decimal', () => {
@@ -24,6 +24,30 @@ describe('countColors', () => {
       { color: null, beerCount: 1 },
       { color: 'black', beerCount: 1 },
     ])
+  })
+})
+
+describe('rankColors', () => {
+  it('has every color, the most frequent first, then the beers whose color is not known', () => {
+    expect(
+      rankColors([
+        { color: null, beerCount: 3 },
+        { color: 'amber', beerCount: 1 },
+        { color: 'black', beerCount: 2 },
+      ]),
+    ).toEqual([
+      { color: 'black', beerCount: 2 },
+      { color: 'amber', beerCount: 1 },
+      { color: 'blonde', beerCount: 0 },
+      { color: 'white', beerCount: 0 },
+      { color: 'red', beerCount: 0 },
+      { color: 'brown', beerCount: 0 },
+      { color: null, beerCount: 3 },
+    ])
+  })
+
+  it('has no place for unknown colors when each beer has its own', () => {
+    expect(rankColors([{ color: 'red', beerCount: 1 }])).toHaveLength(6)
   })
 })
 
