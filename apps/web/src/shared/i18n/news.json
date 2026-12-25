@@ -1,32 +1,39 @@
 {
   "pending": {
-    "added": [
-      {
-        "fr": "Sur la page d’une bière, tu vois la note moyenne, les j’aime et le nombre de membres qui l’ont.",
-        "en": "On the page of a beer, you see its average rating, its likes and how many members have it."
-      },
-      {
-        "fr": "Envoie une bière à n’importe qui : « Partager », dans son menu, donne un lien qui s’ouvre sans compte.",
-        "en": "Send a beer to anyone: “Share”, in its menu, gives a link that opens without an account."
-      },
-      {
-        "fr": "Note le goût d’une bière : amère, sucrée, acide, fruitée ou grillée. Sa fiche montre le goût moyen dès que trois membres l’ont noté.",
-        "en": "Note the taste of a beer: bitter, sweet, sour, fruity or roasted. Its page shows the average taste once three members have noted it."
-      }
-    ],
-    "changed": [
-      {
-        "fr": "La page d’une bière change de tête : la bouteille en grand, et tu touches un format pour le voir.",
-        "en": "The page of a beer has a new look: the bottle in large, and you touch a format to see it."
-      },
-      {
-        "fr": "En haut de ta collection, le nombre de formats s’affiche à côté du nombre de bières.",
-        "en": "At the top of your collection, the number of formats shows next to the number of beers."
-      }
-    ],
+    "added": [],
+    "changed": [],
     "fixed": []
   },
   "versions": [
+    {
+      "version": "0.13.0",
+      "date": "2026-12-25",
+      "added": [
+        {
+          "fr": "Sur la page d’une bière, tu vois la note moyenne, les j’aime et le nombre de membres qui l’ont.",
+          "en": "On the page of a beer, you see its average rating, its likes and how many members have it."
+        },
+        {
+          "fr": "Envoie une bière à n’importe qui : « Partager », dans son menu, donne un lien qui s’ouvre sans compte.",
+          "en": "Send a beer to anyone: “Share”, in its menu, gives a link that opens without an account."
+        },
+        {
+          "fr": "Note le goût d’une bière : amère, sucrée, acide, fruitée ou grillée. Sa fiche montre le goût moyen dès que trois membres l’ont noté.",
+          "en": "Note the taste of a beer: bitter, sweet, sour, fruity or roasted. Its page shows the average taste once three members have noted it."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "La page d’une bière change de tête : la bouteille en grand, et tu touches un format pour le voir.",
+          "en": "The page of a beer has a new look: the bottle in large, and you touch a format to see it."
+        },
+        {
+          "fr": "En haut de ta collection, le nombre de formats s’affiche à côté du nombre de bières.",
+          "en": "At the top of your collection, the number of formats shows next to the number of beers."
+        }
+      ],
+      "fixed": []
+    },
     {
       "version": "0.12.0",
       "date": "2026-12-25",
