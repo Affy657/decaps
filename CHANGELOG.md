@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Changed
+
+- **Rating with stars**: slide your finger along the stars, by halves, and the cap follows it with the figure. All the way to the left removes the rating, also right after a scan. A tap still gives a whole star.
+
 ## [0.14.0] - 2026-12-25
 
 ### Added

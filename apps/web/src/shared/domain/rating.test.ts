@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { nearestRating, RATING_VALUES, ratingAfterTap, starFill, toRating } from './rating'
+import {
+  nearestRating,
+  RATING_VALUES,
+  ratingAfterTap,
+  ratingAlongStars,
+  starFill,
+  toRating,
+} from './rating'
 
 describe('toRating', () => {
   it.each([0.5, 1, 2.5, 4.5, 5])('accepts %d', (value) => {
@@ -39,6 +46,24 @@ describe('ratingAfterTap', () => {
   ])('from %s, a tap on star %d gives %d', (current, position, expected) => {
     const rating = current === null ? null : toRating(current)
     expect(ratingAfterTap(rating, position)).toBe(expected)
+  })
+})
+
+describe('ratingAlongStars', () => {
+  it.each([
+    [0.08, 0.5],
+    [0.1, 0.5],
+    [0.11, 1],
+    [0.65, 3.5],
+    [0.75, 4],
+    [1, 5],
+    [1.4, 5],
+  ])('gives, at %d of the row, %d stars', (share, expected) => {
+    expect(ratingAlongStars(share)).toBe(expected)
+  })
+
+  it.each([0.02, 0, -0.3])('clears the rating at %d of the row', (share) => {
+    expect(ratingAlongStars(share)).toBeNull()
   })
 })
 

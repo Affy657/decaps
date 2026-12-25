@@ -145,6 +145,39 @@ test('a star takes a whole star, then a half on the second tap', async ({ page }
   await expect(slider).toHaveValue('4.5')
 })
 
+test('a finger slides along the stars by halves, and gives the rating back when the page scrolls', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium takes a finger that moves.')
+  await page.goto('/design')
+  const slider = page.getByRole('slider', { name: 'Ta note' }).first()
+  await slider.scrollIntoViewIfNeeded()
+  const row = await slider.boundingBox()
+  if (row === null) throw new Error('The stars are not shown.')
+  const session = await page.context().newCDPSession(page)
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', stars = 0, down = 0) =>
+    session.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints:
+        type === 'touchEnd'
+          ? []
+          : [{ x: row.x + (stars / 5) * row.width, y: row.y + row.height / 2 + down }],
+    })
+
+  await touch('touchStart', 0.5)
+  for (const stars of [1, 2, 3, 4, 4.3]) await touch('touchMove', stars)
+  await expect(slider).toHaveValue('3.5')
+  await touch('touchEnd')
+  await expect(slider).toHaveValue('4.5')
+
+  await touch('touchStart', 1.5)
+  for (const down of [-10, -30, -60, -90]) await touch('touchMove', 1.5, down)
+  await touch('touchEnd')
+  await expect(slider).toHaveValue('4.5')
+  await expect.poll(() => page.evaluate(() => window.scrollY)).not.toBe(0)
+})
+
 test('a sheet opens, closes on the scrim and gives the focus back', async ({ page }) => {
   await page.goto('/design')
   const opener = page.getByRole('button', { name: 'Ouvrir la feuille' }).first()

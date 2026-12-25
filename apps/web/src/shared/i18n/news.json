@@ -1,7 +1,12 @@
 {
   "pending": {
     "added": [],
-    "changed": [],
+    "changed": [
+      {
+        "fr": "Glisse le doigt sur les étoiles pour noter une bière, demies comprises. Tout à gauche, la note s’enlève.",
+        "en": "Slide your finger along the stars to rate a beer, halves included. All the way to the left, the rating goes away."
+      }
+    ],
     "fixed": []
   },
   "versions": [

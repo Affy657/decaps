@@ -177,7 +177,11 @@ A setting that is on or off, at the end of its row. A cap rolls along the track.
 
 ### StarRating
 
-A rating from half a star to five. A tap gives a whole star, a second tap on the same star takes a half off. For a keyboard or a screen reader it is a slider. Without `onChange`, it is a picture that reads the rating aloud. No rating is said as such, never as zero.
+The picture of a rating from half a star to five, read aloud as text. No rating is said as such, never as zero.
+
+### RatingInput
+
+The same stars, to give a rating. The finger slides along them by half stars, and a cap above it shows the figure that the finger would hide. Sliding before the first star removes the rating. A tap still gives a whole star, and a second tap on the same star takes a half off. Nothing is saved before the finger lifts, and a page that scrolls instead gives the rating back. For a keyboard or a screen reader it is a slider, where zero removes the rating. `capAtRest` keeps the cap at the end of the row the rest of the time.
 
 ### LevelScale
 

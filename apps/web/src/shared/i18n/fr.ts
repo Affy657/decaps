@@ -185,6 +185,7 @@ export const fr = {
     noun: 'bière',
     ratingLabel: 'Ta note',
     ratingNumber: (stars: number) => decimalFormat.format(stars),
+    ratingCap: (stars: number | null) => (stars === null ? 'À noter' : decimalFormat.format(stars)),
     ratingValue: (stars: number | null) =>
       stars === null ? 'pas encore notée' : `${decimalFormat.format(stars)} sur 5`,
     like: 'Aimer cette bière',
@@ -1045,9 +1046,8 @@ export const fr = {
   },
   beerPage: {
     title: 'Fiche de la bière',
-    unrated: 'À noter',
     rate: 'Ta note',
-    rateHint: 'Retouche la même étoile pour une demie.',
+    rateHint: 'Glisse le doigt sur les étoiles pour une demie. Tout à gauche, la note s’enlève.',
     removeRating: 'Retirer',
     colorAndStyle: 'Couleur et style',
     yourFormats: 'Tes formats',
