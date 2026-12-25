@@ -8,7 +8,11 @@
 
 **Terraform describes the shape, the deployment ships the version.** No version number, image or secret value is written here.
 
-## Deploy a version, or go back
+## Deliver a new version
+
+Run the `Release` workflow, then approve it on the `production` environment, from the web or the GitHub app. It saves the database, publishes the version ready on `master` and deploys it, see [0021](../docs/adr/0021-release-from-github.md). A run that waits for its approval holds the next one back: refuse the old one first.
+
+## Deploy a version again, or go back
 
 Run the `Deploy` workflow with the number of a release, such as `0.2.0`. It refuses a number that has no release, or whose CI is not green.
 
@@ -18,10 +22,12 @@ Run the `Deploy` workflow with the number of a release, such as `0.2.0`. It refu
 | 2. the API, without traffic, then a check of its version and of the database | 2. the API, with the same check |
 | 3. all the traffic to the new API | 3. all the traffic to the old API |
 | 4. the web app | The database stays as it is |
+| 5. a check of the site, from outside | 4. the same check |
 
+- **The last step reads the site as a visitor would**: the pages, the headers that protect them, the answers of the API, and the version of both. When it turns red, the new version is already online: read what it says, then fix forward or go back. The `Site` workflow runs it alone, at any time. Each version brings its own check, and a version older than the check has none. On a `web.app` address, Firebase replaces our `Strict-Transport-Security` by its own, which lasts longer: the check accepts it.
 - What was already built for a number is used again, so going back builds nothing.
 - The same number again starts a new revision, which reads the secrets again.
-- If a step fails, the version online keeps its traffic. Fix the cause, then run the same number again.
+- If an earlier step fails, the version online keeps its traffic. Fix the cause, then run the same number again.
 - Between a deployment that failed and the next one, the traffic stays tied to one revision: a change applied by Terraform waits for that next deployment.
 - **Do not go back from 0.4.0 to an older version once a member has added a beer that the catalog did not know.** Such a beer has no brand and no color, and version 0.3.0 answers an error for every collection and leaderboard that holds one. Fix forward instead, with a new number. No data is lost either way.
 
@@ -168,3 +174,5 @@ In the settings of the repository, under "Secrets and variables", then "Actions"
 | Secret | `ALERT_EMAIL` | the address of the alerts |
 
 Until `GCP_PROJECT_ID` exists, the workflow does nothing.
+
+Under "Environments", create `production` with Adrien as required reviewer, limited to the `master` branch. Turn off "Allow administrators to bypass". "Prevent self-review" stays off, because Claude starts the workflow with the same account.
