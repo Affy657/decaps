@@ -8,7 +8,11 @@
 
 **Terraform describes the shape, the deployment ships the version.** No version number, image or secret value is written here.
 
-## Deploy a version, or go back
+## Deliver a new version
+
+Run the `Release` workflow, then approve it on the `production` environment, from the web or the GitHub app. It saves the database, publishes the version ready on `master` and deploys it, see [0021](../docs/adr/0021-release-from-github.md). A run that waits for its approval holds the next one back: refuse the old one first.
+
+## Deploy a version again, or go back
 
 Run the `Deploy` workflow with the number of a release, such as `0.2.0`. It refuses a number that has no release, or whose CI is not green.
 
@@ -170,3 +174,5 @@ In the settings of the repository, under "Secrets and variables", then "Actions"
 | Secret | `ALERT_EMAIL` | the address of the alerts |
 
 Until `GCP_PROJECT_ID` exists, the workflow does nothing.
+
+Under "Environments", create `production` with Adrien as required reviewer, limited to the `master` branch. Turn off "Allow administrators to bypass". "Prevent self-review" stays off, because Claude starts the workflow with the same account.

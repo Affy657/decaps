@@ -1,30 +1,60 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { appendFileSync, readFileSync } from 'node:fs'
 import { isReleaseOf, releaseNotes } from './release-rules.mjs'
 
 const WORKFLOW = 'ci.yml'
+
+const [step = 'publish'] = process.argv.slice(2)
+const { GITHUB_OUTPUT = '/dev/stdout', GITHUB_STEP_SUMMARY = '/dev/stdout' } = process.env
 
 function run(command, args, input) {
   return execFileSync(command, args, { encoding: 'utf8', input }).trim()
 }
 
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
+const tag = `v${version}`
 const notes = releaseNotes(readFileSync('CHANGELOG.md', 'utf8'), version)
 
-run('git', ['fetch', 'origin', 'master'])
-const commit = run('git', ['rev-parse', 'origin/master'])
-const subject = run('git', ['log', '-1', '--format=%s', commit])
+run('git', ['fetch', '--tags', 'origin', 'master'])
+const subjectOf = (commit) => run('git', ['log', '-1', '--format=%s', commit])
 
-if (!isReleaseOf(subject, version)) {
-  throw new Error(`The tip of master is "${subject}", not the release of ${version}.`)
+function findPublished() {
+  if (run('git', ['tag', '--list', tag]) === '') return false
+  if (!isReleaseOf(subjectOf(tag), version)) throw new Error(`${tag} is not on its release.`)
+  return true
 }
 
-const runs = JSON.parse(
-  run('gh', ['run', 'list', '--workflow', WORKFLOW, '--commit', commit, '--json', 'conclusion']),
-)
-if (!runs.some(({ conclusion }) => conclusion === 'success')) {
-  throw new Error(`The CI is not green on ${commit}.`)
+function findReady() {
+  const commit = run('git', ['rev-parse', 'origin/master'])
+  const subject = subjectOf(commit)
+  if (!isReleaseOf(subject, version)) {
+    throw new Error(`The tip of master is "${subject}", not the release of ${version}.`)
+  }
+  const search = ['--workflow', WORKFLOW, '--commit', commit, '--json', 'conclusion']
+  const runs = JSON.parse(run('gh', ['run', 'list', ...search]))
+  if (!runs.some(({ conclusion }) => conclusion === 'success')) {
+    throw new Error(`The CI is not green on ${commit}.`)
+  }
+  return commit
 }
 
-const target = ['--target', commit, '--title', `v${version}`, '--notes-file', '-']
-console.log(run('gh', ['release', 'create', `v${version}`, ...target], notes))
+const steps = {
+  check() {
+    findReady()
+    appendFileSync(GITHUB_OUTPUT, `version=${version}\n`)
+    appendFileSync(GITHUB_STEP_SUMMARY, `## Version ${version}\n\n${notes}\n`)
+  },
+  publish() {
+    if (findPublished()) {
+      console.log(`${tag} is already published.`)
+      return
+    }
+    const target = ['--target', findReady(), '--title', tag, '--notes-file', '-']
+    console.log(run('gh', ['release', 'create', tag, ...target], notes))
+  },
+}
+
+if (!Object.hasOwn(steps, step)) {
+  throw new Error('Usage: node scripts/publish-release.mjs [check|publish]')
+}
+steps[step]()
