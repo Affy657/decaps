@@ -7,7 +7,7 @@ import {
   startSigningIn,
 } from './account'
 import { ADMIN_SCREENS, openAsAdmin } from './admin'
-import { findWeakTexts, showWholePage } from './contrast'
+import { backgroundOf, contrastBetween, findWeakTexts, showWholePage } from './contrast'
 
 const SCREENS = [
   ...[
@@ -88,6 +88,16 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.getByRole('button', { name: 'Affichage et tri' }).click()
       await expect(page.getByRole('dialog')).toBeVisible()
       expect(await findWeakTexts(page, 'dialog[open]')).toEqual([])
+    })
+
+    test('the icon of the current page stands out in the bottom bar', async ({ page }) => {
+      await openAsMember(page, '/app/collection')
+      const bar = page.getByRole('navigation')
+      const markOf = (name: string) =>
+        backgroundOf(bar.getByRole('link', { name }).locator(':has(> svg)'))
+      const barColor = await backgroundOf(bar)
+      expect(contrastBetween(await markOf('Collection'), barColor)).toBeGreaterThanOrEqual(3)
+      expect(contrastBetween(await markOf('Amis'), barColor)).toBe(1)
     })
 
     for (const address of ADMIN_SCREENS) {

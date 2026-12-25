@@ -9,6 +9,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **You and a friend**: from a member's profile, put your two collections side by side, with the number of beers you have in common, your formats, your levels, your average ratings and your favorite colors.
 - **Light or dark**: choose the theme in the settings, or keep following your phone, as before.
 
+### Fixed
+
+- **The bottom bar** shows at a glance which page you are on: its icon stands out.
+
 ## [0.6.1] - 2026-12-25
 
 ### Fixed

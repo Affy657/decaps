@@ -257,6 +257,8 @@
   --bar-cap-size: 6rem;
   --bar-cap-rise: -2.25rem;
   --bar-icon-size: 1.4375rem;
+  --bar-mark-width: min(3.25rem, 12.5vw);
+  --bar-mark-height: 1.875rem;
   --card-cap-size: 2.875rem;
   --row-cap-size: 3.25rem;
   --pile-width: 4.125rem;
