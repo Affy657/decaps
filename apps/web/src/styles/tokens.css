@@ -304,6 +304,7 @@
   --own-band-height: 5.5rem;
   --shelf-frame-width: min(3.75rem, 14.5vw);
   --count-cap-size: 2.375rem;
+  --format-width: min(6rem, 24.5vw);
   --follow-width: 7.75rem;
   --follow-narrow-width: 6.25rem;
   --row-frame-width: clamp(3.5rem, 17.5vw, 4.25rem);
