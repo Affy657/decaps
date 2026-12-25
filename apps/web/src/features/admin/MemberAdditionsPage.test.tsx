@@ -42,10 +42,11 @@ describe('MemberAdditionsPage', () => {
           memberAdditionWith({
             id: '2',
             photo: '/api/admin/additions/2/photo',
+            beerId: 'sornette',
             beerName: 'Sornette',
             status: 'approved',
           }),
-          memberAdditionWith({ id: '3', beerName: null, status: 'rejected' }),
+          memberAdditionWith({ id: '3', beerId: null, beerName: null, status: 'rejected' }),
         ],
       }),
     )
@@ -57,6 +58,10 @@ describe('MemberAdditionsPage', () => {
       "Décaps'Canular CeriseAujourd’huiÀ vérifier",
       'SornetteAujourd’huiValidée',
       "Décaps'Fiche suppriméeAujourd’huiRefusée",
+    ])
+    expect(latest.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/app/admin/beers/canular-cerise',
+      '/app/admin/beers/sornette',
     ])
     expect(await axe(container)).toHaveNoViolations()
   })

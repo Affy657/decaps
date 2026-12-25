@@ -2,8 +2,8 @@ import { useParams } from 'react-router'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import type { AdditionToCheck } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { AdditionPhoto } from './AdditionPhoto'
 import { CorrectionForm } from './CorrectionForm'
+import { EnlargeablePhoto } from './EnlargeablePhoto'
 import { ReviewFacts, Source } from './ReviewFacts'
 import { ReviewScreen } from './ReviewScreen'
 
@@ -17,7 +17,10 @@ export function ReviewPage() {
     >
       {({ review: addition, readAt, onHandled }) => (
         <>
-          <ReviewFacts picture={<AdditionPhoto photo={addition.photo} />} name={addition.beer.name}>
+          <ReviewFacts
+            picture={<EnlargeablePhoto photo={addition.photo} beerName={addition.beer.name} />}
+            name={addition.beer.name}
+          >
             <Source
               member={addition.member}
               sentAt={addition.addedAt}

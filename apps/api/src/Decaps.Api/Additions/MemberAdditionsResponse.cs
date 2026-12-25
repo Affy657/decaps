@@ -7,6 +7,7 @@ namespace Decaps.Api.Additions;
 
 public sealed record MemberAdditionResponse(
     Guid Id,
+    Guid? BeerId,
     string? BeerName,
     ReviewStatus Status,
     DateTimeOffset AddedAt,
@@ -14,6 +15,7 @@ public sealed record MemberAdditionResponse(
 {
     public static MemberAdditionResponse From(MemberAddition addition) => new(
         addition.Id.Value,
+        addition.BeerId?.Value,
         addition.BeerName,
         addition.Status,
         addition.AddedAt,

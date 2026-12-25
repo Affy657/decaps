@@ -40,6 +40,7 @@ public sealed class EfContributors(DecapsDbContext context, TimeProvider time) :
             await additions.CountAsync(addition => addition.Status == ReviewStatus.Rejected, cancellationToken),
             [.. latest.Select(added => new MemberAddition(
                 added.addition.Id,
+                added.beer?.Id,
                 added.beer?.Name ?? added.addition.Name?.Value,
                 added.addition.Status,
                 added.addition.AddedAt,
