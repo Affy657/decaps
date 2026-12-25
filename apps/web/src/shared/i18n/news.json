@@ -1,6 +1,15 @@
 {
   "pending": {
-    "added": [],
+    "added": [
+      {
+        "fr": "Ta pastille change avec ton niveau : Cuivre au niveau 3, puis Argent, Or, Rubis, Émeraude et Brasseur. Tes amis la voient partout.",
+        "en": "Your badge changes with your level: Copper at level 3, then Silver, Gold, Ruby, Emerald and Brewer. Your friends see it everywhere."
+      },
+      {
+        "fr": "Touche ton niveau pour suivre le chemin des capsules et voir ce qu’il te manque pour la prochaine.",
+        "en": "Tap your level to follow the path of the caps and see what is left before the next one."
+      }
+    ],
     "changed": [
       {
         "fr": "Glisse le doigt sur les étoiles pour noter une bière, demies comprises. Tout à gauche, la note s’enlève.",

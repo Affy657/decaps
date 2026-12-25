@@ -10,7 +10,14 @@ import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
 
 export type MemberStatistics = Pick<
   MemberProfile,
-  'username' | 'badgeColor' | 'photo' | 'beerCount' | 'formatCount' | 'level' | 'averageRating'
+  | 'username'
+  | 'badgeColor'
+  | 'tier'
+  | 'photo'
+  | 'beerCount'
+  | 'formatCount'
+  | 'level'
+  | 'averageRating'
 > & { readonly colors: readonly ColorCount[] }
 
 export function myStatistics(
@@ -20,6 +27,7 @@ export function myStatistics(
   return {
     username,
     badgeColor,
+    tier: progress.tier,
     photo,
     beerCount: beers.length,
     colors: countColors(beers),

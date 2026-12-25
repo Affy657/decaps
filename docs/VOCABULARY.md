@@ -26,6 +26,7 @@ These words are the ones of the interface, in its two languages. The other words
 | XP | XP | What an addition to the collection or a contribution to the catalog earns | Points |
 | Première fois | First time | The first beer of a color, a style or a brand in a collection | Succès, exploit |
 | Niveau | Level | Rises with XP, and each level costs 10 XP more | Rang |
+| Capsule Cuivre, Argent, Or, Rubis, Émeraude, Brasseur | Tier | The ring that a badge wears from some levels on | Rareté, grade |
 | Photo de profil | Profile photo | The picture chosen by the member | Avatar |
 | Pastille | Badge | The color and the initial, when there is no photo | Rond |
 | Thème | Theme | Light, dark, or the one of the phone | Mode, apparence |

@@ -33,7 +33,14 @@ const SIMULATED_ANSWER: AnswerTo<'newBeer'> = {
     newCode: 5,
     correction: 5,
   },
-  progress: { experience: 185, level: 5, levelProgress: 0.55, remainingExperience: 20 },
+  gainedTier: null,
+  progress: {
+    experience: 185,
+    level: 5,
+    levelProgress: 0.55,
+    remainingExperience: 20,
+    tier: 'copper',
+  },
 }
 
 export function SimulatedBeer({ onScanAgain }: { readonly onScanAgain: () => void }) {

@@ -21,7 +21,7 @@ public sealed class PublicProfileEndpointsTests(PostgresApiFixture api) : IClass
 
         var profile = await ReadAsync<PublicProfileResponse>($"/profiles/eluc{_suffix}", HttpStatusCode.OK);
 
-        profile.Should().Be(new PublicProfileResponse($"Éluc{_suffix}", BadgeColor.Amber, BeerCount: 1, FormatCount: 1));
+        profile.Should().Be(new PublicProfileResponse($"Éluc{_suffix}", BadgeColor.Amber, Tier: null, BeerCount: 1, FormatCount: 1));
     }
 
     [Theory]

@@ -5,6 +5,7 @@ import { axe } from 'vitest-axe'
 import pileStyles from '@/features/beers/PileOfCaps.module.css'
 import { collectionOf, formatWith, ownedBeer } from '@/features/collection/testBeers'
 import type { CollectionAnswer, OwnAddition, Profile } from '@/shared/api/client'
+import tierStyles from '@/shared/components/Cap/CapTier.module.css'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openProfile } from './testProfile'
 
@@ -201,7 +202,9 @@ describe('ProfilePage', () => {
   it('explains my level, and what gives how much XP', async () => {
     answerWith({})
     const { container } = openProfile()
-    const level = await screen.findByRole('button', { name: 'Niveau 5, 120 XP, encore 20 XP' })
+    const level = await screen.findByRole('button', {
+      name: 'Niveau 5, 120 XP, encore 20 XP, capsule Argent au niveau 6',
+    })
     expect(within(level).getByRole('progressbar')).toHaveValue(60)
     await userEvent.click(level)
     const details = within(screen.getByRole('dialog', { name: 'Niveau 5' }))
@@ -221,6 +224,58 @@ describe('ProfilePage', () => {
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(details.getByRole('button', { name: 'Fermer' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('shows the path of the tiers, from the last one that I reached', async () => {
+    answerWith({})
+    const { container } = openProfile()
+    await userEvent.click(await screen.findByRole('button', { name: /^Niveau 5/ }))
+    const path = within(screen.getByRole('list', { name: 'Chemin des capsules' }))
+    expect(path.getAllByRole('listitem').map((step) => step.textContent)).toEqual([
+      'ACuivreNiveau 3',
+      '5AArgentNiveau 6encore 20 XP',
+      'OrNiveau 10',
+      'RubisNiveau 15',
+      'ÉmeraudeNiveau 20',
+      'BrasseurNiveau 30',
+    ])
+    expect(path.getAllByRole('img', { name: 'Gagnée' })).toHaveLength(1)
+    expect(path.getAllByRole('img', { name: 'À gagner' })).toHaveLength(4)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('has nothing left to announce once every tier is reached', async () => {
+    const tiers = collectionOf().tiers.map(({ tier, level }) => ({
+      tier,
+      level,
+      remainingExperience: 0,
+    }))
+    answerWith({ tiers })
+    openProfile()
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Niveau 5, 120 XP, encore 20 XP' }),
+    )
+    const path = within(screen.getByRole('list', { name: 'Chemin des capsules' }))
+    expect(path.getAllByRole('listitem').map((step) => step.textContent)).toEqual([
+      'ABrasseurNiveau 30',
+    ])
+  })
+
+  it('opens my level at once from the address that a new level gives', async () => {
+    answerWith({})
+    const { search } = openProfile('/app/profile?level=open')
+    const sheet = within(await screen.findByRole('dialog', { name: 'Niveau 5' }))
+    await userEvent.click(sheet.getByRole('button', { name: 'Fermer' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(search()).toBe('')
+  })
+
+  it('wears the ring of my tier', async () => {
+    answerWith({})
+    openProfile()
+    const badge = await screen.findByRole('link', { name: 'Modifier mon profil' })
+    await screen.findByRole('button', { name: /^Niveau 5/ })
+    expect(badge.querySelector(`.${tierStyles['copper']}`)).not.toBeNull()
   })
 
   it('shows my first times, and what is still to find', async () => {

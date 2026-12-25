@@ -12,6 +12,7 @@ export const gained = {
   earnedExperience: 35,
   newTraits: { color: 'blonde', style: 'abbey', brand: 'La Factice' },
   experienceGains: SAMPLE_COLLECTION.experienceGains,
+  gainedTier: null,
 }
 export const progress = SAMPLE_COLLECTION.progress
 

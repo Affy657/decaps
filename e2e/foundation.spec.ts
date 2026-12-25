@@ -324,7 +324,13 @@ test('a member finds a friend, follows them, and sees them in the leaderboard', 
   page,
 }) => {
   let followed = false
-  const lucas = () => ({ username: 'Lucas', badgeColor: 'green', beerCount: 41, followed })
+  const lucas = () => ({
+    username: 'Lucas',
+    badgeColor: 'green',
+    tier: null,
+    beerCount: 41,
+    followed,
+  })
   await page.route(/\/api\/me$/, (route) => route.fulfill({ json: PROFILE }))
   await page.route(/\/api\/me\/followers$/, (route) => route.fulfill({ json: [] }))
   await page.route(/\/api\/members\?username=luc$/, (route) => route.fulfill({ json: [lucas()] }))
