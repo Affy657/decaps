@@ -149,6 +149,22 @@ test('the collection keeps its view and its place after a beer page', async ({ p
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(place)
 })
 
+test('the header of the collection leaves with the page, and comes back on the way up', async ({
+  page,
+}) => {
+  await openAsMember(page, '/app/collection')
+  const count = page.getByRole('heading', { name: '19 bières' })
+  const filter = page.getByRole('button', { name: 'Filtrer' })
+  await expect(count).toBeInViewport()
+  await page.evaluate(() => window.scrollTo(0, 500))
+  await expect(count).not.toBeInViewport()
+  await expect(filter).not.toBeInViewport()
+  await page.evaluate(() => window.scrollBy(0, -60))
+  await expect(count).toBeInViewport({ ratio: 1 })
+  await expect(filter).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+})
+
 test('the leaderboard shows your own pile, however far it is', async ({ page }) => {
   await answerMember(page)
   await answerLeaderboard(page)
