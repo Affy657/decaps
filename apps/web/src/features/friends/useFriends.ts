@@ -1,7 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { MemberProfile, MemberSummary } from '@/shared/api/client'
+import type { FriendBeer, MemberProfile, MemberSummary } from '@/shared/api/client'
 import {
   follow,
+  raiseCheer,
   readFeed,
   readFollowers,
   readFollowing,
@@ -9,10 +10,13 @@ import {
   readMember,
   readMemberCollection,
   searchMembers,
+  takeCheerBack,
   unfollow,
 } from './friendsApi'
 
 const FRIENDS_KEY = ['friends']
+const FEED_KEY = [...FRIENDS_KEY, 'feed']
+const CHEERS_KEY = [...FRIENDS_KEY, 'cheers']
 const LEADERBOARD_KEY = [...FRIENDS_KEY, 'leaderboard']
 const LISTS_KEY = [...FRIENDS_KEY, 'lists']
 const PROFILES_KEY = [...FRIENDS_KEY, 'profiles']
@@ -32,7 +36,7 @@ export function useLeaderboard() {
 
 export function useFeed() {
   return useQuery({
-    queryKey: [...FRIENDS_KEY, 'feed'],
+    queryKey: FEED_KEY,
     queryFn: readFeed,
     refetchOnWindowFocus: true,
   })
@@ -66,6 +70,35 @@ export function useMemberCollection(username: string) {
   return useQuery({
     queryKey: [...FRIENDS_KEY, 'collections', username],
     queryFn: () => readMemberCollection(username),
+  })
+}
+
+export function useToggleCheer() {
+  const queryClient = useQueryClient()
+  const show = ({ username, beerId }: FriendBeer, yours: boolean) =>
+    queryClient.setQueryData<readonly FriendBeer[]>(FEED_KEY, (feed) =>
+      feed?.map((beer) =>
+        beer.username === username && beer.beerId === beerId
+          ? { ...beer, cheers: { ...beer.cheers, yours } }
+          : beer,
+      ),
+    )
+
+  return useMutation({
+    mutationKey: CHEERS_KEY,
+    scope: { id: 'cheers' },
+    networkMode: 'always',
+    mutationFn: ({ username, beerId, cheers }: FriendBeer) =>
+      cheers.yours ? takeCheerBack(username, beerId) : raiseCheer(username, beerId),
+    onMutate: async (beer) => {
+      show(beer, !beer.cheers.yours)
+      await queryClient.cancelQueries({ queryKey: FEED_KEY })
+    },
+    onError: (_, beer) => show(beer, beer.cheers.yours),
+    onSettled: () => {
+      const isLast = queryClient.isMutating({ mutationKey: CHEERS_KEY }) === 1
+      if (isLast) void queryClient.invalidateQueries({ queryKey: FEED_KEY })
+    },
   })
 }
 

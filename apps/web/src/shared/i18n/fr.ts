@@ -16,6 +16,8 @@ const decimalFormat = new Intl.NumberFormat('fr-FR')
 const shortFormat = new Intl.NumberFormat('fr-FR', { notation: 'compact' })
 const averageFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1 })
 
+const listFormat = new Intl.ListFormat('fr-FR', { type: 'conjunction' })
+
 const beerColors: Record<BeerColor, string> = {
   blonde: 'Blonde',
   white: 'Blanche',
@@ -456,6 +458,14 @@ export const fr = {
     title: 'Actualité',
     uncapped: (count: number) => `a décapsulé ${beersCount(count)}`,
     discovered: 'Du jamais vu',
+    cheer: (member: string, beer: string) => `Trinquer avec ${member}, ${beer}`,
+    cheeredBy: (yours: boolean, others: readonly string[]): string | null => {
+      const [first, ...rest] = yours ? ['Toi', ...others] : others
+      if (first === undefined) return null
+      return rest.length > 1
+        ? `${first} et ${rest.length} autres`
+        : listFormat.format([first, ...rest])
+    },
     day: (date: Date, now: Date) => withFirst(frenchDayName(date, now)),
     loading: 'Les dernières bières de tes amis arrivent.',
     emptyTitle: 'Rien de neuf',
@@ -645,7 +655,7 @@ export const fr = {
   },
   notifications: {
     title: 'Notifications',
-    scope: 'Quand un membre te suit, ou quand ta bière est validée.',
+    scope: 'Quand un membre te suit ou trinque avec toi, ou quand ta bière est validée.',
     blocked:
       'Les notifications sont bloquées. Autorise-les pour Décaps’ dans les réglages de ton téléphone.',
     installFirst:
@@ -699,6 +709,10 @@ export const fr = {
             text: 'Pour le classement et l’actualité, jusqu’à ce que tu arrêtes de les suivre ou que tu supprimes ton compte.',
           },
           {
+            name: 'Quand tu trinques avec un ami',
+            text: 'La bière concernée, jusqu’à ce que tu changes d’avis, que ton ami retire sa bière ou que l’un de vous supprime son compte.',
+          },
+          {
             name: 'Les bières que tu ajoutes au catalogue',
             text: 'Leur nom et ta photo, qui sert à préparer la fiche et que les autres membres ne voient pas. Tout reste, sans ton nom, après la suppression du compte.',
           },
@@ -728,6 +742,7 @@ export const fr = {
         title: 'Ce que voient les autres membres',
         paragraphs: [
           'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
+          'Quand tu trinques avec un ami, lui et ceux qui le suivent voient ton pseudo sous sa bière.',
           'Le goût que tu notes compte dans la moyenne de la bière, sans ton nom. Elle ne s’affiche qu’à partir de trois membres.',
           'Sans compte, le lien de ton profil montre seulement ton pseudo, ta pastille et combien de bières et de formats tu as.',
           'Tes notes, tes cœurs et tes goûts comptent aussi, sans ton nom, dans les totaux de chaque bière, visibles même sans compte.',
@@ -1103,6 +1118,8 @@ export const fr = {
         ? `${friends.length} amis l’ont aussi`
         : `${friends[0]?.username} l’a aussi`,
     atFriends: 'Chez tes amis',
+    cheeredBy: (members: readonly string[]) =>
+      `${listFormat.format(members)} ${members.length > 1 ? 'ont' : 'a'} trinqué à ta découverte`,
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
     missing: 'Cette bière n’est plus au catalogue',

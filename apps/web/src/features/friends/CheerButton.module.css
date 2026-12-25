@@ -1,0 +1,39 @@
+.button {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 100%;
+  max-width: var(--cheer-width);
+  height: var(--tap-target-min);
+  margin-top: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast),
+    scale var(--duration-pop) var(--ease-pop);
+}
+
+.button:active {
+  scale: 0.9;
+  transition: scale var(--duration-fast) var(--ease-standard);
+}
+
+.button:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.cheered {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.names {
+  padding-top: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+  text-align: center;
+}

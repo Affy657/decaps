@@ -3,26 +3,31 @@ import { Sparkles } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link } from 'react-router'
+import { Problem } from '@/features/account/Problem'
 import { BeerTile } from '@/features/beers/BeerTile'
 import type { FriendBeer } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Button } from '@/shared/components/Button/Button'
+import { Card } from '@/shared/components/Card/Card'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { toRating } from '@/shared/domain/rating'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath, memberPath } from '@/shared/paths'
 import { arrivalRank } from './arrivalRank'
+import { CheerButton } from './CheerButton'
 import styles from './FeedDay.module.css'
 import type { FeedGroup } from './groupFeed'
+import { useToggleCheer } from './useFriends'
 
 const FOLDED_BEERS = 6
 
 type FeedBeerProps = {
   readonly beer: FriendBeer
   readonly unfoldedRank: number
+  readonly onCheer: () => void
 }
 
-function FeedBeer({ beer, unfoldedRank }: FeedBeerProps) {
+function FeedBeer({ beer, unfoldedRank, onCheer }: FeedBeerProps) {
   const { beerId, beerName, catalogPhoto, beerColor, format, discovered } = beer
   const texts = useTexts()
   const rating = beer.rating === null ? null : toRating(beer.rating)
@@ -35,7 +40,7 @@ function FeedBeer({ beer, unfoldedRank }: FeedBeerProps) {
     .join(', ')
   return (
     <li
-      className={clsx(unfoldedRank >= 0 && styles.unfolded)}
+      className={clsx(styles.place, unfoldedRank >= 0 && styles.unfolded)}
       style={{ '--arrival-rank': arrivalRank(unfoldedRank) }}
     >
       <Link className={styles.beer} to={beerPath(beerId)} aria-label={label}>
@@ -54,6 +59,7 @@ function FeedBeer({ beer, unfoldedRank }: FeedBeerProps) {
         </BeerTile>
         {discovered && <span className={styles.discovered}>{texts.activity.discovered}</span>}
       </Link>
+      <CheerButton beer={beer} onToggle={onCheer} />
     </li>
   )
 }
@@ -67,6 +73,7 @@ export function FeedDay({ group, today }: FeedDayProps) {
   const texts = useTexts()
   const { username, latest, beers } = group
   const [unfolded, setUnfolded] = useState(beers.length <= FOLDED_BEERS)
+  const cheering = useToggleCheer()
   const listRef = useRef<HTMLUListElement>(null)
   const unfold = () => {
     flushSync(() => setUnfolded(true))
@@ -89,9 +96,19 @@ export function FeedDay({ group, today }: FeedDayProps) {
       </header>
       <ul ref={listRef} className={styles.beers}>
         {shown.map((beer, position) => (
-          <FeedBeer key={beer.beerId} beer={beer} unfoldedRank={position - FOLDED_BEERS} />
+          <FeedBeer
+            key={beer.beerId}
+            beer={beer}
+            unfoldedRank={position - FOLDED_BEERS}
+            onCheer={() => cheering.mutate(beer)}
+          />
         ))}
       </ul>
+      {cheering.error !== null && (
+        <Card className={styles.problem}>
+          <Problem error={cheering.error} />
+        </Card>
+      )}
       {!unfolded && (
         <div className={styles.more}>
           <Button variant="ghost" onClick={unfold}>
