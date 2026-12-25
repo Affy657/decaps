@@ -1,0 +1,38 @@
+.table {
+  width: 100%;
+  margin-bottom: var(--space-5);
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.side {
+  width: var(--compared-figure-width);
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.row + .row {
+  border-top: 2px dashed var(--color-line);
+}
+
+.figure {
+  padding-block: var(--space-2-5);
+  font: var(--font-section);
+  overflow-wrap: anywhere;
+}
+
+.figure:last-child {
+  text-align: right;
+}
+
+.subject {
+  padding-block: var(--space-2-5);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}

@@ -50,7 +50,8 @@ describe('MemberPage', () => {
     openFriends('/app/members/Lucas')
     expect(await screen.findByText('Si c’est belge, je prends.')).toBeInTheDocument()
     const favorites = within(screen.getByRole('list', { name: 'Ses favoris' }))
-    const pipeau = favorites.getByRole('listitem', { name: 'Pipeau' })
+    const pipeau = favorites.getByRole('link', { name: 'Pipeau' })
+    expect(pipeau).toHaveAttribute('href', '/app/collection/pipeau')
     expect(pipeau.querySelector('image')).toHaveAttribute('href', catalogPhoto.small)
   })
 
@@ -140,6 +141,21 @@ describe('MemberPage', () => {
     answerWith(profileWith({ averageRating: null }))
     openFriends('/app/members/Lucas')
     expect(await screen.findByText('Pas encore de note')).toBeInTheDocument()
+  })
+
+  it('leads to the comparison of our collections', async () => {
+    answerWith(profileWith())
+    openFriends('/app/members/Lucas')
+    expect(await screen.findByRole('link', { name: 'Comparer nos collections' })).toHaveAttribute(
+      'href',
+      '/app/members/Lucas/comparison',
+    )
+  })
+
+  it('elides the name of a member that starts with a vowel', async () => {
+    answerWith(profileWith({ username: 'Inès' }), true)
+    openFriends('/app/members/Lucas')
+    expect(await screen.findByRole('link', { name: 'Voir les ajouts d’Inès' })).toBeInTheDocument()
   })
 
   it('leads the admin alone to what the member added', async () => {

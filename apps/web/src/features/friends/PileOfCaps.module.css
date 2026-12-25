@@ -2,6 +2,7 @@
   display: block;
   flex: none;
   width: var(--pile-width);
+  height: auto;
   overflow: visible;
   filter: drop-shadow(var(--shadow-hard));
 }

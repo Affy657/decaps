@@ -217,6 +217,9 @@
   --reveal-details-at: 1700ms;
   --reveal-level: 600ms;
   --reveal-level-at: 2200ms;
+  --reveal-compared: 600ms;
+  --reveal-common: 420ms;
+  --reveal-common-at: 480ms;
 
   --opacity-busy: 0.7;
   --opacity-rays: 0.6;
@@ -260,6 +263,9 @@
   --row-cap-size: 3.25rem;
   --pile-width: 4.125rem;
   --pile-badge-size: 3.5rem;
+  --compared-pile-width: 5.375rem;
+  --compared-badge-size: 4.75rem;
+  --compared-figure-width: 6.625rem;
   --member-badge-size: 7rem;
   --average-cap-size: 9rem;
   --follow-width: 7.75rem;

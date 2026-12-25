@@ -24,3 +24,10 @@
 .tiles li {
   --tile-name-overhang: calc(-1 * var(--space-1));
 }
+
+.beer {
+  display: block;
+  border-radius: var(--radius-lg);
+  color: inherit;
+  text-decoration: none;
+}

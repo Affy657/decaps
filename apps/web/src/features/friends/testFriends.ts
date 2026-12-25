@@ -58,6 +58,7 @@ export function profileWith(facts: Partial<MemberProfile> = {}): MemberProfile {
     formatCount: 4,
     averageRating: 3.8,
     level: 2,
+    commonBeerCount: 1,
     ...facts,
   }
 }

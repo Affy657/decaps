@@ -169,6 +169,13 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/friends/MemberPage')).MemberPage }),
   },
   {
+    path: `${PATHS.members}/:username/comparison`,
+    ...named(({ comparison }) => comparison.screen),
+    lazy: async () => ({
+      Component: (await import('@/features/friends/ComparisonPage')).ComparisonPage,
+    }),
+  },
+  {
     Component: MainLayout,
     children: [
       {
