@@ -50,7 +50,8 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             .OrderBy(code => code.Gtin)
             .ToListAsync(cancellationToken);
         var entries = await DescribeAsync([stored], cancellationToken);
-        return entries is [var entry] ? new CatalogBeer(entry, codes) : null;
+        var info = await context.FindInfoAsync(beer, cancellationToken);
+        return entries is [var entry] ? new CatalogBeer(entry, codes, info) : null;
     }
 
     public Task<CatalogChange> CorrectAsync(Beer beer, CancellationToken cancellationToken) =>
@@ -124,6 +125,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                 }
 
                 await MovePhotoAsync(kept, duplicate, cancellationToken);
+                await MoveInfoAsync(kept, duplicate, cancellationToken);
                 await MoveCodesAsync(kept, duplicate, cancellationToken);
                 await MoveCollectedAsync(kept, duplicate, cancellationToken);
                 await MoveAdditionsAsync(kept, duplicate, cancellationToken);
@@ -164,6 +166,24 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
         var target = await context.Beers.SingleAsync(beer => beer.Id == kept, cancellationToken);
         var moving = await context.Beers.SingleAsync(beer => beer.Id == duplicate, cancellationToken);
         context.Entry(target).Property(beer => beer.Photo).CurrentValue ??= moving.Photo;
+    }
+
+    private async Task MoveInfoAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
+    {
+        if (await context.FindInfoAsync(duplicate, cancellationToken) is not { } moving)
+        {
+            return;
+        }
+
+        var target = await context.FindInfoAsync(kept, cancellationToken);
+        await context.ReplaceInfoAsync(
+            new BeerInfo
+            {
+                BeerId = kept,
+                BreweryId = target?.BreweryId ?? moving.BreweryId,
+                Story = target?.Story ?? moving.Story,
+            },
+            cancellationToken);
     }
 
     private async Task MoveCodesAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)

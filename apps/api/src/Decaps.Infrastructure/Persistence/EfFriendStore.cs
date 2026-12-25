@@ -3,7 +3,6 @@ using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
-using Decaps.Domain.Reviews;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,10 +18,6 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
 
     private IQueryable<CollectedBeer> Collected =>
         context.CollectedBeers.AsNoTracking().Where(collected => collected.Formats.Any(format => format.RemovedAt == null));
-
-    private IQueryable<Beer> CheckedBeers =>
-        context.Beers.AsNoTracking().Where(known => !context.Additions.Any(addition =>
-            addition.BeerId == known.Id && addition.Name != null && addition.Status != ReviewStatus.Approved));
 
     public Task<MemberId?> FindAsync(Username username, CancellationToken cancellationToken) =>
         context.MembersNamed(username).Select(member => (MemberId?)member.Id).SingleOrDefaultAsync(cancellationToken);
@@ -199,13 +194,14 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             described,
             friends,
             await ReadTotalsAsync(beer, cancellationToken),
-            await CheckedBeers.AnyAsync(known => known.Id == beer, cancellationToken),
-            await context.ReadTasteProfileAsync(beer, cancellationToken));
+            await context.CheckedBeers().AnyAsync(known => known.Id == beer, cancellationToken),
+            await context.ReadTasteProfileAsync(beer, cancellationToken),
+            await context.ReadInfoAsync(beer, cancellationToken));
     }
 
     public async Task<PublicBeer?> ReadPublicBeerAsync(BeerId beer, CancellationToken cancellationToken)
     {
-        if (await CheckedBeers.SingleOrDefaultAsync(known => known.Id == beer, cancellationToken)
+        if (await context.CheckedBeers().SingleOrDefaultAsync(known => known.Id == beer, cancellationToken)
             is not { } described)
         {
             return null;

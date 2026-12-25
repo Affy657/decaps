@@ -1,6 +1,17 @@
 using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
 
 namespace Decaps.Seed;
+
+internal sealed record CatalogStory(string French, string English);
+
+internal sealed record CatalogBrewery(
+    string Id,
+    string Name,
+    Country Country,
+    string? City = null,
+    int? FoundedIn = null,
+    CatalogStory? Story = null);
 
 internal sealed record CatalogBeer(
     string Id,
@@ -9,7 +20,9 @@ internal sealed record CatalogBeer(
     string Variant,
     BeerStyle? Style,
     BeerColor Color,
-    decimal? AlcoholByVolume);
+    decimal? AlcoholByVolume,
+    string? Brewery = null,
+    CatalogStory? Story = null);
 
 internal sealed record CatalogCode(
     string Gtin,

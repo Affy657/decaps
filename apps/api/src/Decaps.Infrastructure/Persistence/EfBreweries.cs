@@ -1,0 +1,62 @@
+using Decaps.Application.Beers;
+using Decaps.Application.Breweries;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
+using Decaps.Domain.Members;
+using Decaps.Infrastructure.Persistence.Configurations;
+using Microsoft.EntityFrameworkCore;
+
+namespace Decaps.Infrastructure.Persistence;
+
+public sealed class EfBreweries(DecapsDbContext context) : IBreweries
+{
+    public async Task<BreweryPage?> ReadAsync(MemberId reader, BreweryId brewery, CancellationToken cancellationToken)
+    {
+        if (await context.Breweries.AsNoTracking().SingleOrDefaultAsync(known => known.Id == brewery, cancellationToken)
+            is not { } described)
+        {
+            return null;
+        }
+
+        var beers = await context.BeerInfos
+            .Where(info => info.BreweryId == brewery)
+            .Where(info => context.CheckedBeers().Any(beer => beer.Id == info.BeerId)
+                || context.CollectedBeers.Any(collected => collected.MemberId == reader
+                    && collected.BeerId == info.BeerId
+                    && collected.Formats.Any(format => format.RemovedAt == null)))
+            .OrderBy(info => info.BeerId)
+            .Select(info => info.BeerId)
+            .ToListAsync(cancellationToken);
+        return new BreweryPage(described, beers);
+    }
+
+    public async Task<IReadOnlyList<Brewery>> ReadAllByNameAsync(CancellationToken cancellationToken) =>
+        await context.Breweries.AsNoTracking()
+            .OrderBy(brewery => EF.Property<string>(brewery, BreweryConfiguration.NameKey))
+            .ToListAsync(cancellationToken);
+
+    public async Task<BreweryChange> SaveAsync(Brewery brewery, CancellationToken cancellationToken)
+    {
+        var isKnown = await context.Breweries.AnyAsync(known => known.Id == brewery.Id, cancellationToken);
+        context.Entry(brewery).State = isKnown ? EntityState.Modified : EntityState.Added;
+        return await context.TrySaveChangesAsync(cancellationToken) ? BreweryChange.Done : BreweryChange.NameTaken;
+    }
+
+    public Task<CatalogChange> InformAsync(BeerInfo info, CancellationToken cancellationToken) =>
+        context.SaveAsync(
+            async () =>
+            {
+                if (!await context.Beers.AnyAsync(beer => beer.Id == info.BeerId, cancellationToken)
+                    || !await IsKnownOrAbsentAsync(info.BreweryId, cancellationToken))
+                {
+                    return CatalogChange.NotFound;
+                }
+
+                await context.ReplaceInfoAsync(info, cancellationToken);
+                return CatalogChange.Done;
+            },
+            cancellationToken);
+
+    private async Task<bool> IsKnownOrAbsentAsync(BreweryId? brewery, CancellationToken cancellationToken) =>
+        brewery is null || await context.Breweries.AnyAsync(known => known.Id == brewery, cancellationToken);
+}

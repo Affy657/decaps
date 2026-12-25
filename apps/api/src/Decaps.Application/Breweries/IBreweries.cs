@@ -1,0 +1,17 @@
+using Decaps.Application.Beers;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
+using Decaps.Domain.Members;
+
+namespace Decaps.Application.Breweries;
+
+public interface IBreweries
+{
+    Task<BreweryPage?> ReadAsync(MemberId reader, BreweryId brewery, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Brewery>> ReadAllByNameAsync(CancellationToken cancellationToken);
+
+    Task<BreweryChange> SaveAsync(Brewery brewery, CancellationToken cancellationToken);
+
+    Task<CatalogChange> InformAsync(BeerInfo info, CancellationToken cancellationToken);
+}
