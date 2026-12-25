@@ -2,6 +2,7 @@ import { useProfile } from '@/features/account/useProfile'
 import { AverageRating } from '@/features/profile/AverageRating'
 import { BeerColors } from '@/features/profile/BeerColors'
 import { FavoriteTile, FavoriteTiles } from '@/features/profile/FavoriteTiles'
+import { MemberSince } from '@/features/profile/MemberSince'
 import type { MemberProfile } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
@@ -33,7 +34,6 @@ export function MemberDetails({ member }: { readonly member: MemberProfile }) {
             {username}
           </h1>
           {description !== '' && <p className={styles.description}>{description}</p>}
-          <p>{texts.profile.memberSince(new Date(memberSince))}</p>
         </div>
         <FollowButton member={member} place="profile" />
         <div className={styles.links}>
@@ -76,6 +76,7 @@ export function MemberDetails({ member }: { readonly member: MemberProfile }) {
             </ButtonLink>
           </div>
         )}
+        <MemberSince date={memberSince} />
       </FoamPanel>
     </>
   )

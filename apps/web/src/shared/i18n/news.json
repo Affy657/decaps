@@ -10,7 +10,12 @@
         "en": "Tap your level to follow the path of the caps and see what is left before the next one."
       }
     ],
-    "changed": [],
+    "changed": [
+      {
+        "fr": "La date d’arrivée d’un membre est maintenant tout en bas de son profil.",
+        "en": "The date a member joined is now at the very bottom of their profile."
+      }
+    ],
     "fixed": []
   },
   "versions": [

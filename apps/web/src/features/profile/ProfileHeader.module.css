@@ -77,7 +77,3 @@
   font: var(--font-heading);
   font-size: clamp(var(--font-size-md), var(--fitting-size), var(--font-size-2xl));
 }
-
-.since {
-  font-size: var(--font-size-sm);
-}

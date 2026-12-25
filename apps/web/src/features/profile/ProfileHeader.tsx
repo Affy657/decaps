@@ -20,7 +20,7 @@ type ProfileHeaderProps = {
 export function ProfileHeader({ profile, tier, children }: ProfileHeaderProps) {
   const texts = useTexts()
   const navigate = useNavigate()
-  const { username, description, memberSince } = profile
+  const { username, description } = profile
   return (
     <header className={styles.header}>
       <div className={styles.band}>
@@ -47,7 +47,6 @@ export function ProfileHeader({ profile, tier, children }: ProfileHeaderProps) {
             {username}
           </h1>
           {description !== '' && <p>{description}</p>}
-          <p className={styles.since}>{texts.profile.memberSince(new Date(memberSince))}</p>
         </div>
         {children}
       </div>
