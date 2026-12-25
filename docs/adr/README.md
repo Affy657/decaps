@@ -32,6 +32,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0024](0024-notifications-by-web-push.md) | Notifications by web push, without a new secret | Accepted |
 | [0025](0025-first-times-give-xp.md) | First times give XP | Accepted |
 | [0026](0026-badges-change-with-the-level.md) | Badges change with the level | Accepted |
+| [0027](0027-breweries-and-stories.md) | Breweries and stories | Accepted |
 
 ## Format
 

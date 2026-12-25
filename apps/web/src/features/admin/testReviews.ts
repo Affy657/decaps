@@ -122,6 +122,7 @@ export function wholeEntryWith(facts: Partial<WholeEntry> = {}): WholeEntry {
     catalogPhoto: null,
     memberCount: 9,
     toCheck: false,
+    info: null,
     codes: [
       { gtin: '02000000000909', isPack: false, format: 'bottle33', volumeCentiliters: 33 },
       { gtin: '02000000000169', isPack: true, format: null, volumeCentiliters: null },
