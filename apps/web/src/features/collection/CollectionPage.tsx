@@ -50,9 +50,7 @@ function CollectionScreen() {
 export function CollectionPage() {
   return (
     <main>
-      <div className={styles.bubbles}>
-        <Bubbles moving />
-      </div>
+      <Bubbles moving behindPage />
       <CollectionScreen />
     </main>
   )

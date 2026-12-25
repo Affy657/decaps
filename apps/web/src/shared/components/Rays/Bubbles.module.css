@@ -4,6 +4,10 @@
   overflow: hidden;
 }
 
+.behindPage {
+  position: fixed;
+}
+
 .bubble {
   position: absolute;
   bottom: var(--bottom);

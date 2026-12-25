@@ -3,6 +3,7 @@ import { Check } from 'lucide-react'
 import { useId } from 'react'
 import type { BadgeColor } from '@/shared/api/client'
 import { Badge } from '@/shared/components/Badge/Badge'
+import { CoveringRadio } from '@/shared/components/CoveringRadio/CoveringRadio'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './BadgeChoice.module.css'
@@ -27,9 +28,7 @@ export function BadgeChoice({ value, onChange }: BadgeChoiceProps) {
       <div className={styles.colors}>
         {BADGE_COLORS.map((color) => (
           <label key={color} className={styles.color}>
-            <input
-              className={styles.input}
-              type="radio"
+            <CoveringRadio
               name={name}
               aria-label={newProfile.badgeColors[color]}
               checked={color === value}

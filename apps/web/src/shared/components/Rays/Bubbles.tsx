@@ -18,11 +18,15 @@ const BUBBLES = [
 
 type BubblesProps = {
   readonly moving?: boolean
+  readonly behindPage?: boolean
 }
 
-export function Bubbles({ moving = false }: BubblesProps) {
+export function Bubbles({ moving = false, behindPage = false }: BubblesProps) {
   return (
-    <div className={clsx(styles.bubbles, moving && styles.moving)} aria-hidden="true">
+    <div
+      className={clsx(styles.bubbles, moving && styles.moving, behindPage && styles.behindPage)}
+      aria-hidden="true"
+    >
       {BUBBLES.map(({ left, bottom, size, duration, delay }) => (
         <span
           key={`${left}-${bottom}`}
