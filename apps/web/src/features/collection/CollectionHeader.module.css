@@ -2,6 +2,11 @@
   position: sticky;
   top: 0;
   z-index: var(--layer-header);
+  transition: top var(--duration-header) var(--ease-standard);
+}
+
+.away {
+  top: calc(-1 * (var(--header-height) + var(--space-2)));
 }
 
 .level {

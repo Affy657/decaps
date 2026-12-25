@@ -193,6 +193,7 @@
 
   --duration-fast: 120ms;
   --duration-toggle: 260ms;
+  --duration-header: 200ms;
   --duration-sheet: 320ms;
   --duration-pour: 1.8s;
   --pour-delay: 0s;

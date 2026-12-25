@@ -20,6 +20,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 ### Changed
 
 - **Usernames** can no longer end with a dot, since a messaging app leaves it out of the link to your profile.
+- **More room for your beers**: in the collection, the count and the filters leave as you scroll down, and come back as soon as you scroll up.
 
 ### Fixed
 
