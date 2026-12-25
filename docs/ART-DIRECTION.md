@@ -200,7 +200,7 @@ Two more were built without a drawing, from the same blocks as "Vérifie la fich
 | "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |
 | "Proposer un changement" | Opened from the menu of a beer page. Asks what is wrong, then the right value |
 
-"Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The profile of another member keeps the first drawing.
+"Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The profile of another member keeps the first drawing. On both, the sign-up date closes the page, so that the top stays light.
 
 | From top to bottom | What it does |
 |---|---|

@@ -16,6 +16,10 @@
     ],
     "changed": [
       {
+        "fr": "La date d’arrivée d’un membre est maintenant tout en bas de son profil.",
+        "en": "The date a member joined is now at the very bottom of their profile."
+      },
+      {
         "fr": "Glisse le doigt sur les étoiles pour noter une bière, demies comprises. Tout à gauche, la note s’enlève.",
         "en": "Slide your finger along the stars to rate a beer, halves included. All the way to the left, the rating goes away."
       }

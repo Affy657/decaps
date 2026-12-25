@@ -11,8 +11,8 @@ import { memberPath } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { EmptyPanel } from './EmptyPanel'
 import { Loaded } from './Loaded'
-import styles from './MemberCollectionPage.module.css'
 import { MemberGate } from './MemberGate'
+import styles from './Screen.module.css'
 import { useMemberCollection } from './useFriends'
 
 const FRAMES = 6
@@ -52,7 +52,7 @@ export function MemberCollectionPage() {
   return (
     <MemberGate>
       {({ data: member }) => (
-        <main className={styles.page}>
+        <main className={styles.screen}>
           <div className={styles.bubbles}>
             <Bubbles moving />
           </div>

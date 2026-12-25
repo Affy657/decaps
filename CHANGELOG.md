@@ -18,6 +18,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 - **No more blue flash** over a button or a link when you touch it.
 
+### Changed
+
+- **A lighter profile**: the date a member joined is now at the very bottom, on your profile and on those of the others.
+
 ## [0.14.0] - 2026-12-25
 
 ### Added

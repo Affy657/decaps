@@ -6,9 +6,10 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import styles from './EmptyProfile.module.css'
 import { FAVORITE_PLACES } from './FavoriteTiles'
+import { MemberSince } from './MemberSince'
 import { SentBeers } from './SentBeers'
 
-export function EmptyProfile() {
+export function EmptyProfile({ memberSince }: { readonly memberSince: string }) {
   const texts = useTexts()
   return (
     <>
@@ -24,6 +25,7 @@ export function EmptyProfile() {
           {texts.profile.scan}
         </ButtonLink>
         <SentBeers />
+        <MemberSince date={memberSince} />
       </FoamPanel>
     </>
   )
