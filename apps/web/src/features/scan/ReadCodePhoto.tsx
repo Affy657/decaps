@@ -1,13 +1,13 @@
 import { useMutation } from '@tanstack/react-query'
 import { PhotoPicker } from '@/features/identify/PhotoPicker'
-import type { Gtin } from '@/shared/domain/gtin'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ReadCodePhoto.module.css'
 import { readPhoto } from './readPhoto'
+import type { ScannedCode } from './scannedCode'
 
 type ReadCodePhotoProps = {
   readonly sending?: boolean
-  readonly onCode: (gtin: Gtin) => void
+  readonly onCode: (code: ScannedCode) => void
 }
 
 export function ReadCodePhoto({ sending = false, onCode }: ReadCodePhotoProps) {
@@ -16,8 +16,8 @@ export function ReadCodePhoto({ sending = false, onCode }: ReadCodePhotoProps) {
 
   const read = (photo: File) =>
     reading.mutate(photo, {
-      onSuccess: (gtin) => {
-        if (gtin !== null) onCode(gtin)
+      onSuccess: (code) => {
+        if (code !== null) onCode(code)
       },
     })
 

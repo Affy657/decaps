@@ -357,6 +357,7 @@ export const fr = {
     backToFriends: 'Retour aux amis',
     find: 'Trouver un ami',
     findByUsername: 'Chercher par pseudo',
+    scanCode: 'Scanner son QR code',
     tooShort: 'Tape au moins 2 lettres de son pseudo.',
     nobodyTitle: 'Personne avec ce pseudo',
     nobodyText: 'Vérifie l’orthographe, ou envoie-lui ton lien.',
@@ -757,7 +758,7 @@ export const fr = {
   scan: {
     title: 'Autorise la caméra',
     start: 'Lancer la caméra',
-    aim: 'Vise le code-barres',
+    aim: 'Vise le code',
     closer: 'Rapproche-toi',
     closerHint: 'Le code doit remplir le cadre',
     lightOn: 'Allumer la lampe',

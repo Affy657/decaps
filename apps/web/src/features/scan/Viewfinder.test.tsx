@@ -34,7 +34,7 @@ describe('Viewfinder', () => {
 
   it('says where to aim', () => {
     render(viewfinder())
-    expect(screen.getByRole('heading', { name: 'Vise le code-barres' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Vise le code' })).toBeInTheDocument()
   })
 
   it('helps when nothing was read after a few seconds', () => {
@@ -52,13 +52,13 @@ describe('Viewfinder', () => {
     waitSeconds(8)
     rerender(viewfinder({ aiming: false }))
     rerender(viewfinder())
-    expect(screen.getByRole('heading', { name: 'Vise le code-barres' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Vise le code' })).toBeInTheDocument()
   })
 
   it('does not count the time spent on the answer', () => {
     render(viewfinder({ aiming: false }))
     waitSeconds(8)
-    expect(screen.getByRole('heading', { name: 'Vise le code-barres' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Vise le code' })).toBeInTheDocument()
   })
 
   it('offers to turn the light off once it is on', () => {

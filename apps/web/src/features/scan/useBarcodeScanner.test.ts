@@ -8,6 +8,10 @@ vi.mock('./detector')
 
 const VALID_CODE: DetectedCode = { rawValue: '2000000000015', format: 'ean_13' }
 const OTHER_CODE: DetectedCode = { rawValue: '2000000000022', format: 'ean_13' }
+const FRIEND_CODE: DetectedCode = {
+  rawValue: `${window.location.origin}/Lucas`,
+  format: 'qr_code',
+}
 const WRONG_CODE: DetectedCode = { rawValue: '2000000000016', format: 'ean_13' }
 
 const stopTrack = vi.fn()
@@ -146,7 +150,13 @@ describe('useBarcodeScanner', () => {
   it('reports each code once', async () => {
     detectInOrder([{ rawValue: '2000000000015', format: 'ean_13' }])
     await readOneCode()
-    expect(onRead).toHaveBeenCalledExactlyOnceWith('02000000000015')
+    expect(onRead).toHaveBeenCalledExactlyOnceWith({ kind: 'beer', gtin: '02000000000015' })
+  })
+
+  it('reports the profile of a friend', async () => {
+    detectInOrder([FRIEND_CODE])
+    await readOneCode()
+    expect(onRead).toHaveBeenCalledExactlyOnceWith({ kind: 'member', username: 'Lucas' })
   })
 
   it('keeps scanning past an invalid code', async () => {
@@ -162,7 +172,7 @@ describe('useBarcodeScanner', () => {
       .mockResolvedValue([VALID_CODE])
     vi.mocked(createDetector).mockResolvedValue({ detect })
     await readOneCode()
-    expect(onRead).toHaveBeenLastCalledWith('02000000000015')
+    expect(onRead).toHaveBeenLastCalledWith({ kind: 'beer', gtin: '02000000000015' })
   })
 
   it.each([
@@ -322,7 +332,9 @@ describe('useBarcodeScanner', () => {
     detectInOrder([VALID_CODE], [OTHER_CODE])
     const result = await readOneCode()
     act(() => result.current.scan())
-    await waitFor(() => expect(onRead).toHaveBeenLastCalledWith('02000000000022'))
+    await waitFor(() =>
+      expect(onRead).toHaveBeenLastCalledWith({ kind: 'beer', gtin: '02000000000022' }),
+    )
   })
 
   it('waits for the picture to move before it reads again', async () => {
@@ -387,7 +399,9 @@ describe('useBarcodeScanner', () => {
     expect(result.current.status).toBe('stopped')
     act(() => result.current.scan())
     expect(result.current.status).toBe('resuming')
-    await waitFor(() => expect(onRead).toHaveBeenLastCalledWith('02000000000022'))
+    await waitFor(() =>
+      expect(onRead).toHaveBeenLastCalledWith({ kind: 'beer', gtin: '02000000000022' }),
+    )
     expect(onRead).toHaveBeenCalledTimes(2)
     expect(getUserMedia).toHaveBeenCalledTimes(2)
   })

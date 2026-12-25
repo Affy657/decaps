@@ -1,6 +1,11 @@
 {
   "pending": {
-    "added": [],
+    "added": [
+      {
+        "fr": "Scanne le QR code d’un ami avec le scan de l’appli : son profil s’ouvre aussitôt.",
+        "en": "Scan the QR code of a friend with the scan of the app: their profile opens at once."
+      }
+    ],
     "changed": [
       {
         "fr": "Sur ton profil, les piles de capsules ne tombent plus.",
