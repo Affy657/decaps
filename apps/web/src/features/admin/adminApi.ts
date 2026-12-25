@@ -25,6 +25,10 @@ export async function correctBeer(beer: string, correction: BeerCorrection): Pro
   )
 }
 
+export async function deleteBeer(beer: string): Promise<void> {
+  checkAnswer(await apiClient.DELETE('/admin/beers/{beer}', { params: { path: { beer } } }))
+}
+
 type DescribedCode = Pick<ScannedBeer, 'format' | 'volumeCentiliters'> & {
   readonly gtin: string
   readonly beer: string

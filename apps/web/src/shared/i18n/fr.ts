@@ -434,6 +434,15 @@ export const fr = {
       text: 'Elle quitte le catalogue avec son code-barres. Les membres qui l’ont la perdent de leur collection.',
       keep: 'Garder la fiche',
     },
+    deleteBeer: {
+      action: 'Supprimer la fiche',
+      question: 'Supprimer cette fiche ?',
+      text: (members: number) =>
+        members === 0
+          ? 'Elle quitte le catalogue avec ses codes-barres. Aucun membre ne l’a. C’est définitif.'
+          : `Elle quitte le catalogue avec ses codes-barres, et ${countOf(members, 'membre la perd', 'membres la perdent')} avec sa note. C’est définitif.`,
+      keep: 'Garder la fiche',
+    },
     rejectCode: {
       action: 'Refuser le code-barres',
       question: 'Refuser ce code-barres ?',
