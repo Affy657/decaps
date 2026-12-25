@@ -7,6 +7,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 ### Added
 
 - **Light or dark**: choose the theme in the settings, or keep following your phone, as before.
+- **Find a beer in your collection**: search by name, without minding accents, and filter by style.
 
 ### Changed
 

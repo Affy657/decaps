@@ -1,4 +1,5 @@
 import { clsx } from 'clsx'
+import { capitalized } from '@/shared/capitalized'
 import { Chip } from '@/shared/components/Chip/Chip'
 import { isBeerColor } from '@/shared/domain/beer'
 import styles from './ChipGroup.module.css'
@@ -34,7 +35,7 @@ export function ChipGroup<Option extends string>({
             {...(isBeerColor(option) && { beerColor: option })}
             onClick={() => onPress(option)}
           >
-            {names[option]}
+            {capitalized(names[option])}
           </Chip>
         ))}
       </div>
