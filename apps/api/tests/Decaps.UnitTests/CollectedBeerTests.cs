@@ -13,6 +13,7 @@ public sealed class CollectedBeerTests
     private static readonly BeerId OtherBeer = new(Guid.CreateVersion7());
     private static readonly DateTimeOffset Yesterday = new(2026, 12, 23, 20, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset Today = Yesterday.AddDays(1);
+    private static readonly Taste BitterTaste = new() { Bitter = IntensityOf(4), Sweet = IntensityOf(1) };
 
     [Fact]
     public void Starts_with_the_format_that_was_scanned()
@@ -73,6 +74,7 @@ public sealed class CollectedBeerTests
         Rating.TryCreate(4.5m, out var rating);
         collected.Rate(rating);
         collected.Like(isLiked: true);
+        collected.Describe(BitterTaste);
 
         collected.Remove(Today);
         collected.IsOwned.Should().BeFalse();
@@ -80,7 +82,7 @@ public sealed class CollectedBeerTests
 
         collected.Restore();
         collected.Should().BeEquivalentTo(
-            new { IsOwned = true, Rating = rating, IsLiked = true, AddedAt = Yesterday });
+            new { IsOwned = true, Rating = rating, IsLiked = true, Taste = BitterTaste, AddedAt = Yesterday });
         DatedFormatsOf(collected).Should().Equal(
             (BeerFormat.Can33, Yesterday),
             (BeerFormat.Bottle75, Yesterday.AddHours(1)));
@@ -154,6 +156,7 @@ public sealed class CollectedBeerTests
         Rating.TryCreate(4.5m, out var rating);
         collected.Rate(rating);
         collected.Like(isLiked: true);
+        collected.Describe(BitterTaste);
         collected.Remove(Today);
         var scan = ScanOf(BeerFormat.Can33, Today.AddHours(1));
 
@@ -161,7 +164,7 @@ public sealed class CollectedBeerTests
 
         collected.OutcomeOf(scan.Id).Should().Be(ScanOutcome.NewBeer);
         collected.Should().BeEquivalentTo(
-            new { IsOwned = true, Rating = (Rating?)null, IsLiked = false, AddedAt = scan.At });
+            new { IsOwned = true, Rating = (Rating?)null, IsLiked = false, Taste = Taste.Unknown, AddedAt = scan.At });
         DatedFormatsOf(collected).Should().Equal((BeerFormat.Can33, scan.At));
     }
 
@@ -212,12 +215,14 @@ public sealed class CollectedBeerTests
         var collected = WithTwoFormats();
         collected.Rate(RatingOf(4));
         collected.Like(true);
+        collected.Describe(BitterTaste);
         collected.RemoveFormat(BeerFormat.Bottle75, Today);
 
         var moved = collected.MoveTo(OtherBeer);
 
         moved.Should().BeEquivalentTo(collected, options => options.Excluding(beer => beer.BeerId));
         moved.BeerId.Should().Be(OtherBeer);
+        moved.Taste.Should().Be(BitterTaste);
         moved.RestoreFormat(BeerFormat.Bottle75).Should().BeTrue();
         moved.Formats.Should().HaveCount(2);
     }
@@ -239,6 +244,7 @@ public sealed class CollectedBeerTests
     {
         var collected = WithTwoFormats();
         collected.Rate(RatingOf(4));
+        collected.Describe(BitterTaste);
         var disputed = ScanOf(BeerFormat.Can50, Today) with { Code = SampleCodes.Next() };
         collected.Add(disputed);
 
@@ -250,6 +256,8 @@ public sealed class CollectedBeerTests
         taken.AddedAt.Should().Be(Today);
         taken.ScanId.Should().Be(disputed.Id);
         taken.Rating.Should().BeNull();
+        collected.Taste.Should().Be(BitterTaste);
+        taken.Taste.Should().Be(Taste.Unknown);
     }
 
     [Fact]
@@ -259,12 +267,14 @@ public sealed class CollectedBeerTests
         var collected = CollectedBeer.Uncap(Member, Beer, scan);
         collected.Rate(RatingOf(4));
         collected.Like(true);
+        collected.Describe(BitterTaste);
 
         var taken = collected.TakeOut(scan.Code);
 
         collected.IsForgotten.Should().BeTrue();
         taken.Rating.Should().Be(RatingOf(4));
         taken.IsLiked.Should().BeTrue();
+        taken.Taste.Should().Be(BitterTaste);
         taken.AddedAt.Should().Be(Yesterday);
     }
 
@@ -330,6 +340,32 @@ public sealed class CollectedBeerTests
         DatedFormatsOf(kept).Should().BeEquivalentTo([
             (BeerFormat.Can33, Today),
             (BeerFormat.Bottle75, Yesterday.AddHours(1))]);
+    }
+
+    [Fact]
+    public void Takes_the_taste_of_the_beer_it_absorbs_when_it_has_none()
+    {
+        var kept = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can33, Today));
+        var duplicate = WithTwoFormats();
+        duplicate.Describe(BitterTaste);
+
+        kept.Absorb(duplicate);
+
+        kept.Taste.Should().Be(BitterTaste);
+    }
+
+    [Fact]
+    public void Keeps_its_own_taste_whole_when_it_absorbs_another_one()
+    {
+        var kept = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can33, Today));
+        var fruity = new Taste { Fruity = IntensityOf(5) };
+        kept.Describe(fruity);
+        var duplicate = WithTwoFormats();
+        duplicate.Describe(BitterTaste);
+
+        kept.Absorb(duplicate);
+
+        kept.Taste.Should().Be(fruity);
     }
 
     [Fact]
@@ -489,6 +525,12 @@ public sealed class CollectedBeerTests
     {
         Rating.TryCreate(stars, out var rating);
         return rating;
+    }
+
+    private static Intensity IntensityOf(int level)
+    {
+        Intensity.TryCreate(level, out var intensity);
+        return intensity;
     }
 
     private static CollectedBeer Favorite(int? position)

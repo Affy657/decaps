@@ -164,6 +164,22 @@ export const fr = {
       stars === null ? 'pas encore notée' : `${decimalFormat.format(stars)} sur 5`,
     like: 'Aimer cette bière',
   },
+  taste: {
+    title: 'Goût',
+    flavors: {
+      bitter: 'Amère',
+      sweet: 'Sucrée',
+      sour: 'Acide',
+      fruity: 'Fruitée',
+      roasted: 'Grillée',
+    },
+    note: 'Noter le goût',
+    noted: 'Goût noté',
+    level: (level: number) => `${level} sur 5`,
+    notedBy: (count: number) => `Noté par ${countOf(count, 'membre', 'membres')}`,
+    hint: 'Grillée, c’est le caramel, le café ou le chocolat. Retouche la même capsule pour l’enlever.',
+    confirm: 'Valider',
+  },
   errors,
   home: {
     promise: 'Scanne tes bières et compare ta collection à celle de tes amis.',
@@ -674,6 +690,7 @@ export const fr = {
         title: 'Ce que voient les autres membres',
         paragraphs: [
           'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
+          'Le goût que tu notes compte dans la moyenne de la bière, sans ton nom.',
           'Sans compte, le lien de ton profil montre seulement ton pseudo, ta pastille et combien de bières et de formats tu as.',
         ],
         entries: [],
@@ -994,6 +1011,7 @@ export const fr = {
     friendsFormats: 'Les formats de tes amis',
     unsavedRating: 'Ta note n’est pas enregistrée',
     unsavedLike: 'Ton cœur n’est pas enregistré',
+    unsavedTaste: 'Ton goût n’est pas enregistré',
     friendsHaveIt: (friends: readonly { readonly username: string }[]) =>
       friends.length > 1
         ? `${friends.length} amis l’ont aussi`
@@ -1011,7 +1029,7 @@ export const fr = {
     removeFormat: (format: string) => `Supprimer ${format}`,
     removeWholeBeer: 'Supprimer toute la bière',
     removeThis: (name: string) => `Supprimer ${name} ?`,
-    warning: 'Ta note et ton cœur seront effacés. Tu auras 6 secondes pour annuler.',
+    warning: 'Ta note, le goût noté et ton cœur seront effacés. Tu auras 6 secondes pour annuler.',
     removeBeer: 'Supprimer la bière',
     keepBeer: 'Garder la bière',
     beerRemoved: (name: string) => `${name} est supprimée`,

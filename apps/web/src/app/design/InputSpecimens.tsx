@@ -1,12 +1,14 @@
-import { Palette } from 'lucide-react'
+import { Coffee, Hop, Palette } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Card } from '@/shared/components/Card/Card'
 import { ChoiceCard } from '@/shared/components/ChoiceCard/ChoiceCard'
 import { Field } from '@/shared/components/Field/Field'
+import { LevelScale } from '@/shared/components/LevelScale/LevelScale'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { Toggle } from '@/shared/components/Toggle/Toggle'
 import { MAX_RATING, MIN_RATING, toRating, type Rating } from '@/shared/domain/rating'
+import { toIntensity } from '@/shared/domain/taste'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { Row, Specimen } from './Specimen'
 
@@ -34,6 +36,29 @@ function StarRatingSpecimen() {
           />
         ))}
       </Card>
+    </Specimen>
+  )
+}
+
+function LevelScaleSpecimen() {
+  const { design, taste } = useTexts()
+  const [level, setLevel] = useState(toIntensity(3))
+  return (
+    <Specimen name="LevelScale">
+      <LevelScale
+        icon={Hop}
+        name={taste.flavors.bitter}
+        value={level}
+        formatLevel={taste.level}
+        onChange={setLevel}
+      />
+      <LevelScale
+        icon={Coffee}
+        name={design.longLabel}
+        value={null}
+        formatLevel={taste.level}
+        onChange={setLevel}
+      />
     </Specimen>
   )
 }
@@ -107,6 +132,7 @@ export function InputSpecimens() {
       <ChoiceCardSpecimen />
       <ToggleSpecimen />
       <StarRatingSpecimen />
+      <LevelScaleSpecimen />
     </>
   )
 }

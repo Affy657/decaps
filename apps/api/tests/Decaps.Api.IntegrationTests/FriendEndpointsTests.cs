@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
+using Decaps.Api.Beers;
 using Decaps.Api.Errors;
 using Decaps.Api.Friends;
 using Decaps.Domain.Beers;
@@ -378,6 +379,28 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Averages_the_taste_of_a_beer_over_every_member_who_has_it()
+    {
+        var beer = await api.AddBeerAsync();
+        var page = $"/beers/{beer.Value}";
+        using var stranger = await api.CreateMemberClientAsync(collected: beer);
+        using var other = await api.CreateMemberClientAsync(collected: beer);
+        (await ReadAsync<BeerResponse>(_adrien, page)).TasteProfile.Should().BeNull();
+
+        await DescribeAsync(stranger, beer, new { bitter = 5, fruity = 2 });
+        await DescribeAsync(other, beer, new { bitter = 2 });
+
+        (await ReadAsync<BeerResponse>(_adrien, page)).TasteProfile.Should().Be(
+            new TasteProfileResponse(Members: 2, Bitter: 3.5m, Sweet: null, Sour: null, Fruity: 2, Roasted: null));
+
+        using var removed = await other.DeleteAsync(
+            new Uri($"/me/collection/{beer.Value}", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+
+        (await ReadAsync<BeerResponse>(_adrien, page)).TasteProfile.Should().BeEquivalentTo(new { Members = 1, Bitter = 5m });
+    }
+
+    [Fact]
     public async Task Says_when_the_beer_does_not_exist()
     {
         using var response = await _adrien.GetAsync(
@@ -470,6 +493,15 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     {
         using var response = await _lucas.DeleteAsync(
             new Uri($"/me/collection/{PostgresApiFixture.Blonde.Value}{format}", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    private static async Task DescribeAsync(HttpClient member, BeerId beer, object taste)
+    {
+        using var response = await member.PutAsJsonAsync(
+            new Uri($"/me/collection/{beer.Value}/taste", UriKind.Relative),
+            taste,
             TestContext.Current.CancellationToken);
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }

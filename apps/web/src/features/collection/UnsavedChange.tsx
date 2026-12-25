@@ -12,6 +12,7 @@ function sentenceOf(change: Change, texts: Texts): string {
   const { beerPage, removal } = texts
   if (change.part === 'rating') return beerPage.unsavedRating
   if (change.part === 'liked') return beerPage.unsavedLike
+  if (change.part === 'taste') return beerPage.unsavedTaste
   if (!change.value) return removal.notGivenBack
   if (change.format === null) return removal.beerNotRemoved(change.beer.name)
   return removal.formatNotRemoved(formatInSentence(change.format, texts))

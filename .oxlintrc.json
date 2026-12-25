@@ -39,6 +39,12 @@
         ]
       }
     ],
+    "jsx-a11y/label-has-associated-control": [
+      "error",
+      {
+        "controlComponents": ["CoveringRadio"]
+      }
+    ],
     "jsx-a11y/prefer-tag-over-role": "off",
     "vitest/require-mock-type-parameters": "off",
     "no-console": "error",

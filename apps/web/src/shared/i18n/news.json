@@ -2,6 +2,10 @@
   "pending": {
     "added": [
       {
+        "fr": "Note le goût d’une bière : amère, sucrée, acide, fruitée ou grillée. Sa fiche montre le goût moyen de tous les membres.",
+        "en": "Note the taste of a beer: bitter, sweet, sour, fruity or roasted. Its page shows the average taste of all the members."
+      },
+      {
         "fr": "Ton téléphone te prévient quand un membre te suit ou quand ta bière est validée. Active les notifications dans les réglages.",
         "en": "Your phone tells you when a member follows you or when your beer is approved. Turn on notifications in the settings."
       }

@@ -111,6 +111,7 @@ function toBeer([name, color, style, alcoholByVolume, rating, liked, scans]: Sam
     addedAt: formats[0]?.addedAt,
     rating,
     liked,
+    taste: { bitter: null, sweet: null, sour: null, fruity: null, roasted: null },
     formats,
   }
 }

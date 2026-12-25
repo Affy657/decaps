@@ -23,6 +23,8 @@ public sealed class CollectedBeer
 
     public bool IsLiked { get; private set; }
 
+    public Taste Taste { get; private set; } = Taste.Unknown;
+
     public int? FavoritePosition { get; private set; }
 
     public bool IsOwned => Formats.Count > 0;
@@ -65,6 +67,8 @@ public sealed class CollectedBeer
     public void Rate(Rating? rating) => Rating = rating;
 
     public void Like(bool isLiked) => IsLiked = isLiked;
+
+    public void Describe(Taste taste) => Taste = taste;
 
     public void PutInFavorites(int? position) => FavoritePosition = position;
 
@@ -123,6 +127,7 @@ public sealed class CollectedBeer
         else
         {
             (taken.ScanId, taken.AddedAt, taken.Rating, taken.IsLiked) = (ScanId, AddedAt, Rating, IsLiked);
+            taken.Taste = Taste;
             (taken.FavoritePosition, FavoritePosition) = (FavoritePosition, null);
         }
 
@@ -207,6 +212,7 @@ public sealed class CollectedBeer
         AddedAt = scan.At;
         Rating = null;
         IsLiked = false;
+        Taste = Taste.Unknown;
         FavoritePosition = null;
         _formats.RemoveAll(removed => removed.Format != scan.Format);
     }
@@ -226,6 +232,7 @@ public sealed class CollectedBeer
     {
         Rating ??= other.Rating;
         IsLiked |= other.IsLiked;
+        Taste = Taste == Taste.Unknown ? other.Taste : Taste;
         FavoritePosition = new[] { FavoritePosition, other.FavoritePosition }.Min();
     }
 
@@ -239,6 +246,7 @@ public sealed class CollectedBeer
         AddedAt = other.AddedAt;
         Rating = other.Rating;
         IsLiked = other.IsLiked;
+        Taste = other.Taste;
         FavoritePosition = other.FavoritePosition;
         _formats.RemoveAll(format => other.Find(format.Format) is null);
         other._formats.ForEach(Put);

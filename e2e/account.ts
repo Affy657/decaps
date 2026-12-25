@@ -49,6 +49,7 @@ const CATALOG_BEER = {
     { username: 'Lucas', badgeColor: 'green', photo: null, formats: ['bottle33'], rating: 4.5 },
     { username: 'Manon', badgeColor: 'amber', photo: null, formats: ['can50'], rating: null },
   ],
+  tasteProfile: { members: 12, bitter: 1.4, sweet: 3.6, sour: 4.2, fruity: 4.8, roasted: null },
 }
 
 const MY_PLACE = 13

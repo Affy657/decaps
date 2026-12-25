@@ -116,7 +116,7 @@ Both live in `shared/feedback`. The settings turn off each one on its own, on th
 | A new format, or the rating of a beer already there | clink when the cap lands | medium |
 | A level gained | "pschitt" | two, the second stronger |
 | A code read by the camera | none | one long |
-| A rating, a filter, an answer, a key, a switch, a favorite beer, the color of a badge | none | one tiny |
+| A rating, a flavor, a filter, an answer, a key, a switch, a favorite beer, the color of a badge | none | one tiny |
 | A heart, a friend followed, a link copied | none | two, the second stronger |
 | Something removed | none | medium |
 | A pack, a wrong code, a fifth favorite, an error | none | two equal ones |
@@ -138,6 +138,7 @@ Cute little drawings, blue or pink background, a page made only of caps, text th
 
 - **Beer page**: the rating comes first as long as the beer is not rated. After that, friends come first.
 - **Rating**: a star is worth one, tapping it again is worth a half, "Retirer" clears it.
+- **Taste**: one row under the stars opens a sheet, with five caps per flavor. Touching the same cap again clears the flavor. The average of the members is five bars on the page of the beer.
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
 - **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
 - **"Taper le code"** replaces "Saisir le code". It accepts 8 or 13 digits.

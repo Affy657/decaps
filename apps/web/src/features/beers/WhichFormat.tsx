@@ -1,6 +1,7 @@
 import { ChevronLeft } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import { Button } from '@/shared/components/Button/Button'
+import { CoveringRadio } from '@/shared/components/CoveringRadio/CoveringRadio'
 import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import type { Explanation } from '@/shared/components/InfoBubble/InfoBubble'
@@ -77,10 +78,8 @@ export function WhichFormat({
             <div className={styles.formats}>
               {BEER_FORMATS.filter((format) => groupOf(format) === group).map((format) => (
                 <label key={format} className={styles.format}>
-                  <input
-                    type="radio"
+                  <CoveringRadio
                     name="format"
-                    className={styles.radio}
                     checked={format === chosen}
                     onChange={() => choose(format)}
                   />

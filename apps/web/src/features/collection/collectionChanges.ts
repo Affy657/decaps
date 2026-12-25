@@ -10,13 +10,16 @@ import { apiClient } from '@/shared/api/client'
 import { ApiError } from '@/shared/api/errors'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Rating } from '@/shared/domain/rating'
+import type { Taste } from '@/shared/domain/taste'
 import type { CollectedBeer } from './collectedBeer'
+import { readBeerAgain } from './useBeer'
 import { changeOpinion, giveBack, readAgain, removeFromCollection } from './collectionCache'
 
 const CHANGE_KEY = ['collectionChange']
 
 type RatingChange = { readonly part: 'rating'; readonly value: Rating | null }
 type LikeChange = { readonly part: 'liked'; readonly value: boolean }
+type TasteChange = { readonly part: 'taste'; readonly value: Taste }
 type RemovalChange = {
   readonly part: 'removed'
   readonly value: boolean
@@ -25,7 +28,7 @@ type RemovalChange = {
 }
 type Sent = { readonly beer: CollectedBeer; readonly isRepeated: boolean }
 export type Removal = Sent & RemovalChange
-export type Change = (Sent & (RatingChange | LikeChange)) | Removal
+export type Change = (Sent & (RatingChange | LikeChange | TasteChange)) | Removal
 export type Attempt = Pick<MutationState, 'status' | 'isPaused' | 'submittedAt' | 'error'> & {
   readonly change: Change
 }
@@ -62,6 +65,10 @@ function sendLike(beer: string, { value }: LikeChange) {
     : apiClient.DELETE('/me/collection/{beer}/like', { params })
 }
 
+function sendTaste(beer: string, { value }: TasteChange) {
+  return apiClient.PUT('/me/collection/{beer}/taste', { params: { path: { beer } }, body: value })
+}
+
 function sendRemoval(beer: string, { value, format }: RemovalChange) {
   if (format === null) {
     const params = { path: { beer } }
@@ -78,6 +85,7 @@ function sendRemoval(beer: string, { value, format }: RemovalChange) {
 async function send({ beer, ...change }: Change): Promise<void> {
   if (change.part === 'rating') checkAnswer(await sendRating(beer.id, change))
   if (change.part === 'liked') checkAnswer(await sendLike(beer.id, change))
+  if (change.part === 'taste') checkAnswer(await sendTaste(beer.id, change))
   if (change.part === 'removed') checkAnswer(await sendRemoval(beer.id, change))
 }
 
@@ -105,6 +113,7 @@ export function useChangeCollection() {
     onMutate: (change) => show(queryClient, change),
     onSuccess: async (_, change) => {
       if (isLast(change)) await show(queryClient, change)
+      if (change.part === 'taste') void readBeerAgain(queryClient, change.beer.id)
     },
     onError: async (error, change) => {
       if (hasLeftCollection(error)) {

@@ -163,6 +163,10 @@ A round field with a magnifier, that searches as you type. `focused` opens the k
 
 One answer among a few, on a white card, with a cap on the right that is checked once chosen. Cards with the same `group` answer the same question: put them in a `fieldset` with a name. `icon` helps to tell the answers apart.
 
+### CoveringRadio
+
+The invisible radio button that covers a drawn answer: the whole answer takes the touch, and the keyboard and the screen reader keep a real radio button. The label around it is `position: relative`, draws the chosen state and the focus. `ChoiceCard` and `LevelScale` use it.
+
 ### Toggle
 
 A setting that is on or off, at the end of its row. A cap rolls along the track. It applies at once, without a button to confirm.
@@ -170,6 +174,10 @@ A setting that is on or off, at the end of its row. A cap rolls along the track.
 ### StarRating
 
 A rating from half a star to five. A tap gives a whole star, a second tap on the same star takes a half off. For a keyboard or a screen reader it is a slider. Without `onChange`, it is a picture that reads the rating aloud. No rating is said as such, never as zero.
+
+### LevelScale
+
+A level from one to five, in caps, for one named thing such as a flavor. Touching the level that is already chosen clears it. For a keyboard or a screen reader it is a group of radio buttons. When the name and the five caps do not fit on one line, the caps go below.
 
 ## Content
 

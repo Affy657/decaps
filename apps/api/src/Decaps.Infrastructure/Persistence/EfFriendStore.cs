@@ -190,7 +190,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                     .ToList(),
                 owned.collected.Rating))
             .ToListAsync(cancellationToken);
-        return new BeerAmongFriends(described, friends);
+        return new BeerAmongFriends(described, friends, await context.ReadTasteProfileAsync(beer, cancellationToken));
     }
 
     public async Task<IReadOnlyList<FriendBeer>> ReadLatestBeersAsync(
