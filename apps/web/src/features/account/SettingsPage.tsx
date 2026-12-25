@@ -13,6 +13,7 @@ import { LanguageSetting } from './LanguageSetting'
 import { Problem } from './Problem'
 import styles from './SettingsPage.module.css'
 import { SettingsLink } from './SettingsRow'
+import { ThemeSetting } from './ThemeSetting'
 import { useProfile, useSignOut } from './useProfile'
 
 export function SettingsPage({ children }: { readonly children?: ReactNode }) {
@@ -44,6 +45,7 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
             </p>
             <SettingsLink icon={Pencil} label={texts.profile.edit} to={PATHS.editProfile} />
             <LanguageSetting />
+            <ThemeSetting />
             <InstallApp />
             {children}
           </Card>
