@@ -31,18 +31,32 @@ export function PileColumn({ pile, tallest }: PileColumnProps) {
   )
 }
 
+function showInTheMiddle(place: HTMLLIElement | null): void {
+  const list = place?.parentElement
+  if (!place || !list) return
+  list.scrollLeft = place.offsetLeft - (list.clientWidth - place.offsetWidth) / 2
+}
+
+function rankIn(piles: readonly Pile[], { beerCount }: Pile): number {
+  return 1 + piles.filter((other) => other.beerCount > beerCount).length
+}
+
 export function Leaderboard({ piles }: { readonly piles: readonly Pile[] }) {
   const texts = useTexts()
+  const mine = piles.find(({ isYou }) => isYou)
   const tallest = Math.max(...piles.map(({ beerCount }) => beerCount))
   return (
     <>
       <ol className={styles.piles} aria-label={texts.friends.leaderboard}>
         {piles.map((pile) => (
-          <li key={pile.username}>
+          <li key={pile.username} ref={pile.isYou ? showInTheMiddle : undefined}>
             <PileColumn pile={pile} tallest={tallest} />
           </li>
         ))}
       </ol>
+      {mine !== undefined && (
+        <p className={styles.rank}>{texts.friends.yourRank(rankIn(piles, mine), piles.length)}</p>
+      )}
       <p className={styles.rule}>{texts.friends.leaderboardRule}</p>
     </>
   )

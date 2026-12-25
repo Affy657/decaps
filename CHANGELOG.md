@@ -11,6 +11,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Fixed
 
+- **The leaderboard** says your rank, and shows your pile even when many friends are ahead of you.
+- **A beer opens from everywhere**: from a scan of a beer that you already have, and from the favorites of a friend.
 - **The bottom bar** shows at a glance which page you are on: its icon stands out.
 - **Very long names** no longer push the rest away: three lines at most in your collection and in the activity, and a smaller title on the page of the beer and after a scan.
 - **On a small phone**, a usual name of a friend stays whole next to the button, and a long description no longer widens their profile.
