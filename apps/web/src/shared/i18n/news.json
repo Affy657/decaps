@@ -11,7 +11,12 @@
       }
     ],
     "changed": [],
-    "fixed": []
+    "fixed": [
+      {
+        "fr": "Plus de reflet bleu sur les boutons et les liens quand tu les touches.",
+        "en": "No more blue flash over buttons and links when you touch them."
+      }
+    ]
   },
   "versions": [
     {
