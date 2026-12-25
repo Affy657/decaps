@@ -3,7 +3,7 @@ import { errorCodeOf } from './errors'
 
 describe('errorCodeOf', () => {
   it('reads the code of an API error', () => {
-    expect(errorCodeOf({ status: 404, code: 'unknownGtin' })).toBe('unknownGtin')
+    expect(errorCodeOf({ status: 404, code: 'unknownBeer' })).toBe('unknownBeer')
   })
 
   it.each([undefined, null, '', '<html></html>', {}, { code: 'fromTheFuture' }, { code: 12 }])(

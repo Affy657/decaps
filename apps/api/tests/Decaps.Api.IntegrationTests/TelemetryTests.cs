@@ -32,7 +32,7 @@ public sealed class TelemetryTests
 
     [Theory]
     [InlineData("/health", false)]
-    [InlineData("/codes/02000000000015", true)]
+    [InlineData("/me/collection", true)]
     public void Leaves_the_health_checks_out(string path, bool traced)
     {
         var context = new DefaultHttpContext { Request = { Path = path } };

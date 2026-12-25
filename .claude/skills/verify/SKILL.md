@@ -15,7 +15,7 @@ Docker must be running. From the root, in the background:
 pnpm dev
 ```
 
-It installs the packages, starts Postgres, loads the invented beers, then the API and the app. Wait until <http://localhost:5183/api/codes/02000000000015> answers 200: that goes through all of them.
+It installs the packages, starts Postgres, loads the invented beers, then the API and the app. Wait until <http://localhost:5183/api/health/ready> answers 200: that goes through all of them.
 
 - <http://localhost:5183> serves the app, and forwards `/api` to the API, on <http://localhost:5080>.
 - `pnpm aspire describe --format Json --non-interactive` gives the state and the address of each part. `pnpm aspire logs <part>` and `pnpm aspire otel traces api` take the same options.

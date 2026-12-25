@@ -6,7 +6,7 @@ namespace Decaps.Api.IntegrationTests;
 public sealed class CachingTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>
 {
     [Theory]
-    [InlineData("/codes/04006381333931")]
+    [InlineData("/profiles/nobody")]
     [InlineData("/nowhere")]
     public async Task Never_lets_a_missing_answer_be_kept(string path)
     {

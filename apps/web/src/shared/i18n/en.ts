@@ -94,7 +94,6 @@ const formatsCount = (count: number) => countOf(count, 'format', 'formats')
 const errors: Record<ApiErrorCode, string> = {
   unexpected: 'Something went wrong on our side. Try again later.',
   invalidGtin: 'This barcode is not valid.',
-  unknownGtin: 'This beer is not in the catalog yet',
   invalidEmail: 'Check your email address.',
   tooManyCodes: 'Wait a little before asking for another code.',
   noMoreCodesForNow: 'No more codes by email for now. Continue with Google, or try again tomorrow.',

@@ -1,7 +1,6 @@
 const API_ERROR_CODES = [
   'unexpected',
   'invalidGtin',
-  'unknownGtin',
   'invalidEmail',
   'tooManyCodes',
   'noMoreCodesForNow',

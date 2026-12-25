@@ -37,7 +37,7 @@ Two projects stay out of these layers: `Decaps.Seed` loads the catalog, and `Dec
 ## Tests
 
 - Domain rules and use cases: `Decaps.UnitTests`, with an in-memory port.
-- The local environment: `Decaps.AppHost.IntegrationTests` starts it whole and reads a beer through the app.
+- The local environment: `Decaps.AppHost.IntegrationTests` starts it whole and asks through the app whether the API and its database are ready.
 - Routes and queries: `Decaps.Api.IntegrationTests`, on a real Postgres started by Testcontainers. Never on an EF in-memory database.
 
 ## Schema

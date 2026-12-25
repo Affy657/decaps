@@ -347,7 +347,10 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
     {
         Gtin.TryCreate(code, out var gtin);
         using var scope = database.CreateScope();
-        var findBeer = scope.ServiceProvider.GetRequiredService<FindBeerByCode>();
-        return await findBeer.ExecuteAsync(gtin, TestContext.Current.CancellationToken);
+        var catalog = scope.ServiceProvider.GetRequiredService<IBeerCatalog>();
+        var match = await catalog.FindByCodeAsync(gtin, TestContext.Current.CancellationToken);
+        return match is { Code: var known, Beer: { } beer }
+            ? new ScannedBeer(beer, known.Format, known.VolumeCentiliters)
+            : null;
     }
 }

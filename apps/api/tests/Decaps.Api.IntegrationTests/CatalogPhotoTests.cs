@@ -14,13 +14,14 @@ public sealed class CatalogPhotoTests(PostgresApiFixture api) : IClassFixture<Po
     [Fact]
     public async Task Shows_the_photo_of_a_beer_to_anyone_in_two_sizes()
     {
-        var beer = await AddBeerWithCodeAsync();
-        await api.PhotographAsync(beer.Id);
+        var beer = await api.AddBeerAsync();
+        await api.PhotographAsync(beer);
+        using var member = await api.CreateMemberClientAsync(collected: beer);
         using var visitor = api.CreateClient();
 
-        var scanned = await ReadAsync<ScannedBeerResponse>(visitor, $"/codes/{beer.Code}");
-        using var small = await GetAsync(visitor, scanned.CatalogPhoto!.Small);
-        using var large = await GetAsync(visitor, scanned.CatalogPhoto.Large);
+        var collected = await ReadOnlyBeerAsync(member);
+        using var small = await GetAsync(visitor, collected.CatalogPhoto!.Small);
+        using var large = await GetAsync(visitor, collected.CatalogPhoto.Large);
 
         (await ContentAsync(small)).Should().Equal(SamplePhotos.ExtendedWebp(120, 320));
         (await ContentAsync(large)).Should().Equal(SamplePhotos.ExtendedWebp(360, 960));
@@ -58,18 +59,6 @@ public sealed class CatalogPhotoTests(PostgresApiFixture api) : IClassFixture<Po
         before.CatalogPhoto.Should().BeNull();
         after.Photo.Should().BeNull();
         after.CatalogPhoto.Should().NotBeNull();
-    }
-
-    private async Task<(BeerId Id, Gtin Code)> AddBeerWithCodeAsync()
-    {
-        var beer = await api.AddBeerAsync();
-        var code = SampleCodes.Next();
-        await api.InDatabaseAsync(context =>
-        {
-            context.BeerCodes.Add(BeerCode.Of(code, beer, BeerFormat.Can50, 50));
-            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
-        });
-        return (beer, code);
     }
 
     private static async Task<OwnedBeerResponse> ReadOnlyBeerAsync(HttpClient member) =>
