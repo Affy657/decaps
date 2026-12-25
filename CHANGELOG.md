@@ -10,6 +10,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Vibrations** under your finger: a rating, a heart, a filter, a friend you follow, and each beat of the cap. An iPhone does not let a site vibrate.
 - **Two switches** in the settings turn off the sounds and the vibrations.
 - **Light or dark**: choose the theme in the settings, or keep following your phone, as before.
+- **Find a beer in your collection**: search by name, without minding accents, and filter by style.
 
 ### Fixed
 

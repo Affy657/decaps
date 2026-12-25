@@ -1,0 +1,39 @@
+name: Site
+run-name: Site online, version ${{ inputs.version }}
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Number of the version online, such as 0.2.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Pages, protections and version
+    if: vars.WEB_SITE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERSION: ${{ inputs.version }}
+      ADDRESS: https://${{ vars.WEB_SITE }}.web.app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ inputs.version }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Compare the site with what this version promises
+        run: |
+          if [ -f scripts/check-site.mjs ]; then node scripts/check-site.mjs
+          else echo "::notice::$VERSION is older than this check."; fi

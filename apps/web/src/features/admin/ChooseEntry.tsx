@@ -3,10 +3,10 @@ import { useSearchParams } from 'react-router'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
-import { SearchField } from '@/features/friends/SearchField'
 import { useSettled } from '@/features/friends/useSettled'
 import type { CatalogEntry } from '@/shared/api/client'
 import { Cap } from '@/shared/components/Cap/Cap'
+import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './AdminPages.module.css'
 import { AdminRow } from './AdminRow'
@@ -87,7 +87,9 @@ export function ChooseEntry({ except, startWith = '', pathOf }: ChooseEntryProps
   }
   return (
     <>
-      <SearchField label={admin.searchBeer} value={text} onChange={searchFor} />
+      <div className={styles.search}>
+        <SearchField focused label={admin.searchBeer} value={text} onChange={searchFor} />
+      </div>
       {isSearchable(name) ? (
         <Loaded query={search} loading={<LoadingMembers />}>
           {(entries) => (
