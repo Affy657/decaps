@@ -7,6 +7,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 ### Added
 
 - **From a format to its beers**: tap a format on your profile, and your collection opens on the beers that you have in it. The format shows at the top, next to the colors, and a tap removes it.
+- **More ways into a collection**: the color and the style of a beer open yours on the beers that share them, the colors of a member open theirs, and your average rating shows your beers from the best rated.
 
 ## [0.13.0] - 2026-12-25
 

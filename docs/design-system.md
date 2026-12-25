@@ -130,6 +130,10 @@ The same look as a main or `secondary` button, for going to another address. A l
 
 A choice among a few, that stays visible once made. `selected` is announced as a pressed button. `beerColor` adds a dot, and `filled` paints the whole chip. The text stays on one line: a row of chips wraps or scrolls.
 
+### ChipLink
+
+A fact that leads to everything that shares it, with the look of a `Chip`. `beerColor` adds the same dot. On the page of a beer that you have, its color and its style open your collection on them.
+
 ### LightButton
 
 The lamp of the phone, in the corner of a camera. It shows nothing when the phone has no lamp.

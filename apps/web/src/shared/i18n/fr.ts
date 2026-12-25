@@ -1012,6 +1012,7 @@ export const fr = {
     rate: 'Ta note',
     rateHint: 'Retouche la même étoile pour une demie.',
     removeRating: 'Retirer',
+    colorAndStyle: 'Couleur et style',
     yourFormats: 'Tes formats',
     formats: 'Formats',
     moreActions: 'Plus d’actions',

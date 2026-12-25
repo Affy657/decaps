@@ -56,7 +56,7 @@ export function MemberDetails({ member }: { readonly member: MemberProfile }) {
           ))}
         </FavoriteTiles>
       )}
-      <BeerColors beerCount={member.beerCount} colors={member.colors} />
+      <BeerColors username={username} beerCount={member.beerCount} colors={member.colors} />
       <FoamPanel>
         <div className={styles.statistics}>
           <AverageRating average={member.averageRating} />

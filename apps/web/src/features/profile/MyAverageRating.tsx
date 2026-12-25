@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+import { sortedCollectionPath } from '@/features/collection/collectionView'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { nearestRating } from '@/shared/domain/rating'
@@ -8,7 +10,7 @@ export function MyAverageRating({ average }: { readonly average: number | null }
   const { beer, profile } = useTexts()
   if (average === null) return null
   return (
-    <section className={styles.average}>
+    <Link className={styles.average} to={sortedCollectionPath('bestRated')}>
       <Cap>{beer.ratingNumber(average)}</Cap>
       <div>
         <h2 className={styles.title}>{profile.averageRating}</h2>
@@ -20,6 +22,6 @@ export function MyAverageRating({ average }: { readonly average: number | null }
           />
         </span>
       </div>
-    </section>
+    </Link>
   )
 }

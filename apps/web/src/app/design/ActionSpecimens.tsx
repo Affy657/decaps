@@ -4,6 +4,7 @@ import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Card } from '@/shared/components/Card/Card'
 import { Chip } from '@/shared/components/Chip/Chip'
+import { ChipLink } from '@/shared/components/Chip/ChipLink'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
@@ -64,6 +65,22 @@ function ChipSpecimen() {
       </Row>
       <Row>
         <Chip>{texts.design.emptyTitle}</Chip>
+      </Row>
+    </Specimen>
+  )
+}
+
+function ChipLinkSpecimen() {
+  const texts = useTexts()
+  return (
+    <Specimen name="ChipLink">
+      <Row>
+        {BEER_COLORS.map((beerColor) => (
+          <ChipLink key={beerColor} to="/" beerColor={beerColor}>
+            {texts.beer.colors[beerColor]}
+          </ChipLink>
+        ))}
+        <ChipLink to="/">{texts.design.emptyTitle}</ChipLink>
       </Row>
     </Specimen>
   )
@@ -132,6 +149,7 @@ export function ActionSpecimens() {
         </ButtonLink>
       </Specimen>
       <ChipSpecimen />
+      <ChipLinkSpecimen />
       <IconButtonSpecimen />
       <InfoBubbleSpecimen />
     </>
