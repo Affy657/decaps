@@ -3,6 +3,7 @@ import { Check } from 'lucide-react'
 import { useId } from 'react'
 import type { BadgeColor } from '@/shared/api/client'
 import { Badge } from '@/shared/components/Badge/Badge'
+import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './BadgeChoice.module.css'
 
@@ -16,6 +17,10 @@ type BadgeChoiceProps = {
 export function BadgeChoice({ value, onChange }: BadgeChoiceProps) {
   const { newProfile } = useTexts()
   const name = useId()
+  const choose = (color: BadgeColor) => {
+    vibrate('tap')
+    onChange(color)
+  }
   return (
     <fieldset className={styles.choice}>
       <legend className={styles.legend}>{newProfile.badgeColor}</legend>
@@ -28,7 +33,7 @@ export function BadgeChoice({ value, onChange }: BadgeChoiceProps) {
               name={name}
               aria-label={newProfile.badgeColors[color]}
               checked={color === value}
-              onChange={() => onChange(color)}
+              onChange={() => choose(color)}
             />
             <Badge color={color}>
               <Check className={clsx(styles.check, color === value && styles.chosen)} />

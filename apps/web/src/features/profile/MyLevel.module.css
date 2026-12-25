@@ -12,6 +12,12 @@
   font-size: var(--font-size-sm);
   line-height: var(--line-height-tight);
   text-align: start;
+  transition: scale var(--duration-pop) var(--ease-pop);
+}
+
+.level:active {
+  scale: 0.95;
+  transition: scale var(--duration-fast) var(--ease-standard);
 }
 
 .number {

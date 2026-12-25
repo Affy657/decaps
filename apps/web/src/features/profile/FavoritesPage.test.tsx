@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { openProfile } from './testProfile'
 
 const NAMES = ['Postiche', 'Pipeau', 'Fariboles', 'Songe Creux', 'Toc Pils']
@@ -24,7 +25,10 @@ const beer = (name: string) => screen.findByRole('button', { name })
 const save = async () => userEvent.click(await beer('Enregistrer'))
 
 describe('FavoritesPage', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    removeVibrator()
+  })
 
   it('puts my favorites first, with their place', async () => {
     answerWith(['Toc Pils', 'Pipeau'])
@@ -77,6 +81,22 @@ describe('FavoritesPage', () => {
     expect(screen.getByText('4 sur 4')).toBeInTheDocument()
     await userEvent.click(await beer('Postiche, favori 1'))
     expect(screen.getByRole('status')).toHaveTextContent('')
+  })
+
+  it('answers under the finger, and refuses a fifth in another way', async () => {
+    const vibrator = stubVibrator()
+    answerWith(NAMES.slice(0, 3))
+    openProfile(FAVORITES)
+    await userEvent.click(await beer('Songe Creux'))
+    expect(vibrator).toHaveBeenCalledOnce()
+    const [[chosen]] = vibrator.mock.calls as [[VibratePattern]]
+    await userEvent.click(await beer('Toc Pils'))
+    expect(vibrator).toHaveBeenCalledTimes(2)
+    expect(vibrator).not.toHaveBeenLastCalledWith(chosen)
+    const firstRefusal = screen.getByText('Retire d’abord un favori.')
+    await userEvent.click(await beer('Toc Pils'))
+    expect(firstRefusal).not.toBeInTheDocument()
+    expect(screen.getByText('Retire d’abord un favori.')).toBeInTheDocument()
   })
 
   it('keeps my choice when it is not saved', async () => {

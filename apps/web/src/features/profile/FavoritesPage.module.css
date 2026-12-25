@@ -54,6 +54,7 @@
   top: calc(-1 * var(--space-2));
   right: calc(-1 * var(--space-1-5));
   z-index: var(--layer-content);
+  animation: arrive var(--duration-pop) var(--ease-land) backwards;
 }
 
 .footer {
@@ -76,4 +77,25 @@
 .refusal {
   font-weight: var(--font-weight-bold);
   text-align: center;
+}
+
+.shaken {
+  display: inline-block;
+  animation: refuse var(--duration-pop) ease-in-out;
+}
+
+@keyframes arrive {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes refuse {
+  25% {
+    translate: calc(-1 * var(--space-2));
+  }
+
+  75% {
+    translate: var(--space-2);
+  }
 }

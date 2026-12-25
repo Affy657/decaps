@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { openProfile } from './testProfile'
 
 const EDIT = '/app/profile/edit'
@@ -19,7 +20,10 @@ const changesIn = (requests: ReturnType<typeof stubApi>) =>
   requests.filter(({ route }) => route === 'PATCH /me').map(({ body }) => body)
 
 describe('EditProfilePage', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    removeVibrator()
+  })
 
   it('starts from the profile that I have', async () => {
     answerWith(() => Response.json(SAMPLE_PROFILE))
@@ -29,6 +33,14 @@ describe('EditProfilePage', () => {
     expect(screen.getByRole('textbox', { name: 'Description' })).toHaveValue('Les blondes.')
     expect(screen.getByText('12 sur 80')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('answers under the finger when I pick a badge', async () => {
+    const vibrator = stubVibrator()
+    answerWith(() => Response.json(SAMPLE_PROFILE))
+    openProfile(EDIT)
+    await userEvent.click(await screen.findByRole('radio', { name: 'Rouge' }))
+    expect(vibrator).toHaveBeenCalledOnce()
   })
 
   it('saves what I changed, then shows my profile', async () => {
