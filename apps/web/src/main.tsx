@@ -10,6 +10,7 @@ import { App } from './app/App'
 import { lookForUpdates } from './app/lookForUpdates'
 import { onPageChange } from './app/pageChanges'
 import { reloadOnUpdate } from './app/reloadOnUpdate'
+import { isRestingPage } from './app/restingPage'
 import { routes } from './app/routes'
 import { moveScreens, playMove } from './app/screenMoves'
 import { hasUnsavedWork } from './app/unsavedWork'
@@ -24,9 +25,10 @@ import { TextsProvider } from './shared/i18n/TextsProvider'
 const queryClient = createQueryClient()
 const router = createBrowserRouter(routes)
 
-reloadOnUpdate(navigator, {
+reloadOnUpdate(navigator.serviceWorker, document, {
   onPageChange: (listener) => onPageChange(router, listener),
   isBusy: () => hasUnsavedWork(queryClient),
+  isResting: () => isRestingPage(window),
   reload: () => location.reload(),
 })
 lookForUpdates(document, navigator.serviceWorker)

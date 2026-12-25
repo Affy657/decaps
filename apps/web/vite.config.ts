@@ -19,12 +19,19 @@ function readSiteHeaders(): Record<string, string> | undefined {
   return rules.find(({ glob }) => glob === '**')?.headers
 }
 
+const FEATURE_FILE = /[\\/]src[\\/]features[\\/](?<feature>\w+)[\\/]/
+
+const featureOf = (file: string) => FEATURE_FILE.exec(file)?.groups?.feature ?? 'shared'
+
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     mode === PHONE_MODE && basicSsl(),
     VitePWA({
       registerType: 'autoUpdate',
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       manifest: {
         name: "Décaps'",
         short_name: "Décaps'",
@@ -45,12 +52,11 @@ export default defineConfig(({ mode }) => ({
           },
         ],
       },
-      workbox: {
+      injectManifest: {
         globPatterns: [
           '**/*.{js,css,html,svg,png,wasm,woff2}',
           '**/la-factice-blonde-{can50,bottle25}-*.webp',
         ],
-        navigateFallbackDenylist: [/^\/api\//],
       },
     }),
   ],
@@ -59,6 +65,22 @@ export default defineConfig(({ mode }) => ({
   },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: featureOf,
+              test: /[\\/](?:src[\\/](?:features|shared)|lucide-react)[\\/]/,
+              minShareCount: 2,
+              includeDependenciesRecursively: false,
+            },
+          ],
+        },
+      },
+    },
   },
   css: {
     modules: { localsConvention: 'camelCaseOnly' },
@@ -90,6 +112,7 @@ export default defineConfig(({ mode }) => ({
         'src/shared/test/**',
         'src/shared/api/generated/**',
         'src/main.tsx',
+        'src/sw.ts',
       ],
       reporter: ['text', 'lcov'],
       thresholds: {
