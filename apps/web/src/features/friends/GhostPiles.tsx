@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
+import { PileOfCaps } from '@/features/beers/PileOfCaps'
 import { GhostBadge } from './GhostBadge'
 import styles from './GhostPiles.module.css'
-import { PileOfCaps } from './PileOfCaps'
 
 const LEFT_HEIGHTS = [14, 12]
 const RIGHT_HEIGHTS = [9, 6]

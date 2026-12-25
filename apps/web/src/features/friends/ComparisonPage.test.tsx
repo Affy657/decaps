@@ -6,7 +6,7 @@ import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import type { CollectionAnswer, MemberProfile } from '@/shared/api/client'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
-import pileStyles from './PileOfCaps.module.css'
+import pileStyles from '@/features/beers/PileOfCaps.module.css'
 import { profileWith } from './testFriends'
 
 const ADDRESS = '/app/members/Lucas/comparison'
