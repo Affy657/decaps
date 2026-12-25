@@ -1,8 +1,7 @@
 import { useProfile } from '@/features/account/useProfile'
-import { BeerTile } from '@/features/beers/BeerTile'
 import { AverageRating } from '@/features/profile/AverageRating'
 import { BeerColors } from '@/features/profile/BeerColors'
-import { FavoriteTiles } from '@/features/profile/FavoriteTiles'
+import { FavoriteTile, FavoriteTiles } from '@/features/profile/FavoriteTiles'
 import type { MemberProfile } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
@@ -44,13 +43,11 @@ export function MemberDetails({ member }: { readonly member: MemberProfile }) {
       {favorites.length > 0 && (
         <FavoriteTiles title={texts.profile.theirFavorites}>
           {favorites.map(({ beerId, beerName, beerColor, catalogPhoto, format }) => (
-            <li key={beerId} aria-label={beerName}>
-              <BeerTile
-                beer={{ name: beerName, color: beerColor, catalogPhoto }}
-                format={format}
-                rating={null}
-              />
-            </li>
+            <FavoriteTile
+              key={beerId}
+              beer={{ id: beerId, name: beerName, color: beerColor, catalogPhoto }}
+              format={format}
+            />
           ))}
         </FavoriteTiles>
       )}

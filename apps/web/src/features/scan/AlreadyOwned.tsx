@@ -52,7 +52,7 @@ export function AlreadyOwned({ answer, onDispute, onScanAgain }: AlreadyOwnedPro
     >
       <BeerWords beer={beer} />
       <Card className={screenStyles.note}>{texts.alreadyOwned.text(additionOf(beer, format))}</Card>
-      <OutcomeActions onDispute={onDispute} onScanAgain={onScanAgain} />
+      <OutcomeActions beerId={beer.id} onDispute={onDispute} onScanAgain={onScanAgain} />
     </OutcomeScreen>
   )
 }

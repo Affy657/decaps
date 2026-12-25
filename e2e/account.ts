@@ -6,6 +6,7 @@ const PROFILE_REQUEST = /\/api\/me$/
 const MEMBER_REQUEST = /\/api\/members\/Lucas$/
 const PUBLIC_PROFILE_REQUEST = /\/api\/profiles\/lucas$/
 const COLLECTION_REQUEST = /\/api\/me\/collection$/
+const LEADERBOARD_REQUEST = /\/api\/me\/leaderboard$/
 const BEER_REQUEST = /\/api\/beers\/[^/]+$/
 export const PROFILE = {
   username: 'Adrien',
@@ -43,6 +44,19 @@ const CATALOG_BEER = {
     { username: 'Lucas', badgeColor: 'green', photo: null, formats: ['bottle33'], rating: 4.5 },
     { username: 'Manon', badgeColor: 'amber', photo: null, formats: ['can50'], rating: null },
   ],
+}
+
+const PILES = [90, 80, 70, 60, 50, 40, 30, 20].map((beerCount, place) => ({
+  username: place === 6 ? 'Adrien' : `Membre${place}`,
+  badgeColor: 'green',
+  photo: null,
+  isYou: place === 6,
+  beerCount,
+  colors: [{ color: 'blonde', beerCount }],
+}))
+
+export async function answerLeaderboard(page: Page): Promise<void> {
+  await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
 }
 
 export async function answerCollection(page: Page): Promise<void> {
