@@ -149,7 +149,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
     {
         await DecideAsync(await AddAsync(beer: PostgresApiFixture.Blonde), "approval");
 
-        (await ExperienceAsync(_lucas)).Should().Be(15);
+        (await ExperienceAsync(_lucas)).Should().Be(40);
     }
 
     [Fact]
@@ -241,7 +241,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         var addition = await AddAsync(name: "La Factice Blond");
 
         (await MergeAsync(PostgresApiFixture.Blonde.Value, addition.Beer.Id)).Should().Be(HttpStatusCode.NoContent);
-        (await ExperienceAsync(_lucas)).Should().Be(15);
+        (await ExperienceAsync(_lucas)).Should().Be(40);
         (await ReadQueueAsync()).Should().NotContain(candidate => candidate.Id == addition.Id);
         (await ReadCollectionAsync(_lucas)).Beers.Should().ContainSingle()
             .Which.Photo.Should().Be($"/api/me/collection/{PostgresApiFixture.Blonde.Value}/photo");

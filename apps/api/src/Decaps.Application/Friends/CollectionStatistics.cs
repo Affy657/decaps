@@ -7,10 +7,12 @@ public sealed record CollectionStatistics(IReadOnlyList<CollectedBeerFacts> Beer
 {
     public int FormatCount => Beers.Sum(beer => beer.Formats);
 
-    public Progress Progress => Progress.From(Beers.Count, FormatCount, Help);
+    public FirstTimes FirstTimes => FirstTimes.Of([.. Beers.Select(beer => beer.Traits)]);
+
+    public Progress Progress => Progress.From(Beers.Count, FormatCount, FirstTimes, Help);
 
     public IReadOnlyList<ColorCount> Colors { get; } =
-        ColorCount.InOrder(Beers.GroupBy(beer => beer.Color).Select(beers => new ColorCount(beers.Key, beers.Count())));
+        ColorCount.InOrder(Beers.GroupBy(beer => beer.Traits.Color).Select(beers => new ColorCount(beers.Key, beers.Count())));
 
     public decimal? AverageRating
     {

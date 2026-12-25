@@ -34,12 +34,16 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
         root.GetProperty("outcome").GetString().Should().Be("newBeer");
         root.GetProperty("format").GetString().Should().Be("can50");
         root.GetProperty("beerCount").GetInt32().Should().Be(1);
-        root.GetProperty("earnedExperience").GetInt32().Should().Be(10);
+        root.GetProperty("earnedExperience").GetInt32().Should().Be(35);
+        root.GetProperty("newTraits").Deserialize<NewTraitsResponse>(ApiJson.Options)
+            .Should().Be(new NewTraitsResponse(BeerColor.Blonde, BeerStyle.Abbey, "La Factice"));
         root.GetProperty("beer").GetProperty("name").GetString().Should().Be("La Factice Blonde");
         root.GetProperty("beer").GetProperty("style").GetString().Should().Be("abbey");
         root.GetProperty("beer").GetProperty("formats")[0].GetProperty("volumeCentiliters").GetDecimal().Should().Be(50);
-        root.GetProperty("progress").Deserialize<ProgressResponse>(ApiJson.Options)
-            .Should().Be(new ProgressResponse(Experience: 10, Level: 1, LevelProgress: 0, RemainingExperience: 20));
+        root.GetProperty("progress").Deserialize<ProgressResponse>(ApiJson.Options).Should().BeEquivalentTo(
+            new ProgressResponse(Experience: 35, Level: 2, LevelProgress: 5 / 30d, RemainingExperience: 25),
+            options => options.Using<double>(ratio => ratio.Subject.Should().BeApproximately(ratio.Expectation, 0.0001))
+                .WhenTypeIs<double>());
     }
 
     [Fact]
@@ -54,9 +58,11 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
         (await OutcomeAsync("02000000009902")).Should().Be("unknownCode");
 
         var collection = await ReadAsync(_adrien);
-        collection.Progress.Experience.Should().Be(15);
+        collection.Progress.Experience.Should().Be(40);
+        collection.FirstTimes.Should().BeEquivalentTo(
+            new FirstTimesResponse([BeerColor.Blonde], [BeerStyle.Abbey], BrandCount: 1));
         collection.ExperienceGains.Should().Be(new ExperienceGainsResponse(
-            NewBeer: 10, NewFormat: 5, DiscoveredBeer: 20, NewCode: 5, Correction: 5));
+            NewBeer: 10, NewFormat: 5, NewColor: 10, NewStyle: 10, NewBrand: 5, DiscoveredBeer: 20, NewCode: 5, Correction: 5));
         collection.Beers.Should().ContainSingle().Which.Formats
             .Select(format => (format.Format, format.VolumeCentiliters))
             .Should().Equal((BeerFormat.Bottle33, null), (BeerFormat.Can50, 50m));

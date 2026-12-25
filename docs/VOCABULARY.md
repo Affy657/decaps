@@ -23,6 +23,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Membre depuis | Member since | The sign-up date | Arrivé sur l'appli |
 | Statistiques | Statistics | The figures of a profile | Stats |
 | XP | XP | What an addition to the collection or a contribution to the catalog earns | Points |
+| Première fois | First time | The first beer of a color, a style or a brand in a collection | Succès, exploit |
 | Niveau | Level | Rises with XP, and each level costs 10 XP more | Rang |
 | Photo de profil | Profile photo | The picture chosen by the member | Avatar |
 | Pastille | Badge | The color and the initial, when there is no photo | Rond |

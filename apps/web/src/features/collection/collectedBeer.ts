@@ -1,4 +1,4 @@
-import type { ExperienceGains, OwnedBeer, Progress } from '@/shared/api/client'
+import type { ExperienceGains, FirstTimes, OwnedBeer, Progress } from '@/shared/api/client'
 import { toRating, type Rating } from '@/shared/domain/rating'
 
 export type CollectedFormat = Pick<
@@ -28,6 +28,7 @@ export type Collection = {
   readonly beers: readonly CollectedBeer[]
   readonly favorites: readonly string[]
   readonly progress: Progress
+  readonly firstTimes: FirstTimes
   readonly experienceGains: ExperienceGains
 }
 

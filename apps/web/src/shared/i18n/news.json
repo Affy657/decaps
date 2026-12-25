@@ -1,6 +1,15 @@
 {
   "pending": {
-    "added": [],
+    "added": [
+      {
+        "fr": "Une première couleur, un premier style ou une nouvelle marque rapporte plus d’XP. Les bières que tu as déjà comptent aussi, donc ton niveau peut monter d’un coup.",
+        "en": "A first color, a first style or a new brand gives more XP. The beers that you already have count too, so your level can rise at once."
+      },
+      {
+        "fr": "Touche ton niveau pour voir tes premières fois, et ce qu’il te reste à trouver.",
+        "en": "Tap your level to see your first times, and what is still to find."
+      }
+    ],
     "changed": [
       {
         "fr": "En haut de ta collection, le nombre de formats s’affiche à côté du nombre de bières.",

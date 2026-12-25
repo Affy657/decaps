@@ -4156,6 +4156,7 @@
           "beers",
           "favorites",
           "progress",
+          "firstTimes",
           "experienceGains"
         ],
         "type": "object",
@@ -4175,6 +4176,9 @@
           },
           "progress": {
             "$ref": "#/components/schemas/ProgressResponse"
+          },
+          "firstTimes": {
+            "$ref": "#/components/schemas/FirstTimesResponse"
           },
           "experienceGains": {
             "$ref": "#/components/schemas/ExperienceGainsResponse"
@@ -4266,6 +4270,9 @@
         "required": [
           "newBeer",
           "newFormat",
+          "newColor",
+          "newStyle",
+          "newBrand",
           "discoveredBeer",
           "newCode",
           "correction"
@@ -4277,6 +4284,18 @@
             "format": "int32"
           },
           "newFormat": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newColor": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newStyle": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "newBrand": {
             "type": "integer",
             "format": "int32"
           },
@@ -4410,6 +4429,32 @@
           "sentAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "FirstTimesResponse": {
+        "required": [
+          "colors",
+          "styles",
+          "brandCount"
+        ],
+        "type": "object",
+        "properties": {
+          "colors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerColor"
+            }
+          },
+          "styles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerStyle"
+            }
+          },
+          "brandCount": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4944,6 +4989,42 @@
           },
           "adultConfirmed": {
             "type": "boolean"
+          }
+        }
+      },
+      "NewTraitsResponse": {
+        "required": [
+          "color",
+          "style",
+          "brand"
+        ],
+        "type": "object",
+        "properties": {
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          },
+          "style": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerStyle"
+              }
+            ]
+          },
+          "brand": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -5545,6 +5626,8 @@
           "isFormatPicked",
           "beerCount",
           "earnedExperience",
+          "newTraits",
+          "experienceGains",
           "progress",
           "outcome"
         ],
@@ -5571,6 +5654,12 @@
           "earnedExperience": {
             "type": "integer",
             "format": "int32"
+          },
+          "newTraits": {
+            "$ref": "#/components/schemas/NewTraitsResponse"
+          },
+          "experienceGains": {
+            "$ref": "#/components/schemas/ExperienceGainsResponse"
           },
           "progress": {
             "$ref": "#/components/schemas/ProgressResponse"

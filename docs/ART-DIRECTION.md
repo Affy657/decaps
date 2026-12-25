@@ -204,7 +204,7 @@ Two more were built without a drawing, from the same blocks as "Vérifie la fich
 | From top to bottom | What it does |
 |---|---|
 | The badge or the photo, half on the foam | Opens the changes of the profile. The sharing and the settings are on each side |
-| The level, across the whole width | Shows the XP and what remains before the next level, and opens what gives how much |
+| The level, across the whole width | Shows the XP and what remains before the next level, and opens the first times, with the colors and the styles still to find, then what gives how much |
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
 | The average rating and the formats, on the foam | The formats as icons in a row, the most frequent first, that scrolls sideways. One is cut at the edge to show that others follow. Beyond three, "Tout voir" shows them all at once in a sheet |
@@ -225,7 +225,7 @@ Noted on 2026-12-23 by comparing the screens with the data model. Nothing blocki
 
 | Gap | Default choice |
 |---|---|
-| The screens count the level in formats ("encore 5 formats") | "Encore 40 XP", and "+10 XP" after a scan |
+| The screens count the level in formats ("encore 5 formats") | "Encore 40 XP", and "+10 XP" after a scan. A first time adds one line for each gain, "Ta première noire +10 XP", above the total |
 | "Mettre ma photo" on the beer page | To be removed, we manage the photos ourselves |
 | The "Analyse", "C'est laquelle ?", "Photo non reconnue" and "Limite de photos" screens assume an AI in the app | To be removed. "Vérifie la fiche" only keeps the name and the format |
 | "Lien envoyé" and "Lien expiré" | A field to type the 6-digit code |

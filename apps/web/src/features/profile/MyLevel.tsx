@@ -6,19 +6,23 @@ import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { MyFirstTimes } from './MyFirstTimes'
 import styles from './MyLevel.module.css'
 
-type MyLevelProps = Pick<Collection, 'progress' | 'experienceGains'>
+type MyLevelProps = Pick<Collection, 'progress' | 'firstTimes' | 'experienceGains'>
 
 const GAINS = [
   'newBeer',
   'discoveredBeer',
   'newFormat',
+  'newColor',
+  'newStyle',
+  'newBrand',
   'newCode',
   'correction',
 ] as const satisfies readonly (keyof ExperienceGains)[]
 
-function LevelDetails({ progress, experienceGains }: MyLevelProps) {
+function LevelDetails({ progress, firstTimes, experienceGains }: MyLevelProps) {
   const { common, levelUp, myLevel, newBeer } = useTexts()
   const { experience, level, levelProgress, remainingExperience } = progress
   return (
@@ -28,11 +32,12 @@ function LevelDetails({ progress, experienceGains }: MyLevelProps) {
         <ProgressBar ratio={levelProgress} ariaLabel={newBeer.level(level)} />
         <p>{levelUp.next(remainingExperience, level + 1)}</p>
       </div>
+      <MyFirstTimes {...firstTimes} />
       <section>
         <InfoBubble ariaLabel={common.about(myLevel.gains)} text={myLevel.rules}>
           <h3 className={styles.title}>{myLevel.gains}</h3>
         </InfoBubble>
-        <ul className={styles.gains}>
+        <ul className={styles.gains} aria-label={myLevel.gains}>
           {GAINS.map((gain) => (
             <li key={gain} className={styles.gain}>
               <span>{myLevel[gain]}</span>

@@ -6,6 +6,7 @@ public sealed record CollectionResponse(
     IReadOnlyList<OwnedBeerResponse> Beers,
     IReadOnlyList<Guid> Favorites,
     ProgressResponse Progress,
+    FirstTimesResponse FirstTimes,
     ExperienceGainsResponse ExperienceGains)
 {
     public static CollectionResponse From(OwnedBeers collection) =>
@@ -13,5 +14,6 @@ public sealed record CollectionResponse(
             [.. collection.Beers.Select(OwnedBeerResponse.From)],
             [.. collection.Favorites.Select(beer => beer.Value)],
             ProgressResponse.From(collection.Progress),
+            FirstTimesResponse.From(collection.FirstTimes),
             ExperienceGainsResponse.Current);
 }

@@ -187,16 +187,39 @@ describe('ProfilePage', () => {
     const details = within(screen.getByRole('dialog', { name: 'Niveau 5' }))
     expect(details.getByText('120 XP en tout')).toBeInTheDocument()
     expect(details.getByText('Encore 20 XP avant le niveau 6.')).toBeInTheDocument()
-    expect(details.getAllByRole('listitem').map((gain) => gain.textContent)).toEqual([
+    const gains = within(details.getByRole('list', { name: 'Ce qui rapporte des XP' }))
+    expect(gains.getAllByRole('listitem').map((gain) => gain.textContent)).toEqual([
       'Une nouvelle bière+10 XP',
       'En plus, si elle manquait au catalogue+20 XP',
       'Un nouveau format d’une bière que tu as+5 XP',
+      'Une première couleur+10 XP',
+      'Un premier style+10 XP',
+      'Une nouvelle marque+5 XP',
       'Un code-barres qui manquait au catalogue+5 XP',
       'Une correction acceptée+5 XP',
     ])
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(details.getByRole('button', { name: 'Fermer' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('shows my first times, and what is still to find', async () => {
+    answerWith({})
+    openProfile()
+    await userEvent.click(await screen.findByRole('button', { name: /^Niveau 5/ }))
+    const details = within(screen.getByRole('dialog', { name: 'Niveau 5' }))
+    const done = (list: string) =>
+      within(details.getByRole('list', { name: list }))
+        .getAllByRole('listitem')
+        .filter((item) => within(item).queryByRole('img', { name: 'Dans ta collection' }))
+        .map((item) => item.textContent)
+
+    expect(details.getByRole('heading', { name: 'Tes premières fois' })).toBeInTheDocument()
+    expect(details.getByText('2 sur 6')).toBeInTheDocument()
+    expect(done('Couleurs')).toEqual(['Blonde', 'Ambrée'])
+    expect(details.getByText('2 sur 11')).toBeInTheDocument()
+    expect(done('Styles')).toEqual(['Lager', 'Stout'])
+    expect(details.getByText('Marques').parentElement).toHaveTextContent('Marques3')
   })
 
   it('introduces me with my description', async () => {
