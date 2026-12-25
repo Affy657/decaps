@@ -46,70 +46,72 @@ export function CollectionToolbar({
 
   return (
     <div className={styles.toolbar}>
-      <div className={styles.buttons}>
-        {search === null && (
+      <div className={styles.row}>
+        <div className={styles.buttons}>
+          {search === null && (
+            <IconButton
+              ref={focused === 'button' ? focusOnMount : undefined}
+              icon={Search}
+              ariaLabel={texts.collection.search}
+              variant="raised"
+              onClick={() => {
+                setFocused('field')
+                onSearch('')
+              }}
+            />
+          )}
           <IconButton
-            ref={focused === 'button' ? focusOnMount : undefined}
-            icon={Search}
-            ariaLabel={texts.collection.search}
+            icon={ArrowDownUp}
+            ariaLabel={texts.collection.arrange}
             variant="raised"
-            onClick={() => {
-              setFocused('field')
-              onSearch('')
-            }}
+            onClick={onOpenArrange}
           />
-        )}
-        <IconButton
-          icon={ArrowDownUp}
-          ariaLabel={texts.collection.arrange}
-          variant="raised"
-          onClick={onOpenArrange}
-        />
-        <IconButton
-          icon={Funnel}
-          ariaLabel={
-            filters.length === 0
-              ? texts.collection.filter
-              : texts.collection.activeFilters(filters.length)
-          }
-          variant={filters.length === 0 ? 'raised' : 'highlighted'}
-          onClick={onOpenFilters}
-        />
-      </div>
-      {search === null ? (
-        <fieldset className={styles.colors} aria-label={texts.collection.colors}>
-          <Chip selected={!hasColor} onClick={() => onFilter(withoutColors)}>
-            {texts.collection.all(countable.length)}
-          </Chip>
-          {countByColor(countable, filters).map(({ color, count }) => (
-            <Chip
-              key={color}
-              filled
-              beerColor={color}
-              selected={filters.includes(color)}
-              onClick={() => onFilter((current) => toggleFilter(current, color))}
-            >
-              {`${texts.collection.colorGroups[color]} ${count}`}
-            </Chip>
-          ))}
-        </fieldset>
-      ) : (
-        <div className={styles.search}>
-          <SearchField
-            focused={focused === 'field'}
-            label={texts.collection.search}
-            value={search}
-            onChange={onSearch}
-            close={{
-              label: texts.collection.closeSearch,
-              onClose: () => {
-                setFocused('button')
-                onSearch(null)
-              },
-            }}
+          <IconButton
+            icon={Funnel}
+            ariaLabel={
+              filters.length === 0
+                ? texts.collection.filter
+                : texts.collection.activeFilters(filters.length)
+            }
+            variant={filters.length === 0 ? 'raised' : 'highlighted'}
+            onClick={onOpenFilters}
           />
         </div>
-      )}
+        {search === null ? (
+          <fieldset className={styles.colors} aria-label={texts.collection.colors}>
+            <Chip selected={!hasColor} onClick={() => onFilter(withoutColors)}>
+              {texts.collection.all(countable.length)}
+            </Chip>
+            {countByColor(countable, filters).map(({ color, count }) => (
+              <Chip
+                key={color}
+                filled
+                beerColor={color}
+                selected={filters.includes(color)}
+                onClick={() => onFilter((current) => toggleFilter(current, color))}
+              >
+                {`${texts.collection.colorGroups[color]} ${count}`}
+              </Chip>
+            ))}
+          </fieldset>
+        ) : (
+          <div className={styles.search}>
+            <SearchField
+              focused={focused === 'field'}
+              label={texts.collection.search}
+              value={search}
+              onChange={onSearch}
+              close={{
+                label: texts.collection.closeSearch,
+                onClose: () => {
+                  setFocused('button')
+                  onSearch(null)
+                },
+              }}
+            />
+          </div>
+        )}
+      </div>
     </div>
   )
 }

@@ -6,7 +6,12 @@
         "en": "The settings show the version of the app, and what each version brings."
       }
     ],
-    "changed": [],
+    "changed": [
+      {
+        "fr": "Dans ta collection, les boutons pour chercher, trier et filtrer défilent maintenant avec les couleurs.",
+        "en": "In your collection, the search, sort and filter buttons now scroll along with the colors."
+      }
+    ],
     "fixed": []
   },
   "versions": [

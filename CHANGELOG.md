@@ -8,6 +8,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 - **What's new**: the settings show the version of the app, and lead to what each version brought, in simple words.
 
+### Changed
+
+- **In your collection**, the search, sort and filter buttons now slide away with the colors, which leaves them the whole width.
+
 ## [0.9.2] - 2026-12-25
 
 ### Fixed
