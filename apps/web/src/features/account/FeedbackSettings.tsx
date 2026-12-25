@@ -14,9 +14,13 @@ function FeedbackSetting({ feedback }: { readonly feedback: Feedback }) {
     chooseFeedback(feedback, next)
     setIsOn(next)
   }
-  const { title, hint } = texts.feedback[feedback]
   return (
-    <SettingsToggle icon={ICONS[feedback]} label={title} hint={hint} on={isOn} onChange={change} />
+    <SettingsToggle
+      icon={ICONS[feedback]}
+      label={texts.feedback[feedback]}
+      on={isOn}
+      onChange={change}
+    />
   )
 }
 

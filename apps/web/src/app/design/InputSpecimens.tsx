@@ -80,12 +80,8 @@ function ToggleSpecimen() {
     <Specimen name="Toggle">
       <Card>
         <Row>
-          <Toggle ariaLabel={feedback.sounds.title} on={isOn} onChange={setIsOn} />
-          <Toggle
-            ariaLabel={feedback.vibrations.title}
-            on={!isOn}
-            onChange={() => setIsOn(!isOn)}
-          />
+          <Toggle ariaLabel={feedback.sounds} on={isOn} onChange={setIsOn} />
+          <Toggle ariaLabel={feedback.vibrations} on={!isOn} onChange={() => setIsOn(!isOn)} />
         </Row>
       </Card>
     </Specimen>

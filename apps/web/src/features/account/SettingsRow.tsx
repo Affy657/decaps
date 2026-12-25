@@ -1,5 +1,5 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Toggle } from '@/shared/components/Toggle/Toggle'
 import styles from './SettingsRow.module.css'
@@ -36,23 +36,16 @@ export function SettingsRow({ onClick, ...content }: SettingsRowProps) {
 }
 
 type SettingsToggleProps = Pick<RowContentProps, 'icon' | 'label'> & {
-  readonly hint: string
   readonly on: boolean
   readonly onChange: (on: boolean) => void
 }
 
-export function SettingsToggle({ icon: Icon, label, hint, on, onChange }: SettingsToggleProps) {
-  const hintId = useId()
+export function SettingsToggle({ icon: Icon, label, on, onChange }: SettingsToggleProps) {
   return (
     <label className={styles.row}>
       <Icon className={styles.icon} aria-hidden="true" />
-      <span className={styles.label}>
-        {label}
-        <span id={hintId} className={styles.hint}>
-          {hint}
-        </span>
-      </span>
-      <Toggle ariaLabel={label} describedBy={hintId} on={on} onChange={onChange} />
+      <span className={styles.label}>{label}</span>
+      <Toggle ariaLabel={label} on={on} onChange={onChange} />
     </label>
   )
 }

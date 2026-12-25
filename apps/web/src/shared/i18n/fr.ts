@@ -554,8 +554,8 @@ export const fr = {
     choices: { phone: 'Celui du téléphone', light: 'Clair', dark: 'Sombre' },
   },
   feedback: {
-    sounds: { title: 'Sons', hint: 'Le pschitt de la capsule' },
-    vibrations: { title: 'Vibrations', hint: 'De petits retours sous le doigt' },
+    sounds: 'Sons',
+    vibrations: 'Vibrations',
   },
   about: {
     title: 'À propos',
