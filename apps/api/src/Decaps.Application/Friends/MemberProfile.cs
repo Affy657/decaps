@@ -6,4 +6,5 @@ public sealed record MemberProfile(
     Member Member,
     bool IsFollowed,
     IReadOnlyList<FavoriteBeer> Favorites,
-    CollectionStatistics Statistics);
+    CollectionStatistics Statistics,
+    int CommonBeerCount);

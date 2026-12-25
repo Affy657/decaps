@@ -1,0 +1,52 @@
+import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
+import { Cap } from '@/shared/components/Cap/Cap'
+import { useTexts } from '@/shared/i18n/useTexts'
+import type { MemberStatistics } from './comparison'
+import styles from './FacingPiles.module.css'
+import { GhostPile } from './GhostPiles'
+import { pileCaps } from './pileCaps'
+import { PileOfCaps } from './PileOfCaps'
+
+const TALLEST_PILE = 14
+const GHOST_HEIGHTS = { left: 12, right: 9 }
+
+type FacingPilesProps = {
+  readonly mine: MemberStatistics
+  readonly theirs: MemberStatistics
+  readonly commonBeerCount: number
+}
+
+export function FacingPiles({ mine, theirs, commonBeerCount }: FacingPilesProps) {
+  const { comparison, friends } = useTexts()
+  const tallest = Math.max(mine.beerCount, theirs.beerCount)
+  const pileOf = (name: string, member: MemberStatistics) => (
+    <li className={styles.pile} aria-label={friends.pile(name, member.beerCount)}>
+      <MemberBadge member={member} />
+      <strong className={styles.count}>{member.beerCount}</strong>
+      <PileOfCaps caps={pileCaps(member.colors, tallest, TALLEST_PILE)} />
+    </li>
+  )
+  return (
+    <ul className={styles.piles} aria-label={comparison.collections}>
+      {pileOf(friends.you, mine)}
+      <li className={styles.common} aria-label={comparison.beersInCommon(commonBeerCount)}>
+        <Cap tone="open">
+          <strong className={styles.commonCount}>{commonBeerCount}</strong>
+          <span className={styles.commonWords}>{comparison.inCommon}</span>
+        </Cap>
+      </li>
+      {pileOf(theirs.username, theirs)}
+    </ul>
+  )
+}
+
+export function LoadingPiles() {
+  const texts = useTexts()
+  return (
+    <div className={styles.piles}>
+      <GhostPile height={GHOST_HEIGHTS.left} />
+      <output className={styles.stacking}>{texts.friends.stacking}</output>
+      <GhostPile height={GHOST_HEIGHTS.right} />
+    </div>
+  )
+}

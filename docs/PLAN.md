@@ -45,6 +45,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
 | A member's profile | **Their statistics and favorites**, not their full collection. No location. |
 | Leaderboard | You and your friends, by number of different beers. |
+| Comparison | Your statistics next to those of a member, and **how many beers you both have**. |
 | Profile picture | A photo, or a colored badge with the initial. |
 | Ratings | From 0.5 to 5 stars, and a heart, on the beers of your own collection. |
 | Reporting | A member can report a profile. Their name is never shown. |

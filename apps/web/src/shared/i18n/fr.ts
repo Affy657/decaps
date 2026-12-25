@@ -54,6 +54,8 @@ const formatKinds: Record<FormatKind, string> = {
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
 const frenchDayName = dayNamesIn('fr-FR')
+const STARTS_WITH_A_VOWEL = /^[aeiouhàâäéèêëîïôöùûüœæ]/i
+const ofMember = (name: string) => (STARTS_WITH_A_VOWEL.test(name) ? `d’${name}` : `de ${name}`)
 const withFirst = (date: string) => date.replace(/^1 /, '1er ')
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 
@@ -310,6 +312,21 @@ export const fr = {
     noFollowersTitle: 'Personne ne te suit encore',
     noFollowersText: 'Envoie ton lien à tes amis pour qu’ils te suivent.',
   },
+  comparison: {
+    screen: 'Comparaison avec un membre',
+    title: (name: string) => `Toi et ${name}`,
+    compare: 'Comparer nos collections',
+    collections: 'Vos collections',
+    inCommon: 'en commun',
+    beersInCommon: (count: number) => `${beersCount(count)} en commun`,
+    statistics: 'Statistiques',
+    formats: 'Formats',
+    level: 'Niveau',
+    averageRating: 'Note moyenne',
+    favoriteColor: 'Couleur préférée',
+    none: 'Aucune',
+    seeProfile: 'Voir son profil',
+  },
   activity: {
     title: 'Actualité',
     uncapped: (count: number) => `a décapsulé ${beersCount(count)}`,
@@ -341,7 +358,7 @@ export const fr = {
     suggestedChanges: 'Changements proposés',
     addedBy: (day: string, member: string | null) =>
       member === null ? `${day}, compte supprimé` : `${day}, par ${member}`,
-    seeAdditions: (member: string) => `Voir les ajouts de ${member}`,
+    seeAdditions: (member: string) => `Voir les ajouts ${ofMember(member)}`,
     nothingTitle: 'Tout est vérifié',
     nothingText: 'Ce que les membres ajoutent ou proposent arrivera ici.',
     handledTitle: 'C’est déjà traité',
@@ -462,7 +479,7 @@ export const fr = {
     statuses: { toCheck: 'À vérifier', approved: 'Validée', rejected: 'Refusée' },
     block: 'Bloquer ses ajouts',
     blockHint: 'Bloquer empêche seulement de créer de nouvelles fiches.',
-    blockQuestion: (member: string) => `Bloquer les ajouts de ${member} ?`,
+    blockQuestion: (member: string) => `Bloquer les ajouts ${ofMember(member)} ?`,
     blockText:
       'Plus aucune nouvelle fiche de sa part. Son compte, sa collection et ses notes restent. Ses fiches à vérifier restent dans la liste, et tu peux débloquer quand tu veux.',
     cancel: 'Annuler',
