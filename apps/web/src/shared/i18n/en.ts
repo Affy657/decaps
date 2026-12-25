@@ -482,6 +482,11 @@ export const en: Texts = {
     today: { fr: 'French right now', en: 'English right now' },
     limits: 'Beer names and what members write are not translated.',
   },
+  theme: {
+    title: 'Theme',
+    scope: 'It only changes on this device.',
+    choices: { phone: 'Same as the phone', light: 'Light', dark: 'Dark' },
+  },
   about: {
     title: 'About',
     privacy: 'Privacy',

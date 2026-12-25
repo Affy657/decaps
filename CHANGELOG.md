@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **Light or dark**: choose the theme in the settings, or keep following your phone, as before.
+
 ### Fixed
 
 - **The bottom bar** shows at a glance which page you are on: its icon stands out.

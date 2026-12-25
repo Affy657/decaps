@@ -24,4 +24,5 @@ These words are the ones of the interface, in its two languages. The other words
 | Niveau | Level | Rises with XP, and each level costs 10 XP more | Rang |
 | Photo de profil | Profile photo | The picture chosen by the member | Avatar |
 | Pastille | Badge | The color and the initial, when there is no photo | Rond |
+| Thème | Theme | Light, dark, or the one of the phone | Mode, apparence |
 | Signaler | Report | Warn the admin about a problem on a profile | Dénoncer |

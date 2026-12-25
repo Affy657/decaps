@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { openAsVisitor } from './account'
+import { openAsMember, openAsVisitor } from './account'
 import { collectConsoleErrors } from './console'
 
 type ManifestIcon = { src: string; sizes: string; purpose?: string }
@@ -97,4 +97,27 @@ test('the first load only fetches the texts of the phone', async ({ page }) => {
   await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()
   expect(scripts.filter((path) => /\/fr-[^/]+\.js$/.test(path))).toHaveLength(1)
   expect(scripts.filter((path) => /\/en-[^/]+\.js$/.test(path))).toEqual([])
+})
+
+test.describe('without the service worker, which would bring the app back', () => {
+  test.use({ serviceWorkers: 'block' })
+
+  for (const { phone, chosen, background } of [
+    { phone: 'light', chosen: 'dark', background: 'rgb(69, 32, 15)' },
+    { phone: 'dark', chosen: 'light', background: 'rgb(255, 203, 36)' },
+  ] as const) {
+    test(`the ${chosen} theme chosen on a ${phone} phone shows before the app starts`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: phone })
+      await openAsMember(page, '/app/settings')
+      await page.getByRole('button', { name: 'Thème' }).click()
+      await page.getByRole('radio', { name: chosen === 'dark' ? 'Sombre' : 'Clair' }).click()
+      await expect(page.locator('html')).toHaveCSS('background-color', background)
+      await page.route(/\/assets\/.+\.js$/, (route) => route.abort())
+      await page.reload()
+      await expect(page.locator('html')).toHaveCSS('background-color', background)
+      await expect(page.locator('#root')).toBeEmpty()
+    })
+  }
 })
