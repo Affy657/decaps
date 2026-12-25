@@ -6,7 +6,7 @@ import { UnsavedChange } from '@/features/collection/UnsavedChange'
 import { useOpinion } from '@/features/collection/useOpinion'
 import { Card } from '@/shared/components/Card/Card'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
-import { StarRating } from '@/shared/components/StarRating/StarRating'
+import { RatingInput } from '@/shared/components/RatingInput/RatingInput'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { BeerWords } from './BeerWords'
 import { EarnedExperience } from './EarnedExperience'
@@ -71,10 +71,11 @@ export function NewBeer({
       {isNeverSeen && <Card className={screenStyles.note}>{texts.identify.thanks}</Card>}
       <Card className={styles.opinion}>
         <div className={styles.rating}>
-          <StarRating
+          <RatingInput
             value={opinion.rating}
             ariaLabel={texts.beer.ratingLabel}
             formatValue={texts.beer.ratingValue}
+            formatCap={texts.beer.ratingCap}
             onChange={opinion.rate}
           />
           <IconButton
