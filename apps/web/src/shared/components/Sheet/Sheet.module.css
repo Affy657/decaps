@@ -53,8 +53,10 @@
 }
 
 .title {
+  min-width: 0;
   padding-top: var(--space-1);
   font: var(--font-heading-sm);
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 

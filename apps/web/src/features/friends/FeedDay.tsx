@@ -83,7 +83,7 @@ export function FeedDay({ group, today }: FeedDayProps) {
       </ul>
       {!unfolded && (
         <button type="button" className={styles.more} onClick={unfold}>
-          {texts.activity.more(beers.length - FOLDED_BEERS)}
+          {texts.common.more(beers.length - FOLDED_BEERS)}
         </button>
       )}
     </article>

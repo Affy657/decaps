@@ -28,11 +28,13 @@
 .words {
   flex: 1;
   min-width: 0;
+  container-type: inline-size;
 }
 
 .name {
   display: block;
   font: var(--font-label);
+  font-size: clamp(var(--font-size-md), var(--fitting-size), var(--font-size-button));
   overflow-wrap: anywhere;
 }
 
