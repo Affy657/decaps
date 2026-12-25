@@ -1,7 +1,32 @@
 import type { Page } from '@playwright/test'
 import { drawBarcodePicture } from './barcode'
 
+const FIRST_PICTURE_DELAY_MS = 1000
+
+async function reattachSilentCameras(page: Page): Promise<void> {
+  await page.addInitScript((delay) => {
+    const play: (this: HTMLMediaElement) => Promise<void> = Object.getOwnPropertyDescriptor(
+      HTMLMediaElement.prototype,
+      'play',
+    )?.value
+    HTMLMediaElement.prototype.play = async function playOnceAPictureArrives() {
+      const camera = this.srcObject
+      while (this.srcObject === camera) {
+        const playing = play.call(this).then(() => true)
+        const silence = new Promise<boolean>((resolve) => {
+          setTimeout(() => resolve(false), delay)
+        })
+        if (await Promise.race([playing, silence])) return
+        playing.catch(() => undefined)
+        this.srcObject = null
+        this.srcObject = camera
+      }
+    }
+  }, FIRST_PICTURE_DELAY_MS)
+}
+
 export async function showToCamera(page: Page, code: string): Promise<void> {
+  await reattachSilentCameras(page)
   await page.addInitScript(
     (picture) => {
       const barcodeUrl = URL.createObjectURL(new Blob([picture], { type: 'image/svg+xml' }))

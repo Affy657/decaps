@@ -12,10 +12,10 @@ public sealed partial class ConsoleLoginCodeSender(ILogger<ConsoleLoginCodeSende
         MemberLanguage language,
         CancellationToken cancellationToken)
     {
-        LogCode(logger, digits.Value);
+        LogCode(logger, digits.Value, email.Value);
         return Task.FromResult(true);
     }
 
-    [LoggerMessage(LogLevel.Information, "Sign-in code: {Digits}. Without a Resend key, no email leaves.")]
-    private static partial void LogCode(ILogger logger, string digits);
+    [LoggerMessage(LogLevel.Information, "Sign-in code: {Digits} for {Email}. Without a Resend key, no email leaves.")]
+    private static partial void LogCode(ILogger logger, string digits, string email);
 }

@@ -1,0 +1,65 @@
+import { expect, test } from '@playwright/test'
+import { showToCamera } from '../camera'
+import { ADMIN_STATE, addBeer, newBarcode, newName, signUp } from './member'
+
+test('a member adds a beer that the catalog does not know, and the next scan finds it', async ({
+  page,
+}) => {
+  const barcode = newBarcode()
+  const beer = newName('Bobard ')
+  await showToCamera(page, barcode)
+  await signUp(page, 'Ajout')
+  await page.goto('/app/scan')
+  await page.getByRole('button', { name: 'Lancer la caméra' }).click()
+  const shutter = page.getByRole('button', { name: 'Prendre la photo' })
+  await expect(shutter).not.toHaveAttribute('aria-busy', 'true')
+  await shutter.click()
+  await page.getByLabel('Nom de la bière').fill(beer)
+  await page.getByRole('button', { name: 'Format Choisir' }).click()
+  await page.getByRole('radio', { name: '50 cl Canette' }).check()
+  await page.getByRole('button', { name: 'Valider ce format' }).click()
+  await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
+  await expect(page.getByRole('heading', { name: 'Du jamais vu' })).toBeVisible()
+
+  await page.goto('/app/scan')
+  await page.getByRole('button', { name: 'Lancer la caméra' }).click()
+  await expect(page.getByRole('heading', { name: 'Tu l’as déjà' })).toBeVisible()
+  await expect(page.getByText(beer)).toBeVisible()
+})
+
+test('the admin approves an added beer, and handles a reported profile', async ({
+  page,
+  browser,
+}) => {
+  const beer = newName('Canular ')
+  const author = await signUp(page, 'Auteur')
+  await addBeer(page, beer)
+
+  const office = await browser.newContext({ storageState: ADMIN_STATE })
+  const admin = await office.newPage()
+  await admin.goto(`/app/members/${author}`)
+  await admin.getByRole('button', { name: `Signaler ${author}` }).click()
+  await admin.getByRole('button', { name: 'Envoyer le signalement' }).click()
+  await expect(admin.getByRole('dialog', { name: 'Signalement envoyé' })).toBeVisible()
+
+  await admin.goto('/app/settings')
+  await admin.getByRole('link', { name: /^À vérifier/ }).click()
+  await admin.getByRole('link', { name: new RegExp(`^${beer}`) }).click()
+  await admin.getByLabel('Marque').fill('Canular')
+  await admin.getByLabel('Variante').fill('Cerise')
+  await admin.getByRole('radio', { name: 'Rouge' }).check()
+  await admin.getByRole('button', { name: 'Valider la fiche' }).click()
+  await expect(admin.getByRole('heading', { name: 'À vérifier', level: 1 })).toBeVisible()
+  await expect(admin.getByRole('link', { name: new RegExp(`^${beer}`) })).toBeHidden()
+
+  await admin.getByRole('link', { name: new RegExp(`^${author}`) }).click()
+  await admin.getByRole('button', { name: 'Retirer ce contenu' }).click()
+  await admin.getByRole('dialog').getByRole('button', { name: 'Retirer ce contenu' }).click()
+  await expect(admin.getByRole('link', { name: new RegExp(`^${author}`) })).toBeHidden()
+
+  await page.goto('/app/collection')
+  await expect(page.getByRole('link', { name: /^Canular Cerise/ })).toBeVisible()
+  await page.goto('/app/profile')
+  await expect(page.getByText(author)).toBeHidden()
+  await office.close()
+})

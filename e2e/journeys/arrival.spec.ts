@@ -1,0 +1,29 @@
+import { expect, test } from '@playwright/test'
+import { newName, readSignInCode } from './member'
+
+test('an invited person creates a profile with an email code, then erases the account', async ({
+  page,
+}) => {
+  const username = newName('Zoe')
+  const email = `${username.toLowerCase()}@example.com`
+  await page.goto('/?invitation=development-invitation')
+  await page.getByRole('link', { name: 'Recevoir un code par email' }).click()
+  await page.getByLabel('Email').fill(email)
+  await page.getByRole('button', { name: 'Recevoir le code' }).click()
+  await expect(page.getByRole('heading', { name: 'Vérifie tes emails' })).toBeVisible()
+  await page.getByLabel('Code à 6 chiffres').fill(await readSignInCode(email))
+  await page.getByLabel('Pseudo').fill(username)
+  await page.getByText('J’ai 18 ans ou plus').click()
+  await page.getByRole('radio', { name: 'Verte' }).check()
+  await page.getByRole('button', { name: 'Créer mon profil' }).click()
+  await expect(page).toHaveURL('/app/collection')
+
+  await page.goto('/app/settings')
+  await expect(page.getByText(`Tu utilises le compte ${username}`)).toBeVisible()
+  await page.getByRole('button', { name: 'Supprimer mon compte' }).click()
+  const question = page.getByRole('dialog', { name: 'Supprimer ton compte ?' })
+  await question.getByRole('button', { name: 'Supprimer mon compte' }).click()
+  await expect(page.getByRole('link', { name: 'Recevoir un code par email' })).toBeVisible()
+  await page.goto(`/${username}`)
+  await expect(page.getByRole('heading', { name: 'Ce membre n’existe pas' })).toBeVisible()
+})
