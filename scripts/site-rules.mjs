@@ -1,6 +1,7 @@
 const ENTRY_SCRIPT = /<script type="module"[^>]* src="([^"]+)"/
 const EVERY_ADDRESS = '**'
 const NOT_KEPT = { 'Cache-Control': 'no-cache' }
+const SECURE_CONNECTION = 'Strict-Transport-Security'
 const APP_ROOT = '<div id="root">'
 
 export function siteAnswers(config, version) {
@@ -28,9 +29,14 @@ export const scriptAnswer = (path, version) => ({
   headers: { 'Cache-Control': 'public, max-age=31536000, immutable' },
 })
 
+const securedFor = (header) => Number(/max-age=(\d+)/.exec(header)?.[1] ?? 0)
+
+const isEnough = (name, wanted, sent) =>
+  sent === wanted || (name === SECURE_CONNECTION && securedFor(sent) >= securedFor(wanted))
+
 function headerProblem(name, wanted, sent) {
   if (sent === null) return `sends no ${name}`
-  return sent === wanted ? undefined : `sends ${name}: ${sent} instead of ${wanted}`
+  return isEnough(name, wanted, sent) ? undefined : `sends ${name}: ${sent} instead of ${wanted}`
 }
 
 export function answerProblems({ path, status, text = '', headers = {} }, answer) {

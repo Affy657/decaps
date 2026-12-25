@@ -20,7 +20,7 @@ Run the `Deploy` workflow with the number of a release, such as `0.2.0`. It refu
 | 4. the web app | The database stays as it is |
 | 5. a check of the site, from outside | 4. the same check |
 
-- **The last step reads the site as a visitor would**: the pages, the headers that protect them, the answers of the API, and the version of both. When it turns red, the new version is already online: read what it says, then fix forward or go back. The `Site` workflow runs it alone, at any time. Each version brings its own check, and a version older than the check has none.
+- **The last step reads the site as a visitor would**: the pages, the headers that protect them, the answers of the API, and the version of both. When it turns red, the new version is already online: read what it says, then fix forward or go back. The `Site` workflow runs it alone, at any time. Each version brings its own check, and a version older than the check has none. On a `web.app` address, Firebase replaces our `Strict-Transport-Security` by its own, which lasts longer: the check accepts it.
 - What was already built for a number is used again, so going back builds nothing.
 - The same number again starts a new revision, which reads the secrets again.
 - If an earlier step fails, the version online keeps its traffic. Fix the cause, then run the same number again.

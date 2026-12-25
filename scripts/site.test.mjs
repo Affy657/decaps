@@ -120,6 +120,20 @@ describe('waitForSite', () => {
     ])
   })
 
+  it('accepts the longer secure connection that Firebase asks for on its own addresses', async () => {
+    const longer = 'max-age=31556926; includeSubDomains; preload'
+    site.set('/legal', () => html(200, { ...fresh, 'Strict-Transport-Security': longer }))
+    assert.deepEqual(await check(), [])
+  })
+
+  it('refuses a shorter secure connection', async () => {
+    const shorter = 'max-age=300; includeSubDomains'
+    site.set('/legal', () => html(200, { ...fresh, 'Strict-Transport-Security': shorter }))
+    assert.deepEqual(await check(), [
+      `/legal sends Strict-Transport-Security: ${shorter} instead of ${PROTECTIONS['Strict-Transport-Security']}`,
+    ])
+  })
+
   it('refuses a page of the app that a phone would keep', async () => {
     site.set('/app', () => html(200, { 'Cache-Control': 'max-age=3600' }))
     assert.deepEqual(await check(), ['/app sends Cache-Control: max-age=3600 instead of no-cache'])
