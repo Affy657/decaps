@@ -17,11 +17,13 @@ export class FakeSpeaker extends EventTarget {
   private readonly openedAt = Date.now()
   state: AudioContextState = 'suspended'
 
-  readonly resume = vi.fn(async () => {
+  readonly resume = vi.fn(() => {
     this.state = 'running'
+    return Promise.resolve()
   })
-  readonly suspend = vi.fn(async () => {
+  readonly suspend = vi.fn(() => {
     this.state = 'suspended'
+    return Promise.resolve()
   })
 
   constructor() {
