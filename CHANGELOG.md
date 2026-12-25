@@ -4,8 +4,14 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **Scan the QR code of a friend**: the scan of the app reads it like a beer, and opens their profile at once. "Find a friend" leads there too.
+
 ### Changed
 
+- **Your profile stays still**: its piles of caps no longer fall from the top of the screen.
+- **Your formats scroll sideways** on your profile: all of them are in one row, and "See all" still shows them at once.
 - **In your collection**, the search, sort and filter buttons now slide away with the colors, which leaves them the whole width.
 
 ## [0.10.0] - 2026-12-25

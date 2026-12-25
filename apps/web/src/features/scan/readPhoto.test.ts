@@ -28,10 +28,16 @@ describe('readPhoto', () => {
 
   it('reads the code of the beer, with the engine of the camera', async () => {
     detect.mockResolvedValue([{ rawValue: '2000000000015', format: 'ean_13' }])
-    await expect(readPhoto(file)).resolves.toBe('02000000000015')
+    await expect(readPhoto(file)).resolves.toEqual({ kind: 'beer', gtin: '02000000000015' })
     expect(createImageBitmap).toHaveBeenCalledWith(file)
     expect(createDetector).toHaveBeenCalledWith('zxing')
     expect(detect).toHaveBeenCalledWith(picture)
+  })
+
+  it('reads the profile of a friend', async () => {
+    const rawValue = `${window.location.origin}/Lucas`
+    detect.mockResolvedValue([{ rawValue, format: 'qr_code' }])
+    await expect(readPhoto(file)).resolves.toEqual({ kind: 'member', username: 'Lucas' })
   })
 
   it('finds nothing on a photo without a code', async () => {

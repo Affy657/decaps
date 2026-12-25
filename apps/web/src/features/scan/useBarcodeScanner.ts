@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { onCameraLost, openBackCamera, stopCamera } from '@/shared/camera'
-import { firstGtin, type Gtin } from '@/shared/domain/gtin'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { useLight } from '@/shared/useLight'
 import { forgetAccess, hasFilmedBefore, isCameraAllowed, rememberAccess } from './cameraAccess'
 import { createDetector, pickEngine, type Detector, type Engine } from './detector'
+import { firstUsefulCode, isSameCode, type ScannedCode } from './scannedCode'
 
 export type ScannerStatus =
   'idle' | 'starting' | 'resuming' | 'scanning' | 'stopped' | 'read' | 'error'
@@ -25,7 +25,7 @@ const PICTURE_SIZES: Record<Engine, { readonly width: number; readonly height: n
 }
 const UNREADABLE_FRAME = Symbol('unreadable frame')
 
-type Frame = Gtin | null | typeof UNREADABLE_FRAME
+type Frame = ScannedCode | null | typeof UNREADABLE_FRAME
 
 class ReaderNotLoaded extends Error {}
 
@@ -47,20 +47,20 @@ function toScannerError(cause: unknown): ScannerError {
 
 async function readFrame(video: HTMLVideoElement, detector: Detector): Promise<Frame> {
   try {
-    return firstGtin(await detector.detect(video))
+    return firstUsefulCode(await detector.detect(video))
   } catch {
     return UNREADABLE_FRAME
   }
 }
 
-export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
+export function useBarcodeScanner(onRead: (code: ScannedCode) => void) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const detectorRef = useRef<Detector | null>(null)
   const timerRef = useRef<number | undefined>(undefined)
   const scanningRef = useRef(false)
   const visitRef = useRef(0)
-  const lastReadRef = useRef<Gtin | null>(null)
+  const lastReadRef = useRef<ScannedCode | null>(null)
   const emptyFramesRef = useRef(0)
   const unreadableFramesRef = useRef(0)
   const [status, setStatus] = useState<ScannerStatus>(() =>
@@ -69,10 +69,10 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
   const [error, setError] = useState<ScannerError | null>(null)
   const { light, connect: connectLight, toggle: toggleLight } = useLight(status === 'scanning')
 
-  const isNewBeer = useCallback((frame: Gtin | null): frame is Gtin => {
+  const isNewCode = useCallback((frame: ScannedCode | null): frame is ScannedCode => {
     emptyFramesRef.current = frame === null ? emptyFramesRef.current + 1 : 0
     if (emptyFramesRef.current >= EMPTY_FRAMES_AFTER_LEAVING) lastReadRef.current = null
-    if (frame === null || frame === lastReadRef.current) return false
+    if (frame === null || isSameCode(frame, lastReadRef.current)) return false
     lastReadRef.current = frame
     return true
   }, [])
@@ -101,7 +101,7 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
         return isBroken
       }
       unreadableFramesRef.current = 0
-      if (!isNewBeer(frame)) return false
+      if (!isNewCode(frame)) return false
       scanningRef.current = false
       vibrate('read')
       videoRef.current?.pause()
@@ -109,7 +109,7 @@ export function useBarcodeScanner(onRead: (gtin: Gtin) => void) {
       onRead(frame)
       return true
     },
-    [fail, isNewBeer, onRead],
+    [fail, isNewCode, onRead],
   )
 
   const scanFrame = useCallback(
