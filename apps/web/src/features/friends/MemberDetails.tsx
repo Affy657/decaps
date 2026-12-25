@@ -6,6 +6,7 @@ import type { MemberProfile } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
+import { fittingWords } from '@/shared/fittingWords'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { memberAdditionsPath } from '@/shared/paths'
@@ -23,7 +24,12 @@ export function MemberDetails({ member }: { readonly member: MemberProfile }) {
           <MemberBadge member={member} />
         </div>
         <div className={styles.words}>
-          <h1 ref={focusOnMount} tabIndex={-1} className={styles.name}>
+          <h1
+            ref={focusOnMount}
+            tabIndex={-1}
+            className={styles.name}
+            style={fittingWords(username)}
+          >
             {username}
           </h1>
           {description !== '' && <p className={styles.description}>{description}</p>}

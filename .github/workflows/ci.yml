@@ -56,9 +56,13 @@ jobs:
           cache-dependency-path: apps/api/**/packages.lock.json
       - run: pnpm run verify api
 
-  browser:
-    name: Browser tests
+  browser-part:
+    name: Browser tests, part ${{ matrix.part }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     container:
       image: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe
       options: --ipc=host
@@ -69,13 +73,27 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/setup-web
       - run: pnpm run verify browser
+        env:
+          BROWSER_PART: ${{ matrix.part }}
+          BROWSER_PARTS: ${{ strategy.job-total }}
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: browser-traces
+          name: browser-traces-${{ matrix.part }}
           path: test-results/*/**
           if-no-files-found: ignore
           retention-days: 7
+
+  browser:
+    name: Browser tests
+    needs: browser-part
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: test "$PARTS" = success
+        env:
+          PARTS: ${{ needs.browser-part.result }}
 
   journeys:
     name: Complete journeys
