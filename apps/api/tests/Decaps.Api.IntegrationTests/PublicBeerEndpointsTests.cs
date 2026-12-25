@@ -81,9 +81,9 @@ public sealed class PublicBeerEndpointsTests(PostgresApiFixture api) : IClassFix
         var bottle = (await api.AddCodeAsync(beer)).Value;
         using var first = await api.CreateMemberClientAsync();
         using var second = await api.CreateMemberClientAsync();
-        await ScanAsync(first, can, "can50");
-        await ScanAsync(first, bottle, "bottle33");
-        await ScanAsync(second, bottle, "bottle33");
+        await first.ScanAsync(can, "can50");
+        await first.ScanAsync(bottle, "bottle33");
+        await second.ScanAsync(bottle, "bottle33");
 
         (await ReadAsync<PublicBeerResponse>(beer, HttpStatusCode.OK))
             .Formats.Should().Equal(BeerFormat.Bottle33, BeerFormat.Can50);
@@ -139,23 +139,9 @@ public sealed class PublicBeerEndpointsTests(PostgresApiFixture api) : IClassFix
         liked.EnsureSuccessStatusCode();
     }
 
-    private static async Task ScanAsync(HttpClient member, string code, string format)
-    {
-        using var scanned = await member.PostAsJsonAsync(
-            new Uri("/me/scans", UriKind.Relative),
-            new { scanId = Guid.CreateVersion7(), gtin = code, format },
-            TestContext.Current.CancellationToken);
-        scanned.EnsureSuccessStatusCode();
-    }
-
     private async Task<T> ReadAsync<T>(BeerId beer, HttpStatusCode expected)
     {
         using var visitor = api.CreateClient();
-        using var response = await visitor.GetAsync(
-            new Uri($"/beers/{beer.Value}/public", UriKind.Relative),
-            TestContext.Current.CancellationToken);
-        response.StatusCode.Should().Be(expected);
-        var content = await response.Content.ReadFromJsonAsync<T>(ApiJson.Options, TestContext.Current.CancellationToken);
-        return content ?? throw new InvalidOperationException("The answer is empty.");
+        return await visitor.ReadAsync<T>($"/beers/{beer.Value}/public", expected);
     }
 }
