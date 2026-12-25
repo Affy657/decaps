@@ -477,6 +477,11 @@ export const fr = {
     today: { fr: 'Français aujourd’hui', en: 'Anglais aujourd’hui' },
     limits: 'Le nom des bières et les textes des membres ne sont pas traduits.',
   },
+  theme: {
+    title: 'Thème',
+    scope: 'Il ne change que sur cet appareil.',
+    choices: { phone: 'Celui du téléphone', light: 'Clair', dark: 'Sombre' },
+  },
   about: {
     title: 'À propos',
     privacy: 'Confidentialité',

@@ -286,12 +286,12 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile | `beers`, `account`, `profile` |
 | `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `outage` |
-| `account` | Arrival, sign-in, settings, language, installation, account deletion | `beers` |
+| `account` | Arrival, sign-in, settings, language, theme, installation, account deletion | `beers` |
 | `admin` | To check, correct, merge, a member's additions, reports | `beers`, `account`, `friends`, `identify` |
 
 **Rules**
 
-- **Dark mode is planned from the very first tokens.** Adding it afterwards would cost much more.
+- **Dark mode is planned from the very first tokens.** Adding it afterwards would cost much more. It follows the phone, or the choice that the member made on this device. `public/theme.js` applies that choice before the first paint, because the app starts too late to avoid a flash of the other theme.
 - **The foam and the crimped edges are single SVG outlines written in the page**, not hundreds of shapes. They take the colors of the theme, which an exported image cannot do.
 - **A smoothness check**: 200 beers on screen on the OnePlus, without stutter.
 

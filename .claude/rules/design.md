@@ -21,7 +21,7 @@ The intent is in `docs/ART-DIRECTION.md`. Each component, its variants and its c
 - **No literal value in CSS modules**: everything goes through `apps/web/src/styles/tokens.css`. Only 1px and 2px strokes are allowed.
 - A token that nothing defines is refused by `check:architecture`: the browser would ignore it without a word.
 - **Two levels of colors**: `--p-*` primitives never leave `tokens.css`, modules use the roles (`--color-*`).
-- A role is declared once, with `light-dark()`. The theme follows the phone.
+- A role is declared once, with `light-dark()`. The theme follows the phone, unless the member chooses one in the settings.
 - `:hover` lives inside `@media (hover: hover)`.
 
 ## Phone
