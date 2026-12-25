@@ -52,7 +52,7 @@ export function NewBeer({ answer, isNeverSeen = false, ...actions }: NewBeerProp
       uncapping
       stage={
         <>
-          <Spray of="foam" />
+          <Spray />
           <StagedBeer beer={beer} format={format} cap={<Rank position={beerCount} />} uncapping />
         </>
       }

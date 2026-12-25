@@ -62,7 +62,7 @@ export function FriendsPage() {
               <EmptyPanel
                 picture={
                   <GhostPiles>
-                    <PileColumn pile={mine} tallest={mine.beerCount} />
+                    <PileColumn falling pile={mine} tallest={mine.beerCount} />
                   </GhostPiles>
                 }
                 title={texts.friends.aloneTitle}

@@ -6,6 +6,7 @@ import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import type { CollectionAnswer, MemberProfile } from '@/shared/api/client'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
+import pileStyles from './PileOfCaps.module.css'
 import { profileWith } from './testFriends'
 
 const ADDRESS = '/app/members/Lucas/comparison'
@@ -48,6 +49,13 @@ describe('ComparisonPage', () => {
       ['Ambrées', 'Couleur préférée', 'Blondes'],
     ])
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('drops the caps of both piles', async () => {
+    answerWith(profileWith())
+    openFriends(ADDRESS)
+    const piles = await screen.findByRole('list', { name: 'Vos collections' })
+    expect(piles.querySelectorAll(`svg:has(.${pileStyles['falling']})`)).toHaveLength(2)
   })
 
   it('says what is missing when nobody has a beer', async () => {

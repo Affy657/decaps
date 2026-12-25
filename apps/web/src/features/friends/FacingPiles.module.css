@@ -2,14 +2,19 @@
   --pile-width: var(--compared-pile-width);
   --pile-badge-size: var(--compared-badge-size);
 
+  position: relative;
+  z-index: var(--layer-content);
   display: grid;
   flex: 1;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: end;
   margin-bottom: calc(-1 * var(--space-6));
   padding: var(--space-5) var(--page-gutter) 0;
-  overflow: clip;
   list-style: none;
+}
+
+.piles + * {
+  z-index: var(--layer-content);
 }
 
 .pile {
@@ -20,7 +25,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  animation: rise var(--reveal-compared) var(--ease-standard) both;
 }
 
 .count {
@@ -58,16 +62,6 @@
   max-width: 7em;
   font: var(--font-section);
   text-align: center;
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(100%);
-  }
-
-  to {
-    transform: none;
-  }
 }
 
 @keyframes land {

@@ -4,6 +4,7 @@
   width: var(--pile-width);
   height: auto;
   overflow: visible;
+  pointer-events: none;
   filter: drop-shadow(var(--shadow-hard));
 }
 
@@ -31,4 +32,15 @@
 .ghost .cap {
   fill: none;
   stroke: var(--color-ghost-line);
+}
+
+.falling {
+  animation: fall var(--reveal-falling-cap) var(--ease-leave)
+    calc(var(--caps-below) * var(--reveal-next-cap)) backwards;
+}
+
+@keyframes fall {
+  from {
+    translate: 0 -100dvh;
+  }
 }

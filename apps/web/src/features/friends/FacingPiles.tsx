@@ -23,7 +23,7 @@ export function FacingPiles({ mine, theirs, commonBeerCount }: FacingPilesProps)
     <li className={styles.pile} aria-label={friends.pile(name, member.beerCount)}>
       <MemberBadge member={member} />
       <strong className={styles.count}>{member.beerCount}</strong>
-      <PileOfCaps caps={pileCaps(member.colors, tallest, TALLEST_PILE)} />
+      <PileOfCaps falling caps={pileCaps(member.colors, tallest, TALLEST_PILE)} />
     </li>
   )
   return (

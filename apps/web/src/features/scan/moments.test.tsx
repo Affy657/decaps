@@ -61,7 +61,9 @@ describe('what is heard and felt after a scan', () => {
 
   it('only clinks for a cap that was already open', () => {
     play(<StagedBeer beer={BEER} format="can50" cap="2" />, '.cap')
-    vi.runAllTimers()
+    vi.advanceTimersByTime(690)
+    expect(sounds()).toEqual([])
+    vi.advanceTimersByTime(20)
     expect(sounds()).toEqual(['clink'])
   })
 
@@ -83,9 +85,11 @@ describe('what is heard and felt after a scan', () => {
     expect(vibrations()).toEqual([])
   })
 
-  it('celebrates a level', () => {
-    play(<LevelUp progress={PROGRESS} onScanAgain={vi.fn()} />, '.cap')
-    vi.runAllTimers()
+  it('celebrates a level when its cap touches down', () => {
+    play(<LevelUp progress={PROGRESS} onScanAgain={vi.fn()} />, '.levelCap')
+    vi.advanceTimersByTime(690)
+    expect(sounds()).toEqual([])
+    vi.advanceTimersByTime(20)
     expect(sounds()).toEqual(['pschitt'])
     expect(vibrations()).toEqual(['success'])
   })
