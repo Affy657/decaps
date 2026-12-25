@@ -18,6 +18,10 @@ public static class MemberEndpoints
             .WithName("ReadMember")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized)
             .ProducesApiProblem(StatusCodes.Status404NotFound);
+        routes.MapGet("/members/{username}/collection", ReadCollectionAsync)
+            .WithName("ReadMemberCollection")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized)
+            .ProducesApiProblem(StatusCodes.Status404NotFound);
         return routes;
     }
 
@@ -38,5 +42,14 @@ public static class MemberEndpoints
         Username.TryCreate(username, out var known)
             && await friends.ReadProfileAsync(user.GetMemberId(), known, cancellationToken) is { } profile
             ? TypedResults.Ok(MemberProfileResponse.From(profile))
+            : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.UnknownMember);
+
+    private static async Task<Results<Ok<MemberBeerResponse[]>, ProblemHttpResult>> ReadCollectionAsync(
+        string username,
+        ReadMemberBeers readMemberBeers,
+        CancellationToken cancellationToken) =>
+        Username.TryCreate(username, out var known)
+            && await readMemberBeers.ExecuteAsync(known, cancellationToken) is { } collection
+            ? TypedResults.Ok(collection.Beers.Select(MemberBeerResponse.From).ToArray())
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.UnknownMember);
 }

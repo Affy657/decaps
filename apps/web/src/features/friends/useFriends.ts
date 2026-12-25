@@ -7,6 +7,7 @@ import {
   readFollowing,
   readLeaderboard,
   readMember,
+  readMemberCollection,
   searchMembers,
   unfollow,
 } from './friendsApi'
@@ -57,6 +58,13 @@ export function useMember(username: string) {
   return useQuery({
     queryKey: [...PROFILES_KEY, username],
     queryFn: () => readMember(username),
+  })
+}
+
+export function useMemberCollection(username: string) {
+  return useQuery({
+    queryKey: [...FRIENDS_KEY, 'collections', username],
+    queryFn: () => readMemberCollection(username),
   })
 }
 
