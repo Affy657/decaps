@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
 using Decaps.Application.Additions;
@@ -13,6 +14,9 @@ public static class ContributorEndpoints
 
     public static IEndpointRouteBuilder MapContributorEndpoints(this IEndpointRouteBuilder routes)
     {
+        routes.MapGet("/me/additions", ReadOwnAsync)
+            .WithName("ReadOwnAdditions")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         var admin = routes.MapAdminGroup();
         admin.MapGet("/members/{username}/additions", ReadAsync)
             .WithName("ReadMemberAdditions")
@@ -21,6 +25,15 @@ public static class ContributorEndpoints
         admin.MapPut(BlockPath, BlockAsync).WithName("BlockAdditions").ProducesChangeProblems();
         admin.MapDelete(BlockPath, UnblockAsync).WithName("UnblockAdditions").ProducesChangeProblems();
         return routes;
+    }
+
+    private static async Task<Ok<IReadOnlyList<OwnAdditionResponse>>> ReadOwnAsync(
+        ClaimsPrincipal user,
+        IContributors contributors,
+        CancellationToken cancellationToken)
+    {
+        var latest = await contributors.ReadLatestAsync(user.GetMemberId(), LatestLimit, cancellationToken);
+        return TypedResults.Ok<IReadOnlyList<OwnAdditionResponse>>([.. latest.Select(OwnAdditionResponse.From)]);
     }
 
     private static async Task<Results<Ok<MemberAdditionsResponse>, ProblemHttpResult>> ReadAsync(

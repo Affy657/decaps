@@ -6,7 +6,7 @@ public sealed class SendLoginCode(
     ILoginCodeStore codes,
     PrivateBeta beta,
     IIdentityHasher hasher,
-    IInvitationCheck invitations,
+    IInvitation invitations,
     ILoginCodeSender sender,
     TimeProvider time)
 {

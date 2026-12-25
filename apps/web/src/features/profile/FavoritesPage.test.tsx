@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
@@ -55,6 +55,18 @@ describe('FavoritesPage', () => {
     expect(requests.filter(({ route }) => route === 'PUT /me/favorites')).toEqual([
       { route: 'PUT /me/favorites', body: { beers: ['Postiche', 'Pipeau'] } },
     ])
+  })
+
+  it('warns before leaving the beers that I tapped', async () => {
+    answerWith(['Pipeau'])
+    const { address } = openProfile(FAVORITES)
+    await userEvent.click(await beer('Postiche'))
+    await userEvent.click(await beer('Retour'))
+    expect(await screen.findByRole('dialog')).toHaveAccessibleName('Partir sans enregistrer ?')
+    await userEvent.click(await beer('Rester ici'))
+    await userEvent.click(await beer('Postiche, favori 2'))
+    await userEvent.click(await beer('Retour'))
+    await waitFor(() => expect(address()).toBe('/app/profile'))
   })
 
   it('says to take one out before a fifth', async () => {

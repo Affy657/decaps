@@ -53,7 +53,7 @@ public static class SignInServices
             .AddSingleton<IGoogleStateSeal, HmacGoogleStateSeal>()
             .AddSingleton<IIdentityHasher, HmacIdentityHasher>()
             .AddSingleton<IAdminList, ConfiguredAdminList>()
-            .AddSingleton<IInvitationCheck, SecretInvitationCheck>()
+            .AddSingleton<IInvitation, SecretInvitation>()
             .AddTransient<ConsoleLoginCodeSender>()
             .AddTransient<ILoginCodeSender>(provider => WritesCodesInTheLog(provider)
                 ? provider.GetRequiredService<ConsoleLoginCodeSender>()

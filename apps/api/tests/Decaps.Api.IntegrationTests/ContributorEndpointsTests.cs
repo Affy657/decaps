@@ -58,6 +58,25 @@ public sealed class ContributorEndpointsTests(PostgresApiFixture api) : IClassFi
     }
 
     [Fact]
+    public async Task Tells_a_member_what_became_of_their_own_additions()
+    {
+        using var manon = await api.CreateMemberClientAsync();
+        await AddAsync("Canular Cerise");
+        await DecideAsync("rejection");
+        await AddAsync(name: null, PostgresApiFixture.Blonde);
+        await AddAsync("Postiche Soleil");
+
+        var additions = await ReadOwnAsync(_lucas);
+
+        additions.Select(addition => (addition.BeerName, addition.IsNewBeer, addition.Status)).Should().Equal(
+            ("Postiche Soleil", true, ReviewStatus.ToCheck),
+            ("La Factice Blonde", false, ReviewStatus.ToCheck),
+            ("Canular Cerise", true, ReviewStatus.Rejected));
+        additions.Select(addition => addition.BeerId is null).Should().Equal(false, false, true);
+        (await ReadOwnAsync(manon)).Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Shows_the_photo_of_an_addition_until_it_is_erased()
     {
         await AddAsync("Canular Cerise");
@@ -156,6 +175,13 @@ public sealed class ContributorEndpointsTests(PostgresApiFixture api) : IClassFi
             ApiJson.Options,
             TestContext.Current.CancellationToken)
         ?? throw new InvalidOperationException("The member has no page.");
+
+    private static async Task<IReadOnlyList<OwnAdditionResponse>> ReadOwnAsync(HttpClient member) =>
+        await member.GetFromJsonAsync<IReadOnlyList<OwnAdditionResponse>>(
+            new Uri("/me/additions", UriKind.Relative),
+            ApiJson.Options,
+            TestContext.Current.CancellationToken)
+        ?? throw new InvalidOperationException("The member has no list.");
 
     private async Task<ProfileResponse> ReadProfileAsync() =>
         await _lucas.GetFromJsonAsync<ProfileResponse>(

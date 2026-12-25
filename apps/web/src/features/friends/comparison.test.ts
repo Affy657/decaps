@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { beerWith, formatWith } from '@/features/collection/testBeers'
+import { beerWith, collectionOf, formatWith } from '@/features/collection/testBeers'
 import { toRating } from '@/shared/domain/rating'
 import { SAMPLE_PROFILE } from '@/shared/test/answers'
 import { favoriteColorOf, myStatistics } from './comparison'
@@ -18,7 +18,8 @@ describe('myStatistics', () => {
       }),
       beerWith({ id: 'c', color: null }),
     ]
-    expect(myStatistics(SAMPLE_PROFILE, { beers, favorites: [], progress: PROGRESS })).toEqual({
+    const collection = { ...collectionOf(), beers, progress: PROGRESS }
+    expect(myStatistics(SAMPLE_PROFILE, collection)).toEqual({
       username: 'Adrien',
       badgeColor: 'green',
       photo: null,

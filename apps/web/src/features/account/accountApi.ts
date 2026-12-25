@@ -76,3 +76,7 @@ export async function deleteAccount(): Promise<void> {
 export async function closeSession(): Promise<void> {
   checkAnswer(await apiClient.DELETE('/auth/sessions'))
 }
+
+export async function readMyInvitation(): Promise<string> {
+  return dataOf(await apiClient.GET('/me/invitation')).code
+}

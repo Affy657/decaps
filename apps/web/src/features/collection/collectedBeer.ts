@@ -1,4 +1,4 @@
-import type { OwnedBeer, Progress } from '@/shared/api/client'
+import type { ExperienceGains, OwnedBeer, Progress } from '@/shared/api/client'
 import { toRating, type Rating } from '@/shared/domain/rating'
 
 export type CollectedFormat = Pick<OwnedBeer['formats'][number], 'format' | 'addedAt'>
@@ -25,6 +25,7 @@ export type Collection = {
   readonly beers: readonly CollectedBeer[]
   readonly favorites: readonly string[]
   readonly progress: Progress
+  readonly experienceGains: ExperienceGains
 }
 
 type CollectedAnswer = Omit<OwnedBeer, 'brand' | 'variant'>
