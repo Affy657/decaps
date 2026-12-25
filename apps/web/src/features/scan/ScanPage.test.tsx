@@ -13,7 +13,8 @@ import type { Collection } from '@/features/collection/collectedBeer'
 import { COLLECTION_KEY } from '@/features/collection/collectionCache'
 import { ownedBeer } from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
-import { heldAnswer, stubApi } from '@/shared/test/answers'
+import { PROFILE_KEY } from '@/shared/api/queryClient'
+import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { withTexts } from '@/shared/test/withTexts'
 import { ScanPage } from './ScanPage'
@@ -67,8 +68,11 @@ const newBeer = {
   progress: PROGRESS,
 }
 
-function renderPage(language?: Language) {
+type Visit = { readonly language?: Language; readonly isAdmin?: boolean }
+
+function renderPage({ language, isAdmin = false }: Visit = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  client.setQueryData(PROFILE_KEY, { ...SAMPLE_PROFILE, isAdmin })
   const router = createMemoryRouter([
     { path: '/', Component: ScanPage },
     { path: '/app/collection', element: 'The collection' },
@@ -134,7 +138,7 @@ describe('ScanPage', () => {
   })
 
   it('speaks English on an English phone', () => {
-    renderPage('en')
+    renderPage({ language: 'en' })
     expect(screen.getByRole('heading', { name: 'Allow the camera' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Start the camera' })).toBeInTheDocument()
   })
@@ -683,7 +687,7 @@ describe('ScanPage', () => {
   it('translates the error code of the server', async () => {
     readCode()
     answerWith(400, { status: 400, code: 'invalidGtin' })
-    renderPage('en')
+    renderPage({ language: 'en' })
     expect(await screen.findByRole('alert')).toHaveTextContent('This barcode is not valid.')
   })
 
@@ -699,5 +703,49 @@ describe('ScanPage', () => {
     answerWith(500, {})
     renderPage()
     expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur ne répond pas')
+  })
+
+  it('lets the admin simulate a new beer without keeping anything', async () => {
+    vi.mocked(useBarcodeScanner).mockReturnValue({ ...scanner, status: 'scanning' })
+    const requests = stubApi({})
+    const { client, container } = renderPage({ isAdmin: true })
+    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    await press('Simuler une nouvelle bière')
+    expect(scanner.stop).toHaveBeenCalledOnce()
+    expect(screen.getByRole('heading', { name: 'Nouvelle bière' })).toHaveFocus()
+    expect(container.querySelector('.curtain')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pas la bonne ?' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Fermer' })).not.toBeInTheDocument()
+    await press('Aimer cette bière')
+    expect(screen.getByRole('button', { name: 'Aimer cette bière' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(await axe(container)).toHaveNoViolations()
+    expect(client.getMutationCache().getAll()).toEqual([])
+    expect(requests).toEqual([])
+    expect(keptBeers(client)).toEqual([])
+  })
+
+  it('films again after a simulation', async () => {
+    renderPage({ isAdmin: true })
+    await press('Simuler une nouvelle bière')
+    await press('Scanner une autre')
+    expect(screen.queryByRole('heading', { name: 'Nouvelle bière' })).not.toBeInTheDocument()
+    expect(scanner.scan).toHaveBeenCalledOnce()
+  })
+
+  it('does not offer a simulation while a scanned beer is on its way', async () => {
+    readCode()
+    neverAnswer()
+    renderPage({ isAdmin: true })
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Simuler une nouvelle bière' })).toBeNull(),
+    )
+  })
+
+  it('keeps the simulation away from the other members', () => {
+    renderPage()
+    expect(screen.queryByRole('button', { name: 'Simuler une nouvelle bière' })).toBeNull()
   })
 })
