@@ -1,11 +1,11 @@
 import { CameraOff, CircleHelp } from 'lucide-react'
 import { Button } from '@/shared/components/Button/Button'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
-import type { Gtin } from '@/shared/domain/gtin'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { BarcodeCard } from './BarcodeCard'
 import { HeroFrame } from './HeroFrame'
 import { ReadCodePhoto } from './ReadCodePhoto'
+import type { ScannedCode } from './scannedCode'
 import { ScanPicture } from './ScanPicture'
 import type { ScannerError } from './useBarcodeScanner'
 
@@ -14,7 +14,7 @@ type CameraProblemProps = {
   readonly sending: boolean
   readonly onRetry: () => void
   readonly onType: () => void
-  readonly onCode: (gtin: Gtin) => void
+  readonly onCode: (code: ScannedCode) => void
 }
 
 export function CameraProblem({ error, sending, onRetry, onType, onCode }: CameraProblemProps) {

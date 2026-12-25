@@ -23,6 +23,7 @@ export const SCREENS = [
     '/app/collection/sornette',
     '/app/collection/beer-of-a-friend',
     '/app/friends',
+    '/app/friends/search',
     '/app/profile',
     '/app/profile/edit',
     '/app/profile/favorites',

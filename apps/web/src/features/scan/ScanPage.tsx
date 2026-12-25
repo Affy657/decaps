@@ -1,13 +1,14 @@
 import { FlaskConical, X } from 'lucide-react'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useProfile } from '@/features/account/useProfile'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { BackStep } from '@/shared/BackStep'
-import { PATHS } from '@/shared/paths'
+import { memberPath, PATHS } from '@/shared/paths'
 import { CameraProblem } from './CameraProblem'
 import { CameraRequest } from './CameraRequest'
+import type { ScannedCode } from './scannedCode'
 import { ScanOutcome } from './ScanOutcome'
 import styles from './ScanPage.module.css'
 import { SimulatedBeer } from './SimulatedBeer'
@@ -21,7 +22,8 @@ type Scan = ReturnType<typeof useScan>
 
 type AimingProps = {
   readonly camera: Camera
-  readonly scan: Scan
+  readonly isSending: boolean
+  readonly onCode: (code: ScannedCode) => void
   readonly onType: () => void
 }
 
@@ -30,9 +32,8 @@ const isOpening = (status: ScannerStatus) => status === 'starting' || status ===
 const isFilming = (status: ScannerStatus) =>
   status === 'resuming' || status === 'scanning' || status === 'read'
 
-function Aiming({ camera, scan, onType }: AimingProps) {
+function Aiming({ camera, isSending, onCode, onType }: AimingProps) {
   const { status, error, light, toggleLight } = camera
-  const isSending = scan.request !== null
   const start = () => {
     if (!isSending) void camera.start()
   }
@@ -53,7 +54,7 @@ function Aiming({ camera, scan, onType }: AimingProps) {
         sending={isSending}
         onRetry={start}
         onType={onType}
-        onCode={scan.record}
+        onCode={onCode}
       />
     )
   }
@@ -105,10 +106,20 @@ function Corner({ scan, isAiming, onSimulate }: CornerProps) {
 
 export function ScanPage() {
   const scan = useScan()
-  const { videoRef, ...camera } = useBarcodeScanner(scan.record)
+  const { record } = scan
+  const navigate = useNavigate()
+  const open = useCallback(
+    (code: ScannedCode) => {
+      if (code.kind === 'beer') record(code.gtin)
+      else void navigate(memberPath(code.username), { replace: true })
+    },
+    [navigate, record],
+  )
+  const { videoRef, ...camera } = useBarcodeScanner(open)
   const [isTyping, setIsTyping] = useState(false)
   const [isSimulating, setIsSimulating] = useState(false)
   const { status } = camera
+  const isSending = scan.request !== null
   const isSettled = scan.result !== null
   const isAiming = !isSettled && !isTyping && !isSimulating
 
@@ -137,11 +148,11 @@ export function ScanPage() {
       <video ref={videoRef} className={styles.video} muted playsInline />
       {!(isAiming && isFilming(status)) && <div className={styles.curtain} />}
       <div className={styles.screen}>
-        {isAiming && <Aiming camera={camera} scan={scan} onType={type} />}
+        {isAiming && <Aiming camera={camera} isSending={isSending} onCode={open} onType={type} />}
         {isTyping && !isSettled && (
           <>
             <BackStep onBack={leaveTyping} />
-            <TypeCode sending={scan.request !== null} onCode={scan.record} onBack={leaveTyping} />
+            <TypeCode sending={isSending} onCode={record} onBack={leaveTyping} />
           </>
         )}
         {isSimulating && <SimulatedBeer onScanAgain={scanAgain} />}

@@ -32,6 +32,20 @@ describe('FindFriendPage', () => {
     expect(router.state.location.search).toBe('?username=luc')
   })
 
+  it('offers to scan the QR code of a friend until something is typed', async () => {
+    stubApi({ 'GET /members': () => Response.json([LUCIE]) })
+    openFriends('/app/friends/search')
+    const scan = screen.getByRole('link', { name: 'Scanner son QR code' })
+    expect(scan).toHaveAttribute('href', '/app/scan')
+    await userEvent.type(field(), 'luc')
+    expect(scan).not.toBeInTheDocument()
+  })
+
+  it('is accessible before a search', async () => {
+    const { container } = openFriends('/app/friends/search')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
   it('takes back the search of the address', async () => {
     stubApi({ 'GET /members': () => Response.json([LUCIE]) })
     openFriends('/app/friends/search?username=luc')

@@ -1,5 +1,5 @@
 import { expect, test, type JSHandle, type Page } from '@playwright/test'
-import { openAsVisitor } from './account'
+import { openAsMember, openAsVisitor } from './account'
 import { drawBarcode } from './barcode'
 
 const INVENTED_CODE = '2000000000015'
@@ -58,7 +58,7 @@ async function readLive(page: Page, codes: PlacedCode[]): Promise<string[]> {
   )
 }
 
-async function readPhotoOf(page: Page, codes: PlacedCode[]): Promise<string | null> {
+async function readPhotoOf(page: Page, codes: PlacedCode[]): Promise<unknown> {
   const picture = await drawPicture(page, PHOTO, codes)
   return page.evaluate(async (canvas) => {
     const readPhotoPath = '/src/features/scan/readPhoto.ts'
@@ -92,11 +92,28 @@ test('the camera reads a barcode next to a QR code', async ({ page }) => {
   expect(await readLive(page, codes)).toContain(INVENTED_CODE)
 })
 
+for (const tilt of [0, 20, -35]) {
+  test(`the camera reads the QR code of a profile tilted by ${tilt} degrees`, async ({
+    page,
+    baseURL,
+  }) => {
+    await openAsMember(page, '/app/profile')
+    await page.getByRole('button', { name: 'Partager mon profil' }).click()
+    const code = page.getByRole('img', { name: 'QR code de ton profil' })
+    const url = `data:image/png;base64,${(await code.screenshot()).toString('base64')}`
+    const qrCode = { url, x: 540, y: 960, width: 400, height: 400, tilt }
+    expect(await readLive(page, [qrCode])).toEqual([`${baseURL}/Adrien`])
+  })
+}
+
 for (const tilt of [0, 25, 90]) {
   test(`a photo gives the barcode tilted by ${tilt} degrees`, async ({ page }) => {
     const url = await drawBarcode(INVENTED_CODE, 'EAN13')
     const barcode = { url, x: 1900, y: 2900, width: 1000, height: 300, tilt }
-    expect(await readPhotoOf(page, [barcode])).toBe(`0${INVENTED_CODE}`)
+    expect(await readPhotoOf(page, [barcode])).toEqual({
+      kind: 'beer',
+      gtin: `0${INVENTED_CODE}`,
+    })
   })
 }
 

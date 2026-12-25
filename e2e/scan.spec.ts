@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { openAsMember } from './account'
+import { showToCamera } from './camera'
 import { collectConsoleErrors } from './console'
 import { addUnknownBeer, CODE, gained, scan } from './scan'
 
@@ -39,6 +40,22 @@ test('a member types a code instead of filming it', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Chiffres du code' }).fill(CODE)
   await page.getByRole('button', { name: 'Valider le code' }).click()
   await expect(page.getByRole('heading', { name: 'Les packs ne comptent pas' })).toBeVisible()
+})
+
+test('a member scans the QR code of a friend, sees their profile, then goes back', async ({
+  page,
+  baseURL,
+}) => {
+  const errors = collectConsoleErrors(page)
+  await showToCamera(page, `${baseURL}/Lucas`, 'QRCode')
+  await openAsMember(page, '/app/friends/search')
+  await page.getByRole('link', { name: 'Scanner son QR code' }).click()
+  await page.getByRole('button', { name: 'Lancer la caméra' }).click()
+  await expect(page).toHaveURL('/app/members/Lucas')
+  await expect(page.getByRole('heading', { name: 'Lucas' })).toBeVisible()
+  await page.getByRole('button', { name: 'Retour' }).click()
+  await expect(page).toHaveURL('/app/friends/search')
+  expect(errors).toEqual([])
 })
 
 test('a phone that already filmed opens the camera at once', async ({ page }) => {

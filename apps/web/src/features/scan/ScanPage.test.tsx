@@ -19,6 +19,7 @@ import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { withTexts } from '@/shared/test/withTexts'
 import { ScanPage } from './ScanPage'
 import { readPhoto } from './readPhoto'
+import type { ScannedCode } from './scannedCode'
 import { useBarcodeScanner } from './useBarcodeScanner'
 
 vi.mock('./useBarcodeScanner')
@@ -42,10 +43,14 @@ const scanner = {
   stop: vi.fn(),
 } satisfies ReturnType<typeof useBarcodeScanner>
 
-function readCode(code = '2000000000015') {
-  const gtin = toGtin(code, 'ean_13') as Gtin
+const beerCode = (digits = '2000000000015'): ScannedCode => ({
+  kind: 'beer',
+  gtin: toGtin(digits, 'ean_13') as Gtin,
+})
+
+function readCode(code = beerCode()) {
   vi.mocked(useBarcodeScanner).mockImplementation((onRead) => {
-    useEffect(() => onRead(gtin), [onRead])
+    useEffect(() => onRead(code), [onRead])
     return { ...scanner, status: 'read' }
   })
 }
@@ -68,15 +73,23 @@ const newBeer = {
   progress: PROGRESS,
 }
 
-type Visit = { readonly language?: Language; readonly isAdmin?: boolean }
+type Visit = {
+  readonly language?: Language
+  readonly isAdmin?: boolean
+  readonly from?: string
+}
 
-function renderPage({ language, isAdmin = false }: Visit = {}) {
+function renderPage({ language, isAdmin = false, from = '/' }: Visit = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   client.setQueryData(PROFILE_KEY, { ...SAMPLE_PROFILE, isAdmin })
-  const router = createMemoryRouter([
-    { path: '/', Component: ScanPage },
-    { path: '/app/collection', element: 'The collection' },
-  ])
+  const router = createMemoryRouter(
+    [
+      { path: '/', Component: ScanPage },
+      { path: '/app/collection', element: 'The collection' },
+      { path: '/app/members/:username', element: 'A member' },
+    ],
+    { initialEntries: [from] },
+  )
   const page = render(
     withTexts(
       <QueryClientProvider client={client}>
@@ -127,6 +140,39 @@ describe('ScanPage', () => {
     renderPage()
     await userEvent.click(screen.getByRole('button', { name: 'Fermer' }))
     expect(screen.getByText('The collection')).toBeInTheDocument()
+  })
+
+  it('opens the profile of the friend whose QR code it reads', async () => {
+    readCode({ kind: 'member', username: 'Lucas' })
+    const requests = answerWith(200, newBeer)
+    const { router } = renderPage()
+    expect(await screen.findByText('A member')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/app/members/Lucas')
+    expect(requests).toHaveLength(0)
+  })
+
+  it('does not come back to the camera from the profile of a friend', async () => {
+    const { router } = renderPage({ from: '/app/collection' })
+    readCode({ kind: 'member', username: 'Lucas' })
+    await act(() => router.navigate('/'))
+    await screen.findByText('A member')
+    await act(() => router.navigate(-1))
+    expect(await screen.findByText('The collection')).toBeInTheDocument()
+  })
+
+  it('opens the profile of a friend from a photo of their QR code', async () => {
+    vi.mocked(useBarcodeScanner).mockReturnValue({
+      ...scanner,
+      status: 'error',
+      error: 'camera-denied',
+    })
+    vi.mocked(readPhoto).mockResolvedValue({ kind: 'member', username: 'Lucas' })
+    renderPage()
+    await userEvent.upload(
+      screen.getByLabelText('Prendre le code en photo'),
+      new File(['code'], 'code.jpg', { type: 'image/jpeg' }),
+    )
+    expect(await screen.findByText('A member')).toBeInTheDocument()
   })
 
   it('leaves the result without a way to close it', async () => {
@@ -193,7 +239,7 @@ describe('ScanPage', () => {
   })
 
   it('shows the code it read when the beer is unknown', async () => {
-    readCode('2000000000022')
+    readCode(beerCode('2000000000022'))
     answerWith(200, { outcome: 'unknownCode' })
     renderPage()
     expect(await screen.findByText('2 000000 000022')).toBeInTheDocument()
@@ -229,7 +275,7 @@ describe('ScanPage', () => {
   it('says where to aim while scanning', () => {
     vi.mocked(useBarcodeScanner).mockReturnValue({ ...scanner, status: 'scanning' })
     renderPage()
-    expect(screen.getByText('Vise le code-barres')).toBeInTheDocument()
+    expect(screen.getByText('Vise le code')).toBeInTheDocument()
   })
 
   it('turns on the light of the phone', async () => {
@@ -604,7 +650,7 @@ describe('ScanPage', () => {
       status: 'error',
       error: 'camera-denied',
     })
-    vi.mocked(readPhoto).mockResolvedValue(toGtin('2000000000015', 'ean_13'))
+    vi.mocked(readPhoto).mockResolvedValue(beerCode())
     neverAnswer()
     renderPage()
     await userEvent.upload(
@@ -650,7 +696,7 @@ describe('ScanPage', () => {
       status: 'error',
       error: 'camera-denied',
     })
-    vi.mocked(readPhoto).mockResolvedValue(toGtin('2000000000015', 'ean_13'))
+    vi.mocked(readPhoto).mockResolvedValue(beerCode())
     answerWith(200, newBeer)
     renderPage()
     await userEvent.upload(

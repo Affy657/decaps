@@ -1,5 +1,7 @@
+import { ScanQrCode } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -19,7 +21,16 @@ const SEARCH_KEY = 'username'
 function SearchResults({ username }: { readonly username: string }) {
   const texts = useTexts()
   const search = useMemberSearch(useSettled(username))
-  if (username === '') return null
+  if (username === '') {
+    return (
+      <div className={styles.scan}>
+        <ButtonLink variant="secondary" to={PATHS.scan}>
+          <ScanQrCode aria-hidden="true" />
+          {texts.friends.scanCode}
+        </ButtonLink>
+      </div>
+    )
+  }
   if (!isSearchable(username)) {
     return <p className={styles.hint}>{texts.friends.tooShort}</p>
   }

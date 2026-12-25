@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **Scan the QR code of a friend**: the scan of the app reads it like a beer, and opens their profile at once. "Find a friend" leads there too.
+
 ## [0.10.0] - 2026-12-25
 
 ### Added
