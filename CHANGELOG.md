@@ -9,6 +9,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Light or dark**: choose the theme in the settings, or keep following your phone, as before.
 - **Find a beer in your collection**: search by name, without minding accents, and filter by style.
 
+### Changed
+
+- **More room for your beers**: in the collection, the count and the filters leave as you scroll down, and come back as soon as you scroll up.
+
 ### Fixed
 
 - **The leaderboard** says your rank, and shows your pile even when many friends are ahead of you.
