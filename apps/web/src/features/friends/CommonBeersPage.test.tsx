@@ -1,0 +1,64 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
+import type { MemberBeer } from '@/shared/api/client'
+import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { openFriends } from './openFriends'
+import { memberBeerWith, profileWith } from './testFriends'
+
+const ADDRESS = '/app/members/Lucas/comparison/beers'
+
+const answerWith = (theirs: readonly MemberBeer[]) =>
+  stubApi({
+    'GET /me': () => Response.json(SAMPLE_PROFILE),
+    'GET /me/collection': () =>
+      Response.json(
+        collectionOf(
+          ownedBeer({ id: 'pipeau', name: 'Pipeau', rating: 4 }),
+          ownedBeer({ id: 'sornette', name: 'Sornette' }),
+          ownedBeer({ id: 'mine', name: 'Postiche' }),
+        ),
+      ),
+    'GET /members/Lucas': () => Response.json(profileWith()),
+    'GET /members/Lucas/collection': () => Response.json(theirs),
+  })
+
+describe('CommonBeersPage', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('lists the beers that we both have, with the rating of each', async () => {
+    answerWith([
+      memberBeerWith({ id: 'pipeau', name: 'Pipeau', rating: 2.5 }),
+      memberBeerWith({ id: 'sornette', name: 'Sornette', rating: 5 }),
+    ])
+    const { container } = openFriends(ADDRESS)
+    const beers = within(await screen.findByRole('list', { name: '2 bières en commun' }))
+    expect(screen.getByRole('heading', { name: '2 bières en commun', level: 1 })).toBeVisible()
+    expect(beers.getAllByRole('link').map(({ ariaLabel }) => ariaLabel)).toEqual([
+      'Pipeau, toi 4 sur 5, Lucas 2,5 sur 5',
+      'Sornette, toi sans note, Lucas 5 sur 5',
+    ])
+    expect(beers.getByRole('link', { name: /Pipeau/ })).toHaveAttribute(
+      'href',
+      '/app/collection/pipeau',
+    )
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('says when we have no beer in common', async () => {
+    answerWith([])
+    openFriends(ADDRESS)
+    expect(
+      await screen.findByRole('heading', { name: 'Pas encore de bière en commun' }),
+    ).toBeInTheDocument()
+  })
+
+  it('goes back to the comparison when it is the first screen opened', async () => {
+    answerWith([])
+    const { router } = openFriends(ADDRESS)
+    await userEvent.click(await screen.findByRole('button', { name: 'Retour' }))
+    expect(router.state.location.pathname).toBe('/app/members/Lucas/comparison')
+  })
+})
