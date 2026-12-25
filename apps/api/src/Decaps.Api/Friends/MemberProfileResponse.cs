@@ -1,5 +1,6 @@
 using Decaps.Api.Members;
 using Decaps.Application.Friends;
+using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 
 namespace Decaps.Api.Friends;
@@ -7,6 +8,7 @@ namespace Decaps.Api.Friends;
 public sealed record MemberProfileResponse(
     string Username,
     BadgeColor BadgeColor,
+    Tier? Tier,
     string? Photo,
     string Description,
     DateTimeOffset MemberSince,
@@ -22,6 +24,7 @@ public sealed record MemberProfileResponse(
     public static MemberProfileResponse From(MemberProfile profile) => new(
         profile.Member.Username.Value,
         profile.Member.BadgeColor,
+        profile.Statistics.Progress.Tier,
         ProfilePhotoEndpoints.AddressOf(profile.Member.Photo?.Name),
         profile.Member.Description.Value,
         profile.Member.AdultConfirmedAt,

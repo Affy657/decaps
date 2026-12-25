@@ -6,6 +6,7 @@ using Decaps.Api.Beers;
 using Decaps.Api.Errors;
 using Decaps.Api.Friends;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Tests;
 
@@ -39,7 +40,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
     public async Task Finds_a_member_by_the_beginning_of_the_username_without_accents_nor_case()
     {
         (await ReadMembersAsync(_adrien, $"/members?username=ELUC{_suffix[..4]}"))
-            .Should().ContainEquivalentOf(new MemberSummaryResponse(Lucas, BadgeColor.Amber, Photo: null, BeerCount: 1, Followed: false));
+            .Should().ContainEquivalentOf(new MemberSummaryResponse(Lucas, BadgeColor.Amber, Tier: null, Photo: null, BeerCount: 1, Followed: false));
     }
 
     [Theory]
@@ -68,11 +69,11 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         await FollowAsync(Lucas.ToUpperInvariant());
 
         (await ReadMembersAsync(_adrien, "/me/following")).Should().ContainSingle()
-            .Which.Should().Be(new MemberSummaryResponse(Lucas, BadgeColor.Amber, Photo: null, BeerCount: 1, Followed: true));
+            .Which.Should().Be(new MemberSummaryResponse(Lucas, BadgeColor.Amber, Tier: null, Photo: null, BeerCount: 1, Followed: true));
         (await ReadMembersAsync(_adrien, "/me/followers")).Should().BeEmpty();
         (await ReadMembersAsync(_lucas, "/me/following")).Should().BeEmpty();
         (await ReadMembersAsync(_lucas, "/me/followers")).Should().ContainSingle()
-            .Which.Should().Be(new MemberSummaryResponse(Adrien, BadgeColor.Amber, Photo: null, BeerCount: 0, Followed: false));
+            .Which.Should().Be(new MemberSummaryResponse(Adrien, BadgeColor.Amber, Tier: null, Photo: null, BeerCount: 0, Followed: false));
 
         await SendAsync(HttpMethod.Delete, Lucas, HttpStatusCode.NoContent);
         await SendAsync(HttpMethod.Delete, Lucas, HttpStatusCode.NoContent);
@@ -213,10 +214,34 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
 
         (await ReadAsync<PileResponse[]>(_adrien, "/me/leaderboard")).Should().BeEquivalentTo(
             [
-                new PileResponse(Lucas, BadgeColor.Amber, Photo: null, IsYou: false, 1, [new ColorCountResponse(BeerColor.Blonde, 1)]),
-                new PileResponse(Adrien, BadgeColor.Amber, Photo: null, IsYou: true, 0, []),
+                new PileResponse(Lucas, BadgeColor.Amber, Tier: null, Photo: null, IsYou: false, 1, [new ColorCountResponse(BeerColor.Blonde, 1)]),
+                new PileResponse(Adrien, BadgeColor.Amber, Tier: null, Photo: null, IsYou: true, 0, []),
             ],
             options => options.WithStrictOrdering());
+    }
+
+    [Fact]
+    public async Task Shows_the_tier_of_a_member_wherever_the_badge_appears()
+    {
+        await FollowAsync(Lucas);
+        await FollowAsync(Adrien, _lucas);
+        var beer = await api.AddBeerAsync();
+        await api.CollectAsync(Lucas, [beer]);
+
+        (await ReadMembersAsync(_adrien, $"/members?username={Lucas}")).Should().ContainSingle()
+            .Which.Tier.Should().Be(Tier.Copper);
+        (await ReadMembersAsync(_adrien, "/me/following")).Should().ContainSingle()
+            .Which.Tier.Should().Be(Tier.Copper);
+        (await ReadMembersAsync(_adrien, "/me/followers")).Should().ContainSingle()
+            .Which.Tier.Should().Be(Tier.Copper);
+        (await ReadAsync<PileResponse[]>(_adrien, "/me/leaderboard")).Select(pile => (pile.Username, pile.Tier))
+            .Should().Equal((Lucas, Tier.Copper), (Adrien, null));
+        (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed")).Select(added => added.Tier)
+            .Should().Equal(Tier.Copper, Tier.Copper);
+        (await ReadAsync<BeerResponse>(_adrien, $"/api/beers/{beer.Value}")).Friends.Should().ContainSingle()
+            .Which.Tier.Should().Be(Tier.Copper);
+        (await ReadAsync<MemberProfileResponse>(_adrien, $"/members/{Lucas}")).Tier.Should().Be(Tier.Copper);
+        (await ReadAsync<PublicProfileResponse>(_adrien, $"/profiles/{Lucas}")).Tier.Should().Be(Tier.Copper);
     }
 
     [Fact]
@@ -355,8 +380,8 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         });
         beer.Friends.Should().BeEquivalentTo(
             [
-                new FriendWithBeerResponse(other, BadgeColor.Amber, Photo: null, [BeerFormat.Can50], Rating: null),
-                new FriendWithBeerResponse(Lucas, BadgeColor.Amber, Photo: null, [BeerFormat.Can50, BeerFormat.Bottle33], Rating: 4),
+                new FriendWithBeerResponse(other, BadgeColor.Amber, Tier: null, Photo: null, [BeerFormat.Can50], Rating: null),
+                new FriendWithBeerResponse(Lucas, BadgeColor.Amber, Tier: null, Photo: null, [BeerFormat.Can50, BeerFormat.Bottle33], Rating: 4),
             ],
             options => options.WithStrictOrdering());
     }

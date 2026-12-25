@@ -36,6 +36,7 @@ function screensOf(branch: readonly RouteObject[]): readonly RouteObject[] {
 const LUCAS: MemberProfile = {
   username: 'Lucas',
   badgeColor: 'red',
+  tier: null,
   photo: null,
   description: '',
   memberSince: '2026-12-24T12:00:00Z',

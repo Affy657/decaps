@@ -11,7 +11,13 @@ import { refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { NewBeer } from './NewBeer'
 
-const PROGRESS = { experience: 185, level: 5, levelProgress: 0.55, remainingExperience: 20 }
+const PROGRESS = {
+  experience: 185,
+  level: 5,
+  levelProgress: 0.55,
+  remainingExperience: 20,
+  tier: null,
+}
 const blonde = beerWith({
   id: 'la-factice-blonde',
   name: 'La Factice Blonde',
@@ -50,6 +56,7 @@ function renderNewBeer(
               earnedExperience: earned,
               newTraits,
               experienceGains: EXPERIENCE_GAINS,
+              gainedTier: null,
               progress: PROGRESS,
             }}
             onScanAgain={onScanAgain}

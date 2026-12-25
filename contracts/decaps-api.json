@@ -4313,6 +4313,7 @@
           "beers",
           "favorites",
           "progress",
+          "tiers",
           "firstTimes",
           "experienceGains"
         ],
@@ -4333,6 +4334,12 @@
           },
           "progress": {
             "$ref": "#/components/schemas/ProgressResponse"
+          },
+          "tiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TierStepResponse"
+            }
           },
           "firstTimes": {
             "$ref": "#/components/schemas/FirstTimesResponse"
@@ -4630,6 +4637,7 @@
         "required": [
           "username",
           "badgeColor",
+          "tier",
           "memberPhoto",
           "beerId",
           "beerName",
@@ -4647,6 +4655,16 @@
           },
           "badgeColor": {
             "$ref": "#/components/schemas/BadgeColor"
+          },
+          "tier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
           },
           "memberPhoto": {
             "type": [
@@ -4704,6 +4722,7 @@
         "required": [
           "username",
           "badgeColor",
+          "tier",
           "photo",
           "formats",
           "rating"
@@ -4715,6 +4734,16 @@
           },
           "badgeColor": {
             "$ref": "#/components/schemas/BadgeColor"
+          },
+          "tier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
           },
           "photo": {
             "type": [
@@ -5005,6 +5034,7 @@
         "required": [
           "username",
           "badgeColor",
+          "tier",
           "photo",
           "description",
           "memberSince",
@@ -5024,6 +5054,16 @@
           },
           "badgeColor": {
             "$ref": "#/components/schemas/BadgeColor"
+          },
+          "tier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
           },
           "photo": {
             "type": [
@@ -5082,6 +5122,7 @@
         "required": [
           "username",
           "badgeColor",
+          "tier",
           "photo",
           "beerCount",
           "followed"
@@ -5093,6 +5134,16 @@
           },
           "badgeColor": {
             "$ref": "#/components/schemas/BadgeColor"
+          },
+          "tier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
           },
           "photo": {
             "type": [
@@ -5366,6 +5417,7 @@
         "required": [
           "username",
           "badgeColor",
+          "tier",
           "photo",
           "isYou",
           "beerCount",
@@ -5378,6 +5430,16 @@
           },
           "badgeColor": {
             "$ref": "#/components/schemas/BadgeColor"
+          },
+          "tier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
           },
           "photo": {
             "type": [
@@ -5492,7 +5554,8 @@
           "experience",
           "level",
           "levelProgress",
-          "remainingExperience"
+          "remainingExperience",
+          "tier"
         ],
         "type": "object",
         "properties": {
@@ -5511,6 +5574,16 @@
           "remainingExperience": {
             "type": "integer",
             "format": "int32"
+          },
+          "tier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
           }
         }
       },
@@ -5592,6 +5665,7 @@
         "required": [
           "username",
           "badgeColor",
+          "tier",
           "beerCount",
           "formatCount"
         ],
@@ -5602,6 +5676,16 @@
           },
           "badgeColor": {
             "$ref": "#/components/schemas/BadgeColor"
+          },
+          "tier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
           },
           "beerCount": {
             "type": "integer",
@@ -5863,6 +5947,7 @@
           "earnedExperience",
           "newTraits",
           "experienceGains",
+          "gainedTier",
           "progress",
           "outcome"
         ],
@@ -5896,6 +5981,16 @@
           "experienceGains": {
             "$ref": "#/components/schemas/ExperienceGainsResponse"
           },
+          "gainedTier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
+          },
           "progress": {
             "$ref": "#/components/schemas/ProgressResponse"
           }
@@ -5907,6 +6002,7 @@
           "format",
           "isFormatPicked",
           "earnedExperience",
+          "gainedTier",
           "progress",
           "outcome"
         ],
@@ -5929,6 +6025,16 @@
           "earnedExperience": {
             "type": "integer",
             "format": "int32"
+          },
+          "gainedTier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
           },
           "progress": {
             "$ref": "#/components/schemas/ProgressResponse"
@@ -6212,6 +6318,37 @@
               "null",
               "integer"
             ],
+            "format": "int32"
+          }
+        }
+      },
+      "Tier": {
+        "enum": [
+          "copper",
+          "silver",
+          "gold",
+          "ruby",
+          "emerald",
+          "brewer"
+        ]
+      },
+      "TierStepResponse": {
+        "required": [
+          "tier",
+          "level",
+          "remainingExperience"
+        ],
+        "type": "object",
+        "properties": {
+          "tier": {
+            "$ref": "#/components/schemas/Tier"
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "remainingExperience": {
+            "type": "integer",
             "format": "int32"
           }
         }

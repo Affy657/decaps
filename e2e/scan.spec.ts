@@ -4,14 +4,27 @@ import { showToCamera } from './camera'
 import { collectConsoleErrors } from './console'
 import { addUnknownBeer, CODE, gained, scan } from './scan'
 
-const nextLevel = { experience: 256, level: 6, levelProgress: 0.02, remainingExperience: 59 }
+const nextLevel = {
+  experience: 256,
+  level: 6,
+  levelProgress: 0.02,
+  remainingExperience: 59,
+  tier: 'silver',
+}
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
 
 test('a member scans a beer, sees their new level, then their collection', async ({ page }) => {
-  await scan(page, { ...gained, outcome: 'newBeer', beerCount: 20, progress: nextLevel })
+  await scan(page, {
+    ...gained,
+    outcome: 'newBeer',
+    beerCount: 20,
+    gainedTier: 'silver',
+    progress: nextLevel,
+  })
   await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
   await page.getByRole('button', { name: 'Voir mon niveau' }).click()
+  await expect(page.getByRole('heading', { name: 'Capsule Argent' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Tu passes au niveau 6' })).toBeVisible()
   await page.getByRole('link', { name: 'Voir ma collection' }).click()
   await expect(page).toHaveURL('/app/collection')
