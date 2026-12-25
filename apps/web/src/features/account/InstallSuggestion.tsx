@@ -4,7 +4,6 @@ import { Button } from '@/shared/components/Button/Button'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { useInstallationWay } from './installation'
 import { InstallSheet } from './InstallSheet'
-import styles from './InstallSuggestion.module.css'
 
 export function InstallSuggestion() {
   const { installation } = useTexts()
@@ -13,13 +12,10 @@ export function InstallSuggestion() {
   if (way === null) return null
   return (
     <>
-      <div className={styles.suggestion}>
-        <p>{installation.suggestion}</p>
-        <Button variant="secondary" fullWidth onClick={() => setOpen(true)}>
-          <Download aria-hidden="true" />
-          {installation.open}
-        </Button>
-      </div>
+      <Button variant="secondary" fullWidth onClick={() => setOpen(true)}>
+        <Download aria-hidden="true" />
+        {installation.open}
+      </Button>
       <InstallSheet way={way} open={open} onClose={() => setOpen(false)} />
     </>
   )

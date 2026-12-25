@@ -3,6 +3,7 @@ import { useState, type SubmitEvent } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
+import type { Explanation } from '@/shared/components/InfoBubble/InfoBubble'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import {
   BEER_FORMATS,
@@ -25,7 +26,8 @@ function groupOf(format: BeerFormat): (typeof FORMAT_GROUPS)[number] {
 }
 
 type WhichFormatProps = {
-  readonly text: string
+  readonly beerName?: string
+  readonly info?: Explanation
   readonly initialFormat?: BeerFormat | null
   readonly isSending?: boolean
   readonly problem?: string | undefined
@@ -34,7 +36,8 @@ type WhichFormatProps = {
 }
 
 export function WhichFormat({
-  text,
+  beerName,
+  info,
   initialFormat = null,
   isSending = false,
   problem,
@@ -56,6 +59,7 @@ export function WhichFormat({
       <PageHeader
         title={texts.whichFormat.title}
         titleRef={arriveAtTop}
+        info={info}
         start={
           <IconButton
             icon={ChevronLeft}
@@ -66,7 +70,7 @@ export function WhichFormat({
         }
       />
       <div className={styles.content}>
-        <p>{text}</p>
+        {beerName !== undefined && <p>{beerName}</p>}
         {FORMAT_GROUPS.map((group) => (
           <fieldset key={group} className={styles.group}>
             <legend className={styles.legend}>{texts.whichFormat.groups[group]}</legend>

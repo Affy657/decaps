@@ -69,15 +69,11 @@ export function SuggestChange({ beer }: { readonly beer: CollectedBeer }) {
   return (
     <BeerForm
       title={suggestChange.title}
+      info={{ ariaLabel: texts.common.about(suggestChange.title), text: suggestChange.text }}
       backLabel={suggestChange.back}
       sendLabel={texts.common.send}
       picture={<div className={styles.beer}>{frame}</div>}
-      intro={
-        <>
-          <p>{beer.name}</p>
-          <p className={styles.promise}>{suggestChange.text}</p>
-        </>
-      }
+      intro={<p>{beer.name}</p>}
       problem={problemText(suggestion.error, texts)}
       sending={suggestion.isPending}
       onBack={goBack}

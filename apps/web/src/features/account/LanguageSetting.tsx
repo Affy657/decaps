@@ -59,11 +59,11 @@ export function LanguageSetting() {
       <Sheet
         open={open}
         title={language.title}
+        info={{ ariaLabel: common.about(language.title), text: language.scope }}
         closeLabel={common.close}
         onClose={() => setOpen(false)}
       >
         <fieldset className={styles.options} aria-label={language.title}>
-          <p>{language.scope}</p>
           {LANGUAGE_CHOICES.map((option) => (
             <LanguageOption
               key={option}
@@ -74,7 +74,6 @@ export function LanguageSetting() {
             />
           ))}
           <Problem error={change.error ?? unsaved} />
-          <p className={styles.note}>{language.limits}</p>
         </fieldset>
       </Sheet>
     </>

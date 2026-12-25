@@ -16,7 +16,6 @@ export function CameraRequest({ busy, onStart, onType }: CameraRequestProps) {
   return (
     <MessageScreen
       title={texts.scan.title}
-      description={texts.scan.intro}
       picture={
         <ScanPicture icon={Camera}>
           <HeroFrame />

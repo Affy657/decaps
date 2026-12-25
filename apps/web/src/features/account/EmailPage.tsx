@@ -30,11 +30,7 @@ export function EmailPage() {
   }
 
   return (
-    <ArrivalScreen
-      title={texts.signIn.emailTitle}
-      description={texts.signIn.emailText}
-      onBack={() => void navigate(PATHS.home)}
-    >
+    <ArrivalScreen title={texts.signIn.emailTitle} onBack={() => void navigate(PATHS.home)}>
       <form className={styles.form} noValidate onSubmit={submit}>
         <Field label={texts.signIn.email} error={problemText(sending.error, texts)}>
           {(control) => (

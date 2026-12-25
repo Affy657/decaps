@@ -38,7 +38,6 @@ function MemberBeers({ username, beers }: MemberBeersProps) {
             <EmptyPanel
               picture={<GhostFrames count={FRAMES} />}
               title={texts.memberCollection.emptyTitle}
-              text={texts.memberCollection.emptyText(username)}
             />
           )}
         </Loaded>

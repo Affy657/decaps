@@ -25,12 +25,13 @@ export function BeerNameField({
   const isKnown = beer.knownBeer !== null
   return (
     <div>
-      <Field label={identify.name} hint={isKnown ? knownHint : identify.nameHint} error={error}>
+      <Field label={identify.name} hint={isKnown ? knownHint : undefined} error={error}>
         {(control) => (
           <input
             {...control}
             type="text"
             name="beer"
+            placeholder={identify.nameExample}
             autoComplete="off"
             autoCapitalize="words"
             spellCheck={false}

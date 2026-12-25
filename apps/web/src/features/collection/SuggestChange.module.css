@@ -4,8 +4,3 @@
   flex: none;
   width: var(--entry-photo-size);
 }
-
-.promise {
-  padding-top: var(--space-1);
-  font-size: var(--font-size-sm);
-}

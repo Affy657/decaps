@@ -153,7 +153,6 @@ type AnsweredProps = ScanOutcomeProps & {
 }
 
 function Answered({ gtin, answer, isNeverSeen, ...outcome }: AnsweredProps) {
-  const texts = useTexts()
   const { scan, onScanAgain } = outcome
   if (answer.outcome === 'unknownCode') return <UnknownCode {...outcome} />
   if (answer.outcome === 'pack') return <PackRefused onScanAgain={onScanAgain} />
@@ -162,7 +161,7 @@ function Answered({ gtin, answer, isNeverSeen, ...outcome }: AnsweredProps) {
       <>
         <BackStep onBack={onScanAgain} />
         <WhichFormat
-          text={texts.whichFormat.text(answer.beerName)}
+          beerName={answer.beerName}
           isSending={scan.isSendingAgain}
           onChoose={scan.chooseFormat}
           onBack={onScanAgain}

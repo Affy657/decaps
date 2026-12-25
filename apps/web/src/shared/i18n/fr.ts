@@ -129,6 +129,7 @@ const monthFormat = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'nu
 export const fr = {
   memberLanguage: MEMBER_LANGUAGES.fr,
   common: {
+    about: (subject: string) => `En savoir plus : ${subject}`,
     more: (count: number) => (count > 1 ? `Voir les ${count} autres` : 'Voir l’autre'),
     back: 'Retour',
     unreachable: 'Le serveur ne répond pas. Vérifie ta connexion, puis réessaie.',
@@ -146,6 +147,9 @@ export const fr = {
     alcohol: (percent: number) => `${decimalFormat.format(percent)}\u00a0%`,
     alcoholUnits: (count: number) => countOf(count, 'unité d’alcool', 'unités d’alcool'),
     alcoholUnitsNumber: (count: number) => decimalFormat.format(count),
+    alcoholUnitName: 'unités d’alcool',
+    alcoholUnitRule:
+      'Unités d’alcool. Une unité, c’est 10 g d’alcool pur, comme dans 25 cl de bière à 5\u00a0%.',
     volume: (centiliters: number) =>
       centiliters < CENTILITERS_PER_LITER
         ? `${decimalFormat.format(centiliters)} cl`
@@ -165,7 +169,7 @@ export const fr = {
     signInWithGoogle: 'Continuer avec Google',
     signInByEmail: 'Recevoir un code par email',
     betaTitle: 'Bêta privée',
-    betaText: 'Pour t’inscrire, ouvre ton lien d’invitation. Si tu as un compte, connecte-toi.',
+    betaText: 'Pour t’inscrire, ouvre ton lien d’invitation.',
     problems: {
       refused: 'La connexion Google n’a pas abouti. Réessaie, ou reçois un code par email.',
       notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
@@ -177,7 +181,6 @@ export const fr = {
   },
   signIn: {
     emailTitle: 'Ton adresse email',
-    emailText: 'On t’envoie un code pour te connecter, sans mot de passe.',
     email: 'Email',
     emailExample: 'prenom@exemple.fr',
     sendCode: 'Recevoir le code',
@@ -195,14 +198,12 @@ export const fr = {
     resendIn: (seconds: number) => `Renvoyer dans ${seconds} s`,
     changeEmail: 'Changer d’adresse',
     expiredTitle: 'Ce code a expiré',
-    expiredText: 'Il n’est plus valable. Demande un nouveau code pour te connecter.',
     newCode: 'Recevoir un nouveau code',
     backHome: 'Retour à l’accueil',
   },
   newProfile: {
     title: 'Crée ton profil',
     username: 'Pseudo',
-    usernameHint: 'Visible par tes amis',
     badgeColor: 'Couleur de ta pastille',
     badgeColors,
     adult: 'J’ai 18 ans ou plus',
@@ -220,12 +221,11 @@ export const fr = {
     },
     send: 'Envoyer le signalement',
     sentTitle: 'Signalement envoyé',
-    sentText: 'Merci. On regarde ce profil au plus vite.',
+    sentText: 'Merci, on regarde.',
   },
   memberFeedback: {
     title: 'Envoyer un retour',
-    invitation: 'Une idée, un problème, une question',
-    intro: 'Dis-nous ce qui rendrait Décaps’ meilleur. Ton pseudo part avec ton message.',
+    intro: 'Ton pseudo part avec ton message. On lit tout, même si on ne répond pas ici.',
     kind: 'C’est plutôt',
     kinds: { idea: 'Une idée', problem: 'Un problème', other: 'Autre chose' },
     text: 'Ton message',
@@ -238,7 +238,6 @@ export const fr = {
       `${decimalFormat.format(count)} sur ${decimalFormat.format(most)}`,
     missing: 'Écris d’abord ton message.',
     sentTitle: 'Merci !',
-    sentText: 'Ton message est bien arrivé. On les lit tous, même si on ne répond pas ici.',
     backToSettings: 'Revenir aux réglages',
     writeAnother: 'Écrire un autre message',
   },
@@ -250,7 +249,6 @@ export const fr = {
       `Pour t’inscrire, demande aussi le lien d’invitation à ${name}. Si tu as un compte, connecte-toi.`,
     share: 'Partager mon profil',
     sheetTitle: 'Ton lien de profil',
-    sheetText: 'Envoie-le à tes amis pour qu’ils te suivent.',
     inviteTitle: 'Et sans compte ?',
     inviteText:
       'Pendant la bêta, il faut ce lien pour s’inscrire. Il mène aussi à ton profil. Garde-le pour tes amis.',
@@ -268,8 +266,6 @@ export const fr = {
     averageRating: 'Note moyenne',
     noRating: 'Pas encore de note',
     uncolored: 'À préciser',
-    formatsHint: 'canettes, bouteilles et fûts',
-    levelHint: 'en scannant et en aidant le catalogue',
     missing: 'Ce membre n’existe pas',
     missingText: 'Ce profil n’existe plus, ou le lien est incomplet.',
     seeFriends: 'Voir mes amis',
@@ -281,7 +277,6 @@ export const fr = {
     edit: 'Modifier mon profil',
     loading: 'Ton profil arrive',
     emptyTitle: '0 bière, pour l’instant',
-    emptyText: 'Scanne ta première bière, puis choisis tes favoris.',
     scan: 'Scanner une bière',
     format: (kind: string, volume: string) => `${kind} ${volume}`,
   },
@@ -324,7 +319,6 @@ export const fr = {
   },
   favorites: {
     title: 'Mes favoris',
-    text: 'Touche une bière pour la mettre en avant, ou la retirer.',
     count: (count: number, most: number) => `${count} sur ${most}`,
     chosen: (name: string, place: number) => `${name}, favori ${place}`,
     full: 'Retire d’abord un favori.',
@@ -345,7 +339,6 @@ export const fr = {
     pile: (name: string, count: number) => `${name}, ${beersCount(count)}`,
     stacking: 'On empile les capsules',
     aloneTitle: 'Ta pile s’ennuie',
-    aloneText: 'Invite tes amis avec ton lien, ou cherche leur pseudo.',
     share: 'Partager',
     search: 'Chercher',
     shareMyLink: 'Partager mon lien',
@@ -359,12 +352,8 @@ export const fr = {
     unfollow: 'Ne plus suivre',
     followMember: (name: string) => `Suivre ${name}`,
     unfollowMember: (name: string) => `Ne plus suivre ${name}`,
-    followingHint:
-      'Tu vois leurs nouvelles bières dans Actualité, et leur pile dans le classement.',
     noFollowingTitle: 'Tu ne suis personne',
-    followersHint: 'Pour voir leurs bières, suis-les à ton tour.',
     noFollowersTitle: 'Personne ne te suit encore',
-    noFollowersText: 'Envoie ton lien à tes amis pour qu’ils te suivent.',
   },
   comparison: {
     screen: 'Comparaison avec un membre',
@@ -387,7 +376,6 @@ export const fr = {
     see: 'Sa collection',
     loading: 'Sa collection arrive.',
     emptyTitle: 'Pas encore de bière',
-    emptyText: (name: string) => `La collection ${ofMember(name)} est vide pour l’instant.`,
   },
   activity: {
     title: 'Actualité',
@@ -560,22 +548,20 @@ export const fr = {
     deletedBeer: 'Fiche supprimée',
     statuses: { toCheck: 'À vérifier', approved: 'Validée', rejected: 'Refusée' },
     block: 'Bloquer ses ajouts',
-    blockHint: 'Bloquer empêche seulement de créer de nouvelles fiches.',
     blockQuestion: (member: string) => `Bloquer les ajouts ${ofMember(member)} ?`,
     blockText:
       'Plus aucune nouvelle fiche de sa part. Son compte, sa collection et ses notes restent. Ses fiches à vérifier restent dans la liste, et tu peux débloquer quand tu veux.',
     cancel: 'Annuler',
     blocked: (date: Date) =>
       `Ses ajouts sont bloqués depuis le ${withFirst(dayFormat.format(date))}`,
-    blockedHint: 'Les bières déjà au catalogue se scannent toujours.',
     unblock: 'Débloquer ses ajouts',
   },
   language: {
     title: 'Langue',
-    scope: 'Elle vaut aussi pour les emails.',
+    scope:
+      'Elle vaut aussi pour les emails. Le nom des bières et les textes des membres ne sont pas traduits.',
     phone: 'Celle du téléphone',
     today: { fr: 'Français aujourd’hui', en: 'Anglais aujourd’hui' },
-    limits: 'Le nom des bières et les textes des membres ne sont pas traduits.',
   },
   theme: {
     title: 'Thème',
@@ -736,10 +722,8 @@ export const fr = {
   },
   installation: {
     open: 'Installer l’appli',
-    suggestion: 'Garde Décaps’ sur ton écran d’accueil',
     title: 'Installer Décaps’',
     ways: {
-      offer: 'Elle s’ouvre en plein écran depuis ton écran d’accueil.',
       safari: 'Sur iPhone, ça se passe dans Safari.',
       menu: 'Ouvre le menu de ton navigateur, puis choisis « Installer » ou « Ajouter à l’écran d’accueil ». Dans Safari sur Mac, c’est « Ajouter au Dock ».',
     },
@@ -753,10 +737,8 @@ export const fr = {
   },
   scan: {
     title: 'Autorise la caméra',
-    intro: 'Elle sert à lire le code-barres de tes bières.',
     start: 'Lancer la caméra',
     aim: 'Vise le code-barres',
-    aimHint: 'Il se lit tout seul',
     closer: 'Rapproche-toi',
     closerHint: 'Le code doit remplir le cadre',
     lightOn: 'Allumer la lampe',
@@ -764,7 +746,7 @@ export const fr = {
     again: 'Scanner une autre bière',
     serverDown: 'Le serveur ne répond pas',
     offline: 'Pas de réseau',
-    offlineHint: 'Reste sur cet écran : la fiche s’affichera dès que la connexion reviendra.',
+    offlineHint: 'La fiche s’affichera dès que la connexion reviendra.',
     errors: {
       'camera-denied': {
         title: 'La caméra est bloquée',
@@ -795,32 +777,28 @@ export const fr = {
   },
   identify: {
     photoTitle: 'Nouveau code',
-    photoText: 'Prends la bière entière en photo pour l’ajouter au catalogue.',
+    photoText: 'Prends la bière entière',
     takePhoto: 'Prendre la photo',
     pickPhoto: 'Prendre une photo',
     noCameraTitle: 'Ajoute une photo',
-    noCameraText: 'La caméra ne démarre pas ici. Prends la bière entière avec l’appareil photo.',
+    noCameraText: 'Prends la bière entière.',
     checkTitle: 'Vérifie la fiche',
-    checkText: 'Écris son nom et choisis son format.',
     photo: 'Ta photo de la bière',
     retakePhoto: 'Reprendre la photo',
     code: (printed: string) => `Code ${printed}`,
     name: 'Nom de la bière',
-    nameHint: 'La marque, puis le nom écrit sur l’étiquette',
+    nameExample: 'Marque et nom',
     suggestions: 'Déjà au catalogue',
-    knownBeer: 'Elle est déjà au catalogue. On y ajoute ce code.',
+    knownBeer: 'Déjà au catalogue',
     format: 'Format',
     chooseFormat: 'Choisir',
     changeFormat: 'Changer',
-    formatText: 'Choisis ce que tu as en main.',
     formatMissing: 'Choisis son format.',
     add: 'Ajouter au catalogue',
     neverSeen: 'Du jamais vu',
-    thanks:
-      'Elle n’était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche. Tu peux suivre ça dans ton profil.',
+    thanks: 'Merci ! On vérifie sa fiche.',
     blockedTitle: 'Tes ajouts sont bloqués',
-    blockedText:
-      'Cette bière n’est pas au catalogue, et tu ne peux plus créer de fiche. Les autres bières se scannent toujours.',
+    blockedText: 'Les bières du catalogue se scannent toujours.',
   },
   typeCode: {
     title: 'Taper le code',
@@ -850,23 +828,20 @@ export const fr = {
   newFormat: {
     title: 'Nouveau format',
     noun: 'formats',
-    text: 'Elle compte toujours pour une seule bière.',
   },
   alreadyOwned: {
     title: 'Tu l’as déjà',
-    text: (date: Date) =>
-      `Scannée le ${withFirst(dateFormat.format(date))}. Rien ne change dans ta collection.`,
+    text: (date: Date) => `Scannée le ${withFirst(dateFormat.format(date))}`,
   },
   wrongBeer: {
     title: 'Pas la bonne ?',
-    text: (beer: string) => `Ce code donne ${beer}. Dis-nous quelle bière tu as en main.`,
-    knownBeer: 'Elle est au catalogue. On la met tout de suite dans ta collection.',
+    text: (beer: string) => `Ce code donne ${beer}.`,
+    knownBeer: 'Déjà au catalogue',
     same: 'Ce code donne déjà cette bière.',
     correctedTitle: 'C’est corrigé',
-    correctedText: (beer: string) =>
-      `${beer} est dans ta collection. On vérifie ce code pour les autres membres.`,
+    correctedText: (beer: string) => `${beer} est dans ta collection.`,
     notedTitle: 'C’est noté',
-    notedText: 'On vérifie ce code. Ta collection ne change pas en attendant.',
+    notedText: 'On vérifie ce code.',
   },
   levelUp: {
     title: 'Niveau gagné',
@@ -883,14 +858,11 @@ export const fr = {
     newFormat: 'Un nouveau format d’une bière que tu as',
     newCode: 'Un code-barres qui manquait au catalogue',
     correction: 'Une correction acceptée',
-    checked: 'Ce qui touche au catalogue compte une fois vérifié.',
     rules:
-      'Chaque niveau demande un peu plus d’XP que le précédent. Supprimer une bière ou un format retire ses XP.',
+      'Ce qui touche au catalogue compte une fois vérifié. Chaque niveau demande un peu plus d’XP que le précédent. Supprimer une bière ou un format retire ses XP.',
   },
   whichFormat: {
     title: 'Quel format ?',
-    text: (beer: string) =>
-      `Ce code de ${beer} n’a pas encore de format. Choisis ce que tu as en main.`,
     groups: { can: 'Canettes', bottle: 'Bouteilles', large: 'Grands formats' },
     confirm: 'Valider ce format',
   },
@@ -898,14 +870,12 @@ export const fr = {
     open: 'Changer le format',
     change: 'Changer',
     changeOf: (format: string) => `Changer le format ${format}`,
-    text: (beer: string) =>
-      `Tu as choisi le format de ce code de ${beer}. Si tu le changes, il change pour tout le monde.`,
-    corrected: (beer: string, format: string) =>
-      `${beer} est en ${format} dans ta collection, et pour tous ceux qui scannent ce code.`,
+    text: 'Si tu changes le format de ce code, il change pour tout le monde.',
+    corrected: (beer: string, format: string) => `${beer} est en ${format}.`,
   },
   pack: {
     title: 'Les packs ne comptent pas',
-    text: 'Ce code-barres est celui du pack. Scanne plutôt une canette ou une bouteille.',
+    text: 'Scanne plutôt une canette ou une bouteille.',
     scanBeer: 'Scanner une bière',
   },
   collection: {
@@ -965,7 +935,7 @@ export const fr = {
     emptyText: 'Appuie sur Scanner pour décapsuler ta première bière.',
     firstBeer: '1re bière',
     loadingTitle: 'On remplit',
-    loadingText: 'Ta collection arrive, ça peut prendre quelques secondes.',
+    loadingText: 'Ta collection arrive.',
   },
   beerPage: {
     title: 'Fiche de la bière',
@@ -1028,7 +998,7 @@ export const fr = {
     },
     same: 'C’est déjà ce que dit sa fiche.',
     thanksTitle: 'Merci',
-    thanksText: 'On vérifie, puis on change sa fiche si tu as raison.',
+    thanksText: 'On vérifie.',
     back: 'Retour à la fiche',
   },
   navigation: {

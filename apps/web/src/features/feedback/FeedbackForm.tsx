@@ -39,8 +39,12 @@ export function FeedbackForm({ sending, onBack }: FeedbackFormProps) {
   }
 
   return (
-    <Screen title={memberFeedback.title} titleRef={focusOnMount} onBack={onBack}>
-      <p className={styles.intro}>{memberFeedback.intro}</p>
+    <Screen
+      title={memberFeedback.title}
+      titleRef={focusOnMount}
+      info={{ ariaLabel: common.about(memberFeedback.title), text: memberFeedback.intro }}
+      onBack={onBack}
+    >
       <FoamPanel>
         <form
           className={styles.form}
@@ -67,7 +71,6 @@ export function FeedbackForm({ sending, onBack }: FeedbackFormProps) {
           <Field
             label={memberFeedback.text}
             aside={memberFeedback.length(typed.length, MAXIMUM_LENGTH)}
-            hint={memberFeedback.hints[kind]}
             error={isChecked && text === '' ? memberFeedback.missing : undefined}
           >
             {(control) => (
@@ -75,6 +78,7 @@ export function FeedbackForm({ sending, onBack }: FeedbackFormProps) {
                 {...control}
                 ref={textarea}
                 name="feedback"
+                placeholder={memberFeedback.hints[kind]}
                 rows={LINES}
                 maxLength={MAXIMUM_LENGTH}
                 readOnly={sending.isPending}

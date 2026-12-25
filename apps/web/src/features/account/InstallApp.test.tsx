@@ -45,7 +45,7 @@ describe('InstallApp', () => {
     stubPhone(ANDROID)
     const prompt = offerInstallation()
     const { container } = render(withTexts(<InstallApp />))
-    expect(await openSheet()).toHaveTextContent('Elle s’ouvre en plein écran')
+    await openSheet()
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(screen.getByRole('button', { name: 'Installer' }))
     expect(prompt).toHaveBeenCalledOnce()
@@ -111,11 +111,10 @@ describe('InstallApp', () => {
 })
 
 describe('InstallSuggestion', () => {
-  it('says why to install, then asks the phone', async () => {
+  it('asks the phone to install after the first beer', async () => {
     stubPhone(ANDROID)
     const prompt = offerInstallation()
     const { container } = render(withTexts(<InstallSuggestion />))
-    expect(screen.getByText('Garde Décaps’ sur ton écran d’accueil')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await openSheet()
     await userEvent.click(screen.getByRole('button', { name: 'Installer' }))

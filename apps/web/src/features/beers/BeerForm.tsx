@@ -3,12 +3,14 @@ import type { ReactNode, Ref } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
+import type { Explanation } from '@/shared/components/InfoBubble/InfoBubble'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { focusOnMount } from '@/shared/focusOnMount'
 import styles from './BeerForm.module.css'
 
 type BeerFormProps = {
   readonly title: string
+  readonly info?: Explanation
   readonly backLabel: string
   readonly sendLabel: string
   readonly sendRef?: Ref<HTMLButtonElement>
@@ -23,6 +25,7 @@ type BeerFormProps = {
 
 export function BeerForm({
   title,
+  info,
   backLabel,
   sendLabel,
   sendRef,
@@ -39,6 +42,7 @@ export function BeerForm({
       <PageHeader
         title={title}
         titleRef={focusOnMount}
+        info={info}
         start={
           <IconButton
             icon={ChevronLeft}

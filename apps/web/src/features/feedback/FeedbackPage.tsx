@@ -21,7 +21,6 @@ export function FeedbackPage() {
       <MessageScreen
         title={memberFeedback.sentTitle}
         titleRef={focusOnMount}
-        description={memberFeedback.sentText}
         picture={
           <Cap>
             <Check className={styles.check} aria-hidden="true" />

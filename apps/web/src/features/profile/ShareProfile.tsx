@@ -45,7 +45,6 @@ export function ShareProfile({ username, backLabel, button }: ShareProfileProps)
       )}
       <Sheet open={open} title={profileLink.sheetTitle} closeLabel={common.close} onClose={close}>
         <div className={styles.choices}>
-          <p>{profileLink.sheetText}</p>
           <Card>
             <div className={styles.link}>
               <span className={styles.address}>{`${window.location.host}/${username}`}</span>

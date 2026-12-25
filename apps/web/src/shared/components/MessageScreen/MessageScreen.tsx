@@ -6,7 +6,7 @@ import styles from './MessageScreen.module.css'
 type MessageScreenProps = {
   readonly title: string
   readonly titleRef?: Ref<HTMLHeadingElement>
-  readonly description?: string
+  readonly description?: string | undefined
   readonly tone?: 'neutral' | 'error'
   readonly picture?: ReactNode
   readonly children?: ReactNode

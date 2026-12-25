@@ -14,7 +14,6 @@ export function UsernameField({ value, error, onChange }: UsernameFieldProps) {
   return (
     <Field
       label={texts.newProfile.username}
-      hint={texts.newProfile.usernameHint}
       error={isAboutUsername(error) ? problemText(error, texts) : undefined}
     >
       {(control) => (

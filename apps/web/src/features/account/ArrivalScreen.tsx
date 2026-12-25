@@ -9,7 +9,7 @@ import { Envelope } from './Envelope'
 
 type ArrivalScreenProps = {
   readonly title: string
-  readonly description: string
+  readonly description?: string | undefined
   readonly expired?: boolean
   readonly onBack: () => void
   readonly children: ReactNode

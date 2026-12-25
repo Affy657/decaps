@@ -30,9 +30,3 @@
   color: var(--color-on-alert);
   font-weight: var(--font-weight-heavy);
 }
-
-.hint {
-  font-weight: var(--font-weight-bold);
-  text-align: center;
-  text-wrap: balance;
-}

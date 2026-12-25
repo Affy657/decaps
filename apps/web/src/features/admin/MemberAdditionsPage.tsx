@@ -84,7 +84,6 @@ function BlockAdditions({ member: { username, blockedAt } }: MemberProps) {
   if (blockedAt === null) {
     return (
       <div className={pages.actions}>
-        <p className={styles.hint}>{admin.blockHint}</p>
         <ConfirmedAction
           texts={{
             action: admin.block,
@@ -102,7 +101,6 @@ function BlockAdditions({ member: { username, blockedAt } }: MemberProps) {
   }
   return (
     <div className={pages.actions}>
-      <p className={styles.hint}>{admin.blockedHint}</p>
       <Problem error={block.error} />
       <Button
         variant="secondary"

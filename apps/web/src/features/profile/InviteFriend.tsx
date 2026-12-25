@@ -2,6 +2,7 @@ import { UserPlus } from 'lucide-react'
 import { Problem } from '@/features/account/Problem'
 import { useMyInvitation } from '@/features/account/useMyInvitation'
 import { Button } from '@/shared/components/Button/Button'
+import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ShareProfile.module.css'
 import { canShare, useLinkSharing } from './useLinkSharing'
@@ -32,8 +33,9 @@ export function InviteFriend({ profileAddress }: { readonly profileAddress: stri
   const { data: code, error, isFetching, refetch } = useMyInvitation()
   return (
     <section className={styles.choices}>
-      <h3 className={styles.title}>{profileLink.inviteTitle}</h3>
-      <p>{profileLink.inviteText}</p>
+      <InfoBubble ariaLabel={common.about(profileLink.inviteTitle)} text={profileLink.inviteText}>
+        <h3 className={styles.title}>{profileLink.inviteTitle}</h3>
+      </InfoBubble>
       {code === undefined ? (
         <>
           <Problem error={error} />

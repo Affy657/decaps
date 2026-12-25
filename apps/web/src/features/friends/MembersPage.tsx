@@ -18,27 +18,17 @@ import { useFollowers, useFollowing } from './useFriends'
 type MembersPageProps = {
   readonly query: UseQueryResult<readonly MemberSummary[]>
   readonly titleOf: (members: readonly MemberSummary[]) => string
-  readonly hint: string
   readonly empty: ReactNode
 }
 
-function MembersPage({ query, titleOf, hint, empty }: MembersPageProps) {
+function MembersPage({ query, titleOf, empty }: MembersPageProps) {
   const texts = useTexts()
   const goBack = useGoBack(PATHS.friends)
   const title = query.data === undefined ? texts.friends.title : titleOf(query.data)
   return (
     <Screen title={title} onBack={goBack}>
       <Loaded query={query} loading={<LoadingMembers />}>
-        {(members) =>
-          members.length === 0 ? (
-            empty
-          ) : (
-            <>
-              <MemberList members={members} />
-              <p className={styles.hint}>{hint}</p>
-            </>
-          )
-        }
+        {(members) => (members.length === 0 ? empty : <MemberList members={members} />)}
       </Loaded>
     </Screen>
   )
@@ -58,13 +48,8 @@ export function FollowingPage() {
     <MembersPage
       query={useFollowing()}
       titleOf={(members) => friends.following(members.filter(({ followed }) => followed).length)}
-      hint={friends.followingHint}
       empty={
-        <EmptyPanel
-          picture={<FriendsCap />}
-          title={friends.noFollowingTitle}
-          text={friends.aloneText}
-        >
+        <EmptyPanel picture={<FriendsCap />} title={friends.noFollowingTitle}>
           <ShareMyLink button={friends.shareMyLink} />
           <ButtonLink variant="secondary" to={PATHS.findFriend}>
             {friends.find}
@@ -81,13 +66,8 @@ export function FollowersPage() {
     <MembersPage
       query={useFollowers()}
       titleOf={(members) => friends.followers(members.length)}
-      hint={friends.followersHint}
       empty={
-        <EmptyPanel
-          picture={<FriendsCap />}
-          title={friends.noFollowersTitle}
-          text={friends.noFollowersText}
-        >
+        <EmptyPanel picture={<FriendsCap />} title={friends.noFollowersTitle}>
           <ShareMyLink button={friends.shareMyLink} />
         </EmptyPanel>
       }

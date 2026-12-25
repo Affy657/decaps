@@ -2,11 +2,13 @@ import { clsx } from 'clsx'
 import type { ReactNode, Ref } from 'react'
 import { fittingWords } from '../../fittingWords'
 import { FoamBand } from '../Foam/FoamBand'
+import { WithInfo, type Explanation } from '../InfoBubble/InfoBubble'
 import styles from './PageHeader.module.css'
 
 type PageHeaderProps = {
   readonly title: string
   readonly titleRef?: Ref<HTMLHeadingElement>
+  readonly info?: Explanation | undefined
   readonly start?: ReactNode
   readonly action?: ReactNode
   readonly subtitle?: ReactNode
@@ -16,6 +18,7 @@ type PageHeaderProps = {
 export function PageHeader({
   title,
   titleRef,
+  info,
   start,
   action,
   subtitle,
@@ -27,14 +30,16 @@ export function PageHeader({
       <div className={styles.content}>
         {start}
         <div className={clsx(styles.heading, action !== undefined && styles.withAction)}>
-          <h1
-            ref={titleRef}
-            tabIndex={-1}
-            style={fittingWords(title)}
-            className={clsx(styles.title, start !== undefined && styles.afterStart)}
-          >
-            {title}
-          </h1>
+          <WithInfo info={info}>
+            <h1
+              ref={titleRef}
+              tabIndex={-1}
+              style={fittingWords(title)}
+              className={clsx(styles.title, start !== undefined && styles.afterStart)}
+            >
+              {title}
+            </h1>
+          </WithInfo>
           {action}
         </div>
         {children}
