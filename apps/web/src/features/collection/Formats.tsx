@@ -1,3 +1,4 @@
+import { Beer } from 'lucide-react'
 import { useId } from 'react'
 import { BeerFrame, type BeerFrameProps } from '@/features/beers/BeerFrame'
 import { alcoholUnitsIn } from '@/shared/domain/alcohol'
@@ -29,7 +30,14 @@ export function Formats({ title, beer, formats }: FormatsProps) {
               <BeerFrame beer={beer} format={format} />
               <strong className={styles.volume}>{texts.beer.volume(volumeOf(format))}</strong>
               {units !== null && (
-                <span className={styles.units}>{texts.beer.alcoholUnits(units)}</span>
+                <span
+                  className={styles.units}
+                  role="img"
+                  aria-label={texts.beer.alcoholUnits(units)}
+                >
+                  <Beer className={styles.unitIcon} aria-hidden="true" />
+                  {texts.beer.alcoholUnitsNumber(units)}
+                </span>
               )}
               {addedAt !== undefined && (
                 <span className={styles.date}>{texts.beerPage.scannedOn(new Date(addedAt))}</span>
@@ -38,7 +46,6 @@ export function Formats({ title, beer, formats }: FormatsProps) {
           )
         })}
       </ul>
-      {alcoholByVolume !== null && <p className={styles.hint}>{texts.beerPage.alcoholUnitRule}</p>}
     </section>
   )
 }

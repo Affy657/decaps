@@ -16,7 +16,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Find a beer in your collection**: search by name, without minding accents, and filter by style.
 - **Send feedback**: an idea, a problem or a question? Write to us from the settings, under "About".
 - **The feedback of the members** joins the list of the admin, who marks each message as handled.
-- **Units of alcohol**: the page of a beer says how many units each format holds, and what a unit is. You can also sort and filter your collection by units.
+- **Units of alcohol**: the page of a beer says, next to a small glass, how many units each format holds. You can also sort and filter your collection by units.
 - **Deleting a beer page**: the admin can delete one that was already approved, from its page. It says first how many members would lose the beer.
 - **Invite a friend**: your profile gives the link that lets a friend sign up.
 - **Beers sent**: your profile tells what became of the beers that you added to the catalog, being checked, accepted or refused.
