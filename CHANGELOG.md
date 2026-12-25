@@ -9,6 +9,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Your profile stays still**: its piles of caps no longer fall from the top of the screen.
 - **Your formats scroll sideways** on your profile: all of them are in one row, without a button to open.
 
+## [0.9.2] - 2026-12-25
+
 ### Fixed
 
 - **A new version arrives much faster**: a few seconds instead of twenty or more on a phone network. It also shows when you come back to the app, unless you were in the middle of a page: then it waits for the next one.
