@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **Light or dark**: choose the theme in the settings, or keep following your phone, as before.
+
 ## [0.6.1] - 2026-12-25
 
 ### Fixed

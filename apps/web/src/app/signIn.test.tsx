@@ -556,6 +556,22 @@ describe('the profile and the settings', () => {
     expect(localStorage).toHaveLength(0)
   })
 
+  it('shows the theme the member chooses, until they go back to the one of the phone', async () => {
+    stubApi({ 'GET /me': profile })
+    const { container } = openAt('/app/settings')
+    await user.click(await screen.findByRole('button', { name: /^Thème\s*Celui/ }))
+    expect(screen.getByRole('dialog', { name: 'Thème' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Celui du téléphone' })).toBeChecked()
+    await user.click(screen.getByRole('radio', { name: 'Sombre' }))
+    expect(screen.getByRole('radio', { name: 'Sombre' })).toBeChecked()
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+    expect(await axe(container)).toHaveNoViolations()
+    await user.click(screen.getByRole('radio', { name: 'Celui du téléphone' }))
+    expect(document.documentElement).not.toHaveAttribute('data-theme')
+    await user.click(button('Fermer'))
+    expect(screen.getByRole('button', { name: /^Thème\s*Celui/ })).toBeInTheDocument()
+  })
+
   it('says when the language of the account is not saved', async () => {
     stubApi({ 'GET /me': profile, 'PATCH /me': refusal(500, 'unexpected') })
     openAt('/app/settings')
