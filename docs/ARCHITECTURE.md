@@ -287,6 +287,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 |---|---|---|
 | `beers` | Crimped frame, thumbnail, beer page | nothing |
 | `collection` | Cards, list, sorting, filters, rating, taste, deletion, a beer that only friends have | `beers`, `outage` |
+| `breweries` | The info of a beer, and the page of a brewery | `beers`, `collection`, `friends` |
 | `scan` | Camera, code by hand, results | `beers`, `collection`, `identify`, `account` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile and collection, the comparison with a member | `beers`, `account`, `collection`, `profile` |

@@ -12,6 +12,14 @@
       {
         "fr": "En te comparant à un membre, touche la capsule « en commun » : tu vois toutes les bières que vous avez tous les deux, avec vos deux notes.",
         "en": "When you compare yourself with a member, tap the “in common” cap: you see every beer you both have, with both ratings."
+      },
+      {
+        "fr": "Touche « Infos » sur une fiche pour savoir qui brasse la bière, dans quel pays, et son histoire, dès qu’on les connaît.",
+        "en": "Tap \"Info\" on a beer page to see who brews the beer, in which country, and its story, as soon as we know them."
+      },
+      {
+        "fr": "Chaque brasserie a sa page, avec son histoire et le nombre de ses bières que tu as.",
+        "en": "Each brewery has its page, with its story and how many of its beers you have."
       }
     ],
     "changed": [

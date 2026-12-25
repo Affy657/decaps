@@ -1,4 +1,4 @@
-import type { BadgeColor } from '../api/client'
+import type { BadgeColor, Story } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import {
@@ -192,6 +192,29 @@ export const fr = {
     ratingValue: (stars: number | null) =>
       stars === null ? 'pas encore notée' : `${decimalFormat.format(stars)} sur 5`,
     like: 'Aimer cette bière',
+  },
+  countries: new Intl.DisplayNames('fr-FR', { type: 'region' }),
+  story: {
+    title: 'Son histoire',
+    tell: ({ french }: Story) => french,
+  },
+  beerInfo: {
+    title: 'Infos',
+    brewery: 'Brasserie',
+    country: 'Pays',
+    color: 'Couleur',
+    style: 'Style',
+    alcohol: 'Alcool',
+  },
+  brewery: {
+    title: 'Brasserie',
+    place: (city: string, country: string) => `${city}, ${country}`,
+    since: (year: number) => `Depuis ${year}`,
+    yourBeers: 'Tes bières',
+    outOf: (count: number, total: number) => `${count} sur ${total}`,
+    totalHint:
+      'Le total compte les bières du catalogue de Décaps’. La brasserie en fait peut-être d’autres.',
+    noneYet: 'Aucune pour l’instant',
   },
   taste: {
     title: 'Goût',

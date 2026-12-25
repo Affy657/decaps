@@ -193,12 +193,14 @@ Drawn on 2026-12-24 in the navigable mockup, with the same building blocks. Appr
 
 "Du jamais vu" now reads “Elle n'était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche.”, because an entry is reviewed before everyone sees it.
 
-Two more were built without a drawing, from the same blocks as "Vérifie la fiche".
+Four more were built without a drawing, from the blocks of the other screens.
 
 | Screen | What it does |
 |---|---|
 | "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |
 | "Proposer un changement" | Opened from the menu of a beer page. Asks what is wrong, then the right value |
+| "Infos" of a beer | Opened from a row of its page, which only shows when we know the brewery or the story. The beer stands above the foam. Below: the brewery, the country, the color, the style and the strength, then the story and the average taste |
+| A brewery | Opened from the info of a beer. How many of its beers are yours, with a bar and the total of our catalog, then those beers as in the collection. On the foam: the place, the year and the story |
 
 "Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The profile of another member keeps the first drawing.
 

@@ -1,0 +1,57 @@
+.facts {
+  display: grid;
+}
+
+.fact {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--tap-target-min);
+  padding-block: var(--space-1-5);
+}
+
+.fact + .fact {
+  border-top: 2px dashed var(--color-line);
+}
+
+.name {
+  flex: none;
+}
+
+.chevron {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.value {
+  min-width: 0;
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+.brewery {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: inherit;
+  text-decoration: none;
+}
+
+.brewery::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  content: '';
+}
+
+.brewery:focus-visible {
+  outline: none;
+}
+
+.brewery:focus-visible::after {
+  box-shadow: var(--shadow-focus);
+}
