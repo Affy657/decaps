@@ -12,6 +12,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Fixed
 
+- **A new version arrives much faster**: a few seconds instead of twenty or more on a phone network. It also shows when you come back to the app, without waiting for you to open another page. What you have started stays in place.
 - **Beers sent** counts and lists all of them, no longer only the last 50.
 - **A member whose additions are blocked** can no longer change the format of a beer for everyone.
 

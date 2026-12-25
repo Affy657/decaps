@@ -6,6 +6,7 @@ import { collectConsoleErrors } from './console'
 type ManifestIcon = { src: string; sizes: string; purpose?: string }
 
 const HEAVIEST_FIRST_LOAD = 200_000
+const MOST_KEPT_FILES = 150
 const REQUIRED_ICON_SIZES = ['192x192', '512x512']
 
 async function openManifestIcons(page: Page): Promise<ManifestIcon[]> {
@@ -53,6 +54,45 @@ test('the build registers its service worker', async ({ page, browserName }) => 
     return registration.scope
   })
   expect(scope).toBe(new URL('/', page.url()).href)
+})
+
+test('a new version comes in few files, which a phone downloads three at a time', async ({
+  page,
+}) => {
+  const worker = await (await page.request.get('/sw.js')).text()
+  const files = worker.match(/revision:/g) ?? []
+  expect(files.length).toBeGreaterThan(0)
+  expect(files.length).toBeLessThanOrEqual(MOST_KEPT_FILES)
+})
+
+test('the app opens without a network once it is on the phone', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Playwright drives service workers on Chromium only')
+  await openAsMember(page, '/app/friends')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await context.setOffline(true)
+  await page.goto('/app/profile')
+  await expect(page.getByRole('heading', { name: 'Pas de réseau' })).toBeVisible()
+})
+
+test('a version that arrives while a member uses the app shows once they leave it', async ({
+  page,
+}) => {
+  await openAsMember(page, '/app/friends')
+  await page.getByRole('heading', { level: 1 }).click()
+  await page.evaluate(() => {
+    document.documentElement.dataset.version = 'old'
+    for (let version = 0; version < 2; version += 1) {
+      navigator.serviceWorker.dispatchEvent(new Event('controllerchange'))
+    }
+  })
+  await expect(page.locator('html[data-version="old"]')).toBeAttached()
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect(page.locator('html[data-version="old"]')).not.toBeAttached()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
 test('the manifest offers icons that exist, at the size they announce', async ({ page }) => {

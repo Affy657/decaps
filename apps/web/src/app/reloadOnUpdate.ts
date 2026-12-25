@@ -1,25 +1,42 @@
-type BrowserParts = {
-  readonly serviceWorker?: EventTarget & Pick<ServiceWorkerContainer, 'controller'>
-  readonly userActivation?: Pick<UserActivation, 'hasBeenActive'>
-}
+type Versions = EventTarget & Pick<ServiceWorkerContainer, 'controller'>
 
 type OpenApp = {
   readonly onPageChange: (listener: (isBroken: boolean) => void) => void
   readonly isBusy: () => boolean
+  readonly isResting: () => boolean
   readonly reload: () => void
 }
 
 export function reloadOnUpdate(
-  { serviceWorker, userActivation }: BrowserParts,
-  { onPageChange, isBusy, reload }: OpenApp,
+  versions: Versions | undefined,
+  page: EventTarget,
+  { onPageChange, isBusy, isResting, reload }: OpenApp,
 ) {
-  if (!serviceWorker) return
-  let hasVersion = serviceWorker.controller !== null
+  if (!versions) return
+  let hasVersion = versions.controller !== null
   let isOutdated = false
-  serviceWorker.addEventListener('controllerchange', () => {
+  let hasBeenTouched = false
+  let isInUse = false
+
+  const markInUse = () => {
+    hasBeenTouched = true
+    isInUse = true
+  }
+  const reloadUnlessInUse = () => {
+    if (!isOutdated || isInUse) return
+    if (!hasBeenTouched || (isResting() && !isBusy())) reload()
+  }
+
+  page.addEventListener('pointerdown', markInUse)
+  page.addEventListener('keydown', markInUse)
+  page.addEventListener('visibilitychange', () => {
+    isInUse = false
+    reloadUnlessInUse()
+  })
+  versions.addEventListener('controllerchange', () => {
     isOutdated = hasVersion
     hasVersion = true
-    if (isOutdated && userActivation?.hasBeenActive === false) reload()
+    reloadUnlessInUse()
   })
   onPageChange((isBroken) => {
     if (isOutdated && (isBroken || !isBusy())) reload()

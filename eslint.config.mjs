@@ -20,6 +20,7 @@ const config = [
           'tsconfig.tools.json',
           'apps/web/tsconfig.app.json',
           'apps/web/tsconfig.node.json',
+          'apps/web/tsconfig.worker.json',
         ],
         tsconfigRootDir: fileURLToPath(new URL('.', import.meta.url)),
       },
