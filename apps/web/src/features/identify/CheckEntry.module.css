@@ -19,7 +19,8 @@
   flex: 1;
 }
 
-.change {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+.chevron {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
 }

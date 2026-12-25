@@ -19,7 +19,7 @@ export function UnsavedChanges({ blocker }: { readonly blocker: Blocker }) {
         <Button fullWidth onClick={stay}>
           {unsavedChanges.stay}
         </Button>
-        <Button variant="ghostDanger" fullWidth onClick={() => blocker.proceed?.()}>
+        <Button variant="ghostDanger" onClick={() => blocker.proceed?.()}>
           {unsavedChanges.leave}
         </Button>
       </div>

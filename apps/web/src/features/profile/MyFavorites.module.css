@@ -59,6 +59,7 @@
   align-items: start;
   border-radius: var(--radius-lg);
   color: inherit;
+  text-decoration: none;
 }
 
 .places:first-child .empty > :first-child {

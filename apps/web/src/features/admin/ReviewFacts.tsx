@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { memberAdditionsPath } from '@/shared/paths'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ReviewFacts.module.css'
@@ -21,9 +21,11 @@ export function Source({ member, sentAt, readAt, gtin }: SourceProps) {
       <p>{admin.addedBy(dayName(sentAt), member)}</p>
       {gtin !== undefined && <p>{identify.code(shownCode(gtin))}</p>}
       {member !== null && (
-        <Link className={styles.member} to={memberAdditionsPath(member)}>
-          {admin.seeAdditions(member)}
-        </Link>
+        <div className={styles.member}>
+          <ButtonLink variant="ghost" to={memberAdditionsPath(member)}>
+            {admin.seeAdditions(member)}
+          </ButtonLink>
+        </div>
       )}
     </div>
   )

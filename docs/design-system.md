@@ -114,15 +114,17 @@ An action on the current screen.
 |---|---|
 | `primary` | the main action, one per screen |
 | `secondary` | the other choice |
-| `ghost` | a quiet exit, underlined |
+| `ghost` | a quiet action or exit: a small white pill, as wide as its text |
 | `danger` | erases something, always after a question |
-| `ghostDanger` | the quiet way to that question |
+| `ghostDanger` | the quiet way to that question, the same pill with a red text |
+
+An action is never an underlined text: `underlinedActions.spec.ts` refuses it. Only a link inside a sentence is underlined. On a white `Card`, the pill takes the color of the foam. `--button-gutter` and `--button-font-size` make it fit a narrow place.
 
 `loading` says the button is busy and ignores `onClick`, but keeps the focus. It does not stop a form from being sent. `fullWidth` at the bottom of a screen or a sheet. A long text takes two lines.
 
 ### ButtonLink
 
-The same look as a main or `secondary` button, for going to another address. A link opens a page, a button acts. `variant="ghost"` makes it the quiet exit next to a main button. `reloadDocument` leaves the app, as for the sign-in of Google.
+The same look as a main or `secondary` button, for going to another address. A link opens a page, a button acts. `variant="ghost"` makes it the quiet exit next to a main button. `ariaLabel` completes a text too short to be clear alone. `reloadDocument` leaves the app, as for the sign-in of Google.
 
 ### Chip
 

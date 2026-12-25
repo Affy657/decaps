@@ -32,7 +32,7 @@ export function ConfirmedAction(props: ConfirmedActionProps) {
 
   return (
     <>
-      <Button variant={variant} fullWidth onClick={() => setAsking(true)}>
+      <Button variant={variant} fullWidth={variant === 'danger'} onClick={() => setAsking(true)}>
         {icon}
         {texts.action}
       </Button>

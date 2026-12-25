@@ -2,6 +2,7 @@ import { Heart, Trash2 } from 'lucide-react'
 import { useReducer, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { factsOf } from '@/features/beers/beerFacts'
+import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
@@ -82,9 +83,9 @@ function Opinion({ rating, onRate }: OpinionProps) {
           rangeRef={rangeRef}
         />
         {rating !== null && (
-          <button type="button" className={styles.remove} onClick={removeRating}>
+          <Button variant="ghost" className={styles.remove} onClick={removeRating}>
             {texts.beerPage.removeRating}
-          </button>
+          </Button>
         )}
       </Card>
     </section>
@@ -108,10 +109,10 @@ function Removal({ beer }: { readonly beer: CollectedBeer }) {
   }
   return (
     <>
-      <button type="button" className={styles.removal} onClick={() => setIsOpen(true)}>
+      <Button variant="ghostDanger" onClick={() => setIsOpen(true)}>
         <Trash2 className={styles.icon} aria-hidden="true" />
         {beer.formats.length > 1 ? texts.removal.open : texts.removal.removeBeer}
-      </button>
+      </Button>
       <RemovalSheet
         beer={beer}
         open={isOpen}
@@ -164,12 +165,12 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
                 correctableCode === null ? undefined : rightFormatPath(beer.id, format),
             }))}
           />
-          <div className={styles.section}>
+          <div className={styles.actions}>
             <ButtonLink variant="ghost" to={`${beerPath(beer.id)}/change`}>
               {texts.suggestChange.title}
             </ButtonLink>
+            <Removal beer={beer} />
           </div>
-          <Removal beer={beer} />
         </div>
       </div>
     </main>

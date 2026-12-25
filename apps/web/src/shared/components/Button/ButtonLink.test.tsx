@@ -42,5 +42,19 @@ describe('ButtonLink', () => {
     const link = screen.getByRole('link', { name: 'Later' })
     expect(link).toHaveClass(styles.ghost ?? '')
     expect(link).not.toHaveClass(styles.primary ?? '')
+    expect(link).not.toHaveClass(styles.fullWidth ?? '')
+  })
+
+  it('says more than its short text to a screen reader', () => {
+    render(
+      <MemoryRouter>
+        <ButtonLink to="/collection" variant="ghost" ariaLabel="Change the 33 cl bottle">
+          Change
+        </ButtonLink>
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: 'Change the 33 cl bottle' })).toHaveTextContent(
+      'Change',
+    )
   })
 })
