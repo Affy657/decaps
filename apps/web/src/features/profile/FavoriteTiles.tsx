@@ -1,4 +1,10 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
+import { BeerTile } from '@/features/beers/BeerTile'
+import type { PicturedBeer } from '@/features/beers/beerPhotos'
+import type { BeerColor } from '@/shared/domain/beer'
+import type { BeerFormat } from '@/shared/domain/format'
+import { beerPath } from '@/shared/paths'
 import styles from './FavoriteTiles.module.css'
 
 export const FAVORITE_PLACES = 4
@@ -20,5 +26,20 @@ export function FavoriteTiles({ title, action, children }: FavoriteTilesProps) {
         {children}
       </ul>
     </section>
+  )
+}
+
+type FavoriteTileProps = {
+  readonly beer: PicturedBeer & { readonly id: string; readonly color: BeerColor | null }
+  readonly format: BeerFormat
+}
+
+export function FavoriteTile({ beer, format }: FavoriteTileProps) {
+  return (
+    <li>
+      <Link className={styles.beer} to={beerPath(beer.id)} aria-label={beer.name}>
+        <BeerTile beer={beer} format={format} rating={null} />
+      </Link>
+    </li>
   )
 }

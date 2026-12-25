@@ -1,5 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { answerCollection, openAsMember, openAsVisitor, withoutNetwork, PROFILE } from './account'
+import {
+  answerCollection,
+  answerLeaderboard,
+  answerMember,
+  openAsMember,
+  openAsVisitor,
+  withoutNetwork,
+  PROFILE,
+} from './account'
 import { collectConsoleErrors } from './console'
 
 const pile = (username: string, isYou: boolean, beerCount: number) => ({
@@ -139,6 +147,14 @@ test('the collection keeps its view and its place after a beer page', async ({ p
   await page.getByRole('button', { name: 'Retour' }).click()
   await expect(page).toHaveURL('/app/collection?layout=list&order=name')
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(place)
+})
+
+test('the leaderboard shows your own pile, however far it is', async ({ page }) => {
+  await answerMember(page)
+  await answerLeaderboard(page)
+  await page.goto('/app/friends')
+  await expect(page.getByRole('link', { name: 'Toi, 30 bières' })).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
 })
 
 test('a page opened by its address starts at the top', async ({ page }) => {

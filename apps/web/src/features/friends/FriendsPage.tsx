@@ -83,10 +83,12 @@ export function FriendsPage() {
               <SearchLink />
               <div className={styles.top}>
                 <h2 className={styles.heading}>{texts.friends.leaderboard}</h2>
-                <Link className={styles.link} to={PATHS.following}>
-                  {texts.friends.following(piles.length - 1)}
-                </Link>
-                <FollowersLink />
+                <div className={styles.links}>
+                  <Link className={styles.link} to={PATHS.following}>
+                    {texts.friends.following(piles.length - 1)}
+                  </Link>
+                  <FollowersLink />
+                </div>
               </div>
               <Leaderboard piles={piles} />
             </>
