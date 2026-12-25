@@ -112,8 +112,9 @@ export function useChangeCollection() {
     mutationFn: send,
     onMutate: (change) => show(queryClient, change),
     onSuccess: async (_, change) => {
-      if (isLast(change)) await show(queryClient, change)
-      if (change.part === 'taste') void readBeerAgain(queryClient, change.beer.id)
+      if (!isLast(change)) return
+      await show(queryClient, change)
+      void readBeerAgain(queryClient, change.beer.id)
     },
     onError: async (error, change) => {
       if (hasLeftCollection(error)) {

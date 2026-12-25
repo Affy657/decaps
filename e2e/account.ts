@@ -10,6 +10,7 @@ const COLLECTION_REQUEST = /\/api\/me\/collection$/
 const LEADERBOARD_REQUEST = /\/api\/me\/leaderboard$/
 const FOLLOWERS_REQUEST = /\/api\/me\/followers$/
 const BEER_REQUEST = /\/api\/beers\/[^/]+$/
+const PUBLIC_BEER_REQUEST = /\/api\/beers\/[^/]+\/public$/
 export const PROFILE = {
   username: 'Adrien',
   badgeColor: 'green',
@@ -49,7 +50,20 @@ const CATALOG_BEER = {
     { username: 'Lucas', badgeColor: 'green', photo: null, formats: ['bottle33'], rating: 4.5 },
     { username: 'Manon', badgeColor: 'amber', photo: null, formats: ['can50'], rating: null },
   ],
+  totals: { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 },
+  isChecked: true,
   tasteProfile: { members: 12, bitter: 1.4, sweet: 3.6, sour: 4.2, fruity: 4.8, roasted: null },
+}
+
+const PUBLIC_BEER = {
+  name: CATALOG_BEER.name,
+  style: CATALOG_BEER.style,
+  color: CATALOG_BEER.color,
+  alcoholByVolume: CATALOG_BEER.alcoholByVolume,
+  catalogPhoto: null,
+  formats: ['bottle33', 'can50'],
+  totals: CATALOG_BEER.totals,
+  tasteProfile: CATALOG_BEER.tasteProfile,
 }
 
 const MY_PLACE = 13
@@ -106,6 +120,7 @@ export async function openMyLevel(page: Page, address: string): Promise<void> {
 export async function openAsVisitor(page: Page, address: string): Promise<void> {
   await page.route(API_REQUEST, (route) => route.fulfill({ status: 401, json: {} }))
   await page.route(PUBLIC_PROFILE_REQUEST, (route) => route.fulfill({ json: PUBLIC_PROFILE }))
+  await page.route(PUBLIC_BEER_REQUEST, (route) => route.fulfill({ json: PUBLIC_BEER }))
   await page.goto(address)
 }
 

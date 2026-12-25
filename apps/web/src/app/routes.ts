@@ -4,8 +4,9 @@ import { forgetInviter } from '@/features/account/inviter'
 import { readPendingCode } from '@/features/account/pendingCode'
 import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
-import { PATHS, rightFormatPath } from '@/shared/paths'
+import { beerLinkPath, PATHS, rightFormatPath } from '@/shared/paths'
 import { AdminRoute } from './AdminRoute'
+import { BeerLinkRoute } from './BeerLinkRoute'
 import { MainLayout } from './MainLayout'
 import { MemberRoute } from './MemberRoute'
 import { ErrorPage } from './pages/ErrorPage'
@@ -272,6 +273,19 @@ const productionRoutes: RouteObject[] = [
   ...publicRoutes,
   { Component: VisitorRoute, children: visitorRoutes },
   { Component: MemberRoute, children: memberRoutes },
+  {
+    Component: BeerLinkRoute,
+    children: [
+      {
+        path: beerLinkPath(':beerId'),
+        ...named(({ beerPage }) => beerPage.title),
+        loader: receiveVisitor,
+        lazy: async () => ({
+          Component: (await import('@/features/collection/PublicBeerPage')).PublicBeerPage,
+        }),
+      },
+    ],
+  },
   {
     Component: ProfileLinkRoute,
     children: [

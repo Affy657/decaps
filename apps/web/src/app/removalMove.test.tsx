@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import { BeerPage } from '@/features/collection/BeerPage'
 import { CollectionPage } from '@/features/collection/CollectionPage'
-import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
+import { catalogBeerWith, collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import { stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { moveScreens } from './screenMoves'
@@ -31,7 +31,7 @@ it('removes a beer once its page has left the screen', async () => {
       beers = [kept]
       return new Response(null, { status: 204 })
     },
-    'GET /beers/pipeau': () => Response.json({ ...pipeau, friends: [] }),
+    'GET /beers/pipeau': () => Response.json(catalogBeerWith()),
   })
   const router = createMemoryRouter(
     [
@@ -43,7 +43,8 @@ it('removes a beer once its page has left the screen', async () => {
   render(
     withApp(<RouterProvider router={moveScreens(router, moveSlowly)} useTransitions={false} />),
   )
-  await userEvent.click(await screen.findByRole('button', { name: 'Supprimer la bière' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Plus d’actions' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Supprimer la bière' }))
 
   const sheet = within(screen.getByRole('dialog'))
   await userEvent.click(sheet.getByRole('button', { name: /^Supprimer/ }))

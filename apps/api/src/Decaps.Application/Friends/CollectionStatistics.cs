@@ -14,12 +14,5 @@ public sealed record CollectionStatistics(IReadOnlyList<CollectedBeerFacts> Beer
     public IReadOnlyList<ColorCount> Colors { get; } =
         ColorCount.InOrder(Beers.GroupBy(beer => beer.Traits.Color).Select(beers => new ColorCount(beers.Key, beers.Count())));
 
-    public decimal? AverageRating
-    {
-        get
-        {
-            var average = Beers.Average(beer => beer.Rating?.Stars);
-            return average is null ? null : Math.Round(average.Value, 1, MidpointRounding.AwayFromZero);
-        }
-    }
+    public decimal? AverageRating => Friends.AverageRating.Of(Beers.Select(beer => beer.Rating));
 }

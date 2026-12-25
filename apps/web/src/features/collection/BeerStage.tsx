@@ -1,33 +1,86 @@
-import { clsx } from 'clsx'
 import { ChevronLeft } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { BrandCap } from '@/features/beers/BrandCap'
 import type { BeerFrameProps } from '@/features/beers/BeerFrame'
 import { BeerPicture } from '@/features/beers/BeerPicture'
-import { FormatTag } from '@/features/beers/FormatTag'
 import { OpenedBeer } from '@/features/beers/OpenedBeer'
+import { Chip } from '@/shared/components/Chip/Chip'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
+import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
-import type { BeerFormat } from '@/shared/domain/format'
+import { volumeOf, type BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './BeerStage.module.css'
-import { openedFormat, stagedFormats } from './stagedFormats'
+import { FormatFigures } from './FormatFigures'
+import { formatName } from './formatName'
+import type { ShownFormat } from './shownFormats'
+
+type StagedBeer = BeerFrameProps['beer'] & {
+  readonly id?: string
+  readonly alcoholByVolume: number | null
+}
+
+type FormatChoiceProps = {
+  readonly title: string
+  readonly formats: readonly ShownFormat[]
+  readonly chosen: BeerFormat
+  readonly onChoose: (format: BeerFormat) => void
+}
+
+function FormatChoice({ title, formats, chosen, onChoose }: FormatChoiceProps) {
+  const texts = useTexts()
+  return (
+    <fieldset className={styles.choice} aria-label={title}>
+      {formats.map(({ format }) => (
+        <Chip
+          key={format}
+          selected={format === chosen}
+          ariaLabel={formatName(format, texts)}
+          onClick={() => onChoose(format)}
+        >
+          <span className={styles.drawing}>
+            <FormatIcon format={format} />
+          </span>
+          {texts.beer.volume(volumeOf(format))}
+        </Chip>
+      ))}
+    </fieldset>
+  )
+}
+
+function BeerWithoutFormat({ beer }: { readonly beer: StagedBeer }) {
+  return (
+    <div className={styles.alone}>
+      <CrimpedFrame shape="portrait" photo={beer.catalogPhoto?.large} cutOut>
+        {beer.catalogPhoto === null && <BrandCap />}
+      </CrimpedFrame>
+    </div>
+  )
+}
 
 type BeerStageProps = {
-  readonly beer: BeerFrameProps['beer'] & { readonly id: string }
-  readonly formats: readonly { readonly format: BeerFormat }[]
+  readonly beer: StagedBeer
+  readonly formats: readonly ShownFormat[]
+  readonly formatsTitle: string
+  readonly backTo?: string
   readonly children?: ReactNode
 }
 
-export function BeerStage({ beer, formats, children }: BeerStageProps) {
+export function BeerStage({
+  beer,
+  formats,
+  formatsTitle,
+  backTo = PATHS.collection,
+  children,
+}: BeerStageProps) {
   const texts = useTexts()
-  const goBack = useGoBack(PATHS.collection)
-  const staged = stagedFormats(formats)
-  const opened = openedFormat(formats)
+  const goBack = useGoBack(backTo)
+  const [chosen, setChosen] = useState(formats[0]?.format)
+  const shown = formats.find(({ format }) => format === chosen) ?? formats[0]
 
   return (
     <div className={styles.stage}>
@@ -39,27 +92,30 @@ export function BeerStage({ beer, formats, children }: BeerStageProps) {
           variant="raised"
           onClick={goBack}
         />
-        {children}
+        <div className={styles.tools}>{children}</div>
       </div>
-      <ul className={clsx(styles.beers, staged.length <= 1 && styles.alone)}>
-        {staged.map(({ format, scale }) => (
-          <OpenedBeer key={format} beer={format === opened ? beer.id : undefined}>
-            <li className={styles.beer} style={{ '--scale': String(scale) }}>
-              <BeerPicture beer={beer} format={format} />
-              <div className={styles.tag}>
-                <FormatTag format={format} />
+      {shown === undefined ? (
+        <BeerWithoutFormat beer={beer} />
+      ) : (
+        <div className={styles.beer}>
+          <OpenedBeer beer={beer.id}>
+            <div className={styles.picture}>
+              <div key={shown.format} className={styles.standing}>
+                <BeerPicture beer={beer} format={shown.format} />
               </div>
-            </li>
+            </div>
           </OpenedBeer>
-        ))}
-        {staged.length === 0 && (
-          <li className={styles.beer}>
-            <CrimpedFrame shape="portrait" photo={beer.catalogPhoto?.large} cutOut>
-              {beer.catalogPhoto === null && <BrandCap />}
-            </CrimpedFrame>
-          </li>
-        )}
-      </ul>
+          <FormatFigures shown={shown} alcoholByVolume={beer.alcoholByVolume} />
+        </div>
+      )}
+      {shown !== undefined && formats.length > 1 && (
+        <FormatChoice
+          title={formatsTitle}
+          formats={formats}
+          chosen={shown.format}
+          onChoose={setChosen}
+        />
+      )}
       <div className={styles.foam}>
         <FoamEdge />
       </div>

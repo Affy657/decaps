@@ -45,6 +45,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
 | Notifications | When a member follows you, and when a beer that you added is approved (2026-12-25). Off until you turn them on in the settings. They are about you and never encourage drinking, so the beers of your friends send none. |
 | A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings. Their hearts, the tastes they noted and the photos they took stay theirs. No location. |
+| The totals of a beer | The average rating, the hearts and the members who have it, for everyone, even without an account by a link (2026-12-25). Never a name. The hearts are counted from three members, and visitors see the average from three ratings. One member alone is not counted on the page. |
 | Leaderboard | You and your friends, by number of different beers. |
 | Comparison | Your statistics next to those of a member, and **how many beers you both have**. **Shared tastes** (2026-12-25): from 3 beers rated by both, a percentage of agreement, 100% for the same ratings and 25 points less for each star apart on average, and the beer that divides you the most. |
 | Profile picture | A photo, or a colored badge with the initial. |
@@ -212,7 +213,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 **Collection**
 - Beer counter.
 - Cards or list, sorting and filters.
-- Beer page: photo, formats, style, alcohol content, units of alcohol per format, rating, taste, heart, and the friends who have it.
+- Beer page: photo, formats, style, alcohol content, units of alcohol per format, rating, taste, heart, the friends who have it, and the totals of all the members. A link opens it without an account, with the totals and the average taste only.
 - Delete a format or the beer, with an undo.
 
 **Friends**
