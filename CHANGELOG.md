@@ -4,10 +4,6 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
-### Added
-
-- **Simulate a new beer**: from the scan, the admin replays the arrival of a new beer, and nothing is saved. This button goes away before version 1.0.0.
-
 ### Fixed
 
 - **Deleting a beer** no longer shows "Not in your collection" for a moment before going back.
@@ -16,6 +12,12 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Feedback that you have not sent** is no longer lost without a word when you leave.
 - **The app opens** on your collection at once, without sliding in, and the bar of the browser takes your theme from the start.
 - **Correcting a format by mistake**, then putting the right one back the same day, no longer takes a format away from your friends.
+
+## [0.8.0] - 2026-12-25
+
+### Added
+
+- **Simulate a new beer**: from the scan, the admin replays the arrival of a new beer, and nothing is saved. This button goes away before version 1.0.0.
 
 ## [0.7.0] - 2026-12-25
 
