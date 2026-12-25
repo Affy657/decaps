@@ -1,6 +1,11 @@
 {
   "pending": {
-    "added": [],
+    "added": [
+      {
+        "fr": "Touche un format sur ton profil : ta collection s’ouvre sur les bières que tu as dans ce format.",
+        "en": "Tap a format on your profile: your collection opens on the beers you have in it."
+      }
+    ],
     "changed": [],
     "fixed": []
   },

@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **From a format to its beers**: tap a format on your profile, and your collection opens on the beers that you have in it. The format shows at the top, next to the colors, and a tap removes it.
+
 ## [0.13.0] - 2026-12-25
 
 ### Added

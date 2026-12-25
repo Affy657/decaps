@@ -6,7 +6,14 @@ import {
   type BeerStyle,
 } from '@/shared/domain/beer'
 import { alcoholUnitsIn } from '@/shared/domain/alcohol'
-import { BEER_SIZES, CONTAINER_KINDS, containerOf, sizeOf } from '@/shared/domain/format'
+import {
+  BEER_FORMATS,
+  BEER_SIZES,
+  CONTAINER_KINDS,
+  containerOf,
+  sizeOf,
+  type BeerFormat,
+} from '@/shared/domain/format'
 import type { CollectedBeer, CollectedFormat } from './collectedBeer'
 
 export const STRENGTH_FILTERS = ['light', 'medium', 'strong'] as const
@@ -30,7 +37,7 @@ const BEER_FILTER_GROUPS = [
   RATING_FILTERS,
   STRENGTH_FILTERS,
 ] as const
-const FORMAT_FILTER_GROUPS = [CONTAINER_KINDS, BEER_SIZES, UNIT_FILTERS] as const
+const FORMAT_FILTER_GROUPS = [BEER_FORMATS, CONTAINER_KINDS, BEER_SIZES, UNIT_FILTERS] as const
 
 type BeerFilter = (typeof BEER_FILTER_GROUPS)[number][number]
 type FormatFilter = (typeof FORMAT_FILTER_GROUPS)[number][number]
@@ -85,6 +92,7 @@ function matchesFormat(
 ): boolean {
   const { format } = collected
   return (
+    filter === format ||
     filter === containerOf(format) ||
     filter === sizeOf(format) ||
     filter === unitFilterOf(beer, collected)
@@ -145,6 +153,10 @@ export function stylesIn(
   return BEER_STYLES.filter(
     (style) => filters.includes(style) || beers.some((beer) => beer.style === style),
   )
+}
+
+export function formatsAmong(filters: readonly CollectionFilter[]): readonly BeerFormat[] {
+  return BEER_FORMATS.filter((format) => filters.includes(format))
 }
 
 export function withoutColors(filters: readonly CollectionFilter[]): readonly CollectionFilter[] {

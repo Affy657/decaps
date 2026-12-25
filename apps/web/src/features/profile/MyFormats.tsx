@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
+import { filteredCollectionPath } from '@/features/collection/collectionView'
 import { Button } from '@/shared/components/Button/Button'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
@@ -22,15 +24,17 @@ function FormatList({ title, className, formats }: FormatListProps) {
   return (
     <ul className={className} aria-label={title}>
       {formats.map(({ format, count }) => (
-        <li key={format} className={styles.format}>
-          <span className={styles.icon}>
-            <FormatIcon format={format} />
-          </span>
-          <strong>{beer.volume(volumeOf(format))}</strong>{' '}
-          <span className={styles.kind}>{beer.formatKinds[FORMAT_KINDS[format]]}</span>{' '}
-          <span className={styles.count}>
-            <Cap>{count}</Cap>
-          </span>
+        <li key={format}>
+          <Link className={styles.format} to={filteredCollectionPath(format)}>
+            <span className={styles.icon}>
+              <FormatIcon format={format} />
+            </span>
+            <strong>{beer.volume(volumeOf(format))}</strong>{' '}
+            <span className={styles.kind}>{beer.formatKinds[FORMAT_KINDS[format]]}</span>{' '}
+            <span className={styles.count}>
+              <Cap>{count}</Cap>
+            </span>
+          </Link>
         </li>
       ))}
     </ul>

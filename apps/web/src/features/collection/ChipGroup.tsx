@@ -9,7 +9,7 @@ type ChipGroupProps<Option extends string> = {
   readonly hint?: string | undefined
   readonly problem?: string | undefined
   readonly options: readonly Option[]
-  readonly names: Record<Option, string>
+  readonly nameOf: (option: Option) => string
   readonly isSelected: (option: Option) => boolean
   readonly onPress: (option: Option) => void
 }
@@ -19,7 +19,7 @@ export function ChipGroup<Option extends string>({
   hint,
   problem,
   options,
-  names,
+  nameOf,
   isSelected,
   onPress,
 }: ChipGroupProps<Option>) {
@@ -35,7 +35,7 @@ export function ChipGroup<Option extends string>({
             {...(isBeerColor(option) && { beerColor: option })}
             onClick={() => onPress(option)}
           >
-            {capitalized(names[option])}
+            {capitalized(nameOf(option))}
           </Chip>
         ))}
       </div>

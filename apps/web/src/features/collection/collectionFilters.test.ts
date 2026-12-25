@@ -38,6 +38,12 @@ describe('filterBeers', () => {
     [['bottle'], ['amber', 'blonde']],
     [['bottle', 'cl33'], ['blonde']],
     [['moreThanOneLiter'], ['brown']],
+    [['bottle33'], ['blonde']],
+    [
+      ['bottle33', 'keg500'],
+      ['blonde', 'brown'],
+    ],
+    [['bottle33', 'can'], []],
     [['liked'], ['amber']],
     [['fourStars'], ['amber']],
     [['threeStars'], ['amber', 'blonde']],
@@ -58,6 +64,12 @@ describe('filterBeers', () => {
     [['moreThanTwoUnits', 'cl33'], []],
   ])('keeps the beers that match %j', (filters, ids) => {
     expect(filterBeers(BEERS, filters).map(({ id }) => id)).toEqual(ids)
+  })
+
+  it('tells two formats of the same container and size apart', () => {
+    const slim = beerWith({ id: 'slim', formats: [formatWith('slimCan33')] })
+    const usual = beerWith({ id: 'usual', formats: [formatWith('can33')] })
+    expect(filterBeers([slim, usual], ['slimCan33'])).toEqual([slim])
   })
 
   it('leaves a beer of unknown strength out of every strength', () => {

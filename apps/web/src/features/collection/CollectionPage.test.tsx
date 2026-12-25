@@ -243,6 +243,33 @@ describe('CollectionPage', () => {
     expect(shownBeers()).toHaveLength(2)
   })
 
+  it('shows a chosen format next to the colors, and drops it at a tap', async () => {
+    const { router } = open('/app/collection?filters=bottle75')
+    expect(shownBeers()).toEqual(['Rouge Test'])
+    const formats = within(screen.getByRole('group', { name: 'Format' }))
+    await userEvent.click(formats.getByRole('button', { name: 'Bouteille 75 cl', pressed: true }))
+    expect(shownBeers()).toHaveLength(2)
+    expect(router.state.location.search).toBe('?layout=cards&order=newest')
+    expect(screen.queryByRole('group', { name: 'Format' })).not.toBeInTheDocument()
+  })
+
+  it('shows a format once when the address repeats it', () => {
+    open('/app/collection?filters=bottle75,bottle75')
+    expect(
+      within(screen.getByRole('group', { name: 'Format' })).getAllByRole('button'),
+    ).toHaveLength(1)
+  })
+
+  it('names a chosen format in the filter sheet, which can drop it too', async () => {
+    open('/app/collection?filters=bottle75')
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrer, 1 filtre actif' }))
+    const sheet = within(screen.getByRole('dialog'))
+    const formats = within(sheet.getByRole('group', { name: 'Format' }))
+    await userEvent.click(formats.getByRole('button', { name: 'Bouteille 75 cl', pressed: true }))
+    expect(sheet.queryByRole('group', { name: 'Format' })).not.toBeInTheDocument()
+    expect(sheet.getByRole('button', { name: 'Voir 2 bières' })).toBeInTheDocument()
+  })
+
   it('offers the styles of the collection as filters', async () => {
     collect([BLONDE, { ...RED, style: 'ipa' }])
     open()
