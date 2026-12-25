@@ -4,6 +4,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-25
+
 ### Fixed
 
 - **A new version arrives much faster**: a few seconds instead of twenty or more on a phone network. It also shows when you come back to the app, unless you were in the middle of a page: then it waits for the next one.
