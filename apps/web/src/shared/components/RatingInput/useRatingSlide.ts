@@ -1,4 +1,4 @@
-import { useState, type PointerEvent } from 'react'
+import { useState, type MouseEvent, type PointerEvent } from 'react'
 import { ratingAfterTap, ratingAlongStars, type Rating } from '../../domain/rating'
 import { vibrate } from '../../feedback/vibrations'
 
@@ -13,6 +13,10 @@ type Press = {
 type RatingSlide = {
   readonly value: Rating | null
   readonly onChange: (rating: Rating | null) => void
+}
+
+function keepFocus(event: MouseEvent) {
+  event.preventDefault()
 }
 
 function starUnder({ target }: PointerEvent): number | null {
@@ -47,6 +51,7 @@ export function useRatingSlide({ value, onChange }: RatingSlide) {
     isPressed: press !== null,
     isSliding: press?.isSliding === true,
     handlers: {
+      onMouseDown: keepFocus,
       onPointerDown: (event: PointerEvent) => {
         const position = starUnder(event)
         if (position === null || !event.isPrimary || event.button !== 0) return

@@ -1,5 +1,5 @@
 import { clsx } from 'clsx'
-import type { ChangeEvent, MouseEvent, Ref } from 'react'
+import type { ChangeEvent, Ref } from 'react'
 import { MAX_RATING, toRating, type Rating } from '../../domain/rating'
 import { vibrate } from '../../feedback/vibrations'
 import { Cap } from '../Cap/Cap'
@@ -17,10 +17,6 @@ type RatingInputProps = {
   readonly formatCap: (rating: Rating | null) => string
   readonly capAtRest?: boolean
   readonly onChange: (rating: Rating | null) => void
-}
-
-function keepFocus(event: MouseEvent) {
-  event.preventDefault()
 }
 
 export function RatingInput({
@@ -50,7 +46,7 @@ export function RatingInput({
       )}
       style={{ '--finger-x': `${fingerX}px` }}
     >
-      <div role="presentation" className={styles.slide} onMouseDown={keepFocus} {...handlers}>
+      <div className={styles.slide} {...handlers}>
         <Stars value={shown} finger={isPressed ? pressedFinger : 'away'} />
         <input
           ref={rangeRef}
