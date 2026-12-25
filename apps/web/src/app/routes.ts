@@ -89,6 +89,13 @@ const adminRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/admin/ReportPage')).ReportPage }),
   },
   {
+    path: `${PATHS.receivedFeedback}/:feedbackId`,
+    ...named(({ admin }) => admin.feedbackTitle),
+    lazy: async () => ({
+      Component: (await import('@/features/admin/MemberFeedbackPage')).MemberFeedbackPage,
+    }),
+  },
+  {
     path: PATHS.merge,
     ...named(({ admin }) => admin.mergeTwo),
     lazy: async () => ({ Component: (await import('@/features/admin/MergePage')).MergePage }),
@@ -121,6 +128,13 @@ const memberRoutes: RouteObject[] = [
     ...named(({ settings }) => settings.title),
     lazy: async () => ({
       Component: (await import('./pages/MemberSettingsPage')).MemberSettingsPage,
+    }),
+  },
+  {
+    path: PATHS.feedback,
+    ...named(({ memberFeedback }) => memberFeedback.title),
+    lazy: async () => ({
+      Component: (await import('@/features/feedback/FeedbackPage')).FeedbackPage,
     }),
   },
   { Component: AdminRoute, children: adminRoutes },

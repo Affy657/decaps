@@ -8,6 +8,7 @@ import type {
   AdditionToCheck,
   ChangeToCheck,
   ClaimToCheck,
+  FeedbackToCheck,
   ReportToCheck,
   Reviews,
 } from '@/shared/api/client'
@@ -85,7 +86,7 @@ type WaitingProps = {
 function Waiting({ reviews, readAt }: WaitingProps) {
   const { admin } = useTexts()
   const dayName = useDayName(readAt)
-  const { additions, claims, changeRequests, reports } = reviews
+  const { additions, claims, changeRequests, reports, feedback } = reviews
 
   const report = (reported: ReportToCheck) => (
     <AdminRow
@@ -125,6 +126,16 @@ function Waiting({ reviews, readAt }: WaitingProps) {
       <StatusTag tone="waiting">{admin.fields[field]}</StatusTag>
     </AdminRow>
   )
+  const received = (sent: FeedbackToCheck) => (
+    <AdminRow
+      key={sent.id}
+      picture={<MemberBadge member={sent} />}
+      title={sent.text}
+      shortened
+      detail={admin.addedBy(admin.received[sent.kind](dayName(sent.sentAt)), sent.username)}
+      to={`${PATHS.receivedFeedback}/${sent.id}`}
+    />
+  )
 
   return (
     <>
@@ -148,6 +159,9 @@ function Waiting({ reviews, readAt }: WaitingProps) {
       </ReviewSection>
       <ReviewSection title={admin.suggestedChanges} reviews={changeRequests}>
         {change}
+      </ReviewSection>
+      <ReviewSection title={admin.memberFeedback} reviews={feedback}>
+        {received}
       </ReviewSection>
       <CatalogActions />
     </>

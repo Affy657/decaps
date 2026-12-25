@@ -3,6 +3,7 @@ import type {
   CatalogEntry,
   ChangeToCheck,
   ClaimToCheck,
+  FeedbackToCheck,
   MemberAddition,
   MemberAdditions,
   ReportToCheck,
@@ -79,8 +80,21 @@ export function reportWith(facts: Partial<ReportToCheck> = {}): ReportToCheck {
   }
 }
 
+export function feedbackWith(facts: Partial<FeedbackToCheck> = {}): FeedbackToCheck {
+  return {
+    id: 'feedback-1',
+    kind: 'idea',
+    text: 'Trier par marque.',
+    username: 'Lucas',
+    badgeColor: 'green',
+    photo: null,
+    sentAt: new Date().toISOString(),
+    ...facts,
+  }
+}
+
 export function reviewsWith(facts: Partial<Reviews> = {}): Reviews {
-  return { additions: [], claims: [], changeRequests: [], reports: [], ...facts }
+  return { additions: [], claims: [], changeRequests: [], reports: [], feedback: [], ...facts }
 }
 
 export function entryWith(facts: Partial<CatalogEntry> = {}): CatalogEntry {

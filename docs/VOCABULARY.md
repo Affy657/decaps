@@ -27,3 +27,4 @@ These words are the ones of the interface, in its two languages. The other words
 | Pastille | Badge | The color and the initial, when there is no photo | Rond |
 | Thème | Theme | Light, dark, or the one of the phone | Mode, apparence |
 | Signaler | Report | Warn the admin about a problem on a profile | Dénoncer |
+| Retour | Feedback | An idea, a problem or a question that a member sends to the admin | Avis |

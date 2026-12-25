@@ -12,6 +12,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **You and a friend**: from a member's profile, put your two collections side by side, with the number of beers you have in common, your formats, your levels, your average ratings and your favorite colors.
 - **Light or dark**: choose the theme in the settings, or keep following your phone, as before.
 - **Find a beer in your collection**: search by name, without minding accents, and filter by style.
+- **Send feedback**: an idea, a problem or a question? Write to us from the settings, under "About".
+- **The feedback of the members** joins the list of the admin, who marks each message as handled.
 - **Units of alcohol**: the page of a beer says how many units each format holds, and what a unit is. You can also sort and filter your collection by units.
 
 ### Fixed

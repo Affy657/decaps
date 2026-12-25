@@ -94,6 +94,12 @@ export async function rejectReport(report: string): Promise<void> {
   )
 }
 
+export async function handleFeedback(feedback: string): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/admin/feedback/{feedback}/handling', { params: { path: { feedback } } }),
+  )
+}
+
 export async function approve(addition: string): Promise<void> {
   checkAnswer(
     await apiClient.PUT('/admin/additions/{addition}/approval', { params: { path: { addition } } }),

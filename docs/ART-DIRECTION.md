@@ -207,3 +207,4 @@ Noted on 2026-12-23 by comparing the screens with the data model. Nothing blocki
 | The admin cannot change the photo of a beer page | A button on "Corriger la fiche" |
 | The admin cannot say that a code belongs to a pack, nor detach it from a beer | A list of the codes on "Corriger la fiche" |
 | "Pas la bonne ?" leads nowhere on the admin side | A "Codes contestés" section on "À vérifier" |
+| A member cannot write to the admin | "Envoyer un retour" in the settings with its form, and a "Retours des membres" section on "À vérifier" |
