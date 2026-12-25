@@ -54,7 +54,7 @@ Go through the layers in order: domain, use case, adapter, route, contract, then
 
 ## 5. Try it
 
-Play each criterion with the `verify` skill, edge cases included, in Chromium and WebKit. Compare with the mockup. Look for cut text, overlaps, sideways scrolling, a broken dark theme, console errors.
+Play each criterion with the `verify` skill, edge cases included, in Chromium and WebKit, on every size of phone. Compare with the mockup. Look for cut text, overlaps, sideways scrolling, a broken dark theme, console errors.
 
 ## 6. Finish
 

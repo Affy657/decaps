@@ -4,6 +4,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-25
+
 ### Added
 
 - **The totals of a beer**: the Privacy page says that your ratings and your hearts count in them, without your name, even for someone without an account. The page that shows them comes next.

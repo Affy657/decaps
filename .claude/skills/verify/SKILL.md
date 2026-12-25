@@ -28,9 +28,24 @@ It installs the packages, starts Postgres, loads the invented beers, then the AP
 |---|---|
 | Route or response | `curl` the success and each error, through `http://localhost:5183/api` |
 | Component | `/design`, in light and dark |
-| Screen | The path of a user, in Chromium and WebKit, at phone size |
+| Screen | The path of a user, in Chromium and WebKit, then the screen on every size of phone, see below |
 | Sign-in | The invitation is `/?invitation=development-invitation`. No email leaves: `pnpm --silent aspire logs api --non-interactive --format Json` shows `Sign-in code: 123456 for` and the address |
 | Scan | The script below |
+
+**Every size of phone**: `e2e/phoneSizes.spec.ts` opens the screens of `e2e/screens.ts` and `e2e/admin.ts` with invented data. It fails when a page scrolls sideways or when a text is cut by the edge, and keeps a picture of each screen in `test-results`. It starts the app by itself. A new screen joins one of these two lists.
+
+```bash
+pnpm exec playwright test phoneSizes -g "/app/friends"
+```
+
+| Width | Phone | Where |
+|---|---|---|
+| 320 px | The smallest iPhone, and a larger one with its display zoomed | `small-iphone` |
+| 360 px | The narrow Android phones, such as a Galaxy S24 | `narrow-android` |
+| 393 and 412 px | The usual ones, iPhone 15 and Pixel 7 | The other browser tests, and the scan script |
+| 440 px | The largest iPhone, 17 Pro Max | `large-iphone`, not in the CI, where it would only add time |
+
+Look at the short screens too: on a small phone, the main action stays reachable and nothing hides behind the bottom bar. **Open the page at the size to check, never resize it**: WebKit keeps the old size for some measures and shows faults that no phone has.
 
 **Scan without a camera**: the script replaces the camera with a drawn barcode, goes through the real reader and the real API, and takes a screenshot in both browsers. Each phone signs up as a new member of the local database, with the code read in the logs.
 
