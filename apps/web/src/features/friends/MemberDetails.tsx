@@ -3,11 +3,11 @@ import { AverageRating } from '@/features/profile/AverageRating'
 import { BeerColors } from '@/features/profile/BeerColors'
 import { FavoriteTile, FavoriteTiles } from '@/features/profile/FavoriteTiles'
 import { MemberSince } from '@/features/profile/MemberSince'
+import { MemberWords } from '@/features/profile/MemberWords'
 import type { MemberProfile } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
-import { fittingWords } from '@/shared/fittingWords'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { comparisonPath, memberAdditionsPath, memberCollectionPath } from '@/shared/paths'
@@ -25,15 +25,7 @@ export function MemberDetails({ member }: { readonly member: MemberProfile }) {
           <MemberBadge member={member} />
         </div>
         <div className={styles.words}>
-          <h1
-            ref={focusOnMount}
-            tabIndex={-1}
-            className={styles.name}
-            style={fittingWords(username)}
-          >
-            {username}
-          </h1>
-          {description !== '' && <p className={styles.description}>{description}</p>}
+          <MemberWords username={username} description={description} nameRef={focusOnMount} />
         </div>
         <FollowButton member={member} place="profile" />
         <div className={styles.links}>

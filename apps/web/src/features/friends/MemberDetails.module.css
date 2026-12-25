@@ -17,14 +17,6 @@
 .words {
   flex: 1;
   min-width: 0;
-  container-type: inline-size;
-  font-weight: var(--font-weight-bold);
-  overflow-wrap: anywhere;
-}
-
-.name {
-  font: var(--font-heading);
-  font-size: clamp(var(--font-size-md), var(--fitting-size), var(--font-size-2xl));
 }
 
 .links {

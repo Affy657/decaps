@@ -5,9 +5,9 @@ import type { Profile, Tier } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { FoamBand } from '@/shared/components/Foam/FoamBand'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
-import { fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
+import { MemberWords } from './MemberWords'
 import styles from './ProfileHeader.module.css'
 import { ShareProfile } from './ShareProfile'
 
@@ -43,10 +43,7 @@ export function ProfileHeader({ profile, tier, children }: ProfileHeaderProps) {
           />
         </div>
         <div className={styles.words}>
-          <h1 tabIndex={-1} className={styles.name} style={fittingWords(username)}>
-            {username}
-          </h1>
-          {description !== '' && <p>{description}</p>}
+          <MemberWords username={username} description={description} />
         </div>
         {children}
       </div>
