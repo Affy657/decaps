@@ -1,9 +1,11 @@
-import { expect, test, type Page } from '@playwright/test'
+import { gzipSync } from 'node:zlib'
+import { expect, test, type Page, type Response } from '@playwright/test'
 import { openAsMember, openAsVisitor } from './account'
 import { collectConsoleErrors } from './console'
 
 type ManifestIcon = { src: string; sizes: string; purpose?: string }
 
+const HEAVIEST_FIRST_LOAD = 200_000
 const REQUIRED_ICON_SIZES = ['192x192', '512x512']
 
 async function openManifestIcons(page: Page): Promise<ManifestIcon[]> {
@@ -101,6 +103,26 @@ test('the first load only fetches the texts of the phone', async ({ page }) => {
 
 test.describe('without the service worker, which would bring the app back', () => {
   test.use({ serviceWorkers: 'block' })
+
+  for (const { person, open } of [
+    { person: 'visitor', open: (page: Page) => openAsVisitor(page, '/') },
+    { person: 'member', open: (page: Page) => openAsMember(page, '/app/collection') },
+  ]) {
+    test(`the first load of a ${person} stays light`, async ({ page }) => {
+      const scripts: Response[] = []
+      page.on('response', (response) => {
+        if (response.request().resourceType() === 'script') scripts.push(response)
+      })
+      await open(page)
+      await page.waitForLoadState('networkidle')
+      const weights = await Promise.all(
+        scripts.map(async (script) => gzipSync(await script.body()).length),
+      )
+      const total = weights.reduce((sum, weight) => sum + weight, 0)
+      expect(scripts.length).toBeGreaterThan(0)
+      expect(total).toBeLessThanOrEqual(HEAVIEST_FIRST_LOAD)
+    })
+  }
 
   for (const { phone, chosen, background } of [
     { phone: 'light', chosen: 'dark', background: 'rgb(69, 32, 15)' },

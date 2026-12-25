@@ -15,6 +15,7 @@ import {
   blockAdditions,
   correctBeer,
   correctCode,
+  deleteBeer,
   detachCode,
   giveCodeTo,
   handleFeedback,
@@ -105,6 +106,10 @@ export function useApprove(addition: AdditionToCheck) {
 
 export function useCorrectBeer(beer: string) {
   return useReviewChange((correction: BeerCorrection) => correctBeer(beer, correction))
+}
+
+export function useDeleteBeer(beer: string) {
+  return useReviewChange(() => deleteBeer(beer))
 }
 
 export function useReplacePhoto(beer: string) {

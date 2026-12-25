@@ -1,4 +1,4 @@
-import { Merge } from 'lucide-react'
+import { Merge, Trash2 } from 'lucide-react'
 import { useParams } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
@@ -16,11 +16,12 @@ import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './AdminPages.module.css'
 import { mergePath } from './adminPaths'
+import { ConfirmedAction } from './ConfirmedAction'
 import { EntryCodes } from './EntryCodes'
 import { EntryForm } from './EntryForm'
 import { EntryFrame } from './EntryFrame'
 import { ReviewFacts } from './ReviewFacts'
-import { useEntry, useReplacePhoto } from './useAdmin'
+import { useDeleteBeer, useEntry, useReplacePhoto } from './useAdmin'
 
 const NOT_FOUND = 404
 
@@ -41,7 +42,26 @@ function EntryPhoto({ entry }: { readonly entry: WholeEntry }) {
   )
 }
 
-function Entry({ entry }: { readonly entry: WholeEntry }) {
+type EntryProps = {
+  readonly entry: WholeEntry
+  readonly onDeleted: () => void
+}
+
+function DeleteEntry({ entry, onDeleted }: EntryProps) {
+  const { deleteBeer } = useTexts().admin
+  const deletion = useDeleteBeer(entry.id)
+  return (
+    <ConfirmedAction
+      texts={{ ...deleteBeer, text: deleteBeer.text(entry.memberCount) }}
+      change={deletion}
+      variant="ghostDanger"
+      icon={<Trash2 className={styles.icon} aria-hidden="true" />}
+      onConfirm={() => deletion.mutate(undefined, { onSuccess: onDeleted })}
+    />
+  )
+}
+
+function Entry({ entry, onDeleted }: EntryProps) {
   const { admin } = useTexts()
   const { name, memberCount, codes } = entry
   return (
@@ -58,6 +78,7 @@ function Entry({ entry }: { readonly entry: WholeEntry }) {
             <Merge className={styles.icon} aria-hidden="true" />
             {admin.mergeThis}
           </ButtonLink>
+          <DeleteEntry entry={entry} onDeleted={onDeleted} />
         </div>
       </FoamPanel>
     </>
@@ -81,14 +102,15 @@ export function EntryPage() {
   const { admin } = useTexts()
   const { beerId = '' } = useParams()
   const query = useEntry(beerId)
+  const goBack = useGoBack(PATHS.reviews)
   const hasLeft = query.error instanceof ApiError && query.error.status === NOT_FOUND
   return (
-    <Screen title={admin.correctBeer} onBack={useGoBack(PATHS.reviews)}>
+    <Screen title={admin.correctBeer} onBack={goBack}>
       {hasLeft ? (
         <LeftCatalog />
       ) : (
         <Loaded query={query} loading={<LoadingMembers />}>
-          {(entry) => <Entry entry={entry} />}
+          {(entry) => <Entry entry={entry} onDeleted={goBack} />}
         </Loaded>
       )}
     </Screen>

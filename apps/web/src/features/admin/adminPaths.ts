@@ -12,8 +12,21 @@ export function claimPath(claim: string, right: ChosenBeer): string {
   return `${PATHS.claims}/${claim}?${chosen.toString()}`
 }
 
-export function mergePath(beer: ChosenBeer, other?: ChosenBeer): string {
+const CHOSEN_HERE = 'chosenHere'
+
+export const isChosenHere = (address: URLSearchParams) => address.has(CHOSEN_HERE)
+
+type MergeChoice = {
+  readonly isFromHere: boolean
+  readonly other: ChosenBeer
+}
+
+export function mergePath(
+  beer: ChosenBeer,
+  { isFromHere, other }: Partial<MergeChoice> = {},
+): string {
   const chosen = new URLSearchParams({ beer: beer.id, name: beer.name })
+  if (isFromHere === true) chosen.set(CHOSEN_HERE, 'true')
   if (other !== undefined) {
     chosen.set('other', other.id)
     chosen.set('otherName', other.name)

@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { createBrowserRouter, createMemoryRouter, RouterProvider } from 'react-router'
 import { PATHS } from '@/shared/paths'
 import { withApp } from '@/shared/test/withApp'
 import { CatalogPage } from './CatalogPage'
@@ -26,7 +26,17 @@ const PAGES = [
   { path: `${PATHS.memberAdditions}/:username`, Component: MemberAdditionsPage },
 ]
 
-export function openAdmin(address: string) {
-  const router = createMemoryRouter(PAGES, { initialEntries: [address] })
-  return { router, ...render(withApp(<RouterProvider router={router} />)) }
+type Router = ReturnType<typeof createMemoryRouter>
+
+const openWith = (router: Router) => ({
+  router,
+  ...render(withApp(<RouterProvider router={router} />)),
+})
+
+export const openAdmin = (address: string) =>
+  openWith(createMemoryRouter(PAGES, { initialEntries: [address] }))
+
+export function openAdminInBrowser(address: string) {
+  window.history.replaceState(null, '', address)
+  return openWith(createBrowserRouter(PAGES))
 }

@@ -16,6 +16,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Send feedback**: an idea, a problem or a question? Write to us from the settings, under "About".
 - **The feedback of the members** joins the list of the admin, who marks each message as handled.
 - **Units of alcohol**: the page of a beer says how many units each format holds, and what a unit is. You can also sort and filter your collection by units.
+- **Deleting a beer page**: the admin can delete one that was already approved, from its page. It says first how many members would lose the beer.
 
 ### Changed
 
@@ -31,6 +32,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Very long names** no longer push the rest away: three lines at most in your collection and in the activity, and a smaller title on the page of the beer and after a scan.
 - **On a small phone**, a usual name of a friend stays whole next to the button, and a long description no longer widens their profile.
 - **A beer that many friends have** shows six of them, then the others when you ask.
+- **After merging two beer pages**, going back no longer leads to the one that is gone.
 
 ## [0.6.1] - 2026-12-25
 
