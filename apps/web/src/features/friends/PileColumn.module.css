@@ -1,0 +1,40 @@
+.column {
+  --cap-shadow: var(--shadow-hard);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+}
+
+.badge {
+  position: relative;
+}
+
+.rank {
+  --cap-size: var(--rank-cap-size);
+  --cap-font-size: var(--font-size-sm);
+
+  position: absolute;
+  right: calc(-1 * var(--space-2));
+  bottom: calc(-1 * var(--space-1-5));
+}
+
+.count {
+  padding-block: var(--space-2);
+  font: var(--font-heading-sm);
+}
+
+.name {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  width: 100%;
+  height: calc(var(--space-10) + var(--space-1));
+  margin-top: var(--space-2-5);
+  padding-inline: 2px;
+  font-size: var(--ranked-name-size, var(--font-size-chip));
+  text-align: center;
+}

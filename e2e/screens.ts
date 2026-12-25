@@ -1,4 +1,10 @@
-import { openAsMember, openAsVisitor, openWithoutNetwork, openWithoutServer } from './account'
+import {
+  openAllPiles,
+  openAsMember,
+  openAsVisitor,
+  openWithoutNetwork,
+  openWithoutServer,
+} from './account'
 
 export const SCREENS = [
   ...[
@@ -27,6 +33,7 @@ export const SCREENS = [
     '/app/feedback',
     '/app/scan',
   ].map((address) => ({ address, name: address, open: openAsMember })),
+  { address: '/app/friends', name: 'all the piles', open: openAllPiles },
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },
   { address: '/app/collection', name: 'no network', open: openWithoutNetwork },
 ]

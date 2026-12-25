@@ -13,6 +13,7 @@ import {
 } from './friendsApi'
 
 const FRIENDS_KEY = ['friends']
+const LEADERBOARD_KEY = [...FRIENDS_KEY, 'leaderboard']
 const LISTS_KEY = [...FRIENDS_KEY, 'lists']
 const PROFILES_KEY = [...FRIENDS_KEY, 'profiles']
 const SHORTEST_USERNAME = 2
@@ -23,7 +24,7 @@ export const isSearchable = (username: string) => username.length >= SHORTEST_US
 
 export function useLeaderboard() {
   return useQuery({
-    queryKey: [...FRIENDS_KEY, 'leaderboard'],
+    queryKey: LEADERBOARD_KEY,
     queryFn: readLeaderboard,
     refetchOnWindowFocus: true,
   })
@@ -86,10 +87,15 @@ export function useToggleFollow({ username, followed }: Followable) {
         { queryKey: PROFILES_KEY },
         (member) => member && toggled(member),
       )
-      return queryClient.invalidateQueries({
+      const refreshed = queryClient.invalidateQueries({
         queryKey: FRIENDS_KEY,
         refetchType: isReading ? 'active' : 'none',
       })
+      void queryClient.refetchQueries(
+        { queryKey: LEADERBOARD_KEY, type: 'active' },
+        { cancelRefetch: false },
+      )
+      return refreshed
     },
   })
 }

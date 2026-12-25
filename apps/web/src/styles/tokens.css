@@ -284,6 +284,15 @@
   --row-cap-size: 3.25rem;
   --pile-width: 4.125rem;
   --pile-badge-size: 3.5rem;
+  --narrow-pile-width: 3.375rem;
+  --narrow-pile-column: min(4.125rem, 20vw);
+  --narrow-pile-badge-size: 3.125rem;
+  --podium-pile-width: min(5rem, 22vw);
+  --podium-badge-size: 4.25rem;
+  --winner-badge-size: 5.5rem;
+  --rank-cap-size: 1.875rem;
+  --rank-width: 1.75rem;
+  --rank-badge-size: 2.75rem;
   --compared-pile-width: 5.375rem;
   --compared-badge-size: 4.75rem;
   --compared-figure-width: 6.625rem;

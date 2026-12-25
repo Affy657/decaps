@@ -1,0 +1,23 @@
+.piles {
+  --pile-width: var(--narrow-pile-width);
+  --cap-size: var(--narrow-pile-badge-size);
+  --ranked-name-size: var(--font-size-sm);
+
+  position: relative;
+  z-index: var(--layer-content);
+  display: grid;
+  grid-auto-columns: minmax(var(--narrow-pile-column), 1fr);
+  grid-auto-flow: column;
+  align-items: end;
+  margin-top: -100dvh;
+  padding: calc(100dvh + var(--space-2)) var(--space-2) var(--space-4);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  list-style: none;
+  pointer-events: none;
+}
+
+.place {
+  min-width: 0;
+  pointer-events: auto;
+}

@@ -31,13 +31,25 @@ function MemberRow({ member }: { readonly member: MemberSummary }) {
   )
 }
 
-export function MemberList({ members }: { readonly members: readonly MemberSummary[] }) {
+type MembersProps = {
+  readonly members: readonly MemberSummary[]
+}
+
+export function MemberRows({ members }: MembersProps) {
   return (
-    <ul className={styles.list}>
+    <ul className={styles.rows}>
       {members.map((member) => (
         <MemberRow key={member.username} member={member} />
       ))}
     </ul>
+  )
+}
+
+export function MemberList({ members }: MembersProps) {
+  return (
+    <div className={styles.list}>
+      <MemberRows members={members} />
+    </div>
   )
 }
 

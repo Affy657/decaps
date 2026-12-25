@@ -32,12 +32,21 @@ const MEMBERS = ['Capucine', 'Anne-Charlotte_Marie', 'W'.repeat(20)].map((userna
   followed: true,
 }))
 
+const PILES = Array.from({ length: 12 }, (_, place) => ({
+  ...MEMBERS[2 - (place % 3)],
+  username: `${place}${'W'.repeat(18)}`,
+  isYou: place === 9,
+  beerCount: 1244 - place,
+  colors: [{ color: 'blonde', beerCount: 1244 - place }],
+}))
+
 async function openLongTexts(page: Page, address: string) {
   await openAsMember(page, '/legal')
   await page.route(/\/api\/me\/collection$/, (route) =>
     route.fulfill({ json: { ...SAMPLE_COLLECTION, beers: BEERS, favorites: ['long-name'] } }),
   )
-  await page.route(/\/api\/me\/following$/, (route) => route.fulfill({ json: MEMBERS }))
+  await page.route(/\/api\/me\/(following|followers)$/, (route) => route.fulfill({ json: MEMBERS }))
+  await page.route(/\/api\/me\/leaderboard$/, (route) => route.fulfill({ json: PILES }))
   await page.route(/\/api\/members\/Lucas$/, (route) =>
     route.fulfill({
       json: {
@@ -90,6 +99,7 @@ for (const address of [
   '/app/collection?layout=list',
   '/app/collection/long-name',
   '/app/collection/long-word',
+  '/app/friends',
   '/app/friends/following',
   '/app/members/Lucas',
   '/app/members/Lucas/collection',

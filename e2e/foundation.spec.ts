@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import {
   answerCollection,
-  answerLeaderboard,
   answerMember,
   openAsMember,
   openAsVisitor,
@@ -211,18 +210,44 @@ test('the header of the collection leaves with the page, and comes back on the w
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
 })
 
-test('the leaderboard shows your own pile, however far it is', async ({ page }) => {
+test('all the piles show your own one, however far it is', async ({ page }) => {
   await answerMember(page)
-  await answerLeaderboard(page)
   await page.goto('/app/friends')
-  await expect(page.getByRole('link', { name: 'Toi, 30 bières' })).toBeInViewport({ ratio: 1 })
+  const mine = page.getByRole('link', { name: 'Toi, 30 bières' })
+  await expect(mine).toBeVisible()
+  await page.getByRole('button', { name: 'Voir toutes les piles' }).click()
+  await expect(mine).toBeInViewport({ ratio: 1 })
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
+
+test('the podium puts the first one between the two others', async ({ page }) => {
+  await openAsMember(page, '/app/friends')
+  const places = page.getByRole('list', { name: 'Podium' }).getByRole('listitem')
+  await expect(places).toHaveCount(3)
+  const [first, second, third] = await places.evaluateAll((all) =>
+    all.map((place) => place.getBoundingClientRect().left),
+  )
+  expect(second).toBeLessThan(first ?? 0)
+  expect(first).toBeLessThan(third ?? 0)
+})
+
+test('the whole leaderboard opens where I am on the page', async ({ page }) => {
+  await openAsMember(page, '/app/friends')
+  const wholeLeaderboard = page.getByRole('button', { name: 'Voir tout le classement' })
+  await wholeLeaderboard.evaluate((button) => button.scrollIntoView({ block: 'center' }))
+  const lastBeforeTheGap = page.getByRole('link', { name: 'Membre6' })
+  const heightOnScreen = () =>
+    lastBeforeTheGap.evaluate((place) => place.getBoundingClientRect().top)
+  const before = await heightOnScreen()
+  await wholeLeaderboard.click()
+  await expect(page.getByRole('link', { name: 'Membre7' })).toBeFocused()
+  expect(Math.abs((await heightOnScreen()) - before)).toBeLessThan(2)
 })
 
 test('the rule of the leaderboard stays in front of the piles', async ({ page }) => {
   await openAsMember(page, '/app/collection')
-  await answerLeaderboard(page)
   await page.goto('/app/friends')
+  await page.getByRole('button', { name: 'Voir toutes les piles' }).click()
   await page.getByRole('button', { name: 'En savoir plus : Classement' }).click()
   const rule = page.getByText('On compte les bières différentes, jamais la quantité.')
   await expect

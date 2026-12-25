@@ -5,7 +5,7 @@ import { Cap } from '@/shared/components/Cap/Cap'
 import { useTexts } from '@/shared/i18n/useTexts'
 import type { MemberStatistics } from './comparison'
 import styles from './FacingPiles.module.css'
-import { GhostPile } from './GhostPiles'
+import { GhostPile } from './GhostPile'
 
 const TALLEST_PILE = 14
 const GHOST_HEIGHTS = { left: 12, right: 9 }
