@@ -1,7 +1,24 @@
-import type { CatalogBeer, CollectionAnswer, FriendWithBeer, OwnedBeer } from '@/shared/api/client'
+import type {
+  CatalogBeer,
+  CollectionAnswer,
+  ExperienceGains,
+  FriendWithBeer,
+  OwnedBeer,
+} from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import { UNKNOWN_TASTE } from '@/shared/domain/taste'
 import { toCollectedBeer, type CollectedBeer, type CollectedFormat } from './collectedBeer'
+
+export const EXPERIENCE_GAINS: ExperienceGains = {
+  newBeer: 10,
+  newFormat: 5,
+  newColor: 10,
+  newStyle: 10,
+  newBrand: 5,
+  discoveredBeer: 20,
+  newCode: 5,
+  correction: 5,
+}
 
 export function ownedBeer(changes: Partial<OwnedBeer> = {}): OwnedBeer {
   return {
@@ -64,7 +81,8 @@ export function collectionOf(...beers: readonly OwnedBeer[]): CollectionAnswer {
     beers: [...beers],
     favorites: [],
     progress: { experience: 120, level: 5, levelProgress: 0.6, remainingExperience: 20 },
-    experienceGains: { newBeer: 10, newFormat: 5, discoveredBeer: 20, newCode: 5, correction: 5 },
+    firstTimes: { colors: ['blonde', 'amber'], styles: ['lager', 'stout'], brandCount: 3 },
+    experienceGains: EXPERIENCE_GAINS,
   }
 }
 

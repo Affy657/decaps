@@ -71,13 +71,17 @@ Approved on 2026-12-23. The values will be adjusted with usage.
 |---|---|
 | New beer in your collection | 10 |
 | New format of a beer already in your collection | 5 |
+| First beer of a color, among 6 | 10 more |
+| First beer of a style, among 11 | 10 more |
+| First beer of a brand | 5 more |
 | Beer still missing from the catalog, once checked | 20 more |
 | New barcode for a known beer, once checked | 5 |
 | Accepted catalog correction | 5 |
 
 - **The goal is to record beers**, and that is what gets rewarded. Rating, noting a taste, liking, following, scanning again or coming back every day earns nothing.
+- **A first time rewards variety, never the quantity**, see [decision 0025](adr/0025-first-times-give-xp.md). It goes to the beer that arrived first, and counts as soon as the entry gives the color, the style or the brand.
 - **Each level costs 10 XP more than the previous one.** Level 1 takes 10 XP, level 10 takes 550, level 20 takes 2,100.
-- **Deleting** a beer or a format removes its XP. The XP earned by helping the catalog stays.
+- **Deleting** a beer or a format removes its XP. A first time then goes to the next beer that has it. The XP earned by helping the catalog stays.
 - **The leaderboard** always counts different beers, not XP.
 
 ### Unknown beers, abuse and corrections
@@ -87,7 +91,7 @@ Approved on 2026-12-23.
 **Adding an unknown beer**
 1. The code is unknown: the app asks for a photo of the whole beer.
 2. The member types the name, with known beers suggested along the way, then picks the format. We fill in the rest.
-3. The beer enters their collection with 10 XP. The 20 discovery XP arrive after the check.
+3. The beer enters their collection with 10 XP. The 20 discovery XP arrive after the check, and so do the first times, since we fill in the color, the style and the brand.
 
 **The back office**: every new entry lands in a queue. It is processed in batches, in a session with Claude, who prepares the entry and the photo. The admin approves, corrects, merges or rejects.
 

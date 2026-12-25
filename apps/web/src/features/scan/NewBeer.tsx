@@ -10,6 +10,8 @@ import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { BeerWords } from './BeerWords'
 import { EarnedExperience } from './EarnedExperience'
+import { FirstTimes } from './FirstTimes'
+import { hasFirstTime } from './hasFirstTime'
 import styles from './NewBeer.module.css'
 import { OutcomeActions } from './OutcomeActions'
 import { OutcomeScreen } from './OutcomeScreen'
@@ -49,7 +51,7 @@ export function NewBeer({
   ...actions
 }: NewBeerProps) {
   const texts = useTexts()
-  const { beer, format, beerCount, earnedExperience, progress } = answer
+  const { beer, format, beerCount, newTraits, experienceGains, earnedExperience, progress } = answer
   const opinion = useOpinion(beer, { isKept: !isSimulated })
 
   return (
@@ -57,6 +59,7 @@ export function NewBeer({
       title={isNeverSeen ? texts.identify.neverSeen : texts.newBeer.title}
       foamy
       uncapping
+      short={hasFirstTime(newTraits)}
       stage={
         <>
           <Spray />
@@ -84,6 +87,9 @@ export function NewBeer({
         <TasteNote taste={opinion.taste} onDescribe={opinion.describe} />
       </Card>
       <UnsavedChange />
+      {hasFirstTime(newTraits) && (
+        <FirstTimes newTraits={newTraits} experienceGains={experienceGains} />
+      )}
       <EarnedExperience experience={earnedExperience} progress={progress} />
       {beerCount === 1 && <InstallSuggestion />}
       <OutcomeActions {...actions} />

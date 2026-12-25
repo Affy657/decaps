@@ -120,5 +120,19 @@ export const SAMPLE_COLLECTION = {
   beers: SAMPLES.map(toBeer),
   favorites: ['postiche', 'la-factice-ambree', 'trois-bobards'],
   progress: { experience: 235, level: 5, levelProgress: 0.6, remainingExperience: 20 },
-  experienceGains: { newBeer: 10, newFormat: 5, discoveredBeer: 20, newCode: 5, correction: 5 },
+  firstTimes: {
+    colors: ['blonde', 'white', 'amber', 'red', 'brown'],
+    styles: ['lager', 'ipa', 'abbey', 'tripel', 'fruit'],
+    brandCount: 23,
+  },
+  experienceGains: {
+    newBeer: 10,
+    newFormat: 5,
+    newColor: 10,
+    newStyle: 10,
+    newBrand: 5,
+    discoveredBeer: 20,
+    newCode: 5,
+    correction: 5,
+  },
 }

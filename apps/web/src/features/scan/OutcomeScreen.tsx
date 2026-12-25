@@ -11,6 +11,7 @@ type OutcomeScreenProps = {
   readonly stage: ReactNode
   readonly foamy?: boolean
   readonly uncapping?: boolean
+  readonly short?: boolean
   readonly children: ReactNode
 }
 
@@ -19,10 +20,11 @@ export function OutcomeScreen({
   stage,
   foamy = false,
   uncapping = false,
+  short = false,
   children,
 }: OutcomeScreenProps) {
   return (
-    <article className={clsx(styles.screen, !uncapping && styles.direct)}>
+    <article className={clsx(styles.screen, !uncapping && styles.direct, short && styles.short)}>
       <Rays moving />
       <div className={styles.stage}>
         {foamy && <FoamCollar />}

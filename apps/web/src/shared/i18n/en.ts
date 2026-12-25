@@ -48,6 +48,29 @@ const beerStyles: Record<BeerStyle, string> = {
   radler: 'radler',
 }
 
+const firstColors: Record<BeerColor, string> = {
+  blonde: 'Your first blonde beer',
+  white: 'Your first white beer',
+  amber: 'Your first amber beer',
+  red: 'Your first red beer',
+  brown: 'Your first brown beer',
+  black: 'Your first black beer',
+}
+
+const firstStyles: Record<BeerStyle, string> = {
+  lager: 'Your first lager',
+  paleAle: 'Your first pale ale',
+  ipa: 'Your first IPA',
+  abbey: 'Your first abbey beer',
+  trappist: 'Your first Trappist',
+  tripel: 'Your first tripel',
+  farmhouse: 'Your first farmhouse ale',
+  stout: 'Your first stout',
+  sour: 'Your first sour beer',
+  fruit: 'Your first fruit beer',
+  radler: 'Your first radler',
+}
+
 const containerKinds: Record<ContainerKind, string> = {
   bottle: 'Bottle',
   can: 'Can',
@@ -884,6 +907,9 @@ export const en: Texts = {
     level: (level) => `Level ${level}`,
     remaining: (experience) => `${experience} XP to go`,
     earned: (experience) => `+${experience} XP`,
+    firstColors,
+    firstStyles,
+    newBrand: 'New brand',
     seeCollection: 'See my collection',
     scanAnother: 'Scan another',
     seeBeer: 'See the beer',
@@ -920,10 +946,21 @@ export const en: Texts = {
     newBeer: 'A new beer',
     discoveredBeer: 'On top, if the catalog did not have it',
     newFormat: 'A new format of a beer that you have',
+    newColor: 'A first color',
+    newStyle: 'A first style',
+    newBrand: 'A new brand',
     newCode: 'A barcode that the catalog did not have',
     correction: 'An accepted correction',
     rules:
-      'What concerns the catalog counts once checked. Each level takes a little more XP than the previous one. Deleting a beer or a format removes its XP.',
+      'What concerns the catalog counts once checked. The color, the style and the brand count as soon as the entry gives them. Each level takes a little more XP than the previous one. Deleting a beer or a format removes its XP.',
+  },
+  firstTimes: {
+    title: 'Your first times',
+    colors: 'Colors',
+    styles: 'Styles',
+    brands: 'Brands',
+    outOf: (count, total) => `${count} out of ${total}`,
+    done: 'In your collection',
   },
   whichFormat: {
     title: 'Which format?',

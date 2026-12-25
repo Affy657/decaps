@@ -21,7 +21,18 @@ const SIMULATED_ANSWER: AnswerTo<'newBeer'> = {
   format: 'bottle33',
   isFormatPicked: false,
   beerCount: 20,
-  earnedExperience: 10,
+  earnedExperience: 25,
+  newTraits: { color: null, style: 'lager', brand: 'La Factice' },
+  experienceGains: {
+    newBeer: 10,
+    newFormat: 5,
+    newColor: 10,
+    newStyle: 10,
+    newBrand: 5,
+    discoveredBeer: 20,
+    newCode: 5,
+    correction: 5,
+  },
   progress: { experience: 185, level: 5, levelProgress: 0.55, remainingExperience: 20 },
 }
 

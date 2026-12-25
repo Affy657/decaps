@@ -127,7 +127,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
             Colors = new[] { new ColorCountResponse(BeerColor.Blonde, 1) },
             FormatCount = 1,
             AverageRating = 4.5m,
-            Level = 1,
+            Level = 2,
         });
     }
 

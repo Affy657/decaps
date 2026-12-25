@@ -26,8 +26,8 @@ public sealed record Progress
 
     public double LevelProgress => 1 - ((double)RemainingExperience / (LevelStep * (Level + 1)));
 
-    public static Progress From(int beers, int formats, CatalogHelp help) =>
-        new((beers * NewBeerExperience) + ((formats - beers) * NewFormatExperience) + help.Experience);
+    public static Progress From(int beers, int formats, FirstTimes firstTimes, CatalogHelp help) =>
+        new((beers * NewBeerExperience) + ((formats - beers) * NewFormatExperience) + firstTimes.Experience + help.Experience);
 
     private static int ExperienceAt(int level) => LevelStep * level * (level + 1) / 2;
 }

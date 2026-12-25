@@ -31,9 +31,17 @@ public abstract record ScanResponse
         return collected.Outcome switch
         {
             ScanOutcome.NewBeer =>
-                new NewBeer(beer, collected.Format, collected.IsFormatPicked, beerCount, Progress.NewBeerExperience, progress),
+                new NewBeer(
+                    beer,
+                    collected.Format,
+                    collected.IsFormatPicked,
+                    beerCount,
+                    collected.EarnedExperience,
+                    NewTraitsResponse.From(collected.NewTraits),
+                    ExperienceGainsResponse.Current,
+                    progress),
             ScanOutcome.NewFormat =>
-                new NewFormat(beer, collected.Format, collected.IsFormatPicked, Progress.NewFormatExperience, progress),
+                new NewFormat(beer, collected.Format, collected.IsFormatPicked, collected.EarnedExperience, progress),
             _ => new AlreadyOwned(beer, collected.Format, collected.IsFormatPicked),
         };
     }
@@ -45,6 +53,8 @@ public sealed record NewBeer(
     bool IsFormatPicked,
     int BeerCount,
     int EarnedExperience,
+    NewTraitsResponse NewTraits,
+    ExperienceGainsResponse ExperienceGains,
     ProgressResponse Progress) : ScanResponse;
 
 public sealed record NewFormat(

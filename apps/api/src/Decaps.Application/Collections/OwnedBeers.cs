@@ -11,5 +11,14 @@ public sealed record OwnedBeers(IReadOnlyList<OwnedBeer> Beers, CatalogHelp Help
         .OrderBy(owned => owned.FavoritePosition)
         .Select(owned => owned.Beer.Id);
 
-    public Progress Progress => Progress.From(Beers.Count, Beers.Sum(owned => owned.Formats.Count), Help);
+    public FirstTimes FirstTimes => FirstTimes.Of([.. Beers.Select(owned => BeerTraits.Of(owned.Beer))]);
+
+    public Progress Progress =>
+        Progress.From(Beers.Count, Beers.Sum(owned => owned.Formats.Count), FirstTimes, Help);
+
+    public BeerTraits NewTraitsOf(OwnedBeer owned) =>
+        BeerTraits.Of(owned.Beer).NewAfter([.. Beers.Where(other => IsBefore(other, owned)).Select(other => BeerTraits.Of(other.Beer))]);
+
+    private static bool IsBefore(OwnedBeer other, OwnedBeer owned) =>
+        (other.AddedAt, other.Beer.Id.Value).CompareTo((owned.AddedAt, owned.Beer.Id.Value)) < 0;
 }

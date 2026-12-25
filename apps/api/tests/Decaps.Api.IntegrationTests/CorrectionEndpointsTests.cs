@@ -61,7 +61,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
 
         (await BeerOfTheCodeAsync()).Should().Be(_right);
         (await ReadClaimAsync()).Should().BeNull();
-        (await ExperienceAsync()).Should().Be(15);
+        (await ExperienceAsync()).Should().Be(30);
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         (await DecideAsync($"claims/{claim.Id}/approval")).Should().Be(HttpStatusCode.NotFound);
 
         (await BeerOfTheCodeAsync()).Should().Be(_wrong);
-        (await ExperienceAsync()).Should().Be(10);
+        (await ExperienceAsync()).Should().Be(25);
     }
 
     [Fact]
@@ -247,7 +247,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         claim.Right.Should().BeNull();
         (await DecideAsync($"claims/{claim.Id}/approval")).Should().Be(HttpStatusCode.NoContent);
         (await BeerOfTheCodeAsync()).Should().Be(_wrong);
-        (await ExperienceAsync()).Should().Be(15);
+        (await ExperienceAsync()).Should().Be(30);
     }
 
     [Fact]
@@ -296,7 +296,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         (await DecideAsync($"change-requests/{change.Id}/approval")).Should().Be(HttpStatusCode.NoContent);
 
         (await FindBeerAsync(_wrong))!.Color.Should().Be(BeerColor.Amber);
-        (await ExperienceAsync()).Should().Be(15);
+        (await ExperienceAsync()).Should().Be(30);
     }
 
     [Fact]
@@ -308,7 +308,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         (await DecideAsync($"change-requests/{change.Id}/rejection")).Should().Be(HttpStatusCode.NoContent);
 
         (await FindBeerAsync(_wrong))!.AlcoholByVolume.Should().BeNull();
-        (await ExperienceAsync()).Should().Be(10);
+        (await ExperienceAsync()).Should().Be(25);
     }
 
     [Fact]
