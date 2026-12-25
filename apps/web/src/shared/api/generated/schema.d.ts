@@ -164,6 +164,22 @@ export interface paths {
         patch: operations["EditProfile"];
         trace?: never;
     };
+    "/me/invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadInvitation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/photo": {
         parameters: {
             query?: never;
@@ -428,6 +444,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["ReadBeer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/additions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadOwnAdditions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1012,6 +1044,7 @@ export interface components {
             beers: components["schemas"]["OwnedBeerResponse"][];
             favorites: string[];
             progress: components["schemas"]["ProgressResponse"];
+            experienceGains: components["schemas"]["ExperienceGainsResponse"];
         };
         ColorCountResponse: {
             color: null | components["schemas"]["BeerColor"];
@@ -1020,6 +1053,18 @@ export interface components {
         };
         /** @enum {unknown} */
         ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback";
+        ExperienceGainsResponse: {
+            /** Format: int32 */
+            newBeer: number;
+            /** Format: int32 */
+            newFormat: number;
+            /** Format: int32 */
+            discoveredBeer: number;
+            /** Format: int32 */
+            newCode: number;
+            /** Format: int32 */
+            correction: number;
+        };
         FavoriteBeerResponse: {
             /** Format: uuid */
             beerId: string;
@@ -1079,6 +1124,9 @@ export interface components {
         };
         /** Format: binary */
         IFormFile: Blob;
+        InvitationResponse: {
+            code: string;
+        };
         LoginCodeBody: {
             email: string;
             language: components["schemas"]["MemberLanguage"];
@@ -1090,6 +1138,8 @@ export interface components {
         MemberAdditionResponse: {
             /** Format: uuid */
             id: string;
+            /** Format: uuid */
+            beerId: null | string;
             beerName: null | string;
             status: components["schemas"]["ReviewStatus"];
             /** Format: date-time */
@@ -1166,6 +1216,17 @@ export interface components {
             badgeColor: components["schemas"]["BadgeColor"];
             language: components["schemas"]["MemberLanguage"];
             adultConfirmed: boolean;
+        };
+        OwnAdditionResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            beerId: null | string;
+            beerName: null | string;
+            isNewBeer: boolean;
+            status: components["schemas"]["ReviewStatus"];
+            /** Format: date-time */
+            addedAt: string;
         };
         OwnedBeerResponse: {
             /** Format: uuid */
@@ -1818,6 +1879,35 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadInvitation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2656,6 +2746,35 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadOwnAdditions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnAdditionResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

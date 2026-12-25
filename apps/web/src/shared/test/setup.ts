@@ -14,6 +14,8 @@ HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
   this.dispatchEvent(new Event('close'))
 }
 
+Element.prototype.getAnimations = () => []
+
 window.matchMedia ??= () =>
   Object.assign(new EventTarget(), {
     matches: false,

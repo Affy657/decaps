@@ -23,7 +23,20 @@ public sealed class EfContributors(DecapsDbContext context, TimeProvider time) :
         }
 
         var additions = context.Additions.Where(addition => addition.MemberId == found.Id);
-        var latest = await additions
+        return new MemberAdditions(
+            found,
+            await additions.CountAsync(cancellationToken),
+            await additions.CountAsync(addition => addition.Status == ReviewStatus.Rejected, cancellationToken),
+            await ReadLatestAsync(found.Id, limit, cancellationToken));
+    }
+
+    public async Task<IReadOnlyList<MemberAddition>> ReadLatestAsync(
+        MemberId member,
+        int limit,
+        CancellationToken cancellationToken)
+    {
+        var latest = await context.Additions
+            .Where(addition => addition.MemberId == member)
             .OrderByDescending(addition => addition.AddedAt)
             .Take(limit)
             .LeftJoin(
@@ -34,16 +47,14 @@ public sealed class EfContributors(DecapsDbContext context, TimeProvider time) :
             .OrderByDescending(added => added.addition.AddedAt)
             .AsNoTracking()
             .ToListAsync(cancellationToken);
-        return new MemberAdditions(
-            found,
-            await additions.CountAsync(cancellationToken),
-            await additions.CountAsync(addition => addition.Status == ReviewStatus.Rejected, cancellationToken),
-            [.. latest.Select(added => new MemberAddition(
-                added.addition.Id,
-                added.beer?.Name ?? added.addition.Name?.Value,
-                added.addition.Status,
-                added.addition.AddedAt,
-                added.addition.Photo is not null))]);
+        return [.. latest.Select(added => new MemberAddition(
+            added.addition.Id,
+            added.beer?.Id,
+            added.beer?.Name ?? added.addition.Name?.Value,
+            added.addition.IsNewBeer,
+            added.addition.Status,
+            added.addition.AddedAt,
+            added.addition.Photo is not null))];
     }
 
     public async Task<bool> BlockAsync(Username member, CancellationToken cancellationToken)

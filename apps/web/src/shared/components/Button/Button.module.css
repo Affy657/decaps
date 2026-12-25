@@ -13,11 +13,20 @@
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-standard);
+  transition:
+    translate var(--duration-pop) var(--ease-pop),
+    scale var(--duration-pop) var(--ease-pop),
+    box-shadow var(--duration-pop) var(--ease-pop),
+    background-color var(--duration-toggle),
+    color var(--duration-toggle);
 }
 
 .button:active {
-  transform: translateY(2px);
+  translate: 0 var(--press-depth);
+  scale: 0.97;
+  box-shadow: 0 0 0 var(--color-shadow);
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
 }
 
 .button:focus-visible {

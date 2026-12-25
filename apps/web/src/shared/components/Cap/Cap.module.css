@@ -24,10 +24,12 @@
 
 .edge {
   fill: var(--color-outline);
+  transition: fill var(--duration-toggle);
 }
 
 .face {
   fill: var(--cap-color, var(--color-cap));
+  transition: fill var(--duration-toggle);
 }
 
 .red .face {

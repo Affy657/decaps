@@ -134,6 +134,7 @@ export function memberAdditionWith(facts: Partial<MemberAddition> = {}): MemberA
   return {
     id: 'addition-1',
     photo: null,
+    beerId: 'canular-cerise',
     beerName: 'Canular Cerise',
     status: 'toCheck',
     addedAt: new Date().toISOString(),

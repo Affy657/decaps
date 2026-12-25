@@ -1,0 +1,60 @@
+.level {
+  --color-track: var(--color-surface);
+
+  display: grid;
+  flex: none;
+  gap: var(--space-1);
+  min-height: var(--tap-target-min);
+  padding: var(--space-1) var(--space-3) var(--space-1-5);
+  border-radius: var(--radius-md);
+  background: var(--color-highlight);
+  box-shadow: var(--shadow-hard);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
+  text-align: start;
+}
+
+.number {
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-title);
+}
+
+.details {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.total {
+  display: grid;
+  gap: var(--space-1-5);
+}
+
+.experience {
+  font: var(--font-section);
+}
+
+.title {
+  padding-bottom: var(--space-1-5);
+  font: var(--font-section);
+}
+
+.gains {
+  list-style: none;
+}
+
+.gain {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  border-top: 2px dashed var(--color-line);
+  font-weight: var(--font-weight-bold);
+}
+
+.earned {
+  flex: none;
+  font-family: var(--font-family-title);
+  font-weight: var(--font-weight-title);
+}

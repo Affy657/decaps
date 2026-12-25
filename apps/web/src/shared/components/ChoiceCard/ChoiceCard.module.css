@@ -39,4 +39,23 @@
   width: var(--space-4);
   height: var(--space-4);
   stroke-width: 4;
+  animation: appear var(--duration-pop) var(--ease-pop) both;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  transition: scale var(--duration-pop) var(--ease-pop);
+}
+
+.choice:active .mark {
+  scale: 0.8;
+  transition: scale var(--duration-fast) var(--ease-standard);
+}
+
+@keyframes appear {
+  from {
+    scale: 0;
+    rotate: -60deg;
+  }
 }

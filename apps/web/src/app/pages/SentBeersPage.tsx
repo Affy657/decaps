@@ -1,0 +1,84 @@
+import { ChevronRight } from 'lucide-react'
+import { Link } from 'react-router'
+import { StatusTag } from '@/features/admin/StatusTag'
+import { useDayName } from '@/features/admin/useDayName'
+import { useCollection } from '@/features/collection/useCollection'
+import { Loaded } from '@/features/friends/Loaded'
+import { LoadingMembers } from '@/features/friends/MemberList'
+import { Screen } from '@/features/friends/Screen'
+import { useSentBeers } from '@/features/profile/useSentBeers'
+import type { OwnAddition, ReviewStatus } from '@/shared/api/client'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { beerPath, PATHS } from '@/shared/paths'
+import { useGoBack } from '@/shared/useGoBack'
+import styles from './SentBeersPage.module.css'
+
+const TONES = {
+  toCheck: 'waiting',
+  approved: 'good',
+  rejected: 'bad',
+} as const satisfies Record<ReviewStatus, string>
+
+type SentBeerProps = {
+  readonly addition: OwnAddition
+  readonly day: string
+  readonly isOwned: boolean
+}
+
+function SentBeer({ addition, day, isOwned }: SentBeerProps) {
+  const { sentBeers } = useTexts()
+  const { beerId, beerName, isNewBeer, status } = addition
+  const facts = (
+    <>
+      <span className={styles.words}>
+        <span className={styles.name}>{beerName ?? sentBeers.deleted}</span>
+        <span>{isNewBeer ? sentBeers.newBeer(day) : sentBeers.newCode(day)}</span>
+      </span>
+      <StatusTag tone={TONES[status]}>{sentBeers.statuses[status]}</StatusTag>
+    </>
+  )
+  return (
+    <li className={styles.row}>
+      {isOwned && beerId !== null ? (
+        <Link className={styles.facts} to={beerPath(beerId)}>
+          {facts}
+          <ChevronRight className={styles.chevron} aria-hidden="true" />
+        </Link>
+      ) : (
+        <div className={styles.facts}>{facts}</div>
+      )}
+    </li>
+  )
+}
+
+export function SentBeersPage() {
+  const { sentBeers } = useTexts()
+  const goBack = useGoBack(PATHS.profile)
+  const additions = useSentBeers()
+  const { collection } = useCollection()
+  const dayName = useDayName(additions.dataUpdatedAt)
+  const owned = new Set(collection?.beers.map(({ id }) => id))
+  return (
+    <Screen title={sentBeers.title} onBack={goBack}>
+      <Loaded query={additions} loading={<LoadingMembers />}>
+        {(latest) => (
+          <div className={styles.section}>
+            <p className={styles.checked}>
+              {latest.length === 0 ? sentBeers.empty : sentBeers.checked}
+            </p>
+            <ul className={styles.list} aria-label={sentBeers.title}>
+              {latest.map((addition) => (
+                <SentBeer
+                  key={addition.id}
+                  addition={addition}
+                  day={dayName(addition.addedAt)}
+                  isOwned={addition.beerId !== null && owned.has(addition.beerId)}
+                />
+              ))}
+            </ul>
+          </div>
+        )}
+      </Loaded>
+    </Screen>
+  )
+}

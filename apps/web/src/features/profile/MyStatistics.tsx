@@ -1,6 +1,5 @@
 import type { Collection } from '@/features/collection/collectedBeer'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
-import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { FORMAT_KINDS, volumeOf } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { AverageRating } from './AverageRating'
@@ -14,6 +13,7 @@ import {
 import { favoriteBeersOf } from './favoriteChoice'
 import { MyFavorites } from './MyFavorites'
 import styles from './MyStatistics.module.css'
+import { SentBeers } from './SentBeers'
 
 function Formats({ formats }: { readonly formats: readonly FormatCount[] }) {
   const { beer, collection, profile } = useTexts()
@@ -39,8 +39,7 @@ function Formats({ formats }: { readonly formats: readonly FormatCount[] }) {
 }
 
 export function MyStatistics({ collection }: { readonly collection: Collection }) {
-  const texts = useTexts()
-  const { beers, progress } = collection
+  const { beers } = collection
   return (
     <>
       <MyFavorites favorites={favoriteBeersOf(collection)} />
@@ -50,14 +49,7 @@ export function MyStatistics({ collection }: { readonly collection: Collection }
           <AverageRating average={averageRatingOf(beers)} />
           <Formats formats={countFormats(beers)} />
         </div>
-        <p className={styles.level}>
-          <strong className={styles.levelNumber}>{texts.newBeer.level(progress.level)}</strong>
-          {`, ${texts.newBeer.remaining(progress.remainingExperience)}`}
-        </p>
-        <ProgressBar
-          ratio={progress.levelProgress}
-          ariaLabel={texts.newBeer.level(progress.level)}
-        />
+        <SentBeers />
       </FoamPanel>
     </>
   )

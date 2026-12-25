@@ -55,7 +55,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Platform | PWA (installable web app). |
 | Technology | React, .NET 10 API on Cloud Run, Postgres on Neon, Firebase Hosting. **No AI in the app** (2026-12-24): everything is prepared in our sessions. |
 | Sign-in | **Google, or a 6-digit code by email** (2026-12-24). The code replaces the link. |
-| Beta | Private, with a secret invitation link that can be switched off. |
+| Beta | Private, with a secret invitation link that can be switched off. Every member can send it to a friend, from the sharing of their profile. |
 | Art direction | **"Foam and caps"**, approved on 2026-12-23 with its 96 screens. |
 
 **Rejected ideas, not to be suggested again**: shelf mode, wall of caps, first of the group, to-taste list, tasting notebook, monthly recap.
@@ -203,7 +203,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 - "Suggest a change" on a beer page.
 
 **Collection**
-- Beer counter, level and remaining XP.
+- Beer counter.
 - Cards or list, sorting and filters.
 - Beer page: photo, formats, style, alcohol content, units of alcohol per format, rating, heart, and the friends who have it.
 - Delete a format or the beer, with an undo.
@@ -217,6 +217,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 
 **My profile**
 - Username, photo or badge, description, statistics, 4 favorites.
+- Level and remaining XP, with what gives how much XP.
 
 **Admin (you only)**
 - Queue of new entries: approve, correct, merge, reject.

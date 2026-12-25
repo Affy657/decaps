@@ -11,22 +11,27 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Two switches** in the settings turn off the sounds and the vibrations.
 - **You and a friend**: from a member's profile, put your two collections side by side, with the number of beers you have in common, your formats, your levels, your average ratings and your favorite colors.
 - **The collection of a member**: open it from their profile to see all their beers and the ratings they gave, with the same search, sorting and filters as yours.
+- **More movement**: foam sprays when the cap pops, small caps fly when you gain a level, stars fill one by one, a heart bursts, buttons spring back and panels slide away.
 - **Light or dark**: choose the theme in the settings, or keep following your phone, as before.
 - **Find a beer in your collection**: search by name, without minding accents, and filter by style.
 - **Send feedback**: an idea, a problem or a question? Write to us from the settings, under "About".
 - **The feedback of the members** joins the list of the admin, who marks each message as handled.
 - **Units of alcohol**: the page of a beer says, next to a small glass, how many units each format holds. You can also sort and filter your collection by units.
 - **Deleting a beer page**: the admin can delete one that was already approved, from its page. It says first how many members would lose the beer.
+- **Invite a friend**: your profile gives the link that lets a friend sign up.
+- **Beers sent**: your profile tells what became of the beers that you added to the catalog, being checked, accepted or refused.
 
 ### Changed
 
 - **Usernames** can no longer end with a dot, since a messaging app leaves it out of the link to your profile.
 - **More room for your beers**: in the collection, the count and the filters leave as you scroll down, and come back as soon as you scroll up.
+- **Your level** moves from the collection to your profile, with a bar that fills. Tap it to see what gives how much XP.
 
 ### Fixed
 
 - **The leaderboard** says your rank, and shows your pile even when many friends are ahead of you.
 - **A beer opens from everywhere**: from a scan of a beer that you already have, and from the favorites of a friend.
+- **Leaving your profile or your favorites** without saving no longer loses your changes without a word.
 - **The bottom bar** shows at a glance which page you are on: its icon stands out.
 - **Codes by email**: invented addresses can no longer use up all the emails of the day. Members keep receiving their code.
 - **Very long names** no longer push the rest away: three lines at most in your collection and in the activity, and a smaller title on the page of the beer and after a scan.

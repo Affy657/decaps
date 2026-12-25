@@ -169,6 +169,17 @@ public sealed class SignInEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Lets_a_member_invite_a_friend()
+    {
+        using var member = await api.CreateMemberClientAsync();
+        using var friend = api.CreateClient();
+
+        var invitation = await member.ReadAsync<InvitationResponse>("/me/invitation");
+
+        (await SignInAsync(friend, invitation.Code)).Should().BeTrue("the friend is new");
+    }
+
+    [Fact]
     public async Task Opens_the_account_of_an_admin_without_an_invitation()
     {
         using var phone = api.CreateClient();

@@ -6,12 +6,11 @@ const NATIVE_SWITCH = { role: 'switch', switch: '' }
 
 type ToggleProps = {
   readonly ariaLabel: string
-  readonly describedBy?: string | undefined
   readonly on: boolean
   readonly onChange: (on: boolean) => void
 }
 
-export function Toggle({ ariaLabel, describedBy, on, onChange }: ToggleProps) {
+export function Toggle({ ariaLabel, on, onChange }: ToggleProps) {
   const change = () => {
     onChange(!on)
     vibrate('tap')
@@ -23,7 +22,6 @@ export function Toggle({ ariaLabel, describedBy, on, onChange }: ToggleProps) {
         {...NATIVE_SWITCH}
         className={styles.control}
         aria-label={ariaLabel}
-        aria-describedby={describedBy}
         checked={on}
         onChange={change}
       />

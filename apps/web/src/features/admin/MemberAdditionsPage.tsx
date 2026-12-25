@@ -11,6 +11,7 @@ import { initialOf } from '@/shared/domain/member'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
+import { entryPath } from './adminPaths'
 import { AdditionPhoto } from './AdditionPhoto'
 import pages from './AdminPages.module.css'
 import { AdminRow } from './AdminRow'
@@ -60,12 +61,13 @@ function LatestAdditions({ additions, readAt }: LatestAdditionsProps) {
         <p>{admin.noAddition}</p>
       ) : (
         <ul className={pages.list} aria-label={admin.latest}>
-          {additions.map(({ id, photo, beerName, status, addedAt }) => (
+          {additions.map(({ id, photo, beerId, beerName, status, addedAt }) => (
             <AdminRow
               key={id}
               picture={<AdditionPhoto photo={photo} />}
               title={beerName ?? admin.deletedBeer}
               detail={dayName(addedAt)}
+              {...(beerId !== null && { to: entryPath(beerId) })}
             >
               <StatusTag tone={TONES[status]}>{admin.statuses[status]}</StatusTag>
             </AdminRow>

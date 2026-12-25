@@ -1,6 +1,6 @@
 import { clsx } from 'clsx'
 import { Star } from 'lucide-react'
-import type { ChangeEvent, MouseEvent, Ref } from 'react'
+import { useState, type ChangeEvent, type MouseEvent, type Ref } from 'react'
 import {
   MAX_RATING,
   MIN_RATING,
@@ -32,7 +32,14 @@ function keepFocus(event: MouseEvent) {
   event.preventDefault()
 }
 
+function useFullStarsBefore(value: Rating | null): number {
+  const [last, setLast] = useState({ value, before: value })
+  if (last.value !== value) setLast({ value, before: last.value })
+  return Math.floor(last.before ?? 0)
+}
+
 function Stars({ value, onTap }: StarsProps) {
+  const fullBefore = useFullStarsBefore(value)
   return (
     <span className={styles.stars} aria-hidden="true">
       {STAR_POSITIONS.map((position) => {
@@ -57,6 +64,7 @@ function Stars({ value, onTap }: StarsProps) {
             tabIndex={-1}
             data-star={position}
             className={className}
+            style={{ '--star-rank': Math.max(0, position - fullBefore - 1) }}
             onMouseDown={keepFocus}
             onClick={() => onTap(position)}
           >

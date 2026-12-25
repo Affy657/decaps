@@ -95,7 +95,10 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 
 ## Motion
 
-- **After a scan**, about 2 seconds: the cap shakes, pops, the foam swells, the beer sticks on, the cap falls back and becomes "47e bière".
+- **After a scan**, about 2 seconds: the cap shakes, pops, foam sprays and swells, the beer sticks on, the cap falls back and becomes "47e bière".
+- **A level gained**: the big cap lands, and small caps fly out like a fountain.
+- **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other. A heart bursts into short rays.
+- **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
 - **Loading**: the frames fill with beer.
 - **Reduced motion**: if the phone asks for it, the screen arrives finished.
 

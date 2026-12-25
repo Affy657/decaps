@@ -27,7 +27,7 @@ function CollectionScreen() {
   if (collection.beers.length === 0) {
     return (
       <>
-        <CollectionHeader title={texts.collection.beers(0)} progress={collection.progress} />
+        <CollectionHeader title={texts.collection.beers(0)} />
         <div className={styles.content}>
           <EmptyCollection />
         </div>
@@ -38,10 +38,7 @@ function CollectionScreen() {
     <ArrangedBeers
       beers={collection.beers}
       owner="you"
-      header={{
-        title: texts.collection.beers(collection.beers.length),
-        progress: collection.progress,
-      }}
+      header={{ title: texts.collection.beers(collection.beers.length) }}
     />
   )
 }

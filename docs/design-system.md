@@ -134,7 +134,7 @@ The lamp of the phone, in the corner of a camera. It shows nothing when the phon
 
 ### IconButton
 
-An action that an icon is enough to understand. `ariaLabel` is required. `pressed` makes it a switch, for the heart.
+An action that an icon is enough to understand. `ariaLabel` is required. `pressed` makes it a switch, for the heart, and short rays burst around it when it turns on, never when the screen arrives.
 
 | Variant | Use |
 |---|---|
@@ -195,7 +195,7 @@ The title of a page, on its band of foam. `start` holds the back arrow, next to 
 
 ### Sheet
 
-A question or a few settings, above the current screen. It is a real modal window: the page behind does not move, Escape and a tap outside close it, the title takes the focus, then the button that opened it gets it back. The main action goes into `footer`, which stays visible when the content scrolls.
+A question or a few settings, above the current screen. It is a real modal window: the page behind does not move, Escape and a tap outside close it, the title takes the focus, then the button that opened it gets it back. The main action goes into `footer`, which stays visible when the content scrolls. When it closes, it slides away with its last words, out of reach of a finger and of a screen reader.
 
 ### MissingFrame
 

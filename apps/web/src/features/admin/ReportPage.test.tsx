@@ -34,6 +34,10 @@ describe('ReportPage', () => {
     expect(await screen.findByRole('heading', { name: 'Hugo' })).toBeInTheDocument()
     expect(screen.getByText('Aujourd’hui, description signalée')).toBeInTheDocument()
     expect(screen.getByText('Une description à revoir')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir son profil' })).toHaveAttribute(
+      'href',
+      '/app/members/Hugo',
+    )
     expect(await axe(container)).toHaveNoViolations()
   })
 

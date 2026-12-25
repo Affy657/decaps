@@ -52,6 +52,7 @@ export function collectionOf(...beers: readonly OwnedBeer[]): CollectionAnswer {
     beers: [...beers],
     favorites: [],
     progress: { experience: 120, level: 5, levelProgress: 0.6, remainingExperience: 20 },
+    experienceGains: { newBeer: 10, newFormat: 5, discoveredBeer: 20, newCode: 5, correction: 5 },
   }
 }
 
