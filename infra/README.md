@@ -10,7 +10,7 @@
 
 ## Deliver a new version
 
-Run the `Release` workflow, then approve it on the `production` environment, from the web or the GitHub app. It saves the database, publishes the version ready on `master` and deploys it, see [0021](../docs/adr/0021-release-from-github.md). A run that waits for its approval holds the next one back: refuse the old one first.
+Run the `Release` workflow. It saves the database, publishes the version ready on `master`, deploys it and checks the site, see [0023](../docs/adr/0023-release-when-ready.md).
 
 ## Deploy a version again, or go back
 

@@ -33,7 +33,7 @@ Décaps' is a PWA for friends: scan the barcode of a beer, add it to your collec
 - **A threshold is never lowered** to let a change through. An exception to a rule is declared in the configuration of the tool, with its reason in the commit.
 - **A visible change adds its line** under `## [Unreleased]` in `CHANGELOG.md`, without jargon, under `Added`, `Changed`, `Fixed` or `Removed`.
 - **A decision that lasts** gets a record in `docs/adr`. A document changes in the same pull request as the code it describes.
-- **Releasing**, when Adrien asks for it: `pnpm run release`, commit `chore(release): X.Y.Z`, then the `Release` workflow once that commit is on `master` with a green CI. It waits for Adrien's approval, saves the database, publishes and deploys. Claude never gives that approval. Never create a tag by hand.
+- **Releasing**, as soon as a version is ready, without asking Adrien, see [0023](docs/adr/0023-release-when-ready.md): `pnpm run release`, commit `chore(release): X.Y.Z`, then the `Release` workflow once that commit is on `master` with a green CI. It saves the database, publishes, deploys and checks the site. Tell Adrien what went online. Never create a tag by hand.
 
 ## Where things live
 
