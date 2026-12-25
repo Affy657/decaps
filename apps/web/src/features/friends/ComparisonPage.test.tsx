@@ -70,6 +70,12 @@ describe('ComparisonPage', () => {
     )
   })
 
+  it('elides the name of a member that starts with a vowel', async () => {
+    answerWith(profileWith({ username: 'Inès' }))
+    openFriends(ADDRESS)
+    expect(await screen.findByRole('link', { name: 'Voir le profil d’Inès' })).toBeInTheDocument()
+  })
+
   it('goes back to the profile when it is the first screen opened', async () => {
     answerWith(profileWith())
     const { router } = openFriends(ADDRESS)
