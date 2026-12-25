@@ -301,7 +301,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 
 | Measure | Limit |
 |---|---|
-| JavaScript on first load | 200 KB compressed, about 175 today for a member. `build.spec.ts` measures it. Error tracking, 32 KB more, arrives beside it and is not counted |
+| JavaScript on first load | 200 KB compressed, about 180 today for a member. `build.spec.ts` measures it. Error tracking, 32 KB more, arrives beside it and is not counted |
 | Answer to a scan, server awake | less than a second |
 | Wake-up when the app opens | about a second: 0.8 and 0.9 seconds measured online after a pause, 0.09 once awake |
 | Wait for an answer of the server | 20 seconds, or a minute when a photo is sent, then the app says that it does not answer and offers to try again |
