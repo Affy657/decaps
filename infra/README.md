@@ -18,10 +18,12 @@ Run the `Deploy` workflow with the number of a release, such as `0.2.0`. It refu
 | 2. the API, without traffic, then a check of its version and of the database | 2. the API, with the same check |
 | 3. all the traffic to the new API | 3. all the traffic to the old API |
 | 4. the web app | The database stays as it is |
+| 5. a check of the site, from outside | 4. the same check |
 
+- **The last step reads the site as a visitor would**: the pages, the headers that protect them, the answers of the API, and the version of both. When it turns red, the new version is already online: read what it says, then fix forward or go back. The `Site` workflow runs it alone, at any time. Each version brings its own check, and a version older than the check has none.
 - What was already built for a number is used again, so going back builds nothing.
 - The same number again starts a new revision, which reads the secrets again.
-- If a step fails, the version online keeps its traffic. Fix the cause, then run the same number again.
+- If an earlier step fails, the version online keeps its traffic. Fix the cause, then run the same number again.
 - Between a deployment that failed and the next one, the traffic stays tied to one revision: a change applied by Terraform waits for that next deployment.
 - **Do not go back from 0.4.0 to an older version once a member has added a beer that the catalog did not know.** Such a beer has no brand and no color, and version 0.3.0 answers an error for every collection and leaderboard that holds one. Fix forward instead, with a new number. No data is lost either way.
 
