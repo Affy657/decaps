@@ -82,6 +82,12 @@ export async function answerMember(page: Page): Promise<void> {
   await answerCollection(page)
 }
 
+export async function openTasteSheet(page: Page, address: string) {
+  await openAsMember(page, address)
+  await page.getByRole('button', { name: 'Noter le goût' }).click()
+  await page.getByRole('radio', { name: '4 sur 5' }).first().check()
+}
+
 export async function openAllPiles(page: Page, address: string): Promise<void> {
   await page.addInitScript(() => localStorage.setItem('leaderboard-view', 'piles'))
   await openAsMember(page, address)

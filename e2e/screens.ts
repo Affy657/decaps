@@ -2,6 +2,7 @@ import {
   openAllPiles,
   openAsMember,
   openAsVisitor,
+  openTasteSheet,
   openWithoutNetwork,
   openWithoutServer,
 } from './account'
@@ -35,6 +36,7 @@ export const SCREENS = [
     '/app/scan',
   ].map((address) => ({ address, name: address, open: openAsMember })),
   { address: '/app/friends', name: 'all the piles', open: openAllPiles },
+  { address: '/app/collection/sornette', name: 'the taste of a beer', open: openTasteSheet },
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },
   { address: '/app/collection', name: 'no network', open: openWithoutNetwork },
 ]
