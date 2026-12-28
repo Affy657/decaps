@@ -102,6 +102,8 @@ The frame of a beer. `portrait` in a list. `square` for a big moment without a c
 
 The drawing of a format. Cans, crown caps, swing tops, aluminum, plastic, the growler and kegs each have their own, and the size follows the volume. Always next to its name, because it is hidden from screen readers.
 
+`FormatPicker`, in `features/beers`, chooses a format in two or three questions: the container, the volume, then the shape when the volume has several. It starts with the usual volumes, and takes the ordinary shape until the member picks another. `staged` draws the chosen format large above the questions, for a page of its own.
+
 ## Actions
 
 Every target is at least 44 px. The focus shows as a thick ring.

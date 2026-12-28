@@ -1,0 +1,124 @@
+.picker {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  height: var(--format-stage-height);
+}
+
+.large {
+  animation: swell var(--duration-pop) var(--ease-pop);
+}
+
+.large > svg {
+  width: auto;
+  height: var(--format-stage-height);
+}
+
+.name {
+  display: grid;
+  font-weight: var(--font-weight-bold);
+}
+
+.name strong {
+  font: var(--font-heading);
+}
+
+.containers,
+.volumes,
+.shapes {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  border: 0;
+}
+
+.containers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.volumes,
+.shapes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.shapes {
+  scroll-margin-bottom: calc(var(--button-height) + var(--space-10) + var(--safe-bottom));
+}
+
+.answer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1-5);
+  min-height: var(--tap-target-min);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  cursor: pointer;
+  transition: scale var(--duration-pop) var(--ease-pop);
+}
+
+.answer:active {
+  scale: 0.94;
+  transition-duration: var(--duration-fast);
+}
+
+.answer:has(:checked) {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.answer:has(:focus-visible),
+.others:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.volume {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-heavy);
+}
+
+.shape {
+  font-size: var(--font-size-tab);
+  overflow-wrap: anywhere;
+}
+
+.drawing {
+  padding-top: var(--space-2);
+}
+
+.drawing > svg {
+  width: auto;
+  height: var(--format-drawing-height);
+}
+
+.answer:has(.drawing) {
+  justify-content: start;
+  padding-bottom: var(--space-2);
+}
+
+.others {
+  border: 2px dashed currentcolor;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+
+@keyframes swell {
+  from {
+    scale: 0.8;
+  }
+}

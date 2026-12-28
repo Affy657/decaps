@@ -200,6 +200,9 @@
   --space-8: 2rem;
   --space-10: 2.5rem;
 
+  --format-stage-height: 9rem;
+  --format-drawing-height: 3rem;
+
   --radius-sm: 0.5625rem;
   --radius-md: 0.75rem;
   --radius-lg: 1.25rem;
