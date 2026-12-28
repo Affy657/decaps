@@ -1,6 +1,9 @@
+import { dayInSentenceIn } from '../days'
+import { browserNames, systemNames } from '../deviceNames'
 import { countOf, dateFormat, dayFormat } from '../englishWording'
 import type { PageTexts } from '../pageTexts'
 
+const dayInSentence = dayInSentenceIn('en-US')
 const euroFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR' })
 const levelFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1 })
 const timeFormat = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' })
@@ -404,6 +407,21 @@ export const en: PageTexts = {
       },
     },
   },
+  devices: {
+    info: 'If you do not recognize a device, disconnect it, then change the password of your mailbox or of your Google account.',
+    systems: { ...systemNames, macOrIpad: 'Mac or iPad' },
+    browsers: browserNames,
+    unknown: 'Unknown device',
+    current: 'This device',
+    lastVisit: (day, now) => `Last visit: ${dayInSentence(day, now)}`,
+    signedInOn: (date) => `Signed in on ${dayFormat.format(date)}`,
+    disconnect: 'Disconnect',
+    disconnectOne: (name) => `Disconnect ${name}`,
+    question: 'Disconnect this device?',
+    text: (name) =>
+      `To open your account on this device again (${name}), you will have to sign in.`,
+    keep: 'Keep it signed in',
+  },
   privacy: {
     summary:
       'Décaps’ only keeps what the app needs to work, and does not use it for advertising. You can delete your account from the settings.',
@@ -472,11 +490,11 @@ export const en: PageTexts = {
           },
           {
             name: 'The notification address of your phone',
-            text: 'If you turn on notifications, until you turn them off, sign out or delete your account.',
+            text: 'If you turn on notifications, until you turn them off, disconnect this phone or delete your account.',
           },
           {
             name: 'Your sessions and the codes we sent',
-            text: 'For security. They are erased the night after they expire, one day later for the codes.',
+            text: 'For security. For each signed-in device, we keep its type, its browser, the day it signed in and the day of its last visit, until you disconnect it. Otherwise, this is erased the night after 180 days. You can see them in the settings. The codes are erased the day after they expire.',
           },
         ],
       },
@@ -584,6 +602,9 @@ export const en: PageTexts = {
         firstStrike: 'First strike',
         secondStrike: 'Second strike',
         suspended: 'Suspended account',
+        tenDevices: 'Ten signed-in devices',
+        onlyDevice: 'A single signed-in device',
+        stuckDevice: 'Device that cannot be disconnected',
       },
       scan: {
         newBeer: 'New beer',

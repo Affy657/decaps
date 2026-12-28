@@ -7,6 +7,7 @@ public sealed class CreateProfile(ISignUpStore signUps, IMemberStore members, Ti
     public async Task<CreateProfileResult> ExecuteAsync(
         SessionToken signUpToken,
         NewProfile profile,
+        SignInDevice device,
         CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
@@ -23,7 +24,7 @@ public sealed class CreateProfile(ISignUpStore signUps, IMemberStore members, Ti
 
         var member = Member.Join(profile.Username, signUp.EmailHash, profile.BadgeColor, profile.Language, now);
         var token = SessionToken.Generate();
-        var session = Session.OpenAt(now, member.Id, token);
+        var session = Session.OpenAt(now, member.Id, token, device);
         return await members.TryJoinAsync(member, session, signUp, cancellationToken) switch
         {
             JoinOutcome.Joined => new CreateProfileResult.Created(member, token, session.ExpiresAt),

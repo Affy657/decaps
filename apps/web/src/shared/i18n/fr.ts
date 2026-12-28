@@ -486,6 +486,7 @@ export const fr = {
     title: 'Réglages',
     account: 'Compte',
     signedInAs: (username: string) => `Tu utilises le compte ${username}`,
+    devices: 'Appareils connectés',
     signOut: 'Se déconnecter',
     deleteAccount: 'Supprimer mon compte',
     deleteAccountQuestion: 'Supprimer ton compte ?',

@@ -9,6 +9,9 @@ public static class SessionCookie
     public static SessionToken? ReadSessionToken(this HttpRequest request) =>
         request.Cookies.TryGetValue(Name, out var token) ? new SessionToken(token) : null;
 
+    public static SignInDevice ReadDevice(this HttpRequest request) =>
+        SignInDevice.ReadFrom(request.Headers.UserAgent);
+
     public static void KeepSessionToken(this HttpContext context, SessionToken token, DateTimeOffset expiresAt)
     {
         var options = BuildOptions(context);

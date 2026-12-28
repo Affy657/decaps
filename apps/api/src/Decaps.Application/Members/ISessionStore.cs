@@ -8,7 +8,13 @@ public interface ISessionStore
 {
     Task<OpenedSession?> FindOpenedAsync(SessionToken token, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Session>> ReadOwnAsync(MemberId member, DateTimeOffset now, CancellationToken cancellationToken);
+
     Task AddAsync(Session session, CancellationToken cancellationToken);
 
+    Task KeepUseAsync(Session session, CancellationToken cancellationToken);
+
     Task RemoveAsync(SessionToken token, CancellationToken cancellationToken);
+
+    Task<bool> RemoveAsync(Session session, CancellationToken cancellationToken);
 }
