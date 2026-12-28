@@ -14,6 +14,7 @@ import {
   openWithStrike,
   openWithoutNetwork,
   openWithoutServer,
+  thenTouching,
 } from './account'
 import {
   limitReached,
@@ -22,6 +23,8 @@ import {
   openOtherFormatOwned,
   scanOverTheLimit,
 } from './scan'
+
+const openThen = thenTouching(openAsMember)
 
 export const SCREENS = [
   ...[
@@ -66,6 +69,26 @@ export const SCREENS = [
   ].map((address) => ({ address, name: address, open: openAsMember })),
   { address: '/app/friends', name: 'all the piles', open: openAllPiles },
   { address: '/app/profile', name: 'my level', open: openMyLevel },
+  {
+    address: '/app/tools',
+    name: 'a fact about alcohol',
+    open: openThen(/^Un ami va mal/),
+  },
+  {
+    address: '/app/tools/blood-alcohol',
+    name: 'the beer that I drank',
+    open: openThen('Ajouter ce que j’ai bu'),
+  },
+  {
+    address: '/app/tools/blood-alcohol',
+    name: 'the amount that I drank',
+    open: openThen('Ajouter ce que j’ai bu', 'Pas dans ma collection'),
+  },
+  {
+    address: '/app/tools/blood-alcohol',
+    name: 'how the estimate works',
+    open: openThen('Comprendre l’estimation'),
+  },
   {
     address: '/app/profile/favorites',
     name: 'the formats of a favorite',

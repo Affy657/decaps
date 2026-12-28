@@ -317,9 +317,11 @@ export const en: PageTexts = {
   },
   calculators: {
     title: 'Calculators',
-    beer: 'Beer',
+    whichBeer: 'Which beer?',
+    choose: 'Choose from my collection',
+    change: (beer) => `Change the beer: ${beer}`,
     otherBeer: 'Not in my collection',
-    beerInFormat: (name, format) => `${name}, ${format}`,
+    withDetail: (text, detail) => `${text}, ${detail}`,
     volume: 'Amount (cl)',
     volumeProblem: 'Write a number like 33.',
     strength: 'Strength (%)',
@@ -327,7 +329,12 @@ export const en: PageTexts = {
     price: 'Price (€)',
     priceProblem: 'Write a price like 2.50.',
     unitPrice: 'One unit costs',
-    units: 'Units of alcohol',
+    contains: (units) => `This beer holds ${units}.`,
+    missing: {
+      both: 'Choose a beer and write its price.',
+      beer: 'Now choose a beer.',
+      price: 'Write the price of this beer.',
+    },
     typedNumber: String,
     amount: (euros) => euroFormat.format(euros),
     withoutAlcohol: 'There is no alcohol in this beer, so there is no price to work out.',
@@ -335,16 +342,19 @@ export const en: PageTexts = {
   bloodAlcohol: {
     privacy:
       'Your weight and what you drank stay on your phone. After two days, a beer goes away when you open the app again, and everything goes away when you sign out.',
-    estimate: 'Estimate',
+    estimateAt: (now) => `Estimate at ${timeFormat.format(now)}`,
     range: (lowest, highest) =>
       lowest === 0
         ? `Up to ${levelFormat.format(highest)}\u00a0g/L`
-        : `Between ${levelFormat.format(lowest)} and ${levelFormat.format(highest)}\u00a0g/L`,
+        : `${levelFormat.format(lowest)} to ${levelFormat.format(highest)}\u00a0g/L`,
     dangerous: 'May be above 3\u00a0g/L',
-    rising: 'Your level may still go up. Alcohol takes up to an hour to reach the blood.',
-    warning:
-      'If you drank, do not drive, even when the estimate is low. Your real level may be higher.',
-    nothingYet: 'Write your weight and what you drank to see an estimate.',
+    rising: 'Your level may still go up.',
+    warning: 'If you drank, do not drive, even with a low figure.',
+    missing: {
+      both: 'Write your weight, then add what you drank.',
+      weight: 'Your weight is missing.',
+      drinks: 'Now add what you drank.',
+    },
     drinks: 'What you drank',
     weight: 'Your weight (kg)',
     weightProblem: 'Write a weight between 30 and 250.',
@@ -352,16 +362,18 @@ export const en: PageTexts = {
     save: 'Add',
     time: 'Time',
     timeProblem: 'Choose the time.',
+    hoursAgo: (hours) => (hours === 0 ? 'Now' : `${hours}\u00a0h ago`),
     unnamed: 'Beer',
     facts: (time, volume, strength) => `${time}, ${volume} at\u00a0${strength}`,
     drunkAt: (day, moment) => `${day} at ${timeFormat.format(moment)}`,
     remove: (name) => `Remove ${name}`,
     full: (most) => `You can add ${most} beers at most. Remove one to add another.`,
-    method: 'Where this figure comes from',
+    method: 'Understand the estimate',
   },
   alcoholFacts: {
     title: 'Facts about alcohol',
     source: (name) => `Source: ${name}`,
+    keyFigure: ({ name, value }) => `${name} ${value}`,
     call: (phoneNumber) => `Call ${phoneNumber}`,
     checkedOn: (date) => `Figures checked on ${dateFormat.format(date)}.`,
     topics: {
@@ -412,7 +424,8 @@ export const en: PageTexts = {
         ],
         paragraphs: [
           'Alcohol spreads through the water of the body. On average, that is 0.5\u00a0liter per kilo for a woman and 0.6 for a man.',
-          'The low end of the range takes the most favorable averages, and the high end the least favorable. What you ate, your age or your health can put you outside this range.',
+          'The low end of the range takes the most favorable averages, and the high end the least favorable. What you ate, your age or your health can put you outside this range, so your real level may be higher.',
+          'Alcohol takes up to an hour to reach the blood, so your level may go up after your last beer.',
         ],
       },
       health: {
@@ -731,11 +744,13 @@ export const en: PageTexts = {
         beerLink: 'Link to a beer',
       },
       tools: {
+        withoutWeight: 'Level without a weight',
         oneBeer: 'Level after one beer',
         evening: 'Level after an evening',
         dangerous: 'Dangerous level',
         fullLog: 'Twenty beers drunk',
         priceWithoutCollection: 'Price without a collection',
+        priceWithHugeCollection: 'Price, 180 beers to choose from',
       },
       app: {
         offline: 'Offline',

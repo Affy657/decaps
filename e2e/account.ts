@@ -338,6 +338,16 @@ export async function openFormats(page: Page, address: string, family: string): 
   await page.getByRole('button', { name: family }).click()
 }
 
+type OpenScreen = (page: Page, address: string) => Promise<void>
+
+export const thenTouching =
+  (open: OpenScreen) =>
+  (...names: readonly (string | RegExp)[]): OpenScreen =>
+  async (page, address) => {
+    await open(page, address)
+    for (const name of names) await page.getByRole('button', { name }).first().click()
+  }
+
 export async function openMyLevel(page: Page, address: string): Promise<void> {
   await openAsMember(page, address)
   await page.getByRole('button', { name: /^Niveau \d/ }).click()
