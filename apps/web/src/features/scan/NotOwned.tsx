@@ -16,7 +16,7 @@ export function NotOwned({ answer, ...actions }: NotOwnedProps) {
   const { beerPage, notOwned } = useTexts()
   const { catalogBeer: beer, format } = answer
   return (
-    <OutcomeScreen title={notOwned.title} stage={<StagedBeer beer={beer} format={format} />}>
+    <OutcomeScreen short title={notOwned.title} stage={<StagedBeer beer={beer} format={format} />}>
       <BeerWords beer={beer} />
       {beer.friends.length > 0 && (
         <Card className={styles.friends}>

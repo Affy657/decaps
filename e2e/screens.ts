@@ -8,6 +8,7 @@ import {
   openWithoutNetwork,
   openWithoutServer,
 } from './account'
+import { openNotOwned, openOtherFormatOwned } from './scan'
 
 export const SCREENS = [
   ...[
@@ -49,6 +50,16 @@ export const SCREENS = [
     open: openFavoriteFormats,
   },
   { address: '/app/collection/sornette', name: 'the taste of a beer', open: openTasteSheet },
+  {
+    address: '/app/scan',
+    name: 'a beer not tasted yet',
+    open: openNotOwned,
+  },
+  {
+    address: '/app/scan',
+    name: 'a missing format',
+    open: openOtherFormatOwned,
+  },
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },
   { address: '/app/collection', name: 'no network', open: openWithoutNetwork },
 ]

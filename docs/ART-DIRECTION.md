@@ -142,7 +142,8 @@ Cute little drawings, blue or pink background, a page made only of caps, text th
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
 - **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
 - **"Taper le code"** replaces "Saisir le code". It accepts 8 or 13 digits.
-- **After a scan**, the main button is "Voir ma collection", never "Scanner une autre bière", so as not to encourage one beer after another.
+- **After a scan**, nothing is added yet: the main button of "Tu ne l'as pas" is "Je l'ai goûtée". Chosen by Adrien on 2026-12-25.
+- **After an addition**, the main button is "Voir ma collection", never "Scanner une autre bière", so as not to encourage one beer after another.
 - **The 18+ checkbox** is empty at the start.
 - **A format is preselected** only if it is already known.
 - **If a deletion lowers the level**, the app says so.
@@ -193,11 +194,13 @@ Drawn on 2026-12-24 in the navigable mockup, with the same building blocks. Appr
 
 "Du jamais vu" now reads “Elle n'était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche.”, because an entry is reviewed before everyone sees it.
 
-Two more were built without a drawing, from the same blocks as "Vérifie la fiche".
+Four more were built without a drawing, from the same blocks as "Vérifie la fiche".
 
 | Screen | What it does |
 |---|---|
 | "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |
+| "Tu ne l'as pas" | Opened by the scan of a beer that is not in the collection. Shows the ratings of the friends, and "Je l'ai goûtée" adds the beer |
+| "Tu l'as déjà", for a missing format | The same, for a beer that the member has in another format. "Ajouter ce format" adds it |
 | "Proposer un changement" | Opened from the menu of a beer page. Asks what is wrong, then the right value |
 
 "Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The profile of another member keeps the first drawing.

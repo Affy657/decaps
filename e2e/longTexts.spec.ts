@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { openAsMember, PROFILE } from './account'
 import { SAMPLE_COLLECTION } from './sampleCollection'
-import { CODE } from './scan'
+import { answerCode, CODE } from './scan'
 
 const LONG_NAME = 'La Très Véritable et Très Ancienne Bière Inventée du Canular '
   .repeat(3)
@@ -71,9 +71,7 @@ async function openLongTexts(page: Page, address: string) {
   await page.route(/\/api\/members\/Lucas\/collection$/, (route) =>
     route.fulfill({ json: THEIR_BEERS }),
   )
-  await page.route(/\/api\/me\/scans$/, (route) =>
-    route.fulfill({ json: { outcome: 'alreadyOwned', beer: BEERS[1], format: 'bottle33' } }),
-  )
+  await answerCode(page, { outcome: 'alreadyOwned', beer: BEERS[1], format: 'bottle33' })
   await page.goto(address)
 }
 

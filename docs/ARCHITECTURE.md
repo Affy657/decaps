@@ -150,7 +150,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 | Public | `GET /health`, `GET /health/ready`, `GET /photos/{photo}/{size}`, `GET /profiles/{username}`, `GET /beers/{beer}/public` |
 | Sign-in | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google`, `GET /auth/google/return`, `POST /auth/google/sessions` |
 | My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites`, `POST /me/feedback`, `GET /me/invitation`, `GET /me/push-key`, `PUT`, `DELETE /me/device` |
-| Scanning | `POST /me/scans` |
+| Scanning | `GET /codes/{gtin}`, `POST /me/scans` |
 | Unknown beer | `GET /beers?search=`, `POST /codes`, `GET /me/collection/{beer}/photo`, `POST /codes/{gtin}/claims`, `PUT /codes/{gtin}/format`, `POST /beers/{beer}/change-requests` |
 | My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `POST /me/collection/{beer}/restore`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/formats/{format}/restore` |
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT /me/collection/{beer}/taste`, `PUT`, `DELETE /me/collection/{beer}/like` |
@@ -160,7 +160,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 
 **Rules**
 
-- **A single call per scan.** `POST /me/scans` reads the code, adds the beer and returns everything the screen displays.
+- **Reading a code writes nothing.** `GET /codes/{gtin}` says what the beer is and whether the member has it. `POST /me/scans` adds it, once the member says that they tasted it. Each one returns everything the screen displays.
 - **Repeating a call changes nothing.** A bar's network often drops. Each scan carries a number created by the phone: when sent again, it gives the same outcome, the same format and the same XP earned, with no duplicate and without losing the animation. The totals are those of the moment.
 - **The collection arrives in one go.** Sorting and filters happen on the phone, so without waiting.
 - **A version of the front end stays installed for a while.** The API adds fields, it does not remove any abruptly.
@@ -169,12 +169,16 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 
 | Answer | Screen |
 |---|---|
+| `notOwned` | You don't have it, with the ratings of the friends |
+| `otherFormatOwned` | You already have it, and this format is missing |
 | `newBeer` | New beer, with the animation |
 | `newFormat` | New format |
 | `alreadyOwned` | You already have it |
 | `formatNeeded` | Which format? |
 | `pack` | Packs do not count |
 | `unknownCode` | New code, take a photo of the beer |
+
+Reading a code gives `notOwned`, `otherFormatOwned`, `alreadyOwned`, `pack` or `unknownCode`. Adding never gives the first two.
 
 `POST /codes` uses the same list, so the screens that follow a photo are the same. When someone else added the code in the meantime, it behaves like a scan and keeps neither the photo nor the name.
 

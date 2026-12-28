@@ -1,0 +1,29 @@
+# 0028 A scan reads, a button adds
+
+- Status: Accepted
+- Date: 2026-12-25
+
+## Context
+
+A scan added the beer at once, with its XP, and the friends saw it. A member in a shop who only wanted to know whether they had a beer added one that they never tasted.
+
+## Decision
+
+Reading a code and adding a beer are two calls.
+
+- `GET /codes/{gtin}` never writes. It tells whether the member has the beer, and in which format. For a beer that they do not have, it gives the ratings of their friends.
+- `POST /me/scans` adds the beer as before, when the member touches "Je l'ai goûtée" or "Ajouter ce format".
+
+The number of the scan is still created by the phone and still sent again after a bad network, so adding twice changes nothing.
+
+## Alternatives ruled out
+
+- **Adding at once, with a button to undo**: a member who forgets it keeps a beer never tasted, and the friends may have seen it already.
+- **Two modes on the scan screen**: the member has to think of the mode before aiming.
+- **One route with an option that tells whether to add**: a route that writes or not depending on a field is easy to call wrongly.
+
+## Consequences
+
+- Each real tasting takes one more touch, and a forgotten touch leaves the beer out.
+- An installed version from before still adds the beer at once, because `POST /me/scans` did not change.
+- An unknown code still asks for its photo at once: nothing is added until the form is sent.

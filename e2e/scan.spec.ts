@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { openAsMember } from './account'
 import { showToCamera } from './camera'
 import { collectConsoleErrors } from './console'
-import { addUnknownBeer, CODE, gained, scan } from './scan'
+import { addUnknownBeer, answerCode, CODE, gained, notOwned, scan, taste } from './scan'
 
 const nextLevel = {
   experience: 256,
@@ -15,7 +15,7 @@ const nextLevel = {
 test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
 
 test('a member scans a beer, sees their new level, then their collection', async ({ page }) => {
-  await scan(page, {
+  await taste(page, {
     ...gained,
     outcome: 'newBeer',
     beerCount: 20,
@@ -48,7 +48,7 @@ test('a member adds a beer that the catalog does not know', async ({ page }) => 
 
 test('a member types a code instead of filming it', async ({ page }) => {
   await openAsMember(page, '/app/scan')
-  await page.route(/\/api\/me\/scans$/, (route) => route.fulfill({ json: { outcome: 'pack' } }))
+  await answerCode(page, { outcome: 'pack' })
   await page.getByRole('button', { name: 'Taper le code' }).click()
   await page.getByRole('textbox', { name: 'Chiffres du code' }).fill(CODE)
   await page.getByRole('button', { name: 'Valider le code' }).click()
@@ -80,14 +80,32 @@ test('a phone that already filmed opens the camera at once', async ({ page }) =>
   await expect(refusal).toBeVisible()
 })
 
+for (const [height, width] of [
+  [568, 320],
+  [640, 360],
+]) {
+  test(`a beer to add shows its button at once on a phone of ${width} by ${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await scan(page, notOwned)
+    await expect(page.getByRole('heading', { name: 'Tu ne l’as pas' })).toBeInViewport({
+      ratio: 0.8,
+    })
+    await expect(page.getByRole('button', { name: 'Je l’ai goûtée' })).toBeInViewport({
+      ratio: 0.8,
+    })
+  })
+}
+
 test('the answer to a typed code is shown from its top', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
   await openAsMember(page, '/app/scan')
-  await page.route(/\/api\/me\/scans$/, (route) =>
-    route.fulfill({
-      json: { ...gained, outcome: 'alreadyOwned', addedAt: '2026-12-20T18:00:00Z' },
-    }),
-  )
+  await answerCode(page, {
+    ...gained,
+    outcome: 'alreadyOwned',
+    addedAt: '2026-12-20T18:00:00Z',
+  })
   await page.getByRole('button', { name: 'Taper le code' }).click()
   await page.getByRole('textbox', { name: 'Chiffres du code' }).fill(CODE)
   await page.getByRole('button', { name: 'Valider le code' }).click()

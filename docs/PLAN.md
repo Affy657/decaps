@@ -17,7 +17,7 @@
 ## 1. The concept
 
 A **fun PWA, between friends**.
-You scan the barcode of an industrial beer, it joins your collection, you can rate it, and you compare yourself with the friends you follow.
+You scan the barcode of an industrial beer, you say that you tasted it, it joins your collection, you can rate it, and you compare yourself with the friends you follow.
 
 ---
 
@@ -61,7 +61,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Beta | Private, with a secret invitation link that can be switched off. Every member can send it to a friend, or show its QR code, from the sharing of their profile. |
 | Art direction | **"Foam and caps"**, approved on 2026-12-23 with its 96 screens. |
 
-**Rejected ideas, not to be suggested again**: shelf mode, wall of caps, first of the group, to-taste list, tasting notebook, monthly recap.
+**Rejected ideas, not to be suggested again**: shelf mode, wall of caps, first of the group, tasting notebook, monthly recap.
 
 ### XP and levels
 
@@ -145,13 +145,15 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 
 | Case | Answer |
 |---|---|
-| Beer never scanned | New beer, with the animation |
-| Known beer, new format | New format, added to the same card |
+| Beer that you do not have | "You don't have it", with the ratings of your friends. Nothing is added |
+| Known beer, new format | "You already have it", and the format that is missing. Nothing is added |
 | Beer and format already there | "You already have it" |
 | Pack | Packs do not count, scan a bottle or a can |
-| Code without a known format | "Which format?" |
+| Code without a known format | "Which format?", once you add the beer |
 | Unknown code | Photo of the beer |
 | QR code of a member | Their profile. Any other QR code is ignored, since a beer often carries one |
+
+**A scan never adds a beer by itself**, so that you can check in a shop what you already have. "I tasted it" adds the beer, with the animation, and "Add this format" adds the format. Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0028](adr/0028-a-scan-reads-a-button-adds.md).
 
 **Barcodes in a PWA**
 - Formats read: EAN-13, EAN-8, UPC, and the **GS1 Digital Link** QR code, which holds the same number. The QR code of a profile or of an invitation is read too, when it leads to the address of the app itself.
