@@ -49,7 +49,7 @@ To go back to a backup:
 
 ## Alerts
 
-Google Cloud sends them by email, to `TF_VAR_alert_email`, see [0041](../docs/adr/0041-google-watches-the-backup-and-the-database.md):
+Google Cloud sends them by email, to `TF_VAR_alert_email`, see [0042](../docs/adr/0042-google-watches-the-backup-and-the-database.md):
 
 | Alert | What it means |
 |---|---|
