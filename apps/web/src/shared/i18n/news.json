@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.26.1",
+      "date": "2026-12-28",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Nouveau logo : une grande capsule, et toutes celles de l’appli prennent les mêmes dents.",
+          "en": "New logo: a large bottle cap, and every cap in the app takes the same teeth."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.25.0",
       "date": "2026-12-28",
       "added": [
