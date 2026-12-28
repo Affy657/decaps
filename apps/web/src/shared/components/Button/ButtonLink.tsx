@@ -6,6 +6,7 @@ import styles from './Button.module.css'
 type ButtonLinkProps = {
   readonly to: string
   readonly variant?: 'primary' | 'secondary' | 'ghost'
+  readonly replace?: boolean
   readonly reloadDocument?: boolean
   readonly ariaLabel?: string
   readonly children: ReactNode
@@ -14,6 +15,7 @@ type ButtonLinkProps = {
 export function ButtonLink({
   to,
   variant = 'primary',
+  replace = false,
   reloadDocument = false,
   ariaLabel,
   children,
@@ -21,6 +23,7 @@ export function ButtonLink({
   return (
     <Link
       to={to}
+      replace={replace}
       reloadDocument={reloadDocument}
       aria-label={ariaLabel}
       className={clsx(styles.button, styles[variant], variant !== 'ghost' && styles.fullWidth)}

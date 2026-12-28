@@ -5,6 +5,7 @@ import { Card } from '@/shared/components/Card/Card'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import styles from './AlcoholFactCard.module.css'
 import type { AlcoholFact } from './alcoholFacts'
+import { Figures } from './Figures'
 
 const callAddress = (phoneNumber: string) => `tel:${phoneNumber.replaceAll(/\s/g, '')}`
 
@@ -19,16 +20,7 @@ export function AlcoholFactCard({ topic, icon: Icon, calls, sources }: AlcoholFa
           <Icon className={styles.icon} aria-hidden="true" />
           {title}
         </h3>
-        {figures.length > 0 && (
-          <dl className={styles.figures}>
-            {figures.map(({ name, value }) => (
-              <div key={name} className={styles.figure}>
-                <dt>{name}</dt>
-                <dd className={styles.value}>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        {figures.length > 0 && <Figures figures={figures} />}
         {paragraphs.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>
         ))}
@@ -44,7 +36,12 @@ export function AlcoholFactCard({ topic, icon: Icon, calls, sources }: AlcoholFa
         ))}
         <div className={styles.sources}>
           {sources.map(({ name, address }) => (
-            <ButtonLink key={address} variant="ghost" to={address} ariaLabel={alcoholFacts.source(name)}>
+            <ButtonLink
+              key={address}
+              variant="ghost"
+              to={address}
+              ariaLabel={alcoholFacts.source(name)}
+            >
               <ExternalLink className={styles.sourceIcon} aria-hidden="true" />
               {name}
             </ButtonLink>

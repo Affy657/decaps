@@ -92,7 +92,10 @@ describe('what is heard and felt after a scan', () => {
   })
 
   it('celebrates a level when its cap touches down', () => {
-    play(<LevelUp progress={PROGRESS} gainedTier={null} onScanAgain={vi.fn()} />, '.levelCap')
+    play(
+      <LevelUp beerId={BEER.id} progress={PROGRESS} gainedTier={null} onScanAgain={vi.fn()} />,
+      '.levelCap',
+    )
     vi.advanceTimersByTime(690)
     expect(sounds()).toEqual([])
     vi.advanceTimersByTime(20)

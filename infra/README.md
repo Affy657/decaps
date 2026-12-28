@@ -10,7 +10,7 @@
 
 ## Deliver a new version
 
-Run the `Release` workflow. It saves the database while it publishes and builds the version ready on `master`, then deploys it and checks the site, see [0035](../docs/adr/0035-adrien-approves-each-version.md).
+Run the `Release` workflow. It saves the database while it publishes and builds the last version prepared on `master`, then deploys it and checks the site, see [0035](../docs/adr/0035-adrien-approves-each-version.md).
 
 ## Deploy a version again, or go back
 

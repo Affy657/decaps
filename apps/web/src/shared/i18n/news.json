@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.17.1",
+      "date": "2026-12-28",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Touche ton niveau : tu retrouves aussi les capsules que tu as déjà gagnées.",
+          "en": "Tap your level: the caps that you already earned are there too."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.17.0",
       "date": "2026-12-28",
       "added": [
