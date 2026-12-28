@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.22.1] - 2026-12-28
+
+### Changed
+
+- **A lighter tone for the small frustrations**: the limit of additions, a lost network, a blocked camera, a wrong code or an empty list now come with a joke, next to what to do.
+
 ## [0.22.0] - 2026-12-28
 
 ### Added
