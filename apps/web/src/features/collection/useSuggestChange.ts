@@ -6,11 +6,11 @@ import type { BeerChange } from './beerChange'
 export function useSuggestChange(beer: string) {
   return useMutation({
     networkMode: 'always',
-    mutationFn: async (change: BeerChange) =>
+    mutationFn: async (corrections: BeerChange[]) =>
       checkAnswer(
         await apiClient.POST('/beers/{beer}/change-requests', {
           params: { path: { beer } },
-          body: change,
+          body: { corrections },
         }),
       ),
   })

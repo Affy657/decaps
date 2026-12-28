@@ -1,74 +1,120 @@
 import { useProfile } from '@/features/account/useProfile'
-import { AverageRating } from '@/features/profile/AverageRating'
-import { BeerColors } from '@/features/profile/BeerColors'
-import { FavoriteTile, FavoriteTiles } from '@/features/profile/FavoriteTiles'
+import { filteredMemberCollectionPath } from '@/features/collection/collectionView'
+import { useCollectionQuery } from '@/features/collection/useCollection'
+import { rankColors } from '@/features/profile/collectionStatistics'
+import { ColorPiles } from '@/features/profile/ColorPiles'
+import { FavoriteBeer } from '@/features/profile/FavoriteBeer'
+import { FavoriteShelf } from '@/features/profile/FavoriteShelf'
 import { MemberSince } from '@/features/profile/MemberSince'
 import { MemberWords } from '@/features/profile/MemberWords'
+import { SectionHeading } from '@/features/profile/SectionHeading'
 import type { MemberProfile } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { comparisonPath, memberAdditionsPath, memberCollectionPath } from '@/shared/paths'
+import { memberAdditionsPath, memberCollectionPath } from '@/shared/paths'
+import { CommonCap } from './CommonCap'
+import { myStatistics } from './comparison'
+import { EmptyMessage } from './EmptyPanel'
+import { FacingFigures } from './FacingFigures'
 import { FollowButton } from './FollowButton'
+import { GhostBadge } from './GhostBadge'
 import styles from './MemberDetails.module.css'
 
+type TheirFavoritesProps = {
+  readonly favorites: MemberProfile['favorites']
+}
+
+function TheirFavorites({ favorites }: TheirFavoritesProps) {
+  const { profile } = useTexts()
+  if (favorites.length === 0) return null
+  return (
+    <section className={styles.favorites}>
+      <SectionHeading title={profile.theirFavorites} />
+      <FavoriteShelf title={profile.theirFavorites}>
+        {favorites.map(({ beerId, beerName, beerColor, catalogPhoto, format }) => (
+          <FavoriteBeer
+            key={beerId}
+            beer={{ id: beerId, name: beerName, color: beerColor, catalogPhoto }}
+            format={format}
+          />
+        ))}
+      </FavoriteShelf>
+    </section>
+  )
+}
+
+function TheirPiles({ member }: { readonly member: MemberProfile }) {
+  const { collection, friends } = useTexts()
+  const { username, beerCount, colors } = member
+  return (
+    <ColorPiles
+      beerCount={beerCount}
+      colors={rankColors(colors)}
+      pathOf={(color) => filteredMemberCollectionPath(username, color)}
+    >
+      <ButtonLink
+        variant="ghost"
+        to={memberCollectionPath(username)}
+        ariaLabel={friends.seeAllOf(collection.beers(beerCount))}
+      >
+        {friends.seeAll}
+      </ButtonLink>
+    </ColorPiles>
+  )
+}
+
+function YouAndThem({ member }: { readonly member: MemberProfile }) {
+  const { data: me } = useProfile()
+  const { data: collection } = useCollectionQuery()
+  const { username, description, commonBeerCount } = member
+  const mine = me && collection && myStatistics(me, collection)
+  return (
+    <div className={styles.head}>
+      <div className={styles.faces}>
+        <span className={styles.me}>{mine ? <MemberBadge member={mine} /> : <GhostBadge />}</span>
+        <div className={styles.common}>
+          <CommonCap username={username} beerCount={commonBeerCount} />
+        </div>
+        <span className={styles.them}>
+          <MemberBadge member={member} />
+        </span>
+      </div>
+      <div className={styles.words}>
+        <MemberWords username={username} description={description} nameRef={focusOnMount} />
+      </div>
+      <FollowButton member={member} place="profile" />
+      <FacingFigures mine={mine ?? undefined} theirs={member} />
+    </div>
+  )
+}
+
 export function MemberDetails({ member }: { readonly member: MemberProfile }) {
-  const texts = useTexts()
-  const { username, description, memberSince, favorites, formatCount, level } = member
+  const { admin, memberCollection } = useTexts()
   const isAdmin = useProfile().data?.isAdmin === true
+  const { username, beerCount } = member
   return (
     <>
-      <div className={styles.head}>
-        <div className={styles.badge}>
-          <MemberBadge member={member} />
-        </div>
-        <div className={styles.words}>
-          <MemberWords username={username} description={description} nameRef={focusOnMount} />
-        </div>
-        <FollowButton member={member} place="profile" />
-        <div className={styles.links}>
-          <ButtonLink variant="secondary" to={memberCollectionPath(username)}>
-            {texts.memberCollection.see}
-          </ButtonLink>
-          <ButtonLink variant="secondary" to={comparisonPath(username)}>
-            {texts.comparison.compare}
-          </ButtonLink>
-        </div>
-      </div>
-      {favorites.length > 0 && (
-        <FavoriteTiles title={texts.profile.theirFavorites}>
-          {favorites.map(({ beerId, beerName, beerColor, catalogPhoto, format }) => (
-            <FavoriteTile
-              key={beerId}
-              beer={{ id: beerId, name: beerName, color: beerColor, catalogPhoto }}
-              format={format}
-            />
-          ))}
-        </FavoriteTiles>
-      )}
-      <BeerColors username={username} beerCount={member.beerCount} colors={member.colors} />
+      <YouAndThem member={member} />
+      <TheirFavorites favorites={member.favorites} />
       <FoamPanel>
-        <div className={styles.statistics}>
-          <AverageRating average={member.averageRating} />
-          <ul className={styles.figures}>
-            <li>
-              <strong className={styles.figure}>{texts.collection.formats(formatCount)}</strong>
-            </li>
-            <li>
-              <strong className={styles.figure}>{texts.newBeer.level(level)}</strong>
-            </li>
-          </ul>
-        </div>
+        {beerCount === 0 ? (
+          <EmptyMessage title={memberCollection.emptyTitle} />
+        ) : (
+          <div className={styles.piles}>
+            <TheirPiles member={member} />
+          </div>
+        )}
         {isAdmin && (
           <div className={styles.admin}>
             <ButtonLink variant="ghost" to={memberAdditionsPath(username)}>
-              {texts.admin.seeAdditions(username)}
+              {admin.seeAdditions(username)}
             </ButtonLink>
           </div>
         )}
-        <MemberSince date={memberSince} />
+        <MemberSince date={member.memberSince} />
       </FoamPanel>
     </>
   )

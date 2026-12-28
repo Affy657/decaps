@@ -15,4 +15,15 @@ public sealed record ClaimBody(Guid? BeerId = null, string? Name = null)
 
 public sealed record FormatBody(BeerFormat Format);
 
-public sealed record ChangeRequestBody(BeerField Field, string Value);
+public sealed record BeerCorrectionBody(BeerField Field, string Value)
+{
+    public BeerCorrection? ToCorrection() => BeerCorrection.TryCreate(Field, Value);
+}
+
+public sealed record ChangeRequestBody(IReadOnlyList<BeerCorrectionBody> Corrections)
+{
+    public BeerCorrections? ToCorrections() => BeerCorrections.TryCreate(
+        [.. Corrections.Select(correction => correction?.ToCorrection())]);
+}
+
+public sealed record AcceptedChangesBody(IReadOnlyList<BeerField> Fields);

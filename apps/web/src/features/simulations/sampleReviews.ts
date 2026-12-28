@@ -28,6 +28,8 @@ const BEER: ScannedBeer = {
   catalogPhoto: null,
 }
 
+export const SEVERAL_CHANGES = 'simulated-changes'
+
 export const NOTHING_TO_CHECK: Reviews = {
   additions: [],
   claims: [],
@@ -73,10 +75,20 @@ export const REVIEWS: Reviews = {
     {
       id: 'simulated-change',
       beer: BEER,
-      field: 'color',
-      value: 'amber',
+      corrections: [{ field: 'color', value: 'amber' }],
       member: 'Lucas',
       requestedAt: daysFromNow(-2),
+    },
+    {
+      id: SEVERAL_CHANGES,
+      beer: BEER,
+      corrections: [
+        { field: 'name', value: LONG_NAME },
+        { field: 'style', value: 'fruit' },
+        { field: 'alcoholByVolume', value: '5.5' },
+      ],
+      member: LONG_USERNAME,
+      requestedAt: daysFromNow(-3),
     },
   ],
   reports: [

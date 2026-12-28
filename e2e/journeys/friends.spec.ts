@@ -41,13 +41,13 @@ test('a member follows a friend, sees them in the leaderboard, the activity and 
   await recordScan(page.request, BARCODE)
   await recordScan(page.request, OTHER_BARCODE)
   await page.goto(`/app/members/${friend}`)
-  await page.getByRole('link', { name: 'Sa collection' }).click()
+  await page.getByRole('link', { name: 'Tout voir : 1 bière' }).click()
   await expect(
     page.getByRole('heading', { name: new RegExp(`^Collection .*${friend}$`) }),
   ).toBeVisible()
   await expect(page.getByRole('link', { name: new RegExp(`^${BEER},`) })).toBeVisible()
   await page.getByRole('button', { name: 'Retour' }).click()
-  await page.getByRole('link', { name: 'Comparer' }).click()
+  await page.getByRole('link', { name: 'Vos goûts en commun' }).click()
   await expect(page.getByRole('heading', { name: `Toi et ${friend}` })).toBeVisible()
   await expect(page.getByRole('listitem', { name: 'Toi, 2 bières' })).toBeVisible()
   await expect(page.getByRole('listitem', { name: '1 bière en commun' })).toBeVisible()
