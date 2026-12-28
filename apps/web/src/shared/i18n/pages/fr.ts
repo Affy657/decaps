@@ -1,6 +1,9 @@
+import type { BeerStyle } from '@/shared/domain/beer'
 import { countOf, dateFormat, dayFormat, ofMember, withFirst } from '../frenchWording'
 
 const euroFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
+const levelFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1 })
+const timeFormat = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' })
 
 export const fr = {
   admin: {
@@ -20,6 +23,7 @@ export const fr = {
     photoAndCodes: 'Photo et codes-barres',
     saveBeer: 'Enregistrer la fiche',
     saved: 'C’est enregistré.',
+    info: 'Infos',
     saveInfo: 'Enregistrer les infos',
     storyIn: { french: 'Histoire en français', english: 'Histoire en anglais' },
     storyLength: (length: number, longest: number) => `${length} sur ${longest}`,
@@ -30,7 +34,7 @@ export const fr = {
     searchBrewery: 'Chercher une brasserie',
     noBreweryFound: 'Aucune brasserie avec ce nom',
     missingBrewery: 'Cette brasserie n’existe pas',
-    breweryFacts: { name: 'Nom', city: 'Ville', foundedIn: 'Année de création' },
+    breweryFacts: { country: 'Pays', name: 'Nom', city: 'Ville', foundedIn: 'Année de création' },
     incompleteBrewery:
       'Donne au moins un nom et un pays. L’année s’écrit avec quatre chiffres, comme 1897. Pour l’histoire, remplis les deux langues ou laisse les deux vides.',
     enlargePhoto: 'Agrandir la photo',
@@ -219,6 +223,71 @@ export const fr = {
       keep: 'Garder le blâme',
     },
   },
+  styleGuide: {
+    what: 'Ce que c’est',
+    origin: 'D’où ça vient',
+    yourBeers: 'Tes bières',
+    none: 'Tu n’en as pas dans ta collection.',
+    seeInCollection: 'Voir dans ma collection',
+    otherStyles: 'Les autres styles',
+    styles: {
+      lager: {
+        what: 'Une bière qui fermente au froid, puis qui repose au frais. C’est la famille la plus répandue dans le monde, et la pils en fait partie. Elle a en général un goût net, avec peu d’arômes de fruits.',
+        origin:
+          'De Bavière, où on la brassait déjà au XVe siècle. En allemand, «\u00a0Lager\u00a0» veut dire «\u00a0réserve\u00a0», car la bière attendait dans des caves fraîches. La première lager blonde a été brassée en 1842 à Pilsen, aujourd’hui en Tchéquie.',
+      },
+      paleAle: {
+        what: 'Une bière dorée ou cuivrée, qui fermente plus au chaud qu’une lager. On y sent à la fois les céréales et le houblon, avec une amertume modérée.',
+        origin:
+          'D’Angleterre, vers 1700. Les céréales séchées au coke, un combustible tiré du charbon, donnaient une bière plus claire que les autres, d’où son nom, qui veut dire «\u00a0bière pâle\u00a0». Les Américains en ont fait une version aux arômes d’agrumes vers 1980.',
+      },
+      ipa: {
+        what: 'Une pale ale avec beaucoup plus de houblon, la plante qui rend la bière amère. Selon la variété, il donne aussi des arômes d’agrumes, de pin ou de fruits tropicaux. IPA veut dire India Pale Ale.',
+        origin:
+          'D’Angleterre, à la fin du XVIIIe siècle. Des brasseurs de Londres envoyaient de la bière en Inde, et le houblon l’aidait à tenir pendant le voyage. Des brasseurs américains l’ont remise à la mode à partir des années 1970.',
+      },
+      abbey: {
+        what: 'Une bière dans l’esprit de celles des moines, blonde ou brune, souvent ronde, avec des notes de fruits et d’épices. En général, c’est une brasserie ordinaire qui la fait.',
+        origin:
+          'Surtout de Belgique. Elle porte le nom d’une abbaye, qui existe encore ou non. Depuis la fin des années 1990, un label belge signale les bières qui ont un vrai lien avec leur abbaye et qui lui versent de l’argent.',
+      },
+      trappist: {
+        what: 'Une bière faite dans une abbaye trappiste ou juste à côté, sous le contrôle des moines ou des moniales. Le mot ne dit rien du goût, car il y en a des blondes, des brunes, des légères et des fortes.',
+        origin:
+          'L’ordre des trappistes est né à l’abbaye de la Trappe, en Normandie, mais ses brasseries les plus connues sont en Belgique. Depuis 1997, une association protège leur nom. Les bénéfices servent à la communauté et à des œuvres.',
+      },
+      tripel: {
+        what: 'Une bière blonde et forte, qui fait en général entre 7,5 et 9,5\u00a0%. Elle est sèche, un peu épicée, avec des notes de fruits qui viennent de la levure.',
+        origin:
+          'De Belgique. L’abbaye de Westmalle a donné ce nom à sa bière la plus forte en 1956, et d’autres brasseries l’ont repris. Personne ne sait d’où vient le mot. Il pourrait venir des trois croix que l’on marquait sur les tonneaux de bière forte.',
+      },
+      farmhouse: {
+        what: 'Une bière où l’on sent surtout les céréales, souvent ambrée, avec un houblon discret. On la laisse mûrir avant de la boire, et c’est ce que veut dire «\u00a0garde\u00a0».',
+        origin:
+          'Des fermes du nord de la France et du Hainaut, en Belgique. On brassait en hiver et au printemps, car la chaleur de l’été gênait la levure. Les dernières bières de la saison étaient plus fortes, pour se conserver pendant les mois chauds.',
+      },
+      stout: {
+        what: 'Une bière noire, avec un goût de café et de chocolat noir qui vient de céréales très grillées. Sa couleur ne dit rien de sa force, car il y en a des légères.',
+        origin:
+          'De Londres, au XVIIIe siècle. «\u00a0Stout\u00a0» voulait dire «\u00a0fort\u00a0» et désignait les porters les plus forts. Le porter était la bière brune que buvaient les porteurs de la ville. L’Irlande en a fait ensuite sa spécialité.',
+      },
+      sour: {
+        what: 'Une bière acide, parfois autant qu’un jus de citron. Ce goût vient de bactéries, de la même famille que celles du yaourt, qui changent une partie du sucre en acide.',
+        origin:
+          'De plusieurs endroits. Près de Bruxelles, le lambic fermente grâce aux levures et aux bactéries de l’air. En Allemagne, la gose de Goslar est un peu salée, et la Berliner Weisse vient de Berlin.',
+      },
+      fruit: {
+        what: 'Une bière à laquelle on ajoute des fruits entiers, en purée ou en jus. Elle est douce ou acide selon la bière de départ et le sucre qui reste.',
+        origin:
+          'La kriek, de la région de Bruxelles, est une des plus anciennes. Des cerises acides y passent plusieurs mois dans du lambic, et «\u00a0kriek\u00a0» veut dire «\u00a0cerise\u00a0» en flamand. On mettait déjà des fruits dans la bière avant que le houblon devienne la règle.',
+      },
+      radler: {
+        what: 'Un mélange de bière et de limonade, souvent moitié-moitié. Il contient donc moins d’alcool que la bière qui a servi à le faire.',
+        origin:
+          'On en buvait déjà en Bavière vers 1900, sous le nom de Radler, qui veut dire «\u00a0cycliste\u00a0». On raconte qu’un aubergiste l’a inventé pour des cyclistes près de Munich en 1922, mais des textes en parlent avant.',
+      },
+    } satisfies Record<BeerStyle, { what: string; origin: string }>,
+  },
   calculators: {
     title: 'Calculateurs',
     beer: 'Bière',
@@ -235,6 +304,35 @@ export const fr = {
     typedNumber: (number: number) => String(number).replace('.', ','),
     amount: (euros: number) => euroFormat.format(euros),
     withoutAlcohol: 'Il n’y a pas d’alcool dans cette bière, donc pas de prix à calculer.',
+  },
+  bloodAlcohol: {
+    privacy:
+      'Ton poids et ce que tu as bu restent sur ton téléphone. Après deux jours, une bière s’efface quand tu rouvres l’appli, et tout s’efface quand tu te déconnectes.',
+    estimate: 'Estimation',
+    range: (lowest: number, highest: number) =>
+      lowest === 0
+        ? `Jusqu’à ${levelFormat.format(highest)}\u00a0g/L`
+        : `Entre ${levelFormat.format(lowest)} et ${levelFormat.format(highest)}\u00a0g/L`,
+    dangerous: 'Peut dépasser 3\u00a0g/L',
+    rising: 'Ton taux peut encore monter. L’alcool met jusqu’à une heure pour passer dans le sang.',
+    warning:
+      'Si tu as bu, ne conduis pas, même quand l’estimation est basse. Ton vrai taux peut être plus haut.',
+    nothingYet: 'Indique ton poids et ce que tu as bu pour voir une estimation.',
+    drinks: 'Ce que tu as bu',
+    weight: 'Ton poids (kg)',
+    weightProblem: 'Écris un poids entre 30 et 250.',
+    add: 'Ajouter ce que j’ai bu',
+    save: 'Ajouter',
+    time: 'Heure',
+    timeProblem: 'Choisis l’heure.',
+    unnamed: 'Bière',
+    facts: (time: string, volume: string, strength: string) =>
+      `${time}, ${volume} à\u00a0${strength}`,
+    drunkAt: (day: string, moment: Date) => `${day} à ${timeFormat.format(moment)}`,
+    remove: (name: string) => `Enlever ${name}`,
+    full: (most: number) =>
+      `Tu peux indiquer ${most} bières au plus. Enlèves-en une pour en ajouter une autre.`,
+    method: 'D’où vient ce chiffre',
   },
   alcoholFacts: {
     title: 'Repères sur l’alcool',
@@ -279,6 +377,17 @@ export const fr = {
         paragraphs: [
           'Seul le temps fait baisser le taux. Le café et les autres astuces n’y changent rien.',
           'Ce sont des moyennes, et ton corps peut réagir autrement. Ne t’en sers jamais pour décider de conduire.',
+        ],
+      },
+      levelFormula: {
+        title: 'La formule',
+        figures: [
+          { name: 'Une bière ajoute', value: 'alcool\u00a0(g) ÷ poids ÷ 0,5\u00a0à\u00a00,6' },
+          { name: 'Une heure enlève', value: '0,10 à 0,15\u00a0g/L' },
+        ],
+        paragraphs: [
+          'L’alcool se répand dans l’eau du corps. On compte en moyenne 0,5\u00a0litre par kilo chez une femme et 0,6 chez un homme.',
+          'Le bas de la fourchette prend la moyenne la plus favorable, et le haut la moins favorable. Ce que tu as mangé, ton âge ou ta santé peuvent te faire sortir de cette fourchette.',
         ],
       },
       health: {
@@ -398,6 +507,13 @@ export const fr = {
         entries: [],
       },
       {
+        title: 'Le calcul du taux d’alcoolémie',
+        paragraphs: [
+          'Ton poids et les bières que tu y ajoutes restent sur ton téléphone. Décaps’ ne les reçoit pas. Après deux jours, une bière s’efface quand tu rouvres l’appli, et tout s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
+        ],
+        entries: [],
+      },
+      {
         title: 'Qui d’autre reçoit des données',
         paragraphs: [
           'Pour Resend, l’envoi vers les États-Unis est encadré par les clauses types de la Commission européenne.',
@@ -465,6 +581,7 @@ export const fr = {
       activity: 'Actualité',
       friends: 'Amis',
       profile: 'Profil',
+      tools: 'Outils',
       arrival: 'Arrivée',
       app: 'Appli',
       admin: 'Admin',
@@ -492,6 +609,7 @@ export const fr = {
         additionsBlocked: 'Ajouts bloqués',
         offline: 'Hors ligne',
         serverDown: 'Serveur en panne',
+        tooManyCalls: 'Trop d’actions d’un coup',
         cameraDenied: 'Caméra refusée',
         cameraMissing: 'Pas de caméra',
       },
@@ -503,8 +621,12 @@ export const fr = {
         cheers: 'Des amis ont trinqué',
         popular: 'Beaucoup d’amis l’ont',
         sentByMany: 'Envoyée par beaucoup d’amis',
+        overflowing: 'Mousse qui déborde',
         unowned: 'Bière d’un ami',
         beerRemoved: 'Bière retirée du catalogue',
+        styleWithoutBeer: 'Style sans bière',
+        styleFull: 'Style très rempli',
+        styleFailure: 'Style, collection en panne',
       },
       activity: {
         empty: 'Aucune actualité',
@@ -551,9 +673,17 @@ export const fr = {
         profileLink: 'Lien d’un profil',
         beerLink: 'Lien d’une bière',
       },
+      tools: {
+        oneBeer: 'Taux après une bière',
+        evening: 'Taux après une soirée',
+        dangerous: 'Taux dangereux',
+        fullLog: 'Vingt bières bues',
+        priceWithoutCollection: 'Prix sans collection',
+      },
       app: {
         offline: 'Hors ligne',
         serverDown: 'Serveur en panne',
+        tooManyCalls: 'Trop d’actions d’un coup',
         slow: 'Ouverture lente',
         crash: 'L’appli plante',
         notFound: 'Page introuvable',

@@ -68,7 +68,7 @@ export function BreweryForm({ brewery, start, onSaved }: BreweryFormProps) {
     <form className={styles.form} onSubmit={submit}>
       {typed('name')}
       <SelectField
-        label={texts.beerInfo.country}
+        label={admin.breweryFacts.country}
         choices={countries}
         value={draft.country}
         nameOf={(country) => countryName(country, texts)}

@@ -1408,7 +1408,7 @@ export interface components {
             secret: null | string;
         };
         /** @enum {unknown} */
-        ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "addressExcluded" | "accountSuspended" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback" | "breweryNameTaken" | "recipientUnavailable" | "tooManySentBeers";
+        ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "addressExcluded" | "accountSuspended" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback" | "breweryNameTaken" | "recipientUnavailable" | "tooManySentBeers" | "tooManyCalls";
         ExperienceGainsResponse: {
             /** Format: int32 */
             newBeer: number;

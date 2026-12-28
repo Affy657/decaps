@@ -1,5 +1,5 @@
-import type { Tier, TierStep } from '@/shared/api/client'
-import { beerPath, comparisonPath, memberPath, PATHS } from '@/shared/paths'
+import type { OwnedBeer, Tier, TierStep } from '@/shared/api/client'
+import { beerPath, comparisonPath, memberPath, PATHS, stylePath } from '@/shared/paths'
 import { answering, BROKEN, refusing, SILENT } from '@/shared/simulation/simulation'
 import {
   CATALOG_BEER,
@@ -29,12 +29,17 @@ import { caseAt } from './simulatedCase'
 import { daysFromNow } from './daysFromNow'
 
 const NOT_FOUND = 404
+const TOO_MANY = 429
+const OPENED_STYLE = 'ipa'
+
+const inOpenedStyle = (beer: OwnedBeer): OwnedBeer => ({ ...beer, style: OPENED_STYLE })
 
 export const collectionCases = {
   empty: caseAt(PATHS.collection, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
   huge: caseAt(PATHS.collection, { 'GET /me/collection': answering(HUGE_COLLECTION) }),
   loading: caseAt(PATHS.collection, { 'GET /me/collection': SILENT }),
   failure: caseAt(PATHS.collection, { 'GET /me/collection': BROKEN }),
+  overflowing: caseAt(PATHS.collection, {}, { isOverflowing: true }),
   cheers: caseAt(beerPath(FACTICE.id), {
     'GET /beers/{beer}': answering({
       ...CATALOG_BEER,
@@ -62,6 +67,16 @@ export const collectionCases = {
   beerRemoved: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': refusing(NOT_FOUND, 'unknownBeer'),
   }),
+  styleWithoutBeer: caseAt(stylePath(OPENED_STYLE), {
+    'GET /me/collection': answering(EMPTY_COLLECTION),
+  }),
+  styleFull: caseAt(stylePath(OPENED_STYLE), {
+    'GET /me/collection': answering({
+      ...HUGE_COLLECTION,
+      beers: HUGE_COLLECTION.beers.map(inOpenedStyle),
+    }),
+  }),
+  styleFailure: caseAt(stylePath(OPENED_STYLE), { 'GET /me/collection': BROKEN }),
 }
 
 export const activityCases = {
@@ -146,6 +161,7 @@ export const profileCases = {
 export const appCases = {
   offline: caseAt(PATHS.collection, {}, { isOffline: true }),
   serverDown: caseAt(PATHS.collection, { 'GET /me': BROKEN }),
+  tooManyCalls: caseAt(PATHS.collection, { 'GET /me': refusing(TOO_MANY, 'tooManyCalls') }),
   slow: caseAt(PATHS.collection, { 'GET /me': SILENT }),
   crash: caseAt(PATHS.collection, {}, { isCrashing: true }),
   notFound: caseAt('/app/nowhere/at-all'),

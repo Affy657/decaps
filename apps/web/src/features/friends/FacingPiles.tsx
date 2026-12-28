@@ -26,7 +26,7 @@ export function FacingPiles({ mine, theirs, commonBeerCount }: FacingPilesProps)
       <strong className={styles.count} style={fittingWords(String(member.beerCount))}>
         {member.beerCount}
       </strong>
-      <PileOfCaps falling caps={pileCaps(member.colors, tallest, TALLEST_PILE)} />
+      <PileOfCaps falling loose caps={pileCaps(member.colors, tallest, TALLEST_PILE)} />
     </li>
   )
   return (

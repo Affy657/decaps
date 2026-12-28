@@ -8,15 +8,16 @@
   position: absolute;
   top: var(--badge-overhang);
   left: calc(-1 * var(--space-1));
-  padding: 0 var(--space-2);
+  min-width: var(--count-badge-size);
+  padding: 0 var(--space-1-5);
   border: var(--badge-outline) solid var(--color-outline);
   border-radius: var(--radius-full);
   background: var(--color-highlight);
   box-shadow: var(--shadow-hard);
   color: var(--color-text);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
   font-weight: var(--font-weight-heavy);
-  white-space: nowrap;
+  text-align: center;
 }
 
 .heart {
