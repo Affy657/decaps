@@ -242,7 +242,6 @@ describe('routes', () => {
     ['/app/activity', 'Actualité'],
     ['/app/breweries/factice', 'Brasserie de la Factice'],
     ['/app/styles/ipa', 'IPA'],
-    ['/app/collection/pipeau/info', 'Pipeau'],
   ])('opens %s', async (path, title) => {
     stubApi({
       'GET /me': () => Response.json(SAMPLE_PROFILE),
@@ -267,6 +266,18 @@ describe('routes', () => {
       await screen.findByRole('heading', { name: 'Envoyer un retour', level: 1 }),
     ).toBeInTheDocument()
     expect(address()).toBe('/app/feedback')
+  })
+
+  it('leads a member from the settings to the signed-in devices and back', async () => {
+    stubApi({ ...MEMBER, 'GET /me/sessions': () => Response.json([]) })
+    const address = renderAt('/app/settings')
+    await userEvent.click(await screen.findByRole('link', { name: 'Appareils connectés' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Appareils connectés', level: 1 }),
+    ).toBeInTheDocument()
+    expect(address()).toBe('/app/settings/devices')
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    await waitFor(() => expect(address()).toBe('/app/settings'))
   })
 
   it('shows the version in the settings, and leads to what it brings', async () => {

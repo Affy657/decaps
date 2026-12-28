@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict'
 import { beforeEach, describe, it } from 'node:test'
-import { findGreenRun } from './green-run.mjs'
+import { changesOnlyDocuments, findGreenRun } from './green-run.mjs'
 
 const API = 'https://api.github.com/repos/o/r'
 const PAGE = 'https://github.com/o/r/actions/runs/7'
+
+const answerFrom = (answers) => (address, options) => {
+  const request = new Request(address, options)
+  assert.equal(request.headers.get('Authorization'), 'Bearer token')
+  const answer = answers[request.url.replace(API, '')]
+  return Promise.resolve(answer ? Response.json(answer) : new Response('Unknown', { status: 404 }))
+}
 
 describe('findGreenRun', () => {
   let answers
@@ -13,14 +20,7 @@ describe('findGreenRun', () => {
       repository: 'o/r',
       commit: 'merged',
       token: 'token',
-      fetch: (address, options) => {
-        const request = new Request(address, options)
-        assert.equal(request.headers.get('Authorization'), 'Bearer token')
-        const answer = answers[request.url.replace(API, '')]
-        return Promise.resolve(
-          answer ? Response.json(answer) : new Response('Unknown', { status: 404 }),
-        )
-      },
+      fetch: answerFrom(answers),
     })
 
   beforeEach(() => {
@@ -78,5 +78,66 @@ describe('findGreenRun', () => {
   it('says what GitHub refused', async () => {
     delete answers['/git/commits/last']
     await assert.rejects(find(), /answered 404/)
+  })
+})
+
+describe('changesOnlyDocuments', () => {
+  const RUNS = '/actions/workflows/ci.yml/runs?branch=next&event=push&status=success&per_page=1'
+  const COMPARISON = '/compare/green...pushed'
+  let answers
+
+  const check = () =>
+    changesOnlyDocuments({
+      repository: 'o/r',
+      branch: 'next',
+      commit: 'pushed',
+      token: 'token',
+      fetch: answerFrom(answers),
+    })
+
+  beforeEach(() => {
+    answers = {
+      [RUNS]: { workflow_runs: [{ head_sha: 'green' }] },
+      [COMPARISON]: {
+        status: 'ahead',
+        files: [{ filename: 'docs/adr/0001-first.md' }, { filename: 'AGENTS.md' }],
+      },
+    }
+  })
+
+  it('is true when only documents changed since the last green run', async () => {
+    assert.equal(await check(), true)
+  })
+
+  it('is false as soon as something else changed', async () => {
+    answers[COMPARISON].files.push({ filename: 'apps/web/src/main.tsx' })
+    assert.equal(await check(), false)
+  })
+
+  it('is false for a document that the tests of the API read', async () => {
+    answers[COMPARISON].files.push({ filename: 'docs/access-matrix.md' })
+    assert.equal(await check(), false)
+  })
+
+  it('is false when a file became a document', async () => {
+    answers[COMPARISON].files.push({ filename: 'docs/a.md', previous_filename: 'scripts/a.mjs' })
+    assert.equal(await check(), false)
+  })
+
+  it('is false when the list of files may be cut', async () => {
+    answers[COMPARISON].files = Array.from({ length: 300 }, (_, index) => ({
+      filename: `docs/${index}.md`,
+    }))
+    assert.equal(await check(), false)
+  })
+
+  it('is false when the last green run is not behind the commit', async () => {
+    answers[COMPARISON].status = 'diverged'
+    assert.equal(await check(), false)
+  })
+
+  it('is false when the branch was never green', async () => {
+    answers[RUNS].workflow_runs = []
+    assert.equal(await check(), false)
   })
 })

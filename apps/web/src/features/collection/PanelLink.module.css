@@ -1,10 +1,11 @@
 .link {
-  margin-top: var(--space-5);
   color: var(--color-text);
   text-decoration: none;
 }
 
-.icon {
+.icon,
+.chevron {
+  flex: none;
   width: var(--icon-size);
   height: var(--icon-size);
 }
@@ -14,11 +15,15 @@
 }
 
 .words {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .title {
-  display: block;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
   font: var(--font-label);
 }

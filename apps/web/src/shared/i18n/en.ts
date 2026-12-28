@@ -202,14 +202,6 @@ export const en: Texts = {
     title: 'Its story',
     tell: ({ english }) => english,
   },
-  beerInfo: {
-    title: 'Info',
-    brewery: 'Brewery',
-    country: 'Country',
-    color: 'Color',
-    style: 'Style',
-    alcohol: 'Alcohol',
-  },
   brewery: {
     title: 'Brewery',
     place: (city, country) => `${city}, ${country}`,
@@ -498,6 +490,7 @@ export const en: Texts = {
     title: 'Settings',
     account: 'Account',
     signedInAs: (username) => `Signed in as ${username}`,
+    devices: 'Signed-in devices',
     signOut: 'Sign out',
     deleteAccount: 'Delete my account',
     deleteAccountQuestion: 'Delete your account?',

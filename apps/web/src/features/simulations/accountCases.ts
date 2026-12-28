@@ -1,7 +1,8 @@
 import type { OwnStrike, Profile } from '@/shared/api/client'
 import { PATHS } from '@/shared/paths'
-import { answering } from '@/shared/simulation/simulation'
+import { answering, BROKEN } from '@/shared/simulation/simulation'
 import { daysFromNow } from './daysFromNow'
+import { ONLY_SESSION, TEN_SESSIONS } from './sampleSessions'
 import { caseAt } from './simulatedCase'
 
 const SUSPENSION_DAYS = 30
@@ -45,4 +46,7 @@ export const accountCases = {
       strikeWith({ reason: 'offensiveContent', beerName: null, rank: 3, suspends: true }),
     ]),
   })),
+  tenDevices: caseAt(PATHS.devices, { 'GET /me/sessions': answering(TEN_SESSIONS) }),
+  onlyDevice: caseAt(PATHS.devices, { 'GET /me/sessions': answering(ONLY_SESSION) }),
+  stuckDevice: caseAt(PATHS.devices, { 'DELETE /me/sessions/{session}': BROKEN }),
 }

@@ -7,6 +7,7 @@ namespace Decaps.UnitTests;
 public sealed class OpenSessionTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
+    private static readonly SignInDevice Phone = new(DeviceSystem.Iphone, Browser.Safari);
     private readonly InMemoryAccounts _accounts = new();
     private readonly EmailAddress _email;
     private readonly EmailHash _hash;
@@ -28,6 +29,7 @@ public sealed class OpenSessionTests
 
         var session = _accounts.Sessions.Should().ContainSingle().Subject;
         session.MemberId.Should().Be(member.Id);
+        session.Device.Should().Be(Phone);
         session.TokenHash.Should().Be(opened.Token.Hash());
         session.ExpiresAt.Should().Be(Now.AddDays(180));
         opened.ExpiresAt.Should().Be(session.ExpiresAt);
@@ -129,7 +131,7 @@ public sealed class OpenSessionTests
                 new WelcomePerson(_accounts, _accounts, _accounts, new FixedTime(Now)),
                 _accounts,
                 new FixedTime(Now))
-            .ExecuteAsync(_email, Digits(value), TestContext.Current.CancellationToken);
+            .ExecuteAsync(_email, Digits(value), Phone, TestContext.Current.CancellationToken);
 
     private static LoginDigits Digits(string value)
     {

@@ -72,7 +72,7 @@ public sealed class GoogleSignInTests
                 new PrivateBeta(_accounts, _admins, new NoInvitation()),
                 new WelcomePerson(_accounts, _accounts, _accounts, new FixedTime(now)),
                 new FixedTime(now))
-            .ExecuteAsync(code, ScreenKey, invitation: null, TestContext.Current.CancellationToken);
+            .ExecuteAsync(code, ScreenKey, invitation: null, device: default, TestContext.Current.CancellationToken);
 
     private sealed class NoInvitation : IInvitation
     {

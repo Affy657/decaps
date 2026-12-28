@@ -349,6 +349,93 @@
         }
       }
     },
+    "/me/sessions": {
+      "get": {
+        "tags": [
+          "OwnSessionEndpoints"
+        ],
+        "operationId": "ReadOwnSessions",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OwnSessionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/sessions/{session}": {
+      "delete": {
+        "tags": [
+          "OwnSessionEndpoints"
+        ],
+        "operationId": "CloseOwnSession",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/google": {
       "get": {
         "tags": [
@@ -5167,6 +5254,16 @@
           }
         }
       },
+      "Browser": {
+        "enum": [
+          "safari",
+          "chrome",
+          "firefox",
+          "edge",
+          "opera",
+          "samsungInternet"
+        ]
+      },
       "CatalogBeerResponse": {
         "required": [
           "id",
@@ -5924,6 +6021,18 @@
             ]
           }
         }
+      },
+      "DeviceSystem": {
+        "enum": [
+          "iphone",
+          "ipad",
+          "macOrIpad",
+          "mac",
+          "android",
+          "windows",
+          "chromeOs",
+          "linux"
+        ]
       },
       "ErrorCode": {
         "enum": [
@@ -6860,6 +6969,57 @@
           "addedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "OwnSessionResponse": {
+        "required": [
+          "id",
+          "system",
+          "browser",
+          "openedAt",
+          "lastUsedOn",
+          "isCurrent"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "system": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DeviceSystem"
+              }
+            ]
+          },
+          "browser": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Browser"
+              }
+            ]
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "isCurrent": {
+            "type": "boolean"
           }
         }
       },
@@ -8563,6 +8723,9 @@
     },
     {
       "name": "SignInEndpoints"
+    },
+    {
+      "name": "OwnSessionEndpoints"
     },
     {
       "name": "GoogleEndpoints"

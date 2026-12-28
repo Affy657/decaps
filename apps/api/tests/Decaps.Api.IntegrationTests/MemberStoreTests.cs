@@ -52,7 +52,7 @@ public sealed class MemberStoreTests(PostgresApiFixture database) : IClassFixtur
         {
             Username.TryCreate(name, out var username);
             var member = Member.Join(username, signUp.EmailHash, BadgeColor.Amber, MemberLanguage.French, Now);
-            var session = Session.OpenAt(Now, member.Id, SessionToken.Generate());
+            var session = Session.OpenAt(Now, member.Id, SessionToken.Generate(), device: default);
             return new EfMemberStore(context, TimeProvider.System).TryJoinAsync(member, session, signUp, TestContext.Current.CancellationToken);
         });
 }
