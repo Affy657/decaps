@@ -98,7 +98,7 @@
 
   --color-foam: light-dark(var(--p-foam-50), var(--p-foam-300));
   --color-bubble: light-dark(rgb(255 247 227 / 55%), rgb(235 207 156 / 20%));
-  --color-bubble-shine: light-dark(var(--p-white), rgb(235 207 156 / 45%));
+  --color-bubble-shine: light-dark(var(--p-white), rgb(235 207 156 / 40%));
   --color-foam-middle: color-mix(in srgb, var(--color-foam) 52%, var(--color-foam-shade));
   --color-foam-shade: light-dark(var(--p-foam-200), var(--p-foam-400));
   --color-foam-shadow: light-dark(var(--p-amber-900), var(--p-stout-1000));
