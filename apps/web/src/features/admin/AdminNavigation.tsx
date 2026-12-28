@@ -5,6 +5,7 @@ import {
   Camera,
   ClipboardPen,
   Factory,
+  FilePlus,
   Flag,
   ListChecks,
   Merge,
@@ -12,7 +13,6 @@ import {
   NotebookPen,
   PencilLine,
   Scale,
-  Search,
   type LucideIcon,
 } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
@@ -33,7 +33,7 @@ import { useAdminTexts } from './useAdminTexts'
 
 const ICONS = {
   reports: Flag,
-  newBeers: Beer,
+  newBeers: FilePlus,
   newCodes: Barcode,
   photos: Camera,
   claims: Scale,
@@ -118,8 +118,8 @@ export function AdminNavigation() {
         ))}
       </Destinations>
       <Destinations title={admin.catalog}>
-        <Destination to={PATHS.catalog} icon={Search}>
-          {admin.correctOne}
+        <Destination to={PATHS.catalog} icon={Beer}>
+          {admin.beers}
         </Destination>
         <Destination to={PATHS.knownBreweries} icon={Factory}>
           {admin.breweries}

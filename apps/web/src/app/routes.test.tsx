@@ -352,7 +352,7 @@ describe('routes', () => {
   it.each([
     { path: '/app/admin/claims/claim-1', title: 'Vérifier le code' },
     { path: '/app/admin/changes/change-1', title: 'Changement proposé' },
-    { path: '/app/admin/beers', title: 'Corriger une fiche' },
+    { path: '/app/admin/beers', title: 'Bières' },
     { path: '/app/admin/beers/canular-cerise', title: 'Corriger la fiche' },
     { path: '/app/admin/breweries', title: 'Brasseries' },
     { path: '/app/admin/breweries/factice', title: 'Corriger la brasserie' },

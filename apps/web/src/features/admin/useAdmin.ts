@@ -28,6 +28,7 @@ import {
   informBeer,
   merge,
   readBreweries,
+  readCatalog,
   readCatalogGaps,
   readEntry,
   readMemberAdditions,
@@ -66,6 +67,10 @@ export function useCatalogGaps() {
 export const countReviews = (reviews: Reviews) => {
   const { additions, claims, changeRequests, reports, feedback } = reviews
   return [additions, claims, changeRequests, reports, feedback].flat().length
+}
+
+export function useCatalog() {
+  return useQuery({ queryKey: [...ADMIN_KEY, 'catalog'], queryFn: readCatalog })
 }
 
 export function useCatalogSearch(name: string) {

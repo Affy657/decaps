@@ -190,6 +190,42 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
             new CatalogCodeResponse(pack.Value, IsPack: true, Format: null, VolumeCentiliters: null));
     }
 
+    [Theory]
+    [InlineData("/admin/beers")]
+    [InlineData("/admin/beers?search=")]
+    [InlineData("/admin/beers?search=%20")]
+    public async Task Lists_the_whole_catalog_by_name_without_a_search(string address)
+    {
+        var last = await api.AddBeerAsync();
+        var first = await api.AddBeerAsync();
+        await SendAsync(HttpMethod.Put, $"/admin/beers/{first.Value}", new
+        {
+            name = "Épate Blonde",
+            brand = "Épate",
+            variant = "Blonde",
+            style = (string?)null,
+            color = "blonde",
+            alcoholByVolume = (double?)null,
+        });
+        for (var added = 0; added < 50; added++)
+        {
+            await api.AddBeerAsync();
+        }
+
+        var beers = (await _admin.ReadAsync<CatalogEntryResponse[]>(address)).Select(beer => beer.Id).ToList();
+
+        beers.Should().HaveCountGreaterThan(51).And.Contain(last.Value);
+        beers.IndexOf(first.Value).Should().BeLessThan(beers.IndexOf(last.Value));
+    }
+
+    [Fact]
+    public async Task Finds_no_beer_when_the_search_cannot_be_a_name()
+    {
+        await api.AddBeerAsync();
+
+        (await _admin.ReadAsync<CatalogEntryResponse[]>($"/admin/beers?search={new string('a', 500)}")).Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Changes_the_photo_of_a_beer()
     {

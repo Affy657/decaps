@@ -53,6 +53,12 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
     public Task<bool> HasAsync(BeerId beer, CancellationToken cancellationToken) =>
         context.Beers.AnyAsync(known => known.Id == beer, cancellationToken);
 
+    public async Task<IReadOnlyList<Beer>> ReadAllAsync(CancellationToken cancellationToken) =>
+        await context.Beers.AsNoTracking()
+            .OrderBy(beer => EF.Property<string>(beer, BeerConfiguration.NameKey))
+            .ThenBy(beer => beer.Id)
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<Beer>> SearchAsync(string words, int limit, CancellationToken cancellationToken) =>
         await context.Beers
             .FromSqlRaw(Search, words, limit)

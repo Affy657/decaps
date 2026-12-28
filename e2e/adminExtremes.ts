@@ -15,6 +15,7 @@ import {
 } from './extremes'
 
 const FULL_QUEUE = 100
+const BEERS = 300
 const BREWERIES = 300
 const GTIN = '02000000000909'
 
@@ -125,7 +126,7 @@ const ANSWERS = {
       gaps: ['city', 'foundedIn', 'story'],
     })),
   },
-  '/api/admin/beers': many(50, (place) => ({
+  '/api/admin/beers': many(BEERS, (place) => ({
     ...entryAt(place),
     memberCount: 12_345,
     codeCount: 1234,
@@ -194,7 +195,8 @@ export const EXTREME_ADMIN_SCREENS = [
   '/app/admin/changes/change-0',
   '/app/admin/reports/report-0',
   '/app/admin/feedback/feedback-0',
-  '/app/admin/beers?search=can',
+  '/app/admin/beers',
+  '/app/admin/merge?search=can',
   '/app/admin/beers/extreme',
   '/app/admin/breweries',
   '/app/admin/breweries/brewery-0',
