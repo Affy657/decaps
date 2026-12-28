@@ -620,6 +620,7 @@ export const fr = {
         pack: 'Code d’un pack',
         unknownCode: 'Bière inconnue',
         firstBeer: 'Toute première bière',
+        discovery: 'Bière que personne n’avait',
         levelGained: 'Passage de niveau',
         tierGained: 'Nouvelle capsule',
         sentByFriend: 'Bière envoyée par un ami',

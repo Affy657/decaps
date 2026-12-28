@@ -1874,6 +1874,7 @@ export interface components {
             /** @enum {string} */
             outcome: "newBeer";
             beer: components["schemas"]["OwnedBeerResponse"];
+            discovered: boolean;
             format: components["schemas"]["BeerFormat"];
             isFormatPicked: boolean;
             /** Format: int32 */

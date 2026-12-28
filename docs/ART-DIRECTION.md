@@ -196,7 +196,7 @@ Drawn on 2026-12-24 in the navigable mockup, with the same building blocks. Appr
 | Block additions (admin) | A confirmation sheet, then a banner and an unblock button. Blocking only prevents creating new entries |
 | Additions blocked (member) | What a blocked member sees on an unknown code. Known beers still scan |
 
-"Du jamais vu" now reads “Elle n'était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche.”, because an entry is reviewed before everyone sees it.
+"Du jamais vu" now reads “Elle n'était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche.”, because an entry is reviewed before everyone sees it. It also greets the first member who adds a beer that the catalog already had, without these words: the page is already checked, and one line of the gains says "Personne ne l’avait".
 
 Six more were built without a drawing, from the blocks of the other screens.
 

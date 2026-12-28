@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**Discover a beer of the catalog**: the first member who adds a beer that nobody had sees \"Du jamais vu\" and earns 20 XP more.",
+  "news": {
+    "fr": "Si personne n’avait une bière avant toi, elle te rapporte 20 XP de plus.",
+    "en": "If nobody had a beer before you, it earns you 20 more XP."
+  }
+}

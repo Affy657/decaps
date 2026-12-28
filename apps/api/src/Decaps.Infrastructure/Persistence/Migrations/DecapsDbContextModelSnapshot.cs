@@ -335,6 +335,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("favorite_position");
 
+                    b.Property<bool>("IsDiscovery")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_discovery");
+
                     b.Property<bool>("IsLiked")
                         .HasColumnType("boolean")
                         .HasColumnName("is_liked");

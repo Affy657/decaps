@@ -615,6 +615,7 @@ export const en: PageTexts = {
         pack: 'Code of a pack',
         unknownCode: 'Unknown beer',
         firstBeer: 'Very first beer',
+        discovery: 'Beer that nobody had',
         levelGained: 'Level gained',
         tierGained: 'New cap',
         sentByFriend: 'Beer sent by a friend',

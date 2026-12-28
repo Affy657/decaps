@@ -411,6 +411,9 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             BadgeColor.Green,
             MemberLanguage.French,
             TimeProvider.System.GetUtcNow()));
+        var discoverer = JoinMember(TimeProvider.System.GetUtcNow());
+        var scan = new BeerScan(new ScanId(Guid.CreateVersion7()), canGtin, BeerFormat.Can50, TimeProvider.System.GetUtcNow());
+        context.AddRange(discoverer, CollectedBeer.Uncap(discoverer.Id, Blonde, scan));
         await context.SaveChangesAsync();
     }
 
