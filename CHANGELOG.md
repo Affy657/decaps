@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.25.0] - 2026-12-28
+
+### Added
+
+- **Download your data**: a page of the settings gives your profile, your collection, your ratings and your tastes in a spreadsheet.
+
 ## [0.24.0] - 2026-12-28
 
 ### Added

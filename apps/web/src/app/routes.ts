@@ -208,6 +208,12 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('./pages/DevicesPage')).DevicesPage }),
   },
   {
+    path: PATHS.myData,
+    ...named(({ settings }) => settings.myData),
+    loader: loadPageTexts,
+    lazy: async () => ({ Component: (await import('./pages/MyDataPage')).MyDataPage }),
+  },
+  {
     path: PATHS.feedback,
     ...named(({ memberFeedback }) => memberFeedback.title),
     lazy: async () => ({

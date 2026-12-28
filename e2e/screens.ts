@@ -63,6 +63,7 @@ export const SCREENS = [
     '/app/members/Lucas/comparison/beers',
     '/app/settings',
     '/app/settings/devices',
+    '/app/settings/data',
     '/app/feedback',
     '/app/tools',
     '/app/tools/unit-price',

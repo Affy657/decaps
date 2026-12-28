@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { isApplePhone } from '@/shared/applePhone'
 
 type InstallationOffer = Event & { readonly prompt: () => Promise<unknown> }
 
@@ -33,11 +34,6 @@ function subscribe(listener: () => void) {
 }
 
 const isInstalled = () => matchMedia(APP_WINDOW).matches
-
-function isApplePhone(): boolean {
-  const { userAgent, maxTouchPoints } = navigator
-  return /iPhone|iPad/.test(userAgent) || (userAgent.includes('Macintosh') && maxTouchPoints > 1)
-}
 
 export function useInstallationWay(): InstallationWay | null {
   const current = useSyncExternalStore(subscribe, () => offer)
