@@ -21,8 +21,9 @@ describe('FormatIcon', () => {
   })
 
   it.each([
-    ['cans', ['can33', 'can44', 'can50', 'can56', 'can100']],
-    ['bottles', ['bottle25', 'bottle33', 'bottle37', 'bottle50']],
+    ['cans', ['can13', 'can33', 'can44', 'can50', 'can56', 'can75', 'can100']],
+    ['bottles', ['bottle20', 'bottle25', 'bottle33', 'bottle37', 'bottle50']],
+    ['kegs', ['keg200', 'keg400', 'keg500']],
   ] satisfies [string, BeerFormat[]][])('draws larger %s taller', (_, formats) => {
     const heights = formats.map(heightOf)
     expect(heights).toEqual(heights.toSorted((one, other) => one - other))

@@ -30,6 +30,11 @@ describe.each(LANGUAGES)('texts in %s', (language) => {
     expect(sentences.filter((sentence) => sentence.trim() === '')).toEqual([])
     expect(sentences.filter((sentence) => FORBIDDEN_TYPOGRAPHY.test(sentence))).toEqual([])
   })
+
+  it('gives each kind of format a name of its own', async () => {
+    const names = Object.values((await loadTexts(language)).beer.formatKinds)
+    expect(new Set(names).size).toBe(names.length)
+  })
 })
 
 describe('news', () => {

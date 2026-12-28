@@ -38,9 +38,7 @@ export function FavoritesPage() {
   if (collection?.beers.length === 0) return <Navigate to={PATHS.profile} replace />
   return (
     <main className={styles.page}>
-      <div className={styles.bubbles}>
-        <Bubbles moving />
-      </div>
+      <Bubbles moving behindPage />
       <FavoritesScreen collection={collection} problem={problem} onRetry={retry} />
     </main>
   )

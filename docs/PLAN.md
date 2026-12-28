@@ -37,7 +37,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Back office | A queue receives every new entry. The admin goes through it before it counts as clean. |
 | Catalog mistakes | A member suggests a change, the admin decides. See [the rules](#unknown-beers-abuse-and-corrections). |
 | One beer, one card | Brand and variant. The scanned formats are kept on the same card. |
-| Formats | 19 formats: cans, bottles and large formats. **Packs do not count.** |
+| Formats | As many as beer is sold in: 84 cans, bottles, large formats and kegs, from 13.5 cl to 50 L. **Packs do not count.** |
 | Level | It rises with **XP** (2026-12-23), see [the scale](#xp-and-levels). |
 | Collection | No empty slots: we show what has been scanned. |
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |

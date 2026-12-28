@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { toRating } from '@/shared/domain/rating'
-import { countByColor, filterBeers, stylesIn, type CollectionFilter } from './collectionFilters'
+import {
+  countByColor,
+  filterBeers,
+  sizesIn,
+  stylesIn,
+  type CollectionFilter,
+} from './collectionFilters'
 import { beerWith, formatWith } from './testBeers'
 
 const amber = beerWith({
@@ -37,7 +43,7 @@ describe('filterBeers', () => {
     ],
     [['bottle'], ['amber', 'blonde']],
     [['bottle', 'cl33'], ['blonde']],
-    [['moreThanOneLiter'], ['brown']],
+    [['cl500'], ['brown']],
     [['bottle33'], ['blonde']],
     [
       ['bottle33', 'keg500'],
@@ -126,5 +132,16 @@ describe('stylesIn', () => {
 
   it('keeps a chosen style that has no beer left', () => {
     expect(stylesIn([blonde], ['stout', 'red'])).toEqual(['lager', 'stout'])
+  })
+})
+
+describe('sizesIn', () => {
+  it('lists the sizes of the collection once each, from the smallest', () => {
+    const can = beerWith({ formats: [formatWith('can33'), formatWith('can13')] })
+    expect(sizesIn([brown, amber, blonde, can], [])).toEqual(['cl13.5', 'cl33', 'cl75', 'cl500'])
+  })
+
+  it('keeps a chosen size that has no beer left', () => {
+    expect(sizesIn([blonde], ['cl75', 'red'])).toEqual(['cl33', 'cl75'])
   })
 })
