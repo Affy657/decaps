@@ -606,6 +606,7 @@ export const fr = {
         additionsBlocked: 'Ajouts bloqués',
         offline: 'Hors ligne',
         serverDown: 'Serveur en panne',
+        tooManyCalls: 'Trop d’actions d’un coup',
         cameraDenied: 'Caméra refusée',
         cameraMissing: 'Pas de caméra',
       },
@@ -676,6 +677,7 @@ export const fr = {
       app: {
         offline: 'Hors ligne',
         serverDown: 'Serveur en panne',
+        tooManyCalls: 'Trop d’actions d’un coup',
         slow: 'Ouverture lente',
         crash: 'L’appli plante',
         notFound: 'Page introuvable',

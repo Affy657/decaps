@@ -30,6 +30,7 @@ const API_ERROR_CODES = [
   'breweryNameTaken',
   'recipientUnavailable',
   'tooManySentBeers',
+  'tooManyCalls',
 ] as const
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number]
 

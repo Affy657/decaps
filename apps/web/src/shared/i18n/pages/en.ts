@@ -601,6 +601,7 @@ export const en: PageTexts = {
         additionsBlocked: 'Additions blocked',
         offline: 'Offline',
         serverDown: 'Server down',
+        tooManyCalls: 'Too many actions at once',
         cameraDenied: 'Camera refused',
         cameraMissing: 'No camera',
       },
@@ -671,6 +672,7 @@ export const en: PageTexts = {
       app: {
         offline: 'Offline',
         serverDown: 'Server down',
+        tooManyCalls: 'Too many actions at once',
         slow: 'Slow opening',
         crash: 'The app crashes',
         notFound: 'Page not found',
