@@ -104,4 +104,18 @@ public sealed record SourcedStory(
     [property: Description("The same story in English")] string English,
     [property: Description("The address of the page where you read this value")] string Source);
 
+public sealed record BeerValues(
+    [property: Description("The brand, such as La Goudale")] SourcedText? Brand = null,
+    [property: Description("What tells this beer from the others of the brand, such as Blonde")] SourcedText? Variant = null,
+    SourcedStyle? Style = null,
+    SourcedColor? Color = null,
+    SourcedAlcohol? AlcoholByVolume = null,
+    SourcedBrewery? Brewery = null,
+    SourcedStory? Story = null);
+
+public sealed record BreweryValues(
+    SourcedText? City = null,
+    [property: Description("The year of the foundation")] SourcedYear? FoundedIn = null,
+    SourcedStory? Story = null);
+
 public sealed record NewBrewery(Guid BreweryId);
