@@ -23,7 +23,7 @@ public sealed partial class SecondCheckEndpointsTests(PostgresApiFixture api) : 
     private const string Stranger = "Nobody";
 
     private const string AuthorizationOfAnotherSite =
-        """{"responseType":"code","clientId":"https://another.example/","redirectUri":"https://another.example/","codeChallenge":"","codeChallengeMethod":"S256"}""";
+        """{"responseType":"code","clientId":"another","redirectUri":"another","codeChallenge":"","codeChallengeMethod":"S256"}""";
 
     private static readonly TimeSpan HalfAnHour = TimeSpan.FromMinutes(30);
 

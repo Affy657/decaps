@@ -64,5 +64,5 @@ export const CLOSED_ASSISTANT: Assistant = { ...CONNECTED_ASSISTANT, access: nul
 
 export const UNDONE_FACT: Assistant = {
   ...CONNECTED_ASSISTANT,
-  facts: FACTS.map((fact) => (fact.id === FACT.id ? { ...fact, isUndone: true } : fact)),
+  facts: [{ ...FACT, isUndone: true }, ...FACTS.slice(1)],
 }

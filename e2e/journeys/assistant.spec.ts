@@ -40,7 +40,7 @@ async function askForToken(request: APIRequestContext, code: string, verifier: s
   return String(token)
 }
 
-const callTool = (request: APIRequestContext, token: string, name: string, facts: object) =>
+const callToolWith = (request: APIRequestContext, token: string) => (name: string, facts: object) =>
   request.post('/api/mcp', {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -60,10 +60,11 @@ test('the admin lets Claude in, takes back what it wrote, then closes its access
   const office = await browser.newContext({ storageState: ADMIN_STATE })
   const admin = await office.newPage()
   const claude = await playwright.request.newContext({ baseURL })
-  const token = await askForToken(claude, await approveClaude(admin, challenge), verifier)
+  const code = await approveClaude(admin, challenge)
+  const callTool = callToolWith(claude, await askForToken(claude, code, verifier))
 
   const brewery = newName('Chimere ')
-  const added = await callTool(claude, token, 'add_brewery', {
+  const added = await callTool('add_brewery', {
     name: brewery,
     country: 'fr',
     source: SOURCE,
@@ -81,7 +82,7 @@ test('the admin lets Claude in, takes back what it wrote, then closes its access
   await admin.getByRole('button', { name: 'Déconnecter Claude' }).click()
   await admin.getByRole('dialog').getByRole('button', { name: 'Déconnecter Claude' }).click()
   await expect(admin.getByText('Claude n’est pas connecté')).toBeVisible()
-  expect((await callTool(claude, token, 'list_missing_data', {})).status()).toBe(401)
+  expect((await callTool('list_missing_data', {})).status()).toBe(401)
   await claude.dispose()
   await office.close()
 })

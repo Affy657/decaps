@@ -131,7 +131,7 @@ public sealed class PublicProfileEndpointsTests(PostgresApiFixture api) : IClass
     }
 
     private static bool IsKept(string word) =>
-        Username.TryCreate(word, out var username) && username.IsAddressOfTheApp;
+        !Username.TryCreate(word, out var username) || username.IsAddressOfTheApp;
 
     private async Task<T> ReadAsync<T>(string path, HttpStatusCode expected)
     {
