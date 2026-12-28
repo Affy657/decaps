@@ -32,7 +32,7 @@ The screen is a glass of beer. The foam carries the title, the beer carries the 
 | Black beers | `#1A0A04` |
 | Approved, kept, one of the profile colors | `#1F7A55` |
 
-Never pink or blue as a background.
+Never pink or blue as a background. Blue has one meaning: the flask of the admin, `#1F6FD6`, which is only there to test and leaves before version 1.0.0.
 
 ### Dark theme
 
@@ -133,7 +133,7 @@ Lists are always straight. Only one thing tilts per screen, by 8 degrees at most
 
 ## To avoid
 
-Cute little drawings, blue or pink background, a page made only of caps, text that encourages drinking.
+Cute little drawings, blue or pink background, except the test flask of the admin, a page made only of caps, text that encourages drinking.
 
 ## Screen choices approved with the mockup
 
@@ -211,7 +211,7 @@ Six more were built without a drawing, from the blocks of the other screens.
 | From top to bottom | What it does |
 |---|---|
 | The badge or the photo, half on the foam | Opens the changes of the profile. The sharing and the settings are on each side |
-| The level, across the whole width | Shows the XP, what remains before the next level and the next ring, and opens the path of the rings, from the last one earned, then the first times, with the colors and the styles still to find, then what gives how much |
+| The level, across the whole width | Shows the XP, what remains before the next level and the next ring, and opens the path of the rings, those earned, the next one and the others, then the first times, with the colors and the styles still to find, then what gives how much |
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
 | The average rating and the formats, on the foam | The formats as icons in a row, the most frequent first, that scrolls sideways. One is cut at the edge to show that others follow. Beyond three, "Tout voir" shows them all at once in a sheet |

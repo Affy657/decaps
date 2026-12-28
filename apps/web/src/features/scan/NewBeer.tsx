@@ -24,7 +24,6 @@ import type { AnswerTo } from './useScan'
 type NewBeerProps = {
   readonly answer: AnswerTo<'newBeer'>
   readonly isNeverSeen?: boolean
-  readonly isSimulated?: boolean
   readonly onSeeLevel?: (() => void) | undefined
   readonly onDispute?: (() => void) | undefined
   readonly onChangeFormat?: (() => void) | undefined
@@ -45,15 +44,10 @@ function Rank({ position }: { readonly position: number }) {
   )
 }
 
-export function NewBeer({
-  answer,
-  isNeverSeen = false,
-  isSimulated = false,
-  ...actions
-}: NewBeerProps) {
+export function NewBeer({ answer, isNeverSeen = false, ...actions }: NewBeerProps) {
   const texts = useTexts()
   const { beer, format, beerCount, newTraits, experienceGains, earnedExperience, progress } = answer
-  const opinion = useOpinion(beer, { isKept: !isSimulated })
+  const opinion = useOpinion(beer)
 
   return (
     <OutcomeScreen
@@ -95,7 +89,7 @@ export function NewBeer({
       )}
       <EarnedExperience experience={earnedExperience} progress={progress} />
       {beerCount === 1 && <InstallSuggestion />}
-      <OutcomeActions beerId={isSimulated ? undefined : beer.id} {...actions} />
+      <OutcomeActions beerId={beer.id} {...actions} />
     </OutcomeScreen>
   )
 }
