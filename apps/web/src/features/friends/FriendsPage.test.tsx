@@ -254,6 +254,25 @@ describe('FriendsPage', () => {
     expect(places.flatMap((falls, place) => (falls ? [place] : []))).toEqual(falling)
   })
 
+  it('draws only the piles around mine, and the others once they come near', async () => {
+    localStorage.setItem('leaderboard-view', 'piles')
+    answerWith(rankingOf(100, 50))
+    openFriends('/app/friends')
+    const leaderboard = await screen.findByRole('list', { name: 'Classement' })
+    const drawnPlaces = () =>
+      within(leaderboard)
+        .getAllByRole('listitem')
+        .flatMap((place, index) => (capsIn(place) > 0 ? [index] : []))
+    const isDrawn = (place: number) => drawnPlaces().includes(place)
+    expect(within(leaderboard).getAllByRole('link')).toHaveLength(100)
+    expect([47, 50, 53].every(isDrawn)).toBe(true)
+    expect(drawnPlaces().length).toBeLessThan(30)
+    Object.defineProperty(leaderboard, 'scrollWidth', { value: 5000 })
+    fireEvent.scroll(leaderboard, { target: { scrollLeft: 4650 } })
+    expect([50, 93, 99].every(isDrawn)).toBe(true)
+    expect(isDrawn(20)).toBe(false)
+  })
+
   it('counts my friends and who follows me', async () => {
     answerWith(PILES, [memberWith(), memberWith({ username: 'Lucie' })])
     openFriends('/app/friends')

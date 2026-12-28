@@ -12,6 +12,7 @@
 
 .badge {
   position: relative;
+  min-height: var(--cap-size);
 }
 
 .rank {

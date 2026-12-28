@@ -17,6 +17,8 @@ type PileOfCapsProps = {
 
 const heightOf = (capCount: number) => (capCount - 1) * SIDE_CAP_STEP + CAP_HEIGHT
 
+const boxOf = (capCount: number) => `0 0 ${SIDE_CAP_WIDTH} ${heightOf(capCount)}`
+
 const fromTheBottom = (caps: PileOfCapsProps['caps']) =>
   caps.toReversed().map((color, position) => {
     const left = SLIPS[position % SLIPS.length] ?? 0
@@ -37,6 +39,12 @@ function moveOf(falling: boolean, pushes: number) {
   return falling ? styles.falling : undefined
 }
 
+export function PlaceOfCaps({ capCount }: { readonly capCount: number }) {
+  return (
+    capCount > 0 && <svg className={styles.pile} viewBox={boxOf(capCount)} aria-hidden="true" />
+  )
+}
+
 export function PileOfCaps({
   caps,
   ghost = false,
@@ -50,7 +58,7 @@ export function PileOfCaps({
   return (
     <svg
       className={clsx(styles.pile, ghost && styles.ghost, loose && styles.loose)}
-      viewBox={`0 0 ${SIDE_CAP_WIDTH} ${heightOf(caps.length)}`}
+      viewBox={boxOf(caps.length)}
       aria-hidden="true"
       onClick={loose ? push : undefined}
     >
