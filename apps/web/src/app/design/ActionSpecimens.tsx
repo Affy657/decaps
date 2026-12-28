@@ -8,12 +8,12 @@ import { ChipLink } from '@/shared/components/Chip/ChipLink'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
-import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ActionSpecimens.module.css'
 import { Row, Specimen } from './Specimen'
+import { useDesignTexts } from './useDesignTexts'
 
 function ButtonSpecimen() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   return (
     <Specimen name="Button">
       <Button fullWidth>{texts.design.primary}</Button>
@@ -37,7 +37,7 @@ function ButtonSpecimen() {
 }
 
 function ChipSpecimen() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   const [color, setColor] = useState<BeerColor>('blonde')
   return (
     <Specimen name="Chip">
@@ -71,7 +71,7 @@ function ChipSpecimen() {
 }
 
 function ChipLinkSpecimen() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   return (
     <Specimen name="ChipLink">
       <Row>
@@ -87,7 +87,7 @@ function ChipLinkSpecimen() {
 }
 
 function IconButtonSpecimen() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   const [liked, setLiked] = useState(false)
   return (
     <Specimen name="IconButton">
@@ -114,7 +114,7 @@ function IconButtonSpecimen() {
 }
 
 function InfoBubbleSpecimen() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   return (
     <Specimen name="InfoBubble">
       <InfoBubble
@@ -135,7 +135,7 @@ function InfoBubbleSpecimen() {
 }
 
 export function ActionSpecimens() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   return (
     <>
       <ButtonSpecimen />

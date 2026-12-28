@@ -555,27 +555,6 @@ export const en: Texts = {
     kinds: { added: 'New', changed: 'Improved', fixed: 'Fixed' },
     wording: ({ en: words }) => words,
   },
-  legalNotice: {
-    publisher: 'Publisher',
-    publisherText: (name) => `${name}, in a personal and non-professional capacity.`,
-    host: 'Host',
-    sections: [
-      {
-        title: 'Content',
-        paragraphs: [
-          'The names and brands of beers belong to their owners. Décaps’ has no link with the breweries and sells nothing.',
-        ],
-        entries: [],
-      },
-      {
-        title: 'Alcohol',
-        paragraphs: [
-          'The app is for people aged 18 and over. Alcohol abuse is dangerous for your health, drink in moderation.',
-        ],
-        entries: [],
-      },
-    ],
-  },
   installation: {
     open: 'Install the app',
     title: 'Install Décaps’',
@@ -603,6 +582,7 @@ export const en: Texts = {
     serverDown: 'The server is not responding',
     offline: 'No connection',
     offlineHint: 'The beer will show up as soon as you are back online.',
+    offlineAdditionHint: 'The beer will be added as soon as you are back online.',
     errors: {
       'camera-denied': {
         title: 'The camera is blocked',
@@ -700,6 +680,8 @@ export const en: Texts = {
   },
   newBeer: {
     title: 'New beer',
+    add: 'Add to my collection',
+    added: 'Added!',
     level: (level) => `Level ${level}`,
     remaining: (experience) => `${experience} XP to go`,
     earned: (experience) => `+${experience} XP`,
@@ -714,11 +696,11 @@ export const en: Texts = {
   },
   newFormat: {
     title: 'New format',
+    ownedIn: (format) => `Already there: ${format}`,
+    ownedFormats: (count) => `Already there: ${formatsCount(count)}`,
+    add: 'Add this format',
+    added: 'Format added!',
     noun: 'formats',
-  },
-  notOwned: {
-    title: 'You don’t have it',
-    add: 'I tasted it',
   },
   limitReached: {
     title: 'Not added yet',
@@ -728,8 +710,6 @@ export const en: Texts = {
   },
   alreadyOwned: {
     title: 'You have it',
-    missingFormat: (format) => `Missing format: ${format}`,
-    addFormat: 'Add this format',
     text: (date) => `Scanned on ${dateFormat.format(date)}`,
   },
   wrongBeer: {
@@ -1025,27 +1005,5 @@ export const en: Texts = {
     text: 'This page no longer exists, or the link is incomplete.',
     action: 'Back to home',
     toCollection: 'Back to my collection',
-  },
-  design: {
-    title: 'Components',
-    light: 'Light',
-    dark: 'Dark',
-    sampleBeer: 'La Factice Blonde',
-    sampleStyle: 'Blonde, lager',
-    longBeer: 'La Grande Factice Triple Houblonnée des Abbayes',
-    longLabel: 'Keep all my choices for the next time I come back',
-    longText:
-      'A longer text, to check that nothing overflows when another language takes more room.',
-    sampleMember: 'Lucas',
-    primary: 'Main button',
-    secondary: 'Secondary button',
-    ghost: 'Quiet button',
-    sheetOpen: 'Open the sheet',
-    sheetTitle: 'Which one is it?',
-    fieldLabel: 'Username',
-    fieldHint: 'Visible to your friends',
-    fieldError: 'This username is already taken',
-    emptyTitle: 'Your collection is empty',
-    emptyText: 'Scan your first beer.',
   },
 }

@@ -1,18 +1,18 @@
 import { useId } from 'react'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { ActionSpecimens } from './ActionSpecimens'
 import { BeerSpecimens } from './BeerSpecimens'
 import styles from './DesignPage.module.css'
 import { FeedbackSpecimens } from './FeedbackSpecimens'
 import { InputSpecimens } from './InputSpecimens'
 import { SceneSpecimens } from './SceneSpecimens'
+import { useDesignTexts } from './useDesignTexts'
 
 type ThemeGalleryProps = {
   readonly theme: 'light' | 'dark'
 }
 
 function ThemeGallery({ theme }: ThemeGalleryProps) {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   const titleId = useId()
   return (
     <section data-theme={theme} aria-labelledby={titleId} className={styles.theme}>

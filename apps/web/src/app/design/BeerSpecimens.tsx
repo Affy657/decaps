@@ -8,14 +8,14 @@ import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
 import { BEER_COLORS } from '@/shared/domain/beer'
 import { BEER_FORMATS } from '@/shared/domain/format'
-import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './BeerSpecimens.module.css'
 import { Row, Specimen } from './Specimen'
+import { useDesignTexts } from './useDesignTexts'
 
 const SAMPLE_PHOTO = photoOf({ name: 'La Factice Blonde', format: 'can50' })
 
 function CapSpecimen() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   return (
     <Specimen name="Cap">
       <Row>
@@ -31,7 +31,7 @@ function CapSpecimen() {
 }
 
 function CrimpedFrameSpecimen() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   return (
     <Specimen name="CrimpedFrame">
       <div className={styles.squares}>
@@ -70,7 +70,7 @@ function FormatIconSpecimen() {
 }
 
 export function BeerSpecimens() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   const sample = { name: texts.design.sampleBeer, color: 'blonde', catalogPhoto: null } as const
   return (
     <>

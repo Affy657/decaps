@@ -553,27 +553,6 @@ export const fr = {
     kinds: { added: 'Nouveau', changed: 'Amélioré', fixed: 'Corrigé' },
     wording: ({ fr: words }: Wording) => words,
   },
-  legalNotice: {
-    publisher: 'Éditeur',
-    publisherText: (name: string) => `${name}, à titre personnel et non professionnel.`,
-    host: 'Hébergeur',
-    sections: [
-      {
-        title: 'Contenu',
-        paragraphs: [
-          'Les noms et les marques de bières appartiennent à leurs propriétaires. Décaps’ n’a aucun lien avec les brasseries et ne vend rien.',
-        ],
-        entries: [],
-      },
-      {
-        title: 'Alcool',
-        paragraphs: [
-          'L’appli est réservée aux personnes de 18 ans et plus. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.',
-        ],
-        entries: [],
-      },
-    ],
-  },
   installation: {
     open: 'Installer l’appli',
     title: 'Installer Décaps’',
@@ -601,6 +580,7 @@ export const fr = {
     serverDown: 'Le serveur ne répond pas',
     offline: 'Pas de réseau',
     offlineHint: 'La fiche s’affichera dès que la connexion reviendra.',
+    offlineAdditionHint: 'La bière s’ajoutera dès que la connexion reviendra.',
     errors: {
       'camera-denied': {
         title: 'La caméra est bloquée',
@@ -700,6 +680,8 @@ export const fr = {
   },
   newBeer: {
     title: 'Nouvelle bière',
+    add: 'Ajouter à ma collection',
+    added: 'Ajoutée !',
     level: (level: number) => `Niveau ${level}`,
     remaining: (experience: number) => `encore ${experience} XP`,
     earned: (experience: number) => `+${experience} XP`,
@@ -714,11 +696,11 @@ export const fr = {
   },
   newFormat: {
     title: 'Nouveau format',
+    ownedIn: (format: string) => `Déjà en ${format}`,
+    ownedFormats: (count: number) => `Déjà en ${formatsCount(count)}`,
+    add: 'Ajouter ce format',
+    added: 'Format ajouté !',
     noun: 'formats',
-  },
-  notOwned: {
-    title: 'Tu ne l’as pas',
-    add: 'Je l’ai goûtée',
   },
   limitReached: {
     title: 'Pas encore ajoutée',
@@ -728,8 +710,6 @@ export const fr = {
   },
   alreadyOwned: {
     title: 'Tu l’as déjà',
-    missingFormat: (format: string) => `Pas encore en ${format}`,
-    addFormat: 'Ajouter ce format',
     text: (date: Date) => `Scannée le ${withFirst(dateFormat.format(date))}`,
   },
   wrongBeer: {
@@ -1027,27 +1007,5 @@ export const fr = {
     text: 'Cette page n’existe plus, ou le lien est incomplet.',
     action: 'Retour à l’accueil',
     toCollection: 'Retour à ma collection',
-  },
-  design: {
-    title: 'Composants',
-    light: 'Clair',
-    dark: 'Sombre',
-    sampleBeer: 'La Factice Blonde',
-    sampleStyle: 'Blonde, lager',
-    longBeer: 'La Grande Factice Triple Houblonnée des Abbayes',
-    longLabel: 'Garder tous mes choix pour la prochaine fois',
-    longText:
-      'Un texte plus long, pour vérifier que rien ne dépasse quand une autre langue prend plus de place.',
-    sampleMember: 'Lucas',
-    primary: 'Bouton principal',
-    secondary: 'Bouton secondaire',
-    ghost: 'Bouton discret',
-    sheetOpen: 'Ouvrir la feuille',
-    sheetTitle: "C'est laquelle ?",
-    fieldLabel: 'Pseudo',
-    fieldHint: 'Visible par tes amis',
-    fieldError: 'Ce pseudo est déjà pris',
-    emptyTitle: 'Ta collection est vide',
-    emptyText: 'Scanne ta première bière.',
   },
 }

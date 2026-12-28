@@ -37,7 +37,7 @@ test('no component is an underlined text', async ({ page }) => {
 
 test('no action after a scan is an underlined text', async ({ page }) => {
   await addScanned(page, { ...gained, outcome: 'newBeer', beerCount: 19, progress })
-  await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ajoutée !' })).toBeVisible()
   expect(await findUnderlinedActions(page)).toEqual([])
 })
 

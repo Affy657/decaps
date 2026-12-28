@@ -9,9 +9,9 @@ import { LightButton } from '@/shared/components/LightButton/LightButton'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { Rays } from '@/shared/components/Rays/Rays'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
-import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './SceneSpecimens.module.css'
 import { Specimen } from './Specimen'
+import { useDesignTexts } from './useDesignTexts'
 
 const LIGHTS = ['off', 'on'] as const
 
@@ -25,7 +25,7 @@ function Lamp({ startsWith }: { readonly startsWith: (typeof LIGHTS)[number] }) 
 }
 
 export function SceneSpecimens() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   return (
     <>
       <Specimen name="StickerTitle">

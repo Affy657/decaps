@@ -27,6 +27,8 @@ export const BROKEN = { kind: 'broken' } as const
 
 export const answering = <Body>(body: Body) => ({ kind: 'body', body }) as const
 
+export const answeringLast = <Body>(body: Body) => ({ kind: 'lastBody', body }) as const
+
 export const refusing = (status: number, code: ApiErrorCode) =>
   ({ kind: 'refusal', status, code }) as const
 

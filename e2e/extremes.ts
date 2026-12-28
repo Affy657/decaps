@@ -273,8 +273,8 @@ export async function tasteBeer(page: Page, address: string): Promise<void> {
       newTraits: { color: 'blonde', style: 'abbey', brand: LONG_NAME },
     },
   })
-  await page.getByRole('button', { name: 'Je l’ai goûtée' }).click()
-  await page.getByRole('heading', { name: 'Nouvelle bière' }).waitFor()
+  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
+  await page.getByRole('heading', { name: 'Ajoutée !' }).waitFor()
 }
 
 async function openPiles(page: Page, address: string): Promise<void> {

@@ -88,7 +88,7 @@ async function checkCase(page: Page, name: string, width: number | undefined) {
 }
 
 async function checkAddition(page: Page, name: string, width: number | undefined) {
-  const add = page.getByRole('button', { name: /^(Je l’ai goûtée|Ajouter ce format)$/ })
+  const add = page.getByRole('button', { name: /^(Ajouter à ma collection|Ajouter ce format)$/ })
   if (!(await add.isVisible())) return
   await add.click()
   await expect(add).toBeHidden()
@@ -169,7 +169,7 @@ test('a simulated scan goes through the camera, then asks before it adds the bee
   await openCases(page, 'Scan')
   await sheetOf(page).getByRole('button', { name: 'Nouvelle bière' }).click()
   await expect(page.getByText('Vise le code')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Tu ne l’as pas' })).toBeVisible()
-  await page.getByRole('button', { name: 'Je l’ai goûtée' }).click()
   await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
+  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
+  await expect(page.getByRole('heading', { name: 'Ajoutée !' })).toBeVisible()
 })

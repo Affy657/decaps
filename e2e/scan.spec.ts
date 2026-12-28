@@ -22,7 +22,7 @@ test('a member scans a beer, sees their new level, then the page of the beer', a
     gainedTier: 'silver',
     progress: nextLevel,
   })
-  await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ajoutée !' })).toBeVisible()
   await page.getByRole('button', { name: 'Voir mon niveau' }).click()
   await expect(page.getByRole('heading', { name: 'Capsule Argent' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Tu passes au niveau 6' })).toBeVisible()
@@ -92,10 +92,10 @@ for (const [height, width] of [
   }) => {
     await page.setViewportSize({ width, height })
     await scan(page, notOwned)
-    await expect(page.getByRole('heading', { name: 'Tu ne l’as pas' })).toBeInViewport({
+    await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeInViewport({
       ratio: 0.8,
     })
-    await expect(page.getByRole('button', { name: 'Je l’ai goûtée' })).toBeInViewport({
+    await expect(page.getByRole('button', { name: 'Ajouter à ma collection' })).toBeInViewport({
       ratio: 0.8,
     })
   })

@@ -6,10 +6,11 @@ import { axe } from 'vitest-axe'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { beerWith, EXPERIENCE_GAINS, formatWith, sentByWith } from '@/features/collection/testBeers'
 import type { NewTraits, SentBy } from '@/shared/api/client'
+import { toGtin, type Gtin } from '@/shared/domain/gtin'
 import type { Language } from '@/shared/i18n/languages'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
-import { NewBeer } from './NewBeer'
+import { ScannedBeerScreen } from './ScannedBeerScreen'
 
 const PROGRESS = {
   experience: 185,
@@ -55,7 +56,14 @@ function renderNewBeer(
     withApp(
       <MemoryRouter>
         <main>
-          <NewBeer
+          <ScannedBeerScreen
+            gtin={toGtin('2000000000015', 'ean_13') as Gtin}
+            problem={null}
+            isNeverSeen={false}
+            isFirstAnswer
+            isSending={false}
+            onAdd={vi.fn()}
+            onRetry={vi.fn()}
             answer={{
               outcome: 'newBeer',
               beer,
@@ -85,7 +93,7 @@ describe('NewBeer', () => {
 
   it('celebrates the beer with its name and its facts', () => {
     renderNewBeer(blonde)
-    expect(screen.getByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Ajoutée !' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
     expect(screen.getByText('Blonde, lager, 5,5 %')).toBeInTheDocument()
     expect(screen.getByText('50 cl')).toBeInTheDocument()
@@ -101,7 +109,7 @@ describe('NewBeer', () => {
 
   it('speaks English and keeps the name of the beer', () => {
     renderNewBeer(blonde, { language: 'en' })
-    expect(screen.getByRole('heading', { name: 'New beer' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Added!' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
     expect(screen.getByText('Blonde, lager, 5.5%')).toBeInTheDocument()
   })

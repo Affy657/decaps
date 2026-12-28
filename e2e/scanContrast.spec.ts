@@ -13,19 +13,19 @@ import {
 } from './scan'
 
 const LOOKED_UP = [
-  { heading: 'Tu ne l’as pas', answer: notOwned },
+  { heading: 'Nouvelle bière', answer: notOwned },
   { heading: 'Tu l’as déjà', answer: { ...gained, outcome: 'alreadyOwned' } },
-  { heading: 'Pas encore en canette 50 cl', answer: otherFormatOwned },
+  { heading: 'Nouveau format', answer: otherFormatOwned },
   { heading: 'Les packs ne comptent pas', answer: { outcome: 'pack' } },
   { heading: 'Nouveau code', answer: { outcome: 'unknownCode' } },
 ]
 
 const ADDED = [
   {
-    heading: 'Nouvelle bière',
+    heading: 'Ajoutée !',
     answer: { ...gained, outcome: 'newBeer', beerCount: 19, progress },
   },
-  { heading: 'Nouveau format', answer: { ...gained, outcome: 'newFormat', progress } },
+  { heading: 'Format ajouté !', answer: { ...gained, outcome: 'newFormat', progress } },
   {
     heading: 'Quel format ?',
     answer: { outcome: 'formatNeeded', beerId: 'sornette', beerName: 'Sornette' },

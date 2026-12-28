@@ -250,6 +250,28 @@ export const en: PageTexts = {
       keep: 'Keep the strike',
     },
   },
+  design: {
+    title: 'Components',
+    light: 'Light',
+    dark: 'Dark',
+    sampleBeer: 'La Factice Blonde',
+    sampleStyle: 'Blonde, lager',
+    longBeer: 'La Grande Factice Triple Houblonnée des Abbayes',
+    longLabel: 'Keep all my choices for the next time I come back',
+    longText:
+      'A longer text, to check that nothing overflows when another language takes more room.',
+    sampleMember: 'Lucas',
+    primary: 'Main button',
+    secondary: 'Secondary button',
+    ghost: 'Quiet button',
+    sheetOpen: 'Open the sheet',
+    sheetTitle: 'Which one is it?',
+    fieldLabel: 'Username',
+    fieldHint: 'Visible to your friends',
+    fieldError: 'This username is already taken',
+    emptyTitle: 'Your collection is empty',
+    emptyText: 'Scan your first beer.',
+  },
   styleGuide: {
     what: 'What it is',
     origin: 'Where it comes from',
@@ -449,6 +471,27 @@ export const en: PageTexts = {
     text: (name) =>
       `To open your account on this device again (${name}), you will have to sign in.`,
     keep: 'Keep it signed in',
+  },
+  legalNotice: {
+    publisher: 'Publisher',
+    publisherText: (name) => `${name}, in a personal and non-professional capacity.`,
+    host: 'Host',
+    sections: [
+      {
+        title: 'Content',
+        paragraphs: [
+          'The names and brands of beers belong to their owners. Décaps’ has no link with the breweries and sells nothing.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Alcohol',
+        paragraphs: [
+          'The app is for people aged 18 and over. Alcohol abuse is dangerous for your health, drink in moderation.',
+        ],
+        entries: [],
+      },
+    ],
   },
   privacy: {
     summary:
@@ -663,6 +706,10 @@ export const en: PageTexts = {
         tierGained: 'New cap',
         sentByFriend: 'Beer sent by a friend',
         longName: 'Very long name',
+        atFriends: 'Many friends have it',
+        manyFormats: 'New format, four already there',
+        offlineAddition: 'Addition without network',
+        failedAddition: 'Addition that fails',
         limitOnNewCode: 'Limit of additions, unknown code',
         additionsBlocked: 'Additions blocked',
         offline: 'Offline',

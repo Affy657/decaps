@@ -2,16 +2,24 @@ import type { AdditionAnswer, OwnedBeer } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import { toGtin } from '@/shared/domain/gtin'
 import { PATHS } from '@/shared/paths'
-import { answering, BROKEN, refusing, type Simulation } from '@/shared/simulation/simulation'
+import {
+  answering,
+  answeringLast,
+  BROKEN,
+  refusing,
+  type Simulation,
+} from '@/shared/simulation/simulation'
 import type { SimulatedAnswers, SimulatedReplies } from '@/shared/simulation/simulatedAnswers'
 import { daysFromNow } from './daysFromNow'
 import { catalogBeerOf, COLLECTION } from './sampleBeers'
+import { CROWD_WITH_BEER } from './sampleFriends'
 import {
   DISCOVERY,
   FIRST_BEER,
   LEVEL_GAINED,
   LIMIT_REACHED,
   LONG_NAMED,
+  MANY_FORMATS_OWNED,
   NEW_BEER,
   OUTCOMES,
   SENT_BY_FRIEND,
@@ -90,6 +98,25 @@ export const scanCases = {
   tierGained: adding(TIER_GAINED),
   sentByFriend: adding(SENT_BY_FRIEND),
   longName: adding(LONG_NAMED),
+  atFriends: afterScan(
+    answering({
+      ...OUTCOMES.notOwned,
+      catalogBeer: { ...OUTCOMES.notOwned.catalogBeer, friends: CROWD_WITH_BEER },
+    }),
+  ),
+  manyFormats: afterScan(answering(MANY_FORMATS_OWNED), {
+    'POST /me/scans': answering(OUTCOMES.newFormat),
+    ...owning(MANY_FORMATS_OWNED.beer),
+  }),
+  offlineAddition: afterScan(
+    answeringLast({
+      outcome: 'notOwned',
+      catalogBeer: catalogBeerOf(NEW_BEER.beer),
+      format: NEW_BEER.format,
+    }),
+    { 'POST /me/scans': answering(NEW_BEER), ...owning(NEW_BEER.beer) },
+  ),
+  failedAddition: tasting(NEW_BEER, [BROKEN, answering(NEW_BEER)]),
   limitOnNewCode: scanning({ ...LIMIT_REACHED, scannedBeer: null }),
   additionsBlocked: caseAt(
     PATHS.scan,

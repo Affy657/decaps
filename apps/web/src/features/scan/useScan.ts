@@ -116,6 +116,7 @@ export function useScan() {
   return {
     request: variables ?? null,
     result: added ?? latest ?? previous,
+    beerToAdd: variables?.isAddition === true ? lookedUp : null,
     isSendingAgain: latest === null && previous !== null,
     record,
     forget,

@@ -15,9 +15,9 @@ import { QrCode } from '@/shared/components/QrCode/QrCode'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { initialOf } from '@/shared/domain/member'
-import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './FeedbackSpecimens.module.css'
 import { Row, Specimen } from './Specimen'
+import { useDesignTexts } from './useDesignTexts'
 
 const BADGE_COLORS = ['black', 'blonde', 'amber', 'red', 'brown', 'green'] as const
 const TIERS = ['copper', 'silver', 'gold', 'ruby', 'emerald', 'brewer'] as const
@@ -29,7 +29,7 @@ const SAMPLE_LINKS = [
 const SAMPLE_RATIOS = [0, 0.55, 1]
 
 function PageHeaderSpecimen() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   return (
     <Specimen name="PageHeader">
       <div className={styles.screenTop}>
@@ -53,7 +53,7 @@ function PageHeaderSpecimen() {
 }
 
 function SheetSpecimen() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
   return (
@@ -79,7 +79,7 @@ function SheetSpecimen() {
 }
 
 function MessageScreenSpecimen() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   return (
     <Specimen name="MessageScreen">
       <MessageScreen
@@ -103,7 +103,7 @@ function MessageScreenSpecimen() {
 }
 
 function MissingFrameSpecimen() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   return (
     <Specimen name="MissingFrame">
       <MessageScreen title={texts.design.emptyTitle} picture={<MissingFrame />} />
@@ -112,7 +112,7 @@ function MissingFrameSpecimen() {
 }
 
 export function FeedbackSpecimens() {
-  const texts = useTexts()
+  const texts = useDesignTexts()
   return (
     <>
       <Specimen name="Card">
