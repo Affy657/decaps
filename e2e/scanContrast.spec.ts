@@ -9,7 +9,7 @@ import {
   otherFormatOwned,
   progress,
   scan,
-  taste,
+  addScanned,
 } from './scan'
 
 const LOOKED_UP = [
@@ -20,7 +20,7 @@ const LOOKED_UP = [
   { heading: 'Nouveau code', answer: { outcome: 'unknownCode' } },
 ]
 
-const TASTED = [
+const ADDED = [
   {
     heading: 'Nouvelle bière',
     answer: { ...gained, outcome: 'newBeer', beerCount: 19, progress },
@@ -41,7 +41,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     for (const [open, screens] of [
       [scan, LOOKED_UP],
-      [taste, TASTED],
+      [addScanned, ADDED],
     ] as const) {
       for (const { heading, answer } of screens) {
         test(`every text of "${heading}" stands out from its background`, async ({ page }) => {

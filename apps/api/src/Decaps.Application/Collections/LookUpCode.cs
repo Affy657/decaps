@@ -1,31 +1,18 @@
-using Decaps.Application.Beers;
 using Decaps.Application.Friends;
-using Decaps.Application.Reviews;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 
 namespace Decaps.Application.Collections;
 
-public sealed class LookUpCode(
-    IBeerCatalog catalog,
-    ICollectionStore collections,
-    ICorrections corrections,
-    IFriendStore friends,
-    NewBeerLimit limit)
+public sealed class LookUpCode(ReadCode readCode, ICollectionStore collections, IFriendStore friends)
 {
     public async Task<ScanResult> ExecuteAsync(MemberId member, Gtin code, CancellationToken cancellationToken) =>
-        await catalog.FindByCodeAsync(code, cancellationToken) switch
+        await readCode.ExecuteAsync(member, code, cancellationToken) switch
         {
-            null => await limit.ReadWaitAsync(member, cancellationToken) is { } wait
-                ? new ScanResult.LimitReached(Scanned: null, wait)
-                : new ScanResult.UnknownCode(),
-            { Code.IsPack: true } or { Beer: null } => new ScanResult.Pack(),
-            { Beer: { } beer } match => await CompareAsync(
-                member,
-                match.Code,
-                (await corrections.FindClaimedBeerAsync(member, code, cancellationToken) ?? beer).Id,
-                cancellationToken),
+            CodeReading.Refused refused => refused.Answer,
+            CodeReading.Known known => await CompareAsync(member, known.Code, known.Beer.Id, cancellationToken),
+            var reading => throw new InvalidOperationException($"Unknown reading: {reading}"),
         };
 
     private async Task<ScanResult> CompareAsync(

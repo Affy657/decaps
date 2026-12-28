@@ -936,7 +936,7 @@ export const fr = {
   },
   notOwned: {
     title: 'Tu ne l’as pas',
-    taste: 'Je l’ai goûtée',
+    add: 'Je l’ai goûtée',
   },
   limitReached: {
     title: 'Pas encore ajoutée',

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { openAsMember } from './account'
 import { showToCamera } from './camera'
 import { collectConsoleErrors } from './console'
-import { addUnknownBeer, answerCode, CODE, gained, notOwned, scan, taste } from './scan'
+import { addUnknownBeer, answerCode, CODE, gained, notOwned, scan, addScanned } from './scan'
 
 const nextLevel = {
   experience: 256,
@@ -15,7 +15,7 @@ const nextLevel = {
 test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
 
 test('a member scans a beer, sees their new level, then their collection', async ({ page }) => {
-  await taste(page, {
+  await addScanned(page, {
     ...gained,
     outcome: 'newBeer',
     beerCount: 20,

@@ -62,6 +62,7 @@ builder.Services.AddScoped<ReadLeaderboard>();
 builder.Services.AddScoped<ReadMemberBeers>();
 builder.Services.AddScoped<ReadAdditionPhoto>();
 builder.Services.AddScoped<ReadCatalogPhoto>();
+builder.Services.AddScoped<ReadCode>();
 builder.Services.AddScoped<ReadOwnedBeers>();
 builder.Services.AddScoped<ReadOwnPhoto>();
 builder.Services.AddScoped<ReceiveGoogleReturn>();

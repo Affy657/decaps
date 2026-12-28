@@ -39,7 +39,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | One beer, one card | Brand and variant. The scanned formats are kept on the same card. |
 | Formats | 19 formats: cans, bottles and large formats. **Packs do not count.** |
 | Level | It rises with **XP** (2026-12-23), see [the scale](#xp-and-levels). |
-| Collection | No empty slots: we show what has been scanned. |
+| Collection | No empty slots: we show the beers that the member added. |
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
 | Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code that the scan of the app reads. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
@@ -61,7 +61,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Beta | Private, with a secret invitation link that can be switched off. Every member can send it to a friend, or show its QR code, from the sharing of their profile. |
 | Art direction | **"Foam and caps"**, approved on 2026-12-23 with its 96 screens. |
 
-**Rejected ideas, not to be suggested again**: shelf mode, wall of caps, first of the group, tasting notebook, monthly recap.
+**Rejected ideas, not to be suggested again**: shelf mode, wall of caps, first of the group, tasting notebook, monthly recap. Checking one beer in a shop is not the shelf mode: the scan stays the same, and only the addition waits for a button. The to-taste list left this list on 2026-12-25: Adrien likes the idea, once the catalog holds enough beers.
 
 ### XP and levels
 
@@ -209,7 +209,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 
 **Scanning**
 - Continuous scanning, flashlight, code typed by hand.
-- New beer, new format, "You already have it", pack refused.
+- "You don't have it" and "You already have it", which add nothing, then new beer and new format. Pack refused.
 - Unknown code: photo, name, format, then a notification once the beer is approved.
 - "Not the right one?" to dispute a beer.
 - "Suggest a change" on a beer page.

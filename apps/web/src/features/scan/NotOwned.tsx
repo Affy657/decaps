@@ -23,7 +23,7 @@ export function NotOwned({ answer, ...actions }: NotOwnedProps) {
           <FriendsWithBeer title={beerPage.atFriends} friends={beer.friends} />
         </Card>
       )}
-      <AddActions beerId={beer.id} label={notOwned.taste} {...actions} />
+      <AddActions beerId={beer.id} label={notOwned.add} {...actions} />
     </OutcomeScreen>
   )
 }

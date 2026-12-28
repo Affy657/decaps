@@ -137,14 +137,12 @@ public sealed class LookUpCodeTests
     private async Task<bool> PickAsync() =>
         (await LookUpAsync(UnsortedCode)).Should().BeOfType<ScanResult.Collected>().Subject.IsFormatPicked;
 
-    private Task<ScanResult> LookUpAsync(Gtin code) =>
-        new LookUpCode(
-            _catalog,
-            _collections,
-            _claims,
-            _friends,
-            new NewBeerLimit(_collections, _accounts, _admins, new FixedTime(Now)))
+    private Task<ScanResult> LookUpAsync(Gtin code)
+    {
+        var limit = new NewBeerLimit(_collections, _accounts, _admins, new FixedTime(Now));
+        return new LookUpCode(new ReadCode(_catalog, _claims, limit), _collections, _friends)
             .ExecuteAsync(Adrien.Id, code, TestContext.Current.CancellationToken);
+    }
 
     private static BeerAmongFriends Among(Beer beer) =>
         new(beer, Friends: [], new BeerTotals([]), IsChecked: true, TasteProfile: null, Info: null);

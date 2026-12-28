@@ -929,7 +929,7 @@ export const en: Texts = {
   },
   notOwned: {
     title: 'You don’t have it',
-    taste: 'I tasted it',
+    add: 'I tasted it',
   },
   limitReached: {
     title: 'Not added yet',

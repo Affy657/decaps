@@ -34,7 +34,7 @@ export async function scan(page: Page, answer: object) {
   await page.getByRole('button', { name: 'Lancer la caméra' }).click()
 }
 
-export async function taste(page: Page, answer: object) {
+export async function addScanned(page: Page, answer: object) {
   await scan(page, notOwned)
   await page.route(/\/api\/me\/scans$/, (route) => route.fulfill({ json: answer }))
   await page.getByRole('button', { name: 'Je l’ai goûtée' }).click()
@@ -57,7 +57,7 @@ export const limitReached = {
 export const limitReachedOnNewCode = { ...limitReached, scannedBeer: null }
 
 export const scanOverTheLimit = (answer: object) => async (page: Page) => {
-  await taste(page, answer)
+  await addScanned(page, answer)
   await expect(page.getByRole('heading', { name: 'Pas encore ajoutée' })).toBeVisible()
 }
 

@@ -273,15 +273,17 @@ public sealed class RecordScanTests
         (await CollectAsync(CanCode)).Outcome.Should().Be(ScanOutcome.NewBeer);
     }
 
-    private NewBeerLimit Limit() => new(_collections, _accounts, _admins, new FixedTime(Now));
-
     private void ReachTheLimit() => _collections.OtherAdditions.AddRange(Enumerable.Repeat(Now, 15));
 
     private async Task<ScanResult.Collected> CollectAsync(Gtin code, BeerFormat? chosen = null) =>
         (await ScanAsync(code, chosen)).Should().BeOfType<ScanResult.Collected>().Subject;
 
-    private Task<ScanResult> ScanAsync(Gtin code, BeerFormat? chosen = null, ScanId? scan = null) =>
-        new RecordScan(_catalog, _collections, _claims, Limit(), new FixedTime(Now)).ExecuteAsync(
+    private Task<ScanResult> ScanAsync(Gtin code, BeerFormat? chosen = null, ScanId? scan = null)
+    {
+        var time = new FixedTime(Now);
+        var limit = new NewBeerLimit(_collections, _accounts, _admins, time);
+        return new RecordScan(_catalog, _collections, new ReadCode(_catalog, _claims, limit), limit, time).ExecuteAsync(
             new ScanRequest(Adrien.Id, scan ?? new ScanId(Guid.CreateVersion7()), code, chosen),
             TestContext.Current.CancellationToken);
+    }
 }

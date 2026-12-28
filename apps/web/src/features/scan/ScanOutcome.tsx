@@ -184,12 +184,12 @@ function Answered({ gtin, answer, isNeverSeen, ...outcome }: AnsweredProps) {
   if (answer.outcome === 'formatNeeded') {
     return (
       <>
-        <BackStep onBack={onScanAgain} />
+        <BackStep onBack={scan.goBackToBeer} />
         <WhichFormat
           beerName={answer.beerName}
           isSending={scan.isSendingAgain}
           onChoose={scan.chooseFormat}
-          onBack={onScanAgain}
+          onBack={scan.goBackToBeer}
         />
       </>
     )

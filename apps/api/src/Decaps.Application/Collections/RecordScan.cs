@@ -1,5 +1,4 @@
 using Decaps.Application.Beers;
-using Decaps.Application.Reviews;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
@@ -9,7 +8,7 @@ namespace Decaps.Application.Collections;
 public sealed class RecordScan(
     IBeerCatalog catalog,
     ICollectionStore collections,
-    ICorrections corrections,
+    ReadCode readCode,
     NewBeerLimit limit,
     TimeProvider time)
 {
@@ -26,23 +25,15 @@ public sealed class RecordScan(
 
     private async Task<ScanResult?> TryRecordAsync(ScanRequest request, CancellationToken cancellationToken)
     {
-        var match = await catalog.FindByCodeAsync(request.Code, cancellationToken);
-        if (match is null)
+        var reading = await readCode.ExecuteAsync(request.Member, request.Code, cancellationToken);
+        return reading switch
         {
-            return await limit.ReadWaitAsync(request.Member, cancellationToken) is { } wait
-                ? new ScanResult.LimitReached(Scanned: null, wait)
-                : new ScanResult.UnknownCode();
-        }
-
-        if (match.Code.IsPack || match.Beer is null)
-        {
-            return new ScanResult.Pack();
-        }
-
-        var beer = await corrections.FindClaimedBeerAsync(request.Member, request.Code, cancellationToken) ?? match.Beer;
-        return (match.Code.Format ?? request.ChosenFormat) is { } format
-            ? await TryCollectAsync(request, beer, match.Code, format, cancellationToken)
-            : await AskForFormatAsync(request.Member, beer, cancellationToken);
+            CodeReading.Refused refused => refused.Answer,
+            CodeReading.Known(var code, var beer) => (code.Format ?? request.ChosenFormat) is { } format
+                ? await TryCollectAsync(request, beer, code, format, cancellationToken)
+                : await AskForFormatAsync(request.Member, beer, cancellationToken),
+            _ => throw new InvalidOperationException($"Unknown reading: {reading}"),
+        };
     }
 
     private async Task<ScanResult> AskForFormatAsync(MemberId member, Beer beer, CancellationToken cancellationToken)
