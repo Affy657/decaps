@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**The caps that you already earned stay on the path**, in your level: from the first one to the current one, then those still to earn.",
+  "news": {
+    "fr": "Touche ton niveau : tu retrouves aussi les capsules que tu as déjà gagnées.",
+    "en": "Tap your level: the caps that you already earned are there too."
+  }
+}
