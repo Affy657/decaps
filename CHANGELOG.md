@@ -8,7 +8,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 - **Find a beer for your favorites**: the search, the filters and the order of your collection are now at the top of the page where you choose them. Your four places stay in view at the bottom.
 - **Choose the format on display**: tap a favorite at the bottom of that page to show the bottle or the can that you prefer. The format is written on your profile, and your friends see it too.
-- **Raise a glass to a friend's new beer**: under each beer of the activity, a button clinks two glasses. Your friend gets a notification, and everyone who sees the beer there sees who raised a glass. On the page of your own beer, you see it too. A second touch takes it back.
+- **Raise a glass to a friend's new beer**: under each beer of the activity, a button clinks two glasses. Your friend gets a notification, and everyone sees under the beer who raised a glass first and how many others did. On the page of your own beer, you see all the names. A second touch takes it back.
 - **Your badge changes with your level**: a copper ring at level 3, then silver at 6, gold at 10, ruby at 15, emerald at 20 and brewer at 30. Your friends see it in the leaderboard, the activity, the beers and your profile.
 - **The path of the caps**, in your level: the ring that you have, the next one with the XP still to earn, and the others. A scan that gives you a new ring celebrates it.
 - **The beers you have in common**: when you compare yourself with a member, tap the cap in the middle to see them all, with both ratings side by side.

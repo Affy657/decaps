@@ -166,8 +166,10 @@ describe('ActivityPage', () => {
     })
 
     it('puts the glasses down and says why when the cheer is lost', async () => {
+      const held = heldAnswer()
+      const feeds = [() => Response.json([sornette(false, [])]), () => held.promise]
       stubApi({
-        'GET /me/feed': () => Response.json([sornette(false, [])]),
+        'GET /me/feed': () => feeds.shift()?.() ?? held.promise,
         [CHEER]: refusal(503, 'unexpected'),
       })
       openFriends('/app/activity')
@@ -175,6 +177,55 @@ describe('ActivityPage', () => {
       await userEvent.click(button)
       expect(await screen.findByRole('alert')).toBeInTheDocument()
       expect(button).toHaveAttribute('aria-pressed', 'false')
+    })
+
+    it('forgets the problem at the next cheer', async () => {
+      const answers = [refusal(503, 'unexpected'), noContent]
+      stubApi({
+        'GET /me/feed': () => Response.json([sornette(false, [])]),
+        [CHEER]: () => answers.shift()?.() ?? noContent(),
+      })
+      openFriends('/app/activity')
+      await userEvent.click(await theButton())
+      expect(await screen.findByRole('alert')).toBeInTheDocument()
+      await userEvent.click(await theButton())
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('reads the activity again, without a word, when the friend no longer has the beer', async () => {
+      const other = friendBeerWith({ beerId: 'postiche', beerName: 'Postiche', addedAt: today })
+      let feed = [sornette(false, []), other]
+      stubApi({
+        'GET /me/feed': () => Response.json(feed),
+        [CHEER]: refusal(404, 'unexpected'),
+      })
+      openFriends('/app/activity')
+      const button = await theButton()
+      feed = [other]
+      await userEvent.click(button)
+      await waitFor(() => expect(button).not.toBeInTheDocument())
+      expect(screen.getByRole('link', { name: 'Postiche' })).toBeInTheDocument()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    })
+
+    it('sends the cheer of a beer without waiting for the one of another', async () => {
+      const held = heldAnswer()
+      const other = friendBeerWith({ beerId: 'postiche', beerName: 'Postiche', addedAt: today })
+      const requests = stubApi({
+        'GET /me/feed': () => Response.json([sornette(false, []), other]),
+        [CHEER]: () => held.promise,
+        'PUT /members/In%C3%A8s/collection/postiche/cheer': noContent,
+      })
+      openFriends('/app/activity')
+      await userEvent.click(await theButton())
+      await userEvent.click(screen.getByRole('button', { name: 'Trinquer avec Inès, Postiche' }))
+      await waitFor(() =>
+        expect(requests.map(({ route }) => route)).toEqual([
+          'GET /me/feed',
+          CHEER,
+          'PUT /members/In%C3%A8s/collection/postiche/cheer',
+        ]),
+      )
     })
   })
 

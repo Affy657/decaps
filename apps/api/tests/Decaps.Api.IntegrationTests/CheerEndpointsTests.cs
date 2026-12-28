@@ -56,6 +56,17 @@ public sealed class CheerEndpointsTests(PostgresApiFixture api) : IClassFixture<
     }
 
     [Fact]
+    public async Task Names_the_others_in_the_order_of_their_cheers()
+    {
+        await CheerAsync(_ines);
+        await CheerAsync(_adrien);
+        using var reader = await api.CreateMemberClientAsync();
+        await FollowLucasAsync(reader);
+
+        (await ReadFeedCheersAsync(reader)).Others.Should().Equal(Ines, Adrien);
+    }
+
+    [Fact]
     public async Task Takes_only_your_own_cheer_back()
     {
         await CheerAsync(_ines);

@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom'
 import { Link } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import { BeerTile } from '@/features/beers/BeerTile'
+import { hasLeftCollection } from '@/features/collection/collectionChanges'
 import type { FriendBeer } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Button } from '@/shared/components/Button/Button'
@@ -24,12 +25,19 @@ const FOLDED_BEERS = 6
 type FeedBeerProps = {
   readonly beer: FriendBeer
   readonly unfoldedRank: number
-  readonly onCheer: () => void
+  readonly onProblem: (error: Error | null) => void
 }
 
-function FeedBeer({ beer, unfoldedRank, onCheer }: FeedBeerProps) {
+function FeedBeer({ beer, unfoldedRank, onProblem }: FeedBeerProps) {
   const { beerId, beerName, catalogPhoto, beerColor, format, discovered } = beer
   const texts = useTexts()
+  const { mutate } = useToggleCheer(beer)
+  const toggleCheer = () => {
+    onProblem(null)
+    mutate(!beer.cheers.yours, {
+      onError: (error) => onProblem(hasLeftCollection(error) ? null : error),
+    })
+  }
   const rating = beer.rating === null ? null : toRating(beer.rating)
   const label = [
     beerName,
@@ -59,7 +67,7 @@ function FeedBeer({ beer, unfoldedRank, onCheer }: FeedBeerProps) {
         </BeerTile>
         {discovered && <span className={styles.discovered}>{texts.activity.discovered}</span>}
       </Link>
-      <CheerButton beer={beer} onToggle={onCheer} />
+      <CheerButton beer={beer} onToggle={toggleCheer} />
     </li>
   )
 }
@@ -73,7 +81,7 @@ export function FeedDay({ group, today }: FeedDayProps) {
   const texts = useTexts()
   const { username, latest, beers } = group
   const [unfolded, setUnfolded] = useState(beers.length <= FOLDED_BEERS)
-  const cheering = useToggleCheer()
+  const [problem, setProblem] = useState<Error | null>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const unfold = () => {
     flushSync(() => setUnfolded(true))
@@ -100,13 +108,13 @@ export function FeedDay({ group, today }: FeedDayProps) {
             key={beer.beerId}
             beer={beer}
             unfoldedRank={position - FOLDED_BEERS}
-            onCheer={() => cheering.mutate(beer)}
+            onProblem={setProblem}
           />
         ))}
       </ul>
-      {cheering.error !== null && (
+      {problem !== null && (
         <Card className={styles.problem}>
-          <Problem error={cheering.error} />
+          <Problem error={problem} />
         </Card>
       )}
       {!unfolded && (
