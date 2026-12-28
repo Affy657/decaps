@@ -17,8 +17,6 @@ public sealed class ReadingTools(IFilledEntries entries)
 {
     private const string PageDescription = "The page to read, from 1";
 
-    private static readonly CatalogField[] Fields = Enum.GetValues<CatalogField>();
-
     [McpServerTool(Name = "list_missing_data", Title = "List what is missing", ReadOnly = true, OpenWorld = false)]
     [Description("Lists the beers and the breweries that have blanks, with the names of these blanks. The emptiest first, 100 of each on a page, with the full counts.")]
     public static async Task<MissingData> ListMissingDataAsync(
@@ -75,11 +73,23 @@ public sealed class ReadingTools(IFilledEntries entries)
             ? new EntryDetails(
                 NameOf(entry.Content),
                 (entry.Content as BreweryContent)?.Brewery.Country,
-                Fields
-                    .Where(field => field != CatalogField.Name && entry.Content.Read(field) is not null)
-                    .ToDictionary(field => EnumNames.Of(field), field => entry.Content.Read(field)!),
+                KnownIn(entry.Content),
                 [.. entry.Facts.Select(FilledValue.From)])
             : null;
+
+    private static Dictionary<string, string> KnownIn(EntryContent content)
+    {
+        var known = new Dictionary<string, string>();
+        foreach (var field in Enum.GetValues<CatalogField>())
+        {
+            if (field != CatalogField.Name && content.Read(field) is { } value)
+            {
+                known.Add(EnumNames.Of(field), value);
+            }
+        }
+
+        return known;
+    }
 
     private static string NameOf(EntryContent content) => content switch
     {

@@ -16,27 +16,21 @@ public sealed class WritingTools(CompleteEntry complete)
     [Description("Fills the blanks of a beer, each with its source. Give only what you found. The answer says, for each value, whether it was filled, and otherwise why it was not.")]
     public Task<IReadOnlyList<AnsweredFact>> CompleteBeerAsync(
         [Description("The id of the beer")] Guid beerId,
-        [Description("The brand, such as La Goudale")] SourcedText? brand = null,
-        [Description("What tells this beer from the others of the brand, such as Blonde")] SourcedText? variant = null,
-        SourcedStyle? style = null,
-        SourcedColor? color = null,
-        SourcedAlcohol? alcoholByVolume = null,
-        SourcedBrewery? brewery = null,
-        SourcedStory? story = null,
-        CancellationToken cancellationToken = default) =>
+        BeerValues values,
+        CancellationToken cancellationToken) =>
         CompleteAsync(
             new EntryId.OfBeer(new BeerId(beerId)),
             [
-                Propose(CatalogField.Brand, brand?.Value, brand?.Source),
-                Propose(CatalogField.Variant, variant?.Value, variant?.Source),
-                Propose(CatalogField.Style, style?.Value.ToString(), style?.Source),
-                Propose(CatalogField.Color, color?.Value.ToString(), color?.Source),
+                Propose(CatalogField.Brand, values.Brand?.Value, values.Brand?.Source),
+                Propose(CatalogField.Variant, values.Variant?.Value, values.Variant?.Source),
+                Propose(CatalogField.Style, values.Style?.Value.ToString(), values.Style?.Source),
+                Propose(CatalogField.Color, values.Color?.Value.ToString(), values.Color?.Source),
                 Propose(
                     CatalogField.AlcoholByVolume,
-                    alcoholByVolume?.Value.ToString(CultureInfo.InvariantCulture),
-                    alcoholByVolume?.Source),
-                Propose(CatalogField.Brewery, brewery?.BreweryId.ToString(), brewery?.Source),
-                ProposeStory(story),
+                    values.AlcoholByVolume?.Value.ToString(CultureInfo.InvariantCulture),
+                    values.AlcoholByVolume?.Source),
+                Propose(CatalogField.Brewery, values.Brewery?.BreweryId.ToString(), values.Brewery?.Source),
+                ProposeStory(values.Story),
             ],
             cancellationToken);
 
@@ -44,19 +38,17 @@ public sealed class WritingTools(CompleteEntry complete)
     [Description("Fills the blanks of a brewery, each with its source. Give only what you found. The answer says, for each value, whether it was filled, and otherwise why it was not.")]
     public Task<IReadOnlyList<AnsweredFact>> CompleteBreweryAsync(
         [Description("The id of the brewery")] Guid breweryId,
-        SourcedText? city = null,
-        [Description("The year of the foundation")] SourcedYear? foundedIn = null,
-        SourcedStory? story = null,
-        CancellationToken cancellationToken = default) =>
+        BreweryValues values,
+        CancellationToken cancellationToken) =>
         CompleteAsync(
             new EntryId.OfBrewery(new BreweryId(breweryId)),
             [
-                Propose(CatalogField.City, city?.Value, city?.Source),
+                Propose(CatalogField.City, values.City?.Value, values.City?.Source),
                 Propose(
                     CatalogField.FoundedIn,
-                    foundedIn?.Value.ToString(CultureInfo.InvariantCulture),
-                    foundedIn?.Source),
-                ProposeStory(story),
+                    values.FoundedIn?.Value.ToString(CultureInfo.InvariantCulture),
+                    values.FoundedIn?.Source),
+                ProposeStory(values.Story),
             ],
             cancellationToken);
 
