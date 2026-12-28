@@ -145,6 +145,7 @@ const errors: Record<ApiErrorCode, string> = {
   breweryNameTaken: 'This brewery already exists.',
   recipientUnavailable: 'One of these friends can no longer receive this beer. Choose again.',
   tooManySentBeers: 'You can send a beer 20 times a day. Choose fewer friends, or try again later.',
+  tooManyCalls: 'That was too many actions at once. Wait a few seconds, then try again.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {

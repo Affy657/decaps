@@ -25,12 +25,20 @@ describe('OutageScreen', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/marché\s*Réessaie dans un instant/)
   })
 
-  it.each(['offline', 'serverDown'] as const)('offers to try again when %s', async (problem) => {
-    const { container, onRetry } = open(problem)
-    expect(await axe(container)).toHaveNoViolations()
-    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
-    expect(onRetry).toHaveBeenCalledOnce()
+  it('asks a phone that called too often to wait a little', () => {
+    open('tooManyCalls')
+    expect(screen.getByRole('alert')).toHaveTextContent('Attends quelques secondes')
   })
+
+  it.each(['offline', 'serverDown', 'tooManyCalls'] as const)(
+    'offers to try again when %s',
+    async (problem) => {
+      const { container, onRetry } = open(problem)
+      expect(await axe(container)).toHaveNoViolations()
+      await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+      expect(onRetry).toHaveBeenCalledOnce()
+    },
+  )
 
   it('checks by itself when the browser says that there is no network', async () => {
     stubApi({ 'GET /health/ready': () => new Response(null, { status: 204 }) })

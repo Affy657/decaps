@@ -33,4 +33,5 @@ public enum ErrorCode
     BreweryNameTaken,
     RecipientUnavailable,
     TooManySentBeers,
+    TooManyCalls,
 }

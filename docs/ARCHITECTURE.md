@@ -362,7 +362,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 ## 11. Security and personal data
 
 - **Permissions**: [a matrix](access-matrix.md) says who can do what, route by route, and the tests replay it. See [0019](adr/0019-access-matrix.md).
-- **Limits**: number of calls per member, photo weight, 30 additions and 20 feedback messages per member per day.
+- **Limits**: photo weight, 30 additions and 20 feedback messages per member per day, and the calls of a session and of an address, see [0036](adr/0036-limit-the-calls.md).
 - **Secrets**: in Secret Manager in production, in the .NET user secrets on the workstation.
 - **What we keep**: username, description, photo, collection, ratings, tastes, the beers sent, the feedback sent, and the notification address of a phone that asked for them. No email address in the database, no location, no date of birth.
 - **A suspended account** is hidden from everyone at once, and deleted 30 days later by the `erase-expired` command. The hash of its address stays for one year, to refuse a new sign-up.

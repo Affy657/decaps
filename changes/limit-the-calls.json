@@ -1,0 +1,4 @@
+{
+  "kind": "changed",
+  "changelog": "**The server slows down a phone or a robot that calls it in a loop**, so that the app stays fast for everyone. The app then asks to wait a few seconds."
+}
