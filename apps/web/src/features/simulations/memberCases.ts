@@ -11,7 +11,11 @@ import {
   LONG_USERNAME,
 } from './sampleBeers'
 import {
+  CROWD_FOLLOWED,
   CROWD_OF_FRIENDS,
+  CROWD_OF_RECIPIENTS,
+  CROWD_OF_SENDERS,
+  CROWD_WITH_BEER,
   LUCAS,
   myPile,
   PODIUM_FRIENDS,
@@ -36,6 +40,19 @@ export const collectionCases = {
       name: FACTICE.name,
       cheers: ['Lucas', 'Inès', LONG_USERNAME],
     }),
+  }),
+  popular: caseAt(beerPath(FACTICE.id), {
+    'GET /beers/{beer}': answering({
+      ...CATALOG_BEER,
+      id: FACTICE.id,
+      name: FACTICE.name,
+      friends: CROWD_WITH_BEER,
+      cheers: CROWD_WITH_BEER.map(({ username }) => username),
+    }),
+    'GET /me/collection/{beer}/recipients': answering(CROWD_OF_RECIPIENTS),
+  }),
+  sentByMany: caseAt(beerPath(CATALOG_BEER.id), {
+    'GET /beers/{beer}': answering({ ...CATALOG_BEER, sentBy: CROWD_OF_SENDERS }),
   }),
   unowned: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': answering({ ...CATALOG_BEER, sentBy: [INES] }),
@@ -63,6 +80,8 @@ export const friendsCases = {
   })),
   crowd: caseAt(PATHS.friends, ({ username }) => ({
     'GET /me/leaderboard': answering([...CROWD_OF_FRIENDS, myPile(username)]),
+    'GET /me/following': answering(CROWD_FOLLOWED),
+    'GET /me/followers': answering(CROWD_FOLLOWED),
   })),
   memberMissing: caseAt(memberPath(LUCAS.username), {
     'GET /members/{username}': refusing(NOT_FOUND, 'unknownMember'),

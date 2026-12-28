@@ -469,6 +469,8 @@ export const en: PageTexts = {
         loading: 'Loading',
         failure: 'Server down',
         cheers: 'Friends raised a glass',
+        popular: 'Many friends have it',
+        sentByMany: 'Sent by many friends',
         unowned: 'Beer of a friend',
         beerRemoved: 'Beer removed from the catalog',
       },

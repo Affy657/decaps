@@ -470,6 +470,8 @@ export const fr = {
         loading: 'Chargement',
         failure: 'Serveur en panne',
         cheers: 'Des amis ont trinqué',
+        popular: 'Beaucoup d’amis l’ont',
+        sentByMany: 'Envoyée par beaucoup d’amis',
         unowned: 'Bière d’un ami',
         beerRemoved: 'Bière retirée du catalogue',
       },
