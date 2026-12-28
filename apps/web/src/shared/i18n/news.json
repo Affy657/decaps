@@ -5,15 +5,23 @@
       {
         "fr": "Ta collection prend 5 nouvelles bières en 10 minutes, 8 en une heure, 15 en 4 heures et 30 en 24 heures. Au-delà, le scan te montre la bière et le temps restant.",
         "en": "Your collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in 24 hours. Beyond that, the scan shows you the beer and the time left."
-      },
-      {
-        "fr": "Dans les filtres, la taille ne propose plus que celles de ta collection, au volume exact.",
-        "en": "In the filters, the size only offers those of your collection, with the exact volume."
       }
     ],
     "fixed": []
   },
   "versions": [
+    {
+      "version": "0.15.1",
+      "date": "2026-12-28",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Dans les filtres, la taille ne propose plus que celles de ta collection, au volume exact.",
+          "en": "In the filters, the size only offers those of your collection, with the exact volume."
+        }
+      ],
+      "fixed": []
+    },
     {
       "version": "0.15.0",
       "date": "2026-12-28",
