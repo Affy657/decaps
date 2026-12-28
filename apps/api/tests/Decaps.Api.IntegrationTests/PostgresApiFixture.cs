@@ -1,11 +1,13 @@
 using System.Net.Http.Json;
 using Decaps.Api.Members;
+using Decaps.Application.Assistants;
 using Decaps.Application.Beers;
 using Decaps.Application.Friends;
 using Decaps.Application.Members;
 using Decaps.Application.Notifications;
 using Decaps.Application.Photos;
 using Decaps.Domain.Additions;
+using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
@@ -140,6 +142,57 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         context.AddRange(admin, session, SetUpKey(hash, scope.ServiceProvider.GetRequiredService<IAdminKeySeal>()));
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         return CreateClientWithSession(token.Value);
+    }
+
+    public async Task<string> OpenAssistantAsync()
+    {
+        using var admin = await CreateAdminClientAsync();
+        var owner = await InDatabaseAsync(context => context.AdminKeys
+            .Join(context.Members, key => key.EmailHash, member => member.EmailHash, (_, member) => member.Id)
+            .SingleAsync(TestContext.Current.CancellationToken));
+        CodeChallenge.TryCreate(SampleAssistant.Challenge, out var challenge);
+        var (code, now) = (AssistantSecret.Generate(), TimeProvider.System.GetUtcNow());
+        var tokens = AssistantTokens.Generate(code.Hash());
+        var access = AssistantAccess.Approve(owner, SampleAssistant.Client, challenge, code, now);
+        access.Exchange(code, SampleAssistant.Verifier, SampleAssistant.Client, tokens, now);
+        await SaveAsync(access);
+        return tokens.Access.Value;
+    }
+
+    public async Task<string> ApproveAssistantAsync()
+    {
+        CodeChallenge.TryCreate(SampleAssistant.Challenge, out var challenge);
+        var code = AssistantSecret.Generate();
+        await SaveAsync(AssistantAccess.Approve(
+            await JoinAsync(),
+            SampleAssistant.Client,
+            challenge,
+            code,
+            TimeProvider.System.GetUtcNow()));
+        return code.Value;
+    }
+
+    public async Task<FactId> FillAsync(BeerId beer)
+    {
+        using var scope = CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<IFilledEntries>().ChangeAsync(
+            new EntryId.OfBeer(beer),
+            entry =>
+            {
+                entry.Fill(
+                    CatalogField.Style,
+                    nameof(BeerStyle.Stout),
+                    "https://brasserie.example/postiche",
+                    TimeProvider.System.GetUtcNow());
+                return entry.Facts[^1].Id;
+            },
+            TestContext.Current.CancellationToken);
+    }
+
+    public async Task ForgetAdminKeysAsync()
+    {
+        using var scope = CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IAdminKeyStore>().ForgetAllAsync(TestContext.Current.CancellationToken);
     }
 
     public Task CollectAsync(string member, IEnumerable<BeerId> beers) => InDatabaseAsync(async context =>

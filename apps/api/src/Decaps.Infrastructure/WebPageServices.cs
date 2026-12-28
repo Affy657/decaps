@@ -1,3 +1,4 @@
+using Decaps.Application.Assistants;
 using Decaps.Application.Friends;
 using Decaps.Infrastructure.Web;
 using Microsoft.Extensions.Configuration;
@@ -9,6 +10,7 @@ namespace Decaps.Infrastructure;
 public static class WebPageServices
 {
     private const string Section = "App";
+    private const string MissingAddress = $"{Section}:{nameof(WebPageOptions.PublicUrl)} is missing.";
 
     private static readonly TimeSpan AnswerTimeout = TimeSpan.FromSeconds(10);
 
@@ -21,6 +23,9 @@ public static class WebPageServices
             http.BaseAddress = provider.GetRequiredService<IOptions<WebPageOptions>>().Value.PublicUrl;
             http.Timeout = AnswerTimeout;
         });
+        services.AddSingleton(provider => new AssistantAddresses(
+            provider.GetRequiredService<IOptions<WebPageOptions>>().Value.PublicUrl
+            ?? throw new InvalidOperationException(MissingAddress)));
         return services;
     }
 
@@ -29,7 +34,7 @@ public static class WebPageServices
         services.AddOptions<WebPageOptions>()
             .Validate(
                 options => options.PublicUrl is { IsAbsoluteUri: true },
-                $"{Section}:{nameof(WebPageOptions.PublicUrl)} is missing.")
+                MissingAddress)
             .ValidateOnStart();
         return services;
     }

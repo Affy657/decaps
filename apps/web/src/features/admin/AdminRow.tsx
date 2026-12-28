@@ -8,11 +8,12 @@ type AdminRowProps = {
   readonly title: string
   readonly detail: string
   readonly to?: string
+  readonly actions?: ReactNode
   readonly children?: ReactNode
 }
 
 export function AdminRow(props: AdminRowProps) {
-  const { picture, title, detail, to, children } = props
+  const { picture, title, detail, to, actions, children } = props
   const facts = (
     <>
       <span className={styles.picture} aria-hidden="true">
@@ -35,6 +36,7 @@ export function AdminRow(props: AdminRowProps) {
           <ChevronRight className={styles.chevron} aria-hidden="true" />
         </Link>
       )}
+      {actions !== undefined && <div className={styles.actions}>{actions}</div>}
     </li>
   )
 }

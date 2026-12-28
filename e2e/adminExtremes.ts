@@ -17,6 +17,7 @@ import {
 const FULL_QUEUE = 100
 const BEERS = 300
 const BREWERIES = 300
+const LONGEST_HOST_PART = 60
 const GTIN = '02000000000909'
 
 const beer = {
@@ -133,6 +134,23 @@ const ANSWERS = {
     codeCount: 1234,
     toCheck: place % 2 === 0,
   })),
+  '/api/admin/assistant': {
+    address: `https://${'d'.repeat(LONGEST_HOST_PART)}.example/api/mcp`,
+    access: { approvedAt: DAY, expiresAt: DAY, lastUsedAt: DAY },
+    factCount: 12_345,
+    facts: many(FULL_QUEUE, (place) => ({
+      id: `fact-${place}`,
+      beerId: `beer-${place}`,
+      breweryId: null,
+      entryName: nameAt(place),
+      field: 'story',
+      value: '',
+      story,
+      source: `https://${'w'.repeat(LONGEST_HOST_PART)}.example/histoire`,
+      filledAt: DAY,
+      isUndone: place % 3 === 0,
+    })),
+  },
   '/api/admin/breweries': many(BREWERIES, (place) => ({
     id: `brewery-${place}`,
     name: nameAt(place),
@@ -202,4 +220,5 @@ export const EXTREME_ADMIN_SCREENS = [
   '/app/admin/breweries',
   '/app/admin/breweries/brewery-0',
   '/app/admin/members/Lucas',
+  '/app/admin/assistant',
 ].map((address) => ({ address, name: address, open: openAdminAtExtremes }))

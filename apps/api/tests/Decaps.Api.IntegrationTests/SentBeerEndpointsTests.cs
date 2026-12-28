@@ -248,7 +248,7 @@ public sealed class SentBeerEndpointsTests(PostgresApiFixture api) : IClassFixtu
         await SendAsync([Lucas], beer: duplicate);
         await SendAsync([Lucas], beer: PostgresApiFixture.Blonde);
 
-        await MergeAsync(admin, kept, duplicate);
+        await admin.MergeAsync(kept, duplicate);
 
         (await ReadSentBeersAsync(_lucas)).Received.Select(received => received.Beer.Id)
             .Should().Equal(PostgresApiFixture.Blonde.Value, kept.Value);
@@ -266,7 +266,7 @@ public sealed class SentBeerEndpointsTests(PostgresApiFixture api) : IClassFixtu
         await SendAsync([Lucas], beer: duplicate);
         await SendAsync([Lucas], beer: kept);
 
-        await MergeAsync(admin, kept, duplicate);
+        await admin.MergeAsync(kept, duplicate);
 
         (await ReadSentBeersAsync(_lucas)).Received.Should().ContainSingle();
     }
@@ -282,7 +282,7 @@ public sealed class SentBeerEndpointsTests(PostgresApiFixture api) : IClassFixtu
             .Where(sent => sent.BeerId == duplicate)
             .ExecuteUpdateAsync(change => change.SetProperty(sent => sent.TastedAt, sent => sent.SentAt), Cancelled));
 
-        await MergeAsync(admin, kept, duplicate);
+        await admin.MergeAsync(kept, duplicate);
 
         var merged = await api.InDatabaseAsync(context =>
             context.SentBeers.SingleAsync(sent => sent.BeerId == kept, Cancelled));
@@ -318,15 +318,6 @@ public sealed class SentBeerEndpointsTests(PostgresApiFixture api) : IClassFixtu
         var known = await api.InDatabaseAsync(context =>
             context.BeerCodes.SingleAsync(candidate => candidate.Gtin == code, Cancelled));
         return known.BeerId.GetValueOrDefault();
-    }
-
-    private static async Task MergeAsync(HttpClient admin, BeerId kept, BeerId duplicate)
-    {
-        using var merged = await admin.PostAsJsonAsync(
-            new Uri("/admin/beers/merge", UriKind.Relative),
-            new { kept = kept.Value, duplicate = duplicate.Value },
-            Cancelled);
-        merged.EnsureSuccessStatusCode();
     }
 
     private static async Task RateAsync(HttpClient member, decimal rating)

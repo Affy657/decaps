@@ -5199,6 +5199,242 @@
           }
         }
       }
+    },
+    "/admin/assistant": {
+      "get": {
+        "tags": [
+          "AssistantEndpoints"
+        ],
+        "operationId": "ReadAssistant",
+        "parameters": [
+          {
+            "name": "pages",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AssistantEndpoints"
+        ],
+        "operationId": "CloseAssistant",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/assistant/authorizations": {
+      "post": {
+        "tags": [
+          "AssistantEndpoints"
+        ],
+        "operationId": "ApproveAssistant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorizationBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/assistant/facts/{fact}": {
+      "delete": {
+        "tags": [
+          "AssistantEndpoints"
+        ],
+        "operationId": "UndoFact",
+        "parameters": [
+          {
+            "name": "fact",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5340,6 +5576,113 @@
           },
           "code": {
             "$ref": "#/components/schemas/ErrorCode"
+          }
+        }
+      },
+      "AssistantAccessResponse": {
+        "required": [
+          "approvedAt",
+          "expiresAt",
+          "lastUsedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AssistantResponse": {
+        "required": [
+          "address",
+          "access",
+          "factCount",
+          "facts"
+        ],
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "access": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AssistantAccessResponse"
+              }
+            ]
+          },
+          "factCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogFactResponse"
+            }
+          }
+        }
+      },
+      "AuthorizationBody": {
+        "required": [
+          "responseType",
+          "clientId",
+          "redirectUri",
+          "codeChallenge",
+          "codeChallengeMethod"
+        ],
+        "type": "object",
+        "properties": {
+          "responseType": {
+            "type": "string"
+          },
+          "clientId": {
+            "type": "string"
+          },
+          "redirectUri": {
+            "type": "string"
+          },
+          "codeChallenge": {
+            "type": "string"
+          },
+          "codeChallengeMethod": {
+            "type": "string"
+          },
+          "resource": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "state": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "AuthorizationResponse": {
+        "required": [
+          "address"
+        ],
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "format": "uri"
           }
         }
       },
@@ -6250,6 +6593,87 @@
           }
         }
       },
+      "CatalogFactResponse": {
+        "required": [
+          "id",
+          "beerId",
+          "breweryId",
+          "entryName",
+          "field",
+          "value",
+          "story",
+          "source",
+          "filledAt",
+          "isUndone"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "beerId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "breweryId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "entryName": {
+            "type": "string"
+          },
+          "field": {
+            "$ref": "#/components/schemas/CatalogField"
+          },
+          "value": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "story": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StoryTexts"
+              }
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "filledAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isUndone": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CatalogField": {
+        "enum": [
+          "name",
+          "brand",
+          "variant",
+          "style",
+          "color",
+          "alcoholByVolume",
+          "brewery",
+          "city",
+          "foundedIn",
+          "story"
+        ]
+      },
       "CatalogGapsResponse": {
         "required": [
           "beerCount",
@@ -6902,7 +7326,10 @@
           "breweryNameTaken",
           "recipientUnavailable",
           "tooManySentBeers",
-          "tooManyCalls"
+          "tooManyCalls",
+          "notFromClaude",
+          "factChangedSince",
+          "breweryInUse"
         ]
       },
       "ExperienceGainsResponse": {
@@ -9712,6 +10139,9 @@
     },
     {
       "name": "SecondCheckEndpoints"
+    },
+    {
+      "name": "AssistantEndpoints"
     }
   ]
 }

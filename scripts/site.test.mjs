@@ -38,6 +38,8 @@ function healthySite() {
     ['/sw.js', () => script('precache()', 'no-cache')],
     ['/api/health', () => json({ status: 'healthy', version: VERSION }, 200)],
     ['/api/health/ready', () => json({ status: 'healthy', version: VERSION }, 200)],
+    ['/.well-known/oauth-authorization-server', () => json({ issuer: ADDRESS }, 200)],
+    ['/.well-known/oauth-protected-resource/api/mcp', () => json({ resource: ADDRESS }, 200)],
     ['/api/nowhere', () => json({ code: 'unexpected' }, 401)],
   ])
 }

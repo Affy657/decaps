@@ -1,5 +1,6 @@
 using System.Globalization;
 using Decaps.Domain.Additions;
+using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
@@ -22,6 +23,8 @@ internal static class DomainValues
     public static void StoreDomainValues(this ModelConfigurationBuilder model)
     {
         model.Properties<Enum>().HaveConversion<string>().HaveMaxLength(EnumLength);
+        model.Properties<FactId>().HaveConversion<FactIdConverter>();
+        model.Properties<CodeChallenge>().HaveConversion<CodeChallengeConverter>().HaveMaxLength(CodeChallenge.Length);
         model.Properties<AdditionId>().HaveConversion<AdditionIdConverter>();
         model.Properties<ChangeRequestId>().HaveConversion<ChangeRequestIdConverter>();
         model.Properties<CodeClaimId>().HaveConversion<CodeClaimIdConverter>();
@@ -106,6 +109,15 @@ internal static class DomainValues
         private static PushAddress ToPushAddress(string value) =>
             PushAddress.TryCreate(value, out var address) ? address : throw Corrupted("push address", value);
     }
+
+    private sealed class CodeChallengeConverter()
+        : ValueConverter<CodeChallenge, string>(challenge => challenge.Value, value => ToCodeChallenge(value))
+    {
+        private static CodeChallenge ToCodeChallenge(string value) =>
+            CodeChallenge.TryCreate(value, out var challenge) ? challenge : throw Corrupted("code challenge", value);
+    }
+
+    private sealed class FactIdConverter() : ValueConverter<FactId, Guid>(id => id.Value, value => new FactId(value));
 
     private sealed class AdditionIdConverter()
         : ValueConverter<AdditionId, Guid>(id => id.Value, value => new AdditionId(value));
