@@ -105,7 +105,7 @@ describe('EntryPage', () => {
   it('says when the facts are refused', async () => {
     correct(wholeEntryWith(), { [`PUT ${ENTRY}`]: refusal(500, 'unexpected') })
     await clickButton('Enregistrer la fiche')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
   })
 
   it('replaces the photo, then reads the entry again', async () => {
@@ -123,7 +123,9 @@ describe('EntryPage', () => {
     correct()
     const photo = new File(['photo'], 'canular.webp', { type: 'image/webp' })
     await userEvent.upload(await screen.findByLabelText('Ajouter une photo'), photo)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Cette photo ne passe pas')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'On ne peut pas utiliser cette photo',
+    )
   })
 
   it('turns a barcode into a pack', async () => {
@@ -189,7 +191,9 @@ describe('EntryPage', () => {
     })
     await clickButton('Supprimer la fiche')
     const sheet = within(screen.getByRole('dialog', { name: 'Supprimer cette fiche ?' }))
-    expect(sheet.getByText(/9 membres la perdent avec sa note. C’est définitif/)).toBeVisible()
+    expect(
+      sheet.getByText(/9 membres perdront cette bière et leur note. C’est définitif/),
+    ).toBeVisible()
     expect(changes()).toEqual([])
     await userEvent.click(sheet.getByRole('button', { name: 'Supprimer la fiche' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/admin/reviews'))
@@ -199,7 +203,7 @@ describe('EntryPage', () => {
   it('keeps the beer when the answer is no, and says when nobody has it', async () => {
     const { changes } = correct(wholeEntryWith({ memberCount: 0 }))
     await clickButton('Supprimer la fiche')
-    expect(screen.getByText(/Aucun membre ne l’a/)).toBeVisible()
+    expect(screen.getByText(/Aucun membre n’a cette bière/)).toBeVisible()
     await clickButton('Garder la fiche')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(changes()).toEqual([])
@@ -212,7 +216,7 @@ describe('EntryPage', () => {
     await clickButton('Supprimer la fiche')
     const sheet = within(screen.getByRole('dialog'))
     await userEvent.click(sheet.getByRole('button', { name: 'Supprimer la fiche' }))
-    expect(await sheet.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await sheet.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
     expect(router.state.location.pathname).toBe('/app/admin/beers/canular-cerise')
   })
 

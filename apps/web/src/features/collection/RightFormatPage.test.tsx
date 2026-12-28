@@ -51,7 +51,7 @@ describe('RightFormatPage', () => {
     await screen.findByRole('heading', { name: 'Quel format ?' })
     expect(screen.getByText('Postiche')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'En savoir plus : Quel format ?' }))
-    expect(screen.getByText(/il change pour tout le monde/)).toBeInTheDocument()
+    expect(screen.getByText(/il change aussi pour les autres membres/)).toBeInTheDocument()
     expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName('33 cl Canette')
     expect(await axe(container)).toHaveNoViolations()
     await choose(/50\s*cl.*Canette/)

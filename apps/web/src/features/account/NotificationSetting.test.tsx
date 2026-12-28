@@ -101,7 +101,9 @@ describe('NotificationSetting', () => {
       await screen.findByRole('button', { name: 'En savoir plus : Notifications' }),
     )
     expect(
-      screen.getByText('Quand un membre te suit, ou quand ta bière est validée.'),
+      screen.getByText(
+        'Tu reçois une notification quand un membre te suit ou quand ta bière est validée.',
+      ),
     ).toBeInTheDocument()
   })
 
@@ -110,7 +112,7 @@ describe('NotificationSetting', () => {
     render(withApp(<NotificationSetting />))
     await userEvent.click(await screen.findByRole('button', { name: 'Notifications' }))
     expect(screen.getByRole('dialog', { name: 'Installer Décaps’' })).toHaveTextContent(
-      'Sur iPhone, les notifications arrivent dans l’appli installée. Ça se passe dans Safari.',
+      'Sur iPhone, installe d’abord l’appli depuis Safari pour recevoir des notifications.',
     )
     await userEvent.click(screen.getByRole('button', { name: 'Compris' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()

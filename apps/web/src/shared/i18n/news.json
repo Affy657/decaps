@@ -2,8 +2,8 @@
   "pending": {
     "added": [
       {
-        "fr": "Pour choisir tes favoris, tu as maintenant la recherche, les filtres et le tri de ta collection.",
-        "en": "To choose your favorites, you now have the search, the filters and the order of your collection."
+        "fr": "Tu peux chercher, filtrer et trier tes bières pour choisir tes favoris.",
+        "en": "You can search, filter and sort your beers to pick your favorites."
       },
       {
         "fr": "Touche un favori que tu as choisi pour changer le format mis en avant sur ton profil.",
@@ -14,24 +14,28 @@
         "en": "Your badge changes with your level: Copper at level 3, then Silver, Gold, Ruby, Emerald and Brewer. Your friends see it everywhere."
       },
       {
-        "fr": "Touche ton niveau pour suivre le chemin des capsules et voir ce qu’il te manque pour la prochaine.",
-        "en": "Tap your level to follow the path of the caps and see what is left before the next one."
+        "fr": "Touche ton niveau pour voir toutes les capsules à gagner et les XP qu’il te manque pour la prochaine.",
+        "en": "Tap your level to see every cap you can earn and the XP you need for the next one."
       },
       {
-        "fr": "En te comparant à un membre, touche la capsule « en commun » : tu vois toutes les bières que vous avez tous les deux, avec vos deux notes.",
-        "en": "When you compare yourself with a member, tap the “in common” cap: you see every beer you both have, with both ratings."
+        "fr": "Quand tu te compares à un membre, touche la capsule « en commun » pour voir les bières que vous avez tous les deux, avec vos notes.",
+        "en": "When you compare yourself with a member, tap the “in common” cap to see the beers you both have, with your ratings."
       }
     ],
     "changed": [
       {
-        "fr": "Glisse le doigt sur les étoiles pour noter une bière, demies comprises. Tout à gauche, la note s’enlève.",
-        "en": "Slide your finger along the stars to rate a beer, halves included. All the way to the left, the rating goes away."
+        "fr": "Tu peux noter une bière en glissant ton doigt sur les étoiles, avec des demi-étoiles. Pour enlever ta note, glisse tout à gauche.",
+        "en": "You can rate a beer by sliding your finger along the stars, with half stars. To remove your rating, slide all the way to the left."
+      },
+      {
+        "fr": "Les bulles d’info et les messages de l’appli sont plus simples à lire.",
+        "en": "The info bubbles and the messages of the app are easier to read."
       }
     ],
     "fixed": [
       {
-        "fr": "Plus de reflet bleu sur les boutons et les liens quand tu les touches.",
-        "en": "No more blue flash over buttons and links when you touch them."
+        "fr": "Les boutons et les liens ne deviennent plus bleus quand tu les touches.",
+        "en": "Buttons and links no longer flash blue when you touch them."
       }
     ]
   },

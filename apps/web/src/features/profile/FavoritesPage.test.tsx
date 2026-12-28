@@ -218,7 +218,7 @@ describe('FavoritesPage', () => {
     const { address } = openProfile(FAVORITES)
     await userEvent.click(await beer('Pipeau'))
     await save()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
     expect(await beer('Pipeau, favori 1')).toBeInTheDocument()
     expect(address()).toBe(FAVORITES)
   })

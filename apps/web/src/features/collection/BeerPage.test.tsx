@@ -375,7 +375,7 @@ describe('BeerPage', () => {
     await user.click(share)
     vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('refused'))
     await user.click(await screen.findByRole('button', { name: 'Copier le lien' }))
-    expect(await screen.findByText('La copie n’a pas marché. Réessaie.')).toBeInTheDocument()
+    expect(await screen.findByText('Le lien n’a pas été copié. Réessaie.')).toBeInTheDocument()
   })
 
   it('counts my rating among those of all the members', async () => {
@@ -502,6 +502,6 @@ describe('BeerPage', () => {
   it('says when the collection cannot be read', async () => {
     stubApi({ 'GET /me/collection': refusal(500, 'unexpected') })
     open('/app/collection/pipeau')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
   })
 })

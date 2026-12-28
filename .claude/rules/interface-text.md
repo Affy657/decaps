@@ -27,3 +27,12 @@ paths:
 - An error says what to do next: `Autorise la caméra pour scanner.`
 - No em dash, no middle dot, no arrow.
 - Nothing encourages drinking.
+
+## Sounding like a person
+
+Adrien rejected texts that read as written by a machine. In both languages:
+
+- Write what you would say to a friend who asks: who does what, in full sentences. `Pour enlever ta note, glisse tout à gauche.`, never `Tout à gauche, la note s’enlève.`
+- No slogan, no balanced pair such as `X, jamais Y`, no joke in place of the information.
+- A bubble answers one question in one or two sentences. It names its subject, so that it reads alone.
+- An error says what did not work, then what to do. `Le lien n’a pas été copié. Réessaie.`

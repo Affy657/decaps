@@ -302,7 +302,7 @@ describe('routes', () => {
       },
     ]
     render(withTexts(<RouterProvider router={createMemoryRouter(crashing)} />))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Recharge la page pour continuer')
     expect(screen.getByRole('button', { name: 'Recharger' })).toBeInTheDocument()
   })
 

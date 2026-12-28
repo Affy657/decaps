@@ -75,7 +75,7 @@ describe('ChangePage', () => {
       'PUT /admin/change-requests/change-1/approval': refusal(500, 'unexpected'),
     })
     await clickButton('Changer la fiche')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
     expect(address()).toBe('/app/admin/changes/change-1')
   })
 

@@ -61,7 +61,7 @@ describe('MemberFeedbackPage', () => {
   it('stays on the page when the server refuses', async () => {
     const { address } = review(feedbackWith(), refusal(500, 'unexpected'))
     await handle()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
     expect(address()).toBe('/app/admin/feedback/feedback-1')
   })
 
