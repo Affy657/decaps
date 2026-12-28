@@ -2,6 +2,16 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.17.1] - 2026-12-28
+
+### Added
+
+- **For the admin**: a blue flask on every screen opens 72 cases that are hard to reach, such as a suspended account, a limit reached, no network or a level gained. A fake scan goes through every step of a real one. Nothing is saved, and nobody is told. It replaces the button that simulated a new beer, and goes away before version 1.0.0.
+
+### Changed
+
+- **The caps that you already earned stay on the path**, in your level: from the first one to the current one, then those still to earn.
+
 ## [0.17.0] - 2026-12-28
 
 ### Added
