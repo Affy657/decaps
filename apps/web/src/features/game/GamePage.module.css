@@ -15,7 +15,6 @@
   display: flex;
   justify-content: center;
   height: var(--game-ground-height);
-  background: var(--color-foam);
   pointer-events: none;
 }
 
@@ -24,6 +23,11 @@
   align-self: flex-start;
   width: min(100%, var(--game-foam-width));
   translate: 0 calc(var(--space-6) - 100%);
+  clip-path: inset(-100% 0);
+}
+
+.foam:nth-child(even) {
+  scale: -1 1;
 }
 
 .ground::after {
