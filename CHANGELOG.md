@@ -8,6 +8,11 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 - **For the admin**: a list of breweries to fill in, and on each beer page its brewery and its story, in French and in English.
 
+### Changed
+
+- **A beer without a photo** shows the outline of its bottle, can or keg with its initials, so that two of them no longer look the same.
+- **A single beer in the activity** has its name, its two glasses and the friends who raised one beside the photo, where the screen was empty.
+
 ## [0.16.0] - 2026-12-28
 
 ### Added

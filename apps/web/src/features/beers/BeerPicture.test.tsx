@@ -17,19 +17,27 @@ describe('the photo of a beer', () => {
     expect(screen.getByRole('img', { name: /Pipeau/ })).toHaveAttribute('loading', 'lazy')
   })
 
-  it('gives way to the cap when it does not load', () => {
+  it('gives way to the silhouette when it does not load', () => {
     render(withTexts(<BeerPicture beer={PIPEAU} format="can50" />))
     fireEvent.error(screen.getByRole('img', { name: /Pipeau/ }))
     expect(screen.queryByRole('img', { name: /Pipeau/ })).not.toBeInTheDocument()
-    expect(screen.getByText(/Décaps/)).toBeInTheDocument()
+    expect(screen.getByText('P')).toBeInTheDocument()
   })
 
-  it('gives way to the cap in a frame too', () => {
+  it('gives way to the cap of the app when the format is not known', () => {
+    const { container } = render(
+      withTexts(<BeerPicture beer={{ name: 'Pipeau', catalogPhoto: null }} format={null} />),
+    )
+    expect(container).toHaveTextContent('Décaps')
+    expect(screen.queryByText('P')).not.toBeInTheDocument()
+  })
+
+  it('gives way to the silhouette in a frame too', () => {
     const { container } = render(withTexts(<BeerFrame beer={PIPEAU} format="can50" />))
     const photo = container.querySelector('image')
     expect(photo).toHaveAttribute('href', PIPEAU.catalogPhoto.small)
     if (photo !== null) fireEvent.error(photo)
     expect(container.querySelector('image')).toBeNull()
-    expect(screen.getByText(/Décaps/)).toBeInTheDocument()
+    expect(screen.getByText('P')).toBeInTheDocument()
   })
 })

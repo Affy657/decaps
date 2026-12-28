@@ -4,6 +4,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { useBrokenPhoto } from '@/shared/useBrokenPhoto'
 import { cutOutOf, type PicturedBeer } from './beerPhotos'
 import styles from './BeerPicture.module.css'
+import { BeerSilhouette } from './BeerSilhouette'
 import { BrandCap } from './BrandCap'
 
 type BeerPictureProps = {
@@ -22,12 +23,14 @@ export function BeerPicture({ beer, format }: BeerPictureProps) {
   if (cutOut !== undefined && !isBroken) {
     return <img ref={watch} loading="lazy" className={styles.photo} src={cutOut} alt={alt} />
   }
+  const fallback =
+    format === null ? <BrandCap /> : <BeerSilhouette name={beer.name} format={format} />
   if (typeof beer.photo === 'string') {
     return (
       <span className={styles.framed} role="img" aria-label={alt}>
-        <CrimpedFrame shape="portrait" photo={beer.photo} fallback={<BrandCap />} />
+        <CrimpedFrame shape="portrait" photo={beer.photo} fallback={fallback} />
       </span>
     )
   }
-  return <CrimpedFrame fallback={<BrandCap />} />
+  return <CrimpedFrame fallback={fallback} />
 }
