@@ -16,6 +16,7 @@ import { EntryFrame } from './EntryFrame'
 import { PairFrames, PairNames } from './PairOfBeers'
 import { ReviewFacts, Source } from './ReviewFacts'
 import { ReviewScreen, type ReviewedProps } from './ReviewScreen'
+import { SideBySide } from './SideBySide'
 import { useApproveClaim, useChosenEntries, useRejectClaim, type ChosenBeer } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
@@ -47,12 +48,15 @@ function CompareBeers({ right, ...claim }: ClaimProps & { readonly right: BeerSu
   const approve = () =>
     approval.mutate(review.right === null ? right.id : null, { onSuccess: onHandled })
   return (
-    <>
-      <PairFrames
-        left={{ beer: disputed, tone: 'bad', tag: admin.disputed }}
-        right={{ beer: right, tone: 'good', tag: admin.proposed }}
-        direction={ChevronRight}
-      />
+    <SideBySide
+      facts={
+        <PairFrames
+          left={{ beer: disputed, tone: 'bad', tag: admin.disputed }}
+          right={{ beer: right, tone: 'good', tag: admin.proposed }}
+          direction={ChevronRight}
+        />
+      }
+    >
       <FoamPanel>
         <div className={styles.details}>
           <PairNames left={disputed} right={right} />
@@ -68,7 +72,7 @@ function CompareBeers({ right, ...claim }: ClaimProps & { readonly right: BeerSu
           <RejectClaim {...claim} />
         </div>
       </FoamPanel>
-    </>
+    </SideBySide>
   )
 }
 
@@ -93,20 +97,25 @@ function ChooseRight(claim: ClaimProps) {
   const admin = useAdminTexts()
   const { id, disputed, name, member } = claim.review
   return (
-    <>
-      <ReviewFacts picture={<EntryFrame beer={disputed} />} name={disputed.name}>
-        <ClaimSource {...claim} />
-      </ReviewFacts>
-      {name !== null && <p className={styles.hint}>{admin.claimedName(name, member)}</p>}
-      <ChooseEntry
-        except={disputed.id}
-        startWith={name ?? ''}
-        pathOf={(entry) => claimPath(id, entry)}
-      />
-      <div className={styles.actions}>
-        <RejectClaim {...claim} />
+    <SideBySide
+      facts={
+        <ReviewFacts picture={<EntryFrame beer={disputed} />} name={disputed.name}>
+          <ClaimSource {...claim} />
+        </ReviewFacts>
+      }
+    >
+      <div className={styles.choice}>
+        {name !== null && <p className={styles.hint}>{admin.claimedName(name, member)}</p>}
+        <ChooseEntry
+          except={disputed.id}
+          startWith={name ?? ''}
+          pathOf={(entry) => claimPath(id, entry)}
+        />
+        <div className={styles.actions}>
+          <RejectClaim {...claim} />
+        </div>
       </div>
-    </>
+    </SideBySide>
   )
 }
 

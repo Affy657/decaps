@@ -208,6 +208,8 @@ Six more were built without a drawing, from the blocks of the other screens.
 | "Proposer un changement" | Opened from the menu of a beer page. Asks what is wrong, then the right value |
 | A brewery | Opened from the bottom of a beer page. How many of its beers are yours, with a bar and the total of our catalog, then those beers as in the collection. On the foam: the place, the year and the story |
 
+The admin is the only part laid out for a computer too, asked by Adrien on 2026-12-28. From 1024 px, a menu on the left names each kind of work with its count, the lists use the width, and a page keeps the photo beside the form. A phone keeps one column, without the menu.
+
 "Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The sign-up date closes the page, so that the top stays light.
 
 | From top to bottom | What it does |

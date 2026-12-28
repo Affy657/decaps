@@ -391,6 +391,11 @@
   --name-lines: 3;
   --page-gutter: 1.125rem;
   --page-max-width: 30rem;
+  --sheet-max-width: 30rem;
+  --admin-side-width: 20rem;
+  --admin-page-width: 64rem;
+  --admin-column-width: 22rem;
+  --admin-picture-width: clamp(10rem, 14vw, 14rem);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
 

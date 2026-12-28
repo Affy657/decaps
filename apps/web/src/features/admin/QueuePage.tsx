@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { useParams } from 'react-router'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
@@ -25,7 +26,7 @@ function WholeQueue({ queue }: { readonly queue: Queue | undefined }) {
   return (
     <div className={styles.section}>
       {rows.length < count && <p className={styles.text}>{admin.firstOnes(rows.length, count)}</p>}
-      <ul className={styles.list} aria-label={admin.queues[id]}>
+      <ul className={clsx(styles.list, styles.wideList)} aria-label={admin.queues[id]}>
         {rows}
       </ul>
     </div>

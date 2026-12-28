@@ -13,6 +13,7 @@
   mix-blend-mode: normal;
 }
 
+::view-transition-group(admin-menu),
 ::view-transition-group(bottom-bar) {
   z-index: 1;
 }
@@ -55,6 +56,8 @@
   animation: none;
 }
 
+::view-transition-old(admin-menu),
+::view-transition-new(admin-menu),
 ::view-transition-old(bottom-bar),
 ::view-transition-new(bottom-bar) {
   animation: none;
