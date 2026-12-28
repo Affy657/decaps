@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { useTexts } from '@/shared/i18n/useTexts'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { ActionSpecimens } from './ActionSpecimens'
 import { BeerSpecimens } from './BeerSpecimens'
 import styles from './DesignPage.module.css'
@@ -12,12 +12,12 @@ type ThemeGalleryProps = {
 }
 
 function ThemeGallery({ theme }: ThemeGalleryProps) {
-  const texts = useTexts()
+  const { design } = usePageTexts()
   const titleId = useId()
   return (
     <section data-theme={theme} aria-labelledby={titleId} className={styles.theme}>
       <h1 id={titleId} className={styles.title}>
-        {texts.design[theme]}
+        {design[theme]}
       </h1>
       <SceneSpecimens />
       <BeerSpecimens />

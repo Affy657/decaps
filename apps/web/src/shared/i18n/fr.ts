@@ -555,27 +555,6 @@ export const fr = {
     kinds: { added: 'Nouveau', changed: 'Amélioré', fixed: 'Corrigé' },
     wording: ({ fr: words }: Wording) => words,
   },
-  legalNotice: {
-    publisher: 'Éditeur',
-    publisherText: (name: string) => `${name}, à titre personnel et non professionnel.`,
-    host: 'Hébergeur',
-    sections: [
-      {
-        title: 'Contenu',
-        paragraphs: [
-          'Les noms et les marques de bières appartiennent à leurs propriétaires. Décaps’ n’a aucun lien avec les brasseries et ne vend rien.',
-        ],
-        entries: [],
-      },
-      {
-        title: 'Alcool',
-        paragraphs: [
-          'L’appli est réservée aux personnes de 18 ans et plus. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.',
-        ],
-        entries: [],
-      },
-    ],
-  },
   installation: {
     open: 'Installer l’appli',
     title: 'Installer Décaps’',
@@ -1019,7 +998,7 @@ export const fr = {
   },
   outage: {
     title: 'On a tout renversé',
-    offline: 'Même pas une petite barre. Vérifie ta connexion, puis réessaie.',
+    offline: 'Vérifie ta connexion, puis réessaie.',
     serverDown: 'Le serveur nous ignore. Réessaie dans un instant.',
     unexpected: 'Ça n’a pas marché. Réessaie dans un instant.',
     broken: 'Ça n’a pas marché. Recharge la page pour continuer.',
@@ -1034,27 +1013,5 @@ export const fr = {
     text: 'Elle n’existe plus, ou le lien est incomplet.',
     action: 'Retour à l’accueil',
     toCollection: 'Retour à ma collection',
-  },
-  design: {
-    title: 'Composants',
-    light: 'Clair',
-    dark: 'Sombre',
-    sampleBeer: 'La Factice Blonde',
-    sampleStyle: 'Blonde, lager',
-    longBeer: 'La Grande Factice Triple Houblonnée des Abbayes',
-    longLabel: 'Garder tous mes choix pour la prochaine fois',
-    longText:
-      'Un texte plus long, pour vérifier que rien ne dépasse quand une autre langue prend plus de place.',
-    sampleMember: 'Lucas',
-    primary: 'Bouton principal',
-    secondary: 'Bouton secondaire',
-    ghost: 'Bouton discret',
-    sheetOpen: 'Ouvrir la feuille',
-    sheetTitle: "C'est laquelle ?",
-    fieldLabel: 'Pseudo',
-    fieldHint: 'Visible par tes amis',
-    fieldError: 'Ce pseudo est déjà pris',
-    emptyTitle: 'Ta collection est vide',
-    emptyText: 'Scanne ta première bière.',
   },
 }

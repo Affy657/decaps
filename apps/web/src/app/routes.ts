@@ -372,6 +372,7 @@ const publicRoutes: RouteObject[] = [
   {
     path: PATHS.legalNotice,
     ...named(({ about }) => about.legalNotice),
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('./pages/LegalNoticePage')).LegalNoticePage }),
   },
 ]
@@ -418,6 +419,7 @@ const productionRoutes: RouteObject[] = [
 const developmentRoutes: RouteObject[] = [
   {
     path: '/design',
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('./design/DesignPage')).DesignPage }),
   },
 ]

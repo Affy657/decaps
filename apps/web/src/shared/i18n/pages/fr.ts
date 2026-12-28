@@ -460,6 +460,49 @@ export const fr = {
       `Ton compte reste ouvert ici. Il faudra se connecter à nouveau sur ${countOf(count, 'autre appareil', 'autres appareils')}.`,
     keepOthers: 'Les garder connectés',
   },
+  design: {
+    title: 'Composants',
+    light: 'Clair',
+    dark: 'Sombre',
+    sampleBeer: 'La Factice Blonde',
+    sampleStyle: 'Blonde, lager',
+    longBeer: 'La Grande Factice Triple Houblonnée des Abbayes',
+    longLabel: 'Garder tous mes choix pour la prochaine fois',
+    longText:
+      'Un texte plus long, pour vérifier que rien ne dépasse quand une autre langue prend plus de place.',
+    sampleMember: 'Lucas',
+    primary: 'Bouton principal',
+    secondary: 'Bouton secondaire',
+    ghost: 'Bouton discret',
+    sheetOpen: 'Ouvrir la feuille',
+    sheetTitle: "C'est laquelle ?",
+    fieldLabel: 'Pseudo',
+    fieldHint: 'Visible par tes amis',
+    fieldError: 'Ce pseudo est déjà pris',
+    emptyTitle: 'Ta collection est vide',
+    emptyText: 'Scanne ta première bière.',
+  },
+  legalNotice: {
+    publisher: 'Éditeur',
+    publisherText: (name: string) => `${name}, à titre personnel et non professionnel.`,
+    host: 'Hébergeur',
+    sections: [
+      {
+        title: 'Contenu',
+        paragraphs: [
+          'Les noms et les marques de bières appartiennent à leurs propriétaires. Décaps’ n’a aucun lien avec les brasseries et ne vend rien.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Alcool',
+        paragraphs: [
+          'L’appli est réservée aux personnes de 18 ans et plus. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.',
+        ],
+        entries: [],
+      },
+    ],
+  },
   privacy: {
     summary:
       'Décaps’ garde seulement ce qui sert à faire marcher l’appli, et ne s’en sert pas pour la publicité. Tu peux supprimer ton compte depuis les réglages.',

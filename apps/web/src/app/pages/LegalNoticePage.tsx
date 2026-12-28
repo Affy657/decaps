@@ -1,11 +1,13 @@
 import { Info } from 'lucide-react'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { ContactLink } from './ContactLink'
 import { HOST, PUBLISHER } from './publisher'
 import { TextPage, TextSection } from './TextPage'
 
 export function LegalNoticePage() {
-  const { about, legalNotice } = useTexts()
+  const { about } = useTexts()
+  const { legalNotice } = usePageTexts()
   return (
     <TextPage title={about.legalNotice} icon={Info}>
       <TextSection

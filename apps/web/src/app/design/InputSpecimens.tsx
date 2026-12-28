@@ -13,6 +13,7 @@ import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { Toggle } from '@/shared/components/Toggle/Toggle'
 import { MAX_RATING, MIN_RATING, toRating, type Rating } from '@/shared/domain/rating'
 import { toIntensity } from '@/shared/domain/taste'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './InputSpecimens.module.css'
 import { Row, Specimen } from './Specimen'
@@ -60,7 +61,8 @@ function StarRatingSpecimen() {
 }
 
 function LevelScaleSpecimen() {
-  const { design, taste } = useTexts()
+  const { taste } = useTexts()
+  const { design } = usePageTexts()
   const [level, setLevel] = useState(toIntensity(3))
   return (
     <Specimen name="LevelScale">
@@ -83,7 +85,8 @@ function LevelScaleSpecimen() {
 }
 
 function SearchFieldSpecimen() {
-  const { collection, design } = useTexts()
+  const { collection } = useTexts()
+  const { design } = usePageTexts()
   const [typed, setTyped] = useState(design.longBeer)
   const close = { label: collection.closeSearch, onClose: () => setTyped('') }
   return (
@@ -97,7 +100,7 @@ function SearchFieldSpecimen() {
 const BEERS = ['sampleBeer', 'longBeer'] as const
 
 function SelectFieldSpecimen() {
-  const { design } = useTexts()
+  const { design } = usePageTexts()
   const [chosen, setChosen] = useState<(typeof BEERS)[number] | null>('longBeer')
   return (
     <Specimen name="SelectField">
@@ -178,18 +181,18 @@ function ToggleSpecimen() {
 }
 
 export function InputSpecimens() {
-  const texts = useTexts()
+  const { design } = usePageTexts()
   return (
     <>
       <Specimen name="Field">
-        <Field label={texts.design.fieldLabel} hint={texts.design.fieldHint}>
-          {(control) => <input {...control} defaultValue={texts.design.sampleMember} />}
+        <Field label={design.fieldLabel} hint={design.fieldHint}>
+          {(control) => <input {...control} defaultValue={design.sampleMember} />}
         </Field>
-        <Field label={texts.design.fieldLabel} error={texts.design.fieldError}>
+        <Field label={design.fieldLabel} error={design.fieldError}>
           {(control) => <input {...control} />}
         </Field>
-        <Field label={texts.design.longLabel} hint={texts.design.longText}>
-          {(control) => <input {...control} defaultValue={texts.design.longBeer} />}
+        <Field label={design.longLabel} hint={design.longText}>
+          {(control) => <input {...control} defaultValue={design.longBeer} />}
         </Field>
       </Specimen>
       <SearchFieldSpecimen />

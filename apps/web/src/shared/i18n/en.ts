@@ -558,27 +558,6 @@ export const en: Texts = {
     kinds: { added: 'New', changed: 'Improved', fixed: 'Fixed' },
     wording: ({ en: words }) => words,
   },
-  legalNotice: {
-    publisher: 'Publisher',
-    publisherText: (name) => `${name}, in a personal and non-professional capacity.`,
-    host: 'Host',
-    sections: [
-      {
-        title: 'Content',
-        paragraphs: [
-          'The names and brands of beers belong to their owners. Décaps’ has no link with the breweries and sells nothing.',
-        ],
-        entries: [],
-      },
-      {
-        title: 'Alcohol',
-        paragraphs: [
-          'The app is for people aged 18 and over. Alcohol abuse is dangerous for your health, drink in moderation.',
-        ],
-        entries: [],
-      },
-    ],
-  },
   installation: {
     open: 'Install the app',
     title: 'Install Décaps’',
@@ -1016,7 +995,7 @@ export const en: Texts = {
   },
   outage: {
     title: 'We spilled everything',
-    offline: 'Not even one little bar. Check your connection, then try again.',
+    offline: 'Check your connection, then try again.',
     serverDown: 'The server is ignoring us. Try again in a moment.',
     unexpected: 'That didn’t work. Try again in a moment.',
     broken: 'That didn’t work. Reload the page to continue.',
@@ -1031,27 +1010,5 @@ export const en: Texts = {
     text: 'It no longer exists, or the link is incomplete.',
     action: 'Back to home',
     toCollection: 'Back to my collection',
-  },
-  design: {
-    title: 'Components',
-    light: 'Light',
-    dark: 'Dark',
-    sampleBeer: 'La Factice Blonde',
-    sampleStyle: 'Blonde, lager',
-    longBeer: 'La Grande Factice Triple Houblonnée des Abbayes',
-    longLabel: 'Keep all my choices for the next time I come back',
-    longText:
-      'A longer text, to check that nothing overflows when another language takes more room.',
-    sampleMember: 'Lucas',
-    primary: 'Main button',
-    secondary: 'Secondary button',
-    ghost: 'Quiet button',
-    sheetOpen: 'Open the sheet',
-    sheetTitle: 'Which one is it?',
-    fieldLabel: 'Username',
-    fieldHint: 'Visible to your friends',
-    fieldError: 'This username is already taken',
-    emptyTitle: 'Your collection is empty',
-    emptyText: 'Scan your first beer.',
   },
 }
