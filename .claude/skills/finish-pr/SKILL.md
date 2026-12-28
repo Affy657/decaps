@@ -42,7 +42,7 @@ The description of the pull request says what changes, why, what the review foun
 
 Before merging, check again: every check is green on its last commit, no review thread is open, GitHub sees no conflict.
 
-A green branch merges even if `master` has moved since, see [0032](../../../docs/adr/0032-merge-in-parallel.md). Take `master` again only for a conflict, or when it brought something that the change depends on: a migration, a route, a shared component. Several ready pull requests merge one right after the other.
+A green branch merges even if `master` has moved since, see [0033](../../../docs/adr/0033-merge-in-parallel.md). Take `master` again only for a conflict, or when it brought something that the change depends on: a migration, a route, a shared component. Several ready pull requests merge one right after the other.
 
 The pull request of a version is the exception: it merges only if `master` has not moved since it was prepared. Otherwise, prepare it again from the last `master`, so that no change goes online without its line. `Release` refuses it too.
 

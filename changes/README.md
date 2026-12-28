@@ -1,6 +1,6 @@
 # Changes waiting for a version
 
-A pull request that changes something visible adds one file here for each change. `pnpm run release` gathers them into `CHANGELOG.md` and the news of the app, then deletes them. Two pull requests never write in the same file, so one merge does not hold back the others, see [0032](../docs/adr/0032-merge-in-parallel.md).
+A pull request that changes something visible adds one file here for each change. `pnpm run release` gathers them into `CHANGELOG.md` and the news of the app, then deletes them. Two pull requests never write in the same file, so one merge does not hold back the others, see [0033](../docs/adr/0033-merge-in-parallel.md).
 
 The name says what changes, in lowercase words: `raise-a-glass.json`.
 

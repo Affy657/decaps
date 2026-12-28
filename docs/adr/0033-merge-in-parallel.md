@@ -1,4 +1,4 @@
-# 0032 Pull requests merge without waiting for each other
+# 0033 Pull requests merge without waiting for each other
 
 - Status: Accepted
 - Date: 2026-12-28

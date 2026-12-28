@@ -34,7 +34,7 @@ The CI plays eight groups in parallel. Their steps are in `scripts/verify-groups
 | `infrastructure` | formatting, validity and tests of Terraform, dangerous settings, a backup restored for real |
 
 - The CI cuts `browser`, its longest group, in six parts: two for Android, four for iPhone, because WebKit takes twice as long. The `Browser tests` job gathers them, because GitHub requires a check by its name before a merge.
-- On `master`, the CI skips the groups when a pull request already tested the same files, see [0032](../../docs/adr/0032-merge-in-parallel.md). A new job of `ci.yml` takes the same condition as the others.
+- On `master`, the CI skips the groups when a pull request already tested the same files, see [0033](../../docs/adr/0033-merge-in-parallel.md). A new job of `ci.yml` takes the same condition as the others.
 - `pnpm run check:workflows` checks the workflows. The CI runs it with `security`.
 - A new check joins a group, so that it runs the same way on a computer and in the CI. The `quick` group stays under a minute.
 - **Coverage: at least 95% of lines and 90% of branches**, on the front, on the rules in `scripts` and on each API project. A front file also has its own floor of 80%, and an API project that no test loads fails the check. The floors are in `apps/web/vite.config.ts`, `package.json` and `scripts/check-api-coverage.mjs`.
