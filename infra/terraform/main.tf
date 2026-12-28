@@ -55,6 +55,7 @@ module "github_identity" {
     deploy         = "Ships a version: image, migration, API and web app."
     backup         = "Reads the database with a read-only account and adds a file to the backups."
     infrastructure = "Plans and applies infra/terraform."
+    database-usage = "Sends the hours used by the database to the alerts."
   }
 
   depends_on = [google_project_service.this]
@@ -130,6 +131,7 @@ module "monitoring" {
   alert_email     = var.alert_email
   host            = module.web.host
   api_name        = module.api.name
+  erasure_job     = module.api.erasure_job
 
   depends_on = [google_project_service.this]
 }
