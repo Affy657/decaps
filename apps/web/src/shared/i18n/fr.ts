@@ -701,7 +701,7 @@ export const fr = {
   newBeer: {
     title: 'Nouvelle bière',
     level: (level: number) => `Niveau ${level}`,
-    remaining: (experience: number) => `encore ${experience} XP`,
+    remaining: (experience: number) => `encore ${decimalFormat.format(experience)} XP`,
     earned: (experience: number) => `+${experience} XP`,
     firstColors,
     firstStyles,
@@ -748,25 +748,21 @@ export const fr = {
     level: 'Niveau',
     text: (level: number) => `Tu passes au niveau ${level}`,
     next: (experience: number, level: number) =>
-      `Encore ${experience} XP avant le niveau ${level}.`,
+      `Encore ${decimalFormat.format(experience)} XP avant le niveau ${level}.`,
   },
   myLevel: {
     experience: (experience: number) => `${decimalFormat.format(experience)} XP`,
-    total: (experience: number) => `${decimalFormat.format(experience)} XP en tout`,
-    gains: 'Ce qui rapporte des XP',
-    newBeer: 'Une nouvelle bière',
-    discoveredBeer: 'En plus, si personne ne l’avait avant toi',
-    newFormat: 'Un nouveau format d’une bière que tu as',
-    newColor: 'Une première couleur',
-    newStyle: 'Un premier style',
-    newBrand: 'Une nouvelle marque',
-    newCode: 'Un code-barres qui manquait au catalogue',
-    correction: 'Une correction acceptée',
+    gains: 'Gagner des XP',
+    newBeer: 'Nouvelle bière',
+    discoveredBeer: 'Et si personne ne l’avait',
+    newFormat: 'Nouveau format',
+    newCode: 'Code-barres inconnu',
+    correction: 'Correction acceptée',
     rules:
       'Tes ajouts au catalogue et tes corrections rapportent des XP une fois vérifiés. La couleur, le style et la marque comptent dès qu’ils sont sur la fiche. Si tu supprimes une bière ou un format, tu perds les XP gagnés avec.',
   },
   tiers: {
-    path: 'Chemin des capsules',
+    path: 'Tes capsules',
     names: {
       copper: 'Cuivre',
       silver: 'Argent',

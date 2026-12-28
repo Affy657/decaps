@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**The details of the level are in a new order**: the level and its cap first, then the six caps at a glance, what gives XP, and the first times with the XP that each one gives.",
+  "news": {
+    "fr": "Touche ton niveau : tes six capsules tiennent en un coup d’œil, et ce qui rapporte des XP vient juste après.",
+    "en": "Tap your level: your six caps show at a glance, and what gives XP comes right after."
+  }
+}

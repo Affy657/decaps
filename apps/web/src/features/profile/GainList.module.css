@@ -1,0 +1,38 @@
+.title {
+  font: var(--font-section);
+}
+
+.gains {
+  margin-top: var(--space-1-5);
+  list-style: none;
+}
+
+.gain {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.gain + .gain {
+  border-top: 2px dashed var(--color-line);
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+}
+
+.earned {
+  flex: none;
+  font-family: var(--font-family-title);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-title);
+}
