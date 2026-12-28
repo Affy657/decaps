@@ -226,7 +226,7 @@ The title of a page, on its band of foam. `start` holds the back arrow, next to 
 
 ### Sheet
 
-A question or a few settings, above the current screen. It is a real modal window: the page behind does not move, Escape and a tap outside close it, the title takes the focus, then the button that opened it gets it back. The main action goes into `footer`, which stays visible when the content scrolls. When it closes, it slides away with its last words, out of reach of a finger and of a screen reader. `info` adds an `InfoBubble` after the title.
+A question or a few settings, above the current screen. It is a real modal window: the page behind does not move, Escape and a tap outside close it, the title takes the focus, then the button that opened it gets it back. A long title shrinks, then stops after three lines. The main action goes into `footer`, which stays visible when the content scrolls. When it closes, it slides away with its last words, out of reach of a finger and of a screen reader. `info` adds an `InfoBubble` after the title.
 
 ### MissingFrame
 

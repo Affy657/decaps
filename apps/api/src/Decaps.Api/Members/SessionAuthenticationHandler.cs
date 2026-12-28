@@ -23,7 +23,7 @@ public sealed class SessionAuthenticationHandler(
             return AuthenticateResult.NoResult();
         }
 
-        var member = await findSignedInMember.ExecuteAsync(token, Context.RequestAborted);
+        var member = await findSignedInMember.ExecuteAsync(token, Request.ReadDevice(), Context.RequestAborted);
         if (member is null)
         {
             return AuthenticateResult.Fail("The session is unknown or expired.");

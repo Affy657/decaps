@@ -14,9 +14,12 @@ import type {
   SuspendedMember,
 } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
+import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
+import { useTexts } from '@/shared/i18n/useTexts'
 import { memberAdditionsPath, PATHS } from '@/shared/paths'
+import { useFoldedList } from '@/shared/useFoldedList'
 import { useGoBack } from '@/shared/useGoBack'
 import { AdditionPhoto } from './AdditionPhoto'
 import styles from './AdminPages.module.css'
@@ -34,14 +37,25 @@ type ReviewSectionProps<Review> = {
   readonly children: (review: Review) => ReactNode
 }
 
+const FOLDED_REVIEWS = 10
+
 function ReviewSection<Review>({ title, reviews, children }: ReviewSectionProps<Review>) {
+  const { common } = useTexts()
+  const { shown, hiddenCount, listRef, unfold } = useFoldedList(reviews, FOLDED_REVIEWS)
   if (reviews.length === 0) return null
   return (
     <section className={styles.section}>
       <h2 className={styles.heading}>{title}</h2>
-      <ul className={styles.list} aria-label={title}>
-        {reviews.map(children)}
+      <ul ref={listRef} className={styles.list} aria-label={title}>
+        {shown.map(children)}
       </ul>
+      {hiddenCount > 0 && (
+        <div className={styles.more}>
+          <Button variant="ghost" onClick={unfold}>
+            {common.more(hiddenCount)}
+          </Button>
+        </div>
+      )}
     </section>
   )
 }
@@ -160,7 +174,6 @@ function Waiting({ reviews, readAt }: WaitingProps) {
       key={sent.id}
       picture={<MemberBadge member={sent} />}
       title={sent.text}
-      shortened
       detail={admin.addedBy(admin.received[sent.kind](dayName(sent.sentAt)), sent.username)}
       to={`${PATHS.receivedFeedback}/${sent.id}`}
     />

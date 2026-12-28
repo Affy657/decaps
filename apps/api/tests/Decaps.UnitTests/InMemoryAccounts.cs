@@ -11,6 +11,8 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
 
     public List<Session> Sessions { get; } = [];
 
+    public List<Session> KeptUses { get; } = [];
+
     public List<SignUp> SignUps { get; } = [];
 
     public List<Exclusion> Exclusions { get; } = [];
@@ -115,6 +117,22 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
         Sessions.Add(session);
         return Task.CompletedTask;
     }
+
+    public Task<IReadOnlyList<Session>> ReadOwnAsync(
+        MemberId member,
+        DateTimeOffset now,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Session>>(
+            [.. Sessions.Where(session => session.MemberId == member && session.ExpiresAt > now)]);
+
+    public Task KeepUseAsync(Session session, CancellationToken cancellationToken)
+    {
+        KeptUses.Add(session);
+        return Task.CompletedTask;
+    }
+
+    public Task<bool> RemoveAsync(Session session, CancellationToken cancellationToken) =>
+        Task.FromResult(Sessions.Remove(session));
 
     public Task RemoveAsync(SessionToken token, CancellationToken cancellationToken)
     {

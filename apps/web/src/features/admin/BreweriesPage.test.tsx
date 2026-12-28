@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { stubApi } from '@/shared/test/answers'
@@ -36,6 +37,20 @@ describe('BreweriesPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Aucune brasserie pour l’instant' }),
     ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ajouter une brasserie' })).toBeInTheDocument()
+  })
+
+  it('searches a long list by name', async () => {
+    const breweries = Array.from({ length: 13 }, (_, place) =>
+      breweryWith({ id: `brewery-${place}`, name: `Les Fariboles ${place}` }),
+    )
+    stubApi({ 'GET /admin/breweries': () => Response.json(breweries) })
+    openAdmin(ADDRESS)
+    const field = await screen.findByRole('searchbox', { name: 'Chercher une brasserie' })
+    await userEvent.type(field, 'fariboles 12')
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    await userEvent.type(field, '3')
+    expect(screen.getByRole('status')).toHaveTextContent('Aucune brasserie avec ce nom')
     expect(screen.getByRole('link', { name: 'Ajouter une brasserie' })).toBeInTheDocument()
   })
 })

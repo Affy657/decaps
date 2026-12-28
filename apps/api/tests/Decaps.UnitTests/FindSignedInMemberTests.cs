@@ -7,6 +7,7 @@ namespace Decaps.UnitTests;
 public sealed class FindSignedInMemberTests
 {
     private static readonly Member Adrien = SampleMembers.Of("Adrien", new EmailHash("adrien"));
+    private static readonly SignInDevice Phone = new(DeviceSystem.Iphone, Browser.Safari);
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
 
     [Fact]
@@ -20,6 +21,20 @@ public sealed class FindSignedInMemberTests
     public async Task Knows_nobody_without_a_session()
     {
         (await FindMemberAsync(expiresAt: null)).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Notes_the_device_and_the_day_of_the_first_use_only()
+    {
+        var token = SessionToken.Generate();
+        var session = Session.OpenAt(Now.AddDays(-1), Adrien.Id, token, device: default);
+        var accounts = new InMemoryAccounts { Members = { Adrien }, Sessions = { session } };
+        var find = new FindSignedInMember(accounts, new FixedTime(Now));
+
+        await find.ExecuteAsync(token, Phone, TestContext.Current.CancellationToken);
+        await find.ExecuteAsync(token, Phone, TestContext.Current.CancellationToken);
+
+        accounts.KeptUses.Should().ContainSingle().Which.Device.Should().Be(Phone);
     }
 
     [Fact]
@@ -47,6 +62,6 @@ public sealed class FindSignedInMemberTests
         }
 
         return new FindSignedInMember(accounts, new FixedTime(Now))
-            .ExecuteAsync(token, TestContext.Current.CancellationToken);
+            .ExecuteAsync(token, Phone, TestContext.Current.CancellationToken);
     }
 }

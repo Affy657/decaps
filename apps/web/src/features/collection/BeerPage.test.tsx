@@ -358,6 +358,35 @@ describe('BeerPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('shows the first friends who have the beer, and all of them on demand', async () => {
+    const friends = Array.from({ length: 9 }, (_, place) =>
+      friendWithBeer({ username: `Lucas${place}` }),
+    )
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/pipeau': () => Response.json(catalogBeerWith({ friends })),
+    })
+    const { container } = open('/app/collection/pipeau')
+    const row = within(await screen.findByRole('list', { name: '9 amis l’ont aussi' }))
+    expect(row.getAllByRole('link')).toHaveLength(8)
+    await userEvent.click(screen.getByRole('button', { name: 'Tout voir : 9 amis l’ont aussi' }))
+    const sheet = within(screen.getByRole('dialog', { name: '9 amis l’ont aussi' }))
+    expect(sheet.getAllByRole('link')).toHaveLength(9)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('names two of the members who raised a glass when they are many', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/pipeau': () =>
+        Response.json(catalogBeerWith({ cheers: ['Lucas', 'Manon', 'Zoé', 'Hugo'] })),
+    })
+    open('/app/collection/pipeau')
+    expect(
+      await screen.findByText('Lucas, Manon et 2 autres ont trinqué à ta découverte'),
+    ).toBeInTheDocument()
+  })
+
   it('counts all the members', async () => {
     stubApi({
       ...ANSWERS,
@@ -594,5 +623,20 @@ describe('BeerPage', () => {
     expect(screen.getByText('Regarde l’étiquette')).toBeInTheDocument()
     expect(screen.getByLabelText('note 4,5 sur 5')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('folds a long list of friends who sent the same beer', async () => {
+    const sentBy = ['Inès', 'Lucas', 'Manon', 'Zoé', 'Hugo'].map((username) =>
+      sentByWith({ username }),
+    )
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/postiche': () => Response.json(catalogBeerWith({ id: 'postiche', sentBy })),
+    })
+    open('/app/collection/postiche')
+    expect(await screen.findByText('Envoyée par Manon')).toBeInTheDocument()
+    expect(screen.queryByText('Envoyée par Zoé')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Voir les 2 autres' }))
+    expect(screen.getByText('Envoyée par Hugo')).toBeInTheDocument()
   })
 })

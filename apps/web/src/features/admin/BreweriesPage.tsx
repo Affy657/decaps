@@ -3,6 +3,7 @@ import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
+import { SearchedList } from '@/features/friends/SearchedList'
 import type { BreweryEntry } from '@/shared/api/client'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
@@ -28,25 +29,35 @@ function AddBrewery() {
 
 function BreweryList({ breweries }: { readonly breweries: readonly BreweryEntry[] }) {
   const texts = useTexts()
+  const admin = useAdminTexts()
   return (
     <>
-      <div className={styles.section}>
-        <ul className={styles.list} aria-label={texts.admin.breweries}>
-          {breweries.map((brewery) => (
-            <AdminRow
-              key={brewery.id}
-              picture={
-                <Cap>
-                  <Factory className={styles.icon} />
-                </Cap>
-              }
-              title={brewery.name}
-              detail={breweryPlace(brewery, texts)}
-              to={knownBreweryPath(brewery.id)}
-            />
-          ))}
-        </ul>
-      </div>
+      <SearchedList
+        items={breweries}
+        nameOf={({ name }) => name}
+        label={admin.searchBrewery}
+        nothing={admin.noBreweryFound}
+      >
+        {(found) => (
+          <div className={styles.section}>
+            <ul className={styles.list} aria-label={texts.admin.breweries}>
+              {found.map((brewery) => (
+                <AdminRow
+                  key={brewery.id}
+                  picture={
+                    <Cap>
+                      <Factory className={styles.icon} />
+                    </Cap>
+                  }
+                  title={brewery.name}
+                  detail={breweryPlace(brewery, texts)}
+                  to={knownBreweryPath(brewery.id)}
+                />
+              ))}
+            </ul>
+          </div>
+        )}
+      </SearchedList>
       <div className={styles.actions}>
         <AddBrewery />
       </div>

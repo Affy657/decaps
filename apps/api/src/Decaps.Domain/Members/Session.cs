@@ -3,6 +3,9 @@ namespace Decaps.Domain.Members;
 public sealed class Session
 {
     public const int TokenHashLength = 64;
+    public const int MostPerMember = 10;
+
+    private const int IdBytes = 16;
 
     private static readonly TimeSpan Lifetime = TimeSpan.FromDays(180);
 
@@ -16,9 +19,38 @@ public sealed class Session
 
     public DateTimeOffset ExpiresAt { get; private init; }
 
-    public static Session OpenAt(DateTimeOffset now, MemberId member, SessionToken token) =>
-        Open(member, token, now + Lifetime);
+    public DeviceSystem? System { get; private set; }
+
+    public Browser? Browser { get; private set; }
+
+    public DateOnly? LastUsedOn { get; private set; }
+
+    public SessionId Id => new(new Guid(Convert.FromHexString(RandomSecret.Hash(TokenHash)).AsSpan(0, IdBytes)));
+
+    public DateTimeOffset OpenedAt => ExpiresAt - Lifetime;
+
+    public SignInDevice Device => new(System, Browser);
+
+    public static Session OpenAt(DateTimeOffset now, MemberId member, SessionToken token, SignInDevice device)
+    {
+        var session = Open(member, token, now + Lifetime);
+        session.TryUse(device, now);
+        return session;
+    }
 
     public static Session Open(MemberId member, SessionToken token, DateTimeOffset expiresAt) =>
         new() { TokenHash = token.Hash(), MemberId = member, ExpiresAt = expiresAt };
+
+    public bool TryUse(SignInDevice device, DateTimeOffset now)
+    {
+        var today = DateOnly.FromDateTime(now.UtcDateTime);
+        if (LastUsedOn >= today)
+        {
+            return false;
+        }
+
+        (System, Browser) = device;
+        LastUsedOn = today;
+        return true;
+    }
 }

@@ -29,6 +29,7 @@
   gap: var(--space-3);
   min-height: var(--round-button-size);
   font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
 }
 
 .icon {
