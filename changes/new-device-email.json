@@ -1,8 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**An email when your account is opened on a new device**, with a link to the list of your devices.",
-  "news": {
-    "fr": "Reçois un email quand ton compte est ouvert sur un nouvel appareil.",
-    "en": "Get an email when your account is opened on a new device."
-  }
-}
