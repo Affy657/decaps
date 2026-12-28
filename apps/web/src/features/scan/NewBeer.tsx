@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
 import { Heart } from 'lucide-react'
 import { InstallSuggestion } from '@/features/account/InstallSuggestion'
+import { SentByFriends } from '@/features/collection/SentByFriends'
 import { TasteNote } from '@/features/collection/TasteNote'
 import { UnsavedChange } from '@/features/collection/UnsavedChange'
 import { useOpinion } from '@/features/collection/useOpinion'
@@ -68,6 +69,7 @@ export function NewBeer({
       }
     >
       <BeerWords beer={beer} />
+      <SentByFriends sentBy={answer.sentBy} title={texts.sending.hadSent} />
       {isNeverSeen && <Card className={screenStyles.note}>{texts.identify.thanks}</Card>}
       <Card className={styles.opinion}>
         <div className={styles.rating}>

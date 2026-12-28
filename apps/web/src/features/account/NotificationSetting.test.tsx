@@ -102,7 +102,7 @@ describe('NotificationSetting', () => {
     )
     expect(
       screen.getByText(
-        'Tu reçois une notification quand un membre te suit ou quand ta bière est validée.',
+        'Tu reçois une notification quand un membre te suit, trinque avec toi, t’envoie une bière ou goûte celle que tu lui as envoyée, et quand ton ajout est validé.',
       ),
     ).toBeInTheDocument()
   })

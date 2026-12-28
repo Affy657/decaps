@@ -1,4 +1,6 @@
 using System.Text.Json.Serialization;
+using Decaps.Api.Beers;
+using Decaps.Api.Friends;
 using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
@@ -6,10 +8,13 @@ using Decaps.Domain.Collections;
 namespace Decaps.Api.Collections;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "outcome")]
+[JsonDerivedType(typeof(NotOwned), "notOwned")]
+[JsonDerivedType(typeof(OtherFormatOwned), "otherFormatOwned")]
 [JsonDerivedType(typeof(NewBeer), "newBeer")]
 [JsonDerivedType(typeof(NewFormat), "newFormat")]
 [JsonDerivedType(typeof(AlreadyOwned), "alreadyOwned")]
 [JsonDerivedType(typeof(FormatNeeded), "formatNeeded")]
+[JsonDerivedType(typeof(LimitReached), "limitReached")]
 [JsonDerivedType(typeof(Pack), "pack")]
 [JsonDerivedType(typeof(UnknownCode), "unknownCode")]
 public abstract record ScanResponse
@@ -19,6 +24,13 @@ public abstract record ScanResponse
         ScanResult.UnknownCode => new UnknownCode(),
         ScanResult.Pack => new Pack(),
         ScanResult.FormatNeeded needed => new FormatNeeded(needed.Beer.Id.Value, needed.Beer.Name),
+        ScanResult.NotOwned missing => new NotOwned(
+            BeerResponse.From(missing.Beer, missing.SentBy),
+            missing.Format),
+        ScanResult.OtherFormatOwned other => new OtherFormatOwned(OwnedBeerResponse.From(other.Beer), other.Format),
+        ScanResult.LimitReached reached => new LimitReached(
+            reached.Scanned is { } scanned ? ScannedBeerResponse.From(scanned) : null,
+            (int)Math.Ceiling(reached.Wait.TotalSeconds)),
         ScanResult.Collected collected => From(collected),
         _ => throw new InvalidOperationException($"Unknown scan result: {result}"),
     };
@@ -41,7 +53,8 @@ public abstract record ScanResponse
                     NewTraitsResponse.From(collected.NewTraits),
                     ExperienceGainsResponse.Current,
                     gainedTier,
-                    progress),
+                    progress,
+                    SentByResponse.From(collected.SentBy)),
             ScanOutcome.NewFormat =>
                 new NewFormat(
                     beer,
@@ -55,6 +68,10 @@ public abstract record ScanResponse
     }
 }
 
+public sealed record NotOwned(BeerResponse CatalogBeer, BeerFormat? Format) : ScanResponse;
+
+public sealed record OtherFormatOwned(OwnedBeerResponse Beer, BeerFormat? Format) : ScanResponse;
+
 public sealed record NewBeer(
     OwnedBeerResponse Beer,
     BeerFormat Format,
@@ -64,7 +81,8 @@ public sealed record NewBeer(
     NewTraitsResponse NewTraits,
     ExperienceGainsResponse ExperienceGains,
     Tier? GainedTier,
-    ProgressResponse Progress) : ScanResponse;
+    ProgressResponse Progress,
+    IReadOnlyList<SentByResponse> SentBy) : ScanResponse;
 
 public sealed record NewFormat(
     OwnedBeerResponse Beer,
@@ -77,6 +95,8 @@ public sealed record NewFormat(
 public sealed record AlreadyOwned(OwnedBeerResponse Beer, BeerFormat Format, bool IsFormatPicked) : ScanResponse;
 
 public sealed record FormatNeeded(Guid BeerId, string BeerName) : ScanResponse;
+
+public sealed record LimitReached(ScannedBeerResponse? ScannedBeer, int WaitSeconds) : ScanResponse;
 
 public sealed record Pack : ScanResponse;
 

@@ -4,6 +4,8 @@ import type {
   ExperienceGains,
   FriendWithBeer,
   OwnedBeer,
+  Recipient,
+  SentBy,
   TierStep,
 } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
@@ -70,6 +72,30 @@ export function friendWithBeer(facts: Partial<FriendWithBeer> = {}): FriendWithB
   }
 }
 
+export function recipientWith(facts: Partial<Recipient> = {}): Recipient {
+  return {
+    username: 'Lucas',
+    badgeColor: 'green',
+    tier: null,
+    photo: null,
+    hasBeer: false,
+    isSent: false,
+    ...facts,
+  }
+}
+
+export function sentByWith(facts: Partial<SentBy> = {}): SentBy {
+  return {
+    username: 'Inès',
+    badgeColor: 'red',
+    tier: 'gold',
+    photo: null,
+    word: 'loved',
+    rating: 4.5,
+    ...facts,
+  }
+}
+
 export function catalogBeerWith(facts: Partial<CatalogBeer> = {}): CatalogBeer {
   return {
     id: 'pipeau',
@@ -84,7 +110,9 @@ export function catalogBeerWith(facts: Partial<CatalogBeer> = {}): CatalogBeer {
     totals: { memberCount: 0, ratingCount: 0, averageRating: null, likeCount: null },
     isChecked: true,
     tasteProfile: null,
+    sentBy: [],
     info: null,
+    cheers: [],
     ...facts,
   }
 }

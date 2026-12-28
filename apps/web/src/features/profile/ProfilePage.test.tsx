@@ -73,7 +73,7 @@ describe('ProfilePage', () => {
       { ...sent, id: 'fourth', status: 'rejected' },
     ])
     openProfile()
-    const link = await screen.findByRole('link', { name: /Bières envoyées/ })
+    const link = await screen.findByRole('link', { name: /Bières ajoutées/ })
     expect(link).toHaveTextContent('1 en vérification, 2 acceptées, 1 refusée')
     expect(link).toHaveAttribute('href', '/app/profile/sent-beers')
   })
@@ -82,7 +82,7 @@ describe('ProfilePage', () => {
     answerWith({})
     openProfile()
     await screen.findByRole('list', { name: '2 bières' })
-    expect(screen.queryByRole('link', { name: /Bières envoyées/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Bières ajoutées/ })).not.toBeInTheDocument()
   })
 
   it('asks for favorites as long as I have none', async () => {

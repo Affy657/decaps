@@ -1,0 +1,46 @@
+.choice {
+  cursor: pointer;
+}
+
+.choice:disabled {
+  cursor: default;
+}
+
+.choice:focus-visible {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-focus);
+}
+
+.badge {
+  transition: scale var(--duration-pop) var(--ease-pop);
+}
+
+.choice:active:enabled .badge {
+  scale: 0.9;
+  transition-duration: var(--duration-fast);
+}
+
+.dimmed {
+  opacity: var(--opacity-locked);
+}
+
+.tick {
+  animation: pop var(--duration-pop) var(--ease-pop) backwards;
+}
+
+.check {
+  width: var(--space-5);
+  height: var(--space-5);
+  stroke-width: 3.5;
+}
+
+.state {
+  margin-top: calc(-1 * var(--space-2));
+  font-size: var(--font-size-sm);
+}
+
+@keyframes pop {
+  from {
+    scale: 0;
+  }
+}

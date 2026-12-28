@@ -7,6 +7,7 @@ import {
   type MemberSummary,
   type Pile,
   type ReportSubject,
+  type SentBeers,
 } from '@/shared/api/client'
 import { UNKNOWN_TASTE } from '@/shared/domain/taste'
 
@@ -50,6 +51,10 @@ export async function readFeed(): Promise<readonly FriendBeer[]> {
   return dataOf(await apiClient.GET('/me/feed'))
 }
 
+export async function readSentBeers(): Promise<SentBeers> {
+  return dataOf(await apiClient.GET('/me/sent-beers'))
+}
+
 export async function follow(username: string): Promise<void> {
   checkAnswer(await apiClient.PUT('/me/following/{username}', { params: { path: { username } } }))
 }
@@ -57,6 +62,23 @@ export async function follow(username: string): Promise<void> {
 export async function unfollow(username: string): Promise<void> {
   checkAnswer(
     await apiClient.DELETE('/me/following/{username}', { params: { path: { username } } }),
+  )
+}
+
+const cheeredBeer = (username: string, beer: string) => ({ params: { path: { username, beer } } })
+
+export async function raiseCheer(username: string, beer: string): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/members/{username}/collection/{beer}/cheer', cheeredBeer(username, beer)),
+  )
+}
+
+export async function takeCheerBack(username: string, beer: string): Promise<void> {
+  checkAnswer(
+    await apiClient.DELETE(
+      '/members/{username}/collection/{beer}/cheer',
+      cheeredBeer(username, beer),
+    ),
   )
 }
 

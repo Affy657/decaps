@@ -24,6 +24,7 @@ body {
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-normal);
+  hyphenate-limit-chars: 10 4 4;
   -webkit-font-smoothing: antialiased;
 }
 

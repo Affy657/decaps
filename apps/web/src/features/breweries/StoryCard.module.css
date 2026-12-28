@@ -1,0 +1,8 @@
+.section {
+  padding-top: var(--space-6);
+}
+
+.title {
+  padding-bottom: var(--space-2-5);
+  font: var(--font-section);
+}

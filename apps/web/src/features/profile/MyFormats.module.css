@@ -58,6 +58,7 @@
 .kind {
   font-size: var(--font-size-tab);
   overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .count {

@@ -19,9 +19,15 @@
   padding: var(--space-1) var(--space-1) 0;
 }
 
+.side {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
 .tab {
   display: grid;
-  flex: 1;
+  flex: auto;
   place-items: center;
   align-content: center;
   gap: var(--space-1);
@@ -48,7 +54,6 @@
 .current .mark {
   background: var(--color-accent);
   color: var(--color-on-accent);
-  view-transition-name: current-tab;
 }
 
 .icon {

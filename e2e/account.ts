@@ -9,7 +9,11 @@ const PUBLIC_PROFILE_REQUEST = /\/api\/profiles\/lucas$/
 const COLLECTION_REQUEST = /\/api\/me\/collection$/
 const LEADERBOARD_REQUEST = /\/api\/me\/leaderboard$/
 const FOLLOWERS_REQUEST = /\/api\/me\/followers$/
+const FEED_REQUEST = /\/api\/me\/feed$/
 const BEER_REQUEST = /\/api\/beers\/[^/]+$/
+const BREWERY_REQUEST = /\/api\/breweries\/[^/]+$/
+const SENT_BEERS_REQUEST = /\/api\/me\/sent-beers$/
+const RECIPIENTS_REQUEST = /\/api\/me\/collection\/[^/]+\/recipients$/
 const PUBLIC_BEER_REQUEST = /\/api\/beers\/[^/]+\/public$/
 export const PROFILE = {
   username: 'Adrien',
@@ -58,7 +62,31 @@ const LUCAS = {
 const [DIVISIVE_BEER, ...OTHER_BEERS] = SAMPLE_COLLECTION.beers
 const LUCAS_BEERS = [{ ...DIVISIVE_BEER, rating: 1 }, ...OTHER_BEERS]
 
-const CATALOG_BEER = {
+const BREWERY = {
+  id: 'factice',
+  name: 'Brasserie de la Factice et des Fariboles réunies',
+  country: 'be',
+  city: 'Faussebourg-sur-Escaut',
+  foundedIn: 1897,
+  story: {
+    french:
+      'Trois sœurs ouvrent la brasserie dans une ancienne fabrique de décors de théâtre. Les cuves sont encore rangées derrière un rideau rouge.',
+    english:
+      'Three sisters open the brewery in a former factory of theater sets. The tanks still stand behind a red curtain.',
+  },
+  beers: [...SAMPLE_COLLECTION.beers.slice(0, 4).map(({ id }) => id), 'beer-of-a-friend'],
+}
+
+export const SENT_BY = {
+  username: 'Inès',
+  badgeColor: 'red',
+  tier: 'gold',
+  photo: null,
+  word: 'loved',
+  rating: 4.5,
+}
+
+export const CATALOG_BEER = {
   id: 'beer-of-a-friend',
   name: 'Canular Cerise',
   brand: 'Canular',
@@ -88,7 +116,44 @@ const CATALOG_BEER = {
   totals: { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 },
   isChecked: true,
   tasteProfile: { members: 12, bitter: 1.4, sweet: 3.6, sour: 4.2, fruity: 4.8, roasted: null },
+  info: {
+    brewery: { id: BREWERY.id, name: BREWERY.name, country: BREWERY.country },
+    story: {
+      french:
+        'Née d’un pari perdu, elle doit sa couleur à des cerises que personne n’a jamais vues.',
+      english: 'Born from a lost bet, it owes its color to cherries that nobody has ever seen.',
+    },
+  },
+  cheers: ['Lucas', 'Manon', 'Zoé'],
+  sentBy: [SENT_BY],
 }
+
+const SENT_BEER = {
+  id: CATALOG_BEER.id,
+  name: CATALOG_BEER.name,
+  color: CATALOG_BEER.color,
+  format: 'bottle33',
+  catalogPhoto: null,
+}
+const [LUCAS_WITH_BEER, MANON_WITH_BEER] = CATALOG_BEER.friends
+const SENT_BEERS = {
+  received: [{ sentBy: SENT_BY, beer: SENT_BEER }],
+  tasted: [
+    {
+      ...LUCAS_WITH_BEER,
+      beer: { ...SENT_BEER, id: 'la-factice-ambree', name: 'La Factice Ambrée', color: 'amber' },
+      rating: 4,
+      ownRating: 4.5,
+    },
+  ],
+}
+const RECIPIENTS = [
+  { ...LUCAS_WITH_BEER, hasBeer: false, isSent: false },
+  { ...SENT_BY, hasBeer: false, isSent: false },
+  { ...MANON_WITH_BEER, hasBeer: true, isSent: false },
+  { ...MANON_WITH_BEER, username: 'Théo', badgeColor: 'brown', hasBeer: false, isSent: true },
+  { ...MANON_WITH_BEER, username: 'Hugo', badgeColor: 'black', hasBeer: false, isSent: false },
+]
 
 const PUBLIC_BEER = {
   name: CATALOG_BEER.name,
@@ -126,6 +191,29 @@ const FOLLOWERS = [
   { username: 'Hugo', badgeColor: 'black', tier: null, photo: null, beerCount: 5, followed: true },
 ]
 
+const LONGEST_USERNAME = 'Maximilienne-Mirabel'
+const CHEERS = [
+  { yours: true, others: ['Manon', 'Zoé'] },
+  { yours: false, others: [] },
+  { yours: false, others: [LONGEST_USERNAME, 'Zoé', 'Hugo'] },
+  { yours: true, others: [] },
+]
+const FEED = SAMPLE_COLLECTION.beers.slice(0, CHEERS.length).map((beer, place) => ({
+  username: 'Lucas',
+  badgeColor: 'green',
+  tier: 'emerald',
+  memberPhoto: null,
+  beerId: beer.id,
+  beerName: beer.name,
+  beerColor: beer.color,
+  format: beer.formats[0]?.format,
+  catalogPhoto: null,
+  rating: beer.rating,
+  addedAt: '2026-12-24T12:00:00Z',
+  discovered: place === 0,
+  cheers: CHEERS[place],
+}))
+
 export async function answerCollection(page: Page): Promise<void> {
   await page.route(COLLECTION_REQUEST, (route) => route.fulfill({ json: SAMPLE_COLLECTION }))
 }
@@ -136,9 +224,23 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(MEMBER_REQUEST, (route) => route.fulfill({ json: LUCAS }))
   await page.route(MEMBER_COLLECTION_REQUEST, (route) => route.fulfill({ json: LUCAS_BEERS }))
   await page.route(BEER_REQUEST, (route) => route.fulfill({ json: CATALOG_BEER }))
+  await page.route(BREWERY_REQUEST, (route) => route.fulfill({ json: BREWERY }))
   await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
+  await page.route(FEED_REQUEST, (route) => route.fulfill({ json: FEED }))
   await page.route(FOLLOWERS_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
+  await page.route(SENT_BEERS_REQUEST, (route) => route.fulfill({ json: SENT_BEERS }))
+  await page.route(RECIPIENTS_REQUEST, (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({ status: 204 })
+      : route.fulfill({ json: RECIPIENTS }),
+  )
   await answerCollection(page)
+}
+
+export async function openSendingSheet(page: Page, address: string) {
+  await openAsMember(page, address)
+  await page.getByRole('button', { name: 'Envoyer à un ami' }).click()
+  await page.getByRole('button', { name: 'Lucas' }).click()
 }
 
 export async function openTasteSheet(page: Page, address: string) {
