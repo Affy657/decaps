@@ -19,7 +19,8 @@ public static class SignInEndpoints
         routes.MapPost("/auth/sessions", OpenSessionAsync)
             .WithName("OpenSession")
             .AllowAnonymous()
-            .ProducesApiProblem(StatusCodes.Status400BadRequest);
+            .ProducesApiProblem(StatusCodes.Status400BadRequest)
+            .ProducesApiProblem(StatusCodes.Status403Forbidden);
         routes.MapDelete("/auth/sessions", CloseSessionAsync)
             .WithName("CloseSession")
             .AllowAnonymous();

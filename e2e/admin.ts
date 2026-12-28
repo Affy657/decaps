@@ -46,9 +46,12 @@ const REPORT = {
   username: 'Hugo',
   badgeColor: 'blonde',
   photo: null,
-  description: 'Une description à revoir',
+  reportedPhoto: null,
+  content: 'Une description à revoir',
+  isShown: true,
   reportedAt: NOW,
 }
+const CHANGED_SINCE = { ...REPORT, id: 'changed-since', isShown: false }
 const FEEDBACK = {
   id: 'received-idea',
   kind: 'idea',
@@ -57,6 +60,12 @@ const FEEDBACK = {
   badgeColor: 'green',
   photo: null,
   sentAt: NOW,
+}
+const SUSPENDED = {
+  username: 'Hugo',
+  badgeColor: 'blonde',
+  photo: null,
+  deletionAt: '2027-01-27T12:00:00Z',
 }
 const ENTRIES = [
   {
@@ -104,14 +113,44 @@ const LATEST = ['toCheck', 'approved', 'rejected'].map((status) => ({
   addedAt: NOW,
 }))
 
+const MEMBER = {
+  username: 'Lucas',
+  badgeColor: 'green',
+  memberSince: NOW,
+  blockedAt: null,
+  blockedUntil: '2027-01-27T12:00:00Z',
+  deletionAt: null,
+  strikes: [
+    {
+      id: 'fake-beer',
+      reason: 'fakeBeer',
+      beerName: BEER.name,
+      givenAt: NOW,
+      expiresAt: '2027-06-24T12:00:00Z',
+    },
+    {
+      id: 'abusive-reports',
+      reason: 'abusiveReports',
+      beerName: null,
+      givenAt: NOW,
+      expiresAt: '2027-06-24T12:00:00Z',
+    },
+  ],
+  nextStrike: 'additionsBlocked',
+  addedCount: 3,
+  rejectedCount: 1,
+  latest: LATEST,
+}
+
 const ANSWERS = {
   '/api/me': { ...PROFILE, additionsBlocked: false, isAdmin: true },
   '/api/admin/reviews': {
     additions: [ADDITION, { ...ADDITION, id: 'new-code', kind: 'newCode' }],
     claims: [CLAIM, { ...CLAIM, id: 'typed-name', right: null, name: 'Factice' }],
     changeRequests: [CHANGE],
-    reports: [REPORT],
+    reports: [REPORT, CHANGED_SINCE],
     feedback: [FEEDBACK],
+    suspendedMembers: [SUSPENDED],
   },
   '/api/admin/beers': ENTRIES,
   '/api/admin/beers/la-factice': {
@@ -129,15 +168,8 @@ const ANSWERS = {
     ],
   },
   '/api/admin/breweries': BREWERIES,
-  '/api/admin/members/Lucas/additions': {
-    username: 'Lucas',
-    badgeColor: 'green',
-    memberSince: NOW,
-    blockedAt: NOW,
-    addedCount: 3,
-    rejectedCount: 1,
-    latest: LATEST,
-  },
+  '/api/admin/members/Lucas/additions': MEMBER,
+  '/api/admin/members/Hugo/additions': { ...MEMBER, ...SUSPENDED },
 }
 
 export const ADMIN_SCREENS = [
@@ -151,9 +183,11 @@ export const ADMIN_SCREENS = [
   '/app/admin/breweries',
   '/app/admin/breweries/brasserie-de-la-factice',
   '/app/admin/reports/reported-description',
+  '/app/admin/reports/changed-since',
   '/app/admin/feedback/received-idea',
   '/app/admin/merge?beer=la-factice&name=La+Factice&other=factice&otherName=Factice',
   '/app/admin/members/Lucas',
+  '/app/admin/members/Hugo',
 ]
 
 export async function openAsAdmin(page: Page, address: string): Promise<void> {

@@ -10,6 +10,8 @@ import {
   type MemberAdditions,
   type Reviews,
   type ScannedBeer,
+  type StrikeBody,
+  type StrikeReason,
   type WholeEntry,
 } from '@/shared/api/client'
 import { ApiError } from '@/shared/api/errors'
@@ -103,15 +105,21 @@ export async function rejectChange(changeRequest: string): Promise<void> {
   )
 }
 
-export async function approveReport(report: string): Promise<void> {
+export async function approveReport(report: string, strike: StrikeReason | null): Promise<void> {
   checkAnswer(
-    await apiClient.PUT('/admin/reports/{report}/approval', { params: { path: { report } } }),
+    await apiClient.PUT('/admin/reports/{report}/approval', {
+      params: { path: { report } },
+      body: { strike },
+    }),
   )
 }
 
-export async function rejectReport(report: string): Promise<void> {
+export async function rejectReport(report: string, isAbusive: boolean): Promise<void> {
   checkAnswer(
-    await apiClient.PUT('/admin/reports/{report}/rejection', { params: { path: { report } } }),
+    await apiClient.PUT('/admin/reports/{report}/rejection', {
+      params: { path: { report } },
+      body: { isAbusive },
+    }),
   )
 }
 
@@ -127,10 +135,11 @@ export async function approve(addition: string): Promise<void> {
   )
 }
 
-export async function reject(addition: string): Promise<void> {
+export async function reject(addition: string, strike: StrikeReason | null): Promise<void> {
   checkAnswer(
     await apiClient.PUT('/admin/additions/{addition}/rejection', {
       params: { path: { addition } },
+      body: { strike },
     }),
   )
 }
@@ -163,4 +172,20 @@ export async function unblockAdditions(username: string): Promise<void> {
       params: { path: { username } },
     }),
   )
+}
+
+const STRIKE_PATH = '/admin/members/{username}/strikes/{strike}'
+
+export async function giveStrike(
+  username: string,
+  strike: string,
+  offence: StrikeBody,
+): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT(STRIKE_PATH, { params: { path: { username, strike } }, body: offence }),
+  )
+}
+
+export async function takeBackStrike(username: string, strike: string): Promise<void> {
+  checkAnswer(await apiClient.DELETE(STRIKE_PATH, { params: { path: { username, strike } } }))
 }

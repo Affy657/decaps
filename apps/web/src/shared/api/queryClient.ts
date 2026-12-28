@@ -16,7 +16,8 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
 export function createQueryClient(): QueryClient {
   onlineManager.setOnline(navigator.onLine)
   const askWhoIsSignedIn = (error: unknown) => {
-    if (error instanceof ApiError && error.status === UNAUTHORIZED) {
+    if (!(error instanceof ApiError)) return
+    if (error.status === UNAUTHORIZED || error.code === 'accountSuspended') {
       void client.invalidateQueries({ queryKey: PROFILE_KEY })
     }
   }

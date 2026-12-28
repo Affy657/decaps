@@ -11,7 +11,7 @@ import styles from './FeedbackPage.module.css'
 import { useSendFeedback } from './useSendFeedback'
 
 export function FeedbackPage() {
-  const { memberFeedback } = useTexts()
+  const { common, memberFeedback } = useTexts()
   const goBack = useGoBack(PATHS.settings)
   const sending = useSendFeedback()
 
@@ -28,7 +28,7 @@ export function FeedbackPage() {
         }
       >
         <Button fullWidth onClick={goBack}>
-          {memberFeedback.backToSettings}
+          {common.back}
         </Button>
         <Button variant="secondary" fullWidth onClick={sending.reset}>
           {memberFeedback.writeAnother}

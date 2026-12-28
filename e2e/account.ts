@@ -11,6 +11,7 @@ const LEADERBOARD_REQUEST = /\/api\/me\/leaderboard$/
 const FOLLOWERS_REQUEST = /\/api\/me\/followers$/
 const FEED_REQUEST = /\/api\/me\/feed$/
 const BEER_REQUEST = /\/api\/beers\/[^/]+$/
+const STRIKES_REQUEST = /\/api\/me\/strikes$/
 const BREWERY_REQUEST = /\/api\/breweries\/[^/]+$/
 const SENT_BEERS_REQUEST = /\/api\/me\/sent-beers$/
 const RECIPIENTS_REQUEST = /\/api\/me\/collection\/[^/]+\/recipients$/
@@ -166,6 +167,17 @@ const PUBLIC_BEER = {
   tasteProfile: CATALOG_BEER.tasteProfile,
 }
 
+const STRIKE = {
+  id: 'fake-beer',
+  reason: 'fakeBeer',
+  beerName: CATALOG_BEER.name,
+  expiresAt: '2027-06-28T12:00:00Z',
+  additionsBlockedUntil: '2027-01-27T12:00:00Z',
+  suspends: false,
+  rank: 2,
+  isAcknowledged: false,
+}
+
 const MY_PLACE = 13
 const BADGE_COLORS = ['green', 'amber', 'red', 'brown', 'blonde', 'black']
 const TIERS = ['brewer', 'emerald', 'ruby', 'gold', 'silver', 'copper', null]
@@ -247,6 +259,25 @@ export async function openTasteSheet(page: Page, address: string) {
   await openAsMember(page, address)
   await page.getByRole('button', { name: 'Noter le goût' }).click()
   await page.getByRole('radio', { name: '4 sur 5' }).first().check()
+}
+
+export async function openWithStrike(page: Page, address: string): Promise<void> {
+  await answerMember(page)
+  await page.route(STRIKES_REQUEST, (route) => route.fulfill({ json: [STRIKE] }))
+  await page.goto(address)
+  await page.getByRole('dialog', { name: 'Tu as reçu un 2e blâme' }).waitFor()
+}
+
+export async function openSuspended(page: Page, address: string): Promise<void> {
+  await answerMember(page)
+  await page.route(PROFILE_REQUEST, (route) =>
+    route.fulfill({ json: { ...PROFILE, deletionAt: '2027-01-27T12:00:00Z' } }),
+  )
+  await page.route(STRIKES_REQUEST, (route) =>
+    route.fulfill({ json: [{ ...STRIKE, additionsBlockedUntil: null, suspends: true, rank: 3 }] }),
+  )
+  await page.goto(address)
+  await page.getByText(/^Fausse bière/).waitFor()
 }
 
 export async function openAllPiles(page: Page, address: string): Promise<void> {

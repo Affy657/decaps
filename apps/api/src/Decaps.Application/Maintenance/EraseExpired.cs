@@ -1,6 +1,7 @@
 using Decaps.Application.Collections;
 using Decaps.Application.Members;
 using Decaps.Application.Photos;
+using Decaps.Domain.Members;
 
 namespace Decaps.Application.Maintenance;
 
@@ -17,7 +18,10 @@ public sealed class EraseExpired(IExpiredData expired, ICollectionStore collecti
         await expired.EraseGoogleReturnsAsync(now, cancellationToken);
         await expired.EraseLoginCodesAsync(now - LoginCodeLimits.Memory, cancellationToken);
 
-        await expired.EraseReportsNoLongerShownAsync(cancellationToken);
+        await expired.EraseSuspendedMembersAsync(now - Member.TimeToContest, now, cancellationToken);
+        await expired.EraseExclusionsAsync(now, cancellationToken);
+        await expired.EraseStrikesAsync(now - Strike.TimeKeptOnceExpired, cancellationToken);
+        await expired.EraseHandledReportsAsync(cancellationToken);
 
         var until = now - TimeToUndo;
         foreach (var (member, beer) in await expired.ReadRemovedBeersAsync(until, cancellationToken))

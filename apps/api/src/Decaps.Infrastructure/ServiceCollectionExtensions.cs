@@ -6,6 +6,7 @@ using Decaps.Application.Friends;
 using Decaps.Application.Maintenance;
 using Decaps.Application.Members;
 using Decaps.Application.Reviews;
+using Decaps.Application.Strikes;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -53,6 +54,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IReportReview, EfReports>()
             .AddScoped<IFeedbackStore, EfFeedback>()
             .AddScoped<IFeedbackReview, EfFeedback>()
+            .AddScoped<IStrikeStore, EfStrikes>()
             .AddScoped<IExpiredData, EfExpiredData>();
     }
 

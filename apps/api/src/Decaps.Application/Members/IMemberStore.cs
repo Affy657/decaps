@@ -6,6 +6,8 @@ public interface IMemberStore
 {
     Task<MemberId?> FindByEmailAsync(EmailHash email, CancellationToken cancellationToken);
 
+    Task<bool> IsExcludedAsync(EmailHash email, DateTimeOffset now, CancellationToken cancellationToken);
+
     Task<Member> ReadAsync(MemberId member, CancellationToken cancellationToken);
 
     Task RemoveAsync(MemberId member, CancellationToken cancellationToken);

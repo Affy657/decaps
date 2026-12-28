@@ -38,6 +38,10 @@ These words are the ones of the interface, in its two languages. The other words
 | Pastille | Badge | The color and the initial, when there is no photo | Rond |
 | Thème | Theme | Light, dark, or the one of the phone | Mode, apparence |
 | Signaler | Report | Warn the admin about a problem on a profile | Dénoncer |
+| Blâme | Strike | What the admin gives a member for a fake beer, an off-topic photo, offensive content or abusive reports | Sanction, avertissement |
+| Suspension | Suspension | An account hidden from everyone for 30 days, before it is deleted | Bannissement |
+| Cas grave | Serious | A strike that suspends at once, whatever its rank | Extrême |
+| Adresse exclue | Exclusion | The address of an account deleted during its suspension, which cannot sign up again for a year | Liste noire |
 | Nouveautés | What's new | What each version of the app brought, for the members | Changelog, notes de version |
 | Notification | Notification | A message that the phone shows while the app is closed | Alerte, push |
 | Outils | Tools | The area for what helps around beer, without being in a collection | Utilitaires |

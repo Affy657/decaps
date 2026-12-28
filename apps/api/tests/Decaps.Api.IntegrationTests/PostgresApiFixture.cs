@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using Decaps.Api.Members;
 using Decaps.Application.Beers;
 using Decaps.Application.Friends;
@@ -73,7 +74,9 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         BeerId? collected = null,
         BeerId? photographed = null,
         string? name = null,
-        MemberLanguage language = MemberLanguage.French)
+        MemberLanguage language = MemberLanguage.French,
+        StrikeId? struck = null,
+        bool isSuspended = false)
     {
         var now = TimeProvider.System.GetUtcNow();
         var member = JoinMember(now, name, language);
@@ -95,6 +98,13 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             Gtin.TryCreate(CanCode, out var code);
             var submission = new Submission(member.Id, code, BeerFormat.Can50, Photos.Add(SamplePhotos.Jpeg(1200, 1600)), now);
             context.Additions.Add(Addition.OfNewCode(submission, subject));
+        }
+
+        if (struck is { } strike)
+        {
+            var received = Strike.Give(strike, member.Id, new Offence(StrikeReason.FakeBeer, IsSerious: isSuspended), now);
+            member.Answer(new Standing([received]));
+            context.Strikes.Add(received);
         }
 
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
@@ -236,7 +246,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         var now = TimeProvider.System.GetUtcNow();
         var reporter = JoinMember(now);
         var reported = JoinMember(now);
-        var report = Report.Open(reporter.Id, reported, ReportSubject.Username, now)!;
+        reported.Show(ProfilePhoto.Announce(Photos.Add(SamplePhotos.Jpeg(480, 480)), now));
+        var report = Report.Open(reporter.Id, reported, ReportSubject.Photo, now)!;
         await SaveAsync(reporter, reported, report);
         return report.Id;
     }
@@ -249,6 +260,16 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         var feedback = Feedback.Send(member.Id, FeedbackKind.Idea, text, now);
         await SaveAsync(member, feedback);
         return feedback.Id;
+    }
+
+    public async Task SuspendAsync(string username)
+    {
+        using var admin = await CreateAdminClientAsync();
+        using var suspended = await admin.PutAsJsonAsync(
+            new Uri($"/admin/members/{username}/strikes/{Guid.CreateVersion7()}", UriKind.Relative),
+            new { reason = "offensiveContent", isSerious = true },
+            TestContext.Current.CancellationToken);
+        suspended.EnsureSuccessStatusCode();
     }
 
     public async Task<BreweryId> AddBreweryAsync()

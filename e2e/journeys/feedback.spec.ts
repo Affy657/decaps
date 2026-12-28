@@ -13,7 +13,7 @@ test('a member proposes an idea, and the admin reads it then handles it', async 
   await page.getByLabel('Ton message').fill(`${idea}\nEt par style.`)
   await page.getByRole('button', { name: 'Envoyer', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Merci !' })).toBeVisible()
-  await page.getByRole('button', { name: 'Revenir aux réglages' }).click()
+  await page.getByRole('button', { name: 'Retour' }).click()
   await expect(page.getByRole('heading', { name: 'Réglages' })).toBeVisible()
 
   const office = await browser.newContext({ storageState: ADMIN_STATE })

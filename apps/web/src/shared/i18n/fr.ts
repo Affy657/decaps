@@ -123,6 +123,9 @@ const errors: Record<ApiErrorCode, string> = {
   usernameTaken: 'Ce pseudo est déjà pris',
   signUpExpired: 'Reconnecte-toi pour créer ton profil.',
   notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
+  addressExcluded:
+    'Le compte lié à cette adresse a été supprimé après une suspension. Tu ne peux pas te réinscrire avec elle pendant un an.',
+  accountSuspended: 'Ton compte est suspendu.',
   invalidPhoto: 'On ne peut pas utiliser cette photo. Essaie avec une autre.',
   invalidBeerName: 'Écris le nom de la bière, de 2 à 80 caractères.',
   unknownBeer: 'Cette bière n’est plus au catalogue. Écris son nom.',
@@ -243,6 +246,7 @@ export const fr = {
     problems: {
       refused: 'La connexion Google n’a pas abouti. Réessaie, ou reçois un code par email.',
       notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
+      addressExcluded: errors.addressExcluded,
       unmanagedAddress:
         'On ne peut pas utiliser l’adresse de ce compte Google. Demande plutôt un code par email.',
     },
@@ -283,7 +287,8 @@ export const fr = {
   report: {
     open: (name: string) => `Signaler ${name}`,
     title: 'Que veux-\u2060tu signaler ?',
-    text: (name: string) => `${name} ne saura pas que ça vient de toi.`,
+    text: (name: string) =>
+      `${name} ne saura pas que ça vient de toi. Si tu signales quelqu’un juste pour l’embêter, tu peux recevoir un blâme.`,
     subjects: {
       photo: 'Sa photo de profil',
       username: 'Son pseudo',
@@ -309,7 +314,6 @@ export const fr = {
       `${decimalFormat.format(count)} sur ${decimalFormat.format(most)}`,
     missing: 'Écris d’abord ton message.',
     sentTitle: 'Merci !',
-    backToSettings: 'Revenir aux réglages',
     writeAnother: 'Écrire un autre message',
   },
   profileLink: {
@@ -635,7 +639,20 @@ export const fr = {
       username: 'Un pseudo neutre prend sa place. Le membre garde son compte et sa collection.',
       description: 'Sa description est effacée. Le membre garde son compte et sa collection.',
     },
+    noLongerShown: 'N’est plus affiché',
+    acceptReport: {
+      action: 'Accepter le signalement',
+      question: 'Accepter le signalement ?',
+      text: 'Il n’y a plus rien à retirer, mais tu peux donner un blâme.',
+      keep: 'Annuler',
+    },
     ignoreReport: 'Ignorer le signalement',
+    abusiveReport: {
+      action: 'Signalement abusif',
+      question: 'Signalement abusif ?',
+      text: 'Le profil reste comme il est. Les membres qui l’ont signalé reçoivent un blâme.',
+      keep: 'Annuler',
+    },
     feedbackTitle: 'Retour d’un membre',
     received: {
       idea: (day: string) => `${day}, une idée`,
@@ -673,7 +690,38 @@ export const fr = {
     cancel: 'Annuler',
     blocked: (date: Date) =>
       `Ses ajouts sont bloqués depuis le ${withFirst(dayFormat.format(date))}`,
+    blockedUntil: (date: Date) =>
+      `Ses ajouts sont bloqués jusqu’au ${withFirst(dayFormat.format(date))}`,
     unblock: 'Débloquer ses ajouts',
+    suspended: (deletion: Date) =>
+      `Son compte est suspendu. Il sera supprimé le ${withFirst(dayFormat.format(deletion))}.`,
+    suspendedAccounts: 'Comptes suspendus',
+    deletedOn: (deletion: Date) => `Supprimé le ${withFirst(dayFormat.format(deletion))}`,
+    suspendNow: 'Suspendre tout de suite',
+    strike: 'Blâme',
+    strikes: 'Blâmes',
+    noStrike: 'Aucun blâme.',
+    withoutStrike: 'Aucun',
+    chooseReason: 'Choisir une raison',
+    strikeDates: (given: Date, expires: Date) =>
+      `Donné le ${withFirst(dayFormat.format(given))}, compte jusqu’au ${withFirst(dayFormat.format(expires))}`,
+    nextStrikes: {
+      warning: 'C’est son premier blâme, un simple avertissement.',
+      additionsBlocked: 'Ses ajouts seront aussi bloqués pendant 30 jours.',
+      accountSuspended: 'Son compte sera suspendu, puis supprimé au bout de 30 jours.',
+    },
+    giveStrike: {
+      action: 'Donner un blâme',
+      question: (member: string) => `Donner un blâme à ${member} ?`,
+      text: 'Ne donne pas de blâme pour une erreur de bonne foi. Tu pourras le retirer quand tu veux.',
+      keep: 'Annuler',
+    },
+    takeBackStrike: {
+      action: 'Retirer',
+      question: 'Retirer ce blâme ?',
+      text: 'Ce blâme ne comptera plus. S’il avait bloqué ses ajouts ou suspendu son compte, ça s’arrête aussi.',
+      keep: 'Garder le blâme',
+    },
   },
   language: {
     title: 'Langue',
@@ -828,6 +876,18 @@ export const fr = {
           {
             name: 'Les profils que tu signales',
             text: 'Ce que tu signales, pour que l’admin décide. Le membre signalé ne sait jamais que c’est toi. Le signalement reste, sans ton nom, après la suppression du compte.',
+          },
+          {
+            name: 'Ce que d’autres signalent sur ton profil',
+            text: 'Quand quelqu’un signale ta photo, ton pseudo ou ta description, on les garde jusqu’à la décision de l’admin, même si tu les changes. Ils sont effacés la nuit suivante, ou avec ton compte.',
+          },
+          {
+            name: 'Les blâmes que tu reçois',
+            text: 'Seuls l’admin et toi voyez la raison, la bière et la date. Un blâme ne compte plus après 6 mois, et il est effacé un mois plus tard, ou avec ton compte.',
+          },
+          {
+            name: 'L’empreinte de ton email, si ton compte est supprimé pendant une suspension',
+            text: 'On la garde un an, pour refuser une nouvelle inscription avec cette adresse. Elle ne permet pas de retrouver l’adresse.',
           },
           {
             name: 'Les retours que tu envoies',
@@ -1021,6 +1081,35 @@ export const fr = {
     thanks: 'Merci ! On va vérifier la fiche.',
     blockedTitle: 'Tes ajouts sont bloqués',
     blockedText: 'Tu peux toujours scanner les bières du catalogue.',
+    blockedUntil: (date: Date) =>
+      `C’est jusqu’au ${withFirst(dayFormat.format(date))}. Tu peux toujours scanner les bières du catalogue.`,
+    reviewed: 'Vérifiée par l’admin',
+    aboutReview: 'Comment ta bière est vérifiée',
+    reviewText:
+      'L’admin regarde chaque nouvelle bière. Si tu inventes une bière ou si ta photo est déplacée, tu peux recevoir un blâme.',
+  },
+  strikes: {
+    title: (rank: number) => (rank === 1 ? 'Tu as reçu un blâme' : `Tu as reçu un ${rank}e blâme`),
+    reasons: {
+      fakeBeer: 'Fausse bière',
+      offTopicPhoto: 'Photo hors sujet',
+      offensiveContent: 'Contenu offensant',
+      abusiveReports: 'Signalements abusifs',
+    },
+    about: (reason: string, beerName: string | null) =>
+      beerName === null ? reason : `${reason} : ${beerName}`,
+    nextBlocks:
+      'Si tu en reçois un autre, tu ne pourras plus ajouter de bières au catalogue pendant 30 jours.',
+    nextSuspends: 'Si tu en reçois un autre, ton compte sera suspendu.',
+    blockedUntil: (date: Date) =>
+      `Tu ne peux plus ajouter de bières au catalogue jusqu’au ${withFirst(dayFormat.format(date))}.`,
+    expires: (date: Date) =>
+      `Ce blâme ne comptera plus à partir du ${withFirst(dayFormat.format(date))}.`,
+    acknowledge: 'J’ai compris',
+    write: 'Écrire à l’admin',
+    suspendedTitle: 'Ton compte est suspendu',
+    suspended: (deletion: Date) =>
+      `Personne ne voit plus ton profil. Ton compte sera supprimé le ${withFirst(dayFormat.format(deletion))}, et tu ne pourras pas te réinscrire avec cette adresse pendant un an. Si tu penses que c’est une erreur, écris à l’admin avant cette date.`,
   },
   typeCode: {
     title: 'Taper le code',

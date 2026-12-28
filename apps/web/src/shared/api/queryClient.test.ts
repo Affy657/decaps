@@ -42,14 +42,19 @@ describe('createQueryClient', () => {
   })
 
   it.each([
-    [401, true],
-    [500, false],
-  ])('after a %i, asks who is signed in: %s', async (status, isAskedAgain) => {
-    const client = createQueryClient()
-    client.setQueryData(PROFILE_KEY, 'a member')
-    const refuse = () => Promise.reject(new ApiError(status))
-    const refused = client.query({ queryKey: ['beers'], queryFn: refuse, retry: false })
-    await expect(refused).rejects.toThrow(ApiError)
-    expect(client.getQueryState(PROFILE_KEY)?.isInvalidated).toBe(isAskedAgain)
-  })
+    [401, null, true],
+    [403, 'accountSuspended', true],
+    [403, 'additionsBlocked', false],
+    [500, null, false],
+  ] as const)(
+    'after a %i with %s, asks who is signed in: %s',
+    async (status, code, isAskedAgain) => {
+      const client = createQueryClient()
+      client.setQueryData(PROFILE_KEY, 'a member')
+      const refuse = () => Promise.reject(new ApiError(status, code))
+      const refused = client.query({ queryKey: ['beers'], queryFn: refuse, retry: false })
+      await expect(refused).rejects.toThrow(ApiError)
+      expect(client.getQueryState(PROFILE_KEY)?.isInvalidated).toBe(isAskedAgain)
+    },
+  )
 })

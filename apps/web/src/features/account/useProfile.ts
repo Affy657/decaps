@@ -19,8 +19,15 @@ function forgetLastMember(queryClient: QueryClient): void {
   queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== PROFILE_KEY[0] })
 }
 
+const isSuspended = (profile: Profile | null | undefined) => typeof profile?.deletionAt === 'string'
+
 export function useProfile() {
-  return useQuery({ queryKey: PROFILE_KEY, queryFn: readProfile, staleTime: Infinity })
+  return useQuery({
+    queryKey: PROFILE_KEY,
+    queryFn: readProfile,
+    staleTime: Infinity,
+    refetchOnWindowFocus: ({ state }) => (isSuspended(state.data) ? 'always' : false),
+  })
 }
 
 export function useWelcomeMember() {

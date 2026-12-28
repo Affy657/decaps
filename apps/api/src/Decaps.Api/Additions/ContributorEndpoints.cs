@@ -39,10 +39,11 @@ public static class ContributorEndpoints
     private static async Task<Results<Ok<MemberAdditionsResponse>, ProblemHttpResult>> ReadAsync(
         string username,
         IContributors contributors,
+        TimeProvider time,
         CancellationToken cancellationToken) =>
         Username.TryCreate(username, out var member)
         && await contributors.FindAdditionsAsync(member, LatestLimit, cancellationToken) is { } additions
-            ? TypedResults.Ok(MemberAdditionsResponse.From(additions))
+            ? TypedResults.Ok(MemberAdditionsResponse.From(additions, time.GetUtcNow()))
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.Unexpected);
 
     private static async Task<Results<NoContent, ProblemHttpResult>> BlockAsync(

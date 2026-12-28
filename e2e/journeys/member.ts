@@ -7,6 +7,7 @@ const INVITATION = 'development-invitation'
 const LANGUAGE = 'french'
 const READ_LOGS = 'pnpm --silent aspire logs api --non-interactive --format Json'
 const ONE_HUNDRED_MEGABYTES = 100_000_000
+const PROFILE_PHOTO_SIDE = 480
 const PHOTO = {
   name: 'beer.webp',
   mimeType: 'image/webp',
@@ -103,6 +104,27 @@ export async function addBeer(request: APIRequestContext, name: string): Promise
       photo: PHOTO,
     },
   })
+}
+
+const drawPhoto = (page: Page) =>
+  page.evaluate((side) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = side
+    canvas.height = side
+    canvas.getContext('2d')?.fillRect(0, 0, side, side)
+    return canvas.toDataURL('image/jpeg').split(',')[1] ?? ''
+  }, PROFILE_PHOTO_SIDE)
+
+export async function showPhoto(page: Page): Promise<void> {
+  const buffer = Buffer.from(await drawPhoto(page), 'base64')
+  const response = await page.request.put('/api/me/photo', {
+    multipart: { photo: { name: 'photo.jpg', mimeType: 'image/jpeg', buffer } },
+  })
+  expect(response.ok(), `the photo answered ${response.status()}`).toBe(true)
+}
+
+export async function reportPhoto(request: APIRequestContext, username: string): Promise<void> {
+  await send(request, `/api/members/${username}/reports`, { data: { subject: 'photo' } })
 }
 
 export async function readCollection(request: APIRequestContext): Promise<unknown[]> {

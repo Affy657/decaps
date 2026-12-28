@@ -11,6 +11,7 @@ const FEATURE_EDGES = {
   outage: ['beers'],
   profile: ['account', 'beers', 'collection', 'outage'],
   identify: ['account', 'beers'],
+  strikes: ['account'],
   scan: ['account', 'beers', 'collection', 'identify'],
   tools: ['friends'],
 }

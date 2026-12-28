@@ -6,13 +6,13 @@ namespace Decaps.UnitTests;
 
 public sealed class FindSignedInMemberTests
 {
-    private static readonly MemberId Adrien = new(Guid.CreateVersion7());
+    private static readonly Member Adrien = SampleMembers.Of("Adrien", new EmailHash("adrien"));
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
 
     [Fact]
     public async Task Knows_the_member_until_the_session_expires()
     {
-        (await FindMemberAsync(expiresAt: Now.AddSeconds(1))).Should().Be(Adrien);
+        (await FindMemberAsync(expiresAt: Now.AddSeconds(1))).Should().Be(new SignedInMember(Adrien.Id, IsSuspended: false));
         (await FindMemberAsync(expiresAt: Now)).Should().BeNull();
     }
 
@@ -27,7 +27,7 @@ public sealed class FindSignedInMemberTests
     {
         var token = SessionToken.Generate();
 
-        Session.Open(Adrien, token, Now).TokenHash.Should().NotContain(token.Value);
+        Session.Open(Adrien.Id, token, Now).TokenHash.Should().NotContain(token.Value);
         token.ToString().Should().NotContain(token.Value);
     }
 
@@ -37,13 +37,13 @@ public sealed class FindSignedInMemberTests
         SessionToken.Generate().Should().NotBe(SessionToken.Generate());
     }
 
-    private static Task<MemberId?> FindMemberAsync(DateTimeOffset? expiresAt)
+    private static Task<SignedInMember?> FindMemberAsync(DateTimeOffset? expiresAt)
     {
         var token = SessionToken.Generate();
-        var accounts = new InMemoryAccounts();
+        var accounts = new InMemoryAccounts { Members = { Adrien } };
         if (expiresAt is { } end)
         {
-            accounts.Sessions.Add(Session.Open(Adrien, token, end));
+            accounts.Sessions.Add(Session.Open(Adrien.Id, token, end));
         }
 
         return new FindSignedInMember(accounts, new FixedTime(Now))

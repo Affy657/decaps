@@ -102,7 +102,17 @@ public sealed class EraseExpiredTests
         public Task EraseLoginCodesAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken) =>
             Task.CompletedTask;
 
-        public Task EraseReportsNoLongerShownAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task EraseSuspendedMembersAsync(
+            DateTimeOffset suspendedUntil,
+            DateTimeOffset now,
+            CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task EraseExclusionsAsync(DateTimeOffset until, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task EraseStrikesAsync(DateTimeOffset expiredUntil, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+
+        public Task EraseHandledReportsAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
         public Task EraseCheersWithoutBeerAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 

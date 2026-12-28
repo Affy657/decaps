@@ -128,6 +128,9 @@ const errors: Record<ApiErrorCode, string> = {
   usernameTaken: 'This username is already taken',
   signUpExpired: 'Sign in again to create your profile.',
   notInvited: 'To sign up, open your invitation link first.',
+  addressExcluded:
+    'The account linked to this address was deleted after a suspension. You can’t sign up with it again for a year.',
+  accountSuspended: 'Your account is suspended.',
   invalidPhoto: 'We can’t use this photo. Try another one.',
   invalidBeerName: 'Write the name of the beer, from 2 to 80 characters.',
   unknownBeer: 'This beer is no longer in the catalog. Write its name.',
@@ -246,6 +249,7 @@ export const en: Texts = {
     problems: {
       refused: 'The Google sign-in didn’t work. Try again, or get a code by email.',
       notInvited: 'To sign up, open your invitation link first.',
+      addressExcluded: errors.addressExcluded,
       unmanagedAddress:
         'We can’t use the address of this Google account. Get a code by email instead.',
     },
@@ -286,7 +290,8 @@ export const en: Texts = {
   report: {
     open: (name: string) => `Report ${name}`,
     title: 'What do you want to report?',
-    text: (name: string) => `${name} will not know that it comes from you.`,
+    text: (name: string) =>
+      `${name} will not know that it comes from you. If you report someone just to annoy them, you can receive a strike.`,
     subjects: {
       photo: 'Their profile picture',
       username: 'Their username',
@@ -311,7 +316,6 @@ export const en: Texts = {
     length: (count, most) => `${decimalFormat.format(count)} of ${decimalFormat.format(most)}`,
     missing: 'Write your message first.',
     sentTitle: 'Thank you!',
-    backToSettings: 'Back to the settings',
     writeAnother: 'Write another message',
   },
   profileLink: {
@@ -638,7 +642,20 @@ export const en: Texts = {
         'A neutral username takes its place. The member keeps their account and collection.',
       description: 'Their description is erased. The member keeps their account and collection.',
     },
+    noLongerShown: 'No longer shown',
+    acceptReport: {
+      action: 'Accept the report',
+      question: 'Accept the report?',
+      text: 'There is nothing left to remove, but you can give a strike.',
+      keep: 'Cancel',
+    },
     ignoreReport: 'Ignore the report',
+    abusiveReport: {
+      action: 'Abusive report',
+      question: 'Abusive report?',
+      text: 'The profile stays as it is. The members who reported it receive a strike.',
+      keep: 'Cancel',
+    },
     feedbackTitle: 'Feedback from a member',
     received: {
       idea: (day) => `${day}, an idea`,
@@ -674,7 +691,37 @@ export const en: Texts = {
       'This member will no longer be able to add beer pages. They keep their account, collection and ratings. Their pages to check stay in the list, and you can unblock them whenever you want.',
     cancel: 'Cancel',
     blocked: (date) => `Their additions have been blocked since ${dayFormat.format(date)}`,
+    blockedUntil: (date) => `Their additions are blocked until ${dayFormat.format(date)}`,
     unblock: 'Unblock their additions',
+    suspended: (deletion) =>
+      `Their account is suspended. It will be deleted on ${dayFormat.format(deletion)}.`,
+    suspendedAccounts: 'Suspended accounts',
+    deletedOn: (deletion) => `Deleted on ${dayFormat.format(deletion)}`,
+    suspendNow: 'Suspend right away',
+    strike: 'Strike',
+    strikes: 'Strikes',
+    noStrike: 'No strike.',
+    withoutStrike: 'None',
+    chooseReason: 'Choose a reason',
+    strikeDates: (given, expires) =>
+      `Given on ${dayFormat.format(given)}, counts until ${dayFormat.format(expires)}`,
+    nextStrikes: {
+      warning: 'This is their first strike, a simple warning.',
+      additionsBlocked: 'Their additions will also be blocked for 30 days.',
+      accountSuspended: 'Their account will be suspended, then deleted after 30 days.',
+    },
+    giveStrike: {
+      action: 'Give a strike',
+      question: (member) => `Give ${member} a strike?`,
+      text: 'Don’t give a strike for an honest mistake. You can take it back whenever you want.',
+      keep: 'Cancel',
+    },
+    takeBackStrike: {
+      action: 'Take back',
+      question: 'Take back this strike?',
+      text: 'This strike will no longer count. If it blocked their additions or suspended their account, that stops too.',
+      keep: 'Keep the strike',
+    },
   },
   language: {
     title: 'Language',
@@ -826,6 +873,18 @@ export const en: Texts = {
           {
             name: 'The profiles you report',
             text: 'What you report, so that the admin can decide. The member you report never learns that it was you. The report stays, without your name, after the account is deleted.',
+          },
+          {
+            name: 'What others report on your profile',
+            text: 'When someone reports your photo, your username or your description, we keep them until the admin decides, even if you change them. They are erased the following night, or with your account.',
+          },
+          {
+            name: 'The strikes you receive',
+            text: 'Only the admin and you see the reason, the beer and the date. A strike stops counting after 6 months, and it is erased a month later, or with your account.',
+          },
+          {
+            name: 'The fingerprint of your email, if your account is deleted during a suspension',
+            text: 'We keep it for a year, to refuse a new sign-up with this address. It does not allow anyone to find the address.',
           },
           {
             name: 'The feedback you send',
@@ -1018,6 +1077,35 @@ export const en: Texts = {
     thanks: 'Thank you! We will check the beer page.',
     blockedTitle: 'Your additions are blocked',
     blockedText: 'You can still scan the beers in the catalog.',
+    blockedUntil: (date) =>
+      `This lasts until ${dayFormat.format(date)}. You can still scan the beers in the catalog.`,
+    reviewed: 'Checked by the admin',
+    aboutReview: 'How your beer is checked',
+    reviewText:
+      'The admin looks at every new beer. If you make up a beer or if your photo is inappropriate, you can receive a strike.',
+  },
+  strikes: {
+    title: (rank) =>
+      rank === 1
+        ? 'You received a strike'
+        : `You received a ${rank}${ordinalSuffixes[ordinalRules.select(rank)]} strike`,
+    reasons: {
+      fakeBeer: 'Fake beer',
+      offTopicPhoto: 'Off-topic photo',
+      offensiveContent: 'Offensive content',
+      abusiveReports: 'Abusive reports',
+    },
+    about: (reason, beerName) => (beerName === null ? reason : `${reason}: ${beerName}`),
+    nextBlocks:
+      'If you receive another one, you won’t be able to add beers to the catalog for 30 days.',
+    nextSuspends: 'If you receive another one, your account will be suspended.',
+    blockedUntil: (date) => `You can’t add beers to the catalog until ${dayFormat.format(date)}.`,
+    expires: (date) => `This strike will stop counting on ${dayFormat.format(date)}.`,
+    acknowledge: 'Got it',
+    write: 'Write to the admin',
+    suspendedTitle: 'Your account is suspended',
+    suspended: (deletion) =>
+      `Nobody sees your profile any more. Your account will be deleted on ${dayFormat.format(deletion)}, and you won’t be able to sign up again with this address for a year. If you think this is a mistake, write to the admin before that date.`,
   },
   typeCode: {
     title: 'Type the code',

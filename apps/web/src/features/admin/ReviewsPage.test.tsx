@@ -106,6 +106,25 @@ describe('ReviewsPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('lists the suspended accounts, even when nothing waits', async () => {
+    answerWith({
+      suspendedMembers: [
+        {
+          username: 'Lucas',
+          badgeColor: 'green',
+          photo: null,
+          deletionAt: '2027-02-01T12:00:00Z',
+        },
+      ],
+    })
+    const { container } = openAdmin('/app/admin/reviews')
+    const suspended = within(await screen.findByRole('list', { name: 'Comptes suspendus' }))
+    expect(suspended.getByRole('link')).toHaveTextContent('Supprimé le 1er février')
+    expect(suspended.getByRole('link')).toHaveAttribute('href', '/app/admin/members/Lucas')
+    expect(screen.queryByText('Tout est vérifié')).not.toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
   it('counts everything that waits', async () => {
     answerWith({
       additions: [additionWith()],

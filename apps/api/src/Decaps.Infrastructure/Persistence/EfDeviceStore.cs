@@ -30,6 +30,7 @@ public sealed class EfDeviceStore(DecapsDbContext context) : IDeviceStore
         CancellationToken cancellationToken) =>
         await context.Devices.AsNoTracking()
             .Where(device => context.Sessions.Any(session =>
-                session.TokenHash == device.SessionHash && session.MemberId == member && session.ExpiresAt > now))
+                session.TokenHash == device.SessionHash && session.MemberId == member && session.ExpiresAt > now)
+                && context.ShownMembers().Any(reached => reached.Id == member))
             .ToListAsync(cancellationToken);
 }

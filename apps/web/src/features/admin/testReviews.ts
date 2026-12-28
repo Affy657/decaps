@@ -75,7 +75,9 @@ export function reportWith(facts: Partial<ReportToCheck> = {}): ReportToCheck {
     username: 'Hugo',
     badgeColor: 'blonde',
     photo: null,
-    description: 'Une description à revoir',
+    reportedPhoto: null,
+    content: 'Une description à revoir',
+    isShown: true,
     reportedAt: new Date().toISOString(),
     ...facts,
   }
@@ -95,7 +97,15 @@ export function feedbackWith(facts: Partial<FeedbackToCheck> = {}): FeedbackToCh
 }
 
 export function reviewsWith(facts: Partial<Reviews> = {}): Reviews {
-  return { additions: [], claims: [], changeRequests: [], reports: [], feedback: [], ...facts }
+  return {
+    additions: [],
+    claims: [],
+    changeRequests: [],
+    reports: [],
+    feedback: [],
+    suspendedMembers: [],
+    ...facts,
+  }
 }
 
 export function entryWith(facts: Partial<CatalogEntry> = {}): CatalogEntry {
@@ -162,6 +172,10 @@ export function memberAdditionsWith(facts: Partial<MemberAdditions> = {}): Membe
     badgeColor: 'green',
     memberSince: '2026-10-12T12:00:00Z',
     blockedAt: null,
+    blockedUntil: null,
+    deletionAt: null,
+    strikes: [],
+    nextStrike: 'warning',
     addedCount: 6,
     rejectedCount: 1,
     latest: [memberAdditionWith()],

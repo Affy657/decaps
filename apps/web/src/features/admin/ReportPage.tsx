@@ -1,41 +1,95 @@
+import { useState } from 'react'
 import { useParams } from 'react-router'
 import { Problem } from '@/features/account/Problem'
-import type { ReportToCheck } from '@/shared/api/client'
+import type { ReportToCheck, StrikeReason } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { ConfirmedAction } from './ConfirmedAction'
+import { OptionalStrike } from './OptionalStrike'
 import { ReviewedMember } from './ReviewedMember'
 import { ReviewScreen, type ReviewedProps } from './ReviewScreen'
+import { StatusTag } from './StatusTag'
 import { useApproveReport, useRejectReport } from './useAdmin'
 import { useDayName } from './useDayName'
 
+const REASONS = {
+  photo: ['offTopicPhoto', 'offensiveContent'],
+  username: ['offensiveContent'],
+  description: ['offensiveContent'],
+} as const satisfies Record<ReportToCheck['subject'], readonly StrikeReason[]>
+
+type AcceptReportProps = {
+  readonly report: ReportToCheck
+  readonly onHandled: () => void
+}
+
+function AcceptReport({ report, onHandled }: AcceptReportProps) {
+  const { admin } = useTexts()
+  const { id, subject, username, isShown } = report
+  const approval = useApproveReport(id)
+  const [strike, setStrike] = useState<StrikeReason | null>(null)
+  return (
+    <ConfirmedAction
+      texts={
+        isShown
+          ? { ...admin.removeContent, text: admin.removalEffects[subject] }
+          : admin.acceptReport
+      }
+      change={approval}
+      variant="danger"
+      onConfirm={() => approval.mutate(strike, { onSuccess: onHandled })}
+    >
+      <OptionalStrike
+        member={username}
+        reasons={REASONS[subject]}
+        value={strike}
+        onChange={setStrike}
+      />
+    </ConfirmedAction>
+  )
+}
+
+type AbusiveReportProps = {
+  readonly report: string
+  readonly onHandled: () => void
+}
+
+function AbusiveReport({ report, onHandled }: AbusiveReportProps) {
+  const { admin } = useTexts()
+  const rejection = useRejectReport(report)
+  return (
+    <ConfirmedAction
+      texts={admin.abusiveReport}
+      change={rejection}
+      variant="ghostDanger"
+      onConfirm={() => rejection.mutate(true, { onSuccess: onHandled })}
+    />
+  )
+}
+
 function Report({ review, readAt, onHandled }: ReviewedProps<ReportToCheck>) {
   const { admin } = useTexts()
-  const { id, subject, description, reportedAt } = review
+  const { id, subject, reportedPhoto, content, isShown, reportedAt } = review
   const dayName = useDayName(readAt)
-  const removal = useApproveReport(id)
   const rejection = useRejectReport(id)
   return (
     <ReviewedMember
-      member={review}
+      member={{ ...review, photo: reportedPhoto ?? review.photo }}
       detail={admin.reported[subject](dayName(reportedAt))}
-      words={subject === 'description' ? description : undefined}
+      words={isShown && subject === 'username' ? null : content}
+      tag={!isShown && <StatusTag tone="waiting">{admin.noLongerShown}</StatusTag>}
     >
-      <ConfirmedAction
-        texts={{ ...admin.removeContent, text: admin.removalEffects[subject] }}
-        change={removal}
-        variant="danger"
-        onConfirm={() => removal.mutate(undefined, { onSuccess: onHandled })}
-      />
+      <AcceptReport report={review} onHandled={onHandled} />
       <Problem error={rejection.error} />
       <Button
         variant="secondary"
         fullWidth
         loading={rejection.isPending}
-        onClick={() => rejection.mutate(undefined, { onSuccess: onHandled })}
+        onClick={() => rejection.mutate(false, { onSuccess: onHandled })}
       >
         {admin.ignoreReport}
       </Button>
+      <AbusiveReport report={id} onHandled={onHandled} />
     </ReviewedMember>
   )
 }

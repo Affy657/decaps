@@ -12,11 +12,18 @@ import memberStyles from './ReviewedMember.module.css'
 type ReviewedMemberProps = {
   readonly member: Pick<ReportToCheck, 'username' | 'badgeColor' | 'photo'>
   readonly detail: string
-  readonly words?: string | undefined
+  readonly words?: string | null
+  readonly tag?: ReactNode
   readonly children: ReactNode
 }
 
-export function ReviewedMember({ member, detail, words, children }: ReviewedMemberProps) {
+export function ReviewedMember({
+  member,
+  detail,
+  words = null,
+  tag,
+  children,
+}: ReviewedMemberProps) {
   const { admin } = useTexts()
   return (
     <>
@@ -28,8 +35,9 @@ export function ReviewedMember({ member, detail, words, children }: ReviewedMemb
           <div>
             <h2 className={memberStyles.name}>{member.username}</h2>
             <p className={styles.text}>{detail}</p>
+            {tag}
           </div>
-          {words !== undefined && (
+          {words !== null && (
             <Card>
               <p className={memberStyles.words}>{words}</p>
             </Card>

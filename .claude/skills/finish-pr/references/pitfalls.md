@@ -10,5 +10,7 @@ What a computer does not report, or reports late. Add one when it cost a round t
 
 ## Checks
 
+- The complete journeys share the limit of 30 sign-in codes a day by invitation. A journey signs up as few members as it can: each one counts twice, for Android and iPhone, and once more for a retry. Beyond, the last tests wait for a code that never comes.
+- The API tests run in a random order on one database. A row of the access matrix that changes the shared `KnownMember` for good fails other rows, on some runs only.
 - `verify:quick`, `verify api` and `verify security` need Docker to be running.
 - A change to an API package without its `packages.lock.json` passes locally, then fails in the CI, which restores in locked mode.

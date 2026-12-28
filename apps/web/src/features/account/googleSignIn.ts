@@ -7,7 +7,7 @@ import { readInvitation } from './invitation'
 import { arrivalPath } from './inviter'
 import { forgetSignUp, keepSignUp } from './signUp'
 
-const GOOGLE_PROBLEMS = ['refused', 'notInvited', 'unmanagedAddress'] as const
+const GOOGLE_PROBLEMS = ['refused', 'notInvited', 'addressExcluded', 'unmanagedAddress'] as const
 export type GoogleProblem = (typeof GOOGLE_PROBLEMS)[number]
 
 const START_ADDRESS = '/api/auth/google'

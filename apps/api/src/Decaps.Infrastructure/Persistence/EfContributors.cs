@@ -29,11 +29,23 @@ public sealed class EfContributors(DecapsDbContext context, TimeProvider time) :
             await additions.CountAsync(addition => addition.Status == ReviewStatus.Rejected, cancellationToken),
             await ReadAsync(
                 additions.OrderByDescending(addition => addition.AddedAt).Take(limit),
-                cancellationToken));
+                cancellationToken),
+            new Standing(await context.Strikes
+                .AsNoTracking()
+                .Where(strike => strike.MemberId == found.Id)
+                .ToListAsync(cancellationToken)));
     }
 
     public Task<IReadOnlyList<MemberAddition>> ReadAllAsync(MemberId member, CancellationToken cancellationToken) =>
         ReadAsync(context.Additions.Where(addition => addition.MemberId == member), cancellationToken);
+
+    public async Task<IReadOnlyList<Member>> ReadSuspendedAsync(int limit, CancellationToken cancellationToken) =>
+        await context.Members
+            .AsNoTracking()
+            .Where(member => member.SuspendedAt != null)
+            .OrderBy(member => member.SuspendedAt)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
 
     public async Task<bool> BlockAsync(Username member, CancellationToken cancellationToken)
     {

@@ -324,6 +324,26 @@ describe('AddBeer', () => {
     expect(onCancel).toHaveBeenCalledOnce()
   })
 
+  it('says until when the strikes block the additions', async () => {
+    stubApi({
+      'GET /me': () =>
+        Response.json({
+          ...SAMPLE_PROFILE,
+          additionsBlocked: true,
+          additionsBlockedUntil: '2027-02-01T12:00:00Z',
+        }),
+    })
+    renderPage()
+    expect(await screen.findByText(/^C’est jusqu’au 1er février/)).toBeInTheDocument()
+  })
+
+  it('says that the admin checks each new beer, and what a fake one costs', async () => {
+    await reachEntry()
+    expect(screen.getByText('Vérifiée par l’admin')).toBeInTheDocument()
+    await press('Comment ta bière est vérifiée')
+    expect(screen.getByText(/tu peux recevoir un blâme/)).toBeInTheDocument()
+  })
+
   it('lets a member add again as soon as they are no longer blocked', async () => {
     answerMeWith(true, false)
     renderPage()

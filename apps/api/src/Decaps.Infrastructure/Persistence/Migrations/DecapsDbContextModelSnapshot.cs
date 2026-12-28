@@ -462,6 +462,23 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("devices", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Members.Exclusion", b =>
+                {
+                    b.Property<string>("EmailHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("email_hash");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.HasKey("EmailHash")
+                        .HasName("pk_exclusions");
+
+                    b.ToTable("exclusions", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.Follow", b =>
                 {
                     b.Property<Guid>("FollowerId")
@@ -577,6 +594,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("additions_blocked_at");
 
+                    b.Property<DateTimeOffset?>("AdditionsBlockedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("additions_blocked_until");
+
                     b.Property<DateTimeOffset>("AdultConfirmedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("adult_confirmed_at");
@@ -604,6 +625,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)")
                         .HasColumnName("language");
+
+                    b.Property<DateTimeOffset?>("SuspendedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("suspended_at");
 
                     b.Property<string>("Username")
                         .IsRequired()
@@ -701,6 +726,48 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasName("pk_sign_ups");
 
                     b.ToTable("sign_ups", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.Strike", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AcknowledgedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("acknowledged_at");
+
+                    b.Property<string>("BeerName")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("beer_name");
+
+                    b.Property<DateTimeOffset>("GivenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("given_at");
+
+                    b.Property<bool>("IsSerious")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_serious");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("reason");
+
+                    b.HasKey("Id")
+                        .HasName("pk_strikes");
+
+                    b.HasIndex("MemberId")
+                        .HasDatabaseName("ix_strikes_member_id");
+
+                    b.ToTable("strikes", (string)null);
                 });
 
             modelBuilder.Entity("Decaps.Domain.Reviews.ChangeRequest", b =>
@@ -1099,6 +1166,16 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_sessions_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.Strike", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_strikes_members_member_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Reviews.ChangeRequest", b =>

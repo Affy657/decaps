@@ -7,10 +7,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Infrastructure.Persistence;
 
-public sealed class EfAdditionStore(DecapsDbContext context) : IAdditionStore
+public sealed class EfAdditionStore(DecapsDbContext context, TimeProvider time) : IAdditionStore
 {
     public Task<bool> IsBlockedAsync(MemberId member, CancellationToken cancellationToken) =>
-        context.IsBlockedAsync(member, cancellationToken);
+        context.IsBlockedAsync(member, time.GetUtcNow(), cancellationToken);
 
     public Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
         context.Additions.CountAsync(

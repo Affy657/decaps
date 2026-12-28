@@ -1,4 +1,4 @@
-import { Ban } from 'lucide-react'
+import { Ban, UserX } from 'lucide-react'
 import { useParams } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import { Loaded } from '@/features/friends/Loaded'
@@ -17,6 +17,7 @@ import pages from './AdminPages.module.css'
 import { AdminRow } from './AdminRow'
 import { ConfirmedAction } from './ConfirmedAction'
 import styles from './MemberAdditionsPage.module.css'
+import { MemberStrikes } from './MemberStrikes'
 import { StatusTag } from './StatusTag'
 import { useAdditionBlock, useMemberAdditions } from './useAdmin'
 import { useDayName } from './useDayName'
@@ -114,12 +115,25 @@ function BlockAdditions({ member: { username, blockedAt } }: MemberProps) {
   )
 }
 
-function BlockedBanner({ since }: { readonly since: string }) {
+function SuspendedBanner({ deletionAt }: { readonly deletionAt: string }) {
   const { admin } = useTexts()
   return (
     <output className={styles.banner}>
+      <UserX className={pages.icon} aria-hidden="true" />
+      {admin.suspended(new Date(deletionAt))}
+    </output>
+  )
+}
+
+function BlockedBanner({ member: { blockedAt, blockedUntil } }: MemberProps) {
+  const { admin } = useTexts()
+  if (blockedAt === null && blockedUntil === null) return null
+  return (
+    <output className={styles.banner}>
       <Ban className={pages.icon} aria-hidden="true" />
-      {admin.blocked(new Date(since))}
+      {blockedUntil === null
+        ? blockedAt !== null && admin.blocked(new Date(blockedAt))
+        : admin.blockedUntil(new Date(blockedUntil))}
     </output>
   )
 }
@@ -135,9 +149,14 @@ export function MemberAdditionsPage() {
         {(member) => (
           <>
             <MemberHead member={member} />
-            {member.blockedAt !== null && <BlockedBanner since={member.blockedAt} />}
+            {member.deletionAt === null ? (
+              <BlockedBanner member={member} />
+            ) : (
+              <SuspendedBanner deletionAt={member.deletionAt} />
+            )}
             <LatestAdditions additions={member.latest} readAt={additions.dataUpdatedAt} />
-            <BlockAdditions member={member} />
+            <MemberStrikes member={member} />
+            {member.deletionAt === null && <BlockAdditions member={member} />}
           </>
         )}
       </Loaded>
