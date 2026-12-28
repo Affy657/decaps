@@ -14,6 +14,20 @@
   }
 }
 
+.followed {
+  --button-gutter: 0;
+  --button-height: var(--round-button-size);
+
+  flex: none;
+  width: var(--round-button-size);
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
 .profile,
 .problem {
   flex-basis: 100%;

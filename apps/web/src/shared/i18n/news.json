@@ -34,9 +34,18 @@
       {
         "fr": "En bas de l’écran, la page que tu touches est marquée tout de suite, sans rien qui glisse.",
         "en": "At the bottom of the screen, the page you tap is marked at once, and nothing slides."
+      },
+      {
+        "fr": "Dans tes listes d’amis, un petit bouton avec une coche remplace « Ne plus suivre » : les pseudos ont plus de place.",
+        "en": "In your lists of friends, a small button with a check replaces “Unfollow”: the names have more room."
       }
     ],
-    "fixed": []
+    "fixed": [
+      {
+        "fr": "Sur un petit téléphone, les longs noms de bières se coupent avec un tiret, au bon endroit.",
+        "en": "On a small phone, the long names of beers are cut with a hyphen, in the right place."
+      }
+    ]
   },
   "versions": [
     {
