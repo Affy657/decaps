@@ -4,6 +4,7 @@ const DEV_URL = 'http://localhost:5183'
 const BUILD_URL = 'http://localhost:5184'
 const DEV_TESTS = [
   'activity.spec.ts',
+  'adminLayout.spec.ts',
   'bottomBar.spec.ts',
   'collectionToolbar.spec.ts',
   'contrast.spec.ts',

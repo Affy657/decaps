@@ -35,7 +35,7 @@
   left: 0;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
-  max-width: var(--page-max-width);
+  max-width: var(--sheet-max-width);
   max-height: var(--sheet-max-height);
   margin-inline: auto;
   overflow-x: clip;

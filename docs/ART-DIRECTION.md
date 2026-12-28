@@ -194,6 +194,7 @@ Drawn on 2026-12-24 in the navigable mockup, with the same building blocks. Appr
 | Settings, in English | Shows how the screen holds in the second language |
 | A member's additions (admin) | Opened from the name on "Corriger la fiche". Lists their entries: to review, approved or rejected |
 | Block additions (admin) | A confirmation sheet, then a banner and an unblock button. Blocking only prevents creating new entries |
+| Everything left to do (admin) | The only screens laid out for a computer too, asked by Adrien on 2026-12-28. From 1024 px, a menu on the left names each kind of work with its count, lists use the width, and a page keeps the photo beside the form. A phone keeps one column, without the menu |
 | Additions blocked (member) | What a blocked member sees on an unknown code. Known beers still scan |
 
 "Du jamais vu" now reads “Elle n'était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche.”, because an entry is reviewed before everyone sees it.

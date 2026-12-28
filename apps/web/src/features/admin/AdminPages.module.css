@@ -53,3 +53,24 @@
 .text {
   font-weight: var(--font-weight-bold);
 }
+
+@media (min-width: 64rem) {
+  .board {
+    columns: 2;
+    gap: 0;
+  }
+
+  .board > * {
+    break-inside: avoid;
+  }
+
+  .boardActions {
+    display: none;
+  }
+
+  .wideList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--admin-column-width)), 1fr));
+    gap: 0 var(--space-8);
+  }
+}

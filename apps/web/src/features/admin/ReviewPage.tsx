@@ -5,6 +5,7 @@ import { CorrectionForm } from './CorrectionForm'
 import { EnlargeablePhoto } from './EnlargeablePhoto'
 import { ReviewFacts, Source } from './ReviewFacts'
 import { ReviewScreen } from './ReviewScreen'
+import { SideBySide } from './SideBySide'
 import { useAdminTexts } from './useAdminTexts'
 
 export function ReviewPage() {
@@ -16,22 +17,25 @@ export function ReviewPage() {
       find={({ additions }) => additions.find(({ id }) => id === additionId)}
     >
       {({ review: addition, readAt, onHandled }) => (
-        <>
-          <ReviewFacts
-            picture={<EnlargeablePhoto photo={addition.photo} beerName={addition.beer.name} />}
-            name={addition.beer.name}
-          >
-            <Source
-              member={addition.member}
-              sentAt={addition.addedAt}
-              readAt={readAt}
-              gtin={addition.gtin}
-            />
-          </ReviewFacts>
+        <SideBySide
+          facts={
+            <ReviewFacts
+              picture={<EnlargeablePhoto photo={addition.photo} beerName={addition.beer.name} />}
+              name={addition.beer.name}
+            >
+              <Source
+                member={addition.member}
+                sentAt={addition.addedAt}
+                readAt={readAt}
+                gtin={addition.gtin}
+              />
+            </ReviewFacts>
+          }
+        >
           <FoamPanel>
             <CorrectionForm addition={addition} onHandled={onHandled} />
           </FoamPanel>
-        </>
+        </SideBySide>
       )}
     </ReviewScreen>
   )

@@ -10,6 +10,7 @@ import { useLeaveScreens } from '@/shared/useGoBack'
 import styles from './AdminPages.module.css'
 import { mergeOrder, screensToLeave } from './mergeOrder'
 import { PairFrames, PairNames } from './PairOfBeers'
+import { SideBySide } from './SideBySide'
 import { useMerge } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
@@ -38,12 +39,15 @@ export function ConfirmMerge({ first, second, isFromHere }: ConfirmMergeProps) {
     )
 
   return (
-    <>
-      <PairFrames
-        left={{ beer: kept, tone: 'good', tag: admin.kept }}
-        right={{ beer: duplicate, tone: 'bad', tag: admin.removed }}
-        direction={ChevronLeft}
-      />
+    <SideBySide
+      facts={
+        <PairFrames
+          left={{ beer: kept, tone: 'good', tag: admin.kept }}
+          right={{ beer: duplicate, tone: 'bad', tag: admin.removed }}
+          direction={ChevronLeft}
+        />
+      }
+    >
       <FoamPanel>
         <div className={styles.details}>
           <PairNames
@@ -69,6 +73,6 @@ export function ConfirmMerge({ first, second, isFromHere }: ConfirmMergeProps) {
           )}
         </div>
       </FoamPanel>
-    </>
+    </SideBySide>
   )
 }
