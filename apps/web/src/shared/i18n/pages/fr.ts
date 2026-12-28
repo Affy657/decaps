@@ -1,3 +1,4 @@
+import type { BeerStyle } from '@/shared/domain/beer'
 import { countOf, dateFormat, dayFormat, ofMember, withFirst } from '../frenchWording'
 
 const euroFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
@@ -216,6 +217,71 @@ export const fr = {
       text: 'Ce blâme ne comptera plus. S’il avait bloqué ses ajouts ou suspendu son compte, ça s’arrête aussi.',
       keep: 'Garder le blâme',
     },
+  },
+  styleGuide: {
+    what: 'Ce que c’est',
+    origin: 'D’où ça vient',
+    yourBeers: 'Tes bières',
+    none: 'Tu n’en as pas dans ta collection.',
+    seeInCollection: 'Voir dans ma collection',
+    otherStyles: 'Les autres styles',
+    styles: {
+      lager: {
+        what: 'Une bière qui fermente au froid, puis qui repose au frais. C’est la famille la plus répandue dans le monde, et la pils en fait partie. Elle a en général un goût net, avec peu d’arômes de fruits.',
+        origin:
+          'De Bavière, où on la brassait déjà au XVe siècle. En allemand, «\u00a0Lager\u00a0» veut dire «\u00a0réserve\u00a0», car la bière attendait dans des caves fraîches. La première lager blonde a été brassée en 1842 à Pilsen, aujourd’hui en Tchéquie.',
+      },
+      paleAle: {
+        what: 'Une bière dorée ou cuivrée, qui fermente plus au chaud qu’une lager. On y sent à la fois les céréales et le houblon, avec une amertume modérée.',
+        origin:
+          'D’Angleterre, vers 1700. Les céréales séchées au coke, un combustible tiré du charbon, donnaient une bière plus claire que les autres, d’où son nom, qui veut dire «\u00a0bière pâle\u00a0». Les Américains en ont fait une version aux arômes d’agrumes vers 1980.',
+      },
+      ipa: {
+        what: 'Une pale ale avec beaucoup plus de houblon, la plante qui rend la bière amère. Selon la variété, il donne aussi des arômes d’agrumes, de pin ou de fruits tropicaux. IPA veut dire India Pale Ale.',
+        origin:
+          'D’Angleterre, à la fin du XVIIIe siècle. Des brasseurs de Londres envoyaient de la bière en Inde, et le houblon l’aidait à tenir pendant le voyage. Des brasseurs américains l’ont remise à la mode à partir des années 1970.',
+      },
+      abbey: {
+        what: 'Une bière dans l’esprit de celles des moines, blonde ou brune, souvent ronde, avec des notes de fruits et d’épices. En général, c’est une brasserie ordinaire qui la fait.',
+        origin:
+          'Surtout de Belgique. Elle porte le nom d’une abbaye, qui existe encore ou non. Depuis la fin des années 1990, un label belge signale les bières qui ont un vrai lien avec leur abbaye et qui lui versent de l’argent.',
+      },
+      trappist: {
+        what: 'Une bière faite dans une abbaye trappiste ou juste à côté, sous le contrôle des moines ou des moniales. Le mot ne dit rien du goût, car il y en a des blondes, des brunes, des légères et des fortes.',
+        origin:
+          'L’ordre des trappistes est né à l’abbaye de la Trappe, en Normandie, mais ses brasseries les plus connues sont en Belgique. Depuis 1997, une association protège leur nom. Les bénéfices servent à la communauté et à des œuvres.',
+      },
+      tripel: {
+        what: 'Une bière blonde et forte, qui fait en général entre 7,5 et 9,5\u00a0%. Elle est sèche, un peu épicée, avec des notes de fruits qui viennent de la levure.',
+        origin:
+          'De Belgique. L’abbaye de Westmalle a donné ce nom à sa bière la plus forte en 1956, et d’autres brasseries l’ont repris. Personne ne sait d’où vient le mot. Il pourrait venir des trois croix que l’on marquait sur les tonneaux de bière forte.',
+      },
+      farmhouse: {
+        what: 'Une bière où l’on sent surtout les céréales, souvent ambrée, avec un houblon discret. On la laisse mûrir avant de la boire, et c’est ce que veut dire «\u00a0garde\u00a0».',
+        origin:
+          'Des fermes du nord de la France et du Hainaut, en Belgique. On brassait en hiver et au printemps, car la chaleur de l’été gênait la levure. Les dernières bières de la saison étaient plus fortes, pour se conserver pendant les mois chauds.',
+      },
+      stout: {
+        what: 'Une bière noire, avec un goût de café et de chocolat noir qui vient de céréales très grillées. Sa couleur ne dit rien de sa force, car il y en a des légères.',
+        origin:
+          'De Londres, au XVIIIe siècle. «\u00a0Stout\u00a0» voulait dire «\u00a0fort\u00a0» et désignait les porters les plus forts. Le porter était la bière brune que buvaient les porteurs de la ville. L’Irlande en a fait ensuite sa spécialité.',
+      },
+      sour: {
+        what: 'Une bière acide, parfois autant qu’un jus de citron. Ce goût vient de bactéries, de la même famille que celles du yaourt, qui changent une partie du sucre en acide.',
+        origin:
+          'De plusieurs endroits. Près de Bruxelles, le lambic fermente grâce aux levures et aux bactéries de l’air. En Allemagne, la gose de Goslar est un peu salée, et la Berliner Weisse vient de Berlin.',
+      },
+      fruit: {
+        what: 'Une bière à laquelle on ajoute des fruits entiers, en purée ou en jus. Elle est douce ou acide selon la bière de départ et le sucre qui reste.',
+        origin:
+          'La kriek, de la région de Bruxelles, est une des plus anciennes. Des cerises acides y passent plusieurs mois dans du lambic, et «\u00a0kriek\u00a0» veut dire «\u00a0cerise\u00a0» en flamand. On mettait déjà des fruits dans la bière avant que le houblon devienne la règle.',
+      },
+      radler: {
+        what: 'Un mélange de bière et de limonade, souvent moitié-moitié. Il contient donc moins d’alcool que la bière qui a servi à le faire.',
+        origin:
+          'On en buvait déjà en Bavière vers 1900, sous le nom de Radler, qui veut dire «\u00a0cycliste\u00a0». On raconte qu’un aubergiste l’a inventé pour des cyclistes près de Munich en 1922, mais des textes en parlent avant.',
+      },
+    } satisfies Record<BeerStyle, { what: string; origin: string }>,
   },
   calculators: {
     title: 'Calculateurs',
@@ -502,6 +568,9 @@ export const fr = {
         cheers: 'Des amis ont trinqué',
         unowned: 'Bière d’un ami',
         beerRemoved: 'Bière retirée du catalogue',
+        styleWithoutBeer: 'Style sans bière',
+        styleFull: 'Style très rempli',
+        styleFailure: 'Style, collection en panne',
       },
       activity: {
         empty: 'Aucune actualité',

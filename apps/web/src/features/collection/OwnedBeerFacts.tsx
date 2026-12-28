@@ -1,9 +1,9 @@
 import type { DescribedBeer } from '@/features/beers/beerFacts'
-import { capitalized } from '@/shared/capitalized'
 import { ChipLink } from '@/shared/components/Chip/ChipLink'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { filteredCollectionPath } from './collectionView'
 import styles from './OwnedBeerFacts.module.css'
+import { StyleLink } from './StyleLink'
 
 export function OwnedBeerFacts({ beer }: { readonly beer: DescribedBeer }) {
   const texts = useTexts()
@@ -21,9 +21,7 @@ export function OwnedBeerFacts({ beer }: { readonly beer: DescribedBeer }) {
           )}
           {style !== null && (
             <li>
-              <ChipLink to={filteredCollectionPath(style)}>
-                {capitalized(texts.beer.styles[style])}
-              </ChipLink>
+              <StyleLink style={style} />
             </li>
           )}
         </ul>
