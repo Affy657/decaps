@@ -65,38 +65,43 @@ describe('BeerPage', () => {
   })
 
   it.each(['/app/collection/pipeau', '/app/collection/postiche'])(
-    'leads from %s to the info of the beer',
+    'tells the story of the beer on %s, and leads to its brewery',
     async (address) => {
       const info: BeerInfo = {
         brewery: { id: 'factice', name: 'Brasserie de la Factice', country: 'be' },
-        story: null,
+        story: { french: 'Née un soir de carnaval.', english: 'Born on a carnival night.' },
       }
       stubApi({
         ...ANSWERS,
         'GET /beers/pipeau': () => Response.json(catalogBeerWith({ info })),
         'GET /beers/postiche': () => Response.json(catalogBeerWith({ id: 'postiche', info })),
       })
-      open(address)
-      const link = await screen.findByRole('link', {
-        name: 'Infos Brasserie de la Factice, Belgique',
-      })
-      expect(link).toHaveAttribute('href', `${address}/info`)
+      const { container } = open(address)
+      expect(await screen.findByText('Née un soir de carnaval.')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Brasserie' })).toBeInTheDocument()
+      expect(
+        screen.getByRole('link', { name: 'Brasserie de la Factice Belgique' }),
+      ).toHaveAttribute('href', '/app/breweries/factice')
+      expect(await axe(container)).toHaveNoViolations()
     },
   )
 
-  it('names the story when the brewery is unknown, and offers no info without either', async () => {
+  it('leaves out the story or the brewery that nobody knows', async () => {
     const story = { french: 'Une blague.', english: 'A joke.' }
+    const brewery = { id: 'factice', name: 'Brasserie de la Factice', country: 'be' } as const
     stubApi({
       ...ANSWERS,
       'GET /beers/pipeau': () => Response.json(catalogBeerWith({ info: { brewery: null, story } })),
-      'GET /beers/postiche': () => Response.json(catalogBeerWith({ id: 'postiche' })),
+      'GET /beers/postiche': () =>
+        Response.json(catalogBeerWith({ id: 'postiche', info: { brewery, story: null } })),
     })
     const { unmount } = open('/app/collection/pipeau')
-    expect(await screen.findByRole('link', { name: 'Infos Son histoire' })).toBeInTheDocument()
+    expect(await screen.findByText('Une blague.')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Brasserie' })).not.toBeInTheDocument()
     unmount()
     open('/app/collection/postiche')
-    await screen.findByText('Pas dans ta collection')
-    expect(screen.queryByRole('link', { name: /^Infos/ })).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Brasserie' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Son histoire' })).not.toBeInTheDocument()
   })
 
   it('shows the average taste of a beer, owned or not', async () => {

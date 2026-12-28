@@ -203,8 +203,7 @@ Six more were built without a drawing, from the blocks of the other screens.
 | "Tu ne l'as pas" | Opened by the scan of a beer that is not in the collection. Shows the ratings of the friends, and "Je l'ai goûtée" adds the beer |
 | "Tu l'as déjà", for a missing format | The same, for a beer that the member has in another format. "Ajouter ce format" adds it |
 | "Proposer un changement" | Opened from the menu of a beer page. Asks what is wrong, then the right value |
-| "Infos" of a beer | Opened from a row of its page, which only shows when we know the brewery or the story. The beer stands above the foam. Below: the brewery, the country, the color, the style and the strength, then the story and the average taste |
-| A brewery | Opened from the info of a beer. How many of its beers are yours, with a bar and the total of our catalog, then those beers as in the collection. On the foam: the place, the year and the story |
+| A brewery | Opened from the bottom of a beer page. How many of its beers are yours, with a bar and the total of our catalog, then those beers as in the collection. On the foam: the place, the year and the story |
 
 "Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The profile of another member keeps the first drawing. On both, the sign-up date closes the page, so that the top stays light.
 
@@ -226,6 +225,8 @@ The beer page was drawn again on 2026-12-25 and approved by Adrien the same day.
 | Your friends who have it | One cap for each friend, with their rating as a medal, in a row that scrolls sideways |
 | All the members | The average rating, the hearts and the owners. The hearts are left out while fewer than three members have the beer, since they would tell who gave them |
 | The average taste | One bar for each flavor, once three members noted the beer |
+| Its story | At most 600 characters, so it stays on the page. Left out when nobody wrote it |
+| Its brewery | The name, in three lines at most, and the country. Leads to the page of the brewery. Left out when we do not know it. The color, the style and the strength stand at the top of the page and are not repeated |
 
 A link opens the same page without an account. It only keeps the beer, the totals and the average taste of all the members, with a button that opens the app.
 

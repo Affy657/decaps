@@ -39,7 +39,6 @@ export const SCREENS = [
     '/app/collection?filters=bottle33',
     '/app/collection/sornette',
     '/app/collection/beer-of-a-friend',
-    '/app/collection/beer-of-a-friend/info',
     '/app/breweries/factice',
     '/app/activity',
     '/app/friends',

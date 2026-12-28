@@ -19,6 +19,7 @@ export const en: PageTexts = {
     photoAndCodes: 'Photo and barcodes',
     saveBeer: 'Save the beer page',
     saved: 'Saved.',
+    info: 'Info',
     saveInfo: 'Save the info',
     storyIn: { french: 'Story in French', english: 'Story in English' },
     storyLength: (length, longest) => `${length} out of ${longest}`,
@@ -27,7 +28,7 @@ export const en: PageTexts = {
     saveBrewery: 'Save the brewery',
     noBrewery: 'No brewery so far',
     missingBrewery: 'This brewery does not exist',
-    breweryFacts: { name: 'Name', city: 'City', foundedIn: 'Founded in' },
+    breweryFacts: { country: 'Country', name: 'Name', city: 'City', foundedIn: 'Founded in' },
     incompleteBrewery:
       'Give at least a name and a country. The year has four digits, like 1897. For the story, fill in both languages or leave both empty.',
     enlargePhoto: 'Enlarge the photo',

@@ -194,14 +194,6 @@ export const fr = {
     title: 'Son histoire',
     tell: ({ french }: Story) => french,
   },
-  beerInfo: {
-    title: 'Infos',
-    brewery: 'Brasserie',
-    country: 'Pays',
-    color: 'Couleur',
-    style: 'Style',
-    alcohol: 'Alcool',
-  },
   brewery: {
     title: 'Brasserie',
     place: (city: string, country: string) => `${city}, ${country}`,

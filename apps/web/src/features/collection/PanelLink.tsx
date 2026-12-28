@@ -1,5 +1,5 @@
 import { clsx } from 'clsx'
-import type { LucideIcon } from 'lucide-react'
+import { ChevronRight, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { Cap } from '@/shared/components/Cap/Cap'
 import rowStyles from './CardRow.module.css'
@@ -21,6 +21,7 @@ export function PanelLink({ to, icon: Icon, title, detail }: PanelLinkProps) {
       <span className={styles.words}>
         <strong className={styles.title}>{title}</strong> {detail}
       </span>
+      <ChevronRight className={styles.chevron} aria-hidden="true" />
     </Link>
   )
 }

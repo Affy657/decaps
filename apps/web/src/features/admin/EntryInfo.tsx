@@ -21,7 +21,7 @@ type InfoDraft = {
 }
 
 export function EntryInfo({ entry: { id, info } }: { readonly entry: WholeEntry }) {
-  const { beerInfo } = useTexts()
+  const texts = useTexts()
   const admin = useAdminTexts()
   const { data: breweries = [], error } = useBreweries()
   const saving = useInformBeer(id)
@@ -44,10 +44,10 @@ export function EntryInfo({ entry: { id, info } }: { readonly entry: WholeEntry 
 
   return (
     <section className={styles.details}>
-      <h2 className={styles.heading}>{beerInfo.title}</h2>
+      <h2 className={styles.heading}>{admin.info}</h2>
       <form className={formStyles.form} onSubmit={submit}>
         <SelectField
-          label={beerInfo.brewery}
+          label={texts.brewery.title}
           choices={breweries.map((brewery) => brewery.id)}
           value={draft.brewery}
           nameOf={(choice) => breweries.find((brewery) => brewery.id === choice)?.name ?? choice}

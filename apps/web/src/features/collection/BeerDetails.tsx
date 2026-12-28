@@ -2,12 +2,12 @@ import { Heart } from 'lucide-react'
 import { TasteBars } from '@/features/beers/TasteBars'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { BeerOrigin } from './BeerOrigin'
 import { BeerPanel } from './BeerPanel'
 import { BeerStage } from './BeerStage'
 import type { CollectedBeer } from './collectedBeer'
 import { EveryMember } from './EveryMember'
 import { FriendsWithBeer } from './FriendsWithBeer'
-import { InfoLink } from './InfoLink'
 import { Opinion } from './Opinion'
 import { OwnCheers } from './OwnCheers'
 import { OwnedBeerMenu } from './OwnedBeerMenu'
@@ -45,7 +45,6 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
       <Opinion rating={rating} onRate={rate} taste={taste} onDescribe={describe} />
       {known !== undefined && (
         <>
-          <InfoLink beer={known} />
           <OwnCheers members={known.cheers} />
           <FriendsWithBeer
             title={texts.beerPage.friendsHaveIt(known.friends)}
@@ -53,6 +52,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
           />
           <EveryMember totals={known.totals} />
           {known.tasteProfile !== null && <TasteBars profile={known.tasteProfile} />}
+          <BeerOrigin info={known.info} />
         </>
       )}
     </BeerPanel>
