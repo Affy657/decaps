@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.22.1",
+      "date": "2026-12-28",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Quand un truc coince, comme un scan trop rapide ou le réseau qui lâche, Décaps’ le prend avec humour.",
+          "en": "When something gets stuck, like scanning too fast or a lost network, Décaps’ takes it with humor."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.22.0",
       "date": "2026-12-28",
       "added": [
