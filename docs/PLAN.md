@@ -110,7 +110,8 @@ Approved on 2026-12-23.
 - At most 30 additions to the catalog per member per day.
 - The admin can block a member's additions.
 - The admin can give a member a strike, by hand, for a fake beer, an off-topic photo, offensive content or abusive reports. The first warns, the second blocks the additions for 30 days, the third suspends the account, and each one expires after 6 months. A serious case suspends at once.
-- Before a suggested change leaves, the app says that sending nonsense can earn a strike, what the first three do, and that an honest mistake risks nothing.
+- Refusing an addition or a suggested change can give a strike, when the admin chooses a reason. None is chosen in advance.
+- Before a suggested change leaves, and before the first addition of a member, the app says that sending nonsense can earn a strike, what the first three do, and that an honest mistake risks nothing.
 - A suspended account is hidden, and deleted after 30 days if the admin does not take the strike back. Its address cannot sign up again for a year.
 
 **Correcting an entry**: "Suggest a change" asks what is wrong and what the right values are, several at once if needed. What a member suggests on a beer before the admin answers makes a single request, and gives its XP once, so that splitting it earns nothing. The admin can accept only a part of it. Nothing changes before the admin agrees. No votes and no discussion between members.

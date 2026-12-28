@@ -6,7 +6,7 @@ import type { ChangeToCheck } from '@/shared/api/client'
 import { refusal } from '@/shared/test/answers'
 import { clickButton } from './clickButton'
 import { openForReview } from './openForReview'
-import { changeWith } from './testReviews'
+import { changeWith, memberAdditionsWith } from './testReviews'
 
 const noContent = () => new Response(null, { status: 204 })
 
@@ -31,6 +31,11 @@ const SEVERAL = changeWith({
 })
 
 const choiceOn = async (name: string) => within(await screen.findByRole('group', { name }))
+
+async function refuseEverything() {
+  await clickButton('Tout refuser')
+  return within(screen.getByRole('dialog', { name: 'Refuser tous ces changements ?' }))
+}
 
 describe('ChangePage', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -109,12 +114,11 @@ describe('ChangePage', () => {
     expect(screen.getByRole('button', { name: 'Accepter 0 sur 3' })).toBeDisabled()
     await userEvent.click((await choiceOn('Nom')).getByRole('button', { name: 'Accepter' }))
     expect(screen.getByRole('button', { name: 'Accepter 1 sur 3' })).toBeEnabled()
-    await clickButton('Tout refuser')
-    const sheet = within(screen.getByRole('dialog', { name: 'Refuser tous ces changements ?' }))
+    const sheet = await refuseEverything()
     await userEvent.click(sheet.getByRole('button', { name: 'Tout refuser' }))
     await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
     expect(changes()).toEqual([
-      { route: 'PUT /admin/change-requests/change-1/rejection', body: null },
+      { route: 'PUT /admin/change-requests/change-1/rejection', body: { strike: null } },
     ])
   })
 
@@ -135,8 +139,36 @@ describe('ChangePage', () => {
     await userEvent.click(sheet.getByRole('button', { name: 'Refuser le changement' }))
     await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
     expect(changes()).toEqual([
-      { route: 'PUT /admin/change-requests/change-1/rejection', body: null },
+      { route: 'PUT /admin/change-requests/change-1/rejection', body: { strike: null } },
     ])
+  })
+
+  it('gives a strike only when the admin chooses a reason', async () => {
+    const { changes } = review(SEVERAL, {
+      'GET /admin/members/Lucas/additions': () =>
+        Response.json(memberAdditionsWith({ nextStrike: 'warning' })),
+    })
+    const sheet = await refuseEverything()
+    expect(sheet.getByLabelText('Blâme')).toHaveDisplayValue('Aucun')
+    await userEvent.selectOptions(sheet.getByLabelText('Blâme'), 'Contenu offensant')
+    expect(
+      await sheet.findByText('C’est son premier blâme, un simple avertissement.'),
+    ).toBeInTheDocument()
+    await userEvent.click(sheet.getByRole('button', { name: 'Tout refuser' }))
+    await waitFor(() =>
+      expect(changes()).toEqual([
+        {
+          route: 'PUT /admin/change-requests/change-1/rejection',
+          body: { strike: 'offensiveContent' },
+        },
+      ]),
+    )
+  })
+
+  it('offers no strike for a deleted account', async () => {
+    review(changeWith({ member: null }))
+    await clickButton('Refuser le changement')
+    expect(screen.queryByLabelText('Blâme')).not.toBeInTheDocument()
   })
 
   it('says when the change is already handled', async () => {

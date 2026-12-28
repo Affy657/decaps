@@ -1968,6 +1968,7 @@ export interface components {
         ScanResponseUnknownCode: {
             /** @enum {string} */
             outcome: "unknownCode";
+            isFirstAddition: boolean;
         };
         ScannedBeerResponse: {
             /** Format: uuid */
@@ -2030,7 +2031,7 @@ export interface components {
         /** @enum {unknown} */
         StrikeEffect: "warning" | "additionsBlocked" | "accountSuspended";
         /** @enum {unknown} */
-        StrikeReason: "fakeBeer" | "offTopicPhoto" | "offensiveContent" | "abusiveReports";
+        StrikeReason: "fakeBeer" | "offTopicPhoto" | "offensiveContent" | "abusiveReports" | "falseInformation";
         StrikeResponse: {
             /** Format: uuid */
             id: string;
@@ -5658,7 +5659,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": null | components["schemas"]["RejectionBody"];
+            };
+        };
         responses: {
             /** @description No Content */
             204: {

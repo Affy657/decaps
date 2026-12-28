@@ -2,6 +2,14 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.22.2] - 2026-12-28
+
+### Changed
+
+- **Clearer tools**: the result of a calculator stays in sight, a beer is chosen by its photo, and each fact about alcohol opens on its own.
+- **The admin can give a strike when they refuse a suggested change**, always by hand: none is chosen in advance.
+- **Before the first beer of a member joins the catalog**, the app asks to check it, and recalls that a made-up beer can earn a strike.
+
 ## [0.22.1] - 2026-12-28
 
 ### Changed

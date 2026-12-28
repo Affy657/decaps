@@ -5,11 +5,12 @@ import styles from './AbuseWarning.module.css'
 
 type AbuseWarningProps = {
   readonly open: boolean
+  readonly text: string
   readonly onSend: () => void
   readonly onClose: () => void
 }
 
-export function AbuseWarning({ open, onSend, onClose }: AbuseWarningProps) {
+export function AbuseWarning({ open, text, onSend, onClose }: AbuseWarningProps) {
   const { abuseWarning, common } = useTexts()
   return (
     <Sheet
@@ -24,7 +25,7 @@ export function AbuseWarning({ open, onSend, onClose }: AbuseWarningProps) {
       }
     >
       <div className={styles.warning}>
-        <p>{abuseWarning.text}</p>
+        <p>{text}</p>
         <p>{abuseWarning.honestMistake}</p>
         <dl className={styles.strikes}>
           {abuseWarning.strikes.map(({ rank, effect }) => (

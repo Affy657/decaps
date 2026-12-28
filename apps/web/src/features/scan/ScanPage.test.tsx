@@ -171,6 +171,8 @@ function renderEmptyCollection() {
 const keptBeers = (client: QueryClient) =>
   client.getQueryData<Collection>(COLLECTION_KEY)?.beers.map(({ id }) => id)
 
+const UNKNOWN_CODE = { outcome: 'unknownCode', isFirstAddition: false }
+
 async function sendUnknownBeer() {
   URL.createObjectURL = () => 'blob:photo'
   vi.mocked(shrinkPhoto).mockResolvedValue(new Blob(['photo']))
@@ -284,7 +286,7 @@ describe('ScanPage', () => {
     answerWith(500, {})
     renderPage()
     await screen.findByRole('alert')
-    answerWith(200, { outcome: 'unknownCode' })
+    answerWith(200, UNKNOWN_CODE)
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
     expect(await screen.findByRole('heading', { name: 'Nouveau code' })).toBeInTheDocument()
   })
@@ -313,14 +315,14 @@ describe('ScanPage', () => {
 
   it('shows the code it read when the beer is unknown', async () => {
     readCode(beerCode('2000000000022'))
-    answerWith(200, { outcome: 'unknownCode' }, codeRoute('02000000000022'))
+    answerWith(200, UNKNOWN_CODE, codeRoute('02000000000022'))
     renderPage()
     expect(await screen.findByText('2 000000 000022')).toBeInTheDocument()
   })
 
   it('moves the focus to the title of the result', async () => {
     readCode()
-    answerWith(200, { outcome: 'unknownCode' })
+    answerWith(200, UNKNOWN_CODE)
     renderPage()
     expect(await screen.findByRole('heading', { name: 'Nouveau code' })).toHaveFocus()
   })
@@ -926,7 +928,7 @@ describe('ScanPage', () => {
 
   it('lets go of the camera for the photo of an unknown beer', async () => {
     readCode()
-    answerWith(200, { outcome: 'unknownCode' })
+    answerWith(200, UNKNOWN_CODE)
     renderPage()
     await screen.findByRole('heading', { name: 'Nouveau code' })
     expect(scanner.stop).toHaveBeenCalled()
@@ -956,7 +958,7 @@ describe('ScanPage', () => {
       progress: PROGRESS,
     })
     readCode()
-    answerWith(200, { outcome: 'unknownCode' })
+    answerWith(200, UNKNOWN_CODE)
     renderPage()
     await sendUnknownBeer()
     expect(await screen.findByRole('heading', { name: 'Du jamais vu' })).toHaveFocus()
@@ -970,6 +972,15 @@ describe('ScanPage', () => {
     })
   })
 
+  it('asks a member to check the first beer that they add', async () => {
+    readCode()
+    answerWith(200, { ...UNKNOWN_CODE, isFirstAddition: true })
+    renderPage()
+    await sendUnknownBeer()
+    expect(screen.getByRole('dialog', { name: 'Tout est juste ?' })).toBeInTheDocument()
+    expect(addBeer).not.toHaveBeenCalled()
+  })
+
   it('tries a beer again that the limit refused after its photo', async () => {
     vi.mocked(addBeer).mockResolvedValue({
       outcome: 'limitReached',
@@ -977,7 +988,7 @@ describe('ScanPage', () => {
       waitSeconds: 0,
     })
     readCode()
-    answerWith(200, { outcome: 'unknownCode' })
+    answerWith(200, UNKNOWN_CODE)
     renderPage()
     await sendUnknownBeer()
     expect(await screen.findByRole('heading', { name: 'Tout doux !' })).toHaveFocus()

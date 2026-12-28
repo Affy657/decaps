@@ -1,3 +1,4 @@
+using Decaps.Application.Additions;
 using Decaps.Application.Beers;
 using Decaps.Application.Reviews;
 using Decaps.Domain.Beers;
@@ -5,7 +6,11 @@ using Decaps.Domain.Members;
 
 namespace Decaps.Application.Collections;
 
-public sealed class ReadCode(IBeerCatalog catalog, ICorrections corrections, NewBeerLimit limit)
+public sealed class ReadCode(
+    IBeerCatalog catalog,
+    ICorrections corrections,
+    IAdditionStore additions,
+    NewBeerLimit limit)
 {
     public async Task<CodeReading> ExecuteAsync(MemberId member, Gtin code, CancellationToken cancellationToken)
     {
@@ -15,7 +20,7 @@ public sealed class ReadCode(IBeerCatalog catalog, ICorrections corrections, New
             return new CodeReading.Refused(
                 await limit.ReadWaitAsync(member, cancellationToken) is { } wait
                     ? new ScanResult.LimitReached(Scanned: null, wait)
-                    : new ScanResult.UnknownCode());
+                    : await AskForBeerAsync(member, cancellationToken));
         }
 
         if (match.Code.IsPack || match.Beer is null)
@@ -26,4 +31,7 @@ public sealed class ReadCode(IBeerCatalog catalog, ICorrections corrections, New
         var claimed = await corrections.FindClaimedBeerAsync(member, code, cancellationToken);
         return new CodeReading.Known(match.Code, claimed ?? match.Beer);
     }
+
+    public async Task<ScanResult> AskForBeerAsync(MemberId member, CancellationToken cancellationToken) =>
+        new ScanResult.UnknownCode(IsFirstAddition: !await additions.HasAddedAsync(member, cancellationToken));
 }

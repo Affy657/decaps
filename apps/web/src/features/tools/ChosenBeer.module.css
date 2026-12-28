@@ -1,0 +1,28 @@
+.beer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2-5) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-highlight);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-text);
+  text-align: start;
+  cursor: pointer;
+  transition: scale var(--duration-pop) var(--ease-pop);
+}
+
+.beer:active {
+  scale: 0.97;
+}
+
+.beer:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}

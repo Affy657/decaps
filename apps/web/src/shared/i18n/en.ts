@@ -652,6 +652,7 @@ export const en: Texts = {
       offTopicPhoto: 'Off-topic photo',
       offensiveContent: 'Offensive content',
       abusiveReports: 'Abusive reports',
+      falseInformation: 'False information',
     },
     about: (reason, beerName) => (beerName === null ? reason : `${reason}: ${beerName}`),
     nextBlocks:
@@ -960,11 +961,11 @@ export const en: Texts = {
     same: 'Great minds think alike, the page already says so.',
     thanksTitle: 'Thank you',
     thanksText: 'We will check your suggestion.',
+    abuse: 'The admin checks every suggestion. If you send nonsense, you can receive a strike.',
     back: 'Back to the beer',
   },
   abuseWarning: {
     title: 'Is it all correct?',
-    text: 'The admin checks every suggestion. If you send nonsense, you can receive a strike.',
     strikes: [
       { rank: '1st strike', effect: 'A warning' },
       { rank: '2nd strike', effect: 'No additions to the catalog for 30\u00a0days' },

@@ -320,9 +320,11 @@ export const fr = {
   },
   calculators: {
     title: 'Calculateurs',
-    beer: 'Bière',
+    whichBeer: 'Quelle bière ?',
+    choose: 'Choisir dans ma collection',
+    change: (beer: string) => `Changer de bière : ${beer}`,
     otherBeer: 'Pas dans ma collection',
-    beerInFormat: (name: string, format: string) => `${name}, ${format}`,
+    withDetail: (text: string, detail: string) => `${text}, ${detail}`,
     volume: 'Quantité (cl)',
     volumeProblem: 'Écris un nombre comme 33.',
     strength: 'Degré (%)',
@@ -330,7 +332,12 @@ export const fr = {
     price: 'Prix (€)',
     priceProblem: 'Écris un prix comme 2,50.',
     unitPrice: 'Une unité coûte',
-    units: 'Unités d’alcool',
+    contains: (units: string) => `Cette bière contient ${units}.`,
+    missing: {
+      both: 'Choisis une bière et écris son prix.',
+      beer: 'Choisis maintenant une bière.',
+      price: 'Écris le prix de cette bière.',
+    },
     typedNumber: (number: number) => String(number).replace('.', ','),
     amount: (euros: number) => euroFormat.format(euros),
     withoutAlcohol: 'Il n’y a pas d’alcool dans cette bière, donc pas de prix à calculer.',
@@ -338,16 +345,19 @@ export const fr = {
   bloodAlcohol: {
     privacy:
       'Ton poids et ce que tu as bu restent sur ton téléphone. Après deux jours, une bière s’efface quand tu rouvres l’appli, et tout s’efface quand tu te déconnectes.',
-    estimate: 'Estimation',
+    estimateAt: (now: Date) => `Estimation à ${timeFormat.format(now)}`,
     range: (lowest: number, highest: number) =>
       lowest === 0
         ? `Jusqu’à ${levelFormat.format(highest)}\u00a0g/L`
-        : `Entre ${levelFormat.format(lowest)} et ${levelFormat.format(highest)}\u00a0g/L`,
+        : `${levelFormat.format(lowest)} à ${levelFormat.format(highest)}\u00a0g/L`,
     dangerous: 'Peut dépasser 3\u00a0g/L',
-    rising: 'Ton taux peut encore monter. L’alcool met jusqu’à une heure pour passer dans le sang.',
-    warning:
-      'Si tu as bu, ne conduis pas, même quand l’estimation est basse. Ton vrai taux peut être plus haut.',
-    nothingYet: 'Indique ton poids et ce que tu as bu pour voir une estimation.',
+    rising: 'Ton taux peut encore monter.',
+    warning: 'Si tu as bu, ne conduis pas, même avec un chiffre bas.',
+    missing: {
+      both: 'Écris ton poids, puis ajoute ce que tu as bu.',
+      weight: 'Il manque ton poids.',
+      drinks: 'Ajoute maintenant ce que tu as bu.',
+    },
     drinks: 'Ce que tu as bu',
     weight: 'Ton poids (kg)',
     weightProblem: 'Écris un poids entre 30 et 250.',
@@ -355,6 +365,7 @@ export const fr = {
     save: 'Ajouter',
     time: 'Heure',
     timeProblem: 'Choisis l’heure.',
+    hoursAgo: (hours: number) => (hours === 0 ? 'Maintenant' : `Il y a ${hours}\u00a0h`),
     unnamed: 'Bière',
     facts: (time: string, volume: string, strength: string) =>
       `${time}, ${volume} à\u00a0${strength}`,
@@ -362,11 +373,13 @@ export const fr = {
     remove: (name: string) => `Enlever ${name}`,
     full: (most: number) =>
       `Tu peux indiquer ${most} bières au plus. Enlèves-en une pour en ajouter une autre.`,
-    method: 'D’où vient ce chiffre',
+    method: 'Comprendre l’estimation',
   },
   alcoholFacts: {
     title: 'Repères sur l’alcool',
     source: (name: string) => `Source : ${name}`,
+    keyFigure: ({ name, value }: { readonly name: string; readonly value: string }) =>
+      `${name} ${value}`,
     call: (phoneNumber: string) => `Appeler le ${phoneNumber}`,
     checkedOn: (date: Date) => `Chiffres vérifiés le ${dateFormat.format(date)}.`,
     topics: {
@@ -417,7 +430,8 @@ export const fr = {
         ],
         paragraphs: [
           'L’alcool se répand dans l’eau du corps. On compte en moyenne 0,5\u00a0litre par kilo chez une femme et 0,6 chez un homme.',
-          'Le bas de la fourchette prend la moyenne la plus favorable, et le haut la moins favorable. Ce que tu as mangé, ton âge ou ta santé peuvent te faire sortir de cette fourchette.',
+          'Le bas de la fourchette prend la moyenne la plus favorable, et le haut la moins favorable. Ce que tu as mangé, ton âge ou ta santé peuvent te faire sortir de cette fourchette, donc ton vrai taux peut être plus haut.',
+          'L’alcool met jusqu’à une heure pour passer dans le sang. Ton taux peut donc monter après ta dernière bière.',
         ],
       },
       health: {
@@ -711,6 +725,7 @@ export const fr = {
         limitReached: 'Limite d’ajouts atteinte',
         pack: 'Code d’un pack',
         unknownCode: 'Bière inconnue',
+        firstAddition: 'Premier ajout au catalogue',
         firstBeer: 'Toute première bière',
         discovery: 'Bière que personne n’avait',
         levelGained: 'Passage de niveau',
@@ -793,11 +808,13 @@ export const fr = {
         beerLink: 'Lien d’une bière',
       },
       tools: {
+        withoutWeight: 'Taux sans le poids',
         oneBeer: 'Taux après une bière',
         evening: 'Taux après une soirée',
         dangerous: 'Taux dangereux',
         fullLog: 'Vingt bières bues',
         priceWithoutCollection: 'Prix sans collection',
+        priceWithHugeCollection: 'Prix, 180 bières au choix',
       },
       app: {
         offline: 'Hors ligne',

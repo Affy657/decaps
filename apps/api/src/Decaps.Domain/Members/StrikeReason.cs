@@ -6,4 +6,5 @@ public enum StrikeReason
     OffTopicPhoto,
     OffensiveContent,
     AbusiveReports,
+    FalseInformation,
 }

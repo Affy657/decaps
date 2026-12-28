@@ -1,23 +1,16 @@
-import { expect, type Page } from '@playwright/test'
+import { expect } from '@playwright/test'
 import { test } from './journey'
-import { ADMIN_STATE, MEMBER_STATE, addBeer, newName } from './member'
+import {
+  ADMIN_STATE,
+  MEMBER_STATE,
+  addBeer,
+  newName,
+  openChange,
+  press,
+  sendChange,
+} from './member'
 
 test.use({ storageState: MEMBER_STATE })
-
-const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
-
-async function openChange(page: Page, beer: string) {
-  await page.goto('/app/collection')
-  await page.getByRole('link', { name: new RegExp(`^${beer}`) }).click()
-  await page.getByRole('button', { name: 'Plus d’actions' }).click()
-  await page.getByRole('link', { name: 'Proposer un changement' }).click()
-}
-
-async function sendChange(page: Page) {
-  await press(page, 'Envoyer')
-  await press(page, 'J’ai vérifié, j’envoie')
-  await expect(page.getByRole('heading', { name: 'Merci' })).toBeVisible()
-}
 
 test('the changes of a member reach the admin as one, who accepts a part of them', async ({
   page,

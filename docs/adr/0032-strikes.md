@@ -15,7 +15,7 @@ The admin gives a **strike**, always by hand, for one of four reasons: a fake be
 - A serious case suspends the account at the first strike, when the admin asks for it.
 - A strike expires after 6 months. What it caused goes on until its own end.
 - The admin can take a strike back at any time, and what it caused stops.
-- An honest mistake does not earn one: refusing an addition gives none unless the admin chooses a reason.
+- An honest mistake does not earn one: refusing an addition or a suggested change gives none unless the admin chooses a reason.
 - The admin cannot receive one. Reaching the [limit of new beers](0028-limit-new-beers.md) never gives one.
 - A report stays with the admin until they answer it, even when the member changes the content meanwhile. The admin can then give a strike to the member, or to those who reported for nothing, still without seeing their names.
 - The app tells the member when they open it, with the reason, the beer and what it changes, until they say that they understood. No other member sees it.
@@ -26,7 +26,7 @@ An account deleted during its suspension, by the night or by the member, leaves 
 
 The steps are written once, in `Standing`, from the dates of the strikes. The end of the block and the date of the suspension are also kept on the member, so that a request reads one row only. They are computed again under a lock on the member each time a strike is given or taken back.
 
-A strike has an identifier chosen by the app, or the one of the refused addition, so that a request sent twice gives one strike.
+A strike has an identifier chosen by the app, or the one of the refused addition or change, so that a request sent twice gives one strike.
 
 ## Alternatives ruled out
 

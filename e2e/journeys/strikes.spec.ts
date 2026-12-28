@@ -1,8 +1,18 @@
 import { expect } from '@playwright/test'
 import { test } from './journey'
-import { ADMIN_STATE, addBeer, newName, reportPhoto, showPhoto, signUp } from './member'
+import {
+  ADMIN_STATE,
+  addBeer,
+  newName,
+  openChange,
+  press,
+  reportPhoto,
+  sendChange,
+  showPhoto,
+  signUp,
+} from './member'
 
-test('the admin gives two strikes, for a removed photo and a fake beer, and the member learns why', async ({
+test('the admin gives strikes, for a removed photo, a fake beer and a refused change, and the member learns why', async ({
   page,
   browser,
 }) => {
@@ -53,6 +63,22 @@ test('the admin gives two strikes, for a removed photo and a fake beer, and the 
   await latest.getByRole('dialog').getByRole('button', { name: 'Retirer' }).click()
   await expect(latest).toBeHidden()
   await expect(admin.getByText(/^Ses ajouts sont bloqués/)).toBeHidden()
+
+  const shown = newName('Sornette ')
+  await addBeer(page.request, shown)
+  await openChange(page, shown)
+  await press(page, 'Nom')
+  await page.getByLabel('Le bon nom').fill(newName('Bidon '))
+  await sendChange(page)
+  await admin.goto('/app/admin/queues/changes')
+  await admin.getByRole('link', { name: new RegExp(`^${shown}`) }).click()
+  await admin.getByRole('button', { name: 'Refuser le changement' }).click()
+  const change = admin.getByRole('dialog', { name: 'Refuser ce changement ?' })
+  await change.getByLabel('Blâme').selectOption('Contenu offensant')
+  await change.getByRole('button', { name: 'Refuser le changement' }).click()
+  await expect(admin.getByRole('heading', { name: 'Changements proposés', level: 1 })).toBeVisible()
+  await page.goto('/app/collection')
+  await expect(second.getByText(`Contenu offensant : ${shown}`)).toBeVisible()
   await office.close()
 })
 

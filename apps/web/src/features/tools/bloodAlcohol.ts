@@ -1,7 +1,7 @@
 import { alcoholGramsIn } from '@/shared/domain/alcohol'
 import type { DrunkBeer } from '@/shared/drinkLog'
 
-const HOUR_MS = 3_600_000
+export const HOUR_MS = 3_600_000
 const DAY_MS = 24 * HOUR_MS
 const DANGEROUS_LEVEL = 3
 const SMALLEST_HIGHEST_LEVEL = 0.1
@@ -13,7 +13,7 @@ type Body = { readonly litersPerKilogram: number; readonly removedPerHour: numbe
 const LOWEST_AVERAGE: Body = { litersPerKilogram: 0.6, removedPerHour: 0.15 }
 const HIGHEST_AVERAGE: Body = { litersPerKilogram: 0.5, removedPerHour: 0.1 }
 
-export type TimedDrink = Omit<DrunkBeer, 'name'>
+export type TimedDrink = Omit<DrunkBeer, 'name' | 'choice'>
 
 export type LevelRange = { readonly lowest: number; readonly highest: number }
 

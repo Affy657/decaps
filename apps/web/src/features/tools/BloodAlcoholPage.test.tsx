@@ -14,6 +14,7 @@ const HOUR_MS = 3_600_000
 
 const beer = (hoursAgo: number, facts: Partial<DrunkBeer> = {}): DrunkBeer => ({
   name: 'Postiche',
+  choice: 'postiche bottle33',
   centiliters: 50,
   alcoholByVolume: 5,
   drunkAt: NOW - hoursAgo * HOUR_MS,
@@ -24,11 +25,14 @@ const openPage = (language?: Language) => openTool(BloodAlcoholPage, language)
 
 const estimate = () => screen.getByRole('status')
 
-const sheet = () => within(screen.getByRole('dialog', { name: 'Ajouter ce que j’ai bu' }))
+const dialog = (name: string) => within(screen.getByRole('dialog', { name }))
 
-async function openSheet() {
+const form = () => dialog('Ajouter ce que j’ai bu')
+
+async function openPicker() {
+  await screen.findByRole('button', { name: 'Ajouter ce que j’ai bu' })
   await userEvent.click(screen.getByRole('button', { name: 'Ajouter ce que j’ai bu' }))
-  return sheet()
+  return dialog('Quelle bière ?')
 }
 
 describe('BloodAlcoholPage', () => {
@@ -43,22 +47,34 @@ describe('BloodAlcoholPage', () => {
     localStorage.clear()
   })
 
-  it('waits for a weight and a beer, and already says not to drive', async () => {
+  it('says what is missing, one step after the other, and already not to drive', async () => {
     await openPage()
-    expect(estimate()).toHaveTextContent('Indique ton poids et ce que tu as bu')
+    expect(estimate()).toHaveTextContent('Écris ton poids, puis ajoute ce que tu as bu.')
     expect(screen.getByText(/Si tu as bu, ne conduis pas/)).toBeVisible()
+    await userEvent.type(screen.getByLabelText('Ton poids (kg)'), '70')
+    expect(estimate()).toHaveTextContent('Ajoute maintenant ce que tu as bu.')
+  })
+
+  it('asks for the weight when only the beer is there', async () => {
+    keepDrinkLog({ weight: null, drinks: [beer(0)] })
+    await openPage()
+    expect(estimate()).toHaveTextContent('Il manque ton poids.')
   })
 
   it('estimates a range from a beer of the collection, and keeps it on the phone', async () => {
     await openPage()
     await userEvent.type(screen.getByLabelText('Ton poids (kg)'), '70')
-    const form = await openSheet()
-    await userEvent.selectOptions(await form.findByLabelText('Bière'), 'Postiche, bouteille 33 cl')
-    expect(form.getByLabelText('Heure')).toHaveValue('22:00')
-    fireEvent.change(form.getByLabelText('Heure'), { target: { value: '23:30' } })
-    await userEvent.click(form.getByRole('button', { name: 'Ajouter' }))
+    const picker = await openPicker()
+    await userEvent.click(
+      picker.getByRole('button', { name: /^Postiche, bouteille 33\scl, 5\s%$/ }),
+    )
+    expect(form().getByRole('button', { name: /^Changer de bière/ })).toHaveFocus()
+    expect(form().getByLabelText('Heure')).toHaveValue('22:00')
+    fireEvent.change(form().getByLabelText('Heure'), { target: { value: '23:30' } })
+    await userEvent.click(form().getByRole('button', { name: 'Ajouter' }))
     const kept = {
       name: 'Postiche',
+      choice: 'postiche bottle33',
       centiliters: 33,
       alcoholByVolume: 5,
       drunkAt: new Date('2026-12-27T23:30:00').getTime(),
@@ -71,31 +87,52 @@ describe('BloodAlcoholPage', () => {
   it('writes down a beer that is not in the collection', async () => {
     keepDrinkLog({ weight: 70, drinks: [] })
     await openPage()
-    const form = await openSheet()
-    await userEvent.click(form.getByRole('button', { name: 'Ajouter' }))
-    expect(form.getAllByRole('alert').map(({ textContent }) => textContent)).toEqual([
-      'Écris un nombre comme 33.',
-      'Écris un degré comme 5,5.',
-    ])
-    await userEvent.type(form.getByLabelText('Quantité (cl)'), '50')
-    await userEvent.type(form.getByLabelText('Degré (%)'), '5')
-    fireEvent.change(form.getByLabelText('Heure'), { target: { value: '' } })
-    await userEvent.click(form.getByRole('button', { name: 'Ajouter' }))
-    expect(form.getByRole('alert')).toHaveTextContent('Choisis l’heure.')
-    fireEvent.change(form.getByLabelText('Heure'), { target: { value: '22:00' } })
-    await userEvent.click(form.getByRole('button', { name: 'Ajouter' }))
-    await waitFor(() => expect(estimate()).toHaveTextContent('Entre 0,4 et 0,6 g/L'))
+    const picker = await openPicker()
+    await userEvent.click(picker.getByRole('button', { name: 'Pas dans ma collection' }))
+    await userEvent.click(form().getByRole('button', { name: 'Ajouter' }))
+    expect(
+      form()
+        .getAllByRole('alert')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Écris un nombre comme 33.', 'Écris un degré comme 5,5.'])
+    await userEvent.click(form().getByRole('button', { name: '50 cl' }))
+    await userEvent.type(form().getByLabelText('Degré (%)'), '5')
+    fireEvent.change(form().getByLabelText('Heure'), { target: { value: '' } })
+    await userEvent.click(form().getByRole('button', { name: 'Ajouter' }))
+    expect(form().getByRole('alert')).toHaveTextContent('Choisis l’heure.')
+    await userEvent.click(form().getByRole('button', { name: 'Maintenant' }))
+    await userEvent.click(form().getByRole('button', { name: 'Ajouter' }))
+    await waitFor(() => expect(estimate()).toHaveTextContent('0,4 à 0,6 g/L'))
     expect(estimate()).toHaveTextContent('peut encore monter')
     expect(screen.getByRole('button', { name: 'Enlever Bière' })).toBeVisible()
+  })
+
+  it('sets a time that is over with one touch', async () => {
+    await openPage()
+    await userEvent.click((await openPicker()).getByRole('button', { name: /^Postiche/ }))
+    await userEvent.click(form().getByRole('button', { name: 'Il y a 2\u00a0h' }))
+    expect(form().getByLabelText('Heure')).toHaveValue('20:00')
+    expect(form().getByRole('button', { name: 'Il y a 2\u00a0h' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('goes straight to the figures without a collection', async () => {
+    stubApi({ 'GET /me/collection': () => Response.json(collectionOf()) })
+    await openPage()
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter ce que j’ai bu' }))
+    expect(form().getByLabelText('Quantité (cl)')).toBeVisible()
   })
 
   it('goes down while the page stays open', async () => {
     keepDrinkLog({ weight: 70, drinks: [beer(0)] })
     await openPage()
+    await vi.waitFor(() => expect(vi.getTimerCount()).toBeGreaterThan(0))
     act(() => {
       vi.advanceTimersByTime(2 * HOUR_MS)
     })
-    expect(estimate()).toHaveTextContent('Entre 0,1 et 0,4 g/L')
+    expect(estimate()).toHaveTextContent('0,1 à 0,4 g/L')
     expect(estimate()).not.toHaveTextContent('peut encore monter')
   })
 
@@ -104,7 +141,7 @@ describe('BloodAlcoholPage', () => {
     await openPage()
     await userEvent.click(screen.getByRole('button', { name: 'Enlever Canular' }))
     expect(readDrinkLog().drinks).toEqual([beer(0)])
-    expect(estimate()).toHaveTextContent('Entre 0,4 et 0,6 g/L')
+    expect(estimate()).toHaveTextContent('0,4 à 0,6 g/L')
   })
 
   it('refuses an impossible weight once it is typed', async () => {
@@ -117,7 +154,7 @@ describe('BloodAlcoholPage', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     await userEvent.tab()
     expect(screen.getByRole('alert')).toHaveTextContent('Écris un poids entre 30 et 250.')
-    expect(estimate()).toHaveTextContent('Indique ton poids')
+    expect(estimate()).toHaveTextContent('Il manque ton poids.')
   })
 
   it('calls for help instead of showing a figure to beat', async () => {
@@ -135,17 +172,24 @@ describe('BloodAlcoholPage', () => {
     expect(screen.getByText(/20 beers at most/)).toBeVisible()
   })
 
-  it('shows its formula and its sources', async () => {
+  it('keeps its formula, its sources and what it stores behind the information button', async () => {
     await openPage()
-    const formula = within(screen.getByRole('region', { name: 'La formule' }))
-    expect(formula.getByRole('link', { name: 'Source : Inserm' })).toBeVisible()
-    expect(formula.getByRole('link', { name: 'Source : Sécurité routière' })).toBeVisible()
+    expect(screen.queryByText(/restent sur ton téléphone/)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Comprendre l’estimation' }))
+    const method = dialog('Comprendre l’estimation')
+    expect(method.getByText('Une heure enlève')).toBeVisible()
+    expect(method.getByRole('link', { name: 'Source : Inserm' })).toBeVisible()
+    expect(method.getByRole('link', { name: 'Source : Sécurité routière' })).toBeVisible()
+    expect(method.getByText(/restent sur ton téléphone/)).toBeVisible()
+    await userEvent.click(method.getByRole('button', { name: 'Fermer' }))
+    expect(screen.queryByText(/restent sur ton téléphone/)).not.toBeInTheDocument()
   })
 
   it('has no accessibility problem', async () => {
-    keepDrinkLog({ weight: 70, drinks: [beer(0)] })
+    keepDrinkLog({ weight: 70, drinks: [beer(0), beer(1, { name: null, choice: null })] })
     const { container } = await openPage()
-    await openSheet()
+    const picker = await openPicker()
+    await userEvent.click(picker.getByRole('button', { name: /^Postiche/ }))
     vi.useRealTimers()
     expect(await axe(container)).toHaveNoViolations()
   })

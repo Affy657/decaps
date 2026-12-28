@@ -10,6 +10,7 @@ import {
   progress,
   scan,
   addScanned,
+  unknownCode,
 } from './scan'
 
 const LOOKED_UP = [
@@ -17,7 +18,7 @@ const LOOKED_UP = [
   { heading: 'Tu l’as déjà', answer: { ...gained, outcome: 'alreadyOwned' } },
   { heading: 'Nouveau format', answer: otherFormatOwned },
   { heading: 'Bien tenté !', answer: { outcome: 'pack' } },
-  { heading: 'Nouveau code', answer: { outcome: 'unknownCode' } },
+  { heading: 'Nouveau code', answer: unknownCode },
 ]
 
 const ADDED = [

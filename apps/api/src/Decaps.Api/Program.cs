@@ -86,6 +86,7 @@ builder.Services.AddScoped<SendBeer>();
 builder.Services.AddScoped<SendFeedback>();
 builder.Services.AddScoped<GiveStrike>();
 builder.Services.AddScoped<RejectAddition>();
+builder.Services.AddScoped<RejectChange>();
 builder.Services.AddScoped<DecideReport>();
 builder.Services.AddScoped<ReadReportedPhoto>();
 builder.Services.AddScoped<SendLoginCode>();

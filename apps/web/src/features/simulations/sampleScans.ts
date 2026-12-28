@@ -69,7 +69,7 @@ export const OUTCOMES: { readonly [Name in Outcome]: AnswerTo<Name> } = {
   formatNeeded: { outcome: 'formatNeeded', beerId: FACTICE.id, beerName: FACTICE.name },
   limitReached: LIMIT_REACHED,
   pack: { outcome: 'pack' },
-  unknownCode: { outcome: 'unknownCode' },
+  unknownCode: { outcome: 'unknownCode', isFirstAddition: false },
 }
 
 export const MANY_FORMATS_OWNED: AnswerTo<'otherFormatOwned'> = {

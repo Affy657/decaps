@@ -68,7 +68,6 @@ export const LEVEL_FORMULA: AlcoholFact = {
 
 export const ALCOHOL_FACTS: readonly AlcoholFact[] = [
   { topic: 'driving', icon: Car, calls: [], sources: [DRIVING_LAW, ROAD_SAFETY] },
-  UNWELL_FRIEND,
   { topic: 'unit', icon: Beer, calls: [], sources: [LOW_RISK_LIMITS] },
   { topic: 'soberingUp', icon: Hourglass, calls: [], sources: [ROAD_SAFETY] },
   { topic: 'health', icon: HeartPulse, calls: [], sources: [LOW_RISK_LIMITS] },

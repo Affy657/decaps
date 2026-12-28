@@ -113,7 +113,9 @@ public static class ReviewEndpoints
 
     private static async Task<Results<NoContent, ProblemHttpResult>> RejectChangeAsync(
         Guid changeRequest,
-        ICorrectionReview corrections,
+        RejectionBody? body,
+        RejectChange rejectChange,
         CancellationToken cancellationToken) =>
-        ApiAnswers.AnswerOf(await corrections.RejectAsync(new ChangeRequestId(changeRequest), cancellationToken));
+        ApiAnswers.AnswerOf(
+            await rejectChange.ExecuteAsync(new ChangeRequestId(changeRequest), body?.Strike, cancellationToken));
 }

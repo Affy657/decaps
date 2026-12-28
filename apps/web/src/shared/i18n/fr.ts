@@ -648,6 +648,7 @@ export const fr = {
       offTopicPhoto: 'Photo hors sujet',
       offensiveContent: 'Contenu offensant',
       abusiveReports: 'Signalements abusifs',
+      falseInformation: 'Fausse info',
     },
     about: (reason: string, beerName: string | null) =>
       beerName === null ? reason : `${reason} : ${beerName}`,
@@ -962,11 +963,12 @@ export const fr = {
     same: 'Les grands esprits se rencontrent, c’est déjà écrit sur la fiche.',
     thanksTitle: 'Merci',
     thanksText: 'On va vérifier ta proposition.',
+    abuse:
+      'L’admin vérifie chaque proposition. Si tu envoies n’importe quoi, tu peux recevoir un blâme.',
     back: 'Retour à la fiche',
   },
   abuseWarning: {
     title: 'Tout est juste ?',
-    text: 'L’admin vérifie chaque proposition. Si tu envoies n’importe quoi, tu peux recevoir un blâme.',
     strikes: [
       { rank: '1er blâme', effect: 'Un avertissement' },
       { rank: '2e blâme', effect: 'Plus d’ajouts au catalogue pendant 30\u00a0jours' },

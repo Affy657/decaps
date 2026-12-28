@@ -3,16 +3,16 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { useFoldedList } from './useFoldedList'
 
-type FoldedProps = { readonly names: readonly string[]; readonly areLinks?: boolean }
+type FoldedProps = { readonly names: readonly string[]; readonly item?: 'a' | 'button' | 'span' }
 
-function Folded({ names, areLinks = false }: FoldedProps) {
+function Folded({ names, item: Item = 'span' }: FoldedProps) {
   const { shown, hiddenCount, listRef, unfold } = useFoldedList(names, 2)
   return (
     <>
       <ul ref={listRef}>
         {shown.map((name) => (
           <li key={name} tabIndex={-1}>
-            {areLinks ? <a href="#top">{name}</a> : name}
+            <Item {...(Item === 'a' && { href: '#top' })}>{name}</Item>
           </li>
         ))}
       </ul>
@@ -39,13 +39,16 @@ describe('useFoldedList', () => {
     expect(namesShown()).toEqual(['Lucas', 'Manon'])
     await userEvent.click(screen.getByRole('button', { name: '2' }))
     expect(namesShown()).toEqual(['Lucas', 'Manon', 'Zoé', 'Hugo'])
-    expect(screen.getByText('Zoé')).toHaveFocus()
+    expect(screen.getAllByRole('listitem')[2]).toHaveFocus()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
-  it('leads to the link of the first item it hid', async () => {
-    render(<Folded areLinks names={['Lucas', 'Manon', 'Zoé']} />)
+  it.each([
+    ['a', 'link'],
+    ['button', 'button'],
+  ] as const)('leads to the %s of the first item it hid', async (item, role) => {
+    render(<Folded item={item} names={['Lucas', 'Manon', 'Zoé']} />)
     await userEvent.click(screen.getByRole('button', { name: '1' }))
-    expect(screen.getByRole('link', { name: 'Zoé' })).toHaveFocus()
+    expect(screen.getByRole(role, { name: 'Zoé' })).toHaveFocus()
   })
 })
