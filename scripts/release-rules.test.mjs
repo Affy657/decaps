@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   checkNothingWaits,
+  findReleaseCommit,
   isNewer,
   isReleaseOf,
   nextVersion,
@@ -154,7 +155,7 @@ describe('checkNothingWaits', () => {
   })
 
   it('names the changes that would go online without a word', () => {
-    const waiting = [{ path: 'changes/a-podium.json' }, { path: 'changes/a-bug.json' }]
+    const waiting = ['changes/a-podium.json', 'changes/a-bug.json']
     assert.throws(() => checkNothingWaits(waiting), /a-podium\.json, changes\/a-bug\.json/)
   })
 })
@@ -173,5 +174,22 @@ describe('isReleaseOf', () => {
     assert.equal(isReleaseOf('chore(release): 0.3.01', '0.3.0'), false)
     assert.equal(isReleaseOf('fix(api): mend chore(release): 0.3.0 (#66)', '0.3.0'), false)
     assert.equal(isReleaseOf('chore(release): 0.3.0 (#66) and more', '0.3.0'), false)
+  })
+})
+
+describe('findReleaseCommit', () => {
+  const history = [
+    'aaa feat(web): merged while the version was tested (#210)',
+    'bbb chore(release): 0.3.0',
+    'ccc feat(web): in the version (#209)',
+    'ddd chore(release): 0.2.0 (#208)',
+  ].join('\n')
+
+  it('finds the version behind what was merged after it', () => {
+    assert.equal(findReleaseCommit(history, '0.3.0'), 'bbb')
+  })
+
+  it('refuses a version that nobody prepared', () => {
+    assert.throws(() => findReleaseCommit(history, '0.4.0'), /0\.4\.0 is not on master/)
   })
 })

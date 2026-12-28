@@ -110,10 +110,20 @@ export function releaseNotes(changelog, version) {
 
 export function checkNothingWaits(waiting) {
   if (waiting.length === 0) return
-  const paths = waiting.map(({ path }) => path).join(', ')
-  throw new Error(`Merged after the version was prepared: ${paths}. Prepare it again.`)
+  throw new Error(
+    `The version holds changes without their line: ${waiting.join(', ')}. Prepare it again.`,
+  )
 }
 
 export function isReleaseOf(subject, version) {
   return subject.replace(PULL_REQUEST_SUFFIX, '') === `chore(release): ${version}`
+}
+
+export function findReleaseCommit(history, version) {
+  const release = history
+    .split('\n')
+    .map((line) => ({ commit: line.split(' ', 1)[0], subject: line.slice(line.indexOf(' ') + 1) }))
+    .find(({ subject }) => isReleaseOf(subject, version))
+  if (release === undefined) throw new Error(`The release of ${version} is not on master.`)
+  return release.commit
 }
