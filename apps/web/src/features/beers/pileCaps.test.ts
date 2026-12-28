@@ -38,6 +38,14 @@ describe('pileCaps', () => {
     expect(pileCaps([{ color: 'red', beerCount: 1 }], 400)).toEqual(['red'])
   })
 
+  it('counts the beers by color, without going through them one by one', () => {
+    const colors = [
+      { color: 'black', beerCount: 5_000_000_000 },
+      { color: 'blonde', beerCount: 15_000_000_000 },
+    ] as const
+    expect(pileCaps(colors, 20_000_000_000, 4)).toEqual(['blonde', 'blonde', 'blonde', 'black'])
+  })
+
   it('shares the caps like the beers', () => {
     const colors = [
       { color: 'blonde', beerCount: 30 },
