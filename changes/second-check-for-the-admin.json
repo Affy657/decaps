@@ -1,4 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**A second check for the admin**: a code from an authenticator app opens it, and sensitive actions ask for a fresh one. Ten recovery codes open it when the phone is lost."
-}
