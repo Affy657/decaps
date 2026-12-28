@@ -41,6 +41,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0033](0033-merge-in-parallel.md) | Pull requests merge without waiting for each other | Accepted |
 | [0034](0034-simulated-cases.md) | Simulated cases for the admin | Accepted |
 | [0035](0035-adrien-approves-each-version.md) | Adrien says yes to each version before it goes online | Accepted |
+| [0038](0038-entries-from-public-sources.md) | Common beers entered in advance, from public sources | Accepted |
 | [0039](0039-limit-the-calls.md) | A limit on the calls of a phone and of an address | Accepted |
 
 ## Format
