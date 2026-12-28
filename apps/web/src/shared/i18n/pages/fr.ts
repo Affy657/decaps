@@ -536,6 +536,7 @@ export const fr = {
       admin: {
         everythingToCheck: 'Un peu de tout à vérifier',
         nothingToCheck: 'Rien à vérifier',
+        severalChanges: 'Changements groupés',
         blockedMember: 'Membre bloqué',
         suspendedMember: 'Membre suspendu',
       },

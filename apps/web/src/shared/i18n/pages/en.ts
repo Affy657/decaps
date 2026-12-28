@@ -534,6 +534,7 @@ export const en: PageTexts = {
       admin: {
         everythingToCheck: 'A bit of everything to check',
         nothingToCheck: 'Nothing to check',
+        severalChanges: 'Several changes at once',
         blockedMember: 'Blocked member',
         suspendedMember: 'Suspended member',
       },
