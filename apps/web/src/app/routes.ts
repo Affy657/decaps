@@ -7,6 +7,7 @@ import { isSigningUp } from '@/features/account/signUp'
 import { openStyle } from '@/features/styles/openStyle'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import {
+  beerChangePath,
   beerLinkPath,
   breweryPath,
   memberPath,
@@ -159,7 +160,7 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/scan/ScanPage')).ScanPage }),
   },
   {
-    path: `${PATHS.collection}/:beerId/change`,
+    path: beerChangePath(':beerId'),
     ...named(({ suggestChange }) => suggestChange.title),
     lazy: async () => ({
       Component: (await import('@/features/collection/SuggestChangePage')).SuggestChangePage,
@@ -234,7 +235,15 @@ const memberRoutes: RouteObject[] = [
   },
   {
     Component: AdminRoute,
-    children: adminRoutes,
+    children: [
+      {
+        loader: loadPageTexts,
+        lazy: async () => ({
+          Component: (await import('@/features/admin/AdminLayout')).AdminLayout,
+        }),
+        children: adminRoutes,
+      },
+    ],
   },
   {
     path: PATHS.editProfile,

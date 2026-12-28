@@ -34,7 +34,7 @@ public static class DeviceEndpoints
         HttpRequest request,
         CancellationToken cancellationToken)
     {
-        if (!Device.TryRegister(SessionOf(request), body.Address, body.PublicKey, body.Secret, out var device))
+        if (!Device.TryRegister(request.GetSessionToken(), body.Address, body.PublicKey, body.Secret, out var device))
         {
             return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.Unexpected);
         }
@@ -48,11 +48,7 @@ public static class DeviceEndpoints
         HttpRequest request,
         CancellationToken cancellationToken)
     {
-        await devices.RemoveAsync(SessionOf(request), cancellationToken);
+        await devices.RemoveAsync(request.GetSessionToken(), cancellationToken);
         return TypedResults.NoContent();
     }
-
-    private static SessionToken SessionOf(HttpRequest request) =>
-        request.ReadSessionToken()
-        ?? throw new InvalidOperationException("The route is open to visitors, so there is no session.");
 }

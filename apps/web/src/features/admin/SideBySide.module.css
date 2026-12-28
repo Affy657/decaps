@@ -1,0 +1,23 @@
+.pair {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+@media (min-width: 64rem) {
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-6);
+  }
+
+  .facts {
+    --facts-direction: column;
+    --facts-align: start;
+    --facts-picture-width: var(--admin-picture-width);
+
+    position: sticky;
+    top: 0;
+    align-self: start;
+  }
+}

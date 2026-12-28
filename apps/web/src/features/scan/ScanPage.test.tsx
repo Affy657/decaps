@@ -98,6 +98,7 @@ const LIMIT_REACHED = {
 const newBeer = {
   outcome: 'newBeer',
   beer: FACTICE,
+  discovered: false,
   format: 'bottle33',
   isFormatPicked: false,
   beerCount: 19,
@@ -876,6 +877,7 @@ describe('ScanPage', () => {
         alcoholByVolume: null,
         photo: '/api/me/collection/canular/photo',
       }),
+      discovered: false,
       format: 'bottle33',
       isFormatPicked: true,
       beerCount: 20,

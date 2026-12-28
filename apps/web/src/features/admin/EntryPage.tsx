@@ -22,6 +22,7 @@ import { EntryForm } from './EntryForm'
 import { EntryFrame } from './EntryFrame'
 import { EntryInfo } from './EntryInfo'
 import { ReviewFacts } from './ReviewFacts'
+import { SideBySide } from './SideBySide'
 import { useDeleteBeer, useEntry, useReplacePhoto } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
@@ -67,10 +68,13 @@ function Entry({ entry, onDeleted }: EntryProps) {
   const admin = useAdminTexts()
   const { name, memberCount, codes } = entry
   return (
-    <>
-      <ReviewFacts picture={<EntryFrame beer={entry} />} name={name}>
-        <p>{admin.entryFacts(memberCount, codes.length)}</p>
-      </ReviewFacts>
+    <SideBySide
+      facts={
+        <ReviewFacts picture={<EntryFrame beer={entry} />} name={name}>
+          <p>{admin.entryFacts(memberCount, codes.length)}</p>
+        </ReviewFacts>
+      }
+    >
       <FoamPanel>
         <div className={styles.details}>
           <EntryPhoto entry={entry} />
@@ -84,7 +88,7 @@ function Entry({ entry, onDeleted }: EntryProps) {
           <DeleteEntry entry={entry} onDeleted={onDeleted} />
         </div>
       </FoamPanel>
-    </>
+    </SideBySide>
   )
 }
 

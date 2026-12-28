@@ -213,7 +213,7 @@ describe('ProfilePage', () => {
     const gains = within(details.getByRole('list', { name: 'Ce qui rapporte des XP' }))
     expect(gains.getAllByRole('listitem').map((gain) => gain.textContent)).toEqual([
       'Une nouvelle bière+10 XP',
-      'En plus, si elle manquait au catalogue+20 XP',
+      'En plus, si personne ne l’avait avant toi+20 XP',
       'Un nouveau format d’une bière que tu as+5 XP',
       'Une première couleur+10 XP',
       'Un premier style+10 XP',

@@ -1,9 +1,11 @@
 import type { Page } from '@playwright/test'
 import {
+  openAbuseWarning,
   openAllPiles,
   openAsMember,
   openAsVisitor,
   openDisconnection,
+  openDisconnectionOfOthers,
   openFormats,
   openFavoriteFormats,
   openMyLevel,
@@ -81,11 +83,21 @@ export const SCREENS = [
     name: 'several changes to a beer',
     open: openSeveralChanges,
   },
+  {
+    address: '/app/collection/sornette/change',
+    name: 'the warning before a change leaves',
+    open: openAbuseWarning,
+  },
   { address: '/app/collection/sornette', name: 'sending a beer', open: openSendingSheet },
   {
     address: '/app/settings/devices',
     name: 'disconnecting a device',
     open: openDisconnection,
+  },
+  {
+    address: '/app/settings/devices',
+    name: 'disconnecting all the other devices',
+    open: openDisconnectionOfOthers,
   },
   {
     address: '/app/scan',

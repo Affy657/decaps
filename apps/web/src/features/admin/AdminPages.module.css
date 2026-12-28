@@ -24,6 +24,12 @@
   font-weight: var(--font-weight-bold);
 }
 
+.choice {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
 .actions {
   display: grid;
   gap: var(--space-3);
@@ -52,4 +58,26 @@
 
 .text {
   font-weight: var(--font-weight-bold);
+}
+
+@media (min-width: 64rem) {
+  .board {
+    columns: 2;
+    gap: 0;
+    padding-bottom: var(--space-8);
+  }
+
+  .board > * {
+    break-inside: avoid;
+  }
+
+  .boardActions {
+    display: none;
+  }
+
+  .wideList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--admin-column-width)), 1fr));
+    gap: 0 var(--space-8);
+  }
 }

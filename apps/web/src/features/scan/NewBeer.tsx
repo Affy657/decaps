@@ -51,15 +51,25 @@ function Rank({ position }: { readonly position: number }) {
 
 export function NewBeer({ answer, isNeverSeen = false, ...actions }: NewBeerProps) {
   const texts = useTexts()
-  const { beer, format, beerCount, newTraits, experienceGains, earnedExperience, progress } = answer
+  const {
+    beer,
+    discovered,
+    format,
+    beerCount,
+    newTraits,
+    experienceGains,
+    earnedExperience,
+    progress,
+  } = answer
   const opinion = useOpinion(beer)
+  const hasDetails = discovered || hasFirstTime(newTraits)
 
   return (
     <OutcomeScreen
-      title={isNeverSeen ? texts.identify.neverSeen : texts.newBeer.title}
+      title={isNeverSeen || discovered ? texts.identify.neverSeen : texts.newBeer.title}
       foamy
       uncapping
-      short={hasFirstTime(newTraits)}
+      short={hasDetails}
       stage={
         <>
           <Spray />
@@ -89,8 +99,12 @@ export function NewBeer({ answer, isNeverSeen = false, ...actions }: NewBeerProp
         <TasteNote taste={opinion.taste} onDescribe={opinion.describe} />
       </Card>
       <UnsavedChange />
-      {hasFirstTime(newTraits) && (
-        <FirstTimes newTraits={newTraits} experienceGains={experienceGains} />
+      {hasDetails && (
+        <FirstTimes
+          isDiscovery={discovered}
+          newTraits={newTraits}
+          experienceGains={experienceGains}
+        />
       )}
       <EarnedExperience experience={earnedExperience} progress={progress} />
       {beerCount === 1 && <InstallSuggestion />}

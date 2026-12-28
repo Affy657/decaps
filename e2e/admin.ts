@@ -259,5 +259,5 @@ export async function openAsAdmin(page: Page, address: string): Promise<void> {
     )
   }
   await page.goto(address)
-  await expect(page.locator('h2, form, li a').first()).toBeVisible()
+  await expect(page.locator('main').locator('h2, form, li a').first()).toBeVisible()
 }
