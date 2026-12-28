@@ -140,6 +140,7 @@ describe('ReviewsPage', () => {
             id: 'canular-cerise',
             name: 'Canular Cerise',
             memberCount: 1,
+            toCheck: true,
             isBlank: true,
             gaps: ['style', 'alcoholByVolume', 'photo', 'brewery', 'story'],
           }),
@@ -154,7 +155,7 @@ describe('ReviewsPage', () => {
     const { container } = openAdmin('/app/admin/reviews')
     const beers = within(await screen.findByRole('list', { name: 'Bières à compléter' }))
     expect(beers.getAllByRole('link').map((link) => link.textContent)).toEqual([
-      expect.stringContaining('Canular Cerise1 membreSans données'),
+      expect.stringContaining('Canular Cerise1 membreÀ vérifierSans données'),
       expect.stringContaining('Toc PilsManque : photo, histoire'),
     ])
     expect(beers.getAllByRole('link')[0]).toHaveAttribute('href', '/app/admin/beers/canular-cerise')

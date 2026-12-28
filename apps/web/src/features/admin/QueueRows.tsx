@@ -96,7 +96,7 @@ export function FeedbackRow({ waiting: feedback, readAt }: RowProps<FeedbackToCh
 
 export function BeerToCompleteRow({ beer }: { readonly beer: BeerToComplete }) {
   const admin = useAdminTexts()
-  const { id, name, memberCount, isBlank, gaps } = beer
+  const { id, name, memberCount, toCheck, isBlank, gaps } = beer
   return (
     <AdminRow
       picture={<EntryFrame beer={beer} />}
@@ -108,6 +108,7 @@ export function BeerToCompleteRow({ beer }: { readonly beer: BeerToComplete }) {
       }
       to={entryPath(id)}
     >
+      {toCheck && <StatusTag tone="waiting">{admin.statuses.toCheck}</StatusTag>}
       {isBlank && <StatusTag tone="bad">{admin.blank}</StatusTag>}
     </AdminRow>
   )

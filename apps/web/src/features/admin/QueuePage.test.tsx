@@ -29,10 +29,10 @@ describe('QueuePage', () => {
   })
 
   it('says how many beers are left beyond the list', async () => {
-    const gaps = { ...gapsWith({ beers: [beerToCompleteWith()] }), beerCount: 240 }
+    const gaps = { ...gapsWith({ beers: [beerToCompleteWith()] }), beerCount: 1240 }
     stubApi({ 'GET /admin/catalog-gaps': () => Response.json(gaps) })
     openAdmin('/app/admin/queues/incompleteBeers')
-    expect(await screen.findByText('Les 1 premières sur 240')).toBeInTheDocument()
+    expect(await screen.findByText('Les 1 premières sur 1 240')).toBeInTheDocument()
   })
 
   it.each(['incompleteBreweries', 'claims', 'unknown'])(
@@ -47,6 +47,7 @@ describe('QueuePage', () => {
         'href',
         '/app/admin/reviews',
       )
+      expect(screen.getByRole('heading', { name: 'Tout est à jour' })).toBeInTheDocument()
     },
   )
 })

@@ -127,7 +127,7 @@ const EVERY_GAP = [
   'story',
 ]
 const GAPS = {
-  beerCount: 240,
+  beerCount: 1240,
   beers: [
     { ...TO_COMPLETE, id: BEER.id, name: BEER.name, color: null, isBlank: true, gaps: EVERY_GAP },
     {

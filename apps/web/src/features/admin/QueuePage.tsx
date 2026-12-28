@@ -14,13 +14,13 @@ import {
   type Queue,
   type ReviewQueue,
 } from './queues'
-import { AlreadyHandled } from './ReviewScreen'
+import { NothingLeft } from './ReviewScreen'
 import { useCatalogGaps, useReviews } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
 function WholeQueue({ queue }: { readonly queue: Queue | undefined }) {
   const admin = useAdminTexts()
-  if (queue === undefined || queue.count === 0) return <AlreadyHandled />
+  if (queue === undefined || queue.count === 0) return <NothingLeft title={admin.nothingTitle} />
   const { id, count, rows } = queue
   return (
     <div className={styles.section}>
@@ -64,7 +64,7 @@ export function QueuePage() {
     <Screen title={known === undefined ? admin.title : admin.queues[known]} onBack={goBack}>
       {review !== undefined && <WaitingReviews id={review} />}
       {gap !== undefined && <WaitingGaps id={gap} />}
-      {known === undefined && <AlreadyHandled />}
+      {known === undefined && <NothingLeft title={admin.nothingTitle} />}
     </Screen>
   )
 }

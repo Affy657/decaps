@@ -1,4 +1,4 @@
-import { countOf, dateFormat, dayFormat, ofMember, withFirst } from '../frenchWording'
+import { countOf, dateFormat, dayFormat, numberFormat, ofMember, withFirst } from '../frenchWording'
 
 export const fr = {
   admin: {
@@ -12,8 +12,9 @@ export const fr = {
       incompleteBeers: 'Bières à compléter',
       incompleteBreweries: 'Brasseries à compléter',
     },
-    seeAll: (count: number) => `Voir les ${count}`,
-    firstOnes: (shown: number, count: number) => `Les ${shown} premières sur ${count}`,
+    seeAll: (count: number) => `Voir les ${numberFormat.format(count)}`,
+    firstOnes: (shown: number, count: number) =>
+      `Les ${shown} premières sur ${numberFormat.format(count)}`,
     blank: 'Sans données',
     gaps: (names: readonly string[]) => `Manque : ${[...names].join(', ')}`,
     beerGaps: {

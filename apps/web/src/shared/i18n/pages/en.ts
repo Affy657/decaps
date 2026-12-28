@@ -1,4 +1,4 @@
-import { countOf, dateFormat, dayFormat } from '../englishWording'
+import { countOf, dateFormat, dayFormat, numberFormat } from '../englishWording'
 import type { PageTexts } from '../pageTexts'
 
 export const en: PageTexts = {
@@ -13,8 +13,8 @@ export const en: PageTexts = {
       incompleteBeers: 'Beers to complete',
       incompleteBreweries: 'Breweries to complete',
     },
-    seeAll: (count) => `See all ${count}`,
-    firstOnes: (shown, count) => `The first ${shown} out of ${count}`,
+    seeAll: (count) => `See all ${numberFormat.format(count)}`,
+    firstOnes: (shown, count) => `The first ${shown} out of ${numberFormat.format(count)}`,
     blank: 'No data',
     gaps: (names) => `Missing: ${[...names].join(', ')}`,
     beerGaps: {

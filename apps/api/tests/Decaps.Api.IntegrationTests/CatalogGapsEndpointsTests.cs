@@ -45,6 +45,12 @@ public sealed class CatalogGapsEndpointsTests(PostgresApiFixture api) : IClassFi
         var beer = await api.AddBeerAsync();
         var brewery = await api.AddBreweryAsync();
         await api.PhotographAsync(beer);
+        await api.InDatabaseAsync(context =>
+        {
+            context.Add(BeerCode.OfPack(SampleCodes.Next(), beer));
+            context.Add(BeerCode.Of(SampleCodes.Next(), beer, BeerFormat.Can50, volumeCentiliters: 50));
+            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
         await SendAsync(
             $"/admin/beers/{beer.Value}",
             new { name = "Postiche Lune", brand = "Postiche", variant = "Lune", style = "ipa", color = "brown", alcoholByVolume = 6 });
