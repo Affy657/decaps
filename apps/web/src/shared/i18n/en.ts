@@ -531,7 +531,7 @@ export const en: Texts = {
     saveInfo: 'Save the info',
     storyIn: { french: 'Story in French', english: 'Story in English' },
     storyLength: (length, longest) => `${length} out of ${longest}`,
-    incompleteStory: 'Write the story in both languages, or in none.',
+    incompleteStory: 'Fill in the story in both languages, or leave both empty.',
     breweries: 'Breweries',
     addBrewery: 'Add a brewery',
     correctBrewery: 'Correct the brewery',
@@ -540,7 +540,7 @@ export const en: Texts = {
     missingBrewery: 'This brewery does not exist',
     breweryFacts: { name: 'Name', city: 'City', foundedIn: 'Founded in' },
     incompleteBrewery:
-      'It needs a name, a country, and a year like 1897 if you know it. The story is written in both languages, or in none.',
+      'Give at least a name and a country. The year has four digits, like 1897. For the story, fill in both languages or leave both empty.',
     enlargePhoto: 'Enlarge the photo',
     sentPhoto: 'Photo sent',
     seeProfile: 'See their profile',

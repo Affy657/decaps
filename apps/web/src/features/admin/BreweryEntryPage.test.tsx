@@ -68,7 +68,7 @@ describe('BreweryEntryPage', () => {
   it('says what is missing, and sends nothing', async () => {
     const { changes } = open(NEW)
     await save()
-    expect(screen.getByRole('alert')).toHaveTextContent('Il faut un nom, un pays')
+    expect(screen.getByRole('alert')).toHaveTextContent('Donne au moins un nom et un pays')
     expect(changes()).toEqual([])
   })
 
