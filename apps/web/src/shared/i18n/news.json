@@ -1,6 +1,22 @@
 {
   "versions": [
     {
+      "version": "0.22.2",
+      "date": "2026-12-28",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Les outils sont plus clairs : le résultat reste sous tes yeux, et tu choisis ta bière avec sa photo.",
+          "en": "The tools are clearer: the result stays in sight, and you choose your beer by its photo."
+        },
+        {
+          "fr": "La première fois que tu ajoutes une bière au catalogue, l’appli te demande de la vérifier.",
+          "en": "The first time you add a beer to the catalog, the app asks you to check it."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.22.1",
       "date": "2026-12-28",
       "added": [],
