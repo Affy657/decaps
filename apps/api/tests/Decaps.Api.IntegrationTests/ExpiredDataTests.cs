@@ -65,6 +65,19 @@ public sealed class ExpiredDataTests(PostgresApiFixture database) : IClassFixtur
     }
 
     [Fact]
+    public async Task Leaves_the_sign_in_alerts_that_still_count_in_the_limit_of_the_day()
+    {
+        await AddAsync(
+            SignInAlert.Send(_adrien.Id, Yesterday),
+            SignInAlert.Send(_adrien.Id, Yesterday.AddHours(1)));
+
+        await EraseAsync();
+
+        var left = await database.InDatabaseAsync(context => context.SignInAlerts.ToListAsync(TestContext.Current.CancellationToken));
+        left.Should().ContainSingle().Which.SentAt.Should().BeAfter(Yesterday.AddMinutes(59));
+    }
+
+    [Fact]
     public async Task Leaves_the_login_codes_that_still_count_in_the_limit_of_the_day()
     {
         var counted = LoginCode.Send(Email, "counted", Yesterday.AddHours(1), isEmailed: true);

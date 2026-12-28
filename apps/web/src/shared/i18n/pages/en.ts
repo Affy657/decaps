@@ -518,7 +518,7 @@ export const en: PageTexts = {
           },
           {
             name: 'Your sessions and the codes we sent',
-            text: 'For security. For each signed-in device, we keep its type, its browser, the day it signed in and the day of its last visit, until you disconnect it. Otherwise, this is erased the night after 180 days. You can see them in the settings. The codes are erased the day after they expire.',
+            text: 'For security. For each signed-in device, we keep its type, its browser, the day it signed in and the day of its last visit, until you disconnect it. Otherwise, this is erased the night after 180 days. You can see them in the settings. The codes and the date of the alerts about a new device are erased within two days. With Google, your address is encrypted while you sign in, then erased the following night at the latest.',
           },
         ],
       },
@@ -561,7 +561,7 @@ export const en: PageTexts = {
           { name: 'Neon', text: 'The database, in Germany.' },
           {
             name: 'Resend',
-            text: 'Your email address and the code we sent, kept for 30 days in the United States.',
+            text: 'Your email address, and the code or the alert about a new device that we send you, kept for 30 days in the United States.',
           },
           {
             name: 'Sentry',

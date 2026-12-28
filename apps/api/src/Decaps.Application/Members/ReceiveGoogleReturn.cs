@@ -5,6 +5,7 @@ namespace Decaps.Application.Members;
 public sealed class ReceiveGoogleReturn(
     IGoogleAccounts google,
     IGoogleStateSeal seal,
+    IEmailSeal emailSeal,
     IGoogleReturnStore returns,
     IIdentityHasher hasher,
     TimeProvider time)
@@ -32,7 +33,10 @@ public sealed class ReceiveGoogleReturn(
 
         var email = hasher.Hash(address.Email);
         var returnCode = ReturnCode.Generate();
-        await returns.AddAsync(GoogleReturn.ReceiveAt(now, email, state.Screen, returnCode), cancellationToken);
+        var sealedEmail = emailSeal.Seal(address.Email, returnCode);
+        await returns.AddAsync(
+            GoogleReturn.ReceiveAt(now, email, state.Screen, returnCode, sealedEmail),
+            cancellationToken);
         return new GoogleReturnResult.Accepted(returnCode);
     }
 }

@@ -90,6 +90,7 @@ builder.Services.AddScoped<DecideReport>();
 builder.Services.AddScoped<ReadReportedPhoto>();
 builder.Services.AddScoped<SendLoginCode>();
 builder.Services.AddScoped<StartGoogleSignIn>();
+builder.Services.AddScoped<AlertAboutNewDevice>();
 builder.Services.AddScoped<WelcomePerson>();
 
 if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)

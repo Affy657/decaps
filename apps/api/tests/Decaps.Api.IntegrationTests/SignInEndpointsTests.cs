@@ -12,6 +12,13 @@ namespace Decaps.Api.IntegrationTests;
 
 public sealed class SignInEndpointsTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>, IAsyncLifetime
 {
+    private Task<int> JoinedLongAgoAsync(Username username) => api.InDatabaseAsync(context =>
+        context.Members.Where(member => member.Username == username).ExecuteUpdateAsync(
+            change => change.SetProperty(
+                member => member.AdultConfirmedAt,
+                TimeProvider.System.GetUtcNow().AddDays(-2)),
+            Cancelled));
+
     private static int _people;
 
     private readonly string _email = $"person{Interlocked.Increment(ref _people)}@example.com";
@@ -241,6 +248,35 @@ public sealed class SignInEndpointsTests(PostgresApiFixture api) : IClassFixture
 
         first.StatusCode.Should().Be(HttpStatusCode.OK);
         await ShouldRefuseAsync(second, HttpStatusCode.Unauthorized, "signUpExpired");
+    }
+
+    [Fact]
+    public async Task Warns_a_member_by_email_about_each_new_device_three_times_a_day()
+    {
+        using var phone = api.CreateClient();
+        await SignInAsync(phone);
+        var name = $"Warned{Guid.CreateVersion7().ToString("N")[^8..]}";
+        Username.TryCreate(name, out var username).Should().BeTrue();
+        (await CreateProfileAsync(phone, name)).Dispose();
+        using var firstDay = api.CreateClient();
+        await ForgetSentCodesAsync();
+        await SignInAsync(firstDay);
+        api.Alerts.For(_email).Should().BeEmpty("the member joined today");
+        await JoinedLongAgoAsync(username);
+        await ForgetSentCodesAsync();
+        await SignInAsync(phone);
+        api.Alerts.For(_email).Should().BeEmpty("the phone was already signed in");
+
+        for (var device = 0; device < 4; device++)
+        {
+            using var tablet = api.CreateClient();
+            tablet.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Linux; Android 16; K) Chrome/143.0.0.0 Safari/537.36");
+            await ForgetSentCodesAsync();
+            await SignInAsync(tablet);
+        }
+
+        api.Alerts.For(_email).Should().Equal(
+            Enumerable.Repeat(new SignInDevice(DeviceSystem.Android, Browser.Chrome), 3));
     }
 
     [Fact]
