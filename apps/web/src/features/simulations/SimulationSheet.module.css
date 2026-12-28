@@ -1,0 +1,14 @@
+.choice {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.cases {
+  display: grid;
+  min-width: 0;
+  border: 0;
+}
+
+.cases:disabled {
+  opacity: var(--opacity-busy);
+}
