@@ -78,6 +78,28 @@ test('the app opens without a network once it is on the phone', async ({
   await expect(page.getByRole('heading', { name: 'Pas de réseau' })).toBeVisible()
 })
 
+test('the game opens without a network, even for the first time', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Playwright drives service workers on Chromium only')
+  await openAsMember(page, '/app/friends')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await context.setOffline(true)
+  await page.goto('/app/collection')
+  await page.getByRole('button', { name: 'Jouer en attendant' }).click()
+  await expect(page.getByRole('heading', { name: 'Empile tout' })).toBeVisible()
+  const board = page.getByRole('img', { name: 'Des capsules tombent sur ta pile' })
+  await board.click()
+  await expect(page.getByRole('heading', { name: 'Empile tout' })).toBeHidden()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Empile tout' })).toBeVisible()
+  await context.setOffline(false)
+  await page.getByRole('button', { name: 'Le réseau est revenu' }).click()
+  await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
+})
+
 test('a version that arrives while a member uses the app shows once they leave it, at the top of a page', async ({
   page,
 }) => {
