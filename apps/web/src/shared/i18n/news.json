@@ -1,65 +1,72 @@
 {
   "pending": {
-    "added": [
-      {
-        "fr": "Trinque à la découverte d’un ami dans l’actualité : touche les deux verres sous sa bière. Il reçoit une notification, et voit sur la page de sa bière tous ceux qui ont trinqué.",
-        "en": "Raise a glass to a friend’s new beer in the activity: tap the two glasses under it. They get a notification, and see everyone who raised a glass on the page of their beer."
-      },
-      {
-        "fr": "En rayon, scanne une bière pour voir si tu l’as et ce que tes amis en pensent. Elle rejoint ta collection seulement quand tu touches « Je l’ai goûtée ».",
-        "en": "In a shop, scan a beer to see whether you have it and what your friends think of it. It joins your collection only when you tap “I tasted it”."
-      },
-      {
-        "fr": "Envoie une bière à un ami en touchant l’avion en papier, sur la fiche d’une bière que tu as. Il la retrouve dans son actualité, et tu sais quand il l’a goûtée.",
-        "en": "Send a beer to a friend by tapping the paper plane, on the page of a beer that you have. They find it in their activity, and you know when they try it."
-      },
-      {
-        "fr": "Touche « Infos » sur une fiche pour savoir qui brasse la bière, dans quel pays, et son histoire, dès qu’on les connaît.",
-        "en": "Tap \"Info\" on a beer page to see who brews the beer, in which country, and its story, as soon as we know them."
-      },
-      {
-        "fr": "Chaque brasserie a sa page, avec son histoire et le nombre de ses bières que tu as.",
-        "en": "Each brewery has its page, with its story and how many of its beers you have."
-      },
-      {
-        "fr": "Tu peux filtrer ta collection sur les bières sans alcool.",
-        "en": "You can filter your collection by alcohol-free beers."
-      },
-      {
-        "fr": "Ouvre les Outils depuis ton profil pour connaître les limites d’alcool au volant, jeune permis compris, et savoir qui appeler si un ami va mal.",
-        "en": "Open the Tools from your profile to know the alcohol limits for driving in France, new license included, and who to call if a friend is unwell."
-      },
-      {
-        "fr": "Tu as le choix entre 84 formats au lieu de 19, de la canette fine au fût. Ils sont rangés par famille quand tu ajoutes une bière.",
-        "en": "You can pick from 84 formats instead of 19, from slim cans to kegs. They are sorted by family when you add a beer."
-      }
-    ],
-    "changed": [
-      {
-        "fr": "Tu peux ajouter 5 nouvelles bières en 10 minutes, 8 en une heure, 15 en 4 heures et 30 en 24 heures. Au-delà, le scan te montre toujours la bière, et « Je l’ai goûtée » te dit combien de temps attendre.",
-        "en": "You can add 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in 24 hours. Beyond that, the scan still shows you the beer, and “I tasted it” tells you how long to wait."
-      },
-      {
-        "fr": "En bas de l’écran, la page que tu touches s’allume tout de suite.",
-        "en": "At the bottom of the screen, the page you tap lights up right away."
-      },
-      {
-        "fr": "Dans tes listes d’amis, un petit bouton avec une coche remplace « Ne plus suivre » : les pseudos ont plus de place.",
-        "en": "In your lists of friends, a small button with a check replaces “Unfollow”: the names have more room."
-      },
-      {
-        "fr": "Les bulles d’info et les messages de l’appli sont plus simples à lire.",
-        "en": "The info bubbles and the messages of the app are easier to read."
-      }
-    ],
-    "fixed": [
-      {
-        "fr": "Sur un petit téléphone, les longs noms de bières se coupent avec un tiret, au bon endroit.",
-        "en": "On a small phone, the long names of beers are cut with a hyphen, in the right place."
-      }
-    ]
+    "added": [],
+    "changed": [],
+    "fixed": []
   },
   "versions": [
+    {
+      "version": "0.16.0",
+      "date": "2026-12-28",
+      "added": [
+        {
+          "fr": "Trinque à la découverte d’un ami dans l’actualité : touche les deux verres sous sa bière. Il reçoit une notification, et voit sur la page de sa bière tous ceux qui ont trinqué.",
+          "en": "Raise a glass to a friend’s new beer in the activity: tap the two glasses under it. They get a notification, and see everyone who raised a glass on the page of their beer."
+        },
+        {
+          "fr": "En rayon, scanne une bière pour voir si tu l’as et ce que tes amis en pensent. Elle rejoint ta collection seulement quand tu touches « Je l’ai goûtée ».",
+          "en": "In a shop, scan a beer to see whether you have it and what your friends think of it. It joins your collection only when you tap “I tasted it”."
+        },
+        {
+          "fr": "Envoie une bière à un ami en touchant l’avion en papier, sur la fiche d’une bière que tu as. Il la retrouve dans son actualité, et tu sais quand il l’a goûtée.",
+          "en": "Send a beer to a friend by tapping the paper plane, on the page of a beer that you have. They find it in their activity, and you know when they try it."
+        },
+        {
+          "fr": "Touche « Infos » sur une fiche pour savoir qui brasse la bière, dans quel pays, et son histoire, dès qu’on les connaît.",
+          "en": "Tap \"Info\" on a beer page to see who brews the beer, in which country, and its story, as soon as we know them."
+        },
+        {
+          "fr": "Chaque brasserie a sa page, avec son histoire et le nombre de ses bières que tu as.",
+          "en": "Each brewery has its page, with its story and how many of its beers you have."
+        },
+        {
+          "fr": "Tu peux filtrer ta collection sur les bières sans alcool.",
+          "en": "You can filter your collection by alcohol-free beers."
+        },
+        {
+          "fr": "Ouvre les Outils depuis ton profil pour connaître les limites d’alcool au volant, jeune permis compris, et savoir qui appeler si un ami va mal.",
+          "en": "Open the Tools from your profile to know the alcohol limits for driving in France, new license included, and who to call if a friend is unwell."
+        },
+        {
+          "fr": "Tu as le choix entre 84 formats au lieu de 19, de la canette fine au fût. Ils sont rangés par famille quand tu ajoutes une bière.",
+          "en": "You can pick from 84 formats instead of 19, from slim cans to kegs. They are sorted by family when you add a beer."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "Tu peux ajouter 5 nouvelles bières en 10 minutes, 8 en une heure, 15 en 4 heures et 30 en 24 heures. Au-delà, le scan te montre toujours la bière, et « Je l’ai goûtée » te dit combien de temps attendre.",
+          "en": "You can add 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in 24 hours. Beyond that, the scan still shows you the beer, and “I tasted it” tells you how long to wait."
+        },
+        {
+          "fr": "En bas de l’écran, la page que tu touches s’allume tout de suite.",
+          "en": "At the bottom of the screen, the page you tap lights up right away."
+        },
+        {
+          "fr": "Dans tes listes d’amis, un petit bouton avec une coche remplace « Ne plus suivre » : les pseudos ont plus de place.",
+          "en": "In your lists of friends, a small button with a check replaces “Unfollow”: the names have more room."
+        },
+        {
+          "fr": "Les bulles d’info et les messages de l’appli sont plus simples à lire.",
+          "en": "The info bubbles and the messages of the app are easier to read."
+        }
+      ],
+      "fixed": [
+        {
+          "fr": "Sur un petit téléphone, les longs noms de bières se coupent avec un tiret, au bon endroit.",
+          "en": "On a small phone, the long names of beers are cut with a hyphen, in the right place."
+        }
+      ]
+    },
     {
       "version": "0.15.1",
       "date": "2026-12-28",
