@@ -231,6 +231,7 @@
   --duration-drain: 900ms;
   --overflow-step: 90ms;
   --duration-sway: 1.3s;
+  --duration-sway-before-opening: 700ms;
   --duration-coin: 760ms;
   --duration-shake: 620ms;
   --spray-step: 10ms;
