@@ -19,6 +19,7 @@ export const PATHS = {
   favorites: '/app/profile/favorites',
   sentBeers: '/app/profile/sent-beers',
   settings: '/app/settings',
+  devices: '/app/settings/devices',
   feedback: '/app/feedback',
   news: '/app/news',
   tools: '/app/tools',

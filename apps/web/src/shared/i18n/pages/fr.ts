@@ -1,4 +1,8 @@
+import { dayInSentenceIn } from '../days'
+import { browserNames, systemNames } from '../deviceNames'
 import { countOf, dateFormat, dayFormat, ofMember, withFirst } from '../frenchWording'
+
+const dayInSentence = dayInSentenceIn('fr-FR')
 
 export const fr = {
   admin: {
@@ -268,6 +272,21 @@ export const fr = {
       },
     },
   },
+  devices: {
+    info: 'Voici les appareils où ton compte est ouvert. Si tu n’en reconnais pas un, déconnecte-le, puis change le mot de passe de ta boîte mail ou de ton compte Google, parce qu’ils permettent d’ouvrir ton compte.',
+    systems: { ...systemNames, macOrIpad: 'Mac ou iPad' },
+    browsers: browserNames,
+    unknown: 'Appareil inconnu',
+    current: 'Cet appareil',
+    lastVisit: (day: Date, now: Date) => `Dernière visite : ${dayInSentence(day, now)}`,
+    signedInOn: (date: Date) => `Connecté le ${withFirst(dayFormat.format(date))}`,
+    disconnect: 'Déconnecter',
+    disconnectOne: (name: string) => `Déconnecter ${name}`,
+    question: 'Déconnecter cet appareil ?',
+    text: (name: string) =>
+      `Pour rouvrir ton compte sur cet appareil (${name}), il faudra se connecter à nouveau.`,
+    keep: 'Le garder connecté',
+  },
   privacy: {
     summary:
       'Décaps’ garde seulement ce qui sert à faire marcher l’appli, et ne s’en sert pas pour la publicité. Tu peux supprimer ton compte depuis les réglages.',
@@ -341,7 +360,7 @@ export const fr = {
           },
           {
             name: 'Tes connexions et les codes envoyés',
-            text: 'Pour la sécurité. Ils sont effacés dans la nuit une fois expirés, un jour plus tard pour les codes.',
+            text: 'Pour la sécurité. Pour chaque appareil connecté, on garde son type, son navigateur et le jour de sa dernière visite, jusqu’à ce que tu le déconnectes ou au plus tard 180 jours après sa connexion. Tu les vois dans les réglages. Les codes sont effacés le lendemain de leur expiration.',
           },
         ],
       },

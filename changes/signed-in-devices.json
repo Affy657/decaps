@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**See where your account is open**, in the settings: each signed-in device with its last visit, and a button to disconnect one.",
+  "news": {
+    "fr": "Vois les appareils où ton compte est ouvert, dans les réglages, et déconnecte celui que tu n’utilises plus.",
+    "en": "See the devices where your account is open, in the settings, and disconnect the one that you no longer use."
+  }
+}

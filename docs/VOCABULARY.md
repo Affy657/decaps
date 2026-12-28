@@ -46,4 +46,6 @@ These words are the ones of the interface, in its two languages. The other words
 | Notification | Notification | A message that the phone shows while the app is closed | Alerte, push |
 | Outils | Tools | The area for what helps around beer, without being in a collection | Utilitaires |
 | Repère | Fact | A figure or an advice about alcohol, with its official source | Conseil, règle |
+| Appareil connecté | Signed-in device | A phone or a computer where an account is open. A `Session` in the code, where a `Device` is a phone that receives notifications | Session |
+| Déconnecter | Disconnect | Close the account on another device, from the settings | Révoquer, bannir |
 | Retour | Feedback | An idea, a problem or a question that a member sends to the admin | Avis |

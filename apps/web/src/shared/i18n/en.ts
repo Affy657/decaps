@@ -498,6 +498,7 @@ export const en: Texts = {
     title: 'Settings',
     account: 'Account',
     signedInAs: (username) => `Signed in as ${username}`,
+    devices: 'Signed-in devices',
     signOut: 'Sign out',
     deleteAccount: 'Delete my account',
     deleteAccountQuestion: 'Delete your account?',

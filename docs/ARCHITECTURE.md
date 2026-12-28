@@ -112,7 +112,7 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 | `code_claims` | disputed code, right beer or its typed name, member, status, dates | Created by "Not the right one?". A single open claim per member and per code: a new one replaces it. |
 | `change_requests` | beer, field, new value, member, status, dates | Created by "Suggest a change". A single open request per member and per beer: a new one replaces it. |
 | `members` | email hash, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not, by the admin or until a date by the strikes, date of the suspension | The username is unique, ignoring accents and case. It only takes Latin letters, so that no lookalike letter lets a member pass for another. |
-| `sessions`, `login_codes`, `google_returns`, `sign_ups` | open sessions, sent codes, returns from Google, people who signed in and have no profile yet | Erased at night once expired, one day later for a code, because the limits count them. A code, a session or a sign-up is only kept as a hash. |
+| `sessions`, `login_codes`, `google_returns`, `sign_ups` | open sessions, sent codes, returns from Google, people who signed in and have no profile yet | Erased at night once expired, one day later for a code, because the limits count them. A code, a session or a sign-up is only kept as a hash. A session also has the type of its device, its browser and the day of its last visit. |
 | `devices` | session, address given by the browser, its two encryption keys | One row per session that turned the notifications on, erased with it. The address belongs to the service of a known browser. |
 | `follows` | who follows whom | You cannot follow yourself. |
 | `cheers` | friend, scan number of their beer, member who raised a glass, date | One row per member and per scan that added a beer, never on your own. See [0028](adr/0028-raise-a-glass-to-a-new-beer.md). |
@@ -163,7 +163,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 |---|---|
 | Public | `GET /health`, `GET /health/ready`, `GET /photos/{photo}/{size}`, `GET /profiles/{username}`, `GET /beers/{beer}/public` |
 | Sign-in | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google`, `GET /auth/google/return`, `POST /auth/google/sessions` |
-| My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites`, `POST /me/feedback`, `GET /me/invitation`, `GET /me/push-key`, `PUT`, `DELETE /me/device` |
+| My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites`, `POST /me/feedback`, `GET /me/invitation`, `GET /me/push-key`, `PUT`, `DELETE /me/device`, `GET /me/sessions`, `DELETE /me/sessions/{session}` |
 | Scanning | `GET /codes/{gtin}`, `POST /me/scans` |
 | Unknown beer | `GET /beers?search=`, `POST /codes`, `GET /me/collection/{beer}/photo`, `POST /codes/{gtin}/claims`, `PUT /codes/{gtin}/format`, `POST /beers/{beer}/change-requests` |
 | My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `POST /me/collection/{beer}/restore`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/formats/{format}/restore` |
@@ -281,6 +281,7 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 - **The email address is not kept in clear text**: a hash made with a secret key is enough to find the account, whether the member uses Google or the code.
 - **The beta is private**: a secret invitation link, `/?invitation=<code>`, which Adrien switches off by changing the code. A member reads the code from `GET /me/invitation` and sends it on their profile link, `/<username>?invitation=<code>`. Without it, the home screen shows "Bêta privée". Members still sign in without it, and an admin creates their account without it. A stranger gets the same answer as a member, after the same 2 seconds, but no email, so that nobody can find out who has an account. For the same reason, a member without the link is not told when the email could not leave.
 - **First sign-in**: the API answers "profile to create", and the app opens the screen. The person has 30 minutes to finish it. Until then the cookie carries a sign-up, which opens nothing else. The session replaces it once the profile exists, and lasts 180 days.
+- **Signed-in devices**: the settings list the open sessions of the member, and close any of them but the current one. A member has 10 at most: an eleventh closes the one unused for longest. See [0037](adr/0037-signed-in-devices.md).
 - **Admin**: a list of email addresses in the server configuration, `Admin__Emails`, compared by their hash. Nothing in the database allows anyone to become an admin.
 
 **The iPhone risk**: from an installed app, Google opens in another window, and the session may not come back to the app. To be tried on a real iPhone before the beta. If it blocks, the iPhone keeps the email code, which does not have this problem.
@@ -364,7 +365,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 - **Permissions**: [a matrix](access-matrix.md) says who can do what, route by route, and the tests replay it. See [0019](adr/0019-access-matrix.md).
 - **Limits**: number of calls per member, photo weight, 30 additions and 20 feedback messages per member per day.
 - **Secrets**: in Secret Manager in production, in the .NET user secrets on the workstation.
-- **What we keep**: username, description, photo, collection, ratings, tastes, the beers sent, the feedback sent, and the notification address of a phone that asked for them. No email address in the database, no location, no date of birth.
+- **What we keep**: username, description, photo, collection, ratings, tastes, the beers sent, the feedback sent, the notification address of a phone that asked for them, and for each open session the type of device, the browser and the day of the last visit. No email address in the database, no location, no date of birth.
 - **A suspended account** is hidden from everyone at once, and deleted 30 days later by the `erase-expired` command. The hash of its address stays for one year, to refuse a new sign-up.
 - **Deleting your account** erases the collection, the photos, the follows, the cheers given and received, the beers sent and received, the feedback, the sessions with their notification address, and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
 - **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries.

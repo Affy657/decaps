@@ -3,6 +3,7 @@ import {
   openAllPiles,
   openAsMember,
   openAsVisitor,
+  openDisconnection,
   openFormats,
   openFavoriteFormats,
   openMyLevel,
@@ -53,6 +54,7 @@ export const SCREENS = [
     '/app/members/Lucas/comparison',
     '/app/members/Lucas/comparison/beers',
     '/app/settings',
+    '/app/settings/devices',
     '/app/feedback',
     '/app/tools',
     '/app/scan',
@@ -71,6 +73,11 @@ export const SCREENS = [
     open: (page: Page, address: string) => openFormats(page, address, family),
   })),
   { address: '/app/collection/sornette', name: 'sending a beer', open: openSendingSheet },
+  {
+    address: '/app/settings/devices',
+    name: 'disconnecting a device',
+    open: openDisconnection,
+  },
   {
     address: '/app/scan',
     name: 'a beer not tasted yet',

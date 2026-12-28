@@ -265,19 +265,19 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         BeerId beer,
         string person,
         HttpClient client) => Parameter().Match(route).Groups["name"].Value switch
-    {
-        "addition" => (await api.AddAdditionAsync(beer)).Value,
-        "claim" => (await api.AddClaimAsync(beer)).Value,
-        "profilePhoto" => await api.AddProfilePhotoAsync(),
-        "changeRequest" => (await api.AddChangeRequestAsync(beer)).Value,
-        "report" => (await api.AddReportAsync()).Value,
-        "brewery" => (await api.AddBreweryAsync()).Value,
-        "feedback" => (await api.AddFeedbackAsync()).Value,
-        "strike" => _received.Value,
-        "session" when person == Author => (await client.ReadAsync<OwnSessionResponse[]>("/me/sessions"))[0].Id,
-        "username" when IsAboutStrike(route) => await AddStruckMemberAsync(),
-        _ => Guid.Empty,
-    };
+        {
+            "addition" => (await api.AddAdditionAsync(beer)).Value,
+            "claim" => (await api.AddClaimAsync(beer)).Value,
+            "profilePhoto" => await api.AddProfilePhotoAsync(),
+            "changeRequest" => (await api.AddChangeRequestAsync(beer)).Value,
+            "report" => (await api.AddReportAsync()).Value,
+            "brewery" => (await api.AddBreweryAsync()).Value,
+            "feedback" => (await api.AddFeedbackAsync()).Value,
+            "strike" => _received.Value,
+            "session" when person == Author => (await client.ReadAsync<OwnSessionResponse[]>("/me/sessions"))[0].Id,
+            "username" when IsAboutStrike(route) => await AddStruckMemberAsync(),
+            _ => Guid.Empty,
+        };
 
     private static bool IsAboutStrike(string route) => route.Contains("{strike}", StringComparison.Ordinal);
 
