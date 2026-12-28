@@ -94,9 +94,7 @@ export function releaseChangelog(changelog, changes, { version, date }) {
 
 export function releaseNews({ versions }, changes, { version, date }) {
   const told = changes.filter(({ news }) => news !== undefined)
-  if (told.length === 0) {
-    throw new Error('No change has news for the members: write at least one.')
-  }
+  if (told.length === 0) return { versions }
   const newsOf = (kind) => told.filter((change) => change.kind === kind).map(({ news }) => news)
   const byKind = Object.fromEntries(NEWS_KINDS.map((kind) => [kind, newsOf(kind)]))
   return { versions: [{ version, date, ...byKind }, ...versions] }

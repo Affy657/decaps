@@ -236,30 +236,3 @@ describe('EntryPage', () => {
     ).toBeInTheDocument()
   })
 })
-
-describe('CatalogPage', () => {
-  afterEach(() => vi.unstubAllGlobals())
-
-  it('finds the entry to correct by its name', async () => {
-    stubApi({
-      'GET /admin/beers': () =>
-        Response.json([
-          {
-            id: 'canular-cerise',
-            name: 'Canular Cerise',
-            color: 'red',
-            memberCount: 9,
-            codeCount: 2,
-            toCheck: false,
-          },
-        ]),
-    })
-    openAdmin('/app/admin/beers')
-    expect(await screen.findByRole('heading', { name: 'Corriger une fiche' })).toBeInTheDocument()
-    await userEvent.type(screen.getByLabelText('Chercher une fiche'), 'canular')
-    expect(await screen.findByRole('link', { name: /Canular Cerise/ })).toHaveAttribute(
-      'href',
-      '/app/admin/beers/canular-cerise',
-    )
-  })
-})

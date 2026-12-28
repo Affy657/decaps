@@ -2,6 +2,22 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.24.0] - 2026-12-28
+
+### Added
+
+- **The admin lists every beer of the catalog**, by name and with a search, next to the breweries.
+
+## [0.23.0] - 2026-12-28
+
+### Added
+
+- **Send the photo that a beer misses**: the page of a beer without a photo offers to take one, for 5 XP once it is checked.
+
+### Changed
+
+- **A strike can have false information as its reason**, when the admin refuses a suggested change or from the page of a member.
+
 ## [0.22.2] - 2026-12-28
 
 ### Changed

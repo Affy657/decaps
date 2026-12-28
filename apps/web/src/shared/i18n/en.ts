@@ -507,7 +507,7 @@ export const en: Texts = {
     seeAdditions: (member) => `See what ${member} added`,
     correctBeer: 'Correct the beer page',
     checkCode: 'Check the code',
-    correctOne: 'Correct a beer page',
+    beers: 'Beers',
     breweries: 'Breweries',
     correctBrewery: 'Correct the brewery',
     changeTitle: 'Suggested change',

@@ -91,8 +91,7 @@ test('the admin says who brews a beer, and the member reads it', async ({ page, 
   await admin.getByRole('button', { name: 'Enregistrer la brasserie' }).click()
   await expect(admin.getByRole('link', { name: new RegExp(`^${brewery}`) })).toBeVisible()
 
-  await admin.goto('/app/admin/beers')
-  await admin.getByRole('searchbox').fill(beer)
+  await admin.goto(`/app/admin/beers?search=${encodeURIComponent(beer)}`)
   await admin.getByRole('link', { name: new RegExp(`^${beer}`) }).click()
   await admin.getByLabel('Brasserie').selectOption({ label: brewery })
   await admin.getByLabel('Histoire en français').fill('Une bière pour rire.')

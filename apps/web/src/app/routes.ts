@@ -97,7 +97,7 @@ const adminRoutes: RouteObject[] = [
   },
   {
     path: PATHS.catalog,
-    ...named(({ admin }) => admin.correctOne),
+    ...named(({ admin }) => admin.beers),
     loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('@/features/admin/CatalogPage')).CatalogPage }),
   },

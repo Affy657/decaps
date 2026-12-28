@@ -28,6 +28,7 @@ export const fr = {
     seeAll: (count: number) => `Voir les ${numberFormat.format(count)}`,
     firstOnes: (shown: number, count: number) =>
       `Les ${shown} premières sur ${numberFormat.format(count)}`,
+    nextOnes: (count: number) => (count > 1 ? `Voir les ${count} suivantes` : 'Voir la suivante'),
     blank: 'Sans données',
     gaps: (names: readonly string[]) => `Manque : ${[...names].join(', ')}`,
     beerGaps: {
@@ -210,6 +211,7 @@ export const fr = {
     merge: 'Fusionner',
     searchBeer: 'Chercher une fiche',
     tooShort: 'Tape au moins 2 lettres de son nom.',
+    noBeer: 'Aucune bière pour l’instant',
     noBeerTitle: 'Aucune fiche avec ce nom',
     noBeerText: 'Vérifie l’orthographe, ou tape seulement le début.',
     entryFacts: (members: number, codes: number) =>

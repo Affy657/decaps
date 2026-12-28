@@ -11,5 +11,7 @@ public interface IBeerCatalog
 
     Task<bool> HasAsync(BeerId beer, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Beer>> ReadAllAsync(CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Beer>> SearchAsync(string words, int limit, CancellationToken cancellationToken);
 }

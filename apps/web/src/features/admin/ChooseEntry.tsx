@@ -8,9 +8,7 @@ import { Cap } from '@/shared/components/Cap/Cap'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { useAddressedSearch } from '@/shared/useAddressedSearch'
 import styles from './AdminPages.module.css'
-import { AdminRow } from './AdminRow'
-import { EntryFrame } from './EntryFrame'
-import { StatusTag } from './StatusTag'
+import { EntryRow } from './EntryRow'
 import { isSearchable, useCatalogSearch } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
@@ -38,21 +36,12 @@ export function NoEntry() {
 }
 
 function Entries({ entries, pathOf }: EntriesProps) {
-  const admin = useAdminTexts()
   if (entries.length === 0) return <NoEntry />
   return (
     <div className={styles.section}>
       <ul className={clsx(styles.list, styles.wideList)}>
         {entries.map((entry) => (
-          <AdminRow
-            key={entry.id}
-            picture={<EntryFrame beer={entry} />}
-            title={entry.name}
-            detail={admin.entryFacts(entry.memberCount, entry.codeCount)}
-            to={pathOf(entry)}
-          >
-            {entry.toCheck && <StatusTag tone="waiting">{admin.statuses.toCheck}</StatusTag>}
-          </AdminRow>
+          <EntryRow key={entry.id} entry={entry} to={pathOf(entry)} />
         ))}
       </ul>
     </div>
