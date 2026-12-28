@@ -23,6 +23,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Limite d'ajouts | Limit of additions | How many new beers a collection takes in a while | Quota, blocage |
 | Note | Rating | From 0.5 to 5 stars | Avis |
 | Goûts en commun | Shared tastes | How close the ratings of two members are, on the beers that both rated | Compatibilité, match |
+| Style | Style | The family of a beer, one of eleven, such as IPA or stout. The guide tells what each one is | Type, genre |
 | Goût | Taste | What a beer tastes like: five flavors, each from 1 to 5 | Saveur, profil |
 | Aimer | Like | The heart on a beer | Liker |
 | Trinquer | Raise a glass | The two glasses under a friend's new beer in the activity. A `Cheer` in the code | Santé, liker, réagir |

@@ -534,6 +534,9 @@ export const en: PageTexts = {
         cheers: 'Friends raised a glass',
         unowned: 'Beer of a friend',
         beerRemoved: 'Beer removed from the catalog',
+        styleWithoutBeer: 'Style without a beer',
+        styleFull: 'Style with many beers',
+        styleFailure: 'Style, collection down',
       },
       activity: {
         empty: 'No activity',

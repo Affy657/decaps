@@ -21,6 +21,10 @@ describe('the simulated cases', () => {
     expect(paths.filter((path) => !path.startsWith('/'))).toEqual([])
   })
 
+  it('starts with the cases of the collection on the guide of the styles', () => {
+    expect(placeOf('/app/styles/ipa')).toBe('collection')
+  })
+
   it('starts with the cases of the screen on show', () => {
     const places = ['/app/scan', '/app/collection/postiche', '/app/members/Lucas', '/app/settings']
     expect(places.map(placeOf)).toEqual(['scan', 'collection', 'friends', 'account'])

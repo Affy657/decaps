@@ -536,6 +536,9 @@ export const fr = {
         cheers: 'Des amis ont trinqué',
         unowned: 'Bière d’un ami',
         beerRemoved: 'Bière retirée du catalogue',
+        styleWithoutBeer: 'Style sans bière',
+        styleFull: 'Style très rempli',
+        styleFailure: 'Style, collection en panne',
       },
       activity: {
         empty: 'Aucune actualité',
