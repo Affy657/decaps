@@ -928,7 +928,7 @@ export const en: Texts = {
     noun: 'formats',
   },
   notOwned: {
-    title: 'Not yours yet',
+    title: 'You don’t have it',
     taste: 'I tasted it',
   },
   limitReached: {
