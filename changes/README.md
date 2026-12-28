@@ -17,6 +17,6 @@ The name says what changes, in lowercase words: `raise-a-glass.json`.
 
 - `kind` is `added`, `changed`, `fixed` or `removed`. An `added` change raises the minor number of the version.
 - `changelog` is one line of Markdown, in English, without jargon.
-- `news` is what the members read under "What's new". Leave it out when they notice nothing. A version needs news for at least one change.
+- `news` is what the members read under "What's new". Leave it out when they notice nothing, such as a change of the admin. A version where no change has news does not appear there.
 
 `pnpm run test:scripts` checks these files.

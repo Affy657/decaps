@@ -8,8 +8,14 @@ public sealed class SearchCatalogEntries(IBeerCatalog catalog, ICatalogEditor ed
 
     public async Task<IReadOnlyList<CatalogEntry>> ExecuteAsync(string? typed, CancellationToken cancellationToken)
     {
-        var words = BeerName.TryCreate(typed, out var name) ? name.Value : string.Empty;
-        var beers = await catalog.SearchAsync(words, EntryLimit, cancellationToken);
+        var beers = string.IsNullOrWhiteSpace(typed)
+            ? await catalog.ReadAllAsync(cancellationToken)
+            : await SearchAsync(typed, cancellationToken);
         return await editor.DescribeAsync(beers, cancellationToken);
     }
+
+    private async Task<IReadOnlyList<Beer>> SearchAsync(string typed, CancellationToken cancellationToken) =>
+        BeerName.TryCreate(typed, out var name)
+            ? await catalog.SearchAsync(name.Value, EntryLimit, cancellationToken)
+            : [];
 }

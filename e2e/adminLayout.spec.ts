@@ -56,7 +56,7 @@ for (const viewport of COMPUTERS) {
       const second = await boxOf(page.getByRole('region', { name: 'Bières à compléter' }))
       expect(first.x + first.width).toBeLessThanOrEqual(second.x)
       await expect(
-        page.getByRole('main').getByRole('link', { name: 'Corriger une fiche' }),
+        page.getByRole('main').getByRole('link', { name: 'Bières', exact: true }),
       ).toBeHidden()
     })
   })
@@ -85,7 +85,7 @@ test('the phone keeps the whole width for the screen', async ({ page }) => {
   await startSigningIn(page)
   await openAsAdmin(page, BOARD)
   await expect(menuOf(page)).toBeHidden()
-  await expect(page.getByRole('link', { name: 'Corriger une fiche' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Bières', exact: true })).toBeVisible()
 })
 
 test.describe('with animations, on a computer', () => {

@@ -10,7 +10,14 @@ import { stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { AdminLayout } from './AdminLayout'
 import { CatalogPage } from './CatalogPage'
-import { additionWith, beerToCompleteWith, claimWith, gapsWith, reviewsWith } from './testReviews'
+import {
+  additionWith,
+  beerToCompleteWith,
+  claimWith,
+  entryWith,
+  gapsWith,
+  reviewsWith,
+} from './testReviews'
 
 function openLayout(address: string) {
   keepLanguageChoice('fr')
@@ -70,7 +77,7 @@ describe('AdminLayout', () => {
     })
     const { address } = openLayout('/app/admin/beers/canular-cerise')
     await screen.findByRole('heading', { name: 'Écran' })
-    expect(linkTo(/^Corriger une fiche/)).toHaveAttribute('aria-current', 'page')
+    expect(linkTo(/^Bières$/)).toHaveAttribute('aria-current', 'page')
     expect(linkTo(/^Tout voir/)).not.toHaveAttribute('aria-current')
     await userEvent.click(linkTo(/^Bières à compléter/))
     expect(address()).toBe('/app/admin/queues/incompleteBeers')
@@ -81,14 +88,15 @@ describe('AdminLayout', () => {
     stubApi({
       'GET /admin/reviews': () => Response.json(reviewsWith()),
       'GET /admin/catalog-gaps': () => Response.json(gapsWith()),
-      'GET /admin/beers': () => Response.json([]),
+      'GET /admin/beers': () =>
+        Response.json(Array.from({ length: 13 }, (_, place) => entryWith({ id: `beer-${place}` }))),
     })
     openLayout('/app/admin/beers?search=canular')
     const field = await screen.findByRole('searchbox')
     expect(field).toHaveValue('canular')
     await userEvent.type(field, ' cerise')
     expect(screen.getByRole('searchbox')).toHaveValue('canular cerise')
-    await userEvent.click(linkTo(/^Corriger une fiche/))
+    await userEvent.click(linkTo(/^Bières$/))
     await waitFor(() => expect(screen.getByRole('searchbox')).toHaveValue(''))
   })
 
