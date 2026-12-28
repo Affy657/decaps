@@ -133,6 +133,7 @@ public sealed class CollectedBeer
         {
             var first = taken._formats.OrderBy(format => format.AddedAt).First();
             (taken.ScanId, taken.AddedAt) = (first.ScanId, first.AddedAt);
+            StartFromOldestFormatAfterLosing(taken.ScanId);
         }
         else
         {
@@ -231,6 +232,15 @@ public sealed class CollectedBeer
         Taste = Taste.Unknown;
         LeaveFavorites();
         _formats.RemoveAll(removed => removed.Format != scan.Format);
+    }
+
+    private void StartFromOldestFormatAfterLosing(ScanId taken)
+    {
+        if (ScanId == taken)
+        {
+            var oldest = Formats.OrderBy(format => format.AddedAt).First();
+            (ScanId, AddedAt) = (oldest.ScanId, oldest.AddedAt);
+        }
     }
 
     private void AbsorbOpinion(CollectedBeer duplicate)

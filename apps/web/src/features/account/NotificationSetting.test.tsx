@@ -101,7 +101,9 @@ describe('NotificationSetting', () => {
       await screen.findByRole('button', { name: 'En savoir plus : Notifications' }),
     )
     expect(
-      screen.getByText('Quand un membre te suit, ou quand ta bière est validée.'),
+      screen.getByText(
+        'Quand un membre te suit ou trinque avec toi, ou quand ta bière est validée.',
+      ),
     ).toBeInTheDocument()
   })
 

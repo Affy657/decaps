@@ -37,13 +37,14 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Back office | A queue receives every new entry. The admin goes through it before it counts as clean. |
 | Catalog mistakes | A member suggests a change, the admin decides. See [the rules](#unknown-beers-abuse-and-corrections). |
 | One beer, one card | Brand and variant. The scanned formats are kept on the same card. |
-| Formats | 19 formats: cans, bottles and large formats. **Packs do not count.** |
+| Formats | As many as beer is sold in: 84 cans, bottles, large formats and kegs, from 13.5 cl to 50 L. **Packs do not count.** |
 | Level | It rises with **XP** (2026-12-23), see [the scale](#xp-and-levels). |
 | Collection | No empty slots: we show the beers that the member added. |
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
 | Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code that the scan of the app reads. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
-| Notifications | When a member follows you, and when a beer that you added is approved (2026-12-25). Off until you turn them on in the settings. They are about you and never encourage drinking, so the beers of your friends send none. |
+| Activity | The new beers of your friends, by day. **You raise a glass** to one of them (2026-12-25), your friend is told, and everyone who sees the beer there sees who did. No XP, see [decision 0028](adr/0028-raise-a-glass-to-a-new-beer.md). |
+| Notifications | When a member follows you or raises a glass to your new beer, and when a beer that you added is approved (2026-12-25). Off until you turn them on in the settings. They are about you and never encourage drinking, so the beers of your friends send none. |
 | A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings. Their hearts, the tastes they noted and the photos they took stay theirs. No location. |
 | The totals of a beer | The average rating, the hearts and the members who have it, for everyone, even without an account by a link (2026-12-25). Never a name. The hearts are counted from three members, and visitors see the average from three ratings. One member alone is not counted on the page. |
 | Leaderboard | You and your friends, by number of different beers. |
@@ -154,7 +155,7 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 | Unknown code | Photo of the beer |
 | QR code of a member | Their profile. Any other QR code is ignored, since a beer often carries one |
 
-**A scan never adds a beer by itself**, so that you can check in a shop what you already have. "I tasted it" adds the beer, with the animation, and "Add this format" adds the format. Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0029](adr/0029-a-scan-reads-a-button-adds.md).
+**A scan never adds a beer by itself**, so that you can check in a shop what you already have. "I tasted it" adds the beer, with the animation, and "Add this format" adds the format. Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0030](adr/0030-a-scan-reads-a-button-adds.md).
 
 **Barcodes in a PWA**
 - Formats read: EAN-13, EAN-8, UPC, and the **GS1 Digital Link** QR code, which holds the same number. The QR code of a profile or of an invitation is read too, when it leads to the address of the app itself.

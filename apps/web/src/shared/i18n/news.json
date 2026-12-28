@@ -2,6 +2,10 @@
   "pending": {
     "added": [
       {
+        "fr": "Trinque à la découverte d’un ami dans l’actualité : touche les deux verres sous sa bière. Il reçoit une notification, et voit sur la page de sa bière tous ceux qui ont trinqué.",
+        "en": "Raise a glass to a friend’s new beer in the activity: tap the two glasses under it. They get a notification, and see everyone who raised a glass on the page of their beer."
+      },
+      {
         "fr": "En rayon, scanne une bière pour voir si tu l’as et ce que tes amis en pensent. Elle rejoint ta collection seulement quand tu touches « Je l’ai goûtée ».",
         "en": "In a shop, scan a beer to see whether you have it and what your friends think of it. It joins your collection only when you tap “I tasted it”."
       }
@@ -15,6 +19,18 @@
     "fixed": []
   },
   "versions": [
+    {
+      "version": "0.15.1",
+      "date": "2026-12-28",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Dans les filtres, la taille ne propose plus que celles de ta collection, au volume exact.",
+          "en": "In the filters, the size only offers those of your collection, with the exact volume."
+        }
+      ],
+      "fixed": []
+    },
     {
       "version": "0.15.0",
       "date": "2026-12-28",

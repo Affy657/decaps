@@ -34,9 +34,20 @@
 .beers {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-3);
+  column-gap: var(--space-3);
   padding-top: var(--space-3);
   list-style: none;
+}
+
+.place {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  padding-bottom: var(--space-5);
+}
+
+.problem {
+  margin-top: var(--space-3);
 }
 
 .unfolded {

@@ -14,6 +14,8 @@ public interface IExpiredData
 
     Task EraseReportsNoLongerShownAsync(CancellationToken cancellationToken);
 
+    Task EraseCheersWithoutBeerAsync(CancellationToken cancellationToken);
+
     Task<IReadOnlyList<PhotoName>> ReadUnusedPhotosAsync(DateTimeOffset announcedUntil, CancellationToken cancellationToken);
 
     Task ForgetPhotoAsync(PhotoName photo, CancellationToken cancellationToken);

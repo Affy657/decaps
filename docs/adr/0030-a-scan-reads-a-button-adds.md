@@ -1,4 +1,4 @@
-# 0029 A scan reads, a button adds
+# 0030 A scan reads, a button adds
 
 - Status: Accepted
 - Date: 2026-12-25
@@ -27,5 +27,5 @@ The number of the scan is still created by the phone and still sent again after 
 - Each real tasting takes one more touch, and a forgotten touch leaves the beer out.
 - A code that gives the wrong beer is disputed after the addition, as before: "Pas la bonne ?" then puts the right beer in the collection.
 - An installed version from before still adds the beer at once, because `POST /me/scans` did not change.
-- Reading never counts in the [limit on new beers](0028-limit-new-beers.md). An unknown code is still refused beyond it, before its photo.
+- Reading never counts in the [limit on new beers](0029-limit-new-beers.md). An unknown code is still refused beyond it, before its photo.
 - An unknown code still asks for its photo at once: nothing is added until the form is sent.

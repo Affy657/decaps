@@ -1,4 +1,4 @@
-# 0028 A limit on the new beers of a member
+# 0029 A limit on the new beers of a member
 
 - Status: Accepted
 - Date: 2026-12-25
