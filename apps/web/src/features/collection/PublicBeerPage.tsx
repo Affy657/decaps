@@ -29,6 +29,7 @@ function VisitedBeer({ beer }: { readonly beer: PublicBeer }) {
   const { beerPage } = useTexts()
   return (
     <BeerPanel
+      reader="visitor"
       beer={beer}
       stage={
         <BeerStage

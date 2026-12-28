@@ -41,6 +41,8 @@ export const SCREENS = [
     '/app/collection/sornette',
     '/app/collection/beer-of-a-friend',
     '/app/breweries/factice',
+    '/app/styles/farmhouse',
+    '/app/styles/lager',
     '/app/activity',
     '/app/friends',
     '/app/friends/search',

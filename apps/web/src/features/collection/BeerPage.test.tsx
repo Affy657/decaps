@@ -149,12 +149,12 @@ describe('BeerPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('leads from the color and the style of my beer to my others that share them', async () => {
+  it('leads from the color of my beer to my others that share it, and from its style to the guide', async () => {
     open('/app/collection/pipeau')
     const facts = within(await screen.findByRole('list', { name: 'Couleur et style' }))
     expect(facts.getAllByRole('link').map((fact) => fact.getAttribute('href'))).toEqual([
       '/app/collection?filters=blonde',
-      '/app/collection?filters=lager',
+      '/app/styles/lager',
     ])
   })
 
@@ -163,6 +163,19 @@ describe('BeerPage', () => {
     open('/app/collection/postiche')
     expect(await screen.findByText('Ambrée, 7,8 %')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Ambrée' })).not.toBeInTheDocument()
+  })
+
+  it('leads from the style of a beer that I do not have to the guide', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/postiche': () => Response.json(catalogBeerWith({ style: 'tripel' })),
+    })
+    open('/app/collection/postiche')
+    expect(await screen.findByRole('link', { name: 'Triple' })).toHaveAttribute(
+      'href',
+      '/app/styles/tripel',
+    )
+    expect(screen.getByText('Ambrée, 7,8 %')).toBeInTheDocument()
   })
 
   it('offers no choice for a single format', async () => {

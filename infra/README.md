@@ -47,6 +47,21 @@ To go back to a backup:
 
 `pnpm run database:backup` saves the database of `DATABASE_URI` in the same folder, for instance before a risky migration.
 
+## Alerts
+
+Google Cloud sends them by email, to `TF_VAR_alert_email`, see [0042](../docs/adr/0042-google-watches-the-backup-and-the-database.md):
+
+| Alert | What it means |
+|---|---|
+| Does not answer | the API failed from two places for ten minutes |
+| Answers with errors | more than five server errors in five minutes |
+| No recent backup | no backup was kept, then followed by its erasure, for a day and a half |
+| Uses up the free hours | the database used 70, then 90 of its 100 hours of the month |
+| No longer measures the hours | the `Database usage` workflow sent nothing for 23 hours, after a first measure |
+| Budget | the project spent 0.5 € in the month, then 1 € |
+
+**The hours wait for a key.** Without the `NEON_API_KEY` secret, the `Database usage` workflow does nothing and stays green, and its two alerts stay silent.
+
 ## Read an error
 
 An error of the API, of its commands or of the web app arrives in Sentry, with the version that failed. The code of the web app is minified there: to find the line, check out the tag of that version and build it with the same `VITE_SENTRY_DSN` and `vite build --sourcemap`.
@@ -71,6 +86,7 @@ GitHub connects without a key. An account belongs to one workflow file, on `mast
 |---|---|---|
 | `github-infrastructure` | `infrastructure.yml` | manages the resources described here, and the budget of this project only |
 | `github-deploy` | `deploy.yml` | pushes an image, updates the API and its commands, publishes the web app |
+| `github-database-usage` | `database-usage.yml` | sends a measure to the alerts, reads nothing |
 | `github-backup` | `backup.yml` | reads one secret, adds a file to the backups, cannot read or erase one, starts the nightly erasure |
 | `decaps-api` | none, the API runs under it | reads the secrets of the API, adds, reads and erases the photos of the members |
 
@@ -81,7 +97,7 @@ Done by the owner of the project, on their own computer, with Docker and `gcloud
 ### 1. Create by hand
 
 - **A Google Cloud project** for Décaps' alone, linked to the billing account.
-- **A Neon project** in Frankfurt, on the free plan, with Postgres 18.
+- **A Neon project** in Frankfurt, on the free plan, with Postgres 18. Fix the size of its compute at 0.25 CU, the smallest: it can then stay awake 400 hours a month, while at the 2 CU of the default setting the free hours can go in 50.
 - **The bucket of the Terraform state**, which cannot describe itself:
 
 ```bash
@@ -172,6 +188,7 @@ In the settings of the repository, under "Secrets and variables", then "Actions"
 | Variable | `SENTRY_WEB_DSN` | the DSN of `decaps-web`, written into the web app when it is built |
 | Secret | `BILLING_ACCOUNT` | the billing account |
 | Secret | `ALERT_EMAIL` | the address of the alerts |
+| Secret | `NEON_API_KEY` | a key of Neon limited to the project (Settings, API keys, "Project-scoped"). Neon has no key that only reads: this one can change the database, so only `database-usage.yml` uses it |
 
 Until `GCP_PROJECT_ID` exists, the workflow does nothing.
 

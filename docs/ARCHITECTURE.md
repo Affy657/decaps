@@ -315,6 +315,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `account` | Arrival, sign-in, settings, language, theme, notifications, installation, account deletion | `beers` |
 | `strikes` | The strikes that a member received | `account` |
 | `feedback` | Sending an idea, a problem or a question | `account`, `friends` |
+| `styles` | The guide of the styles: what each one is, where it comes from, and my beers of that style | `collection`, `friends` |
 | `tools` | The facts about alcohol and the calculators | `account`, `collection`, `friends` |
 | `admin` | To check, correct, merge, the breweries, a member's additions, reports, the feedback of the members | `beers`, `account`, `friends`, `identify` |
 
@@ -353,6 +354,8 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | Trap | Answer |
 |---|---|
 | An availability check every 5 minutes would keep Neon awake: about 180 compute hours per month for 100 free ones, and the database gets blocked. | `/health` does not touch the database. Only opening the app calls `/health/ready`, which wakes it up. A connection that Neon closed while asleep is opened again, two attempts at most, so that an outage is said in seconds. |
+| On the free plan, Neon stops the database once its 100 compute hours are used, until the first of the month. | The compute stays at the smallest size, 0.25 CU: 100 hours then last 400 hours awake, 13 a day. An email leaves at 70 and at 90 hours, once the key of Neon is in place, see [0042](adr/0042-google-watches-the-backup-and-the-database.md). |
+| GitHub starts the nightly workflows hours late, and turns them off after 60 days without activity. | Google Cloud watches from outside: an email leaves when no backup was kept for a day and a half. |
 | On the free plan, Neon can only go back 6 hours. | One backup per night in Cloud Storage, restored elsewhere before it is kept for 30 days. Restoring is one command, see [infra](../infra/README.md). |
 | The Movie Picker headers block the camera and the Google sign-in window. | Adapt them: camera allowed, `same-origin-allow-popups`. |
 | The free Cloud Run quota is shared per billing account, so with Movie Picker. | 2 instances at most, and a budget alert at €1. |
