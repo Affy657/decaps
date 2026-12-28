@@ -102,7 +102,7 @@ describe('UnitPricePage', () => {
     await userEvent.type(search, 'bobard 39')
     expect(beersIn(picker)).toHaveLength(1)
     await userEvent.type(search, '9')
-    expect(picker.getByText('Aucune bière ne correspond')).toBeVisible()
+    expect(picker.getByText('Aucune bière à l’horizon')).toBeVisible()
     expect(picker.getByRole('button', { name: 'Pas dans ma collection' })).toBeVisible()
   })
 
