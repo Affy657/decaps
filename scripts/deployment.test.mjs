@@ -8,6 +8,7 @@ const IMAGE = 'europe-west1-docker.pkg.dev/p/decaps/api'
 const CANDIDATE = 'https://candidate---decaps-api.run.app'
 const SITE = 'https://s.web.app'
 
+const failure = (code) => new TypeError('fetch failed', { cause: { code } })
 const versionOf = (image) => image.split(':').at(-1)
 
 class FakeGoogle {
@@ -152,17 +153,20 @@ describe('deployment', () => {
     ],
   }
 
-  beforeEach(() => {
-    google = new FakeGoogle()
-    lines = []
-    deployment = createDeployment({
+  const deployThrough = (fetch) =>
+    createDeployment({
       project: 'p',
       site: 's',
       token: 'token',
-      fetch: (address, options) => google.answer(address, options),
+      fetch,
       pause: () => Promise.resolve(),
       log: (line) => lines.push(line),
     })
+
+  beforeEach(() => {
+    google = new FakeGoogle()
+    lines = []
+    deployment = deployThrough((address, options) => google.answer(address, options))
   })
 
   it('says what is left to build', async () => {
@@ -239,6 +243,41 @@ describe('deployment', () => {
 
     google.failingOperation = 'decaps-erase-expired'
     await assert.rejects(deployment.eraseExpired(), /It broke/)
+  })
+
+  it('asks again when the connection to Google never opens', async () => {
+    let unopened = 2
+    const patient = deployThrough((address, options) => {
+      if (unopened === 0) return google.answer(address, options)
+      unopened -= 1
+      return Promise.reject(failure('UND_ERR_CONNECT_TIMEOUT'))
+    })
+
+    await patient.ship('0.3.0', web)
+
+    assert.equal(google.events.at(-1), 'web 0.3.0')
+  })
+
+  it('gives up when the connection to Google still does not open', async () => {
+    let attempts = 0
+    const cut = deployThrough(() => {
+      attempts += 1
+      return Promise.reject(failure('UND_ERR_CONNECT_TIMEOUT'))
+    })
+
+    await assert.rejects(cut.eraseExpired(), /fetch failed/)
+    assert.equal(attempts, 5)
+  })
+
+  it('never sends twice what Google may have received', async () => {
+    let attempts = 0
+    const cut = deployThrough(() => {
+      attempts += 1
+      return Promise.reject(failure('UND_ERR_SOCKET'))
+    })
+
+    await assert.rejects(cut.eraseExpired(), /fetch failed/)
+    assert.equal(attempts, 1)
   })
 
   it('repeats what Google answers when it refuses', async () => {
