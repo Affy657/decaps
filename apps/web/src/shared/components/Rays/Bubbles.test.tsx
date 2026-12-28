@@ -31,7 +31,7 @@ function showBubbles(content: ReactNode = null) {
   const layer = shown.container.querySelector<HTMLElement>(`.${styles['bubbles']}`)
   const [bubble] = bubblesIn(shown.container)
   if (layer === null || bubble === undefined) throw new Error('There are no bubbles.')
-  vi.spyOn(bubble, 'getBoundingClientRect').mockReturnValue(DOMRect.fromRect(BUBBLE))
+  bubble.getBoundingClientRect = () => DOMRect.fromRect(BUBBLE)
   const above = [...shown.container.querySelectorAll('main > :not(:first-child)')]
   vi.spyOn(document, 'elementsFromPoint').mockReturnValue([...above, layer])
   return { ...shown, bubble }
@@ -63,6 +63,14 @@ describe('Bubbles', () => {
     expect(poppedIn(container)).toEqual([bubble])
     expect(burstsIn(container)).toHaveLength(1)
     expect(vibrate).toHaveBeenCalledWith('tap')
+  })
+
+  it('has nothing left to pop until the bubble comes back', () => {
+    showBubbles()
+    tap()
+    vi.mocked(vibrate).mockClear()
+    tap()
+    expect(vibrate).not.toHaveBeenCalled()
   })
 
   it('brings the bubble back when it rises again from the bottom', () => {

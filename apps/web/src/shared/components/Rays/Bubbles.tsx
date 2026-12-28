@@ -34,7 +34,7 @@ export function Bubbles({ moving = false, behindPage = false }: BubblesProps) {
         <span
           key={`${left}-${bottom}`}
           className={clsx(styles.bubble, bursts.has(index) && styles.popped)}
-          data-bubble
+          data-bubble={bursts.has(index) ? undefined : index}
           onAnimationIteration={() => bringBack(index)}
           style={{
             '--left': `${left}%`,

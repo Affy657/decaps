@@ -11,19 +11,20 @@ const TOUCHABLE = 'a, button, input, label, select, textarea'
 const isOnControl = (target: EventTarget | null) =>
   target instanceof Element && target.closest(TOUCHABLE) !== null
 
-const circleOf = (bubble: Element) => {
+const placeOf = (bubble: HTMLElement) => {
   const { x, y, width } = bubble.getBoundingClientRect()
-  return { x: x + width / 2, y: y + width / 2, size: width }
+  const circle = { x: x + width / 2, y: y + width / 2, size: width }
+  return { ...circle, index: Number(bubble.dataset['bubble']) }
 }
 
 function bubbleUnder(layer: Element, { clientX, clientY, target }: PointerEvent): Pressed | null {
   if (isOnControl(target) || !isInSight(layer, clientX, clientY)) return null
-  const circles = [...layer.querySelectorAll('[data-bubble]')].map(circleOf)
-  const index = nearestBubble({ x: clientX, y: clientY }, circles)
-  const circle = index === null ? undefined : circles[index]
-  if (index === null || circle === undefined) return null
+  const bubbles = [...layer.querySelectorAll<HTMLElement>('[data-bubble]')].map(placeOf)
+  const bubble = nearestBubble({ x: clientX, y: clientY }, bubbles)
+  if (bubble === null) return null
   const { x, y } = layer.getBoundingClientRect()
-  return { index, burst: { ...circle, x: circle.x - x, y: circle.y - y } }
+  const { index, size } = bubble
+  return { index, burst: { x: bubble.x - x, y: bubble.y - y, size } }
 }
 
 export function usePoppingBubbles() {
@@ -57,7 +58,9 @@ export function usePoppingBubbles() {
   }, [])
 
   const bringBack = useCallback((index: number) => {
-    setBursts((shown) => new Map([...shown].filter(([popped]) => popped !== index)))
+    setBursts((shown) =>
+      shown.has(index) ? new Map([...shown].filter(([popped]) => popped !== index)) : shown,
+    )
   }, [])
 
   return { layerRef, bursts, bringBack }

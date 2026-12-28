@@ -3,10 +3,11 @@ type PlacedBubble = Point & { readonly size: number }
 
 const FINGERTIP_PX = 24
 
-export function nearestBubble(finger: Point, bubbles: readonly PlacedBubble[]): number | null {
-  const distances = bubbles.map(({ x, y, size }) =>
-    Math.max(0, Math.hypot(finger.x - x, finger.y - y) - size / 2),
-  )
-  const nearest = Math.min(...distances)
-  return nearest <= FINGERTIP_PX ? distances.indexOf(nearest) : null
+export function nearestBubble<Placed extends PlacedBubble>(
+  finger: Point,
+  bubbles: readonly Placed[],
+): Placed | null {
+  const distanceTo = ({ x, y, size }: Placed) => Math.hypot(finger.x - x, finger.y - y) - size / 2
+  const [nearest] = bubbles.toSorted((one, other) => distanceTo(one) - distanceTo(other))
+  return nearest !== undefined && distanceTo(nearest) <= FINGERTIP_PX ? nearest : null
 }
