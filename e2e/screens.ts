@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import {
+  openAbuseWarning,
   openAllPiles,
   openAsMember,
   openAsVisitor,
@@ -81,6 +82,11 @@ export const SCREENS = [
     address: '/app/collection/sornette/change',
     name: 'several changes to a beer',
     open: openSeveralChanges,
+  },
+  {
+    address: '/app/collection/sornette/change',
+    name: 'the warning before a change leaves',
+    open: openAbuseWarning,
   },
   { address: '/app/collection/sornette', name: 'sending a beer', open: openSendingSheet },
   {

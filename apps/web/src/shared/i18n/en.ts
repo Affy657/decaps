@@ -982,6 +982,17 @@ export const en: Texts = {
     thanksText: 'We will check your suggestion.',
     back: 'Back to the beer',
   },
+  abuseWarning: {
+    title: 'Is it all correct?',
+    text: 'The admin checks every suggestion. If you send nonsense, you can receive a strike.',
+    strikes: [
+      { rank: '1st strike', effect: 'A warning' },
+      { rank: '2nd strike', effect: 'No additions to the catalog for 30\u00a0days' },
+      { rank: '3rd strike', effect: 'Account suspended, then deleted' },
+    ],
+    honestMistake: 'If you make an honest mistake, nothing happens to you.',
+    send: 'I checked, send it',
+  },
   simulation: { open: 'Test a case', stop: 'Stop the test' },
   navigation: {
     label: 'Navigation',

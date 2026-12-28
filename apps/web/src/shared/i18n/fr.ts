@@ -984,6 +984,17 @@ export const fr = {
     thanksText: 'On va vérifier ta proposition.',
     back: 'Retour à la fiche',
   },
+  abuseWarning: {
+    title: 'Tout est juste ?',
+    text: 'L’admin vérifie chaque proposition. Si tu envoies n’importe quoi, tu peux recevoir un blâme.',
+    strikes: [
+      { rank: '1er blâme', effect: 'Un avertissement' },
+      { rank: '2e blâme', effect: 'Plus d’ajouts au catalogue pendant 30\u00a0jours' },
+      { rank: '3e blâme', effect: 'Compte suspendu, puis supprimé' },
+    ],
+    honestMistake: 'Si tu te trompes de bonne foi, tu ne risques rien.',
+    send: 'J’ai vérifié, j’envoie',
+  },
   simulation: { open: 'Tester un cas', stop: 'Arrêter le test' },
   navigation: {
     label: 'Navigation',

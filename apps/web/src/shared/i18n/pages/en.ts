@@ -680,6 +680,7 @@ export const en: PageTexts = {
         sentByMany: 'Sent by many friends',
         overflowing: 'Foam that overflows',
         unowned: 'Beer of a friend',
+        suggestChange: 'Change to suggest',
         beerRemoved: 'Beer removed from the catalog',
         styleWithoutBeer: 'Style without a beer',
         styleFull: 'Style with many beers',
