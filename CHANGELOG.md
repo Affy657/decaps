@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.27.0] - 2026-12-28
+
+### Added
+
+- **Claude completes the catalog from a chat**: once the admin lets it in, it reads what is missing and fills the blanks, each with its source. A page of the admin lists what it wrote, takes a value back and closes its access.
+
 ## [0.26.1] - 2026-12-28
 
 ### Changed
