@@ -1,5 +1,5 @@
 name: Release
-run-name: Publish and deploy the version ready on master
+run-name: Publish and deploy the last version prepared on master
 
 on:
   workflow_dispatch:

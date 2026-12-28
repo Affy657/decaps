@@ -41,7 +41,10 @@ describe('SuggestChangePage', () => {
     answerWith(noContent)
   })
 
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
 
   it('asks what is wrong about this beer', async () => {
     const { container } = await open()
@@ -62,7 +65,7 @@ describe('SuggestChangePage', () => {
     expect(await axe(container)).toHaveNoViolations()
     await press('Envoyer')
     expect(await screen.findByRole('heading', { name: 'Merci' })).toHaveFocus()
-    expect(sentChanges(requests)).toEqual([{ field: 'color', value: 'amber' }])
+    expect(sentChanges(requests)).toEqual([{ corrections: [{ field: 'color', value: 'amber' }] }])
     await press('Retour à la fiche')
     expect(await screen.findByText('The beer page')).toBeInTheDocument()
   })
@@ -75,7 +78,9 @@ describe('SuggestChangePage', () => {
     await userEvent.type(screen.getByLabelText('Le bon degré'), '5,5')
     await press('Envoyer')
     await screen.findByRole('heading', { name: 'Merci' })
-    expect(sentChanges(requests)).toEqual([{ field: 'alcoholByVolume', value: '5.5' }])
+    expect(sentChanges(requests)).toEqual([
+      { corrections: [{ field: 'alcoholByVolume', value: '5.5' }] },
+    ])
   })
 
   it('starts from the name of the beer', async () => {
@@ -89,7 +94,52 @@ describe('SuggestChangePage', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     await press('Envoyer')
     await screen.findByRole('heading', { name: 'Merci' })
-    expect(sentChanges(requests)).toEqual([{ field: 'name', value: 'Postiche Soleil' }])
+    expect(sentChanges(requests)).toEqual([
+      { corrections: [{ field: 'name', value: 'Postiche Soleil' }] },
+    ])
+  })
+
+  it('sends several changes together, without the one taken back', async () => {
+    const requests = answerWith(noContent)
+    const { container } = await open()
+    await press('Degré')
+    await press('Couleur')
+    await press('Style')
+    await press('Nom')
+    await userEvent.type(screen.getByLabelText('Le bon degré'), '6')
+    await userEvent.type(screen.getByLabelText('Le bon nom'), ' Soleil')
+    await press('Ambrée')
+    await press('Style')
+    expect(screen.queryByRole('group', { name: 'Le bon style' })).not.toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    await press('Envoyer')
+    await screen.findByRole('heading', { name: 'Merci' })
+    expect(sentChanges(requests)).toEqual([
+      {
+        corrections: [
+          { field: 'name', value: 'Postiche Soleil' },
+          { field: 'color', value: 'amber' },
+          { field: 'alcoholByVolume', value: '6' },
+        ],
+      },
+    ])
+  })
+
+  it('shows every problem at once, brings the first into view, and drops the one being fixed', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView')
+    const requests = answerWith(noContent)
+    await open()
+    await press('Couleur')
+    await press('Style')
+    expect(scrolled).not.toHaveBeenCalled()
+    await press('Envoyer')
+    const [color, style] = screen.getAllByRole('alert')
+    expect(color).toHaveTextContent('Choisis sa couleur')
+    expect(style).toHaveTextContent('Choisis son style')
+    expect(scrolled.mock.contexts).toEqual([color])
+    await press('Ambrée')
+    expect(screen.getByRole('alert')).toHaveTextContent('Choisis son style')
+    expect(sentChanges(requests)).toEqual([])
   })
 
   it('asks for a style that the beer page lacks', async () => {

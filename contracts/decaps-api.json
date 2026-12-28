@@ -3992,6 +3992,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptedChangesBody"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "204": {
             "description": "No Content"
@@ -4466,6 +4476,20 @@
   },
   "components": {
     "schemas": {
+      "AcceptedChangesBody": {
+        "required": [
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerField"
+            }
+          }
+        }
+      },
       "AdditionForm": {
         "required": [
           "scanId",
@@ -4652,6 +4676,21 @@
           "brown",
           "black"
         ]
+      },
+      "BeerCorrectionBody": {
+        "required": [
+          "field",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/BeerField"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
       },
       "BeerField": {
         "enum": [
@@ -5562,16 +5601,15 @@
       },
       "ChangeRequestBody": {
         "required": [
-          "field",
-          "value"
+          "corrections"
         ],
         "type": "object",
         "properties": {
-          "field": {
-            "$ref": "#/components/schemas/BeerField"
-          },
-          "value": {
-            "type": "string"
+          "corrections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerCorrectionBody"
+            }
           }
         }
       },
@@ -5579,8 +5617,7 @@
         "required": [
           "id",
           "beer",
-          "field",
-          "value",
+          "corrections",
           "member",
           "requestedAt"
         ],
@@ -5593,11 +5630,11 @@
           "beer": {
             "$ref": "#/components/schemas/ScannedBeerResponse"
           },
-          "field": {
-            "$ref": "#/components/schemas/BeerField"
-          },
-          "value": {
-            "type": "string"
+          "corrections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedCorrectionResponse"
+            }
           },
           "member": {
             "type": [
@@ -8435,6 +8472,21 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "SuggestedCorrectionResponse": {
+        "required": [
+          "field",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "$ref": "#/components/schemas/BeerField"
+          },
+          "value": {
+            "type": "string"
           }
         }
       },

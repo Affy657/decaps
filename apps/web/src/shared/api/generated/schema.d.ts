@@ -1176,6 +1176,9 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcceptedChangesBody: {
+            fields: components["schemas"]["BeerField"][];
+        };
         AdditionForm: {
             /** Format: uuid */
             scanId: string;
@@ -1221,6 +1224,10 @@ export interface components {
         };
         /** @enum {unknown} */
         BeerColor: "blonde" | "white" | "amber" | "red" | "brown" | "black";
+        BeerCorrectionBody: {
+            field: components["schemas"]["BeerField"];
+            value: string;
+        };
         /** @enum {unknown} */
         BeerField: "name" | "brand" | "variant" | "style" | "color" | "alcoholByVolume";
         /** @enum {unknown} */
@@ -1392,15 +1399,13 @@ export interface components {
             large: string;
         };
         ChangeRequestBody: {
-            field: components["schemas"]["BeerField"];
-            value: string;
+            corrections: components["schemas"]["BeerCorrectionBody"][];
         };
         ChangeToCheckResponse: {
             /** Format: uuid */
             id: string;
             beer: components["schemas"]["ScannedBeerResponse"];
-            field: components["schemas"]["BeerField"];
-            value: string;
+            corrections: components["schemas"]["SuggestedCorrectionResponse"][];
             member: null | string;
             /** Format: date-time */
             requestedAt: string;
@@ -1987,6 +1992,10 @@ export interface components {
             givenAt: string;
             /** Format: date-time */
             expiresAt: string;
+        };
+        SuggestedCorrectionResponse: {
+            field: components["schemas"]["BeerField"];
+            value: string;
         };
         SuspendedMemberResponse: {
             username: string;
@@ -5447,7 +5456,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptedChangesBody"];
+            };
+        };
         responses: {
             /** @description No Content */
             204: {

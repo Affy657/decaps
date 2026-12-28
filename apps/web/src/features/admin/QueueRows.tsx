@@ -66,15 +66,20 @@ export function ClaimRow({ waiting: claim, readAt }: RowProps<ClaimToCheck>) {
 
 export function ChangeRow({ waiting: change, readAt }: RowProps<ChangeToCheck>) {
   const admin = useAdminTexts()
-  const dayName = useDayName(readAt)
+  const { id, beer, corrections, member, requestedAt } = change
+  const day = useDayName(readAt)(requestedAt)
+  const onlyField = corrections.length === 1 ? corrections[0]?.field : undefined
   return (
     <AdminRow
-      picture={<EntryFrame beer={change.beer} />}
-      title={change.beer.name}
-      detail={admin.addedBy(dayName(change.requestedAt), change.member)}
-      to={`${PATHS.changes}/${change.id}`}
+      picture={<EntryFrame beer={beer} />}
+      title={beer.name}
+      detail={admin.addedBy(
+        onlyField === undefined ? admin.severalChanges(day, corrections.length) : day,
+        member,
+      )}
+      to={`${PATHS.changes}/${id}`}
     >
-      <StatusTag tone="waiting">{admin.fields[change.field]}</StatusTag>
+      {onlyField !== undefined && <StatusTag tone="waiting">{admin.fields[onlyField]}</StatusTag>}
     </AdminRow>
   )
 }

@@ -30,5 +30,5 @@ Version 0.16.0 took two and a half hours to go online. Its eleven pull requests 
 - Two green pull requests can turn `master` red together, for example on the share of duplicated code. Fixing it comes before anything else, and the version waits.
 - When several merges follow each other, a red `master` does not say which one is at fault.
 - A version can be published and not yet online if its backup fails. Running the failed job again saves the database and deploys it.
-- A change merged while a version is being prepared is not in it. `Release` refuses that version, and it is prepared again.
+- A change merged while a version is being prepared is not in it. Since [0036](0036-release-from-a-frozen-commit.md), it waits for the next one and stops nothing.
 - The changes of a version come out in the order of their file names. Whoever prepares the version puts the most important first.

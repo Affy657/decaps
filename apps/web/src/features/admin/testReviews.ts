@@ -63,8 +63,7 @@ export function changeWith(facts: Partial<ChangeToCheck> = {}): ChangeToCheck {
   return {
     id: 'change-1',
     beer: addedBeerWith({ color: 'blonde', alcoholByVolume: 4.5 }),
-    field: 'color',
-    value: 'red',
+    corrections: [{ field: 'color', value: 'red' }],
     member: 'Lucas',
     requestedAt: new Date().toISOString(),
     ...facts,

@@ -1,6 +1,8 @@
 import { countOf, dateFormat, dayFormat, numberFormat } from '../englishWording'
 import type { PageTexts } from '../pageTexts'
 
+const euroFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR' })
+
 export const en: PageTexts = {
   admin: {
     queues: {
@@ -124,7 +126,18 @@ export const en: PageTexts = {
     },
     currentValue: 'On its page',
     proposedValue: 'Suggested',
+    severalChanges: (day, count) => `${day}, ${countOf(count, 'change', 'changes')}`,
+    accept: 'Accept',
+    reject: 'Reject',
     approveChange: 'Change the page',
+    approveChanges: (accepted, all) =>
+      accepted === all ? 'Accept everything' : `Accept ${accepted} of ${all}`,
+    rejectChanges: {
+      action: 'Reject everything',
+      question: 'Reject all these changes?',
+      text: 'The page stays as it is.',
+      keep: 'Keep the suggestion',
+    },
     rejectChange: {
       action: 'Reject the change',
       question: 'Reject this change?',
@@ -224,6 +237,23 @@ export const en: PageTexts = {
       text: 'This strike will no longer count. If it blocked their additions or suspended their account, that stops too.',
       keep: 'Keep the strike',
     },
+  },
+  calculators: {
+    title: 'Calculators',
+    beer: 'Beer',
+    otherBeer: 'Not in my collection',
+    beerInFormat: (name, format) => `${name}, ${format}`,
+    volume: 'Amount (cl)',
+    volumeProblem: 'Write a number like 33.',
+    strength: 'Strength (%)',
+    strengthProblem: 'Write a strength like 5.5.',
+    price: 'Price (€)',
+    priceProblem: 'Write a price like 2.50.',
+    unitPrice: 'One unit costs',
+    units: 'Units of alcohol',
+    typedNumber: String,
+    amount: (euros) => euroFormat.format(euros),
+    withoutAlcohol: 'There is no alcohol in this beer, so there is no price to work out.',
   },
   alcoholFacts: {
     title: 'Facts about alcohol',
@@ -545,6 +575,7 @@ export const en: PageTexts = {
       admin: {
         everythingToCheck: 'A bit of everything to do',
         nothingToCheck: 'Nothing to do',
+        severalChanges: 'Several changes at once',
         blockedMember: 'Blocked member',
         suspendedMember: 'Suspended member',
       },

@@ -2,6 +2,7 @@ import { checkAnswer, dataOf } from '@/shared/api/answers'
 import {
   apiClient,
   type BeerCorrection,
+  type BeerField,
   type BeerInfoChange,
   type BreweryDescription,
   type BreweryEntry,
@@ -94,10 +95,11 @@ export async function rejectClaim(claim: string): Promise<void> {
   )
 }
 
-export async function approveChange(changeRequest: string): Promise<void> {
+export async function approveChange(changeRequest: string, fields: BeerField[]): Promise<void> {
   checkAnswer(
     await apiClient.PUT('/admin/change-requests/{changeRequest}/approval', {
       params: { path: { changeRequest } },
+      body: { fields },
     }),
   )
 }

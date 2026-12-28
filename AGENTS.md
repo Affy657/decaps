@@ -27,15 +27,15 @@ Décaps' is a PWA for friends: scan the barcode of a beer, add it to your collec
 - **A change of the front is checked on several sizes of phone**, from the smallest to the largest, because a member can have any of them. The `verify` skill gives the sizes and the command. The pull request names the ones looked at.
 - **A state that is hard to reach by hand comes with its test case**, in the same pull request: an error, a limit, a sanction, an empty screen, what another member does. Adrien opens it from the blue flask, see [web.md](.claude/rules/web.md#test-cases).
 - **One subject, one branch, one pull request.** A large piece is cut into slices that each work on their own.
-- **Claude reviews its own pull request, then merges it** when the review is clean and the CI is green, with the `finish-pr` skill. A pull request that changes what a member sees waits for Adrien's approval of the result.
+- **A pull request targets `next`**, until the beta opens, see [0037](docs/adr/0037-gather-on-next.md). GitHub runs no check on it: Claude reviews it, plays on its own machine the checks that the change can break, then merges it, with the `finish-pr` skill. A pull request that changes what a member sees waits for Adrien's approval of the result.
 - Merging deploys nothing.
 - **Commits** follow Conventional Commits, `type(scope): subject`, in the imperative. The body says why.
-- **Every commit is signed**, and GitHub shows it as `Verified`. The CI refuses it otherwise. Merge a pull request with `Squash and merge`, which GitHub signs. `Rebase and merge` does not sign.
-- **The CI is the gate**: nothing is released until it is green. Never bypass the `pre-push` hook.
+- **Every commit is signed**, and GitHub shows it as `Verified`. The CI refuses it otherwise. Merge a pull request with `Squash and merge`, which GitHub signs, except the one of a version. `Rebase and merge` does not sign.
+- **The CI is the gate**: it runs on `next`, then on the pull request of a version, the only one that goes to `master`. Nothing is released until it is green. Never bypass the `pre-push` hook.
 - **A threshold is never lowered** to let a change through. An exception to a rule is declared in the configuration of the tool, with its reason in the commit.
 - **A visible change adds its own file** in [changes](changes/README.md), with its line of the changelog, without jargon, and the news that the members read in French and English. Never write in `CHANGELOG.md` or `news.json` by hand: `pnpm run release` fills them, so that two pull requests do not conflict.
 - **A decision that lasts** gets a record in `docs/adr`. A document changes in the same pull request as the code it describes.
-- **Releasing** waits for Adrien's yes, asked for each version, see [0035](docs/adr/0035-adrien-approves-each-version.md). Everything before it goes ahead without waiting: `pnpm run release`, a pull request `chore(release): X.Y.Z` from the last `master`, without waiting for the CI of `master` since that pull request tests the same content, then, with that yes, the `Release` workflow once it is merged with a green CI. It saves the database, publishes, deploys and checks the site. Tell Adrien what went online. Never create a tag by hand.
+- **Releasing** waits for Adrien's yes, asked for each version, see [0035](docs/adr/0035-adrien-approves-each-version.md). Everything before it goes ahead without waiting: `pnpm run release`, from the last green commit of `next`, a pull request `chore(release): X.Y.Z` to `master`, merged by a **merge commit** once green, then, with that yes, the `Release` workflow. Nobody stops merging in the meantime, see [0036](docs/adr/0036-release-from-a-frozen-commit.md). It saves the database, publishes, deploys and checks the site. Tell Adrien what went online. Never create a tag by hand.
 
 ## Where things live
 

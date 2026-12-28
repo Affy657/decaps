@@ -1,7 +1,13 @@
 import { memberAdditionsPath, PATHS } from '@/shared/paths'
 import { answering } from '@/shared/simulation/simulation'
 import { GAPS, NOTHING_TO_COMPLETE } from './sampleGaps'
-import { BLOCKED_MEMBER, NOTHING_TO_CHECK, REVIEWS, SUSPENDED_MEMBER } from './sampleReviews'
+import {
+  BLOCKED_MEMBER,
+  NOTHING_TO_CHECK,
+  REVIEWS,
+  SEVERAL_CHANGES,
+  SUSPENDED_MEMBER,
+} from './sampleReviews'
 import { caseAt } from './simulatedCase'
 
 const reviewing = {
@@ -15,6 +21,7 @@ export const adminCases = {
     'GET /admin/reviews': answering(NOTHING_TO_CHECK),
     'GET /admin/catalog-gaps': answering(NOTHING_TO_COMPLETE),
   }),
+  severalChanges: caseAt(`${PATHS.changes}/${SEVERAL_CHANGES}`, reviewing),
   blockedMember: caseAt(memberAdditionsPath(BLOCKED_MEMBER.username), {
     'GET /admin/members/{username}/additions': answering(BLOCKED_MEMBER),
   }),

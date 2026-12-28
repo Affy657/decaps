@@ -78,7 +78,7 @@ Approved on 2026-12-23. The values will be adjusted with usage.
 | First beer of a brand | 5 more |
 | Beer still missing from the catalog, once checked | 20 more |
 | New barcode for a known beer, once checked | 5 |
-| Accepted catalog correction | 5 |
+| Accepted catalog correction, whatever the number of changes in it | 5 |
 
 - **The goal is to record beers**, and that is what gets rewarded. Rating, noting a taste, liking, following, scanning again or coming back every day earns nothing.
 - **A first time rewards variety, never the quantity**, see [decision 0025](adr/0025-first-times-give-xp.md). It goes to the beer that arrived first, and counts as soon as the entry gives the color, the style or the brand.
@@ -109,7 +109,7 @@ Approved on 2026-12-23.
 - The admin can give a member a strike, by hand, for a fake beer, an off-topic photo, offensive content or abusive reports. The first warns, the second blocks the additions for 30 days, the third suspends the account, and each one expires after 6 months. A serious case suspends at once.
 - A suspended account is hidden, and deleted after 30 days if the admin does not take the strike back. Its address cannot sign up again for a year.
 
-**Correcting an entry**: "Suggest a change" asks what is wrong and what the right value is. Nothing changes before the admin agrees. No votes and no discussion between members.
+**Correcting an entry**: "Suggest a change" asks what is wrong and what the right values are, several at once if needed. What a member suggests on a beer before the admin answers makes a single request, and gives its XP once, so that splitting it earns nothing. The admin can accept only a part of it. Nothing changes before the admin agrees. No votes and no discussion between members.
 
 **Safeguards**
 - **Variety, never quantity**: scanning a beer again earns nothing, no "drink X" challenge, no daily streak.
@@ -184,9 +184,9 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 | Test | Invented beers, with codes that start with `02` | In `catalogue/` and in the tests, **never in production** |
 | Décaps' | Our entries, our codes, our photos | In production, from day one |
 
-**Why**: the catalog is ours, with no credit to display, and we have seen every entry ourselves. The Open Food Facts data holds too many mistakes: a quarter of the codes are packs, and at least 8 codes out of the 128 photos we looked at were filed under the wrong beer.
+**Why**: the catalog is ours, with no credit to display, and we have checked every entry ourselves. The Open Food Facts data holds too many mistakes: a quarter of the codes are packs, and at least 8 codes out of the 128 photos we looked at were filed under the wrong beer.
 
-**The rule for staying independent**: a Décaps' entry comes from the label, from our own photo or from a member's. Nothing comes from Open Food Facts: no name, no code, no photo. The 21 photos of the 2026-12-23 trial are not reused either.
+**The rule for staying independent**: a Décaps' entry comes from the label, from our own photo, from a member's, or from public sources that we noted (since 2026-12-28, see [decision 0038](adr/0038-entries-from-public-sources.md)). Nothing comes from Open Food Facts: no name, no code, no photo. The 21 photos of the 2026-12-23 trial are not reused either.
 
 **The starting point**: the most common beers, photographed by Adrien. The beta is reserved for Adrien and people close to him, who fill in the rest.
 
@@ -234,7 +234,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 **My profile**
 - Username, photo or badge, description, statistics, 4 favorites.
 - Level and remaining XP, with the path of the tiers and what gives how much XP.
-- Tools: the facts about alcohol, from official sources.
+- Tools: the facts about alcohol, from official sources, and the price of a unit of alcohol, without a ranking or a reward.
 
 **Admin (you only)**
 - Queue of new entries: approve, correct, merge, reject.

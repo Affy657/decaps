@@ -1,5 +1,7 @@
 import { countOf, dateFormat, dayFormat, numberFormat, ofMember, withFirst } from '../frenchWording'
 
+const euroFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
+
 export const fr = {
   admin: {
     queues: {
@@ -123,7 +125,19 @@ export const fr = {
     },
     currentValue: 'Sur sa fiche',
     proposedValue: 'Proposé',
+    severalChanges: (day: string, count: number) =>
+      `${day}, ${countOf(count, 'changement', 'changements')}`,
+    accept: 'Accepter',
+    reject: 'Refuser',
     approveChange: 'Changer la fiche',
+    approveChanges: (accepted: number, all: number) =>
+      accepted === all ? 'Tout accepter' : `Accepter ${accepted} sur ${all}`,
+    rejectChanges: {
+      action: 'Tout refuser',
+      question: 'Refuser tous ces changements ?',
+      text: 'La fiche reste comme elle est.',
+      keep: 'Garder la proposition',
+    },
     rejectChange: {
       action: 'Refuser le changement',
       question: 'Refuser ce changement ?',
@@ -225,6 +239,23 @@ export const fr = {
       text: 'Ce blâme ne comptera plus. S’il avait bloqué ses ajouts ou suspendu son compte, ça s’arrête aussi.',
       keep: 'Garder le blâme',
     },
+  },
+  calculators: {
+    title: 'Calculateurs',
+    beer: 'Bière',
+    otherBeer: 'Pas dans ma collection',
+    beerInFormat: (name: string, format: string) => `${name}, ${format}`,
+    volume: 'Quantité (cl)',
+    volumeProblem: 'Écris un nombre comme 33.',
+    strength: 'Degré (%)',
+    strengthProblem: 'Écris un degré comme 5,5.',
+    price: 'Prix (€)',
+    priceProblem: 'Écris un prix comme 2,50.',
+    unitPrice: 'Une unité coûte',
+    units: 'Unités d’alcool',
+    typedNumber: (number: number) => String(number).replace('.', ','),
+    amount: (euros: number) => euroFormat.format(euros),
+    withoutAlcohol: 'Il n’y a pas d’alcool dans cette bière, donc pas de prix à calculer.',
   },
   alcoholFacts: {
     title: 'Repères sur l’alcool',
@@ -547,6 +578,7 @@ export const fr = {
       admin: {
         everythingToCheck: 'Un peu de tout à faire',
         nothingToCheck: 'Rien à faire',
+        severalChanges: 'Changements groupés',
         blockedMember: 'Membre bloqué',
         suspendedMember: 'Membre suspendu',
       },

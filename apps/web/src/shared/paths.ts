@@ -22,6 +22,7 @@ export const PATHS = {
   feedback: '/app/feedback',
   news: '/app/news',
   tools: '/app/tools',
+  unitPrice: '/app/tools/unit-price',
   privacy: '/privacy',
   legalNotice: '/legal',
   reviews: '/app/admin/reviews',
