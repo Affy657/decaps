@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page, type Response } from '@playwright/test'
 import { openAsMember, openAsVisitor } from './account'
@@ -226,4 +227,15 @@ test.describe('without the service worker, which would bring the app back', () =
       await expect(page.locator('#root')).toBeEmpty()
     })
   }
+})
+
+test('a member takes their data away in a file', async ({ page }) => {
+  await openAsMember(page, '/app/settings/data')
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Télécharger' }).click(),
+  ])
+  expect(file.suggestedFilename()).toMatch(/^decaps-\d{4}-\d{2}-\d{2}\.xlsx$/)
+  const content = readFileSync(await file.path())
+  expect(content.subarray(0, 2).toString()).toBe('PK')
 })

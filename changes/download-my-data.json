@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**Download your data**: a page of the settings gives your profile, your collection, your ratings and your tastes in a spreadsheet.",
+  "news": {
+    "fr": "Télécharge ton profil, ta collection et tes notes dans un fichier, depuis les réglages.",
+    "en": "Download your profile, collection and ratings in a file, from the settings."
+  }
+}

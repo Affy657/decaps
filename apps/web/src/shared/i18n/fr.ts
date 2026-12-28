@@ -488,6 +488,7 @@ export const fr = {
     account: 'Compte',
     signedInAs: (username: string) => `Tu utilises le compte ${username}`,
     devices: 'Appareils connectés',
+    myData: 'Télécharger mes données',
     signOut: 'Se déconnecter',
     deleteAccount: 'Supprimer mon compte',
     deleteAccountQuestion: 'Supprimer ton compte ?',

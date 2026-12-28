@@ -52,6 +52,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0044](0044-email-about-a-new-device.md) | An email about a new device, within a limit | Accepted |
 | [0045](0045-discover-a-beer-of-the-catalog.md) | The first member who adds a beer of the catalog discovers it | Accepted |
 | [0046](0046-ask-members-for-missing-photos.md) | Members send the photo that a beer of the catalog misses | Accepted |
+| [0047](0047-member-data-in-a-spreadsheet.md) | Members download their data in a spreadsheet made on the phone | Accepted |
 
 ## Format
 
