@@ -1,10 +1,14 @@
 import { checkAnswer, dataOf } from '@/shared/api/answers'
 import { apiClient } from '@/shared/api/client'
+import { currentSimulation } from '@/shared/simulation/simulation'
 
 export class NotificationsBlocked extends Error {}
 
 const canNotify = () =>
-  'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+  currentSimulation() === null &&
+  'serviceWorker' in navigator &&
+  'PushManager' in window &&
+  'Notification' in window
 
 async function findPushManager(): Promise<PushManager | null> {
   if (!canNotify()) return null

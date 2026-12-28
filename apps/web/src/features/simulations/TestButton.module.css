@@ -1,0 +1,6 @@
+.corner {
+  position: fixed;
+  right: var(--space-2);
+  bottom: calc(var(--bar-height) + var(--safe-bottom) + var(--space-3));
+  z-index: var(--layer-test);
+}
