@@ -1,0 +1,198 @@
+import { onlineManager } from '@tanstack/react-query'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+import { keepLanguageChoice } from '@/shared/i18n/languages'
+import { loadPageTexts } from '@/shared/i18n/pageTexts'
+import { stubPen } from '@/shared/test/pen'
+import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
+import { withTexts } from '@/shared/test/withTexts'
+import { GamePage } from './GamePage'
+import { keepRecord, readRecord } from './record'
+
+const LONG_ENOUGH_TO_LOSE = 20_000
+const FAR_RIGHT = 0.9
+const MIDDLE = 0.5
+
+const board = () => screen.getByRole('img', { name: 'Des capsules tombent sur ta pile' })
+const lives = () => screen.getByRole('img', { name: /te reste/ })
+const after = (time: number) => act(() => vi.advanceTimersByTimeAsync(time))
+
+async function openGame() {
+  const router = createMemoryRouter(
+    [
+      { path: '/before', element: 'The screen before' },
+      { path: '/app/game', loader: loadPageTexts, Component: GamePage },
+    ],
+    { initialEntries: ['/before', '/app/game'] },
+  )
+  const { container, unmount } = render(withTexts(<RouterProvider router={router} />))
+  await after(1)
+  return { container, unmount, path: () => router.state.location.pathname }
+}
+
+async function loseARound() {
+  fireEvent.pointerDown(board(), { clientX: 0 })
+  vi.spyOn(Math, 'random').mockReturnValue(FAR_RIGHT)
+  await after(LONG_ENOUGH_TO_LOSE)
+}
+
+async function catchCaps(seconds: number) {
+  vi.spyOn(Math, 'random').mockReturnValue(MIDDLE)
+  fireEvent.pointerDown(board(), { clientX: 195 })
+  await after(seconds * 1000)
+}
+
+const placeOfPile = ({ strokes }: ReturnType<typeof stubPen>) =>
+  Number(strokes.findLast(({ name }) => name === 'fillRect')?.values[0])
+
+describe('GamePage', () => {
+  let canvas: ReturnType<typeof stubPen>
+
+  beforeEach(async () => {
+    keepLanguageChoice('fr')
+    await loadPageTexts()
+    vi.useFakeTimers()
+    canvas = stubPen()
+    vi.spyOn(HTMLCanvasElement.prototype, 'clientWidth', 'get').mockReturnValue(390)
+    vi.spyOn(HTMLCanvasElement.prototype, 'clientHeight', 'get').mockReturnValue(844)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new TypeError('No network'))),
+    )
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    localStorage.clear()
+    onlineManager.setOnline(true)
+    removeVibrator()
+  })
+
+  it('waits for a first touch before anything falls', async () => {
+    await openGame()
+    await after(10_000)
+    expect(screen.getByRole('heading', { name: '1 capsule' })).toBeInTheDocument()
+    expect(screen.getByText('Empile tout !')).toBeInTheDocument()
+    expect(lives()).toHaveAccessibleName('Il te reste 3 vies')
+    fireEvent.pointerDown(board(), { clientX: 195 })
+    expect(screen.queryByText('Empile tout !')).not.toBeInTheDocument()
+  })
+
+  it('counts each cap that lands on the pile, with a vibration', async () => {
+    const vibrator = stubVibrator()
+    await openGame()
+    await catchCaps(4)
+    expect(screen.getByRole('heading', { name: '2 capsules' })).toBeInTheDocument()
+    expect(vibrator).toHaveBeenCalledWith(12)
+  })
+
+  it('takes a life for each cap missed, then ends', async () => {
+    await openGame()
+    fireEvent.pointerDown(board(), { clientX: 0 })
+    vi.spyOn(Math, 'random').mockReturnValue(FAR_RIGHT)
+    await after(4500)
+    expect(lives()).toHaveAccessibleName('Il te reste 2 vies')
+    await after(LONG_ENOUGH_TO_LOSE)
+    expect(lives()).toHaveAccessibleName('Il ne te reste plus de vie')
+    expect(screen.getByRole('heading', { name: 'Tout s’écroule' })).toBeInTheDocument()
+  })
+
+  it('follows the finger, then the arrows of a keyboard', async () => {
+    await openGame()
+    fireEvent.keyDown(window, { key: 'a' })
+    expect(screen.getByText('Empile tout !')).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    expect(screen.queryByText('Empile tout !')).not.toBeInTheDocument()
+    await after(500)
+    const left = placeOfPile(canvas)
+    fireEvent.pointerMove(board(), { clientX: 300 })
+    await after(500)
+    const right = placeOfPile(canvas)
+    expect(right).toBeGreaterThan(left)
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    await after(500)
+    expect(placeOfPile(canvas)).toBeGreaterThan(right)
+  })
+
+  it('celebrates a new record and keeps it', async () => {
+    const { container } = await openGame()
+    await catchCaps(4)
+    await loseARound()
+    expect(screen.getByRole('heading', { name: 'Nouveau record\u00a0!' })).toHaveFocus()
+    const record = readRecord()
+    expect(record).toBeGreaterThan(1)
+    expect(screen.getByText(`${record} capsules dans ta pile.`)).toBeInTheDocument()
+    vi.useRealTimers()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('recalls the record when it still stands', async () => {
+    keepRecord(1234)
+    await openGame()
+    await loseARound()
+    expect(
+      screen.getByText('1 capsule dans ta pile. Ton record : 1 234 capsules.'),
+    ).toBeInTheDocument()
+    expect(readRecord()).toBe(1234)
+  })
+
+  it('starts again from one cap and every life', async () => {
+    await openGame()
+    await loseARound()
+    fireEvent.click(screen.getByRole('button', { name: 'Rejouer' }))
+    expect(screen.queryByRole('button', { name: 'Rejouer' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '1 capsule' })).toBeInTheDocument()
+    expect(lives()).toHaveAccessibleName('Il te reste 3 vies')
+  })
+
+  it.each(['Retour', 'Arrêter de jouer'])(
+    'goes back to the screen before with "%s"',
+    async (name) => {
+      const { path } = await openGame()
+      await loseARound()
+      fireEvent.click(screen.getByRole('button', { name }))
+      await after(1)
+      expect(path()).toBe('/before')
+    },
+  )
+
+  it('says when the network is back, without stopping the round', async () => {
+    onlineManager.setOnline(false)
+    const { path } = await openGame()
+    await catchCaps(1)
+    expect(screen.queryByRole('button', { name: 'Le réseau est revenu' })).not.toBeInTheDocument()
+    act(() => onlineManager.setOnline(true))
+    expect(path()).toBe('/app/game')
+    fireEvent.click(screen.getByRole('button', { name: 'Le réseau est revenu' }))
+    await after(1)
+    expect(path()).toBe('/before')
+  })
+
+  it('looks for the network by itself at the end of a round', async () => {
+    onlineManager.setOnline(false)
+    await openGame()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(null, { status: 204 }))),
+    )
+    await loseARound()
+    expect(screen.getByRole('button', { name: 'Le réseau est revenu' })).toBeInTheDocument()
+  })
+
+  it('says nothing of the network to a member who came from the settings', async () => {
+    await openGame()
+    expect(screen.queryByRole('button', { name: 'Le réseau est revenu' })).not.toBeInTheDocument()
+  })
+
+  it('stops drawing once the member has left', async () => {
+    const { unmount } = await openGame()
+    unmount()
+    canvas.wipe()
+    await after(500)
+    expect(canvas.strokes).toEqual([])
+  })
+})

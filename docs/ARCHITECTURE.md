@@ -318,6 +318,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `feedback` | Sending an idea, a problem or a question | `account`, `friends` |
 | `styles` | The guide of the styles: what each one is, where it comes from, and my beers of that style | `collection`, `friends` |
 | `tools` | The facts about alcohol and the calculators | `account`, `collection`, `friends` |
+| `game` | The caps to stack, on a canvas. `round.ts` holds the rules without drawing anything | `collection` |
 | `admin` | To check, to complete, correct, merge, the breweries, a member's additions, reports, the feedback of the members | `beers`, `account`, `friends`, `identify` |
 
 **Rules**

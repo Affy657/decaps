@@ -991,6 +991,11 @@ export const en: Texts = {
     friends: 'Friends',
     profile: 'Profile',
   },
+  game: {
+    title: 'The cap game',
+    play: 'Play while you wait',
+    looseCap: 'Loose cap',
+  },
   outage: {
     title: 'That didn’t work',
     offline: 'Check your connection, then try again.',

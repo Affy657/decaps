@@ -26,6 +26,7 @@ export const PATHS = {
   tools: '/app/tools',
   unitPrice: '/app/tools/unit-price',
   bloodAlcohol: '/app/tools/blood-alcohol',
+  game: '/app/game',
   privacy: '/privacy',
   legalNotice: '/legal',
   reviews: '/app/admin/reviews',

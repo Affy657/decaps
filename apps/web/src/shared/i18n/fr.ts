@@ -993,6 +993,11 @@ export const fr = {
     friends: 'Amis',
     profile: 'Profil',
   },
+  game: {
+    title: 'Le jeu des capsules',
+    play: 'Jouer en attendant',
+    looseCap: 'Capsule mal serrée',
+  },
   outage: {
     title: 'Ça n’a pas marché',
     offline: 'Vérifie ta connexion, puis réessaie.',

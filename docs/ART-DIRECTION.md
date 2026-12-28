@@ -279,6 +279,14 @@ The figures live in the texts, their sources and the date of the check in `featu
 
 The low end takes 0.6 liter per kilo and 0.15 g/L an hour, the high end 0.5 and 0.10. The weight is the only fact asked about the body.
 
+The cap game was built on 2026-12-28 from a mockup that Adrien played.
+
+| Where | What it does |
+|---|---|
+| "Pas de réseau" | The red cap wobbles now and then. A touch on it, or on "Jouer en attendant", makes it fall, then the game opens |
+| The settings, next to "À propos" | A small smiling cap leans at the first two touches and falls at the third. Nothing says what it does |
+| The game | Nothing falls before the first touch. The pile follows the finger. A missed cap takes one of the three hearts, a red cap with a cross takes five caps of the pile, a dark one marked +3 gives three |
+
 ## What the mockup lacks
 
 Noted on 2026-12-23 by comparing the screens with the data model. Nothing blocking, to be designed when the stage concerned comes.

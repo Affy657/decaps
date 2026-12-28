@@ -606,6 +606,21 @@ export const en: PageTexts = {
       complaint: 'Write to the CNIL',
     },
   },
+  game: {
+    capCount: (count) => countOf(count, 'cap', 'caps'),
+    lives: (lives) =>
+      lives === 0 ? 'You have no life left' : `You have ${countOf(lives, 'life', 'lives')} left`,
+    board: 'Caps fall onto your pile',
+    ready: 'Stack them all!',
+    spared: 'Phew',
+    networkBack: 'The network is back',
+    over: 'It all falls down',
+    newRecord: 'New record!',
+    result: (count) => `${countOf(count, 'cap', 'caps')} in your pile.`,
+    record: (record) => `Your record: ${countOf(record, 'cap', 'caps')}.`,
+    again: 'Play again',
+    stop: 'Stop playing',
+  },
   simulations: {
     title: 'Test a case',
     place: 'Screen',
@@ -725,6 +740,7 @@ export const en: PageTexts = {
         slow: 'Slow opening',
         crash: 'The app crashes',
         notFound: 'Page not found',
+        game: 'Cap game',
       },
       admin: {
         everythingToCheck: 'A bit of everything to do',
