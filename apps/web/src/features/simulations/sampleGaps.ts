@@ -1,0 +1,64 @@
+import type { BeerToComplete, CatalogGaps } from '@/shared/api/client'
+import { LONG_NAME } from './sampleBeers'
+
+const BEER: BeerToComplete = {
+  id: 'canular-cerise',
+  name: 'Canular Cerise',
+  color: 'red',
+  catalogPhoto: null,
+  memberCount: 3,
+  toCheck: false,
+  isBlank: false,
+  gaps: ['photo', 'story'],
+}
+
+export const NOTHING_TO_COMPLETE: CatalogGaps = {
+  beerCount: 0,
+  beers: [],
+  breweryCount: 0,
+  breweries: [],
+}
+
+export const GAPS: CatalogGaps = {
+  beerCount: 1240,
+  beers: [
+    {
+      ...BEER,
+      toCheck: true,
+      isBlank: true,
+      gaps: ['style', 'alcoholByVolume', 'photo', 'brewery', 'story'],
+    },
+    {
+      ...BEER,
+      id: 'long-name',
+      name: LONG_NAME,
+      color: null,
+      gaps: ['brand', 'variant', 'color', 'alcoholByVolume', 'format', 'photo', 'brewery', 'story'],
+    },
+    { ...BEER, id: 'songe-creux', name: 'Songe Creux', color: 'black' },
+    { ...BEER, id: 'pipeau-dore', name: 'Pipeau Doré', color: 'blonde', gaps: ['story'] },
+    { ...BEER, id: 'faux-semblant', name: 'Faux Semblant', color: 'amber', gaps: ['format'] },
+    { ...BEER, id: 'toc-pils', name: 'Toc Pils', color: 'blonde', gaps: ['brewery'] },
+  ],
+  breweryCount: 2,
+  breweries: [
+    {
+      id: 'postiche',
+      name: 'Brasserie Postiche',
+      country: 'fr',
+      city: null,
+      beerCount: 2,
+      isBlank: true,
+      gaps: ['city', 'foundedIn', 'story'],
+    },
+    {
+      id: 'factice',
+      name: 'Brasserie de la Factice',
+      country: 'be',
+      city: 'Faussebourg-sur-Escaut',
+      beerCount: 4,
+      isBlank: false,
+      gaps: ['story'],
+    },
+  ],
+}

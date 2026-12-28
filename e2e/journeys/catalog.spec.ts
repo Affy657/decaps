@@ -44,25 +44,27 @@ test('the admin approves an added beer, and handles a reported profile', async (
   await admin.getByRole('button', { name: 'Envoyer le signalement' }).click()
   await expect(admin.getByRole('dialog', { name: 'Signalement envoyé' })).toBeVisible()
 
-  const queue = admin.getByRole('heading', { name: 'À vérifier', level: 1 })
   const reportedProfile = admin.getByRole('link', { name: new RegExp(`^${author}`) })
   await admin.goto('/app/settings')
-  await admin.getByRole('link', { name: /^À vérifier/ }).click()
+  await admin.getByRole('link', { name: /^À faire/ }).click()
+  await expect(admin.getByRole('heading', { name: 'À faire', level: 1 })).toBeVisible()
+
+  await admin.goto('/app/admin/queues/newBeers')
   await admin.getByRole('link', { name: new RegExp(`^${beer}`) }).click()
   await admin.getByLabel('Marque').fill('Canular')
   await admin.getByLabel('Variante').fill(variant)
   await admin.getByRole('radio', { name: 'Rouge' }).check()
   await admin.getByRole('button', { name: 'Valider la fiche' }).click()
-  await expect(queue).toBeVisible()
-  await expect(reportedProfile).toBeVisible()
+  await expect(admin.getByRole('heading', { name: 'Nouvelles fiches', level: 1 })).toBeVisible()
   await expect(
     admin.getByRole('link', { name: new RegExp(`^(${beer}|Canular ${variant})`) }),
   ).toBeHidden()
 
+  await admin.goto('/app/admin/queues/reports')
   await reportedProfile.click()
   await admin.getByRole('button', { name: 'Retirer ce contenu' }).click()
   await admin.getByRole('dialog').getByRole('button', { name: 'Retirer ce contenu' }).click()
-  await expect(queue).toBeVisible()
+  await expect(admin.getByRole('heading', { name: 'Profils signalés', level: 1 })).toBeVisible()
   await expect(reportedProfile).toBeHidden()
 
   await page.goto('/app/collection')

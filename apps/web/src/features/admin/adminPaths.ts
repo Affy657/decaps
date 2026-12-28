@@ -7,6 +7,8 @@ export function chosenBeer(id: string | null, name: string | null): ChosenBeer |
 
 export const entryPath = (beer: string) => `${PATHS.catalog}/${beer}`
 
+export const queuePath = (queue: string) => `${PATHS.queues}/${queue}`
+
 export const NEW_BREWERY = 'new'
 
 export const knownBreweryPath = (brewery: string) => `${PATHS.knownBreweries}/${brewery}`

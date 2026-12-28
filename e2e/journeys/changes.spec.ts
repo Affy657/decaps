@@ -41,7 +41,7 @@ test('the changes of a member reach the admin as one, who accepts a part of them
   const waiting = admin
     .getByRole('list', { name: 'Changements proposés' })
     .getByRole('link', { name: new RegExp(`^${beer}`) })
-  await admin.goto('/app/admin/reviews')
+  await admin.goto('/app/admin/queues/changes')
   await expect(waiting).toContainText('3 changements')
   await waiting.click()
   await admin
@@ -49,7 +49,7 @@ test('the changes of a member reach the admin as one, who accepts a part of them
     .getByRole('button', { name: 'Refuser' })
     .click()
   await press(admin, 'Accepter 2 sur 3')
-  await expect(admin.getByRole('heading', { name: 'À vérifier', level: 1 })).toBeVisible()
+  await expect(admin.getByRole('heading', { name: 'Changements proposés', level: 1 })).toBeVisible()
   await expect(waiting).toBeHidden()
   await office.close()
 

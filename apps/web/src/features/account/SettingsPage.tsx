@@ -7,10 +7,15 @@ import {
   MessageCircle,
   MonitorSmartphone,
   Pencil,
+  Smile,
   Sparkles,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useNavigate } from 'react-router'
+import { LooseCap } from '@/features/beers/LooseCap'
+import { useLooseCap } from '@/features/beers/useLooseCap'
 import { Button } from '@/shared/components/Button/Button'
+import { Cap } from '@/shared/components/Cap/Cap'
 import { Card } from '@/shared/components/Card/Card'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
@@ -27,6 +32,22 @@ import styles from './SettingsPage.module.css'
 import { SettingsLink } from './SettingsRow'
 import { ThemeSetting } from './ThemeSetting'
 import { useProfile, useSignOut } from './useProfile'
+
+const TOUCHES_TO_PLAY = 3
+
+function HiddenGame() {
+  const navigate = useNavigate()
+  const hold = useLooseCap(TOUCHES_TO_PLAY)
+  return (
+    <div className={styles.hiddenGame}>
+      <LooseCap hold={hold} onFallen={() => void navigate(PATHS.game)}>
+        <Cap>
+          <Smile className={styles.smile} aria-hidden="true" />
+        </Cap>
+      </LooseCap>
+    </div>
+  )
+}
 
 export function SettingsPage({ children }: { readonly children?: ReactNode }) {
   const texts = useTexts()
@@ -70,7 +91,10 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
           </Card>
         </section>
         <section className={styles.section}>
-          <h2 className={styles.heading}>{texts.about.title}</h2>
+          <div className={styles.about}>
+            <h2 className={styles.heading}>{texts.about.title}</h2>
+            <HiddenGame />
+          </div>
           <Card className={styles.rows}>
             <SettingsLink
               icon={Sparkles}

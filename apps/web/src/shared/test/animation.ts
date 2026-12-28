@@ -7,8 +7,12 @@ export function animationsLast(animationDuration: string) {
     .mockReturnValue(Object.assign(document.createElement('i').style, { animationDuration }))
 }
 
-export function startAnimation(element: Element): void {
-  for (const name of ['animationstart', 'webkitAnimationStart']) {
-    fireEvent(element, createEvent(name, element, { bubbles: true }))
-  }
+function fireBoth(element: Element, names: readonly string[]): void {
+  for (const name of names) fireEvent(element, createEvent(name, element, { bubbles: true }))
 }
+
+export const startAnimation = (element: Element): void =>
+  fireBoth(element, ['animationstart', 'webkitAnimationStart'])
+
+export const endAnimation = (element: Element): void =>
+  fireBoth(element, ['animationend', 'webkitAnimationEnd'])

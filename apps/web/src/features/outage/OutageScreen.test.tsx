@@ -4,13 +4,16 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { Problem } from '@/shared/api/problem'
+import { endAnimation } from '@/shared/test/animation'
 import { stubApi } from '@/shared/test/answers'
+import { withRouter } from '@/shared/test/withRouter'
 import { withTexts } from '@/shared/test/withTexts'
 import { OutageScreen } from './OutageScreen'
 
 function open(problem: Problem) {
   const onRetry = vi.fn<() => void>()
-  return { onRetry, ...render(withTexts(<OutageScreen problem={problem} onRetry={onRetry} />)) }
+  const { router, screen: page } = withRouter(<OutageScreen problem={problem} onRetry={onRetry} />)
+  return { onRetry, path: () => router.state.location.pathname, ...render(withTexts(page)) }
 }
 
 describe('OutageScreen', () => {
@@ -49,5 +52,21 @@ describe('OutageScreen', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
     await waitFor(() => expect(onlineManager.isOnline()).toBe(true))
     vi.unstubAllGlobals()
+  })
+
+  it.each(['Jouer en attendant', 'Capsule mal serrée'])(
+    'drops the cap with "%s", then opens the game',
+    async (name) => {
+      const { path } = open('offline')
+      await userEvent.click(screen.getByRole('button', { name }))
+      expect(path()).toBe('/')
+      endAnimation(screen.getByRole('button', { name: 'Capsule mal serrée' }))
+      await waitFor(() => expect(path()).toBe('/app/game'))
+    },
+  )
+
+  it('only offers to play when the network is missing', () => {
+    open('serverDown')
+    expect(screen.getAllByRole('button')).toHaveLength(1)
   })
 })

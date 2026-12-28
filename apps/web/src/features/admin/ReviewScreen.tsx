@@ -13,21 +13,30 @@ import styles from './AdminPages.module.css'
 import { useReviews } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
-function AlreadyHandled() {
+type NothingLeftProps = {
+  readonly title: string
+  readonly text?: string
+}
+
+export function NothingLeft(message: NothingLeftProps) {
   const admin = useAdminTexts()
   return (
     <EmptyPanel
+      {...message}
       picture={
         <Cap>
           <Check className={styles.largeIcon} aria-hidden="true" />
         </Cap>
       }
-      title={admin.handledTitle}
-      text={admin.handledText}
     >
       <ButtonLink to={PATHS.reviews}>{admin.seeReviews}</ButtonLink>
     </EmptyPanel>
   )
+}
+
+export function AlreadyHandled() {
+  const admin = useAdminTexts()
+  return <NothingLeft title={admin.handledTitle} text={admin.handledText} />
 }
 
 export type ReviewedProps<Review> = {
