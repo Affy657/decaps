@@ -30,12 +30,12 @@ Décaps' is a PWA for friends: scan the barcode of a beer, add it to your collec
 - **Claude reviews its own pull request, then merges it** when the review is clean and the CI is green, with the `finish-pr` skill. A pull request that changes what a member sees waits for Adrien's approval of the result.
 - Merging deploys nothing.
 - **Commits** follow Conventional Commits, `type(scope): subject`, in the imperative. The body says why.
-- **Every commit is signed**, and GitHub shows it as `Verified`. The CI refuses it otherwise. Merge a pull request with `Squash and merge`, which GitHub signs. `Rebase and merge` does not sign.
+- **Every commit is signed**, and GitHub shows it as `Verified`. The CI refuses it otherwise. Merge a pull request with `Squash and merge`, which GitHub signs, except the one of a version. `Rebase and merge` does not sign.
 - **The CI is the gate**: nothing is released until it is green. Never bypass the `pre-push` hook.
 - **A threshold is never lowered** to let a change through. An exception to a rule is declared in the configuration of the tool, with its reason in the commit.
 - **A visible change adds its own file** in [changes](changes/README.md), with its line of the changelog, without jargon, and the news that the members read in French and English. Never write in `CHANGELOG.md` or `news.json` by hand: `pnpm run release` fills them, so that two pull requests do not conflict.
 - **A decision that lasts** gets a record in `docs/adr`. A document changes in the same pull request as the code it describes.
-- **Releasing** waits for Adrien's yes, asked for each version, see [0035](docs/adr/0035-adrien-approves-each-version.md). Everything before it goes ahead without waiting: `pnpm run release`, a pull request `chore(release): X.Y.Z` from the last `master`, without waiting for the CI of `master` since that pull request tests the same content, then, with that yes, the `Release` workflow once it is merged with a green CI. It saves the database, publishes, deploys and checks the site. Tell Adrien what went online. Never create a tag by hand.
+- **Releasing** waits for Adrien's yes, asked for each version, see [0035](docs/adr/0035-adrien-approves-each-version.md). Everything before it goes ahead without waiting: `pnpm run release`, a pull request `chore(release): X.Y.Z` with that single commit, merged by a **merge commit** once green, then, with that yes, the `Release` workflow. Nobody stops merging in the meantime, see [0036](docs/adr/0036-release-from-a-frozen-commit.md). It saves the database, publishes, deploys and checks the site. Tell Adrien what went online. Never create a tag by hand.
 
 ## Where things live
 

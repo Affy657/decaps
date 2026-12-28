@@ -44,8 +44,6 @@ Before merging, check again: every check is green on its last commit, no review 
 
 A green branch merges even if `master` has moved since, see [0033](../../../docs/adr/0033-merge-in-parallel.md). Take `master` again only for a conflict, or when it brought something that the change depends on: a migration, a route, a shared component. Several ready pull requests merge one right after the other.
 
-The pull request of a version is the exception: it merges only if `master` has not moved since it was prepared. Otherwise, prepare it again from the last `master`, so that no change goes online without its line. `Release` refuses it too.
-
 1. Merge with **squash**, and nothing else: GitHub signs that commit, and the CI refuses an unsigned one. Name the reviewed commit, so that a late push is not merged unseen:
 
    ```bash
@@ -54,3 +52,17 @@ The pull request of a version is the exception: it merges only if `master` has n
 
 2. Follow the CI of `master`, on its last commit only: a new merge stops the run of the one before. If it turns red, fixing it comes before anything else.
 3. Start the next branch from the new `master`. Never reuse a merged branch.
+
+## 5. The pull request of a version
+
+A version is one commit, and it goes online exactly as its pull request tested it, whatever `master` receives in the meantime, see [0036](../../../docs/adr/0036-release-from-a-frozen-commit.md).
+
+1. From the last `master`, run `pnpm run release` and commit the result as `chore(release): X.Y.Z`. That commit is the version: nothing else goes in its branch. A fix goes to `master` first, then the version is prepared again.
+2. Open the pull request with the same title. The CI reads it at that moment to test the version alone, without what `master` received since.
+3. Merge it with a **merge commit**, never with squash, so that the tested commit itself enters `master`:
+
+   ```bash
+   gh api -X PUT repos/Affy657/decaps/pulls/<number>/merge -f merge_method=merge -f sha=<release commit> -f commit_title='chore(release): merge X.Y.Z (#<number>)'
+   ```
+
+4. Start `Release`, with the yes of Adrien for that version. It does not wait for the CI of `master`.

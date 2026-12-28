@@ -12,6 +12,9 @@ concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CONTENT: ${{ startsWith(github.event.pull_request.title, 'chore(release)') && github.event.pull_request.head.sha || '' }}
+
 jobs:
   tested:
     name: Look for the same content already tested
@@ -46,6 +49,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.CONTENT }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -75,6 +79,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.CONTENT }}
           persist-credentials: false
       - uses: $/.github/actions/setup-web
       - run: pnpm run verify web
@@ -88,6 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.CONTENT }}
           persist-credentials: false
       - uses: $/.github/actions/setup-web
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -119,6 +125,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.CONTENT }}
           persist-credentials: false
       - uses: $/.github/actions/setup-web
       - run: pnpm run verify browser
@@ -154,6 +161,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.CONTENT }}
           fetch-depth: 0
           persist-credentials: false
       - uses: $/.github/actions/setup-web
@@ -180,6 +188,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.CONTENT }}
           persist-credentials: false
       - uses: $/.github/actions/setup-web
       - run: pnpm run verify design
@@ -199,6 +208,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.CONTENT }}
           fetch-depth: 0
           persist-credentials: false
       - uses: $/.github/actions/setup-web
@@ -214,6 +224,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ env.CONTENT }}
           persist-credentials: false
       - uses: $/.github/actions/setup-web
       - run: pnpm run verify infrastructure
