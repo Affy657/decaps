@@ -21,9 +21,7 @@ export function Screen({ title, titleRef = null, info, onBack, aside, children }
   const texts = useTexts()
   return (
     <main className={clsx(styles.screen, onBack === undefined && styles.aboveBar)}>
-      <div className={styles.bubbles}>
-        <Bubbles moving />
-      </div>
+      <Bubbles moving behindPage />
       <PageHeader
         title={title}
         titleRef={titleRef}
