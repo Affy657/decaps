@@ -6,17 +6,25 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
+- **Check a beer in a shop**: a beer that you do not have shows with the ratings of your friends, and joins your collection only when you tap "I tasted it".
+
+### Changed
+
+- **A pause after many new beers**: a collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in a day. Beyond, the scan still shows the beer, and "I tasted it" gives you the time left. Your first 10 beers are free, and those you already have never count.
+
+## [0.15.0] - 2026-12-28
+
+### Added
+
 - **Find a beer for your favorites**: the search, the filters and the order of your collection are now at the top of the page where you choose them. Your four places stay in view at the bottom.
 - **Choose the format on display**: tap a favorite at the bottom of that page to show the bottle or the can that you prefer. The format is written on your profile, and your friends see it too.
 - **Your badge changes with your level**: a copper ring at level 3, then silver at 6, gold at 10, ruby at 15, emerald at 20 and brewer at 30. Your friends see it in the leaderboard, the activity, the beers and your profile.
 - **The path of the caps**, in your level: the ring that you have, the next one with the XP still to earn, and the others. A scan that gives you a new ring celebrates it.
-- **Check a beer in a shop**: a beer that you do not have shows with the ratings of your friends, and joins your collection only when you tap "I tasted it".
 - **The beers you have in common**: when you compare yourself with a member, tap the cap in the middle to see them all, with both ratings side by side.
 
 ### Changed
 
 - **Rating with stars**: slide your finger along the stars, by halves, and the cap follows it with the figure. All the way to the left removes the rating, also right after a scan. A tap still gives a whole star.
-- **A pause after many new beers**: a collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in a day. Beyond, the scan still shows the beer, and "I tasted it" gives you the time left. Your first 10 beers are free, and those you already have never count.
 - **A lighter profile**: the date a member joined is now at the very bottom, on your profile and on those of the others.
 
 ### Fixed
