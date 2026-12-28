@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**Find your recent beers again in the calculators**: the last five chosen, or typed by hand for the blood alcohol estimate, come first. They stay on the phone, and a button erases them.",
+  "news": {
+    "fr": "Retrouve tes dernières bières en haut des calculateurs, sans les chercher à nouveau.",
+    "en": "Find your last beers at the top of the calculators, without searching again."
+  }
+}

@@ -5,6 +5,7 @@ import { axe } from 'vitest-axe'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import { keepDrinkLog, readDrinkLog, type DrunkBeer } from '@/shared/drinkLog'
 import type { Language } from '@/shared/i18n/languages'
+import { readRecentBeers, rememberBeer } from '@/shared/recentBeers'
 import { stubApi } from '@/shared/test/answers'
 import { BloodAlcoholPage } from './BloodAlcoholPage'
 import { openTool } from './openTool'
@@ -105,6 +106,31 @@ describe('BloodAlcoholPage', () => {
     await waitFor(() => expect(estimate()).toHaveTextContent('0,4 à 0,6 g/L'))
     expect(estimate()).toHaveTextContent('peut encore monter')
     expect(screen.getByRole('button', { name: 'Enlever Bière' })).toBeVisible()
+  })
+
+  it('finds again a beer typed by hand, even without a collection', async () => {
+    stubApi({ 'GET /me/collection': () => Response.json(collectionOf()) })
+    await openPage()
+    await userEvent.click(screen.getByRole('button', { name: 'Ajouter ce que j’ai bu' }))
+    await userEvent.click(form().getByRole('button', { name: '50 cl' }))
+    await userEvent.type(form().getByLabelText('Degré (%)'), '8')
+    expect(readRecentBeers()).toEqual([])
+    await userEvent.click(form().getByRole('button', { name: 'Ajouter' }))
+    const picker = await openPicker()
+    expect(picker.queryByText('Aucune bière à l’horizon')).not.toBeInTheDocument()
+    await userEvent.click(picker.getByRole('button', { name: /^Bière, 50\scl, 8\s%$/ }))
+    expect(form().getByLabelText('Quantité (cl)')).toHaveValue('50')
+    expect(form().getByLabelText('Degré (%)')).toHaveValue('8')
+  })
+
+  it('remembers a beer of the collection once, and not the amount changed after', async () => {
+    rememberBeer('postiche bottle33')
+    await openPage()
+    const picker = await openPicker()
+    await userEvent.click(picker.getByRole('button', { name: /^Postiche/ }))
+    await userEvent.type(form().getByLabelText('Quantité (cl)'), '0')
+    await userEvent.click(form().getByRole('button', { name: 'Ajouter' }))
+    expect(readRecentBeers()).toEqual(['postiche bottle33'])
   })
 
   it('sets a time that is over with one touch', async () => {

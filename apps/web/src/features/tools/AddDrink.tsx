@@ -6,11 +6,13 @@ import { Sheet } from '@/shared/components/Sheet/Sheet'
 import type { DrunkBeer } from '@/shared/drinkLog'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { readRecentBeers, rememberBeer } from '@/shared/recentBeers'
 import styles from './AddDrink.module.css'
 import { BeerPicker } from './BeerPicker'
 import { drunkAtIn, HOUR_MS, timeOf } from './bloodAlcohol'
 import { drinkIn, EMPTY_DRAFT, type DrinkDraft } from './drink'
 import { DrinkFields } from './DrinkFields'
+import { recentIn } from './recentChoices'
 import { choiceNamed, type BeerChoices } from './useBeerChoices'
 
 const HOURS_AGO = [0, 1, 2]
@@ -40,7 +42,8 @@ export function AddDrink({ choices, onAdd }: AddDrinkProps) {
 
   const open = () => {
     setDraft(draftAt(Date.now()))
-    setStep(choices.size > 0 ? 'beer' : 'details')
+    const hasChoice = choices.size > 0 || recentIn(readRecentBeers(), choices).length > 0
+    setStep(hasChoice ? 'beer' : 'details')
   }
   const change = (changes: { readonly drink?: DrinkDraft; readonly time?: string }) =>
     setDraft((last) => ({ ...last, ...changes, isChecked: false }))
@@ -57,6 +60,7 @@ export function AddDrink({ choices, onAdd }: AddDrinkProps) {
       return
     }
     const choice = choiceNamed(choices, typed.choice)
+    if (choice === undefined) rememberBeer(drink)
     onAdd({ ...drink, name: choice?.beer.name ?? null, choice: choice?.key ?? null, drunkAt })
     setStep('closed')
   }

@@ -1,5 +1,5 @@
 import type { Drink } from './domain/alcohol'
-import { forget, keep, readKept } from './storage'
+import { forget, keep, readKept, readKeptData } from './storage'
 
 const DRINK_LOG = 'drink-log'
 const LIFETIME_MS = 172_800_000
@@ -43,16 +43,8 @@ function logIn(kept: unknown): DrinkLog {
   }
 }
 
-function parse(text: string): unknown {
-  try {
-    return JSON.parse(text)
-  } catch {
-    return null
-  }
-}
-
 export function readDrinkLog(): DrinkLog {
-  const { weight, drinks } = logIn(parse(readKept(DRINK_LOG) ?? 'null'))
+  const { weight, drinks } = logIn(readKeptData(DRINK_LOG))
   return { weight, drinks: drinks.filter(({ drunkAt }) => Date.now() - drunkAt < LIFETIME_MS) }
 }
 
