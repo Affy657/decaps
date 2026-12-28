@@ -455,6 +455,49 @@ export const en: PageTexts = {
       `Your account stays open here. You will have to sign in again on ${countOf(count, 'other device', 'other devices')}.`,
     keepOthers: 'Keep them signed in',
   },
+  design: {
+    title: 'Components',
+    light: 'Light',
+    dark: 'Dark',
+    sampleBeer: 'La Factice Blonde',
+    sampleStyle: 'Blonde, lager',
+    longBeer: 'La Grande Factice Triple Houblonnée des Abbayes',
+    longLabel: 'Keep all my choices for the next time I come back',
+    longText:
+      'A longer text, to check that nothing overflows when another language takes more room.',
+    sampleMember: 'Lucas',
+    primary: 'Main button',
+    secondary: 'Secondary button',
+    ghost: 'Quiet button',
+    sheetOpen: 'Open the sheet',
+    sheetTitle: 'Which one is it?',
+    fieldLabel: 'Username',
+    fieldHint: 'Visible to your friends',
+    fieldError: 'This username is already taken',
+    emptyTitle: 'Your collection is empty',
+    emptyText: 'Scan your first beer.',
+  },
+  legalNotice: {
+    publisher: 'Publisher',
+    publisherText: (name) => `${name}, in a personal and non-professional capacity.`,
+    host: 'Host',
+    sections: [
+      {
+        title: 'Content',
+        paragraphs: [
+          'The names and brands of beers belong to their owners. Décaps’ has no link with the breweries and sells nothing.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Alcohol',
+        paragraphs: [
+          'The app is for people aged 18 and over. Alcohol abuse is dangerous for your health, drink in moderation.',
+        ],
+        entries: [],
+      },
+    ],
+  },
   privacy: {
     summary:
       'Décaps’ only keeps what the app needs to work, and does not use it for advertising. You can delete your account from the settings.',

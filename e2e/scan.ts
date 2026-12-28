@@ -60,7 +60,7 @@ export const limitReachedOnNewCode = { ...limitReached, scannedBeer: null }
 
 export const scanOverTheLimit = (answer: object) => async (page: Page) => {
   await addScanned(page, answer)
-  await expect(page.getByRole('heading', { name: 'Pas encore ajoutée' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tout doux !' })).toBeVisible()
 }
 
 export async function addUnknownBeer(page: Page) {

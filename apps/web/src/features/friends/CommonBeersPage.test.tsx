@@ -72,6 +72,6 @@ describe('CommonBeersPage', () => {
     await userEvent.type(field, 'bobard 12')
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
     await userEvent.type(field, '3')
-    expect(screen.getByRole('status')).toHaveTextContent('Aucune bière ne correspond')
+    expect(screen.getByRole('status')).toHaveTextContent('Aucune bière à l’horizon')
   })
 })

@@ -29,7 +29,9 @@ describe('MainLayout', () => {
     await userEvent.click(document.querySelector('[data-star="4"]') as Element)
     await userEvent.click(screen.getByRole('link', { name: 'Amis' }))
     expect(screen.getByText('The friends')).toBeInTheDocument()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ta note n’a pas été enregistrée')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Ta note a glissé, elle n’est pas enregistrée',
+    )
     expect(await axe(container)).toHaveNoViolations()
 
     const saved = heldAnswer()

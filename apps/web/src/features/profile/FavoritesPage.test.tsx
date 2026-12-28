@@ -191,7 +191,9 @@ describe('FavoritesPage', () => {
     answerWith(NAMES.slice(0, 4))
     openProfile(FAVORITES)
     await userEvent.click(await beer('Toc Pils'))
-    expect(screen.getByRole('status')).toHaveTextContent('Retire d’abord un favori.')
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Ils se serrent déjà à 4. Retire d’abord un favori.',
+    )
     expect(screen.getByText('4 sur 4')).toBeInTheDocument()
     await userEvent.click(await beer('Postiche, favori 1'))
     expect(screen.getByRole('status')).toHaveTextContent('')
@@ -207,10 +209,12 @@ describe('FavoritesPage', () => {
     await userEvent.click(await beer('Toc Pils'))
     expect(vibrator).toHaveBeenCalledTimes(2)
     expect(vibrator).not.toHaveBeenLastCalledWith(chosen)
-    const firstRefusal = screen.getByText('Retire d’abord un favori.')
+    const firstRefusal = screen.getByText('Ils se serrent déjà à 4. Retire d’abord un favori.')
     await userEvent.click(await beer('Toc Pils'))
     expect(firstRefusal).not.toBeInTheDocument()
-    expect(screen.getByText('Retire d’abord un favori.')).toBeInTheDocument()
+    expect(
+      screen.getByText('Ils se serrent déjà à 4. Retire d’abord un favori.'),
+    ).toBeInTheDocument()
   })
 
   it('keeps my choice when it is not saved', async () => {
