@@ -7,6 +7,7 @@ const RATING_STEP = 0.5
 
 export const MIN_RATING = RATING_STEP
 export const MAX_RATING = 5
+const CLEARING_STARS = 0.15
 
 function isRating(value: number): value is Rating {
   return value >= MIN_RATING && value <= MAX_RATING && Number.isInteger(value / RATING_STEP)
@@ -28,6 +29,13 @@ export function nearestRating(average: number): Rating | null {
 export function ratingAfterTap(current: Rating | null, position: number): Rating | null {
   const wholeStar = toRating(position)
   return current === wholeStar ? toRating(position - RATING_STEP) : wholeStar
+}
+
+export function ratingAlongStars(share: number): Rating | null {
+  const stars = share * MAX_RATING
+  if (stars < CLEARING_STARS) return null
+  const halfStar = Math.ceil(stars / RATING_STEP) * RATING_STEP
+  return toRating(Math.min(MAX_RATING, halfStar))
 }
 
 export function starFill(rating: Rating | null, position: number): StarFill {

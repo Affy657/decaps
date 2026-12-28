@@ -53,6 +53,7 @@ export function ownedBeer(changes: Partial<OwnedBeer> = {}): OwnedBeer {
         correctableCode: null,
       },
     ],
+    favoriteFormat: null,
     ...changes,
   }
 }

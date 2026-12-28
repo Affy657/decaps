@@ -24,24 +24,5 @@
 }
 
 .stars {
-  position: relative;
-  display: flex;
-  align-items: center;
   margin-bottom: var(--space-2);
-  padding-inline-end: calc(var(--rating-cap-size) - var(--space-2));
-}
-
-.cap {
-  --cap-font-size: var(--font-size-title-sm);
-  --cap-size: var(--rating-cap-size);
-
-  position: absolute;
-  top: 50%;
-  right: calc(-1 * var(--space-2));
-  transform: translateY(-50%) rotate(8deg);
-}
-
-.unrated {
-  max-width: min-content;
-  font-size: var(--font-size-chip);
 }

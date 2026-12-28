@@ -1,0 +1,24 @@
+.favorite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-4);
+}
+
+.picture {
+  --picture-max-height: var(--favorite-photo-height);
+  --picture-max-width: 100%;
+  --frame-width: var(--entry-photo-size);
+
+  display: grid;
+  place-items: center;
+}
+
+.formats {
+  width: 100%;
+}
+
+.title {
+  font: var(--font-section);
+  text-align: center;
+}
