@@ -1,4 +1,5 @@
 using Decaps.Application.Additions;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Reviews;
 
 namespace Decaps.Api.Additions;
@@ -7,7 +8,7 @@ public sealed record OwnAdditionResponse(
     Guid Id,
     Guid? BeerId,
     string? BeerName,
-    bool IsNewBeer,
+    AdditionKind Kind,
     ReviewStatus Status,
     DateTimeOffset AddedAt)
 {
@@ -15,7 +16,7 @@ public sealed record OwnAdditionResponse(
         addition.Id.Value,
         addition.BeerId?.Value,
         addition.BeerName,
-        addition.IsNewBeer,
+        addition.Kind,
         addition.Status,
         addition.AddedAt);
 }

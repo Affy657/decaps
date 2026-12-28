@@ -1,3 +1,4 @@
+import { photoOf } from '@/features/beers/beerPhotos'
 import type {
   ExperienceGains,
   FirstTimes,
@@ -26,6 +27,7 @@ export type CollectedBeer = Readonly<
     | 'liked'
     | 'photo'
     | 'catalogPhoto'
+    | 'awaitsPhoto'
     | 'favoriteFormat'
   >
 > & {
@@ -47,7 +49,7 @@ type CollectedAnswer = Omit<OwnedBeer, 'brand' | 'variant'>
 
 export function toCollectedBeer(beer: CollectedAnswer): CollectedBeer {
   const { id, name, color, style, alcoholByVolume, addedAt, liked, photo, catalogPhoto } = beer
-  const { rating, taste, formats, favoriteFormat } = beer
+  const { rating, taste, formats, favoriteFormat, awaitsPhoto } = beer
   const [firstFormat, ...otherFormats] = formats
   if (firstFormat === undefined) throw new Error(`${name} has no format.`)
   return {
@@ -60,6 +62,8 @@ export function toCollectedBeer(beer: CollectedAnswer): CollectedBeer {
     liked,
     photo,
     catalogPhoto,
+    awaitsPhoto:
+      awaitsPhoto && formats.every(({ format }) => photoOf({ name, format }) === undefined),
     rating: rating === null ? null : toRating(rating),
     taste: toTaste(taste),
     formats: [firstFormat, ...otherFormats],

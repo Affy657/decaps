@@ -33,5 +33,5 @@ public sealed class ReadCode(
     }
 
     public async Task<ScanResult> AskForBeerAsync(MemberId member, CancellationToken cancellationToken) =>
-        new ScanResult.UnknownCode(IsFirstAddition: !await additions.HasAddedAsync(member, cancellationToken));
+        new ScanResult.UnknownCode(IsFirstAddition: !await additions.HasAddedCodeAsync(member, cancellationToken));
 }

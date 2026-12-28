@@ -162,7 +162,7 @@ public sealed class ProfilePhotoEndpointsTests(PostgresApiFixture api) : IClassF
 
     private async Task<HttpResponseMessage> PutAsync(byte[] photo)
     {
-        using var form = SampleForms.ContentOf(SampleForms.ProfilePhoto(photo));
+        using var form = SampleForms.ContentOf(SampleForms.SinglePhoto(photo));
         return await _adrien.PutAsync(new Uri("/me/photo", UriKind.Relative), form, TestContext.Current.CancellationToken);
     }
 

@@ -1,3 +1,4 @@
+using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 
 namespace Decaps.Seed;
@@ -9,6 +10,7 @@ internal sealed record Queue(
 
 internal sealed record QueuedAddition(
     Guid Id,
+    AdditionKind Kind,
     Guid Beer,
     string Gtin,
     string? TypedName,

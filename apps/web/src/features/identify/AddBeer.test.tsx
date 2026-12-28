@@ -11,6 +11,7 @@ import { withRouter } from '@/shared/test/withRouter'
 import { AddBeer } from './AddBeer'
 import { addBeer, searchBeers } from './additionApi'
 import { shrinkPhoto } from './shrinkPhoto'
+import { mockPhoto, PHOTO } from './testPhoto'
 import { useBeerCamera } from './useBeerCamera'
 
 vi.mock('./additionApi')
@@ -19,7 +20,6 @@ vi.mock('./useBeerCamera')
 
 const GTIN = toGtin('2000000000909', 'ean_13')
 const SCAN_ID = '019b4f00-0000-7000-8000-000000000001'
-const PHOTO = new Blob(['photo'], { type: 'image/webp' })
 const ANSWER: AdditionAnswer = { outcome: 'pack' }
 const SUGGESTION = {
   id: '019b4f00-0000-7000-8000-000000000002',
@@ -87,18 +87,10 @@ const warning = () => screen.queryByRole('dialog', { name: 'Tout est juste ?' })
 
 describe('AddBeer', () => {
   beforeEach(() => {
-    URL.createObjectURL = () => 'blob:photo'
-    URL.revokeObjectURL = () => undefined
+    mockPhoto()
     answerMeWith(false)
     vi.mocked(addBeer).mockResolvedValue(ANSWER)
     vi.mocked(searchBeers).mockResolvedValue([])
-    vi.mocked(shrinkPhoto).mockResolvedValue(PHOTO)
-    vi.mocked(useBeerCamera).mockReturnValue({
-      videoRef: { current: document.createElement('video') },
-      status: 'ready',
-      light: 'absent',
-      toggleLight: vi.fn(),
-    })
   })
 
   afterEach(() => {

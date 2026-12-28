@@ -16,7 +16,7 @@ public static class ProfilePhotoEndpoints
     {
         routes.MapPut("/me/photo", ReplaceAsync)
             .WithName("ReplaceProfilePhoto")
-            .Accepts<ProfilePhotoForm>(MediaTypeNames.Multipart.FormData)
+            .Accepts<PhotoForm>(MediaTypeNames.Multipart.FormData)
             .WithMetadata(new RequestSizeLimitAttribute(SentPhotos.MaximumWeight))
             .ProducesApiProblem(StatusCodes.Status400BadRequest)
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
@@ -34,7 +34,7 @@ public static class ProfilePhotoEndpoints
         photo is { } name ? $"{ApiAddress.Base}/profile-photos/{name.Value}" : null;
 
     private static async Task<Results<Ok<ProfileResponse>, ProblemHttpResult>> ReplaceAsync(
-        ProfilePhotoForm form,
+        PhotoForm form,
         ClaimsPrincipal user,
         ShowProfilePhoto showProfilePhoto,
         IAdminList admins,

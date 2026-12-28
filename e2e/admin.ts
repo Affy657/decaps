@@ -201,7 +201,11 @@ const MEMBER = {
 const ANSWERS = {
   '/api/me': { ...PROFILE, additionsBlocked: false, isAdmin: true },
   '/api/admin/reviews': {
-    additions: [ADDITION, { ...ADDITION, id: 'new-code', kind: 'newCode' }],
+    additions: [
+      ADDITION,
+      { ...ADDITION, id: 'new-code', kind: 'newCode' },
+      { ...ADDITION, id: 'photo', kind: 'photo' },
+    ],
     claims: [CLAIM, { ...CLAIM, id: 'typed-name', right: null, name: 'Factice' }],
     changeRequests: [CHANGE, SEVERAL_CHANGES],
     reports: [REPORT, CHANGED_SINCE],
@@ -235,6 +239,7 @@ export const ADMIN_SCREENS = [
   '/app/admin/queues/incompleteBeers',
   '/app/admin/queues/incompleteBreweries',
   '/app/admin/reviews/new-beer',
+  '/app/admin/reviews/photo',
   '/app/admin/claims/disputed-code',
   '/app/admin/claims/typed-name',
   '/app/admin/changes/other-color',

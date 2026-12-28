@@ -28,6 +28,13 @@ public static class AdditionEndpoints
         routes.MapGet("/me/collection/{beer}/photo", ReadPhotoAsync)
             .WithName("ReadOwnPhoto")
             .ProducesPhoto().ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        routes.MapPut("/me/collection/{beer}/photo", SendPhotoAsync)
+            .WithName("SendBeerPhoto")
+            .Accepts<PhotoForm>(MediaTypeNames.Multipart.FormData)
+            .WithMetadata(new RequestSizeLimitAttribute(SentPhotos.MaximumWeight))
+            .ProducesChangeProblems()
+            .ProducesApiProblem(StatusCodes.Status403Forbidden)
+            .ProducesApiProblem(StatusCodes.Status429TooManyRequests);
         return routes;
     }
 
@@ -74,6 +81,26 @@ public static class AdditionEndpoints
         HttpContext context,
         CancellationToken cancellationToken) =>
         context.Show(await readOwnPhoto.ExecuteAsync(user.GetMemberId(), new BeerId(beer), cancellationToken));
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> SendPhotoAsync(
+        Guid beer,
+        PhotoForm form,
+        ClaimsPrincipal user,
+        SendBeerPhoto sendBeerPhoto,
+        CancellationToken cancellationToken)
+    {
+        if (await form.Photo.ReadPhotoAsync(cancellationToken) is not { } photo)
+        {
+            return Refuse(ErrorCode.InvalidPhoto);
+        }
+
+        return await sendBeerPhoto.ExecuteAsync(user.GetMemberId(), new BeerId(beer), photo, cancellationToken) switch
+        {
+            PhotoResult.Blocked => ApiProblems.Problem(StatusCodes.Status403Forbidden, ErrorCode.AdditionsBlocked),
+            PhotoResult.TooMany => ApiProblems.Problem(StatusCodes.Status429TooManyRequests, ErrorCode.TooManyAdditions),
+            var sent => ApiAnswers.DoneOrNotFound(sent == PhotoResult.Sent),
+        };
+    }
 
     private static ProblemHttpResult Refuse(ErrorCode code) => ApiProblems.Problem(StatusCodes.Status400BadRequest, code);
 

@@ -294,7 +294,7 @@ public sealed class ReportEndpointsTests(PostgresApiFixture api) : IClassFixture
 
     private async Task ShowPhotoAsync()
     {
-        using var form = SampleForms.ContentOf(SampleForms.ProfilePhoto(SamplePhotos.Jpeg(480, 480)));
+        using var form = SampleForms.ContentOf(SampleForms.SinglePhoto(SamplePhotos.Jpeg(480, 480)));
         using var sent = await _hugo.PutAsync(new Uri("/me/photo", UriKind.Relative), form, TestContext.Current.CancellationToken);
         sent.StatusCode.Should().Be(HttpStatusCode.OK);
     }

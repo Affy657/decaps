@@ -24,7 +24,7 @@ public sealed record AdditionToCheckResponse(
         var addition = toCheck.Addition;
         return new AdditionToCheckResponse(
             addition.Id.Value,
-            addition.IsNewBeer ? AdditionKind.NewBeer : AdditionKind.NewCode,
+            addition.Kind,
             addition.Gtin.Value,
             ScannedBeerResponse.From(new ScannedBeer(
                 toCheck.Beer,

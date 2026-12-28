@@ -30,7 +30,9 @@ internal static class MemberHelp
                         collected.MemberId == member.Id
                         && collected.IsDiscovery
                         && collected.Formats.Any(format => format.RemovedAt == null)),
-                    additions.Count(addition => addition.MemberId == member.Id && addition.Name == null),
+                    additions.Count(addition =>
+                        addition.MemberId == member.Id && addition.Name == null && !addition.IsPhoto),
+                    additions.Count(addition => addition.MemberId == member.Id && addition.IsPhoto),
                     context.CodeClaims.Count(claim =>
                         claim.MemberId == member.Id && claim.Status == ReviewStatus.Approved)
                     + context.ChangeRequests.Count(request =>
