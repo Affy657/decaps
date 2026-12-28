@@ -273,7 +273,7 @@ export const fr = {
     },
   },
   devices: {
-    info: 'Voici les appareils où ton compte est ouvert. Si tu n’en reconnais pas un, déconnecte-le, puis change le mot de passe de ta boîte mail ou de ton compte Google, parce qu’ils permettent d’ouvrir ton compte.',
+    info: 'Si tu ne reconnais pas un appareil, déconnecte-le, puis change le mot de passe de ta boîte mail ou de ton compte Google.',
     systems: { ...systemNames, macOrIpad: 'Mac ou iPad' },
     browsers: browserNames,
     unknown: 'Appareil inconnu',

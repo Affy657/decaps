@@ -273,7 +273,7 @@ export const en: PageTexts = {
     },
   },
   devices: {
-    info: 'These are the devices where your account is open. If you do not recognize one, disconnect it, then change the password of your mailbox or of your Google account, because they can open your account.',
+    info: 'If you do not recognize a device, disconnect it, then change the password of your mailbox or of your Google account.',
     systems: { ...systemNames, macOrIpad: 'Mac or iPad' },
     browsers: browserNames,
     unknown: 'Unknown device',
