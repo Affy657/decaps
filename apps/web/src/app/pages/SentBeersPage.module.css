@@ -33,12 +33,21 @@
 .words {
   display: grid;
   flex: 1;
+  gap: var(--space-1-5);
   min-width: 0;
 }
 
 .name {
   font: var(--font-label);
+  hyphens: auto;
   overflow-wrap: anywhere;
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2-5);
+  line-height: var(--line-height-tight);
 }
 
 .chevron {

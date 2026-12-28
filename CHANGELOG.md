@@ -16,10 +16,13 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 - **Rating with stars**: slide your finger along the stars, by halves, and the cap follows it with the figure. All the way to the left removes the rating, also right after a scan. A tap still gives a whole star.
 - **A lighter profile**: the date a member joined is now at the very bottom, on your profile and on those of the others.
+- **More room for names in your lists of friends**: a member that you follow has a small button with a check, instead of "Ne plus suivre". Tap it to stop following.
 
 ### Fixed
 
 - **No more blue flash** over a button or a link when you touch it.
+- **The names of beers stay easy to read on a small phone**: a long word is cut with a hyphen, between two syllables, and the state of a beer that you sent no longer squeezes its name.
+- **"Collection" and "Actualité" no longer touch** in the bottom bar of the smallest phones.
 
 ## [0.14.0] - 2026-12-25
 
