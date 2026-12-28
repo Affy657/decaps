@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query'
 import { Beer, CircleUserRound, Download, Star } from 'lucide-react'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
@@ -30,18 +31,23 @@ function MyData({ data }: { readonly data: MemberData }) {
   const { myData } = usePageTexts()
   const { profile, collection } = data
 
-  const download = async () => {
-    const now = new Date()
-    const workbook = toWorkbook(memberSheets(data, now, { shared: texts, page: myData }))
-    const file = new File([workbook], fileNameOn(now), { type: WORKBOOK_TYPE })
-    if (await saveFile(file)) vibrate('success')
-  }
+  const saving = useMutation({
+    networkMode: 'always',
+    mutationFn: async () => {
+      const now = new Date()
+      const workbook = toWorkbook(memberSheets(data, now, { shared: texts, page: myData }))
+      return saveFile(new File([workbook], fileNameOn(now), { type: WORKBOOK_TYPE }))
+    },
+    onSuccess: (isSaved) => {
+      if (isSaved) vibrate('success')
+    },
+  })
 
   return (
     <IconRows
       ariaLabel={myData.contents}
       button={
-        <Button fullWidth onClick={() => void download()}>
+        <Button fullWidth loading={saving.isPending} onClick={() => saving.mutate()}>
           <Download className={styles.icon} aria-hidden="true" />
           {myData.download}
         </Button>

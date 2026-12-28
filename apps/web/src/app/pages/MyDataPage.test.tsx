@@ -85,6 +85,22 @@ describe('MyDataPage', () => {
     expect(vibrator).not.toHaveBeenCalled()
   })
 
+  it('shares once, even when the button is touched again meanwhile', async () => {
+    let finish: (saved: boolean) => void = () => {}
+    vi.mocked(saveFile).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve
+      }),
+    )
+    await openPage()
+    await download()
+    await userEvent.click(screen.getByRole('button', { name: /Télécharger|Chargement/ }))
+    expect(saveFile).toHaveBeenCalledTimes(1)
+    finish(true)
+    await download()
+    expect(saveFile).toHaveBeenCalledTimes(2)
+  })
+
   it('speaks English, in the file too', async () => {
     await openPage('en')
     await download()
