@@ -44,6 +44,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0036](0036-release-from-a-frozen-commit.md) | A version leaves from a frozen commit, while the others merge | Accepted |
 | [0037](0037-gather-on-next.md) | Until the beta opens, the changes gather on `next` and are tested together | Accepted |
 | [0038](0038-entries-from-public-sources.md) | Common beers entered in advance, from public sources | Accepted |
+| [0041](0041-versions-without-asking-until-the-beta.md) | Until the beta opens, versions go online without asking | Accepted, until the beta opens |
 
 ## Format
 
