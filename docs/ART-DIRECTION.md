@@ -70,7 +70,8 @@ The camera picture itself is never tinted.
 - **Crimped frame**: the same for every beer. A cut-out photo sits on the color of the beer. A member's photo that is not retouched yet fills the frame. Since 2026-12-23, we cut out all the catalog photos ourselves.
 - **Beer without a photo**: the dark silhouette of its format, with a white outline like a sticker and one or two initials in yellow. It says which beer and which format, and never imitates a label. Chosen by Adrien on 2026-12-28 over a cap with initials.
 - **Beer in several formats**: frames of the same color stacked behind the photo, straight, one for a second format and two beyond. The number of formats is on a yellow badge at the top left in the grid, and beside an icon, a bottle and a can, in the list. A beer in a single format shows neither. Chosen by Adrien on 2026-12-28 over the outlines of the other formats behind the photo and over a badge alone.
-- **Cap**: round and crimped. It carries a figure, a letter or an icon, never the photo of the beer.
+- **Cap**: round, with 21 softly pointed teeth like a real one. It carries a figure, a letter or an icon, never the photo of the beer.
+- **Logo**: the same cap, large in its frame, with a lighter disc and a big "D'" tilted by 8 degrees. Chosen by Adrien on 2026-12-28 over a cap in place of the apostrophe, over a "D" drawn as a mug, and over the previous small cap with thin teeth, which blurred at the size of a phone icon.
 - **Heart**: a red heart with a white outline, a sticker of its own, never merged with the rating. In the grid, at the bottom left of the photo, 34 px, opposite the rating, tilted a little. In the list, just before the rating, 30 px, straight. A beer without a heart leaves the place empty.
 - **Foam**: one drawing for the whole app, bulging on top and almost flat underneath, without beads or drips. See [The foam](#the-foam).
 - **Buttons**: 5 px white outline and 3 px hard shadow. Brown for the main action, white for the other, red to delete. A quiet action is a small white pill with the same shadow and no outline, never an underlined text.
@@ -167,7 +168,7 @@ The outlines of the mockup are Python functions, in `mockups/foam-and-caps/sourc
 | Colors, shadows, outlines | `lib4.py` | `tokens.css`, a single `light-dark()` per role |
 | Titan One and Rubik | header of `lib4.py` | `@fontsource`, hosted with the app |
 | Crimped frame | `crownrect` and `frame` in `lib4.py` | `CrimpedFrame`, square for a highlight, portrait in a list. It also draws an empty place and the loader |
-| Cap | `crown` and `cap` in `lib4.py` | `Cap`, base of the badges and counters |
+| Cap | `crown` and `cap` in `lib4.py`, with the teeth of the logo since 2026-12-28 | `Cap`, base of the badges and counters |
 | Foam band | `band` in `foam.py` | `FoamBand`, above a list |
 | Foam panel | `panel` in `foam.py` | `FoamEdge`, the bumps on top of a detail or a sheet |
 | Foam collar | `collar` in `foam.py` | `FoamCollar`, behind a beer just scanned |
@@ -175,7 +176,7 @@ The outlines of the mockup are Python functions, in `mockups/foam-and-caps/sourc
 | Foam that fills a frame | `filling` in `foam.py` | `CrimpedFrame` with the `filling` look |
 | Heart | `heart` in `common.py`, with a thick white outline | `Heart`, a sticker next to the rating cap |
 | Format icons | "Quel format ?" in the navigable mockup | `FormatIcon`, one drawing for each format |
-| App icon | "Icône de l'appli" in the navigable mockup | `icon.svg` in `apps/web/public`. The PNG files are drawn from it. The maskable one and the one for iPhone have square corners, because the phone rounds them itself |
+| App icon | None, it replaces the one of the navigable mockup | `icon.svg` in `apps/web/public`. The PNG files and `preview.jpg` are drawn from it. The maskable one and the one for iPhone have square corners, because the phone rounds them itself. The cap of the maskable one is 12% smaller, so that a round mask never cuts it |
 | Buttons, fields, sheet, stars | `cta`, `field`, `sheet` | `Button`, `Field`, `Sheet`, `StarRating`, `RatingInput` |
 
 ## What was rejected along the way
