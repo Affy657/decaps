@@ -1,8 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**Send the photo that a beer misses**: the page of a beer without a photo offers to take one, for 5 XP once it is checked.",
-  "news": {
-    "fr": "Une bière n’a pas de photo ? Prends-la depuis sa fiche et gagne 5 XP une fois ta photo vérifiée.",
-    "en": "A beer has no photo? Take one from its page and earn 5 XP once we have checked it."
-  }
-}
