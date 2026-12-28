@@ -52,6 +52,14 @@ public sealed class EfSessionStore(DecapsDbContext context) : ISessionStore
     public async Task<bool> RemoveAsync(Session session, CancellationToken cancellationToken) =>
         await Matching(session.TokenHash).ExecuteDeleteAsync(cancellationToken) > 0;
 
+    public Task RemoveOthersAsync(MemberId member, SessionToken kept, CancellationToken cancellationToken)
+    {
+        var keptHash = kept.Hash();
+        return context.Sessions
+            .Where(session => session.MemberId == member && session.TokenHash != keptHash)
+            .ExecuteDeleteAsync(cancellationToken);
+    }
+
     private IQueryable<Session> Matching(string tokenHash) =>
         context.Sessions.Where(session => session.TokenHash == tokenHash);
 

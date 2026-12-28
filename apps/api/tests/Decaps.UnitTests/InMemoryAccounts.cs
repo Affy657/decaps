@@ -140,6 +140,12 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
     public Task<bool> RemoveAsync(Session session, CancellationToken cancellationToken) =>
         Task.FromResult(Sessions.Remove(session));
 
+    public Task RemoveOthersAsync(MemberId member, SessionToken kept, CancellationToken cancellationToken)
+    {
+        Sessions.RemoveAll(session => session.MemberId == member && session.TokenHash != kept.Hash());
+        return Task.CompletedTask;
+    }
+
     public Task RemoveAsync(SessionToken token, CancellationToken cancellationToken)
     {
         Sessions.RemoveAll(session => session.TokenHash == token.Hash());

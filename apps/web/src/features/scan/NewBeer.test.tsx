@@ -34,13 +34,21 @@ type Setting = {
   readonly earned?: number
   readonly newTraits?: NewTraits
   readonly sentBy?: SentBy[]
+  readonly discovered?: boolean
 }
 
 const gains = () => screen.getAllByRole('listitem').map((gain) => gain.textContent)
 
 function renderNewBeer(
   beer: CollectedBeer,
-  { language, beerCount = 19, earned = 10, newTraits = NOTHING_NEW, sentBy = [] }: Setting = {},
+  {
+    language,
+    beerCount = 19,
+    earned = 10,
+    newTraits = NOTHING_NEW,
+    sentBy = [],
+    discovered = false,
+  }: Setting = {},
 ) {
   const onScanAgain = vi.fn()
   render(
@@ -51,6 +59,7 @@ function renderNewBeer(
             answer={{
               outcome: 'newBeer',
               beer,
+              discovered,
               format: beer.formats[0].format,
               isFormatPicked: false,
               beerCount,
@@ -131,6 +140,15 @@ describe('NewBeer', () => {
       newTraits: { color: null, style: 'ipa', brand: null },
     })
     expect(gains()).toEqual(['New beer+10 XP', 'Your first IPA+10 XP'])
+  })
+
+  it('celebrates a beer of the catalog that nobody had', async () => {
+    renderNewBeer(blonde, { earned: 30, discovered: true })
+    expect(screen.getByRole('heading', { name: 'Du jamais vu' })).toBeInTheDocument()
+    expect(gains()).toEqual(['Nouvelle bière+10 XP', 'Personne ne l’avait+20 XP'])
+    expect(screen.getByText('+30 XP')).toBeInTheDocument()
+    expect(screen.queryByText(/On va vérifier la fiche/)).not.toBeInTheDocument()
+    expect(await axe(document.body)).toHaveNoViolations()
   })
 
   it('has nothing to detail when the beer brings no first time', () => {

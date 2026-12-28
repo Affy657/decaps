@@ -8,6 +8,7 @@ import styles from './PileColumn.module.css'
 import { RankedName } from './RankedName'
 import type { RankedPile } from './ranking'
 import { useRankedLink } from './useRankedLink'
+import { useSwayFirst } from './useSwayFirst'
 
 type PileColumnProps = {
   readonly pile: RankedPile
@@ -26,8 +27,10 @@ export function PileColumn({
 }: PileColumnProps) {
   const { beerCount, colors, rank } = pile
   const caps = pileCaps(colors, tallest, capsOfTallest)
+  const link = useRankedLink(pile)
+  const { swayFirst, openOnceStill } = useSwayFirst(link.to)
   return (
-    <Link className={styles.column} {...useRankedLink(pile)}>
+    <Link className={styles.column} {...link}>
       <span className={styles.badge}>
         {drawn && (
           <>
@@ -41,11 +44,18 @@ export function PileColumn({
       <strong className={styles.count} style={fittingWords(String(beerCount))}>
         {beerCount}
       </strong>
-      {drawn ? (
-        <PileOfCaps falling={falling} caps={caps} />
-      ) : (
-        <PlaceOfCaps capCount={caps.length} />
-      )}
+      <span
+        className={styles.touchable}
+        aria-hidden="true"
+        onClick={swayFirst}
+        onAnimationEnd={openOnceStill}
+      >
+        {drawn ? (
+          <PileOfCaps loose falling={falling} caps={caps} />
+        ) : (
+          <PlaceOfCaps capCount={caps.length} />
+        )}
+      </span>
       <span className={styles.name}>
         <RankedName pile={pile} />
       </span>

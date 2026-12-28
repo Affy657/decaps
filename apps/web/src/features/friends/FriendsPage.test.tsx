@@ -2,6 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import { endAnimation } from '@/shared/test/animations'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
 import pileStyles from '@/features/beers/PileOfCaps.module.css'
@@ -48,6 +49,19 @@ const capsIn = (place: HTMLElement) =>
 
 const barIn = (place: HTMLElement) => place.querySelector<HTMLElement>(`.${placeStyles['bar']}`)
 
+const findPile = async (name: RegExp) => {
+  const link = await screen.findByRole('link', { name })
+  const pile = link.querySelector(`.${pileStyles['pile']}`)
+  if (pile === null) throw new Error('There is no pile.')
+  return pile
+}
+
+const topCapIn = (pile: Element) => {
+  const cap = [...pile.querySelectorAll(`.${pileStyles['swaying']}`)].at(-1)
+  if (cap === undefined) throw new Error('The pile does not sway.')
+  return cap
+}
+
 const isFalling = (pile: Element) => pile.querySelector(`.${pileStyles['falling']}`) !== null
 
 describe('FriendsPage', () => {
@@ -88,6 +102,43 @@ describe('FriendsPage', () => {
     const podium = within(await screen.findByRole('list', { name: 'Podium' }))
     await userEvent.click(podium.getByRole('link', { name: 'Trouver un ami' }))
     expect(router.state.location.pathname).toBe('/app/friends/search')
+  })
+
+  it('lets a pile sway under the finger, then opens its member once', async () => {
+    answerWith(PILES)
+    const { router } = openFriends('/app/friends')
+    const pile = await findPile(/Inès/)
+    await userEvent.click(pile)
+    expect(router.state.location.pathname).toBe('/app/friends')
+    const cap = topCapIn(pile)
+    const navigate = vi.spyOn(router, 'navigate')
+    endAnimation(cap)
+    endAnimation(cap)
+    expect(navigate).toHaveBeenCalledOnce()
+    expect(router.state.location.pathname).toBe('/app/members/In%C3%A8s')
+  })
+
+  it('leaves to the browser a pile opened in another tab', async () => {
+    answerWith(PILES)
+    const { router } = openFriends('/app/friends')
+    const pile = await findPile(/Inès/)
+    fireEvent.click(pile, { ctrlKey: true })
+    endAnimation(topCapIn(pile))
+    expect(router.state.location.pathname).toBe('/app/friends')
+  })
+
+  it('opens nothing when the piles have only landed', async () => {
+    answerWith(PILES)
+    const { router } = openFriends('/app/friends')
+    endAnimation(await findPile(/Inès/))
+    expect(router.state.location.pathname).toBe('/app/friends')
+  })
+
+  it('opens the member at once from the badge or the name', async () => {
+    answerWith(PILES)
+    const { router } = openFriends('/app/friends')
+    await userEvent.click(await screen.findByText('Inès'))
+    expect(router.state.location.pathname).toBe('/app/members/In%C3%A8s')
   })
 
   it('lists the others under the podium, with the same rank for equal piles', async () => {

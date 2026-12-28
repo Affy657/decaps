@@ -126,7 +126,7 @@ export interface paths {
         get: operations["ReadOwnSessions"];
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["CloseOtherSessions"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1925,6 +1925,7 @@ export interface components {
             /** @enum {string} */
             outcome: "newBeer";
             beer: components["schemas"]["OwnedBeerResponse"];
+            discovered: boolean;
             format: components["schemas"]["BeerFormat"];
             isFormatPicked: boolean;
             /** Format: int32 */
@@ -2428,6 +2429,33 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OwnSessionResponse"][];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    CloseOtherSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unauthorized */
             401: {

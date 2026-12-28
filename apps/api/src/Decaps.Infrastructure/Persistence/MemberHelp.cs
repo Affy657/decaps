@@ -25,7 +25,11 @@ internal static class MemberHelp
             {
                 member.Id,
                 Help = new CatalogHelp(
-                    additions.Count(addition => addition.MemberId == member.Id && addition.Name != null),
+                    additions.Count(addition => addition.MemberId == member.Id && addition.Name != null)
+                    + context.CollectedBeers.Count(collected =>
+                        collected.MemberId == member.Id
+                        && collected.IsDiscovery
+                        && collected.Formats.Any(format => format.RemovedAt == null)),
                     additions.Count(addition => addition.MemberId == member.Id && addition.Name == null),
                     context.CodeClaims.Count(claim =>
                         claim.MemberId == member.Id && claim.Status == ReviewStatus.Approved)
