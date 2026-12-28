@@ -934,6 +934,10 @@ export const en: Texts = {
     title: 'New format',
     noun: 'formats',
   },
+  notOwned: {
+    title: 'You don’t have it',
+    add: 'I tasted it',
+  },
   limitReached: {
     title: 'Not added yet',
     name: 'Limit of additions',
@@ -942,6 +946,8 @@ export const en: Texts = {
   },
   alreadyOwned: {
     title: 'You have it',
+    missingFormat: (format) => `Missing format: ${format}`,
+    addFormat: 'Add this format',
     text: (date) => `Scanned on ${dateFormat.format(date)}`,
   },
   wrongBeer: {

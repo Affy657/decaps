@@ -26,6 +26,19 @@ public sealed class ScanLimitEndpointsTests(PostgresApiFixture api) : IClassFixt
     }
 
     [Fact]
+    public async Task Still_shows_a_known_beer_once_the_limit_is_reached()
+    {
+        using var member = await api.CreateMemberClientAsync(name: "Manon");
+        await CollectAsync("Manon", 15);
+
+        var known = await LookUpAsync(member, PostgresApiFixture.CanCode);
+        var unknown = await LookUpAsync(member, "02000000009902");
+
+        known.GetProperty("outcome").GetString().Should().Be("notOwned");
+        unknown.GetProperty("outcome").GetString().Should().Be("limitReached");
+    }
+
+    [Fact]
     public async Task Still_counts_the_beers_that_the_member_removed()
     {
         using var member = await api.CreateMemberClientAsync(name: "Lucas");
@@ -57,6 +70,11 @@ public sealed class ScanLimitEndpointsTests(PostgresApiFixture api) : IClassFixt
         outcomes.Count(outcome => outcome == "limitReached").Should().Be(4);
         (await CountAsync(member)).Should().Be(15);
     }
+
+    private static async Task<JsonElement> LookUpAsync(HttpClient member, string code) =>
+        await member.GetFromJsonAsync<JsonElement>(
+            new Uri($"/codes/{code}", UriKind.Relative),
+            TestContext.Current.CancellationToken);
 
     private async Task<List<BeerId>> CollectAsync(string name, int count)
     {

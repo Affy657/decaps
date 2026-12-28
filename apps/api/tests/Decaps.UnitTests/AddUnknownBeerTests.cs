@@ -248,7 +248,9 @@ public sealed class AddUnknownBeerTests
     {
         var time = new FixedTime(Now);
         var accounts = new InMemoryAccounts { Members = { Member } };
-        var recordScan = new RecordScan(_catalog, _collections, new InMemoryClaims(), accounts, new KnownAdmins(), time);
+        var limit = new NewBeerLimit(_collections, accounts, new KnownAdmins(), time);
+        var readCode = new ReadCode(_catalog, new InMemoryClaims(), limit);
+        var recordScan = new RecordScan(_catalog, _collections, readCode, limit, time);
         return new AddUnknownBeer(recordScan, _catalog, _catalog, _photos, time)
             .ExecuteAsync(request, cancellationToken ?? TestContext.Current.CancellationToken);
     }

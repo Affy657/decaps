@@ -4,12 +4,16 @@
       {
         "fr": "Trinque à la découverte d’un ami dans l’actualité : touche les deux verres sous sa bière. Il reçoit une notification, et voit sur la page de sa bière tous ceux qui ont trinqué.",
         "en": "Raise a glass to a friend’s new beer in the activity: tap the two glasses under it. They get a notification, and see everyone who raised a glass on the page of their beer."
+      },
+      {
+        "fr": "En rayon, scanne une bière pour voir si tu l’as et ce que tes amis en pensent. Elle rejoint ta collection seulement quand tu touches « Je l’ai goûtée ».",
+        "en": "In a shop, scan a beer to see whether you have it and what your friends think of it. It joins your collection only when you tap “I tasted it”."
       }
     ],
     "changed": [
       {
-        "fr": "Ta collection prend 5 nouvelles bières en 10 minutes, 8 en une heure, 15 en 4 heures et 30 en 24 heures. Au-delà, le scan te montre la bière et le temps restant.",
-        "en": "Your collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in 24 hours. Beyond that, the scan shows you the beer and the time left."
+        "fr": "Ta collection prend 5 nouvelles bières en 10 minutes, 8 en une heure, 15 en 4 heures et 30 en 24 heures. Au-delà, le scan te montre toujours la bière, et « Je l’ai goûtée » te donne le temps restant.",
+        "en": "Your collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in 24 hours. Beyond that, the scan still shows you the beer, and “I tasted it” gives you the time left."
       }
     ],
     "fixed": []

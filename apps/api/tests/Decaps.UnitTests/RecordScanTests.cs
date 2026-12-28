@@ -5,6 +5,7 @@ using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Tests;
+using static Decaps.UnitTests.BlondeCodes;
 
 namespace Decaps.UnitTests;
 
@@ -12,13 +13,8 @@ public sealed class RecordScanTests
 {
     private static readonly Member Adrien = SampleMembers.Of("Adrien", new EmailHash("hash of adrien"));
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
-    private static readonly Gtin CanCode = SampleCodes.Of("02000000000015");
-    private static readonly Gtin BottleCode = SampleCodes.Of("02000000000022");
-    private static readonly Gtin UnsortedCode = SampleCodes.Of("02000000000039");
-    private static readonly Gtin PackCode = SampleCodes.Of("02000000000046");
-    private static readonly Gtin LonePackCode = SampleCodes.Of("02000000000053");
 
-    private readonly InMemoryCatalog _catalog = CatalogOfBlonde();
+    private readonly InMemoryCatalog _catalog = BlondeCodes.Catalog();
     private readonly InMemoryClaims _claims = new();
     private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde);
     private readonly InMemoryAccounts _accounts = new() { Members = { Adrien } };
@@ -152,7 +148,7 @@ public sealed class RecordScanTests
     [Fact]
     public async Task Says_when_the_code_is_unknown()
     {
-        (await ScanAsync(SampleCodes.Of("02000000009902"))).Should().Be(new ScanResult.UnknownCode());
+        (await ScanAsync(UnknownCode)).Should().Be(new ScanResult.UnknownCode());
     }
 
     [Fact]
@@ -253,7 +249,7 @@ public sealed class RecordScanTests
     {
         ReachTheLimit();
 
-        (await ScanAsync(SampleCodes.Of("02000000009902"))).Should().Be(
+        (await ScanAsync(UnknownCode)).Should().Be(
             new ScanResult.LimitReached(Scanned: null, TimeSpan.FromMinutes(10)));
         (await ScanAsync(PackCode)).Should().Be(new ScanResult.Pack());
     }
@@ -282,20 +278,12 @@ public sealed class RecordScanTests
     private async Task<ScanResult.Collected> CollectAsync(Gtin code, BeerFormat? chosen = null) =>
         (await ScanAsync(code, chosen)).Should().BeOfType<ScanResult.Collected>().Subject;
 
-    private Task<ScanResult> ScanAsync(Gtin code, BeerFormat? chosen = null, ScanId? scan = null) =>
-        new RecordScan(_catalog, _collections, _claims, _accounts, _admins, new FixedTime(Now)).ExecuteAsync(
+    private Task<ScanResult> ScanAsync(Gtin code, BeerFormat? chosen = null, ScanId? scan = null)
+    {
+        var time = new FixedTime(Now);
+        var limit = new NewBeerLimit(_collections, _accounts, _admins, time);
+        return new RecordScan(_catalog, _collections, new ReadCode(_catalog, _claims, limit), limit, time).ExecuteAsync(
             new ScanRequest(Adrien.Id, scan ?? new ScanId(Guid.CreateVersion7()), code, chosen),
             TestContext.Current.CancellationToken);
-
-    private static InMemoryCatalog CatalogOfBlonde()
-    {
-        var catalog = new InMemoryCatalog();
-        catalog.Add(SampleBeers.Blonde);
-        catalog.Add(BeerCode.Of(CanCode, SampleBeers.Blonde.Id, BeerFormat.Can33, 33));
-        catalog.Add(BeerCode.Of(BottleCode, SampleBeers.Blonde.Id, BeerFormat.Bottle33, 33));
-        catalog.Add(BeerCode.Of(UnsortedCode, SampleBeers.Blonde.Id, format: null, volumeCentiliters: null));
-        catalog.Add(BeerCode.OfPack(PackCode, SampleBeers.Blonde.Id));
-        catalog.Add(BeerCode.OfPack(LonePackCode, beer: null));
-        return catalog;
     }
 }

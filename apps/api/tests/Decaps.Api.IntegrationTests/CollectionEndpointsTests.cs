@@ -136,6 +136,44 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
     }
 
     [Fact]
+    public async Task Looks_up_a_code_without_adding_its_beer()
+    {
+        using var lucas = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde);
+        await FollowAsync(lucas);
+
+        using var answer = await LookUpAsync(PostgresApiFixture.CanCode);
+
+        var root = answer.RootElement;
+        root.GetProperty("outcome").GetString().Should().Be("notOwned");
+        root.GetProperty("format").GetString().Should().Be("can50");
+        root.GetProperty("catalogBeer").GetProperty("name").GetString().Should().Be("La Factice Blonde");
+        root.GetProperty("catalogBeer").GetProperty("friends").GetArrayLength().Should().Be(1);
+        (await ReadAsync(_adrien)).Beers.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Compares_a_code_with_the_collection()
+    {
+        (await LookUpOutcomeAsync(PostgresApiFixture.KnownCode)).Should().Be("notOwned");
+        await OutcomeAsync(PostgresApiFixture.KnownCode, "bottle33");
+
+        (await LookUpOutcomeAsync(PostgresApiFixture.KnownCode)).Should().Be("alreadyOwned");
+        (await LookUpOutcomeAsync(PostgresApiFixture.CanCode)).Should().Be("otherFormatOwned");
+        (await LookUpOutcomeAsync(PostgresApiFixture.PackCode)).Should().Be("pack");
+        (await LookUpOutcomeAsync("02000000009902")).Should().Be("unknownCode");
+        (await ReadAsync(_adrien)).Beers.Should().ContainSingle().Which.Formats.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Refuses_to_look_up_an_invalid_code()
+    {
+        using var response = await _adrien.GetAsync(CodePath("not-a-code"), TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).Should().Contain("invalidGtin");
+    }
+
+    [Fact]
     public async Task Refuses_an_invalid_code()
     {
         using var response = await PostAsync("not-a-code", format: null, Guid.CreateVersion7());
@@ -192,6 +230,29 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
             new Uri(CollectionPath, UriKind.Relative),
             ApiJson.Options,
             TestContext.Current.CancellationToken))!;
+
+    private static Uri CodePath(string code) => new($"/codes/{code}", UriKind.Relative);
+
+    private async Task FollowAsync(HttpClient followed)
+    {
+        var profile = await followed.GetFromJsonAsync<JsonElement>(
+            new Uri("/me", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+        using var response = await _adrien.PutAsync(
+            new Uri($"/me/following/{profile.GetProperty("username").GetString()}", UriKind.Relative),
+            content: null,
+            TestContext.Current.CancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
+
+    private async Task<string?> LookUpOutcomeAsync(string code)
+    {
+        using var answer = await LookUpAsync(code);
+        return answer.RootElement.GetProperty("outcome").GetString();
+    }
+
+    private async Task<JsonDocument> LookUpAsync(string code) =>
+        (await _adrien.GetFromJsonAsync<JsonDocument>(CodePath(code), TestContext.Current.CancellationToken))!;
 
     private async Task<string?> OutcomeAsync(string code, string? format = null)
     {
