@@ -528,6 +528,11 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("screen");
 
+                    b.Property<string>("SealedEmail")
+                        .HasMaxLength(1100)
+                        .HasColumnType("character varying(1100)")
+                        .HasColumnName("sealed_email");
+
                     b.HasKey("CodeHash")
                         .HasName("pk_google_returns");
 
@@ -717,6 +722,29 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_sessions_member_id");
 
                     b.ToTable("sessions", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.SignInAlert", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sign_in_alerts");
+
+                    b.HasIndex("MemberId")
+                        .HasDatabaseName("ix_sign_in_alerts_member_id");
+
+                    b.ToTable("sign_in_alerts", (string)null);
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.SignUp", b =>
@@ -1195,6 +1223,15 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_sessions_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.SignInAlert", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_sign_in_alerts_members_member_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.Strike", b =>

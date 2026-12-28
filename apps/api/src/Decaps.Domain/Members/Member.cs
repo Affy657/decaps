@@ -4,6 +4,8 @@ public sealed class Member
 {
     public static readonly TimeSpan TimeToContest = TimeSpan.FromDays(30);
 
+    private static readonly TimeSpan FirstDay = TimeSpan.FromDays(1);
+
     private Member()
     {
     }
@@ -58,6 +60,8 @@ public sealed class Member
 
     public void Answer(Standing standing) =>
         (AdditionsBlockedUntil, SuspendedAt) = (standing.AdditionsBlockedUntil, standing.SuspendedAt);
+
+    public bool IsInFirstDayAt(DateTimeOffset at) => at < AdultConfirmedAt + FirstDay;
 
     public bool AreAdditionsBlockedAt(DateTimeOffset at) => AdditionsBlockedAt is not null || AdditionsBlockedUntil > at;
 

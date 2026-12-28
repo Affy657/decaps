@@ -48,7 +48,7 @@ flowchart LR
 | Barcode reading | `BarcodeDetector`, otherwise ZXing | in place | Native reading validated on Android. On iPhone, ZXing, then a photo of the code, then typing: see [0001](adr/0001-pwa-rather-than-native-app.md). |
 | API | ASP.NET Core .NET 10, hexagonal | in place | .NET 10 and .NET 11 lose support on the same day, 2028-11-14. Changing now brings nothing. |
 | Database | Postgres on Neon, EF Core | in place | Free: 1 GB of storage and 100 compute hours per month. |
-| Sign-in | Google and email code, handled by our API | in place | Same principle as Movie Picker. Resend sends the codes, 100 free emails per day. See [section 8](#8-sign-in). |
+| Sign-in | Google and email code, handled by our API | in place | Same principle as Movie Picker. Resend sends the codes and the alerts about a new device, 100 free emails per day. See [section 8](#8-sign-in). |
 | Photos | Cloud Storage, in Belgium | in place | Same Google account, about $0.02 per GB per month. |
 | Hosting | Cloud Run and Firebase Hosting | in place | Same as Movie Picker. |
 | Infrastructure | Terraform | in place | See [infra](../infra/README.md). |
@@ -113,6 +113,7 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 | `change_requests` | beer, first field and its new value, the other fields and theirs, member, status, dates | Created by "Suggest a change", with one new value per field. A single open request per member and per beer: a new one joins it, and the last value sent for a field wins. The admin accepts all of it or only some fields, and an approved request keeps only those. The first field has its own columns so that the version before 0.18.0 still reads the row. |
 | `members` | email hash, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not, by the admin or until a date by the strikes, date of the suspension | The username is unique, ignoring accents and case. It only takes Latin letters, so that no lookalike letter lets a member pass for another. |
 | `sessions`, `login_codes`, `google_returns`, `sign_ups` | open sessions, sent codes, returns from Google, people who signed in and have no profile yet | Erased at night once expired, one day later for a code, because the limits count them. A code, a session or a sign-up is only kept as a hash. A session also has the type of its device, its browser and the day of its last visit. |
+| `sign_in_alerts` | member, date sent | One row per email about a new device, because the limits count them. It loses its member when the account is deleted. Erased the night after one day. |
 | `devices` | session, address given by the browser, its two encryption keys | One row per session that turned the notifications on, erased with it. The address belongs to the service of a known browser. |
 | `follows` | who follows whom | You cannot follow yourself. |
 | `cheers` | friend, scan number of their beer, member who raised a glass, date | One row per member and per scan that added a beer, never on your own. See [0028](adr/0028-raise-a-glass-to-a-new-beer.md). |
@@ -278,10 +279,11 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 - **The return from Google** goes through a single-use code, valid for 2 minutes, which the app exchanges for its session. The home screen keeps a random key and only sends its hash to Google, so nobody else can use that code. See [0008](adr/0008-sign-in-handled-by-the-api.md).
 - **Google is only believed about addresses it manages**: Gmail, and organizations hosted by Google. For any other address, its owner may have changed since Google checked it, so the person uses the email code.
 - **The code** lasts 10 minutes, accepts 5 attempts, works once, and is only kept as a hash. An address receives one code every 30 seconds, 5 per hour and 10 per day at most. The whole app sends 50 a day, because the free offer of Resend gives 100, shared with Movie Picker. The invitation link sends 30 of them at most, so that invented addresses cannot keep the members out: after that, only a member still receives a code. The answer says so to everyone who holds the link, without looking at who has an account. Someone who creates several accounts with the link could still use up the other 20. When the wait exceeds an hour, the app says so and points to Google. A code that no email carried opens nothing.
-- **The email address is not kept in clear text**: a hash made with a secret key is enough to find the account, whether the member uses Google or the code.
+- **The email address is not kept in clear text**: a hash made with a secret key is enough to find the account, whether the member uses Google or the code. One exception: the address that Google gives waits, encrypted, in the return that the app exchanges within 2 minutes. Its key comes from the single-use code, which the database does not have. The exchange erases it, and the following night if nobody came for it.
 - **The beta is private**: a secret invitation link, `/?invitation=<code>`, which Adrien switches off by changing the code. A member reads the code from `GET /me/invitation` and sends it on their profile link, `/<username>?invitation=<code>`. Without it, the home screen shows "Bêta privée". Members still sign in without it, and an admin creates their account without it. A stranger gets the same answer as a member, after the same 2 seconds, but no email, so that nobody can find out who has an account. For the same reason, a member without the link is not told when the email could not leave.
 - **First sign-in**: the API answers "profile to create", and the app opens the screen. The person has 30 minutes to finish it. Until then the cookie carries a sign-up, which opens nothing else. The session replaces it once the profile exists, and lasts 180 days.
 - **Signed-in devices**: the settings list the open sessions of the member, and close the others. A member has 10 at most: an eleventh closes the one whose last day of use is the oldest. See [0040](adr/0040-signed-in-devices.md).
+- **An email warns about a new device**, when the member is still signed in on another one and joined more than a day ago. Three a day for a member and 10 a day for everyone, beside the 50 codes, so that the alerts never use up the sign-ins. The API waits 5 seconds at most for it, and an email that fails never stops a sign-in. See [0044](adr/0044-email-about-a-new-device.md).
 - **Admin**: a list of email addresses in the server configuration, `Admin__Emails`, compared by their hash. Nothing in the database allows anyone to become an admin.
 
 **The iPhone risk**: from an installed app, Google opens in another window, and the session may not come back to the app. To be tried on a real iPhone before the beta. If it blocks, the iPhone keeps the email code, which does not have this problem.
@@ -368,9 +370,9 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 - **Permissions**: [a matrix](access-matrix.md) says who can do what, route by route, and the tests replay it. See [0019](adr/0019-access-matrix.md).
 - **Limits**: photo weight, 30 additions and 20 feedback messages per member per day, and the calls of a session and of an address, see [0039](adr/0039-limit-the-calls.md).
 - **Secrets**: in Secret Manager in production, in the .NET user secrets on the workstation.
-- **What we keep**: username, description, photo, collection, ratings, tastes, the beers sent, the feedback sent, the notification address of a phone that asked for them, and for each open session the type of device, the browser and the day of the last visit. No email address in the database, no location, no date of birth.
+- **What we keep**: username, description, photo, collection, ratings, tastes, the beers sent, the feedback sent, the notification address of a phone that asked for them, and for each open session the type of device, the browser and the day of the last visit. No email address in the database, except the encrypted one of a Google sign-in under way, no location, no date of birth.
 - **A suspended account** is hidden from everyone at once, and deleted 30 days later by the `erase-expired` command. The hash of its address stays for one year, to refuse a new sign-up.
-- **Deleting your account** erases the collection, the photos, the follows, the cheers given and received, the beers sent and received, the feedback, the sessions with their notification address, and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
+- **Deleting your account** erases the collection, the photos, the follows, the cheers given and received, the beers sent and received, the feedback, the sessions with their notification address, and the sign-ups. The codes sent stay until the following night as a hash, and the dates of the alerts without a name, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
 - **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries.
 - **Usage measurement**: queries on our own database, without a tracker. So no cookie banner to plan for that.
 - **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text, no parameter of an address and no username: an address that holds one says `someone` instead, and nothing leaves while the app works.
@@ -434,7 +436,7 @@ Estimate for 100 active members. Prices were recorded on 2026-12-23.
 | API error | stable code | the language file |
 | Username and description | the member's text | as is |
 
-Four texts leave the server: the email with the code, in the language that the app asks for, the notifications, in the one of the member, the preview of a profile link, in the one that the member had when they joined, and the preview of a beer link, in French, since nobody knows who will read it.
+Five texts leave the server: the email with the code, in the language that the app asks for, the email about a new device and the notifications, in the one of the member, the preview of a profile link, in the one that the member had when they joined, and the preview of a beer link, in French, since nobody knows who will read it.
 
 ---
 
@@ -453,7 +455,7 @@ Four texts leave the server: the email with the code, in the language that the a
 | `Auth__EmailHashKey` | the email hash, and the key that signs the notifications | yes | Secret Manager |
 | `Admin__Emails` | the email addresses of the admins, separated by commas | yes | Secret Manager |
 | `Beta__InvitationCode` | the invitation link | yes | Secret Manager |
-| `Email__ResendApiKey` | sending the codes | yes | Secret Manager |
+| `Email__ResendApiKey` | sending the emails | yes | Secret Manager |
 | `Email__From` | the sender, on a domain that Resend has verified | no | `appsettings.json` |
 | `Photos__Bucket` | the photo storage | no | Terraform |
 | `Photos__EmulatorUrl` | the emulator of the photo storage, on the workstation | no | absent |

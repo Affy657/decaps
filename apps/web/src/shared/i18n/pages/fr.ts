@@ -499,7 +499,7 @@ export const fr = {
           },
           {
             name: 'Tes connexions et les codes envoyés',
-            text: 'Pour la sécurité. Pour chaque appareil connecté, on garde son type, son navigateur, le jour de sa connexion et celui de sa dernière visite, jusqu’à ce que tu le déconnectes. Sinon, c’est effacé la nuit qui suit ses 180 jours de connexion. Tu les vois dans les réglages. Les codes sont effacés le lendemain de leur expiration.',
+            text: 'Pour la sécurité. Pour chaque appareil connecté, on garde son type, son navigateur, le jour de sa connexion et celui de sa dernière visite, jusqu’à ce que tu le déconnectes. Sinon, c’est effacé la nuit qui suit ses 180 jours de connexion. Tu les vois dans les réglages. Les codes et la date des alertes de nouvel appareil sont effacés au bout de deux jours au plus. Avec Google, ton adresse est chiffrée le temps de te connecter, puis effacée la nuit suivante au plus tard.',
           },
         ],
       },
@@ -542,7 +542,7 @@ export const fr = {
           { name: 'Neon', text: 'La base de données, en Allemagne.' },
           {
             name: 'Resend',
-            text: 'Ton adresse email et le code envoyé, gardés 30 jours aux États-Unis.',
+            text: 'Ton adresse email, et le code ou l’alerte de nouvel appareil qu’on t’envoie, gardés 30 jours aux États-Unis.',
           },
           {
             name: 'Sentry',

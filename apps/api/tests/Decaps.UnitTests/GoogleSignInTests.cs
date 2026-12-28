@@ -13,6 +13,7 @@ public sealed class GoogleSignInTests
     private readonly KnownAdmins _admins = new();
     private readonly EmailHash _email;
     private readonly InMemoryGoogle _google;
+    private readonly SentAlerts _alerts = new();
 
     public GoogleSignInTests()
     {
@@ -42,6 +43,17 @@ public sealed class GoogleSignInTests
     }
 
     [Fact]
+    public async Task Warns_the_address_of_the_google_account_about_a_new_device()
+    {
+        await SignInAsync();
+        _alerts.Sent.Should().BeEmpty("no other device was signed in");
+
+        await SignInAsync();
+
+        _alerts.Sent.Should().ContainSingle().Which.Email.Value.Should().Be("prenom@gmail.com");
+    }
+
+    [Fact]
     public async Task Only_lets_an_admin_create_their_account_without_an_invitation()
     {
         _accounts.Members.Clear();
@@ -63,16 +75,17 @@ public sealed class GoogleSignInTests
             .AbsolutePath.TrimStart('/');
 
     private Task<GoogleReturnResult> ReturnAsync(string state, DateTimeOffset now) =>
-        new ReceiveGoogleReturn(_google, _google, _google, _accounts, new FixedTime(now))
+        new ReceiveGoogleReturn(_google, _google, _google, _google, _accounts, new FixedTime(now))
             .ExecuteAsync("code", state, TestContext.Current.CancellationToken);
 
     private Task<OpenSessionResult> OpenAsync(ReturnCode code, DateTimeOffset now) =>
         new OpenGoogleSession(
                 _google,
+                _google,
                 new PrivateBeta(_accounts, _admins, new NoInvitation()),
-                new WelcomePerson(_accounts, _accounts, _accounts, new FixedTime(now)),
+                _accounts.WelcomePerson(_alerts, now),
                 new FixedTime(now))
-            .ExecuteAsync(code, ScreenKey, invitation: null, device: default, TestContext.Current.CancellationToken);
+            .ExecuteAsync(code, ScreenKey, invitation: null, browser: default, TestContext.Current.CancellationToken);
 
     private sealed class NoInvitation : IInvitation
     {

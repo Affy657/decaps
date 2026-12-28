@@ -37,9 +37,9 @@ public static class SignInServices
         });
         services.AddOptions<AdminOptions>().Configure<IConfiguration>((options, configuration) =>
             options.Emails = configuration[AdminEmails]?.Split(',', StringSplitOptions.RemoveEmptyEntries) ?? []);
-        services.AddHttpClient<ResendLoginCodeSender>(http =>
+        services.AddHttpClient<ResendEmails>(http =>
         {
-            http.BaseAddress = ResendLoginCodeSender.Address;
+            http.BaseAddress = ResendEmails.Address;
             http.Timeout = AnswerTimeout;
         });
         services.AddHttpClient<IGoogleAccounts, GoogleAccounts>(http =>
@@ -54,14 +54,23 @@ public static class SignInServices
             .AddSingleton<IIdentityHasher, HmacIdentityHasher>()
             .AddSingleton<IAdminList, ConfiguredAdminList>()
             .AddSingleton<IInvitation, SecretInvitation>()
+            .AddSingleton<IEmailSeal, ReturnCodeEmailSeal>()
             .AddTransient<ConsoleLoginCodeSender>()
-            .AddTransient<ILoginCodeSender>(provider => WritesCodesInTheLog(provider)
+            .AddTransient<ResendLoginCodeSender>()
+            .AddTransient<ILoginCodeSender>(provider => WritesEmailsInTheLog(provider)
                 ? provider.GetRequiredService<ConsoleLoginCodeSender>()
                 : provider.GetRequiredService<ResendLoginCodeSender>())
+            .AddTransient<ConsoleSignInAlertSender>()
+            .AddTransient<ResendSignInAlertSender>()
+            .AddTransient<ISignInAlertSender>(provider => WritesEmailsInTheLog(provider)
+                ? provider.GetRequiredService<ConsoleSignInAlertSender>()
+                : provider.GetRequiredService<ResendSignInAlertSender>())
             .AddScoped<IGoogleReturnStore, EfGoogleReturnStore>()
             .AddScoped<ILoginCodeStore, EfLoginCodeStore>()
             .AddScoped<IMemberStore, EfMemberStore>()
             .AddScoped<ISessionStore, EfSessionStore>()
+            .AddScoped<ISignInAlerts, SignInAlerts>()
+            .AddScoped<ISignInAlertStore, EfSignInAlertStore>()
             .AddScoped<ISignUpStore, EfSignUpStore>();
     }
 
@@ -101,7 +110,7 @@ public static class SignInServices
 
     private static string TooShort(string name) => $"{name} is missing or has fewer than {ShortestSecret} characters.";
 
-    private static bool WritesCodesInTheLog(IServiceProvider provider) =>
+    private static bool WritesEmailsInTheLog(IServiceProvider provider) =>
         provider.GetRequiredService<IHostEnvironment>().IsDevelopment()
         && provider.GetRequiredService<IOptions<SignInOptions>>().Value.ResendApiKey.Length == 0;
 }
