@@ -119,7 +119,7 @@ describe('ReviewPage', () => {
       'PUT /admin/additions/addition-1/approval': refusal(500, 'unexpected'),
     })
     await clickButton('Valider la fiche')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
     expect(address()).toBe('/app/admin/reviews/addition-1')
   })
 

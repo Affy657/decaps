@@ -88,7 +88,11 @@ describe('PhotoSetting', () => {
   })
 
   it.each([
-    ['the server refuses', refusal(400, 'invalidPhoto'), 'Cette photo ne passe pas. Reprends-la.'],
+    [
+      'the server refuses',
+      refusal(400, 'invalidPhoto'),
+      'On ne peut pas utiliser cette photo. Essaie avec une autre.',
+    ],
     [
       'the server is down',
       () => Promise.reject(new TypeError('down')),
@@ -104,6 +108,8 @@ describe('PhotoSetting', () => {
     vi.stubGlobal('createImageBitmap', vi.fn().mockRejectedValue(new Error('unknown format')))
     const { sheet } = await openSheet(null, {})
     await userEvent.upload(within(sheet).getByLabelText('Choisir dans ma galerie'), picture)
-    expect(await within(sheet).findByRole('alert')).toHaveTextContent('Cette photo ne passe pas')
+    expect(await within(sheet).findByRole('alert')).toHaveTextContent(
+      'On ne peut pas utiliser cette photo',
+    )
   })
 })

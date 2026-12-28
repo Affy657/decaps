@@ -202,7 +202,7 @@ describe('Google', () => {
     [
       '?problem=unmanagedAddress',
       refusal(400, 'expiredCode'),
-      'Google ne gère pas l’adresse de ce compte. Reçois plutôt un code par email.',
+      'On ne peut pas utiliser l’adresse de ce compte Google. Demande plutôt un code par email.',
     ],
     [
       '?code=of-a-stranger',
@@ -551,7 +551,7 @@ describe('the profile and the settings', () => {
     const { address } = openAt('/app/settings')
     await user.click(await screen.findByRole('button', { name: 'Se déconnecter' }))
     expect(
-      await screen.findByText('Un problème est survenu de notre côté. Réessaie plus tard.'),
+      await screen.findByText('Ça n’a pas marché, le problème vient de nous. Réessaie plus tard.'),
     ).toBeInTheDocument()
     await user.click(button('Retour'))
     expect(address()).toBe('/app/profile')
@@ -630,7 +630,7 @@ describe('the profile and the settings', () => {
     openAt('/app/settings')
     await user.click(await screen.findByRole('button', { name: /^Langue/ }))
     await user.click(screen.getByRole('radio', { name: 'English' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong')
+    expect(await screen.findByRole('alert')).toHaveTextContent('That didn’t work')
   })
 
   it('asks before deleting the account, and lets the person keep it', async () => {

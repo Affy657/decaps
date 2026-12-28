@@ -1,30 +1,18 @@
 import { ChevronLeft } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import { Button } from '@/shared/components/Button/Button'
+import { Chip } from '@/shared/components/Chip/Chip'
 import { CoveringRadio } from '@/shared/components/CoveringRadio/CoveringRadio'
 import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import type { Explanation } from '@/shared/components/InfoBubble/InfoBubble'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
-import {
-  CENTILITERS_PER_LITER,
-  containerOf,
-  FORMAT_KINDS,
-  OFFERED_FORMATS,
-  volumeOf,
-  type BeerFormat,
-} from '@/shared/domain/format'
+import { FORMAT_KINDS, volumeOf, type BeerFormat } from '@/shared/domain/format'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { arriveAtTop } from '@/shared/arriveAtTop'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { firstFamilyWith, FORMAT_FAMILIES, formatsIn, type FormatFamily } from './formatFamilies'
 import styles from './WhichFormat.module.css'
-
-const FORMAT_GROUPS = ['can', 'bottle', 'large'] as const
-
-function groupOf(format: BeerFormat): (typeof FORMAT_GROUPS)[number] {
-  const container = containerOf(format)
-  return container === 'keg' || volumeOf(format) > CENTILITERS_PER_LITER ? 'large' : container
-}
 
 type WhichFormatProps = {
   readonly beerName?: string
@@ -47,6 +35,12 @@ export function WhichFormat({
 }: WhichFormatProps) {
   const texts = useTexts()
   const [chosen, setChosen] = useState(initialFormat)
+  const [shown, setShown] = useState(() => firstFamilyWith(initialFormat))
+  const show = (family: FormatFamily) => {
+    if (isSending) return
+    setShown(family)
+    if (chosen !== null && !formatsIn(family).includes(chosen)) setChosen(null)
+  }
   const choose = (format: BeerFormat) => {
     vibrate('tap')
     setChosen(format)
@@ -72,29 +66,29 @@ export function WhichFormat({
       />
       <div className={styles.content}>
         {beerName !== undefined && <p>{beerName}</p>}
-        {FORMAT_GROUPS.map((group) => (
-          <fieldset key={group} className={styles.group}>
-            <legend className={styles.legend}>{texts.whichFormat.groups[group]}</legend>
-            <div className={styles.formats}>
-              {OFFERED_FORMATS.filter((format) => groupOf(format) === group).map((format) => (
-                <label key={format} className={styles.format}>
-                  <CoveringRadio
-                    name="format"
-                    checked={format === chosen}
-                    onChange={() => choose(format)}
-                  />
-                  <span className={styles.icon}>
-                    <FormatIcon format={format} />
-                  </span>
-                  <strong>{texts.beer.volume(volumeOf(format))}</strong>{' '}
-                  <span className={styles.kind}>
-                    {texts.beer.formatKinds[FORMAT_KINDS[format]]}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ))}
+        <fieldset className={styles.families} aria-label={texts.whichFormat.container}>
+          {FORMAT_FAMILIES.map((family) => (
+            <Chip key={family} selected={family === shown} onClick={() => show(family)}>
+              {texts.whichFormat.families[family]}
+            </Chip>
+          ))}
+        </fieldset>
+        <fieldset className={styles.formats} aria-label={texts.whichFormat.families[shown]}>
+          {formatsIn(shown).map((format) => (
+            <label key={format} className={styles.format}>
+              <CoveringRadio
+                name="format"
+                checked={format === chosen}
+                onChange={() => choose(format)}
+              />
+              <span className={styles.icon}>
+                <FormatIcon format={format} />
+              </span>
+              <strong>{texts.beer.volume(volumeOf(format))}</strong>{' '}
+              <span className={styles.kind}>{texts.beer.formatKinds[FORMAT_KINDS[format]]}</span>
+            </label>
+          ))}
+        </fieldset>
       </div>
       {chosen !== null && (
         <div className={styles.confirm}>

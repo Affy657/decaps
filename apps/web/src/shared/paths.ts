@@ -21,6 +21,7 @@ export const PATHS = {
   settings: '/app/settings',
   feedback: '/app/feedback',
   news: '/app/news',
+  tools: '/app/tools',
   privacy: '/privacy',
   legalNotice: '/legal',
   reviews: '/app/admin/reviews',

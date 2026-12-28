@@ -1,0 +1,14 @@
+.facts {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+}
+
+.heading {
+  font: var(--font-section);
+}
+
+.checked {
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
