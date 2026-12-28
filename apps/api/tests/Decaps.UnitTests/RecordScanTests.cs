@@ -5,6 +5,7 @@ using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Tests;
+using static Decaps.UnitTests.BlondeCodes;
 
 namespace Decaps.UnitTests;
 
@@ -12,13 +13,8 @@ public sealed class RecordScanTests
 {
     private static readonly MemberId Adrien = new(Guid.CreateVersion7());
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
-    private static readonly Gtin CanCode = SampleCodes.Of("02000000000015");
-    private static readonly Gtin BottleCode = SampleCodes.Of("02000000000022");
-    private static readonly Gtin UnsortedCode = SampleCodes.Of("02000000000039");
-    private static readonly Gtin PackCode = SampleCodes.Of("02000000000046");
-    private static readonly Gtin LonePackCode = SampleCodes.Of("02000000000053");
 
-    private readonly InMemoryCatalog _catalog = CatalogOfBlonde();
+    private readonly InMemoryCatalog _catalog = BlondeCodes.Catalog();
     private readonly InMemoryClaims _claims = new();
     private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde);
 
@@ -198,16 +194,4 @@ public sealed class RecordScanTests
         new RecordScan(_catalog, _collections, _claims, new FixedTime(Now)).ExecuteAsync(
             new ScanRequest(Adrien, scan ?? new ScanId(Guid.CreateVersion7()), code, chosen),
             TestContext.Current.CancellationToken);
-
-    private static InMemoryCatalog CatalogOfBlonde()
-    {
-        var catalog = new InMemoryCatalog();
-        catalog.Add(SampleBeers.Blonde);
-        catalog.Add(BeerCode.Of(CanCode, SampleBeers.Blonde.Id, BeerFormat.Can33, 33));
-        catalog.Add(BeerCode.Of(BottleCode, SampleBeers.Blonde.Id, BeerFormat.Bottle33, 33));
-        catalog.Add(BeerCode.Of(UnsortedCode, SampleBeers.Blonde.Id, format: null, volumeCentiliters: null));
-        catalog.Add(BeerCode.OfPack(PackCode, SampleBeers.Blonde.Id));
-        catalog.Add(BeerCode.OfPack(LonePackCode, beer: null));
-        return catalog;
-    }
 }

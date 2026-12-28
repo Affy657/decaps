@@ -9,7 +9,7 @@ const LOOKED_UP = [
   { heading: 'Pas encore en canette 50 cl', answer: otherFormatOwned },
   { heading: 'Les packs ne comptent pas', answer: { outcome: 'pack' } },
   { heading: 'Nouveau code', answer: { outcome: 'unknownCode' } },
-].map((screen) => ({ ...screen, open: scan }))
+]
 
 const TASTED = [
   {
@@ -21,7 +21,7 @@ const TASTED = [
     heading: 'Quel format ?',
     answer: { outcome: 'formatNeeded', beerId: 'sornette', beerName: 'Sornette' },
   },
-].map((screen) => ({ ...screen, open: taste }))
+]
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
@@ -29,14 +29,19 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`in the ${colorScheme} theme`, () => {
     test.use({ colorScheme })
 
-    for (const { heading, answer, open } of [...LOOKED_UP, ...TASTED]) {
-      test(`every text of "${heading}" stands out from its background`, async ({ page }) => {
-        await open(page, answer)
-        await expect(page.getByText(heading, { exact: true }).first()).toBeVisible()
-        await page.waitForLoadState('networkidle')
-        await showWholePage(page)
-        expect(await findWeakTexts(page)).toEqual([])
-      })
+    for (const [open, screens] of [
+      [scan, LOOKED_UP],
+      [taste, TASTED],
+    ] as const) {
+      for (const { heading, answer } of screens) {
+        test(`every text of "${heading}" stands out from its background`, async ({ page }) => {
+          await open(page, answer)
+          await expect(page.getByText(heading, { exact: true }).first()).toBeVisible()
+          await page.waitForLoadState('networkidle')
+          await showWholePage(page)
+          expect(await findWeakTexts(page)).toEqual([])
+        })
+      }
     }
 
     test('every text of the entry of an unknown beer stands out', async ({ page }) => {

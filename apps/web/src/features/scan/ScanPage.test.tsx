@@ -142,6 +142,12 @@ async function typeCode() {
   await press('Valider le code')
 }
 
+function renderEmptyCollection() {
+  const page = renderPage()
+  page.client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+  return page
+}
+
 const keptBeers = (client: QueryClient) =>
   client.getQueryData<Collection>(COLLECTION_KEY)?.beers.map(({ id }) => id)
 
@@ -341,8 +347,7 @@ describe('ScanPage', () => {
       ...notOwned,
       catalogBeer: { ...notOwned.catalogBeer, friends: [friendWithBeer({ username: 'Lucas' })] },
     })
-    const { client, container } = renderPage()
-    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    const { client, container } = renderEmptyCollection()
     expect(await screen.findByRole('heading', { name: 'Tu ne l’as pas' })).toHaveFocus()
     expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Chez tes amis' })).toHaveTextContent('Lucas')
@@ -420,8 +425,7 @@ describe('ScanPage', () => {
   it('adds the tasted beer to the collection', async () => {
     readCode()
     const requests = answerTasting(newBeer)
-    const { client } = renderPage()
-    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    const { client } = renderEmptyCollection()
     await taste()
     expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toHaveFocus()
     expect(keptBeers(client)).toEqual(['factice'])
@@ -562,8 +566,7 @@ describe('ScanPage', () => {
       }),
       format: 'bottle33',
     })
-    const { client } = renderPage()
-    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    const { client } = renderEmptyCollection()
     expect(await screen.findByRole('heading', { name: 'Tu l’as déjà' })).toHaveFocus()
     expect(keptBeers(client)).toEqual(['postiche'])
     expect(screen.getByText('Scannée le 12 novembre 2026')).toBeInTheDocument()
@@ -584,8 +587,7 @@ describe('ScanPage', () => {
       [SCANS]: () => Response.json(newBeer),
       'POST /codes/02000000000015/claims': () => new Response(null, { status: 204 }),
     })
-    const { client } = renderPage()
-    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    const { client } = renderEmptyCollection()
     await taste()
     await screen.findByRole('heading', { name: 'Nouvelle bière' })
     await press('Pas la bonne ?')
@@ -605,8 +607,7 @@ describe('ScanPage', () => {
       [SCANS]: () => Response.json({ ...newBeer, isFormatPicked: true }),
       'PUT /codes/02000000000015/format': () => new Response(null, { status: 204 }),
     })
-    const { client } = renderPage()
-    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    const { client } = renderEmptyCollection()
     await taste()
     await screen.findByRole('heading', { name: 'Nouvelle bière' })
     await press('Changer le format')
