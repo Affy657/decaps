@@ -686,6 +686,7 @@ export const fr = {
         sentByMany: 'Envoyée par beaucoup d’amis',
         overflowing: 'Mousse qui déborde',
         unowned: 'Bière d’un ami',
+        suggestChange: 'Changement à proposer',
         beerRemoved: 'Bière retirée du catalogue',
         styleWithoutBeer: 'Style sans bière',
         styleFull: 'Style très rempli',

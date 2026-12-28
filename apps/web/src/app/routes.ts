@@ -6,7 +6,14 @@ import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
 import { openStyle } from '@/features/styles/openStyle'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
-import { beerLinkPath, breweryPath, PATHS, rightFormatPath, stylePath } from '@/shared/paths'
+import {
+  beerChangePath,
+  beerLinkPath,
+  breweryPath,
+  PATHS,
+  rightFormatPath,
+  stylePath,
+} from '@/shared/paths'
 import { AdminRoute } from './AdminRoute'
 import { BeerLinkRoute } from './BeerLinkRoute'
 import { MainLayout } from './MainLayout'
@@ -152,7 +159,7 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/scan/ScanPage')).ScanPage }),
   },
   {
-    path: `${PATHS.collection}/:beerId/change`,
+    path: beerChangePath(':beerId'),
     ...named(({ suggestChange }) => suggestChange.title),
     lazy: async () => ({
       Component: (await import('@/features/collection/SuggestChangePage')).SuggestChangePage,
