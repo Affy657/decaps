@@ -1,5 +1,6 @@
 import { clsx } from 'clsx'
 import styles from './Bubbles.module.css'
+import { usePoppingBubbles } from './usePoppingBubbles'
 
 const BUBBLES = [
   { left: 4, bottom: 65, size: 12, duration: 4.4, delay: -2.8 },
@@ -22,15 +23,19 @@ type BubblesProps = {
 }
 
 export function Bubbles({ moving = false, behindPage = false }: BubblesProps) {
+  const { layerRef, bursts, bringBack } = usePoppingBubbles()
   return (
     <div
+      ref={layerRef}
       className={clsx(styles.bubbles, moving && styles.moving, behindPage && styles.behindPage)}
       aria-hidden="true"
     >
-      {BUBBLES.map(({ left, bottom, size, duration, delay }) => (
+      {BUBBLES.map(({ left, bottom, size, duration, delay }, index) => (
         <span
           key={`${left}-${bottom}`}
-          className={styles.bubble}
+          className={clsx(styles.bubble, bursts.has(index) && styles.popped)}
+          data-bubble
+          onAnimationIteration={() => bringBack(index)}
           style={{
             '--left': `${left}%`,
             '--bottom': `${bottom}%`,
@@ -38,6 +43,13 @@ export function Bubbles({ moving = false, behindPage = false }: BubblesProps) {
             '--duration': `${duration}s`,
             '--delay': `${delay}s`,
           }}
+        />
+      ))}
+      {[...bursts].map(([index, { x, y, size }]) => (
+        <span
+          key={index}
+          className={styles.burst}
+          style={{ '--x': `${x}px`, '--y': `${y}px`, '--size': `${size}px` }}
         />
       ))}
     </div>

@@ -231,6 +231,8 @@
   --duration-drain: 900ms;
   --overflow-step: 90ms;
   --duration-sway: 1.3s;
+  --duration-coin: 760ms;
+  --duration-shake: 620ms;
   --spray-step: 10ms;
   --star-step: 45ms;
   --arrival-step: 45ms;
@@ -371,6 +373,9 @@
   --check-size: 1.625rem;
   --envelope-width: min(68vw, 16.625rem);
   --envelope-seal: calc(var(--envelope-width) * 0.35);
+  --burst-line: 0.125rem;
+  --burst-drop: 0.25rem;
+  --coin-depth: 40rem;
   --envelope-brand: calc(var(--envelope-width) * 0.06);
   --home-stage-min-height: 20rem;
   --cap-size-md: 7.5rem;
