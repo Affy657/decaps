@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { onCameraLost, openBackCamera, stopCamera } from '@/shared/camera'
 import { vibrate } from '@/shared/feedback/vibrations'
+import { currentSimulation } from '@/shared/simulation/simulation'
 import { useLight } from '@/shared/useLight'
 import { forgetAccess, hasFilmedBefore, isCameraAllowed, rememberAccess } from './cameraAccess'
 import { createDetector, pickEngine, type Detector, type Engine } from './detector'
+import { simulatedDetector } from './simulatedDetector'
 import { firstUsefulCode, isSameCode, type ScannedCode } from './scannedCode'
 
 export type ScannerStatus =
@@ -30,6 +32,8 @@ type Frame = ScannedCode | null | typeof UNREADABLE_FRAME
 class ReaderNotLoaded extends Error {}
 
 async function loadDetector(engine: Engine): Promise<Detector> {
+  const code = currentSimulation()?.simulation.scannedCode ?? null
+  if (code !== null) return simulatedDetector(code)
   try {
     return await createDetector(engine)
   } catch (cause) {

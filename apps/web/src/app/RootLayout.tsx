@@ -1,5 +1,7 @@
 import { ViewTransition } from 'react'
-import { Outlet, ScrollRestoration, useLocation, type Location } from 'react-router'
+import { ScrollRestoration, useLocation, type Location } from 'react-router'
+import { SimulationButton } from '@/features/simulations/SimulationButton'
+import { RealOrSimulatedPages } from './RealOrSimulatedPages'
 import styles from './RootLayout.module.css'
 import { useScreenChange } from './useScreenChange'
 
@@ -12,11 +14,12 @@ export function RootLayout() {
   const { pathname } = useLocation()
   return (
     <>
-      <Outlet />
+      <RealOrSimulatedPages />
       <ViewTransition key={pathname} default="none" enter="screen-mark">
         <i className={styles.screenMark} aria-hidden="true" />
       </ViewTransition>
       <ScrollRestoration getKey={placeKey} />
+      <SimulationButton />
     </>
   )
 }

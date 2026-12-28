@@ -1,9 +1,10 @@
 import { onlineManager } from '@tanstack/react-query'
+import { send } from './send'
 
 const HEALTH_PATH = '/api/health/ready'
 
 const isAnswering = (): Promise<boolean> =>
-  fetch(new Request(new URL(HEALTH_PATH, window.location.origin))).then(
+  send(new Request(new URL(HEALTH_PATH, window.location.origin))).then(
     () => true,
     () => false,
   )
