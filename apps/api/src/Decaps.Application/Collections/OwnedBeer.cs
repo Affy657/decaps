@@ -13,12 +13,13 @@ public sealed record OwnedBeer(
     int? FavoritePosition,
     BeerFormat? FavoriteFormat,
     bool HasOwnPhoto,
+    bool AwaitsPhoto,
     IReadOnlyList<OwnedFormat> Formats)
 {
     public static OwnedBeer From(
         Beer beer,
         CollectedBeer collected,
-        bool hasOwnPhoto,
+        SentPhoto sentPhoto,
         bool isBlocked,
         IReadOnlyDictionary<Gtin, BeerCode> codes) => new(
         beer,
@@ -28,7 +29,8 @@ public sealed record OwnedBeer(
         collected.Taste,
         collected.FavoritePosition,
         collected.FavoriteFormat is { } favorite && collected.Owns(favorite) ? favorite : null,
-        hasOwnPhoto,
+        sentPhoto == SentPhoto.Own,
+        beer.Photo is null && sentPhoto == SentPhoto.None && !isBlocked,
         [.. collected.Formats
             .OrderBy(format => format.AddedAt)
             .Select(format => DescribeFormat(format, isBlocked ? null : collected.MemberId, codes.GetValueOrDefault(format.Code)))]);

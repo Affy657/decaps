@@ -359,8 +359,11 @@ export const fr = {
       ]
         .filter(Boolean)
         .join(', '),
-    newBeer: (day: string) => `${day}, nouvelle bière`,
-    newCode: (day: string) => `${day}, nouveau code`,
+    sent: {
+      newBeer: (day: string) => `${day}, nouvelle bière`,
+      newCode: (day: string) => `${day}, nouveau code`,
+      photo: (day: string) => `${day}, photo`,
+    },
     deleted: 'Bière retirée',
     empty: 'Tu n’as encore rien ajouté.',
     statuses: { toCheck: 'En vérification', approved: 'Acceptée', rejected: 'Refusée' },
@@ -618,6 +621,10 @@ export const fr = {
     noCameraTitle: 'Ajoute une photo',
     noCameraText: 'Photographie la bière entière.',
     checkTitle: 'Vérifie la fiche',
+    checkPhoto: 'Vérifie ta photo',
+    photoThanks: 'Merci pour la photo !',
+    photoSent: 'Tu la vois déjà sur ta fiche. On la vérifie avant de la montrer aux autres.',
+    seeBeer: 'Voir la bière',
     photo: 'Ta photo de la bière',
     retakePhoto: 'Reprendre la photo',
     code: (printed: string) => `Code ${printed}`,
@@ -741,6 +748,7 @@ export const fr = {
     discoveredBeer: 'Et si personne ne l’avait',
     newFormat: 'Nouveau format',
     newCode: 'Code-barres inconnu',
+    beerPhoto: 'Photo manquante',
     correction: 'Correction acceptée',
     rules:
       'Tes ajouts au catalogue et tes corrections rapportent des XP une fois vérifiés. La couleur, le style et la marque comptent dès qu’ils sont sur la fiche. Si tu supprimes une bière ou un format, tu perds les XP gagnés avec.',
@@ -895,6 +903,8 @@ export const fr = {
       `${listFormat.format(someNames(members, 'autres'))} ${members.length > 1 ? 'ont' : 'a'} trinqué à ta découverte`,
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
+    photoMissing: 'Il manque sa photo',
+    takeItsPhoto: 'Prends-la en photo.',
     missing: 'Cette bière n’est plus au catalogue',
   },
   sending: {

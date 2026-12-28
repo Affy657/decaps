@@ -46,7 +46,7 @@ internal sealed class InMemoryCollections(InMemoryCatalog catalog) : ICollection
     private OwnedBeer View(CollectedBeer collected) => OwnedBeer.From(
         catalog.BeerOf(collected.BeerId),
         collected,
-        hasOwnPhoto: false,
+        SentPhoto.None,
         isBlocked: false,
         new Dictionary<Gtin, BeerCode>());
 }

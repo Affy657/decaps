@@ -41,6 +41,7 @@ export function beerWith({ name, formats = ['bottle33'], ...facts }: BeerFacts):
     taste: UNKNOWN_TASTE,
     photo: null,
     catalogPhoto: null,
+    awaitsPhoto: false,
     formats: formats.map((format, place) => ({
       format,
       volumeCentiliters: null,
@@ -69,6 +70,12 @@ export const FACTICE_IN_MANY_FORMATS = beerWith({
   ...FACTICE,
   rating: 4,
   formats: ['bottle33', 'can33', 'can50', 'bottle25'],
+})
+
+export const NEVER_PHOTOGRAPHED = beerWith({
+  name: 'Calembredaine Rousse',
+  color: 'amber',
+  awaitsPhoto: true,
 })
 
 const BEERS: OwnedBeer[] = [
@@ -102,6 +109,7 @@ export const EXPERIENCE_GAINS: CollectionAnswer['experienceGains'] = {
   newBrand: 5,
   discoveredBeer: 20,
   newCode: 5,
+  beerPhoto: 5,
   correction: 5,
 }
 

@@ -30,6 +30,7 @@ export function CorrectionForm({ addition, onHandled }: CorrectionFormProps) {
   const [format, setFormat] = useKeptDraft(`${id} format`, beer.format)
   const [isRefused, setIsRefused] = useState(false)
   const isBeer = addition.kind === 'newBeer'
+  const isPhoto = addition.kind === 'photo'
   const correction = isBeer ? correctionOf(facts, addition.beer) : null
   const incomplete = isBeer && correction === null
 
@@ -43,13 +44,15 @@ export function CorrectionForm({ addition, onHandled }: CorrectionFormProps) {
   return (
     <form className={styles.form} onSubmit={submit}>
       {isBeer && <BeerFields draft={facts} onChange={setFacts} />}
-      <SelectField
-        label={admin.format}
-        choices={BEER_FORMATS}
-        value={format}
-        nameOf={formatName}
-        onChange={setFormat}
-      />
+      {!isPhoto && (
+        <SelectField
+          label={admin.format}
+          choices={BEER_FORMATS}
+          value={format}
+          nameOf={formatName}
+          onChange={setFormat}
+        />
+      )}
       {isRefused && incomplete && (
         <p role="alert" className={styles.hint}>
           {admin.incomplete}
@@ -58,19 +61,19 @@ export function CorrectionForm({ addition, onHandled }: CorrectionFormProps) {
       <Problem error={approval.error} />
       <Button type="submit" fullWidth loading={approval.isPending}>
         <Check className={styles.icon} aria-hidden="true" />
-        {isBeer ? admin.approveBeer : admin.approveCode}
+        {admin.approveAddition[addition.kind]}
       </Button>
+      {(isBeer || isPhoto) && (
+        <ButtonLink to={entryPath(beer.id)} variant="ghost">
+          <Barcode className={styles.icon} aria-hidden="true" />
+          {admin.photoAndCodes}
+        </ButtonLink>
+      )}
       {isBeer && (
-        <>
-          <ButtonLink to={entryPath(addition.beer.id)} variant="ghost">
-            <Barcode className={styles.icon} aria-hidden="true" />
-            {admin.photoAndCodes}
-          </ButtonLink>
-          <ButtonLink to={mergePath(addition.beer)} variant="ghost">
-            <Merge className={styles.icon} aria-hidden="true" />
-            {admin.mergeThis}
-          </ButtonLink>
-        </>
+        <ButtonLink to={mergePath(beer)} variant="ghost">
+          <Merge className={styles.icon} aria-hidden="true" />
+          {admin.mergeThis}
+        </ButtonLink>
       )}
       <RejectAddition addition={addition} onHandled={onHandled} />
     </form>

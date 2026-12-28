@@ -284,7 +284,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     public async Task Stops_after_thirty_additions_in_a_day()
     {
         await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
-        await FillTheDayAsync(AddUnknownBeer.DailyLimit - 1);
+        await FillTheDayAsync(AdditionLimit.Daily - 1);
 
         using var response = await SendAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), "Canular Cerise"));
 
@@ -295,7 +295,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     public async Task Waits_for_the_other_addition_of_the_member_before_counting()
     {
         await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
-        await FillTheDayAsync(AddUnknownBeer.DailyLimit - 2);
+        await FillTheDayAsync(AdditionLimit.Daily - 2);
         var photos = api.Photos.Photos.Count;
 
         using var response = await SendDuringAnotherAdditionAsync(
@@ -399,7 +399,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         var code = SampleCodes.Next();
         var submission = new Submission(latest.MemberId!.Value, code, latest.Format, latest.Photo!.Value, DateTimeOffset.UtcNow);
         var addition = Addition.OfNewCode(submission, beer);
-        var limit = new AdditionLimit(submission.Member, AddUnknownBeer.DailyLimit, DateTimeOffset.UtcNow.AddDays(-1));
+        var limit = AdditionLimit.Of(submission.Member, DateTimeOffset.UtcNow);
         var store = new EfAdditionStore(context, TimeProvider.System);
         var outcomes = new AdditionOutcome[times];
         for (var attempt = 0; attempt < times; attempt++)

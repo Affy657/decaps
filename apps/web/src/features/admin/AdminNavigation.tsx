@@ -2,6 +2,7 @@ import { clsx } from 'clsx'
 import {
   Barcode,
   Beer,
+  Camera,
   ClipboardPen,
   Factory,
   Flag,
@@ -34,6 +35,7 @@ const ICONS = {
   reports: Flag,
   newBeers: Beer,
   newCodes: Barcode,
+  photos: Camera,
   claims: Scale,
   changes: PencilLine,
   feedback: MessageSquareText,

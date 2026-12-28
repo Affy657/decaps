@@ -8,12 +8,18 @@ import { ReviewScreen } from './ReviewScreen'
 import { SideBySide } from './SideBySide'
 import { useAdminTexts } from './useAdminTexts'
 
+const TITLES = {
+  newBeer: 'correctBeer',
+  newCode: 'checkCode',
+  photo: 'checkPhoto',
+} as const satisfies Record<AdditionToCheck['kind'], string>
+
 export function ReviewPage() {
   const admin = useAdminTexts()
   const { additionId } = useParams()
   return (
     <ReviewScreen<AdditionToCheck>
-      titleOf={(addition) => (addition?.kind === 'newCode' ? admin.checkCode : admin.correctBeer)}
+      titleOf={(addition) => admin[TITLES[addition?.kind ?? 'newBeer']]}
       find={({ additions }) => additions.find(({ id }) => id === additionId)}
     >
       {({ review: addition, readAt, onHandled }) => (

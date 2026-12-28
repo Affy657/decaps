@@ -14,6 +14,7 @@ export const fr = {
       reports: 'Profils signalés',
       newBeers: 'Nouvelles fiches',
       newCodes: 'Nouveaux codes-barres',
+      photos: 'Photos envoyées',
       claims: 'Codes contestés',
       changes: 'Changements proposés',
       feedback: 'Retours des membres',
@@ -92,13 +93,31 @@ export const fr = {
     formatName: (kind: string, volume: string) => `${kind} ${volume}`,
     incomplete:
       'Il faut une marque, une variante, une couleur, et un degré comme 5,5 s’il est connu.',
-    approveBeer: 'Valider la fiche',
-    approveCode: 'Valider le code-barres',
-    rejectBeer: {
-      action: 'Supprimer la fiche',
-      question: 'Supprimer cette fiche ?',
-      text: 'La fiche et son code-barres seront retirés du catalogue. Les membres qui ont cette bière ne l’auront plus dans leur collection.',
-      keep: 'Garder la fiche',
+    checkPhoto: 'Vérifier la photo',
+    approveAddition: {
+      newBeer: 'Valider la fiche',
+      newCode: 'Valider le code-barres',
+      photo: 'Valider la photo',
+    },
+    rejectAddition: {
+      newBeer: {
+        action: 'Supprimer la fiche',
+        question: 'Supprimer cette fiche ?',
+        text: 'La fiche et son code-barres seront retirés du catalogue. Les membres qui ont cette bière ne l’auront plus dans leur collection.',
+        keep: 'Garder la fiche',
+      },
+      newCode: {
+        action: 'Refuser le code-barres',
+        question: 'Refuser ce code-barres ?',
+        text: 'Ce code sera retiré du catalogue. La fiche de la bière reste.',
+        keep: 'Garder le code-barres',
+      },
+      photo: {
+        action: 'Refuser la photo',
+        question: 'Refuser cette photo ?',
+        text: 'La photo sera supprimée. La fiche de la bière reste, et l’appli redemandera une photo.',
+        keep: 'Garder la photo',
+      },
     },
     deleteBeer: {
       action: 'Supprimer la fiche',
@@ -108,12 +127,6 @@ export const fr = {
           ? 'La fiche et ses codes-barres seront retirés du catalogue. Aucun membre n’a cette bière. C’est définitif.'
           : `La fiche et ses codes-barres seront retirés du catalogue. ${countOf(members, 'membre perdra cette bière et sa note', 'membres perdront cette bière et leur note')}. C’est définitif.`,
       keep: 'Garder la fiche',
-    },
-    rejectCode: {
-      action: 'Refuser le code-barres',
-      question: 'Refuser ce code-barres ?',
-      text: 'Ce code sera retiré du catalogue. La fiche de la bière reste.',
-      keep: 'Garder le code-barres',
     },
     disputed: 'Contestée',
     proposed: 'Proposée',
@@ -728,6 +741,7 @@ export const fr = {
         firstAddition: 'Premier ajout au catalogue',
         firstBeer: 'Toute première bière',
         discovery: 'Bière que personne n’avait',
+        addedWithoutPhoto: 'Nouvelle bière, sans photo',
         levelGained: 'Passage de niveau',
         tierGained: 'Nouvelle capsule',
         sentByFriend: 'Bière envoyée par un ami',
@@ -754,6 +768,7 @@ export const fr = {
         sentByMany: 'Envoyée par beaucoup d’amis',
         overflowing: 'Mousse qui déborde',
         unowned: 'Bière d’un ami',
+        photoMissing: 'Bière sans photo',
         suggestChange: 'Changement à proposer',
         beerRemoved: 'Bière retirée du catalogue',
         styleWithoutBeer: 'Style sans bière',

@@ -94,6 +94,7 @@ A cell changes when the rule changes, never to make the test pass.
 | `GET /me/collection` | 401 | yes | 403 | yes | yes |
 | `PUT /me/favorites` | 401 | 404 | 403 | yes | 404 |
 | `GET /me/collection/{beer}/photo` | 401 | 404 | 403 | yes | 404 |
+| `PUT /me/collection/{beer}/photo` | 401 | 404 | 403 | yes | 404 |
 | `DELETE /me/collection/{beer}` | 401 | 404 | 403 | yes | 404 |
 | `POST /me/collection/{beer}/restore` | 401 | 404 | 403 | yes | 404 |
 | `DELETE /me/collection/{beer}/formats/{format}` | 401 | 404 | 403 | yes | 404 |

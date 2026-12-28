@@ -1,5 +1,5 @@
 import type { ComponentType, ReactElement } from 'react'
-import type { CatalogGaps, Reviews } from '@/shared/api/client'
+import type { AdditionToCheck, CatalogGaps, Reviews } from '@/shared/api/client'
 import {
   AdditionRow,
   BeerToCompleteRow,
@@ -15,6 +15,7 @@ export const REVIEW_QUEUES = [
   'reports',
   'newBeers',
   'newCodes',
+  'photos',
   'claims',
   'changes',
   'feedback',
@@ -42,11 +43,12 @@ export function reviewQueues(reviews: Reviews, readAt: number): readonly Queue[]
     rows: all.map((waiting) => <Row key={waiting.id} waiting={waiting} readAt={readAt} />),
   })
   const { additions, claims, changeRequests, reports, feedback } = reviews
-  const added = (wanted: 'newBeer' | 'newCode') => additions.filter(({ kind }) => kind === wanted)
+  const added = (wanted: AdditionToCheck['kind']) => additions.filter(({ kind }) => kind === wanted)
   return [
     queueOf('reports', reports, ReportRow),
     queueOf('newBeers', added('newBeer'), AdditionRow),
     queueOf('newCodes', added('newCode'), AdditionRow),
+    queueOf('photos', added('photo'), AdditionRow),
     queueOf('claims', claims, ClaimRow),
     queueOf('changes', changeRequests, ChangeRow),
     queueOf('feedback', feedback, FeedbackRow),

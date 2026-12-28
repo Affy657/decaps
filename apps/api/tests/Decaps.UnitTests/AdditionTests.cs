@@ -45,7 +45,7 @@ public sealed class AdditionTests
         addition.FollowTo(Kept, Today);
 
         addition.BeerId.Should().Be(Kept);
-        addition.IsNewBeer.Should().BeFalse();
+        addition.Kind.Should().Be(AdditionKind.NewCode);
         addition.Status.Should().Be(ReviewStatus.Approved);
     }
 
@@ -61,6 +61,18 @@ public sealed class AdditionTests
     }
 
     [Fact]
+    public void Stays_a_photo_to_check_when_its_beer_is_merged()
+    {
+        var addition = Addition.OfPhoto(Submitted(), new BeerId(Guid.CreateVersion7()));
+
+        addition.FollowTo(Kept, Today);
+
+        addition.Kind.Should().Be(AdditionKind.Photo);
+        addition.BeerId.Should().Be(Kept);
+        addition.Status.Should().Be(ReviewStatus.ToCheck);
+    }
+
+    [Fact]
     public void Stays_a_discovery_when_its_beer_is_merged_after_the_check()
     {
         var addition = NewBeer();
@@ -69,7 +81,7 @@ public sealed class AdditionTests
         addition.FollowTo(Kept, Today);
 
         addition.BeerId.Should().Be(Kept);
-        addition.IsNewBeer.Should().BeTrue();
+        addition.Kind.Should().Be(AdditionKind.NewBeer);
         addition.DecidedAt.Should().Be(Yesterday);
     }
 

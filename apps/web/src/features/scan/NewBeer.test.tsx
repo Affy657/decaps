@@ -159,6 +159,19 @@ describe('NewBeer', () => {
     expect(await axe(document.body)).toHaveNoViolations()
   })
 
+  it('asks for the photo of a beer that has none', () => {
+    renderNewBeer(beerWith({ id: 'pipeau', awaitsPhoto: true }))
+    expect(screen.getByRole('link', { name: /Il manque sa photo/ })).toHaveAttribute(
+      'href',
+      '/app/collection/pipeau/photo',
+    )
+  })
+
+  it('asks for no photo of a beer that has one', () => {
+    renderNewBeer(blonde)
+    expect(screen.queryByRole('link', { name: /Il manque sa photo/ })).not.toBeInTheDocument()
+  })
+
   it('has nothing to detail when the beer brings no first time', () => {
     renderNewBeer(blonde)
     expect(screen.queryByRole('list')).not.toBeInTheDocument()

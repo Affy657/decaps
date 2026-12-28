@@ -62,7 +62,7 @@ describe('ProfilePage', () => {
       id: 'first',
       beerId: null,
       beerName: 'Postiche',
-      isNewBeer: true,
+      kind: 'newBeer',
       status: 'toCheck',
       addedAt: '2026-12-01T12:00:00Z',
     } as const satisfies OwnAddition
@@ -217,6 +217,7 @@ describe('ProfilePage', () => {
       'Et si personne ne l’avait+20 XP',
       'Nouveau format+5 XP',
       'Code-barres inconnu+5 XP',
+      'Photo manquante+5 XP',
       'Correction acceptée+5 XP',
     ])
     expect(await axe(container)).toHaveNoViolations()

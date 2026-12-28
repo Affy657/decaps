@@ -6,7 +6,6 @@ import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { LightButton } from '@/shared/components/LightButton/LightButton'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
-import { printedCode, type Gtin } from '@/shared/domain/gtin'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -16,12 +15,13 @@ import styles from './TakePhoto.module.css'
 import { useBeerCamera } from './useBeerCamera'
 
 type TakePhotoProps = {
-  readonly gtin: Gtin
+  readonly title: string
+  readonly caption: string
   readonly onPhoto: (photo: Blob) => void
   readonly onCancel: () => void
 }
 
-export function TakePhoto({ gtin, onPhoto, onCancel }: TakePhotoProps) {
+export function TakePhoto({ title, caption, onPhoto, onCancel }: TakePhotoProps) {
   const texts = useTexts()
   const { videoRef, status, light, toggleLight } = useBeerCamera()
   const shrinking = useMutation({ networkMode: 'always', mutationFn: shrinkPhoto })
@@ -58,12 +58,12 @@ export function TakePhoto({ gtin, onPhoto, onCancel }: TakePhotoProps) {
           <video ref={videoRef} className={styles.video} muted playsInline />
           <div className={styles.view}>
             <div className={styles.instructions}>
-              <StickerTitle ref={focusOnMount}>{texts.identify.photoTitle}</StickerTitle>
+              <StickerTitle ref={focusOnMount}>{title}</StickerTitle>
               <p role={isRefused ? 'alert' : undefined}>{refusal ?? texts.identify.photoText}</p>
             </div>
             <LightButton light={light} onToggle={toggleLight} />
             <AimFrame shape="beer" />
-            <p className={styles.code}>{printedCode(gtin)}</p>
+            <p className={styles.caption}>{caption}</p>
             <button
               type="button"
               className={styles.shutter}

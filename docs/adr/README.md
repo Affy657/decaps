@@ -51,6 +51,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0043](0043-versions-without-asking-until-the-beta.md) | Until the beta opens, versions go online without asking | Accepted, until the beta opens |
 | [0044](0044-email-about-a-new-device.md) | An email about a new device, within a limit | Accepted |
 | [0045](0045-discover-a-beer-of-the-catalog.md) | The first member who adds a beer of the catalog discovers it | Accepted |
+| [0046](0046-ask-members-for-missing-photos.md) | Members send the photo that a beer of the catalog misses | Accepted |
 
 ## Format
 

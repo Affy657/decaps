@@ -20,6 +20,7 @@ export const EXPERIENCE_GAINS: ExperienceGains = {
   newBrand: 5,
   discoveredBeer: 20,
   newCode: 5,
+  beerPhoto: 5,
   correction: 5,
 }
 
@@ -40,6 +41,7 @@ export function ownedBeer(changes: Partial<OwnedBeer> = {}): OwnedBeer {
     variant: '',
     photo: null,
     catalogPhoto: null,
+    awaitsPhoto: false,
     color: 'blonde',
     style: 'lager',
     alcoholByVolume: 5,

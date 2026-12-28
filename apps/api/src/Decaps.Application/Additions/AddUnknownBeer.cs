@@ -14,10 +14,6 @@ public sealed class AddUnknownBeer(
     IPhotoStore photos,
     TimeProvider time)
 {
-    public const int DailyLimit = 30;
-
-    private static readonly TimeSpan Day = TimeSpan.FromDays(1);
-
     public async Task<AdditionResult> ExecuteAsync(AdditionRequest request, CancellationToken cancellationToken)
     {
         var scan = new ScanRequest(request.Member, request.Scan, request.Code, request.Format);
@@ -38,7 +34,7 @@ public sealed class AddUnknownBeer(
         }
 
         var now = time.GetUtcNow();
-        var limit = new AdditionLimit(request.Member, DailyLimit, now - Day);
+        var limit = AdditionLimit.Of(request.Member, now);
         if (await additions.CountSinceAsync(limit.Member, limit.Since, cancellationToken) >= limit.Count
             || await SaveToTheEndAsync(request, now, limit) == AdditionOutcome.TooMany)
         {

@@ -21,6 +21,7 @@ const REGISTRY = 'https://artifactregistry.googleapis.com/v1'
 const PAUSE = 2000
 const OPERATION_ATTEMPTS = 450
 const WAKE_UP_ATTEMPTS = 15
+const CONNECTION_ATTEMPTS = 5
 
 async function readText(response) {
   const text = await response.text()
@@ -33,6 +34,16 @@ async function repeat(attempt, { pause, times }) {
   if (result || times === 1) return result
   await pause(PAUSE)
   return repeat(attempt, { pause, times: times - 1 })
+}
+
+function reconnecting({ fetch, pause }) {
+  const connect = (address, options, times) =>
+    fetch(address, options).catch(async (error) => {
+      if (error.cause?.code !== 'UND_ERR_CONNECT_TIMEOUT' || times === 1) throw error
+      await pause(PAUSE)
+      return connect(address, options, times - 1)
+    })
+  return (address, options) => connect(address, options, CONNECTION_ATTEMPTS)
 }
 
 function createGoogle({ token, fetch, pause }) {
@@ -143,10 +154,11 @@ export function createDeployment({
   project,
   site,
   token,
-  fetch = globalThis.fetch,
+  fetch: fetchOnce = globalThis.fetch,
   pause = (duration) => wait(duration),
   log = console.log,
 }) {
+  const fetch = reconnecting({ fetch: fetchOnce, pause })
   const google = createGoogle({ token, fetch, pause })
   const probe = createProbe({ fetch, pause })
   const web = createWeb({ google, site })

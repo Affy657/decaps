@@ -365,8 +365,11 @@ export const en: Texts = {
       ]
         .filter(Boolean)
         .join(', '),
-    newBeer: (day: string) => `${day}, new beer`,
-    newCode: (day: string) => `${day}, new code`,
+    sent: {
+      newBeer: (day: string) => `${day}, new beer`,
+      newCode: (day: string) => `${day}, new code`,
+      photo: (day: string) => `${day}, photo`,
+    },
     deleted: 'Beer removed',
     empty: 'You have not added anything yet.',
     statuses: { toCheck: 'Being checked', approved: 'Accepted', rejected: 'Refused' },
@@ -619,6 +622,10 @@ export const en: Texts = {
     noCameraTitle: 'Add a photo',
     noCameraText: 'Take the whole beer.',
     checkTitle: 'Check the entry',
+    checkPhoto: 'Check your photo',
+    photoThanks: 'Thanks for the photo!',
+    photoSent: 'You can already see it on your page. We check it before we show it to the others.',
+    seeBeer: 'See the beer',
     photo: 'Your photo of the beer',
     retakePhoto: 'Take the photo again',
     code: (printed) => `Code ${printed}`,
@@ -740,6 +747,7 @@ export const en: Texts = {
     discoveredBeer: 'And if nobody had it',
     newFormat: 'New format',
     newCode: 'Unknown barcode',
+    beerPhoto: 'Missing photo',
     correction: 'Accepted correction',
     rules:
       'What you add to the catalog or correct earns XP once we have checked it. The color, the style and the brand count as soon as they are on the beer page. If you delete a beer or a format, you lose the XP it gave you.',
@@ -893,6 +901,8 @@ export const en: Texts = {
       `${listFormat.format(someNames(members, 'others'))} raised a glass to your new beer`,
     notYours: 'Not in your collection',
     scanToRate: 'Scan it to rate it.',
+    photoMissing: 'Its photo is missing',
+    takeItsPhoto: 'Take a picture of it.',
     missing: 'This beer is no longer in the catalog',
   },
   sending: {

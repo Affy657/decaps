@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { BEER_FORMATS } from '../apps/web/src/shared/domain/format'
 import { answerMember, CATALOG_BEER, PROFILE, thenTouching } from './account'
+import { takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
 import { answerCode, CODE, gained } from './scan'
@@ -61,6 +62,7 @@ const beers = many(BEERS, (place) => ({
   ...SAMPLE_COLLECTION.beers[place % SAMPLE_COLLECTION.beers.length],
   id: `beer-${place}`,
   name: nameAt(place),
+  awaitsPhoto: place === 0,
   formats:
     place === 0 ? EVERY_FORMAT : EVERY_FORMAT.slice(place % 30, (place % 30) + 1 + (place % 4)),
 }))
@@ -182,7 +184,7 @@ const ANSWERS: Record<string, unknown> = {
     id: `addition-${place}`,
     beerId: `beer-${place}`,
     beerName: nameAt(place),
-    isNewBeer: place % 2 === 0,
+    kind: pick(['newBeer', 'newCode', 'photo'], place),
     status: pick(['toCheck', 'approved', 'rejected'], place),
     addedAt: DAY,
   })),
@@ -323,6 +325,16 @@ export const EXTREME_SCREENS = [
     open: openToVisitorAtExtremes,
   })),
   { address: '/app/friends', name: 'all the piles', open: openPiles },
+  {
+    address: '/app/collection/beer-0/photo',
+    name: 'the photo of a beer',
+    open: async (page: Page, address: string) => {
+      await showToCamera(page, CODE)
+      await openAtExtremes(page, address)
+      await takePhoto(page)
+    },
+  },
+  { address: '/app/collection/beer-0/photo', name: 'taking a photo', open: openAtExtremes },
   { address: '/app/collection/beer-0', name: 'sending a beer', open: sendBeer },
   {
     address: '/app/collection/beer-0',

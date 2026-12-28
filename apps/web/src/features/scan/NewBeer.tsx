@@ -1,6 +1,7 @@
 import { Heart } from 'lucide-react'
 import { InstallSuggestion } from '@/features/account/InstallSuggestion'
 import { hasGainedLevel } from '@/features/collection/progress'
+import { MissingPhoto } from '@/features/collection/MissingPhoto'
 import { SentByFriends } from '@/features/collection/SentByFriends'
 import { TasteNote } from '@/features/collection/TasteNote'
 import { UnsavedChange } from '@/features/collection/UnsavedChange'
@@ -54,6 +55,11 @@ export function NewBeer({ answer, isNeverSeen, onSeeLevel, onScanAgain }: NewBee
         <TasteNote taste={opinion.taste} onDescribe={opinion.describe} />
       </Card>
       <UnsavedChange />
+      {beer.awaitsPhoto && (
+        <div className={styles.photo}>
+          <MissingPhoto beerId={beer.id} />
+        </div>
+      )}
       {hasDetails(answer) && (
         <FirstTimes
           isDiscovery={discovered}

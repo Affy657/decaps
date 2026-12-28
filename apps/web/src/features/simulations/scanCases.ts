@@ -11,7 +11,7 @@ import {
 } from '@/shared/simulation/simulation'
 import type { SimulatedAnswers, SimulatedReplies } from '@/shared/simulation/simulatedAnswers'
 import { daysFromNow } from './daysFromNow'
-import { catalogBeerOf, COLLECTION } from './sampleBeers'
+import { catalogBeerOf, COLLECTION, NEVER_PHOTOGRAPHED } from './sampleBeers'
 import { CROWD_WITH_BEER } from './sampleFriends'
 import {
   DISCOVERY,
@@ -105,6 +105,7 @@ export const scanCases = {
   firstAddition: sendingUnknown({ ...OUTCOMES.unknownCode, isFirstAddition: true }),
   firstBeer: adding(FIRST_BEER),
   discovery: adding(DISCOVERY),
+  addedWithoutPhoto: adding({ ...NEW_BEER, beer: NEVER_PHOTOGRAPHED }),
   levelGained: adding(LEVEL_GAINED),
   tierGained: adding(TIER_GAINED),
   sentByFriend: adding(SENT_BY_FRIEND),

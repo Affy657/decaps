@@ -173,6 +173,13 @@ const keptBeers = (client: QueryClient) =>
 
 const UNKNOWN_CODE = { outcome: 'unknownCode', isFirstAddition: false }
 
+async function addThenCorrect(correction: string) {
+  await add()
+  await screen.findByRole('heading', { name: 'Ajoutée !' })
+  await press('Plus d’actions')
+  await press(correction)
+}
+
 async function sendUnknownBeer() {
   URL.createObjectURL = () => 'blob:photo'
   vi.mocked(shrinkPhoto).mockResolvedValue(new Blob(['photo']))
@@ -716,10 +723,7 @@ describe('ScanPage', () => {
       'POST /codes/02000000000015/claims': () => new Response(null, { status: 204 }),
     })
     const { client } = renderEmptyCollection()
-    await add()
-    await screen.findByRole('heading', { name: 'Ajoutée !' })
-    await press('Plus d’actions')
-    await press('Pas la bonne ?')
+    await addThenCorrect('Pas la bonne ?')
     expect(screen.queryByRole('heading', { name: 'Ajoutée !' })).not.toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Nom de la bière'), 'Bobard Triple')
     await press('Envoyer')
@@ -737,10 +741,7 @@ describe('ScanPage', () => {
       'PUT /codes/02000000000015/format': () => new Response(null, { status: 204 }),
     })
     const { client } = renderEmptyCollection()
-    await add()
-    await screen.findByRole('heading', { name: 'Ajoutée !' })
-    await press('Plus d’actions')
-    await press('Changer le format')
+    await addThenCorrect('Changer le format')
     expect(screen.getByRole('heading', { name: 'Quel format ?' })).toHaveFocus()
     await userEvent.click(screen.getByRole('radio', { name: /50\s*cl.*Canette/ }))
     await press('Valider ce format')
