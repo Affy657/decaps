@@ -1,5 +1,10 @@
-.list {
+.page {
+  display: grid;
+  gap: var(--space-6);
   padding: var(--space-4) var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+}
+
+.list {
   font-weight: var(--font-weight-bold);
   list-style: none;
 }

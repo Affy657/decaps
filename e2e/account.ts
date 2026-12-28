@@ -282,6 +282,11 @@ export async function openDisconnection(page: Page, address: string) {
   await page.getByRole('button', { name: 'Déconnecter Android, Samsung Internet' }).click()
 }
 
+export async function openDisconnectionOfOthers(page: Page, address: string) {
+  await openAsMember(page, address)
+  await page.getByRole('button', { name: 'Déconnecter tous les autres' }).click()
+}
+
 export async function openTasteSheet(page: Page, address: string) {
   await openAsMember(page, address)
   await page.getByRole('button', { name: 'Noter le goût' }).click()

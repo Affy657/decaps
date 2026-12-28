@@ -445,6 +445,11 @@ export const en: PageTexts = {
     text: (name) =>
       `To open your account on this device again (${name}), you will have to sign in.`,
     keep: 'Keep it signed in',
+    disconnectOthers: 'Disconnect all the others',
+    questionOthers: 'Disconnect all the other devices?',
+    textOthers: (count) =>
+      `Your account stays open on this device. On the ${count} others, you will have to sign in again.`,
+    keepOthers: 'Keep them signed in',
   },
   privacy: {
     summary:

@@ -17,4 +17,6 @@ public interface ISessionStore
     Task RemoveAsync(SessionToken token, CancellationToken cancellationToken);
 
     Task<bool> RemoveAsync(Session session, CancellationToken cancellationToken);
+
+    Task RemoveOthersAsync(MemberId member, SessionToken kept, CancellationToken cancellationToken);
 }

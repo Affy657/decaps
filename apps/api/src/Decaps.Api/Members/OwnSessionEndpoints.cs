@@ -13,6 +13,9 @@ public static class OwnSessionEndpoints
         routes.MapGet("/me/sessions", ReadAsync)
             .WithName("ReadOwnSessions")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
+        routes.MapDelete("/me/sessions", CloseOthersAsync)
+            .WithName("CloseOtherSessions")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         routes.MapDelete("/me/sessions/{session}", CloseAsync)
             .WithName("CloseOwnSession")
             .ProducesChangeProblems();
@@ -30,6 +33,20 @@ public static class OwnSessionEndpoints
         var current = request.ReadSessionToken();
         return TypedResults.Ok<IReadOnlyList<OwnSessionResponse>>(
             [.. own.Select(session => OwnSessionResponse.From(session, current)).OrderByDescending(session => session.IsCurrent)]);
+    }
+
+    private static async Task<NoContent> CloseOthersAsync(
+        ClaimsPrincipal user,
+        ISessionStore sessions,
+        HttpRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (request.ReadSessionToken() is { } current)
+        {
+            await sessions.RemoveOthersAsync(user.GetMemberId(), current, cancellationToken);
+        }
+
+        return TypedResults.NoContent();
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> CloseAsync(

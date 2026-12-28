@@ -28,10 +28,16 @@ const COMPUTER: OwnSession = {
   isCurrent: false,
 }
 
+const TABLET: OwnSession = { ...COMPUTER, id: 'tablet', system: 'ipad', browser: null }
+
 async function open(sessions: readonly OwnSession[], language: Language = 'fr') {
   const left = [...sessions]
   const requests = stubApi({
     'GET /me/sessions': () => Response.json(left),
+    'DELETE /me/sessions': () => {
+      left.splice(1)
+      return new Response(null, { status: 204 })
+    },
     'DELETE /me/sessions/computer': () => {
       left.splice(left.indexOf(COMPUTER), 1)
       return new Response(null, { status: 204 })
@@ -57,6 +63,8 @@ const askToDisconnect = async () =>
   userEvent.click(await screen.findByRole('button', { name: 'Déconnecter Windows, Chrome' }))
 
 const confirm = () => userEvent.click(screen.getByRole('button', { name: 'Déconnecter' }))
+
+const allOthers = () => screen.queryByRole('button', { name: 'Déconnecter tous les autres' })
 
 describe('DevicesPage', () => {
   beforeEach(() => {
@@ -158,5 +166,36 @@ describe('DevicesPage', () => {
     await confirm()
     expect(await screen.findByRole('alert')).toBeVisible()
     expect(screen.getByRole('dialog')).toBeVisible()
+  })
+
+  it('disconnects all the other devices once confirmed', async () => {
+    const { requests } = await open([THIS_ONE, COMPUTER, TABLET])
+    await rows()
+    await userEvent.click(screen.getByRole('button', { name: 'Déconnecter tous les autres' }))
+    const question = screen.getByRole('dialog', { name: 'Déconnecter tous les autres appareils ?' })
+    expect(question).toHaveTextContent('les 2 autres')
+    expect(requests).toHaveLength(1)
+
+    await confirm()
+
+    await waitFor(async () => expect(await rows()).toHaveLength(1))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(requests.map(({ route }) => route)).toEqual(['GET /me/sessions', 'DELETE /me/sessions'])
+    expect(allOthers()).not.toBeInTheDocument()
+  })
+
+  it('keeps all the devices when I change my mind', async () => {
+    const { requests } = await open([THIS_ONE, COMPUTER, TABLET])
+    await rows()
+    await userEvent.click(screen.getByRole('button', { name: 'Déconnecter tous les autres' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Les garder connectés' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(requests).toHaveLength(1)
+  })
+
+  it('offers to disconnect all the others only when there are several', async () => {
+    await open([THIS_ONE, COMPUTER])
+    await rows()
+    expect(allOthers()).not.toBeInTheDocument()
   })
 })

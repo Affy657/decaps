@@ -36,3 +36,4 @@ export const TEN_SESSIONS = [THIS_PHONE, ...OTHER_DEVICES].map((device, place) =
 )
 export const ONLY_SESSION = TEN_SESSIONS.slice(0, 1)
 export const TWO_SESSIONS = TEN_SESSIONS.slice(0, 2)
+export const THREE_SESSIONS = TEN_SESSIONS.slice(0, 3)

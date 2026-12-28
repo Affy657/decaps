@@ -4,6 +4,7 @@ import {
   openAsMember,
   openAsVisitor,
   openDisconnection,
+  openDisconnectionOfOthers,
   openFormats,
   openFavoriteFormats,
   openMyLevel,
@@ -87,6 +88,11 @@ export const SCREENS = [
     address: '/app/settings/devices',
     name: 'disconnecting a device',
     open: openDisconnection,
+  },
+  {
+    address: '/app/settings/devices',
+    name: 'disconnecting all the other devices',
+    open: openDisconnectionOfOthers,
   },
   {
     address: '/app/scan',

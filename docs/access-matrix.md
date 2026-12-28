@@ -78,6 +78,7 @@ A cell changes when the rule changes, never to make the test pass.
 | `PUT /me/device` | 401 | yes | 403 | yes | yes |
 | `DELETE /me/device` | 401 | yes | yes | yes | yes |
 | `GET /me/sessions` | 401 | yes | 403 | yes | yes |
+| `DELETE /me/sessions` | 401 | yes | 403 | yes | yes |
 | `DELETE /me/sessions/{session}` | 401 | 404 | 403 | yes | 404 |
 | `POST /me/feedback` | 401 | yes | yes | yes | yes |
 | `GET /me/strikes` | 401 | yes | yes | yes | yes |
