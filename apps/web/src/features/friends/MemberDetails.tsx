@@ -15,6 +15,8 @@ import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { memberAdditionsPath, memberCollectionPath } from '@/shared/paths'
+import { Agreement } from './Agreement'
+import { CommonBeers } from './CommonBeers'
 import { CommonCap } from './CommonCap'
 import { myStatistics } from './comparison'
 import { EmptyMessage } from './EmptyPanel'
@@ -86,7 +88,9 @@ function YouAndThem({ member }: { readonly member: MemberProfile }) {
         <MemberWords username={username} description={description} nameRef={focusOnMount} />
       </div>
       <FollowButton member={member} place="profile" />
-      <FacingFigures mine={mine ?? undefined} theirs={member} />
+      <FacingFigures mine={mine ?? undefined} theirs={member}>
+        {commonBeerCount > 0 && <Agreement username={username} />}
+      </FacingFigures>
     </div>
   )
 }
@@ -94,12 +98,13 @@ function YouAndThem({ member }: { readonly member: MemberProfile }) {
 export function MemberDetails({ member }: { readonly member: MemberProfile }) {
   const { admin, memberCollection } = useTexts()
   const isAdmin = useProfile().data?.isAdmin === true
-  const { username, beerCount } = member
+  const { username, beerCount, commonBeerCount } = member
   return (
     <>
       <YouAndThem member={member} />
       <TheirFavorites favorites={member.favorites} />
       <FoamPanel>
+        {commonBeerCount > 0 && <CommonBeers username={username} beerCount={commonBeerCount} />}
         {beerCount === 0 ? (
           <EmptyMessage title={memberCollection.emptyTitle} />
         ) : (

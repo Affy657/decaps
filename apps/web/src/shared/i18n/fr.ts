@@ -435,9 +435,6 @@ export const fr = {
     noFollowersTitle: 'Personne ne te suit encore',
   },
   comparison: {
-    screen: 'Comparaison avec un membre',
-    title: (name: string) => `Toi et ${name}`,
-    collections: 'Vos collections',
     inCommon: 'en commun',
     beersInCommon: (count: number) => `${beersCount(count)} en commun`,
     commonBeers: 'En commun',
@@ -448,9 +445,7 @@ export const fr = {
     figure: (count: number) => decimalFormat.format(count),
     level: 'Niveau',
     averageRating: 'Note moyenne',
-    favoriteColor: 'Couleur préférée',
     none: 'Aucune',
-    seeCollection: 'Voir sa collection',
     tastes: 'Vos goûts en commun',
     tastesRule: (fewestBeers: number, percentPerStar: number) =>
       `On compare vos notes sur les bières que vous avez notées tous les deux, à partir de ${fewestBeers}. Une étoile d’écart en moyenne fait baisser le score de ${percentPerStar}\u00a0%.`,

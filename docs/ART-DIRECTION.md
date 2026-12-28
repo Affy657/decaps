@@ -101,10 +101,10 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **After an addition**, about 2 seconds: the cap shakes, pops, foam sprays and swells, the beer sticks on, the cap falls back and becomes "47e bière".
 - **A level gained**: the big cap falls from the top of the screen, turning, with four small caps that stay around it. When the level gives a new ring, the badge of the member falls in its place, with the ring on.
 - **A beer that you already have, a new format**: the round cap and the format tag fall from the top of the screen, turning.
-- **The piles of caps**, on the podium, in the view of all the piles, without a friend and side by side: every cap falls from the top of the screen, the bottom one first, all the piles at the same time.
-- **A pile that is touched**, side by side with a friend: it sways like a real one, and its top cap stays askew by 8 degrees until you leave. The next touch tips it to the other side. On the podium and in the view of all the piles, it sways faster, then the page of the member opens. The badge and the name open it at once.
+- **The piles of caps**, on the podium, in the view of all the piles, and without a friend: every cap falls from the top of the screen, the bottom one first, all the piles at the same time.
+- **A pile that is touched**, on the podium and in the view of all the piles: it sways like a real one, its top cap goes askew by 8 degrees, then the page of the member opens. The badge and the name open it at once.
 - **A bubble that is touched** bursts into six drops, and rises again from the bottom later. The finger may land next to it, since the bubbles are small. A bubble hidden by the page, or under a button, is left alone.
-- **The cap "en commun"**, between the two piles, spins twice like a coin, and its back is blank. The beers in common open when it lands.
+- **The cap "en commun"**, between the two badges, spins twice like a coin, and its back is blank. The beers in common open when it lands.
 - **The envelope** of the sign-in code shakes, and its seal rattles.
 - **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other on a tap, and grow under a finger that slides. A heart bursts into short rays. Two glasses lean and clink under the new beer of a friend.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
@@ -232,11 +232,14 @@ The profile of another member was drawn again on 2026-12-28. Adrien chose it amo
 |---|---|
 | The two badges, yours smaller, and the cap of the beers in common | The cap opens those beers. It is the only tilted element of the screen |
 | "Suivre", or "Dans tes amis" once followed | The big button becomes a small white pill, and a tap on it stops following |
-| The figures of both members | Beers, formats, level and average rating, with a bar shared between the two. A figure that is missing leaves its bar empty. "Vos goûts en commun" opens the comparison |
+| The figures of both members | Beers, formats, level and average rating, with a bar shared between the two. A figure that is missing leaves its bar empty. The last line says how much your ratings agree, and its bubble says how it is counted |
 | Their favorites | The first one in large, as on your profile. A single favorite has its name beside it |
-| Their beers, in piles of caps, on the foam | The same piles as on your profile, standing still. A pile opens their collection on its color, "Tout voir" opens it whole |
+| "En commun", on the foam | The beer that divides you the most, then three others with both ratings. "Tout voir" opens the whole list when there are more |
+| Their beers, in piles of caps | The same piles as on your profile, standing still. A pile opens their collection on its color, "Tout voir" opens it whole |
 
-A member without a beer only shows the badges, the figures and "Pas encore de bière".
+A member without a beer only shows the badges, the figures and "Pas encore de bière". Without a beer in common, the agreement and "En commun" leave the page.
+
+The comparison had a page of its own until 2026-12-28, which repeated this one. Adrien asked for a single page, and chose to keep the figures at the top rather than two piles face to face. Its former address opens the profile.
 
 The beer page was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
 

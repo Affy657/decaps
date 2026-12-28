@@ -231,13 +231,24 @@ describe('routes', () => {
     expect(screen.getByRole('link', { name: 'Scanner' })).toHaveAttribute('href', '/app/scan')
   })
 
+  it('opens the profile of a member from the former address of the comparison', async () => {
+    stubApi({
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+      'GET /members/Lucas': () => Response.json(LUCAS),
+      'GET /members/Lucas/collection': () => Response.json([]),
+      'GET /me/collection': () => Response.json(collectionOf()),
+    })
+    const addressOf = renderAt('/app/members/Lucas/comparison')
+    expect(await screen.findByRole('heading', { name: 'Lucas', level: 1 })).toBeInTheDocument()
+    expect(addressOf()).toBe('/app/members/Lucas')
+  })
+
   it.each([
     ['/app/friends', 'Amis'],
     ['/app/friends/search', 'Trouver un ami'],
     ['/app/friends/following', '0 ami'],
     ['/app/friends/followers', '0 te suit'],
     ['/app/members/Lucas', 'Lucas'],
-    ['/app/members/Lucas/comparison', 'Toi et Lucas'],
     ['/app/members/Lucas/comparison/beers', 'En commun'],
     ['/app/activity', 'Actualité'],
     ['/app/breweries/factice', 'Brasserie de la Factice'],
