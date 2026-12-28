@@ -208,37 +208,54 @@ describe('ProfilePage', () => {
     expect(within(level).getByRole('progressbar')).toHaveValue(60)
     await userEvent.click(level)
     const details = within(screen.getByRole('dialog', { name: 'Niveau 5' }))
-    expect(details.getByText('120 XP en tout')).toBeInTheDocument()
+    expect(details.getByText('120 XP')).toBeInTheDocument()
+    expect(details.getByText('Capsule Cuivre')).toBeInTheDocument()
     expect(details.getByText('Encore 20 XP avant le niveau 6.')).toBeInTheDocument()
-    const gains = within(details.getByRole('list', { name: 'Ce qui rapporte des XP' }))
+    const gains = within(details.getByRole('list', { name: 'Gagner des XP' }))
     expect(gains.getAllByRole('listitem').map((gain) => gain.textContent)).toEqual([
-      'Une nouvelle bière+10 XP',
-      'En plus, si elle manquait au catalogue+20 XP',
-      'Un nouveau format d’une bière que tu as+5 XP',
-      'Une première couleur+10 XP',
-      'Un premier style+10 XP',
-      'Une nouvelle marque+5 XP',
-      'Un code-barres qui manquait au catalogue+5 XP',
-      'Une correction acceptée+5 XP',
+      'Nouvelle bière+10 XP',
+      'Et si elle manque au catalogue+20 XP',
+      'Nouveau format+5 XP',
+      'Code-barres inconnu+5 XP',
+      'Correction acceptée+5 XP',
     ])
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(details.getByRole('button', { name: 'Fermer' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('tells what I won, then what gives XP, then what is left to find', async () => {
+    answerWith({})
+    openProfile('/app/profile?level=open')
+    const details = within(await screen.findByRole('dialog', { name: 'Niveau 5' }))
+    expect(details.getAllByRole('heading', { level: 3 }).map((title) => title.textContent)).toEqual(
+      ['Tes capsules', 'Gagner des XP', 'Tes premières fois'],
+    )
+  })
+
+  it('names no cap before the first one', async () => {
+    const { progress } = collectionOf()
+    answerWith({ progress: { ...progress, tier: null } })
+    openProfile('/app/profile?level=open')
+    const details = within(await screen.findByRole('dialog', { name: 'Niveau 5' }))
+    expect(details.getByText('120 XP')).toBeInTheDocument()
+    expect(details.queryByText(/^Capsule/)).not.toBeInTheDocument()
+  })
+
   it('shows the path of the tiers, with the one that comes next', async () => {
     answerWith({})
     const { container } = openProfile()
     await userEvent.click(await screen.findByRole('button', { name: /^Niveau 5/ }))
-    const path = within(screen.getByRole('list', { name: 'Chemin des capsules' }))
+    const path = within(screen.getByRole('list', { name: 'Tes capsules' }))
     expect(path.getAllByRole('listitem').map((step) => step.textContent)).toEqual([
       'ACuivreNiveau 3',
-      '5AArgentNiveau 6encore 20 XP',
+      'AArgentNiveau 6encore 20 XP',
       'OrNiveau 10',
       'RubisNiveau 15',
       'ÉmeraudeNiveau 20',
       'BrasseurNiveau 30',
     ])
+    expect(screen.getByText('1 sur 6')).toBeInTheDocument()
     expect(path.getAllByRole('img', { name: 'Gagnée' })).toHaveLength(1)
     expect(path.getAllByRole('img', { name: 'À gagner' })).toHaveLength(4)
     expect(await axe(container)).toHaveNoViolations()
@@ -252,7 +269,7 @@ describe('ProfilePage', () => {
     }))
     answerWith({ tiers })
     openProfile('/app/profile?level=open')
-    const path = within(await screen.findByRole('list', { name: 'Chemin des capsules' }))
+    const path = within(await screen.findByRole('list', { name: 'Tes capsules' }))
     expect(path.getAllByRole('listitem').map((step) => step.textContent)).toEqual([
       'ACuivreNiveau 3',
       'AArgentNiveau 6',
@@ -275,7 +292,7 @@ describe('ProfilePage', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: 'Niveau 5, 120 XP, encore 20 XP' }),
     )
-    const path = within(screen.getByRole('list', { name: 'Chemin des capsules' }))
+    const path = within(screen.getByRole('list', { name: 'Tes capsules' }))
     expect(path.getAllByRole('img', { name: 'Gagnée' })).toHaveLength(tiers.length)
     expect(path.queryByRole('img', { name: 'À gagner' })).not.toBeInTheDocument()
   })
@@ -313,7 +330,11 @@ describe('ProfilePage', () => {
     expect(done('Couleurs')).toEqual(['Blonde', 'Ambrée'])
     expect(details.getByText('2 sur 11')).toBeInTheDocument()
     expect(done('Styles')).toEqual(['Lager', 'Stout'])
-    expect(details.getByText('Marques').parentElement).toHaveTextContent('Marques3')
+    const lineOf = (title: string) =>
+      details.getByRole('heading', { level: 4, name: title }).parentElement
+    expect(lineOf('Couleurs')).toHaveTextContent('Couleurs+10 XP2 sur 6')
+    expect(lineOf('Styles')).toHaveTextContent('Styles+10 XP2 sur 11')
+    expect(lineOf('Marques')).toHaveTextContent('Marques+5 XP3')
   })
 
   it('introduces me with my description', async () => {

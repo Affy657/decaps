@@ -2,60 +2,18 @@ import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { Collection } from '@/features/collection/collectedBeer'
-import type { ExperienceGains, Profile } from '@/shared/api/client'
+import type { Profile } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
-import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { LEVEL_KEY } from '@/shared/paths'
-import { MyFirstTimes } from './MyFirstTimes'
+import { LevelDetails } from './LevelDetails'
 import styles from './MyLevel.module.css'
-import { TierPath } from './TierPath'
 import { nextTierOf } from './tiers'
 
 type MyLevelProps = Pick<Collection, 'progress' | 'tiers' | 'firstTimes' | 'experienceGains'> & {
   readonly profile: Profile
-}
-
-const GAINS = [
-  'newBeer',
-  'discoveredBeer',
-  'newFormat',
-  'newColor',
-  'newStyle',
-  'newBrand',
-  'newCode',
-  'correction',
-] as const satisfies readonly (keyof ExperienceGains)[]
-
-function LevelDetails({ profile, progress, tiers, firstTimes, experienceGains }: MyLevelProps) {
-  const { common, levelUp, myLevel, newBeer } = useTexts()
-  const { experience, level, levelProgress, remainingExperience } = progress
-  return (
-    <div className={styles.details}>
-      <div className={styles.total}>
-        <p className={styles.experience}>{myLevel.total(experience)}</p>
-        <ProgressBar ratio={levelProgress} ariaLabel={newBeer.level(level)} />
-        <p>{levelUp.next(remainingExperience, level + 1)}</p>
-      </div>
-      <TierPath profile={profile} level={level} tiers={tiers} />
-      <MyFirstTimes {...firstTimes} />
-      <section>
-        <InfoBubble ariaLabel={common.about(myLevel.gains)} text={myLevel.rules}>
-          <h3 className={styles.title}>{myLevel.gains}</h3>
-        </InfoBubble>
-        <ul className={styles.gains} aria-label={myLevel.gains}>
-          {GAINS.map((gain) => (
-            <li key={gain} className={styles.gain}>
-              <span>{myLevel[gain]}</span>
-              <strong className={styles.earned}>{newBeer.earned(experienceGains[gain])}</strong>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
-  )
 }
 
 export function MyLevel(props: MyLevelProps) {
