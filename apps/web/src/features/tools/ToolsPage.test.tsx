@@ -63,15 +63,18 @@ describe('ToolsPage', () => {
     expect(cardNamed(card).getByRole('link', { name })).toHaveAttribute('href', address)
   })
 
-  it.each(['fr', 'en'] as const)('gives an official source for every card, in %s', async (language) => {
-    await renderTools(language)
-    const cards = screen.getAllByRole('region')
-    expect(cards).toHaveLength(6)
-    for (const card of cards) {
-      const sources = within(card).getAllByRole<HTMLAnchorElement>('link', { name: /^Source/ })
-      expect(sources.map(({ hostname }) => OFFICIAL_SITES.has(hostname))).not.toContain(false)
-    }
-  })
+  it.each(['fr', 'en'] as const)(
+    'gives an official source for every card, in %s',
+    async (language) => {
+      await renderTools(language)
+      const cards = screen.getAllByRole('region')
+      expect(cards).toHaveLength(6)
+      for (const card of cards) {
+        const sources = within(card).getAllByRole<HTMLAnchorElement>('link', { name: /^Source/ })
+        expect(sources.map(({ hostname }) => OFFICIAL_SITES.has(hostname))).not.toContain(false)
+      }
+    },
+  )
 
   it('says when the figures were checked', async () => {
     await renderTools()

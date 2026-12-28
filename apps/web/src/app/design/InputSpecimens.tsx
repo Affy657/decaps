@@ -8,6 +8,7 @@ import { Field } from '@/shared/components/Field/Field'
 import { LevelScale } from '@/shared/components/LevelScale/LevelScale'
 import { RatingInput } from '@/shared/components/RatingInput/RatingInput'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
+import { SelectField } from '@/shared/components/SelectField/SelectField'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { Toggle } from '@/shared/components/Toggle/Toggle'
 import { MAX_RATING, MIN_RATING, toRating, type Rating } from '@/shared/domain/rating'
@@ -93,6 +94,28 @@ function SearchFieldSpecimen() {
   )
 }
 
+const BEERS = ['sampleBeer', 'longBeer'] as const
+
+function SelectFieldSpecimen() {
+  const { design } = useTexts()
+  const [chosen, setChosen] = useState<(typeof BEERS)[number] | null>('longBeer')
+  return (
+    <Specimen name="SelectField">
+      {[null, chosen].map((value) => (
+        <SelectField
+          key={value}
+          label={value === null ? design.fieldLabel : design.longLabel}
+          choices={BEERS}
+          value={value}
+          noneLabel={design.sampleMember}
+          nameOf={(beer) => design[beer]}
+          onChange={setChosen}
+        />
+      ))}
+    </Specimen>
+  )
+}
+
 const BADGES = ['green', 'amber'] as const
 
 function ChoiceCardSpecimen() {
@@ -170,6 +193,7 @@ export function InputSpecimens() {
         </Field>
       </Specimen>
       <SearchFieldSpecimen />
+      <SelectFieldSpecimen />
       <ChoiceCardSpecimen />
       <CoveringRadioSpecimen />
       <ToggleSpecimen />
