@@ -1,4 +1,5 @@
 using Decaps.Api.Reviews;
+using Decaps.Api.Strikes;
 using Decaps.Application.Additions;
 using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
@@ -27,15 +28,23 @@ public sealed record MemberAdditionsResponse(
     BadgeColor BadgeColor,
     DateTimeOffset MemberSince,
     DateTimeOffset? BlockedAt,
+    DateTimeOffset? BlockedUntil,
+    DateTimeOffset? DeletionAt,
+    IReadOnlyList<StrikeResponse> Strikes,
+    StrikeEffect NextStrike,
     int AddedCount,
     int RejectedCount,
     IReadOnlyList<MemberAdditionResponse> Latest)
 {
-    public static MemberAdditionsResponse From(MemberAdditions additions) => new(
+    public static MemberAdditionsResponse From(MemberAdditions additions, DateTimeOffset now) => new(
         additions.Member.Username.Value,
         additions.Member.BadgeColor,
         additions.Member.AdultConfirmedAt,
         additions.Member.AdditionsBlockedAt,
+        additions.Member.EndOfBlockAt(now),
+        additions.Member.DeletionAt,
+        [.. additions.Standing.CountedAt(now).Select(StrikeResponse.From)],
+        additions.Standing.NextEffectAt(now),
         additions.AddedCount,
         additions.RejectedCount,
         [.. additions.Latest.Select(MemberAdditionResponse.From)]);

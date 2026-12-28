@@ -47,6 +47,7 @@ public static class ReviewEndpoints
         ICorrectionReview corrections,
         IReportReview reportReview,
         IFeedbackReview feedbackReview,
+        IContributors contributors,
         CancellationToken cancellationToken)
     {
         var additions = await review.ReadQueueAsync(QueueLimit, cancellationToken);
@@ -54,12 +55,14 @@ public static class ReviewEndpoints
         var changes = await corrections.ReadChangesAsync(QueueLimit, cancellationToken);
         var reports = await reportReview.ReadReportsAsync(QueueLimit, cancellationToken);
         var feedback = await feedbackReview.ReadFeedbackAsync(QueueLimit, cancellationToken);
+        var suspended = await contributors.ReadSuspendedAsync(QueueLimit, cancellationToken);
         return TypedResults.Ok(new ReviewsResponse(
             [.. additions.Select(AdditionToCheckResponse.From)],
             [.. claims.Select(ClaimToCheckResponse.From)],
             [.. changes.Select(ChangeToCheckResponse.From)],
             [.. reports.Select(ReportToCheckResponse.From)],
-            [.. feedback.Select(FeedbackToCheckResponse.From)]));
+            [.. feedback.Select(FeedbackToCheckResponse.From)],
+            [.. suspended.Select(SuspendedMemberResponse.From)]));
     }
 
     private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> ReadPhotoAsync(
@@ -82,9 +85,11 @@ public static class ReviewEndpoints
 
     private static async Task<Results<NoContent, ProblemHttpResult>> RejectAsync(
         Guid addition,
-        IAdditionReview review,
+        RejectionBody? body,
+        RejectAddition rejectAddition,
         CancellationToken cancellationToken) =>
-        ApiAnswers.AnswerOf(await review.RejectAsync(new AdditionId(addition), cancellationToken));
+        ApiAnswers.AnswerOf(
+            await rejectAddition.ExecuteAsync(new AdditionId(addition), body?.Strike, cancellationToken));
 
     private static async Task<Results<NoContent, ProblemHttpResult>> ApproveClaimAsync(
         Guid claim,

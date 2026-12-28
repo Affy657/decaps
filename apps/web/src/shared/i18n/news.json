@@ -4,6 +4,10 @@
       {
         "fr": "Trinque à la découverte d’un ami dans l’actualité : touche les deux verres sous sa bière. Il reçoit une notification, et voit sur la page de sa bière tous ceux qui ont trinqué.",
         "en": "Raise a glass to a friend’s new beer in the activity: tap the two glasses under it. They get a notification, and see everyone who raised a glass on the page of their beer."
+      },
+      {
+        "fr": "L’admin regarde chaque nouvelle bière. Une fausse bière ou une photo déplacée peut valoir un blâme, le deuxième bloque tes ajouts pendant 30 jours et le troisième suspend ton compte. Une erreur honnête n’en vaut jamais un.",
+        "en": "The admin looks at every new beer. A fake beer or an inappropriate photo can earn a strike, the second one blocks your additions for 30 days and the third suspends your account. An honest mistake never earns one."
       }
     ],
     "changed": [

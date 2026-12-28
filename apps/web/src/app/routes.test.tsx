@@ -89,6 +89,62 @@ describe('routes', () => {
     forgetNotifyingPhone()
   })
 
+  it('warns a member of a strike on whichever screen they open', async () => {
+    stubApi({
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+      'GET /me/strikes': () =>
+        Response.json([
+          {
+            id: 'strike-1',
+            reason: 'offTopicPhoto',
+            beerName: 'Canular Cerise',
+            expiresAt: '2027-06-28T12:00:00Z',
+            additionsBlockedUntil: null,
+            suspends: false,
+            rank: 1,
+            isAcknowledged: false,
+          },
+        ]),
+    })
+    renderAt('/app/settings')
+    expect(await screen.findByRole('dialog', { name: 'Tu as reçu un blâme' })).toBeInTheDocument()
+  })
+
+  it.each(['/app/collection', '/app/settings', '/app/members/Lucas'])(
+    'only shows a suspended member why, on %s',
+    async (path) => {
+      stubApi({
+        'GET /me': () => Response.json({ ...SAMPLE_PROFILE, deletionAt: '2027-01-27T12:00:00Z' }),
+        'GET /me/strikes': () => Response.json([]),
+      })
+      renderAt(path)
+      expect(
+        await screen.findByRole('heading', { name: 'Ton compte est suspendu' }),
+      ).toBeInTheDocument()
+    },
+  )
+
+  it('lets a suspended member write to the admin', async () => {
+    stubApi({
+      'GET /me': () => Response.json({ ...SAMPLE_PROFILE, deletionAt: '2027-01-27T12:00:00Z' }),
+    })
+    renderAt('/app/feedback')
+    expect(await screen.findByLabelText('Ton message')).toBeInTheDocument()
+  })
+
+  it('gives the app back once the admin takes the strike back', async () => {
+    let deletionAt: string | null = '2027-01-27T12:00:00Z'
+    stubApi({
+      'GET /me': () => Response.json({ ...SAMPLE_PROFILE, deletionAt }),
+      'GET /me/strikes': () => Response.json([]),
+    })
+    renderAt('/app/settings')
+    await screen.findByRole('heading', { name: 'Ton compte est suspendu' })
+    deletionAt = null
+    window.dispatchEvent(new Event('visibilitychange'))
+    expect(await screen.findByRole('heading', { name: 'Réglages' })).toBeInTheDocument()
+  })
+
   it.each(['/app', '/app/scan', '/app/collection', '/app/profile', '/app/settings'])(
     'sends a visitor from %s to the home',
     async (path) => {

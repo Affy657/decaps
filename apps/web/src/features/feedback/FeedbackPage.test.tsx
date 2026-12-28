@@ -37,7 +37,7 @@ describe('FeedbackPage', () => {
     expect(await screen.findByRole('heading', { name: 'Merci !' })).toHaveFocus()
     expect(sent()).toEqual([{ kind: 'idea', text: 'Trier par marque.' }])
     expect(await axe(container)).toHaveNoViolations()
-    await press('Revenir aux réglages')
+    await press('Retour')
     expect(await screen.findByText('The settings')).toBeInTheDocument()
   })
 

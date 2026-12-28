@@ -13,6 +13,8 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
 
     public List<SignUp> SignUps { get; } = [];
 
+    public List<Exclusion> Exclusions { get; } = [];
+
     public EmailHash Hash(EmailAddress email) => new($"hash of {email.Value}");
 
     public string Hash(EmailHash email, LoginDigits digits) => $"{digits.Value} for {email.Value}";
@@ -58,6 +60,9 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
     public Task<Member> ReadAsync(MemberId member, CancellationToken cancellationToken) =>
         Task.FromResult(Members.Single(candidate => candidate.Id == member));
 
+    public Task<bool> IsExcludedAsync(EmailHash email, DateTimeOffset now, CancellationToken cancellationToken) =>
+        Task.FromResult(Exclusions.Exists(exclusion => exclusion.EmailHash == email && exclusion.EndsAt > now));
+
     public Task RemoveAsync(MemberId member, CancellationToken cancellationToken)
     {
         Members.RemoveAll(candidate => candidate.Id == member);
@@ -97,8 +102,13 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
         return Task.FromResult(JoinOutcome.Joined);
     }
 
-    Task<Session?> ISessionStore.FindAsync(SessionToken token, CancellationToken cancellationToken) =>
-        Task.FromResult(Sessions.Find(session => session.TokenHash == token.Hash()));
+    public Task<OpenedSession?> FindOpenedAsync(SessionToken token, CancellationToken cancellationToken) =>
+        Task.FromResult(Sessions
+            .Where(session => session.TokenHash == token.Hash())
+            .Select(session => new OpenedSession(
+                session,
+                Members.Single(member => member.Id == session.MemberId).IsSuspended))
+            .SingleOrDefault());
 
     public Task AddAsync(Session session, CancellationToken cancellationToken)
     {

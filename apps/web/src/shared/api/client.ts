@@ -49,6 +49,11 @@ export type EntryCode = components['schemas']['CatalogCodeResponse']
 export type MemberAddition = components['schemas']['MemberAdditionResponse']
 export type OwnAddition = components['schemas']['OwnAdditionResponse']
 export type MemberAdditions = components['schemas']['MemberAdditionsResponse']
+export type Strike = components['schemas']['StrikeResponse']
+export type OwnStrike = components['schemas']['OwnStrikeResponse']
+export type StrikeBody = components['schemas']['StrikeBody']
+export type SuspendedMember = components['schemas']['SuspendedMemberResponse']
+export type StrikeReason = components['schemas']['StrikeReason']
 
 const LONGEST_WAIT_MS = 20_000
 

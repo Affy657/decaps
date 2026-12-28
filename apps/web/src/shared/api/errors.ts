@@ -12,6 +12,8 @@ const API_ERROR_CODES = [
   'usernameTaken',
   'signUpExpired',
   'notInvited',
+  'addressExcluded',
+  'accountSuspended',
   'invalidPhoto',
   'invalidBeerName',
   'unknownBeer',

@@ -20,6 +20,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     private const string AnyMethod = "ANY";
     private const string Allowed = "yes";
     private const string Visitor = "Visitor";
+    private const string Suspended = "Suspended";
     private const string Author = "Author";
     private const string Admin = "Admin";
     private const string AdminRoutes = " /admin/";
@@ -85,9 +86,12 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         ["POST /codes/{gtin}/claims"] = new { beerId = PostgresApiFixture.Blonde.Value },
         ["POST /beers/{beer}/change-requests"] = new { field = "color", value = "amber" },
         ["POST /members/{username}/reports"] = new { subject = "username" },
+        ["PUT /admin/members/{username}/strikes/{strike}"] = new { reason = "fakeBeer" },
         ["POST /me/feedback"] = new { kind = "idea", text = "Sort by brand." },
         ["POST /me/scans"] = new { scanId = Guid.CreateVersion7(), gtin = PostgresApiFixture.CanCode, format = (string?)null },
     };
+
+    private readonly StrikeId _received = new(Guid.CreateVersion7());
 
     public static TheoryData<string, string, string> Cells
     {
@@ -246,6 +250,9 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         "report" => (await api.AddReportAsync()).Value,
         "brewery" => (await api.AddBreweryAsync()).Value,
         "feedback" => (await api.AddFeedbackAsync()).Value,
+        "strike" => _received.Value,
+        "username" when route.Contains("{strike}", StringComparison.Ordinal) =>
+            (await api.AddStrikeAsync(PostgresApiFixture.KnownMember)).Value,
         _ => Guid.Empty,
     };
 
@@ -253,9 +260,11 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     {
         Visitor => Task.FromResult(api.CreateClient()),
         Admin => api.CreateAdminClientAsync(),
-        Author => api.CreateMemberClientAsync(
+        Author or Suspended => api.CreateMemberClientAsync(
             collected: PostgresApiFixture.Blonde,
-            photographed: PostgresApiFixture.Blonde),
+            photographed: PostgresApiFixture.Blonde,
+            struck: _received,
+            isSuspended: person == Suspended),
         _ => api.CreateMemberClientAsync(),
     };
 
@@ -287,7 +296,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                 "beer" => beer.Value.ToString(),
                 "gtin" => code,
                 "photo" => photo.Value,
-                "addition" or "brewery" or "claim" or "changeRequest" or "report" or "feedback" => contribution.ToString(),
+                "addition" or "brewery" or "claim" or "changeRequest" or "report" or "feedback" or "strike" => contribution.ToString(),
                 "profilePhoto" => contribution.ToString("N"),
                 var name => ParameterValues[name],
             }) + Queries.GetValueOrDefault(route);

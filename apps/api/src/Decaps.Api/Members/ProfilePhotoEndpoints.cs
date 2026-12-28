@@ -38,10 +38,11 @@ public static class ProfilePhotoEndpoints
         ClaimsPrincipal user,
         ShowProfilePhoto showProfilePhoto,
         IAdminList admins,
+        TimeProvider time,
         CancellationToken cancellationToken) =>
         await form.Photo.ReadPhotoAsync(cancellationToken) is { } taken
         && await showProfilePhoto.ReplaceAsync(user.GetMemberId(), taken, cancellationToken) is { } member
-            ? TypedResults.Ok(ProfileResponse.From(member, admins))
+            ? TypedResults.Ok(ProfileResponse.From(member, admins, time.GetUtcNow()))
             : ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.InvalidPhoto);
 
     private static async Task<NoContent> RemoveAsync(

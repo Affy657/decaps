@@ -8,6 +8,7 @@ Who can do what, route by route. `AccessMatrixTests` reads the tables below and 
 |---|---|
 | Visitor | Someone without a session |
 | Member | A signed-in member, whom the data does not belong to |
+| Suspended | A member whom the data belongs to, and whose account is suspended |
 | Author | The member whom the data belongs to |
 | Admin | A member of the admin list |
 
@@ -17,7 +18,7 @@ Who can do what, route by route. `AccessMatrixTests` reads the tables below and 
 |---|---|
 | `yes` | The request goes through. A redirection is not a `yes`, except for the two routes whose only answer is one, listed in `Redirections`, in `AccessMatrixTests` |
 | `401` | A session is needed |
-| `403` | The session is known, but this person does not have the right |
+| `403` | The session is known, but this person does not have the right. A suspended member gets it everywhere, except to read why, to write to the admin, to sign out and to delete the account |
 | `404` | The answer does not tell whether the page or the data exists. This is what a non-admin gets on an admin route |
 
 ## Adding a route
@@ -31,120 +32,125 @@ A cell changes when the rule changes, never to make the test pass.
 ## How the test replays a cell
 
 - The visitor calls without a session. Each other person calls with the session of a member created for the cell.
-- The author has the beer that the request targets in their collection. The member and the admin do not.
+- The author has the beer that the request targets in their collection, and received the strike that it targets. The member and the admin do not.
 - After a refusal, the test reads every row of the database again: a refusal must change nothing.
 
 - On an admin route, the data of the request is made for the cell. Nobody is its author, so the author answers like the member.
 
 ## Public
 
-| Route | Visitor | Member | Author | Admin |
-|---|---|---|---|---|
-| `ANY /health` | yes | yes | yes | yes |
-| `ANY /health/ready` | yes | yes | yes | yes |
-| `GET /openapi/{documentName}.json` | yes | yes | yes | yes |
-| `GET /photos/{photo}/{size}` | yes | yes | yes | yes |
-| `GET /profiles/{username}` | yes | yes | yes | yes |
-| `GET /beers/{beer}/public` | yes | yes | yes | yes |
-| `GET /{username:outsideTheApi}` | yes | yes | yes | yes |
-| `GET /beers/{beer:outsideTheApi}` | yes | yes | yes | yes |
+| Route | Visitor | Member | Suspended | Author | Admin |
+|---|---|---|---|---|---|
+| `ANY /health` | yes | yes | yes | yes | yes |
+| `ANY /health/ready` | yes | yes | yes | yes | yes |
+| `GET /openapi/{documentName}.json` | yes | yes | yes | yes | yes |
+| `GET /photos/{photo}/{size}` | yes | yes | yes | yes | yes |
+| `GET /profiles/{username}` | yes | yes | yes | yes | yes |
+| `GET /beers/{beer}/public` | yes | yes | yes | yes | yes |
+| `GET /{username:outsideTheApi}` | yes | yes | yes | yes | yes |
+| `GET /beers/{beer:outsideTheApi}` | yes | yes | yes | yes | yes |
 
 ## Sign-in
 
-`POST /me` asks for the sign-up that `POST /auth/sessions` or `POST /auth/google/sessions` opens for someone new. None of the four people has one, so all are refused. `SignInEndpointsTests` covers the person who has just signed in.
+`POST /me` asks for the sign-up that `POST /auth/sessions` or `POST /auth/google/sessions` opens for someone new. None of the five people has one, so all are refused. `SignInEndpointsTests` covers the person who has just signed in.
 
-| Route | Visitor | Member | Author | Admin |
-|---|---|---|---|---|
-| `POST /auth/codes` | yes | yes | yes | yes |
-| `POST /auth/sessions` | yes | yes | yes | yes |
-| `DELETE /auth/sessions` | yes | yes | yes | yes |
-| `GET /auth/google` | yes | yes | yes | yes |
-| `GET /auth/google/return` | yes | yes | yes | yes |
-| `POST /auth/google/sessions` | yes | yes | yes | yes |
-| `POST /me` | 401 | 401 | 401 | 401 |
+| Route | Visitor | Member | Suspended | Author | Admin |
+|---|---|---|---|---|---|
+| `POST /auth/codes` | yes | yes | yes | yes | yes |
+| `POST /auth/sessions` | yes | yes | yes | yes | yes |
+| `DELETE /auth/sessions` | yes | yes | yes | yes | yes |
+| `GET /auth/google` | yes | yes | yes | yes | yes |
+| `GET /auth/google/return` | yes | yes | yes | yes | yes |
+| `POST /auth/google/sessions` | yes | yes | yes | yes | yes |
+| `POST /me` | 401 | 401 | 401 | 401 | 401 |
 
 ## Account
 
-| Route | Visitor | Member | Author | Admin |
-|---|---|---|---|---|
-| `GET /me` | 401 | yes | yes | yes |
-| `DELETE /me` | 401 | yes | yes | yes |
-| `PATCH /me` | 401 | yes | yes | yes |
-| `GET /me/invitation` | 401 | yes | yes | yes |
-| `PUT /me/photo` | 401 | yes | yes | yes |
-| `DELETE /me/photo` | 401 | yes | yes | yes |
-| `GET /me/push-key` | 401 | yes | yes | yes |
-| `PUT /me/device` | 401 | yes | yes | yes |
-| `DELETE /me/device` | 401 | yes | yes | yes |
-| `POST /me/feedback` | 401 | yes | yes | yes |
-| `POST /me/scans` | 401 | yes | yes | yes |
-| `GET /beers` | 401 | yes | yes | yes |
-| `POST /codes` | 401 | yes | yes | yes |
-| `GET /me/additions` | 401 | yes | yes | yes |
-| `POST /codes/{gtin}/claims` | 401 | 404 | yes | 404 |
-| `PUT /codes/{gtin}/format` | 401 | 404 | yes | 404 |
-| `POST /beers/{beer}/change-requests` | 401 | yes | yes | yes |
-| `GET /me/collection` | 401 | yes | yes | yes |
-| `PUT /me/favorites` | 401 | 404 | yes | 404 |
-| `GET /me/collection/{beer}/photo` | 401 | 404 | yes | 404 |
-| `DELETE /me/collection/{beer}` | 401 | 404 | yes | 404 |
-| `POST /me/collection/{beer}/restore` | 401 | 404 | yes | 404 |
-| `DELETE /me/collection/{beer}/formats/{format}` | 401 | 404 | yes | 404 |
-| `POST /me/collection/{beer}/formats/{format}/restore` | 401 | 404 | yes | 404 |
-| `PUT /me/collection/{beer}/rating` | 401 | 404 | yes | 404 |
-| `DELETE /me/collection/{beer}/rating` | 401 | 404 | yes | 404 |
-| `PUT /me/collection/{beer}/taste` | 401 | 404 | yes | 404 |
-| `PUT /me/collection/{beer}/like` | 401 | 404 | yes | 404 |
-| `DELETE /me/collection/{beer}/like` | 401 | 404 | yes | 404 |
+| Route | Visitor | Member | Suspended | Author | Admin |
+|---|---|---|---|---|---|
+| `GET /me` | 401 | yes | yes | yes | yes |
+| `DELETE /me` | 401 | yes | yes | yes | yes |
+| `PATCH /me` | 401 | yes | 403 | yes | yes |
+| `GET /me/invitation` | 401 | yes | 403 | yes | yes |
+| `PUT /me/photo` | 401 | yes | 403 | yes | yes |
+| `DELETE /me/photo` | 401 | yes | 403 | yes | yes |
+| `GET /me/push-key` | 401 | yes | 403 | yes | yes |
+| `PUT /me/device` | 401 | yes | 403 | yes | yes |
+| `DELETE /me/device` | 401 | yes | yes | yes | yes |
+| `POST /me/feedback` | 401 | yes | yes | yes | yes |
+| `GET /me/strikes` | 401 | yes | yes | yes | yes |
+| `PUT /me/strikes/{strike}/acknowledgement` | 401 | 404 | 403 | yes | 404 |
+| `POST /me/scans` | 401 | yes | 403 | yes | yes |
+| `GET /beers` | 401 | yes | 403 | yes | yes |
+| `POST /codes` | 401 | yes | 403 | yes | yes |
+| `GET /me/additions` | 401 | yes | 403 | yes | yes |
+| `POST /codes/{gtin}/claims` | 401 | 404 | 403 | yes | 404 |
+| `PUT /codes/{gtin}/format` | 401 | 404 | 403 | yes | 404 |
+| `POST /beers/{beer}/change-requests` | 401 | yes | 403 | yes | yes |
+| `GET /me/collection` | 401 | yes | 403 | yes | yes |
+| `PUT /me/favorites` | 401 | 404 | 403 | yes | 404 |
+| `GET /me/collection/{beer}/photo` | 401 | 404 | 403 | yes | 404 |
+| `DELETE /me/collection/{beer}` | 401 | 404 | 403 | yes | 404 |
+| `POST /me/collection/{beer}/restore` | 401 | 404 | 403 | yes | 404 |
+| `DELETE /me/collection/{beer}/formats/{format}` | 401 | 404 | 403 | yes | 404 |
+| `POST /me/collection/{beer}/formats/{format}/restore` | 401 | 404 | 403 | yes | 404 |
+| `PUT /me/collection/{beer}/rating` | 401 | 404 | 403 | yes | 404 |
+| `DELETE /me/collection/{beer}/rating` | 401 | 404 | 403 | yes | 404 |
+| `PUT /me/collection/{beer}/taste` | 401 | 404 | 403 | yes | 404 |
+| `PUT /me/collection/{beer}/like` | 401 | 404 | 403 | yes | 404 |
+| `DELETE /me/collection/{beer}/like` | 401 | 404 | 403 | yes | 404 |
 
 ## Friends
 
 Any member may read the profile and the collection of any other, without the hearts, the tastes nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. A cheer goes to a beer that the other member has, never to your own, and everyone who sees that beer in the activity sees who cheered. The page of a beer names only the friends of the reader who have it, and counts everyone. On a beer that the reader has, it also names who cheered them. Its public page counts too, names nobody, and answers `404` until an admin has checked a beer that a member added. So that a total does not give one member away, the hearts are counted from three members who have the beer, and visitors see the average from three ratings. The average taste shows once three members noted it.
 
-| Route | Visitor | Member | Author | Admin |
-|---|---|---|---|---|
-| `GET /members` | 401 | yes | yes | yes |
-| `GET /members/{username}` | 401 | yes | yes | yes |
-| `GET /members/{username}/collection` | 401 | yes | yes | yes |
-| `GET /profile-photos/{profilePhoto}` | 401 | yes | yes | yes |
-| `PUT /me/following/{username}` | 401 | yes | yes | yes |
-| `DELETE /me/following/{username}` | 401 | yes | yes | yes |
-| `GET /me/following` | 401 | yes | yes | yes |
-| `GET /me/followers` | 401 | yes | yes | yes |
-| `GET /me/leaderboard` | 401 | yes | yes | yes |
-| `GET /beers/{beer}` | 401 | yes | yes | yes |
-| `GET /breweries/{brewery}` | 401 | yes | yes | yes |
-| `GET /me/feed` | 401 | yes | yes | yes |
-| `PUT /members/{username}/collection/{beer}/cheer` | 401 | yes | yes | yes |
-| `DELETE /members/{username}/collection/{beer}/cheer` | 401 | yes | yes | yes |
-| `POST /members/{username}/reports` | 401 | yes | yes | yes |
+| Route | Visitor | Member | Suspended | Author | Admin |
+|---|---|---|---|---|---|
+| `GET /members` | 401 | yes | 403 | yes | yes |
+| `GET /members/{username}` | 401 | yes | 403 | yes | yes |
+| `GET /members/{username}/collection` | 401 | yes | 403 | yes | yes |
+| `GET /profile-photos/{profilePhoto}` | 401 | yes | 403 | yes | yes |
+| `PUT /me/following/{username}` | 401 | yes | 403 | yes | yes |
+| `DELETE /me/following/{username}` | 401 | yes | 403 | yes | yes |
+| `GET /me/following` | 401 | yes | 403 | yes | yes |
+| `GET /me/followers` | 401 | yes | 403 | yes | yes |
+| `GET /me/leaderboard` | 401 | yes | 403 | yes | yes |
+| `GET /beers/{beer}` | 401 | yes | 403 | yes | yes |
+| `GET /breweries/{brewery}` | 401 | yes | 403 | yes | yes |
+| `GET /me/feed` | 401 | yes | 403 | yes | yes |
+| `PUT /members/{username}/collection/{beer}/cheer` | 401 | yes | 403 | yes | yes |
+| `DELETE /members/{username}/collection/{beer}/cheer` | 401 | yes | 403 | yes | yes |
+| `POST /members/{username}/reports` | 401 | yes | 403 | yes | yes |
 
 ## Admin
 
-| Route | Visitor | Member | Author | Admin |
-|---|---|---|---|---|
-| `GET /admin/reviews` | 401 | 404 | 404 | yes |
-| `GET /admin/additions/{addition}/photo` | 401 | 404 | 404 | yes |
-| `PUT /admin/additions/{addition}/approval` | 401 | 404 | 404 | yes |
-| `PUT /admin/additions/{addition}/rejection` | 401 | 404 | 404 | yes |
-| `PUT /admin/claims/{claim}/approval` | 401 | 404 | 404 | yes |
-| `PUT /admin/claims/{claim}/rejection` | 401 | 404 | 404 | yes |
-| `PUT /admin/change-requests/{changeRequest}/approval` | 401 | 404 | 404 | yes |
-| `PUT /admin/change-requests/{changeRequest}/rejection` | 401 | 404 | 404 | yes |
-| `PUT /admin/reports/{report}/approval` | 401 | 404 | 404 | yes |
-| `PUT /admin/reports/{report}/rejection` | 401 | 404 | 404 | yes |
-| `PUT /admin/feedback/{feedback}/handling` | 401 | 404 | 404 | yes |
-| `GET /admin/members/{username}/additions` | 401 | 404 | 404 | yes |
-| `PUT /admin/members/{username}/addition-block` | 401 | 404 | 404 | yes |
-| `DELETE /admin/members/{username}/addition-block` | 401 | 404 | 404 | yes |
-| `GET /admin/beers` | 401 | 404 | 404 | yes |
-| `GET /admin/beers/{beer}` | 401 | 404 | 404 | yes |
-| `PUT /admin/beers/{beer}` | 401 | 404 | 404 | yes |
-| `PUT /admin/beers/{beer}/photo` | 401 | 404 | 404 | yes |
-| `DELETE /admin/beers/{beer}` | 401 | 404 | 404 | yes |
-| `PUT /admin/beers/{beer}/info` | 401 | 404 | 404 | yes |
-| `GET /admin/breweries` | 401 | 404 | 404 | yes |
-| `PUT /admin/breweries/{brewery}` | 401 | 404 | 404 | yes |
-| `POST /admin/beers/merge` | 401 | 404 | 404 | yes |
-| `PUT /admin/codes/{gtin}` | 401 | 404 | 404 | yes |
-| `DELETE /admin/codes/{gtin}` | 401 | 404 | 404 | yes |
+| Route | Visitor | Member | Suspended | Author | Admin |
+|---|---|---|---|---|---|
+| `GET /admin/reviews` | 401 | 404 | 403 | 404 | yes |
+| `GET /admin/additions/{addition}/photo` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/additions/{addition}/approval` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/additions/{addition}/rejection` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/claims/{claim}/approval` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/claims/{claim}/rejection` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/change-requests/{changeRequest}/approval` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/change-requests/{changeRequest}/rejection` | 401 | 404 | 403 | 404 | yes |
+| `GET /admin/reports/{report}/photo` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/reports/{report}/approval` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/reports/{report}/rejection` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/feedback/{feedback}/handling` | 401 | 404 | 403 | 404 | yes |
+| `GET /admin/members/{username}/additions` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/members/{username}/addition-block` | 401 | 404 | 403 | 404 | yes |
+| `DELETE /admin/members/{username}/addition-block` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/members/{username}/strikes/{strike}` | 401 | 404 | 403 | 404 | yes |
+| `DELETE /admin/members/{username}/strikes/{strike}` | 401 | 404 | 403 | 404 | yes |
+| `GET /admin/beers` | 401 | 404 | 403 | 404 | yes |
+| `GET /admin/beers/{beer}` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/beers/{beer}` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/beers/{beer}/photo` | 401 | 404 | 403 | 404 | yes |
+| `DELETE /admin/beers/{beer}` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/beers/{beer}/info` | 401 | 404 | 403 | 404 | yes |
+| `GET /admin/breweries` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/breweries/{brewery}` | 401 | 404 | 403 | 404 | yes |
+| `POST /admin/beers/merge` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/codes/{gtin}` | 401 | 404 | 403 | 404 | yes |
+| `DELETE /admin/codes/{gtin}` | 401 | 404 | 403 | 404 | yes |

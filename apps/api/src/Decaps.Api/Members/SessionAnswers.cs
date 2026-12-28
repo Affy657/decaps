@@ -25,6 +25,8 @@ internal static class SessionAnswers
                 return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.WrongCode);
             case OpenSessionResult.NotInvited:
                 return ApiProblems.Problem(StatusCodes.Status403Forbidden, ErrorCode.NotInvited);
+            case OpenSessionResult.Excluded:
+                return ApiProblems.Problem(StatusCodes.Status403Forbidden, ErrorCode.AddressExcluded);
             default:
                 return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.ExpiredCode);
         }

@@ -708,6 +708,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/strikes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadOwnStrikes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/strikes/{strike}/acknowledgement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AcknowledgeStrike"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/beers": {
         parameters: {
             query?: never;
@@ -996,6 +1028,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/reports/{report}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadReportedPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/reports/{report}/approval": {
         parameters: {
             query?: never;
@@ -1039,6 +1087,22 @@ export interface paths {
         put: operations["HandleFeedback"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/members/{username}/strikes/{strike}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["GiveStrike"];
+        post?: never;
+        delete: operations["TakeBackStrike"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1290,7 +1354,7 @@ export interface components {
             secret: null | string;
         };
         /** @enum {unknown} */
-        ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback" | "breweryNameTaken";
+        ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "addressExcluded" | "accountSuspended" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback" | "breweryNameTaken";
         ExperienceGainsResponse: {
             /** Format: int32 */
             newBeer: number;
@@ -1415,6 +1479,12 @@ export interface components {
             memberSince: string;
             /** Format: date-time */
             blockedAt: null | string;
+            /** Format: date-time */
+            blockedUntil: null | string;
+            /** Format: date-time */
+            deletionAt: null | string;
+            strikes: components["schemas"]["StrikeResponse"][];
+            nextStrike: components["schemas"]["StrikeEffect"];
             /** Format: int32 */
             addedCount: number;
             /** Format: int32 */
@@ -1504,6 +1574,20 @@ export interface components {
             /** Format: date-time */
             addedAt: string;
         };
+        OwnStrikeResponse: {
+            /** Format: uuid */
+            id: string;
+            reason: components["schemas"]["StrikeReason"];
+            beerName: null | string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            additionsBlockedUntil: null | string;
+            suspends: boolean;
+            /** Format: int32 */
+            rank: number;
+            isAcknowledged: boolean;
+        };
         OwnedBeerResponse: {
             /** Format: uuid */
             id: string;
@@ -1563,6 +1647,10 @@ export interface components {
             /** Format: date-time */
             memberSince: string;
             additionsBlocked: boolean;
+            /** Format: date-time */
+            additionsBlockedUntil: null | string;
+            /** Format: date-time */
+            deletionAt: null | string;
             isAdmin: boolean;
         };
         ProgressResponse: {
@@ -1603,8 +1691,18 @@ export interface components {
             /** Format: double */
             rating: number;
         };
+        RejectionBody: {
+            strike: null | components["schemas"]["StrikeReason"];
+        };
+        ReportApprovalBody: {
+            strike: null | components["schemas"]["StrikeReason"];
+        };
         ReportBody: {
             subject: components["schemas"]["ReportSubject"];
+        };
+        ReportRejectionBody: {
+            /** @default false */
+            isAbusive: boolean;
         };
         /** @enum {unknown} */
         ReportSubject: "photo" | "username" | "description";
@@ -1615,7 +1713,9 @@ export interface components {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
             photo: null | string;
-            description: string;
+            reportedPhoto: null | string;
+            content: null | string;
+            isShown: boolean;
             /** Format: date-time */
             reportedAt: string;
         };
@@ -1627,6 +1727,7 @@ export interface components {
             changeRequests: components["schemas"]["ChangeToCheckResponse"][];
             reports: components["schemas"]["ReportToCheckResponse"][];
             feedback: components["schemas"]["FeedbackToCheckResponse"][];
+            suspendedMembers: components["schemas"]["SuspendedMemberResponse"][];
         };
         ScanBody: {
             /** Format: uuid */
@@ -1715,6 +1816,32 @@ export interface components {
         StoryTexts: {
             french: string;
             english: string;
+        };
+        StrikeBody: {
+            reason: components["schemas"]["StrikeReason"];
+            /** @default false */
+            isSerious: boolean;
+        };
+        /** @enum {unknown} */
+        StrikeEffect: "warning" | "additionsBlocked" | "accountSuspended";
+        /** @enum {unknown} */
+        StrikeReason: "fakeBeer" | "offTopicPhoto" | "offensiveContent" | "abusiveReports";
+        StrikeResponse: {
+            /** Format: uuid */
+            id: string;
+            reason: components["schemas"]["StrikeReason"];
+            beerName: null | string;
+            /** Format: date-time */
+            givenAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        SuspendedMemberResponse: {
+            username: string;
+            badgeColor: components["schemas"]["BadgeColor"];
+            photo: null | string;
+            /** Format: date-time */
+            deletionAt: string;
         };
         TasteBody: {
             /** Format: int32 */
@@ -1989,6 +2116,15 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3893,6 +4029,82 @@ export interface operations {
             };
         };
     };
+    ReadOwnStrikes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnStrikeResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    AcknowledgeStrike: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                strike: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     SearchCatalogEntries: {
         parameters: {
             query?: {
@@ -4702,7 +4914,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": null | components["schemas"]["RejectionBody"];
+            };
+        };
         responses: {
             /** @description No Content */
             204: {
@@ -4937,7 +5153,7 @@ export interface operations {
             };
         };
     };
-    ApproveReport: {
+    ReadReportedPhoto: {
         parameters: {
             query?: never;
             header?: never;
@@ -4947,6 +5163,57 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ApproveReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": null | components["schemas"]["ReportApprovalBody"];
+            };
+        };
         responses: {
             /** @description No Content */
             204: {
@@ -4993,7 +5260,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": null | components["schemas"]["ReportRejectionBody"];
+            };
+        };
         responses: {
             /** @description No Content */
             204: {
@@ -5037,6 +5308,106 @@ export interface operations {
             header?: never;
             path: {
                 feedback: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    GiveStrike: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+                strike: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StrikeBody"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    TakeBackStrike: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+                strike: string;
             };
             cookie?: never;
         };

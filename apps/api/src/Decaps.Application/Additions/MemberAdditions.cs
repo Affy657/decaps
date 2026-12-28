@@ -18,4 +18,5 @@ public sealed record MemberAdditions(
     Member Member,
     int AddedCount,
     int RejectedCount,
-    IReadOnlyList<MemberAddition> Latest);
+    IReadOnlyList<MemberAddition> Latest,
+    Standing Standing);

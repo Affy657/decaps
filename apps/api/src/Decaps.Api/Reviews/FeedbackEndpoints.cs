@@ -13,6 +13,7 @@ public static class FeedbackEndpoints
     {
         routes.MapPost("/me/feedback", SendAsync)
             .WithName("SendFeedback")
+            .OpenToSuspended()
             .ProducesApiProblem(StatusCodes.Status400BadRequest)
             .ProducesApiProblem(StatusCodes.Status401Unauthorized)
             .ProducesApiProblem(StatusCodes.Status429TooManyRequests);

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { AdditionToCheck } from '@/shared/api/client'
-import { refusal } from '@/shared/test/answers'
+import { refusal, SAMPLE_PROFILE } from '@/shared/test/answers'
 import { clickButton } from './clickButton'
 import { openForReview } from './openForReview'
 import { addedBeerWith, additionWith, memberAdditionsWith, reviewsWith } from './testReviews'
@@ -130,7 +130,9 @@ describe('ReviewPage', () => {
     expect(changes()).toEqual([])
     await userEvent.click(sheet.getByRole('button', { name: 'Supprimer la fiche' }))
     await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
-    expect(changes()).toEqual([{ route: 'PUT /admin/additions/addition-1/rejection', body: null }])
+    expect(changes()).toEqual([
+      { route: 'PUT /admin/additions/addition-1/rejection', body: { strike: null } },
+    ])
   })
 
   it('keeps the beer page when the answer is no', async () => {
@@ -139,6 +141,39 @@ describe('ReviewPage', () => {
     await clickButton('Garder la fiche')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(changes()).toEqual([])
+  })
+
+  it('gives a strike with the refusal, and says what it does', async () => {
+    const { changes, address } = review(additionWith(), {
+      'GET /admin/members/Lucas/additions': () =>
+        Response.json(memberAdditionsWith({ nextStrike: 'additionsBlocked' })),
+    })
+    await clickButton('Supprimer la fiche')
+    const sheet = within(screen.getByRole('dialog', { name: 'Supprimer cette fiche ?' }))
+    const strike = sheet.getByLabelText('Blâme')
+    expect(
+      within(strike)
+        .getAllByRole('option')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Aucun', 'Fausse bière', 'Photo hors sujet', 'Contenu offensant'])
+    await userEvent.selectOptions(strike, 'Fausse bière')
+    expect(
+      await sheet.findByText('Il bloque aussi ses ajouts pendant 30 jours.'),
+    ).toBeInTheDocument()
+    await userEvent.click(sheet.getByRole('button', { name: 'Supprimer la fiche' }))
+    await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
+    expect(changes()).toEqual([
+      { route: 'PUT /admin/additions/addition-1/rejection', body: { strike: 'fakeBeer' } },
+    ])
+  })
+
+  it.each([
+    { who: 'a deleted account', member: null },
+    { who: 'the admin', member: 'Adrien' },
+  ])('offers no strike for $who', async ({ member }) => {
+    review(additionWith({ member }), { 'GET /me': () => Response.json(SAMPLE_PROFILE) })
+    await clickButton('Supprimer la fiche')
+    await waitFor(() => expect(screen.queryByLabelText('Blâme')).not.toBeInTheDocument())
   })
 
   it('leads to the photo and the barcodes of the beer', async () => {

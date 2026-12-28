@@ -11,12 +11,13 @@ import type {
   FeedbackToCheck,
   ReportToCheck,
   Reviews,
+  SuspendedMember,
 } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { PATHS } from '@/shared/paths'
+import { memberAdditionsPath, PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { AdditionPhoto } from './AdditionPhoto'
 import styles from './AdminPages.module.css'
@@ -75,6 +76,23 @@ function NothingToCheck() {
     >
       <CatalogActions />
     </EmptyPanel>
+  )
+}
+
+function SuspendedAccounts({ members }: { readonly members: readonly SuspendedMember[] }) {
+  const { admin } = useTexts()
+  return (
+    <ReviewSection title={admin.suspendedAccounts} reviews={members}>
+      {(member) => (
+        <AdminRow
+          key={member.username}
+          picture={<MemberBadge member={member} />}
+          title={member.username}
+          detail={admin.deletedOn(new Date(member.deletionAt))}
+          to={memberAdditionsPath(member.username)}
+        />
+      )}
+    </ReviewSection>
   )
 }
 
@@ -163,6 +181,7 @@ function Waiting({ reviews, readAt }: WaitingProps) {
       <ReviewSection title={admin.memberFeedback} reviews={feedback}>
         {received}
       </ReviewSection>
+      <SuspendedAccounts members={reviews.suspendedMembers} />
       <CatalogActions />
     </>
   )
@@ -177,7 +196,7 @@ export function ReviewsPage() {
     <Screen title={admin.title} onBack={goBack} aside={<CountCap count={count} />}>
       <Loaded query={query} loading={<LoadingMembers />}>
         {(reviews) =>
-          count === 0 ? (
+          count === 0 && reviews.suspendedMembers.length === 0 ? (
             <NothingToCheck />
           ) : (
             <Waiting reviews={reviews} readAt={query.dataUpdatedAt} />

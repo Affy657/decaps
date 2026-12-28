@@ -4,7 +4,9 @@ import {
   openAsVisitor,
   openFavoriteFormats,
   openMyLevel,
+  openSuspended,
   openTasteSheet,
+  openWithStrike,
   openWithoutNetwork,
   openWithoutServer,
 } from './account'
@@ -61,6 +63,8 @@ export const SCREENS = [
     name: 'a new code over the limit',
     open: scanOverTheLimit(limitReachedOnNewCode),
   },
+  { address: '/app/collection', name: 'a strike', open: openWithStrike },
+  { address: '/app/collection', name: 'a suspended account', open: openSuspended },
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },
   { address: '/app/collection', name: 'no network', open: openWithoutNetwork },
 ]

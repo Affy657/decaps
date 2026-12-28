@@ -15,6 +15,8 @@ public enum ErrorCode
     UsernameTaken,
     SignUpExpired,
     NotInvited,
+    AddressExcluded,
+    AccountSuspended,
     InvalidPhoto,
     InvalidBeerName,
     UnknownBeer,

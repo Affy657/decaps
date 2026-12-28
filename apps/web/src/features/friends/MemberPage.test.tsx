@@ -78,7 +78,11 @@ describe('MemberPage', () => {
     await userEvent.click(
       sheet.getByRole('button', { name: 'En savoir plus : Que veux-\u2060tu signaler ?' }),
     )
-    expect(sheet.getByText('Lucas ne saura pas que ça vient de toi.')).toBeInTheDocument()
+    expect(
+      sheet.getByText(
+        'Lucas ne saura pas que ça vient de toi. Un signalement abusif peut te valoir un blâme.',
+      ),
+    ).toBeInTheDocument()
     expect(sheet.getByRole('radio', { name: 'Son pseudo' })).toBeChecked()
     await userEvent.click(sheet.getByRole('radio', { name: 'Sa description' }))
     expect(await axe(container)).toHaveNoViolations()

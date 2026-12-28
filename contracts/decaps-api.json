@@ -274,6 +274,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
           }
         }
       },
@@ -2493,6 +2503,93 @@
         }
       }
     },
+    "/me/strikes": {
+      "get": {
+        "tags": [
+          "StrikeEndpoints"
+        ],
+        "operationId": "ReadOwnStrikes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OwnStrikeResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/strikes/{strike}/acknowledgement": {
+      "put": {
+        "tags": [
+          "StrikeEndpoints"
+        ],
+        "operationId": "AcknowledgeStrike",
+        "parameters": [
+          {
+            "name": "strike",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/beers": {
       "get": {
         "tags": [
@@ -3451,6 +3548,22 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RejectionBody"
+                  }
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "204": {
             "description": "No Content"
@@ -3714,6 +3827,60 @@
         }
       }
     },
+    "/admin/reports/{report}/photo": {
+      "get": {
+        "tags": [
+          "ReportEndpoints"
+        ],
+        "operationId": "ReadReportedPhoto",
+        "parameters": [
+          {
+            "name": "report",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/reports/{report}/approval": {
       "put": {
         "tags": [
@@ -3731,6 +3898,22 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReportApprovalBody"
+                  }
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "204": {
             "description": "No Content"
@@ -3785,6 +3968,22 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReportRejectionBody"
+                  }
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "204": {
             "description": "No Content"
@@ -3831,6 +4030,138 @@
         "parameters": [
           {
             "name": "feedback",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/members/{username}/strikes/{strike}": {
+      "put": {
+        "tags": [
+          "StrikeEndpoints"
+        ],
+        "operationId": "GiveStrike",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "strike",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StrikeBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "StrikeEndpoints"
+        ],
+        "operationId": "TakeBackStrike",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "strike",
             "in": "path",
             "required": true,
             "schema": {
@@ -5349,6 +5680,8 @@
           "usernameTaken",
           "signUpExpired",
           "notInvited",
+          "addressExcluded",
+          "accountSuspended",
           "invalidPhoto",
           "invalidBeerName",
           "unknownBeer",
@@ -5848,6 +6181,10 @@
           "badgeColor",
           "memberSince",
           "blockedAt",
+          "blockedUntil",
+          "deletionAt",
+          "strikes",
+          "nextStrike",
           "addedCount",
           "rejectedCount",
           "latest"
@@ -5870,6 +6207,29 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "blockedUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "deletionAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "strikes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StrikeResponse"
+            }
+          },
+          "nextStrike": {
+            "$ref": "#/components/schemas/StrikeEffect"
           },
           "addedCount": {
             "type": "integer",
@@ -6240,6 +6600,55 @@
           }
         }
       },
+      "OwnStrikeResponse": {
+        "required": [
+          "id",
+          "reason",
+          "beerName",
+          "expiresAt",
+          "additionsBlockedUntil",
+          "suspends",
+          "rank",
+          "isAcknowledged"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/StrikeReason"
+          },
+          "beerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "additionsBlockedUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "suspends": {
+            "type": "boolean"
+          },
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isAcknowledged": {
+            "type": "boolean"
+          }
+        }
+      },
       "OwnedBeerResponse": {
         "required": [
           "id",
@@ -6490,6 +6899,8 @@
           "language",
           "memberSince",
           "additionsBlocked",
+          "additionsBlockedUntil",
+          "deletionAt",
           "isAdmin"
         ],
         "type": "object",
@@ -6518,6 +6929,20 @@
           },
           "additionsBlocked": {
             "type": "boolean"
+          },
+          "additionsBlockedUntil": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "deletionAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           },
           "isAdmin": {
             "type": "boolean"
@@ -6695,6 +7120,42 @@
           }
         }
       },
+      "RejectionBody": {
+        "required": [
+          "strike"
+        ],
+        "type": "object",
+        "properties": {
+          "strike": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StrikeReason"
+              }
+            ]
+          }
+        }
+      },
+      "ReportApprovalBody": {
+        "required": [
+          "strike"
+        ],
+        "type": "object",
+        "properties": {
+          "strike": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StrikeReason"
+              }
+            ]
+          }
+        }
+      },
       "ReportBody": {
         "required": [
           "subject"
@@ -6703,6 +7164,15 @@
         "properties": {
           "subject": {
             "$ref": "#/components/schemas/ReportSubject"
+          }
+        }
+      },
+      "ReportRejectionBody": {
+        "type": "object",
+        "properties": {
+          "isAbusive": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -6720,7 +7190,9 @@
           "username",
           "badgeColor",
           "photo",
-          "description",
+          "reportedPhoto",
+          "content",
+          "isShown",
           "reportedAt"
         ],
         "type": "object",
@@ -6744,8 +7216,20 @@
               "string"
             ]
           },
-          "description": {
-            "type": "string"
+          "reportedPhoto": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "content": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isShown": {
+            "type": "boolean"
           },
           "reportedAt": {
             "type": "string",
@@ -6766,7 +7250,8 @@
           "claims",
           "changeRequests",
           "reports",
-          "feedback"
+          "feedback",
+          "suspendedMembers"
         ],
         "type": "object",
         "properties": {
@@ -6798,6 +7283,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FeedbackToCheckResponse"
+            }
+          },
+          "suspendedMembers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuspendedMemberResponse"
             }
           }
         }
@@ -7206,6 +7697,96 @@
           }
         }
       },
+      "StrikeBody": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/StrikeReason"
+          },
+          "isSerious": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "StrikeEffect": {
+        "enum": [
+          "warning",
+          "additionsBlocked",
+          "accountSuspended"
+        ]
+      },
+      "StrikeReason": {
+        "enum": [
+          "fakeBeer",
+          "offTopicPhoto",
+          "offensiveContent",
+          "abusiveReports"
+        ]
+      },
+      "StrikeResponse": {
+        "required": [
+          "id",
+          "reason",
+          "beerName",
+          "givenAt",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/StrikeReason"
+          },
+          "beerName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "givenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SuspendedMemberResponse": {
+        "required": [
+          "username",
+          "badgeColor",
+          "photo",
+          "deletionAt"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "deletionAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "TasteBody": {
         "type": "object",
         "properties": {
@@ -7444,6 +8025,9 @@
     },
     {
       "name": "FeedbackEndpoints"
+    },
+    {
+      "name": "StrikeEndpoints"
     },
     {
       "name": "CatalogAdminEndpoints"

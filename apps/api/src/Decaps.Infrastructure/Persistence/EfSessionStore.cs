@@ -6,8 +6,15 @@ namespace Decaps.Infrastructure.Persistence;
 
 public sealed class EfSessionStore(DecapsDbContext context) : ISessionStore
 {
-    public Task<Session?> FindAsync(SessionToken token, CancellationToken cancellationToken) =>
-        Matching(token).AsNoTracking().SingleOrDefaultAsync(cancellationToken);
+    public Task<OpenedSession?> FindOpenedAsync(SessionToken token, CancellationToken cancellationToken) =>
+        Matching(token)
+            .Join(
+                context.Members,
+                session => session.MemberId,
+                member => member.Id,
+                (session, member) => new OpenedSession(session, member.SuspendedAt != null))
+            .AsNoTracking()
+            .SingleOrDefaultAsync(cancellationToken);
 
     public Task AddAsync(Session session, CancellationToken cancellationToken)
     {
