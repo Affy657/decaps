@@ -696,6 +696,8 @@ export const en: PageTexts = {
         newMember: 'Profile without a beer',
         greatCollector: 'Profile with over a thousand beers',
         nothingInCommon: 'Nothing in common',
+        fewCommonRatings: 'Few ratings in common',
+        commonBeersFailure: 'Beers in common failing',
       },
       profile: {
         empty: 'Empty profile',

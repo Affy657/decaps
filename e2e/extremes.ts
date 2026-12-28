@@ -159,6 +159,8 @@ const profileOf = (username: string) => ({
   commonBeerCount: 12_345,
 })
 
+const THEIR_BEERS = beers.map((beer) => ({ ...beer, rating: 0.5 }))
+
 const ANSWERS: Record<string, unknown> = {
   '/api/me': {
     ...PROFILE,
@@ -204,7 +206,8 @@ const ANSWERS: Record<string, unknown> = {
     beers: beers.slice(0, 200).map(({ id }) => id),
   },
   '/api/members/Lucas': profileOf(WIDEST_USERNAME),
-  '/api/members/Lucas/collection': beers.map((beer) => ({ ...beer, rating: 0.5 })),
+  '/api/members/Lucas/collection': THEIR_BEERS,
+  [`/api/members/${WIDEST_USERNAME}/collection`]: THEIR_BEERS,
   '/api/beers': many(5, (place) => ({ id: `beer-${place}`, name: nameAt(place), color: 'blonde' })),
 }
 
@@ -301,7 +304,6 @@ export const EXTREME_SCREENS = [
     '/app/profile/sent-beers',
     '/app/members/Lucas',
     '/app/members/Lucas/collection',
-    '/app/members/Lucas/comparison',
     '/app/members/Lucas/comparison/beers',
     '/app/settings',
   ].map((address) => ({ address, name: address, open: openAtExtremes })),

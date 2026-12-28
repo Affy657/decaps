@@ -702,6 +702,8 @@ export const fr = {
         newMember: 'Profil sans bière',
         greatCollector: 'Profil avec plus de mille bières',
         nothingInCommon: 'Rien en commun',
+        fewCommonRatings: 'Peu de notes en commun',
+        commonBeersFailure: 'Bières en commun en panne',
       },
       profile: {
         empty: 'Profil vide',

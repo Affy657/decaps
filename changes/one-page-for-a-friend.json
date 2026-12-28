@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**The profile and the comparison of a friend on a single page**: how much your ratings agree and your beers in common are on the profile.",
+  "news": {
+    "fr": "Vos goûts en commun sont maintenant sur le profil de ton ami, avec vos bières en commun.",
+    "en": "Your shared tastes are now on your friend’s profile, with your beers in common."
+  }
+}

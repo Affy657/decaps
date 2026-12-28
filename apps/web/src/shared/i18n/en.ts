@@ -439,9 +439,6 @@ export const en: Texts = {
     noFollowersTitle: 'No one follows you yet',
   },
   comparison: {
-    screen: 'Comparison with a member',
-    title: (name) => `You and ${name}`,
-    collections: 'Your collections',
     inCommon: 'in common',
     beersInCommon: (count) => `${beersCount(count)} in common`,
     commonBeers: 'In common',
@@ -452,9 +449,7 @@ export const en: Texts = {
     figure: (count) => decimalFormat.format(count),
     level: 'Level',
     averageRating: 'Average rating',
-    favoriteColor: 'Favorite color',
     none: 'None',
-    seeCollection: 'See their collection',
     tastes: 'Your shared tastes',
     tastesRule: (fewestBeers, percentPerStar) =>
       `We compare your ratings on the beers you have both rated, starting from ${fewestBeers}. Being one star apart on average lowers the score by ${percentPerStar}%.`,

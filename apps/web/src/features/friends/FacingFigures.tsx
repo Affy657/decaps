@@ -1,10 +1,7 @@
-import { ChevronRight } from 'lucide-react'
-import { Link } from 'react-router'
+import type { ReactNode } from 'react'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { comparisonPath } from '@/shared/paths'
 import type { MemberStatistics } from './comparison'
 import styles from './FacingFigures.module.css'
-import { FacingTable } from './FacingTable'
 
 type SharedBarProps = {
   readonly mine: number | null
@@ -26,10 +23,11 @@ function SharedBar({ mine, theirs }: SharedBarProps) {
 type FacingFiguresProps = {
   readonly mine: MemberStatistics | undefined
   readonly theirs: MemberStatistics
+  readonly children: ReactNode
 }
 
-export function FacingFigures({ mine, theirs }: FacingFiguresProps) {
-  const { beer, comparison } = useTexts()
+export function FacingFigures({ mine, theirs, children }: FacingFiguresProps) {
+  const { beer, comparison, friends } = useTexts()
   const row = (
     title: string,
     read: (member: MemberStatistics) => number | null,
@@ -62,16 +60,25 @@ export function FacingFigures({ mine, theirs }: FacingFiguresProps) {
   }
   return (
     <div className={styles.card} data-surface="light">
-      <FacingTable username={theirs.username} sideClassName={styles.side}>
+      <table className={styles.table} aria-label={comparison.statistics}>
+        <colgroup>
+          <col className={styles.side} />
+          <col />
+          <col className={styles.side} />
+        </colgroup>
+        <thead className={styles.unseen}>
+          <tr>
+            <th scope="col">{friends.you}</th>
+            <th scope="col">{comparison.statistics}</th>
+            <th scope="col">{theirs.username}</th>
+          </tr>
+        </thead>
         {row(comparison.beers, ({ beerCount }) => beerCount)}
         {row(comparison.formats, ({ formatCount }) => formatCount)}
         {row(comparison.level, ({ level }) => level)}
         {row(comparison.averageRating, ({ averageRating }) => averageRating, beer.ratingNumber)}
-      </FacingTable>
-      <Link className={styles.tastes} to={comparisonPath(theirs.username)}>
-        {comparison.tastes}
-        <ChevronRight className={styles.chevron} aria-hidden="true" />
-      </Link>
+      </table>
+      {children}
     </div>
   )
 }

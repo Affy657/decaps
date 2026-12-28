@@ -53,7 +53,6 @@ export const SCREENS = [
     '/app/profile/favorites?layout=list',
     '/app/members/Lucas',
     '/app/members/Lucas/collection',
-    '/app/members/Lucas/comparison',
     '/app/members/Lucas/comparison/beers',
     '/app/settings',
     '/app/settings/devices',
