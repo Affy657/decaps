@@ -1,35 +1,37 @@
 import { describe, expect, it } from 'vitest'
 import { toCollectedBeer } from '@/features/collection/collectedBeer'
 import { ownedBeer } from '@/features/collection/testBeers'
-import { drinkIn, EMPTY_DRAFT, unitPriceOf, writtenChoice, choicesIn } from './drink'
+import { choicesIn, drinkIn, EMPTY_DRAFT, writtenChoice } from './drink'
 
-const inFormat = (format: 'can50' | 'bottle33') => ({
+const addedOn = (day: string, format: 'can50' | 'bottle33' = 'bottle33') => ({
   format,
   volumeCentiliters: 0,
-  addedAt: '2026-12-01T20:00:00Z',
+  addedAt: `2026-12-${day}T20:00:00Z`,
   correctableCode: null,
 })
 
 const POSTICHE = toCollectedBeer(
-  ownedBeer({ alcoholByVolume: 5.5, formats: [inFormat('bottle33'), inFormat('can50')] }),
+  ownedBeer({ alcoholByVolume: 5.5, formats: [addedOn('01'), addedOn('20', 'can50')] }),
 )
-const UNKNOWN = toCollectedBeer(ownedBeer({ id: 'abat', name: 'Abat', alcoholByVolume: null }))
+const UNKNOWN = toCollectedBeer(
+  ownedBeer({ id: 'abat', name: 'Abat', alcoholByVolume: null, formats: [addedOn('10')] }),
+)
 
 describe('the choices of a collection', () => {
-  it('offers each format of each beer, by name', () => {
+  it('offers each format of each beer, the last one added first', () => {
     const choices = choicesIn([POSTICHE, UNKNOWN])
     expect(choices.map(({ beer, format }) => [beer.name, format])).toEqual([
+      ['Postiche', 'can50'],
       ['Abat', 'bottle33'],
       ['Postiche', 'bottle33'],
-      ['Postiche', 'can50'],
     ])
   })
 
   it('writes the volume and the strength of the choice', () => {
-    const [unknown, small] = choicesIn([POSTICHE, UNKNOWN])
-    expect(small && writtenChoice(small, String)).toEqual({
-      choice: 'postiche bottle33',
-      volume: '33',
+    const [large, unknown] = choicesIn([POSTICHE, UNKNOWN])
+    expect(large && writtenChoice(large, String)).toEqual({
+      choice: 'postiche can50',
+      volume: '50',
       strength: '5.5',
     })
     expect(unknown && writtenChoice(unknown, String).strength).toBe('')
@@ -52,15 +54,5 @@ describe('the drink in a draft', () => {
     ['33', '101'],
   ])('is missing with %s cl at %s%%', (volume, strength) => {
     expect(drinkIn({ ...EMPTY_DRAFT, volume, strength })).toBeNull()
-  })
-})
-
-describe('the price of a unit of alcohol', () => {
-  it('shares the price between the units', () => {
-    expect(unitPriceOf(2.5, { centiliters: 50, alcoholByVolume: 5 })).toBe(1.25)
-  })
-
-  it('does not exist without alcohol', () => {
-    expect(unitPriceOf(2.5, { centiliters: 50, alcoholByVolume: 0 })).toBeNull()
   })
 })

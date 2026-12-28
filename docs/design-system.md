@@ -166,7 +166,7 @@ A round field with a magnifier, that searches as you type. `focused` opens the k
 
 ### SelectField
 
-One answer in a long list, such as a beer of the collection. The phone opens its own picker, so the list can hold hundreds of names, and a name too long for the field ends with an ellipsis. `noneLabel` names the empty answer. For a few answers, use `Chip` or `ChoiceCard`, which show them all.
+One answer in a long list, such as the brewery of a beer. The phone opens its own picker, so the list can hold hundreds of names, and a name too long for the field ends with an ellipsis. `noneLabel` names the empty answer. For a few answers, use `Chip` or `ChoiceCard`, which show them all.
 
 ### ChoiceCard
 

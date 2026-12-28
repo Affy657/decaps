@@ -1,11 +1,11 @@
-.section {
+.tools {
   display: grid;
   gap: var(--space-4);
-  padding: var(--space-4) var(--page-gutter) var(--space-2);
+  padding: var(--space-4) var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
 }
 
-.section:last-child {
-  padding-bottom: calc(var(--space-6) + var(--safe-bottom));
+.links > * {
+  padding-block: var(--space-2);
 }
 
 .links > :not(:first-child) {

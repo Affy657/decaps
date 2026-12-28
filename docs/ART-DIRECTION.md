@@ -270,23 +270,25 @@ A link opens the same page without an account. It only keeps the beer, the total
 
 | From top to bottom | What it does |
 |---|---|
+| A friend who is unwell | Alone on top, because it is the only one that cannot wait. Its sheet opens on the calls: 15 as the main button, 112 as a pill |
 | The calculators, one row each on a white card | Each one opens its own page |
-| The facts about alcohol, one white card for each | The legal limits to drive, new license included, a friend who is unwell, the unit of alcohol, how the level goes down, the limits for your health and the helpline. The figures stand out in tiles |
-| The calls | 15 as the main button of its card, 112 and the helpline as pills |
-| The sources | A pill for each official site, and the day when the figures were checked at the bottom |
+| The facts about alcohol, one row each | The legal limits to drive, new license included, the unit of alcohol, how the level goes down, the limits for your health and the helpline. The row gives the key figure, and opens a sheet with the rest, its figures in tiles |
+| The sources | A pill for each official site in the sheet, and the day when the figures were checked at the bottom of the page |
 
 The figures live in the texts, their sources and the date of the check in `features/tools/alcoholFacts.ts`. Change the date only after reading the sources again.
 
-"Prix d'une unité d'alcool" was built on 2026-12-28, also without a drawing. On one white card: a beer of the collection or none, the amount, the strength and the price, then the price of a unit in the same tiles as the facts. It works out one beer at a time. It keeps, ranks and rewards nothing, because nothing encourages drinking.
+"Prix d'une unité d'alcool" was built on 2026-12-28, also without a drawing. The result comes first and stays in sight, or says what is missing. Under it, on one white card: a beer of the collection or none, the amount, the strength and the price. It works out one beer at a time. It keeps, ranks and rewards nothing, because nothing encourages drinking.
 
 "Taux d'alcoolémie" was built the same day, from the same blocks.
 
 | From top to bottom | What it does |
 |---|---|
-| The estimate | A range in g/L, never one figure and never zero. Above 3 g/L it stops counting, so that there is no figure to beat, and the card of a friend who is unwell comes right under it, with its calls |
-| The warning, always there | Never drive after drinking, even when the estimate is low. No color, no limit and no countdown says that someone can drive again |
-| What the member drank | Their weight, twenty beers at most with their time, and a sheet to write one down |
-| Where the figure comes from | The formula, with the pages of the Inserm and of the Sécurité routière |
+| The estimate, that stays in sight while the page scrolls | It says what is missing, then a range in g/L, never one figure and never zero. Above 3 g/L it stops counting, so that there is no figure to beat, and the card of a friend who is unwell comes right under it, with its calls |
+| The warning, always there, on the same card | Never drive after drinking, even when the estimate is low. No color, no limit and no countdown says that someone can drive again |
+| The weight, then what the member drank | Twenty beers at most, with their photo and their time. A sheet adds one: which beer, then how much and when |
+| The information button, next to the title | A sheet with the formula, the pages of the Inserm and of the Sécurité routière, and what the phone keeps |
+
+Both calculators choose a beer in the same sheet: a search beyond twelve beers, "Pas dans ma collection" to write one by hand, then one row for each format with its photo, the last one added first.
 
 The low end takes 0.6 liter per kilo and 0.15 g/L an hour, the high end 0.5 and 0.10. The weight is the only fact asked about the body.
 

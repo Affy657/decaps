@@ -1,50 +1,52 @@
-import { useMemo } from 'react'
-import type { CollectedBeer } from '@/features/collection/collectedBeer'
-import { formatInSentence } from '@/features/collection/formatName'
-import { useCollection } from '@/features/collection/useCollection'
-import { SelectField } from '@/shared/components/SelectField/SelectField'
+import { Chip } from '@/shared/components/Chip/Chip'
 import { strengthIn } from '@/shared/domain/alcohol'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { choicesIn, EMPTY_DRAFT, volumeIn, writtenChoice, type DrinkDraft } from './drink'
+import { ChosenBeer } from './ChosenBeer'
+import { volumeIn, type DrinkDraft } from './drink'
 import styles from './DrinkFields.module.css'
 import { NumberField } from './NumberField'
+import { choiceNamed, type BeerChoices } from './useBeerChoices'
 
-const NO_BEER: readonly CollectedBeer[] = []
+const USUAL_VOLUMES = [25, 33, 50]
 
 type DrinkFieldsProps = {
   readonly draft: DrinkDraft
+  readonly choices: BeerChoices
   readonly isNeeded?: boolean
+  readonly isBeerFocused?: boolean
   readonly onChange: (draft: DrinkDraft) => void
+  readonly onOpenPicker: () => void
 }
 
-export function DrinkFields({ draft, isNeeded = false, onChange }: DrinkFieldsProps) {
-  const texts = useTexts()
+export function DrinkFields({
+  draft,
+  choices,
+  isNeeded = false,
+  isBeerFocused = false,
+  onChange,
+  onOpenPicker,
+}: DrinkFieldsProps) {
+  const { beer } = useTexts()
   const { calculators } = usePageTexts()
-  const beers = useCollection().collection?.beers ?? NO_BEER
-  const choices = useMemo(() => new Map(choicesIn(beers).map((one) => [one.key, one])), [beers])
-
-  const nameOf = (key: string) => {
-    const choice = choices.get(key)
-    if (choice === undefined) return key
-    return calculators.beerInFormat(choice.beer.name, formatInSentence(choice.format, texts))
-  }
-  const choose = (key: string | null) => {
-    const choice = key === null ? undefined : choices.get(key)
-    onChange(choice === undefined ? EMPTY_DRAFT : writtenChoice(choice, calculators.typedNumber))
-  }
-
+  const choice = choiceNamed(choices, draft.choice)
   return (
     <>
       {choices.size > 0 && (
-        <SelectField
-          label={calculators.beer}
-          choices={[...choices.keys()]}
-          value={draft.choice}
-          noneLabel={calculators.otherBeer}
-          nameOf={nameOf}
-          onChange={choose}
-        />
+        <ChosenBeer choice={choice} focused={isBeerFocused} onOpen={onOpenPicker} />
+      )}
+      {choice === undefined && (
+        <div className={styles.shortcuts}>
+          {USUAL_VOLUMES.map((centiliters) => (
+            <Chip
+              key={centiliters}
+              selected={volumeIn(draft.volume) === centiliters}
+              onClick={() => onChange({ ...draft, volume: String(centiliters) })}
+            >
+              {beer.volume(centiliters)}
+            </Chip>
+          ))}
+        </div>
       )}
       <div className={styles.numbers}>
         <NumberField
