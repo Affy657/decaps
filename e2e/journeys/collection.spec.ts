@@ -4,6 +4,7 @@ import { test } from './journey'
 import { BARCODE, MEMBER_STATE, readCollection, recordScan, signUp } from './member'
 
 const BEER = 'La Factice Blonde'
+const NOBODY = { cookies: [], origins: [] }
 
 test('a member scans a new beer, which stays in the collection', async ({ page }) => {
   await showToCamera(page, BARCODE)
@@ -71,7 +72,7 @@ test.describe('with a beer already scanned', () => {
     await page.getByRole('link', { name: new RegExp(`^${BEER}`) }).click()
     await expect(page.getByRole('heading', { name: BEER })).toBeVisible()
     const link = page.url().replace('/app/collection/', '/beers/')
-    const elsewhere = await browser.newContext()
+    const elsewhere = await browser.newContext({ storageState: NOBODY })
     const visitor = await elsewhere.newPage()
     await visitor.goto(link)
     await expect(visitor.getByRole('heading', { name: BEER })).toBeVisible()
