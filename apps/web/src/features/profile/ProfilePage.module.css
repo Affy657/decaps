@@ -4,11 +4,6 @@
   min-height: calc(100dvh - var(--bar-height) - var(--safe-bottom));
 }
 
-.bubbles {
-  position: fixed;
-  inset: 0;
-}
-
 .content {
   position: relative;
   display: flex;
