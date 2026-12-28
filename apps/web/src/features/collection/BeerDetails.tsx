@@ -10,6 +10,7 @@ import { FriendsWithBeer } from './FriendsWithBeer'
 import { Opinion } from './Opinion'
 import { OwnCheers } from './OwnCheers'
 import { OwnedBeerMenu } from './OwnedBeerMenu'
+import { SendBeer } from './SendBeer'
 import { collectedFormats } from './shownFormats'
 import { useBeer } from './useBeer'
 import { useOpinion } from './useOpinion'
@@ -35,6 +36,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
             pressed={liked}
             onClick={toggleLike}
           />
+          <SendBeer beer={beer} isShareable={known?.isChecked === true} />
           <OwnedBeerMenu beer={beer} isShareable={known?.isChecked === true} />
         </BeerStage>
       }

@@ -387,6 +387,46 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("collection_beers", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Collections.SentBeer", b =>
+                {
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sender_id");
+
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_id");
+
+                    b.Property<Guid>("BeerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beer_id");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<DateTimeOffset?>("TastedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("tasted_at");
+
+                    b.Property<string>("Word")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("word");
+
+                    b.HasKey("SenderId", "RecipientId", "BeerId")
+                        .HasName("pk_sent_beers");
+
+                    b.HasIndex("BeerId")
+                        .HasDatabaseName("ix_sent_beers_beer_id");
+
+                    b.HasIndex("RecipientId", "BeerId")
+                        .HasDatabaseName("ix_sent_beers_recipient_id_beer_id");
+
+                    b.ToTable("sent_beers", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.Device", b =>
                 {
                     b.Property<string>("SessionHash")
@@ -420,6 +460,23 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_devices_address");
 
                     b.ToTable("devices", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.Exclusion", b =>
+                {
+                    b.Property<string>("EmailHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("email_hash");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.HasKey("EmailHash")
+                        .HasName("pk_exclusions");
+
+                    b.ToTable("exclusions", (string)null);
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.Follow", b =>
@@ -537,6 +594,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("additions_blocked_at");
 
+                    b.Property<DateTimeOffset?>("AdditionsBlockedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("additions_blocked_until");
+
                     b.Property<DateTimeOffset>("AdultConfirmedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("adult_confirmed_at");
@@ -564,6 +625,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)")
                         .HasColumnName("language");
+
+                    b.Property<DateTimeOffset?>("SuspendedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("suspended_at");
 
                     b.Property<string>("Username")
                         .IsRequired()
@@ -661,6 +726,48 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasName("pk_sign_ups");
 
                     b.ToTable("sign_ups", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.Strike", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AcknowledgedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("acknowledged_at");
+
+                    b.Property<string>("BeerName")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("beer_name");
+
+                    b.Property<DateTimeOffset>("GivenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("given_at");
+
+                    b.Property<bool>("IsSerious")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_serious");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("reason");
+
+                    b.HasKey("Id")
+                        .HasName("pk_strikes");
+
+                    b.HasIndex("MemberId")
+                        .HasDatabaseName("ix_strikes_member_id");
+
+                    b.ToTable("strikes", (string)null);
                 });
 
             modelBuilder.Entity("Decaps.Domain.Reviews.ChangeRequest", b =>
@@ -991,6 +1098,30 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.Navigation("Formats");
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Collections.SentBeer", b =>
+                {
+                    b.HasOne("Decaps.Domain.Beers.Beer", null)
+                        .WithMany()
+                        .HasForeignKey("BeerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sent_beers_beers_beer_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sent_beers_members_recipient_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sent_beers_members_sender_id");
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.Device", b =>
                 {
                     b.HasOne("Decaps.Domain.Members.Session", null)
@@ -1035,6 +1166,16 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_sessions_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Members.Strike", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_strikes_members_member_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Reviews.ChangeRequest", b =>

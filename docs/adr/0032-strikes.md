@@ -1,4 +1,4 @@
-# 0031 Strikes for abuse
+# 0032 Strikes for abuse
 
 - Status: Accepted
 - Date: 2026-12-28

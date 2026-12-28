@@ -123,12 +123,8 @@ export async function showPhoto(page: Page): Promise<void> {
   expect(response.ok(), `the photo answered ${response.status()}`).toBe(true)
 }
 
-export async function report(
-  request: APIRequestContext,
-  username: string,
-  subject: 'photo' | 'username',
-): Promise<void> {
-  await send(request, `/api/members/${username}/reports`, { data: { subject } })
+export async function reportPhoto(request: APIRequestContext, username: string): Promise<void> {
+  await send(request, `/api/members/${username}/reports`, { data: { subject: 'photo' } })
 }
 
 export async function readCollection(request: APIRequestContext): Promise<unknown[]> {

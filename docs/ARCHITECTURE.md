@@ -116,6 +116,7 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 | `devices` | session, address given by the browser, its two encryption keys | One row per session that turned the notifications on, erased with it. The address belongs to the service of a known browser. |
 | `follows` | who follows whom | You cannot follow yourself. |
 | `cheers` | friend, scan number of their beer, member who raised a glass, date | One row per member and per scan that added a beer, never on your own. See [0028](adr/0028-raise-a-glass-to-a-new-beer.md). |
+| `sent_beers` | sender, recipient, beer, word, date sent, date tried | One row per sender, recipient and beer, so the same beer is never sent twice to a friend. The word is a code. Erased with the account of either. |
 | `collection_beers` | member, beer, rating, taste, heart, position and format in favorites, date | One row per member and per beer. |
 | `collection_formats` | member, beer, format, scanned code, scan number, date, deletion date | One row per member, beer and format. |
 | `profile_photos` | profile picture, owner | One per member. Without an owner any more, because it was replaced or the member left, it is hidden at once and erased the following night, or once the admin answered the reports about it. The photo of a beer is on its entry, and a member's photo of a beer is on its addition, never published as is. |
@@ -169,6 +170,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT /me/collection/{beer}/taste`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}`, `GET /breweries/{brewery}` |
 | Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `PUT`, `DELETE /members/{username}/collection/{beer}/cheer`, `POST /members/{username}/reports` |
+| Sending a beer | `GET`, `POST /me/collection/{beer}/recipients`, `GET /me/sent-beers` |
 | Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `PUT`, `DELETE /admin/members/{username}/strikes/{strike}`, `GET /admin/beers`, `GET`, `PUT`, `DELETE /admin/beers/{beer}`, `PUT /admin/beers/{beer}/photo`, `PUT /admin/beers/{beer}/info`, `GET /admin/breweries`, `PUT /admin/breweries/{brewery}`, `POST /admin/beers/merge`, `PUT`, `DELETE /admin/codes/{gtin}`, `GET /admin/reports/{report}/photo`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection`, `PUT /admin/feedback/{feedback}/handling` |
 
 **Rules**
@@ -215,7 +217,7 @@ They are not asked for the style, alcohol content or color: those are on the lab
 
 `publish` applies the whole batch in a single transaction: a wrong line publishes nothing. It replaces an entry by the one of the batch, so a correction made in the app since `fetch`, or a format that a member picked for a code, is lost. A photo of a batch that failed may stay in the storage, where nothing refers to it.
 
-**Limit**: 30 additions per member over the last 24 hours, whatever became of them. The admin can block the additions of a member, who still scans the beers of the catalog and picks the format of a code that has none, but no longer corrects a format. A second strike blocks them the same way for 30 days, and a third suspends the account, see [0031](adr/0031-strikes.md).
+**Limit**: 30 additions per member over the last 24 hours, whatever became of them. The admin can block the additions of a member, who still scans the beers of the catalog and picks the format of a code that has none, but no longer corrects a format. A second strike blocks them the same way for 30 days, and a third suspends the account, see [0032](adr/0032-strikes.md).
 
 ---
 
@@ -304,7 +306,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | Feature | Content | May use |
 |---|---|---|
 | `beers` | Crimped frame, thumbnail, beer page | nothing |
-| `collection` | Cards, list, sorting, filters, rating, taste, deletion, a beer that only friends have | `beers`, `outage` |
+| `collection` | Cards, list, sorting, filters, rating, taste, deletion, a beer that only friends have, sending a beer | `beers`, `outage` |
 | `scan` | Camera, code by hand, results | `beers`, `collection`, `identify`, `account` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile and collection, the comparison with a member | `beers`, `account`, `collection`, `profile` |
@@ -360,9 +362,9 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 - **Permissions**: [a matrix](access-matrix.md) says who can do what, route by route, and the tests replay it. See [0019](adr/0019-access-matrix.md).
 - **Limits**: number of calls per member, photo weight, 30 additions and 20 feedback messages per member per day.
 - **Secrets**: in Secret Manager in production, in the .NET user secrets on the workstation.
-- **What we keep**: username, description, photo, collection, ratings, tastes, the feedback sent, and the notification address of a phone that asked for them. No email address in the database, no location, no date of birth.
+- **What we keep**: username, description, photo, collection, ratings, tastes, the beers sent, the feedback sent, and the notification address of a phone that asked for them. No email address in the database, no location, no date of birth.
 - **A suspended account** is hidden from everyone at once, and deleted 30 days later by the `erase-expired` command. The hash of its address stays for one year, to refuse a new sign-up.
-- **Deleting your account** erases the collection, the photos, the follows, the cheers given and received, the feedback, the sessions with their notification address, and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
+- **Deleting your account** erases the collection, the photos, the follows, the cheers given and received, the beers sent and received, the feedback, the sessions with their notification address, and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
 - **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries.
 - **Usage measurement**: queries on our own database, without a tracker. So no cookie banner to plan for that.
 - **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text, no parameter of an address and no username: an address that holds one says `someone` instead, and nothing leaves while the app works.
@@ -378,7 +380,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | API on a real Postgres | Every route, permissions, repeated scans, merging, undone deletion |
 | Components | Every building block, in light and dark, accessibility included |
 | Browser | The screens with a fake API: scan, contrast, removal, headers of the site online |
-| Complete journeys | Seven journeys on the whole app, with the real API and a real Postgres: arrival, new beer, unknown beer, rating and deletion, following a friend, sending feedback, admin |
+| Complete journeys | Eight journeys on the whole app, with the real API and a real Postgres: arrival, new beer, unknown beer, rating and deletion, following a friend, sending a beer, sending feedback, admin |
 | Going back | The API of the last published version reads and writes in the database that the journeys left |
 | Real phone | Mandatory at the end of every stage |
 

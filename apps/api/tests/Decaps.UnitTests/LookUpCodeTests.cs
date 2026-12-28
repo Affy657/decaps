@@ -22,19 +22,32 @@ public sealed class LookUpCodeTests
     private readonly InMemoryFriendStore _friends = new() { Beers = [Blonde] };
     private readonly InMemoryAccounts _accounts = new() { Members = { Adrien } };
     private readonly KnownAdmins _admins = new();
+    private readonly InMemorySentBeers _sentBeers = new(SampleBeers.Blonde, SampleMembers.Lucas);
 
     [Fact]
     public async Task Shows_a_beer_that_the_member_does_not_have_without_adding_it()
     {
-        (await LookUpAsync(CanCode)).Should().Be(new ScanResult.NotOwned(Blonde, BeerFormat.Can33));
+        (await LookUpAsync(CanCode)).Should().BeEquivalentTo(new ScanResult.NotOwned(Blonde, BeerFormat.Can33, SentBy: []));
 
         _collections.IsEmpty.Should().BeTrue();
     }
 
     [Fact]
+    public async Task Says_who_sent_the_beer_without_telling_them_that_it_was_tried()
+    {
+        _sentBeers.Sent.Add(
+            SentBeer.Send(SampleMembers.Lucas.Id, Adrien.Id, SampleBeers.Blonde.Id, SentWord.Loved, Now.AddDays(-1)));
+
+        (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>()
+            .Which.SentBy.Should().ContainSingle().Which.Username.Should().Be(SampleMembers.Lucas.Username);
+
+        _sentBeers.Sent.Should().OnlyContain(sent => sent.TastedAt == null);
+    }
+
+    [Fact]
     public async Task Shows_a_beer_whose_format_is_not_known_yet()
     {
-        (await LookUpAsync(UnsortedCode)).Should().Be(new ScanResult.NotOwned(Blonde, Format: null));
+        (await LookUpAsync(UnsortedCode)).Should().BeEquivalentTo(new ScanResult.NotOwned(Blonde, Format: null, SentBy: []));
     }
 
     [Fact]
@@ -82,7 +95,7 @@ public sealed class LookUpCodeTests
         _claims.Claimed = claimed.Beer;
         _friends.Beers = [Blonde, claimed];
 
-        (await LookUpAsync(CanCode)).Should().Be(new ScanResult.NotOwned(claimed, BeerFormat.Can33));
+        (await LookUpAsync(CanCode)).Should().BeEquivalentTo(new ScanResult.NotOwned(claimed, BeerFormat.Can33, SentBy: []));
     }
 
     [Fact]
@@ -140,7 +153,7 @@ public sealed class LookUpCodeTests
     private Task<ScanResult> LookUpAsync(Gtin code)
     {
         var limit = new NewBeerLimit(_collections, _accounts, _admins, new FixedTime(Now));
-        return new LookUpCode(new ReadCode(_catalog, _claims, limit), _collections, _friends)
+        return new LookUpCode(new ReadCode(_catalog, _claims, limit), _collections, _friends, _sentBeers)
             .ExecuteAsync(Adrien.Id, code, TestContext.Current.CancellationToken);
     }
 

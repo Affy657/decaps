@@ -4,14 +4,14 @@ import type { OwnAddition, ReviewStatus } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import styles from './SentBeers.module.css'
-import { useSentBeers } from './useSentBeers'
+import { useOwnAdditions } from './useOwnAdditions'
 
 const countOf = (additions: readonly OwnAddition[], wanted: ReviewStatus) =>
   additions.filter(({ status }) => status === wanted).length
 
 export function SentBeers() {
   const { sentBeers } = useTexts()
-  const { data: additions = [] } = useSentBeers()
+  const { data: additions = [] } = useOwnAdditions()
   if (additions.length === 0) return null
   return (
     <Link className={styles.link} to={PATHS.sentBeers}>

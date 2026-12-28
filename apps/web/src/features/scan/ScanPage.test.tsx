@@ -13,6 +13,7 @@ import type { Collection } from '@/features/collection/collectedBeer'
 import { COLLECTION_KEY } from '@/features/collection/collectionCache'
 import {
   catalogBeerWith,
+  sentByWith,
   EXPERIENCE_GAINS,
   friendWithBeer,
   ownedBeer,
@@ -103,6 +104,7 @@ const newBeer = {
   newTraits: { color: null, style: null, brand: null },
   experienceGains: EXPERIENCE_GAINS,
   gainedTier: null,
+  sentBy: [],
   progress: PROGRESS,
 }
 
@@ -374,10 +376,15 @@ describe('ScanPage', () => {
     readCode()
     const requests = answerWith(200, {
       ...notOwned,
-      catalogBeer: { ...notOwned.catalogBeer, friends: [friendWithBeer({ username: 'Lucas' })] },
+      catalogBeer: {
+        ...notOwned.catalogBeer,
+        friends: [friendWithBeer({ username: 'Lucas' })],
+        sentBy: [sentByWith()],
+      },
     })
     const { client, container } = renderEmptyCollection()
     expect(await screen.findByRole('heading', { name: 'Tu ne l’as pas' })).toHaveFocus()
+    expect(screen.getByText('Envoyée par Inès')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Chez tes amis' })).toHaveTextContent('Lucas')
     expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toHaveAttribute(
@@ -856,6 +863,7 @@ describe('ScanPage', () => {
       newTraits: newBeer.newTraits,
       experienceGains: EXPERIENCE_GAINS,
       gainedTier: null,
+      sentBy: [],
       progress: PROGRESS,
     })
     readCode()

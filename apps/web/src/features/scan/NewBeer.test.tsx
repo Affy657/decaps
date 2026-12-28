@@ -4,8 +4,8 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
-import { beerWith, EXPERIENCE_GAINS, formatWith } from '@/features/collection/testBeers'
-import type { NewTraits } from '@/shared/api/client'
+import { beerWith, EXPERIENCE_GAINS, formatWith, sentByWith } from '@/features/collection/testBeers'
+import type { NewTraits, SentBy } from '@/shared/api/client'
 import type { Language } from '@/shared/i18n/languages'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
@@ -33,13 +33,14 @@ type Setting = {
   readonly beerCount?: number
   readonly earned?: number
   readonly newTraits?: NewTraits
+  readonly sentBy?: SentBy[]
 }
 
 const gains = () => screen.getAllByRole('listitem').map((gain) => gain.textContent)
 
 function renderNewBeer(
   beer: CollectedBeer,
-  { language, beerCount = 19, earned = 10, newTraits = NOTHING_NEW }: Setting = {},
+  { language, beerCount = 19, earned = 10, newTraits = NOTHING_NEW, sentBy = [] }: Setting = {},
 ) {
   const onScanAgain = vi.fn()
   render(
@@ -57,6 +58,7 @@ function renderNewBeer(
               newTraits,
               experienceGains: EXPERIENCE_GAINS,
               gainedTier: null,
+              sentBy,
               progress: PROGRESS,
             }}
             onScanAgain={onScanAgain}
@@ -196,6 +198,18 @@ describe('NewBeer', () => {
     )
     await userEvent.click(screen.getByRole('button', { name: 'Scanner une autre' }))
     expect(onScanAgain).toHaveBeenCalledOnce()
+  })
+
+  it('recalls the friends who had sent the beer', async () => {
+    renderNewBeer(blonde, {
+      sentBy: [sentByWith(), sentByWith({ username: 'Lucas', word: 'knowIt', rating: null })],
+    })
+    expect(screen.getByText('Inès te l’avait envoyée')).toBeInTheDocument()
+    expect(screen.getByText('Gros coup de cœur')).toBeInTheDocument()
+    expect(screen.getByLabelText('note 4,5 sur 5')).toHaveTextContent('4,5')
+    expect(screen.getByText('Lucas te l’avait envoyée')).toBeInTheDocument()
+    expect(screen.getByText('Tu connais ?')).toBeInTheDocument()
+    expect(await axe(document.body)).toHaveNoViolations()
   })
 
   it('has no accessibility violation', async () => {

@@ -1972,6 +1972,172 @@
         }
       }
     },
+    "/me/collection/{beer}/recipients": {
+      "get": {
+        "tags": [
+          "SentBeerEndpoints"
+        ],
+        "operationId": "ReadRecipients",
+        "parameters": [
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecipientResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "SentBeerEndpoints"
+        ],
+        "operationId": "SendBeer",
+        "parameters": [
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendingBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/sent-beers": {
+      "get": {
+        "tags": [
+          "SentBeerEndpoints"
+        ],
+        "operationId": "ReadSentBeers",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentBeersResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/additions": {
       "get": {
         "tags": [
@@ -4611,7 +4777,8 @@
           "isChecked",
           "tasteProfile",
           "info",
-          "cheers"
+          "cheers",
+          "sentBy"
         ],
         "type": "object",
         "properties": {
@@ -4707,6 +4874,12 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "sentBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SentByResponse"
             }
           }
         }
@@ -5745,7 +5918,9 @@
           "invalidFavorites",
           "invalidFeedback",
           "tooManyFeedback",
-          "breweryNameTaken"
+          "breweryNameTaken",
+          "recipientUnavailable",
+          "tooManySentBeers"
         ]
       },
       "ExperienceGainsResponse": {
@@ -7170,6 +7345,62 @@
           }
         }
       },
+      "ReceivedBeerResponse": {
+        "required": [
+          "sentBy",
+          "beer"
+        ],
+        "type": "object",
+        "properties": {
+          "sentBy": {
+            "$ref": "#/components/schemas/SentByResponse"
+          },
+          "beer": {
+            "$ref": "#/components/schemas/SentBeerResponse"
+          }
+        }
+      },
+      "RecipientResponse": {
+        "required": [
+          "username",
+          "badgeColor",
+          "tier",
+          "photo",
+          "hasBeer",
+          "isSent"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "tier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "hasBeer": {
+            "type": "boolean"
+          },
+          "isSent": {
+            "type": "boolean"
+          }
+        }
+      },
       "RejectionBody": {
         "required": [
           "strike"
@@ -7506,6 +7737,7 @@
           "experienceGains",
           "gainedTier",
           "progress",
+          "sentBy",
           "outcome"
         ],
         "properties": {
@@ -7550,6 +7782,12 @@
           },
           "progress": {
             "$ref": "#/components/schemas/ProgressResponse"
+          },
+          "sentBy": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SentByResponse"
+            }
           }
         }
       },
@@ -7769,6 +8007,140 @@
             ]
           }
         }
+      },
+      "SendingBody": {
+        "required": [
+          "recipients",
+          "word"
+        ],
+        "type": "object",
+        "properties": {
+          "recipients": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "word": {
+            "$ref": "#/components/schemas/SentWord"
+          }
+        }
+      },
+      "SentBeerResponse": {
+        "required": [
+          "id",
+          "name",
+          "color",
+          "format",
+          "catalogPhoto"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          },
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
+              }
+            ]
+          }
+        }
+      },
+      "SentBeersResponse": {
+        "required": [
+          "received",
+          "tasted"
+        ],
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceivedBeerResponse"
+            }
+          },
+          "tasted": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TastedBeerResponse"
+            }
+          }
+        }
+      },
+      "SentByResponse": {
+        "required": [
+          "username",
+          "badgeColor",
+          "tier",
+          "photo",
+          "word",
+          "rating"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "tier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "word": {
+            "$ref": "#/components/schemas/SentWord"
+          },
+          "rating": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "SentWord": {
+        "enum": [
+          "yourKind",
+          "loved",
+          "knowIt",
+          "lookAtTheLabel"
+        ]
       },
       "SessionBody": {
         "required": [
@@ -8040,6 +8412,59 @@
           }
         }
       },
+      "TastedBeerResponse": {
+        "required": [
+          "username",
+          "badgeColor",
+          "tier",
+          "photo",
+          "beer",
+          "rating",
+          "ownRating"
+        ],
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "badgeColor": {
+            "$ref": "#/components/schemas/BadgeColor"
+          },
+          "tier": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Tier"
+              }
+            ]
+          },
+          "photo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "beer": {
+            "$ref": "#/components/schemas/SentBeerResponse"
+          },
+          "rating": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "ownRating": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "Tier": {
         "enum": [
           "copper",
@@ -8124,6 +8549,9 @@
     },
     {
       "name": "CheerEndpoints"
+    },
+    {
+      "name": "SentBeerEndpoints"
     },
     {
       "name": "ContributorEndpoints"

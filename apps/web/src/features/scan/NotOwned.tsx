@@ -1,4 +1,5 @@
 import { FriendsWithBeer } from '@/features/collection/FriendsWithBeer'
+import { SentByFriends } from '@/features/collection/SentByFriends'
 import { Card } from '@/shared/components/Card/Card'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { AddActions, type Addition } from './AddActions'
@@ -13,7 +14,7 @@ type NotOwnedProps = Addition & {
 }
 
 export function NotOwned({ answer, ...actions }: NotOwnedProps) {
-  const { beerPage, notOwned } = useTexts()
+  const { beerPage, notOwned, sending } = useTexts()
   const { catalogBeer: beer, format } = answer
   return (
     <OutcomeScreen short title={notOwned.title} stage={<StagedBeer beer={beer} format={format} />}>
@@ -24,6 +25,7 @@ export function NotOwned({ answer, ...actions }: NotOwnedProps) {
         </Card>
       )}
       <AddActions beerId={beer.id} label={notOwned.add} {...actions} />
+      <SentByFriends sentBy={beer.sentBy} title={sending.sentBy} />
     </OutcomeScreen>
   )
 }

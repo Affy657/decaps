@@ -1,0 +1,9 @@
+.bubble {
+  display: inline-block;
+  padding: var(--space-1-5) var(--space-3);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--space-1);
+  background: var(--color-highlight);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}

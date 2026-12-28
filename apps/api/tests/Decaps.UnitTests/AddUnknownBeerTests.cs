@@ -247,10 +247,11 @@ public sealed class AddUnknownBeerTests
     private Task<AdditionResult> AddAsync(AdditionRequest request, CancellationToken? cancellationToken = null)
     {
         var time = new FixedTime(Now);
+        var announceTasting = new InMemorySentBeers(SampleBeers.Blonde).AnnounceTasting(new(), new(), time);
         var accounts = new InMemoryAccounts { Members = { Member } };
         var limit = new NewBeerLimit(_collections, accounts, new KnownAdmins(), time);
         var readCode = new ReadCode(_catalog, new InMemoryClaims(), limit);
-        var recordScan = new RecordScan(_catalog, _collections, readCode, limit, time);
+        var recordScan = new RecordScan(_catalog, _collections, readCode, limit, announceTasting, time);
         return new AddUnknownBeer(recordScan, _catalog, _catalog, _photos, time)
             .ExecuteAsync(request, cancellationToken ?? TestContext.Current.CancellationToken);
     }

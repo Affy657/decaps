@@ -31,4 +31,6 @@ public enum ErrorCode
     InvalidFeedback,
     TooManyFeedback,
     BreweryNameTaken,
+    RecipientUnavailable,
+    TooManySentBeers,
 }
