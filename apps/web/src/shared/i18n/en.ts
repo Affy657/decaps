@@ -1002,7 +1002,14 @@ export const en: Texts = {
   },
   whichFormat: {
     title: 'Which format?',
-    groups: { can: 'Cans', bottle: 'Bottles', large: 'Large formats' },
+    container: 'Container',
+    families: {
+      usual: 'Usual',
+      can: 'Cans',
+      bottle: 'Bottles',
+      large: 'Large formats',
+      keg: 'Kegs',
+    },
     confirm: 'Confirm this format',
   },
   rightFormat: {

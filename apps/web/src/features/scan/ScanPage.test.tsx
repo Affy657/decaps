@@ -550,7 +550,7 @@ describe('ScanPage', () => {
     })
     const { container } = renderPage()
     expect(await screen.findByRole('heading', { name: 'Quel format ?' })).toHaveFocus()
-    expect(screen.getAllByRole('radio')).toHaveLength(19)
+    expect(screen.getAllByRole('radio')).toHaveLength(12)
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(screen.getByRole('radio', { name: '50 cl Canette' }))
     const answers = answerWith(200, newBeer)

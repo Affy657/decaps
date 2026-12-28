@@ -183,6 +183,19 @@ export async function openAsMember(page: Page, address: string): Promise<void> {
   await page.goto(address)
 }
 
+export async function openFormats(page: Page, address: string, family: string): Promise<void> {
+  await answerMember(page)
+  const beers = SAMPLE_COLLECTION.beers.map((beer) => ({
+    ...beer,
+    formats: beer.formats.map((format) => ({ ...format, correctableCode: '02000000000015' })),
+  }))
+  await page.route(COLLECTION_REQUEST, (route) =>
+    route.fulfill({ json: { ...SAMPLE_COLLECTION, beers } }),
+  )
+  await page.goto(address)
+  await page.getByRole('button', { name: family }).click()
+}
+
 export async function openMyLevel(page: Page, address: string): Promise<void> {
   await openAsMember(page, address)
   await page.getByRole('button', { name: /^Niveau \d/ }).click()

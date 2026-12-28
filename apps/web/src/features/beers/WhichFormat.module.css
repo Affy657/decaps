@@ -10,20 +10,18 @@
   color: var(--color-on-beer);
 }
 
-.group {
-  min-width: 0;
-  border: 0;
-}
-
-.legend {
-  padding-bottom: var(--space-2-5);
-  font: var(--font-section);
+.families {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .formats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-2);
+  min-width: 0;
+  border: 0;
 }
 
 .format {
@@ -59,7 +57,9 @@
 }
 
 .kind {
+  font-size: var(--font-size-tab);
   overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .problem {

@@ -6,6 +6,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
+- **84 beer formats instead of 19**: small and tall cans, swing tops, aluminum and plastic bottles, growlers, very large bottles up to 18 L and kegs from 2 to 50 L, each with its drawing. When you add a beer, the usual formats come first, and the others are one tap away, by family.
 - **Raise a glass to a friend's new beer**: under each beer of the activity, a button clinks two glasses. Your friend gets a notification, and everyone sees under the beer who raised a glass first and how many others did. On the page of your own beer, you see all the names. A second touch takes it back.
 
 ## [0.15.1] - 2026-12-28

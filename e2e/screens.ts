@@ -1,7 +1,9 @@
+import type { Page } from '@playwright/test'
 import {
   openAllPiles,
   openAsMember,
   openAsVisitor,
+  openFormats,
   openFavoriteFormats,
   openMyLevel,
   openTasteSheet,
@@ -50,6 +52,11 @@ export const SCREENS = [
     open: openFavoriteFormats,
   },
   { address: '/app/collection/sornette', name: 'the taste of a beer', open: openTasteSheet },
+  ...['Courants', 'Canettes', 'Bouteilles', 'Grands formats', 'Fûts'].map((family) => ({
+    address: '/app/collection/sornette/formats/bottle25',
+    name: `the choice of a format, ${family}`,
+    open: (page: Page, address: string) => openFormats(page, address, family),
+  })),
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },
   { address: '/app/collection', name: 'no network', open: openWithoutNetwork },
 ]
