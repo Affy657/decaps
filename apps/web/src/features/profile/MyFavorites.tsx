@@ -1,9 +1,11 @@
 import { Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { BeerFrame } from '@/features/beers/BeerFrame'
-import type { CollectedBeer } from '@/features/collection/collectedBeer'
+import { favoriteFormatOf, type CollectedBeer } from '@/features/collection/collectedBeer'
+import { formatInSentence } from '@/features/collection/formatName'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
+import { FORMAT_KINDS, volumeOf } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath, PATHS } from '@/shared/paths'
 import { FavoriteShelf } from './FavoriteShelf'
@@ -26,6 +28,27 @@ function EmptyPlaces({ count }: { readonly count: number }) {
   )
 }
 
+function FavoriteLink({ beer }: { readonly beer: CollectedBeer }) {
+  const texts = useTexts()
+  const format = favoriteFormatOf(beer)
+  return (
+    <Link
+      className={styles.beer}
+      to={beerPath(beer.id)}
+      aria-label={`${beer.name}, ${formatInSentence(format, texts)}`}
+    >
+      <BeerFrame beer={beer} format={format} />
+      <span className={styles.words}>
+        <span className={styles.name}>{beer.name}</span>
+        <span className={styles.format}>
+          {texts.beer.formatKinds[FORMAT_KINDS[format]]}{' '}
+          <span className={styles.volume}>{texts.beer.volume(volumeOf(format))}</span>
+        </span>
+      </span>
+    </Link>
+  )
+}
+
 export function MyFavorites({ favorites }: { readonly favorites: readonly CollectedBeer[] }) {
   const { profile } = useTexts()
   const emptyPlaces = FAVORITE_PLACES - favorites.length
@@ -42,10 +65,7 @@ export function MyFavorites({ favorites }: { readonly favorites: readonly Collec
       <FavoriteShelf title={title}>
         {favorites.map((beer) => (
           <li key={beer.id} className={styles.place}>
-            <Link className={styles.beer} to={beerPath(beer.id)} aria-label={beer.name}>
-              <BeerFrame beer={beer} format={beer.formats[0].format} />
-              <span className={styles.name}>{beer.name}</span>
-            </Link>
+            <FavoriteLink beer={beer} />
           </li>
         ))}
         {emptyPlaces > 0 && <EmptyPlaces count={emptyPlaces} />}

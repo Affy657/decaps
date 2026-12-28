@@ -4,52 +4,21 @@ import { BrandCap } from '@/features/beers/BrandCap'
 import type { BeerFrameProps } from '@/features/beers/BeerFrame'
 import { BeerPicture } from '@/features/beers/BeerPicture'
 import { OpenedBeer } from '@/features/beers/OpenedBeer'
-import { Chip } from '@/shared/components/Chip/Chip'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
-import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
-import { volumeOf, type BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './BeerStage.module.css'
+import { FormatChoice } from './FormatChoice'
 import { FormatFigures } from './FormatFigures'
-import { formatName } from './formatName'
 import type { ShownFormat } from './shownFormats'
 
 type StagedBeer = BeerFrameProps['beer'] & {
   readonly id?: string
   readonly alcoholByVolume: number | null
-}
-
-type FormatChoiceProps = {
-  readonly title: string
-  readonly formats: readonly ShownFormat[]
-  readonly chosen: BeerFormat
-  readonly onChoose: (format: BeerFormat) => void
-}
-
-function FormatChoice({ title, formats, chosen, onChoose }: FormatChoiceProps) {
-  const texts = useTexts()
-  return (
-    <fieldset className={styles.choice} aria-label={title}>
-      {formats.map(({ format }) => (
-        <Chip
-          key={format}
-          selected={format === chosen}
-          ariaLabel={formatName(format, texts)}
-          onClick={() => onChoose(format)}
-        >
-          <span className={styles.drawing}>
-            <FormatIcon format={format} />
-          </span>
-          {texts.beer.volume(volumeOf(format))}
-        </Chip>
-      ))}
-    </fieldset>
-  )
 }
 
 function BeerWithoutFormat({ beer }: { readonly beer: StagedBeer }) {

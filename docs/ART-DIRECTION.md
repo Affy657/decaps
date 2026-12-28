@@ -202,7 +202,7 @@ Four more were built without a drawing, from the blocks of the other screens.
 | "Infos" of a beer | Opened from a row of its page, which only shows when we know the brewery or the story. The beer stands above the foam. Below: the brewery, the country, the color, the style and the strength, then the story and the average taste |
 | A brewery | Opened from the info of a beer. How many of its beers are yours, with a bar and the total of our catalog, then those beers as in the collection. On the foam: the place, the year and the story |
 
-"Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The profile of another member keeps the first drawing.
+"Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The profile of another member keeps the first drawing. On both, the sign-up date closes the page, so that the top stays light.
 
 | From top to bottom | What it does |
 |---|---|
