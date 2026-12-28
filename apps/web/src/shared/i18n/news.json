@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.23.0",
+      "date": "2026-12-28",
+      "added": [
+        {
+          "fr": "Une bière n’a pas de photo ? Prends-la depuis sa fiche et gagne 5 XP une fois ta photo vérifiée.",
+          "en": "A beer has no photo? Take one from its page and earn 5 XP once we have checked it."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
       "version": "0.22.2",
       "date": "2026-12-28",
       "added": [],
