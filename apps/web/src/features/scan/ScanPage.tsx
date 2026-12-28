@@ -1,7 +1,6 @@
-import { FlaskConical, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useProfile } from '@/features/account/useProfile'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { BackStep } from '@/shared/BackStep'
@@ -11,10 +10,10 @@ import { CameraRequest } from './CameraRequest'
 import type { ScannedCode } from './scannedCode'
 import { ScanOutcome } from './ScanOutcome'
 import styles from './ScanPage.module.css'
-import { SimulatedBeer } from './SimulatedBeer'
 import { TypeCode } from './TypeCode'
 import { useBarcodeScanner, type ScannerStatus } from './useBarcodeScanner'
 import { useScan } from './useScan'
+import { useSimulatedScan } from './useSimulatedScan'
 import { Viewfinder } from './Viewfinder'
 
 type Camera = Omit<ReturnType<typeof useBarcodeScanner>, 'videoRef'>
@@ -74,32 +73,16 @@ function CloseButton() {
   )
 }
 
-function SimulateButton({ onSimulate }: { readonly onSimulate: () => void }) {
-  const texts = useTexts()
-  const isAdmin = useProfile().data?.isAdmin === true
-  if (!isAdmin) return null
-  return (
-    <IconButton
-      icon={FlaskConical}
-      ariaLabel={texts.scan.simulate}
-      variant="raised"
-      onClick={onSimulate}
-    />
-  )
-}
-
 type CornerProps = {
   readonly scan: Scan
   readonly isAiming: boolean
-  readonly onSimulate: () => void
 }
 
-function Corner({ scan, isAiming, onSimulate }: CornerProps) {
+function Corner({ scan, isAiming }: CornerProps) {
   if (!isAiming && scan.result?.kind !== 'failed') return null
   return (
     <div className={styles.corner}>
       <CloseButton />
-      {isAiming && scan.request === null && <SimulateButton onSimulate={onSimulate} />}
     </div>
   )
 }
@@ -116,12 +99,12 @@ export function ScanPage() {
     [navigate, record],
   )
   const { videoRef, ...camera } = useBarcodeScanner(open)
+  useSimulatedScan(camera.stop, record)
   const [isTyping, setIsTyping] = useState(false)
-  const [isSimulating, setIsSimulating] = useState(false)
   const { status } = camera
   const isSending = scan.request !== null
   const isSettled = scan.result !== null
-  const isAiming = !isSettled && !isTyping && !isSimulating
+  const isAiming = !isSettled && !isTyping
 
   const type = () => {
     setIsTyping(true)
@@ -132,13 +115,8 @@ export function ScanPage() {
     scan.forget()
     if (status === 'stopped') camera.scan()
   }
-  const simulate = () => {
-    setIsSimulating(true)
-    camera.stop()
-  }
   const scanAgain = () => {
     setIsTyping(false)
-    setIsSimulating(false)
     scan.forget()
     camera.scan()
   }
@@ -155,10 +133,9 @@ export function ScanPage() {
             <TypeCode sending={isSending} onCode={record} onBack={leaveTyping} />
           </>
         )}
-        {isSimulating && <SimulatedBeer onScanAgain={scanAgain} />}
         <ScanOutcome scan={scan} onIdentify={camera.stop} onScanAgain={scanAgain} />
       </div>
-      <Corner scan={scan} isAiming={isAiming} onSimulate={simulate} />
+      <Corner scan={scan} isAiming={isAiming} />
     </main>
   )
 }

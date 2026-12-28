@@ -1,0 +1,104 @@
+import type { AdditionAnswer } from '@/shared/api/client'
+import {
+  CATALOG_BEER,
+  EXPERIENCE_GAINS,
+  FACTICE,
+  FACTICE_IN_TWO_FORMATS,
+  INES,
+  LONG_NAME,
+  PROGRESS,
+} from './sampleBeers'
+
+type Outcome = AdditionAnswer['outcome']
+type AnswerTo<Name extends Outcome> = Extract<AdditionAnswer, { outcome: Name }>
+
+const SHORT_WAIT_SECONDS = 5
+
+export const NEW_BEER: AnswerTo<'newBeer'> = {
+  outcome: 'newBeer',
+  beer: FACTICE,
+  format: 'bottle33',
+  isFormatPicked: false,
+  beerCount: 20,
+  earnedExperience: 25,
+  newTraits: { color: null, style: 'lager', brand: 'La Factice' },
+  experienceGains: EXPERIENCE_GAINS,
+  gainedTier: null,
+  progress: PROGRESS,
+  sentBy: [],
+}
+
+export const LIMIT_REACHED: AnswerTo<'limitReached'> = {
+  outcome: 'limitReached',
+  scannedBeer: {
+    id: CATALOG_BEER.id,
+    name: 'La Factice Blonde',
+    brand: 'La Factice',
+    variant: 'Blonde',
+    style: 'lager',
+    color: 'blonde',
+    alcoholByVolume: 5.5,
+    format: 'can50',
+    volumeCentiliters: 50,
+    catalogPhoto: null,
+  },
+  waitSeconds: SHORT_WAIT_SECONDS,
+}
+
+export const OUTCOMES: { readonly [Name in Outcome]: AnswerTo<Name> } = {
+  newBeer: NEW_BEER,
+  newFormat: {
+    outcome: 'newFormat',
+    beer: FACTICE_IN_TWO_FORMATS,
+    format: 'can50',
+    isFormatPicked: true,
+    earnedExperience: 5,
+    gainedTier: null,
+    progress: PROGRESS,
+  },
+  alreadyOwned: {
+    outcome: 'alreadyOwned',
+    beer: { ...FACTICE, rating: 4 },
+    format: 'bottle33',
+    isFormatPicked: true,
+  },
+  notOwned: { outcome: 'notOwned', catalogBeer: CATALOG_BEER, format: 'bottle33' },
+  otherFormatOwned: { outcome: 'otherFormatOwned', beer: FACTICE, format: 'can50' },
+  formatNeeded: { outcome: 'formatNeeded', beerId: FACTICE.id, beerName: FACTICE.name },
+  limitReached: LIMIT_REACHED,
+  pack: { outcome: 'pack' },
+  unknownCode: { outcome: 'unknownCode' },
+}
+
+const LEVEL_UP = {
+  ...PROGRESS,
+  experience: 206,
+  level: 6,
+  levelProgress: 0.02,
+  remainingExperience: 60,
+}
+
+export const LEVEL_GAINED = { ...NEW_BEER, progress: LEVEL_UP }
+export const TIER_GAINED: AnswerTo<'newBeer'> = {
+  ...NEW_BEER,
+  progress: { ...LEVEL_UP, tier: 'silver' },
+  gainedTier: 'silver',
+}
+export const FIRST_BEER: AnswerTo<'newBeer'> = {
+  ...NEW_BEER,
+  beerCount: 1,
+  newTraits: { color: 'blonde', style: 'lager', brand: 'La Factice' },
+  earnedExperience: 35,
+  progress: {
+    experience: 35,
+    level: 2,
+    levelProgress: 0.5,
+    remainingExperience: 25,
+    tier: null,
+  },
+}
+export const SENT_BY_FRIEND = { ...NEW_BEER, sentBy: [INES] }
+export const LONG_NAMED = {
+  ...NEW_BEER,
+  beer: { ...FACTICE, name: LONG_NAME, brand: LONG_NAME },
+}

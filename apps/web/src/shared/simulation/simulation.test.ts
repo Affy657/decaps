@@ -1,0 +1,133 @@
+import { onlineManager } from '@tanstack/react-query'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { apiClient } from '../api/client'
+import { wakeServer } from '../api/wakeServer'
+import { openBackCamera } from '../camera'
+import { forget, keep, readKept } from '../storage'
+import { SAMPLE_PROFILE, stubApi } from '../test/answers'
+import {
+  answering,
+  BROKEN,
+  currentSimulation,
+  refusing,
+  SILENT,
+  startSimulation,
+  stopSimulation,
+} from './simulation'
+
+const realServer = () => stubApi({ 'GET /me/followers': () => Response.json([]) })
+const readProfile = () => apiClient.GET('/me')
+
+describe('a simulation', () => {
+  afterEach(() => {
+    stopSimulation()
+    vi.unstubAllGlobals()
+    localStorage.clear()
+  })
+
+  it('answers in place of the server', async () => {
+    const requests = realServer()
+    startSimulation({ path: '/app', answers: { 'GET /me': answering(SAMPLE_PROFILE) } })
+    expect((await readProfile()).data).toEqual(SAMPLE_PROFILE)
+    expect(requests).toEqual([])
+  })
+
+  it('answers an address that holds a name', async () => {
+    startSimulation({
+      path: '/app',
+      answers: { 'GET /codes/{gtin}': answering({ outcome: 'pack' }) },
+    })
+    const answer = await apiClient.GET('/codes/{gtin}', { params: { path: { gtin: '0200' } } })
+    expect(answer.data).toEqual({ outcome: 'pack' })
+  })
+
+  it('refuses with the code of the server', async () => {
+    startSimulation({ path: '/app', answers: { 'GET /me': refusing(403, 'accountSuspended') } })
+    const { response, error } = await readProfile()
+    expect(response.status).toBe(403)
+    expect(error).toEqual({ code: 'accountSuspended' })
+  })
+
+  it('gives its answers one after the other, then keeps the last one', async () => {
+    startSimulation({
+      path: '/app',
+      answers: { 'GET /me': [refusing(401, 'unexpected'), answering(SAMPLE_PROFILE)] },
+    })
+    const statuses = [await readProfile(), await readProfile(), await readProfile()]
+    expect(statuses.map(({ response }) => response.status)).toEqual([401, 200, 200])
+  })
+
+  it('breaks a request, like a server that is down', async () => {
+    startSimulation({ path: '/app', answers: { 'GET /me': BROKEN } })
+    await expect(readProfile()).rejects.toThrow(TypeError)
+  })
+
+  it('leaves a request without an answer until it is given up', async () => {
+    startSimulation({ path: '/app', answers: { 'GET /me': SILENT } })
+    const visit = new AbortController()
+    const request = apiClient.GET('/me', { signal: visit.signal })
+    visit.abort()
+    await expect(request).rejects.toThrow('aborted')
+  })
+
+  it('never lets a write reach the server', async () => {
+    const requests = realServer()
+    startSimulation({ path: '/app' })
+    const { response } = await apiClient.DELETE('/me')
+    expect(response.status).toBe(204)
+    expect(requests).toEqual([])
+  })
+
+  it('reads on the server what it does not answer', async () => {
+    const requests = realServer()
+    startSimulation({ path: '/app' })
+    await apiClient.GET('/me/followers')
+    expect(requests.map(({ route }) => route)).toEqual(['GET /me/followers'])
+  })
+
+  it('treats everything it does not answer as the rest of its server', async () => {
+    const requests = realServer()
+    startSimulation({ path: '/app', others: BROKEN })
+    await expect(apiClient.GET('/me/followers')).rejects.toThrow(TypeError)
+    await expect(apiClient.DELETE('/me')).rejects.toThrow(TypeError)
+    expect(requests).toEqual([])
+  })
+
+  it('keeps the phone offline, whatever the server says', () => {
+    const requests = realServer()
+    startSimulation({ path: '/app', isOffline: true })
+    expect(onlineManager.isOnline()).toBe(false)
+    wakeServer()
+    expect(requests).toEqual([])
+    stopSimulation()
+    expect(onlineManager.isOnline()).toBe(true)
+  })
+
+  it('starts with what it keeps, and never touches what the phone keeps', () => {
+    keep('inviter', 'Lucas')
+    keep('theme', 'dark')
+    startSimulation({ path: '/app', kept: { inviter: null, 'sign-up': '1' } })
+    expect(['inviter', 'theme', 'sign-up'].map(readKept)).toEqual([null, 'dark', '1'])
+    keep('theme', 'light')
+    forget('sign-up')
+    expect(['theme', 'sign-up'].map(readKept)).toEqual(['light', null])
+    stopSimulation()
+    expect(['inviter', 'theme', 'sign-up'].map(readKept)).toEqual(['Lucas', 'dark', null])
+  })
+
+  it('refuses the camera like the phone does', async () => {
+    startSimulation({ path: '/app', cameraProblem: 'NotAllowedError' })
+    await expect(openBackCamera({ width: 1, height: 1 })).rejects.toMatchObject({
+      name: 'NotAllowedError',
+    })
+  })
+
+  it('leaves nothing behind once stopped', async () => {
+    const requests = realServer()
+    startSimulation({ path: '/app', answers: { 'GET /me/followers': BROKEN } })
+    stopSimulation()
+    expect(currentSimulation()).toBeNull()
+    expect((await apiClient.GET('/me/followers')).data).toEqual([])
+    expect(requests).toHaveLength(1)
+  })
+})
