@@ -34,10 +34,10 @@ async function edgesOf(element: Locator) {
 }
 
 async function edgesOfBeer(page: Page, name: string) {
-  const link = page.getByRole('link', { name })
+  const beer = page.getByRole('listitem').filter({ has: page.getByRole('link', { name }) })
   return {
-    photo: await edgesOf(link.locator('svg').first()),
-    name: await edgesOf(link.getByText(name)),
+    photo: await edgesOf(beer.locator('svg').first()),
+    name: await edgesOf(beer.getByText(name)),
     cheer: await edgesOf(page.getByRole('button', { name: `Trinquer avec Lucas, ${name}` })),
   }
 }
@@ -53,6 +53,18 @@ for (const width of [320, 440]) {
       expect(cheer.left).toBeGreaterThan(photo.right)
       expect(cheer.top).toBeGreaterThanOrEqual(name.bottom)
       expect(cheer.bottom).toBeLessThan(photo.bottom)
+    })
+
+    test('the only beer of a day opens from its words and from its photo', async ({ page }) => {
+      for (const target of ['words', 'photo']) {
+        await openActivity(page, ['Pipeau'])
+        if (target === 'words') await page.getByRole('link', { name: 'Pipeau' }).click()
+        else {
+          const { photo } = await edgesOfBeer(page, 'Pipeau')
+          await page.mouse.click((photo.left + photo.right) / 2, (photo.top + photo.bottom) / 2)
+        }
+        await expect(page).toHaveURL(/\/app\/collection\/Pipeau$/)
+      }
     })
 
     test('a long name keeps clear of the button and of the edge', async ({ page }) => {

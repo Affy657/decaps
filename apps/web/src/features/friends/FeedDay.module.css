@@ -49,39 +49,42 @@
 .alone {
   --cheer-align: start;
 
+  position: relative;
   grid-column: 1 / -1;
   grid-row: auto;
   grid-template-columns: subgrid;
-  grid-template-rows: 1fr repeat(4, auto) 1fr;
-}
-
-.alone > .beer ~ * {
-  grid-column: 2 / -1;
-}
-
-.alone > button {
-  grid-row: 4;
-}
-
-.alone > p {
-  grid-row: 5;
-}
-
-.alone > .beer {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-row: 1 / -1;
-  grid-template: subgrid / subgrid;
+  grid-template-rows: 1fr repeat(3, auto) 1fr;
 }
 
 .lonePicture {
   grid-row: 1 / -1;
 }
 
+.lonePicture ~ * {
+  grid-column: 2 / -1;
+}
+
+.alone > .beer {
+  grid-row: 2;
+}
+
+.alone > button {
+  grid-row: 3;
+}
+
+.alone > p {
+  grid-row: 4;
+}
+
+.alone > .beer::after {
+  position: absolute;
+  inset: 0 auto var(--space-5) 0;
+  width: calc((100% - 2 * var(--space-3)) / 3);
+  content: '';
+}
+
 .loneName {
   display: -webkit-box;
-  grid-column: 2 / -1;
-  grid-row: 2;
   overflow: hidden;
   font: var(--font-label);
   hyphens: auto;
@@ -91,8 +94,6 @@
 }
 
 .alone .discovered {
-  grid-column: 2 / -1;
-  grid-row: 3;
   padding-top: var(--space-1);
   text-align: start;
 }
