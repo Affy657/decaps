@@ -1,5 +1,6 @@
 import {
   Beer,
+  Calculator,
   Car,
   HeartPulse,
   Hourglass,
@@ -43,17 +44,31 @@ const HELPLINE: Source = {
   address: 'https://www.alcool-info-service.fr/',
 }
 
+const BODY_WATER: Source = {
+  name: 'Inserm',
+  address: 'https://ipubli.inserm.fr/bitstream/handle/10608/168/?sequence=6',
+}
+
+export const UNWELL_FRIEND: AlcoholFact = {
+  topic: 'unwellFriend',
+  icon: LifeBuoy,
+  calls: [
+    { phoneNumber: '15', isUrgent: true },
+    { phoneNumber: '112', isUrgent: false },
+  ],
+  sources: [HEALTH_INSURANCE],
+}
+
+export const LEVEL_FORMULA: AlcoholFact = {
+  topic: 'levelFormula',
+  icon: Calculator,
+  calls: [],
+  sources: [BODY_WATER, ROAD_SAFETY],
+}
+
 export const ALCOHOL_FACTS: readonly AlcoholFact[] = [
   { topic: 'driving', icon: Car, calls: [], sources: [DRIVING_LAW, ROAD_SAFETY] },
-  {
-    topic: 'unwellFriend',
-    icon: LifeBuoy,
-    calls: [
-      { phoneNumber: '15', isUrgent: true },
-      { phoneNumber: '112', isUrgent: false },
-    ],
-    sources: [HEALTH_INSURANCE],
-  },
+  UNWELL_FRIEND,
   { topic: 'unit', icon: Beer, calls: [], sources: [LOW_RISK_LIMITS] },
   { topic: 'soberingUp', icon: Hourglass, calls: [], sources: [ROAD_SAFETY] },
   { topic: 'health', icon: HeartPulse, calls: [], sources: [LOW_RISK_LIMITS] },

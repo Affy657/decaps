@@ -551,6 +551,7 @@ export const en: Texts = {
   tools: {
     title: 'Tools',
     unitPrice: 'Price of a unit of alcohol',
+    bloodAlcohol: 'Blood alcohol level',
   },
   news: {
     title: 'What’s new',

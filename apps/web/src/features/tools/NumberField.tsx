@@ -1,15 +1,26 @@
+import { useState } from 'react'
 import { Field } from '@/shared/components/Field/Field'
 
 type NumberFieldProps = {
   readonly label: string
   readonly value: string
   readonly problem: string
+  readonly isNeeded?: boolean
   readonly read: (typed: string) => number | null
   readonly onChange: (typed: string) => void
 }
 
-export function NumberField({ label, value, problem, read, onChange }: NumberFieldProps) {
-  const isRefused = value.trim() !== '' && read(value) === null
+export function NumberField({
+  label,
+  value,
+  problem,
+  isNeeded = false,
+  read,
+  onChange,
+}: NumberFieldProps) {
+  const [isLeft, setIsLeft] = useState(false)
+  const isAnswered = isNeeded || (isLeft && value.trim() !== '')
+  const isRefused = isAnswered && read(value) === null
   return (
     <Field label={label} error={isRefused ? problem : undefined}>
       {(control) => (
@@ -20,7 +31,11 @@ export function NumberField({ label, value, problem, read, onChange }: NumberFie
           autoComplete="off"
           maxLength={8}
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          onBlur={() => setIsLeft(true)}
+          onChange={(event) => {
+            setIsLeft(false)
+            onChange(event.target.value)
+          }}
         />
       )}
     </Field>

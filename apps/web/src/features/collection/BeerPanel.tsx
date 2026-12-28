@@ -7,13 +7,13 @@ type BeerPanelProps = BeerTitleProps & {
   readonly children: ReactNode
 }
 
-export function BeerPanel({ beer, isOwned, stage, children }: BeerPanelProps) {
+export function BeerPanel({ beer, reader, stage, children }: BeerPanelProps) {
   return (
     <main className={styles.page}>
       {stage}
       <div className={styles.panel} data-surface="light">
         <div className={styles.details}>
-          <BeerTitle beer={beer} isOwned={isOwned} />
+          <BeerTitle beer={beer} reader={reader} />
           {children}
         </div>
       </div>

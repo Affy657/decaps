@@ -8,6 +8,11 @@
   padding-bottom: calc(var(--space-6) + var(--safe-bottom));
 }
 
+.links > :not(:first-child) {
+  border-top: 2px dashed var(--color-line);
+  border-radius: 0;
+}
+
 .heading {
   font: var(--font-section);
 }

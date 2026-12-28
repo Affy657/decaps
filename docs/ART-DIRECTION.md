@@ -266,6 +266,17 @@ The figures live in the texts, their sources and the date of the check in `featu
 
 "Prix d'une unité d'alcool" was built on 2026-12-28, also without a drawing. On one white card: a beer of the collection or none, the amount, the strength and the price, then the price of a unit in the same tiles as the facts. It works out one beer at a time. It keeps, ranks and rewards nothing, because nothing encourages drinking.
 
+"Taux d'alcoolémie" was built the same day, from the same blocks.
+
+| From top to bottom | What it does |
+|---|---|
+| The estimate | A range in g/L, never one figure and never zero. Above 3 g/L it stops counting, so that there is no figure to beat, and the card of a friend who is unwell comes right under it, with its calls |
+| The warning, always there | Never drive after drinking, even when the estimate is low. No color, no limit and no countdown says that someone can drive again |
+| What the member drank | Their weight, twenty beers at most with their time, and a sheet to write one down |
+| Where the figure comes from | The formula, with the pages of the Inserm and of the Sécurité routière |
+
+The low end takes 0.6 liter per kilo and 0.15 g/L an hour, the high end 0.5 and 0.10. The weight is the only fact asked about the body.
+
 ## What the mockup lacks
 
 Noted on 2026-12-23 by comparing the screens with the data model. Nothing blocking, to be designed when the stage concerned comes.
