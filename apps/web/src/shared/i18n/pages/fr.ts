@@ -483,6 +483,8 @@ export const fr = {
         podium: 'Trois au classement',
         crowd: 'Beaucoup d’amis',
         memberMissing: 'Membre introuvable',
+        newMember: 'Profil sans bière',
+        greatCollector: 'Profil avec plus de mille bières',
         nothingInCommon: 'Rien en commun',
       },
       profile: {

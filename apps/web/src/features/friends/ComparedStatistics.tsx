@@ -4,6 +4,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { memberCollectionPath } from '@/shared/paths'
 import styles from './ComparedStatistics.module.css'
 import { favoriteColorOf, type MemberStatistics } from './comparison'
+import { FacingTable } from './FacingTable'
 
 type ComparedStatisticsProps = {
   readonly mine: MemberStatistics
@@ -11,7 +12,7 @@ type ComparedStatisticsProps = {
 }
 
 export function ComparedStatistics({ mine, theirs }: ComparedStatisticsProps) {
-  const { beer, collection, comparison, friends } = useTexts()
+  const { beer, collection, comparison } = useTexts()
   const ratingOf = ({ averageRating }: MemberStatistics) =>
     averageRating === null ? comparison.none : beer.ratingNumber(averageRating)
   const colorOf = ({ colors }: MemberStatistics) => {
@@ -29,26 +30,14 @@ export function ComparedStatistics({ mine, theirs }: ComparedStatisticsProps) {
   )
   return (
     <>
-      <table className={styles.table} aria-label={comparison.statistics}>
-        <colgroup>
-          <col className={styles.side} />
-          <col />
-          <col className={styles.side} />
-        </colgroup>
-        <thead className={styles.unseen}>
-          <tr>
-            <th scope="col">{friends.you}</th>
-            <th scope="col">{comparison.statistics}</th>
-            <th scope="col">{theirs.username}</th>
-          </tr>
-        </thead>
-        <tbody>
+      <div className={styles.statistics}>
+        <FacingTable username={theirs.username} sideClassName={styles.side}>
           {row(comparison.formats, ({ formatCount }) => formatCount)}
           {row(comparison.level, ({ level }) => level)}
           {row(comparison.averageRating, ratingOf)}
           {row(comparison.favoriteColor, colorOf)}
-        </tbody>
-      </table>
+        </FacingTable>
+      </div>
       <ButtonLink variant="secondary" to={memberCollectionPath(theirs.username)}>
         {comparison.seeCollection}
       </ButtonLink>

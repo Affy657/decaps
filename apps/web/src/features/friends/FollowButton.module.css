@@ -28,7 +28,10 @@
   height: var(--icon-size);
 }
 
-.profile,
 .problem {
   flex-basis: 100%;
+}
+
+.friend {
+  justify-self: center;
 }

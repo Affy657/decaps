@@ -482,6 +482,8 @@ export const en: PageTexts = {
         podium: 'Three on the leaderboard',
         crowd: 'Many friends',
         memberMissing: 'Member not found',
+        newMember: 'Profile without a beer',
+        greatCollector: 'Profile with over a thousand beers',
         nothingInCommon: 'Nothing in common',
       },
       profile: {

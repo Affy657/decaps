@@ -20,7 +20,7 @@ import {
 } from './favoriteChoice'
 import { FavoriteOption } from './FavoriteOption'
 import { FavoriteSheet } from './FavoriteSheet'
-import { FAVORITE_PLACES } from './FavoriteTiles'
+import { FAVORITE_PLACES } from './favoriteChoice'
 import { UnsavedChanges } from './UnsavedChanges'
 import { useReplaceFavorites } from './useReplaceFavorites'
 import { useUnsavedChanges } from './useUnsavedChanges'
