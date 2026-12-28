@@ -34,6 +34,7 @@ const phoneSize = (name: string, device: string, testMatch = PHONE_SIZE_TESTS) =
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  workers: process.env.CI === undefined ? '50%' : '100%',
   shard: part && parts ? { current: Number(part), total: Number(parts) } : null,
   forbidOnly: process.env.CI !== undefined,
   retries: process.env.CI === undefined ? 0 : 1,
