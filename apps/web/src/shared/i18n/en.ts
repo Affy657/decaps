@@ -884,6 +884,7 @@ export const en: Texts = {
     firstBeer: '1st beer',
     loadingTitle: 'Loading',
     loadingText: 'Your collection is on its way.',
+    overflow: 'Easy, it’s foaming!',
   },
   beerPage: {
     title: 'Beer',

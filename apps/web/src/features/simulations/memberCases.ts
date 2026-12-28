@@ -29,6 +29,7 @@ export const collectionCases = {
   huge: caseAt(PATHS.collection, { 'GET /me/collection': answering(HUGE_COLLECTION) }),
   loading: caseAt(PATHS.collection, { 'GET /me/collection': SILENT }),
   failure: caseAt(PATHS.collection, { 'GET /me/collection': BROKEN }),
+  overflowing: caseAt(PATHS.collection, {}, { isOverflowing: true }),
   cheers: caseAt(beerPath(FACTICE.id), {
     'GET /beers/{beer}': answering({
       ...CATALOG_BEER,

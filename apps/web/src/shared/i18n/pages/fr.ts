@@ -468,6 +468,7 @@ export const fr = {
         loading: 'Chargement',
         failure: 'Serveur en panne',
         cheers: 'Des amis ont trinqué',
+        overflowing: 'Mousse qui déborde',
         unowned: 'Bière d’un ami',
         beerRemoved: 'Bière retirée du catalogue',
       },
