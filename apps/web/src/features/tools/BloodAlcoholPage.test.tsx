@@ -128,6 +128,7 @@ describe('BloodAlcoholPage', () => {
   it('goes down while the page stays open', async () => {
     keepDrinkLog({ weight: 70, drinks: [beer(0)] })
     await openPage()
+    await vi.waitFor(() => expect(vi.getTimerCount()).toBeGreaterThan(0))
     act(() => {
       vi.advanceTimersByTime(2 * HOUR_MS)
     })
