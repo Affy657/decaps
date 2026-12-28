@@ -45,7 +45,10 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
                     sent.SenderId == sender && sent.RecipientId == member.Id && sent.BeerId == beer)))
             .ToListAsync(cancellationToken);
         var tiers = await ReadTiersAsync(followers.Select(follower => follower.Id), cancellationToken);
-        return new BeerToSend(owned, followers.ConvertAll(follower => follower with { Tier = tiers[follower.Id] }));
+        return new BeerToSend(
+            owned,
+            await context.CheckedBeers().AnyAsync(known => known.Id == beer, cancellationToken),
+            followers.ConvertAll(follower => follower with { Tier = tiers[follower.Id] }));
     }
 
     public Task<IReadOnlyList<SentBeer>?> AddUnlessTooManyAsync(
@@ -203,7 +206,12 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
 
     private async Task<IReadOnlyDictionary<MemberId, Tier?>> ReadTiersAsync(
         IEnumerable<MemberId> members,
-        CancellationToken cancellationToken) =>
-        (await context.ReadStatisticsAsync([.. members.Distinct()], cancellationToken))
-            .ToDictionary(member => member.Key, member => member.Value.Progress.Tier);
+        CancellationToken cancellationToken)
+    {
+        var known = members.Distinct().ToList();
+        return known is []
+            ? new Dictionary<MemberId, Tier?>()
+            : (await context.ReadStatisticsAsync(known, cancellationToken))
+                .ToDictionary(member => member.Key, member => member.Value.Progress.Tier);
+    }
 }

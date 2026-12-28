@@ -48,7 +48,7 @@ export function ActivityPage() {
   const sent = useSentBeers()
   return (
     <Screen title={texts.activity.title}>
-      {sent.isLoading ? (
+      {sent.isLoading && sent.failureCount === 0 ? (
         <LoadingFeed />
       ) : (
         <Loaded query={feed} loading={<LoadingFeed />}>

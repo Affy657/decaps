@@ -25,7 +25,9 @@ public sealed record NotificationText(string Title, string Language, string Tag,
                 $"beer-{beer.Value}",
                 new Uri(app, $"/app/collection/{beer.Value}")),
             Notification.BeerReceived(var sender, var beer, var name) => new NotificationText(
-                isFrench ? $"{sender.Value} t’envoie une bière : {name}" : $"{sender.Value} sent you a beer: {name}",
+                isFrench
+                    ? WithName($"{sender.Value} t’envoie une bière", " : ", name)
+                    : WithName($"{sender.Value} sent you a beer", ": ", name),
                 isFrench ? "fr" : "en",
                 $"sent-by-{sender.Value}",
                 new Uri(app, $"/app/collection/{beer.Value}")),
@@ -41,6 +43,9 @@ public sealed record NotificationText(string Title, string Language, string Tag,
     public string ToJson() => JsonSerializer.Serialize(new Message(
         DeclarativeWebPush,
         new Shown(Title, Language, Tag, Navigate.AbsoluteUri)));
+
+    private static string WithName(string sentence, string separator, string? name) =>
+        name is null ? sentence : sentence + separator + name;
 
     private sealed record Message(
         [property: JsonPropertyName("web_push")] int Version,

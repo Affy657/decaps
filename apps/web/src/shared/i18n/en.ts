@@ -147,7 +147,7 @@ const errors: Record<ApiErrorCode, string> = {
   tooManyFeedback: 'You sent 20 messages within a day. Try again in a few hours.',
   breweryNameTaken: 'This brewery already exists.',
   recipientUnavailable: 'One of these friends can no longer receive it. Choose again.',
-  tooManySentBeers: 'You sent 20 beers within a day. Try again in a few hours.',
+  tooManySentBeers: '20 sends a day at most. Choose fewer friends, or try again later.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -340,7 +340,7 @@ export const en: Texts = {
     scan: 'Scan a beer',
   },
   sentBeers: {
-    title: 'Beers sent',
+    title: 'Beers added',
     checked: 'We check every beer that you add. Once accepted, it earns you XP.',
     count: (toCheck: number, approved: number, rejected: number) =>
       [
@@ -353,7 +353,7 @@ export const en: Texts = {
     newBeer: (day: string) => `${day}, new beer`,
     newCode: (day: string) => `${day}, new code`,
     deleted: 'Beer removed',
-    empty: 'You have not sent anything yet.',
+    empty: 'You have not added anything yet.',
     statuses: { toCheck: 'Being checked', approved: 'Accepted', rejected: 'Refused' },
   },
   editProfile: {
@@ -701,7 +701,7 @@ export const en: Texts = {
           },
           {
             name: 'The beers you send',
-            text: 'To which friend, when, with which message and the day they try it, until your account or theirs is deleted.',
+            text: 'To which friend, when, with which word and the day they try it, until your account or theirs is deleted.',
           },
           {
             name: 'The beers you add to the catalog',
@@ -1111,10 +1111,10 @@ export const en: Texts = {
     open: 'Send to a friend',
     title: (beer) => `Send ${beer}`,
     rule: 'You can send a beer to the members who follow you, once to each of them and up to 20 times a day.',
-    recipients: 'Your friends',
+    recipients: 'The members who follow you',
     hasBeer: 'Has it',
     isSent: 'Sent',
-    chosenWord: 'Your message',
+    chosenWord: 'Your word',
     words: {
       yourKind: 'This is so you',
       loved: 'I loved it',

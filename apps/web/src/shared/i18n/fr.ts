@@ -143,7 +143,7 @@ const errors: Record<ApiErrorCode, string> = {
   tooManyFeedback: 'Tu as envoyé 20 messages en un jour. Réessaie dans quelques heures.',
   breweryNameTaken: 'Cette brasserie existe déjà.',
   recipientUnavailable: 'Un de ces amis ne peut plus la recevoir. Refais ton choix.',
-  tooManySentBeers: 'Tu as fait 20 envois en un jour. Réessaie dans quelques heures.',
+  tooManySentBeers: '20 envois par jour au maximum. Choisis moins d’amis, ou réessaie plus tard.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -336,7 +336,7 @@ export const fr = {
     scan: 'Scanner une bière',
   },
   sentBeers: {
-    title: 'Bières envoyées',
+    title: 'Bières ajoutées',
     checked: 'On vérifie chaque bière que tu ajoutes. Acceptée, elle te rapporte de l’XP.',
     count: (toCheck: number, approved: number, rejected: number) =>
       [
@@ -349,7 +349,7 @@ export const fr = {
     newBeer: (day: string) => `${day}, nouvelle bière`,
     newCode: (day: string) => `${day}, nouveau code`,
     deleted: 'Bière retirée',
-    empty: 'Tu n’as encore rien envoyé.',
+    empty: 'Tu n’as encore rien ajouté.',
     statuses: { toCheck: 'En vérification', approved: 'Acceptée', rejected: 'Refusée' },
   },
   editProfile: {
@@ -1119,7 +1119,7 @@ export const fr = {
     open: 'Envoyer à un ami',
     title: (beer: string) => `Envoyer ${beer}`,
     rule: 'Tu peux envoyer une bière aux membres qui te suivent, une fois à chacun et 20 fois par jour au plus.',
-    recipients: 'Tes amis',
+    recipients: 'Les membres qui te suivent',
     hasBeer: 'L’a déjà',
     isSent: 'Envoyée',
     chosenWord: 'Ton mot',

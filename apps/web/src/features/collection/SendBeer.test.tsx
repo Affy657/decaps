@@ -133,7 +133,11 @@ describe('SendBeer', () => {
 
   it.each([
     [409, 'recipientUnavailable', 'Un de ces amis ne peut plus la recevoir. Refais ton choix.'],
-    [429, 'tooManySentBeers', 'Tu as fait 20 envois en un jour. Réessaie dans quelques heures.'],
+    [
+      429,
+      'tooManySentBeers',
+      '20 envois par jour au maximum. Choisis moins d’amis, ou réessaie plus tard.',
+    ],
   ])('says why the beer was refused, status %i', async (status, code, sentence) => {
     stubApi({
       [RECIPIENTS]: () => Response.json([LUCAS]),
@@ -157,6 +161,18 @@ describe('SendBeer', () => {
     await press('Envoyer à 2 amis')
     expect(await screen.findByRole('button', { name: 'Envoyer à 1 ami' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Lucas' })).not.toBeInTheDocument()
+  })
+
+  it('says why the beer was refused even when nobody is left to choose', async () => {
+    let reads = 0
+    stubApi({
+      [RECIPIENTS]: () => Response.json(reads++ === 0 ? [LUCAS] : []),
+      [SENDING]: refusal(409, 'recipientUnavailable'),
+    })
+    await openSheet()
+    await userEvent.click(await friend('Lucas'))
+    await press('Envoyer à 1 ami')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Un de ces amis')
   })
 
   it('keeps the link when nobody follows me', async () => {

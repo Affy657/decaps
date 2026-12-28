@@ -12,6 +12,8 @@ internal sealed class InMemorySentBeers(Beer sentBeer, params Member[] followers
 
     public bool IsOwned { get; set; } = true;
 
+    public bool IsChecked { get; set; } = true;
+
     public Member? AlreadyHasIt { get; set; }
 
     public AnnounceTasting AnnounceTasting(InMemoryAccounts accounts, InMemoryDevices devices, TimeProvider time) =>
@@ -19,7 +21,7 @@ internal sealed class InMemorySentBeers(Beer sentBeer, params Member[] followers
 
     public Task<BeerToSend?> ReadBeerToSendAsync(MemberId sender, BeerId beer, CancellationToken cancellationToken) =>
         Task.FromResult(IsOwned && beer == sentBeer.Id
-            ? new BeerToSend(sentBeer, [.. followers.Select(follower => RecipientOf(sender, follower))])
+            ? new BeerToSend(sentBeer, IsChecked, [.. followers.Select(follower => RecipientOf(sender, follower))])
             : null);
 
     public Task<IReadOnlyList<SentBeer>?> AddUnlessTooManyAsync(

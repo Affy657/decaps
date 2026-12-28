@@ -168,7 +168,7 @@ describe('ActivityPage', () => {
   it('still shows the news when the sent beers do not come', async () => {
     stubApi({
       'GET /me/feed': () => Response.json([friendBeerWith()]),
-      'GET /me/sent-beers': refusal(403, 'unexpected'),
+      'GET /me/sent-beers': refusal(500, 'unexpected'),
     })
     openFriends('/app/activity')
     expect(await screen.findByRole('article')).toBeInTheDocument()

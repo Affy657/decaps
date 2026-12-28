@@ -52,6 +52,18 @@ public sealed class SendBeerTests
     }
 
     [Fact]
+    public async Task Leaves_a_name_that_nobody_checked_out_of_the_message()
+    {
+        _devices.Add(Lucas, PhoneOfLucas);
+        _sentBeers.IsChecked = false;
+
+        await SendAsync("Lucas");
+
+        _devices.Pushed.Should().ContainSingle().Which.Notification
+            .Should().Be(new Notification.BeerReceived(Adrien.Username, SampleBeers.Blonde.Id, CheckedName: null));
+    }
+
+    [Fact]
     public async Task Sends_once_to_a_friend_named_twice()
     {
         (await SendAsync("Lucas", "Lucas")).Should().Be(SendResult.Sent);

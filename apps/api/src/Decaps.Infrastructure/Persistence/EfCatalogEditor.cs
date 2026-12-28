@@ -235,14 +235,17 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             .ToListAsync(cancellationToken);
         var known = sent
             .Where(candidate => candidate.BeerId == kept)
-            .Select(candidate => (candidate.SenderId, candidate.RecipientId))
-            .ToHashSet();
+            .ToDictionary(candidate => (candidate.SenderId, candidate.RecipientId));
         foreach (var moving in sent.Where(candidate => candidate.BeerId == duplicate))
         {
             context.Remove(moving);
-            if (!known.Contains((moving.SenderId, moving.RecipientId)))
+            if (!known.TryGetValue((moving.SenderId, moving.RecipientId), out var same))
             {
                 context.Add(moving.MoveTo(kept));
+            }
+            else if (moving.TastedAt is { } tastedAt)
+            {
+                same.Taste(tastedAt);
             }
         }
     }

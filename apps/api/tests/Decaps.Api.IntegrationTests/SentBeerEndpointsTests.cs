@@ -107,6 +107,31 @@ public sealed class SentBeerEndpointsTests(PostgresApiFixture api) : IClassFixtu
     }
 
     [Fact]
+    public async Task Tells_the_sender_once_even_when_the_friend_scans_the_beer_anew()
+    {
+        await SendAsync([Lucas]);
+        await ScanAsync(_lucas);
+        using var removed = await _lucas.DeleteAsync(PathOf("/me/collection/{0}"), Cancelled);
+
+        await ScanAsync(_lucas);
+
+        _phoneOfAdrien.ShownBy(api.Push).Should().ContainSingle();
+        (await ReadSentBeersAsync(_adrien)).Tasted.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Keeps_a_name_that_nobody_checked_out_of_the_notification()
+    {
+        var beer = await AddUncheckedBeerAsync();
+
+        await SendAsync([Lucas], beer: beer);
+
+        (await ReadSentBeersAsync(_lucas)).Received.Should().ContainSingle().Which.Beer.Id.Should().Be(beer.Value);
+        _phoneOfLucas.ShownBy(api.Push).Should().ContainSingle()
+            .Which.GetProperty("title").GetString().Should().Be($"{Adrien} sent you a beer");
+    }
+
+    [Fact]
     public async Task Shows_a_tasting_without_any_rating()
     {
         await SendAsync([Lucas]);
@@ -223,6 +248,24 @@ public sealed class SentBeerEndpointsTests(PostgresApiFixture api) : IClassFixtu
         (await ReadSentBeersAsync(_lucas)).Received.Should().ContainSingle();
     }
 
+    [Fact]
+    public async Task Keeps_the_tasting_of_a_beer_that_is_merged_into_another_one_sent()
+    {
+        using var admin = await api.CreateAdminClientAsync();
+        var (kept, duplicate) = await CollectTwoBeersAsync();
+        await SendAsync([Lucas], beer: kept);
+        await SendAsync([Lucas], beer: duplicate);
+        await api.InDatabaseAsync(context => context.SentBeers
+            .Where(sent => sent.BeerId == duplicate)
+            .ExecuteUpdateAsync(change => change.SetProperty(sent => sent.TastedAt, sent => sent.SentAt), Cancelled));
+
+        await MergeAsync(admin, kept, duplicate);
+
+        var merged = await api.InDatabaseAsync(context =>
+            context.SentBeers.SingleAsync(sent => sent.BeerId == kept, Cancelled));
+        merged.TastedAt.Should().NotBeNull();
+    }
+
     private const int SendBeerLimit = Application.Friends.SendBeer.DailyLimit;
 
     private static Uri PathOf(string path, BeerId? beer = null) =>
@@ -241,6 +284,17 @@ public sealed class SentBeerEndpointsTests(PostgresApiFixture api) : IClassFixtu
         var (kept, duplicate) = (await api.AddBeerAsync(), await api.AddBeerAsync());
         await api.CollectAsync(Adrien, [kept, duplicate]);
         return (kept, duplicate);
+    }
+
+    private async Task<BeerId> AddUncheckedBeerAsync()
+    {
+        var code = SampleCodes.Next();
+        using var form = SampleForms.ContentOf(SampleForms.Addition(Guid.CreateVersion7(), code.Value, name: "Canular Cerise"));
+        using var added = await _adrien.PostAsync(new Uri("/codes", UriKind.Relative), form, Cancelled);
+        added.EnsureSuccessStatusCode();
+        var known = await api.InDatabaseAsync(context =>
+            context.BeerCodes.SingleAsync(candidate => candidate.Gtin == code, Cancelled));
+        return known.BeerId.GetValueOrDefault();
     }
 
     private static async Task MergeAsync(HttpClient admin, BeerId kept, BeerId duplicate)

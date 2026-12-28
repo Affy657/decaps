@@ -114,7 +114,7 @@ export function SendBeer({ beer, isShareable }: SendBeerProps) {
     sending.startAfresh()
     setIsOpen(true)
   }
-  const hasFooter = sending.canSend || sending.sentCount > 0
+  const hasFooter = sending.canSend || sending.sentCount > 0 || sending.error !== null
   return (
     <>
       <IconButton icon={Send} ariaLabel={texts.sending.open} variant="raised" onClick={open} />

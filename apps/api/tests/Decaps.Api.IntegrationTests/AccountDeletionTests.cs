@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
+using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +22,8 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
         await device.RegisterAsync(phone);
         await FollowAsync(phone, other);
         await FollowAsync(other, phone);
+        await SendABeerAsync(phone, other);
+        await SendABeerAsync(other, phone);
 
         using var deleted = await phone.DeleteAsync(Me, Cancelled);
 
@@ -68,6 +71,21 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
         var path = new Uri($"/me/following/{await UsernameOfAsync(followed)}", UriKind.Relative);
         using var answer = await follower.PutAsync(path, content: null, Cancelled);
         answer.EnsureSuccessStatusCode();
+    }
+
+    private async Task SendABeerAsync(HttpClient sender, HttpClient recipient)
+    {
+        Username.TryCreate(await UsernameOfAsync(sender), out var from);
+        Username.TryCreate(await UsernameOfAsync(recipient), out var to);
+        await api.InDatabaseAsync(async context =>
+        {
+            var members = await context.Members
+                .Where(member => member.Username == from || member.Username == to)
+                .ToDictionaryAsync(member => member.Username, member => member.Id, Cancelled);
+            var now = TimeProvider.System.GetUtcNow();
+            context.SentBeers.Add(SentBeer.Send(members[from], members[to], PostgresApiFixture.Blonde, SentWord.Loved, now));
+            return await context.SaveChangesAsync(Cancelled);
+        });
     }
 
     private async Task<HttpClient> SignInAgainAndLeaveASignUpAsync(HttpClient client)

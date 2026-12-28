@@ -46,18 +46,18 @@ public sealed class SendBeer(
             return SendResult.TooMany;
         }
 
-        await TellAsync(sender, sent, toSend.Beer);
+        await TellAsync(sender, sent, beer, toSend.IsChecked ? toSend.Beer.Name : null);
         return SendResult.Sent;
     }
 
-    private async Task TellAsync(MemberId sender, IReadOnlyList<SentBeer> sent, Beer beer)
+    private async Task TellAsync(MemberId sender, IReadOnlyList<SentBeer> sent, BeerId beer, string? checkedName)
     {
         if (sent.Count > 0)
         {
             var from = await members.ReadAsync(sender, CancellationToken.None);
             await notifyMember.ExecuteAsync(
                 [.. sent.Select(added => added.RecipientId)],
-                new Notification.BeerReceived(from.Username, beer.Id, beer.Name),
+                new Notification.BeerReceived(from.Username, beer, checkedName),
                 CancellationToken.None);
         }
     }
