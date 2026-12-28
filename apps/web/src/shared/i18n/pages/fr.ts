@@ -468,6 +468,54 @@ export const fr = {
     text: (name: string) =>
       `Pour rouvrir ton compte sur cet appareil (${name}), il faudra se connecter à nouveau.`,
     keep: 'Le garder connecté',
+    disconnectOthers: 'Déconnecter tous les autres',
+    questionOthers: 'Déconnecter tous les autres appareils ?',
+    textOthers: (count: number) =>
+      `Ton compte reste ouvert ici. Il faudra se connecter à nouveau sur ${countOf(count, 'autre appareil', 'autres appareils')}.`,
+    keepOthers: 'Les garder connectés',
+  },
+  design: {
+    title: 'Composants',
+    light: 'Clair',
+    dark: 'Sombre',
+    sampleBeer: 'La Factice Blonde',
+    sampleStyle: 'Blonde, lager',
+    longBeer: 'La Grande Factice Triple Houblonnée des Abbayes',
+    longLabel: 'Garder tous mes choix pour la prochaine fois',
+    longText:
+      'Un texte plus long, pour vérifier que rien ne dépasse quand une autre langue prend plus de place.',
+    sampleMember: 'Lucas',
+    primary: 'Bouton principal',
+    secondary: 'Bouton secondaire',
+    ghost: 'Bouton discret',
+    sheetOpen: 'Ouvrir la feuille',
+    sheetTitle: "C'est laquelle ?",
+    fieldLabel: 'Pseudo',
+    fieldHint: 'Visible par tes amis',
+    fieldError: 'Ce pseudo est déjà pris',
+    emptyTitle: 'Ta collection est vide',
+    emptyText: 'Scanne ta première bière.',
+  },
+  legalNotice: {
+    publisher: 'Éditeur',
+    publisherText: (name: string) => `${name}, à titre personnel et non professionnel.`,
+    host: 'Hébergeur',
+    sections: [
+      {
+        title: 'Contenu',
+        paragraphs: [
+          'Les noms et les marques de bières appartiennent à leurs propriétaires. Décaps’ n’a aucun lien avec les brasseries et ne vend rien.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Alcool',
+        paragraphs: [
+          'L’appli est réservée aux personnes de 18 ans et plus. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.',
+        ],
+        entries: [],
+      },
+    ],
   },
   privacy: {
     summary:
@@ -678,6 +726,7 @@ export const fr = {
         pack: 'Code d’un pack',
         unknownCode: 'Bière inconnue',
         firstBeer: 'Toute première bière',
+        discovery: 'Bière que personne n’avait',
         levelGained: 'Passage de niveau',
         tierGained: 'Nouvelle capsule',
         sentByFriend: 'Bière envoyée par un ami',
@@ -700,6 +749,7 @@ export const fr = {
         sentByMany: 'Envoyée par beaucoup d’amis',
         overflowing: 'Mousse qui déborde',
         unowned: 'Bière d’un ami',
+        suggestChange: 'Changement à proposer',
         beerRemoved: 'Bière retirée du catalogue',
         styleWithoutBeer: 'Style sans bière',
         styleFull: 'Style très rempli',
@@ -720,6 +770,8 @@ export const fr = {
         newMember: 'Profil sans bière',
         greatCollector: 'Profil avec plus de mille bières',
         nothingInCommon: 'Rien en commun',
+        fewCommonRatings: 'Peu de notes en commun',
+        commonBeersFailure: 'Bières en commun en panne',
       },
       profile: {
         empty: 'Profil vide',

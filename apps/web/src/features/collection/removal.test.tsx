@@ -243,7 +243,9 @@ describe('removing from the collection', () => {
       'DELETE /me/collection/pipeau': () => page.nowHolds(AMBER),
     })
     await rate(2)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ta note n’a pas été enregistrée')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Ta note a glissé, elle n’est pas enregistrée',
+    )
     await removePipeau()
     await screen.findByRole('heading', { name: '1 bière' })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -273,7 +275,9 @@ describe('removing from the collection', () => {
     await askToRemove('Supprimer')
     await press('Supprimer toute la bière')
     expect(await screen.findByRole('heading', { name: '2 bières' })).toBeInTheDocument()
-    expect(screen.getByRole('alert')).toHaveTextContent('Ta note n’a pas été enregistrée')
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Ta note a glissé, elle n’est pas enregistrée',
+    )
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
@@ -326,7 +330,9 @@ describe('removing from the collection', () => {
     await screen.findByRole('alert')
     await removePipeau()
     await press('Annuler')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ta note n’a pas été enregistrée')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Ta note a glissé, elle n’est pas enregistrée',
+    )
   })
 
   it('shows the beer again when the server is down, even for the next read', async () => {

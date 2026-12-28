@@ -21,10 +21,10 @@ describe('LoadingPage', () => {
     act(() => {
       vi.advanceTimersByTime(2900)
     })
-    expect(screen.getByRole('status')).not.toHaveTextContent('Le serveur démarre')
+    expect(screen.getByRole('status')).not.toHaveTextContent('Le serveur se réveille')
     act(() => {
       vi.advanceTimersByTime(100)
     })
-    expect(screen.getByRole('status')).toHaveTextContent(/^Le serveur démarre/)
+    expect(screen.getByRole('status')).toHaveTextContent(/^Le serveur se réveille/)
   })
 })

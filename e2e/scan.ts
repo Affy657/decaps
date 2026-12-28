@@ -7,6 +7,7 @@ export const CODE = '2000000000015'
 export const beer = SAMPLE_COLLECTION.beers.find(({ id }) => id === 'la-factice-blonde')
 export const gained = {
   beer,
+  discovered: false,
   format: 'can50',
   isFormatPicked: false,
   earnedExperience: 35,
@@ -59,7 +60,7 @@ export const limitReachedOnNewCode = { ...limitReached, scannedBeer: null }
 
 export const scanOverTheLimit = (answer: object) => async (page: Page) => {
   await addScanned(page, answer)
-  await expect(page.getByRole('heading', { name: 'Pas encore ajoutée' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tout doux !' })).toBeVisible()
 }
 
 export async function addUnknownBeer(page: Page) {

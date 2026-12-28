@@ -125,7 +125,7 @@ describe('StrikeWarning', () => {
     await warning()
     await press('J’ai compris')
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Ça n’a pas marché, le problème vient de nous.',
+      'Ça n’a pas marché, et c’est nous les boulets.',
     )
   })
 })

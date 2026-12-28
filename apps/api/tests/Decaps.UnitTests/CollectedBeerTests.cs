@@ -196,6 +196,42 @@ public sealed class CollectedBeerTests
     }
 
     [Fact]
+    public void Stops_being_a_discovery_when_it_starts_again()
+    {
+        var collected = Discovery();
+        collected.Remove(Today);
+
+        collected.Restore();
+        collected.IsDiscovery.Should().BeTrue();
+
+        collected.Remove(Today);
+        collected.Add(ScanOf(BeerFormat.Can33, Today.AddHours(1)));
+        collected.IsDiscovery.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Stays_a_discovery_when_its_duplicate_leaves_the_catalog()
+    {
+        var absorbing = CollectedBeer.Uncap(Member, OtherBeer, ScanOf(BeerFormat.Can50, Today));
+        absorbing.Absorb(Discovery());
+
+        absorbing.IsDiscovery.Should().BeTrue();
+        Discovery().MoveTo(OtherBeer).IsDiscovery.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Leaves_the_discovery_behind_when_the_code_was_the_one_of_another_beer()
+    {
+        var collected = Discovery();
+        var disputed = ScanOf(BeerFormat.Can50, Today) with { Code = SampleCodes.Next() };
+        collected.Add(disputed);
+
+        collected.TakeOut(disputed.Code).IsDiscovery.Should().BeFalse();
+        collected.IsDiscovery.Should().BeTrue();
+        collected.TakeOut(collected.Formats[0].Code).IsDiscovery.Should().BeFalse();
+    }
+
+    [Fact]
     public void Takes_a_removed_format_as_a_new_one()
     {
         var collected = WithTwoFormats();
@@ -603,6 +639,13 @@ public sealed class CollectedBeerTests
             collected.PutInFavorites(place, format);
         }
 
+        return collected;
+    }
+
+    private static CollectedBeer Discovery()
+    {
+        var collected = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can33, Yesterday));
+        collected.Discover();
         return collected;
     }
 

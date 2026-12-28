@@ -34,13 +34,21 @@ type Setting = {
   readonly earned?: number
   readonly newTraits?: NewTraits
   readonly sentBy?: SentBy[]
+  readonly discovered?: boolean
 }
 
 const gains = () => screen.getAllByRole('listitem').map((gain) => gain.textContent)
 
 function renderNewBeer(
   beer: CollectedBeer,
-  { language, beerCount = 19, earned = 10, newTraits = NOTHING_NEW, sentBy = [] }: Setting = {},
+  {
+    language,
+    beerCount = 19,
+    earned = 10,
+    newTraits = NOTHING_NEW,
+    sentBy = [],
+    discovered = false,
+  }: Setting = {},
 ) {
   const onScanAgain = vi.fn()
   render(
@@ -51,6 +59,7 @@ function renderNewBeer(
             answer={{
               outcome: 'newBeer',
               beer,
+              discovered,
               format: beer.formats[0].format,
               isFormatPicked: false,
               beerCount,
@@ -133,6 +142,15 @@ describe('NewBeer', () => {
     expect(gains()).toEqual(['New beer+10 XP', 'Your first IPA+10 XP'])
   })
 
+  it('celebrates a beer of the catalog that nobody had', async () => {
+    renderNewBeer(blonde, { earned: 30, discovered: true })
+    expect(screen.getByRole('heading', { name: 'Du jamais vu' })).toBeInTheDocument()
+    expect(gains()).toEqual(['Nouvelle bière+10 XP', 'Personne ne l’avait+20 XP'])
+    expect(screen.getByText('+30 XP')).toBeInTheDocument()
+    expect(screen.queryByText(/On va vérifier la fiche/)).not.toBeInTheDocument()
+    expect(await axe(document.body)).toHaveNoViolations()
+  })
+
   it('has nothing to detail when the beer brings no first time', () => {
     renderNewBeer(blonde)
     expect(screen.queryByRole('list')).not.toBeInTheDocument()
@@ -176,7 +194,9 @@ describe('NewBeer', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Noter le goût' }))
     await userEvent.click(screen.getAllByRole('radio', { name: '3 sur 5' })[0] as HTMLElement)
     await userEvent.click(screen.getByRole('button', { name: 'Valider' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Le goût n’a pas été enregistré')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Le goût nous a échappé, il n’est pas enregistré',
+    )
     expect(screen.getByRole('button', { name: 'Goût noté' })).toBeInTheDocument()
   })
 
@@ -184,7 +204,9 @@ describe('NewBeer', () => {
     stubApi({ 'PUT /me/collection/la-factice-blonde/rating': refusal(500, 'unexpected') })
     renderNewBeer(blonde)
     await userEvent.click(document.querySelectorAll('[data-star]')[2] as HTMLElement)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ta note n’a pas été enregistrée')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Ta note a glissé, elle n’est pas enregistrée',
+    )
     stubApi({ 'PUT /me/collection/la-factice-blonde/rating': noContent })
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())

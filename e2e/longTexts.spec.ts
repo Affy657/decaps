@@ -93,7 +93,7 @@ async function openLongTexts(page: Page, address: string) {
       },
     }),
   )
-  await page.route(/\/api\/members\/Lucas\/collection$/, (route) =>
+  await page.route(/\/api\/members\/[^/]+\/collection$/, (route) =>
     route.fulfill({ json: THEIR_BEERS }),
   )
   await page.route(/\/api\/me\/sent-beers$/, (route) => route.fulfill({ json: SENT_BEERS }))
@@ -162,10 +162,16 @@ test.use({
 })
 
 test('the beer that divides two members stays short under a long name', async ({ page }) => {
-  await openLongTexts(page, '/app/members/Lucas/comparison')
-  const name = page.getByRole('main').getByText(LONG_NAME)
+  await openLongTexts(page, '/app/members/Lucas')
+  const name = page.getByRole('region', { name: 'En commun' }).getByText(LONG_NAME)
   await expect(name).toBeVisible()
   expect(await linesOf(name)).toBeLessThan(4)
+})
+
+test('the agreement keeps its bar on the smallest phone', async ({ page }) => {
+  await openLongTexts(page, '/app/members/Lucas')
+  const bar = page.getByRole('progressbar', { name: 'Vos goûts en commun' })
+  await expect.poll(async () => (await bar.boundingBox())?.width ?? 0).toBeGreaterThan(40)
 })
 
 test('the brewery of a beer stays short under a long name', async ({ page }) => {

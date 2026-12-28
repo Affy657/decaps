@@ -11,15 +11,15 @@ import styles from './CommonCap.module.css'
 vi.mock('@/shared/feedback/vibrations')
 vi.mock('@/shared/feedback/sounds')
 
-const COMPARISON = '/app/members/Lucas/comparison'
+const PROFILE = '/app/members/Lucas'
 
 function showCap(beerCount: number) {
   const router = createMemoryRouter(
     [
-      { path: COMPARISON, element: <CommonCap username="Lucas" beerCount={beerCount} /> },
+      { path: PROFILE, element: <CommonCap username="Lucas" beerCount={beerCount} /> },
       { path: '*', element: 'Beers' },
     ],
-    { initialEntries: [COMPARISON] },
+    { initialEntries: [PROFILE] },
   )
   const { container } = render(withTexts(<RouterProvider router={router} />))
   const coin = container.querySelector(`.${styles['coin']}`)
@@ -35,10 +35,10 @@ describe('CommonCap', () => {
     expect(vibrate).toHaveBeenCalledWith('land')
     expect(playSound).toHaveBeenCalledWith('clink')
     endAnimation(screen.getByText('en commun'))
-    expect(router.state.location.pathname).toBe(COMPARISON)
+    expect(router.state.location.pathname).toBe(PROFILE)
     endAnimation(coin)
     expect(await screen.findByText('Beers')).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe(`${COMPARISON}/beers`)
+    expect(router.state.location.pathname).toBe(`${PROFILE}/comparison/beers`)
   })
 
   it('leaves a click that opens a new tab to the browser', () => {
@@ -55,6 +55,6 @@ describe('CommonCap', () => {
     expect(coin).toHaveClass(styles['spinning'] ?? '')
     endAnimation(coin)
     expect(coin).not.toHaveClass(styles['spinning'] ?? '')
-    expect(router.state.location.pathname).toBe(COMPARISON)
+    expect(router.state.location.pathname).toBe(PROFILE)
   })
 })

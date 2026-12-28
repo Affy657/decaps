@@ -23,6 +23,8 @@ public sealed class CollectedBeer
 
     public bool IsLiked { get; private set; }
 
+    public bool IsDiscovery { get; private set; }
+
     public Taste Taste { get; private set; } = Taste.Unknown;
 
     public int? FavoritePosition { get; private set; }
@@ -68,6 +70,8 @@ public sealed class CollectedBeer
 
         return true;
     }
+
+    public void Discover() => IsDiscovery = true;
 
     public void Rate(Rating? rating) => Rating = rating;
 
@@ -227,6 +231,7 @@ public sealed class CollectedBeer
     {
         ScanId = scan.Id;
         AddedAt = scan.At;
+        IsDiscovery = false;
         Rating = null;
         IsLiked = false;
         Taste = Taste.Unknown;
@@ -251,6 +256,7 @@ public sealed class CollectedBeer
             AddedAt = duplicate.AddedAt;
         }
 
+        IsDiscovery |= duplicate.IsDiscovery;
         TakeOpinion(duplicate);
     }
 
@@ -271,6 +277,7 @@ public sealed class CollectedBeer
     {
         ScanId = other.ScanId;
         AddedAt = other.AddedAt;
+        IsDiscovery = other.IsDiscovery;
         Rating = other.Rating;
         IsLiked = other.IsLiked;
         Taste = other.Taste;

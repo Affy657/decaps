@@ -5,7 +5,7 @@ import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import type { BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { beerPath, PATHS } from '@/shared/paths'
+import { beerChangePath, PATHS } from '@/shared/paths'
 import { BeerMenu } from './BeerMenu'
 import styles from './BeerMenu.module.css'
 import type { CollectedBeer } from './collectedBeer'
@@ -61,7 +61,7 @@ export function OwnedBeerMenu({ beer, isShareable }: OwnedBeerMenuProps) {
     <BeerMenu open={isOpen} title={beer.name} onOpen={open} onClose={close}>
       <div className={styles.actions}>
         {isShareable && <ShareBeer beer={beer} />}
-        <ButtonLink variant="secondary" to={`${beerPath(beer.id)}/change`}>
+        <ButtonLink variant="secondary" to={beerChangePath(beer.id)}>
           <Pencil className={styles.icon} aria-hidden="true" />
           {suggestChange.title}
         </ButtonLink>

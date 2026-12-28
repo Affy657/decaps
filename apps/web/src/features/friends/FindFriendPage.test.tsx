@@ -76,7 +76,7 @@ describe('FindFriendPage', () => {
       'GET /members': () => Response.json([]),
     })
     const { container } = openFriends('/app/friends/search?username=zoee')
-    expect(await screen.findByRole('heading', { name: 'Personne avec ce pseudo' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Inconnu au comptoir' })).toBeVisible()
     expect(container.querySelector('[aria-live="polite"]')).toHaveTextContent(
       'Vérifie l’orthographe',
     )

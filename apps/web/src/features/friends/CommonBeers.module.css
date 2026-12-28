@@ -1,0 +1,13 @@
+.beers {
+  --cap-size: var(--row-cap-size);
+  --cap-shadow: var(--shadow-hard);
+
+  position: relative;
+  z-index: var(--layer-content);
+  padding-bottom: var(--space-4);
+}
+
+.rows {
+  padding-top: var(--space-2);
+  list-style: none;
+}

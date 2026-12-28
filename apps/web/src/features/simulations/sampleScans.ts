@@ -17,6 +17,7 @@ const SHORT_WAIT_SECONDS = 5
 export const NEW_BEER: AnswerTo<'newBeer'> = {
   outcome: 'newBeer',
   beer: FACTICE,
+  discovered: false,
   format: 'bottle33',
   isFormatPicked: false,
   beerCount: 20,
@@ -96,6 +97,11 @@ export const FIRST_BEER: AnswerTo<'newBeer'> = {
     remainingExperience: 25,
     tier: null,
   },
+}
+export const DISCOVERY: AnswerTo<'newBeer'> = {
+  ...NEW_BEER,
+  discovered: true,
+  earnedExperience: 45,
 }
 export const SENT_BY_FRIEND: AnswerTo<'newBeer'> = { ...NEW_BEER, sentBy: [INES] }
 export const LONG_NAMED: AnswerTo<'newBeer'> = {

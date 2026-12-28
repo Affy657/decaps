@@ -282,6 +282,11 @@ export async function openDisconnection(page: Page, address: string) {
   await page.getByRole('button', { name: 'Déconnecter Android, Samsung Internet' }).click()
 }
 
+export async function openDisconnectionOfOthers(page: Page, address: string) {
+  await openAsMember(page, address)
+  await page.getByRole('button', { name: 'Déconnecter tous les autres' }).click()
+}
+
 export async function openTasteSheet(page: Page, address: string) {
   await openAsMember(page, address)
   await page.getByRole('button', { name: 'Noter le goût' }).click()
@@ -294,6 +299,14 @@ export async function openSeveralChanges(page: Page, address: string) {
     await page.getByRole('button', { name: wrong, exact: true }).click()
   }
   await page.getByRole('button', { name: 'Envoyer' }).click()
+}
+
+export async function openAbuseWarning(page: Page, address: string) {
+  await openAsMember(page, address)
+  await page.getByRole('button', { name: 'Degré', exact: true }).click()
+  await page.getByLabel('Le bon degré').fill('5,5')
+  await page.getByRole('button', { name: 'Envoyer' }).click()
+  await page.getByRole('dialog', { name: 'Tout est juste ?' }).waitFor()
 }
 
 export async function openWithStrike(page: Page, address: string): Promise<void> {

@@ -33,6 +33,12 @@ async function open() {
 }
 
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+const CONFIRM = 'J’ai vérifié, j’envoie'
+const warning = () => screen.queryByRole('dialog', { name: 'Tout est juste ?' })
+async function send() {
+  await press('Envoyer')
+  await press(CONFIRM)
+}
 const sentChanges = (requests: ReturnType<typeof stubApi>) =>
   requests.filter(({ route }) => route === CHANGES).map(({ body }) => body)
 
@@ -63,11 +69,47 @@ describe('SuggestChangePage', () => {
     await press('Ambrée')
     expect(screen.getByRole('button', { name: 'Ambrée' })).toHaveAttribute('aria-pressed', 'true')
     expect(await axe(container)).toHaveNoViolations()
-    await press('Envoyer')
+    await send()
     expect(await screen.findByRole('heading', { name: 'Merci' })).toHaveFocus()
     expect(sentChanges(requests)).toEqual([{ corrections: [{ field: 'color', value: 'amber' }] }])
     await press('Retour à la fiche')
     expect(await screen.findByText('The beer page')).toBeInTheDocument()
+  })
+
+  it('warns about strikes before anything leaves', async () => {
+    const requests = answerWith(noContent)
+    const { container } = await open()
+    await press('Couleur')
+    await press('Ambrée')
+    await press('Envoyer')
+    expect(warning()).toHaveTextContent('Si tu envoies n’importe quoi, tu peux recevoir un blâme.')
+    expect(screen.getAllByRole('term').map((rank) => rank.textContent)).toEqual([
+      '1er blâme',
+      '2e blâme',
+      '3e blâme',
+    ])
+    expect(warning()).toHaveTextContent('Si tu te trompes de bonne foi, tu ne risques rien.')
+    expect(await axe(container)).toHaveNoViolations()
+    expect(sentChanges(requests)).toEqual([])
+  })
+
+  it('goes back to the changes to read them again', async () => {
+    const requests = answerWith(noContent)
+    await open()
+    await press('Couleur')
+    await press('Ambrée')
+    await press('Envoyer')
+    await press('Fermer')
+    expect(warning()).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ambrée' })).toHaveAttribute('aria-pressed', 'true')
+    expect(sentChanges(requests)).toEqual([])
+  })
+
+  it('warns only once every change is ready', async () => {
+    await open()
+    await press('Couleur')
+    await press('Envoyer')
+    expect(warning()).not.toBeInTheDocument()
   })
 
   it('sends the right strength with a comma', async () => {
@@ -76,7 +118,7 @@ describe('SuggestChangePage', () => {
     await press('Degré')
     expect(screen.getByText('Sur sa fiche : 5 %')).toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Le bon degré'), '5,5')
-    await press('Envoyer')
+    await send()
     await screen.findByRole('heading', { name: 'Merci' })
     expect(sentChanges(requests)).toEqual([
       { corrections: [{ field: 'alcoholByVolume', value: '5.5' }] },
@@ -89,10 +131,12 @@ describe('SuggestChangePage', () => {
     await press('Nom')
     expect(screen.getByLabelText('Le bon nom')).toHaveValue('Postiche')
     await press('Envoyer')
-    expect(screen.getByRole('alert')).toHaveTextContent('C’est déjà ce qui est écrit sur la fiche')
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Les grands esprits se rencontrent, c’est déjà écrit sur la fiche',
+    )
     await userEvent.type(screen.getByLabelText('Le bon nom'), ' Soleil')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    await press('Envoyer')
+    await send()
     await screen.findByRole('heading', { name: 'Merci' })
     expect(sentChanges(requests)).toEqual([
       { corrections: [{ field: 'name', value: 'Postiche Soleil' }] },
@@ -112,7 +156,7 @@ describe('SuggestChangePage', () => {
     await press('Style')
     expect(screen.queryByRole('group', { name: 'Le bon style' })).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
-    await press('Envoyer')
+    await send()
     await screen.findByRole('heading', { name: 'Merci' })
     expect(sentChanges(requests)).toEqual([
       {
@@ -165,7 +209,7 @@ describe('SuggestChangePage', () => {
     await open()
     await press('Couleur')
     await press('Ambrée')
-    await press('Envoyer')
+    await send()
     expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
     expect(screen.getByRole('button', { name: 'Ambrée' })).toHaveAttribute('aria-pressed', 'true')
   })
@@ -176,9 +220,10 @@ describe('SuggestChangePage', () => {
     await open()
     await press('Couleur')
     await press('Ambrée')
-    await press('Envoyer')
+    await send()
     await press('Rouge')
     await press('Envoyer')
+    expect(warning()).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Ambrée' })).toHaveAttribute('aria-pressed', 'true')
     expect(sentChanges(requests)).toHaveLength(1)
   })

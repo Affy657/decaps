@@ -140,7 +140,7 @@ describe('SendBeer', () => {
     [
       429,
       'tooManySentBeers',
-      'Tu peux envoyer une bière 20 fois par jour. Choisis moins d’amis, ou réessaie plus tard.',
+      'C’est 20 envois par jour, même pour les plus généreux. Choisis moins d’amis, ou réessaie plus tard.',
     ],
   ])('says why the beer was refused, status %i', async (status, code, sentence) => {
     stubApi({
@@ -230,7 +230,7 @@ describe('SendBeer', () => {
     expect(screen.getByRole('button', { name: 'Envoyer à 2 amis' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.type(field, '3')
-    expect(screen.getByText('Personne avec ce pseudo')).toBeInTheDocument()
+    expect(screen.getByText('Inconnu au comptoir')).toBeInTheDocument()
   })
 
   it('shows first the friends who can still receive the beer', async () => {

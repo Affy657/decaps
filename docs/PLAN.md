@@ -49,7 +49,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings. Their hearts, the tastes they noted and the photos they took stay theirs. No location. |
 | The totals of a beer | The average rating, the hearts and the members who have it, for everyone, even without an account by a link (2026-12-25). Never a name. The hearts are counted from three members, and visitors see the average from three ratings. One member alone is not counted on the page. |
 | Leaderboard | You and your friends, by number of different beers. |
-| Comparison | Your statistics next to those of a member, and **how many beers you both have**, which leads to their list with both ratings. **Shared tastes** (2026-12-25): from 3 beers rated by both, a percentage of agreement, 100% for the same ratings and 25 points less for each star apart on average, and the beer that divides you the most. |
+| Comparison | On the profile of a member: your statistics next to theirs, and **how many beers you both have**, which leads to their list with both ratings. **Shared tastes** (2026-12-25): from 3 beers rated by both, a percentage of agreement, 100% for the same ratings and 25 points less for each star apart on average, and the beer that divides you the most. |
 | Profile picture | A photo, or a colored badge with the initial. |
 | Ratings | From 0.5 to 5 stars, and a heart, on the beers of your own collection. |
 | Taste | Five flavors from 1 to 5: bitter, sweet, sour, fruity, roasted (2026-12-25). Noting them is optional. The page of a beer shows the average of every member who noted them, from three members so that none is recognized, one profile per beer whatever the format. |
@@ -78,11 +78,13 @@ Approved on 2026-12-23. The values will be adjusted with usage.
 | First beer of a style, among 11 | 10 more |
 | First beer of a brand | 5 more |
 | Beer still missing from the catalog, once checked | 20 more |
+| Beer of the catalog that no other member has | 20 more |
 | New barcode for a known beer, once checked | 5 |
 | Accepted catalog correction, whatever the number of changes in it | 5 |
 
 - **The goal is to record beers**, and that is what gets rewarded. Rating, noting a taste, liking, following, scanning again or coming back every day earns nothing.
 - **A first time rewards variety, never the quantity**, see [decision 0025](adr/0025-first-times-give-xp.md). It goes to the beer that arrived first, and counts as soon as the entry gives the color, the style or the brand.
+- **The first member who adds a beer discovers it**, even when we had already written its page, see [decision 0045](adr/0045-discover-a-beer-of-the-catalog.md). Nothing waits for a check, since the page is already right.
 - **Each level costs 10 XP more than the previous one.** Level 1 takes 10 XP, level 10 takes 550, level 20 takes 2,100.
 - **A badge wears a ring from some levels on**, and friends see it everywhere: copper at 3, silver at 6, gold at 10, ruby at 15, emerald at 20, brewer at 30.
 - **Deleting** a beer or a format removes its XP. A first time then goes to the next beer that has it. The XP earned by helping the catalog stays.
@@ -108,6 +110,7 @@ Approved on 2026-12-23.
 - At most 30 additions to the catalog per member per day.
 - The admin can block a member's additions.
 - The admin can give a member a strike, by hand, for a fake beer, an off-topic photo, offensive content or abusive reports. The first warns, the second blocks the additions for 30 days, the third suspends the account, and each one expires after 6 months. A serious case suspends at once.
+- Before a suggested change leaves, the app says that sending nonsense can earn a strike, what the first three do, and that an honest mistake risks nothing.
 - A suspended account is hidden, and deleted after 30 days if the admin does not take the strike back. Its address cannot sign up again for a year.
 
 **Correcting an entry**: "Suggest a change" asks what is wrong and what the right values are, several at once if needed. What a member suggests on a beer before the admin answers makes a single request, and gives its XP once, so that splitting it earns nothing. The admin can accept only a part of it. Nothing changes before the admin agrees. No votes and no discussion between members.

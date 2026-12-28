@@ -39,6 +39,29 @@ test('the measure reads a faded group as it is painted', async ({ page }) => {
   expect(faded?.contrast).toBeCloseTo(1.86, 1)
 })
 
+const FIELD_WITH_A_MOVING_EDGE = `
+  <input
+    value="Factice"
+    style="width: 200px; padding: 0 60px; border: 0; background: white; color: black"
+  />
+  <script>
+    const field = document.querySelector('input')
+    let shade = 0
+    const paintEdge = () => {
+      shade += 1
+      const [red, green] = [shade % 40, Math.floor(shade / 40)]
+      field.style.boxShadow = 'inset 50px 0 rgb(' + red + ' ' + green + ' 0)'
+      requestAnimationFrame(paintEdge)
+    }
+    paintEdge()
+  </script>
+`
+
+test('the text of a field is measured without the edge of the field', async ({ page }) => {
+  await page.setContent(FIELD_WITH_A_MOVING_EDGE)
+  expect(await findWeakTexts(page)).toEqual([])
+})
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`in the ${colorScheme} theme`, () => {
     test.use({ colorScheme })

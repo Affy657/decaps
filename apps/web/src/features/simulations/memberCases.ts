@@ -1,6 +1,6 @@
 import { RECORD_NAME } from '@/features/game/record'
 import type { OwnedBeer, Tier, TierStep } from '@/shared/api/client'
-import { beerPath, comparisonPath, memberPath, PATHS, stylePath } from '@/shared/paths'
+import { beerChangePath, beerPath, memberPath, PATHS, stylePath } from '@/shared/paths'
 import { answering, BROKEN, refusing, SILENT } from '@/shared/simulation/simulation'
 import {
   CATALOG_BEER,
@@ -19,12 +19,12 @@ import {
   CROWD_WITH_BEER,
   GREAT_COLLECTOR,
   LUCAS,
+  LUCAS_BEERS,
   myPile,
   NEW_MEMBER,
   PODIUM_FRIENDS,
   RECEIVED,
   TASTED,
-  UNSHARED_BEER,
 } from './sampleFriends'
 import { caseAt } from './simulatedCase'
 import { daysFromNow } from './daysFromNow'
@@ -32,6 +32,7 @@ import { daysFromNow } from './daysFromNow'
 const NOT_FOUND = 404
 const TOO_MANY = 429
 const OPENED_STYLE = 'ipa'
+const FEW_BEERS = LUCAS_BEERS.slice(0, 2)
 
 const inOpenedStyle = (beer: OwnedBeer): OwnedBeer => ({ ...beer, style: OPENED_STYLE })
 
@@ -65,6 +66,7 @@ export const collectionCases = {
   unowned: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': answering({ ...CATALOG_BEER, sentBy: [INES] }),
   }),
+  suggestChange: caseAt(beerChangePath(FACTICE.id)),
   beerRemoved: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': refusing(NOT_FOUND, 'unknownBeer'),
   }),
@@ -110,9 +112,15 @@ export const friendsCases = {
   greatCollector: caseAt(memberPath(GREAT_COLLECTOR.username), {
     'GET /members/{username}': answering(GREAT_COLLECTOR),
   }),
-  nothingInCommon: caseAt(comparisonPath(LUCAS.username), {
+  nothingInCommon: caseAt(memberPath(LUCAS.username), {
     'GET /members/{username}': answering({ ...LUCAS, commonBeerCount: 0 }),
-    'GET /members/{username}/collection': answering([UNSHARED_BEER]),
+  }),
+  fewCommonRatings: caseAt(memberPath(LUCAS.username), {
+    'GET /members/{username}': answering({ ...LUCAS, commonBeerCount: FEW_BEERS.length }),
+    'GET /members/{username}/collection': answering(FEW_BEERS),
+  }),
+  commonBeersFailure: caseAt(memberPath(LUCAS.username), {
+    'GET /members/{username}/collection': BROKEN,
   }),
 }
 

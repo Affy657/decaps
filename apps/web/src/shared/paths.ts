@@ -47,6 +47,8 @@ export const myLevelPath = `${PATHS.profile}?${LEVEL_KEY}=open`
 
 export const beerPath = (beer: string) => `${PATHS.collection}/${beer}`
 
+export const beerChangePath = (beer: string) => `${beerPath(beer)}/change`
+
 export const breweryPath = (brewery: string) => `${PATHS.breweries}/${brewery}`
 
 export const stylePath = (style: string) => `${PATHS.styles}/${style}`
@@ -60,9 +62,7 @@ export const memberPath = (username: string) => `${PATHS.members}/${encodeURICom
 
 export const memberCollectionPath = (username: string) => `${memberPath(username)}/collection`
 
-export const comparisonPath = (username: string) => `${memberPath(username)}/comparison`
-
-export const commonBeersPath = (username: string) => `${comparisonPath(username)}/beers`
+export const commonBeersPath = (username: string) => `${memberPath(username)}/comparison/beers`
 
 export const profileLinkPath = (username: string) => `/${encodeURIComponent(username)}`
 

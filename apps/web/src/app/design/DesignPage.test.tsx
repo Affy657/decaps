@@ -1,30 +1,30 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
+import { keepLanguageChoice } from '@/shared/i18n/languages'
+import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { withTexts } from '@/shared/test/withTexts'
 import { DesignPage } from './DesignPage'
 
-const renderDesignPage = () =>
-  render(
-    withTexts(
-      <MemoryRouter>
-        <DesignPage />
-      </MemoryRouter>,
-    ),
-  )
+async function renderDesignPage() {
+  keepLanguageChoice('fr')
+  const router = createMemoryRouter([{ path: '/', loader: loadPageTexts, Component: DesignPage }])
+  render(withTexts(<RouterProvider router={router} />))
+  await screen.findByRole('region', { name: 'Clair' })
+}
 
 const lightTheme = () => within(screen.getByRole('region', { name: 'Clair' }))
 
 describe('DesignPage', () => {
-  it('shows each component in its own section, in both themes', () => {
-    renderDesignPage()
+  it('shows each component in its own section, in both themes', async () => {
+    await renderDesignPage()
     expect(screen.getAllByRole('region', { name: 'StarRating' })).toHaveLength(2)
     expect(lightTheme().getAllByRole('region', { name: 'StarRating' })).toHaveLength(1)
   })
 
   it('selects one beer color at a time', async () => {
-    renderDesignPage()
+    await renderDesignPage()
     const theme = lightTheme()
     await userEvent.click(theme.getByRole('button', { name: 'Brune' }))
     expect(theme.getByRole('button', { name: 'Brune' })).toHaveAttribute('aria-pressed', 'true')
@@ -32,14 +32,14 @@ describe('DesignPage', () => {
   })
 
   it('switches a lamp', async () => {
-    renderDesignPage()
+    await renderDesignPage()
     const lamps = within(lightTheme().getByRole('region', { name: 'LightButton' }))
     await userEvent.click(lamps.getByRole('button', { name: 'Allumer la lampe' }))
     expect(lamps.getAllByRole('button', { name: 'Éteindre la lampe' })).toHaveLength(2)
   })
 
   it('flips a switch and its opposite', async () => {
-    renderDesignPage()
+    await renderDesignPage()
     const switches = within(lightTheme().getByRole('region', { name: 'Toggle' }))
     const sounds = switches.getByRole('switch', { name: 'Sons' })
     const vibrations = switches.getByRole('switch', { name: 'Vibrations' })
@@ -50,14 +50,14 @@ describe('DesignPage', () => {
   })
 
   it('toggles the like', async () => {
-    renderDesignPage()
+    await renderDesignPage()
     const like = lightTheme().getByRole('button', { name: 'Aimer cette bière' })
     await userEvent.click(like)
     expect(like).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('opens and closes the sheet', async () => {
-    renderDesignPage()
+    await renderDesignPage()
     await userEvent.click(lightTheme().getByRole('button', { name: 'Ouvrir la feuille' }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     await userEvent.click(

@@ -162,7 +162,7 @@ describe('AddBeer', () => {
     await typeName('Canular Cerise')
     await chooseBottle()
     await press('Ajouter au catalogue')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur ne répond pas')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur nous ignore')
     await press('Ajouter au catalogue')
     await vi.waitFor(() => expect(onAdded).toHaveBeenCalled())
     expect(vi.mocked(addBeer).mock.calls.map(([{ scanId }]) => scanId)).toEqual([SCAN_ID, SCAN_ID])

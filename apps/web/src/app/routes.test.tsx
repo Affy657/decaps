@@ -195,7 +195,9 @@ describe('routes', () => {
 
   it('sends an unknown address to the not found page', async () => {
     renderAt('/nowhere/else')
-    expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Cette page s’est évaporée' }),
+    ).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: 'Retour à ma collection' })).toHaveAttribute(
       'href',
       '/app/collection',
@@ -221,7 +223,9 @@ describe('routes', () => {
 
   it('keeps the same address in English', async () => {
     renderAt('/nowhere/else', 'en')
-    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'This page has evaporated' }),
+    ).toBeInTheDocument()
   })
 
   it('leads to the collection', async () => {
@@ -231,13 +235,24 @@ describe('routes', () => {
     expect(screen.getByRole('link', { name: 'Scanner' })).toHaveAttribute('href', '/app/scan')
   })
 
+  it('opens the profile of a member from the former address of the comparison', async () => {
+    stubApi({
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+      'GET /members/Lucas': () => Response.json(LUCAS),
+      'GET /members/Lucas/collection': () => Response.json([]),
+      'GET /me/collection': () => Response.json(collectionOf()),
+    })
+    const addressOf = renderAt('/app/members/Lucas/comparison')
+    expect(await screen.findByRole('heading', { name: 'Lucas', level: 1 })).toBeInTheDocument()
+    expect(addressOf()).toBe('/app/members/Lucas')
+  })
+
   it.each([
     ['/app/friends', 'Amis'],
     ['/app/friends/search', 'Trouver un ami'],
     ['/app/friends/following', '0 ami'],
     ['/app/friends/followers', '0 te suit'],
     ['/app/members/Lucas', 'Lucas'],
-    ['/app/members/Lucas/comparison', 'Toi et Lucas'],
     ['/app/members/Lucas/comparison/beers', 'En commun'],
     ['/app/activity', 'Actualité'],
     ['/app/breweries/factice', 'Brasserie de la Factice'],
@@ -310,7 +325,9 @@ describe('routes', () => {
   it('hides the admin pages from the other members', async () => {
     const requests = stubApi(MEMBER)
     renderAt('/app/admin/reviews')
-    expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Cette page s’est évaporée' }),
+    ).toBeInTheDocument()
     expect(requests.map(({ route }) => route)).not.toContain('GET /admin/reviews')
   })
 
@@ -366,7 +383,7 @@ describe('routes', () => {
     ['/app/scan', "Scanner | Décaps'"],
     ['/app/settings', "Réglages | Décaps'"],
     ['/app/collection/postiche/formats/bottle33', "Quel format ? | Décaps'"],
-    ['/nowhere/else', "Page introuvable | Décaps'"],
+    ['/nowhere/else', "Cette page s’est évaporée | Décaps'"],
   ])('names the window at %s', async (path, title) => {
     renderAt(path)
     await waitFor(() => expect(document.title).toBe(title))

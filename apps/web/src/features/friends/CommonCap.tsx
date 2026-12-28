@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { fittingInCap } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { opensElsewhere } from '@/shared/opensElsewhere'
 import { commonBeersPath } from '@/shared/paths'
 import styles from './CommonCap.module.css'
 import { useCoinSpin } from './useCoinSpin'
@@ -12,9 +13,6 @@ type CommonCapProps = {
   readonly username: string
   readonly beerCount: number
 }
-
-const opensElsewhere = ({ ctrlKey, metaKey, shiftKey, altKey }: MouseEvent) =>
-  ctrlKey || metaKey || shiftKey || altKey
 
 export function CommonCap({ username, beerCount }: CommonCapProps) {
   const { comparison } = useTexts()

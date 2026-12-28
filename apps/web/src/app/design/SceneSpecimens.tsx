@@ -9,6 +9,7 @@ import { LightButton } from '@/shared/components/LightButton/LightButton'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { Rays } from '@/shared/components/Rays/Rays'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './SceneSpecimens.module.css'
 import { Specimen } from './Specimen'
@@ -26,12 +27,13 @@ function Lamp({ startsWith }: { readonly startsWith: (typeof LIGHTS)[number] }) 
 
 export function SceneSpecimens() {
   const texts = useTexts()
+  const { design } = usePageTexts()
   return (
     <>
       <Specimen name="StickerTitle">
         <StickerTitle size="lg">{texts.newBeer.title}</StickerTitle>
         <StickerTitle>{texts.scan.aim}</StickerTitle>
-        <StickerTitle>{texts.design.longBeer}</StickerTitle>
+        <StickerTitle>{design.longBeer}</StickerTitle>
       </Specimen>
       <Specimen name="Rays">
         <div className={styles.stage}>
@@ -67,7 +69,7 @@ export function SceneSpecimens() {
       </Specimen>
       <Specimen name="FoamPanel">
         <div className={styles.edge}>
-          <FoamPanel>{texts.design.longText}</FoamPanel>
+          <FoamPanel>{design.longText}</FoamPanel>
         </div>
       </Specimen>
       <Specimen name="AimFrame">

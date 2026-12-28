@@ -2,6 +2,40 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.22.1] - 2026-12-28
+
+### Changed
+
+- **A lighter tone for the small frustrations**: the limit of additions, a lost network, a blocked camera, a wrong code or an empty list now come with a joke, next to what to do.
+
+## [0.22.0] - 2026-12-28
+
+### Added
+
+- **Disconnect all your other devices at once**, from the list in the settings.
+- **The piles of the podium sway under the finger**, then the page of the friend opens.
+
+### Changed
+
+- **The profile and the comparison of a friend on a single page**: how much your ratings agree and your beers in common are on the profile.
+- **The details of the level are in a new order**: the level and its cap first, then the six caps at a glance, what gives XP, and the first times with the XP that each one gives.
+
+### Fixed
+
+- **All the piles of the leaderboard open faster**: with many friends, only the piles near the screen are drawn.
+
+## [0.21.0] - 2026-12-28
+
+### Added
+
+- **Discover a beer of the catalog**: the first member who adds a beer that nobody had sees "Du jamais vu" and earns 20 XP more.
+- **More things react to the finger**: the bubbles burst, the cap of the beers in common spins like a coin, and the envelope of the sign-in code shakes.
+
+### Changed
+
+- **The admin uses the whole screen of a computer**: a menu on the left counts what is left to do, and a page shows the photo next to the form.
+- **Before a suggested change leaves**, the app asks to check it, and recalls that sending nonsense can earn a strike. An honest mistake risks nothing.
+
 ## [0.20.0] - 2026-12-28
 
 ### Added

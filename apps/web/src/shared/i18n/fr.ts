@@ -104,18 +104,18 @@ const beersCount = (count: number) => countOf(count, 'bière', 'bières')
 const formatsCount = (count: number) => countOf(count, 'format', 'formats')
 
 const errors: Record<ApiErrorCode, string> = {
-  unexpected: 'Ça n’a pas marché, le problème vient de nous. Réessaie plus tard.',
+  unexpected: 'Ça n’a pas marché, et c’est nous les boulets. Réessaie plus tard.',
   invalidGtin: 'Ce code-barres n’est pas valide.',
   invalidEmail: 'Vérifie ton adresse email.',
-  tooManyCodes: 'Attends un peu avant de demander un autre code.',
+  tooManyCodes: 'Laisse une chance au code précédent. Attends un peu avant d’en demander un autre.',
   noMoreCodesForNow:
-    'On ne peut plus envoyer de code par email aujourd’hui. Continue avec Google, ou réessaie demain.',
-  emailNotSent: 'L’email n’est pas parti. Réessaie dans un instant.',
-  wrongCode: 'Ce n’est pas le bon code',
-  expiredCode: 'Ce code n’est plus valable. Demandes-en un nouveau.',
+    'Notre facteur a fini sa journée, plus de code par email avant demain. Tu peux continuer avec Google.',
+  emailNotSent: 'L’email a raté son départ. Réessaie dans un instant.',
+  wrongCode: 'Raté, ce n’est pas le bon code',
+  expiredCode: 'Ce code est périmé. Demandes-en un tout frais.',
   adultsOnly: 'Décaps’ est réservé aux 18 ans et plus.',
   invalidUsername: 'De 2 à 20 lettres ou chiffres, sans espace ni point à la fin',
-  usernameTaken: 'Ce pseudo est déjà pris',
+  usernameTaken: 'Trop tard, ce pseudo est déjà pris',
   signUpExpired: 'Reconnecte-toi pour créer ton profil.',
   notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
   addressExcluded:
@@ -124,9 +124,10 @@ const errors: Record<ApiErrorCode, string> = {
   invalidPhoto: 'On ne peut pas utiliser cette photo. Essaie avec une autre.',
   invalidBeerName: 'Écris le nom de la bière, de 2 à 80 caractères.',
   unknownBeer: 'Cette bière n’est plus au catalogue. Écris son nom.',
-  tooManyAdditions: 'Tu as ajouté 30 bières en un jour. Réessaie dans quelques heures.',
+  tooManyAdditions:
+    'Tu as ajouté 30 bières en un jour, le catalogue n’arrive plus à te suivre. Réessaie dans quelques heures.',
   unknownMember: 'Ce membre n’existe pas, ou il a supprimé son compte.',
-  cannotFollowYourself: 'Tu ne peux pas te suivre toi-même.',
+  cannotFollowYourself: 'Tu te suis déjà partout. Choisis quelqu’un d’autre.',
   cannotReportYourself: 'Tu ne peux pas te signaler toi-même.',
   additionsBlocked:
     'Tu ne peux plus ajouter de bière au catalogue. Tu peux toujours scanner celles qui y sont déjà.',
@@ -134,11 +135,12 @@ const errors: Record<ApiErrorCode, string> = {
   invalidDescription: 'Écris 80 caractères au plus.',
   invalidFavorites: 'Choisis 4 bières au plus.',
   invalidFeedback: 'Écris ton message, en 1\u00a0000 caractères au plus.',
-  tooManyFeedback: 'Tu as envoyé 20 messages en un jour. Réessaie dans quelques heures.',
+  tooManyFeedback:
+    'Tu as envoyé 20 messages en un jour, laisse-nous le temps de les lire. Réessaie dans quelques heures.',
   breweryNameTaken: 'Cette brasserie existe déjà.',
   recipientUnavailable: 'Un de ces amis ne peut plus recevoir cette bière. Refais ton choix.',
   tooManySentBeers:
-    'Tu peux envoyer une bière 20 fois par jour. Choisis moins d’amis, ou réessaie plus tard.',
+    'C’est 20 envois par jour, même pour les plus généreux. Choisis moins d’amis, ou réessaie plus tard.',
   tooManyCalls: 'Le serveur est tout essoufflé. Attends quelques secondes, puis réessaie.',
 }
 
@@ -159,7 +161,7 @@ export const fr = {
     about: (subject: string) => `En savoir plus : ${subject}`,
     more: (count: number) => (count > 1 ? `Voir les ${count} autres` : 'Voir l’autre'),
     back: 'Retour',
-    unreachable: 'Le serveur ne répond pas. Vérifie ta connexion, puis réessaie.',
+    unreachable: 'Le serveur nous ignore. Vérifie ta connexion, puis réessaie.',
     appName: "Décaps'",
     close: 'Fermer',
     loading: 'Chargement',
@@ -259,7 +261,7 @@ export const fr = {
     resent: 'Nouveau code envoyé',
     resendIn: (seconds: number) => `Renvoyer dans ${seconds} s`,
     changeEmail: 'Changer d’adresse',
-    expiredTitle: 'Ce code a expiré',
+    expiredTitle: 'Ce code est périmé',
     newCode: 'Recevoir un nouveau code',
     backHome: 'Retour à l’accueil',
   },
@@ -392,7 +394,7 @@ export const fr = {
     open: (place: number, name: string, format: string) => `Favori ${place}, ${name}, ${format}`,
     format: 'Format mis en avant',
     remove: 'Retirer des favoris',
-    full: 'Retire d’abord un favori.',
+    full: 'Ils se serrent déjà à 4. Retire d’abord un favori.',
     save: 'Enregistrer',
   },
   friends: {
@@ -426,18 +428,15 @@ export const fr = {
     findByUsername: 'Chercher par pseudo',
     scanCode: 'Scanner son QR code',
     tooShort: 'Tape au moins 2 lettres de son pseudo.',
-    nobodyTitle: 'Personne avec ce pseudo',
-    nobodyText: 'Vérifie l’orthographe, ou envoie-lui ton lien.',
+    nobodyTitle: 'Inconnu au comptoir',
+    nobodyText: 'Personne n’a ce pseudo. Vérifie l’orthographe, ou envoie ton lien à ton ami.',
     follow: 'Suivre',
     followMember: (name: string) => `Suivre ${name}`,
     unfollowMember: (name: string) => `Ne plus suivre ${name}`,
     noFollowingTitle: 'Tu ne suis personne',
-    noFollowersTitle: 'Personne ne te suit encore',
+    noFollowersTitle: 'Personne à tes trousses',
   },
   comparison: {
-    screen: 'Comparaison avec un membre',
-    title: (name: string) => `Toi et ${name}`,
-    collections: 'Vos collections',
     inCommon: 'en commun',
     beersInCommon: (count: number) => `${beersCount(count)} en commun`,
     commonBeers: 'En commun',
@@ -448,9 +447,7 @@ export const fr = {
     figure: (count: number) => decimalFormat.format(count),
     level: 'Niveau',
     averageRating: 'Note moyenne',
-    favoriteColor: 'Couleur préférée',
     none: 'Aucune',
-    seeCollection: 'Voir sa collection',
     tastes: 'Vos goûts en commun',
     tastesRule: (fewestBeers: number, percentPerStar: number) =>
       `On compare vos notes sur les bières que vous avez notées tous les deux, à partir de ${fewestBeers}. Une étoile d’écart en moyenne fait baisser le score de ${percentPerStar}\u00a0%.`,
@@ -480,7 +477,7 @@ export const fr = {
     },
     day: (date: Date, now: Date) => withFirst(frenchDayName(date, now)),
     loading: 'Les dernières bières de tes amis arrivent.',
-    emptyTitle: 'Rien de neuf',
+    emptyTitle: 'C’est le calme plat',
     emptyText: 'Suis tes amis pour voir leurs dernières bières ici.',
   },
   settings: {
@@ -553,27 +550,6 @@ export const fr = {
     kinds: { added: 'Nouveau', changed: 'Amélioré', fixed: 'Corrigé' },
     wording: ({ fr: words }: Wording) => words,
   },
-  legalNotice: {
-    publisher: 'Éditeur',
-    publisherText: (name: string) => `${name}, à titre personnel et non professionnel.`,
-    host: 'Hébergeur',
-    sections: [
-      {
-        title: 'Contenu',
-        paragraphs: [
-          'Les noms et les marques de bières appartiennent à leurs propriétaires. Décaps’ n’a aucun lien avec les brasseries et ne vend rien.',
-        ],
-        entries: [],
-      },
-      {
-        title: 'Alcool',
-        paragraphs: [
-          'L’appli est réservée aux personnes de 18 ans et plus. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.',
-        ],
-        entries: [],
-      },
-    ],
-  },
   installation: {
     open: 'Installer l’appli',
     title: 'Installer Décaps’',
@@ -598,16 +574,17 @@ export const fr = {
     lightOn: 'Allumer la lampe',
     lightOff: 'Éteindre la lampe',
     again: 'Scanner une autre bière',
-    serverDown: 'Le serveur ne répond pas',
+    serverDown: 'Le serveur nous ignore',
     offline: 'Pas de réseau',
-    offlineHint: 'La fiche s’affichera dès que la connexion reviendra.',
+    offlineHint: 'Même pas une petite barre. La fiche s’affichera dès que la connexion reviendra.',
     errors: {
       'camera-denied': {
-        title: 'La caméra est bloquée',
-        description: 'Ouvre les réglages de ton téléphone, puis autorise la caméra pour Décaps’.',
+        title: 'On est dans le noir',
+        description:
+          'La caméra est bloquée. Ouvre les réglages de ton téléphone, puis autorise-la pour Décaps’.',
       },
       'camera-missing': {
-        title: 'Aucune caméra trouvée',
+        title: 'Aucune caméra à l’horizon',
         description: 'Ouvre Décaps’ sur ton téléphone pour scanner.',
       },
       'insecure-context': {
@@ -615,15 +592,17 @@ export const fr = {
         description: 'Ouvre Décaps’ depuis son lien habituel.',
       },
       'camera-failed': {
-        title: 'La caméra ne démarre pas',
-        description: 'Ferme les autres applis qui s’en servent, puis réessaie.',
+        title: 'La caméra boude',
+        description:
+          'Elle ne démarre pas. Ferme les autres applis qui s’en servent, puis réessaie.',
       },
       'reader-not-loaded': {
-        title: 'Le lecteur n’a pas pu se charger',
-        description: 'Vérifie ta connexion, puis réessaie. Tu peux aussi taper le code à la main.',
+        title: 'Le lecteur s’est perdu',
+        description:
+          'Il n’a pas pu se charger. Vérifie ta connexion, puis réessaie. Tu peux aussi taper le code à la main.',
       },
       'reader-failed': {
-        title: 'Lecture impossible',
+        title: 'Langue au chat',
         description:
           'Ce téléphone n’arrive pas à lire les codes-barres. Tu peux taper le code à la main.',
       },
@@ -690,21 +669,23 @@ export const fr = {
     count: (typed: number, expected: number) =>
       `${countOf(typed, 'chiffre', 'chiffres')} sur ${expected}`,
     wrongLength: 'Il faut 8 ou 13 chiffres',
-    wrongCode: 'Vérifie les chiffres, l’un d’eux est faux',
+    wrongCode: 'Un intrus s’est glissé dans les chiffres, vérifie-les',
     erase: 'Effacer le dernier chiffre',
     confirm: 'Valider le code',
   },
   codePhoto: {
     take: 'Prendre le code en photo',
-    unread: 'On n’arrive pas à lire le code sur cette photo. Rapproche-toi, ou tape-le.',
+    unread:
+      'On a plissé les yeux, mais le code est illisible sur cette photo. Rapproche-toi, ou tape-le.',
   },
   newBeer: {
     title: 'Nouvelle bière',
     level: (level: number) => `Niveau ${level}`,
-    remaining: (experience: number) => `encore ${experience} XP`,
+    remaining: (experience: number) => `encore ${decimalFormat.format(experience)} XP`,
     earned: (experience: number) => `+${experience} XP`,
     firstColors,
     firstStyles,
+    discovery: 'Personne ne l’avait',
     newBrand: 'Nouvelle marque',
     seeCollection: 'Voir ma collection',
     scanAnother: 'Scanner une autre',
@@ -720,10 +701,11 @@ export const fr = {
     add: 'Je l’ai goûtée',
   },
   limitReached: {
-    title: 'Pas encore ajoutée',
+    title: 'Tout doux !',
     name: 'Limite d’ajouts',
     rule: 'Tu peux ajouter 5 nouvelles bières en 10 minutes, 8 en une heure, 15 en 4 heures et 30 en 24 heures. Celles que tu as déjà ne comptent pas.',
-    nextAddition: (seconds: number) => `Prochain ajout dans ${waitIn(seconds)}`,
+    nextAddition: (seconds: number) =>
+      `Tu scannes plus vite que ton ombre. Tu pourras l’ajouter dans ${waitIn(seconds)}.`,
   },
   alreadyOwned: {
     title: 'Tu l’as déjà',
@@ -747,25 +729,21 @@ export const fr = {
     level: 'Niveau',
     text: (level: number) => `Tu passes au niveau ${level}`,
     next: (experience: number, level: number) =>
-      `Encore ${experience} XP avant le niveau ${level}.`,
+      `Encore ${decimalFormat.format(experience)} XP avant le niveau ${level}.`,
   },
   myLevel: {
     experience: (experience: number) => `${decimalFormat.format(experience)} XP`,
-    total: (experience: number) => `${decimalFormat.format(experience)} XP en tout`,
-    gains: 'Ce qui rapporte des XP',
-    newBeer: 'Une nouvelle bière',
-    discoveredBeer: 'En plus, si elle manquait au catalogue',
-    newFormat: 'Un nouveau format d’une bière que tu as',
-    newColor: 'Une première couleur',
-    newStyle: 'Un premier style',
-    newBrand: 'Une nouvelle marque',
-    newCode: 'Un code-barres qui manquait au catalogue',
-    correction: 'Une correction acceptée',
+    gains: 'Gagner des XP',
+    newBeer: 'Nouvelle bière',
+    discoveredBeer: 'Et si personne ne l’avait',
+    newFormat: 'Nouveau format',
+    newCode: 'Code-barres inconnu',
+    correction: 'Correction acceptée',
     rules:
       'Tes ajouts au catalogue et tes corrections rapportent des XP une fois vérifiés. La couleur, le style et la marque comptent dès qu’ils sont sur la fiche. Si tu supprimes une bière ou un format, tu perds les XP gagnés avec.',
   },
   tiers: {
-    path: 'Chemin des capsules',
+    path: 'Tes capsules',
     names: {
       copper: 'Cuivre',
       silver: 'Argent',
@@ -815,8 +793,8 @@ export const fr = {
     corrected: (beer: string, format: string) => `${beer} est en ${format}.`,
   },
   pack: {
-    title: 'Les packs ne comptent pas',
-    text: 'Scanne plutôt une canette ou une bouteille.',
+    title: 'Bien tenté !',
+    text: 'Les packs ne comptent pas. Scanne plutôt une canette ou une bouteille.',
     scanBeer: 'Scanner une bière',
   },
   collection: {
@@ -876,8 +854,8 @@ export const fr = {
     },
     clear: 'Tout effacer',
     show: (count: number) => `Voir ${beersCount(count)}`,
-    noMatchTitle: 'Aucune bière ne correspond',
-    emptyTitle: 'Ta collection est vide',
+    noMatchTitle: 'Aucune bière à l’horizon',
+    emptyTitle: 'Ça sonne creux ici',
     emptyText: 'Appuie sur Scanner pour décapsuler ta première bière.',
     firstBeer: '1re bière',
     loadingTitle: 'Chargement',
@@ -902,9 +880,9 @@ export const fr = {
     openApp: 'Ouvrir Décaps’',
     scannedOn: (date: Date) => withFirst(dayFormat.format(date)),
     friendsFormats: 'Les formats de tes amis',
-    unsavedRating: 'Ta note n’a pas été enregistrée',
-    unsavedLike: 'Ton cœur n’a pas été enregistré',
-    unsavedTaste: 'Le goût n’a pas été enregistré',
+    unsavedRating: 'Ta note a glissé, elle n’est pas enregistrée',
+    unsavedLike: 'Ton cœur a eu un raté, il n’est pas enregistré',
+    unsavedTaste: 'Le goût nous a échappé, il n’est pas enregistré',
     friendsHaveIt: (friends: readonly { readonly username: string }[]) =>
       friends.length > 1
         ? `${friends.length} amis l’ont aussi`
@@ -979,10 +957,21 @@ export const fr = {
       style: 'Choisis son style.',
       alcoholByVolume: 'Écris le degré lu sur l’étiquette, comme 5,5.',
     },
-    same: 'C’est déjà ce qui est écrit sur la fiche.',
+    same: 'Les grands esprits se rencontrent, c’est déjà écrit sur la fiche.',
     thanksTitle: 'Merci',
     thanksText: 'On va vérifier ta proposition.',
     back: 'Retour à la fiche',
+  },
+  abuseWarning: {
+    title: 'Tout est juste ?',
+    text: 'L’admin vérifie chaque proposition. Si tu envoies n’importe quoi, tu peux recevoir un blâme.',
+    strikes: [
+      { rank: '1er blâme', effect: 'Un avertissement' },
+      { rank: '2e blâme', effect: 'Plus d’ajouts au catalogue pendant 30\u00a0jours' },
+      { rank: '3e blâme', effect: 'Compte suspendu, puis supprimé' },
+    ],
+    honestMistake: 'Si tu te trompes de bonne foi, tu ne risques rien.',
+    send: 'J’ai vérifié, j’envoie',
   },
   simulation: { open: 'Tester un cas', stop: 'Arrêter le test' },
   navigation: {
@@ -999,43 +988,21 @@ export const fr = {
     looseCap: 'Capsule mal serrée',
   },
   outage: {
-    title: 'Ça n’a pas marché',
+    title: 'On a tout renversé',
     offline: 'Vérifie ta connexion, puis réessaie.',
-    serverDown: 'Le serveur ne répond pas. Réessaie dans un instant.',
-    unexpected: 'Réessaie dans un instant.',
-    broken: 'Recharge la page pour continuer.',
+    serverDown: 'Le serveur nous ignore. Réessaie dans un instant.',
+    unexpected: 'Ça n’a pas marché. Réessaie dans un instant.',
+    broken: 'Ça n’a pas marché. Recharge la page pour continuer.',
     reload: 'Recharger',
   },
   opening: {
     motto: 'Chaque nouvelle bière te donne une capsule',
-    slow: 'Le serveur démarre, ça prend quelques secondes.',
+    slow: 'Le serveur se réveille, laisse-lui quelques secondes.',
   },
   notFound: {
-    title: 'Page introuvable',
-    text: 'Cette page n’existe plus, ou le lien est incomplet.',
+    title: 'Cette page s’est évaporée',
+    text: 'Elle n’existe plus, ou le lien est incomplet.',
     action: 'Retour à l’accueil',
     toCollection: 'Retour à ma collection',
-  },
-  design: {
-    title: 'Composants',
-    light: 'Clair',
-    dark: 'Sombre',
-    sampleBeer: 'La Factice Blonde',
-    sampleStyle: 'Blonde, lager',
-    longBeer: 'La Grande Factice Triple Houblonnée des Abbayes',
-    longLabel: 'Garder tous mes choix pour la prochaine fois',
-    longText:
-      'Un texte plus long, pour vérifier que rien ne dépasse quand une autre langue prend plus de place.',
-    sampleMember: 'Lucas',
-    primary: 'Bouton principal',
-    secondary: 'Bouton secondaire',
-    ghost: 'Bouton discret',
-    sheetOpen: 'Ouvrir la feuille',
-    sheetTitle: "C'est laquelle ?",
-    fieldLabel: 'Pseudo',
-    fieldHint: 'Visible par tes amis',
-    fieldError: 'Ce pseudo est déjà pris',
-    emptyTitle: 'Ta collection est vide',
-    emptyText: 'Scanne ta première bière.',
   },
 }

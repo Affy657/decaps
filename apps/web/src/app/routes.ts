@@ -6,7 +6,15 @@ import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
 import { openStyle } from '@/features/styles/openStyle'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
-import { beerLinkPath, breweryPath, PATHS, rightFormatPath, stylePath } from '@/shared/paths'
+import {
+  beerChangePath,
+  beerLinkPath,
+  breweryPath,
+  memberPath,
+  PATHS,
+  rightFormatPath,
+  stylePath,
+} from '@/shared/paths'
 import { AdminRoute } from './AdminRoute'
 import { BeerLinkRoute } from './BeerLinkRoute'
 import { MainLayout } from './MainLayout'
@@ -152,7 +160,7 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/scan/ScanPage')).ScanPage }),
   },
   {
-    path: `${PATHS.collection}/:beerId/change`,
+    path: beerChangePath(':beerId'),
     ...named(({ suggestChange }) => suggestChange.title),
     lazy: async () => ({
       Component: (await import('@/features/collection/SuggestChangePage')).SuggestChangePage,
@@ -295,10 +303,8 @@ const memberRoutes: RouteObject[] = [
   },
   {
     path: `${PATHS.members}/:username/comparison`,
-    ...named(({ comparison }) => comparison.screen),
-    lazy: async () => ({
-      Component: (await import('@/features/friends/ComparisonPage')).ComparisonPage,
-    }),
+    ...named(({ friends }) => friends.memberTitle),
+    loader: ({ params: { username = '' } }) => replace(memberPath(username)),
   },
   {
     path: `${PATHS.members}/:username/comparison/beers`,
@@ -365,6 +371,7 @@ const publicRoutes: RouteObject[] = [
   {
     path: PATHS.legalNotice,
     ...named(({ about }) => about.legalNotice),
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('./pages/LegalNoticePage')).LegalNoticePage }),
   },
 ]
@@ -411,6 +418,7 @@ const productionRoutes: RouteObject[] = [
 const developmentRoutes: RouteObject[] = [
   {
     path: '/design',
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('./design/DesignPage')).DesignPage }),
   },
 ]
