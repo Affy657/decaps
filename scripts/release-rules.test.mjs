@@ -144,8 +144,8 @@ describe('releaseNews', () => {
     })
   })
 
-  it('refuses a version whose changes tell the members nothing', () => {
-    assert.throws(() => releaseNews(news, [silentFix], RELEASE), /news/)
+  it('leaves the news as they are when the members notice nothing', () => {
+    assert.deepEqual(releaseNews(news, [silentFix], RELEASE), news)
   })
 })
 
