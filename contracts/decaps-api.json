@@ -5262,6 +5262,22 @@
           }
         }
       },
+      "FavoriteFormatBody": {
+        "required": [
+          "beer",
+          "format"
+        ],
+        "type": "object",
+        "properties": {
+          "beer": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          }
+        }
+      },
       "FavoritesBody": {
         "required": [
           "beers"
@@ -5273,6 +5289,15 @@
             "items": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          "formats": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/FavoriteFormatBody"
             }
           }
         }
@@ -6034,7 +6059,8 @@
           "taste",
           "photo",
           "catalogPhoto",
-          "formats"
+          "formats",
+          "favoriteFormat"
         ],
         "type": "object",
         "properties": {
@@ -6122,6 +6148,16 @@
             "items": {
               "$ref": "#/components/schemas/OwnedFormatResponse"
             }
+          },
+          "favoriteFormat": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerFormat"
+              }
+            ]
           }
         }
       },

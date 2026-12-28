@@ -40,11 +40,11 @@ describe('ProfilePage', () => {
     openProfile()
     const favorites = within(await screen.findByRole('list', { name: 'Favoris' }))
     expect(favorites.getAllByRole('link').map((link) => link.getAttribute('aria-label'))).toEqual([
-      'Pipeau',
-      'Postiche',
+      'Pipeau, bouteille 33 cl',
+      'Postiche, bouteille 33 cl',
       'Choisir mes favoris',
     ])
-    expect(favorites.getByRole('link', { name: 'Pipeau' })).toHaveAttribute(
+    expect(favorites.getByRole('link', { name: 'Pipeau, bouteille 33 cl' })).toHaveAttribute(
       'href',
       '/app/collection/pipeau',
     )
@@ -301,7 +301,16 @@ describe('ProfilePage', () => {
     answerWith({}, { description: 'Les ambrées d’abord.' })
     openProfile()
     expect(await screen.findByText('Les ambrées d’abord.')).toBeInTheDocument()
-    expect(screen.getByText('Membre depuis déc. 2026')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['a filled collection', {}],
+    ['an empty collection', { beers: [] }],
+  ])('ends with the date I joined, with %s', async (_, collection) => {
+    answerWith(collection)
+    openProfile()
+    await screen.findByText('Membre depuis déc. 2026')
+    expect(screen.getByRole('main')).toHaveTextContent(/Membre depuis déc\. 2026$/)
   })
 
   it('leads to my first scan when my collection is empty', async () => {

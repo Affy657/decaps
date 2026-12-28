@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toRating } from '@/shared/domain/rating'
 import type { CollectedBeer } from './collectedBeer'
-import { sortBeers, type CollectionOrder } from './collectionOrder'
+import { putFirst, sortBeers, type CollectionOrder } from './collectionOrder'
 import { beerWith, formatWith } from './testBeers'
 
 const pipeau = beerWith({
@@ -68,5 +68,12 @@ describe('sortBeers', () => {
     const older = beerWith({ id: 'older', formats: [formatWith('can33', '01')] })
     const newer = beerWith({ id: 'newer', formats: [formatWith('can33', '02')] })
     expect(sortBeers([older, newer], 'bestRated').map(({ id }) => id)).toEqual(['newer', 'older'])
+  })
+})
+
+describe('putFirst', () => {
+  it('starts with the chosen beers, in their own order, and leaves out those not shown', () => {
+    const shown = putFirst(BEERS, ['toc', 'hidden', 'ecume'])
+    expect(shown.map(({ id }) => id)).toEqual(['toc', 'ecume', 'pipeau'])
   })
 })

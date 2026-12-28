@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { toCollectedBeer } from './collectedBeer'
-import { ownedBeer } from './testBeers'
+import { favoriteFormatOf, toCollectedBeer } from './collectedBeer'
+import { beerWith, formatWith, ownedBeer } from './testBeers'
 
 describe('toCollectedBeer', () => {
   it('keeps the rating the member gave', () => {
@@ -15,5 +15,17 @@ describe('toCollectedBeer', () => {
 
   it('refuses a beer without a format, which cannot be in a collection', () => {
     expect(() => toCollectedBeer(ownedBeer({ formats: [] }))).toThrow('Postiche has no format')
+  })
+})
+
+describe('favoriteFormatOf', () => {
+  const formats = [formatWith('can33'), formatWith('bottle75')] as const
+
+  it.each([
+    ['the one that the member chose', 'bottle75', 'bottle75'],
+    ['the first one, as long as none is chosen', null, 'can33'],
+    ['the first one, once the chosen one is removed', 'can50', 'can33'],
+  ] as const)('shows %s', (_, favoriteFormat, shown) => {
+    expect(favoriteFormatOf(beerWith({ formats, favoriteFormat }))).toBe(shown)
   })
 })

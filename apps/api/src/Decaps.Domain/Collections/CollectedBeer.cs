@@ -27,6 +27,8 @@ public sealed class CollectedBeer
 
     public int? FavoritePosition { get; private set; }
 
+    public BeerFormat? FavoriteFormat { get; private set; }
+
     public bool IsOwned => Formats.Count > 0;
 
     public bool IsForgotten => _formats.Count == 0;
@@ -42,7 +44,7 @@ public sealed class CollectedBeer
 
     public bool Add(BeerScan scan)
     {
-        if (_formats.Exists(known => known.ScanId == scan.Id) || Formats.Any(owned => owned.Format == scan.Format))
+        if (_formats.Exists(known => known.ScanId == scan.Id) || Owns(scan.Format))
         {
             return false;
         }
@@ -70,7 +72,12 @@ public sealed class CollectedBeer
 
     public void Describe(Taste taste) => Taste = taste;
 
-    public void PutInFavorites(int? position) => FavoritePosition = position;
+    public void PutInFavorites(int position, BeerFormat? format) =>
+        (FavoritePosition, FavoriteFormat) = (position, format ?? FavoriteFormat);
+
+    public void LeaveFavorites() => (FavoritePosition, FavoriteFormat) = (null, null);
+
+    public bool Owns(BeerFormat format) => Formats.Any(owned => owned.Format == format);
 
     public void Remove(DateTimeOffset at) => _formats.ForEach(format => format.Remove(at));
 
@@ -128,7 +135,8 @@ public sealed class CollectedBeer
         {
             (taken.ScanId, taken.AddedAt, taken.Rating, taken.IsLiked) = (ScanId, AddedAt, Rating, IsLiked);
             taken.Taste = Taste;
-            (taken.FavoritePosition, FavoritePosition) = (FavoritePosition, null);
+            (taken.FavoritePosition, taken.FavoriteFormat) = (FavoritePosition, FavoriteFormat);
+            LeaveFavorites();
         }
 
         return taken;
@@ -189,6 +197,11 @@ public sealed class CollectedBeer
             return;
         }
 
+        if (FavoriteFormat == corrected.Format)
+        {
+            FavoriteFormat = right;
+        }
+
         if (known is { RemovedAt: null } && corrected.RemovedAt is null)
         {
             corrected.Remove(at);
@@ -213,7 +226,7 @@ public sealed class CollectedBeer
         Rating = null;
         IsLiked = false;
         Taste = Taste.Unknown;
-        FavoritePosition = null;
+        LeaveFavorites();
         _formats.RemoveAll(removed => removed.Format != scan.Format);
     }
 
@@ -234,6 +247,7 @@ public sealed class CollectedBeer
         IsLiked |= other.IsLiked;
         Taste = Taste == Taste.Unknown ? other.Taste : Taste;
         FavoritePosition = new[] { FavoritePosition, other.FavoritePosition }.Min();
+        FavoriteFormat ??= other.FavoriteFormat;
     }
 
     private bool IsWorthTaking(CollectedFormat format) =>
@@ -248,6 +262,7 @@ public sealed class CollectedBeer
         IsLiked = other.IsLiked;
         Taste = other.Taste;
         FavoritePosition = other.FavoritePosition;
+        FavoriteFormat = other.FavoriteFormat;
         _formats.RemoveAll(format => other.Find(format.Format) is null);
         other._formats.ForEach(Put);
     }
