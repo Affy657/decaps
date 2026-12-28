@@ -5,6 +5,10 @@
       {
         "fr": "Dans les filtres, la taille ne propose plus que celles de ta collection, au volume exact.",
         "en": "In the filters, the size only offers those of your collection, with the exact volume."
+      },
+      {
+        "fr": "En bas de l’écran, la page que tu touches est marquée tout de suite, sans rien qui glisse.",
+        "en": "At the bottom of the screen, the page you tap is marked at once, and nothing slides."
       }
     ],
     "fixed": []

@@ -7,6 +7,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 ### Changed
 
 - **The size filter of a collection** lists the sizes that its beers have, each with its exact volume, instead of the same ten for everyone.
+- **A calmer bottom bar**: the page you tap is marked at once. The mark no longer slides across the bar, past the edge of the screen, and no icon disappears on the way.
 
 ## [0.15.0] - 2026-12-28
 
