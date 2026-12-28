@@ -11,6 +11,7 @@ import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
+import { amberAtTop } from '@/shared/topOfScreen'
 import styles from './BeerStage.module.css'
 import { FormatChoice } from './FormatChoice'
 import { FormatFigures } from './FormatFigures'
@@ -52,7 +53,7 @@ export function BeerStage({
   const shown = formats.find(({ format }) => format === chosen) ?? formats[0]
 
   return (
-    <div className={styles.stage}>
+    <div ref={amberAtTop} className={styles.stage}>
       <Bubbles moving />
       <div className={styles.toolbar}>
         <IconButton

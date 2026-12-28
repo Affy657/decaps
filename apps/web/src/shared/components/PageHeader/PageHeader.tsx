@@ -3,6 +3,7 @@ import type { ReactNode, Ref } from 'react'
 import { fittingWords } from '../../fittingWords'
 import { FoamBand } from '../Foam/FoamBand'
 import { WithInfo, type Explanation } from '../InfoBubble/InfoBubble'
+import { foamAtTop } from '../../topOfScreen'
 import styles from './PageHeader.module.css'
 
 type PageHeaderProps = {
@@ -16,7 +17,7 @@ type PageHeaderProps = {
 
 export function PageHeader({ title, titleRef, detail, info, start, children }: PageHeaderProps) {
   return (
-    <div className={styles.band} data-surface="light">
+    <div ref={foamAtTop} className={styles.band} data-surface="light">
       <FoamBand />
       <div className={styles.content}>
         {start}

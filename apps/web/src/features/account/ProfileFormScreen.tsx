@@ -8,6 +8,7 @@ import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { initialOf } from '@/shared/domain/member'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { foamAtTop } from '@/shared/topOfScreen'
 import styles from './ProfileFormScreen.module.css'
 
 type ProfileFormScreenProps = {
@@ -60,7 +61,7 @@ export function ProfileFormScreen({
           {photoSetting}
         </div>
       </div>
-      <div className={styles.foam} data-surface="light">
+      <div ref={foamAtTop} className={styles.foam} data-surface="light">
         <FoamEdge />
         <form className={styles.form} noValidate onSubmit={submit}>
           {children}

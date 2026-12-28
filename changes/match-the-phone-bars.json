@@ -1,0 +1,8 @@
+{
+  "kind": "fixed",
+  "changelog": "**The bars of the phone match the app**: the top one takes the color of the screen, and the bottom one is white like the navigation bar.",
+  "news": {
+    "fr": "Le haut et le bas du téléphone prennent enfin les couleurs de l’appli.",
+    "en": "The top and bottom of your phone finally match the colors of the app."
+  }
+}

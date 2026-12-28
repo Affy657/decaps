@@ -6,6 +6,7 @@ import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import { useTexts } from '@/shared/i18n/useTexts'
 import type { Light } from '@/shared/useLight'
+import { cameraAtTop } from '@/shared/topOfScreen'
 import { useNeedsHelp } from './useNeedsHelp'
 import styles from './Viewfinder.module.css'
 
@@ -38,7 +39,7 @@ export function Viewfinder({ aiming, light, onToggleLight, onType }: ViewfinderP
   const isLit = light === 'on'
   const canLight = aiming && light !== 'absent'
   return (
-    <div className={styles.viewfinder}>
+    <div ref={cameraAtTop} className={styles.viewfinder}>
       <div className={styles.instructions} aria-live="polite">
         <StickerTitle>{needsHelp ? texts.scan.closer : texts.scan.aim}</StickerTitle>
         {needsHelp && <p className={styles.hint}>{texts.scan.closerHint}</p>}

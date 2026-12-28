@@ -7,6 +7,7 @@ import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
+import { foamAtTop } from '@/shared/topOfScreen'
 import styles from './TextPage.module.css'
 
 type TextPageProps = {
@@ -36,7 +37,7 @@ export function TextPage({ title, icon: Icon, children }: TextPageProps) {
           <Icon className={styles.icon} aria-hidden="true" />
         </Cap>
       </div>
-      <div data-surface="light">
+      <div ref={foamAtTop} data-surface="light">
         <FoamEdge />
         <div className={styles.panel}>
           <div className={styles.text}>{children}</div>

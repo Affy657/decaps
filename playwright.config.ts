@@ -11,6 +11,7 @@ const DEV_TESTS = [
   'extremes.spec.ts',
   'foundation.spec.ts',
   'longTexts.spec.ts',
+  'phoneBars.spec.ts',
   'qrCode.spec.ts',
   'reader.spec.ts',
   'removal.spec.ts',

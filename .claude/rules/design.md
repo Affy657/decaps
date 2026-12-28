@@ -45,6 +45,8 @@ Everything that grows has a limit, chosen for its place when the screen is writt
 - An input keeps `--font-size-input`, otherwise Safari zooms in.
 - An animation has a version for `prefers-reduced-motion`, where the screen arrives finished.
 - Fixed elements respect `--safe-top` and `--safe-bottom`.
+- **The bar of the phone above the app continues the screen.** A surface that can touch the top of the screen, other than the beer background, carries `foamAtTop`, `amberAtTop` or `cameraAtTop` as its `ref`, from `shared/topOfScreen.ts`. Its colors are those of the tokens, and `phoneBars.spec.ts` compares them with the page.
+- **The bar of the phone below the app has one color, for both themes.** Android reads it in `theme_color` of the manifest, never in the page. It is the white of `--color-bar` in the light theme, so the two change together.
 
 ## Never
 

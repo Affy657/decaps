@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**A lower navigation bar**, which leaves more room for the page.",
+  "news": {
+    "fr": "La barre du bas a maigri, elle laisse plus de place aux bières.",
+    "en": "The bottom bar slimmed down and leaves more room for the beers."
+  }
+}

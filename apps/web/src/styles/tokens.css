@@ -313,9 +313,9 @@
   --cutout-width: 3px;
   --foam-band-height: 7.375rem;
   --foam-bank-height: calc(100vw * 112 / 390);
-  --bar-height: 5.125rem;
-  --bar-cap-size: 6rem;
-  --bar-cap-rise: -2.25rem;
+  --bar-height: 4rem;
+  --bar-cap-size: 5.25rem;
+  --bar-cap-rise: -1.8125rem;
   --bar-icon-size: 1.4375rem;
   --bar-mark-width: min(3.25rem, 12.5vw);
   --bar-mark-height: 1.875rem;
