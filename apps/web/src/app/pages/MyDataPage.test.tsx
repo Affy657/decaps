@@ -86,17 +86,13 @@ describe('MyDataPage', () => {
   })
 
   it('shares once, even when the button is touched again meanwhile', async () => {
-    let finish: (saved: boolean) => void = () => {}
-    vi.mocked(saveFile).mockReturnValueOnce(
-      new Promise((resolve) => {
-        finish = resolve
-      }),
-    )
+    const closings: ((shared: boolean) => void)[] = []
+    vi.mocked(saveFile).mockReturnValueOnce(new Promise((resolve) => closings.push(resolve)))
     await openPage()
     await download()
     await userEvent.click(screen.getByRole('button', { name: /Télécharger|Chargement/ }))
     expect(saveFile).toHaveBeenCalledTimes(1)
-    finish(true)
+    closings[0]?.(true)
     await download()
     expect(saveFile).toHaveBeenCalledTimes(2)
   })
