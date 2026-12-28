@@ -48,7 +48,9 @@
   text-wrap: balance;
 }
 
-.code {
+.caption {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   z-index: var(--layer-content);
   letter-spacing: var(--tracking-wide);
 }

@@ -44,7 +44,7 @@ function openWithStrikes(given: readonly Strike[]) {
   const requests = stubApi({
     'GET /admin/members/Lucas/additions': () => Response.json(memberAdditionsWith({ strikes })),
     [`PUT /admin/members/Lucas/strikes/${id}`]: change([
-      { ...STRIKE, id, reason: 'abusiveReports', beerName: null },
+      { ...STRIKE, id, reason: 'falseInformation', beerName: null },
     ]),
     'DELETE /admin/members/Lucas/strikes/strike-1': change([]),
   })
@@ -135,17 +135,17 @@ describe('MemberAdditionsPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Donner un blâme' }))
     const sheet = within(screen.getByRole('dialog', { name: 'Donner un blâme à Lucas ?' }))
     expect(sheet.getByRole('button', { name: 'Donner un blâme' })).toBeDisabled()
-    await userEvent.selectOptions(sheet.getByLabelText('Blâme'), 'Signalements abusifs')
+    await userEvent.selectOptions(sheet.getByLabelText('Blâme'), 'Fausse info')
     expect(
       await sheet.findByText('C’est son premier blâme, un simple avertissement.'),
     ).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(sheet.getByRole('button', { name: 'Donner un blâme' }))
     const given = within(await screen.findByRole('list', { name: 'Blâmes' }))
-    expect(given.getByText('Signalements abusifs')).toBeInTheDocument()
+    expect(given.getByText('Fausse info')).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(requests.filter(({ route }) => route.startsWith('PUT')).map(({ body }) => body)).toEqual(
-      [{ reason: 'abusiveReports', isSerious: false }],
+      [{ reason: 'falseInformation', isSerious: false }],
     )
   })
 

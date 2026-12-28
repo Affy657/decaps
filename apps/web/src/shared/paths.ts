@@ -49,6 +49,8 @@ export const beerPath = (beer: string) => `${PATHS.collection}/${beer}`
 
 export const beerChangePath = (beer: string) => `${beerPath(beer)}/change`
 
+export const beerPhotoPath = (beer: string) => `${beerPath(beer)}/photo`
+
 export const breweryPath = (brewery: string) => `${PATHS.breweries}/${brewery}`
 
 export const stylePath = (style: string) => `${PATHS.styles}/${style}`

@@ -83,7 +83,7 @@ public sealed class EfContributors(DecapsDbContext context, TimeProvider time) :
             added.addition.Id,
             added.beer?.Id,
             added.beer?.Name ?? added.addition.Name?.Value,
-            added.addition.IsNewBeer,
+            added.addition.Kind,
             added.addition.Status,
             added.addition.AddedAt,
             added.addition.Photo is not null))];

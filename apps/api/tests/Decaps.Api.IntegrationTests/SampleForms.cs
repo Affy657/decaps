@@ -33,7 +33,7 @@ internal static class SampleForms
         return form;
     }
 
-    public static IReadOnlyDictionary<string, object> ProfilePhoto(byte[] photo) =>
+    public static IReadOnlyDictionary<string, object> SinglePhoto(byte[] photo) =>
         new Dictionary<string, object>(StringComparer.Ordinal) { ["photo"] = photo };
 
     public static IReadOnlyDictionary<string, object> CatalogPhoto(byte[] small, byte[] large) =>

@@ -25,6 +25,7 @@ public sealed record OwnedBeerResponse(
     TasteResponse Taste,
     string? Photo,
     CatalogPhotoResponse? CatalogPhoto,
+    bool AwaitsPhoto,
     IReadOnlyList<OwnedFormatResponse> Formats,
     BeerFormat? FavoriteFormat)
 {
@@ -42,6 +43,7 @@ public sealed record OwnedBeerResponse(
         TasteResponse.From(owned.Taste),
         owned.Beer.Photo is null && owned.HasOwnPhoto ? $"{ApiAddress.Base}/me/collection/{owned.Beer.Id.Value}/photo" : null,
         CatalogPhotoResponse.From(owned.Beer.Photo),
+        owned.AwaitsPhoto,
         [.. owned.Formats.Select(format =>
             new OwnedFormatResponse(
                 format.Format,

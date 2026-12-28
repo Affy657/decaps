@@ -114,6 +114,7 @@ function toBeer([name, color, style, alcoholByVolume, rating, liked, scans]: Sam
     taste: { bitter: null, sweet: null, sour: null, fruity: null, roasted: null },
     formats,
     favoriteFormat: null,
+    awaitsPhoto: false,
   }
 }
 
@@ -148,6 +149,7 @@ export const SAMPLE_COLLECTION = {
     newBrand: 5,
     discoveredBeer: 20,
     newCode: 5,
+    beerPhoto: 5,
     correction: 5,
   },
 }

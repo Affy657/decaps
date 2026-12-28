@@ -28,13 +28,13 @@ type SentBeerProps = {
 
 function SentBeer({ addition, day, isOwned }: SentBeerProps) {
   const { sentBeers } = useTexts()
-  const { beerId, beerName, isNewBeer, status } = addition
+  const { beerId, beerName, kind, status } = addition
   const facts = (
     <span className={styles.words}>
       <span className={lineStyles.name}>{beerName ?? sentBeers.deleted}</span>
       <span className={styles.state}>
         <StatusTag tone={TONES[status]}>{sentBeers.statuses[status]}</StatusTag>
-        <span>{isNewBeer ? sentBeers.newBeer(day) : sentBeers.newCode(day)}</span>
+        <span>{sentBeers.sent[kind](day)}</span>
       </span>
     </span>
   )

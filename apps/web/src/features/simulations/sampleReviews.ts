@@ -12,7 +12,7 @@ import { daysFromNow } from './daysFromNow'
 import { CATALOG_BEER, LONG_NAME, LONG_USERNAME } from './sampleBeers'
 
 const CODE = '02000000000909'
-const PHOTO = photoOf({ name: 'Canular Cerise', format: 'bottle33' }) ?? ''
+export const PHOTO = photoOf({ name: 'Canular Cerise', format: 'bottle33' }) ?? ''
 const HUGO = { username: 'Hugo', badgeColor: 'blonde', photo: null } as const
 
 const BEER: ScannedBeer = {
@@ -57,6 +57,15 @@ export const REVIEWS: Reviews = {
       beer: { ...BEER, name: LONG_NAME },
       member: null,
       addedAt: daysFromNow(-1),
+      photo: PHOTO,
+    },
+    {
+      id: 'simulated-photo',
+      kind: 'photo',
+      gtin: CODE,
+      beer: { ...BEER, name: LONG_NAME },
+      member: LONG_USERNAME,
+      addedAt: daysFromNow(-2),
       photo: PHOTO,
     },
   ],

@@ -1,0 +1,17 @@
+.photo {
+  --frame-width: var(--beer-frame-width);
+
+  animation: land var(--duration-pop) var(--ease-land) backwards;
+}
+
+.problem {
+  color: var(--color-danger);
+  font-weight: var(--font-weight-bold);
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-6)) scale(0.9);
+  }
+}

@@ -69,10 +69,10 @@ public sealed class ContributorEndpointsTests(PostgresApiFixture api) : IClassFi
 
         var additions = await ReadOwnAsync(_lucas);
 
-        additions.Select(addition => (addition.BeerName, addition.IsNewBeer, addition.Status)).Should().Equal(
-            ("Postiche Soleil", true, ReviewStatus.ToCheck),
-            ("La Factice Blonde", false, ReviewStatus.ToCheck),
-            ("Canular Cerise", true, ReviewStatus.Rejected));
+        additions.Select(addition => (addition.BeerName, addition.Kind, addition.Status)).Should().Equal(
+            ("Postiche Soleil", AdditionKind.NewBeer, ReviewStatus.ToCheck),
+            ("La Factice Blonde", AdditionKind.NewCode, ReviewStatus.ToCheck),
+            ("Canular Cerise", AdditionKind.NewBeer, ReviewStatus.Rejected));
         additions.Select(addition => addition.BeerId is null).Should().Equal(false, false, true);
         (await ReadOwnAsync(manon)).Should().BeEmpty();
     }

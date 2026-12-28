@@ -26,7 +26,7 @@ dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- fetch data/
 
 `queue.json` then holds:
 
-- `additions`: what the members added, with the code, the typed name, the format and the file of the photo. No typed name means that the member linked the code to a known beer.
+- `additions`: what the members added, with the code, the typed name, the format, the file of the photo and its `kind`: `newBeer`, `newCode` for a code linked to a known beer, or `photo` for a beer of the catalog that had no photo.
 - `breweries`: every brewery that we know, with its `id`.
 - `beers`: the whole catalog, to spot the duplicates. `hasPhoto` tells which entries miss one. `brewery` and `story` are `null` until somebody fills them in.
 

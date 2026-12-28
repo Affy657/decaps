@@ -32,6 +32,7 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
 
         using var queue = await ReadQueueAsync();
         var queued = Find(queue, "additions", addition.Id.Value);
+        queued.GetProperty("kind").GetString().Should().Be("newBeer");
         queued.GetProperty("typedName").GetString().Should().Be("Canular Cerise");
         queued.GetProperty("beer").GetGuid().Should().Be(addition.BeerId!.Value.Value);
         queued.GetProperty("gtin").GetString().Should().Be(addition.Gtin.Value);
