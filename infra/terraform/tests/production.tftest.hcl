@@ -18,7 +18,7 @@ variables {
 
 run "gives_every_workflow_its_own_account" {
   assert {
-    condition     = toset(keys(module.github_identity.members)) == toset(["deploy", "backup", "infrastructure"])
+    condition     = toset(keys(module.github_identity.members)) == toset(["deploy", "backup", "infrastructure", "database-usage"])
     error_message = "Each workflow that talks to Google Cloud has one account, named after its file."
   }
 
@@ -32,6 +32,13 @@ run "lets_the_api_read_its_secrets_and_not_the_one_of_the_backup" {
   assert {
     condition     = local.api_secrets == toset(["Admin__Emails", "Auth__EmailHashKey", "Auth__Google__ClientSecret", "Beta__InvitationCode", "ConnectionStrings__Decaps", "Email__ResendApiKey"])
     error_message = "The API reads these secrets, and not the one of the backup."
+  }
+}
+
+run "lets_the_measure_of_the_database_send_and_nothing_more" {
+  assert {
+    condition     = google_project_iam_member.database_usage_sends.role == "roles/monitoring.metricWriter"
+    error_message = "The workflow that holds the key of Neon sends a number. It reads nothing on Google Cloud."
   }
 }
 

@@ -20,6 +20,12 @@
   stroke-linejoin: round;
 }
 
+.border {
+  fill: none;
+  stroke: var(--color-outline);
+  stroke-linejoin: round;
+}
+
 .handle {
   fill: none;
   stroke: var(--color-cap);
@@ -36,6 +42,11 @@
 
 .closure {
   fill: var(--color-on-cap);
+}
+
+.grooves {
+  fill: none;
+  stroke: var(--color-cap);
 }
 
 .initials {

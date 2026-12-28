@@ -100,7 +100,6 @@ test('the admin says who brews a beer, and the member reads it', async ({ page, 
 
   await page.goto('/app/collection')
   await page.getByRole('link', { name: new RegExp(`^${beer}`) }).click()
-  await page.getByRole('link', { name: /^Infos/ }).click()
   await expect(page.getByText('Une bière pour rire.')).toBeVisible()
   await expect(page.getByRole('link', { name: brewery })).toBeVisible()
 })

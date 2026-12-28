@@ -1,6 +1,6 @@
 # 0035 Adrien says yes to each version before it goes online
 
-- Status: Accepted, set aside until the beta opens by [0041](0041-versions-without-asking-until-the-beta.md)
+- Status: Accepted, set aside until the beta opens by [0043](0043-versions-without-asking-until-the-beta.md)
 - Date: 2026-12-28
 
 ## Context

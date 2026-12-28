@@ -69,7 +69,7 @@ The yellow corners that say where to aim, over the image of the camera. It darke
 
 ## Beers
 
-`BeerFrame`, in `features/beers`, picks the photo of a beer. Without any, it shows `BeerSilhouette`: the dark shape of the can, the bottle or the keg, with the first letters of the two main words of the name. The cap of the app stays for a beer whose format is not known. A list uses it rather than `CrimpedFrame`.
+`BeerFrame`, in `features/beers`, picks the photo of a beer. Without any, it shows `BeerSilhouette`: the dark shape of the can, the bottle or the keg, with the first letters of the two main words of the name. `closureShapes` draws what closes it: a crimped crown, a swing top with its wire, a grooved screw cap or the tap of a keg, always inside the white outline. The cap of the app stays for a beer whose format is not known. A list uses it rather than `CrimpedFrame`. `formatCount` stacks a frame behind for each other format of the beer, two at most: the number is written beside.
 
 `BeerForm`, in the same folder, is the page of a question about a beer: the title, the beer on the beer color, the fields on the foam and the button at the bottom.
 
@@ -96,7 +96,7 @@ The frame of a beer. `portrait` in a list. `square` for a big moment without a c
 | `filling` | loading, the frame fills with beer |
 | `ghost`, `strongGhost` | an empty place, and the first one to fill |
 
-`muted` turns a photo gray. What sits inside the frame needs `position: relative`, otherwise the frame covers it. The photo has no alternative text: the name of the beer is written next to it.
+`framesBehind` stacks one or two frames of the same color behind it. They rise above the frame by a tenth of its height, so what sits above leaves that room. `muted` turns a photo gray. What sits inside the frame needs `position: relative`, otherwise the frame covers it. The photo has no alternative text: the name of the beer is written next to it.
 
 ### FormatIcon
 
@@ -163,6 +163,10 @@ The label, the control and its help. It gives the control its identifier, its li
 ### SearchField
 
 A round field with a magnifier, that searches as you type. `focused` opens the keyboard when it appears: use it right after a tap, never on the way back to a screen. `close` adds the cross, and the Escape key does the same.
+
+### SelectField
+
+One answer in a long list, such as a beer of the collection. The phone opens its own picker, so the list can hold hundreds of names, and a name too long for the field ends with an ellipsis. `noneLabel` names the empty answer. For a few answers, use `Chip` or `ChoiceCard`, which show them all.
 
 ### ChoiceCard
 

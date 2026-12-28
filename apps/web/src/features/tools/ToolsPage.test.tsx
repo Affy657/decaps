@@ -1,11 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { alcoholUnitsIn } from '@/shared/domain/alcohol'
-import { keepLanguageChoice, type Language } from '@/shared/i18n/languages'
-import { loadPageTexts } from '@/shared/i18n/pageTexts'
-import { withTexts } from '@/shared/test/withTexts'
+import type { Language } from '@/shared/i18n/languages'
+import { openTool } from './openTool'
 import { ToolsPage } from './ToolsPage'
 
 const OFFICIAL_SITES = new Set([
@@ -15,13 +13,7 @@ const OFFICIAL_SITES = new Set([
   'www.ameli.fr',
 ])
 
-async function renderTools(language: Language = 'fr') {
-  keepLanguageChoice(language)
-  const router = createMemoryRouter([{ path: '/', loader: loadPageTexts, Component: ToolsPage }])
-  const view = render(withTexts(<RouterProvider router={router} />, language))
-  await screen.findByRole('heading', { level: 1 })
-  return view
-}
+const renderTools = (language?: Language) => openTool(ToolsPage, language)
 
 const cardNamed = (name: string) => within(screen.getByRole('region', { name }))
 
@@ -63,15 +55,18 @@ describe('ToolsPage', () => {
     expect(cardNamed(card).getByRole('link', { name })).toHaveAttribute('href', address)
   })
 
-  it.each(['fr', 'en'] as const)('gives an official source for every card, in %s', async (language) => {
-    await renderTools(language)
-    const cards = screen.getAllByRole('region')
-    expect(cards).toHaveLength(6)
-    for (const card of cards) {
-      const sources = within(card).getAllByRole<HTMLAnchorElement>('link', { name: /^Source/ })
-      expect(sources.map(({ hostname }) => OFFICIAL_SITES.has(hostname))).not.toContain(false)
-    }
-  })
+  it.each(['fr', 'en'] as const)(
+    'gives an official source for every card, in %s',
+    async (language) => {
+      await renderTools(language)
+      const cards = screen.getAllByRole('region')
+      expect(cards).toHaveLength(6)
+      for (const card of cards) {
+        const sources = within(card).getAllByRole<HTMLAnchorElement>('link', { name: /^Source/ })
+        expect(sources.map(({ hostname }) => OFFICIAL_SITES.has(hostname))).not.toContain(false)
+      }
+    },
+  )
 
   it('says when the figures were checked', async () => {
     await renderTools()

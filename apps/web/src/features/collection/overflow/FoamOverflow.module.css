@@ -1,0 +1,97 @@
+.page {
+  transition: translate var(--duration-pop) var(--ease-land);
+}
+
+.page::after {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  z-index: var(--layer-header);
+  height: 100dvh;
+  background: var(--color-foam);
+  content: '';
+}
+
+.pulled {
+  position: relative;
+  transition: none;
+  translate: 0 var(--stretch);
+}
+
+.foam {
+  --foam-height: var(--pulled-foam);
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-overflow);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.overflowing {
+  --foam-height: calc(100dvh + var(--space-10));
+
+  pointer-events: auto;
+}
+
+.layer {
+  position: absolute;
+  top: calc(100% + var(--foam-bank-height));
+  right: 0;
+  left: 0;
+  height: calc(100% + var(--foam-bank-height));
+  background: var(--layer-color);
+  transition: translate var(--duration-drain) var(--ease-leave);
+  translate: 0 calc(-1 * var(--foam-height));
+}
+
+.held .layer {
+  transition: none;
+}
+
+.overflowing .layer {
+  transition: translate var(--duration-overflow) var(--ease-land) var(--layer-delay);
+}
+
+.bank {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: var(--layer-color);
+}
+
+.back {
+  --layer-color: var(--color-foam-shade);
+  --layer-delay: calc(0 * var(--overflow-step));
+}
+
+.middle {
+  --layer-color: var(--color-foam-middle);
+  --layer-delay: var(--overflow-step);
+}
+
+.front {
+  --layer-color: var(--color-foam);
+  --layer-delay: calc(2 * var(--overflow-step));
+}
+
+.word {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--page-gutter);
+  animation: pop var(--duration-burst) var(--ease-bounce) var(--duration-overflow) both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    rotate: -12deg;
+    scale: 0;
+  }
+}

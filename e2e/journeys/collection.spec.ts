@@ -15,7 +15,11 @@ test('a member scans a new beer, which stays in the collection', async ({ page }
   expect(await readCollection(page.request)).toEqual([])
   await page.getByRole('button', { name: 'Je l’ai goûtée' }).click()
   await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
-  await page.goto('/app/collection')
+  await page.getByRole('link', { name: 'Voir la bière' }).click()
+  await expect(page.getByRole('heading', { name: BEER })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Aimer cette bière' })).toBeVisible()
+  await page.getByRole('button', { name: 'Retour' }).click()
+  await expect(page).toHaveURL('/app/collection')
   await expect(page.getByRole('heading', { name: '1 bière' })).toBeVisible()
   await expect(page.getByRole('link', { name: new RegExp(`^${BEER}`) })).toBeVisible()
 })
@@ -82,13 +86,11 @@ test.describe('with a beer already scanned', () => {
     await expect(page).toHaveURL(/\/app\/collection\//)
   })
 
-  test('a member reads the info of a beer, then the page of its brewery', async ({ page }) => {
+  test('a member reads the story of a beer, then the page of its brewery', async ({ page }) => {
     await page.goto('/app/collection')
     await page.getByRole('link', { name: new RegExp(`^${BEER}`) }).click()
-    await page.getByRole('link', { name: /^Infos/ }).click()
-    await expect(page.getByText('Belgique')).toBeVisible()
     await expect(page.getByText(/servie à l'entracte/)).toBeVisible()
-    await page.getByRole('link', { name: 'Brasserie de la Factice' }).click()
+    await page.getByRole('link', { name: 'Brasserie de la Factice Belgique' }).click()
     await expect(page.getByRole('heading', { name: 'Brasserie de la Factice' })).toBeVisible()
     await expect(page.getByText('1 sur 3')).toBeVisible()
     await expect(page.getByRole('link', { name: new RegExp(`^${BEER}`) })).toBeVisible()

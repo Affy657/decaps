@@ -112,7 +112,10 @@ async function openLongTexts(page: Page, address: string) {
         totals: { memberCount: 3, ratingCount: 0, averageRating: null, likeCount: null },
         isChecked: true,
         tasteProfile: null,
-        info: null,
+        info: {
+          brewery: { id: 'long-name', name: LONG_NAME, country: 'be' },
+          story: { french: LONG_WORD.repeat(8), english: LONG_WORD.repeat(8) },
+        },
         sentBy: SENDERS,
       },
     }),
@@ -189,6 +192,42 @@ test('the beer that divides two members stays short under a long name', async ({
   const name = page.getByRole('main').getByText(LONG_NAME)
   await expect(name).toBeVisible()
   expect(await linesOf(name)).toBeLessThan(4)
+})
+
+test('the brewery of a beer stays short under a long name', async ({ page }) => {
+  await openLongTexts(page, '/app/collection/sent-to-me')
+  const name = page.getByRole('link', { name: /Belgique$/ }).getByText(LONG_NAME)
+  await expect(name).toBeVisible()
+  expect(await linesOf(name)).toBeLessThan(4)
+})
+
+test('the figures of two members stay in their column', async ({ page }) => {
+  await openLongTexts(page, '/app/members/Lucas')
+  await page.route(/\/api\/members\/Lucas$/, (route) =>
+    route.fulfill({
+      json: {
+        ...PROFILE,
+        tier: null,
+        favorites: [],
+        followed: true,
+        beerCount: 1244,
+        formatCount: 12_893,
+        colors: [{ color: 'blonde', beerCount: 1244 }],
+        averageRating: null,
+        level: 143,
+        commonBeerCount: 318,
+      },
+    }),
+  )
+  await page.reload()
+  const figures = page.getByRole('table', { name: 'Statistiques' }).getByRole('cell')
+  await expect(figures.getByText('Aucune')).toBeVisible()
+  const wide = await figures.evaluateAll((cells) =>
+    cells
+      .filter(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth)
+      .map(({ textContent }) => textContent),
+  )
+  expect(wide).toEqual([])
 })
 
 test('a scan shows the whole name of a beer', async ({ page }) => {

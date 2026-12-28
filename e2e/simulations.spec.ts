@@ -10,6 +10,7 @@ const PLACES = [
   'Actualité',
   'Amis',
   'Profil',
+  'Outils',
   'Arrivée',
   'Appli',
   'Admin',
@@ -95,6 +96,17 @@ async function checkAddition(page: Page, name: string, width: number | undefined
   await checkFit(page, `${name}, once added`, width)
 }
 
+async function checkPageOfBeer(page: Page, name: string, width: number | undefined) {
+  const see = page.getByRole('link', { name: 'Voir la bière' })
+  if (!(await see.isVisible())) return
+  const beer = (await page.getByRole('heading', { level: 2 }).first().textContent()) ?? ''
+  await see.click()
+  await expect(page).toHaveURL(/\/app\/collection\/[^/]+$/)
+  await expect(page.getByRole('heading', { name: beer, exact: true }), name).toBeVisible()
+  await waitForCase(page, name)
+  await checkFit(page, `${name}, page of the beer`, width)
+}
+
 async function leaveCase(page: Page, name: string) {
   if (name === CRASH) await page.goto(START)
   const close = page.getByRole('dialog').getByRole('button', { name: 'Fermer' })
@@ -115,6 +127,7 @@ for (const place of PLACES) {
       await test.step(name, async () => {
         await checkCase(page, name, viewport?.width)
         await checkAddition(page, name, viewport?.width)
+        await checkPageOfBeer(page, name, viewport?.width)
         await leaveCase(page, name)
         await openCases(page, place)
       })

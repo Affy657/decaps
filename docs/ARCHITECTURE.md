@@ -110,7 +110,7 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 | `additions` | code, beer, typed name, format, photo, member, date, decision date, date the member was notified, status: to check, approved or rejected | One row per code added by a member, kept after the decision and after the member leaves. Without a typed name, the code was linked to a known beer. |
 | `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown: the first member who adds the beer picks it, for everyone. A pack code may have no beer, and never has a format. |
 | `code_claims` | disputed code, right beer or its typed name, member, status, dates | Created by "Not the right one?". A single open claim per member and per code: a new one replaces it. |
-| `change_requests` | beer, field, new value, member, status, dates | Created by "Suggest a change". A single open request per member and per beer: a new one replaces it. |
+| `change_requests` | beer, first field and its new value, the other fields and theirs, member, status, dates | Created by "Suggest a change", with one new value per field. A single open request per member and per beer: a new one joins it, and the last value sent for a field wins. The admin accepts all of it or only some fields, and an approved request keeps only those. The first field has its own columns so that the version before 0.18.0 still reads the row. |
 | `members` | email hash, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not, by the admin or until a date by the strikes, date of the suspension | The username is unique, ignoring accents and case. It only takes Latin letters, so that no lookalike letter lets a member pass for another. |
 | `sessions`, `login_codes`, `google_returns`, `sign_ups` | open sessions, sent codes, returns from Google, people who signed in and have no profile yet | Erased at night once expired, one day later for a code, because the limits count them. A code, a session or a sign-up is only kept as a hash. |
 | `devices` | session, address given by the browser, its two encryption keys | One row per session that turned the notifications on, erased with it. The address belongs to the service of a known browser. |
@@ -307,7 +307,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 |---|---|---|
 | `beers` | Crimped frame, thumbnail, beer page | nothing |
 | `collection` | Cards, list, sorting, filters, rating, taste, deletion, a beer that only friends have, sending a beer | `beers`, `outage` |
-| `breweries` | The info of a beer, and the page of a brewery | `beers`, `collection`, `friends` |
+| `breweries` | The page of a brewery | `beers`, `collection`, `friends` |
 | `scan` | Camera, code by hand, results | `beers`, `collection`, `identify`, `account` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile and collection, the comparison with a member | `beers`, `account`, `collection`, `profile` |
@@ -315,7 +315,8 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `account` | Arrival, sign-in, settings, language, theme, notifications, installation, account deletion | `beers` |
 | `strikes` | The strikes that a member received | `account` |
 | `feedback` | Sending an idea, a problem or a question | `account`, `friends` |
-| `tools` | The facts about alcohol, and later the calculators | `friends` |
+| `styles` | The guide of the styles: what each one is, where it comes from, and my beers of that style | `collection`, `friends` |
+| `tools` | The facts about alcohol and the calculators | `account`, `collection`, `friends` |
 | `admin` | To check, correct, merge, the breweries, a member's additions, reports, the feedback of the members | `beers`, `account`, `friends`, `identify` |
 
 **Rules**
@@ -353,6 +354,8 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | Trap | Answer |
 |---|---|
 | An availability check every 5 minutes would keep Neon awake: about 180 compute hours per month for 100 free ones, and the database gets blocked. | `/health` does not touch the database. Only opening the app calls `/health/ready`, which wakes it up. A connection that Neon closed while asleep is opened again, two attempts at most, so that an outage is said in seconds. |
+| On the free plan, Neon stops the database once its 100 compute hours are used, until the first of the month. | The compute stays at the smallest size, 0.25 CU: 100 hours then last 400 hours awake, 13 a day. An email leaves at 70 and at 90 hours, once the key of Neon is in place, see [0042](adr/0042-google-watches-the-backup-and-the-database.md). |
+| GitHub starts the nightly workflows hours late, and turns them off after 60 days without activity. | Google Cloud watches from outside: an email leaves when no backup was kept for a day and a half. |
 | On the free plan, Neon can only go back 6 hours. | One backup per night in Cloud Storage, restored elsewhere before it is kept for 30 days. Restoring is one command, see [infra](../infra/README.md). |
 | The Movie Picker headers block the camera and the Google sign-in window. | Adapt them: camera allowed, `same-origin-allow-popups`. |
 | The free Cloud Run quota is shared per billing account, so with Movie Picker. | 2 instances at most, and a budget alert at €1. |
@@ -362,7 +365,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 ## 11. Security and personal data
 
 - **Permissions**: [a matrix](access-matrix.md) says who can do what, route by route, and the tests replay it. See [0019](adr/0019-access-matrix.md).
-- **Limits**: number of calls per member, photo weight, 30 additions and 20 feedback messages per member per day.
+- **Limits**: photo weight, 30 additions and 20 feedback messages per member per day, and the calls of a session and of an address, see [0039](adr/0039-limit-the-calls.md).
 - **Secrets**: in Secret Manager in production, in the .NET user secrets on the workstation.
 - **What we keep**: username, description, photo, collection, ratings, tastes, the beers sent, the feedback sent, and the notification address of a phone that asked for them. No email address in the database, no location, no date of birth.
 - **A suspended account** is hidden from everyone at once, and deleted 30 days later by the `erase-expired` command. The hash of its address stays for one year, to refuse a new sign-up.

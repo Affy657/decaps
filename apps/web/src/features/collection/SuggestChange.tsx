@@ -13,13 +13,15 @@ import {
   CHANGEABLE_FIELDS,
   changeIn,
   isAlreadyWritten,
-  type ChangeableField,
+  toggled,
+  written,
   type ChangeDraft,
 } from './beerChange'
 import { ChipGroup } from './ChipGroup'
 import type { CollectedBeer } from './collectedBeer'
 import { RightValue } from './RightValue'
 import styles from './SuggestChange.module.css'
+import { useShownProblem } from './useShownProblem'
 import { useSuggestChange } from './useSuggestChange'
 
 function problemOf(draft: ChangeDraft, beer: CollectedBeer, { suggestChange }: Texts) {
@@ -32,11 +34,10 @@ export function SuggestChange({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
   const { suggestChange } = texts
   const goBack = useGoBack(`${PATHS.collection}/${beer.id}`)
-  const [draft, setDraft] = useState<ChangeDraft | null>(null)
-  const [isChecked, setIsChecked] = useState(false)
+  const [drafts, setDrafts] = useState<readonly ChangeDraft[]>([])
+  const [checked, setChecked] = useState<readonly ChangeDraft[] | null>(null)
+  const answers = useShownProblem(checked)
   const suggestion = useSuggestChange(beer.id)
-  const problem = draft === null ? suggestChange.nothingChosen : problemOf(draft, beer, texts)
-  const shownProblem = isChecked ? problem : undefined
   const frame = <BeerFrame beer={beer} format={beer.formats[0].format} />
 
   if (suggestion.isSuccess) {
@@ -54,17 +55,17 @@ export function SuggestChange({ beer }: { readonly beer: CollectedBeer }) {
     )
   }
 
-  const write = (field: ChangeableField, typed: string) => {
+  const change = (latest: readonly ChangeDraft[]) => {
     if (suggestion.isPending) return
-    setDraft({ field, typed })
-    setIsChecked(false)
+    setDrafts(latest)
     suggestion.reset()
   }
   const send = () => {
-    setIsChecked(true)
-    const change = draft === null ? null : changeIn(draft)
-    if (problem !== undefined || change === null || suggestion.isPending) return
-    suggestion.mutate(change)
+    if (suggestion.isPending) return
+    setChecked(drafts)
+    const isReady = drafts.every((draft) => problemOf(draft, beer, texts) === undefined)
+    const changes = drafts.map(changeIn).filter((right) => right !== null)
+    if (isReady && changes.length > 0) suggestion.mutate(changes)
   }
   return (
     <BeerForm
@@ -79,24 +80,28 @@ export function SuggestChange({ beer }: { readonly beer: CollectedBeer }) {
       onBack={goBack}
       onSend={send}
     >
-      <ChipGroup
-        title={suggestChange.wrong}
-        problem={draft === null ? shownProblem : undefined}
-        options={CHANGEABLE_FIELDS}
-        nameOf={(field) => suggestChange.fields[field]}
-        isSelected={(field) => field === draft?.field}
-        onPress={(field) => write(field, field === 'name' ? beer.name : '')}
-      />
-      {draft !== null && (
-        <RightValue
-          key={draft.field}
-          beer={beer}
-          draft={draft}
-          problem={shownProblem}
-          readOnly={suggestion.isPending}
-          onType={(typed) => write(draft.field, typed)}
+      <div ref={answers} className={styles.answers}>
+        <ChipGroup
+          title={suggestChange.wrong}
+          problem={
+            drafts.length === 0 && checked !== null ? suggestChange.nothingChosen : undefined
+          }
+          options={CHANGEABLE_FIELDS}
+          nameOf={(field) => suggestChange.fields[field]}
+          isSelected={(field) => drafts.some((draft) => draft.field === field)}
+          onPress={(field) => change(toggled(drafts, field, beer))}
         />
-      )}
+        {drafts.map((draft) => (
+          <RightValue
+            key={draft.field}
+            beer={beer}
+            draft={draft}
+            problem={checked?.includes(draft) ? problemOf(draft, beer, texts) : undefined}
+            readOnly={suggestion.isPending}
+            onType={(typed) => change(written(drafts, { field: draft.field, typed }))}
+          />
+        ))}
+      </div>
     </BeerForm>
   )
 }

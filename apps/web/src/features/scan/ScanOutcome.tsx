@@ -9,6 +9,7 @@ import { Button } from '@/shared/components/Button/Button'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import type { Gtin } from '@/shared/domain/gtin'
 import { useVibrationWhen } from '@/shared/feedback/useVibrationWhen'
+import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { arriveAtTop } from '@/shared/arriveAtTop'
 import { AlreadyOwned } from './AlreadyOwned'
@@ -38,6 +39,7 @@ function Addition({ answer, isNeverSeen, onDispute, ...actions }: AdditionProps)
   if (isLevelShown) {
     return (
       <LevelUp
+        beerId={answer.beer.id}
         progress={answer.progress}
         gainedTier={answer.gainedTier}
         onScanAgain={actions.onScanAgain}
@@ -100,6 +102,16 @@ function Collected({ gtin, answer, isNeverSeen, onScanAgain }: CollectedProps) {
   )
 }
 
+function messageOf(problem: Problem, texts: Texts) {
+  if (problem === 'tooManyCalls') {
+    return { title: texts.outage.title, description: texts.errors.tooManyCalls }
+  }
+  return {
+    title: problemTitle(problem, texts),
+    description: problem === 'offline' ? texts.scan.offlineHint : undefined,
+  }
+}
+
 type ScanProblemProps = {
   readonly gtin: Gtin
   readonly onScanAgain: () => void
@@ -115,9 +127,8 @@ function ScanProblem({ gtin, problem, isRetrying, onRetry, onScanAgain }: ScanPr
   return (
     <MessageScreen
       tone="error"
-      title={problemTitle(problem, texts)}
+      {...messageOf(problem, texts)}
       titleRef={arriveAtTop}
-      {...(isOffline && { description: texts.scan.offlineHint })}
       picture={
         <ScanPicture icon={isOffline ? WifiOff : CircleHelp} tone="red" capPosition="below">
           <BarcodeCard gtin={gtin} />

@@ -145,6 +145,7 @@ const errors: Record<ApiErrorCode, string> = {
   breweryNameTaken: 'This brewery already exists.',
   recipientUnavailable: 'One of these friends can no longer receive this beer. Choose again.',
   tooManySentBeers: 'You can send a beer 20 times a day. Choose fewer friends, or try again later.',
+  tooManyCalls: 'The server is out of breath. Wait a few seconds, then try again.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -200,14 +201,6 @@ export const en: Texts = {
   story: {
     title: 'Its story',
     tell: ({ english }) => english,
-  },
-  beerInfo: {
-    title: 'Info',
-    brewery: 'Brewery',
-    country: 'Country',
-    color: 'Color',
-    style: 'Style',
-    alcohol: 'Alcohol',
   },
   brewery: {
     title: 'Brewery',
@@ -342,8 +335,6 @@ export const en: Texts = {
   profile: {
     memberSince: (date) => `Member since ${monthFormat.format(date)}`,
     averageRating: 'Average rating',
-    noRating: 'No rating yet',
-    uncolored: 'To be set',
     otherColor: 'Other',
     allFormats: 'See all',
     missing: 'This member does not exist',
@@ -413,6 +404,8 @@ export const en: Texts = {
     followingTitle: 'My friends',
     followersTitle: 'Who follows you',
     memberTitle: 'Member profile',
+    followed: 'One of your friends',
+    unfollowFriend: (name) => `One of your friends, unfollow ${name}`,
     leaderboard: 'Leaderboard',
     podium: 'Podium',
     seePodium: 'See the podium',
@@ -439,7 +432,6 @@ export const en: Texts = {
     nobodyTitle: 'Nobody with that username',
     nobodyText: 'Check the spelling, or send them your link.',
     follow: 'Follow',
-    unfollow: 'Unfollow',
     followMember: (name) => `Follow ${name}`,
     unfollowMember: (name) => `Unfollow ${name}`,
     noFollowingTitle: 'You don’t follow anyone',
@@ -448,14 +440,15 @@ export const en: Texts = {
   comparison: {
     screen: 'Comparison with a member',
     title: (name) => `You and ${name}`,
-    compare: 'Compare',
     collections: 'Your collections',
     inCommon: 'in common',
     beersInCommon: (count) => `${beersCount(count)} in common`,
     commonBeers: 'In common',
     noCommonBeer: 'No beer in common yet',
     statistics: 'Statistics',
+    beers: 'Beers',
     formats: 'Formats',
+    figure: (count) => decimalFormat.format(count),
     level: 'Level',
     averageRating: 'Average rating',
     favoriteColor: 'Favorite color',
@@ -473,7 +466,6 @@ export const en: Texts = {
   memberCollection: {
     screen: 'Collection of a member',
     title: (name) => `${name}’s collection`,
-    see: 'Collection',
     loading: 'Their collection is on its way.',
     emptyTitle: 'No beer yet',
   },
@@ -551,6 +543,8 @@ export const en: Texts = {
   },
   tools: {
     title: 'Tools',
+    unitPrice: 'Price of a unit of alcohol',
+    bloodAlcohol: 'Blood alcohol level',
   },
   news: {
     title: 'What’s new',
@@ -884,6 +878,7 @@ export const en: Texts = {
     firstBeer: '1st beer',
     loadingTitle: 'Loading',
     loadingText: 'Your collection is on its way.',
+    overflow: 'Easy, it’s foaming!',
   },
   beerPage: {
     title: 'Beer',
@@ -961,7 +956,7 @@ export const en: Texts = {
   },
   suggestChange: {
     title: 'Suggest a change',
-    text: 'We check your suggestion before changing the page.',
+    text: 'You can suggest several changes at once. We check them before changing the page.',
     wrong: 'What is wrong?',
     nothingChosen: 'Choose what is wrong.',
     fields: { name: 'Name', color: 'Color', style: 'Style', alcoholByVolume: 'Strength' },

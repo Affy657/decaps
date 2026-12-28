@@ -1,6 +1,55 @@
 {
   "versions": [
     {
+      "version": "0.18.0",
+      "date": "2026-12-28",
+      "added": [
+        {
+          "fr": "Estime ton taux d’alcoolémie dans les outils de ton profil. Ton poids et tes bières restent sur ton téléphone.",
+          "en": "Estimate your blood alcohol level in the tools of your profile. Your weight and your beers stay on your phone."
+        },
+        {
+          "fr": "Ne tire pas trop fort sur ta collection. On t’aura prévenu.",
+          "en": "Do not pull too hard on your collection. You have been warned."
+        },
+        {
+          "fr": "Calcule le prix d’une unité d’alcool pour une bière, dans les outils de ton profil.",
+          "en": "Work out the price of a unit of alcohol for a beer, in the tools of your profile."
+        },
+        {
+          "fr": "Touche le style d’une bière, comme IPA ou stout, pour savoir ce que c’est, d’où ça vient et lesquelles tu as.",
+          "en": "Touch the style of a beer, such as IPA or stout, to learn what it is, where it comes from and which ones you have."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "En bas de la page d’une bière, tu trouves maintenant son histoire et sa brasserie, sans passer par une autre page. Touche la brasserie pour voir ses bières.",
+          "en": "At the bottom of a beer’s page, you now find its story and its brewery, without going through another page. Tap the brewery to see its beers."
+        },
+        {
+          "fr": "Après un ajout, va droit à la fiche de la bière pour voir ce que tes amis en pensent.",
+          "en": "After adding a beer, go straight to its page to see what your friends think of it."
+        },
+        {
+          "fr": "Le profil d’un ami compare tout de suite vos chiffres et montre ses favoris en grand.",
+          "en": "A friend’s profile now compares your figures right away and shows their favorites in large."
+        },
+        {
+          "fr": "Quand une bière n’a pas de photo, sa capsule, son bouchon mécanique ou son bouchon à vis est mieux dessiné.",
+          "en": "When a beer has no photo, its crown cap, swing top or screw cap is better drawn."
+        },
+        {
+          "fr": "Dans ta collection, une bière que tu as en plusieurs formats a maintenant plusieurs cadres empilés derrière sa photo.",
+          "en": "In your collection, a beer that you have in several formats now has frames stacked behind its photo."
+        },
+        {
+          "fr": "Propose plusieurs changements d’un coup sur la fiche d’une bière.",
+          "en": "Suggest several changes to a beer at once."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.17.1",
       "date": "2026-12-28",
       "added": [],

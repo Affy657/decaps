@@ -1,11 +1,25 @@
-import { render } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { fireEvent, render } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { vibrate } from '@/shared/feedback/vibrations'
 import { PileOfCaps } from './PileOfCaps'
 import styles from './PileOfCaps.module.css'
 
 const fallingIn = (container: HTMLElement) =>
   [...container.querySelectorAll<SVGPathElement>(`.${styles['falling']}`)].map(({ style }) =>
     style.getPropertyValue('--caps-below'),
+  )
+
+vi.mock('@/shared/feedback/vibrations')
+
+const pileIn = (container: HTMLElement) => {
+  const pile = container.querySelector('svg')
+  if (pile === null) throw new Error('There is no pile.')
+  return pile
+}
+
+const tiltsIn = (container: HTMLElement) =>
+  [...container.querySelectorAll<SVGPathElement>(`.${styles['cap']}`)].map(({ style }) =>
+    style.getPropertyValue('--cap-tilt'),
   )
 
 describe('PileOfCaps', () => {
@@ -17,5 +31,26 @@ describe('PileOfCaps', () => {
   it('stands still otherwise', () => {
     const { container } = render(<PileOfCaps caps={['blonde', 'red']} />)
     expect(fallingIn(container)).toEqual([])
+  })
+
+  it('sways when it is touched, and its top cap stays askew', () => {
+    const { container } = render(<PileOfCaps loose falling caps={['blonde', 'red', 'brown']} />)
+    fireEvent.click(pileIn(container))
+    expect(tiltsIn(container)).toEqual(['0deg', '0deg', '8deg'])
+    expect(fallingIn(container)).toEqual([])
+    expect(vibrate).toHaveBeenCalledWith('land')
+  })
+
+  it('tips its top cap to the other side the next time', () => {
+    const { container } = render(<PileOfCaps loose caps={['blonde', 'red']} />)
+    fireEvent.click(pileIn(container))
+    fireEvent.click(pileIn(container))
+    expect(tiltsIn(container)).toEqual(['0deg', '-8deg'])
+  })
+
+  it('does not move when it is not loose', () => {
+    const { container } = render(<PileOfCaps caps={['blonde', 'red']} />)
+    fireEvent.click(pileIn(container))
+    expect(tiltsIn(container)).toEqual(['', ''])
   })
 })

@@ -5,12 +5,33 @@ import { beerPath, myLevelPath, PATHS } from '@/shared/paths'
 import styles from './OutcomeActions.module.css'
 
 type OutcomeActionsProps = {
-  readonly beerId?: string
+  readonly beerId?: string | undefined
   readonly showsPath?: boolean
   readonly onSeeLevel?: (() => void) | undefined
   readonly onDispute?: (() => void) | undefined
   readonly onChangeFormat?: (() => void) | undefined
   readonly onScanAgain: () => void
+}
+
+function MainActions({ beerId, onSeeLevel }: Pick<OutcomeActionsProps, 'beerId' | 'onSeeLevel'>) {
+  const { newBeer } = useTexts()
+  const gainsLevel = onSeeLevel !== undefined
+  return (
+    <>
+      {gainsLevel && (
+        <Button fullWidth onClick={onSeeLevel}>
+          {newBeer.seeLevel}
+        </Button>
+      )}
+      {beerId === undefined ? (
+        <ButtonLink to={PATHS.collection}>{newBeer.seeCollection}</ButtonLink>
+      ) : (
+        <ButtonLink variant={gainsLevel ? 'secondary' : 'primary'} to={beerPath(beerId)} replace>
+          {newBeer.seeBeer}
+        </ButtonLink>
+      )}
+    </>
+  )
 }
 
 export function OutcomeActions({
@@ -24,13 +45,7 @@ export function OutcomeActions({
   const texts = useTexts()
   return (
     <div className={styles.actions}>
-      {onSeeLevel === undefined ? (
-        <ButtonLink to={PATHS.collection}>{texts.newBeer.seeCollection}</ButtonLink>
-      ) : (
-        <Button fullWidth onClick={onSeeLevel}>
-          {texts.newBeer.seeLevel}
-        </Button>
-      )}
+      <MainActions beerId={beerId} onSeeLevel={onSeeLevel} />
       {showsPath && (
         <ButtonLink variant="secondary" to={myLevelPath}>
           {texts.levelUp.seePath}
@@ -49,11 +64,6 @@ export function OutcomeActions({
           <Button variant="ghost" onClick={onChangeFormat}>
             {texts.rightFormat.open}
           </Button>
-        )}
-        {beerId !== undefined && (
-          <ButtonLink variant="ghost" to={beerPath(beerId)}>
-            {texts.newBeer.seeBeer}
-          </ButtonLink>
         )}
       </div>
     </div>

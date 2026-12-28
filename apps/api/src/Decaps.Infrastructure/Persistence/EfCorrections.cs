@@ -93,7 +93,7 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
     public Task<CatalogChange> SuggestAsync(
         MemberId member,
         BeerId beer,
-        BeerCorrection correction,
+        BeerCorrections corrections,
         CancellationToken cancellationToken) =>
         context.SaveAsync(
             async () =>
@@ -114,8 +114,8 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
                     context.Remove(open);
                 }
 
-                context.Add(ChangeRequest.Open(member, beer, correction, now));
-
+                var joined = open?.Corrections.Join(corrections) ?? corrections;
+                context.Add(ChangeRequest.Open(member, beer, joined, now));
                 return CatalogChange.Done;
             },
             cancellationToken);

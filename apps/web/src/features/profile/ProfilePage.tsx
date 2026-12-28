@@ -1,18 +1,19 @@
 import type { ReactNode } from 'react'
 import { useProfile } from '@/features/account/useProfile'
 import type { Collection } from '@/features/collection/collectedBeer'
+import { filteredCollectionPath } from '@/features/collection/collectionView'
 import { useCollection } from '@/features/collection/useCollection'
 import { OutageScreen } from '@/features/outage/OutageScreen'
 import type { Profile, Tier } from '@/shared/api/client'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { averageRatingOf, countColors, countFormats, rankColors } from './collectionStatistics'
+import { ColorPiles } from './ColorPiles'
 import { EmptyProfile } from './EmptyProfile'
 import { favoriteBeersOf } from './favoriteChoice'
 import { LoadingLevel, LoadingProfile } from './LoadingProfile'
 import { MemberSince } from './MemberSince'
 import { MyAverageRating } from './MyAverageRating'
-import { MyColors } from './MyColors'
 import { MyFavorites } from './MyFavorites'
 import { MyFormats } from './MyFormats'
 import { MyLevel } from './MyLevel'
@@ -30,7 +31,11 @@ function MyBeers({ collection, memberSince }: MyBeersProps) {
   return (
     <>
       <MyFavorites favorites={favoriteBeersOf(collection)} />
-      <MyColors beerCount={beers.length} colors={rankColors(countColors(beers))} />
+      <ColorPiles
+        beerCount={beers.length}
+        colors={rankColors(countColors(beers))}
+        pathOf={filteredCollectionPath}
+      />
       <FoamPanel>
         <MyAverageRating average={averageRatingOf(beers)} />
         <MyFormats formats={countFormats(beers)} />

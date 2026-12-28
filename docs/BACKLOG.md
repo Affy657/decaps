@@ -4,17 +4,9 @@
 
 ## Tools area (idea of 2026-11-06)
 
-The area exists since 2026-12-25, opened from the profile, with the [facts about alcohol](ART-DIRECTION.md#screens-added-after-the-canvas). Two tools remain, each in a section of its own above the facts.
+The area exists since 2026-12-25, with the facts about alcohol and, since 2026-12-28, the two calculators, see the [art direction](ART-DIRECTION.md#screens-added-after-the-canvas).
 
-- **Estimate your blood alcohol level.** I note what I drank (a beer from my collection, the quantity, the time) and the app estimates my alcohol level.
-- **Booze for the buck.** Compare how cost-effective a beer is: its price against its amount of alcohol.
-
-To be settled before building them:
-
-1. **Blood alcohol level.** The result remains an estimate. The app must never suggest that someone can drive.
-2. **Cost-effectiveness.** This calculation goes against the "nothing that encourages drinking" rule. The French Évin law also regulates communication about alcohol. This is an assumption to be checked, not legal advice.
-3. **Data.** Weight and consumption relate to health. Assumption: the calculation stays on the phone, and nothing is sent to the server.
-4. **Price.** The catalog has no prices. We have to ask the member, or find a source.
+To be read before opening to the public: the French Évin law regulates communication about alcohol, and nobody checked yet what it says of the calculators.
 
 ## Encouraging people to enrich the catalog (idea of 2026-11-06)
 
