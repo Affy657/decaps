@@ -3,8 +3,8 @@ import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../domain/format'
 import { dayNamesIn } from './days'
+import { countOf, dateFormat, dayFormat } from './englishWording'
 import { MEMBER_LANGUAGES } from './languages'
-import { pluralsIn } from './plurals'
 import type { Texts } from './texts'
 import { waitIn } from './wait'
 
@@ -97,8 +97,6 @@ const formatKinds: Record<FormatKind, string> = {
 
 const ratingOutOfFive = (rating: number | null) =>
   rating === null ? 'without a rating' : `${decimalFormat.format(rating)} out of 5`
-const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
-const dayFormat = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long' })
 
 const colorGroups: Record<BeerColor, string> = {
   blonde: 'Blonde',
@@ -109,7 +107,6 @@ const colorGroups: Record<BeerColor, string> = {
   black: 'Black',
 }
 
-const countOf = pluralsIn('en-US')
 const beersCount = (count: number) => countOf(count, 'beer', 'beers')
 const formatsCount = (count: number) => countOf(count, 'format', 'formats')
 
@@ -512,216 +509,17 @@ export const en: Texts = {
     title: 'To check',
     oneAddition: 'Addition to check',
     visibility: 'Only you can see this',
-    reportedProfiles: 'Reported profiles',
-    newBeers: 'New beer pages',
-    newCodes: 'New barcodes',
-    disputedCodes: 'Disputed codes',
-    suggestedChanges: 'Suggested changes',
-    memberFeedback: 'Feedback from members',
-    addedBy: (day, member) =>
-      member === null ? `${day}, deleted account` : `${day}, by ${member}`,
     seeAdditions: (member) => `See what ${member} added`,
-    nothingTitle: 'Everything is checked',
-    nothingText: 'What members add or suggest will show up here.',
-    handledTitle: 'Already handled',
-    handledText: 'There is nothing left to check here.',
-    seeReviews: 'See the list',
     correctBeer: 'Correct the beer page',
     checkCode: 'Check the code',
     correctOne: 'Correct a beer page',
-    photoAndCodes: 'Photo and barcodes',
-    saveBeer: 'Save the beer page',
-    saved: 'Saved.',
-    saveInfo: 'Save the info',
-    storyIn: { french: 'Story in French', english: 'Story in English' },
-    storyLength: (length, longest) => `${length} out of ${longest}`,
-    incompleteStory: 'Fill in the story in both languages, or leave both empty.',
     breweries: 'Breweries',
-    addBrewery: 'Add a brewery',
     correctBrewery: 'Correct the brewery',
-    saveBrewery: 'Save the brewery',
-    noBrewery: 'No brewery so far',
-    missingBrewery: 'This brewery does not exist',
-    breweryFacts: { name: 'Name', city: 'City', foundedIn: 'Founded in' },
-    incompleteBrewery:
-      'Give at least a name and a country. The year has four digits, like 1897. For the story, fill in both languages or leave both empty.',
-    enlargePhoto: 'Enlarge the photo',
-    sentPhoto: 'Photo sent',
-    seeProfile: 'See their profile',
-    addPhoto: 'Add a photo',
-    changePhoto: 'Change the photo',
-    codes: 'Barcodes',
-    noCode: 'No barcode leads to this beer page.',
-    pack: 'Pack',
-    saveCode: 'Save the code',
-    detachCode: {
-      action: 'Detach the code',
-      question: 'Detach this code?',
-      text: 'At the next scan, this code will be unknown and will need a new beer page. Collections do not change.',
-      keep: 'Keep the code',
-    },
-    brand: 'Brand',
-    variant: 'Variant',
-    style: 'Style',
-    strength: 'Strength',
-    color: 'Beer color',
-    format: 'Format',
-    unknown: 'To be set',
-    formatName: (kind, volume) => `${kind} ${volume}`,
-    incomplete: 'It needs a brand, a variant, a color, and a strength like 5.5 if you know it.',
-    approveBeer: 'Approve the beer page',
-    approveCode: 'Approve the barcode',
-    rejectBeer: {
-      action: 'Delete the beer page',
-      question: 'Delete this beer page?',
-      text: 'The page and its barcode will be removed from the catalog. Members who have this beer will lose it from their collection.',
-      keep: 'Keep the beer page',
-    },
-    deleteBeer: {
-      action: 'Delete the beer page',
-      question: 'Delete this beer page?',
-      text: (members) =>
-        members === 0
-          ? 'The page and its barcodes will be removed from the catalog. No member has this beer. This is final.'
-          : `The page and its barcodes will be removed from the catalog. ${countOf(members, 'member', 'members')} will lose this beer and its rating. This is final.`,
-      keep: 'Keep the beer page',
-    },
-    rejectCode: {
-      action: 'Reject the barcode',
-      question: 'Reject this barcode?',
-      text: 'This code will be removed from the catalog. The beer page stays.',
-      keep: 'Keep the barcode',
-    },
-    disputed: 'Disputed',
-    proposed: 'Suggested',
-    claimedName: (name, member) =>
-      member === null
-        ? `The right name, as suggested: ${name}`
-        : `The right name, according to ${member}: ${name}`,
-    claimText:
-      'From the next scan, this code will open the suggested page. Collections do not change.',
-    approveClaim: 'Correct the code',
-    rejectClaim: {
-      action: 'Leave the code where it is',
-      question: 'Leave this code where it is?',
-      text: 'The dispute will be removed from the list. The code keeps its current page.',
-      keep: 'Keep the dispute',
-    },
     changeTitle: 'Suggested change',
-    fields: {
-      name: 'Name',
-      brand: 'Brand',
-      variant: 'Variant',
-      style: 'Style',
-      color: 'Color',
-      alcoholByVolume: 'Strength',
-    },
-    currentValue: 'On its page',
-    proposedValue: 'Suggested',
-    approveChange: 'Change the page',
-    rejectChange: {
-      action: 'Reject the change',
-      question: 'Reject this change?',
-      text: 'The page stays as it is.',
-      keep: 'Keep the suggestion',
-    },
     reportTitle: 'Reported profile',
-    reported: {
-      photo: (day) => `${day}, photo reported`,
-      username: (day) => `${day}, username reported`,
-      description: (day) => `${day}, description reported`,
-    },
-    removeContent: {
-      action: 'Remove this content',
-      question: 'Remove this content?',
-      keep: 'Keep this content',
-    },
-    removalEffects: {
-      photo: 'Their photo is erased. The member keeps their account and collection.',
-      username:
-        'A neutral username takes its place. The member keeps their account and collection.',
-      description: 'Their description is erased. The member keeps their account and collection.',
-    },
-    noLongerShown: 'No longer shown',
-    acceptReport: {
-      action: 'Accept the report',
-      question: 'Accept the report?',
-      text: 'There is nothing left to remove, but you can give a strike.',
-      keep: 'Cancel',
-    },
-    ignoreReport: 'Ignore the report',
-    abusiveReport: {
-      action: 'Abusive report',
-      question: 'Abusive report?',
-      text: 'The profile stays as it is. The members who reported it receive a strike.',
-      keep: 'Cancel',
-    },
     feedbackTitle: 'Feedback from a member',
-    received: {
-      idea: (day) => `${day}, an idea`,
-      problem: (day) => `${day}, a problem`,
-      other: (day) => `${day}, something else`,
-    },
-    handleFeedback: 'Mark as handled',
-    mergeThis: 'Merge with another',
     mergeTwo: 'Merge two beer pages',
-    mergeWith: 'Merge with',
-    merge: 'Merge',
-    searchBeer: 'Search for a beer page',
-    tooShort: 'Type at least 2 letters of its name.',
-    noBeerTitle: 'No beer page with that name',
-    noBeerText: 'Check the spelling, or type only the beginning.',
-    entryFacts: (members, codes) =>
-      `${countOf(members, 'member', 'members')}, ${countOf(codes, 'barcode', 'barcodes')}`,
-    kept: 'We keep',
-    removed: 'Goes away',
-    mergeText: 'Barcodes and ratings move to the page we keep. Nobody loses their beer.',
-    confirmMerge: 'Merge the pages',
-    swap: 'Swap them',
     additions: 'What they added',
-    additionCount: (added, rejected) =>
-      `${countOf(added, 'beer page added', 'beer pages added')}, ${rejected} rejected`,
-    latest: 'Latest additions',
-    noAddition: 'Nothing added yet.',
-    deletedBeer: 'Deleted beer page',
-    statuses: { toCheck: 'To check', approved: 'Approved', rejected: 'Rejected' },
-    block: 'Block their additions',
-    blockQuestion: (member) => `Block additions from ${member}?`,
-    blockText:
-      'This member will no longer be able to add beer pages. They keep their account, collection and ratings. Their pages to check stay in the list, and you can unblock them whenever you want.',
-    cancel: 'Cancel',
-    blocked: (date) => `Their additions have been blocked since ${dayFormat.format(date)}`,
-    blockedUntil: (date) => `Their additions are blocked until ${dayFormat.format(date)}`,
-    unblock: 'Unblock their additions',
-    suspended: (deletion) =>
-      `Their account is suspended. It will be deleted on ${dayFormat.format(deletion)}.`,
-    suspendedAccounts: 'Suspended accounts',
-    deletedOn: (deletion) => `Deleted on ${dayFormat.format(deletion)}`,
-    suspendNow: 'Suspend right away',
-    strike: 'Strike',
-    strikes: 'Strikes',
-    noStrike: 'No strike.',
-    withoutStrike: 'None',
-    chooseReason: 'Choose a reason',
-    strikeDates: (given, expires) =>
-      `Given on ${dayFormat.format(given)}, counts until ${dayFormat.format(expires)}`,
-    nextStrikes: {
-      warning: 'This is their first strike, a simple warning.',
-      additionsBlocked: 'Their additions will also be blocked for 30 days.',
-      accountSuspended: 'Their account will be suspended, then deleted after 30 days.',
-    },
-    giveStrike: {
-      action: 'Give a strike',
-      question: (member) => `Give ${member} a strike?`,
-      text: 'Don’t give a strike for an honest mistake. You can take it back whenever you want.',
-      keep: 'Cancel',
-    },
-    takeBackStrike: {
-      action: 'Take back',
-      question: 'Take back this strike?',
-      text: 'This strike will no longer count. If it blocked their additions or suspended their account, that stops too.',
-      keep: 'Keep the strike',
-    },
   },
   language: {
     title: 'Language',

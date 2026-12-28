@@ -24,8 +24,8 @@ function open(address: string, entries: readonly CatalogEntry[] = [AMBER, DOUBLE
   return { ...page, merges }
 }
 
-const search = (text: string) =>
-  userEvent.type(screen.getByRole('searchbox', { name: 'Chercher une fiche' }), text)
+const search = async (text: string) =>
+  userEvent.type(await screen.findByRole('searchbox', { name: 'Chercher une fiche' }), text)
 
 const mergeButton = () => screen.findByRole('button', { name: 'Fusionner les fiches' })
 
@@ -34,7 +34,9 @@ describe('MergePage', () => {
 
   it('picks the two beer pages, then merges them', async () => {
     const { merges, router } = open('/app/admin/merge')
-    expect(screen.getByRole('heading', { name: 'Fusionner deux fiches' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Fusionner deux fiches' }),
+    ).toBeInTheDocument()
     expect(screen.queryByText(/Tape au moins/)).not.toBeInTheDocument()
     await search('f')
     expect(screen.getByText('Tape au moins 2 lettres de son nom.')).toBeInTheDocument()

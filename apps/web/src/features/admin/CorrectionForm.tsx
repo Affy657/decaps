@@ -5,7 +5,6 @@ import type { AdditionToCheck } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { BEER_FORMATS } from '@/shared/domain/format'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { entryPath, mergePath } from './adminPaths'
 import { BeerFields } from './BeerFields'
 import { correctionOf, draftOf } from './correction'
@@ -15,6 +14,7 @@ import { SelectField } from './SelectField'
 import { useApprove } from './useAdmin'
 import { useFormatName } from './useFormatName'
 import { useKeptDraft } from './useKeptDraft'
+import { useAdminTexts } from './useAdminTexts'
 
 type CorrectionFormProps = {
   readonly addition: AdditionToCheck
@@ -22,7 +22,7 @@ type CorrectionFormProps = {
 }
 
 export function CorrectionForm({ addition, onHandled }: CorrectionFormProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const formatName = useFormatName()
   const approval = useApprove(addition)
   const { id, beer } = addition

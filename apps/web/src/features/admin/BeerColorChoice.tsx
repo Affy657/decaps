@@ -6,6 +6,7 @@ import { CoveringRadio } from '@/shared/components/CoveringRadio/CoveringRadio'
 import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './BeerColorChoice.module.css'
+import { useAdminTexts } from './useAdminTexts'
 
 type BeerColorChoiceProps = {
   readonly value: BeerColor | null
@@ -13,7 +14,8 @@ type BeerColorChoiceProps = {
 }
 
 export function BeerColorChoice({ value, onChange }: BeerColorChoiceProps) {
-  const { admin, beer } = useTexts()
+  const { beer } = useTexts()
+  const admin = useAdminTexts()
   const name = useId()
   return (
     <fieldset className={styles.choice}>

@@ -5,13 +5,13 @@ import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import type { CatalogEntry } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useLeaveScreens } from '@/shared/useGoBack'
 import styles from './AdminPages.module.css'
 import { mergeOrder, screensToLeave } from './mergeOrder'
 import { PairFrames, PairNames } from './PairOfBeers'
 import { useMerge } from './useAdmin'
+import { useAdminTexts } from './useAdminTexts'
 
 type ConfirmMergeProps = {
   readonly first: CatalogEntry
@@ -20,7 +20,7 @@ type ConfirmMergeProps = {
 }
 
 export function ConfirmMerge({ first, second, isFromHere }: ConfirmMergeProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const leaveScreens = useLeaveScreens(PATHS.reviews)
   const merging = useMerge()
   const [order, setOrder] = useState(() => mergeOrder(first, second))

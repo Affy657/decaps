@@ -4,10 +4,10 @@ import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Card } from '@/shared/components/Card/Card'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { memberPath } from '@/shared/paths'
 import styles from './AdminPages.module.css'
 import memberStyles from './ReviewedMember.module.css'
+import { useAdminTexts } from './useAdminTexts'
 
 type ReviewedMemberProps = {
   readonly member: Pick<ReportToCheck, 'username' | 'badgeColor' | 'photo'>
@@ -24,7 +24,7 @@ export function ReviewedMember({
   tag,
   children,
 }: ReviewedMemberProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   return (
     <>
       <div className={memberStyles.badge}>

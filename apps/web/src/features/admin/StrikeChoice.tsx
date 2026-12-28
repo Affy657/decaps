@@ -3,6 +3,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './AdminPages.module.css'
 import { SelectField } from './SelectField'
 import { useMemberAdditions } from './useAdmin'
+import { useAdminTexts } from './useAdminTexts'
 
 type StrikeChoiceProps = {
   readonly member: string
@@ -19,7 +20,7 @@ type NextStrikeProps = {
 }
 
 function NextStrike({ member, isSerious }: NextStrikeProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { data } = useMemberAdditions(member)
   if (data === undefined) return null
   return (
@@ -31,7 +32,8 @@ function NextStrike({ member, isSerious }: NextStrikeProps) {
 
 export function StrikeChoice(props: StrikeChoiceProps) {
   const { member, reasons, noneLabel, value, isSerious = false, onChange } = props
-  const { admin, strikes } = useTexts()
+  const { strikes } = useTexts()
+  const admin = useAdminTexts()
   return (
     <>
       <SelectField

@@ -1,7 +1,7 @@
 import { useProfile } from '@/features/account/useProfile'
 import type { StrikeReason } from '@/shared/api/client'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { StrikeChoice } from './StrikeChoice'
+import { useAdminTexts } from './useAdminTexts'
 
 type OptionalStrikeProps = {
   readonly member: string
@@ -11,7 +11,7 @@ type OptionalStrikeProps = {
 }
 
 export function OptionalStrike(props: OptionalStrikeProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { data: profile } = useProfile()
   if (props.member === profile?.username) return null
   return <StrikeChoice {...props} noneLabel={admin.withoutStrike} />

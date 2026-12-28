@@ -12,6 +12,7 @@ import { SelectField } from './SelectField'
 import { StoryFields } from './StoryFields'
 import { useSaveBrewery } from './useAdmin'
 import { useKeptDraft } from './useKeptDraft'
+import { useAdminTexts } from './useAdminTexts'
 
 const LONGEST_NAME = 160
 
@@ -25,7 +26,7 @@ type TypedFact = 'name' | 'city' | 'foundedIn'
 
 export function BreweryForm({ brewery, start, onSaved }: BreweryFormProps) {
   const texts = useTexts()
-  const { admin } = texts
+  const admin = useAdminTexts()
   const saving = useSaveBrewery(brewery)
   const [draft, setDraft] = useKeptDraft(`${brewery} brewery`, start)
   const [isRefused, setIsRefused] = useState(false)

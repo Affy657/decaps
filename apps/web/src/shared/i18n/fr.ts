@@ -3,9 +3,9 @@ import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../domain/format'
 import { dayNamesIn } from './days'
+import { countOf, dateFormat, dayFormat, ofMember, withFirst } from './frenchWording'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Wording } from './news'
-import { pluralsIn } from './plurals'
 import { waitIn } from './wait'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
@@ -86,14 +86,9 @@ const formatKinds: Record<FormatKind, string> = {
   keg: 'Fût',
 }
 
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
 const frenchDayName = dayNamesIn('fr-FR')
-const STARTS_WITH_A_VOWEL = /^[aeiouhàâäéèêëîïôöùûüœæ]/i
-const ofMember = (name: string) => (STARTS_WITH_A_VOWEL.test(name) ? `d’${name}` : `de ${name}`)
 const ratingOutOfFive = (rating: number | null) =>
   rating === null ? 'sans note' : `${decimalFormat.format(rating)} sur 5`
-const withFirst = (date: string) => date.replace(/^1 /, '1er ')
-const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 
 const colorGroups: Record<BeerColor, string> = {
   blonde: 'Blondes',
@@ -104,7 +99,6 @@ const colorGroups: Record<BeerColor, string> = {
   black: 'Noires',
 }
 
-const countOf = pluralsIn('fr-FR')
 const beersCount = (count: number) => countOf(count, 'bière', 'bières')
 const formatsCount = (count: number) => countOf(count, 'format', 'formats')
 
@@ -511,217 +505,17 @@ export const fr = {
     title: 'À vérifier',
     oneAddition: 'Ajout à vérifier',
     visibility: 'Visible par toi seul',
-    reportedProfiles: 'Profils signalés',
-    newBeers: 'Nouvelles fiches',
-    newCodes: 'Nouveaux codes-barres',
-    disputedCodes: 'Codes contestés',
-    suggestedChanges: 'Changements proposés',
-    memberFeedback: 'Retours des membres',
-    addedBy: (day: string, member: string | null) =>
-      member === null ? `${day}, compte supprimé` : `${day}, par ${member}`,
     seeAdditions: (member: string) => `Voir les ajouts ${ofMember(member)}`,
-    nothingTitle: 'Tout est vérifié',
-    nothingText: 'Ce que les membres ajoutent ou proposent s’affichera ici.',
-    handledTitle: 'C’est déjà traité',
-    handledText: 'Il n’y a plus rien à vérifier ici.',
-    seeReviews: 'Voir la liste',
     correctBeer: 'Corriger la fiche',
     checkCode: 'Vérifier le code',
     correctOne: 'Corriger une fiche',
-    photoAndCodes: 'Photo et codes-barres',
-    saveBeer: 'Enregistrer la fiche',
-    saved: 'C’est enregistré.',
-    saveInfo: 'Enregistrer les infos',
-    storyIn: { french: 'Histoire en français', english: 'Histoire en anglais' },
-    storyLength: (length: number, longest: number) => `${length} sur ${longest}`,
-    incompleteStory: 'Remplis l’histoire dans les deux langues, ou laisse les deux vides.',
     breweries: 'Brasseries',
-    addBrewery: 'Ajouter une brasserie',
     correctBrewery: 'Corriger la brasserie',
-    saveBrewery: 'Enregistrer la brasserie',
-    noBrewery: 'Aucune brasserie pour l’instant',
-    missingBrewery: 'Cette brasserie n’existe pas',
-    breweryFacts: { name: 'Nom', city: 'Ville', foundedIn: 'Année de création' },
-    incompleteBrewery:
-      'Donne au moins un nom et un pays. L’année s’écrit avec quatre chiffres, comme 1897. Pour l’histoire, remplis les deux langues ou laisse les deux vides.',
-    enlargePhoto: 'Agrandir la photo',
-    sentPhoto: 'Photo envoyée',
-    seeProfile: 'Voir son profil',
-    addPhoto: 'Ajouter une photo',
-    changePhoto: 'Changer la photo',
-    codes: 'Codes-barres',
-    noCode: 'Aucun code-barres ne mène à cette fiche.',
-    pack: 'Pack',
-    saveCode: 'Enregistrer le code',
-    detachCode: {
-      action: 'Détacher le code',
-      question: 'Détacher ce code ?',
-      text: 'Au prochain scan, ce code sera inconnu et il faudra créer une fiche. Les collections ne changent pas.',
-      keep: 'Garder le code',
-    },
-    brand: 'Marque',
-    variant: 'Variante',
-    style: 'Style',
-    strength: 'Degré',
-    color: 'Couleur de la bière',
-    format: 'Format',
-    unknown: 'À préciser',
-    formatName: (kind: string, volume: string) => `${kind} ${volume}`,
-    incomplete:
-      'Il faut une marque, une variante, une couleur, et un degré comme 5,5 s’il est connu.',
-    approveBeer: 'Valider la fiche',
-    approveCode: 'Valider le code-barres',
-    rejectBeer: {
-      action: 'Supprimer la fiche',
-      question: 'Supprimer cette fiche ?',
-      text: 'La fiche et son code-barres seront retirés du catalogue. Les membres qui ont cette bière ne l’auront plus dans leur collection.',
-      keep: 'Garder la fiche',
-    },
-    deleteBeer: {
-      action: 'Supprimer la fiche',
-      question: 'Supprimer cette fiche ?',
-      text: (members: number) =>
-        members === 0
-          ? 'La fiche et ses codes-barres seront retirés du catalogue. Aucun membre n’a cette bière. C’est définitif.'
-          : `La fiche et ses codes-barres seront retirés du catalogue. ${countOf(members, 'membre perdra cette bière et sa note', 'membres perdront cette bière et leur note')}. C’est définitif.`,
-      keep: 'Garder la fiche',
-    },
-    rejectCode: {
-      action: 'Refuser le code-barres',
-      question: 'Refuser ce code-barres ?',
-      text: 'Ce code sera retiré du catalogue. La fiche de la bière reste.',
-      keep: 'Garder le code-barres',
-    },
-    disputed: 'Contestée',
-    proposed: 'Proposée',
-    claimedName: (name: string, member: string | null) =>
-      member === null ? `Le bon nom proposé : ${name}` : `Le bon nom, selon ${member} : ${name}`,
-    claimText:
-      'Aux prochains scans, ce code ouvrira la fiche proposée. Les collections ne changent pas.',
-    approveClaim: 'Corriger le code',
-    rejectClaim: {
-      action: 'Laisser le code où il est',
-      question: 'Laisser ce code où il est ?',
-      text: 'La contestation sera retirée de la liste. Le code garde sa fiche actuelle.',
-      keep: 'Garder la contestation',
-    },
     changeTitle: 'Changement proposé',
-    fields: {
-      name: 'Nom',
-      brand: 'Marque',
-      variant: 'Variante',
-      style: 'Style',
-      color: 'Couleur',
-      alcoholByVolume: 'Degré',
-    },
-    currentValue: 'Sur sa fiche',
-    proposedValue: 'Proposé',
-    approveChange: 'Changer la fiche',
-    rejectChange: {
-      action: 'Refuser le changement',
-      question: 'Refuser ce changement ?',
-      text: 'La fiche reste comme elle est.',
-      keep: 'Garder la proposition',
-    },
     reportTitle: 'Profil signalé',
-    reported: {
-      photo: (day: string) => `${day}, photo signalée`,
-      username: (day: string) => `${day}, pseudo signalé`,
-      description: (day: string) => `${day}, description signalée`,
-    },
-    removeContent: {
-      action: 'Retirer ce contenu',
-      question: 'Retirer ce contenu ?',
-      keep: 'Garder ce contenu',
-    },
-    removalEffects: {
-      photo: 'Sa photo est effacée. Le membre garde son compte et sa collection.',
-      username: 'Un pseudo neutre prend sa place. Le membre garde son compte et sa collection.',
-      description: 'Sa description est effacée. Le membre garde son compte et sa collection.',
-    },
-    noLongerShown: 'N’est plus affiché',
-    acceptReport: {
-      action: 'Accepter le signalement',
-      question: 'Accepter le signalement ?',
-      text: 'Il n’y a plus rien à retirer, mais tu peux donner un blâme.',
-      keep: 'Annuler',
-    },
-    ignoreReport: 'Ignorer le signalement',
-    abusiveReport: {
-      action: 'Signalement abusif',
-      question: 'Signalement abusif ?',
-      text: 'Le profil reste comme il est. Les membres qui l’ont signalé reçoivent un blâme.',
-      keep: 'Annuler',
-    },
     feedbackTitle: 'Retour d’un membre',
-    received: {
-      idea: (day: string) => `${day}, une idée`,
-      problem: (day: string) => `${day}, un problème`,
-      other: (day: string) => `${day}, autre chose`,
-    },
-    handleFeedback: 'Marquer comme traité',
-    mergeThis: 'Fusionner avec une autre',
     mergeTwo: 'Fusionner deux fiches',
-    mergeWith: 'Fusionner avec',
-    merge: 'Fusionner',
-    searchBeer: 'Chercher une fiche',
-    tooShort: 'Tape au moins 2 lettres de son nom.',
-    noBeerTitle: 'Aucune fiche avec ce nom',
-    noBeerText: 'Vérifie l’orthographe, ou tape seulement le début.',
-    entryFacts: (members: number, codes: number) =>
-      `${countOf(members, 'membre', 'membres')}, ${countOf(codes, 'code-barres', 'codes-barres')}`,
-    kept: 'On garde',
-    removed: 'Disparaît',
-    mergeText:
-      'Les codes-barres et les notes passent sur la fiche gardée. Personne ne perd sa bière.',
-    confirmMerge: 'Fusionner les fiches',
-    swap: 'Inverser les deux',
     additions: 'Ses ajouts',
-    additionCount: (added: number, rejected: number) =>
-      `${countOf(added, 'fiche ajoutée', 'fiches ajoutées')}, ${countOf(rejected, 'refusée', 'refusées')}`,
-    latest: 'Ses derniers ajouts',
-    noAddition: 'Aucun ajout pour l’instant.',
-    deletedBeer: 'Fiche supprimée',
-    statuses: { toCheck: 'À vérifier', approved: 'Validée', rejected: 'Refusée' },
-    block: 'Bloquer ses ajouts',
-    blockQuestion: (member: string) => `Bloquer les ajouts ${ofMember(member)} ?`,
-    blockText:
-      'Ce membre ne pourra plus ajouter de fiche. Il garde son compte, sa collection et ses notes. Ses fiches à vérifier restent dans la liste, et tu peux le débloquer quand tu veux.',
-    cancel: 'Annuler',
-    blocked: (date: Date) =>
-      `Ses ajouts sont bloqués depuis le ${withFirst(dayFormat.format(date))}`,
-    blockedUntil: (date: Date) =>
-      `Ses ajouts sont bloqués jusqu’au ${withFirst(dayFormat.format(date))}`,
-    unblock: 'Débloquer ses ajouts',
-    suspended: (deletion: Date) =>
-      `Son compte est suspendu. Il sera supprimé le ${withFirst(dayFormat.format(deletion))}.`,
-    suspendedAccounts: 'Comptes suspendus',
-    deletedOn: (deletion: Date) => `Supprimé le ${withFirst(dayFormat.format(deletion))}`,
-    suspendNow: 'Suspendre tout de suite',
-    strike: 'Blâme',
-    strikes: 'Blâmes',
-    noStrike: 'Aucun blâme.',
-    withoutStrike: 'Aucun',
-    chooseReason: 'Choisir une raison',
-    strikeDates: (given: Date, expires: Date) =>
-      `Donné le ${withFirst(dayFormat.format(given))}, compte jusqu’au ${withFirst(dayFormat.format(expires))}`,
-    nextStrikes: {
-      warning: 'C’est son premier blâme, un simple avertissement.',
-      additionsBlocked: 'Ses ajouts seront aussi bloqués pendant 30 jours.',
-      accountSuspended: 'Son compte sera suspendu, puis supprimé au bout de 30 jours.',
-    },
-    giveStrike: {
-      action: 'Donner un blâme',
-      question: (member: string) => `Donner un blâme à ${member} ?`,
-      text: 'Ne donne pas de blâme pour une erreur de bonne foi. Tu pourras le retirer quand tu veux.',
-      keep: 'Annuler',
-    },
-    takeBackStrike: {
-      action: 'Retirer',
-      question: 'Retirer ce blâme ?',
-      text: 'Ce blâme ne comptera plus. S’il avait bloqué ses ajouts ou suspendu son compte, ça s’arrête aussi.',
-      keep: 'Garder le blâme',
-    },
   },
   language: {
     title: 'Langue',

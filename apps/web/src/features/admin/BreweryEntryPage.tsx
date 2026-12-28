@@ -8,7 +8,6 @@ import { Screen } from '@/features/friends/Screen'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './AdminPages.module.css'
@@ -16,6 +15,7 @@ import { NEW_BREWERY } from './adminPaths'
 import { draftOfBrewery, EMPTY_BREWERY } from './brewery'
 import { BreweryForm } from './BreweryForm'
 import { useBreweries } from './useAdmin'
+import { useAdminTexts } from './useAdminTexts'
 
 type SavedProps = { readonly onSaved: () => void }
 
@@ -33,7 +33,7 @@ function NewBrewery({ onSaved }: SavedProps) {
 }
 
 function KnownBrewery({ id, onSaved }: SavedProps & { readonly id: string }) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   return (
     <Loaded query={useBreweries()} loading={<LoadingMembers />}>
       {(breweries) => {
@@ -60,7 +60,7 @@ function KnownBrewery({ id, onSaved }: SavedProps & { readonly id: string }) {
 }
 
 export function BreweryEntryPage() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { breweryId = '' } = useParams()
   const goBack = useGoBack(PATHS.knownBreweries)
   const isNew = breweryId === NEW_BREWERY

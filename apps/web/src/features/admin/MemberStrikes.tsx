@@ -11,11 +11,13 @@ import { ConfirmedAction } from './ConfirmedAction'
 import styles from './MemberStrikes.module.css'
 import { StrikeChoice } from './StrikeChoice'
 import { useGiveStrike, useTakeBackStrike } from './useAdmin'
+import { useAdminTexts } from './useAdminTexts'
 
 const REASONS = ['fakeBeer', 'offTopicPhoto', 'offensiveContent', 'abusiveReports'] as const
 
 function GivenStrike({ member, strike }: { readonly member: string; readonly strike: Strike }) {
-  const { admin, strikes } = useTexts()
+  const { strikes } = useTexts()
+  const admin = useAdminTexts()
   const removal = useTakeBackStrike(member)
   const { id, reason, beerName, givenAt, expiresAt } = strike
   return (
@@ -53,7 +55,7 @@ const emptyDraft = (): StrikeDraft => ({
 })
 
 function GiveStrike({ member }: MemberStrikesProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { username, nextStrike } = member
   const gift = useGiveStrike(username)
   const [draft, setDraft] = useState<StrikeDraft>(emptyDraft)
@@ -89,7 +91,7 @@ function GiveStrike({ member }: MemberStrikesProps) {
 }
 
 export function MemberStrikes({ member }: MemberStrikesProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { data: profile } = useProfile()
   const { username, strikes, deletionAt } = member
   if (profile?.username === username) return null

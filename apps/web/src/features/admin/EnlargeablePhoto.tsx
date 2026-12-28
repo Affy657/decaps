@@ -4,6 +4,7 @@ import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { AdditionPhoto } from './AdditionPhoto'
 import styles from './EnlargeablePhoto.module.css'
+import { useAdminTexts } from './useAdminTexts'
 
 type EnlargeablePhotoProps = {
   readonly photo: string
@@ -11,7 +12,8 @@ type EnlargeablePhotoProps = {
 }
 
 export function EnlargeablePhoto({ photo, beerName }: EnlargeablePhotoProps) {
-  const { admin, common } = useTexts()
+  const { common } = useTexts()
+  const admin = useAdminTexts()
   const [open, setOpen] = useState(false)
   return (
     <>
