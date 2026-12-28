@@ -9,6 +9,7 @@ import {
   describeBeer,
   gained,
   notOwned,
+  progress,
   scan,
   addScanned,
   sendFirstBeer,
@@ -41,6 +42,22 @@ test('a member scans a beer, sees their new level, then the page of the beer', a
   await expect(page.getByRole('heading', { name: 'La Factice Blonde' })).toBeInViewport()
   await page.getByRole('button', { name: 'Retour' }).click()
   await expect(page).toHaveURL('/app/collection')
+})
+
+test('a member says that the scanned beer is the wrong one, then changes their mind', async ({
+  page,
+}) => {
+  await addScanned(page, { ...gained, outcome: 'newBeer', beerCount: 20, progress })
+  await page.getByRole('button', { name: 'Plus d’actions' }).click()
+  await page.getByRole('button', { name: 'Pas la bonne ?' }).click()
+  const name = page.getByLabel('Nom de la bière')
+  await name.click()
+  await name.pressSequentially('Autre')
+  await expect(name).toHaveValue('Autre')
+  await page.getByRole('button', { name: 'Retour' }).click()
+  await expect(page.getByRole('heading', { name: 'Ajoutée !' })).toBeVisible()
+  await page.getByRole('button', { name: 'Plus d’actions' }).click()
+  await expect(page.getByRole('button', { name: 'Pas la bonne ?' })).toBeVisible()
 })
 
 test('a member adds a beer that the catalog does not know', async ({ page }) => {

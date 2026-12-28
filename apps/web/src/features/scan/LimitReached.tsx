@@ -28,6 +28,7 @@ function Countdown({ at, beerId, isRetrying, onRetry, onScanAgain }: NextAdditio
     return (
       <OutcomeActions
         beerId={beerId}
+        isAdded={false}
         main={
           <Button fullWidth loading={isRetrying} onClick={onRetry}>
             {common.retry}
@@ -44,7 +45,7 @@ function Countdown({ at, beerId, isRetrying, onRetry, onScanAgain }: NextAdditio
           {limitReached.nextAddition(seconds)}
         </InfoBubble>
       </Card>
-      <OutcomeActions beerId={beerId} onScanAgain={onScanAgain} />
+      <OutcomeActions beerId={beerId} isAdded={false} onScanAgain={onScanAgain} />
     </>
   )
 }

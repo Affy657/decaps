@@ -47,6 +47,9 @@ function resultOf(
   return problem === null ? null : { kind: 'failed', problem }
 }
 
+const isOffline = (result: ScanResult | null) =>
+  result?.kind === 'failed' && result.problem === 'offline'
+
 const isWaitingForNetwork = ({ state }: Mutation) => state.isPaused
 
 function dropWaitingScans(queryClient: QueryClient): void {
@@ -82,21 +85,28 @@ export function useScan() {
     mutationKey: SCAN_KEY,
     mutationFn: answerTo,
     retry: shouldRetry,
-    onSuccess: (answer, { isAddition }) => {
-      if (!isAddition) setLookedUp(answer)
-      collect(answer)
-    },
+    onSuccess: collect,
   })
   const latest = resultOf(data, error, isPaused)
+  if (isPaused && !isOffline(previous)) setPrevious(latest)
 
   useEffect(() => () => dropWaitingScans(queryClient), [queryClient])
 
+  const send = useCallback(
+    (request: CodeScan) =>
+      mutate(request, {
+        onSuccess: (answer) => {
+          if (!request.isAddition) setLookedUp(answer)
+        },
+      }),
+    [mutate],
+  )
   const record = useCallback(
     (gtin: Gtin) => {
       setPrevious(null)
-      mutate({ scanId: crypto.randomUUID(), gtin, format: null, isAddition: false })
+      send({ scanId: crypto.randomUUID(), gtin, format: null, isAddition: false })
     },
-    [mutate],
+    [send],
   )
   const forget = () => {
     dropWaitingScans(queryClient)
@@ -110,7 +120,7 @@ export function useScan() {
     if (variables === undefined) return
     setPrevious(added ?? latest)
     setAdded(null)
-    mutate({ ...variables, ...change })
+    send({ ...variables, ...change })
   }
 
   return {

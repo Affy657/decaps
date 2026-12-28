@@ -8,9 +8,10 @@ import styles from './OutcomeActions.module.css'
 type SeeBeerProps = {
   readonly beerId: string | undefined
   readonly isMain: boolean
+  readonly isAdded: boolean
 }
 
-function SeeBeer({ beerId, isMain }: SeeBeerProps) {
+function SeeBeer({ beerId, isMain, isAdded }: SeeBeerProps) {
   const { newBeer } = useTexts()
   const variant = isMain ? 'primary' : 'secondary'
   if (beerId === undefined) {
@@ -21,7 +22,7 @@ function SeeBeer({ beerId, isMain }: SeeBeerProps) {
     )
   }
   return (
-    <ButtonLink variant={variant} to={beerPath(beerId)} replace>
+    <ButtonLink variant={variant} to={beerPath(beerId)} replace={isAdded}>
       {newBeer.seeBeer}
     </ButtonLink>
   )
@@ -31,16 +32,23 @@ type OutcomeActionsProps = {
   readonly beerId?: string | undefined
   readonly main?: ReactNode
   readonly other?: ReactNode
+  readonly isAdded?: boolean
   readonly onScanAgain: () => void
 }
 
-export function OutcomeActions({ beerId, main, other, onScanAgain }: OutcomeActionsProps) {
+export function OutcomeActions({
+  beerId,
+  main,
+  other,
+  isAdded = true,
+  onScanAgain,
+}: OutcomeActionsProps) {
   const { newBeer } = useTexts()
   return (
     <div className={styles.actions}>
-      {main ?? <SeeBeer beerId={beerId} isMain />}
+      {main ?? <SeeBeer beerId={beerId} isMain isAdded={isAdded} />}
       <div className={styles.others}>
-        {main !== undefined && <SeeBeer beerId={beerId} isMain={false} />}
+        {main !== undefined && <SeeBeer beerId={beerId} isMain={false} isAdded={isAdded} />}
         {other}
         <Button variant="secondary" onClick={onScanAgain}>
           {newBeer.scanAnother}

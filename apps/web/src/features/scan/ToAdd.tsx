@@ -24,6 +24,7 @@ function AddActions({ beerId, label, isAdding, onAdd, onScanAgain }: AddActionsP
   return (
     <OutcomeActions
       beerId={beerId}
+      isAdded={false}
       main={
         <Button fullWidth loading={isAdding} onClick={onAdd}>
           {label}

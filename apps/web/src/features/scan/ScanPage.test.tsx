@@ -135,6 +135,7 @@ function renderPage({ language, from = '/' }: Visit = {}) {
       { path: '/', Component: ScanPage },
       { path: '/app/collection', element: 'The collection' },
       { path: '/app/collection/:beerId', element: 'The page of the beer' },
+      { path: '/app/collection/:beerId/photo', element: 'The photo of the beer' },
       { path: '/app/members/:username', element: 'A member' },
     ],
     { initialEntries: [from] },
@@ -156,9 +157,17 @@ async function add() {
   await userEvent.click(await screen.findByRole('button', { name: 'Ajouter à ma collection' }))
 }
 
-async function typeCode() {
+async function addFromCollection() {
+  const { router } = renderPage()
+  await act(() => router.navigate('/app/collection'))
+  await act(() => router.navigate('/'))
+  await add()
+  return router
+}
+
+async function typeCode(digits = '2000000000015') {
   await press('Taper le code')
-  await userEvent.type(screen.getByRole('textbox'), '2000000000015')
+  await userEvent.type(screen.getByRole('textbox'), digits)
   await press('Valider le code')
 }
 
@@ -546,6 +555,50 @@ describe('ScanPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('adds the beer when the network returns, without asking again', async () => {
+    readCode()
+    const addition = heldAnswer()
+    const requests = stubApi({
+      [LOOK_UP]: () => Response.json(notOwned),
+      [SCANS]: () => addition.promise,
+    })
+    const { client } = renderPage()
+    await screen.findByRole('heading', { name: 'Nouvelle bière' })
+    onlineManager.setOnline(false)
+    await add()
+    await screen.findByRole('heading', { name: 'Pas de réseau' })
+    onlineManager.setOnline(true)
+    act(() => void client.resumePausedMutations())
+    await waitFor(() => expect(requests).toHaveLength(2))
+    expect(screen.getByRole('heading', { name: 'Pas de réseau' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Réessayer/ })).toHaveAttribute('aria-busy', 'true')
+    addition.release(Response.json(newBeer))
+    expect(await screen.findByRole('heading', { name: 'Ajoutée !' })).toHaveFocus()
+    expect(requests.map(({ route }) => route)).toEqual([LOOK_UP, SCANS])
+  })
+
+  it('keeps the right beer when an earlier code is answered late', async () => {
+    const lateLookUp = heldAnswer()
+    const lateBeer = catalogBeerWith({ id: 'pipeau', name: 'Pipeau Brune' })
+    stubApi({
+      [LOOK_UP]: () => lateLookUp.promise,
+      [codeRoute('02000000000022')]: () => Response.json(notOwned),
+      [SCANS]: () => Response.json({}, { status: 500 }),
+    })
+    renderPage()
+    await typeCode()
+    await press('Retour')
+    await typeCode('2000000000022')
+    await screen.findByRole('heading', { name: 'Nouvelle bière' })
+    await act(async () => {
+      lateLookUp.release(Response.json({ ...notOwned, catalogBeer: lateBeer }))
+      await lateLookUp.promise
+    })
+    await add()
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
+  })
+
   it('drops a scan that waited for the network, once another one is started', async () => {
     readCode()
     onlineManager.setOnline(false)
@@ -671,15 +724,32 @@ describe('ScanPage', () => {
   it('opens the page of the added beer, from which going back skips the camera', async () => {
     readCode()
     answerAddition(newBeer)
-    const { router } = renderPage()
-    await act(() => router.navigate('/app/collection'))
-    await act(() => router.navigate('/'))
-    await add()
+    const router = await addFromCollection()
     await userEvent.click(await screen.findByRole('link', { name: 'Voir la bière' }))
     expect(screen.getByText('The page of the beer')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/app/collection/factice')
     await act(() => router.navigate(-1))
     expect(screen.getByText('The collection')).toBeInTheDocument()
+  })
+
+  it('opens the photo of the added beer, from which going back skips the camera', async () => {
+    readCode()
+    answerAddition({ ...newBeer, beer: ownedBeer({ awaitsPhoto: true }) })
+    const router = await addFromCollection()
+    await userEvent.click(await screen.findByRole('link', { name: /Il manque sa photo/ }))
+    expect(screen.getByText('The photo of the beer')).toBeInTheDocument()
+    await act(() => router.navigate(-1))
+    expect(screen.getByText('The collection')).toBeInTheDocument()
+  })
+
+  it('goes back to the scanned beer from its page, before adding it', async () => {
+    readCode()
+    stubApi({ [LOOK_UP]: () => Response.json(notOwned) })
+    const { router } = renderPage()
+    await userEvent.click(await screen.findByRole('link', { name: 'Voir la bière' }))
+    expect(screen.getByText('The page of the beer')).toBeInTheDocument()
+    await act(() => router.navigate(-1))
+    expect(router.state.location.pathname).toBe('/')
   })
 
   it('says since when the beer is there', async () => {

@@ -27,16 +27,18 @@ function answerWith(answer: () => Response | Promise<Response>) {
   return requests
 }
 
-function open() {
+const BEER_PAGE = '/app/collection/postiche'
+const PHOTO_PAGE = `${BEER_PAGE}/photo`
+
+function open(initialEntries = [BEER_PAGE, PHOTO_PAGE]) {
   const router = createMemoryRouter(
     [
+      { path: '/', element: 'The home' },
+      { path: '/app/scan', element: 'The scan' },
       { path: '/app/collection/:beerId', element: 'The beer page' },
       { path: '/app/collection/:beerId/photo', Component: BeerPhotoPage },
     ],
-    {
-      initialEntries: ['/app/collection/postiche', '/app/collection/postiche/photo'],
-      initialIndex: 1,
-    },
+    { initialEntries },
   )
   return { router, ...render(withApp(<RouterProvider router={router} />)) }
 }
@@ -127,6 +129,15 @@ describe('BeerPhotoPage', () => {
     open()
     await press('Fermer')
     expect(await screen.findByText('The beer page')).toBeInTheDocument()
+  })
+
+  it('leads to the scanned beer without a photo, from which going back skips the camera', async () => {
+    const { router } = open(['/', '/app/scan'])
+    await act(() => router.navigate(PHOTO_PAGE, { replace: true }))
+    await press('Fermer')
+    expect(await screen.findByText('The beer page')).toBeInTheDocument()
+    await act(() => router.navigate(-1))
+    expect(screen.getByText('The home')).toBeInTheDocument()
   })
 
   it('leads to the beer when it already has a photo', async () => {

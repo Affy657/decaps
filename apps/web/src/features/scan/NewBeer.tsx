@@ -57,7 +57,7 @@ export function NewBeer({ answer, isNeverSeen, onSeeLevel, onScanAgain }: NewBee
       <UnsavedChange />
       {beer.awaitsPhoto && (
         <div className={styles.photo}>
-          <MissingPhoto beerId={beer.id} />
+          <MissingPhoto beerId={beer.id} replace />
         </div>
       )}
       {hasDetails(answer) && (

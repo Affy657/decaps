@@ -80,6 +80,7 @@ export function AdditionProblem({
       </Card>
       <OutcomeActions
         beerId={beerId}
+        isAdded={false}
         main={
           <Button fullWidth loading={isRetrying} onClick={onRetry}>
             {texts.common.retry}
