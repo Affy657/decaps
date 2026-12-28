@@ -14,8 +14,11 @@ import { arriveAtTop } from '@/shared/arriveAtTop'
 import { AlreadyOwned } from './AlreadyOwned'
 import { BarcodeCard } from './BarcodeCard'
 import { LevelUp } from './LevelUp'
+import { LimitReached } from './LimitReached'
 import { NewBeer } from './NewBeer'
 import { NewFormat } from './NewFormat'
+import { NotOwned } from './NotOwned'
+import { OtherFormatOwned } from './OtherFormatOwned'
 import { PackRefused } from './PackRefused'
 import { ScanPicture } from './ScanPicture'
 import type { AnswerTo, ScanAnswer, useScan } from './useScan'
@@ -162,15 +165,31 @@ function Answered({ gtin, answer, isNeverSeen, ...outcome }: AnsweredProps) {
   const { scan, onScanAgain } = outcome
   if (answer.outcome === 'unknownCode') return <UnknownCode {...outcome} />
   if (answer.outcome === 'pack') return <PackRefused onScanAgain={onScanAgain} />
+  const addition = { isAdding: scan.isSendingAgain, onAdd: scan.add, onScanAgain }
+  if (answer.outcome === 'notOwned') return <NotOwned answer={answer} {...addition} />
+  if (answer.outcome === 'otherFormatOwned') {
+    return <OtherFormatOwned answer={answer} {...addition} />
+  }
+  if (answer.outcome === 'limitReached') {
+    return (
+      <LimitReached
+        gtin={gtin}
+        answer={answer}
+        isRetrying={scan.isSendingAgain}
+        onRetry={scan.retry}
+        onScanAgain={onScanAgain}
+      />
+    )
+  }
   if (answer.outcome === 'formatNeeded') {
     return (
       <>
-        <BackStep onBack={onScanAgain} />
+        <BackStep onBack={scan.goBackToBeer} />
         <WhichFormat
           beerName={answer.beerName}
           isSending={scan.isSendingAgain}
           onChoose={scan.chooseFormat}
-          onBack={onScanAgain}
+          onBack={scan.goBackToBeer}
         />
       </>
     )

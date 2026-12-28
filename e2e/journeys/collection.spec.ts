@@ -11,6 +11,9 @@ test('a member scans a new beer, which stays in the collection', async ({ page }
   await signUp(page, 'Scan')
   await page.goto('/app/scan')
   await page.getByRole('button', { name: 'Lancer la caméra' }).click()
+  await expect(page.getByRole('heading', { name: 'Tu ne l’as pas' })).toBeVisible()
+  expect(await readCollection(page.request)).toEqual([])
+  await page.getByRole('button', { name: 'Je l’ai goûtée' }).click()
   await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
   await page.goto('/app/collection')
   await expect(page.getByRole('heading', { name: '1 bière' })).toBeVisible()
@@ -32,6 +35,20 @@ test('a visitor opens the link of a beer without an account', async ({ page, bro
   await elsewhere.close()
   await page.goto(link)
   await expect(page).toHaveURL(/\/app\/collection\//)
+})
+
+test('a member reads the info of a beer, then the page of its brewery', async ({ page }) => {
+  await signUp(page, 'Infos')
+  await recordScan(page.request, BARCODE)
+  await page.goto('/app/collection')
+  await page.getByRole('link', { name: new RegExp(`^${BEER}`) }).click()
+  await page.getByRole('link', { name: /^Infos/ }).click()
+  await expect(page.getByText('Belgique')).toBeVisible()
+  await expect(page.getByText(/servie à l'entracte/)).toBeVisible()
+  await page.getByRole('link', { name: 'Brasserie de la Factice' }).click()
+  await expect(page.getByRole('heading', { name: 'Brasserie de la Factice' })).toBeVisible()
+  await expect(page.getByText('1 sur 3')).toBeVisible()
+  await expect(page.getByRole('link', { name: new RegExp(`^${BEER}`) })).toBeVisible()
 })
 
 test('a member rates, describes and likes a beer, removes it, then takes it back', async ({

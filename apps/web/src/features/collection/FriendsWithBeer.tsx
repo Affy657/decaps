@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { useId } from 'react'
 import { Link } from 'react-router'
 import type { FriendWithBeer } from '@/shared/api/client'
@@ -6,6 +7,7 @@ import { Cap } from '@/shared/components/Cap/Cap'
 import { toRating } from '@/shared/domain/rating'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { memberPath } from '@/shared/paths'
+import rowStyles from './FriendRow.module.css'
 import styles from './FriendsWithBeer.module.css'
 
 function Friend({ friend }: { readonly friend: FriendWithBeer }) {
@@ -14,21 +16,21 @@ function Friend({ friend }: { readonly friend: FriendWithBeer }) {
   const rating = stars === null ? null : toRating(stars)
   const opinion = rating === null ? beer.ratingValue(null) : collection.rating(rating)
   return (
-    <li className={styles.place}>
+    <li className={rowStyles.place}>
       <Link
-        className={styles.friend}
+        className={rowStyles.friend}
         to={memberPath(username)}
         aria-label={`${username}, ${opinion}`}
       >
-        <span className={styles.badge}>
+        <span className={rowStyles.badge}>
           <MemberBadge member={friend} />
           {rating !== null && (
-            <span className={styles.rating}>
+            <span className={clsx(rowStyles.corner, styles.rating)}>
               <Cap>{beer.ratingNumber(rating)}</Cap>
             </span>
           )}
         </span>
-        <span className={styles.name}>{username}</span>
+        <span className={rowStyles.name}>{username}</span>
       </Link>
     </li>
   )
@@ -47,7 +49,7 @@ export function FriendsWithBeer({ title, friends }: FriendsWithBeerProps) {
       <h2 id={id} className={styles.title}>
         {title}
       </h2>
-      <ul className={styles.friends} aria-labelledby={id}>
+      <ul className={rowStyles.friends} aria-labelledby={id}>
         {friends.map((friend) => (
           <Friend key={friend.username} friend={friend} />
         ))}

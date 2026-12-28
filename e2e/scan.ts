@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { openAsMember } from './account'
+import { CATALOG_BEER, openAsMember, SENT_BY } from './account'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
 
@@ -13,14 +13,53 @@ export const gained = {
   newTraits: { color: 'blonde', style: 'abbey', brand: 'La Factice' },
   experienceGains: SAMPLE_COLLECTION.experienceGains,
   gainedTier: null,
+  sentBy: [SENT_BY],
 }
 export const progress = SAMPLE_COLLECTION.progress
+
+export const notOwned = {
+  outcome: 'notOwned',
+  catalogBeer: CATALOG_BEER,
+  format: 'can50',
+}
+
+export const otherFormatOwned = { outcome: 'otherFormatOwned', beer, format: 'can50' }
+
+export const answerCode = (page: Page, answer: object) =>
+  page.route(/\/api\/codes\/\d+$/, (route) => route.fulfill({ json: answer }))
 
 export async function scan(page: Page, answer: object) {
   await showToCamera(page, CODE)
   await openAsMember(page, '/app/scan')
-  await page.route(/\/api\/me\/scans$/, (route) => route.fulfill({ json: answer }))
+  await answerCode(page, answer)
   await page.getByRole('button', { name: 'Lancer la caméra' }).click()
+}
+
+export async function addScanned(page: Page, answer: object) {
+  await scan(page, notOwned)
+  await page.route(/\/api\/me\/scans$/, (route) => route.fulfill({ json: answer }))
+  await page.getByRole('button', { name: 'Je l’ai goûtée' }).click()
+}
+
+const scannedBeer = {
+  ...beer,
+  brand: 'La Factice',
+  variant: 'Blonde',
+  format: 'can50',
+  volumeCentiliters: 50,
+}
+
+export const limitReached = {
+  outcome: 'limitReached',
+  scannedBeer,
+  waitSeconds: 5000,
+}
+
+export const limitReachedOnNewCode = { ...limitReached, scannedBeer: null }
+
+export const scanOverTheLimit = (answer: object) => async (page: Page) => {
+  await addScanned(page, answer)
+  await expect(page.getByRole('heading', { name: 'Pas encore ajoutée' })).toBeVisible()
 }
 
 export async function addUnknownBeer(page: Page) {
@@ -43,3 +82,13 @@ export async function addUnknownBeer(page: Page) {
   await expect(shutter).not.toHaveAttribute('aria-busy', 'true')
   await shutter.click()
 }
+
+async function openAddition(page: Page, answer: object, action: string) {
+  await scan(page, answer)
+  await expect(page.getByRole('button', { name: action })).toBeVisible()
+}
+
+export const openNotOwned = (page: Page) => openAddition(page, notOwned, 'Je l’ai goûtée')
+
+export const openOtherFormatOwned = (page: Page) =>
+  openAddition(page, otherFormatOwned, 'Ajouter ce format')

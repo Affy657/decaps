@@ -1,0 +1,162 @@
+using AwesomeAssertions;
+using Decaps.Application.Beers;
+using Decaps.Application.Collections;
+using Decaps.Application.Friends;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Collections;
+using Decaps.Domain.Members;
+using Decaps.Tests;
+using static Decaps.UnitTests.BlondeCodes;
+
+namespace Decaps.UnitTests;
+
+public sealed class LookUpCodeTests
+{
+    private static readonly Member Adrien = SampleMembers.Of("Adrien", new EmailHash("hash of adrien"));
+    private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
+    private static readonly BeerAmongFriends Blonde = Among(SampleBeers.Blonde);
+
+    private readonly InMemoryCatalog _catalog = BlondeCodes.Catalog();
+    private readonly InMemoryClaims _claims = new();
+    private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde);
+    private readonly InMemoryFriendStore _friends = new() { Beers = [Blonde] };
+    private readonly InMemoryAccounts _accounts = new() { Members = { Adrien } };
+    private readonly KnownAdmins _admins = new();
+    private readonly InMemorySentBeers _sentBeers = new(SampleBeers.Blonde, SampleMembers.Lucas);
+
+    [Fact]
+    public async Task Shows_a_beer_that_the_member_does_not_have_without_adding_it()
+    {
+        (await LookUpAsync(CanCode)).Should().BeEquivalentTo(new ScanResult.NotOwned(Blonde, BeerFormat.Can33, SentBy: []));
+
+        _collections.IsEmpty.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Says_who_sent_the_beer_without_telling_them_that_it_was_tried()
+    {
+        _sentBeers.Sent.Add(
+            SentBeer.Send(SampleMembers.Lucas.Id, Adrien.Id, SampleBeers.Blonde.Id, SentWord.Loved, Now.AddDays(-1)));
+
+        (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>()
+            .Which.SentBy.Should().ContainSingle().Which.Username.Should().Be(SampleMembers.Lucas.Username);
+
+        _sentBeers.Sent.Should().OnlyContain(sent => sent.TastedAt == null);
+    }
+
+    [Fact]
+    public async Task Shows_a_beer_whose_format_is_not_known_yet()
+    {
+        (await LookUpAsync(UnsortedCode)).Should().BeEquivalentTo(new ScanResult.NotOwned(Blonde, Format: null, SentBy: []));
+    }
+
+    [Fact]
+    public async Task Says_that_the_member_has_this_format()
+    {
+        Own(BeerFormat.Can33);
+
+        var result = (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.Collected>().Subject;
+
+        result.Outcome.Should().Be(ScanOutcome.AlreadyOwned);
+        result.Format.Should().Be(BeerFormat.Can33);
+        result.IsFormatPicked.Should().BeFalse();
+        result.EarnedExperience.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Says_when_the_format_is_the_pick_of_the_member()
+    {
+        await _catalog.FillFormatAsync(UnsortedCode, BeerFormat.Can33, Adrien.Id, TestContext.Current.CancellationToken);
+        Own(BeerFormat.Can33);
+
+        (await PickAsync()).Should().BeTrue();
+        _collections.IsBlocked = true;
+        (await PickAsync()).Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("02000000000015", BeerFormat.Can33)]
+    [InlineData("02000000000039", null)]
+    public async Task Says_that_the_member_has_the_beer_in_another_format(string code, BeerFormat? format)
+    {
+        Own(BeerFormat.Bottle75);
+
+        var result = (await LookUpAsync(SampleCodes.Of(code))).Should().BeOfType<ScanResult.OtherFormatOwned>().Subject;
+
+        result.Format.Should().Be(format);
+        result.Beer.Formats.Select(owned => owned.Format).Should().Equal(BeerFormat.Bottle75);
+        _collections.Stored!.Formats.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Believes_the_member_who_disputed_the_code()
+    {
+        var claimed = Among(SampleBeers.Blonde with { Id = new BeerId(Guid.CreateVersion7()) });
+        _claims.Claimed = claimed.Beer;
+        _friends.Beers = [Blonde, claimed];
+
+        (await LookUpAsync(CanCode)).Should().BeEquivalentTo(new ScanResult.NotOwned(claimed, BeerFormat.Can33, SentBy: []));
+    }
+
+    [Fact]
+    public async Task Does_not_know_a_code_whose_beer_just_left_the_catalog()
+    {
+        _friends.Beers = [];
+
+        (await LookUpAsync(CanCode)).Should().Be(new ScanResult.UnknownCode());
+    }
+
+    [Fact]
+    public async Task Refuses_a_pack_and_an_unknown_code()
+    {
+        (await LookUpAsync(PackCode)).Should().Be(new ScanResult.Pack());
+        (await LookUpAsync(LonePackCode)).Should().Be(new ScanResult.Pack());
+        (await LookUpAsync(UnknownCode)).Should().Be(new ScanResult.UnknownCode());
+    }
+
+    [Fact]
+    public async Task Refuses_an_unknown_code_before_its_photo_once_the_limit_is_reached()
+    {
+        ReachTheLimit();
+
+        (await LookUpAsync(UnknownCode)).Should().Be(new ScanResult.LimitReached(Scanned: null, TimeSpan.FromMinutes(10)));
+    }
+
+    [Fact]
+    public async Task Shows_an_unknown_code_to_an_admin_whatever_the_limit()
+    {
+        ReachTheLimit();
+        _admins.Emails.Add(Adrien.EmailHash);
+
+        (await LookUpAsync(UnknownCode)).Should().Be(new ScanResult.UnknownCode());
+    }
+
+    [Fact]
+    public async Task Still_shows_a_known_beer_once_the_limit_is_reached()
+    {
+        ReachTheLimit();
+
+        (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>();
+    }
+
+    private void ReachTheLimit() => _collections.OtherAdditions.AddRange(Enumerable.Repeat(Now, 15));
+
+    private void Own(BeerFormat format) =>
+        _collections.Stored = CollectedBeer.Uncap(
+            Adrien.Id,
+            SampleBeers.Blonde.Id,
+            new BeerScan(new ScanId(Guid.CreateVersion7()), CanCode, format, Now));
+
+    private async Task<bool> PickAsync() =>
+        (await LookUpAsync(UnsortedCode)).Should().BeOfType<ScanResult.Collected>().Subject.IsFormatPicked;
+
+    private Task<ScanResult> LookUpAsync(Gtin code)
+    {
+        var limit = new NewBeerLimit(_collections, _accounts, _admins, new FixedTime(Now));
+        return new LookUpCode(new ReadCode(_catalog, _claims, limit), _collections, _friends, _sentBeers)
+            .ExecuteAsync(Adrien.Id, code, TestContext.Current.CancellationToken);
+    }
+
+    private static BeerAmongFriends Among(Beer beer) =>
+        new(beer, Friends: [], new BeerTotals([]), IsChecked: true, TasteProfile: null, Info: null, Cheers: []);
+}

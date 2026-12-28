@@ -1,0 +1,29 @@
+.senders {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  color: var(--color-text);
+  text-align: start;
+  list-style: none;
+}
+
+.words {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  gap: var(--space-1-5);
+  min-width: 0;
+}
+
+.title {
+  font: var(--font-label);
+  font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
+}
+
+.rating {
+  --cap-font-size: var(--font-size-lg);
+  --cap-size: var(--card-cap-size);
+
+  flex: none;
+}

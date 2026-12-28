@@ -16,5 +16,9 @@ public interface ICollectionStore
 
     Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken);
 
+    Task<bool> TrySaveScanAsync(CollectedBeer collected, DateTimeOffset now, CancellationToken cancellationToken);
+
+    Task<TimeSpan> ReadWaitAsync(MemberId member, DateTimeOffset now, CancellationToken cancellationToken);
+
     Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken);
 }
