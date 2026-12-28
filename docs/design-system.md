@@ -41,7 +41,7 @@ This drawing and the four below are hidden from screen readers. The rays and the
 
 ### Bubbles
 
-The bubbles alone, on a beer without rays, as on the beer page.
+The bubbles alone, on a beer without rays, as on the beer page. `behindPage` keeps them in place while the page scrolls.
 
 ### FoamCollar
 

@@ -4,6 +4,12 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Changed
+
+- **A pause after many new beers**: a collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in a day. Beyond, the scan shows the beer without adding it, with the time left. Your first 10 beers are free, and those you already have never count.
+
+## [0.15.0] - 2026-12-28
+
 ### Added
 
 - **Find a beer for your favorites**: the search, the filters and the order of your collection are now at the top of the page where you choose them. Your four places stay in view at the bottom.
@@ -15,7 +21,6 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 ### Changed
 
 - **Rating with stars**: slide your finger along the stars, by halves, and the cap follows it with the figure. All the way to the left removes the rating, also right after a scan. A tap still gives a whole star.
-- **A pause after many new beers**: a collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in a day. Beyond, the scan shows the beer without adding it, with the time left. Your first 10 beers are free, and those you already have never count.
 - **A lighter profile**: the date a member joined is now at the very bottom, on your profile and on those of the others.
 
 ### Fixed

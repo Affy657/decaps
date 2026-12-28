@@ -5,6 +5,7 @@ import { axe } from 'vitest-axe'
 import type { WholeEntry } from '@/shared/api/client'
 import { ApiError } from '@/shared/api/errors'
 import { refusal, stubApi } from '@/shared/test/answers'
+import { clickButton } from './clickButton'
 import { openAdmin } from './openAdmin'
 import { replaceCatalogPhoto } from './photoApi'
 import { reviewsWith, wholeEntryWith } from './testReviews'
@@ -31,9 +32,6 @@ function correct(entry: WholeEntry = wholeEntryWith(), answers = {}) {
   const reads = () => requests.filter(({ route }) => route === `GET ${ENTRY}`).length
   return { ...page, changes, reads }
 }
-
-const clickButton = async (name: string) =>
-  userEvent.click(await screen.findByRole('button', { name }))
 
 const codeNamed = async (name: string) => within(await screen.findByRole('listitem', { name }))
 
