@@ -962,7 +962,7 @@ export const en: Texts = {
   },
   suggestChange: {
     title: 'Suggest a change',
-    text: 'We check your suggestion before changing the page.',
+    text: 'You can suggest several changes at once. We check them before changing the page.',
     wrong: 'What is wrong?',
     nothingChosen: 'Choose what is wrong.',
     fields: { name: 'Name', color: 'Color', style: 'Style', alcoholByVolume: 'Strength' },

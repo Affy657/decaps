@@ -102,7 +102,19 @@ export const fr = {
     },
     currentValue: 'Sur sa fiche',
     proposedValue: 'Proposé',
+    severalChanges: (day: string, count: number) =>
+      `${day}, ${countOf(count, 'changement', 'changements')}`,
+    accept: 'Accepter',
+    reject: 'Refuser',
     approveChange: 'Changer la fiche',
+    approveChanges: (accepted: number, all: number) =>
+      accepted === all ? 'Tout accepter' : `Accepter ${accepted} sur ${all}`,
+    rejectChanges: {
+      action: 'Tout refuser',
+      question: 'Refuser tous ces changements ?',
+      text: 'La fiche reste comme elle est.',
+      keep: 'Garder la proposition',
+    },
     rejectChange: {
       action: 'Refuser le changement',
       question: 'Refuser ce changement ?',
@@ -543,6 +555,7 @@ export const fr = {
       admin: {
         everythingToCheck: 'Un peu de tout à vérifier',
         nothingToCheck: 'Rien à vérifier',
+        severalChanges: 'Changements groupés',
         blockedMember: 'Membre bloqué',
         suspendedMember: 'Membre suspendu',
       },
