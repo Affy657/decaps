@@ -86,7 +86,11 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         },
         [PickedFormatRoute] = new { format = "can33" },
         ["POST /codes/{gtin}/claims"] = new { beerId = PostgresApiFixture.Blonde.Value },
-        ["POST /beers/{beer}/change-requests"] = new { field = "color", value = "amber" },
+        ["POST /beers/{beer}/change-requests"] = new
+        {
+            corrections = new[] { new { field = "color", value = "amber" } },
+        },
+        ["PUT /admin/change-requests/{changeRequest}/approval"] = new { fields = new[] { "color" } },
         ["POST /members/{username}/reports"] = new { subject = "username" },
         ["PUT /admin/members/{username}/strikes/{strike}"] = new { reason = "fakeBeer" },
         ["POST /me/feedback"] = new { kind = "idea", text = "Sort by brand." },

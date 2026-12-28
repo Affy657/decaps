@@ -204,6 +204,14 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/tools/ToolsPage')).ToolsPage }),
   },
   {
+    path: PATHS.unitPrice,
+    ...named(({ tools }) => tools.unitPrice),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await import('@/features/tools/UnitPricePage')).UnitPricePage,
+    }),
+  },
+  {
     Component: AdminRoute,
     children: adminRoutes,
   },

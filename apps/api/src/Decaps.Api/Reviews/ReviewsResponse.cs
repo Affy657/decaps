@@ -57,19 +57,20 @@ public sealed record ClaimToCheckResponse(
         toCheck.Claim.ClaimedAt);
 }
 
+public sealed record SuggestedCorrectionResponse(BeerField Field, string Value);
+
 public sealed record ChangeToCheckResponse(
     Guid Id,
     ScannedBeerResponse Beer,
-    BeerField Field,
-    string Value,
+    IReadOnlyList<SuggestedCorrectionResponse> Corrections,
     string? Member,
     DateTimeOffset RequestedAt)
 {
     public static ChangeToCheckResponse From(ChangeToCheck toCheck) => new(
         toCheck.Request.Id.Value,
         ScannedBeerResponse.From(new ScannedBeer(toCheck.Beer, Format: null, VolumeCentiliters: null)),
-        toCheck.Request.Field,
-        toCheck.Request.Value,
+        [.. toCheck.Request.Corrections.All.Select(correction =>
+            new SuggestedCorrectionResponse(correction.Field, correction.Value))],
         toCheck.Member?.Username.Value,
         toCheck.Request.RequestedAt);
 }

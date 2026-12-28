@@ -211,15 +211,20 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
         var requests = await context.ChangeRequests
             .Where(request => request.BeerId == kept || request.BeerId == duplicate)
             .ToListAsync(cancellationToken);
-        var busy = requests
-            .Where(request => request.BeerId == kept && request.Status == ReviewStatus.ToCheck)
-            .Select(request => request.MemberId)
-            .ToHashSet();
+        var open = requests
+            .Where(request => request is { Status: ReviewStatus.ToCheck, MemberId: not null })
+            .ToLookup(request => (request.MemberId, request.BeerId));
         foreach (var request in requests.Where(request => request.BeerId == duplicate))
         {
-            if (request is { Status: ReviewStatus.ToCheck, MemberId: not null } && busy.Contains(request.MemberId))
+            if (request is { Status: ReviewStatus.ToCheck, MemberId: { } member }
+                && open[(member, kept)].SingleOrDefault() is { } same)
             {
-                context.Remove(request);
+                context.RemoveRange(request, same);
+                context.Add(ChangeRequest.Open(
+                    member,
+                    kept,
+                    request.Corrections.Join(same.Corrections),
+                    same.RequestedAt));
             }
             else
             {

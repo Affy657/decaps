@@ -17,7 +17,10 @@ public interface ICorrectionReview
 
     Task<CatalogChange> ApproveAsync(CodeClaimId claim, CancellationToken cancellationToken);
 
-    Task<CatalogChange> ApproveAsync(ChangeRequestId request, CancellationToken cancellationToken);
+    Task<CatalogChange> ApproveAsync(
+        ChangeRequestId request,
+        IReadOnlyCollection<BeerField> accepted,
+        CancellationToken cancellationToken);
 
     Task<CatalogChange> RejectAsync(CodeClaimId claim, CancellationToken cancellationToken);
 

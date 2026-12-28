@@ -236,7 +236,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     {
         var now = TimeProvider.System.GetUtcNow();
         var member = JoinMember(now);
-        var request = ChangeRequest.Open(member.Id, beer, BeerCorrection.TryCreate(BeerField.Color, "amber")!, now);
+        var amber = BeerCorrections.TryCreate([BeerCorrection.TryCreate(BeerField.Color, "amber")])!;
+        var request = ChangeRequest.Open(member.Id, beer, amber, now);
         await SaveAsync(member, request);
         return request.Id;
     }

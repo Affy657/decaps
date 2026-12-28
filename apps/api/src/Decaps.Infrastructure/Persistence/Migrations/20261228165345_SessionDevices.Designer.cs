@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Decaps.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(DecapsDbContext))]
-    [Migration("20261228160839_SessionDevices")]
+    [Migration("20261228165345_SessionDevices")]
     partial class SessionDevices
     {
         /// <inheritdoc />
@@ -827,6 +827,21 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasMaxLength(160)
                         .HasColumnType("character varying(160)")
                         .HasColumnName("value");
+
+                    b.ComplexCollection(typeof(List<Dictionary<string, object>>), "OtherCorrections", "Decaps.Domain.Reviews.ChangeRequest.OtherCorrections#BeerCorrection", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("Field")
+                                .IsRequired();
+
+                            b1.Property<string>("Value")
+                                .IsRequired();
+
+                            b1
+                                .ToJson("other_corrections")
+                                .HasColumnType("jsonb");
+                        });
 
                     b.HasKey("Id")
                         .HasName("pk_change_requests");

@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**Price of a unit of alcohol**: in the tools, pick a beer of your collection or type its amount and strength, then its price.",
+  "news": {
+    "fr": "Calcule le prix d’une unité d’alcool pour une bière, dans les outils de ton profil.",
+    "en": "Work out the price of a unit of alcohol for a beer, in the tools of your profile."
+  }
+}

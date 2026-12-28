@@ -94,10 +94,7 @@ export function LimitReached({ gtin, answer, onScanAgain, ...retry }: LimitReach
   return (
     <RefusedBeer beer={scannedBeer} gtin={gtin}>
       <NextAddition key={nextAdditionAt} at={nextAdditionAt} {...retry} />
-      <OutcomeActions
-        {...(scannedBeer !== null && { beerId: scannedBeer.id })}
-        onScanAgain={onScanAgain}
-      />
+      <OutcomeActions beerId={scannedBeer?.id} onScanAgain={onScanAgain} />
     </RefusedBeer>
   )
 }
