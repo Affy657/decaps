@@ -28,8 +28,8 @@ export function photoOf(beer: PhotographedBeer): string | undefined {
 
 export function cutOutOf(
   { name, catalogPhoto }: PicturedBeer,
-  format: BeerFormat,
+  format: BeerFormat | null,
   size: keyof CatalogPhoto,
 ): string | undefined {
-  return catalogPhoto?.[size] ?? photoOf({ name, format })
+  return catalogPhoto?.[size] ?? (format === null ? undefined : photoOf({ name, format }))
 }

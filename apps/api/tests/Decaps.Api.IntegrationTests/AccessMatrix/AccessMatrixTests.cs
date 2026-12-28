@@ -92,6 +92,8 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     };
 
     private readonly StrikeId _received = new(Guid.CreateVersion7());
+    private readonly StrikeId _given = new(Guid.CreateVersion7());
+    private readonly string _struck = $"Struck{Guid.CreateVersion7().ToString("N")[^8..]}";
 
     public static TheoryData<string, string, string> Cells
     {
@@ -251,10 +253,17 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         "brewery" => (await api.AddBreweryAsync()).Value,
         "feedback" => (await api.AddFeedbackAsync()).Value,
         "strike" => _received.Value,
-        "username" when route.Contains("{strike}", StringComparison.Ordinal) =>
-            (await api.AddStrikeAsync(PostgresApiFixture.KnownMember)).Value,
+        "username" when IsAboutStrike(route) => await AddStruckMemberAsync(),
         _ => Guid.Empty,
     };
+
+    private static bool IsAboutStrike(string route) => route.Contains("{strike}", StringComparison.Ordinal);
+
+    private async Task<Guid> AddStruckMemberAsync()
+    {
+        using var struck = await api.CreateMemberClientAsync(name: _struck, struck: _given);
+        return _given.Value;
+    }
 
     private Task<HttpClient> SignInAsync(string person) => person switch
     {
@@ -281,7 +290,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         return methods.DefaultIfEmpty(AnyMethod).Select(method => $"{method} {path}");
     }
 
-    private static IEnumerable<(HttpMethod Method, Uri Path)> RequestsFor(
+    private IEnumerable<(HttpMethod Method, Uri Path)> RequestsFor(
         string route,
         BeerId beer,
         string code,
@@ -298,6 +307,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                 "photo" => photo.Value,
                 "addition" or "brewery" or "claim" or "changeRequest" or "report" or "feedback" or "strike" => contribution.ToString(),
                 "profilePhoto" => contribution.ToString("N"),
+                "username" when IsAboutStrike(route) => _struck,
                 var name => ParameterValues[name],
             }) + Queries.GetValueOrDefault(route);
         var address = route.Contains(OutsideTheApi.Name, StringComparison.Ordinal) ? path : $"/api{path}";

@@ -1028,6 +1028,10 @@ export const fr = {
     title: 'Nouveau format',
     noun: 'formats',
   },
+  notOwned: {
+    title: 'Tu ne l’as pas',
+    add: 'Je l’ai goûtée',
+  },
   limitReached: {
     title: 'Pas encore ajoutée',
     name: 'Limite d’ajouts',
@@ -1036,6 +1040,8 @@ export const fr = {
   },
   alreadyOwned: {
     title: 'Tu l’as déjà',
+    missingFormat: (format: string) => `Pas encore en ${format}`,
+    addFormat: 'Ajouter ce format',
     text: (date: Date) => `Scannée le ${withFirst(dateFormat.format(date))}`,
   },
   wrongBeer: {

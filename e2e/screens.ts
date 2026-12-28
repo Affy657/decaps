@@ -10,7 +10,13 @@ import {
   openWithoutNetwork,
   openWithoutServer,
 } from './account'
-import { limitReached, limitReachedOnNewCode, scanOverTheLimit } from './scan'
+import {
+  limitReached,
+  limitReachedOnNewCode,
+  openNotOwned,
+  openOtherFormatOwned,
+  scanOverTheLimit,
+} from './scan'
 
 export const SCREENS = [
   ...[
@@ -53,6 +59,16 @@ export const SCREENS = [
     open: openFavoriteFormats,
   },
   { address: '/app/collection/sornette', name: 'the taste of a beer', open: openTasteSheet },
+  {
+    address: '/app/scan',
+    name: 'a beer not tasted yet',
+    open: openNotOwned,
+  },
+  {
+    address: '/app/scan',
+    name: 'a missing format',
+    open: openOtherFormatOwned,
+  },
   {
     address: '/app/scan',
     name: 'a beer over the limit',

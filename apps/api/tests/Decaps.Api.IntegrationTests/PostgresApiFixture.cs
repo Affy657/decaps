@@ -249,25 +249,6 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return feedback.Id;
     }
 
-    public async Task<StrikeId> AddStrikeAsync(string username)
-    {
-        var id = new StrikeId(Guid.CreateVersion7());
-        Username.TryCreate(username, out var name);
-        await InDatabaseAsync(async context =>
-        {
-            var member = await context.Members.SingleAsync(
-                candidate => candidate.Username == name,
-                TestContext.Current.CancellationToken);
-            context.Add(Strike.Give(
-                id,
-                member.Id,
-                new Offence(StrikeReason.FakeBeer),
-                TimeProvider.System.GetUtcNow()));
-            return await context.SaveChangesAsync(TestContext.Current.CancellationToken);
-        });
-        return id;
-    }
-
     public async Task<BreweryId> AddBreweryAsync()
     {
         var id = new BreweryId(Guid.CreateVersion7());

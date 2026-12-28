@@ -80,6 +80,7 @@ A cell changes when the rule changes, never to make the test pass.
 | `POST /me/feedback` | 401 | yes | yes | yes | yes |
 | `GET /me/strikes` | 401 | yes | yes | yes | yes |
 | `PUT /me/strikes/{strike}/acknowledgement` | 401 | 404 | 403 | yes | 404 |
+| `GET /codes/{gtin}` | 401 | yes | 403 | yes | yes |
 | `POST /me/scans` | 401 | yes | 403 | yes | yes |
 | `GET /beers` | 401 | yes | 403 | yes | yes |
 | `POST /codes` | 401 | yes | 403 | yes | yes |

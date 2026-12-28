@@ -7,11 +7,12 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 ### Added
 
 - **Raise a glass to a friend's new beer**: under each beer of the activity, a button clinks two glasses. Your friend gets a notification, and everyone sees under the beer who raised a glass first and how many others did. On the page of your own beer, you see all the names. A second touch takes it back.
+- **Check a beer in a shop**: a beer that you do not have shows with the ratings of your friends, and joins your collection only when you tap "I tasted it".
 - **Strikes**: the admin looks at every new beer, and a fake one, an off-topic photo, offensive content or abusive reports can earn a strike. The app says why when you open it. The second one blocks your additions to the catalog for 30 days, the third suspends the account before it is deleted. Each one expires after 6 months, and an honest mistake never earns one.
 
 ### Changed
 
-- **A pause after many new beers**: a collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in a day. Beyond, the scan shows the beer without adding it, with the time left. Your first 10 beers are free, and those you already have never count.
+- **A pause after many new beers**: a collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in a day. Beyond, the scan still shows the beer, and "I tasted it" gives you the time left. Your first 10 beers are free, and those you already have never count.
 
 ## [0.15.1] - 2026-12-28
 

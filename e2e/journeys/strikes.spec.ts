@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 import { test } from './journey'
-import { ADMIN_STATE, addBeer, newName, reportPhoto, showPhoto, signUp } from './member'
+import { ADMIN_STATE, addBeer, newName, report, showPhoto, signUp } from './member'
 
 test('the admin refuses two fake beers with a strike, and the member learns why', async ({
   page,
@@ -81,7 +81,7 @@ test('the admin suspends an account at once, reads the member and gives it back'
   await office.close()
 })
 
-test('the admin still sees a reported photo that the member removed, and answers with a strike', async ({
+test('the admin answers a removed photo with a strike, then an abusive report with another', async ({
   page,
   browser,
 }) => {
@@ -90,48 +90,38 @@ test('the admin still sees a reported photo that the member removed, and answers
   const visit = await browser.newContext()
   const reporter = await visit.newPage()
   await signUp(reporter, 'Temoin')
-  await reportPhoto(reporter.request, author)
+  await report(reporter.request, author, 'photo')
   expect((await page.request.delete('/api/me/photo')).ok()).toBe(true)
 
   const office = await browser.newContext({ storageState: ADMIN_STATE })
   const admin = await office.newPage()
+  const queue = admin.getByRole('heading', { name: 'À vérifier', level: 1 })
+  const reported = admin.getByRole('link', { name: new RegExp(`^${author}`) })
   await admin.goto('/app/admin/reviews')
   const photo = admin.waitForResponse(/\/admin\/reports\/[^/]+\/photo$/)
-  await admin.getByRole('link', { name: new RegExp(`^${author}`) }).click()
+  await reported.click()
   await expect(admin.getByText('N’est plus affiché')).toBeVisible()
   expect((await photo).ok()).toBe(true)
   await expect(admin.locator('image[href*="/admin/reports/"]')).toBeVisible()
   await admin.getByRole('button', { name: 'Accepter le signalement' }).click()
-  const sheet = admin.getByRole('dialog', { name: 'Accepter le signalement ?' })
-  await sheet.getByLabel('Blâme').selectOption('Photo hors sujet')
-  await sheet.getByRole('button', { name: 'Accepter le signalement' }).click()
-  await expect(admin.getByRole('heading', { name: 'À vérifier', level: 1 })).toBeVisible()
+  const approval = admin.getByRole('dialog', { name: 'Accepter le signalement ?' })
+  await approval.getByLabel('Blâme').selectOption('Photo hors sujet')
+  await approval.getByRole('button', { name: 'Accepter le signalement' }).click()
+  await expect(queue).toBeVisible()
   await page.goto('/app/friends')
-  await expect(page.getByRole('dialog', { name: 'Tu as reçu un blâme' })).toBeVisible()
-  await visit.close()
-  await office.close()
-})
+  const received = page.getByRole('dialog', { name: 'Tu as reçu un blâme' })
+  await expect(received.getByText(/^Photo hors sujet/)).toBeVisible()
 
-test('the admin gives a strike to a member who reports for nothing', async ({ page, browser }) => {
-  await signUp(page, 'Abuse')
-  const visit = await browser.newContext()
-  const target = await visit.newPage()
-  const author = await signUp(target, 'Sage')
-  await showPhoto(target)
-  await reportPhoto(page.request, author)
-
-  const office = await browser.newContext({ storageState: ADMIN_STATE })
-  const admin = await office.newPage()
+  await report(reporter.request, author, 'username')
   await admin.goto('/app/admin/reviews')
-  await admin.getByRole('link', { name: new RegExp(`^${author}`) }).click()
+  await reported.click()
   await admin.getByRole('button', { name: 'Signalement abusif' }).click()
-  const sheet = admin.getByRole('dialog', { name: 'Signalement abusif ?' })
-  await sheet.getByRole('button', { name: 'Signalement abusif' }).click()
-  await expect(admin.getByRole('heading', { name: 'À vérifier', level: 1 })).toBeVisible()
-
-  await page.goto('/app/friends')
-  const strike = page.getByRole('dialog', { name: 'Tu as reçu un blâme' })
-  await expect(strike.getByText(/^Signalements abusifs/)).toBeVisible()
+  const refusal = admin.getByRole('dialog', { name: 'Signalement abusif ?' })
+  await refusal.getByRole('button', { name: 'Signalement abusif' }).click()
+  await expect(queue).toBeVisible()
+  await reporter.goto('/app/friends')
+  const earned = reporter.getByRole('dialog', { name: 'Tu as reçu un blâme' })
+  await expect(earned.getByText(/^Signalements abusifs/)).toBeVisible()
   await visit.close()
   await office.close()
 })

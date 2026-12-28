@@ -36,6 +36,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/codes/{gtin}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LookUpCode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/scans": {
         parameters: {
             query?: never;
@@ -1735,7 +1751,7 @@ export interface components {
             gtin: string;
             format: null | components["schemas"]["BeerFormat"];
         };
-        ScanResponse: components["schemas"]["ScanResponseNewBeer"] | components["schemas"]["ScanResponseNewFormat"] | components["schemas"]["ScanResponseAlreadyOwned"] | components["schemas"]["ScanResponseFormatNeeded"] | components["schemas"]["ScanResponseLimitReached"] | components["schemas"]["ScanResponsePack"] | components["schemas"]["ScanResponseUnknownCode"];
+        ScanResponse: components["schemas"]["ScanResponseNotOwned"] | components["schemas"]["ScanResponseOtherFormatOwned"] | components["schemas"]["ScanResponseNewBeer"] | components["schemas"]["ScanResponseNewFormat"] | components["schemas"]["ScanResponseAlreadyOwned"] | components["schemas"]["ScanResponseFormatNeeded"] | components["schemas"]["ScanResponseLimitReached"] | components["schemas"]["ScanResponsePack"] | components["schemas"]["ScanResponseUnknownCode"];
         ScanResponseAlreadyOwned: {
             /** @enum {string} */
             outcome: "alreadyOwned";
@@ -1782,6 +1798,18 @@ export interface components {
             earnedExperience: number;
             gainedTier: null | components["schemas"]["Tier"];
             progress: components["schemas"]["ProgressResponse"];
+        };
+        ScanResponseNotOwned: {
+            /** @enum {string} */
+            outcome: "notOwned";
+            catalogBeer: components["schemas"]["BeerResponse"];
+            format: null | components["schemas"]["BeerFormat"];
+        };
+        ScanResponseOtherFormatOwned: {
+            /** @enum {string} */
+            outcome: "otherFormatOwned";
+            beer: components["schemas"]["OwnedBeerResponse"];
+            format: null | components["schemas"]["BeerFormat"];
         };
         ScanResponsePack: {
             /** @enum {string} */
@@ -1961,6 +1989,46 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    LookUpCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gtin: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

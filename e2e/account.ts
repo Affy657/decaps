@@ -60,7 +60,7 @@ const LUCAS = {
 const [DIVISIVE_BEER, ...OTHER_BEERS] = SAMPLE_COLLECTION.beers
 const LUCAS_BEERS = [{ ...DIVISIVE_BEER, rating: 1 }, ...OTHER_BEERS]
 
-const CATALOG_BEER = {
+export const CATALOG_BEER = {
   id: 'beer-of-a-friend',
   name: 'Canular Cerise',
   brand: 'Canular',

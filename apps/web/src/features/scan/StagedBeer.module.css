@@ -14,6 +14,7 @@
   --picture-max-width: 47cqw;
   --picture-max-height: 77.3cqh;
   --picture-tilt: 6deg;
+  --frame-width: min(var(--frame-size), var(--picture-max-height));
 
   display: grid;
   place-items: end center;
