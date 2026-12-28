@@ -29,7 +29,6 @@ export function useCloseOwnSession() {
       queryClient.setQueryData<OwnSession[]>(OWN_SESSIONS_KEY, (sessions) =>
         sessions?.filter(({ id }) => id !== closed),
       )
-      void queryClient.invalidateQueries({ queryKey: OWN_SESSIONS_KEY })
     },
   })
 }

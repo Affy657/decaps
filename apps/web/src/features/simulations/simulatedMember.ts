@@ -1,0 +1,55 @@
+import type { Profile } from '@/shared/api/client'
+import { answering } from '@/shared/simulation/simulation'
+import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
+import { CATALOG_BEER, COLLECTION } from './sampleBeers'
+import {
+  FEED,
+  FOLLOWED,
+  FOLLOWERS,
+  LUCAS,
+  LUCAS_BEERS,
+  myPile,
+  NOTHING_SENT,
+  PODIUM_FRIENDS,
+  RECIPIENTS,
+} from './sampleFriends'
+import { BREWERIES, ENTRIES, ENTRY, NOTHING_TO_CHECK, SUSPENDED_MEMBER } from './sampleReviews'
+import { NEW_BEER } from './sampleScans'
+import { TWO_SESSIONS } from './sampleSessions'
+
+export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
+  'PATCH /me': answering(profile),
+  'PUT /me/photo': answering(profile),
+  'GET /me/invitation': answering({ code: 'simulation' }),
+  'GET /me/collection': answering(COLLECTION),
+  'GET /me/strikes': answering([]),
+  'GET /me/sessions': answering(TWO_SESSIONS),
+  'GET /me/additions': answering([]),
+  'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(profile.username)]),
+  'GET /me/feed': answering(FEED),
+  'GET /me/sent-beers': answering(NOTHING_SENT),
+  'GET /me/following': answering(FOLLOWED),
+  'GET /me/followers': answering(FOLLOWERS),
+  'GET /me/collection/{beer}/recipients': answering(RECIPIENTS),
+  'GET /members': answering(FOLLOWED),
+  'GET /members/{username}': answering(LUCAS),
+  'GET /members/{username}/collection': answering(LUCAS_BEERS),
+  'GET /beers': answering([]),
+  'GET /beers/{beer}': answering(CATALOG_BEER),
+  'GET /breweries/{brewery}': answering({
+    id: 'factice',
+    name: 'Brasserie de la Factice',
+    country: 'be',
+    city: 'Faussebourg-sur-Escaut',
+    foundedIn: 1897,
+    story: null,
+    beers: ['la-factice-blonde', 'la-factice-ambree', CATALOG_BEER.id],
+  }),
+  'POST /me/scans': answering(NEW_BEER),
+  'POST /codes': answering(NEW_BEER),
+  'GET /admin/reviews': answering(NOTHING_TO_CHECK),
+  'GET /admin/beers': answering(ENTRIES),
+  'GET /admin/beers/{beer}': answering(ENTRY),
+  'GET /admin/breweries': answering(BREWERIES),
+  'GET /admin/members/{username}/additions': answering(SUSPENDED_MEMBER),
+})

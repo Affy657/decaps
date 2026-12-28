@@ -1,4 +1,4 @@
-# 0037 A member sees and closes their sessions
+# 0039 A member sees and closes their sessions
 
 - Status: Accepted
 - Date: 2026-12-28

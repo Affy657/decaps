@@ -1,0 +1,52 @@
+import type { OwnStrike, Profile } from '@/shared/api/client'
+import { PATHS } from '@/shared/paths'
+import { answering, BROKEN } from '@/shared/simulation/simulation'
+import { daysFromNow } from './daysFromNow'
+import { ONLY_SESSION, TEN_SESSIONS } from './sampleSessions'
+import { caseAt } from './simulatedCase'
+
+const SUSPENSION_DAYS = 30
+const STRIKE_DAYS = 180
+
+const strikeWith = (facts: Partial<OwnStrike>): OwnStrike => ({
+  id: 'simulated-strike',
+  reason: 'fakeBeer',
+  beerName: 'Canular Cerise',
+  expiresAt: daysFromNow(STRIKE_DAYS),
+  additionsBlockedUntil: null,
+  suspends: false,
+  rank: 1,
+  isAcknowledged: false,
+  ...facts,
+})
+
+const read = (strike: OwnStrike): OwnStrike => ({ ...strike, isAcknowledged: true })
+
+const struck = (...strikes: readonly OwnStrike[]) =>
+  [answering([...strikes]), answering(strikes.map(read))] as const
+
+const suspended = (profile: Profile) =>
+  answering({ ...profile, deletionAt: daysFromNow(SUSPENSION_DAYS) })
+
+export const accountCases = {
+  firstStrike: caseAt(PATHS.collection, () => ({ 'GET /me/strikes': struck(strikeWith({})) })),
+  secondStrike: caseAt(PATHS.collection, () => ({
+    'GET /me/strikes': struck(
+      strikeWith({
+        reason: 'offTopicPhoto',
+        beerName: null,
+        rank: 2,
+        additionsBlockedUntil: daysFromNow(SUSPENSION_DAYS),
+      }),
+    ),
+  })),
+  suspended: caseAt(PATHS.collection, (profile) => ({
+    'GET /me': suspended(profile),
+    'GET /me/strikes': answering([
+      strikeWith({ reason: 'offensiveContent', beerName: null, rank: 3, suspends: true }),
+    ]),
+  })),
+  tenDevices: caseAt(PATHS.devices, { 'GET /me/sessions': answering(TEN_SESSIONS) }),
+  onlyDevice: caseAt(PATHS.devices, { 'GET /me/sessions': answering(ONLY_SESSION) }),
+  stuckDevice: caseAt(PATHS.devices, { 'DELETE /me/sessions/{session}': BROKEN }),
+}

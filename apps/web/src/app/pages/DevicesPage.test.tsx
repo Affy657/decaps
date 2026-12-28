@@ -138,9 +138,8 @@ describe('DevicesPage', () => {
   })
 
   it('takes away a device that was already gone', async () => {
-    const answers = [[THIS_ONE, COMPUTER], [THIS_ONE]]
     stubApi({
-      'GET /me/sessions': () => Response.json(answers.shift()),
+      'GET /me/sessions': () => Response.json([THIS_ONE, COMPUTER]),
       'DELETE /me/sessions/computer': refusal(404, 'unexpected'),
     })
     await openPage()

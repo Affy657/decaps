@@ -17,12 +17,13 @@ const DEV_TESTS = [
 ]
 const BUILD_TESTS = ['build.spec.ts', 'scan.spec.ts']
 const CHROMIUM_BUILD_TESTS = ['notifications.spec.ts']
+const PHONE_SIZE_TESTS = ['phoneSizes.spec.ts', 'simulations.spec.ts']
 const reuseExistingServer = process.env.CI === undefined
 const { BROWSER_PHONE: phone = '', BROWSER_PART: part, BROWSER_PARTS: parts } = process.env
 
-const phoneSize = (name: string, device: string) => ({
+const phoneSize = (name: string, device: string, testMatch = PHONE_SIZE_TESTS) => ({
   name,
-  testMatch: 'phoneSizes.spec.ts',
+  testMatch,
   use: {
     ...devices[device],
     baseURL: DEV_URL,
@@ -63,8 +64,9 @@ export default defineConfig({
       use: { ...devices['iPhone 15'], baseURL: BUILD_URL },
     },
     phoneSize('small-iphone', 'iPhone SE'),
-    phoneSize('narrow-android', 'Galaxy S24'),
-    ...(process.env.CI === undefined ? [phoneSize('large-iphone', 'iPhone 17 Pro Max')] : []),
+    ...(process.env.CI === undefined
+      ? [phoneSize('narrow-android', 'Galaxy S24'), phoneSize('large-iphone', 'iPhone 17 Pro Max')]
+      : [phoneSize('narrow-android', 'Galaxy S24', ['phoneSizes.spec.ts'])]),
   ].filter(({ name }) => name.includes(phone)),
   webServer: [
     { command: 'pnpm run dev:web', url: DEV_URL, reuseExistingServer },
