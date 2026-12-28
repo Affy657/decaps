@@ -257,6 +257,30 @@ describe('BeerPage', () => {
     expect(titles).toEqual(['Ta note', 'Lucas l’a aussi'])
   })
 
+  it.each([
+    [['Inès'], 'Inès a trinqué à ta découverte'],
+    [['Inès', 'Zoé', 'Tom'], 'Inès, Zoé et Tom ont trinqué à ta découverte'],
+  ])('tells %j cheered my beer', async (cheers, text) => {
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/pipeau': () => Response.json(catalogBeerWith({ cheers })),
+    })
+    const { container } = open('/app/collection/pipeau')
+    expect(await screen.findByText(text)).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('says nothing of the cheers before the first one', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/pipeau': () =>
+        Response.json(catalogBeerWith({ friends: [friendWithBeer({ username: 'Lucas' })] })),
+    })
+    open('/app/collection/pipeau')
+    await screen.findByRole('heading', { name: 'Lucas l’a aussi' })
+    expect(screen.queryByText(/trinqué/)).not.toBeInTheDocument()
+  })
+
   it('tells which friends have the beer too, with their ratings', async () => {
     stubApi({
       ...ANSWERS,

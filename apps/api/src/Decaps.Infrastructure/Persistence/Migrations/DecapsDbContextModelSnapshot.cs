@@ -282,6 +282,36 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("breweries", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Collections.Cheer", b =>
+                {
+                    b.Property<Guid>("FriendId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("friend_id");
+
+                    b.Property<Guid>("ScanId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("scan_id");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<DateTimeOffset>("RaisedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("raised_at");
+
+                    b.HasKey("FriendId", "ScanId", "MemberId")
+                        .HasName("pk_cheers");
+
+                    b.HasIndex("MemberId")
+                        .HasDatabaseName("ix_cheers_member_id");
+
+                    b.ToTable("cheers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_cheers_yourself", "member_id <> friend_id");
+                        });
+                });
+
             modelBuilder.Entity("Decaps.Domain.Collections.CollectedBeer", b =>
                 {
                     b.Property<Guid>("MemberId")
@@ -920,6 +950,23 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("BreweryId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_beer_infos_breweries_brewery_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Collections.Cheer", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("FriendId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_cheers_members_friend_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_cheers_members_member_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Collections.CollectedBeer", b =>

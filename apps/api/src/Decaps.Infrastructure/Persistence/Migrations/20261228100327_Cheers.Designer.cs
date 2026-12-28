@@ -13,8 +13,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Decaps.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(DecapsDbContext))]
-    [Migration("20261228102108_SentBeers")]
-    partial class SentBeers
+    [Migration("20261228100327_Cheers")]
+    partial class Cheers
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -285,6 +285,36 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("breweries", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Collections.Cheer", b =>
+                {
+                    b.Property<Guid>("FriendId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("friend_id");
+
+                    b.Property<Guid>("ScanId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("scan_id");
+
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<DateTimeOffset>("RaisedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("raised_at");
+
+                    b.HasKey("FriendId", "ScanId", "MemberId")
+                        .HasName("pk_cheers");
+
+                    b.HasIndex("MemberId")
+                        .HasDatabaseName("ix_cheers_member_id");
+
+                    b.ToTable("cheers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_cheers_yourself", "member_id <> friend_id");
+                        });
+                });
+
             modelBuilder.Entity("Decaps.Domain.Collections.CollectedBeer", b =>
                 {
                     b.Property<Guid>("MemberId")
@@ -358,46 +388,6 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_collection_beers_beer_id");
 
                     b.ToTable("collection_beers", (string)null);
-                });
-
-            modelBuilder.Entity("Decaps.Domain.Collections.SentBeer", b =>
-                {
-                    b.Property<Guid>("SenderId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("sender_id");
-
-                    b.Property<Guid>("RecipientId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("recipient_id");
-
-                    b.Property<Guid>("BeerId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("beer_id");
-
-                    b.Property<DateTimeOffset>("SentAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("sent_at");
-
-                    b.Property<DateTimeOffset?>("TastedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("tasted_at");
-
-                    b.Property<string>("Word")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)")
-                        .HasColumnName("word");
-
-                    b.HasKey("SenderId", "RecipientId", "BeerId")
-                        .HasName("pk_sent_beers");
-
-                    b.HasIndex("BeerId")
-                        .HasDatabaseName("ix_sent_beers_beer_id");
-
-                    b.HasIndex("RecipientId", "BeerId")
-                        .HasDatabaseName("ix_sent_beers_recipient_id_beer_id");
-
-                    b.ToTable("sent_beers", (string)null);
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.Device", b =>
@@ -925,6 +915,23 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_beer_infos_breweries_brewery_id");
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Collections.Cheer", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("FriendId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_cheers_members_friend_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_cheers_members_member_id");
+                });
+
             modelBuilder.Entity("Decaps.Domain.Collections.CollectedBeer", b =>
                 {
                     b.HasOne("Decaps.Domain.Beers.Beer", null)
@@ -985,30 +992,6 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Formats");
-                });
-
-            modelBuilder.Entity("Decaps.Domain.Collections.SentBeer", b =>
-                {
-                    b.HasOne("Decaps.Domain.Beers.Beer", null)
-                        .WithMany()
-                        .HasForeignKey("BeerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_sent_beers_beers_beer_id");
-
-                    b.HasOne("Decaps.Domain.Members.Member", null)
-                        .WithMany()
-                        .HasForeignKey("RecipientId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_sent_beers_members_recipient_id");
-
-                    b.HasOne("Decaps.Domain.Members.Member", null)
-                        .WithMany()
-                        .HasForeignKey("SenderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_sent_beers_members_sender_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.Device", b =>

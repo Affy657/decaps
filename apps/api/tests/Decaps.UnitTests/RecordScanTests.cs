@@ -10,9 +10,8 @@ namespace Decaps.UnitTests;
 
 public sealed class RecordScanTests
 {
-    private static readonly Member Taster = SampleMembers.Of("Adrien", new EmailHash("adrien"));
+    private static readonly Member Adrien = SampleMembers.Of("Adrien", new EmailHash("hash of adrien"));
     private static readonly Member Lucas = SampleMembers.Of("Lucas", new EmailHash("lucas"));
-    private static readonly MemberId Adrien = Taster.Id;
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
     private static readonly Gtin CanCode = SampleCodes.Of("02000000000015");
     private static readonly Gtin BottleCode = SampleCodes.Of("02000000000022");
@@ -24,6 +23,8 @@ public sealed class RecordScanTests
     private readonly InMemoryClaims _claims = new();
     private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde);
     private readonly InMemorySentBeers _sentBeers = new(SampleBeers.Blonde, Lucas);
+    private readonly InMemoryAccounts _accounts = new() { Members = { Adrien, Lucas } };
+    private readonly KnownAdmins _admins = new();
 
     [Fact]
     public async Task Adds_a_beer_never_scanned()
@@ -160,7 +161,7 @@ public sealed class RecordScanTests
     public async Task Adds_a_beer_once_when_two_scans_cross()
     {
         var other = new BeerScan(new ScanId(Guid.CreateVersion7()), BottleCode, BeerFormat.Bottle33, Now);
-        _collections.SavedMeanwhile = CollectedBeer.Uncap(Adrien, SampleBeers.Blonde.Id, other);
+        _collections.SavedMeanwhile = CollectedBeer.Uncap(Adrien.Id, SampleBeers.Blonde.Id, other);
 
         var collected = await CollectAsync(CanCode);
 
@@ -172,7 +173,7 @@ public sealed class RecordScanTests
     public async Task Reads_the_catalog_again_when_the_beer_leaves_it_during_the_scan()
     {
         _collections.SavedMeanwhile = CollectedBeer.Uncap(
-            Adrien,
+            Adrien.Id,
             SampleBeers.Blonde.Id,
             new BeerScan(new ScanId(Guid.CreateVersion7()), BottleCode, BeerFormat.Bottle33, Now));
         _catalog.ReadsLeft = 1;
@@ -197,7 +198,7 @@ public sealed class RecordScanTests
     [Fact]
     public async Task Says_who_had_sent_the_new_beer_even_when_the_scan_is_sent_again()
     {
-        _sentBeers.Sent.Add(SentBeer.Send(Lucas.Id, Adrien, SampleBeers.Blonde.Id, SentWord.Loved, Now.AddDays(-1)));
+        _sentBeers.Sent.Add(SentBeer.Send(Lucas.Id, Adrien.Id, SampleBeers.Blonde.Id, SentWord.Loved, Now.AddDays(-1)));
         var scan = new ScanId(Guid.CreateVersion7());
 
         var first = (ScanResult.Collected)await ScanAsync(CanCode, scan: scan);
@@ -212,12 +213,98 @@ public sealed class RecordScanTests
     public async Task Says_nothing_of_the_sending_for_another_format()
     {
         await CollectAsync(CanCode);
-        _sentBeers.Sent.Add(SentBeer.Send(Lucas.Id, Adrien, SampleBeers.Blonde.Id, SentWord.Loved, Now));
+        _sentBeers.Sent.Add(SentBeer.Send(Lucas.Id, Adrien.Id, SampleBeers.Blonde.Id, SentWord.Loved, Now));
 
         (await CollectAsync(BottleCode)).SentBy.Should().BeEmpty();
 
         _sentBeers.Sent.Should().OnlyContain(sent => sent.TastedAt == null);
     }
+
+    [Fact]
+    public async Task Leaves_a_beer_out_once_the_limit_is_reached()
+    {
+        ReachTheLimit();
+
+        (await ScanAsync(CanCode)).Should().Be(new ScanResult.LimitReached(
+            new ScannedBeer(SampleBeers.Blonde, BeerFormat.Can33, 33),
+            TimeSpan.FromMinutes(10)));
+
+        _collections.IsEmpty.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Leaves_a_new_format_out_once_the_limit_is_reached()
+    {
+        await CollectAsync(CanCode);
+        ReachTheLimit();
+
+        (await ScanAsync(BottleCode)).Should().BeOfType<ScanResult.LimitReached>();
+
+        _collections.Stored!.Formats.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Still_recognizes_a_beer_already_there_once_the_limit_is_reached()
+    {
+        var scan = new ScanId(Guid.CreateVersion7());
+        await ScanAsync(CanCode, scan: scan);
+        ReachTheLimit();
+
+        (await CollectAsync(CanCode)).Outcome.Should().Be(ScanOutcome.AlreadyOwned);
+        (await ScanAsync(CanCode, scan: scan)).Should().BeOfType<ScanResult.Collected>()
+            .Which.Outcome.Should().Be(ScanOutcome.NewBeer);
+    }
+
+    [Fact]
+    public async Task Does_not_ask_for_a_format_that_the_limit_would_refuse()
+    {
+        ReachTheLimit();
+
+        (await ScanAsync(UnsortedCode)).Should().Be(new ScanResult.LimitReached(
+            new ScannedBeer(SampleBeers.Blonde, Format: null, VolumeCentiliters: null),
+            TimeSpan.FromMinutes(10)));
+    }
+
+    [Fact]
+    public async Task Asks_for_the_format_of_a_beer_already_there_once_the_limit_is_reached()
+    {
+        await CollectAsync(CanCode);
+        ReachTheLimit();
+
+        (await ScanAsync(UnsortedCode)).Should().BeOfType<ScanResult.FormatNeeded>();
+        (await CollectAsync(UnsortedCode, BeerFormat.Can33)).Outcome.Should().Be(ScanOutcome.AlreadyOwned);
+    }
+
+    [Fact]
+    public async Task Does_not_open_the_photo_of_an_unknown_code_once_the_limit_is_reached()
+    {
+        ReachTheLimit();
+
+        (await ScanAsync(SampleCodes.Of("02000000009902"))).Should().Be(
+            new ScanResult.LimitReached(Scanned: null, TimeSpan.FromMinutes(10)));
+        (await ScanAsync(PackCode)).Should().Be(new ScanResult.Pack());
+    }
+
+    [Fact]
+    public async Task Holds_the_limit_when_other_scans_arrive_at_the_same_time()
+    {
+        _collections.BeforeScanSaved = ReachTheLimit;
+
+        (await ScanAsync(CanCode)).Should().BeOfType<ScanResult.LimitReached>();
+
+        _collections.IsEmpty.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Sets_no_limit_to_the_admin()
+    {
+        _admins.Emails.Add(Adrien.EmailHash);
+        ReachTheLimit();
+
+        (await CollectAsync(CanCode)).Outcome.Should().Be(ScanOutcome.NewBeer);
+    }
+
+    private void ReachTheLimit() => _collections.OtherAdditions.AddRange(Enumerable.Repeat(Now, 15));
 
     private async Task<ScanResult.Collected> CollectAsync(Gtin code, BeerFormat? chosen = null) =>
         (await ScanAsync(code, chosen)).Should().BeOfType<ScanResult.Collected>().Subject;
@@ -227,9 +314,11 @@ public sealed class RecordScanTests
             _catalog,
             _collections,
             _claims,
-            _sentBeers.AnnounceTasting(new InMemoryAccounts { Members = { Taster, Lucas } }, new(), new FixedTime(Now)),
+            _accounts,
+            _admins,
+            _sentBeers.AnnounceTasting(_accounts, new(), new FixedTime(Now)),
             new FixedTime(Now)).ExecuteAsync(
-                new ScanRequest(Adrien, scan ?? new ScanId(Guid.CreateVersion7()), code, chosen),
+                new ScanRequest(Adrien.Id, scan ?? new ScanId(Guid.CreateVersion7()), code, chosen),
                 TestContext.Current.CancellationToken);
 
     private static InMemoryCatalog CatalogOfBlonde()

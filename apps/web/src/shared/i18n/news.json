@@ -2,14 +2,35 @@
   "pending": {
     "added": [
       {
+        "fr": "Trinque à la découverte d’un ami dans l’actualité : touche les deux verres sous sa bière. Il reçoit une notification, et voit sur la page de sa bière tous ceux qui ont trinqué.",
+        "en": "Raise a glass to a friend’s new beer in the activity: tap the two glasses under it. They get a notification, and see everyone who raised a glass on the page of their beer."
+      },
+      {
         "fr": "Envoie une bière à un ami : l’avion en papier, sur la fiche d’une bière que tu as. Il la retrouve dans son actualité, et tu sais quand il l’a goûtée.",
         "en": "Send a beer to a friend: the paper plane, on the page of a beer that you have. They find it in their activity, and you know when they try it."
       }
     ],
-    "changed": [],
+    "changed": [
+      {
+        "fr": "Ta collection prend 5 nouvelles bières en 10 minutes, 8 en une heure, 15 en 4 heures et 30 en 24 heures. Au-delà, le scan te montre la bière et le temps restant.",
+        "en": "Your collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in 24 hours. Beyond that, the scan shows you the beer and the time left."
+      }
+    ],
     "fixed": []
   },
   "versions": [
+    {
+      "version": "0.15.1",
+      "date": "2026-12-28",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Dans les filtres, la taille ne propose plus que celles de ta collection, au volume exact.",
+          "en": "In the filters, the size only offers those of your collection, with the exact volume."
+        }
+      ],
+      "fixed": []
+    },
     {
       "version": "0.15.0",
       "date": "2026-12-28",

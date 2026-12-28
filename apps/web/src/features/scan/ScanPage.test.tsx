@@ -69,6 +69,22 @@ const PROGRESS = {
 }
 const NEW_LEVEL = { experience: 210, level: 6, levelProgress: 0, remainingExperience: 70 }
 const FACTICE = ownedBeer({ id: 'factice', name: 'La Factice Blonde' })
+const LIMIT_REACHED = {
+  outcome: 'limitReached',
+  scannedBeer: {
+    id: 'factice',
+    name: 'La Factice Blonde',
+    brand: 'La Factice',
+    variant: 'Blonde',
+    style: null,
+    color: 'blonde',
+    alcoholByVolume: 6.6,
+    format: 'bottle33',
+    volumeCentiliters: 33,
+    catalogPhoto: null,
+  },
+  waitSeconds: 3900,
+}
 const newBeer = {
   outcome: 'newBeer',
   beer: FACTICE,
@@ -121,6 +137,19 @@ async function typeCode() {
 
 const keptBeers = (client: QueryClient) =>
   client.getQueryData<Collection>(COLLECTION_KEY)?.beers.map(({ id }) => id)
+
+async function sendUnknownBeer() {
+  URL.createObjectURL = () => 'blob:photo'
+  vi.mocked(shrinkPhoto).mockResolvedValue(new Blob(['photo']))
+  vi.mocked(searchBeers).mockResolvedValue([])
+  await screen.findByRole('heading', { name: 'Nouveau code' })
+  await press('Prendre la photo')
+  await userEvent.type(await screen.findByLabelText('Nom de la bière'), 'Canular Cerise')
+  await press('Format Choisir')
+  await userEvent.click(screen.getByRole('radio', { name: '33 cl Bouteille' }))
+  await press('Valider ce format')
+  await press('Ajouter au catalogue')
+}
 
 describe('ScanPage', () => {
   beforeEach(() => {
@@ -542,6 +571,57 @@ describe('ScanPage', () => {
     expect(scanner.scan).toHaveBeenCalledOnce()
   })
 
+  it('leaves a beer out once the limit is reached, then offers to try again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    readCode()
+    const refused = answerWith(200, LIMIT_REACHED)
+    const vibrator = stubVibrator()
+    const { client, container } = renderPage()
+    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
+    expect(vibrator).toHaveBeenCalled()
+    expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
+    expect(screen.getByText('Prochain ajout dans 1 h 05 min')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toHaveAttribute(
+      'href',
+      '/app/collection/factice',
+    )
+    expect(keptBeers(client)).toEqual([])
+    expect(await axe(container)).toHaveNoViolations()
+
+    await act(() => vi.advanceTimersByTimeAsync(3_900_000))
+    const added = answerWith(200, newBeer)
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
+    expect(added[0]?.body).toEqual(refused[0]?.body)
+    vi.useRealTimers()
+  })
+
+  it('says how many beers the collection takes', async () => {
+    readCode()
+    answerWith(200, LIMIT_REACHED)
+    renderPage()
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'En savoir plus : Limite d’ajouts' }),
+    )
+    expect(screen.getByText(/5 nouvelles bières en 10 minutes/)).toBeInTheDocument()
+  })
+
+  it.each([
+    { scannedBeer: null, sheets: 0 },
+    { scannedBeer: { ...LIMIT_REACHED.scannedBeer, format: null }, sheets: 1 },
+  ])('shows the code when no picture suits the refused beer', async ({ scannedBeer, sheets }) => {
+    readCode()
+    answerWith(200, { ...LIMIT_REACHED, scannedBeer, waitSeconds: 480 })
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
+    expect(screen.getByText('Prochain ajout dans 8 min')).toBeInTheDocument()
+    expect(screen.queryAllByRole('link', { name: 'Voir sa fiche' })).toHaveLength(sheets)
+    await press('Scanner une autre')
+    expect(scanner.scan).toHaveBeenCalledOnce()
+  })
+
   it('asks for the format, then adds the beer with it', async () => {
     readCode()
     const questions = answerWith(200, {
@@ -595,9 +675,6 @@ describe('ScanPage', () => {
   })
 
   it('celebrates a beer that nobody had scanned', async () => {
-    URL.createObjectURL = () => 'blob:photo'
-    vi.mocked(shrinkPhoto).mockResolvedValue(new Blob(['photo']))
-    vi.mocked(searchBeers).mockResolvedValue([])
     vi.mocked(addBeer).mockResolvedValue({
       outcome: 'newBeer',
       beer: ownedBeer({
@@ -620,13 +697,7 @@ describe('ScanPage', () => {
     readCode()
     const scans = answerWith(200, { outcome: 'unknownCode' })
     renderPage()
-    await screen.findByRole('heading', { name: 'Nouveau code' })
-    await press('Prendre la photo')
-    await userEvent.type(await screen.findByLabelText('Nom de la bière'), 'Canular Cerise')
-    await press('Format Choisir')
-    await userEvent.click(screen.getByRole('radio', { name: '33 cl Bouteille' }))
-    await press('Valider ce format')
-    await press('Ajouter au catalogue')
+    await sendUnknownBeer()
     expect(await screen.findByRole('heading', { name: 'Du jamais vu' })).toHaveFocus()
     expect(screen.getByText(/On vérifie sa fiche/)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Bouteille de Canular Cerise' })).toBeInTheDocument()
@@ -634,6 +705,22 @@ describe('ScanPage', () => {
     expect(scans[0]?.body).toMatchObject({
       scanId: vi.mocked(addBeer).mock.lastCall?.[0].scanId,
     })
+  })
+
+  it('tries a beer again that the limit refused after its photo', async () => {
+    vi.mocked(addBeer).mockResolvedValue({
+      outcome: 'limitReached',
+      scannedBeer: null,
+      waitSeconds: 0,
+    })
+    readCode()
+    answerWith(200, { outcome: 'unknownCode' })
+    renderPage()
+    await sendUnknownBeer()
+    expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
+    answerWith(200, newBeer)
+    await press('Réessayer')
+    expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
   })
 
   it.each(['starting', 'scanning'] as const)(

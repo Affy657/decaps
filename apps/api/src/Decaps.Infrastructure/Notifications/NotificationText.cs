@@ -17,6 +17,12 @@ public sealed record NotificationText(string Title, string Language, string Tag,
             $"{follower.Value} follows you",
             $"follower-{follower.Value}",
             new Uri(app, $"/app/members/{Uri.EscapeDataString(follower.Value)}")),
+        Notification.CheerReceived(var member, var beer, var name) => Write(
+            language,
+            $"{member.Value} a trinqué à ta découverte : {name}",
+            $"{member.Value} raised a glass to your new beer: {name}",
+            $"cheer-{member.Value}",
+            new Uri(app, $"/app/collection/{beer.Value}")),
         Notification.AdditionApproved(var beer, var name) => Write(
             language,
             $"{name} est validée, merci pour ton ajout",

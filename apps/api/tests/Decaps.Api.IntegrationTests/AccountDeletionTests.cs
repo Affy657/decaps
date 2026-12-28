@@ -22,6 +22,8 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
         await device.RegisterAsync(phone);
         await FollowAsync(phone, other);
         await FollowAsync(other, phone);
+        await CheerAsync(phone, other);
+        await CheerAsync(other, phone);
         await SendABeerAsync(phone, other);
         await SendABeerAsync(other, phone);
 
@@ -70,6 +72,14 @@ public sealed class AccountDeletionTests(PostgresApiFixture api) : IClassFixture
     {
         var path = new Uri($"/me/following/{await UsernameOfAsync(followed)}", UriKind.Relative);
         using var answer = await follower.PutAsync(path, content: null, Cancelled);
+        answer.EnsureSuccessStatusCode();
+    }
+
+    private static async Task CheerAsync(HttpClient member, HttpClient friend)
+    {
+        var beer = PostgresApiFixture.Blonde.Value;
+        var path = new Uri($"/members/{await UsernameOfAsync(friend)}/collection/{beer}/cheer", UriKind.Relative);
+        using var answer = await member.PutAsync(path, content: null, Cancelled);
         answer.EnsureSuccessStatusCode();
     }
 

@@ -24,6 +24,7 @@ export function friendBeerWith(facts: Partial<FriendBeer> = {}): FriendBeer {
     rating: null,
     addedAt: '2026-12-24T12:00:00',
     discovered: false,
+    cheers: { yours: false, others: [] },
     ...facts,
   }
 }

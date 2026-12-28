@@ -112,6 +112,7 @@ export function catalogBeerWith(facts: Partial<CatalogBeer> = {}): CatalogBeer {
     tasteProfile: null,
     sentBy: [],
     info: null,
+    cheers: [],
     ...facts,
   }
 }

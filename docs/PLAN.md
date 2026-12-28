@@ -37,14 +37,15 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Back office | A queue receives every new entry. The admin goes through it before it counts as clean. |
 | Catalog mistakes | A member suggests a change, the admin decides. See [the rules](#unknown-beers-abuse-and-corrections). |
 | One beer, one card | Brand and variant. The scanned formats are kept on the same card. |
-| Formats | 19 formats: cans, bottles and large formats. **Packs do not count.** |
+| Formats | As many as beer is sold in: 84 cans, bottles, large formats and kegs, from 13.5 cl to 50 L. **Packs do not count.** |
 | Level | It rises with **XP** (2026-12-23), see [the scale](#xp-and-levels). |
 | Collection | No empty slots: we show what has been scanned. |
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
 | Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code that the scan of the app reads. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
-| Notifications | When a member follows you, when a beer that you added is approved, when a friend sends you a beer and when they try one that you sent (2026-12-25). Off until you turn them on in the settings. They are about you and never encourage drinking, so what your friends add to their collection sends none. |
-| Sending a beer | A member sends a beer that they have to the friends who follow them (2026-12-25), with one of four ready-made words. Once per friend and per beer, 20 a day at most, without XP. The friend finds it in their activity, on the beer page and at their first scan of it, which tells the sender. See [decision 0029](adr/0029-send-a-beer-to-a-friend.md). |
+| Activity | The new beers of your friends, by day. **You raise a glass** to one of them (2026-12-25), your friend is told, and everyone who sees the beer there sees who did. No XP, see [decision 0028](adr/0028-raise-a-glass-to-a-new-beer.md). |
+| Notifications | When a member follows you or raises a glass to your new beer, when a beer that you added is approved, when a friend sends you a beer and when they try one that you sent (2026-12-25). Off until you turn them on in the settings. They are about you and never encourage drinking, so the beers of your friends send none. |
+| Sending a beer | A member sends a beer that they have to the friends who follow them (2026-12-25), with one of four ready-made words. Once per friend and per beer, 20 a day at most, without XP. The friend finds it in their activity, on the beer page and when they scan it, and the sender is told once the friend adds it. See [decision 0030](adr/0030-send-a-beer-to-a-friend.md). |
 | A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings. Their hearts, the tastes they noted and the photos they took stay theirs. No location. |
 | The totals of a beer | The average rating, the hearts and the members who have it, for everyone, even without an account by a link (2026-12-25). Never a name. The hearts are counted from three members, and visitors see the average from three ratings. One member alone is not counted on the page. |
 | Leaderboard | You and your friends, by number of different beers. |
@@ -102,7 +103,8 @@ Approved on 2026-12-23.
 **Against abuse**
 - The barcode and the photo are required to create an entry.
 - A rejected entry leaves the collection, along with its XP.
-- At most 30 additions per member per day.
+- A collection takes at most 5 new beers in 10 minutes, 8 in 1 hour, 15 in 4 hours and 30 in 24 hours, after the first 10 of the member. The admin has no limit.
+- At most 30 additions to the catalog per member per day.
 - The admin can block a member's additions.
 
 **Correcting an entry**: "Suggest a change" asks what is wrong and what the right value is. Nothing changes before the admin agrees. No votes and no discussion between members.

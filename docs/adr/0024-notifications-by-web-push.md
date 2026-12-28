@@ -10,7 +10,7 @@ Adrien asked for notifications, for example when somebody follows you, then adde
 ## Decision
 
 - **Standard web push, sent by our API**, straight to the service of the browser: Google, Apple, Mozilla or Microsoft. Each message is encrypted for the phone, and these services only carry it.
-- **Two events: a new follower, and an addition that is approved.** A notification is about the member and never encourages drinking. [0029](0029-send-a-beer-to-a-friend.md) adds two more, about a beer that a friend sent.
+- **Three events: a new follower, an addition that is approved, and a friend who raises a glass to your new beer**, see [0028](0028-raise-a-glass-to-a-new-beer.md). A notification is about the member and never encourages drinking. [0030](0030-send-a-beer-to-a-friend.md) adds two more, about a beer that a friend sent.
 - **An approval is announced once.** The addition remembers when it was, and only the approvals of the last day are announced: a version put back online never sends old news. The admin screens announce right after the decision. The `publish` command of a batch does it once its transaction is saved, so it needs the signing key on Adrien's computer.
 - **Off until the member turns it on**, in the settings, because a phone only asks for the permission after a touch. The choice belongs to the device.
 - **The signing key is derived from `Auth__EmailHashKey`**, under its own label. There is no new secret to create, to save or to lose.
@@ -30,7 +30,8 @@ Adrien asked for notifications, for example when somebody follows you, then adde
 ## Consequences
 
 - Changing `Auth__EmailHashKey`, already forbidden, would also cut every notification until each member turns them off and on again.
-- Unfollowing and following again sends another notification. It replaces the first one on the screen, which is enough between friends. Blocking a member, planned before the opening to the public, has to stop it.
+- Unfollowing and following again sends another notification. It replaces the first one on the screen, which is enough between friends. Blocking a member, planned before the opening to the public, has to stop it, and their cheers too.
+- Taking a cheer back and giving it again also sends another notification. The cheers of one member replace each other on the screen, so that a friend who raises ten glasses in a row leaves one message.
 - On an iPhone where the app is not installed, the row of the settings leads to the installation.
 - A batch that approves ten beers of the same member sends ten notifications.
 - A follow, or an approval, waits for the services of the devices, usually well under a second.

@@ -13,7 +13,8 @@ namespace Decaps.UnitTests;
 
 public sealed class AddUnknownBeerTests
 {
-    private static readonly MemberId Adrien = new(Guid.CreateVersion7());
+    private static readonly Member Member = SampleMembers.Of("Adrien", new EmailHash("hash of adrien"));
+    private static readonly MemberId Adrien = Member.Id;
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
     private static readonly Gtin NewCode = SampleCodes.Of("02000000000015");
     private static readonly Gtin PackCode = SampleCodes.Of("02000000000046");
@@ -90,6 +91,18 @@ public sealed class AddUnknownBeerTests
         second.Should().BeEquivalentTo(first);
         _catalog.Additions.Should().ContainSingle();
         _photos.Photos.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Keeps_nothing_once_the_limit_of_scans_is_reached()
+    {
+        _collections.OtherAdditions.AddRange(Enumerable.Repeat(Now, 15));
+
+        var result = await AddAsync(RequestOf(Named("Canular Cerise")));
+
+        result.Should().Be(new AdditionResult.Scanned(
+            new ScanResult.LimitReached(Scanned: null, TimeSpan.FromMinutes(10))));
+        NothingIsKept();
     }
 
     [Fact]
@@ -234,8 +247,16 @@ public sealed class AddUnknownBeerTests
     private Task<AdditionResult> AddAsync(AdditionRequest request, CancellationToken? cancellationToken = null)
     {
         var time = new FixedTime(Now);
+        var accounts = new InMemoryAccounts { Members = { Member } };
         var announceTasting = new InMemorySentBeers(SampleBeers.Blonde).AnnounceTasting(new(), new(), time);
-        var recordScan = new RecordScan(_catalog, _collections, new InMemoryClaims(), announceTasting, time);
+        var recordScan = new RecordScan(
+            _catalog,
+            _collections,
+            new InMemoryClaims(),
+            accounts,
+            new KnownAdmins(),
+            announceTasting,
+            time);
         return new AddUnknownBeer(recordScan, _catalog, _catalog, _photos, time)
             .ExecuteAsync(request, cancellationToken ?? TestContext.Current.CancellationToken);
     }

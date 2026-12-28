@@ -11,6 +11,7 @@ using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 using Decaps.Tests;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Decaps.Api.IntegrationTests.AccessMatrix;
@@ -23,6 +24,8 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     private const string Author = "Author";
     private const string Admin = "Admin";
     private const string AdminRoutes = " /admin/";
+    private const string RecipientsRoute = "POST /me/collection/{beer}/recipients";
+    private const string CheerRoutes = "/collection/{beer}/cheer";
     private const string PickedFormatRoute = "PUT /codes/{gtin}/format";
 
     private static readonly HttpMethod[] EveryMethod =
@@ -56,7 +59,6 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             publicKey = Base64Url.EncodeToString([4, .. new byte[64]]),
             secret = Base64Url.EncodeToString(new byte[16]),
         },
-        ["POST /me/collection/{beer}/recipients"] = new { recipients = new[] { PostgresApiFixture.KnownMember }, word = "loved" },
         ["PUT /me/favorites"] = new { beers = new[] { PostgresApiFixture.Blonde.Value } },
         ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
         ["PUT /me/collection/{beer}/taste"] = new { bitter = 4 },
@@ -129,16 +131,18 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             : (PostgresApiFixture.Blonde, await CodeForAsync(route, person, client));
         var photo = await api.PhotographAsync(PostgresApiFixture.Blonde);
         var contribution = await AddContributionAsync(route, beer);
+        await GiveBeerToFriendAsync(route);
+        var follower = route == RecipientsRoute ? await AddMemberWithoutBeerAsync() : PostgresApiFixture.KnownMember;
         if (person != Visitor)
         {
-            await api.FollowAsync(PostgresApiFixture.KnownMember, (await client.ReadAsync<ProfileResponse>("/me")).Username);
+            await api.FollowAsync(follower, (await client.ReadAsync<ProfileResponse>("/me")).Username);
         }
 
         var before = await api.ReadEveryRowAsync();
         foreach (var (method, path) in RequestsFor(route, beer, code, photo, contribution))
         {
             using var request = new HttpRequestMessage(method, path);
-            request.Content = await BodyForAsync(route, beer) is { } body ? ContentOf(body) : null;
+            request.Content = await BodyForAsync(route, beer, follower) is { } body ? ContentOf(body) : null;
             using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
             AnswerOf(route, response).Should().Be(
@@ -161,6 +165,29 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         return (beer, (await api.AddCodeAsync(beer)).Value);
     }
 
+    private async Task<string> AddMemberWithoutBeerAsync()
+    {
+        using var member = await api.CreateMemberClientAsync();
+        return (await member.ReadAsync<ProfileResponse>("/me")).Username;
+    }
+
+    private async Task GiveBeerToFriendAsync(string route)
+    {
+        if (!route.EndsWith(CheerRoutes, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        Username.TryCreate(PostgresApiFixture.KnownMember, out var friend);
+        var isGiven = await api.InDatabaseAsync(context => context.CollectedBeers.AnyAsync(
+            collected => context.Members.Any(member => member.Id == collected.MemberId && member.Username == friend),
+            TestContext.Current.CancellationToken));
+        if (!isGiven)
+        {
+            await api.CollectAsync(PostgresApiFixture.KnownMember, [PostgresApiFixture.Blonde]);
+        }
+    }
+
     private async Task<string> CodeForAsync(string route, string person, HttpClient client)
     {
         if (route != PickedFormatRoute)
@@ -178,7 +205,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         return code.Value;
     }
 
-    private async Task<object?> BodyForAsync(string route, BeerId beer)
+    private async Task<object?> BodyForAsync(string route, BeerId beer, string follower)
     {
         var email = $"{Guid.CreateVersion7():N}@example.com";
         var request = new { email, language = "french", invitation = PostgresApiFixture.Invitation };
@@ -198,6 +225,9 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
 
             case "POST /auth/google/sessions":
                 return await ReceiveFromGoogleAsync();
+
+            case RecipientsRoute:
+                return new { recipients = new[] { follower }, word = "loved" };
 
             case "POST /admin/beers/merge":
                 return new { kept = PostgresApiFixture.Blonde.Value, duplicate = beer.Value };

@@ -1,20 +1,18 @@
 import type { BadgeColor } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
-import {
-  CENTILITERS_PER_LITER,
-  type BeerSize,
-  type ContainerKind,
-  type FormatKind,
-} from '../domain/format'
+import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../domain/format'
 import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Wording } from './news'
 import { pluralsIn } from './plurals'
+import { waitIn } from './wait'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
 const shortFormat = new Intl.NumberFormat('fr-FR', { notation: 'compact' })
 const averageFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1 })
+
+const listFormat = new Intl.ListFormat('fr-FR', { type: 'conjunction' })
 
 const beerColors: Record<BeerColor, string> = {
   blonde: 'Blonde',
@@ -73,8 +71,18 @@ const formatKinds: Record<FormatKind, string> = {
   can: 'Canette',
   bottle: 'Bouteille',
   stubbyBottle: 'Bouteille trapue',
+  aluminumBottle: 'Bouteille alu',
+  plasticBottle: 'Bouteille plastique',
+  swingTopBottle: 'Bouchon mécanique',
+  growler: 'Growler',
   magnum: 'Magnum',
   jeroboam: 'Jéroboam',
+  rehoboam: 'Réhoboam',
+  methuselah: 'Mathusalem',
+  salmanazar: 'Salmanazar',
+  balthazar: 'Balthazar',
+  nebuchadnezzar: 'Nabuchodonosor',
+  solomon: 'Salomon',
   keg: 'Fût',
 }
 
@@ -94,19 +102,6 @@ const colorGroups: Record<BeerColor, string> = {
   red: 'Rouges',
   brown: 'Brunes',
   black: 'Noires',
-}
-
-const beerSizes: Record<BeerSize, string> = {
-  cl25: '25 cl',
-  cl33: '33 cl',
-  cl37: '37,5 cl',
-  cl44: '44 cl',
-  cl50: '50 cl',
-  cl56: '56,8 cl',
-  cl65: '65 cl',
-  cl75: '75 cl',
-  cl100: '1 L',
-  moreThanOneLiter: 'Plus de 1 L',
 }
 
 const countOf = pluralsIn('fr-FR')
@@ -458,6 +453,14 @@ export const fr = {
     title: 'Actualité',
     uncapped: (count: number) => `a décapsulé ${beersCount(count)}`,
     discovered: 'Du jamais vu',
+    cheer: (member: string, beer: string) => `Trinquer avec ${member}, ${beer}`,
+    cheeredBy: (yours: boolean, others: readonly string[]): string | null => {
+      const [first, ...rest] = yours ? ['Toi', ...others] : others
+      if (first === undefined) return null
+      return rest.length > 1
+        ? `${first} et ${rest.length} autres`
+        : listFormat.format([first, ...rest])
+    },
     day: (date: Date, now: Date) => withFirst(frenchDayName(date, now)),
     loading: 'Les dernières bières de tes amis arrivent.',
     emptyTitle: 'Rien de neuf',
@@ -648,7 +651,7 @@ export const fr = {
   notifications: {
     title: 'Notifications',
     scope:
-      'Quand un membre te suit, t’envoie une bière ou goûte la tienne, et quand ton ajout est validé.',
+      'Quand un membre te suit, trinque avec toi, t’envoie une bière ou goûte la tienne, et quand ton ajout est validé.',
     blocked:
       'Les notifications sont bloquées. Autorise-les pour Décaps’ dans les réglages de ton téléphone.',
     installFirst:
@@ -702,6 +705,10 @@ export const fr = {
             text: 'Pour le classement et l’actualité, jusqu’à ce que tu arrêtes de les suivre ou que tu supprimes ton compte.',
           },
           {
+            name: 'Quand tu trinques avec un ami',
+            text: 'La bière concernée, jusqu’à ce que tu changes d’avis, que ton ami retire sa bière ou que l’un de vous supprime son compte.',
+          },
+          {
             name: 'Les bières que tu envoies',
             text: 'À quel ami, quand, avec quel mot et le jour où il la goûte, jusqu’à la suppression de ton compte ou du sien.',
           },
@@ -735,6 +742,7 @@ export const fr = {
         title: 'Ce que voient les autres membres',
         paragraphs: [
           'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
+          'Quand tu trinques avec un ami, lui et ceux qui le suivent voient ton pseudo sous sa bière.',
           'Quand tu goûtes une bière qu’un ami t’a envoyée, il en est prévenu.',
           'Le goût que tu notes compte dans la moyenne de la bière, sans ton nom. Elle ne s’affiche qu’à partir de trois membres.',
           'Sans compte, le lien de ton profil montre seulement ton pseudo, ta pastille et combien de bières et de formats tu as.',
@@ -941,6 +949,12 @@ export const fr = {
     title: 'Nouveau format',
     noun: 'formats',
   },
+  limitReached: {
+    title: 'Pas encore ajoutée',
+    name: 'Limite d’ajouts',
+    rule: 'Ta collection prend 5 nouvelles bières en 10 minutes, 8 en une heure, 15 en 4 heures et 30 en 24 heures. Celles que tu as déjà ne comptent pas.',
+    nextAddition: (seconds: number) => `Prochain ajout dans ${waitIn(seconds)}`,
+  },
   alreadyOwned: {
     title: 'Tu l’as déjà',
     text: (date: Date) => `Scannée le ${withFirst(dateFormat.format(date))}`,
@@ -1064,7 +1078,6 @@ export const fr = {
       strength: 'Degré',
       units: 'Unités d’alcool',
     },
-    sizes: beerSizes,
     opinions: {
       liked: 'Aimées',
       fourStars: '4 étoiles et plus',
@@ -1111,6 +1124,8 @@ export const fr = {
         ? `${friends.length} amis l’ont aussi`
         : `${friends[0]?.username} l’a aussi`,
     atFriends: 'Chez tes amis',
+    cheeredBy: (members: readonly string[]) =>
+      `${listFormat.format(members)} ${members.length > 1 ? 'ont' : 'a'} trinqué à ta découverte`,
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
     missing: 'Cette bière n’est plus au catalogue',

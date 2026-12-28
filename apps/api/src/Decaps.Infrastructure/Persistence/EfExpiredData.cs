@@ -37,6 +37,12 @@ public sealed class EfExpiredData(DecapsDbContext context) : IExpiredData
         await context.Reports.Where(report => erased.Contains(report.Id)).ExecuteDeleteAsync(cancellationToken);
     }
 
+    public Task EraseCheersWithoutBeerAsync(CancellationToken cancellationToken) =>
+        context.Cheers
+            .Where(cheer => !context.CollectedBeers.Any(collected =>
+                collected.MemberId == cheer.FriendId && collected.ScanId == cheer.ScanId))
+            .ExecuteDeleteAsync(cancellationToken);
+
     public async Task<IReadOnlyList<PhotoName>> ReadUnusedPhotosAsync(
         DateTimeOffset announcedUntil,
         CancellationToken cancellationToken)

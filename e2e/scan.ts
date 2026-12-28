@@ -24,6 +24,27 @@ export async function scan(page: Page, answer: object) {
   await page.getByRole('button', { name: 'Lancer la caméra' }).click()
 }
 
+const scannedBeer = {
+  ...beer,
+  brand: 'La Factice',
+  variant: 'Blonde',
+  format: 'can50',
+  volumeCentiliters: 50,
+}
+
+export const limitReached = {
+  outcome: 'limitReached',
+  scannedBeer,
+  waitSeconds: 5000,
+}
+
+export const limitReachedOnNewCode = { ...limitReached, scannedBeer: null }
+
+export const scanOverTheLimit = (answer: object) => async (page: Page) => {
+  await scan(page, answer)
+  await expect(page.getByRole('heading', { name: 'Pas encore ajoutée' })).toBeVisible()
+}
+
 export async function addUnknownBeer(page: Page) {
   await scan(page, { outcome: 'unknownCode' })
   await page.route(/\/api\/beers\?/, (route) =>

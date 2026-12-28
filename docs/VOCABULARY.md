@@ -19,10 +19,12 @@ These words are the ones of the interface, in its two languages. The other words
 | Histoire | Story | A few lines about a beer or a brewery, written by us | Description |
 | Scanner | Scan | Read a barcode | Attraper |
 | Décapsuler | Uncap | Add a new beer, the brand's own verb | Capturer |
+| Limite d'ajouts | Limit of additions | How many new beers a collection takes in a while | Quota, blocage |
 | Note | Rating | From 0.5 to 5 stars | Avis |
 | Goûts en commun | Shared tastes | How close the ratings of two members are, on the beers that both rated | Compatibilité, match |
 | Goût | Taste | What a beer tastes like: five flavors, each from 1 to 5 | Saveur, profil |
 | Aimer | Like | The heart on a beer | Liker |
+| Trinquer | Raise a glass | The two glasses under a friend's new beer in the activity. A `Cheer` in the code | Santé, liker, réagir |
 | Favoris | Favorites | The 4 beers highlighted on the profile | Top |
 | Classement | Leaderboard | The different beers, between you and your friends | Rang |
 | Membre depuis | Member since | The sign-up date | Arrivé sur l'appli |
