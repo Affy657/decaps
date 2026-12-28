@@ -184,6 +184,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 | `newFormat` | New format |
 | `alreadyOwned` | You already have it |
 | `formatNeeded` | Which format? |
+| `limitReached` | Not added yet, with the time left, see [0029](adr/0029-limit-new-beers.md) |
 | `pack` | Packs do not count |
 | `unknownCode` | New code, take a photo of the beer |
 

@@ -13,7 +13,7 @@ public sealed class ContractTests(PostgresApiFixture api) : IClassFixture<Postgr
 
         var schemas = SchemasOf(contract);
         var answers = schemas.GetProperty("ScanResponse").GetProperty("discriminator").GetProperty("mapping");
-        answers.EnumerateObject().Should().HaveCount(6).And.OnlyContain(answer => IsOutcomeRequired(schemas, answer));
+        answers.EnumerateObject().Should().HaveCount(7).And.OnlyContain(answer => IsOutcomeRequired(schemas, answer));
     }
 
     [Fact]

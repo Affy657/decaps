@@ -1634,7 +1634,7 @@ export interface components {
             gtin: string;
             format: null | components["schemas"]["BeerFormat"];
         };
-        ScanResponse: components["schemas"]["ScanResponseNewBeer"] | components["schemas"]["ScanResponseNewFormat"] | components["schemas"]["ScanResponseAlreadyOwned"] | components["schemas"]["ScanResponseFormatNeeded"] | components["schemas"]["ScanResponsePack"] | components["schemas"]["ScanResponseUnknownCode"];
+        ScanResponse: components["schemas"]["ScanResponseNewBeer"] | components["schemas"]["ScanResponseNewFormat"] | components["schemas"]["ScanResponseAlreadyOwned"] | components["schemas"]["ScanResponseFormatNeeded"] | components["schemas"]["ScanResponseLimitReached"] | components["schemas"]["ScanResponsePack"] | components["schemas"]["ScanResponseUnknownCode"];
         ScanResponseAlreadyOwned: {
             /** @enum {string} */
             outcome: "alreadyOwned";
@@ -1648,6 +1648,13 @@ export interface components {
             /** Format: uuid */
             beerId: string;
             beerName: string;
+        };
+        ScanResponseLimitReached: {
+            /** @enum {string} */
+            outcome: "limitReached";
+            scannedBeer: null | components["schemas"]["ScannedBeerResponse"];
+            /** Format: int32 */
+            waitSeconds: number;
         };
         ScanResponseNewBeer: {
             /** @enum {string} */

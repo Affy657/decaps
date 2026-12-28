@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Decaps.Api.Beers;
 using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
@@ -10,6 +11,7 @@ namespace Decaps.Api.Collections;
 [JsonDerivedType(typeof(NewFormat), "newFormat")]
 [JsonDerivedType(typeof(AlreadyOwned), "alreadyOwned")]
 [JsonDerivedType(typeof(FormatNeeded), "formatNeeded")]
+[JsonDerivedType(typeof(LimitReached), "limitReached")]
 [JsonDerivedType(typeof(Pack), "pack")]
 [JsonDerivedType(typeof(UnknownCode), "unknownCode")]
 public abstract record ScanResponse
@@ -19,6 +21,9 @@ public abstract record ScanResponse
         ScanResult.UnknownCode => new UnknownCode(),
         ScanResult.Pack => new Pack(),
         ScanResult.FormatNeeded needed => new FormatNeeded(needed.Beer.Id.Value, needed.Beer.Name),
+        ScanResult.LimitReached reached => new LimitReached(
+            reached.Scanned is { } scanned ? ScannedBeerResponse.From(scanned) : null,
+            (int)Math.Ceiling(reached.Wait.TotalSeconds)),
         ScanResult.Collected collected => From(collected),
         _ => throw new InvalidOperationException($"Unknown scan result: {result}"),
     };
@@ -77,6 +82,8 @@ public sealed record NewFormat(
 public sealed record AlreadyOwned(OwnedBeerResponse Beer, BeerFormat Format, bool IsFormatPicked) : ScanResponse;
 
 public sealed record FormatNeeded(Guid BeerId, string BeerName) : ScanResponse;
+
+public sealed record LimitReached(ScannedBeerResponse? ScannedBeer, int WaitSeconds) : ScanResponse;
 
 public sealed record Pack : ScanResponse;
 
