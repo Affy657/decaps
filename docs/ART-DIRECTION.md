@@ -243,11 +243,14 @@ A link opens the same page without an account. It only keeps the beer, the total
 
 | From top to bottom | What it does |
 |---|---|
+| The calculators, one row each on a white card | Each one opens its own page |
 | The facts about alcohol, one white card for each | The legal limits to drive, new license included, a friend who is unwell, the unit of alcohol, how the level goes down, the limits for your health and the helpline. The figures stand out in tiles |
 | The calls | 15 as the main button of its card, 112 and the helpline as pills |
 | The sources | A pill for each official site, and the day when the figures were checked at the bottom |
 
 The figures live in the texts, their sources and the date of the check in `features/tools/alcoholFacts.ts`. Change the date only after reading the sources again.
+
+"Prix d'une unité d'alcool" was built on 2026-12-28, also without a drawing. On one white card: a beer of the collection or none, the amount, the strength and the price, then the price of a unit in the same tiles as the facts. It works out one beer at a time. It keeps, ranks and rewards nothing, because nothing encourages drinking.
 
 ## What the mockup lacks
 

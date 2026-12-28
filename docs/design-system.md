@@ -163,6 +163,10 @@ The label, the control and its help. It gives the control its identifier, its li
 
 A round field with a magnifier, that searches as you type. `focused` opens the keyboard when it appears: use it right after a tap, never on the way back to a screen. `close` adds the cross, and the Escape key does the same.
 
+### SelectField
+
+One answer in a long list, such as a beer of the collection. The phone opens its own picker, so the list can hold hundreds of names, and a name too long for the field ends with an ellipsis. `noneLabel` names the empty answer. For a few answers, use `Chip` or `ChoiceCard`, which show them all.
+
 ### ChoiceCard
 
 One answer among a few, on a white card, with a cap on the right that is checked once chosen. Cards with the same `group` answer the same question: put them in a `fieldset` with a name. `icon` helps to tell the answers apart.

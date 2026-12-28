@@ -549,6 +549,7 @@ export const fr = {
   },
   tools: {
     title: 'Outils',
+    unitPrice: 'Prix d’une unité d’alcool',
   },
   news: {
     title: 'Nouveautés',
