@@ -249,7 +249,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                         .First(),
                     added.collected.Rating,
                     added.collected.AddedAt,
-                    context.Additions.Any(addition =>
+                    added.collected.IsDiscovery || context.Additions.Any(addition =>
                         addition.MemberId == added.friend.Id
                         && addition.BeerId == added.beer.Id
                         && addition.Name != null),

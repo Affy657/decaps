@@ -26,6 +26,55 @@
   animation: rise var(--duration) linear var(--delay) infinite;
 }
 
+.popped {
+  visibility: hidden;
+}
+
+.burst {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border: var(--burst-line) solid var(--color-bubble-shine);
+  border-radius: var(--radius-full);
+  animation: burst var(--duration-pop) var(--ease-standard) both;
+  translate: -50% -50%;
+}
+
+.burst::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--burst-drop);
+  height: var(--burst-drop);
+  border-radius: var(--radius-full);
+  box-shadow:
+    calc(3 * var(--burst-drop)) 0 var(--color-bubble-shine),
+    calc(-3 * var(--burst-drop)) 0 var(--color-bubble-shine),
+    calc(1.5 * var(--burst-drop)) calc(2.6 * var(--burst-drop)) var(--color-bubble-shine),
+    calc(-1.5 * var(--burst-drop)) calc(2.6 * var(--burst-drop)) var(--color-bubble-shine),
+    calc(1.5 * var(--burst-drop)) calc(-2.6 * var(--burst-drop)) var(--color-bubble-shine),
+    calc(-1.5 * var(--burst-drop)) calc(-2.6 * var(--burst-drop)) var(--color-bubble-shine);
+  translate: -50% -50%;
+  content: '';
+}
+
+@keyframes burst {
+  from {
+    scale: 0.8;
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+
 @keyframes rise {
   from {
     transform: translateY(50vh);

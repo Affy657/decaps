@@ -1,4 +1,4 @@
-import { Beer, BookPlus, Milk, PencilLine, ScanBarcode, type LucideIcon } from 'lucide-react'
+import { Beer, Milk, PencilLine, ScanBarcode, Sparkles, type LucideIcon } from 'lucide-react'
 import type { ExperienceGains } from '@/shared/api/client'
 import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -6,7 +6,7 @@ import styles from './GainList.module.css'
 
 const GAINS = [
   ['newBeer', Beer],
-  ['discoveredBeer', BookPlus],
+  ['discoveredBeer', Sparkles],
   ['newFormat', Milk],
   ['newCode', ScanBarcode],
   ['correction', PencilLine],

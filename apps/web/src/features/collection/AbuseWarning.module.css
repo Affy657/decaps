@@ -1,0 +1,26 @@
+.warning {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.strikes {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+}
+
+.strike {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding-block: var(--space-2);
+}
+
+.strike:not(:first-child) {
+  border-top: 2px dashed var(--color-line);
+}
+
+.rank {
+  font-weight: var(--font-weight-heavy);
+}

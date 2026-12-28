@@ -449,6 +449,11 @@ export const en: PageTexts = {
     text: (name) =>
       `To open your account on this device again (${name}), you will have to sign in.`,
     keep: 'Keep it signed in',
+    disconnectOthers: 'Disconnect all the others',
+    questionOthers: 'Disconnect all the other devices?',
+    textOthers: (count) =>
+      `Your account stays open here. You will have to sign in again on ${countOf(count, 'other device', 'other devices')}.`,
+    keepOthers: 'Keep them signed in',
   },
   privacy: {
     summary:
@@ -658,6 +663,7 @@ export const en: PageTexts = {
         pack: 'Code of a pack',
         unknownCode: 'Unknown beer',
         firstBeer: 'Very first beer',
+        discovery: 'Beer that nobody had',
         levelGained: 'Level gained',
         tierGained: 'New cap',
         sentByFriend: 'Beer sent by a friend',
@@ -680,6 +686,7 @@ export const en: PageTexts = {
         sentByMany: 'Sent by many friends',
         overflowing: 'Foam that overflows',
         unowned: 'Beer of a friend',
+        suggestChange: 'Change to suggest',
         beerRemoved: 'Beer removed from the catalog',
         styleWithoutBeer: 'Style without a beer',
         styleFull: 'Style with many beers',

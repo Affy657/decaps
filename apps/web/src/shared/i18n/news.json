@@ -1,6 +1,22 @@
 {
   "versions": [
     {
+      "version": "0.20.0",
+      "date": "2026-12-28",
+      "added": [
+        {
+          "fr": "Plus de réseau ? Empile des capsules en attendant. Le jeu se cache aussi ailleurs dans l’appli.",
+          "en": "No network? Stack caps while you wait. The game also hides somewhere else in the app."
+        },
+        {
+          "fr": "Reçois un email quand ton compte est ouvert sur un nouvel appareil.",
+          "en": "Get an email when your account is opened on a new device."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
       "version": "0.19.0",
       "date": "2026-12-28",
       "added": [

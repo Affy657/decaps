@@ -3,6 +3,19 @@
   rotate: -6deg;
 }
 
+.coin {
+  display: block;
+}
+
+.spinning {
+  animation: spin var(--duration-coin) linear;
+}
+
+.spinning .count,
+.spinning .words {
+  animation: turn-away var(--duration-coin) linear;
+}
+
 .link {
   display: block;
   border-radius: var(--radius-full);
@@ -48,5 +61,58 @@
   100% {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes spin {
+  0% {
+    transform: perspective(var(--coin-depth)) rotateY(0deg);
+  }
+
+  12% {
+    transform: perspective(var(--coin-depth)) translateY(-14%) rotateY(90deg);
+  }
+
+  32% {
+    transform: perspective(var(--coin-depth)) translateY(-26%) rotateY(270deg);
+  }
+
+  54% {
+    transform: perspective(var(--coin-depth)) translateY(-18%) rotateY(450deg);
+  }
+
+  80% {
+    transform: perspective(var(--coin-depth)) translateY(0) rotateY(630deg);
+  }
+
+  100% {
+    transform: perspective(var(--coin-depth)) rotateY(720deg);
+  }
+}
+
+@keyframes turn-away {
+  0%,
+  12% {
+    opacity: 1;
+  }
+
+  12.1%,
+  32% {
+    opacity: 0;
+  }
+
+  32.1%,
+  54% {
+    opacity: 1;
+  }
+
+  54.1%,
+  80% {
+    opacity: 0;
+  }
+
+  80.1%,
+  100% {
+    opacity: 1;
   }
 }

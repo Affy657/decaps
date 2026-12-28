@@ -40,6 +40,7 @@ public sealed class LookUpCode(
             ? new ScanResult.Collected(
                 ScanOutcome.AlreadyOwned,
                 owned,
+                IsDiscovery: false,
                 format,
                 !collection.IsBlocked && code.FormatPickedBy == member,
                 collection,

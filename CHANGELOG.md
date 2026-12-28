@@ -2,6 +2,14 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.20.0] - 2026-12-28
+
+### Added
+
+- **The admin sees everything left to do by hand**: what waits for an answer, and the beers and breweries that miss data.
+- **A game of falling caps** for the moments without a network: slide the pile under the caps, and avoid the red ones. It is also hidden somewhere else in the app.
+- **An email when your account is opened on a new device**, with a link to the list of your devices.
+
 ## [0.19.0] - 2026-12-28
 
 ### Added
