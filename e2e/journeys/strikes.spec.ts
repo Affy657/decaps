@@ -74,11 +74,11 @@ test('the admin gives strikes, for a removed photo, a fake beer and a refused ch
   await admin.getByRole('link', { name: new RegExp(`^${shown}`) }).click()
   await admin.getByRole('button', { name: 'Refuser le changement' }).click()
   const change = admin.getByRole('dialog', { name: 'Refuser ce changement ?' })
-  await change.getByLabel('Blâme').selectOption('Contenu offensant')
+  await change.getByLabel('Blâme').selectOption('Fausse info')
   await change.getByRole('button', { name: 'Refuser le changement' }).click()
   await expect(admin.getByRole('heading', { name: 'Changements proposés', level: 1 })).toBeVisible()
   await page.goto('/app/collection')
-  await expect(second.getByText(`Contenu offensant : ${shown}`)).toBeVisible()
+  await expect(second.getByText(`Fausse info : ${shown}`)).toBeVisible()
   await office.close()
 })
 
