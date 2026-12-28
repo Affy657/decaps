@@ -200,6 +200,7 @@ const MEMBER = {
 
 const ANSWERS = {
   '/api/me': { ...PROFILE, additionsBlocked: false, isAdmin: true },
+  '/api/admin/second-check': { isSetUp: true, isOpen: true, recoveryCodesLeft: 2 },
   '/api/admin/reviews': {
     additions: [
       ADDITION,
@@ -254,6 +255,7 @@ export const ADMIN_SCREENS = [
   '/app/admin/merge?beer=la-factice&name=La+Factice&other=factice&otherName=Factice',
   '/app/admin/members/Lucas',
   '/app/admin/members/Hugo',
+  '/app/admin/second-check',
 ]
 
 export async function openAsAdmin(page: Page, address: string): Promise<void> {

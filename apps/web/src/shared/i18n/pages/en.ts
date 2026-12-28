@@ -9,6 +9,44 @@ const levelFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1 })
 const timeFormat = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' })
 
 export const en: PageTexts = {
+  secondCheck: {
+    security: 'Security',
+    code: 'Code from your app',
+    recoveryCode: 'Recovery code',
+    recoveryCodes: 'Recovery codes',
+    open: 'Open the admin',
+    goOn: 'Continue',
+    wrongCode: 'This is not the right code.',
+    confirm: 'Confirm with a code',
+    confirmInfo:
+      'This action changes a member’s account or deletes data. A code from the last quarter of an hour proves that it is you.',
+    gateInfo:
+      'The admin asks for a code from your app, on top of your sign-in. It then stays open for twelve hours on this device.',
+    setUpInfo:
+      'An authenticator app shows a new code every 30 seconds. The admin will ask for it on top of your sign-in, so that a stolen device is not enough to open it.',
+    redoInfo:
+      'Set it up again if you change phones, or if you are running out of recovery codes. You will get ten new codes, and the old ones will stop working.',
+    useRecovery: 'Use a recovery code',
+    useApp: 'Use my app',
+    start: 'Start',
+    redo: 'Set it up again',
+    addKey: 'Add the key to your authenticator app',
+    knownApps:
+      'Google Authenticator, Bitwarden, Aegis and Proton Authenticator all work. Microsoft Authenticator, Authy and Duo show codes that the admin refuses.',
+    qrCode: 'QR code of the key',
+    copyKey: 'Copy the key',
+    openApp: 'Open my authenticator app',
+    typeCode: 'Type the code it shows',
+    finish: 'Finish',
+    keepCodes:
+      'Keep them somewhere other than your phone. If you lose it, each one opens the admin once. They will not show again after this screen.',
+    copyCodes: 'Copy the codes',
+    codesKept: 'I have kept them',
+    copied: 'Copied',
+    notCopied: 'Nothing was copied. Try again.',
+    codesLeft: (count) => countOf(count, 'recovery code', 'recovery codes'),
+    almostNone: 'Running out',
+  },
   admin: {
     queues: {
       reports: 'Reported profiles',
@@ -865,6 +903,12 @@ export const en: PageTexts = {
         severalChanges: 'Several changes at once',
         blockedMember: 'Blocked member',
         suspendedMember: 'Suspended member',
+        setSecondCheckUp: 'First setup',
+        enterCode: 'Code asked at the door',
+        wrongSecondCode: 'Refused code',
+        tooManyWrongCodes: 'Too many wrong codes',
+        sensitiveAction: 'Code asked before blocking',
+        fewRecoveryCodes: 'Running out of recovery codes',
       },
     },
   },

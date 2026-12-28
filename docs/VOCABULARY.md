@@ -55,5 +55,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Repère | Fact | A figure or an advice about alcohol, with its official source | Conseil, règle |
 | Appareil connecté | Signed-in device | A phone or a computer where an account is open. A `Session` in the code, where a `Device` is a phone that receives notifications | Session |
 | Déconnecter | Disconnect | Close the account on another device, from the settings | Révoquer, bannir |
+| Deuxième vérification | Second check | The code of an authenticator app that opens the admin, on top of the sign-in. Its `AdminKey` is what the app and the server share | Double authentification, 2FA, TOTP |
+| Code de secours | Recovery code | Opens the admin once, in place of the code of the app, when the phone is lost | Code de récupération, backup code |
 | Tester un cas | Simulation | A screen that is hard to reach, shown to the admin with made-up answers. Nothing is saved | Mode démo, bac à sable |
 | Retour | Feedback | An idea, a problem or a question that a member sends to the admin | Avis |

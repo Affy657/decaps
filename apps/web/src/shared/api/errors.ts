@@ -7,6 +7,8 @@ const API_ERROR_CODES = [
   'emailNotSent',
   'wrongCode',
   'expiredCode',
+  'tooManyWrongCodes',
+  'secondCheckNeeded',
   'adultsOnly',
   'invalidUsername',
   'usernameTaken',

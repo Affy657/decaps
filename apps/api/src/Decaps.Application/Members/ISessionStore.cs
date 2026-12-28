@@ -14,6 +14,10 @@ public interface ISessionStore
 
     Task KeepUseAsync(Session session, CancellationToken cancellationToken);
 
+    Task KeepAdminProofAsync(Session session, CancellationToken cancellationToken);
+
+    Task ForgetAdminProofsAsync(MemberId member, CancellationToken cancellationToken);
+
     Task RemoveAsync(SessionToken token, CancellationToken cancellationToken);
 
     Task<bool> RemoveAsync(Session session, CancellationToken cancellationToken);

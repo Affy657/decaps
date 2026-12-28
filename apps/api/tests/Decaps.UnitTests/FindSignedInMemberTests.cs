@@ -13,8 +13,22 @@ public sealed class FindSignedInMemberTests
     [Fact]
     public async Task Knows_the_member_until_the_session_expires()
     {
-        (await FindMemberAsync(expiresAt: Now.AddSeconds(1))).Should().Be(new SignedInMember(Adrien.Id, IsSuspended: false));
+        (await FindMemberAsync(expiresAt: Now.AddSeconds(1))).Should().Be(new SignedInMember(Adrien.Id, IsSuspended: false, AdminProof.None));
         (await FindMemberAsync(expiresAt: Now)).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Knows_how_fresh_the_second_check_of_the_session_is()
+    {
+        var token = SessionToken.Generate();
+        var session = Session.Open(Adrien.Id, token, Now.AddDays(1));
+        session.ProveAdmin(Now.AddHours(-1));
+        var accounts = new InMemoryAccounts { Members = { Adrien }, Sessions = { session } };
+
+        var member = await new FindSignedInMember(accounts, new FixedTime(Now))
+            .ExecuteAsync(token, Phone, TestContext.Current.CancellationToken);
+
+        member!.AdminProof.Should().Be(AdminProof.Open);
     }
 
     [Fact]

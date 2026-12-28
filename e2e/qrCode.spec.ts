@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { openAsMember } from './account'
 import { requireFromWeb } from './barcode'
+import { KEY_ADDRESS, openKey } from './secondCheck'
 
 type Reader = {
   prepareZXingModule: (options: { overrides: { wasmBinary: Buffer } }) => void
@@ -53,6 +54,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect
         .poll(async () => readFrom(invitation))
         .toEqual([`${baseURL}/Adrien?invitation=${INVITATION}`])
+    })
+
+    test('a camera reads the QR code of the second check', async ({ page }) => {
+      await openKey(page)
+      const key = page.getByRole('img', { name: 'QR code de la clé' })
+      await expect.poll(async () => readFrom(key)).toEqual([KEY_ADDRESS])
     })
   })
 }

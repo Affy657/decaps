@@ -137,6 +137,14 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
         return Task.CompletedTask;
     }
 
+    public Task KeepAdminProofAsync(Session session, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public Task ForgetAdminProofsAsync(MemberId member, CancellationToken cancellationToken)
+    {
+        Sessions.FindAll(session => session.MemberId == member).ForEach(session => session.ForgetAdminProof());
+        return Task.CompletedTask;
+    }
+
     public Task<bool> RemoveAsync(Session session, CancellationToken cancellationToken) =>
         Task.FromResult(Sessions.Remove(session));
 

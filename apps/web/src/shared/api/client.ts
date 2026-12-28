@@ -74,6 +74,8 @@ export type MemberAdditions = components['schemas']['MemberAdditionsResponse']
 export type Strike = components['schemas']['StrikeResponse']
 export type OwnStrike = components['schemas']['OwnStrikeResponse']
 export type StrikeBody = components['schemas']['StrikeBody']
+export type SecondCheck = components['schemas']['SecondCheckResponse']
+export type ProposedKey = components['schemas']['ProposedKeyResponse']
 export type SuspendedMember = components['schemas']['SuspendedMemberResponse']
 export type StrikeReason = components['schemas']['StrikeReason']
 
