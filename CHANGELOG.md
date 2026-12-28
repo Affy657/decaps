@@ -4,6 +4,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-28
+
 ### Added
 
 - **Find a beer for your favorites**: the search, the filters and the order of your collection are now at the top of the page where you choose them. Your four places stay in view at the bottom.
