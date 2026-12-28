@@ -1,27 +1,24 @@
 import { screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { FeedbackToCheck } from '@/shared/api/client'
-import { refusal, stubApi } from '@/shared/test/answers'
-import { openAdmin } from './openAdmin'
-import { feedbackWith, reviewsWith } from './testReviews'
+import { refusal } from '@/shared/test/answers'
+import { clickButton } from './clickButton'
+import { openForReview } from './openForReview'
+import { feedbackWith } from './testReviews'
 
 const HANDLING = 'PUT /admin/feedback/feedback-1/handling'
 const noContent = () => new Response(null, { status: 204 })
 
 function review(feedback: FeedbackToCheck = feedbackWith(), answer: () => Response = noContent) {
-  const requests = stubApi({
-    [HANDLING]: answer,
-    'GET /admin/reviews': () => Response.json(reviewsWith({ feedback: [feedback] })),
-  })
-  const page = openAdmin('/app/admin/feedback/feedback-1')
-  const changes = () => requests.filter(({ route }) => !route.startsWith('GET'))
-  return { ...page, changes, address: () => page.router.state.location.pathname }
+  return openForReview(
+    '/app/admin/feedback/feedback-1',
+    { feedback: [feedback] },
+    { [HANDLING]: answer },
+  )
 }
 
-const handle = async () =>
-  userEvent.click(await screen.findByRole('button', { name: 'Marquer comme traité' }))
+const handle = () => clickButton('Marquer comme traité')
 
 describe('MemberFeedbackPage', () => {
   afterEach(() => vi.unstubAllGlobals())
