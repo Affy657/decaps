@@ -11,6 +11,7 @@ public sealed record OwnedBeer(
     bool IsLiked,
     Taste Taste,
     int? FavoritePosition,
+    BeerFormat? FavoriteFormat,
     bool HasOwnPhoto,
     IReadOnlyList<OwnedFormat> Formats)
 {
@@ -26,6 +27,7 @@ public sealed record OwnedBeer(
         collected.IsLiked,
         collected.Taste,
         collected.FavoritePosition,
+        collected.FavoriteFormat is { } favorite && collected.Owns(favorite) ? favorite : null,
         hasOwnPhoto,
         [.. collected.Formats
             .OrderBy(format => format.AddedAt)

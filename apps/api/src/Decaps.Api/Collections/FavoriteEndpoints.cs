@@ -2,7 +2,6 @@ using System.Security.Claims;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
 using Decaps.Application.Collections;
-using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -26,7 +25,7 @@ public static class FavoriteEndpoints
         IFavoriteStore favorites,
         CancellationToken cancellationToken)
     {
-        if (!Favorites.TryCreate(body.Beers.Select(beer => new BeerId(beer)), out var chosen))
+        if (!Favorites.TryCreate(body.ToFavorites(), out var chosen))
         {
             return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.InvalidFavorites);
         }

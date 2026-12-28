@@ -1,4 +1,10 @@
-import type { CollectedBeer, Collection } from '@/features/collection/collectedBeer'
+import {
+  favoriteFormatOf,
+  type CollectedBeer,
+  type Collection,
+} from '@/features/collection/collectedBeer'
+import type { Favorite } from '@/features/collection/collectionCache'
+import type { BeerFormat } from '@/shared/domain/format'
 import { FAVORITE_PLACES } from './FavoriteTiles'
 
 export function favoriteBeersOf({ beers, favorites }: Collection): readonly CollectedBeer[] {
@@ -7,14 +13,31 @@ export function favoriteBeersOf({ beers, favorites }: Collection): readonly Coll
     .filter((beer) => beer !== undefined)
 }
 
-export function favoritesFirst(collection: Collection): readonly CollectedBeer[] {
-  const favorites = favoriteBeersOf(collection)
-  return [...favorites, ...collection.beers.filter((beer) => !favorites.includes(beer))]
+export const favoriteOf = (beer: CollectedBeer): Favorite => ({
+  beer: beer.id,
+  format: favoriteFormatOf(beer),
+})
+
+export const placeOf = (chosen: readonly Favorite[], { id }: CollectedBeer): number =>
+  chosen.findIndex(({ beer }) => beer === id)
+
+export const isFull = (chosen: readonly Favorite[]) => chosen.length >= FAVORITE_PLACES
+
+export const isSameChoice = (one: readonly Favorite[], other: readonly Favorite[]): boolean =>
+  one.length === other.length &&
+  one.every(({ beer, format }, place) => {
+    const compared = other[place]
+    return beer === compared?.beer && format === compared.format
+  })
+
+export function afterTap(chosen: readonly Favorite[], beer: CollectedBeer): readonly Favorite[] {
+  if (placeOf(chosen, beer) >= 0) return chosen.filter((favorite) => favorite.beer !== beer.id)
+  return isFull(chosen) ? chosen : [...chosen, favoriteOf(beer)]
 }
 
-export const isFull = (chosen: readonly string[]) => chosen.length >= FAVORITE_PLACES
-
-export function afterTap(chosen: readonly string[], beer: string): readonly string[] {
-  if (chosen.includes(beer)) return chosen.filter((favorite) => favorite !== beer)
-  return isFull(chosen) ? chosen : [...chosen, beer]
-}
+export const withFormat = (
+  chosen: readonly Favorite[],
+  { id }: CollectedBeer,
+  format: BeerFormat,
+): readonly Favorite[] =>
+  chosen.map((favorite) => (favorite.beer === id ? { ...favorite, format } : favorite))

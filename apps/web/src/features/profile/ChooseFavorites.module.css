@@ -1,0 +1,37 @@
+.footer {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  z-index: var(--layer-content);
+  margin-top: auto;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: minmax(0, var(--page-max-width));
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--page-gutter) calc(var(--space-4) + var(--safe-bottom));
+  background: var(--color-foam);
+  color: var(--color-text);
+}
+
+.refusal {
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.shaken {
+  display: inline-block;
+  animation: refuse var(--duration-pop) ease-in-out;
+}
+
+@keyframes refuse {
+  25% {
+    translate: calc(-1 * var(--space-2));
+  }
+
+  75% {
+    translate: var(--space-2);
+  }
+}
