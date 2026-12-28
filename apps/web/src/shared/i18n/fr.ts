@@ -627,7 +627,7 @@ export const fr = {
           'Elle ne démarre pas. Ferme les autres applis qui s’en servent, puis réessaie.',
       },
       'reader-not-loaded': {
-        title: 'Le lecteur est resté en route',
+        title: 'Le lecteur s’est perdu',
         description:
           'Il n’a pas pu se charger. Vérifie ta connexion, puis réessaie. Tu peux aussi taper le code à la main.',
       },

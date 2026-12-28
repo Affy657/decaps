@@ -43,7 +43,7 @@ Adrien rejected texts that read as written by a machine. In both languages:
 Adrien asked for it on 2026-12-28: a limit, a wait, a network that drops, a wrong code or an empty list is said with a light, teasing tone. `Tout doux !`, then `Tu scannes plus vite que ton ombre. Tu pourras l’ajouter dans 8 min.`
 
 - **The joke never takes the place of the information**: what happened, how long to wait and what to do stay in plain words, next to it.
-- **A title stays at two or three words**, since it is drawn large, over the beer after a scan. The rest goes in the sentence below.
+- **A title holds on two lines of the smallest phone**, and in two or three words when it is drawn over a beer after a scan. The rest goes in the sentence below.
 - One joke per message, short, that a friend would say out loud. Tease the situation, the phone, the server or us. A tease about the member stays kind.
 - Write the joke again in English instead of translating it.
 - No joke about drinking fast, a lot or often.

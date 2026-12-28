@@ -119,7 +119,7 @@ const errors: Record<ApiErrorCode, string> = {
     'Our mail carrier is done for the day, no more codes by email until tomorrow. You can continue with Google.',
   emailNotSent: 'The email missed its departure. Try again in a moment.',
   wrongCode: 'Nope, this is not the right code',
-  expiredCode: 'This code is past its best before date. Ask for a fresh one.',
+  expiredCode: 'This code has gone stale. Ask for a fresh one.',
   adultsOnly: 'Décaps’ is for people aged 18 and over.',
   invalidUsername: '2 to 20 letters or digits, without spaces or a dot at the end',
   usernameTaken: 'Too late, this username is already taken',
@@ -274,7 +274,7 @@ export const en: Texts = {
     resent: 'New code sent',
     resendIn: (seconds) => `Send again in ${seconds} s`,
     changeEmail: 'Change address',
-    expiredTitle: 'This code is past its best before date',
+    expiredTitle: 'This code has gone stale',
     newCode: 'Get a new code',
     backHome: 'Back to home',
   },
@@ -629,7 +629,7 @@ export const en: Texts = {
         description: 'It does not start. Close the other apps that use it, then try again.',
       },
       'reader-not-loaded': {
-        title: 'The reader got lost on the way',
+        title: 'The reader got lost',
         description:
           'It did not load. Check your connection, then try again. You can also type the code by hand.',
       },
