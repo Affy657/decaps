@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, readFileSync } from 'node:fs'
-import { isReleaseOf, releaseNotes } from './release-rules.mjs'
+import { checkNothingWaits, isReleaseOf, releaseNotes } from './release-rules.mjs'
+import { readWaitingChanges } from './waiting-changes.mjs'
 
 const WORKFLOW = 'ci.yml'
 
@@ -30,6 +31,7 @@ function findReady() {
   if (!isReleaseOf(subject, version)) {
     throw new Error(`The tip of master is "${subject}", not the release of ${version}.`)
   }
+  checkNothingWaits(readWaitingChanges())
   const search = ['--workflow', WORKFLOW, '--commit', commit, '--json', 'conclusion']
   const runs = JSON.parse(run('gh', ['run', 'list', ...search]))
   if (!runs.some(({ conclusion }) => conclusion === 'success')) {

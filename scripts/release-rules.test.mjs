@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
+  checkNothingWaits,
   isNewer,
   isReleaseOf,
   nextVersion,
@@ -144,6 +145,17 @@ describe('releaseNews', () => {
 
   it('refuses a version whose changes tell the members nothing', () => {
     assert.throws(() => releaseNews(news, [silentFix], RELEASE), /news/)
+  })
+})
+
+describe('checkNothingWaits', () => {
+  it('accepts a version that took every change', () => {
+    assert.doesNotThrow(() => checkNothingWaits([]))
+  })
+
+  it('names the changes that would go online without a word', () => {
+    const waiting = [{ path: 'changes/a-podium.json' }, { path: 'changes/a-bug.json' }]
+    assert.throws(() => checkNothingWaits(waiting), /a-podium\.json, changes\/a-bug\.json/)
   })
 })
 

@@ -108,6 +108,12 @@ export function releaseNotes(changelog, version) {
   return notes
 }
 
+export function checkNothingWaits(waiting) {
+  if (waiting.length === 0) return
+  const paths = waiting.map(({ path }) => path).join(', ')
+  throw new Error(`Merged after the version was prepared: ${paths}. Prepare it again.`)
+}
+
 export function isReleaseOf(subject, version) {
   return subject.replace(PULL_REQUEST_SUFFIX, '') === `chore(release): ${version}`
 }
