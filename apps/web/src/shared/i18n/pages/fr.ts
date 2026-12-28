@@ -1,6 +1,8 @@
 import { countOf, dateFormat, dayFormat, ofMember, withFirst } from '../frenchWording'
 
 const euroFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
+const levelFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1 })
+const timeFormat = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' })
 
 export const fr = {
   admin: {
@@ -222,6 +224,35 @@ export const fr = {
     amount: (euros: number) => euroFormat.format(euros),
     withoutAlcohol: 'Il n’y a pas d’alcool dans cette bière, donc pas de prix à calculer.',
   },
+  bloodAlcohol: {
+    privacy:
+      'Ton poids et ce que tu as bu restent sur ton téléphone. Après deux jours, une bière s’efface quand tu rouvres l’appli, et tout s’efface quand tu te déconnectes.',
+    estimate: 'Estimation',
+    range: (lowest: number, highest: number) =>
+      lowest === 0
+        ? `Jusqu’à ${levelFormat.format(highest)}\u00a0g/L`
+        : `Entre ${levelFormat.format(lowest)} et ${levelFormat.format(highest)}\u00a0g/L`,
+    dangerous: 'Peut dépasser 3\u00a0g/L',
+    rising: 'Ton taux peut encore monter. L’alcool met jusqu’à une heure pour passer dans le sang.',
+    warning:
+      'Si tu as bu, ne conduis pas, même quand l’estimation est basse. Ton vrai taux peut être plus haut.',
+    nothingYet: 'Indique ton poids et ce que tu as bu pour voir une estimation.',
+    drinks: 'Ce que tu as bu',
+    weight: 'Ton poids (kg)',
+    weightProblem: 'Écris un poids entre 30 et 250.',
+    add: 'Ajouter ce que j’ai bu',
+    save: 'Ajouter',
+    time: 'Heure',
+    timeProblem: 'Choisis l’heure.',
+    unnamed: 'Bière',
+    facts: (time: string, volume: string, strength: string) =>
+      `${time}, ${volume} à\u00a0${strength}`,
+    drunkAt: (day: string, moment: Date) => `${day} à ${timeFormat.format(moment)}`,
+    remove: (name: string) => `Enlever ${name}`,
+    full: (most: number) =>
+      `Tu peux indiquer ${most} bières au plus. Enlèves-en une pour en ajouter une autre.`,
+    method: 'D’où vient ce chiffre',
+  },
   alcoholFacts: {
     title: 'Repères sur l’alcool',
     source: (name: string) => `Source : ${name}`,
@@ -265,6 +296,17 @@ export const fr = {
         paragraphs: [
           'Seul le temps fait baisser le taux. Le café et les autres astuces n’y changent rien.',
           'Ce sont des moyennes, et ton corps peut réagir autrement. Ne t’en sers jamais pour décider de conduire.',
+        ],
+      },
+      levelFormula: {
+        title: 'La formule',
+        figures: [
+          { name: 'Une bière ajoute', value: 'alcool\u00a0(g) ÷ poids ÷ 0,5\u00a0à\u00a00,6' },
+          { name: 'Une heure enlève', value: '0,10 à 0,15\u00a0g/L' },
+        ],
+        paragraphs: [
+          'L’alcool se répand dans l’eau du corps. On compte en moyenne 0,5\u00a0litre par kilo chez une femme et 0,6 chez un homme.',
+          'Le bas de la fourchette prend la moyenne la plus favorable, et le haut la moins favorable. Ce que tu as mangé, ton âge ou ta santé peuvent te faire sortir de cette fourchette.',
         ],
       },
       health: {
@@ -384,6 +426,13 @@ export const fr = {
         entries: [],
       },
       {
+        title: 'Le calcul du taux d’alcoolémie',
+        paragraphs: [
+          'Ton poids et les bières que tu y ajoutes restent sur ton téléphone. Décaps’ ne les reçoit pas. Après deux jours, une bière s’efface quand tu rouvres l’appli, et tout s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
+        ],
+        entries: [],
+      },
+      {
         title: 'Qui d’autre reçoit des données',
         paragraphs: [
           'Pour Resend, l’envoi vers les États-Unis est encadré par les clauses types de la Commission européenne.',
@@ -451,6 +500,7 @@ export const fr = {
       activity: 'Actualité',
       friends: 'Amis',
       profile: 'Profil',
+      tools: 'Outils',
       arrival: 'Arrivée',
       app: 'Appli',
       admin: 'Admin',
@@ -532,6 +582,13 @@ export const fr = {
         googleUnmanagedAddress: 'Google : adresse non gérée',
         profileLink: 'Lien d’un profil',
         beerLink: 'Lien d’une bière',
+      },
+      tools: {
+        oneBeer: 'Taux après une bière',
+        evening: 'Taux après une soirée',
+        dangerous: 'Taux dangereux',
+        fullLog: 'Vingt bières bues',
+        priceWithoutCollection: 'Prix sans collection',
       },
       app: {
         offline: 'Hors ligne',

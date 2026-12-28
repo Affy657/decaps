@@ -206,6 +206,14 @@ const memberRoutes: RouteObject[] = [
     }),
   },
   {
+    path: PATHS.bloodAlcohol,
+    ...named(({ tools }) => tools.bloodAlcohol),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await import('@/features/tools/BloodAlcoholPage')).BloodAlcoholPage,
+    }),
+  },
+  {
     Component: AdminRoute,
     children: adminRoutes,
   },

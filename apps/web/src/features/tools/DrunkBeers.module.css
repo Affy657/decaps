@@ -1,0 +1,25 @@
+.drinks {
+  display: grid;
+}
+
+.drink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-2);
+}
+
+.drink:not(:first-child) {
+  border-top: 2px dashed var(--color-line);
+}
+
+.words {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  font-size: var(--font-size-sm);
+}

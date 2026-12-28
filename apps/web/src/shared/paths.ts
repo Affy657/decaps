@@ -23,6 +23,7 @@ export const PATHS = {
   news: '/app/news',
   tools: '/app/tools',
   unitPrice: '/app/tools/unit-price',
+  bloodAlcohol: '/app/tools/blood-alcohol',
   privacy: '/privacy',
   legalNotice: '/legal',
   reviews: '/app/admin/reviews',

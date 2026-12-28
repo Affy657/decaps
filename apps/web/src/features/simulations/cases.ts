@@ -4,6 +4,7 @@ import { adminCases } from './adminCases'
 import { arrivalCases } from './arrivalCases'
 import { activityCases, appCases, collectionCases, friendsCases, profileCases } from './memberCases'
 import { scanCases } from './scanCases'
+import { toolsCases } from './toolsCases'
 import type { SimulatedCase } from './simulatedCase'
 
 export const CASES = {
@@ -13,6 +14,7 @@ export const CASES = {
   activity: activityCases,
   friends: friendsCases,
   profile: profileCases,
+  tools: toolsCases,
   arrival: arrivalCases,
   app: appCases,
   admin: adminCases,
@@ -31,6 +33,7 @@ const PLACE_OF_PATH: readonly (readonly [string, Place])[] = [
   [PATHS.friends, 'friends'],
   [PATHS.members, 'friends'],
   [PATHS.profile, 'profile'],
+  [PATHS.tools, 'tools'],
   ['/app/admin', 'admin'],
   [PATHS.signIn, 'arrival'],
   [PATHS.newProfile, 'arrival'],

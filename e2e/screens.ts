@@ -56,6 +56,7 @@ export const SCREENS = [
     '/app/feedback',
     '/app/tools',
     '/app/tools/unit-price',
+    '/app/tools/blood-alcohol',
     '/app/scan',
   ].map((address) => ({ address, name: address, open: openAsMember })),
   { address: '/app/friends', name: 'all the piles', open: openAllPiles },
