@@ -24,6 +24,13 @@ describe('the beer formats', () => {
     expect(volumeOf(format)).toBe(centiliters)
   })
 
+  it('keep the decimal of the volumes that have one', () => {
+    const volumes = BEER_FORMATS.map(volumeOf).filter((volume) => !Number.isInteger(volume))
+    expect([...new Set(volumes)].toSorted((one, other) => one - other)).toEqual([
+      13.5, 18.9, 23.7, 26.9, 27.5, 28.4, 34.1, 35.5, 37.5, 47.3, 56.8, 63.3, 94.6,
+    ])
+  })
+
   it('are named after their volume, without the decimal', () => {
     for (const format of BEER_FORMATS) {
       expect(format).toMatch(new RegExp(String.raw`^[a-zA-Z]+${Math.trunc(volumeOf(format))}$`))

@@ -70,7 +70,7 @@ const formatKinds: Record<FormatKind, string> = {
   stubbyBottle: 'Bouteille trapue',
   aluminumBottle: 'Bouteille alu',
   plasticBottle: 'Bouteille plastique',
-  swingTopBottle: 'Bouteille à bouchon mécanique',
+  swingTopBottle: 'Bouchon mécanique',
   growler: 'Growler',
   magnum: 'Magnum',
   jeroboam: 'Jéroboam',
