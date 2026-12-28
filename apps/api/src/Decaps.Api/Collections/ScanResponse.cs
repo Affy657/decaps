@@ -24,7 +24,9 @@ public abstract record ScanResponse
         ScanResult.UnknownCode => new UnknownCode(),
         ScanResult.Pack => new Pack(),
         ScanResult.FormatNeeded needed => new FormatNeeded(needed.Beer.Id.Value, needed.Beer.Name),
-        ScanResult.NotOwned missing => new NotOwned(BeerResponse.From(missing.Beer), missing.Format),
+        ScanResult.NotOwned missing => new NotOwned(
+            BeerResponse.From(missing.Beer, missing.SentBy),
+            missing.Format),
         ScanResult.OtherFormatOwned other => new OtherFormatOwned(OwnedBeerResponse.From(other.Beer), other.Format),
         ScanResult.LimitReached reached => new LimitReached(
             reached.Scanned is { } scanned ? ScannedBeerResponse.From(scanned) : null,
@@ -51,7 +53,8 @@ public abstract record ScanResponse
                     NewTraitsResponse.From(collected.NewTraits),
                     ExperienceGainsResponse.Current,
                     gainedTier,
-                    progress),
+                    progress,
+                    SentByResponse.From(collected.SentBy)),
             ScanOutcome.NewFormat =>
                 new NewFormat(
                     beer,
@@ -78,7 +81,8 @@ public sealed record NewBeer(
     NewTraitsResponse NewTraits,
     ExperienceGainsResponse ExperienceGains,
     Tier? GainedTier,
-    ProgressResponse Progress) : ScanResponse;
+    ProgressResponse Progress,
+    IReadOnlyList<SentByResponse> SentBy) : ScanResponse;
 
 public sealed record NewFormat(
     OwnedBeerResponse Beer,

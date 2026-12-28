@@ -8,6 +8,10 @@
       {
         "fr": "En rayon, scanne une bière pour voir si tu l’as et ce que tes amis en pensent. Elle rejoint ta collection seulement quand tu touches « Je l’ai goûtée ».",
         "en": "In a shop, scan a beer to see whether you have it and what your friends think of it. It joins your collection only when you tap “I tasted it”."
+      },
+      {
+        "fr": "Envoie une bière à un ami : l’avion en papier, sur la fiche d’une bière que tu as. Il la retrouve dans son actualité, et tu sais quand il l’a goûtée.",
+        "en": "Send a beer to a friend: the paper plane, on the page of a beer that you have. They find it in their activity, and you know when they try it."
       }
     ],
     "changed": [

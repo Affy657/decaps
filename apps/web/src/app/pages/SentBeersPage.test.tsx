@@ -41,7 +41,7 @@ describe('SentBeersPage', () => {
       POSTICHE,
       { ...POSTICHE, id: 'refused', beerId: null, beerName: null, status: 'rejected' },
     )
-    const list = await screen.findByRole('list', { name: 'Bières envoyées' })
+    const list = await screen.findByRole('list', { name: 'Bières ajoutées' })
     const rows = within(list).getAllByRole('listitem')
     expect(rows[0]).toHaveTextContent(/nouveau code.*En vérification/)
     expect(rows[1]).toHaveTextContent(/Postiche.*nouvelle bière.*Acceptée/)
@@ -60,6 +60,6 @@ describe('SentBeersPage', () => {
 
   it('says that nothing was sent yet', async () => {
     open()
-    expect(await screen.findByText('Tu n’as encore rien envoyé.')).toBeInTheDocument()
+    expect(await screen.findByText('Tu n’as encore rien ajouté.')).toBeInTheDocument()
   })
 })

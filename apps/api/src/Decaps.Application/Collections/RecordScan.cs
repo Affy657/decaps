@@ -1,4 +1,5 @@
 using Decaps.Application.Beers;
+using Decaps.Application.Friends;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
@@ -10,6 +11,7 @@ public sealed class RecordScan(
     ICollectionStore collections,
     ReadCode readCode,
     NewBeerLimit limit,
+    AnnounceTasting announceTasting,
     TimeProvider time)
 {
     public async Task<ScanResult> ExecuteAsync(ScanRequest request, CancellationToken cancellationToken)
@@ -93,12 +95,14 @@ public sealed class RecordScan(
                 hasOwnPhoto: false,
                 collection.IsBlocked,
                 new Dictionary<Gtin, BeerCode> { [request.Code] = code });
+        var outcome = collected.OutcomeOf(request.Scan);
         return new ScanResult.Collected(
-            collected.OutcomeOf(request.Scan),
+            outcome,
             owned,
             kept,
             !collection.IsBlocked && (code.Format is null || code.FormatPickedBy == request.Member),
-            collection);
+            collection,
+            outcome == ScanOutcome.NewBeer ? await announceTasting.ExecuteAsync(request.Member, owned.Beer) : []);
     }
 
     private async Task<CollectedBeer?> TrySaveAsync(

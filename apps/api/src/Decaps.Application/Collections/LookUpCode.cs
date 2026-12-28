@@ -5,7 +5,11 @@ using Decaps.Domain.Members;
 
 namespace Decaps.Application.Collections;
 
-public sealed class LookUpCode(ReadCode readCode, ICollectionStore collections, IFriendStore friends)
+public sealed class LookUpCode(
+    ReadCode readCode,
+    ICollectionStore collections,
+    IFriendStore friends,
+    ISentBeerStore sentBeers)
 {
     public async Task<ScanResult> ExecuteAsync(MemberId member, Gtin code, CancellationToken cancellationToken) =>
         await readCode.ExecuteAsync(member, code, cancellationToken) switch
@@ -25,7 +29,10 @@ public sealed class LookUpCode(ReadCode readCode, ICollectionStore collections, 
         if (collection.Beers.FirstOrDefault(owned => owned.Beer.Id == beer) is not { } owned)
         {
             return await friends.ReadBeerAsync(member, beer, cancellationToken) is { } known
-                ? new ScanResult.NotOwned(known, code.Format)
+                ? new ScanResult.NotOwned(
+                    known,
+                    code.Format,
+                    await sentBeers.ReadSendersAsync(member, beer, cancellationToken))
                 : new ScanResult.UnknownCode();
         }
 
@@ -35,7 +42,8 @@ public sealed class LookUpCode(ReadCode readCode, ICollectionStore collections, 
                 owned,
                 format,
                 !collection.IsBlocked && code.FormatPickedBy == member,
-                collection)
+                collection,
+                SentBy: [])
             : new ScanResult.OtherFormatOwned(owned, code.Format);
     }
 }

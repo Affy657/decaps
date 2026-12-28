@@ -387,6 +387,46 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("collection_beers", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Collections.SentBeer", b =>
+                {
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sender_id");
+
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_id");
+
+                    b.Property<Guid>("BeerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beer_id");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<DateTimeOffset?>("TastedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("tasted_at");
+
+                    b.Property<string>("Word")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("word");
+
+                    b.HasKey("SenderId", "RecipientId", "BeerId")
+                        .HasName("pk_sent_beers");
+
+                    b.HasIndex("BeerId")
+                        .HasDatabaseName("ix_sent_beers_beer_id");
+
+                    b.HasIndex("RecipientId", "BeerId")
+                        .HasDatabaseName("ix_sent_beers_recipient_id_beer_id");
+
+                    b.ToTable("sent_beers", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.Device", b =>
                 {
                     b.Property<string>("SessionHash")
@@ -989,6 +1029,30 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Formats");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Collections.SentBeer", b =>
+                {
+                    b.HasOne("Decaps.Domain.Beers.Beer", null)
+                        .WithMany()
+                        .HasForeignKey("BeerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sent_beers_beers_beer_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sent_beers_members_recipient_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sent_beers_members_sender_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Members.Device", b =>

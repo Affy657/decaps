@@ -11,6 +11,7 @@ public sealed class NotifyMemberTests
 
     private static readonly DateTimeOffset Now = new(2026, 12, 25, 20, 0, 0, TimeSpan.Zero);
     private static readonly Member Lucas = SampleMembers.Of("Lucas", new EmailHash("lucas"));
+    private static readonly Member Emma = SampleMembers.Of("Emma", new EmailHash("emma"), MemberLanguage.English);
     private static readonly Notification Followed = new Notification.NewFollower(Lucas.Username);
 
     private readonly InMemoryAccounts _accounts = new() { Members = { Lucas } };
@@ -54,7 +55,23 @@ public sealed class NotifyMemberTests
         _devices.Pushed.Should().BeEmpty();
     }
 
-    private Task NotifyAsync() =>
-        new NotifyMember(_devices, _accounts, _devices, new FixedTime(Now))
-            .ExecuteAsync(Lucas.Id, Followed, TestContext.Current.CancellationToken);
+    [Fact]
+    public async Task Reaches_several_members_each_in_their_language()
+    {
+        _accounts.Members.Add(Emma);
+        _devices.Add(Lucas, Phone);
+        _devices.Add(Emma, Tablet);
+
+        await NotifyAsync(Lucas, Emma);
+
+        _devices.Pushed.Should().Equal(
+            new Pushed(Phone, Followed, MemberLanguage.French),
+            new Pushed(Tablet, Followed, MemberLanguage.English));
+    }
+
+    private Task NotifyAsync(params Member[] members) =>
+        new NotifyMember(_devices, _accounts, _devices, new FixedTime(Now)).ExecuteAsync(
+            members is [] ? [Lucas.Id] : [.. members.Select(member => member.Id)],
+            Followed,
+            TestContext.Current.CancellationToken);
 }

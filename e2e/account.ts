@@ -11,6 +11,8 @@ const LEADERBOARD_REQUEST = /\/api\/me\/leaderboard$/
 const FOLLOWERS_REQUEST = /\/api\/me\/followers$/
 const FEED_REQUEST = /\/api\/me\/feed$/
 const BEER_REQUEST = /\/api\/beers\/[^/]+$/
+const SENT_BEERS_REQUEST = /\/api\/me\/sent-beers$/
+const RECIPIENTS_REQUEST = /\/api\/me\/collection\/[^/]+\/recipients$/
 const PUBLIC_BEER_REQUEST = /\/api\/beers\/[^/]+\/public$/
 export const PROFILE = {
   username: 'Adrien',
@@ -59,6 +61,15 @@ const LUCAS = {
 const [DIVISIVE_BEER, ...OTHER_BEERS] = SAMPLE_COLLECTION.beers
 const LUCAS_BEERS = [{ ...DIVISIVE_BEER, rating: 1 }, ...OTHER_BEERS]
 
+export const SENT_BY = {
+  username: 'Inès',
+  badgeColor: 'red',
+  tier: 'gold',
+  photo: null,
+  word: 'loved',
+  rating: 4.5,
+}
+
 export const CATALOG_BEER = {
   id: 'beer-of-a-friend',
   name: 'Canular Cerise',
@@ -90,7 +101,35 @@ export const CATALOG_BEER = {
   isChecked: true,
   tasteProfile: { members: 12, bitter: 1.4, sweet: 3.6, sour: 4.2, fruity: 4.8, roasted: null },
   cheers: ['Lucas', 'Manon', 'Zoé'],
+  sentBy: [SENT_BY],
 }
+
+const SENT_BEER = {
+  id: CATALOG_BEER.id,
+  name: CATALOG_BEER.name,
+  color: CATALOG_BEER.color,
+  format: 'bottle33',
+  catalogPhoto: null,
+}
+const [LUCAS_WITH_BEER, MANON_WITH_BEER] = CATALOG_BEER.friends
+const SENT_BEERS = {
+  received: [{ sentBy: SENT_BY, beer: SENT_BEER }],
+  tasted: [
+    {
+      ...LUCAS_WITH_BEER,
+      beer: { ...SENT_BEER, id: 'la-factice-ambree', name: 'La Factice Ambrée', color: 'amber' },
+      rating: 4,
+      ownRating: 4.5,
+    },
+  ],
+}
+const RECIPIENTS = [
+  { ...LUCAS_WITH_BEER, hasBeer: false, isSent: false },
+  { ...SENT_BY, hasBeer: false, isSent: false },
+  { ...MANON_WITH_BEER, hasBeer: true, isSent: false },
+  { ...MANON_WITH_BEER, username: 'Théo', badgeColor: 'brown', hasBeer: false, isSent: true },
+  { ...MANON_WITH_BEER, username: 'Hugo', badgeColor: 'black', hasBeer: false, isSent: false },
+]
 
 const PUBLIC_BEER = {
   name: CATALOG_BEER.name,
@@ -164,7 +203,19 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
   await page.route(FEED_REQUEST, (route) => route.fulfill({ json: FEED }))
   await page.route(FOLLOWERS_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
+  await page.route(SENT_BEERS_REQUEST, (route) => route.fulfill({ json: SENT_BEERS }))
+  await page.route(RECIPIENTS_REQUEST, (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({ status: 204 })
+      : route.fulfill({ json: RECIPIENTS }),
+  )
   await answerCollection(page)
+}
+
+export async function openSendingSheet(page: Page, address: string) {
+  await openAsMember(page, address)
+  await page.getByRole('button', { name: 'Envoyer à un ami' }).click()
+  await page.getByRole('button', { name: 'Lucas' }).click()
 }
 
 export async function openTasteSheet(page: Page, address: string) {

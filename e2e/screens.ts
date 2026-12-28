@@ -4,6 +4,7 @@ import {
   openAsVisitor,
   openFavoriteFormats,
   openMyLevel,
+  openSendingSheet,
   openTasteSheet,
   openWithoutNetwork,
   openWithoutServer,
@@ -57,6 +58,7 @@ export const SCREENS = [
     open: openFavoriteFormats,
   },
   { address: '/app/collection/sornette', name: 'the taste of a beer', open: openTasteSheet },
+  { address: '/app/collection/sornette', name: 'sending a beer', open: openSendingSheet },
   {
     address: '/app/scan',
     name: 'a beer not tasted yet',
