@@ -31,6 +31,8 @@ const sessionOf = ({ system, browser }: Device, place: number): OwnSession => ({
   isCurrent: place === 0,
 })
 
-export const TEN_SESSIONS = [THIS_PHONE, ...OTHER_DEVICES].map(sessionOf)
+export const TEN_SESSIONS = [THIS_PHONE, ...OTHER_DEVICES].map((device, place) =>
+  sessionOf(device, place),
+)
 export const ONLY_SESSION = TEN_SESSIONS.slice(0, 1)
 export const TWO_SESSIONS = TEN_SESSIONS.slice(0, 2)
