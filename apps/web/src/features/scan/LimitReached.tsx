@@ -93,7 +93,7 @@ export function LimitReached({ gtin, answer, onScanAgain, ...retry }: LimitReach
   useVibrationWhen(!retry.isRetrying, 'refused')
   return (
     <RefusedBeer beer={scannedBeer} gtin={gtin}>
-      <NextAddition at={nextAdditionAt} {...retry} />
+      <NextAddition key={nextAdditionAt} at={nextAdditionAt} {...retry} />
       <OutcomeActions
         {...(scannedBeer !== null && { beerId: scannedBeer.id })}
         onScanAgain={onScanAgain}
