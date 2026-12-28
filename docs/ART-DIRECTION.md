@@ -144,7 +144,7 @@ Cute little drawings, blue or pink background, a page made only of caps, text th
 - **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
 - **"Taper le code"** replaces "Saisir le code". It accepts 8 or 13 digits.
 - **After a scan**, nothing is added yet: the main button of "Tu ne l'as pas" is "Je l'ai goûtée". Chosen by Adrien on 2026-12-25.
-- **After an addition**, the main button is "Voir ma collection", never "Scanner une autre bière", so as not to encourage one beer after another.
+- **After an addition**, the main button is "Voir la bière", asked by Adrien on 2026-12-28 so as to see at once what the friends think of the beer. It is never "Scanner une autre", which stays a small button, so as not to encourage one beer after another. With a level gained, "Voir mon niveau" comes before it. Going back from the page does not open the camera again.
 - **The 18+ checkbox** is empty at the start.
 - **A format is preselected** only if it is already known.
 - **If a deletion lowers the level**, the app says so.

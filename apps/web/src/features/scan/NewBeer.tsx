@@ -95,7 +95,7 @@ export function NewBeer({
       )}
       <EarnedExperience experience={earnedExperience} progress={progress} />
       {beerCount === 1 && <InstallSuggestion />}
-      <OutcomeActions {...actions} />
+      <OutcomeActions beerId={isSimulated ? undefined : beer.id} {...actions} />
     </OutcomeScreen>
   )
 }
