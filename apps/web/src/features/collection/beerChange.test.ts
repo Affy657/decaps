@@ -13,6 +13,7 @@ describe('changeIn', () => {
     ['alcoholByVolume', ' 6,50 ', '6.5'],
     ['alcoholByVolume', '6.5 %', '6.5'],
     ['alcoholByVolume', '0', '0'],
+    ['alcoholByVolume', '0,0 %', '0'],
   ] as const)('sends the %s "%s" as "%s"', (field, typed, value) => {
     expect(changeIn({ field, typed })).toEqual({ field, value })
   })

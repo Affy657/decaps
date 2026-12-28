@@ -1,0 +1,29 @@
+[
+  {
+    "id": "la-factice",
+    "name": "Brasserie de la Factice",
+    "country": "be",
+    "city": "Faussebourg",
+    "foundedIn": 1897,
+    "story": {
+      "french": "Trois sœurs ouvrent la brasserie dans une ancienne fabrique de décors de théâtre. Les cuves sont encore rangées derrière un rideau rouge, et la recette de la blonde n'a pas bougé depuis la première.",
+      "english": "Three sisters open the brewery in a former factory of theater sets. The tanks still stand behind a red curtain, and the recipe of the blonde has not moved since the first one."
+    }
+  },
+  {
+    "id": "houblon-fictif",
+    "name": "Houblon Fictif",
+    "country": "us",
+    "city": "Nowhere Falls",
+    "foundedIn": 2011,
+    "story": {
+      "french": "Deux voisins brassent dans leur garage un houblon qu'ils disent avoir inventé. Le garage est devenu une halle, le houblon reste introuvable ailleurs.",
+      "english": "Two neighbors brew in their garage with a hop that they claim to have invented. The garage became a hall, and the hop is still found nowhere else."
+    }
+  },
+  {
+    "id": "brasserie-imaginaire",
+    "name": "Brasserie Imaginaire",
+    "country": "fr"
+  }
+]

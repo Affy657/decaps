@@ -1,5 +1,6 @@
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
@@ -11,6 +12,10 @@ namespace Decaps.Infrastructure.Persistence;
 public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) : DbContext(options)
 {
     public DbSet<Beer> Beers => Set<Beer>();
+
+    public DbSet<BeerInfo> BeerInfos => Set<BeerInfo>();
+
+    public DbSet<Brewery> Breweries => Set<Brewery>();
 
     public DbSet<ChangeRequest> ChangeRequests => Set<ChangeRequest>();
 

@@ -1,3 +1,4 @@
+using Decaps.Api.Breweries;
 using Decaps.Api.Photos;
 using Decaps.Application.Beers;
 using Decaps.Domain.Beers;
@@ -15,7 +16,8 @@ public sealed record CatalogBeerResponse(
     CatalogPhotoResponse? CatalogPhoto,
     int MemberCount,
     bool ToCheck,
-    IReadOnlyList<CatalogCodeResponse> Codes)
+    IReadOnlyList<CatalogCodeResponse> Codes,
+    CatalogInfoResponse? Info)
 {
     public static CatalogBeerResponse From(CatalogBeer known)
     {
@@ -31,6 +33,7 @@ public sealed record CatalogBeerResponse(
             CatalogPhotoResponse.From(beer.Photo),
             known.Entry.MemberCount,
             known.Entry.IsToCheck,
-            [.. known.Codes.Select(CatalogCodeResponse.From)]);
+            [.. known.Codes.Select(CatalogCodeResponse.From)],
+            CatalogInfoResponse.From(known.Info));
     }
 }

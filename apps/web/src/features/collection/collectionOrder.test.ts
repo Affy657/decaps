@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toRating } from '@/shared/domain/rating'
 import type { CollectedBeer } from './collectedBeer'
-import { sortBeers, type CollectionOrder } from './collectionOrder'
+import { putFirst, sortBeers, type CollectionOrder } from './collectionOrder'
 import { beerWith, formatWith } from './testBeers'
 
 const pipeau = beerWith({
@@ -41,6 +41,16 @@ describe('sortBeers', () => {
     expect(sortBeers(BEERS, order).map(({ id }) => id)).toEqual(ids)
   })
 
+  it.each<[CollectionOrder, string[]]>([
+    ['strongest', ['ecume', 'free', 'toc']],
+    ['lightest', ['free', 'ecume', 'toc']],
+    ['mostUnits', ['ecume', 'free', 'toc']],
+    ['fewestUnits', ['free', 'ecume', 'toc']],
+  ])('tells a beer without alcohol from one of unknown strength: %s', (order, ids) => {
+    const free = beerWith({ id: 'free', alcoholByVolume: 0, formats: [formatWith('can33')] })
+    expect(sortBeers([toc, free, ecume], order).map(({ id }) => id)).toEqual(ids)
+  })
+
   it('compares the format that holds the most units, or the fewest', () => {
     const mixed = beerWith({ id: 'mixed', formats: [formatWith('can33'), formatWith('bottle75')] })
     const single = beerWith({ id: 'single', formats: [formatWith('can50')] })
@@ -58,5 +68,12 @@ describe('sortBeers', () => {
     const older = beerWith({ id: 'older', formats: [formatWith('can33', '01')] })
     const newer = beerWith({ id: 'newer', formats: [formatWith('can33', '02')] })
     expect(sortBeers([older, newer], 'bestRated').map(({ id }) => id)).toEqual(['newer', 'older'])
+  })
+})
+
+describe('putFirst', () => {
+  it('starts with the chosen beers, in their own order, and leaves out those not shown', () => {
+    const shown = putFirst(BEERS, ['toc', 'hidden', 'ecume'])
+    expect(shown.map(({ id }) => id)).toEqual(['toc', 'ecume', 'pipeau'])
   })
 })

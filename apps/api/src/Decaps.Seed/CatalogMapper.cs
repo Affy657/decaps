@@ -1,4 +1,5 @@
 using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
 
 namespace Decaps.Seed;
 
@@ -14,6 +15,28 @@ internal static class CatalogMapper
         Color = beer.Color,
         AlcoholByVolume = beer.AlcoholByVolume,
     };
+
+    public static Brewery ToBrewery(CatalogBrewery brewery) =>
+        Brewery.Describe(
+            CatalogIdentifier.OfBrewery(brewery.Id),
+            brewery.Name,
+            brewery.Country,
+            brewery.City,
+            brewery.FoundedIn,
+            ToStory(brewery.Story, brewery.Id))
+        ?? throw new InvalidDataException($"Invalid brewery: {brewery.Id}");
+
+    public static BeerInfo ToInfo(CatalogBeer beer) => new()
+    {
+        BeerId = CatalogIdentifier.Of(beer.Id),
+        BreweryId = beer.Brewery is null ? null : CatalogIdentifier.OfBrewery(beer.Brewery),
+        Story = ToStory(beer.Story, beer.Id),
+    };
+
+    private static Story? ToStory(CatalogStory? story, string subject) =>
+        story is null
+            ? null
+            : Story.Tell(story.French, story.English) ?? throw new InvalidDataException($"Invalid story: {subject}");
 
     public static BeerCode ToBeerCode(CatalogCode code)
     {

@@ -57,6 +57,21 @@ internal static class CatalogChanges
         return CatalogChange.Done;
     }
 
+    public static async Task ReplaceInfoAsync(
+        this DecapsDbContext context,
+        BeerInfo info,
+        CancellationToken cancellationToken)
+    {
+        var isKnown = await context.BeerInfos.AnyAsync(known => known.BeerId == info.BeerId, cancellationToken);
+        context.Entry(info).State = (isKnown, info.IsEmpty) switch
+        {
+            (true, true) => EntityState.Deleted,
+            (true, false) => EntityState.Modified,
+            (false, true) => EntityState.Detached,
+            _ => EntityState.Added,
+        };
+    }
+
     public static CatalogChange AnswerOf(bool? isDecided) =>
         isDecided == true ? CatalogChange.Done : CatalogChange.NotFound;
 

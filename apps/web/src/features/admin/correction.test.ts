@@ -43,6 +43,12 @@ describe('draftOf', () => {
   })
 })
 
+describe('the strength of a beer without alcohol', () => {
+  it('is written as zero, not left to fill', () => {
+    expect(draftOf(addedBeerWith({ alcoholByVolume: 0 })).strength).toBe('0')
+  })
+})
+
 describe('correctionOf', () => {
   it('names the beer after its brand and its variant', () => {
     expect(
@@ -73,6 +79,10 @@ describe('correctionOf', () => {
     expect(
       correctionOf({ ...complete, strength: ' ' }, addedBeerWith())?.alcoholByVolume,
     ).toBeNull()
+  })
+
+  it.each(['0', '0,0', '0.0'])('accepts a beer without alcohol, typed %s', (strength) => {
+    expect(correctionOf({ ...complete, strength }, addedBeerWith())?.alcoholByVolume).toBe(0)
   })
 
   it.each([

@@ -6,7 +6,12 @@
     "variant": "Blonde",
     "style": "lager",
     "color": "blonde",
-    "alcoholByVolume": 5.0
+    "alcoholByVolume": 5.0,
+    "brewery": "la-factice",
+    "story": {
+      "french": "La première bière de la maison, servie à l'entracte. Elle est légère, avec un goût de pain frais et une pointe de miel.",
+      "english": "The first beer of the house, served during the intermission. It is light, with a taste of fresh bread and a hint of honey."
+    }
   },
   {
     "id": "la-factice-blanche",
@@ -15,7 +20,8 @@
     "variant": "Blanche",
     "style": null,
     "color": "white",
-    "alcoholByVolume": 4.8
+    "alcoholByVolume": 4.8,
+    "brewery": "la-factice"
   },
   {
     "id": "la-factice-ambree",
@@ -24,7 +30,8 @@
     "variant": "Ambrée",
     "style": null,
     "color": "amber",
-    "alcoholByVolume": 6.0
+    "alcoholByVolume": 6.0,
+    "brewery": "la-factice"
   },
   {
     "id": "houblon-fictif-ipa",
@@ -33,7 +40,12 @@
     "variant": "IPA",
     "style": "ipa",
     "color": "blonde",
-    "alcoholByVolume": 6.2
+    "alcoholByVolume": 6.2,
+    "brewery": "houblon-fictif",
+    "story": {
+      "french": "Brassée une seule fois par erreur, puis tous les ans exprès. Elle sent le pamplemousse et la résine, et finit sur une belle amertume.",
+      "english": "Brewed once by mistake, then every year on purpose. It smells of grapefruit and resin, and ends on a fine bitterness."
+    }
   },
   {
     "id": "houblon-fictif-rouge",
@@ -42,7 +54,8 @@
     "variant": "Rouge",
     "style": "fruit",
     "color": "red",
-    "alcoholByVolume": 4.5
+    "alcoholByVolume": 4.5,
+    "brewery": "houblon-fictif"
   },
   {
     "id": "brasserie-imaginaire-brune",
@@ -51,7 +64,8 @@
     "variant": "Brune",
     "style": null,
     "color": "brown",
-    "alcoholByVolume": 8.5
+    "alcoholByVolume": 8.5,
+    "brewery": "brasserie-imaginaire"
   },
   {
     "id": "brasserie-imaginaire-stout",
@@ -60,7 +74,8 @@
     "variant": "Stout",
     "style": "stout",
     "color": "black",
-    "alcoholByVolume": null
+    "alcoholByVolume": null,
+    "brewery": "brasserie-imaginaire"
   },
   {
     "id": "brasserie-imaginaire-triple",
@@ -69,6 +84,7 @@
     "variant": "Triple",
     "style": "tripel",
     "color": "blonde",
-    "alcoholByVolume": 9.0
+    "alcoholByVolume": 9.0,
+    "brewery": "brasserie-imaginaire"
   }
 ]

@@ -286,6 +286,7 @@
   --digit-height: 2.125rem;
   --key-height: 3.25rem;
   --entry-photo-size: 7rem;
+  --favorite-photo-height: min(12rem, 26dvh);
   --barcode-width: 14rem;
   --qr-code-size: min(16rem, 62vw, 32dvh);
   --barcode-height: 6.5rem;
@@ -342,6 +343,7 @@
   --beer-frame-width: 11.25rem;
   --beer-photo-height: min(17.5rem, 40dvh);
   --rating-cap-size: min(5.25rem, 23cqi);
+  --rating-cap-lift: 4.625rem;
   --friend-width: 5rem;
   --fact-width: 7.5rem;
   --progress-height: 0.75rem;

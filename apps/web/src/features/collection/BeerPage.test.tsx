@@ -148,6 +148,14 @@ describe('BeerPage', () => {
     expect(screen.queryByRole('button', { name: ABOUT_UNITS })).not.toBeInTheDocument()
   })
 
+  it('says that a beer without alcohol holds no unit', async () => {
+    const beer = ownedBeer({ alcoholByVolume: 0 })
+    stubApi({ 'GET /me/collection': () => Response.json(collectionOf(beer)) })
+    open('/app/collection/postiche')
+    expect(await screen.findByText('0 %')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '0 unité d’alcool' })).toBeInTheDocument()
+  })
+
   it('rates, refines to a half, then removes the rating', async () => {
     open('/app/collection/pipeau')
     const rating = await screen.findByRole('slider', { name: 'Ta note' })

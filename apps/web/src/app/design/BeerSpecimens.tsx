@@ -23,7 +23,7 @@ function CapSpecimen() {
         <Cap tone="red">
           <Heart aria-hidden="true" />
         </Cap>
-        <Cap tone="open">{texts.beerPage.unrated}</Cap>
+        <Cap tone="open">{texts.beer.ratingCap(null)}</Cap>
         <Cap tone="accent">{texts.navigation.scan}</Cap>
       </Row>
     </Specimen>

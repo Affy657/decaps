@@ -1,6 +1,7 @@
 using System.Globalization;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
@@ -39,6 +40,8 @@ internal static class DomainValues
         model.Properties<EmailHash>().HaveConversion<EmailHashConverter>().HaveMaxLength(HashLength);
         model.Properties<ScreenHash>().HaveConversion<ScreenHashConverter>().HaveMaxLength(ScreenHash.Length);
         model.Properties<PushAddress>().HaveConversion<PushAddressConverter>().HaveMaxLength(PushAddress.MaximumLength);
+        model.Properties<StoryText>().HaveConversion<StoryTextConverter>().HaveMaxLength(StoryText.MaximumLength);
+        model.Properties<BreweryId>().HaveConversion<BreweryIdConverter>();
         model.Properties<BeerId>().HaveConversion<BeerIdConverter>();
         model.Properties<MemberId>().HaveConversion<MemberIdConverter>();
         model.Properties<LoginCodeId>().HaveConversion<LoginCodeIdConverter>();
@@ -85,6 +88,13 @@ internal static class DomainValues
             BeerName.TryCreate(value, out var name) ? name : throw Corrupted("beer name", value);
     }
 
+    private sealed class StoryTextConverter()
+        : ValueConverter<StoryText, string>(text => text.Value, value => ToStoryText(value))
+    {
+        private static StoryText ToStoryText(string value) =>
+            StoryText.TryCreate(value, out var text) ? text : throw Corrupted("story", value);
+    }
+
     private sealed class PhotoNameConverter()
         : ValueConverter<PhotoName, string>(name => name.Value, value => new PhotoName(value));
 
@@ -110,6 +120,9 @@ internal static class DomainValues
         : ValueConverter<FeedbackId, Guid>(id => id.Value, value => new FeedbackId(value));
 
     private sealed class BeerIdConverter() : ValueConverter<BeerId, Guid>(id => id.Value, value => new BeerId(value));
+
+    private sealed class BreweryIdConverter()
+        : ValueConverter<BreweryId, Guid>(id => id.Value, value => new BreweryId(value));
 
     private sealed class MemberIdConverter() : ValueConverter<MemberId, Guid>(id => id.Value, value => new MemberId(value));
 

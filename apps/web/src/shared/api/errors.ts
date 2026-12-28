@@ -25,6 +25,7 @@ const API_ERROR_CODES = [
   'invalidFavorites',
   'invalidFeedback',
   'tooManyFeedback',
+  'breweryNameTaken',
 ] as const
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number]
 

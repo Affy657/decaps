@@ -80,6 +80,25 @@ public sealed class CatalogAdminTests(PostgresApiFixture api) : IClassFixture<Po
         });
     }
 
+    [Fact]
+    public async Task Accepts_a_beer_without_alcohol()
+    {
+        var beer = await api.AddBeerAsync();
+
+        var answer = await SendAsync(HttpMethod.Put, $"/admin/beers/{beer.Value}", new
+        {
+            name = "Postiche Sobre",
+            brand = "Postiche",
+            variant = "Sobre",
+            style = "lager",
+            color = "blonde",
+            alcoholByVolume = 0,
+        });
+
+        answer.Should().Be(HttpStatusCode.NoContent);
+        (await _admin.ReadAsync<CatalogBeerResponse>($"/admin/beers/{beer.Value}")).AlcoholByVolume.Should().Be(0);
+    }
+
     [Theory]
     [InlineData(" ", 5.0)]
     [InlineData("Postiche Soleil", -0.1)]

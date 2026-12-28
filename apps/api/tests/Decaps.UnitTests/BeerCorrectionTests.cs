@@ -20,6 +20,14 @@ public sealed class BeerCorrectionTests
     }
 
     [Theory]
+    [InlineData("0")]
+    [InlineData("0.0")]
+    public void Accepts_a_beer_without_alcohol(string strength)
+    {
+        Apply(BeerField.AlcoholByVolume, strength).AlcoholByVolume.Should().Be(0);
+    }
+
+    [Theory]
     [InlineData(BeerField.Name, "?")]
     [InlineData(BeerField.Brand, " ")]
     [InlineData(BeerField.Style, "3")]

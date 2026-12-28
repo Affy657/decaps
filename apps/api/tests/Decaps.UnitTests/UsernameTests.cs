@@ -25,6 +25,7 @@ public sealed class UsernameTests
     [InlineData("legal", true)]
     [InlineData("admin", true)]
     [InlineData("profiles", true)]
+    [InlineData("breweries", true)]
     [InlineData("apple-touch-icon.png", true)]
     [InlineData("registerSW.js", true)]
     [InlineData("favicon.ICO", true)]

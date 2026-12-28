@@ -28,4 +28,5 @@ public enum ErrorCode
     InvalidFavorites,
     InvalidFeedback,
     TooManyFeedback,
+    BreweryNameTaken,
 }

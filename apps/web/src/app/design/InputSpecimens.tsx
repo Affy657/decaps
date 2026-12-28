@@ -6,6 +6,7 @@ import { ChoiceCard } from '@/shared/components/ChoiceCard/ChoiceCard'
 import { CoveringRadio } from '@/shared/components/CoveringRadio/CoveringRadio'
 import { Field } from '@/shared/components/Field/Field'
 import { LevelScale } from '@/shared/components/LevelScale/LevelScale'
+import { RatingInput } from '@/shared/components/RatingInput/RatingInput'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { Toggle } from '@/shared/components/Toggle/Toggle'
@@ -16,20 +17,34 @@ import styles from './InputSpecimens.module.css'
 import { Row, Specimen } from './Specimen'
 
 const INITIAL_RATING = toRating(3.5)
-const SHOWN_RATINGS = [null, toRating(MIN_RATING), toRating(MAX_RATING)]
+const SHOWN_RATINGS = [null, INITIAL_RATING, toRating(MIN_RATING), toRating(MAX_RATING)]
 
-function StarRatingSpecimen() {
+function RatingInputSpecimen() {
   const texts = useTexts()
   const [rating, setRating] = useState<Rating | null>(INITIAL_RATING)
   return (
+    <Specimen name="RatingInput">
+      {[true, false].map((capAtRest) => (
+        <Card key={String(capAtRest)}>
+          <RatingInput
+            value={rating}
+            ariaLabel={texts.beer.ratingLabel}
+            formatValue={texts.beer.ratingValue}
+            formatCap={texts.beer.ratingCap}
+            capAtRest={capAtRest}
+            onChange={setRating}
+          />
+        </Card>
+      ))}
+    </Specimen>
+  )
+}
+
+function StarRatingSpecimen() {
+  const texts = useTexts()
+  return (
     <Specimen name="StarRating">
       <Card>
-        <StarRating
-          value={rating}
-          ariaLabel={texts.beer.ratingLabel}
-          formatValue={texts.beer.ratingValue}
-          onChange={setRating}
-        />
         {SHOWN_RATINGS.map((shown) => (
           <StarRating
             key={shown}
@@ -158,6 +173,7 @@ export function InputSpecimens() {
       <ChoiceCardSpecimen />
       <CoveringRadioSpecimen />
       <ToggleSpecimen />
+      <RatingInputSpecimen />
       <StarRatingSpecimen />
       <LevelScaleSpecimen />
     </>

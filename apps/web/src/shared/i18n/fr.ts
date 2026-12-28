@@ -141,6 +141,7 @@ const errors: Record<ApiErrorCode, string> = {
   invalidFavorites: 'Choisis 4 bières au plus.',
   invalidFeedback: 'Écris ton message, en 1\u00a0000 caractères au plus.',
   tooManyFeedback: 'Tu as envoyé 20 messages en un jour. Réessaie dans quelques heures.',
+  breweryNameTaken: 'Cette brasserie existe déjà.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -187,6 +188,7 @@ export const fr = {
     noun: 'bière',
     ratingLabel: 'Ta note',
     ratingNumber: (stars: number) => decimalFormat.format(stars),
+    ratingCap: (stars: number | null) => (stars === null ? 'À noter' : decimalFormat.format(stars)),
     ratingValue: (stars: number | null) =>
       stars === null ? 'pas encore notée' : `${decimalFormat.format(stars)} sur 5`,
     like: 'Aimer cette bière',
@@ -371,7 +373,12 @@ export const fr = {
   favorites: {
     title: 'Mes favoris',
     count: (count: number, most: number) => `${count} sur ${most}`,
+    yourBeers: 'Tes bières',
     chosen: (name: string, place: number) => `${name}, favori ${place}`,
+    chosenBeers: 'Favoris choisis',
+    open: (place: number, name: string, format: string) => `Favori ${place}, ${name}, ${format}`,
+    format: 'Format mis en avant',
+    remove: 'Retirer des favoris',
     full: 'Retire d’abord un favori.',
     save: 'Enregistrer',
   },
@@ -1139,9 +1146,8 @@ export const fr = {
   },
   beerPage: {
     title: 'Fiche de la bière',
-    unrated: 'À noter',
     rate: 'Ta note',
-    rateHint: 'Retouche la même étoile pour une demie.',
+    rateHint: 'Glisse le doigt sur les étoiles pour une demie. Tout à gauche, la note s’enlève.',
     removeRating: 'Retirer',
     colorAndStyle: 'Couleur et style',
     yourFormats: 'Tes formats',

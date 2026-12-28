@@ -145,6 +145,7 @@ const errors: Record<ApiErrorCode, string> = {
   invalidFavorites: 'Pick up to 4 beers.',
   invalidFeedback: 'Write your message, in up to 1,000 characters.',
   tooManyFeedback: 'You sent 20 messages within a day. Try again in a few hours.',
+  breweryNameTaken: 'This brewery already exists.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -191,6 +192,7 @@ export const en: Texts = {
     noun: 'beer',
     ratingLabel: 'Your rating',
     ratingNumber: (stars) => decimalFormat.format(stars),
+    ratingCap: (stars) => (stars === null ? 'Rate it' : decimalFormat.format(stars)),
     ratingValue: (stars) =>
       stars === null ? 'not rated yet' : `${decimalFormat.format(stars)} out of 5`,
     like: 'Like this beer',
@@ -375,7 +377,12 @@ export const en: Texts = {
   favorites: {
     title: 'My favorites',
     count: (count: number, most: number) => `${count} of ${most}`,
+    yourBeers: 'Your beers',
     chosen: (name: string, place: number) => `${name}, favorite ${place}`,
+    chosenBeers: 'Chosen favorites',
+    open: (place: number, name: string, format: string) => `Favorite ${place}, ${name}, ${format}`,
+    format: 'Format on display',
+    remove: 'Take out of favorites',
     full: 'Take a favorite out first.',
     save: 'Save',
   },
@@ -1130,9 +1137,9 @@ export const en: Texts = {
   },
   beerPage: {
     title: 'Beer',
-    unrated: 'Rate it',
     rate: 'Your rating',
-    rateHint: 'Tap the same star again for a half.',
+    rateHint:
+      'Slide your finger along the stars for a half. All the way to the left, the rating goes away.',
     removeRating: 'Remove',
     colorAndStyle: 'Color and style',
     yourFormats: 'Your formats',
