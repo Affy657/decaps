@@ -15,7 +15,7 @@ Version 0.16.0 took two and a half hours to go online. Its eleven pull requests 
 2. **A green pull request merges as it is**, even if `master` has moved since. It takes `master` again only for a conflict, or for a change that it depends on. The CI of `master` tests them together, and nothing is released until it is green.
 3. **`master` does not test again a content that its pull request tested.** The CI looks for a green run whose files are exactly the same, on a branch that already had the last `master`. It then only checks the signature of the commit. In any doubt, it plays everything.
 4. **The CI of `master` only follows its last commit**: a new merge stops the run of the one before.
-5. **The browser tests run in five parts** that take about the same time, and the formatting of the API runs with the other rules.
+5. **The browser tests run in six parts** that take about the same time, and the formatting of the API runs with the other rules.
 6. **The image is built while the database is saved.** The deployment waits for the end of the backup before it touches the database, and stops if the backup failed.
 
 ## Alternatives ruled out

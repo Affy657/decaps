@@ -12,10 +12,6 @@ concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  GIT_HTTP_LOW_SPEED_LIMIT: 1000
-  GIT_HTTP_LOW_SPEED_TIME: 10
-
 jobs:
   tested:
     name: Look for the same content already tested
@@ -112,9 +108,10 @@ jobs:
         include:
           - { phone: android, part: 1, parts: 2 }
           - { phone: android, part: 2, parts: 2 }
-          - { phone: iphone, part: 1, parts: 3 }
-          - { phone: iphone, part: 2, parts: 3 }
-          - { phone: iphone, part: 3, parts: 3 }
+          - { phone: iphone, part: 1, parts: 4 }
+          - { phone: iphone, part: 2, parts: 4 }
+          - { phone: iphone, part: 3, parts: 4 }
+          - { phone: iphone, part: 4, parts: 4 }
     container:
       image: mcr.microsoft.com/playwright:v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe
       options: --ipc=host
