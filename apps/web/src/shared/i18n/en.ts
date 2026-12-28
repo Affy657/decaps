@@ -439,9 +439,6 @@ export const en: Texts = {
     noFollowersTitle: 'No one follows you yet',
   },
   comparison: {
-    screen: 'Comparison with a member',
-    title: (name) => `You and ${name}`,
-    collections: 'Your collections',
     inCommon: 'in common',
     beersInCommon: (count) => `${beersCount(count)} in common`,
     commonBeers: 'In common',
@@ -452,9 +449,7 @@ export const en: Texts = {
     figure: (count) => decimalFormat.format(count),
     level: 'Level',
     averageRating: 'Average rating',
-    favoriteColor: 'Favorite color',
     none: 'None',
-    seeCollection: 'See their collection',
     tastes: 'Your shared tastes',
     tastesRule: (fewestBeers, percentPerStar) =>
       `We compare your ratings on the beers you have both rated, starting from ${fewestBeers}. Being one star apart on average lowers the score by ${percentPerStar}%.`,
@@ -701,7 +696,7 @@ export const en: Texts = {
   newBeer: {
     title: 'New beer',
     level: (level) => `Level ${level}`,
-    remaining: (experience) => `${experience} XP to go`,
+    remaining: (experience) => `${decimalFormat.format(experience)} XP to go`,
     earned: (experience) => `+${experience} XP`,
     firstColors,
     firstStyles,
@@ -747,25 +742,22 @@ export const en: Texts = {
     seePath: 'See the path',
     level: 'Level',
     text: (level) => `You reached level ${level}`,
-    next: (experience, level) => `${experience} XP to go before level ${level}.`,
+    next: (experience, level) =>
+      `${decimalFormat.format(experience)} XP to go before level ${level}.`,
   },
   myLevel: {
     experience: (experience) => `${decimalFormat.format(experience)} XP`,
-    total: (experience) => `${decimalFormat.format(experience)} XP in total`,
     gains: 'What gives XP',
-    newBeer: 'A new beer',
-    discoveredBeer: 'On top, if nobody had it before you',
-    newFormat: 'A new format of a beer that you have',
-    newColor: 'A first color',
-    newStyle: 'A first style',
-    newBrand: 'A new brand',
-    newCode: 'A barcode that the catalog did not have',
-    correction: 'An accepted correction',
+    newBeer: 'New beer',
+    discoveredBeer: 'And if nobody had it',
+    newFormat: 'New format',
+    newCode: 'Unknown barcode',
+    correction: 'Accepted correction',
     rules:
       'What you add to the catalog or correct earns XP once we have checked it. The color, the style and the brand count as soon as they are on the beer page. If you delete a beer or a format, you lose the XP it gave you.',
   },
   tiers: {
-    path: 'Path of the caps',
+    path: 'Your caps',
     names: {
       copper: 'Copper',
       silver: 'Silver',

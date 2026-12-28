@@ -5,6 +5,7 @@ import {
   openAsMember,
   openAsVisitor,
   openDisconnection,
+  openDisconnectionOfOthers,
   openFormats,
   openFavoriteFormats,
   openMyLevel,
@@ -54,7 +55,6 @@ export const SCREENS = [
     '/app/profile/favorites?layout=list',
     '/app/members/Lucas',
     '/app/members/Lucas/collection',
-    '/app/members/Lucas/comparison',
     '/app/members/Lucas/comparison/beers',
     '/app/settings',
     '/app/settings/devices',
@@ -93,6 +93,11 @@ export const SCREENS = [
     address: '/app/settings/devices',
     name: 'disconnecting a device',
     open: openDisconnection,
+  },
+  {
+    address: '/app/settings/devices',
+    name: 'disconnecting all the other devices',
+    open: openDisconnectionOfOthers,
   },
   {
     address: '/app/scan',

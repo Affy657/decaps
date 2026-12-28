@@ -169,18 +169,6 @@ export const LUCAS_BEERS: MemberBeer[] = COLLECTION.beers.map(
   }),
 )
 
-export const UNSHARED_BEER: MemberBeer = {
-  id: 'pipeau',
-  name: 'Pipeau',
-  style: 'abbey',
-  color: 'amber',
-  alcoholByVolume: 8.4,
-  addedAt: daysFromNow(-2),
-  rating: 4,
-  catalogPhoto: null,
-  formats: [{ format: 'bottle33', volumeCentiliters: 33, addedAt: daysFromNow(-2) }],
-}
-
 const CHEERS = [
   { yours: false, others: [] },
   { yours: true, others: ['Inès'] },

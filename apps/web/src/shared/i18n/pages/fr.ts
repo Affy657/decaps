@@ -454,6 +454,11 @@ export const fr = {
     text: (name: string) =>
       `Pour rouvrir ton compte sur cet appareil (${name}), il faudra se connecter à nouveau.`,
     keep: 'Le garder connecté',
+    disconnectOthers: 'Déconnecter tous les autres',
+    questionOthers: 'Déconnecter tous les autres appareils ?',
+    textOthers: (count: number) =>
+      `Ton compte reste ouvert ici. Il faudra se connecter à nouveau sur ${countOf(count, 'autre appareil', 'autres appareils')}.`,
+    keepOthers: 'Les garder connectés',
   },
   privacy: {
     summary:
@@ -708,6 +713,8 @@ export const fr = {
         newMember: 'Profil sans bière',
         greatCollector: 'Profil avec plus de mille bières',
         nothingInCommon: 'Rien en commun',
+        fewCommonRatings: 'Peu de notes en commun',
+        commonBeersFailure: 'Bières en commun en panne',
       },
       profile: {
         empty: 'Profil vide',

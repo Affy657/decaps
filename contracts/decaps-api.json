@@ -380,6 +380,27 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "OwnSessionEndpoints"
+        ],
+        "operationId": "CloseOtherSessions",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/me/sessions/{session}": {

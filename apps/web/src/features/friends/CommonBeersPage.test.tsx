@@ -58,7 +58,7 @@ describe('CommonBeersPage', () => {
     answerWith([])
     const { router } = openFriends(ADDRESS)
     await userEvent.click(await screen.findByRole('button', { name: 'Retour' }))
-    expect(router.state.location.pathname).toBe('/app/members/Lucas/comparison')
+    expect(router.state.location.pathname).toBe('/app/members/Lucas')
   })
 
   it('searches a long list by name', async () => {

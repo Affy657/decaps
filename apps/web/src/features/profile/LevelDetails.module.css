@@ -1,0 +1,34 @@
+.details {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.current {
+  --cap-size: var(--level-badge-size);
+  --cap-font-size: var(--font-size-3xl);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.progress {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1-5);
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  font-weight: var(--font-weight-bold);
+}
+
+.experience {
+  font: var(--font-section);
+}

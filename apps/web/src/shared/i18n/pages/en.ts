@@ -449,6 +449,11 @@ export const en: PageTexts = {
     text: (name) =>
       `To open your account on this device again (${name}), you will have to sign in.`,
     keep: 'Keep it signed in',
+    disconnectOthers: 'Disconnect all the others',
+    questionOthers: 'Disconnect all the other devices?',
+    textOthers: (count) =>
+      `Your account stays open here. You will have to sign in again on ${countOf(count, 'other device', 'other devices')}.`,
+    keepOthers: 'Keep them signed in',
   },
   privacy: {
     summary:
@@ -702,6 +707,8 @@ export const en: PageTexts = {
         newMember: 'Profile without a beer',
         greatCollector: 'Profile with over a thousand beers',
         nothingInCommon: 'Nothing in common',
+        fewCommonRatings: 'Few ratings in common',
+        commonBeersFailure: 'Beers in common failing',
       },
       profile: {
         empty: 'Empty profile',

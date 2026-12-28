@@ -2,6 +2,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './AllPiles.module.css'
 import { PileColumn } from './PileColumn'
 import type { RankedPile } from './ranking'
+import { useDrawnPiles } from './useDrawnPiles'
 
 const PILES_IN_VIEW = 7
 const CAPS_OF_TALLEST = 16
@@ -24,9 +25,10 @@ function firstInView(piles: readonly RankedPile[]): number {
 export function AllPiles({ piles }: { readonly piles: readonly RankedPile[] }) {
   const { friends } = useTexts()
   const first = firstInView(piles)
+  const { isDrawn, seeMore } = useDrawnPiles(piles.length, first)
   const tallest = Math.max(...piles.map(({ beerCount }) => beerCount))
   return (
-    <ol className={styles.piles} aria-label={friends.leaderboard}>
+    <ol className={styles.piles} aria-label={friends.leaderboard} onScroll={seeMore}>
       {piles.map((pile, place) => (
         <li
           key={pile.username}
@@ -37,6 +39,7 @@ export function AllPiles({ piles }: { readonly piles: readonly RankedPile[] }) {
             pile={pile}
             tallest={tallest}
             capsOfTallest={CAPS_OF_TALLEST}
+            drawn={isDrawn(place)}
             falling={place >= first && place < first + PILES_IN_VIEW}
           />
         </li>
