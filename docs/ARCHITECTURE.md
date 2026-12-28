@@ -69,24 +69,34 @@ flowchart LR
 ## 3. The business rules
 
 - **A beer** = brand and variant. Leffe Ruby is a beer.
-- **A format** = a container and its volume, among 19.
+- **A format** = a container and its volume, among 84.
 - **A barcode** designates a beer and a format, or a pack.
 - **A collection** counts different beers. A new format does not add a beer.
 - **The level** comes from XP, with the [scale of the plan](PLAN.md#xp-and-levels). Going from level N to the next costs 10 × (N + 1) XP. The scale lives in a single place in the code. Changing it recomputes everyone's level, so we avoid lowering a value after opening.
 - **A pack** counts for nothing.
 - **Scanning again** a beer that is already there earns nothing.
 
-**The 19 formats**
+**The 84 formats**
 
-| Group | Formats |
+| Group | Volumes |
 |---|---|
-| Cans | 25 cl slim, 33 cl slim, 33 cl, 44 cl, 50 cl, 56.8 cl, 1 L |
-| Bottles | 25 cl, 33 cl, 33 cl stubby, 37.5 cl, 50 cl, 65 cl, 75 cl, 1 L |
-| Large formats | 1.5 L magnum, 3 L jeroboam, 5 L keg, 6 L keg |
+| Cans | 13.5, 15, 23.7, 25, 32, 33, 35.5, 37.5, 44, 45, 47.3, 50, 56.8, 71, 75, 90 and 94.6 cl, 1 L |
+| Slim cans | 20, 25, 26.9, 33 and 35.5 cl |
+| Bottles | 18.9, 20, 21, 25, 27.5, 28.4, 30, 33, 34.1, 35.5, 37.5, 50, 56.8, 60, 62, 63.3, 64, 65, 66, 75 and 94.6 cl, 1 L, 1.2 L |
+| Stubby bottles | 25, 33, 35.5, 37.5 and 50 cl |
+| Swing-top bottles | 33, 45, 50, 65 and 75 cl, 1 L, 2 L |
+| Aluminum bottles | 33, 35.5 and 47.3 cl |
+| Plastic bottles | 50 cl, 1 L, 1.5 L, 2 L |
+| Large bottles | 1.5 L magnum, 1.89 L growler, 3 L jeroboam, 4.5 L rehoboam, 6 L methuselah, 9 L salmanazar, 12 L balthazar, 15 L nebuchadnezzar, 18 L solomon |
+| Kegs | 2, 4, 5, 6, 8, 10, 15, 20, 30 and 50 L |
+
+A volume deserves its own format when beer is commonly sold in it somewhere in the world. A difference of half a centiliter is not enough.
 
 In the code and in the contract, a format is named after its container and its volume in centiliters, without the decimal: `slimCan33`, `can56`, `stubbyBottle33`, `magnum150`, `keg500`.
 
-A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exact volume, and that is the one we display.
+A new format goes online in two versions, because the version before must still read the database if we go back. The first reads and draws it, the second offers it. `OFFERED_FORMATS` lists the formats that a member can choose.
+
+Any other volume, such as a Japanese can of 35 cl, takes the closest format. The code keeps its exact volume, and that is the one we display.
 
 ---
 
@@ -98,13 +108,15 @@ A rare volume, such as 35.5 cl, takes the closest format. The code keeps its exa
 | `breweries` | name, country, city, year it was founded, story in French and in English | The name is unique, ignoring accents and case. The country of a beer is the one of its brewery. |
 | `beer_infos` | beer, brewery, story in French and in English | One row per beer that has something to tell, apart from `beers` so that a list of beers never loads the stories, and so that correcting a beer never erases them. |
 | `additions` | code, beer, typed name, format, photo, member, date, decision date, date the member was notified, status: to check, approved or rejected | One row per code added by a member, kept after the decision and after the member leaves. Without a typed name, the code was linked to a known beer. |
-| `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown: the first member who scans it picks it, for everyone. A pack code may have no beer, and never has a format. |
+| `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown: the first member who adds the beer picks it, for everyone. A pack code may have no beer, and never has a format. |
 | `code_claims` | disputed code, right beer or its typed name, member, status, dates | Created by "Not the right one?". A single open claim per member and per code: a new one replaces it. |
 | `change_requests` | beer, field, new value, member, status, dates | Created by "Suggest a change". A single open request per member and per beer: a new one replaces it. |
 | `members` | email hash, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not | The username is unique, ignoring accents and case. It only takes Latin letters, so that no lookalike letter lets a member pass for another. |
 | `sessions`, `login_codes`, `google_returns`, `sign_ups` | open sessions, sent codes, returns from Google, people who signed in and have no profile yet | Erased at night once expired, one day later for a code, because the limits count them. A code, a session or a sign-up is only kept as a hash. |
 | `devices` | session, address given by the browser, its two encryption keys | One row per session that turned the notifications on, erased with it. The address belongs to the service of a known browser. |
 | `follows` | who follows whom | You cannot follow yourself. |
+| `cheers` | friend, scan number of their beer, member who raised a glass, date | One row per member and per scan that added a beer, never on your own. See [0028](adr/0028-raise-a-glass-to-a-new-beer.md). |
+| `sent_beers` | sender, recipient, beer, word, date sent, date tried | One row per sender, recipient and beer, so the same beer is never sent twice to a friend. The word is a code. Erased with the account of either. |
 | `collection_beers` | member, beer, rating, taste, heart, position and format in favorites, date | One row per member and per beer. |
 | `collection_formats` | member, beer, format, scanned code, scan number, date, deletion date | One row per member, beer and format. |
 | `profile_photos` | profile picture, owner | One per member. Without an owner any more, because it was replaced or the member left, it is hidden at once and erased the following night. The photo of a beer is on its entry, and a member's photo of a beer is on its addition, never published as is. |
@@ -150,17 +162,18 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 | Public | `GET /health`, `GET /health/ready`, `GET /photos/{photo}/{size}`, `GET /profiles/{username}`, `GET /beers/{beer}/public` |
 | Sign-in | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google`, `GET /auth/google/return`, `POST /auth/google/sessions` |
 | My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites`, `POST /me/feedback`, `GET /me/invitation`, `GET /me/push-key`, `PUT`, `DELETE /me/device` |
-| Scanning | `POST /me/scans` |
+| Scanning | `GET /codes/{gtin}`, `POST /me/scans` |
 | Unknown beer | `GET /beers?search=`, `POST /codes`, `GET /me/collection/{beer}/photo`, `POST /codes/{gtin}/claims`, `PUT /codes/{gtin}/format`, `POST /beers/{beer}/change-requests` |
 | My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `POST /me/collection/{beer}/restore`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/formats/{format}/restore` |
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT /me/collection/{beer}/taste`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}`, `GET /breweries/{brewery}` |
-| Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `POST /members/{username}/reports` |
+| Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `PUT`, `DELETE /members/{username}/collection/{beer}/cheer`, `POST /members/{username}/reports` |
+| Sending a beer | `GET`, `POST /me/collection/{beer}/recipients`, `GET /me/sent-beers` |
 | Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `GET /admin/beers`, `GET`, `PUT`, `DELETE /admin/beers/{beer}`, `PUT /admin/beers/{beer}/photo`, `PUT /admin/beers/{beer}/info`, `GET /admin/breweries`, `PUT /admin/breweries/{brewery}`, `POST /admin/beers/merge`, `PUT`, `DELETE /admin/codes/{gtin}`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection`, `PUT /admin/feedback/{feedback}/handling` |
 
 **Rules**
 
-- **A single call per scan.** `POST /me/scans` reads the code, adds the beer and returns everything the screen displays.
+- **Reading a code writes nothing.** `GET /codes/{gtin}` says what the beer is and whether the member has it. `POST /me/scans` adds it, once the member says that they tasted it. Each one returns everything the screen displays.
 - **Repeating a call changes nothing.** A bar's network often drops. Each scan carries a number created by the phone: when sent again, it gives the same outcome, the same format and the same XP earned, with no duplicate and without losing the animation. The totals are those of the moment.
 - **The collection arrives in one go.** Sorting and filters happen on the phone, so without waiting.
 - **A version of the front end stays installed for a while.** The API adds fields, it does not remove any abruptly.
@@ -169,12 +182,17 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 
 | Answer | Screen |
 |---|---|
+| `notOwned` | You don't have it, with the ratings of the friends |
+| `otherFormatOwned` | You already have it, and this format is missing |
 | `newBeer` | New beer, with the animation |
 | `newFormat` | New format |
 | `alreadyOwned` | You already have it |
 | `formatNeeded` | Which format? |
+| `limitReached` | Not added yet, with the time left, see [0029](adr/0029-limit-new-beers.md) |
 | `pack` | Packs do not count |
 | `unknownCode` | New code, take a photo of the beer |
+
+Reading a code gives `notOwned`, `otherFormatOwned`, `alreadyOwned`, `pack` or `unknownCode`. For an unknown code, it gives `limitReached` once the limit is reached, so that nobody takes a photo for nothing. Adding never gives the first two.
 
 `POST /codes` uses the same list, so the screens that follow a photo are the same. When someone else added the code in the meantime, it behaves like a scan and keeps neither the photo nor the name.
 
@@ -286,7 +304,8 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | Feature | Content | May use |
 |---|---|---|
 | `beers` | Crimped frame, thumbnail, beer page | nothing |
-| `collection` | Cards, list, sorting, filters, rating, taste, deletion, a beer that only friends have | `beers`, `outage` |
+| `collection` | Cards, list, sorting, filters, rating, taste, deletion, a beer that only friends have, sending a beer | `beers`, `outage` |
+| `breweries` | The info of a beer, and the page of a brewery | `beers`, `collection`, `friends` |
 | `scan` | Camera, code by hand, results | `beers`, `collection`, `identify`, `account` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile and collection, the comparison with a member | `beers`, `account`, `collection`, `profile` |
@@ -341,8 +360,8 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 - **Permissions**: [a matrix](access-matrix.md) says who can do what, route by route, and the tests replay it. See [0019](adr/0019-access-matrix.md).
 - **Limits**: number of calls per member, photo weight, 30 additions and 20 feedback messages per member per day.
 - **Secrets**: in Secret Manager in production, in the .NET user secrets on the workstation.
-- **What we keep**: username, description, photo, collection, ratings, tastes, the feedback sent, and the notification address of a phone that asked for them. No email address in the database, no location, no date of birth.
-- **Deleting your account** erases the collection, the photos, the follows, the feedback, the sessions with their notification address, and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
+- **What we keep**: username, description, photo, collection, ratings, tastes, the beers sent, the feedback sent, and the notification address of a phone that asked for them. No email address in the database, no location, no date of birth.
+- **Deleting your account** erases the collection, the photos, the follows, the cheers given and received, the beers sent and received, the feedback, the sessions with their notification address, and the sign-ups. The codes sent stay until the following night as a hash, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
 - **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries.
 - **Usage measurement**: queries on our own database, without a tracker. So no cookie banner to plan for that.
 - **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text, no parameter of an address and no username: an address that holds one says `someone` instead, and nothing leaves while the app works.
@@ -358,7 +377,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | API on a real Postgres | Every route, permissions, repeated scans, merging, undone deletion |
 | Components | Every building block, in light and dark, accessibility included |
 | Browser | The screens with a fake API: scan, contrast, removal, headers of the site online |
-| Complete journeys | Seven journeys on the whole app, with the real API and a real Postgres: arrival, new beer, unknown beer, rating and deletion, following a friend, sending feedback, admin |
+| Complete journeys | Eight journeys on the whole app, with the real API and a real Postgres: arrival, new beer, unknown beer, rating and deletion, following a friend, sending a beer, sending feedback, admin |
 | Going back | The API of the last published version reads and writes in the database that the journeys left |
 | Real phone | Mandatory at the end of every stage |
 

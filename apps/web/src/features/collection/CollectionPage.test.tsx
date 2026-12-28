@@ -280,6 +280,29 @@ describe('CollectionPage', () => {
     expect(screen.getByRole('button', { name: 'Voir 1 bière' })).toBeInTheDocument()
   })
 
+  it('filters the beers without alcohol', async () => {
+    collect([BLONDE, beerWith({ id: 'sober', name: 'Sobre Test', alcoholByVolume: 0 })])
+    open()
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
+    const strengths = within(screen.getByRole('group', { name: 'Degré' }))
+    await userEvent.click(strengths.getByRole('button', { name: 'Sans alcool' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Voir 1 bière' }))
+    expect(shownBeers()).toEqual(['Sobre Test'])
+  })
+
+  it('offers the sizes of the collection as filters, and no other', async () => {
+    open()
+    await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))
+    const sizes = within(screen.getByRole('group', { name: 'Taille' }))
+    expect(sizes.getAllByRole('button').map(({ textContent }) => textContent)).toEqual([
+      '33 cl',
+      '50 cl',
+      '75 cl',
+    ])
+    await userEvent.click(sizes.getByRole('button', { name: '33 cl' }))
+    expect(sizes.getByRole('button', { name: '33 cl' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('filters by units of alcohol, whatever the format that holds them', async () => {
     open()
     await userEvent.click(screen.getByRole('button', { name: 'Filtrer' }))

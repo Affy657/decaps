@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { toRating } from '@/shared/domain/rating'
-import { countByColor, filterBeers, stylesIn, type CollectionFilter } from './collectionFilters'
+import {
+  countByColor,
+  filterBeers,
+  sizesIn,
+  STRENGTH_FILTERS,
+  stylesIn,
+  type CollectionFilter,
+} from './collectionFilters'
 import { beerWith, formatWith } from './testBeers'
 
 const amber = beerWith({
@@ -37,7 +44,7 @@ describe('filterBeers', () => {
     ],
     [['bottle'], ['amber', 'blonde']],
     [['bottle', 'cl33'], ['blonde']],
-    [['moreThanOneLiter'], ['brown']],
+    [['cl500'], ['brown']],
     [['bottle33'], ['blonde']],
     [
       ['bottle33', 'keg500'],
@@ -78,9 +85,16 @@ describe('filterBeers', () => {
     expect(filterBeers([free], ['medium', 'strong'])).toEqual([])
   })
 
+  it('finds the beers without alcohol, which hold 1.2% at most', () => {
+    const beers = [0, 0.5, 1.2, 1.3, 5].map((strength) =>
+      beerWith({ id: String(strength), alcoholByVolume: strength }),
+    )
+    expect(filterBeers(beers, ['alcoholFree']).map(({ id }) => id)).toEqual(['0', '0.5', '1.2'])
+  })
+
   it('leaves a beer of unknown strength out of every strength', () => {
     const unknown = beerWith({ alcoholByVolume: null })
-    expect(filterBeers([unknown], ['light', 'medium', 'strong'])).toEqual([])
+    expect(filterBeers([unknown], STRENGTH_FILTERS)).toEqual([])
   })
 })
 
@@ -126,5 +140,16 @@ describe('stylesIn', () => {
 
   it('keeps a chosen style that has no beer left', () => {
     expect(stylesIn([blonde], ['stout', 'red'])).toEqual(['lager', 'stout'])
+  })
+})
+
+describe('sizesIn', () => {
+  it('lists the sizes of the collection once each, from the smallest', () => {
+    const can = beerWith({ formats: [formatWith('can33'), formatWith('can13')] })
+    expect(sizesIn([brown, amber, blonde, can], [])).toEqual(['cl13.5', 'cl33', 'cl75', 'cl500'])
+  })
+
+  it('keeps a chosen size that has no beer left', () => {
+    expect(sizesIn([blonde], ['cl75', 'red'])).toEqual(['cl33', 'cl75'])
   })
 })

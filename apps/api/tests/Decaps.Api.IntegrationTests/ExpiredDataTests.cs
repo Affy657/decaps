@@ -116,10 +116,26 @@ public sealed class ExpiredDataTests(PostgresApiFixture database) : IClassFixtur
         stored.RestoreFormat(BeerFormat.Can33).Should().BeFalse();
     }
 
-    private static Member Join()
+    [Fact]
+    public async Task Erases_the_cheers_of_a_beer_that_left_the_collection_or_came_back_with_another_scan()
     {
-        Username.TryCreate("Adrien", out var username);
-        return Member.Join(username, Email, BadgeColor.Amber, MemberLanguage.French, Yesterday);
+        var friend = Join("Lucas", new EmailHash("lucas"));
+        await AddAsync(friend);
+        var collected = Collect();
+        Cheer.TryRaise(friend.Id, _adrien.Id, collected.ScanId, Yesterday, out var kept);
+        Cheer.TryRaise(friend.Id, _adrien.Id, new ScanId(Guid.CreateVersion7()), Yesterday, out var forgotten);
+        await AddAsync(collected, kept!, forgotten!);
+
+        await EraseAsync();
+
+        var left = await database.InDatabaseAsync(context => context.Cheers.ToListAsync(TestContext.Current.CancellationToken));
+        left.Should().ContainSingle().Which.ScanId.Should().Be(collected.ScanId);
+    }
+
+    private static Member Join(string name = "Adrien", EmailHash? email = null)
+    {
+        Username.TryCreate(name, out var username);
+        return Member.Join(username, email ?? Email, BadgeColor.Amber, MemberLanguage.French, Yesterday);
     }
 
     private static BeerScan ScanOf(BeerFormat format)

@@ -12,6 +12,10 @@ public static class CollectionEndpoints
 {
     public static IEndpointRouteBuilder MapCollectionEndpoints(this IEndpointRouteBuilder routes)
     {
+        routes.MapGet("/codes/{gtin}", LookUpAsync)
+            .WithName("LookUpCode")
+            .ProducesApiProblem(StatusCodes.Status400BadRequest)
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         routes.MapPost("/me/scans", RecordScanAsync)
             .WithName("RecordScan")
             .ProducesApiProblem(StatusCodes.Status400BadRequest)
@@ -21,6 +25,15 @@ public static class CollectionEndpoints
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         return routes;
     }
+
+    private static async Task<Results<Ok<ScanResponse>, ProblemHttpResult>> LookUpAsync(
+        string gtin,
+        ClaimsPrincipal user,
+        LookUpCode lookUpCode,
+        CancellationToken cancellationToken) =>
+        Gtin.TryCreate(gtin, out var code)
+            ? TypedResults.Ok(ScanResponse.From(await lookUpCode.ExecuteAsync(user.GetMemberId(), code, cancellationToken)))
+            : ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.InvalidGtin);
 
     private static async Task<Results<Ok<ScanResponse>, ProblemHttpResult>> RecordScanAsync(
         ScanBody body,

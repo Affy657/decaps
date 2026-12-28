@@ -10,6 +10,8 @@ internal sealed class InMemoryCollections(InMemoryCatalog catalog) : ICollection
 {
     private readonly List<CollectedBeer> _stored = [];
 
+    public List<DateTimeOffset> OtherAdditions { get; } = [];
+
     public Task<CollectedBeer?> FindAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
         Task.FromResult(_stored.Find(collected => collected.MemberId == member && collected.BeerId == beer));
 
@@ -28,6 +30,12 @@ internal sealed class InMemoryCollections(InMemoryCatalog catalog) : ICollection
 
         return Task.FromResult(true);
     }
+
+    public Task<bool> TrySaveScanAsync(CollectedBeer collected, DateTimeOffset now, CancellationToken cancellationToken) =>
+        TrySaveAsync(collected, cancellationToken);
+
+    public Task<TimeSpan> ReadWaitAsync(MemberId member, DateTimeOffset now, CancellationToken cancellationToken) =>
+        Task.FromResult(ScanLimits.WaitAfter(OtherAdditions, now));
 
     public Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken) =>
         Task.FromResult(new OwnedBeers([.. _stored.Where(collected => collected.MemberId == member).Select(View)], CatalogHelp.None, IsBlocked: false));

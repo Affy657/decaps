@@ -2,34 +2,38 @@
   "pending": {
     "added": [
       {
-        "fr": "Pour choisir tes favoris, tu as maintenant la recherche, les filtres et le tri de ta collection.",
-        "en": "To choose your favorites, you now have the search, the filters and the order of your collection."
+        "fr": "Trinque à la découverte d’un ami dans l’actualité : touche les deux verres sous sa bière. Il reçoit une notification, et voit sur la page de sa bière tous ceux qui ont trinqué.",
+        "en": "Raise a glass to a friend’s new beer in the activity: tap the two glasses under it. They get a notification, and see everyone who raised a glass on the page of their beer."
       },
       {
-        "fr": "Touche un favori que tu as choisi pour changer le format mis en avant sur ton profil.",
-        "en": "Tap a favorite that you chose to change the format on display on your profile."
+        "fr": "En rayon, scanne une bière pour voir si tu l’as et ce que tes amis en pensent. Elle rejoint ta collection seulement quand tu touches « Je l’ai goûtée ».",
+        "en": "In a shop, scan a beer to see whether you have it and what your friends think of it. It joins your collection only when you tap “I tasted it”."
       },
       {
-        "fr": "Ta pastille change avec ton niveau : Cuivre au niveau 3, puis Argent, Or, Rubis, Émeraude et Brasseur. Tes amis la voient partout.",
-        "en": "Your badge changes with your level: Copper at level 3, then Silver, Gold, Ruby, Emerald and Brewer. Your friends see it everywhere."
+        "fr": "Envoie une bière à un ami : l’avion en papier, sur la fiche d’une bière que tu as. Il la retrouve dans son actualité, et tu sais quand il l’a goûtée.",
+        "en": "Send a beer to a friend: the paper plane, on the page of a beer that you have. They find it in their activity, and you know when they try it."
       },
       {
-        "fr": "Touche ton niveau pour suivre le chemin des capsules et voir ce qu’il te manque pour la prochaine.",
-        "en": "Tap your level to follow the path of the caps and see what is left before the next one."
+        "fr": "Touche « Infos » sur une fiche pour savoir qui brasse la bière, dans quel pays, et son histoire, dès qu’on les connaît.",
+        "en": "Tap \"Info\" on a beer page to see who brews the beer, in which country, and its story, as soon as we know them."
       },
       {
-        "fr": "En te comparant à un membre, touche la capsule « en commun » : tu vois toutes les bières que vous avez tous les deux, avec vos deux notes.",
-        "en": "When you compare yourself with a member, tap the “in common” cap: you see every beer you both have, with both ratings."
+        "fr": "Chaque brasserie a sa page, avec son histoire et le nombre de ses bières que tu as.",
+        "en": "Each brewery has its page, with its story and how many of its beers you have."
+      },
+      {
+        "fr": "Un filtre « Sans alcool » dans ta collection, avec les degrés.",
+        "en": "An “Alcohol-free” filter in your collection, next to the strengths."
       }
     ],
     "changed": [
       {
-        "fr": "La date d’arrivée d’un membre est maintenant tout en bas de son profil.",
-        "en": "The date a member joined is now at the very bottom of their profile."
+        "fr": "Ta collection prend 5 nouvelles bières en 10 minutes, 8 en une heure, 15 en 4 heures et 30 en 24 heures. Au-delà, le scan te montre toujours la bière, et « Je l’ai goûtée » te donne le temps restant.",
+        "en": "Your collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in 24 hours. Beyond that, the scan still shows you the beer, and “I tasted it” gives you the time left."
       },
       {
-        "fr": "Glisse le doigt sur les étoiles pour noter une bière, demies comprises. Tout à gauche, la note s’enlève.",
-        "en": "Slide your finger along the stars to rate a beer, halves included. All the way to the left, the rating goes away."
+        "fr": "En bas de l’écran, la page que tu touches est marquée tout de suite, sans rien qui glisse.",
+        "en": "At the bottom of the screen, the page you tap is marked at once, and nothing slides."
       },
       {
         "fr": "Dans tes listes d’amis, un petit bouton avec une coche remplace « Ne plus suivre » : les pseudos ont plus de place.",
@@ -38,16 +42,66 @@
     ],
     "fixed": [
       {
-        "fr": "Plus de reflet bleu sur les boutons et les liens quand tu les touches.",
-        "en": "No more blue flash over buttons and links when you touch them."
-      },
-      {
         "fr": "Sur un petit téléphone, les longs noms de bières se coupent avec un tiret, au bon endroit.",
         "en": "On a small phone, the long names of beers are cut with a hyphen, in the right place."
       }
     ]
   },
   "versions": [
+    {
+      "version": "0.15.1",
+      "date": "2026-12-28",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Dans les filtres, la taille ne propose plus que celles de ta collection, au volume exact.",
+          "en": "In the filters, the size only offers those of your collection, with the exact volume."
+        }
+      ],
+      "fixed": []
+    },
+    {
+      "version": "0.15.0",
+      "date": "2026-12-28",
+      "added": [
+        {
+          "fr": "Pour choisir tes favoris, tu as maintenant la recherche, les filtres et le tri de ta collection.",
+          "en": "To choose your favorites, you now have the search, the filters and the order of your collection."
+        },
+        {
+          "fr": "Touche un favori que tu as choisi pour changer le format mis en avant sur ton profil.",
+          "en": "Tap a favorite that you chose to change the format on display on your profile."
+        },
+        {
+          "fr": "Ta pastille change avec ton niveau : Cuivre au niveau 3, puis Argent, Or, Rubis, Émeraude et Brasseur. Tes amis la voient partout.",
+          "en": "Your badge changes with your level: Copper at level 3, then Silver, Gold, Ruby, Emerald and Brewer. Your friends see it everywhere."
+        },
+        {
+          "fr": "Touche ton niveau pour suivre le chemin des capsules et voir ce qu’il te manque pour la prochaine.",
+          "en": "Tap your level to follow the path of the caps and see what is left before the next one."
+        },
+        {
+          "fr": "En te comparant à un membre, touche la capsule « en commun » : tu vois toutes les bières que vous avez tous les deux, avec vos deux notes.",
+          "en": "When you compare yourself with a member, tap the “in common” cap: you see every beer you both have, with both ratings."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "La date d’arrivée d’un membre est maintenant tout en bas de son profil.",
+          "en": "The date a member joined is now at the very bottom of their profile."
+        },
+        {
+          "fr": "Glisse le doigt sur les étoiles pour noter une bière, demies comprises. Tout à gauche, la note s’enlève.",
+          "en": "Slide your finger along the stars to rate a beer, halves included. All the way to the left, the rating goes away."
+        }
+      ],
+      "fixed": [
+        {
+          "fr": "Plus de reflet bleu sur les boutons et les liens quand tu les touches.",
+          "en": "No more blue flash over buttons and links when you touch them."
+        }
+      ]
+    },
     {
       "version": "0.14.0",
       "date": "2026-12-25",

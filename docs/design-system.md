@@ -41,7 +41,7 @@ This drawing and the four below are hidden from screen readers. The rays and the
 
 ### Bubbles
 
-The bubbles alone, on a beer without rays, as on the beer page.
+The bubbles alone, on a beer without rays, as on the beer page. `behindPage` keeps them in place while the page scrolls.
 
 ### FoamCollar
 
@@ -100,7 +100,7 @@ The frame of a beer. `portrait` in a list. `square` for a big moment without a c
 
 ### FormatIcon
 
-The drawing of one of the 19 formats. Always next to its name, because it is hidden from screen readers.
+The drawing of a format. Cans, crown caps, swing tops, aluminum, plastic, the growler and kegs each have their own, and the size follows the volume. Always next to its name, because it is hidden from screen readers.
 
 ## Actions
 

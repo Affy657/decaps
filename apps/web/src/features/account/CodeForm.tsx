@@ -7,7 +7,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './form.module.css'
 import { InvitationReminder } from './InvitationReminder'
 import { Problem } from './Problem'
-import { useSecondsUntil } from './useSecondsUntil'
+import { useSecondsUntil } from '@/shared/useSecondsUntil'
 
 const CODE_LENGTH = 6
 const RESEND_PAUSE_MS = 30_000

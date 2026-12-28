@@ -54,7 +54,6 @@
 .current .mark {
   background: var(--color-accent);
   color: var(--color-on-accent);
-  view-transition-name: current-tab;
 }
 
 .icon {
