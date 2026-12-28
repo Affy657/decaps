@@ -34,8 +34,9 @@ export function useCloseSessions() {
   return useMutation({
     networkMode: 'always',
     mutationFn: closeSessions,
-    onSuccess: (_, closed) => {
+    onSuccess: async (_, closed) => {
       vibrate('removed')
+      await queryClient.cancelQueries({ queryKey: OWN_SESSIONS_KEY })
       queryClient.setQueryData<OwnSession[]>(OWN_SESSIONS_KEY, (sessions) =>
         sessions?.filter(isLeftBy(closed)),
       )

@@ -10,6 +10,10 @@ public static class SessionCookie
     public static SessionToken? ReadSessionToken(this HttpRequest request) =>
         request.Cookies.TryGetValue(Name, out var token) ? new SessionToken(token) : null;
 
+    public static SessionToken GetSessionToken(this HttpRequest request) =>
+        request.ReadSessionToken()
+        ?? throw new InvalidOperationException("The route is open to visitors, so there is no session.");
+
     public static SignInDevice ReadDevice(this HttpRequest request) =>
         SignInDevice.ReadFrom(request.Headers.UserAgent);
 

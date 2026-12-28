@@ -41,11 +41,7 @@ public static class OwnSessionEndpoints
         HttpRequest request,
         CancellationToken cancellationToken)
     {
-        if (request.ReadSessionToken() is { } current)
-        {
-            await sessions.RemoveOthersAsync(user.GetMemberId(), current, cancellationToken);
-        }
-
+        await sessions.RemoveOthersAsync(user.GetMemberId(), request.GetSessionToken(), cancellationToken);
         return TypedResults.NoContent();
     }
 

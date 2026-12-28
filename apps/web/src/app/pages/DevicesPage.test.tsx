@@ -173,7 +173,8 @@ describe('DevicesPage', () => {
     await rows()
     await userEvent.click(screen.getByRole('button', { name: 'Déconnecter tous les autres' }))
     const question = screen.getByRole('dialog', { name: 'Déconnecter tous les autres appareils ?' })
-    expect(question).toHaveTextContent('les 2 autres')
+    expect(question).toHaveTextContent('sur 2 autres appareils')
+    expect(await axe(question)).toHaveNoViolations()
     expect(requests).toHaveLength(1)
 
     await confirm()
@@ -191,6 +192,20 @@ describe('DevicesPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Les garder connectés' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(requests).toHaveLength(1)
+  })
+
+  it('says when the other devices could not be disconnected, and keeps them', async () => {
+    stubApi({
+      'GET /me/sessions': () => Response.json([THIS_ONE, COMPUTER, TABLET]),
+      'DELETE /me/sessions': refusal(500, 'unexpected'),
+    })
+    await openPage()
+    await rows()
+    await userEvent.click(screen.getByRole('button', { name: 'Déconnecter tous les autres' }))
+    await confirm()
+    expect(await screen.findByRole('alert')).toBeVisible()
+    expect(screen.getByRole('dialog')).toBeVisible()
+    expect(document.querySelectorAll('li')).toHaveLength(3)
   })
 
   it('offers to disconnect all the others only when there are several', async () => {

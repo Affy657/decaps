@@ -453,7 +453,7 @@ export const fr = {
     disconnectOthers: 'Déconnecter tous les autres',
     questionOthers: 'Déconnecter tous les autres appareils ?',
     textOthers: (count: number) =>
-      `Ton compte reste ouvert sur cet appareil. Sur les ${count} autres, il faudra se connecter à nouveau.`,
+      `Ton compte reste ouvert ici. Il faudra se connecter à nouveau sur ${countOf(count, 'autre appareil', 'autres appareils')}.`,
     keepOthers: 'Les garder connectés',
   },
   privacy: {
