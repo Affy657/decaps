@@ -11,7 +11,7 @@
   gap: var(--space-1);
   padding: var(--space-2-5) var(--space-3);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--color-pill);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
 }

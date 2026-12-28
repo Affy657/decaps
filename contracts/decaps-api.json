@@ -4164,6 +4164,22 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RejectionBody"
+                  }
+                ]
+              }
+            }
+          }
+        },
         "responses": {
           "204": {
             "description": "No Content"
@@ -8322,6 +8338,7 @@
       },
       "ScanResponseUnknownCode": {
         "required": [
+          "isFirstAddition",
           "outcome"
         ],
         "properties": {
@@ -8330,6 +8347,9 @@
               "unknownCode"
             ],
             "type": "string"
+          },
+          "isFirstAddition": {
+            "type": "boolean"
           }
         }
       },
@@ -8625,7 +8645,8 @@
           "fakeBeer",
           "offTopicPhoto",
           "offensiveContent",
-          "abusiveReports"
+          "abusiveReports",
+          "falseInformation"
         ]
       },
       "StrikeResponse": {

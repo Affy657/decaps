@@ -8,7 +8,7 @@ export function useFoldedList<Item>(items: readonly Item[], limit: number) {
   const unfold = () => {
     flushSync(() => setIsUnfolded(true))
     const firstHidden = listRef.current?.querySelectorAll<HTMLElement>(':scope > li').item(limit)
-    const target = firstHidden?.querySelector('a') ?? firstHidden
+    const target = firstHidden?.querySelector<HTMLElement>('a, button') ?? firstHidden
     target?.focus()
   }
   return {

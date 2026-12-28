@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { alcoholUnitsIn } from '@/shared/domain/alcohol'
@@ -15,10 +16,15 @@ const OFFICIAL_SITES = new Set([
 
 const renderTools = (language?: Language) => openTool(ToolsPage, language)
 
-const cardNamed = (name: string) => within(screen.getByRole('region', { name }))
+const factButtons = () => screen.getAllByRole('button', { name: /\S/ }).slice(1)
 
-const figuresOf = (name: string) => {
-  const card = cardNamed(name)
+async function openFact(name: string) {
+  await userEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}`) }))
+  return within(screen.getByRole('dialog', { name }))
+}
+
+const figuresOf = async (name: string) => {
+  const card = await openFact(name)
   const values = card.getAllByRole('definition').map(({ textContent }) => textContent)
   return card.getAllByRole('term').map(({ textContent }, index) => [textContent, values[index]])
 }
@@ -26,7 +32,7 @@ const figuresOf = (name: string) => {
 describe('ToolsPage', () => {
   it('gives the legal limits, the one of a new license included', async () => {
     await renderTools()
-    expect(figuresOf('Conduire en France')).toEqual([
+    expect(await figuresOf('Conduire en France')).toEqual([
       ['Interdit dès', '0,5\u00a0g/L'],
       ['Jeune permis, dès', '0,2\u00a0g/L'],
     ])
@@ -34,16 +40,18 @@ describe('ToolsPage', () => {
 
   it('never lets a member believe that they can drive', async () => {
     await renderTools()
-    expect(cardNamed('Conduire en France').getByText(/Si tu as bu, ne conduis pas/)).toBeVisible()
-    expect(cardNamed('Faire baisser son taux').getByText(/décider de conduire/)).toBeVisible()
+    const driving = await openFact('Conduire en France')
+    expect(driving.getByText(/Si tu as bu, ne conduis pas/)).toBeVisible()
+    await userEvent.click(driving.getByRole('button', { name: 'Fermer' }))
+    const soberingUp = await openFact('Faire baisser son taux')
+    expect(soberingUp.getByText(/décider de conduire/)).toBeVisible()
   })
 
   it('counts the units of a strong can like the page of a beer does', async () => {
     await renderTools()
     const units = String(alcoholUnitsIn('can50', 8)).replace('.', ',')
-    expect(cardNamed('Une unité d’alcool').getByText(/50\scl à 8\s%/)).toHaveTextContent(
-      `${units} unités`,
-    )
+    const unit = await openFact('Une unité d’alcool')
+    expect(unit.getByText(/50\scl à 8\s%/)).toHaveTextContent(`${units} unités`)
   })
 
   it.each([
@@ -52,21 +60,35 @@ describe('ToolsPage', () => {
     ['En parler', 'Appeler le 0\u00a0980\u00a0980\u00a0930', 'tel:0980980930'],
   ])('calls for help from "%s" with "%s"', async (card, name, address) => {
     await renderTools()
-    expect(cardNamed(card).getByRole('link', { name })).toHaveAttribute('href', address)
+    expect((await openFact(card)).getByRole('link', { name })).toHaveAttribute('href', address)
   })
 
-  it.each(['fr', 'en'] as const)(
-    'gives an official source for every card, in %s',
-    async (language) => {
-      await renderTools(language)
-      const cards = screen.getAllByRole('region')
-      expect(cards).toHaveLength(6)
-      for (const card of cards) {
-        const sources = within(card).getAllByRole<HTMLAnchorElement>('link', { name: /^Source/ })
-        expect(sources.map(({ hostname }) => OFFICIAL_SITES.has(hostname))).not.toContain(false)
-      }
-    },
-  )
+  it('gives the key figure of a fact before it is opened', async () => {
+    await renderTools()
+    expect(screen.getByRole('button', { name: /^Conduire en France/ })).toHaveTextContent(
+      'Interdit dès 0,5 g/L',
+    )
+    expect(screen.queryByText(/ne conduis pas/)).not.toBeInTheDocument()
+  })
+
+  it.each(['fr', 'en'] as const)('opens six facts, in %s', async (language) => {
+    await renderTools(language)
+    expect(factButtons()).toHaveLength(6)
+  })
+
+  it.each(
+    (['fr', 'en'] as const).flatMap((language) =>
+      [0, 1, 2, 3, 4, 5].map((place) => [language, place] as const),
+    ),
+  )('gives an official source for every fact, in %s, at place %i', async (language, place) => {
+    await renderTools(language)
+    const fact = factButtons()[place]
+    if (fact !== undefined) await userEvent.click(fact)
+    const sources = within(screen.getByRole('dialog')).getAllByRole<HTMLAnchorElement>('link', {
+      name: /^Source/,
+    })
+    expect(sources.map(({ hostname }) => OFFICIAL_SITES.has(hostname))).not.toContain(false)
+  })
 
   it('says when the figures were checked', async () => {
     await renderTools()
@@ -75,6 +97,7 @@ describe('ToolsPage', () => {
 
   it('has no accessibility problem', async () => {
     const { container } = await renderTools()
+    await openFact('Un ami va mal')
     expect(await axe(container)).toHaveNoViolations()
   })
 })

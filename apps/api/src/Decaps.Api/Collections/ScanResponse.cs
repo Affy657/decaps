@@ -21,7 +21,7 @@ public abstract record ScanResponse
 {
     public static ScanResponse From(ScanResult result) => result switch
     {
-        ScanResult.UnknownCode => new UnknownCode(),
+        ScanResult.UnknownCode unknown => new UnknownCode(unknown.IsFirstAddition),
         ScanResult.Pack => new Pack(),
         ScanResult.FormatNeeded needed => new FormatNeeded(needed.Beer.Id.Value, needed.Beer.Name),
         ScanResult.NotOwned missing => new NotOwned(
@@ -102,4 +102,4 @@ public sealed record LimitReached(ScannedBeerResponse? ScannedBeer, int WaitSeco
 
 public sealed record Pack : ScanResponse;
 
-public sealed record UnknownCode : ScanResponse;
+public sealed record UnknownCode(bool IsFirstAddition) : ScanResponse;

@@ -56,6 +56,12 @@ const tasting = (
 
 const adding = (answer: AnswerTo<'newBeer'>) => tasting(answer, answering(answer))
 
+const sendingUnknown = (answer: AnswerTo<'unknownCode'>) =>
+  afterScan(answering(answer), {
+    'POST /codes': answering(NEW_BEER),
+    ...owning(NEW_BEER.beer),
+  })
+
 type StepOnTheWay = 'notOwned' | 'otherFormatOwned'
 type OutcomeCases = Record<
   Exclude<AdditionAnswer['outcome'], StepOnTheWay>,
@@ -76,14 +82,12 @@ const outcomeCases = {
   ),
   limitReached: tasting(NEW_BEER, [answering(LIMIT_REACHED), answering(NEW_BEER)]),
   pack: scanning(OUTCOMES.pack),
-  unknownCode: afterScan(answering(OUTCOMES.unknownCode), {
-    'POST /codes': answering(NEW_BEER),
-    ...owning(NEW_BEER.beer),
-  }),
+  unknownCode: sendingUnknown(OUTCOMES.unknownCode),
 } satisfies OutcomeCases
 
 export const scanCases = {
   ...outcomeCases,
+  firstAddition: sendingUnknown({ ...OUTCOMES.unknownCode, isFirstAddition: true }),
   firstBeer: adding(FIRST_BEER),
   discovery: adding(DISCOVERY),
   levelGained: adding(LEVEL_GAINED),

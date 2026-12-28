@@ -21,6 +21,7 @@ test('a member adds a beer that the catalog does not know, and the next scan fin
   await page.getByRole('radio', { name: '66 cl Bouteille' }).check()
   await page.getByRole('button', { name: 'Valider ce format' }).click()
   await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
+  await page.getByRole('button', { name: 'J’ai vérifié, j’envoie' }).click()
   await expect(page.getByRole('heading', { name: 'Du jamais vu' })).toBeVisible()
 
   await page.goto('/app/scan')

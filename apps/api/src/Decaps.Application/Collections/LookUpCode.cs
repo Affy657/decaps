@@ -33,7 +33,7 @@ public sealed class LookUpCode(
                     known,
                     code.Format,
                     await sentBeers.ReadSendersAsync(member, beer, cancellationToken))
-                : new ScanResult.UnknownCode();
+                : await readCode.AskForBeerAsync(member, cancellationToken);
         }
 
         return code.Format is { } format && owned.Formats.Any(kept => kept.Format == format)

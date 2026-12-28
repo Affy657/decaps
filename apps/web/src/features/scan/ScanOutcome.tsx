@@ -151,7 +151,9 @@ type ScanOutcomeProps = {
   readonly onScanAgain: () => void
 }
 
-function UnknownCode({ scan, onIdentify, onScanAgain }: ScanOutcomeProps) {
+type UnknownCodeProps = ScanOutcomeProps & { readonly isFirstAddition: boolean }
+
+function UnknownCode({ scan, isFirstAddition, onIdentify, onScanAgain }: UnknownCodeProps) {
   useEffect(onIdentify, [onIdentify])
   if (scan.request === null) return null
   const { gtin, scanId } = scan.request
@@ -159,6 +161,7 @@ function UnknownCode({ scan, onIdentify, onScanAgain }: ScanOutcomeProps) {
     <AddBeer
       gtin={gtin}
       scanId={scanId}
+      isFirstAddition={isFirstAddition}
       onSaved={scan.keep}
       onAdded={scan.settle}
       onCancel={onScanAgain}
@@ -174,7 +177,9 @@ type AnsweredProps = ScanOutcomeProps & {
 
 function Answered({ gtin, answer, isNeverSeen, ...outcome }: AnsweredProps) {
   const { scan, onScanAgain } = outcome
-  if (answer.outcome === 'unknownCode') return <UnknownCode {...outcome} />
+  if (answer.outcome === 'unknownCode') {
+    return <UnknownCode {...outcome} isFirstAddition={answer.isFirstAddition} />
+  }
   if (answer.outcome === 'pack') return <PackRefused onScanAgain={onScanAgain} />
   const addition = { isAdding: scan.isSendingAgain, onAdd: scan.add, onScanAgain }
   if (answer.outcome === 'notOwned') return <NotOwned answer={answer} {...addition} />

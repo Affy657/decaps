@@ -9,14 +9,16 @@ import { Card } from '@/shared/components/Card/Card'
 import { Chip } from '@/shared/components/Chip/Chip'
 import styles from './AdminPages.module.css'
 import valueStyles from './ChangePage.module.css'
-import { ConfirmedAction } from './ConfirmedAction'
 import { EntryFrame } from './EntryFrame'
+import { Rejection } from './Rejection'
 import { ReviewFacts, Source } from './ReviewFacts'
 import { ReviewScreen, type ReviewedProps } from './ReviewScreen'
 import { SideBySide } from './SideBySide'
 import { useApproveChange, useRejectChange } from './useAdmin'
 import { useFieldValue } from './useFieldValue'
 import { useAdminTexts } from './useAdminTexts'
+
+const REASONS = ['offensiveContent'] as const
 
 type ValueProps = {
   readonly label: string
@@ -82,12 +84,30 @@ function Decision({ field, isAccepted, onDecide }: DecisionProps) {
   )
 }
 
+type RejectChangeProps = {
+  readonly change: ChangeToCheck
+  readonly onHandled: () => void
+}
+
+function RejectChange({ change, onHandled }: RejectChangeProps) {
+  const admin = useAdminTexts()
+  const { id, corrections, member } = change
+  return (
+    <Rejection
+      texts={corrections.length > 1 ? admin.rejectChanges : admin.rejectChange}
+      member={member}
+      reasons={REASONS}
+      rejection={useRejectChange(id)}
+      onHandled={onHandled}
+    />
+  )
+}
+
 function Change({ review, readAt, onHandled }: ReviewedProps<ChangeToCheck>) {
   const admin = useAdminTexts()
   const { id, beer, corrections, member, requestedAt } = review
   const [rejected, setRejected] = useState<readonly BeerField[]>([])
   const approval = useApproveChange(id)
-  const rejection = useRejectChange(id)
   const accepted = corrections
     .map(({ field }) => field)
     .filter((field) => !rejected.includes(field))
@@ -130,12 +150,7 @@ function Change({ review, readAt, onHandled }: ReviewedProps<ChangeToCheck>) {
               ? admin.approveChanges(accepted.length, corrections.length)
               : admin.approveChange}
           </Button>
-          <ConfirmedAction
-            texts={hasSeveral ? admin.rejectChanges : admin.rejectChange}
-            change={rejection}
-            variant="ghostDanger"
-            onConfirm={() => rejection.mutate(undefined, { onSuccess: onHandled })}
-          />
+          <RejectChange change={review} onHandled={onHandled} />
         </div>
       </FoamPanel>
     </SideBySide>

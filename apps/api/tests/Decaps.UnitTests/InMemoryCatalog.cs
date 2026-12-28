@@ -50,6 +50,9 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
     public Task<bool> IsBlockedAsync(MemberId member, CancellationToken cancellationToken) =>
         Task.FromResult(member == Blocked);
 
+    public Task<bool> HasAddedAsync(MemberId member, CancellationToken cancellationToken) =>
+        Task.FromResult(_additions.Exists(addition => addition.MemberId == member));
+
     public Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
         Task.FromResult(_additions.Count(addition => addition.MemberId == member && addition.AddedAt > since));
 

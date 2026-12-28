@@ -104,10 +104,14 @@ export async function approveChange(changeRequest: string, fields: BeerField[]):
   )
 }
 
-export async function rejectChange(changeRequest: string): Promise<void> {
+export async function rejectChange(
+  changeRequest: string,
+  strike: StrikeReason | null,
+): Promise<void> {
   checkAnswer(
     await apiClient.PUT('/admin/change-requests/{changeRequest}/rejection', {
       params: { path: { changeRequest } },
+      body: { strike },
     }),
   )
 }

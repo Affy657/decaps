@@ -13,6 +13,7 @@ const HOUR_MS = 3_600_000
 
 const beerDrunk = (hoursAgo: number): DrunkBeer => ({
   name: 'Postiche',
+  choice: 'postiche bottle33',
   centiliters: 33,
   alcoholByVolume: 5,
   drunkAt: NOW - hoursAgo * HOUR_MS,
@@ -33,7 +34,10 @@ describe('the drink log', () => {
   })
 
   it('stays on the phone', () => {
-    const log = { weight: 70, drinks: [beerDrunk(1), { ...beerDrunk(2), name: null }] }
+    const log = {
+      weight: 70,
+      drinks: [beerDrunk(1), { ...beerDrunk(2), name: null, choice: null }],
+    }
     keepDrinkLog(log)
     expect(readDrinkLog()).toEqual(log)
   })
@@ -70,6 +74,13 @@ describe('the drink log', () => {
       expect(readDrinkLog()).toEqual(EMPTY_LOG)
     },
   )
+
+  it('still reads a beer written before its photo was kept', () => {
+    const { choice, ...older } = beerDrunk(2)
+    expect(choice).toBe('postiche bottle33')
+    localStorage.setItem('drink-log', JSON.stringify({ weight: 70, drinks: [older] }))
+    expect(readDrinkLog().drinks).toEqual([{ ...older, choice: null }])
+  })
 
   it('ignores a beer that it cannot read', () => {
     const drinks = [null, { name: 3 }, { ...beerDrunk(1), drunkAt: 'yesterday' }, beerDrunk(2)]
