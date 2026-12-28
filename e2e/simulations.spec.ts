@@ -67,10 +67,14 @@ async function waitForCase(page: Page, name: string) {
   return expect.poll(() => isStill(page), name).toBe(true)
 }
 
+function pictureOf(name: string) {
+  return test.info().outputPath(`${name.replaceAll(/[^\p{L}\d]+/gu, '-')}.png`)
+}
+
 async function checkFit(page: Page, name: string, width: number | undefined) {
   await expect.poll(() => widthOf(page), name).toBe(width)
   await expect.poll(() => findCutTexts(page), name).toEqual([])
-  await page.screenshot({ path: test.info().outputPath(`${name}.png`) })
+  await page.screenshot({ path: pictureOf(name) })
 }
 
 async function checkCase(page: Page, name: string, width: number | undefined) {
