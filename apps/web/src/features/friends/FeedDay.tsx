@@ -5,7 +5,7 @@ import { flushSync } from 'react-dom'
 import { Link } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import { BeerTile } from '@/features/beers/BeerTile'
-import { RatedFrame, type RatedFrameProps } from '@/features/beers/RatedFrame'
+import { RatedFrame } from '@/features/beers/RatedFrame'
 import { hasLeftCollection } from '@/features/collection/collectionChanges'
 import type { FriendBeer } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
@@ -30,19 +30,6 @@ function Discovery() {
         <Sparkles className={styles.sparkles} aria-hidden="true" />
       </Cap>
     </span>
-  )
-}
-
-function LoneBeer(frame: RatedFrameProps) {
-  return (
-    <>
-      <span className={styles.lonePicture} aria-hidden="true">
-        <RatedFrame {...frame} />
-      </span>
-      <span className={styles.loneName} aria-hidden="true">
-        {frame.beer.name}
-      </span>
-    </>
   )
 }
 
@@ -82,8 +69,19 @@ function FeedBeer({ beer, isAlone, unfoldedRank, onProblem }: FeedBeerProps) {
       className={clsx(styles.place, isAlone && styles.alone, unfoldedRank >= 0 && styles.unfolded)}
       style={{ '--arrival-rank': arrivalRank(unfoldedRank) }}
     >
+      {isAlone && (
+        <span className={styles.lonePicture} aria-hidden="true">
+          <RatedFrame {...picture} />
+        </span>
+      )}
       <Link className={styles.beer} to={beerPath(beerId)} aria-label={label}>
-        {isAlone ? <LoneBeer {...picture} /> : <BeerTile {...picture} />}
+        {isAlone ? (
+          <span className={styles.loneName} aria-hidden="true">
+            {beerName}
+          </span>
+        ) : (
+          <BeerTile {...picture} />
+        )}
         {discovered && <span className={styles.discovered}>{texts.activity.discovered}</span>}
       </Link>
       <CheerButton beer={beer} onToggle={toggleCheer} />
