@@ -1,11 +1,11 @@
-import type { AdditionAnswer } from '@/shared/api/client'
+import type { AdditionAnswer, OwnedBeer } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import { toGtin } from '@/shared/domain/gtin'
 import { PATHS } from '@/shared/paths'
 import { answering, BROKEN, refusing, type Simulation } from '@/shared/simulation/simulation'
 import type { SimulatedAnswers, SimulatedReplies } from '@/shared/simulation/simulatedAnswers'
 import { daysFromNow } from './daysFromNow'
-import { catalogBeerOf } from './sampleBeers'
+import { catalogBeerOf, COLLECTION } from './sampleBeers'
 import {
   FIRST_BEER,
   LEVEL_GAINED,
@@ -34,6 +34,14 @@ const afterScan = (
 
 const scanning = (answer: AdditionAnswer) => afterScan(answering(answer))
 
+const owning = (beer: OwnedBeer): SimulatedAnswers => ({
+  'GET /me/collection': answering({
+    ...COLLECTION,
+    beers: [beer, ...COLLECTION.beers.filter(({ id }) => id !== beer.id)],
+  }),
+  'GET /beers/{beer}': answering(catalogBeerOf(beer)),
+})
+
 const tasting = (
   { beer, sentBy }: AnswerTo<'newBeer'>,
   additions: SimulatedReplies<AdditionAnswer>,
@@ -41,7 +49,7 @@ const tasting = (
 ) =>
   afterScan(
     answering({ outcome: 'notOwned', catalogBeer: { ...catalogBeerOf(beer), sentBy }, format }),
-    { 'POST /me/scans': additions },
+    { 'POST /me/scans': additions, ...owning(beer) },
   )
 
 const adding = (answer: AnswerTo<'newBeer'>) => tasting(answer, answering(answer))
@@ -56,8 +64,9 @@ const outcomeCases = {
   newBeer: adding(NEW_BEER),
   newFormat: afterScan(answering(OUTCOMES.otherFormatOwned), {
     'POST /me/scans': answering(OUTCOMES.newFormat),
+    ...owning(OUTCOMES.newFormat.beer),
   }),
-  alreadyOwned: scanning(OUTCOMES.alreadyOwned),
+  alreadyOwned: afterScan(answering(OUTCOMES.alreadyOwned), owning(OUTCOMES.alreadyOwned.beer)),
   formatNeeded: tasting(
     NEW_BEER,
     [answering(OUTCOMES.formatNeeded), answering({ ...NEW_BEER, isFormatPicked: true })],
@@ -65,7 +74,10 @@ const outcomeCases = {
   ),
   limitReached: tasting(NEW_BEER, [answering(LIMIT_REACHED), answering(NEW_BEER)]),
   pack: scanning(OUTCOMES.pack),
-  unknownCode: afterScan(answering(OUTCOMES.unknownCode), { 'POST /codes': answering(NEW_BEER) }),
+  unknownCode: afterScan(answering(OUTCOMES.unknownCode), {
+    'POST /codes': answering(NEW_BEER),
+    ...owning(NEW_BEER.beer),
+  }),
 } satisfies OutcomeCases
 
 export const scanCases = {
