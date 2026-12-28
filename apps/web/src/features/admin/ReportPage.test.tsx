@@ -3,27 +3,25 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { ReportToCheck } from '@/shared/api/client'
-import { refusal, stubApi } from '@/shared/test/answers'
-import { openAdmin } from './openAdmin'
-import { reportWith, reviewsWith } from './testReviews'
+import { refusal } from '@/shared/test/answers'
+import { clickButton } from './clickButton'
+import { openForReview } from './openForReview'
+import { reportWith } from './testReviews'
 
 const PHOTO = '/api/profile-photos/one'
 const noContent = () => new Response(null, { status: 204 })
 
 function review(report: ReportToCheck = reportWith(), answers = {}) {
-  const requests = stubApi({
-    'PUT /admin/reports/report-1/approval': noContent,
-    'PUT /admin/reports/report-1/rejection': noContent,
-    'GET /admin/reviews': () => Response.json(reviewsWith({ reports: [report] })),
-    ...answers,
-  })
-  const page = openAdmin('/app/admin/reports/report-1')
-  const changes = () => requests.filter(({ route }) => !route.startsWith('GET'))
-  return { ...page, changes, address: () => page.router.state.location.pathname }
+  return openForReview(
+    '/app/admin/reports/report-1',
+    { reports: [report] },
+    {
+      'PUT /admin/reports/report-1/approval': noContent,
+      'PUT /admin/reports/report-1/rejection': noContent,
+      ...answers,
+    },
+  )
 }
-
-const clickButton = async (name: string) =>
-  userEvent.click(await screen.findByRole('button', { name }))
 
 describe('ReportPage', () => {
   afterEach(() => vi.unstubAllGlobals())

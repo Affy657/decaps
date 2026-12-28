@@ -3,8 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { AdditionToCheck } from '@/shared/api/client'
-import { refusal, stubApi } from '@/shared/test/answers'
-import { openAdmin } from './openAdmin'
+import { refusal } from '@/shared/test/answers'
+import { clickButton } from './clickButton'
+import { openForReview } from './openForReview'
 import { addedBeerWith, additionWith, memberAdditionsWith, reviewsWith } from './testReviews'
 
 const noContent = () => new Response(null, { status: 204 })
@@ -17,14 +18,11 @@ const ANSWERS = {
 }
 
 function review(addition: AdditionToCheck = additionWith(), answers = {}) {
-  const requests = stubApi({
-    ...ANSWERS,
-    'GET /admin/reviews': () => Response.json(reviewsWith({ additions: [addition] })),
-    ...answers,
-  })
-  const page = openAdmin('/app/admin/reviews/addition-1')
-  const changes = () => requests.filter(({ route }) => !route.startsWith('GET'))
-  return { ...page, changes, address: () => page.router.state.location.pathname }
+  return openForReview(
+    '/app/admin/reviews/addition-1',
+    { additions: [addition] },
+    { ...ANSWERS, ...answers },
+  )
 }
 
 const COMPLETE = addedBeerWith({
@@ -50,9 +48,6 @@ const CORRECTION = {
 }
 
 const APPROVAL = { route: 'PUT /admin/additions/addition-1/approval', body: null }
-
-const clickButton = async (name: string) =>
-  userEvent.click(await screen.findByRole('button', { name }))
 
 const variant = () => screen.findByLabelText('Variante')
 
