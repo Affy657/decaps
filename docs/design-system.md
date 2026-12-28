@@ -69,7 +69,7 @@ The yellow corners that say where to aim, over the image of the camera. It darke
 
 ## Beers
 
-`BeerFrame`, in `features/beers`, picks the photo of a beer. Without any, it shows `BeerSilhouette`: the dark shape of the can, the bottle or the keg, with the first letters of the two main words of the name. The cap of the app stays for a beer whose format is not known. A list uses it rather than `CrimpedFrame`.
+`BeerFrame`, in `features/beers`, picks the photo of a beer. Without any, it shows `BeerSilhouette`: the dark shape of the can, the bottle or the keg, with the first letters of the two main words of the name. `closureShapes` draws what closes it: a crimped crown, a swing top with its wire, a grooved screw cap or the tap of a keg, always inside the white outline. The cap of the app stays for a beer whose format is not known. A list uses it rather than `CrimpedFrame`.
 
 `BeerForm`, in the same folder, is the page of a question about a beer: the title, the beer on the beer color, the fields on the foam and the button at the bottom.
 
