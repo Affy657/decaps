@@ -23,7 +23,8 @@
 
 .raised,
 .highlighted,
-.danger {
+.danger,
+.test {
   flex: none;
   width: var(--round-button-size);
   height: var(--round-button-size);
@@ -39,15 +40,22 @@
   color: var(--color-danger);
 }
 
+.test {
+  background: var(--color-test);
+  color: var(--color-on-test);
+}
+
 .raised:focus-visible,
 .highlighted:focus-visible,
-.danger:focus-visible {
+.danger:focus-visible,
+.test:focus-visible {
   box-shadow: var(--shadow-focus);
 }
 
 .raised .icon,
 .highlighted .icon,
-.danger .icon {
+.danger .icon,
+.test .icon {
   width: var(--icon-size);
   height: var(--icon-size);
   stroke-width: 2.6;

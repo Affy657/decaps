@@ -1,9 +1,15 @@
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, readFileSync } from 'node:fs'
-import { checkNothingWaits, isReleaseOf, releaseNotes } from './release-rules.mjs'
-import { readWaitingChanges } from './waiting-changes.mjs'
+import {
+  checkNothingWaits,
+  findReleaseCommit,
+  isReleaseOf,
+  releaseNotes,
+} from './release-rules.mjs'
 
 const WORKFLOW = 'ci.yml'
+const CHANGES = 'changes/'
+const GUIDE = 'changes/README.md'
 
 const [step = 'publish'] = process.argv.slice(2)
 const { GITHUB_OUTPUT = '/dev/stdout', GITHUB_STEP_SUMMARY = '/dev/stdout' } = process.env
@@ -25,13 +31,15 @@ function findPublished() {
   return true
 }
 
+function findWaiting(commit) {
+  const files = run('git', ['ls-tree', '--name-only', commit, CHANGES]).split('\n')
+  return files.filter((path) => path !== '' && path !== GUIDE)
+}
+
 function findReady() {
-  const commit = run('git', ['rev-parse', 'origin/master'])
-  const subject = subjectOf(commit)
-  if (!isReleaseOf(subject, version)) {
-    throw new Error(`The tip of master is "${subject}", not the release of ${version}.`)
-  }
-  checkNothingWaits(readWaitingChanges())
+  const history = run('git', ['log', '--no-merges', '--format=%H %s', 'origin/master'])
+  const commit = findReleaseCommit(history, version)
+  checkNothingWaits(findWaiting(commit))
   const search = ['--workflow', WORKFLOW, '--commit', commit, '--json', 'conclusion']
   const runs = JSON.parse(run('gh', ['run', 'list', ...search]))
   if (!runs.some(({ conclusion }) => conclusion === 'success')) {

@@ -602,7 +602,6 @@ export const fr = {
     lightOn: 'Allumer la lampe',
     lightOff: 'Éteindre la lampe',
     again: 'Scanner une autre bière',
-    simulate: 'Simuler une nouvelle bière',
     serverDown: 'Le serveur ne répond pas',
     offline: 'Pas de réseau',
     offlineHint: 'La fiche s’affichera dès que la connexion reviendra.',
@@ -713,7 +712,7 @@ export const fr = {
     newBrand: 'Nouvelle marque',
     seeCollection: 'Voir ma collection',
     scanAnother: 'Scanner une autre',
-    seeBeer: 'Voir sa fiche',
+    seeBeer: 'Voir la bière',
     seeLevel: 'Voir mon niveau',
   },
   newFormat: {
@@ -988,6 +987,7 @@ export const fr = {
     thanksText: 'On va vérifier ta proposition.',
     back: 'Retour à la fiche',
   },
+  simulation: { open: 'Tester un cas', stop: 'Arrêter le test' },
   navigation: {
     label: 'Navigation',
     collection: 'Collection',

@@ -1,0 +1,184 @@
+import { photoOf } from '@/features/beers/beerPhotos'
+import type {
+  BreweryEntry,
+  CatalogEntry,
+  MemberAdditions,
+  Reviews,
+  ScannedBeer,
+  Strike,
+  WholeEntry,
+} from '@/shared/api/client'
+import { daysFromNow } from './daysFromNow'
+import { CATALOG_BEER, LONG_NAME, LONG_USERNAME } from './sampleBeers'
+
+const CODE = '02000000000909'
+const PHOTO = photoOf({ name: 'Canular Cerise', format: 'bottle33' }) ?? ''
+const HUGO = { username: 'Hugo', badgeColor: 'blonde', photo: null } as const
+
+const BEER: ScannedBeer = {
+  id: 'canular-cerise',
+  name: 'Canular Cerise',
+  brand: null,
+  variant: null,
+  style: null,
+  color: 'red',
+  alcoholByVolume: null,
+  format: 'bottle33',
+  volumeCentiliters: 33,
+  catalogPhoto: null,
+}
+
+export const NOTHING_TO_CHECK: Reviews = {
+  additions: [],
+  claims: [],
+  changeRequests: [],
+  reports: [],
+  feedback: [],
+  suspendedMembers: [],
+}
+
+export const REVIEWS: Reviews = {
+  additions: [
+    {
+      id: 'simulated-addition',
+      kind: 'newBeer',
+      gtin: CODE,
+      beer: BEER,
+      member: 'Lucas',
+      addedAt: daysFromNow(0),
+      photo: PHOTO,
+    },
+    {
+      id: 'simulated-code',
+      kind: 'newCode',
+      gtin: CODE,
+      beer: { ...BEER, name: LONG_NAME },
+      member: null,
+      addedAt: daysFromNow(-1),
+      photo: PHOTO,
+    },
+  ],
+  claims: [
+    {
+      id: 'simulated-claim',
+      gtin: CODE,
+      disputed: { id: BEER.id, name: BEER.name, color: 'red', catalogPhoto: null },
+      right: { id: 'songe-creux', name: 'Songe Creux', color: 'black', catalogPhoto: null },
+      name: null,
+      member: LONG_USERNAME,
+      claimedAt: daysFromNow(-1),
+    },
+  ],
+  changeRequests: [
+    {
+      id: 'simulated-change',
+      beer: BEER,
+      field: 'color',
+      value: 'amber',
+      member: 'Lucas',
+      requestedAt: daysFromNow(-2),
+    },
+  ],
+  reports: [
+    {
+      ...HUGO,
+      id: 'simulated-report',
+      subject: 'description',
+      reportedPhoto: null,
+      content: 'Une description à revoir',
+      isShown: true,
+      reportedAt: daysFromNow(0),
+    },
+  ],
+  feedback: [
+    {
+      id: 'simulated-feedback',
+      kind: 'idea',
+      text: 'Trier la collection par marque.',
+      username: 'Lucas',
+      badgeColor: 'green',
+      photo: null,
+      sentAt: daysFromNow(0),
+    },
+  ],
+  suspendedMembers: [{ ...HUGO, deletionAt: daysFromNow(30) }],
+}
+
+const strikeOf = (id: string, reason: Strike['reason'], days: number): Strike => ({
+  id,
+  reason,
+  beerName: reason === 'fakeBeer' ? BEER.name : null,
+  givenAt: daysFromNow(-days),
+  expiresAt: daysFromNow(180 - days),
+})
+
+export const SUSPENDED_MEMBER: MemberAdditions = {
+  ...HUGO,
+  memberSince: daysFromNow(-90),
+  blockedAt: null,
+  blockedUntil: null,
+  deletionAt: daysFromNow(30),
+  strikes: [
+    strikeOf('strike-3', 'offensiveContent', 0),
+    strikeOf('strike-2', 'offTopicPhoto', 20),
+    strikeOf('strike-1', 'fakeBeer', 40),
+  ],
+  nextStrike: 'accountSuspended',
+  addedCount: 12,
+  rejectedCount: 5,
+  latest: [
+    {
+      id: 'simulated-addition',
+      beerId: BEER.id,
+      beerName: BEER.name,
+      status: 'rejected',
+      addedAt: daysFromNow(-1),
+      photo: null,
+    },
+  ],
+}
+
+export const BLOCKED_MEMBER: MemberAdditions = {
+  ...SUSPENDED_MEMBER,
+  deletionAt: null,
+  blockedUntil: daysFromNow(30),
+  strikes: SUSPENDED_MEMBER.strikes.slice(1),
+}
+
+export const ENTRY: WholeEntry = {
+  id: CATALOG_BEER.id,
+  name: CATALOG_BEER.name,
+  brand: CATALOG_BEER.brand,
+  variant: CATALOG_BEER.variant,
+  style: CATALOG_BEER.style,
+  color: CATALOG_BEER.color,
+  alcoholByVolume: CATALOG_BEER.alcoholByVolume,
+  catalogPhoto: null,
+  memberCount: 48,
+  toCheck: false,
+  codes: [{ gtin: CODE, isPack: false, format: 'bottle33', volumeCentiliters: 33 }],
+  info: null,
+}
+
+export const ENTRIES: CatalogEntry[] = [
+  {
+    id: ENTRY.id,
+    name: ENTRY.name,
+    color: ENTRY.color,
+    catalogPhoto: null,
+    memberCount: 48,
+    codeCount: 1,
+    toCheck: false,
+  },
+]
+
+export const BREWERIES: BreweryEntry[] = [
+  {
+    id: 'factice',
+    name: 'Brasserie de la Factice',
+    country: 'be',
+    city: 'Faussebourg-sur-Escaut',
+    foundedIn: 1897,
+    story: null,
+  },
+]

@@ -46,12 +46,13 @@ function TierBadge({ tier }: { readonly tier: Tier }) {
 }
 
 type LevelUpProps = {
+  readonly beerId: string
   readonly progress: Progress
   readonly gainedTier: Tier | null
   readonly onScanAgain: () => void
 }
 
-export function LevelUp({ progress, gainedTier, onScanAgain }: LevelUpProps) {
+export function LevelUp({ beerId, progress, gainedTier, onScanAgain }: LevelUpProps) {
   const texts = useTexts()
   const landCap = useMoments(LEVEL_LANDING)
   const { level, levelProgress, remainingExperience } = progress
@@ -89,7 +90,7 @@ export function LevelUp({ progress, gainedTier, onScanAgain }: LevelUpProps) {
       </h2>
       <p className={styles.next}>{texts.levelUp.next(remainingExperience, level + 1)}</p>
       <ProgressBar ratio={levelProgress} ariaLabel={texts.newBeer.level(level)} />
-      <OutcomeActions showsPath onScanAgain={onScanAgain} />
+      <OutcomeActions beerId={beerId} showsPath onScanAgain={onScanAgain} />
     </OutcomeScreen>
   )
 }
