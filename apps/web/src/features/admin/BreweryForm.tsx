@@ -14,7 +14,7 @@ import { useSaveBrewery } from './useAdmin'
 import { useKeptDraft } from './useKeptDraft'
 import { useAdminTexts } from './useAdminTexts'
 
-const LONGEST_NAME = 160
+const LONGEST_NAME = 80
 
 type BreweryFormProps = {
   readonly brewery: string

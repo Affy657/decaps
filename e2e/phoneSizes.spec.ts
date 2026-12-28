@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { startSigningIn } from './account'
 import { ADMIN_SCREENS, openAsAdmin } from './admin'
+import { EXTREME_ADMIN_SCREENS } from './adminExtremes'
+import { EXTREME_SCREENS } from './extremes'
 import { SCREENS } from './screens'
 
 const findCutTexts = (page: Page) =>
@@ -9,11 +11,16 @@ const findCutTexts = (page: Page) =>
       element !== null &&
       (['auto', 'scroll'].includes(getComputedStyle(element).overflowX) ||
         scrollsSideways(element.parentElement))
+    const isOnlyReadAloud = (element: Element | null): boolean =>
+      element !== null &&
+      (getComputedStyle(element).clipPath === 'inset(50%)' ||
+        isOnlyReadAloud(element.parentElement))
     return [...document.querySelectorAll('body *')]
       .flatMap((element) => Array.from(element.childNodes))
       .filter((node) => node.nodeType === Node.TEXT_NODE)
       .filter(({ parentElement }) => parentElement?.checkVisibility({ visibilityProperty: true }))
       .filter(({ parentElement }) => !scrollsSideways(parentElement))
+      .filter(({ parentElement }) => !isOnlyReadAloud(parentElement))
       .filter((text) => {
         const range = document.createRange()
         range.selectNodeContents(text)
@@ -38,6 +45,7 @@ test('the search finds the texts cut by the edge, not those of a row that scroll
       <p style="margin-left: 95vw">cut on the right</p>
       <p style="margin-left: -2rem">cut on the left</p>
       <p style="margin-left: 95vw; visibility: hidden">hidden</p>
+      <p style="margin-left: 95vw; clip-path: inset(50%)">only read aloud</p>
       <div style="overflow-x: auto"><p style="margin-left: 95vw">in a row that scrolls</p></div>
     </body>`)
   expect(await findCutTexts(page)).toEqual(['cut on the right', 'cut on the left'])
@@ -50,7 +58,7 @@ const checkThatItFits = (name: string, open: (page: Page) => Promise<void>) => {
     await expect(page.getByRole('heading').first()).toBeVisible()
     await page.waitForLoadState('networkidle')
     expect(await widthOf(page)).toBe(viewport?.width)
-    expect(await findCutTexts(page)).toEqual([])
+    await expect.poll(() => findCutTexts(page)).toEqual([])
   })
 }
 
@@ -60,4 +68,8 @@ for (const { address, name, open } of SCREENS) {
 
 for (const address of ADMIN_SCREENS) {
   checkThatItFits(`${address} for the admin`, (page) => openAsAdmin(page, address))
+}
+
+for (const { address, name, open } of [...EXTREME_SCREENS, ...EXTREME_ADMIN_SCREENS]) {
+  checkThatItFits(`${name} at its extremes`, (page) => open(page, address))
 }

@@ -25,6 +25,8 @@ export const fr = {
     addBrewery: 'Ajouter une brasserie',
     saveBrewery: 'Enregistrer la brasserie',
     noBrewery: 'Aucune brasserie pour l’instant',
+    searchBrewery: 'Chercher une brasserie',
+    noBreweryFound: 'Aucune brasserie avec ce nom',
     missingBrewery: 'Cette brasserie n’existe pas',
     breweryFacts: { name: 'Nom', city: 'Ville', foundedIn: 'Année de création' },
     incompleteBrewery:

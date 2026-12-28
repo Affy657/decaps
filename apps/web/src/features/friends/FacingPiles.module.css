@@ -25,12 +25,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  container-type: inline-size;
 }
 
 .count {
   padding: var(--space-1) 0 var(--space-2);
   font: var(--font-heading);
-  font-size: var(--font-size-4xl);
+  font-size: min(var(--font-size-4xl), var(--fitting-size));
 }
 
 .count:last-child {
@@ -62,7 +63,7 @@
 }
 
 .commonCount {
-  font-size: var(--font-size-4xl);
+  font-size: min(var(--font-size-4xl), var(--fitting-size));
   font-weight: var(--font-weight-title);
   line-height: 1;
 }

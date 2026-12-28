@@ -8,6 +8,7 @@ import { useOpinion } from '@/features/collection/useOpinion'
 import { Card } from '@/shared/components/Card/Card'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { RatingInput } from '@/shared/components/RatingInput/RatingInput'
+import { fittingInCap } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { BeerWords } from './BeerWords'
 import { EarnedExperience } from './EarnedExperience'
@@ -33,13 +34,17 @@ type NewBeerProps = {
 
 function Rank({ position }: { readonly position: number }) {
   const texts = useTexts()
+  const rank = texts.beer.rank(position)
   return (
     <>
       <span className={clsx(styles.face, styles.brandFace)} aria-hidden="true">
         {texts.common.appName}
       </span>
       <span className={clsx(styles.face, styles.rankFace)}>
-        <span className={styles.rank}>{texts.beer.rank(position)}</span> {texts.beer.noun}
+        <span className={styles.rank} style={fittingInCap(rank)}>
+          {rank}
+        </span>{' '}
+        {texts.beer.noun}
       </span>
     </>
   )

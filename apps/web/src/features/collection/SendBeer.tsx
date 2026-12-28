@@ -7,9 +7,11 @@ import { findNetwork } from '@/shared/api/wakeServer'
 import { Button } from '@/shared/components/Button/Button'
 import { Chip } from '@/shared/components/Chip/Chip'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { useListSearch } from '@/shared/useListSearch'
 import type { CollectedBeer } from './collectedBeer'
 import { RecipientRow } from './RecipientRow'
 import styles from './SendBeer.module.css'
@@ -17,6 +19,35 @@ import { ShareBeer } from './ShareBeer'
 import { SENT_WORDS, useRecipients, useSending } from './useSending'
 
 type Sending = ReturnType<typeof useSending>
+
+const usernameOf = ({ username }: Recipient) => username
+const isUnavailable = ({ hasBeer, isSent }: Recipient) => hasBeer || isSent
+const availableFirst = (recipients: readonly Recipient[]) =>
+  recipients.toSorted((one, other) => Number(isUnavailable(one)) - Number(isUnavailable(other)))
+
+type SearchedRecipientsProps = {
+  readonly recipients: readonly Recipient[]
+  readonly sending: Sending
+}
+
+function SearchedRecipients({ recipients, sending }: SearchedRecipientsProps) {
+  const { friends } = useTexts()
+  const { isLong, search, setSearch, found } = useListSearch(recipients, usernameOf)
+  return (
+    <>
+      {isLong && <SearchField label={friends.findByUsername} value={search} onChange={setSearch} />}
+      {found.length === 0 ? (
+        <output className={styles.waiting}>{friends.nobodyTitle}</output>
+      ) : (
+        <RecipientRow
+          recipients={availableFirst(found)}
+          chosen={sending.chosen}
+          onToggle={sending.toggle}
+        />
+      )}
+    </>
+  )
+}
 
 type RecipientsProps = {
   readonly query: UseQueryResult<readonly Recipient[]>
@@ -30,7 +61,7 @@ function Recipients({ query, sending }: RecipientsProps) {
     return data.length === 0 ? (
       <p className={styles.nobody}>{texts.sending.nobody}</p>
     ) : (
-      <RecipientRow recipients={data} chosen={sending.chosen} onToggle={sending.toggle} />
+      <SearchedRecipients recipients={data} sending={sending} />
     )
   }
   const problem = problemOf(error, isPaused)

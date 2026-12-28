@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { Reviews } from '@/shared/api/client'
@@ -164,5 +165,18 @@ describe('ReviewsPage', () => {
     openAdmin('/app/admin/reviews')
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
+  })
+
+  it('folds a long queue, and still counts all of it', async () => {
+    const additions = Array.from({ length: 12 }, (_, place) =>
+      additionWith({ id: `beer-${place}` }),
+    )
+    answerWith({ additions })
+    openAdmin('/app/admin/reviews')
+    const beers = within(await screen.findByRole('list', { name: 'Nouvelles fiches' }))
+    expect(beers.getAllByRole('link')).toHaveLength(10)
+    expect(screen.getByText('12')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Voir les 2 autres' }))
+    expect(beers.getAllByRole('link')).toHaveLength(12)
   })
 })

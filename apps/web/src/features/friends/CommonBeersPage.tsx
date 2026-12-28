@@ -17,6 +17,7 @@ import { Loaded } from './Loaded'
 import { MemberGate } from './MemberGate'
 import { LoadingMembers } from './MemberList'
 import { Screen } from './Screen'
+import { SearchedList } from './SearchedList'
 import { useMemberCollection } from './useFriends'
 
 const FRAMES = 6
@@ -57,18 +58,28 @@ type CommonBeerListProps = {
 }
 
 function CommonBeerList({ title, beers, me, member }: CommonBeerListProps) {
+  const { collection } = useTexts()
   return (
-    <div className={styles.list}>
-      <div className={styles.sides} aria-hidden="true">
-        <MemberBadge member={me} />
-        <MemberBadge member={member} />
-      </div>
-      <ul className={styles.rows} aria-label={title}>
-        {beers.map((common) => (
-          <CommonBeerRow key={common.beer.id} common={common} username={member.username} />
-        ))}
-      </ul>
-    </div>
+    <SearchedList
+      items={beers}
+      nameOf={({ beer }) => beer.name}
+      label={collection.search}
+      nothing={collection.noMatchTitle}
+    >
+      {(found) => (
+        <div className={styles.list}>
+          <div className={styles.sides} aria-hidden="true">
+            <MemberBadge member={me} />
+            <MemberBadge member={member} />
+          </div>
+          <ul className={styles.rows} aria-label={title}>
+            {found.map((common) => (
+              <CommonBeerRow key={common.beer.id} common={common} username={member.username} />
+            ))}
+          </ul>
+        </div>
+      )}
+    </SearchedList>
   )
 }
 

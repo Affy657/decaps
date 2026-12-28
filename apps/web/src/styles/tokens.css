@@ -367,6 +367,7 @@
 
   --title-letter: 0.66;
   --title-lines: 5;
+  --cap-words-share: 0.8;
   --name-lines: 3;
   --page-gutter: 1.125rem;
   --page-max-width: 30rem;

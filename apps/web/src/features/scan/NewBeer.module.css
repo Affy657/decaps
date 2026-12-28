@@ -13,7 +13,7 @@
 
 .rank {
   display: block;
-  font-size: var(--font-size-3xl);
+  font-size: min(var(--font-size-3xl), var(--fitting-size));
   line-height: 1;
 }
 

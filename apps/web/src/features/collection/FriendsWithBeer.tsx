@@ -1,9 +1,11 @@
 import { clsx } from 'clsx'
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { Link } from 'react-router'
 import type { FriendWithBeer } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
+import { Button } from '@/shared/components/Button/Button'
 import { Cap } from '@/shared/components/Cap/Cap'
+import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { toRating } from '@/shared/domain/rating'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { memberPath } from '@/shared/paths'
@@ -36,6 +38,8 @@ function Friend({ friend }: { readonly friend: FriendWithBeer }) {
   )
 }
 
+const FRIENDS_IN_ROW = 8
+
 type FriendsWithBeerProps = {
   readonly title: string
   readonly friends: readonly FriendWithBeer[]
@@ -43,17 +47,42 @@ type FriendsWithBeerProps = {
 
 export function FriendsWithBeer({ title, friends }: FriendsWithBeerProps) {
   const id = useId()
+  const texts = useTexts()
+  const [isOpen, setIsOpen] = useState(false)
   if (friends.length === 0) return null
   return (
     <section className={styles.section}>
-      <h2 id={id} className={styles.title}>
-        {title}
-      </h2>
+      <div className={styles.heading}>
+        <h2 id={id} className={styles.title}>
+          {title}
+        </h2>
+        {friends.length > FRIENDS_IN_ROW && (
+          <Button
+            variant="ghost"
+            aria-label={texts.friends.seeAllOf(title)}
+            onClick={() => setIsOpen(true)}
+          >
+            {texts.friends.seeAll}
+          </Button>
+        )}
+      </div>
       <ul className={rowStyles.friends} aria-labelledby={id}>
-        {friends.map((friend) => (
+        {friends.slice(0, FRIENDS_IN_ROW).map((friend) => (
           <Friend key={friend.username} friend={friend} />
         ))}
       </ul>
+      <Sheet
+        open={isOpen}
+        title={title}
+        closeLabel={texts.common.close}
+        onClose={() => setIsOpen(false)}
+      >
+        <ul className={styles.everyone}>
+          {friends.map((friend) => (
+            <Friend key={friend.username} friend={friend} />
+          ))}
+        </ul>
+      </Sheet>
     </section>
   )
 }

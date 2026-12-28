@@ -6,6 +6,7 @@ import { dayNamesIn } from './days'
 import { countOf, dateFormat, dayFormat, ofMember, withFirst } from './frenchWording'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Wording } from './news'
+import { someNames } from './someNames'
 import { waitIn } from './wait'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
@@ -915,7 +916,7 @@ export const fr = {
         : `${friends[0]?.username} l’a aussi`,
     atFriends: 'Chez tes amis',
     cheeredBy: (members: readonly string[]) =>
-      `${listFormat.format(members)} ${members.length > 1 ? 'ont' : 'a'} trinqué à ta découverte`,
+      `${listFormat.format(someNames(members, 'autres'))} ${members.length > 1 ? 'ont' : 'a'} trinqué à ta découverte`,
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
     missing: 'Cette bière n’est plus au catalogue',

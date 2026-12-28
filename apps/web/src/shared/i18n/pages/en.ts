@@ -26,6 +26,8 @@ export const en: PageTexts = {
     addBrewery: 'Add a brewery',
     saveBrewery: 'Save the brewery',
     noBrewery: 'No brewery so far',
+    searchBrewery: 'Search for a brewery',
+    noBreweryFound: 'No brewery with that name',
     missingBrewery: 'This brewery does not exist',
     breweryFacts: { name: 'Name', city: 'City', foundedIn: 'Founded in' },
     incompleteBrewery:

@@ -2,7 +2,24 @@
   padding-top: var(--space-6);
 }
 
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.everyone {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--friend-width), 1fr));
+  justify-items: center;
+  gap: var(--space-4) var(--space-2);
+  padding-block: var(--space-2);
+  list-style: none;
+}
+
 .title {
+  min-width: 0;
   font: var(--font-section);
 }
 

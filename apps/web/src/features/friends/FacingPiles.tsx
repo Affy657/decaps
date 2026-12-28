@@ -3,6 +3,7 @@ import { pileCaps } from '@/features/beers/pileCaps'
 import { PileOfCaps } from '@/features/beers/PileOfCaps'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Cap } from '@/shared/components/Cap/Cap'
+import { fittingInCap, fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { commonBeersPath } from '@/shared/paths'
 import type { MemberStatistics } from './comparison'
@@ -24,14 +25,18 @@ export function FacingPiles({ mine, theirs, commonBeerCount }: FacingPilesProps)
   const pileOf = (name: string, member: MemberStatistics) => (
     <li className={styles.pile} aria-label={friends.pile(name, member.beerCount)}>
       <MemberBadge member={member} />
-      <strong className={styles.count}>{member.beerCount}</strong>
+      <strong className={styles.count} style={fittingWords(String(member.beerCount))}>
+        {member.beerCount}
+      </strong>
       <PileOfCaps falling caps={pileCaps(member.colors, tallest, TALLEST_PILE)} />
     </li>
   )
   const inCommon = comparison.beersInCommon(commonBeerCount)
   const cap = (
     <Cap tone="open">
-      <strong className={styles.commonCount}>{commonBeerCount}</strong>
+      <strong className={styles.commonCount} style={fittingInCap(String(commonBeerCount))}>
+        {commonBeerCount}
+      </strong>
       <span className={styles.commonWords}>{comparison.inCommon}</span>
     </Cap>
   )
