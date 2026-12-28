@@ -289,12 +289,12 @@ describe('the address', () => {
     [
       'a refused email',
       refusal(503, 'emailNotSent'),
-      'L’email n’est pas parti. Réessaie dans un instant.',
+      'L’email a raté son départ. Réessaie dans un instant.',
     ],
     [
       'a server out of reach',
       serverDown,
-      'Le serveur ne répond pas. Vérifie ta connexion, puis réessaie.',
+      'Le serveur nous ignore. Vérifie ta connexion, puis réessaie.',
     ],
   ])('explains %s', async (_, answer, message) => {
     stubVisitor({ 'POST /auth/codes': answer })
@@ -356,8 +356,8 @@ describe('the code', () => {
     openAt('/app/sign-in/code')
     const field = await screen.findByLabelText('Code à 6 chiffres')
     await user.type(field, '123456')
-    await waitFor(() => expect(field).toHaveAccessibleDescription('Ce n’est pas le bon code'))
-    expect(screen.getByRole('alert')).toHaveTextContent('Ce n’est pas le bon code')
+    await waitFor(() => expect(field).toHaveAccessibleDescription('Raté, ce n’est pas le bon code'))
+    expect(screen.getByRole('alert')).toHaveTextContent('Raté, ce n’est pas le bon code')
     await user.click(button('Me connecter'))
     expect(requestsTo('POST /auth/sessions')).toHaveLength(2)
   })
@@ -390,7 +390,11 @@ describe('the code', () => {
     openAt('/app/sign-in/code')
     await screen.findByLabelText('Code à 6 chiffres')
     await user.click(await resendButtonAfterThePause())
-    expect(await screen.findByText('Attends un peu avant de demander un autre code.')).toBeVisible()
+    expect(
+      await screen.findByText(
+        'Laisse une chance au code précédent. Attends un peu avant d’en demander un autre.',
+      ),
+    ).toBeVisible()
   })
 
   it('replaces an expired code', async () => {
@@ -402,7 +406,7 @@ describe('the code', () => {
     openAt('/app/sign-in/code')
     await user.type(await screen.findByLabelText('Code à 6 chiffres'), '123456')
     expect(await screen.findByRole('alert')).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { name: 'Ce code a expiré' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Ce code est périmé' })).toBeInTheDocument()
     await user.click(button('Recevoir un nouveau code'))
     expect(await screen.findByLabelText('Code à 6 chiffres')).toHaveValue('')
   })
@@ -475,7 +479,7 @@ describe('the new profile', () => {
     await user.click(button('Créer mon profil'))
     await waitFor(() =>
       expect(screen.getByLabelText('Pseudo')).toHaveAccessibleDescription(
-        'Ce pseudo est déjà pris',
+        'Trop tard, ce pseudo est déjà pris',
       ),
     )
   })
@@ -551,7 +555,7 @@ describe('the profile and the settings', () => {
     const { address } = openAt('/app/settings')
     await user.click(await screen.findByRole('button', { name: 'Se déconnecter' }))
     expect(
-      await screen.findByText('Ça n’a pas marché, le problème vient de nous. Réessaie plus tard.'),
+      await screen.findByText('Ça n’a pas marché, et c’est nous les boulets. Réessaie plus tard.'),
     ).toBeInTheDocument()
     await user.click(button('Retour'))
     expect(address()).toBe('/app/profile')
@@ -685,7 +689,7 @@ describe('the profile and the settings', () => {
     const { address } = openAt('/app/settings')
     const question = await askToDelete()
     await confirmDeletion(question)
-    expect(await question.findByRole('alert')).toHaveTextContent('Le serveur ne répond pas.')
+    expect(await question.findByRole('alert')).toHaveTextContent('Le serveur nous ignore.')
     expect(address()).toBe('/app/settings')
   })
 })

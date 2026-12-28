@@ -34,6 +34,17 @@ paths:
 Adrien rejected texts that read as written by a machine. In both languages:
 
 - Write what you would say to a friend who asks: who does what, in full sentences. `Pour enlever ta note, glisse tout à gauche.`, never `Tout à gauche, la note s’enlève.`
-- No slogan, no balanced pair such as `X, jamais Y`, no joke in place of the information.
+- No slogan, no balanced pair such as `X, jamais Y`.
 - A bubble answers one question in one or two sentences. It names its subject, so that it reads alone.
 - An error says what did not work, then what to do. `Le lien n’a pas été copié. Réessaie.`
+
+## Joking about a small frustration
+
+Adrien asked for it on 2026-12-28: a limit, a wait, a network that drops, a wrong code or an empty list is said with a light, teasing tone. `Tout doux !`, then `Tu scannes plus vite que ton ombre. Tu pourras l’ajouter dans 8 min.`
+
+- **The joke never takes the place of the information**: what happened, how long to wait and what to do stay in plain words, next to it.
+- **A title stays at two or three words**, since it is drawn large, over the beer after a scan. The rest goes in the sentence below.
+- One joke per message, short, that a friend would say out loud. Tease the situation, the phone, the server or us. A tease about the member stays kind.
+- Write the joke again in English instead of translating it.
+- No joke about drinking fast, a lot or often.
+- **These stay sober**: strikes, a suspension, a report, deleting an account or a beer, privacy, the age limit, everything about alcohol, and the admin.

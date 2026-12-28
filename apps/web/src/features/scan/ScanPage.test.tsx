@@ -705,7 +705,7 @@ describe('ScanPage', () => {
     answerWith(200, { outcome: 'pack' })
     const vibrator = stubVibrator()
     renderPage()
-    expect(await screen.findByRole('heading', { name: 'Les packs ne comptent pas' })).toHaveFocus()
+    expect(await screen.findByRole('heading', { name: 'Bien tenté !' })).toHaveFocus()
     expect(vibrator).toHaveBeenCalledOnce()
     await userEvent.click(screen.getByRole('button', { name: 'Scanner une bière' }))
     expect(scanner.scan).toHaveBeenCalledOnce()
@@ -718,10 +718,12 @@ describe('ScanPage', () => {
     const vibrator = stubVibrator()
     const { client, container } = renderEmptyCollection()
     await add()
-    expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
+    expect(await screen.findByRole('heading', { name: 'Tout doux !' })).toHaveFocus()
     expect(vibrator).toHaveBeenCalled()
     expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
-    expect(screen.getByText('Prochain ajout dans 1 h 05 min')).toBeInTheDocument()
+    expect(
+      screen.getByText('Tu scannes plus vite que ton ombre. Tu pourras l’ajouter dans 1 h 05 min.'),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toHaveAttribute(
       'href',
@@ -757,7 +759,7 @@ describe('ScanPage', () => {
     })
     renderPage()
     await add()
-    expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
+    expect(await screen.findByRole('heading', { name: 'Tout doux !' })).toHaveFocus()
     expect(screen.getByText('La Factice Blonde')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toBeInTheDocument()
   })
@@ -766,8 +768,10 @@ describe('ScanPage', () => {
     readCode()
     answerWith(200, { ...LIMIT_REACHED, scannedBeer: null, waitSeconds: 480 })
     renderPage()
-    expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
-    expect(screen.getByText('Prochain ajout dans 8 min')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Tout doux !' })).toHaveFocus()
+    expect(
+      screen.getByText('Tu scannes plus vite que ton ombre. Tu pourras l’ajouter dans 8 min.'),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Voir sa fiche' })).not.toBeInTheDocument()
     await press('Scanner une autre')
     expect(scanner.scan).toHaveBeenCalledOnce()
@@ -890,7 +894,7 @@ describe('ScanPage', () => {
     answerWith(200, { outcome: 'unknownCode' })
     renderPage()
     await sendUnknownBeer()
-    expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
+    expect(await screen.findByRole('heading', { name: 'Tout doux !' })).toHaveFocus()
     answerWith(200, newBeer)
     await press('Réessayer')
     expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
@@ -1014,14 +1018,14 @@ describe('ScanPage', () => {
     readCode()
     answerWith(404, null)
     renderPage()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur ne répond pas')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur nous ignore')
   })
 
   it('says when the server is down', async () => {
     readCode()
     answerWith(500, {})
     renderPage()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur ne répond pas')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur nous ignore')
   })
 
   it('lets the admin simulate a new beer without keeping anything', async () => {

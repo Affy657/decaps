@@ -187,7 +187,9 @@ describe('routes', () => {
 
   it('sends an unknown address to the not found page', async () => {
     renderAt('/nowhere/else')
-    expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Cette page s’est évaporée' }),
+    ).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: 'Retour à ma collection' })).toHaveAttribute(
       'href',
       '/app/collection',
@@ -213,7 +215,9 @@ describe('routes', () => {
 
   it('keeps the same address in English', async () => {
     renderAt('/nowhere/else', 'en')
-    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'This page has evaporated' }),
+    ).toBeInTheDocument()
   })
 
   it('leads to the collection', async () => {
@@ -281,7 +285,9 @@ describe('routes', () => {
   it('hides the admin pages from the other members', async () => {
     const requests = stubApi(MEMBER)
     renderAt('/app/admin/reviews')
-    expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Cette page s’est évaporée' }),
+    ).toBeInTheDocument()
     expect(requests.map(({ route }) => route)).not.toContain('GET /admin/reviews')
   })
 
@@ -337,7 +343,7 @@ describe('routes', () => {
     ['/app/scan', "Scanner | Décaps'"],
     ['/app/settings', "Réglages | Décaps'"],
     ['/app/collection/postiche/formats/bottle33', "Quel format ? | Décaps'"],
-    ['/nowhere/else', "Page introuvable | Décaps'"],
+    ['/nowhere/else', "Cette page s’est évaporée | Décaps'"],
   ])('names the window at %s', async (path, title) => {
     renderAt(path)
     await waitFor(() => expect(document.title).toBe(title))

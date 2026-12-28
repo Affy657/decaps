@@ -70,7 +70,7 @@ test('only a change of screen moves, each in its own way', async ({ page }) => {
 
 test('an unknown route offers a way back', async ({ page }) => {
   await openAsVisitor(page, '/nowhere/else')
-  await expect(page.getByRole('heading', { name: 'Page introuvable' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Cette page s’est évaporée' })).toBeVisible()
   await page.getByRole('link', { name: 'Retour à l’accueil' }).click()
   await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()
 })

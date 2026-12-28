@@ -116,7 +116,7 @@ describe('EditProfilePage', () => {
     const { address } = openProfile(EDIT)
     await userEvent.click(await screen.findByRole('button', { name: 'Enregistrer' }))
     await waitFor(() => expect(screen.getByRole('textbox', { name: 'Pseudo' })).toBeInvalid())
-    expect(screen.getByRole('alert')).toHaveTextContent('Ce pseudo est déjà pris')
+    expect(screen.getByRole('alert')).toHaveTextContent('Trop tard, ce pseudo est déjà pris')
     expect(address()).toBe(EDIT)
   })
 
@@ -126,6 +126,6 @@ describe('EditProfilePage', () => {
     })
     openProfile(EDIT)
     await userEvent.click(await screen.findByRole('button', { name: 'Enregistrer' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur ne répond pas')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur nous ignore')
   })
 })

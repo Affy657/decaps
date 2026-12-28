@@ -55,7 +55,9 @@ describe('FollowersPage', () => {
     })
     openFriends('/app/friends/followers')
     expect(
-      await screen.findByRole('heading', { name: 'Personne ne te suit encore' }),
+      await screen.findByRole('heading', {
+        name: 'Personne à tes trousses',
+      }),
     ).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Partager mon lien' })).toBeInTheDocument()
   })

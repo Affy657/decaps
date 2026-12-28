@@ -176,7 +176,7 @@ describe('CollectionPage', () => {
 
   it('offers to clear filters that keep nothing', async () => {
     open('/app/collection?filters=black')
-    expect(screen.getByRole('heading', { name: 'Aucune bière ne correspond' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Aucune bière à l’horizon' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Tout effacer' }))
     expect(shownBeers()).toHaveLength(2)
   })
@@ -238,7 +238,7 @@ describe('CollectionPage', () => {
   it('searches among the filtered beers, and clears both at once', async () => {
     open('/app/collection?filters=blonde&search=rouge')
     expect(screen.getByRole('button', { name: 'Filtrer, 1 filtre actif' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Aucune bière ne correspond' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Aucune bière à l’horizon' })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Tout effacer' }))
     expect(shownBeers()).toHaveLength(2)
   })
@@ -322,7 +322,7 @@ describe('CollectionPage', () => {
   it('says how to start when it is empty', () => {
     collect([])
     open()
-    expect(screen.getByRole('heading', { name: 'Ta collection est vide' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Ça sonne creux ici' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Filtrer' })).not.toBeInTheDocument()
   })
 
