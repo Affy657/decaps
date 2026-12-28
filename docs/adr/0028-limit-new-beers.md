@@ -16,6 +16,7 @@ A collection takes **5 new beers in 10 minutes, 8 in 1 hour, 15 in 4 hours and 3
 - The first 10 of a member are free, so that they can enter the beers they have at home.
 - A deleted beer still counts, until the night erases it.
 - The admin has no limit.
+- A correction is never refused: disputing the beer of a code, or changing a format, can bring one in at the limit. It takes a new code each time, a dispute goes to the admin, and what it adds counts for the next scans.
 - Beyond the limit, the answer to the addition is `limitReached`, with the beer and the seconds left. The app shows the beer without adding it. An unknown code is refused before its photo is taken.
 
 The rule is written once, in `ScanLimits`, and reads the dates that the collection already keeps. The API gives a duration, not a date, because the clock of a phone can be wrong. The scans of one member are counted one after the other, under a lock on the member, so that many scans at once do not pass.

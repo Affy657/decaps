@@ -167,6 +167,19 @@ function renderEmptyCollection() {
 const keptBeers = (client: QueryClient) =>
   client.getQueryData<Collection>(COLLECTION_KEY)?.beers.map(({ id }) => id)
 
+async function sendUnknownBeer() {
+  URL.createObjectURL = () => 'blob:photo'
+  vi.mocked(shrinkPhoto).mockResolvedValue(new Blob(['photo']))
+  vi.mocked(searchBeers).mockResolvedValue([])
+  await screen.findByRole('heading', { name: 'Nouveau code' })
+  await press('Prendre la photo')
+  await userEvent.type(await screen.findByLabelText('Nom de la bière'), 'Canular Cerise')
+  await press('Format Choisir')
+  await userEvent.click(screen.getByRole('radio', { name: '33 cl Bouteille' }))
+  await press('Valider ce format')
+  await press('Ajouter au catalogue')
+}
+
 describe('ScanPage', () => {
   beforeEach(() => {
     vi.mocked(useBarcodeScanner).mockReturnValue(scanner)
@@ -827,9 +840,6 @@ describe('ScanPage', () => {
   })
 
   it('celebrates a beer that nobody had scanned', async () => {
-    URL.createObjectURL = () => 'blob:photo'
-    vi.mocked(shrinkPhoto).mockResolvedValue(new Blob(['photo']))
-    vi.mocked(searchBeers).mockResolvedValue([])
     vi.mocked(addBeer).mockResolvedValue({
       outcome: 'newBeer',
       beer: ownedBeer({
@@ -851,13 +861,7 @@ describe('ScanPage', () => {
     readCode()
     answerWith(200, { outcome: 'unknownCode' })
     renderPage()
-    await screen.findByRole('heading', { name: 'Nouveau code' })
-    await press('Prendre la photo')
-    await userEvent.type(await screen.findByLabelText('Nom de la bière'), 'Canular Cerise')
-    await press('Format Choisir')
-    await userEvent.click(screen.getByRole('radio', { name: '33 cl Bouteille' }))
-    await press('Valider ce format')
-    await press('Ajouter au catalogue')
+    await sendUnknownBeer()
     expect(await screen.findByRole('heading', { name: 'Du jamais vu' })).toHaveFocus()
     expect(screen.getByText(/On vérifie sa fiche/)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Bouteille de Canular Cerise' })).toBeInTheDocument()
@@ -866,6 +870,22 @@ describe('ScanPage', () => {
       gtin: '02000000000015',
       scanId: expect.any(String),
     })
+  })
+
+  it('tries a beer again that the limit refused after its photo', async () => {
+    vi.mocked(addBeer).mockResolvedValue({
+      outcome: 'limitReached',
+      scannedBeer: null,
+      waitSeconds: 0,
+    })
+    readCode()
+    answerWith(200, { outcome: 'unknownCode' })
+    renderPage()
+    await sendUnknownBeer()
+    expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
+    answerWith(200, newBeer)
+    await press('Réessayer')
+    expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
   })
 
   it.each(['starting', 'scanning'] as const)(

@@ -16,8 +16,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 ### Changed
 
 - **Rating with stars**: slide your finger along the stars, by halves, and the cap follows it with the figure. All the way to the left removes the rating, also right after a scan. A tap still gives a whole star.
-- **A lighter profile**: the date a member joined is now at the very bottom, on your profile and on those of the others.
 - **A pause after many new beers**: a collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in a day. Beyond, the scan still shows the beer, and "I tasted it" gives you the time left. Your first 10 beers are free, and those you already have never count.
+- **A lighter profile**: the date a member joined is now at the very bottom, on your profile and on those of the others.
 
 ### Fixed
 
