@@ -6,7 +6,7 @@ import { capitalized } from '@/shared/capitalized'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { BEER_COLORS, BEER_STYLES } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
-import colorStyles from './BeerColors.module.css'
+import capTones from './capTones.module.css'
 import styles from './MyFirstTimes.module.css'
 
 type LineProps = {
@@ -38,7 +38,7 @@ export function MyFirstTimes({ colors, styles: beerStyles, brandCount }: Readonl
         {BEER_COLORS.map((color) => (
           <li
             key={color}
-            className={colors.includes(color) ? colorStyles[color] : styles.missingColor}
+            className={colors.includes(color) ? capTones[color] : styles.missingColor}
           >
             <Cap>{colors.includes(color) && <Done />}</Cap>
             {beer.colors[color]}

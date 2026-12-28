@@ -224,3 +224,8 @@ output "name" {
   description = "Name of the service."
   value       = google_cloud_run_v2_service.this.name
 }
+
+output "erasure_job" {
+  description = "Name of the job that erases what expired, after each backup."
+  value       = google_cloud_run_v2_job.command["erase-expired"].name
+}

@@ -20,6 +20,6 @@ public interface ICorrections
     Task<CatalogChange> SuggestAsync(
         MemberId member,
         BeerId beer,
-        BeerCorrection correction,
+        BeerCorrections corrections,
         CancellationToken cancellationToken);
 }

@@ -1,5 +1,5 @@
-import type { Tier, TierStep } from '@/shared/api/client'
-import { beerPath, comparisonPath, memberPath, PATHS } from '@/shared/paths'
+import type { OwnedBeer, Tier, TierStep } from '@/shared/api/client'
+import { beerPath, comparisonPath, memberPath, PATHS, stylePath } from '@/shared/paths'
 import { answering, BROKEN, refusing, SILENT } from '@/shared/simulation/simulation'
 import {
   CATALOG_BEER,
@@ -12,8 +12,10 @@ import {
 } from './sampleBeers'
 import {
   CROWD_OF_FRIENDS,
+  GREAT_COLLECTOR,
   LUCAS,
   myPile,
+  NEW_MEMBER,
   PODIUM_FRIENDS,
   RECEIVED,
   TASTED,
@@ -23,6 +25,9 @@ import { caseAt } from './simulatedCase'
 import { daysFromNow } from './daysFromNow'
 
 const NOT_FOUND = 404
+const OPENED_STYLE = 'ipa'
+
+const inOpenedStyle = (beer: OwnedBeer): OwnedBeer => ({ ...beer, style: OPENED_STYLE })
 
 export const collectionCases = {
   empty: caseAt(PATHS.collection, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
@@ -43,6 +48,16 @@ export const collectionCases = {
   beerRemoved: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': refusing(NOT_FOUND, 'unknownBeer'),
   }),
+  styleWithoutBeer: caseAt(stylePath(OPENED_STYLE), {
+    'GET /me/collection': answering(EMPTY_COLLECTION),
+  }),
+  styleFull: caseAt(stylePath(OPENED_STYLE), {
+    'GET /me/collection': answering({
+      ...HUGE_COLLECTION,
+      beers: HUGE_COLLECTION.beers.map(inOpenedStyle),
+    }),
+  }),
+  styleFailure: caseAt(stylePath(OPENED_STYLE), { 'GET /me/collection': BROKEN }),
 }
 
 export const activityCases = {
@@ -66,6 +81,12 @@ export const friendsCases = {
   })),
   memberMissing: caseAt(memberPath(LUCAS.username), {
     'GET /members/{username}': refusing(NOT_FOUND, 'unknownMember'),
+  }),
+  newMember: caseAt(memberPath(NEW_MEMBER.username), {
+    'GET /members/{username}': answering(NEW_MEMBER),
+  }),
+  greatCollector: caseAt(memberPath(GREAT_COLLECTOR.username), {
+    'GET /members/{username}': answering(GREAT_COLLECTOR),
   }),
   nothingInCommon: caseAt(comparisonPath(LUCAS.username), {
     'GET /members/{username}': answering({ ...LUCAS, commonBeerCount: 0 }),

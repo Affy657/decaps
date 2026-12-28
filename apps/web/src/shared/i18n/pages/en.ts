@@ -1,6 +1,8 @@
 import { countOf, dateFormat, dayFormat } from '../englishWording'
 import type { PageTexts } from '../pageTexts'
 
+const euroFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR' })
+
 export const en: PageTexts = {
   admin: {
     reportedProfiles: 'Reported profiles',
@@ -102,7 +104,18 @@ export const en: PageTexts = {
     },
     currentValue: 'On its page',
     proposedValue: 'Suggested',
+    severalChanges: (day, count) => `${day}, ${countOf(count, 'change', 'changes')}`,
+    accept: 'Accept',
+    reject: 'Reject',
     approveChange: 'Change the page',
+    approveChanges: (accepted, all) =>
+      accepted === all ? 'Accept everything' : `Accept ${accepted} of ${all}`,
+    rejectChanges: {
+      action: 'Reject everything',
+      question: 'Reject all these changes?',
+      text: 'The page stays as it is.',
+      keep: 'Keep the suggestion',
+    },
     rejectChange: {
       action: 'Reject the change',
       question: 'Reject this change?',
@@ -202,6 +215,88 @@ export const en: PageTexts = {
       text: 'This strike will no longer count. If it blocked their additions or suspended their account, that stops too.',
       keep: 'Keep the strike',
     },
+  },
+  styleGuide: {
+    what: 'What it is',
+    origin: 'Where it comes from',
+    yourBeers: 'Your beers',
+    none: 'You have none in your collection.',
+    seeInCollection: 'See in my collection',
+    otherStyles: 'The other styles',
+    styles: {
+      lager: {
+        what: 'A beer that ferments in the cold, then rests in a cool place. It is the most common family in the world, and pilsner is part of it. It usually tastes clean, with few fruit aromas.',
+        origin:
+          'From Bavaria, where people were already brewing it in the 15th century. In German, “Lager” means “storeroom”, because the beer waited in cool cellars. The first pale lager was brewed in 1842 in Plzeň, now in Czechia.',
+      },
+      paleAle: {
+        what: 'A golden or copper beer that ferments warmer than a lager. You can taste both the grain and the hops, and the bitterness is moderate.',
+        origin:
+          'From England, around 1700. Grain dried with coke, a fuel made from coal, gave a paler beer than the others, hence the name. American brewers made a version with citrus aromas around 1980.',
+      },
+      ipa: {
+        what: 'A pale ale with a lot more hops, the plant that makes beer bitter. Depending on the variety, they also bring aromas of citrus, pine or tropical fruit. IPA stands for India Pale Ale.',
+        origin:
+          'From England, in the late 18th century. London brewers were sending beer to India, and the hops helped it keep during the trip. American brewers made it popular again from the 1970s on.',
+      },
+      abbey: {
+        what: 'A beer in the spirit of the ones that monks make, blond or brown, often full-bodied, with notes of fruit and spice. An ordinary brewery usually makes it.',
+        origin:
+          'Mostly from Belgium. It carries the name of an abbey, which may or may not still exist. Since the late 1990s, a Belgian label has marked the beers that have a real link with their abbey and pay it money.',
+      },
+      trappist: {
+        what: 'A beer made in a Trappist abbey or right next to it, under the supervision of the monks or nuns. The word says nothing about the taste, since some are blond, brown, light or strong.',
+        origin:
+          'The Trappist order was born at La Trappe Abbey, in Normandy, but its best-known breweries are in Belgium. Since 1997, an association has protected their name. The profits go to the community and to charity.',
+      },
+      tripel: {
+        what: 'A strong golden beer, usually between 7.5 and 9.5%. It is dry and a little spicy, with fruity notes that come from the yeast.',
+        origin:
+          'From Belgium. Westmalle Abbey gave this name to its strongest beer in 1956, and other breweries took it up. Nobody knows where the word comes from. It may come from the three crosses marked on casks of strong beer.',
+      },
+      farmhouse: {
+        what: 'A beer that tastes mostly of grain, often amber, with discreet hops. The French call it “bière de garde”, a beer to keep, because it matures before you drink it.',
+        origin:
+          'From farms in northern France and in Hainaut, in Belgium. They brewed in winter and spring, because the summer heat upset the yeast. The last beers of the season were stronger, so that they would keep through the warm months.',
+      },
+      stout: {
+        what: 'A black beer that tastes of coffee and dark chocolate, because the grain is heavily roasted. Its color says nothing about its strength, and some are light.',
+        origin:
+          'From London, in the 18th century. “Stout” meant “strong” and was used for the strongest porters. Porter was the brown beer that the porters of the city drank. Ireland then made stout its specialty.',
+      },
+      sour: {
+        what: 'An acidic beer, sometimes as sharp as lemon juice. The taste comes from bacteria of the same family as those in yogurt, which turn part of the sugar into acid.',
+        origin:
+          'From several places. Near Brussels, lambic ferments with the yeast and bacteria in the air. In Germany, gose from Goslar is slightly salty, and Berliner Weisse comes from Berlin.',
+      },
+      fruit: {
+        what: 'A beer with added fruit, whole, puréed or as juice. It is sweet or sour, depending on the beer it starts from and the sugar that is left.',
+        origin:
+          'Kriek, from the Brussels area, is one of the oldest. Sour cherries spend several months in lambic, and “kriek” means “cherry” in Flemish. People were already putting fruit in beer before hops became the rule.',
+      },
+      radler: {
+        what: 'A mix of beer and lemon soda, often half and half. It therefore has less alcohol than the beer used to make it.',
+        origin:
+          'People in Bavaria were already drinking it around 1900, under the name Radler, which means “cyclist”. The story goes that an innkeeper invented it for cyclists near Munich in 1922, but older texts mention it.',
+      },
+    },
+  },
+  calculators: {
+    title: 'Calculators',
+    beer: 'Beer',
+    otherBeer: 'Not in my collection',
+    beerInFormat: (name, format) => `${name}, ${format}`,
+    volume: 'Amount (cl)',
+    volumeProblem: 'Write a number like 33.',
+    strength: 'Strength (%)',
+    strengthProblem: 'Write a strength like 5.5.',
+    price: 'Price (€)',
+    priceProblem: 'Write a price like 2.50.',
+    unitPrice: 'One unit costs',
+    units: 'Units of alcohol',
+    typedNumber: String,
+    amount: (euros) => euroFormat.format(euros),
+    withoutAlcohol: 'There is no alcohol in this beer, so there is no price to work out.',
   },
   alcoholFacts: {
     title: 'Facts about alcohol',
@@ -469,6 +564,9 @@ export const en: PageTexts = {
         cheers: 'Friends raised a glass',
         unowned: 'Beer of a friend',
         beerRemoved: 'Beer removed from the catalog',
+        styleWithoutBeer: 'Style without a beer',
+        styleFull: 'Style with many beers',
+        styleFailure: 'Style, collection down',
       },
       activity: {
         empty: 'No activity',
@@ -482,6 +580,8 @@ export const en: PageTexts = {
         podium: 'Three on the leaderboard',
         crowd: 'Many friends',
         memberMissing: 'Member not found',
+        newMember: 'Profile without a beer',
+        greatCollector: 'Profile with over a thousand beers',
         nothingInCommon: 'Nothing in common',
       },
       profile: {
@@ -523,6 +623,7 @@ export const en: PageTexts = {
       admin: {
         everythingToCheck: 'A bit of everything to check',
         nothingToCheck: 'Nothing to check',
+        severalChanges: 'Several changes at once',
         blockedMember: 'Blocked member',
         suspendedMember: 'Suspended member',
       },

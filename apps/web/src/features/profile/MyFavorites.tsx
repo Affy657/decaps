@@ -1,15 +1,13 @@
 import { Plus } from 'lucide-react'
 import { Link } from 'react-router'
-import { BeerFrame } from '@/features/beers/BeerFrame'
 import { favoriteFormatOf, type CollectedBeer } from '@/features/collection/collectedBeer'
-import { formatInSentence } from '@/features/collection/formatName'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
-import { FORMAT_KINDS, volumeOf } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { beerPath, PATHS } from '@/shared/paths'
+import { PATHS } from '@/shared/paths'
+import { FavoriteBeer } from './FavoriteBeer'
 import { FavoriteShelf } from './FavoriteShelf'
-import { FAVORITE_PLACES } from './FavoriteTiles'
+import { FAVORITE_PLACES } from './favoriteChoice'
 import styles from './MyFavorites.module.css'
 import { SectionHeading } from './SectionHeading'
 
@@ -28,27 +26,6 @@ function EmptyPlaces({ count }: { readonly count: number }) {
   )
 }
 
-function FavoriteLink({ beer }: { readonly beer: CollectedBeer }) {
-  const texts = useTexts()
-  const format = favoriteFormatOf(beer)
-  return (
-    <Link
-      className={styles.beer}
-      to={beerPath(beer.id)}
-      aria-label={`${beer.name}, ${formatInSentence(format, texts)}`}
-    >
-      <BeerFrame beer={beer} format={format} />
-      <span className={styles.words}>
-        <span className={styles.name}>{beer.name}</span>
-        <span className={styles.format}>
-          {texts.beer.formatKinds[FORMAT_KINDS[format]]}{' '}
-          <span className={styles.volume}>{texts.beer.volume(volumeOf(format))}</span>
-        </span>
-      </span>
-    </Link>
-  )
-}
-
 export function MyFavorites({ favorites }: { readonly favorites: readonly CollectedBeer[] }) {
   const { profile } = useTexts()
   const emptyPlaces = FAVORITE_PLACES - favorites.length
@@ -64,9 +41,7 @@ export function MyFavorites({ favorites }: { readonly favorites: readonly Collec
       </SectionHeading>
       <FavoriteShelf title={title}>
         {favorites.map((beer) => (
-          <li key={beer.id} className={styles.place}>
-            <FavoriteLink beer={beer} />
-          </li>
+          <FavoriteBeer key={beer.id} beer={beer} format={favoriteFormatOf(beer)} />
         ))}
         {emptyPlaces > 0 && <EmptyPlaces count={emptyPlaces} />}
       </FavoriteShelf>

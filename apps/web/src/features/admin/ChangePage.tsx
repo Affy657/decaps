@@ -1,11 +1,12 @@
 import { Check } from 'lucide-react'
-import { useId } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { useParams } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
-import type { ChangeToCheck } from '@/shared/api/client'
+import type { BeerField, ChangeToCheck } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
+import { Chip } from '@/shared/components/Chip/Chip'
 import styles from './AdminPages.module.css'
 import valueStyles from './ChangePage.module.css'
 import { ConfirmedAction } from './ConfirmedAction'
@@ -35,12 +36,66 @@ function Value({ label, value }: ValueProps) {
   )
 }
 
+type Correction = ChangeToCheck['corrections'][number]
+
+type SuggestedProps = {
+  readonly beer: ChangeToCheck['beer']
+  readonly correction: Correction
+  readonly children?: ReactNode
+}
+
+function Suggested({ beer, correction: { field, value }, children }: SuggestedProps) {
+  const admin = useAdminTexts()
+  const valueOf = useFieldValue(field)
+  return (
+    <section className={styles.details}>
+      <h2 className={styles.heading}>{admin.fields[field]}</h2>
+      <Card>
+        <dl className={valueStyles.values}>
+          <Value label={admin.currentValue} value={valueOf(beer[field])} />
+          <Value label={admin.proposedValue} value={valueOf(value)} />
+        </dl>
+      </Card>
+      {children}
+    </section>
+  )
+}
+
+type DecisionProps = {
+  readonly field: BeerField
+  readonly isAccepted: boolean
+  readonly onDecide: (isAccepted: boolean) => void
+}
+
+function Decision({ field, isAccepted, onDecide }: DecisionProps) {
+  const admin = useAdminTexts()
+  return (
+    <fieldset className={valueStyles.decision} aria-label={admin.fields[field]}>
+      <Chip selected={isAccepted} onClick={() => onDecide(true)}>
+        {admin.accept}
+      </Chip>
+      <Chip selected={!isAccepted} onClick={() => onDecide(false)}>
+        {admin.reject}
+      </Chip>
+    </fieldset>
+  )
+}
+
 function Change({ review, readAt, onHandled }: ReviewedProps<ChangeToCheck>) {
   const admin = useAdminTexts()
-  const { id, beer, field, value, member, requestedAt } = review
-  const valueOf = useFieldValue(field)
+  const { id, beer, corrections, member, requestedAt } = review
+  const [rejected, setRejected] = useState<readonly BeerField[]>([])
   const approval = useApproveChange(id)
   const rejection = useRejectChange(id)
+  const accepted = corrections
+    .map(({ field }) => field)
+    .filter((field) => !rejected.includes(field))
+  const hasSeveral = corrections.length > 1
+
+  const decide = (field: BeerField, isAccepted: boolean) => {
+    const others = rejected.filter((candidate) => candidate !== field)
+    setRejected(isAccepted ? others : [...others, field])
+  }
   return (
     <>
       <ReviewFacts picture={<EntryFrame beer={beer} />} name={beer.name}>
@@ -48,24 +103,31 @@ function Change({ review, readAt, onHandled }: ReviewedProps<ChangeToCheck>) {
       </ReviewFacts>
       <FoamPanel>
         <div className={styles.details}>
-          <h2 className={styles.heading}>{admin.fields[field]}</h2>
-          <Card>
-            <dl className={valueStyles.values}>
-              <Value label={admin.currentValue} value={valueOf(beer[field])} />
-              <Value label={admin.proposedValue} value={valueOf(value)} />
-            </dl>
-          </Card>
+          {corrections.map((correction) => (
+            <Suggested key={correction.field} beer={beer} correction={correction}>
+              {hasSeveral && (
+                <Decision
+                  field={correction.field}
+                  isAccepted={accepted.includes(correction.field)}
+                  onDecide={(isAccepted) => decide(correction.field, isAccepted)}
+                />
+              )}
+            </Suggested>
+          ))}
           <Problem error={approval.error} />
           <Button
             fullWidth
             loading={approval.isPending}
-            onClick={() => approval.mutate(undefined, { onSuccess: onHandled })}
+            disabled={accepted.length === 0}
+            onClick={() => approval.mutate(accepted, { onSuccess: onHandled })}
           >
             <Check className={styles.icon} aria-hidden="true" />
-            {admin.approveChange}
+            {hasSeveral
+              ? admin.approveChanges(accepted.length, corrections.length)
+              : admin.approveChange}
           </Button>
           <ConfirmedAction
-            texts={admin.rejectChange}
+            texts={hasSeveral ? admin.rejectChanges : admin.rejectChange}
             change={rejection}
             variant="ghostDanger"
             onConfirm={() => rejection.mutate(undefined, { onSuccess: onHandled })}
