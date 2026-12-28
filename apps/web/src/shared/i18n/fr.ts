@@ -138,7 +138,7 @@ const errors: Record<ApiErrorCode, string> = {
   recipientUnavailable: 'Un de ces amis ne peut plus recevoir cette bière. Refais ton choix.',
   tooManySentBeers:
     'Tu peux envoyer une bière 20 fois par jour. Choisis moins d’amis, ou réessaie plus tard.',
-  tooManyCalls: 'Ça fait trop d’actions d’un coup. Attends quelques secondes, puis réessaie.',
+  tooManyCalls: 'Le serveur est tout essoufflé. Attends quelques secondes, puis réessaie.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {

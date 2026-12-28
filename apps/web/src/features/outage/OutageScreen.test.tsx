@@ -27,7 +27,9 @@ describe('OutageScreen', () => {
 
   it('asks a phone that called too often to wait a little', () => {
     open('tooManyCalls')
-    expect(screen.getByRole('alert')).toHaveTextContent('Attends quelques secondes')
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Le serveur est tout essoufflé. Attends quelques secondes',
+    )
   })
 
   it.each(['offline', 'serverDown', 'tooManyCalls'] as const)(
