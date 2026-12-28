@@ -1,6 +1,6 @@
 # 0023 A version goes online as soon as it is ready
 
-- Status: Accepted
+- Status: Replaced by [0035](0035-adrien-approves-each-version.md)
 - Date: 2026-12-25
 
 ## Context

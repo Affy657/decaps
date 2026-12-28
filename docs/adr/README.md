@@ -28,7 +28,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0020](0020-no-open-food-facts-data.md) | A catalog made from zero, without Open Food Facts anywhere | Accepted |
 | [0021](0021-release-from-github.md) | A release from GitHub, approved from a phone | Replaced by 0023 |
 | [0022](0022-screens-move-with-react.md) | Screens that move with the view transitions of React | Accepted |
-| [0023](0023-release-when-ready.md) | A version goes online as soon as it is ready | Accepted |
+| [0023](0023-release-when-ready.md) | A version goes online as soon as it is ready | Replaced by 0035 |
 | [0024](0024-notifications-by-web-push.md) | Notifications by web push, without a new secret | Accepted |
 | [0025](0025-first-times-give-xp.md) | First times give XP | Accepted |
 | [0026](0026-badges-change-with-the-level.md) | Badges change with the level | Accepted |
@@ -40,6 +40,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0032](0032-strikes.md) | Strikes for abuse | Accepted |
 | [0033](0033-merge-in-parallel.md) | Pull requests merge without waiting for each other | Accepted |
 | [0034](0034-simulated-cases.md) | Simulated cases for the admin | Accepted |
+| [0035](0035-adrien-approves-each-version.md) | Adrien says yes to each version before it goes online | Accepted |
 
 ## Format
 

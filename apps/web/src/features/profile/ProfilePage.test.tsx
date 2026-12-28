@@ -226,7 +226,7 @@ describe('ProfilePage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('shows the path of the tiers, from the last one that I reached', async () => {
+  it('shows the path of the tiers, with the one that comes next', async () => {
     answerWith({})
     const { container } = openProfile()
     await userEvent.click(await screen.findByRole('button', { name: /^Niveau 5/ }))
@@ -244,6 +244,26 @@ describe('ProfilePage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('keeps the badges that I earned before the current one', async () => {
+    const tiers = collectionOf().tiers.map(({ tier, level, remainingExperience }) => ({
+      tier,
+      level,
+      remainingExperience: level > 10 ? remainingExperience : 0,
+    }))
+    answerWith({ tiers })
+    openProfile('/app/profile?level=open')
+    const path = within(await screen.findByRole('list', { name: 'Chemin des capsules' }))
+    expect(path.getAllByRole('listitem').map((step) => step.textContent)).toEqual([
+      'ACuivreNiveau 3',
+      'AArgentNiveau 6',
+      'AOrNiveau 10',
+      expect.stringContaining('ARubisNiveau 15'),
+      'ÉmeraudeNiveau 20',
+      'BrasseurNiveau 30',
+    ])
+    expect(path.getAllByRole('img', { name: 'Gagnée' })).toHaveLength(3)
+  })
+
   it('has nothing left to announce once every tier is reached', async () => {
     const tiers = collectionOf().tiers.map(({ tier, level }) => ({
       tier,
@@ -256,9 +276,8 @@ describe('ProfilePage', () => {
       await screen.findByRole('button', { name: 'Niveau 5, 120 XP, encore 20 XP' }),
     )
     const path = within(screen.getByRole('list', { name: 'Chemin des capsules' }))
-    expect(path.getAllByRole('listitem').map((step) => step.textContent)).toEqual([
-      'ABrasseurNiveau 30',
-    ])
+    expect(path.getAllByRole('img', { name: 'Gagnée' })).toHaveLength(tiers.length)
+    expect(path.queryByRole('img', { name: 'À gagner' })).not.toBeInTheDocument()
   })
 
   it('opens my level at once from the address that a new level gives', async () => {
