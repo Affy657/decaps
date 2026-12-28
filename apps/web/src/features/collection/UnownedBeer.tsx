@@ -11,6 +11,7 @@ import { EveryMember } from './EveryMember'
 import { FriendsWithBeer } from './FriendsWithBeer'
 import { InfoLink } from './InfoLink'
 import { PanelLink } from './PanelLink'
+import { SentByFriends } from './SentByFriends'
 import { ShareBeer } from './ShareBeer'
 import { formatsOfFriends } from './shownFormats'
 
@@ -29,7 +30,7 @@ function ShareMenu({ beer }: { readonly beer: CatalogBeer }) {
 }
 
 export function UnownedBeer({ beer }: { readonly beer: CatalogBeer }) {
-  const { beerPage } = useTexts()
+  const { beerPage, sending } = useTexts()
   const { friends, tasteProfile } = beer
   return (
     <BeerPanel
@@ -44,6 +45,7 @@ export function UnownedBeer({ beer }: { readonly beer: CatalogBeer }) {
         </BeerStage>
       }
     >
+      <SentByFriends sentBy={beer.sentBy} title={sending.sentBy} />
       <PanelLink
         to={PATHS.scan}
         icon={ScanBarcode}

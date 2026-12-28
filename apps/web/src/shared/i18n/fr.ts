@@ -6,10 +6,13 @@ import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Wording } from './news'
 import { pluralsIn } from './plurals'
+import { waitIn } from './wait'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
 const shortFormat = new Intl.NumberFormat('fr-FR', { notation: 'compact' })
 const averageFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1 })
+
+const listFormat = new Intl.ListFormat('fr-FR', { type: 'conjunction' })
 
 const beerColors: Record<BeerColor, string> = {
   blonde: 'Blonde',
@@ -134,6 +137,8 @@ const errors: Record<ApiErrorCode, string> = {
   invalidFeedback: 'Écris ton message, en 1\u00a0000 caractères au plus.',
   tooManyFeedback: 'Tu as envoyé 20 messages en un jour. Réessaie dans quelques heures.',
   breweryNameTaken: 'Cette brasserie existe déjà.',
+  recipientUnavailable: 'Un de ces amis ne peut plus la recevoir. Refais ton choix.',
+  tooManySentBeers: '20 envois par jour au maximum. Choisis moins d’amis, ou réessaie plus tard.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -349,7 +354,7 @@ export const fr = {
     scan: 'Scanner une bière',
   },
   sentBeers: {
-    title: 'Bières envoyées',
+    title: 'Bières ajoutées',
     checked: 'On vérifie chaque bière que tu ajoutes. Acceptée, elle te rapporte de l’XP.',
     count: (toCheck: number, approved: number, rejected: number) =>
       [
@@ -362,7 +367,7 @@ export const fr = {
     newBeer: (day: string) => `${day}, nouvelle bière`,
     newCode: (day: string) => `${day}, nouveau code`,
     deleted: 'Bière retirée',
-    empty: 'Tu n’as encore rien envoyé.',
+    empty: 'Tu n’as encore rien ajouté.',
     statuses: { toCheck: 'En vérification', approved: 'Acceptée', rejected: 'Refusée' },
   },
   editProfile: {
@@ -471,6 +476,14 @@ export const fr = {
     title: 'Actualité',
     uncapped: (count: number) => `a décapsulé ${beersCount(count)}`,
     discovered: 'Du jamais vu',
+    cheer: (member: string, beer: string) => `Trinquer avec ${member}, ${beer}`,
+    cheeredBy: (yours: boolean, others: readonly string[]): string | null => {
+      const [first, ...rest] = yours ? ['Toi', ...others] : others
+      if (first === undefined) return null
+      return rest.length > 1
+        ? `${first} et ${rest.length} autres`
+        : listFormat.format([first, ...rest])
+    },
     day: (date: Date, now: Date) => withFirst(frenchDayName(date, now)),
     loading: 'Les dernières bières de tes amis arrivent.',
     emptyTitle: 'Rien de neuf',
@@ -660,7 +673,8 @@ export const fr = {
   },
   notifications: {
     title: 'Notifications',
-    scope: 'Quand un membre te suit, ou quand ta bière est validée.',
+    scope:
+      'Quand un membre te suit, trinque avec toi, t’envoie une bière ou goûte la tienne, et quand ton ajout est validé.',
     blocked:
       'Les notifications sont bloquées. Autorise-les pour Décaps’ dans les réglages de ton téléphone.',
     installFirst:
@@ -714,6 +728,14 @@ export const fr = {
             text: 'Pour le classement et l’actualité, jusqu’à ce que tu arrêtes de les suivre ou que tu supprimes ton compte.',
           },
           {
+            name: 'Quand tu trinques avec un ami',
+            text: 'La bière concernée, jusqu’à ce que tu changes d’avis, que ton ami retire sa bière ou que l’un de vous supprime son compte.',
+          },
+          {
+            name: 'Les bières que tu envoies',
+            text: 'À quel ami, quand, avec quel mot et le jour où il la goûte, jusqu’à la suppression de ton compte ou du sien.',
+          },
+          {
             name: 'Les bières que tu ajoutes au catalogue',
             text: 'Leur nom et ta photo, qui sert à préparer la fiche et que les autres membres ne voient pas. Tout reste, sans ton nom, après la suppression du compte.',
           },
@@ -743,6 +765,8 @@ export const fr = {
         title: 'Ce que voient les autres membres',
         paragraphs: [
           'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
+          'Quand tu trinques avec un ami, lui et ceux qui le suivent voient ton pseudo sous sa bière.',
+          'Quand tu goûtes une bière qu’un ami t’a envoyée, il en est prévenu.',
           'Le goût que tu notes compte dans la moyenne de la bière, sans ton nom. Elle ne s’affiche qu’à partir de trois membres.',
           'Sans compte, le lien de ton profil montre seulement ton pseudo, ta pastille et combien de bières et de formats tu as.',
           'Tes notes, tes cœurs et tes goûts comptent aussi, sans ton nom, dans les totaux de chaque bière, visibles même sans compte.',
@@ -948,8 +972,20 @@ export const fr = {
     title: 'Nouveau format',
     noun: 'formats',
   },
+  notOwned: {
+    title: 'Tu ne l’as pas',
+    add: 'Je l’ai goûtée',
+  },
+  limitReached: {
+    title: 'Pas encore ajoutée',
+    name: 'Limite d’ajouts',
+    rule: 'Ta collection prend 5 nouvelles bières en 10 minutes, 8 en une heure, 15 en 4 heures et 30 en 24 heures. Celles que tu as déjà ne comptent pas.',
+    nextAddition: (seconds: number) => `Prochain ajout dans ${waitIn(seconds)}`,
+  },
   alreadyOwned: {
     title: 'Tu l’as déjà',
+    missingFormat: (format: string) => `Pas encore en ${format}`,
+    addFormat: 'Ajouter ce format',
     text: (date: Date) => `Scannée le ${withFirst(dateFormat.format(date))}`,
   },
   wrongBeer: {
@@ -1117,9 +1153,35 @@ export const fr = {
         ? `${friends.length} amis l’ont aussi`
         : `${friends[0]?.username} l’a aussi`,
     atFriends: 'Chez tes amis',
+    cheeredBy: (members: readonly string[]) =>
+      `${listFormat.format(members)} ${members.length > 1 ? 'ont' : 'a'} trinqué à ta découverte`,
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
     missing: 'Cette bière n’est plus au catalogue',
+  },
+  sending: {
+    open: 'Envoyer à un ami',
+    title: (beer: string) => `Envoyer ${beer}`,
+    rule: 'Tu peux envoyer une bière aux membres qui te suivent, une fois à chacun et 20 fois par jour au plus.',
+    recipients: 'Les membres qui te suivent',
+    hasBeer: 'L’a déjà',
+    isSent: 'Envoyée',
+    chosenWord: 'Ton mot',
+    words: {
+      yourKind: 'C’est ton genre',
+      loved: 'Gros coup de cœur',
+      knowIt: 'Tu connais ?',
+      lookAtTheLabel: 'Regarde l’étiquette',
+    },
+    send: (count: number) =>
+      count === 0 ? 'Envoyer' : `Envoyer à ${countOf(count, 'ami', 'amis')}`,
+    nobodyChosen: 'Choisis au moins un ami.',
+    sent: (count: number) => `Envoyée à ${countOf(count, 'ami', 'amis')}`,
+    nobody: 'Personne ne te suit encore',
+    sentBy: (name: string) => `Envoyée par ${name}`,
+    hadSent: (name: string) => `${name} te l’avait envoyée`,
+    sendsYou: 't’envoie une bière',
+    hasTasted: 'a goûté ta bière',
   },
   removal: {
     open: 'Supprimer',

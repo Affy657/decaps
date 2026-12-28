@@ -6,8 +6,16 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
+- **Raise a glass to a friend's new beer**: under each beer of the activity, a button clinks two glasses. Your friend gets a notification, and everyone sees under the beer who raised a glass first and how many others did. On the page of your own beer, you see all the names. A second touch takes it back.
+- **Check a beer in a shop**: a beer that you do not have shows with the ratings of your friends, and joins your collection only when you tap "I tasted it".
+- **Send a beer to a friend**: from the page of a beer that you have, tap the paper plane, choose the friends who follow you and a word. They find it in their activity, and you learn when they try it, with both ratings.
 - **The info of a beer**: its page opens a new one, with the brewery, the country, the style, the story of the beer and its average taste. The row only shows when we know who brews the beer or its story.
 - **A page for each brewery**: where it is, since when, its story, and how many of its beers you have, out of those in the catalog.
+
+### Changed
+
+- **A pause after many new beers**: a collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in a day. Beyond, the scan still shows the beer, and "I tasted it" gives you the time left. Your first 10 beers are free, and those you already have never count.
+- **Beers added**: the page of your profile that follows your additions to the catalog has a new name, because you can now send a beer to a friend.
 
 ## [0.15.1] - 2026-12-28
 

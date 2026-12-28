@@ -12,7 +12,7 @@ import styles from './StagedBeer.module.css'
 
 type StagedBeerProps = {
   readonly beer: PicturedBeer
-  readonly format: BeerFormat
+  readonly format: BeerFormat | null
   readonly otherFormat?: BeerFormat | undefined
   readonly cap?: ReactNode
   readonly uncapping?: boolean
@@ -41,9 +41,11 @@ export function StagedBeer({ beer, format, otherFormat, cap, uncapping = false }
           <Cap>{cap}</Cap>
         </div>
       )}
-      <div className={clsx(uncapping ? landingStyles.slap : landingStyles.fall, styles.format)}>
-        <FormatTag format={format} />
-      </div>
+      {format !== null && (
+        <div className={clsx(uncapping ? landingStyles.slap : landingStyles.fall, styles.format)}>
+          <FormatTag format={format} />
+        </div>
+      )}
     </>
   )
 }

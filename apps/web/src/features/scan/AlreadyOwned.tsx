@@ -1,14 +1,9 @@
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { Card } from '@/shared/components/Card/Card'
-import { StarRating } from '@/shared/components/StarRating/StarRating'
-import type { Rating } from '@/shared/domain/rating'
 import { useTexts } from '@/shared/i18n/useTexts'
-import styles from './AlreadyOwned.module.css'
-import { BeerWords } from './BeerWords'
 import { OutcomeActions } from './OutcomeActions'
-import { OutcomeScreen } from './OutcomeScreen'
 import screenStyles from './OutcomeScreen.module.css'
-import { StagedBeer } from './StagedBeer'
+import { OwnedScreen } from './OwnedScreen'
 import type { AnswerTo } from './useScan'
 
 type AlreadyOwnedProps = {
@@ -16,21 +11,6 @@ type AlreadyOwnedProps = {
   readonly onDispute: () => void
   readonly onChangeFormat?: (() => void) | undefined
   readonly onScanAgain: () => void
-}
-
-function GivenRating({ rating }: { readonly rating: Rating }) {
-  const texts = useTexts()
-  return (
-    <span className={styles.words}>
-      <span className={styles.label}>{texts.beer.ratingLabel}</span>
-      <span className={styles.rating}>{texts.beer.ratingNumber(rating)}</span>
-      <StarRating
-        value={rating}
-        ariaLabel={texts.beer.ratingLabel}
-        formatValue={texts.beer.ratingValue}
-      />
-    </span>
-  )
 }
 
 function additionOf({ formats, addedAt }: CollectedBeer, format: string): Date {
@@ -41,19 +21,9 @@ export function AlreadyOwned({ answer, ...actions }: AlreadyOwnedProps) {
   const texts = useTexts()
   const { beer, format } = answer
   return (
-    <OutcomeScreen
-      title={texts.alreadyOwned.title}
-      stage={
-        <StagedBeer
-          beer={beer}
-          format={format}
-          {...(beer.rating !== null && { cap: <GivenRating rating={beer.rating} /> })}
-        />
-      }
-    >
-      <BeerWords beer={beer} />
+    <OwnedScreen beer={beer} format={format}>
       <Card className={screenStyles.note}>{texts.alreadyOwned.text(additionOf(beer, format))}</Card>
       <OutcomeActions beerId={beer.id} {...actions} />
-    </OutcomeScreen>
+    </OwnedScreen>
   )
 }

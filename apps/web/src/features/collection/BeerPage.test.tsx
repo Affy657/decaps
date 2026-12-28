@@ -8,7 +8,7 @@ import type { BeerFormat } from '@/shared/domain/format'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { BeerPage } from './BeerPage'
-import { catalogBeerWith, collectionOf, friendWithBeer, ownedBeer } from './testBeers'
+import { catalogBeerWith, collectionOf, friendWithBeer, ownedBeer, sentByWith } from './testBeers'
 
 function open(address: string) {
   const router = createMemoryRouter(
@@ -293,6 +293,30 @@ describe('BeerPage', () => {
     expect(titles).toEqual(['Ta note', 'Lucas l’a aussi'])
   })
 
+  it.each([
+    [['Inès'], 'Inès a trinqué à ta découverte'],
+    [['Inès', 'Zoé', 'Tom'], 'Inès, Zoé et Tom ont trinqué à ta découverte'],
+  ])('tells %j cheered my beer', async (cheers, text) => {
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/pipeau': () => Response.json(catalogBeerWith({ cheers })),
+    })
+    const { container } = open('/app/collection/pipeau')
+    expect(await screen.findByText(text)).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('says nothing of the cheers before the first one', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/pipeau': () =>
+        Response.json(catalogBeerWith({ friends: [friendWithBeer({ username: 'Lucas' })] })),
+    })
+    open('/app/collection/pipeau')
+    await screen.findByRole('heading', { name: 'Lucas l’a aussi' })
+    expect(screen.queryByText(/trinqué/)).not.toBeInTheDocument()
+  })
+
   it('tells which friends have the beer too, with their ratings', async () => {
     stubApi({
       ...ANSWERS,
@@ -539,5 +563,18 @@ describe('BeerPage', () => {
     stubApi({ 'GET /me/collection': refusal(500, 'unexpected') })
     open('/app/collection/pipeau')
     expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+  })
+
+  it('tells who sent a beer that I do not have', async () => {
+    const sentBy = [sentByWith({ word: 'lookAtTheLabel' })]
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/postiche': () => Response.json(catalogBeerWith({ id: 'postiche', sentBy })),
+    })
+    const { container } = open('/app/collection/postiche')
+    expect(await screen.findByText('Envoyée par Inès')).toBeInTheDocument()
+    expect(screen.getByText('Regarde l’étiquette')).toBeInTheDocument()
+    expect(screen.getByLabelText('note 4,5 sur 5')).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
   })
 })

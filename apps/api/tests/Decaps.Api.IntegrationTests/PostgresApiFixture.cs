@@ -135,6 +135,18 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return await context.SaveChangesAsync(TestContext.Current.CancellationToken);
     });
 
+    public Task FollowAsync(string follower, string followed) => InDatabaseAsync(async context =>
+    {
+        Username.TryCreate(follower, out var follows);
+        Username.TryCreate(followed, out var target);
+        var members = await context.Members
+            .Where(member => member.Username == follows || member.Username == target)
+            .ToDictionaryAsync(member => member.Username, member => member.Id, TestContext.Current.CancellationToken);
+        Follow.TryStart(members[follows], members[target], TimeProvider.System.GetUtcNow(), out var follow);
+        context.Add(follow!);
+        return await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+    });
+
     public async Task<Guid> AddProfilePhotoAsync()
     {
         var photo = Photos.Add(SamplePhotos.Jpeg(480, 480));

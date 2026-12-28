@@ -1,6 +1,8 @@
+import { clsx } from 'clsx'
 import type { LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { Cap } from '@/shared/components/Cap/Cap'
+import rowStyles from './CardRow.module.css'
 import styles from './PanelLink.module.css'
 
 type PanelLinkProps = {
@@ -12,7 +14,7 @@ type PanelLinkProps = {
 
 export function PanelLink({ to, icon: Icon, title, detail }: PanelLinkProps) {
   return (
-    <Link className={styles.link} to={to}>
+    <Link className={clsx(rowStyles.row, styles.link)} to={to}>
       <Cap>
         <Icon className={styles.icon} aria-hidden="true" />
       </Cap>

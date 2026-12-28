@@ -264,11 +264,10 @@ async function waitForStillLayout(page: Page): Promise<void> {
 
 export async function findWeakTexts(page: Page, root = 'body'): Promise<WeakText[]> {
   await waitForStillLayout(page)
-  const paintedTexts = await page.evaluate(readColors, {
-    areas: await page.evaluate(readTextAreas, root),
-    background: await photograph(page, 'transparent'),
-    marked: await photograph(page, `rgb(${MARK.join()})`),
-  })
+  const background = await photograph(page, 'transparent')
+  const marked = await photograph(page, `rgb(${MARK.join()})`)
+  const areas = await page.evaluate(readTextAreas, root)
+  const paintedTexts = await page.evaluate(readColors, { areas, background, marked })
   return paintedTexts
     .map((painted) => ({
       text: painted.text,

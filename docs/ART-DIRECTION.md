@@ -95,11 +95,11 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 
 ## Motion
 
-- **After a scan**, about 2 seconds: the cap shakes, pops, foam sprays and swells, the beer sticks on, the cap falls back and becomes "47e bière".
+- **After an addition**, about 2 seconds: the cap shakes, pops, foam sprays and swells, the beer sticks on, the cap falls back and becomes "47e bière".
 - **A level gained**: the big cap falls from the top of the screen, turning, with four small caps that stay around it. When the level gives a new ring, the badge of the member falls in its place, with the ring on.
 - **A beer that you already have, a new format**: the round cap and the format tag fall from the top of the screen, turning.
 - **The piles of caps**, on the podium, in the view of all the piles, without a friend and side by side: every cap falls from the top of the screen, the bottom one first, all the piles at the same time.
-- **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other on a tap, and grow under a finger that slides. A heart bursts into short rays.
+- **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other on a tap, and grow under a finger that slides. A heart bursts into short rays. Two glasses lean and clink under the new beer of a friend.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
 - **From a screen to the next**: a page slides in from the right and leaves the same way, a tab fades in while its mark slides along the bar, the scan rises from the bottom. The photo of a beer grows from its tile into its page, and shrinks back. A swipe that the phone already animates is left alone.
 - **What you gathered arrives in turn**: the caps of the colors of a friend's profile fall from the top of the screen, the bars of the leaderboard fill one after the other, and the beers unfolded in the activity pop one by one.
@@ -117,7 +117,7 @@ Both live in `shared/feedback`. The settings turn off each one on its own, on th
 | A level gained | "pschitt" | two, the second stronger |
 | A code read by the camera | none | one long |
 | A rating, a flavor, a filter, an answer, a key, a switch, a favorite beer, the color of a badge | none | one tiny |
-| A heart, a friend followed, a link copied | none | two, the second stronger |
+| A heart, a glass raised to a friend, a friend followed, a link copied | none | two, the second stronger |
 | Something removed | none | medium |
 | A pack, a wrong code, a fifth favorite, an error | none | two equal ones |
 
@@ -142,7 +142,8 @@ Cute little drawings, blue or pink background, a page made only of caps, text th
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
 - **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
 - **"Taper le code"** replaces "Saisir le code". It accepts 8 or 13 digits.
-- **After a scan**, the main button is "Voir ma collection", never "Scanner une autre bière", so as not to encourage one beer after another.
+- **After a scan**, nothing is added yet: the main button of "Tu ne l'as pas" is "Je l'ai goûtée". Chosen by Adrien on 2026-12-25.
+- **After an addition**, the main button is "Voir ma collection", never "Scanner une autre bière", so as not to encourage one beer after another.
 - **The 18+ checkbox** is empty at the start.
 - **A format is preselected** only if it is already known.
 - **If a deletion lowers the level**, the app says so.
@@ -193,11 +194,13 @@ Drawn on 2026-12-24 in the navigable mockup, with the same building blocks. Appr
 
 "Du jamais vu" now reads “Elle n'était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche.”, because an entry is reviewed before everyone sees it.
 
-Four more were built without a drawing, from the blocks of the other screens.
+Six more were built without a drawing, from the blocks of the other screens.
 
 | Screen | What it does |
 |---|---|
 | "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |
+| "Tu ne l'as pas" | Opened by the scan of a beer that is not in the collection. Shows the ratings of the friends, and "Je l'ai goûtée" adds the beer |
+| "Tu l'as déjà", for a missing format | The same, for a beer that the member has in another format. "Ajouter ce format" adds it |
 | "Proposer un changement" | Opened from the menu of a beer page. Asks what is wrong, then the right value |
 | "Infos" of a beer | Opened from a row of its page, which only shows when we know the brewery or the story. The beer stands above the foam. Below: the brewery, the country, the color, the style and the strength, then the story and the average taste |
 | A brewery | Opened from the info of a beer. How many of its beers are yours, with a bar and the total of our catalog, then those beers as in the collection. On the foam: the place, the year and the story |

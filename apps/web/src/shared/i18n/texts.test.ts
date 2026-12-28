@@ -7,7 +7,10 @@ import { loadTexts } from './texts'
 
 const FORBIDDEN_TYPOGRAPHY = /[\u2013\u2014\u00b7\u2190-\u21ff]/
 
-const SAMPLE = Object.assign(new Date(0), { valueOf: () => 1.5 })
+const SAMPLE = Object.assign(new Date(0), {
+  valueOf: () => 1.5,
+  [Symbol.iterator]: () => ['Lucas', 'Zoé'].values(),
+})
 
 function sentencesOf(value: unknown): string[] {
   if (typeof value === 'string') return [value]

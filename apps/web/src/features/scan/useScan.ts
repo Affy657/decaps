@@ -12,9 +12,15 @@ import type { Gtin } from '@/shared/domain/gtin'
 
 const SCAN_KEY = ['scan']
 
-type CodeScan = ScanRequest & { readonly gtin: Gtin }
+type CodeScan = ScanRequest & { readonly gtin: Gtin; readonly isAddition: boolean }
+
+const SECOND_MS = 1000
 
 function toScanAnswer(answer: AdditionAnswer) {
+  if (answer.outcome === 'limitReached') {
+    const { waitSeconds, ...refusal } = answer
+    return { ...refusal, nextAdditionAt: Date.now() + waitSeconds * SECOND_MS }
+  }
   return 'beer' in answer ? { ...answer, beer: toCollectedBeer(answer.beer) } : answer
 }
 
@@ -50,14 +56,19 @@ function dropWaitingScans(queryClient: QueryClient): void {
     .forEach((waiting) => mutations.remove(waiting))
 }
 
-async function recordScan(request: CodeScan): Promise<ScanAnswer> {
-  return toScanAnswer(dataOf(await apiClient.POST('/me/scans', { body: request })))
+const lookUp = (gtin: Gtin) => apiClient.GET('/codes/{gtin}', { params: { path: { gtin } } })
+
+const recordScan = (body: ScanRequest) => apiClient.POST('/me/scans', { body })
+
+async function answerTo({ isAddition, ...request }: CodeScan): Promise<ScanAnswer> {
+  return toScanAnswer(dataOf(await (isAddition ? recordScan(request) : lookUp(request.gtin))))
 }
 
 export function useScan() {
   const queryClient = useQueryClient()
   const [added, setAdded] = useState<ScanResult | null>(null)
   const [previous, setPrevious] = useState<ScanResult | null>(null)
+  const [lookedUp, setLookedUp] = useState<ScanAnswer | null>(null)
   const collect = (answer: ScanAnswer) => {
     if (!('beer' in answer)) return
     const progress = 'progress' in answer ? answer.progress : null
@@ -69,9 +80,12 @@ export function useScan() {
     CodeScan
   >({
     mutationKey: SCAN_KEY,
-    mutationFn: recordScan,
+    mutationFn: answerTo,
     retry: shouldRetry,
-    onSuccess: collect,
+    onSuccess: (answer, { isAddition }) => {
+      if (!isAddition) setLookedUp(answer)
+      collect(answer)
+    },
   })
   const latest = resultOf(data, error, isPaused)
 
@@ -80,7 +94,7 @@ export function useScan() {
   const record = useCallback(
     (gtin: Gtin) => {
       setPrevious(null)
-      mutate({ scanId: crypto.randomUUID(), gtin, format: null })
+      mutate({ scanId: crypto.randomUUID(), gtin, format: null, isAddition: false })
     },
     [mutate],
   )
@@ -92,9 +106,10 @@ export function useScan() {
   }
   const settle = (addition: AdditionAnswer, isNeverSeen: boolean) =>
     setAdded({ kind: 'answered', answer: toScanAnswer(addition), isNeverSeen })
-  const sendAgain = (change: Pick<Partial<ScanRequest>, 'format'>) => {
+  const sendAgain = (change: Pick<Partial<CodeScan>, 'format' | 'isAddition'>) => {
     if (variables === undefined) return
-    setPrevious(latest)
+    setPrevious(added ?? latest)
+    setAdded(null)
     mutate({ ...variables, ...change })
   }
 
@@ -107,6 +122,8 @@ export function useScan() {
     keep: (addition: AdditionAnswer) => collect(toScanAnswer(addition)),
     settle,
     retry: () => (isPaused ? void findNetwork() : sendAgain({})),
+    add: () => sendAgain({ isAddition: true }),
+    goBackToBeer: () => lookedUp !== null && setAdded({ kind: 'answered', answer: lookedUp }),
     chooseFormat: (format: BeerFormat) => sendAgain({ format }),
   }
 }
