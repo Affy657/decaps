@@ -80,6 +80,51 @@ export const LUCAS: MemberProfile = {
   commonBeerCount: 7,
 }
 
+export const NEW_MEMBER: MemberProfile = {
+  ...LUCAS,
+  username: 'Zoé',
+  badgeColor: 'red',
+  tier: null,
+  description: '',
+  memberSince: daysFromNow(0),
+  followed: false,
+  favorites: [],
+  beerCount: 0,
+  colors: [],
+  formatCount: 0,
+  averageRating: null,
+  level: 1,
+  commonBeerCount: 0,
+}
+
+export const GREAT_COLLECTOR: MemberProfile = {
+  ...LUCAS,
+  username: LONG_USERNAME,
+  tier: 'brewer',
+  description: 'Je goûte tout ce qui passe, surtout les brunes très fortes et les blanches d’été.',
+  favorites: COLLECTION.beers.slice(0, 4).map(({ id, name, color, formats }) => ({
+    beerId: id,
+    beerName: name,
+    beerColor: color,
+    format: formats[0]?.format ?? 'bottle33',
+    catalogPhoto: null,
+  })),
+  beerCount: 1244,
+  colors: [
+    { color: 'blonde', beerCount: 602 },
+    { color: 'amber', beerCount: 301 },
+    { color: 'brown', beerCount: 148 },
+    { color: 'white', beerCount: 97 },
+    { color: 'red', beerCount: 55 },
+    { color: 'black', beerCount: 38 },
+    { color: null, beerCount: 3 },
+  ],
+  formatCount: 1893,
+  averageRating: 4.5,
+  level: 143,
+  commonBeerCount: 318,
+}
+
 export const LUCAS_BEERS: MemberBeer[] = COLLECTION.beers.map(
   ({ id, name, style, color, alcoholByVolume, addedAt, catalogPhoto, formats }, place) => ({
     id,

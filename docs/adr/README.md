@@ -45,6 +45,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0037](0037-gather-on-next.md) | Until the beta opens, the changes gather on `next` and are tested together | Accepted |
 | [0038](0038-entries-from-public-sources.md) | Common beers entered in advance, from public sources | Accepted |
 | [0039](0039-limit-the-calls.md) | A limit on the calls of a phone and of an address | Accepted |
+| [0042](0042-google-watches-the-backup-and-the-database.md) | Google Cloud watches the backup and the hours of the database | Accepted |
 
 ## Format
 

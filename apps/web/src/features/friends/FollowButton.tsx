@@ -13,25 +13,38 @@ type FollowButtonProps = {
   readonly place: 'row' | 'profile'
 }
 
+const VARIANTS = { toFollow: 'primary', followed: 'secondary', friend: 'ghost' } as const
+
+function lookOf({ followed }: FollowButtonProps['member'], place: FollowButtonProps['place']) {
+  if (!followed) return 'toFollow'
+  return place === 'profile' ? 'friend' : 'followed'
+}
+
 export function FollowButton({ member, place }: FollowButtonProps) {
   const { friends } = useTexts()
   const toggling = useToggleFollow(member)
   const { username, followed } = member
   const toggle = () =>
     toggling.mutate(undefined, { onSuccess: () => vibrate(followed ? 'tap' : 'success') })
-  const isShort = followed && place === 'row'
+  const look = lookOf(member, place)
+  const labels = {
+    toFollow: friends.followMember(username),
+    followed: friends.unfollowMember(username),
+    friend: friends.unfollowFriend(username),
+  }
   return (
     <>
-      <div className={isShort ? styles.followed : styles[place]}>
+      <div className={look === 'toFollow' ? styles[place] : styles[look]}>
         <Button
-          fullWidth
-          variant={followed ? 'secondary' : 'primary'}
+          fullWidth={look !== 'friend'}
+          variant={VARIANTS[look]}
           loading={toggling.isPending}
-          aria-label={followed ? friends.unfollowMember(username) : friends.followMember(username)}
+          aria-label={labels[look]}
           onClick={toggle}
         >
-          {isShort && <UserCheck className={styles.icon} aria-hidden="true" />}
-          {!isShort && (followed ? friends.unfollow : friends.follow)}
+          {followed && <UserCheck className={styles.icon} aria-hidden="true" />}
+          {look === 'friend' && friends.followed}
+          {look === 'toFollow' && friends.follow}
         </Button>
       </div>
       {toggling.error !== null && (
