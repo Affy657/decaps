@@ -20,7 +20,7 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
     public WelcomePerson WelcomePerson(SentAlerts alerts, DateTimeOffset now)
     {
         var time = new FixedTime(now);
-        return new WelcomePerson(this, this, this, new AlertAboutNewDevice(this, alerts, time), time);
+        return new WelcomePerson(this, this, this, new AlertAboutNewDevice(alerts, time), time);
     }
 
     public EmailHash Hash(EmailAddress email) => new($"hash of {email.Value}");

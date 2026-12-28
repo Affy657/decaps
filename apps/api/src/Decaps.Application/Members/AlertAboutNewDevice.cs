@@ -2,15 +2,14 @@ using Decaps.Domain.Members;
 
 namespace Decaps.Application.Members;
 
-public sealed class AlertAboutNewDevice(IMemberStore members, ISignInAlerts alerts, TimeProvider time)
+public sealed class AlertAboutNewDevice(ISignInAlerts alerts, TimeProvider time)
 {
-    public async Task ExecuteAsync(EmailAddress email, Session opened, CancellationToken cancellationToken)
+    public async Task ExecuteAsync(EmailAddress email, Member member, SignInDevice device)
     {
         var now = time.GetUtcNow();
-        var member = await members.ReadAsync(opened.MemberId, cancellationToken);
         if (!member.IsSuspended && !member.IsInFirstDayAt(now))
         {
-            await alerts.SendAsync(SignInAlert.Send(member.Id, now), email, opened.Device, member.Language);
+            await alerts.SendAsync(SignInAlert.Send(member.Id, now), email, device, member.Language);
         }
     }
 }

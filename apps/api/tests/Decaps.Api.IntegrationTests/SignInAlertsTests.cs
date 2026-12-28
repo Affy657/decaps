@@ -59,20 +59,23 @@ public sealed class SignInAlertsTests(PostgresApiFixture database) : IClassFixtu
     [Fact]
     public async Task Never_stops_a_sign_in_when_the_email_fails()
     {
-        var send = async () => await SendAsync(await database.JoinAsync(), new BrokenSender(), TimeProvider.System);
+        var sender = new BrokenSender();
+        var member = await database.JoinAsync();
+        var send = () => SendAsync(member, sender, TimeProvider.System);
 
         await send.Should().NotThrowAsync();
+        sender.IsCalled.Should().BeTrue();
     }
 
     [Fact]
     public async Task Stops_waiting_for_an_email_that_takes_too_long()
     {
-        var delays = new List<TimeSpan>();
+        var time = new HurriedTime();
         var member = await database.JoinAsync();
 
-        await SendAsync(member, new EndlessSender(), new HurriedTime(delays));
+        await SendAsync(member, new EndlessSender(time), time);
 
-        delays.Should().Equal(TimeSpan.FromSeconds(5));
+        time.Delay.Should().Be(TimeSpan.FromSeconds(5));
     }
 
     private Task<bool> SendAsync(MemberId member, ISignInAlertSender sender, TimeProvider time) =>
@@ -90,14 +93,20 @@ public sealed class SignInAlertsTests(PostgresApiFixture database) : IClassFixtu
 
     private sealed class BrokenSender : ISignInAlertSender
     {
+        public bool IsCalled { get; private set; }
+
         public Task<bool> TrySendAsync(
             EmailAddress email,
             SignInDevice device,
             MemberLanguage language,
-            CancellationToken cancellationToken) => throw new InvalidOperationException();
+            CancellationToken cancellationToken)
+        {
+            IsCalled = true;
+            throw new InvalidOperationException();
+        }
     }
 
-    private sealed class EndlessSender : ISignInAlertSender
+    private sealed class EndlessSender(HurriedTime time) : ISignInAlertSender
     {
         public async Task<bool> TrySendAsync(
             EmailAddress email,
@@ -105,17 +114,25 @@ public sealed class SignInAlertsTests(PostgresApiFixture database) : IClassFixtu
             MemberLanguage language,
             CancellationToken cancellationToken)
         {
+            time.Elapse();
             await Task.Delay(Timeout.Infinite, cancellationToken);
             return true;
         }
     }
 
-    private sealed class HurriedTime(List<TimeSpan> delays) : TimeProvider
+    private sealed class HurriedTime : TimeProvider
     {
+        private Action? _elapse;
+
+        public TimeSpan Delay { get; private set; }
+
+        public void Elapse() => _elapse?.Invoke();
+
         public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
         {
-            delays.Add(dueTime);
-            return System.CreateTimer(callback, state, TimeSpan.FromMilliseconds(300), period);
+            Delay = dueTime;
+            _elapse = () => callback(state);
+            return System.CreateTimer(callback, state, Timeout.InfiniteTimeSpan, period);
         }
     }
 }

@@ -19,14 +19,15 @@ public sealed class WelcomePerson(
     {
         var now = time.GetUtcNow();
         var token = SessionToken.Generate();
-        if (await members.FindByEmailAsync(email, cancellationToken) is { } member)
+        if (await members.FindByEmailAsync(email, cancellationToken) is { } known)
         {
-            var session = Session.OpenAt(now, member, token, browser.Device);
-            var open = await sessions.ReadOwnAsync(member, now, cancellationToken);
+            var session = Session.OpenAt(now, known, token, browser.Device);
+            var member = await members.ReadAsync(known, cancellationToken);
+            var open = await sessions.ReadOwnAsync(known, now, cancellationToken);
             await sessions.AddAsync(session, cancellationToken);
             if (address is { } reachable && browser.IsNewBeside(open))
             {
-                await alertAboutNewDevice.ExecuteAsync(reachable, session, cancellationToken);
+                await alertAboutNewDevice.ExecuteAsync(reachable, member, session.Device);
             }
 
             return new OpenSessionResult.SignedIn(token, session.ExpiresAt);

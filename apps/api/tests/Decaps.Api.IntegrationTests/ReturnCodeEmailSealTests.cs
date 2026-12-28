@@ -30,7 +30,7 @@ public sealed class ReturnCodeEmailSealTests
     [Fact]
     public void Fits_the_longest_address_in_the_database()
     {
-        EmailAddress.TryCreate($"{new string('a', 244)}@gmail.com", out var email);
+        EmailAddress.TryCreate($"{new string('ア', 244)}@gmail.com", out var email);
         email.Value.Should().HaveLength(254);
 
         Seal.Seal(email, _code).Length.Should().BeLessThanOrEqualTo(GoogleReturn.LongestSealedEmail);
