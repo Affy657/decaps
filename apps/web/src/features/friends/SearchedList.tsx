@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
-import { useListSearch } from '@/shared/useListSearch'
+import { searchList } from '@/shared/searchList'
+import { useAddressedSearch } from '@/shared/useAddressedSearch'
 import styles from './SearchedList.module.css'
 
 type SearchedListProps<Item> = {
@@ -13,7 +14,8 @@ type SearchedListProps<Item> = {
 
 export function SearchedList<Item>(props: SearchedListProps<Item>) {
   const { items, nameOf, label, nothing, children } = props
-  const { isLong, search, setSearch, found } = useListSearch(items, nameOf)
+  const [search, setSearch] = useAddressedSearch()
+  const { isLong, found } = searchList(items, nameOf, search)
   return (
     <>
       {isLong && (

@@ -1,5 +1,3 @@
-import { useState } from 'react'
-import { useSearchParams } from 'react-router'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
@@ -7,14 +5,13 @@ import { useSettled } from '@/features/friends/useSettled'
 import type { CatalogEntry } from '@/shared/api/client'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
+import { useAddressedSearch } from '@/shared/useAddressedSearch'
 import styles from './AdminPages.module.css'
 import { AdminRow } from './AdminRow'
 import { EntryFrame } from './EntryFrame'
 import { StatusTag } from './StatusTag'
 import { isSearchable, useCatalogSearch } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
-
-const SEARCH_KEY = 'search'
 
 type EntriesProps = {
   readonly entries: readonly CatalogEntry[]
@@ -69,22 +66,9 @@ type ChooseEntryProps = {
 
 export function ChooseEntry({ except, startWith = '', pathOf }: ChooseEntryProps) {
   const admin = useAdminTexts()
-  const [address, setAddress] = useSearchParams()
-  const [text, setText] = useState(address.get(SEARCH_KEY) ?? startWith)
+  const [text, searchFor] = useAddressedSearch(startWith)
   const name = text.trim()
   const search = useCatalogSearch(useSettled(name))
-  const searchFor = (typed: string) => {
-    setText(typed)
-    setAddress(
-      (current) => {
-        const changed = new URLSearchParams(current)
-        if (typed === '') changed.delete(SEARCH_KEY)
-        else changed.set(SEARCH_KEY, typed)
-        return changed
-      },
-      { replace: true },
-    )
-  }
   return (
     <>
       <div className={styles.search}>

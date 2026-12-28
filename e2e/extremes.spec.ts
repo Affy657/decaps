@@ -9,6 +9,11 @@ const sidesOf = (text: Locator) =>
     return { width, room: element.closest('[class*="cap"], li')?.clientWidth ?? 0 }
   })
 
+const linesOf = (text: Locator) =>
+  text.evaluate(
+    (element) => element.clientHeight / Number.parseFloat(getComputedStyle(element).lineHeight),
+  )
+
 test.use({
   viewport: { width: 320, height: 568 },
   contextOptions: { reducedMotion: 'reduce' },
@@ -37,8 +42,12 @@ test('the counts of all the piles stay apart with five figures', async ({ page }
 test('the title of a sheet stops after three lines', async ({ page }) => {
   await sendBeer(page, '/app/collection/beer-0')
   const title = page.getByRole('dialog').getByRole('heading', { name: LONG_NAME })
-  const lines = await title.evaluate(
-    (element) => element.clientHeight / Number.parseFloat(getComputedStyle(element).lineHeight),
-  )
-  expect(lines).toBeLessThan(4)
+  expect(await linesOf(title)).toBeLessThan(4)
+})
+
+test('a setting keeps the words of its label whole next to a long value', async ({ page }) => {
+  await openAtExtremes(page, '/app/settings')
+  for (const label of ['Thème', 'Nouveautés']) {
+    expect(await linesOf(page.getByText(label, { exact: true }))).toBeLessThan(2)
+  }
 })

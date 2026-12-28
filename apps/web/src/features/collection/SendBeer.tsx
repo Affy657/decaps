@@ -11,7 +11,7 @@ import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { useListSearch } from '@/shared/useListSearch'
+import { searchList } from '@/shared/searchList'
 import type { CollectedBeer } from './collectedBeer'
 import { RecipientRow } from './RecipientRow'
 import styles from './SendBeer.module.css'
@@ -32,7 +32,8 @@ type SearchedRecipientsProps = {
 
 function SearchedRecipients({ recipients, sending }: SearchedRecipientsProps) {
   const { friends } = useTexts()
-  const { isLong, search, setSearch, found } = useListSearch(recipients, usernameOf)
+  const [search, setSearch] = useState('')
+  const { isLong, found } = searchList(recipients, usernameOf, search)
   return (
     <>
       {isLong && <SearchField label={friends.findByUsername} value={search} onChange={setSearch} />}

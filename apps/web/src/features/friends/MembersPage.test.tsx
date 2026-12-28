@@ -76,6 +76,16 @@ describe('FollowersPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Personne avec ce pseudo')
   })
 
+  it('finds the search again after a look at a member', async () => {
+    const members = Array.from({ length: 13 }, (_, place) =>
+      memberWith({ username: `Lucas${place}` }),
+    )
+    stubApi({ 'GET /me/followers': () => Response.json(members) })
+    openFriends('/app/friends/followers?search=lucas12')
+    expect(await screen.findByRole('searchbox')).toHaveValue('lucas12')
+    expect(screen.getByRole('listitem')).toHaveTextContent('Lucas12')
+  })
+
   it('leaves the search out of a short list', async () => {
     stubApi({ 'GET /me/followers': () => Response.json([memberWith()]) })
     openFriends('/app/friends/followers')
