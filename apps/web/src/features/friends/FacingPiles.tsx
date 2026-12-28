@@ -1,11 +1,9 @@
-import { Link } from 'react-router'
 import { pileCaps } from '@/features/beers/pileCaps'
 import { PileOfCaps } from '@/features/beers/PileOfCaps'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
-import { Cap } from '@/shared/components/Cap/Cap'
-import { fittingInCap, fittingWords } from '@/shared/fittingWords'
+import { fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { commonBeersPath } from '@/shared/paths'
+import { CommonCap } from './CommonCap'
 import type { MemberStatistics } from './comparison'
 import styles from './FacingPiles.module.css'
 import { GhostPile } from './GhostPile'
@@ -31,30 +29,11 @@ export function FacingPiles({ mine, theirs, commonBeerCount }: FacingPilesProps)
       <PileOfCaps falling caps={pileCaps(member.colors, tallest, TALLEST_PILE)} />
     </li>
   )
-  const inCommon = comparison.beersInCommon(commonBeerCount)
-  const cap = (
-    <Cap tone="open">
-      <strong className={styles.commonCount} style={fittingInCap(String(commonBeerCount))}>
-        {commonBeerCount}
-      </strong>
-      <span className={styles.commonWords}>{comparison.inCommon}</span>
-    </Cap>
-  )
   return (
     <ul className={styles.piles} aria-label={comparison.collections}>
       {pileOf(friends.you, mine)}
-      <li className={styles.common} aria-label={inCommon}>
-        {commonBeerCount === 0 ? (
-          cap
-        ) : (
-          <Link
-            className={styles.commonBeers}
-            to={commonBeersPath(theirs.username)}
-            aria-label={inCommon}
-          >
-            {cap}
-          </Link>
-        )}
+      <li className={styles.common} aria-label={comparison.beersInCommon(commonBeerCount)}>
+        <CommonCap username={theirs.username} beerCount={commonBeerCount} />
       </li>
       {pileOf(theirs.username, theirs)}
     </ul>

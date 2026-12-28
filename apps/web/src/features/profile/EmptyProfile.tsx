@@ -5,7 +5,7 @@ import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import styles from './EmptyProfile.module.css'
-import { FAVORITE_PLACES } from './FavoriteTiles'
+import { FAVORITE_PLACES } from './favoriteChoice'
 import { MemberSince } from './MemberSince'
 import { SentBeers } from './SentBeers'
 

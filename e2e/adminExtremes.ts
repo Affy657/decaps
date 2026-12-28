@@ -30,6 +30,14 @@ const beer = {
   volumeCentiliters: 150,
   catalogPhoto: null,
 }
+const EVERY_CORRECTION = [
+  { field: 'name', value: LONG_NAME },
+  { field: 'brand', value: LONG_NAME },
+  { field: 'variant', value: LONG_NAME },
+  { field: 'style', value: LONG_NAME },
+  { field: 'color', value: 'red' },
+  { field: 'alcoholByVolume', value: '14.5' },
+]
 const entryAt = (place: number) => ({
   id: `beer-${place}`,
   name: nameAt(place),
@@ -66,8 +74,7 @@ const ANSWERS = {
     changeRequests: many(FULL_QUEUE, (place) => ({
       id: `change-${place}`,
       beer: { ...beer, name: nameAt(place) },
-      field: 'name',
-      value: LONG_NAME,
+      corrections: EVERY_CORRECTION,
       member: usernameAt(place),
       requestedAt: DAY,
     })),

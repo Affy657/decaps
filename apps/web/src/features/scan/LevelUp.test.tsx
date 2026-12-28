@@ -22,7 +22,12 @@ function celebrate(gainedTier: Tier | null) {
   return render(
     withApp(
       <MemoryRouter>
-        <LevelUp progress={PROGRESS} gainedTier={gainedTier} onScanAgain={vi.fn()} />
+        <LevelUp
+          beerId="factice"
+          progress={PROGRESS}
+          gainedTier={gainedTier}
+          onScanAgain={vi.fn()}
+        />
       </MemoryRouter>,
     ),
   )
@@ -47,6 +52,14 @@ describe('LevelUp', () => {
     expect(screen.getByRole('heading', { name: 'Tu passes au niveau 6' })).toBeInTheDocument()
     expect(container.querySelector(`.${tierStyles['silver']}`)).not.toBeNull()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('leads to the page of the beer that gave the level', () => {
+    celebrate(null)
+    expect(screen.getByRole('link', { name: 'Voir la bière' })).toHaveAttribute(
+      'href',
+      '/app/collection/factice',
+    )
   })
 
   it('leads to the path of the levels', () => {

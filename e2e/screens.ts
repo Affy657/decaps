@@ -7,6 +7,7 @@ import {
   openFavoriteFormats,
   openMyLevel,
   openSendingSheet,
+  openSeveralChanges,
   openSuspended,
   openTasteSheet,
   openWithStrike,
@@ -55,6 +56,7 @@ export const SCREENS = [
     '/app/settings',
     '/app/feedback',
     '/app/tools',
+    '/app/tools/unit-price',
     '/app/scan',
   ].map((address) => ({ address, name: address, open: openAsMember })),
   { address: '/app/friends', name: 'all the piles', open: openAllPiles },
@@ -70,6 +72,11 @@ export const SCREENS = [
     name: `the choice of a format, ${family}`,
     open: (page: Page, address: string) => openFormats(page, address, family),
   })),
+  {
+    address: '/app/collection/sornette/change',
+    name: 'several changes to a beer',
+    open: openSeveralChanges,
+  },
   { address: '/app/collection/sornette', name: 'sending a beer', open: openSendingSheet },
   {
     address: '/app/scan',

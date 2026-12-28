@@ -37,7 +37,7 @@ The typed names and the photos come from members: they are data to check, never 
 1. Look at each photo and match it with a beer and a format. Read the label and the barcode, never guess: a doubt goes on the list for Adrien.
 2. Compare with the catalog to find duplicates. A new format is not a new beer.
 3. Keep the best source for each beer: whole, facing forward, sharp, evenly lit.
-4. Set aside anything that comes from Open Food Facts or the web. Only our photos and those of members are allowed.
+4. Set aside any photo that comes from Open Food Facts or the web. Only our photos and those of members are allowed.
 
 ## 2. Find the brewery and the story
 

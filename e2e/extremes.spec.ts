@@ -1,12 +1,12 @@
 import { expect, test, type Locator } from '@playwright/test'
 import { LONG_NAME, openAtExtremes, sendBeer, tasteBeer } from './extremes'
 
-const sidesOf = (text: Locator) =>
+const shareOf = (text: Locator) =>
   text.evaluate((element) => {
     const range = document.createRange()
     range.selectNodeContents(element)
     const { width } = range.getBoundingClientRect()
-    return { width, room: element.closest('[class*="cap"], li')?.clientWidth ?? 0 }
+    return width / (element.closest('[class*="cap"], li')?.clientWidth ?? 0)
   })
 
 const linesOf = (text: Locator) =>
@@ -22,21 +22,23 @@ test.use({
 
 test('the rank of a new beer stays inside its cap with five figures', async ({ page }) => {
   await tasteBeer(page, '/app/scan')
-  const { width, room } = await sidesOf(page.getByText('12345e', { exact: true }))
-  expect(width).toBeLessThan(room * 0.9)
+  await expect.poll(() => shareOf(page.getByText('12345e', { exact: true }))).toBeLessThan(0.9)
 })
 
-test('the beers in common stay inside their cap with five figures', async ({ page }) => {
-  await openAtExtremes(page, '/app/members/Lucas/comparison')
-  const { width, room } = await sidesOf(page.getByText('12345', { exact: true }).first())
-  expect(width).toBeLessThan(room * 0.9)
-})
+for (const address of ['/app/members/Lucas', '/app/members/Lucas/comparison']) {
+  test(`the beers in common of ${address} stay inside their cap with five figures`, async ({
+    page,
+  }) => {
+    await openAtExtremes(page, address)
+    const inCommon = page.getByRole('link', { name: /en commun/ }).first()
+    await expect.poll(() => shareOf(inCommon.getByText('12345', { exact: true }))).toBeLessThan(0.9)
+  })
+}
 
 test('the counts of all the piles stay apart with five figures', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('leaderboard-view', 'piles'))
   await openAtExtremes(page, '/app/friends')
-  const { width, room } = await sidesOf(page.getByText('12345', { exact: true }).first())
-  expect(width).toBeLessThan(room)
+  await expect.poll(() => shareOf(page.getByText('12345', { exact: true }).first())).toBeLessThan(1)
 })
 
 test('the title of a sheet stops after three lines', async ({ page }) => {

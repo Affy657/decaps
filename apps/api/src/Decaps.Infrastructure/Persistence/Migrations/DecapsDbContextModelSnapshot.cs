@@ -811,6 +811,21 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(160)")
                         .HasColumnName("value");
 
+                    b.ComplexCollection(typeof(List<Dictionary<string, object>>), "OtherCorrections", "Decaps.Domain.Reviews.ChangeRequest.OtherCorrections#BeerCorrection", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("Field")
+                                .IsRequired();
+
+                            b1.Property<string>("Value")
+                                .IsRequired();
+
+                            b1
+                                .ToJson("other_corrections")
+                                .HasColumnType("jsonb");
+                        });
+
                     b.HasKey("Id")
                         .HasName("pk_change_requests");
 

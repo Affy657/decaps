@@ -151,17 +151,24 @@ function Waiting({ reviews, readAt }: WaitingProps) {
       to={`${PATHS.claims}/${id}`}
     />
   )
-  const change = ({ id, beer, field, member, requestedAt }: ChangeToCheck) => (
-    <AdminRow
-      key={id}
-      picture={<EntryFrame beer={beer} />}
-      title={beer.name}
-      detail={admin.addedBy(dayName(requestedAt), member)}
-      to={`${PATHS.changes}/${id}`}
-    >
-      <StatusTag tone="waiting">{admin.fields[field]}</StatusTag>
-    </AdminRow>
-  )
+  const change = ({ id, beer, corrections, member, requestedAt }: ChangeToCheck) => {
+    const day = dayName(requestedAt)
+    const onlyField = corrections.length === 1 ? corrections[0]?.field : undefined
+    return (
+      <AdminRow
+        key={id}
+        picture={<EntryFrame beer={beer} />}
+        title={beer.name}
+        detail={admin.addedBy(
+          onlyField === undefined ? admin.severalChanges(day, corrections.length) : day,
+          member,
+        )}
+        to={`${PATHS.changes}/${id}`}
+      >
+        {onlyField !== undefined && <StatusTag tone="waiting">{admin.fields[onlyField]}</StatusTag>}
+      </AdminRow>
+    )
+  }
   const received = (sent: FeedbackToCheck) => (
     <AdminRow
       key={sent.id}

@@ -68,6 +68,17 @@ describe('ReviewsPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('counts the changes that a member suggests together', async () => {
+    const corrections = [
+      { field: 'name', value: 'Canular Griotte' },
+      { field: 'color', value: 'red' },
+    ] as const
+    answerWith({ changeRequests: [changeWith({ corrections: [...corrections] })] })
+    openAdmin('/app/admin/reviews')
+    const changes = within(await screen.findByRole('list', { name: 'Changements proposés' }))
+    expect(changes.getByRole('link')).toHaveTextContent('Aujourd’hui, 2 changements, par Lucas')
+  })
+
   it('lists the reported profiles before the beers, each leading to its review', async () => {
     answerWith({
       additions: [additionWith()],

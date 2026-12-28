@@ -216,7 +216,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         await SuggestAsync(_wrong, "name", "Something else");
         await ClaimAsync(await api.AddBeerAsync());
 
-        (await DecideAsync($"change-requests/{change.Id}/approval")).Should().Be(HttpStatusCode.NotFound);
+        (await ApproveAsync(change, BeerField.Color)).Should().Be(HttpStatusCode.NotFound);
         (await DecideAsync($"claims/{claim!.Id}/approval")).Should().Be(HttpStatusCode.NotFound);
         (await FindBeerAsync(_wrong))!.Name.Should().Be("Postiche Lune");
         (await BeerOfTheCodeAsync()).Should().Be(_wrong);
@@ -291,12 +291,86 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
 
         var change = (await ReadChangesAsync(_wrong)).Should().ContainSingle().Subject;
         change.Beer.Color.Should().Be(BeerColor.Brown);
-        change.Value.Should().Be("amber");
-        (await DecideAsync($"change-requests/{change.Id}/approval")).Should().Be(HttpStatusCode.NoContent);
-        (await DecideAsync($"change-requests/{change.Id}/approval")).Should().Be(HttpStatusCode.NoContent);
+        change.Corrections.Should().Equal(new SuggestedCorrectionResponse(BeerField.Color, "amber"));
+        (await ApproveAsync(change, BeerField.Color)).Should().Be(HttpStatusCode.NoContent);
+        (await ApproveAsync(change, BeerField.Color)).Should().Be(HttpStatusCode.NoContent);
 
         (await FindBeerAsync(_wrong))!.Color.Should().Be(BeerColor.Amber);
         (await ExperienceAsync()).Should().Be(30);
+    }
+
+    [Fact]
+    public async Task Joins_the_open_changes_of_a_member_into_one_that_gives_its_experience_once()
+    {
+        (await SuggestAsync(_wrong, ("color", "amber"), ("variant", "Rousse"))).Should().Be(HttpStatusCode.NoContent);
+        (await SuggestAsync(_wrong, ("alcoholByVolume", "6.5"), ("color", "red"))).Should().Be(HttpStatusCode.NoContent);
+        (await SuggestAsync(_wrong, "name", "Postiche Rousse")).Should().Be(HttpStatusCode.NoContent);
+
+        var change = (await ReadChangesAsync(_wrong)).Should().ContainSingle().Subject;
+        change.Corrections.Should().Equal(
+            new SuggestedCorrectionResponse(BeerField.Name, "Postiche Rousse"),
+            new SuggestedCorrectionResponse(BeerField.Variant, "Rousse"),
+            new SuggestedCorrectionResponse(BeerField.Color, "red"),
+            new SuggestedCorrectionResponse(BeerField.AlcoholByVolume, "6.5"));
+        (await ApproveAsync(change, [.. change.Corrections.Select(correction => correction.Field)]))
+            .Should().Be(HttpStatusCode.NoContent);
+
+        (await FindBeerAsync(_wrong)).Should().BeEquivalentTo(new
+        {
+            Name = "Postiche Rousse",
+            Variant = "Rousse",
+            Color = BeerColor.Red,
+            AlcoholByVolume = 6.5m,
+        });
+        (await ExperienceAsync()).Should().Be(30);
+    }
+
+    [Fact]
+    public async Task Keeps_every_change_that_a_member_sends_at_the_same_time()
+    {
+        await Task.WhenAll(
+            SuggestAsync(_wrong, "name", "Postiche Rousse"),
+            SuggestAsync(_wrong, "color", "red"),
+            SuggestAsync(_wrong, "alcoholByVolume", "6.5"));
+
+        (await ReadChangesAsync(_wrong)).Should().ContainSingle().Which.Corrections.Should().Equal(
+            new SuggestedCorrectionResponse(BeerField.Name, "Postiche Rousse"),
+            new SuggestedCorrectionResponse(BeerField.Color, "red"),
+            new SuggestedCorrectionResponse(BeerField.AlcoholByVolume, "6.5"));
+    }
+
+    [Fact]
+    public async Task Changes_only_what_the_admin_accepts()
+    {
+        await SuggestAsync(_wrong, ("name", "Rousse"), ("color", "red"), ("alcoholByVolume", "6.5"));
+        var change = (await ReadChangesAsync(_wrong)).Single();
+
+        (await ApproveAsync(change)).Should().Be(HttpStatusCode.NotFound);
+        (await ApproveAsync(change, BeerField.Color, BeerField.Style)).Should().Be(HttpStatusCode.NotFound);
+        (await ApproveAsync(change, BeerField.Color, BeerField.AlcoholByVolume)).Should().Be(HttpStatusCode.NoContent);
+
+        (await FindBeerAsync(_wrong)).Should().BeEquivalentTo(new
+        {
+            Name = "Postiche Lune",
+            Color = BeerColor.Red,
+            AlcoholByVolume = 6.5m,
+        });
+        (await ReadChangesAsync(_wrong)).Should().BeEmpty();
+        (await ExperienceAsync()).Should().Be(30);
+    }
+
+    [Fact]
+    public async Task Reads_a_change_written_by_the_version_that_only_knew_one_field()
+    {
+        await api.InDatabaseAsync(context => context.Database.ExecuteSqlAsync(
+            $"""
+            INSERT INTO change_requests (id, beer_id, field, value, requested_at, status)
+            VALUES ({Guid.CreateVersion7()}, {_wrong.Value}, 'Color', 'amber', now(), 'ToCheck')
+            """,
+            TestContext.Current.CancellationToken));
+
+        (await ReadChangesAsync(_wrong)).Should().ContainSingle()
+            .Which.Corrections.Should().Equal(new SuggestedCorrectionResponse(BeerField.Color, "amber"));
     }
 
     [Fact]
@@ -316,6 +390,10 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
     {
         (await SuggestAsync(_wrong, "color", "purple")).Should().Be(HttpStatusCode.BadRequest);
         (await SuggestAsync(_wrong, "price", "2")).Should().Be(HttpStatusCode.BadRequest);
+        (await SuggestAsync(_wrong)).Should().Be(HttpStatusCode.BadRequest);
+        (await SendCorrectionsAsync(_wrong, [null])).Should().Be(HttpStatusCode.BadRequest);
+        (await SuggestAsync(_wrong, ("color", "amber"), ("color", "red"))).Should().Be(HttpStatusCode.BadRequest);
+        (await SuggestAsync(_wrong, ("color", "amber"), ("name", "?"))).Should().Be(HttpStatusCode.BadRequest);
         (await SuggestAsync(new BeerId(Guid.CreateVersion7()), "color", "amber")).Should().Be(HttpStatusCode.NotFound);
     }
 
@@ -324,14 +402,17 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
     {
         var alone = await api.AddBeerAsync();
         await SuggestAsync(_wrong, "color", "amber");
-        await SuggestAsync(_right, "color", "red");
-        await SuggestAsync(alone, "color", "white");
+        await SuggestAsync(_right, ("color", "red"), ("style", "ipa"));
+        await SuggestAsync(alone, "alcoholByVolume", "6.5");
         await ClaimAsync(alone);
 
         await MergeAsync(_right, _wrong);
         await MergeAsync(alone, _wrong);
 
-        (await ReadChangesAsync(_wrong)).Should().ContainSingle().Which.Value.Should().Be("amber");
+        (await ReadChangesAsync(_wrong)).Should().ContainSingle().Which.Corrections.Should().Equal(
+            new SuggestedCorrectionResponse(BeerField.Style, "ipa"),
+            new SuggestedCorrectionResponse(BeerField.Color, "amber"),
+            new SuggestedCorrectionResponse(BeerField.AlcoholByVolume, "6.5"));
         (await ReadClaimAsync()).Should().BeNull("the code already gives the beer that both became");
     }
 
@@ -343,7 +424,8 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
 
         await MergeAsync(_right, _wrong);
 
-        (await ReadChangesAsync(_wrong)).Select(change => change.Value).Should().BeEquivalentTo("amber", "red");
+        (await ReadChangesAsync(_wrong)).SelectMany(change => change.Corrections)
+            .Select(correction => correction.Value).Should().BeEquivalentTo("amber", "red");
     }
 
     private async Task SuggestAsLeavingMemberAsync(BeerId beer, string color)
@@ -351,7 +433,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         using var member = await api.CreateMemberClientAsync();
         using var suggested = await member.PostAsJsonAsync(
             new Uri($"/beers/{beer.Value}/change-requests", UriKind.Relative),
-            new { field = "color", value = color },
+            new { corrections = new[] { new { field = "color", value = color } } },
             TestContext.Current.CancellationToken);
         suggested.EnsureSuccessStatusCode();
         using var left = await member.DeleteAsync(new Uri("/me", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -418,11 +500,27 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         return response.StatusCode;
     }
 
-    private async Task<HttpStatusCode> SuggestAsync(BeerId beer, string field, string value)
+    private Task<HttpStatusCode> SuggestAsync(BeerId beer, string field, string value) =>
+        SuggestAsync(beer, (field, value));
+
+    private Task<HttpStatusCode> SuggestAsync(BeerId beer, params (string Field, string Value)[] corrections) =>
+        SendCorrectionsAsync(beer, corrections.Select(correction => new { correction.Field, correction.Value }));
+
+    private async Task<HttpStatusCode> SendCorrectionsAsync(BeerId beer, IEnumerable<object?> corrections)
     {
         using var response = await _lucas.PostAsJsonAsync(
             new Uri($"/beers/{beer.Value}/change-requests", UriKind.Relative),
-            new { field, value },
+            new { corrections },
+            TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
+    private async Task<HttpStatusCode> ApproveAsync(ChangeToCheckResponse change, params BeerField[] fields)
+    {
+        using var response = await _admin.PutAsJsonAsync(
+            new Uri($"/admin/change-requests/{change.Id}/approval", UriKind.Relative),
+            new { fields },
+            ApiJson.Options,
             TestContext.Current.CancellationToken);
         return response.StatusCode;
     }

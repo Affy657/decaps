@@ -94,7 +94,7 @@ export function NewBeer({ answer, isNeverSeen = false, ...actions }: NewBeerProp
       )}
       <EarnedExperience experience={earnedExperience} progress={progress} />
       {beerCount === 1 && <InstallSuggestion />}
-      <OutcomeActions {...actions} />
+      <OutcomeActions beerId={beer.id} {...actions} />
     </OutcomeScreen>
   )
 }
