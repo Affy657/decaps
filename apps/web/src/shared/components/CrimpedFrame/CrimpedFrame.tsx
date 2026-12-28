@@ -21,6 +21,10 @@ const POUR_FOAM_SHADE = 'M-10 20V-4Q4 -14 18 -5Q34 -15 50 -4Q68 -14 84 -5Q100 -1
 const POUR_FOAM =
   'M-10 14V2Q6 -7 22 3Q40 -6 58 3Q74 -5 90 3Q106 -5 126 2V14Q104 19 84 14Q62 20 40 14Q14 20 -10 14Z'
 const STANDING_MARGIN = 0.07
+const FRAMES_BEHIND = [
+  { scale: 0.8, rise: 0.105 },
+  { scale: 0.9, rise: 0.055 },
+]
 
 type FrameShape = keyof typeof SHAPES
 
@@ -31,6 +35,7 @@ type CrimpedFrameProps = {
   readonly beerColor?: BeerColor | undefined
   readonly muted?: boolean
   readonly fallback?: ReactNode
+  readonly framesBehind?: number
   readonly look?: 'photo' | 'ghost' | 'strongGhost' | 'filling'
   readonly children?: ReactNode
 }
@@ -80,6 +85,26 @@ function FrameWindow({ opening, beerColor, filled }: WindowProps) {
   return <path className={clsx(styles.window, filled && styles.filled)} d={opening} style={color} />
 }
 
+type FramesBehindProps = Pick<WindowProps, 'beerColor'> & {
+  readonly shape: FrameShape
+  readonly count: number | undefined
+}
+
+function FramesBehind({ shape, beerColor, count = 0 }: FramesBehindProps) {
+  const { width, height, edge, opening } = SHAPES[shape]
+  const drawn = FRAMES_BEHIND.slice(Math.max(0, FRAMES_BEHIND.length - count))
+  return drawn.map(({ scale, rise }) => (
+    <g
+      key={scale}
+      className={styles.behind}
+      transform={`translate(${(width * (1 - scale)) / 2} ${-height * rise}) scale(${scale})`}
+    >
+      <path className={styles.edge} d={edge} />
+      <FrameWindow opening={opening} beerColor={beerColor} filled />
+    </g>
+  ))
+}
+
 export function CrimpedFrame({
   shape = 'square',
   photo,
@@ -87,6 +112,7 @@ export function CrimpedFrame({
   beerColor,
   muted = false,
   fallback,
+  framesBehind,
   look = 'photo',
   children,
 }: CrimpedFrameProps) {
@@ -104,6 +130,7 @@ export function CrimpedFrame({
         <clipPath id={windowId}>
           <path d={opening} />
         </clipPath>
+        <FramesBehind shape={shape} beerColor={beerColor} count={framesBehind} />
         <path className={styles.edge} d={edge} />
         <FrameWindow
           opening={opening}

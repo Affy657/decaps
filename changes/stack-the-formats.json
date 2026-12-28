@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**A beer that you have in several formats** shows frames stacked behind its photo in the collection, with their number, instead of the word \"formats\".",
+  "news": {
+    "fr": "Dans ta collection, une bière que tu as en plusieurs formats a maintenant plusieurs cadres empilés derrière sa photo.",
+    "en": "In your collection, a beer that you have in several formats now has frames stacked behind its photo."
+  }
+}
