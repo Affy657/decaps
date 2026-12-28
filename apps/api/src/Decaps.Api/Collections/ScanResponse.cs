@@ -46,6 +46,7 @@ public abstract record ScanResponse
             ScanOutcome.NewBeer =>
                 new NewBeer(
                     beer,
+                    collected.IsDiscovery,
                     collected.Format,
                     collected.IsFormatPicked,
                     beerCount,
@@ -74,6 +75,7 @@ public sealed record OtherFormatOwned(OwnedBeerResponse Beer, BeerFormat? Format
 
 public sealed record NewBeer(
     OwnedBeerResponse Beer,
+    bool Discovered,
     BeerFormat Format,
     bool IsFormatPicked,
     int BeerCount,

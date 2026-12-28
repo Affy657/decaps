@@ -14,6 +14,8 @@ internal sealed class InMemoryCollectionStore(Beer entry) : ICollectionStore
 
     public bool IsBlocked { get; set; }
 
+    public bool IsNeverSeen { get; set; }
+
     public List<DateTimeOffset> OtherAdditions { get; } = [];
 
     public Action? BeforeScanSaved { get; set; }
@@ -28,6 +30,9 @@ internal sealed class InMemoryCollectionStore(Beer entry) : ICollectionStore
         BeerId beer,
         ScanId scan,
         CancellationToken cancellationToken) => FindAsync(member, beer, cancellationToken);
+
+    public Task<bool> IsNeverSeenAsync(BeerId beer, MemberId member, CancellationToken cancellationToken) =>
+        Task.FromResult(IsNeverSeen);
 
     public Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
     {

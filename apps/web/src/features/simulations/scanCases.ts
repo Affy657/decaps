@@ -7,6 +7,7 @@ import type { SimulatedAnswers, SimulatedReplies } from '@/shared/simulation/sim
 import { daysFromNow } from './daysFromNow'
 import { catalogBeerOf, COLLECTION } from './sampleBeers'
 import {
+  DISCOVERY,
   FIRST_BEER,
   LEVEL_GAINED,
   LIMIT_REACHED,
@@ -84,6 +85,7 @@ const outcomeCases = {
 export const scanCases = {
   ...outcomeCases,
   firstBeer: adding(FIRST_BEER),
+  discovery: adding(DISCOVERY),
   levelGained: adding(LEVEL_GAINED),
   tierGained: adding(TIER_GAINED),
   sentByFriend: adding(SENT_BY_FRIEND),

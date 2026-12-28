@@ -28,5 +28,9 @@ export function StackingBoard(props: StackingBoardProps) {
     })
   }, [spared])
 
-  return <canvas ref={canvas} className={styles.board} role="img" aria-label={texts.board} />
+  return (
+    <canvas ref={canvas} className={styles.board}>
+      {texts.board}
+    </canvas>
+  )
 }

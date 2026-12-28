@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { Check, Factory, Merge, Pencil } from 'lucide-react'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
@@ -24,7 +25,7 @@ const FOLDED_ACCOUNTS = 5
 function CatalogActions() {
   const admin = useAdminTexts()
   return (
-    <div className={styles.actions}>
+    <div className={clsx(styles.actions, styles.boardActions)}>
       <ButtonLink to={PATHS.catalog} variant="ghost">
         <Pencil className={styles.icon} aria-hidden="true" />
         {admin.correctOne}
@@ -107,15 +108,17 @@ export function ReviewsPage() {
         <Loaded query={reviews} loading={<LoadingMembers />}>
           {(waiting) => (
             <>
-              {reviewQueues(waiting, reviews.dataUpdatedAt).map((queue) => (
-                <QueueSection key={queue.id} queue={queue} />
-              ))}
-              <Loaded query={gaps} loading={<LoadingMembers />}>
-                {(found) =>
-                  gapQueues(found).map((queue) => <QueueSection key={queue.id} queue={queue} />)
-                }
-              </Loaded>
-              <SuspendedAccounts members={waiting.suspendedMembers} />
+              <div className={styles.board}>
+                {reviewQueues(waiting, reviews.dataUpdatedAt).map((queue) => (
+                  <QueueSection key={queue.id} queue={queue} />
+                ))}
+                <Loaded query={gaps} loading={<LoadingMembers />}>
+                  {(found) =>
+                    gapQueues(found).map((queue) => <QueueSection key={queue.id} queue={queue} />)
+                  }
+                </Loaded>
+                <SuspendedAccounts members={waiting.suspendedMembers} />
+              </div>
               <CatalogActions />
             </>
           )}

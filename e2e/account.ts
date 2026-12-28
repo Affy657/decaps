@@ -296,6 +296,14 @@ export async function openSeveralChanges(page: Page, address: string) {
   await page.getByRole('button', { name: 'Envoyer' }).click()
 }
 
+export async function openAbuseWarning(page: Page, address: string) {
+  await openAsMember(page, address)
+  await page.getByRole('button', { name: 'Degré', exact: true }).click()
+  await page.getByLabel('Le bon degré').fill('5,5')
+  await page.getByRole('button', { name: 'Envoyer' }).click()
+  await page.getByRole('dialog', { name: 'Tout est juste ?' }).waitFor()
+}
+
 export async function openWithStrike(page: Page, address: string): Promise<void> {
   await answerMember(page)
   await page.route(STRIKES_REQUEST, (route) => route.fulfill({ json: [STRIKE] }))

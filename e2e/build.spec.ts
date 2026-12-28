@@ -90,7 +90,7 @@ test('the game opens without a network, even for the first time', async ({
   await page.goto('/app/collection')
   await page.getByRole('button', { name: 'Jouer en attendant' }).click()
   await expect(page.getByRole('heading', { name: 'Empile tout' })).toBeVisible()
-  const board = page.getByRole('img', { name: 'Des capsules tombent sur ta pile' })
+  const board = page.getByText('Des capsules tombent sur ta pile')
   await board.click()
   await expect(page.getByRole('heading', { name: 'Empile tout' })).toBeHidden()
   await page.reload()
