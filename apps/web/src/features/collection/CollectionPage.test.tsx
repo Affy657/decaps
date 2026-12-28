@@ -68,6 +68,14 @@ describe('CollectionPage', () => {
     expect(card).toHaveAttribute('href', '/app/collection/red')
   })
 
+  it.each(['cards', 'list'])('stacks and counts the formats of a beer, as %s', (layout) => {
+    open(`/app/collection?layout=${layout}`)
+    const several = within(screen.getByRole('link', { name: /^Rouge Test.*, 2 formats$/ }))
+    expect(several.getByText('2')).toBeInTheDocument()
+    const single = within(screen.getByRole('link', { name: /^Blonde Test.*, 1 format$/ }))
+    expect(single.queryByText('1')).not.toBeInTheDocument()
+  })
+
   it.each(['cards', 'list'])('shows a beer whose color nobody knows yet, as %s', (layout) => {
     collect([beerWith({ id: 'new', name: 'Nouvelle Test', color: null })])
     open(`/app/collection?layout=${layout}`)
@@ -93,7 +101,7 @@ describe('CollectionPage', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Degré le plus léger' }))
     expect(shownBeers()).toEqual(['Blonde Test', 'Rouge Test'])
     await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
-    expect(screen.getByText('Rouge, 2 formats')).toBeInTheDocument()
+    expect(screen.getByText('Rouge')).toBeInTheDocument()
   })
 
   it('keeps both choices when two taps follow each other closely', async () => {
@@ -119,7 +127,7 @@ describe('CollectionPage', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Nom, de A à Z' }))
     unmount()
     open()
-    expect(screen.getByText('Blonde, 1 format')).toBeInTheDocument()
+    expect(screen.getByText('Blonde')).toBeInTheDocument()
     expect(shownBeers()).toEqual(['Blonde Test', 'Rouge Test'])
   })
 
@@ -128,7 +136,7 @@ describe('CollectionPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Rouges 1' }))
     unmount()
     open()
-    expect(screen.queryByText('Rouge, 2 formats')).not.toBeInTheDocument()
+    expect(screen.queryByText('Rouge')).not.toBeInTheDocument()
   })
 
   it('still works when the browser refuses to remember', async () => {
@@ -137,7 +145,7 @@ describe('CollectionPage', () => {
     open()
     await userEvent.click(screen.getByRole('button', { name: 'Affichage et tri' }))
     await userEvent.click(screen.getByRole('radio', { name: 'Liste' }))
-    expect(screen.getByText('Rouge, 2 formats')).toBeInTheDocument()
+    expect(screen.getByText('Rouge')).toBeInTheDocument()
   })
 
   it('goes back to the cards after the list was remembered', async () => {

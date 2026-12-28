@@ -1049,6 +1049,14 @@ describe('ScanPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur nous ignore')
   })
 
+  it('keeps a short title when the phone called too often', async () => {
+    readCode()
+    answerWith(429, { status: 429, code: 'tooManyCalls' })
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'On a tout renversé' })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Attends quelques secondes')
+  })
+
   it('reads the code of a simulation without the camera', async () => {
     const requests = stubApi({})
     startSimulation({

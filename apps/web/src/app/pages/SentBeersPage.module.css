@@ -37,12 +37,6 @@
   min-width: 0;
 }
 
-.name {
-  font: var(--font-label);
-  hyphens: auto;
-  overflow-wrap: anywhere;
-}
-
 .state {
   display: flex;
   align-items: center;

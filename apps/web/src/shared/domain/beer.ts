@@ -20,6 +20,10 @@ export const BEER_STYLES = [
 ] as const
 export type BeerStyle = (typeof BEER_STYLES)[number]
 
+const STYLE_CODES: readonly string[] = BEER_STYLES
+
+export const isBeerStyle = (code: string): code is BeerStyle => STYLE_CODES.includes(code)
+
 export const LONGEST_BEER_NAME = 80
 const SHORTEST_BEER_NAME = 2
 

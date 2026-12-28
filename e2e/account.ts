@@ -13,6 +13,7 @@ const FEED_REQUEST = /\/api\/me\/feed$/
 const BEER_REQUEST = /\/api\/beers\/[^/]+$/
 const STRIKES_REQUEST = /\/api\/me\/strikes$/
 const BREWERY_REQUEST = /\/api\/breweries\/[^/]+$/
+const OWN_SESSIONS_REQUEST = /\/api\/me\/sessions$/
 const SENT_BEERS_REQUEST = /\/api\/me\/sent-beers$/
 const RECIPIENTS_REQUEST = /\/api\/me\/collection\/[^/]+\/recipients$/
 const PUBLIC_BEER_REQUEST = /\/api\/beers\/[^/]+\/public$/
@@ -203,6 +204,26 @@ const FOLLOWERS = [
   { username: 'Hugo', badgeColor: 'black', tier: null, photo: null, beerCount: 5, followed: true },
 ]
 
+const OWN_SESSIONS = [
+  { system: 'iphone', browser: 'safari' },
+  { system: 'android', browser: 'samsungInternet' },
+  { system: 'macOrIpad', browser: 'safari' },
+  { system: 'ipad', browser: null },
+  { system: 'windows', browser: 'firefox' },
+  { system: 'android', browser: 'chrome' },
+  { system: 'chromeOs', browser: 'chrome' },
+  { system: 'linux', browser: 'opera' },
+  { system: 'iphone', browser: null },
+  { system: null, browser: null },
+].map(({ system, browser }, place) => ({
+  id: `session-${place}`,
+  system,
+  browser,
+  openedAt: `2026-12-${20 - place}T12:00:00Z`,
+  lastUsedOn: system === null ? null : `2026-12-${24 - place}`,
+  isCurrent: place === 0,
+}))
+
 const LONGEST_USERNAME = 'Maximilienne-Mirabel'
 const CHEERS = [
   { yours: true, others: ['Manon', 'Zoé'] },
@@ -240,6 +261,7 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
   await page.route(FEED_REQUEST, (route) => route.fulfill({ json: FEED }))
   await page.route(FOLLOWERS_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
+  await page.route(OWN_SESSIONS_REQUEST, (route) => route.fulfill({ json: OWN_SESSIONS }))
   await page.route(SENT_BEERS_REQUEST, (route) => route.fulfill({ json: SENT_BEERS }))
   await page.route(RECIPIENTS_REQUEST, (route) =>
     route.request().method() === 'POST'
@@ -253,6 +275,11 @@ export async function openSendingSheet(page: Page, address: string) {
   await openAsMember(page, address)
   await page.getByRole('button', { name: 'Envoyer à un ami' }).click()
   await page.getByRole('button', { name: 'Lucas' }).click()
+}
+
+export async function openDisconnection(page: Page, address: string) {
+  await openAsMember(page, address)
+  await page.getByRole('button', { name: 'Déconnecter Android, Samsung Internet' }).click()
 }
 
 export async function openTasteSheet(page: Page, address: string) {

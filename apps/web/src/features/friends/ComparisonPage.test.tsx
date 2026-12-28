@@ -119,6 +119,13 @@ describe('ComparisonPage', () => {
     expect(screen.queryByRole('link', { name: '0 bière en commun' })).not.toBeInTheDocument()
   })
 
+  it('lets both piles sway under the finger', async () => {
+    answerWith(profileWith())
+    openFriends(ADDRESS)
+    const piles = await screen.findByRole('list', { name: 'Vos collections' })
+    expect(piles.querySelectorAll(`.${pileStyles['loose']}`)).toHaveLength(2)
+  })
+
   it('drops the caps of both piles', async () => {
     answerWith(profileWith())
     openFriends(ADDRESS)

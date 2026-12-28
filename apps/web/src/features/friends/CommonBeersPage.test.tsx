@@ -3,24 +3,23 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
-import type { MemberBeer } from '@/shared/api/client'
+import type { MemberBeer, OwnedBeer } from '@/shared/api/client'
 import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
 import { memberBeerWith, profileWith } from './testFriends'
 
 const ADDRESS = '/app/members/Lucas/comparison/beers'
 
-const answerWith = (theirs: readonly MemberBeer[]) =>
+const MINE = [
+  ownedBeer({ id: 'pipeau', name: 'Pipeau', rating: 4 }),
+  ownedBeer({ id: 'sornette', name: 'Sornette' }),
+  ownedBeer({ id: 'mine', name: 'Postiche' }),
+]
+
+const answerWith = (theirs: readonly MemberBeer[], mine: readonly OwnedBeer[] = MINE) =>
   stubApi({
     'GET /me': () => Response.json(SAMPLE_PROFILE),
-    'GET /me/collection': () =>
-      Response.json(
-        collectionOf(
-          ownedBeer({ id: 'pipeau', name: 'Pipeau', rating: 4 }),
-          ownedBeer({ id: 'sornette', name: 'Sornette' }),
-          ownedBeer({ id: 'mine', name: 'Postiche' }),
-        ),
-      ),
+    'GET /me/collection': () => Response.json(collectionOf(...mine)),
     'GET /members/Lucas': () => Response.json(profileWith()),
     'GET /members/Lucas/collection': () => Response.json(theirs),
   })
@@ -60,5 +59,19 @@ describe('CommonBeersPage', () => {
     const { router } = openFriends(ADDRESS)
     await userEvent.click(await screen.findByRole('button', { name: 'Retour' }))
     expect(router.state.location.pathname).toBe('/app/members/Lucas/comparison')
+  })
+
+  it('searches a long list by name', async () => {
+    const names = Array.from({ length: 13 }, (_, place) => `Bobard ${place}`)
+    answerWith(
+      names.map((name) => memberBeerWith({ id: name, name })),
+      names.map((name) => ownedBeer({ id: name, name })),
+    )
+    openFriends(ADDRESS)
+    const field = await screen.findByRole('searchbox', { name: 'Chercher une bière' })
+    await userEvent.type(field, 'bobard 12')
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    await userEvent.type(field, '3')
+    expect(screen.getByRole('status')).toHaveTextContent('Aucune bière à l’horizon')
   })
 })

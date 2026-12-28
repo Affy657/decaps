@@ -6,6 +6,7 @@ import { dayNamesIn } from './days'
 import { countOf, dateFormat, dayFormat, ofMember, withFirst } from './frenchWording'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Wording } from './news'
+import { someNames } from './someNames'
 import { waitIn } from './wait'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
@@ -140,6 +141,7 @@ const errors: Record<ApiErrorCode, string> = {
   recipientUnavailable: 'Un de ces amis ne peut plus recevoir cette bière. Refais ton choix.',
   tooManySentBeers:
     'C’est 20 envois par jour, même pour les plus généreux. Choisis moins d’amis, ou réessaie plus tard.',
+  tooManyCalls: 'Le serveur est tout essoufflé. Attends quelques secondes, puis réessaie.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -195,14 +197,6 @@ export const fr = {
   story: {
     title: 'Son histoire',
     tell: ({ french }: Story) => french,
-  },
-  beerInfo: {
-    title: 'Infos',
-    brewery: 'Brasserie',
-    country: 'Pays',
-    color: 'Couleur',
-    style: 'Style',
-    alcohol: 'Alcool',
   },
   brewery: {
     title: 'Brasserie',
@@ -495,6 +489,7 @@ export const fr = {
     title: 'Réglages',
     account: 'Compte',
     signedInAs: (username: string) => `Tu utilises le compte ${username}`,
+    devices: 'Appareils connectés',
     signOut: 'Se déconnecter',
     deleteAccount: 'Supprimer mon compte',
     deleteAccountQuestion: 'Supprimer ton compte ?',
@@ -551,6 +546,7 @@ export const fr = {
   tools: {
     title: 'Outils',
     unitPrice: 'Prix d’une unité d’alcool',
+    bloodAlcohol: 'Taux d’alcoolémie',
   },
   news: {
     title: 'Nouveautés',
@@ -893,6 +889,7 @@ export const fr = {
     firstBeer: '1re bière',
     loadingTitle: 'Chargement',
     loadingText: 'Ta collection arrive.',
+    overflow: 'Doucement, ça mousse !',
   },
   beerPage: {
     title: 'Fiche de la bière',
@@ -921,7 +918,7 @@ export const fr = {
         : `${friends[0]?.username} l’a aussi`,
     atFriends: 'Chez tes amis',
     cheeredBy: (members: readonly string[]) =>
-      `${listFormat.format(members)} ${members.length > 1 ? 'ont' : 'a'} trinqué à ta découverte`,
+      `${listFormat.format(someNames(members, 'autres'))} ${members.length > 1 ? 'ont' : 'a'} trinqué à ta découverte`,
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
     missing: 'Cette bière n’est plus au catalogue',

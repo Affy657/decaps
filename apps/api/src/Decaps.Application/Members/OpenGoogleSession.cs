@@ -12,6 +12,7 @@ public sealed class OpenGoogleSession(
         ReturnCode code,
         string screenKey,
         string? invitation,
+        SignInDevice device,
         CancellationToken cancellationToken)
     {
         var received = await returns.TakeAsync(code, cancellationToken);
@@ -21,7 +22,7 @@ public sealed class OpenGoogleSession(
         }
 
         return await beta.WelcomesAsync(received.EmailHash, invitation, cancellationToken)
-            ? await welcomePerson.ExecuteAsync(received.EmailHash, cancellationToken)
+            ? await welcomePerson.ExecuteAsync(received.EmailHash, device, cancellationToken)
             : new OpenSessionResult.NotInvited();
     }
 }

@@ -5,15 +5,16 @@ import type { CatalogBeer } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { BeerMenu } from './BeerMenu'
+import { BeerOrigin } from './BeerOrigin'
 import { BeerPanel } from './BeerPanel'
 import { BeerStage } from './BeerStage'
 import { EveryMember } from './EveryMember'
 import { FriendsWithBeer } from './FriendsWithBeer'
-import { InfoLink } from './InfoLink'
 import { PanelLink } from './PanelLink'
 import { SentByFriends } from './SentByFriends'
 import { ShareBeer } from './ShareBeer'
 import { formatsOfFriends } from './shownFormats'
+import styles from './UnownedBeer.module.css'
 
 function ShareMenu({ beer }: { readonly beer: CatalogBeer }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -46,16 +47,18 @@ export function UnownedBeer({ beer }: { readonly beer: CatalogBeer }) {
       }
     >
       <SentByFriends sentBy={beer.sentBy} title={sending.sentBy} />
-      <PanelLink
-        to={PATHS.scan}
-        icon={ScanBarcode}
-        title={beerPage.notYours}
-        detail={beerPage.scanToRate}
-      />
-      <InfoLink beer={beer} />
+      <div className={styles.scan}>
+        <PanelLink
+          to={PATHS.scan}
+          icon={ScanBarcode}
+          title={beerPage.notYours}
+          detail={beerPage.scanToRate}
+        />
+      </div>
       <FriendsWithBeer title={beerPage.atFriends} friends={friends} />
       <EveryMember totals={beer.totals} />
       {tasteProfile !== null && <TasteBars profile={tasteProfile} />}
+      <BeerOrigin info={beer.info} />
     </BeerPanel>
   )
 }

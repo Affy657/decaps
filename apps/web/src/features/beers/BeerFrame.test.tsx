@@ -59,6 +59,19 @@ describe('BeerFrame', () => {
     expect(container.querySelector('image')).toHaveAttribute('preserveAspectRatio', 'xMidYMid meet')
   })
 
+  it.each([
+    ['a cut-out photo', { photo: null, catalogPhoto: CATALOG_PHOTO }],
+    ['the photo of a member', { photo: OWN_PHOTO, catalogPhoto: null }],
+    ['no photo', { photo: null, catalogPhoto: null }],
+  ])('stacks a frame behind %s for each other format, two at most', (_, photos) => {
+    const beer = { name: 'Bobard Ambré', color: 'amber', ...photos } as const
+    const framesBehind = (formatCount?: number) =>
+      render(
+        withTexts(<BeerFrame beer={beer} format="bottle33" formatCount={formatCount} />),
+      ).container.querySelectorAll('.behind').length
+    expect([undefined, 1, 2, 3, 10].map(framesBehind)).toEqual([0, 0, 1, 2, 2])
+  })
+
   it('fills the frame with the photo of the member', () => {
     const beer = { name: 'Bobard Ambré', color: null, photo: OWN_PHOTO, catalogPhoto: null }
     const { container } = render(withTexts(<BeerFrame beer={beer} format="bottle33" />))

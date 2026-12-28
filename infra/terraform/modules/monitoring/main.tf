@@ -25,6 +25,17 @@ variable "api_name" {
   type        = string
 }
 
+variable "erasure_job" {
+  description = "Cloud Run job that the backup starts once the file is kept. Its success proves that a backup arrived."
+  type        = string
+}
+
+locals {
+  free_database_hours     = 100
+  database_hours_warnings = toset(["70", "90"])
+  database_hours_filter   = "resource.type = \"global\" AND metric.type = \"${google_monitoring_metric_descriptor.database_hours.type}\""
+}
+
 data "google_project" "this" {
   project_id = var.project_id
 }
@@ -103,6 +114,108 @@ resource "google_monitoring_alert_policy" "errors" {
         cross_series_reducer = "REDUCE_SUM"
       }
     }
+  }
+}
+
+resource "google_monitoring_alert_policy" "backup_missing" {
+  display_name          = "Décaps' has no recent backup"
+  combiner              = "OR"
+  notification_channels = [google_monitoring_notification_channel.email.id]
+
+  conditions {
+    display_name = "No backup kept for a day and a half"
+
+    condition_prometheus_query_language {
+      query               = "absent_over_time(run_googleapis_com:job_completed_execution_count{monitored_resource=\"cloud_run_job\", job_name=\"${var.erasure_job}\", result=\"succeeded\"}[36h])"
+      duration            = "0s"
+      evaluation_interval = "300s"
+    }
+  }
+
+  documentation {
+    subject = "Décaps': no backup for a day and a half"
+    content = <<-EOT
+      The nightly backup did not arrive, or the erasure that follows it failed.
+
+      1. Read the last runs: https://github.com/Affy657/decaps/actions/workflows/backup.yml
+      2. Press "Run workflow" there. This alert closes by itself once a backup is kept.
+
+      GitHub turns the nightly workflows off after 60 days without activity on the repository. The same page has the button that turns them on again.
+    EOT
+  }
+}
+
+resource "google_monitoring_metric_descriptor" "database_hours" {
+  type         = "custom.googleapis.com/database/compute_hours"
+  display_name = "Compute hours of the database this month"
+  description  = "Hours of the free plan of Neon used since the start of the month, sent by database-usage.yml."
+  metric_kind  = "GAUGE"
+  value_type   = "DOUBLE"
+  unit         = "h"
+}
+
+resource "google_monitoring_alert_policy" "database_hours" {
+  display_name          = "Décaps' uses up the free hours of its database"
+  combiner              = "OR"
+  notification_channels = [google_monitoring_notification_channel.email.id]
+
+  dynamic "conditions" {
+    for_each = local.database_hours_warnings
+
+    content {
+      display_name = "${conditions.value} hours used, out of ${local.free_database_hours} for the month"
+
+      condition_threshold {
+        filter          = local.database_hours_filter
+        comparison      = "COMPARISON_GT"
+        threshold_value = conditions.value
+        duration        = "0s"
+
+        aggregations {
+          alignment_period   = "3600s"
+          per_series_aligner = "ALIGN_MAX"
+        }
+      }
+    }
+  }
+
+  documentation {
+    subject = "Décaps': the database nears its monthly limit"
+    content = <<-EOT
+      At ${local.free_database_hours} hours, Neon stops the database until the first of the month, and the app with it. The database uses 6 hours a day at most, when it never sleeps.
+
+      1. Read what is left: https://console.neon.tech/app/projects
+      2. If the month does not fit, the Launch plan of Neon removes the limit. It is paid by the hour, so it needs Adrien's agreement: https://neon.com/pricing
+    EOT
+  }
+}
+
+resource "google_monitoring_alert_policy" "database_hours_unknown" {
+  display_name          = "Décaps' no longer measures the hours of its database"
+  combiner              = "OR"
+  notification_channels = [google_monitoring_notification_channel.email.id]
+
+  conditions {
+    display_name = "No measure for 23 hours"
+
+    condition_absent {
+      filter   = local.database_hours_filter
+      duration = "82800s"
+
+      aggregations {
+        alignment_period   = "3600s"
+        per_series_aligner = "ALIGN_MAX"
+      }
+    }
+  }
+
+  documentation {
+    subject = "Décaps': the hours of the database are no longer measured"
+    content = <<-EOT
+      Without a measure, nothing warns before Neon stops the database.
+
+      Read the last runs: https://github.com/Affy657/decaps/actions/workflows/database-usage.yml
+    EOT
   }
 }
 

@@ -15,11 +15,11 @@
   flex: 1;
   min-width: 0;
   font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
 }
 
 .name {
   font: var(--font-section);
-  overflow-wrap: anywhere;
 }
 
 .member {

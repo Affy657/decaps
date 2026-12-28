@@ -237,7 +237,7 @@ describe('routes', () => {
     ['/app/members/Lucas/comparison/beers', 'En commun'],
     ['/app/activity', 'Actualité'],
     ['/app/breweries/factice', 'Brasserie de la Factice'],
-    ['/app/collection/pipeau/info', 'Pipeau'],
+    ['/app/styles/ipa', 'IPA'],
   ])('opens %s', async (path, title) => {
     stubApi({
       'GET /me': () => Response.json(SAMPLE_PROFILE),
@@ -264,6 +264,18 @@ describe('routes', () => {
     expect(address()).toBe('/app/feedback')
   })
 
+  it('leads a member from the settings to the signed-in devices and back', async () => {
+    stubApi({ ...MEMBER, 'GET /me/sessions': () => Response.json([]) })
+    const address = renderAt('/app/settings')
+    await userEvent.click(await screen.findByRole('link', { name: 'Appareils connectés' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Appareils connectés', level: 1 }),
+    ).toBeInTheDocument()
+    expect(address()).toBe('/app/settings/devices')
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    await waitFor(() => expect(address()).toBe('/app/settings'))
+  })
+
   it('shows the version in the settings, and leads to what it brings', async () => {
     const address = renderAt('/app/settings')
     const row = await screen.findByRole('link', { name: /^Nouveautés/ })
@@ -281,6 +293,10 @@ describe('routes', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Prix d’une unité d’alcool' }))
     expect(await screen.findByLabelText('Prix (€)')).toBeInTheDocument()
     expect(address()).toBe('/app/tools/unit-price')
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Taux d’alcoolémie' }))
+    expect(await screen.findByLabelText('Ton poids (kg)')).toBeInTheDocument()
+    expect(address()).toBe('/app/tools/blood-alcohol')
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
     expect(await screen.findByRole('heading', { name: 'Outils', level: 1 })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))

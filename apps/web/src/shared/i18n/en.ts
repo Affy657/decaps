@@ -6,6 +6,7 @@ import { dayNamesIn } from './days'
 import { countOf, dateFormat, dayFormat } from './englishWording'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Texts } from './texts'
+import { someNames } from './someNames'
 import { waitIn } from './wait'
 
 const decimalFormat = new Intl.NumberFormat('en-US')
@@ -148,6 +149,7 @@ const errors: Record<ApiErrorCode, string> = {
   recipientUnavailable: 'One of these friends can no longer receive this beer. Choose again.',
   tooManySentBeers:
     'It is 20 sends a day, even for the most generous. Choose fewer friends, or try again later.',
+  tooManyCalls: 'The server is out of breath. Wait a few seconds, then try again.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -203,14 +205,6 @@ export const en: Texts = {
   story: {
     title: 'Its story',
     tell: ({ english }) => english,
-  },
-  beerInfo: {
-    title: 'Info',
-    brewery: 'Brewery',
-    country: 'Country',
-    color: 'Color',
-    style: 'Style',
-    alcohol: 'Alcohol',
   },
   brewery: {
     title: 'Brewery',
@@ -500,6 +494,7 @@ export const en: Texts = {
     title: 'Settings',
     account: 'Account',
     signedInAs: (username) => `Signed in as ${username}`,
+    devices: 'Signed-in devices',
     signOut: 'Sign out',
     deleteAccount: 'Delete my account',
     deleteAccountQuestion: 'Delete your account?',
@@ -554,6 +549,7 @@ export const en: Texts = {
   tools: {
     title: 'Tools',
     unitPrice: 'Price of a unit of alcohol',
+    bloodAlcohol: 'Blood alcohol level',
   },
   news: {
     title: 'What’s new',
@@ -890,6 +886,7 @@ export const en: Texts = {
     firstBeer: '1st beer',
     loadingTitle: 'Loading',
     loadingText: 'Your collection is on its way.',
+    overflow: 'Easy, it’s foaming!',
   },
   beerPage: {
     title: 'Beer',
@@ -917,7 +914,8 @@ export const en: Texts = {
         ? `${friends.length} friends have it too`
         : `${friends[0]?.username} has it too`,
     atFriends: 'With your friends',
-    cheeredBy: (members) => `${listFormat.format(members)} raised a glass to your new beer`,
+    cheeredBy: (members) =>
+      `${listFormat.format(someNames(members, 'others'))} raised a glass to your new beer`,
     notYours: 'Not in your collection',
     scanToRate: 'Scan it to rate it.',
     missing: 'This beer is no longer in the catalog',

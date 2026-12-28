@@ -67,11 +67,11 @@ A pull request merges even if `next` has moved since. Take `next` again only for
 
 ## 5. The pull request of a version
 
-Versions are small and frequent: one is prepared as soon as a green `next` holds a finished change that a member can try, without waiting for the work still going on.
+Versions are small and frequent: one is prepared as soon as `next` holds a finished change that a member can try, without waiting for the work still going on.
 
 A version is one commit, and it goes online exactly as its pull request tested it, whatever `next` receives in the meantime, see [0036](../../../docs/adr/0036-release-from-a-frozen-commit.md).
 
-1. Start a branch from the last commit of `next` whose CI is green, run `pnpm run release` and commit the result as `chore(release): X.Y.Z`. That commit is the version: nothing else goes in its branch. A fix goes to `next` first, then the version is prepared again.
+1. Start a branch from the last commit of `next`, unless its CI is already red. Do not wait for that run: the pull request of the version plays every check on the same content. Run `pnpm run release` and commit the result as `chore(release): X.Y.Z`. That commit is the version: nothing else goes in its branch. A fix goes to `next` first, then the version is prepared again.
 2. Open the pull request on `master`, the only one that targets it, with the same title. The CI reads it at that moment to test the version alone, without anything else.
 3. Merge it with a **merge commit**, never with squash, so that the tested commit itself enters `master`:
 
@@ -79,5 +79,5 @@ A version is one commit, and it goes online exactly as its pull request tested i
    gh api -X PUT repos/Affy657/decaps/pulls/<number>/merge -f merge_method=merge -f sha=<release commit> -f commit_title='chore(release): merge X.Y.Z (#<number>)'
    ```
 
-4. Start `Release`, with the yes of Adrien for that version. It does not wait for the CI of `master`.
+4. Start `Release`. Until the beta opens, it needs no yes, see [0043](../../../docs/adr/0043-versions-without-asking-until-the-beta.md). After that, ask Adrien for each version. It does not wait for the CI of `master`.
 5. Give the version back to `next`, with a pull request from `master` to `next` merged by a **merge commit** too. Otherwise its changes would be told again in the following version.

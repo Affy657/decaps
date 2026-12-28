@@ -1,13 +1,11 @@
-import { render, screen, within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
-import { keepLanguageChoice, type Language } from '@/shared/i18n/languages'
-import { loadPageTexts } from '@/shared/i18n/pageTexts'
+import type { Language } from '@/shared/i18n/languages'
 import { refusal, stubApi } from '@/shared/test/answers'
-import { withApp } from '@/shared/test/withApp'
+import { openTool } from './openTool'
 import { UnitPricePage } from './UnitPricePage'
 
 const STRONG = ownedBeer({
@@ -24,15 +22,7 @@ const STRONG = ownedBeer({
   ],
 })
 
-async function openPage(language: Language = 'fr') {
-  keepLanguageChoice(language)
-  const router = createMemoryRouter([
-    { path: '/', loader: loadPageTexts, Component: UnitPricePage },
-  ])
-  const view = render(withApp(<RouterProvider router={router} />, language))
-  await screen.findByRole('heading', { level: 1 })
-  return view
-}
+const openPage = (language?: Language) => openTool(UnitPricePage, language)
 
 const type = (label: string, text: string) => userEvent.type(screen.getByLabelText(label), text)
 
@@ -87,6 +77,8 @@ describe('UnitPricePage', () => {
     await type('Quantité (cl)', '0')
     await type('Degré (%)', '101')
     await type('Prix (€)', 'deux')
+    expect(screen.getAllByRole('alert')).toHaveLength(2)
+    await userEvent.tab()
     expect(screen.getAllByRole('alert').map(({ textContent }) => textContent)).toEqual([
       'Écris un nombre comme 33.',
       'Écris un degré comme 5,5.',

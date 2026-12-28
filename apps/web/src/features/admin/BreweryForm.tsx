@@ -14,7 +14,7 @@ import { useSaveBrewery } from './useAdmin'
 import { useKeptDraft } from './useKeptDraft'
 import { useAdminTexts } from './useAdminTexts'
 
-const LONGEST_NAME = 160
+const LONGEST_NAME = 80
 
 type BreweryFormProps = {
   readonly brewery: string
@@ -68,7 +68,7 @@ export function BreweryForm({ brewery, start, onSaved }: BreweryFormProps) {
     <form className={styles.form} onSubmit={submit}>
       {typed('name')}
       <SelectField
-        label={texts.beerInfo.country}
+        label={admin.breweryFacts.country}
         choices={countries}
         value={draft.country}
         nameOf={(country) => countryName(country, texts)}

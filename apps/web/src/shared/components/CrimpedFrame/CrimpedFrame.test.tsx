@@ -30,6 +30,19 @@ describe('CrimpedFrame', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('draws the frames behind before its own, the farthest first', async () => {
+    const { container } = render(
+      <CrimpedFrame shape="portrait" photo="/beer.webp" beerColor="amber" framesBehind={2} />,
+    )
+    const heights = [...container.querySelectorAll('.behind')].map((frame) =>
+      Number(/ (-[\d.]+)\)/.exec(frame.getAttribute('transform') ?? '')?.[1]),
+    )
+    expect(heights).toHaveLength(2)
+    expect(heights).toEqual(heights.toSorted((one, other) => one - other))
+    expect(container.querySelector('svg > .edge')?.previousElementSibling).toHaveClass('behind')
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
   it('has no accessibility violation', async () => {
     const { container } = render(<CrimpedFrame muted photo="/beer.webp" />)
     expect(await axe(container)).toHaveNoViolations()

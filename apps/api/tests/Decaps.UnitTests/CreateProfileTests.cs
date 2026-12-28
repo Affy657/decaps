@@ -74,6 +74,7 @@ public sealed class CreateProfileTests
         return new CreateProfile(_accounts, _accounts, new FixedTime(Now)).ExecuteAsync(
             token,
             new NewProfile(username, BadgeColor.Green, MemberLanguage.English),
+            device: default,
             TestContext.Current.CancellationToken);
     }
 }

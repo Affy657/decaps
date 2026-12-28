@@ -69,6 +69,7 @@ The camera picture itself is never tinted.
 
 - **Crimped frame**: the same for every beer. A cut-out photo sits on the color of the beer. A member's photo that is not retouched yet fills the frame. Since 2026-12-23, we cut out all the catalog photos ourselves.
 - **Beer without a photo**: the dark silhouette of its format, with a white outline like a sticker and one or two initials in yellow. It says which beer and which format, and never imitates a label. Chosen by Adrien on 2026-12-28 over a cap with initials.
+- **Beer in several formats**: frames of the same color stacked behind the photo, straight, one for a second format and two beyond. The number of formats is on a yellow badge at the top left in the grid, and beside an icon, a bottle and a can, in the list. A beer in a single format shows neither. Chosen by Adrien on 2026-12-28 over the outlines of the other formats behind the photo and over a badge alone.
 - **Cap**: round and crimped. It carries a figure, a letter or an icon, never the photo of the beer.
 - **Heart**: a red heart with a white outline, a sticker of its own, never merged with the rating. In the grid, at the bottom left of the photo, 34 px, opposite the rating, tilted a little. In the list, just before the rating, 30 px, straight. A beer without a heart leaves the place empty.
 - **Foam**: one drawing for the whole app, bulging on top and almost flat underneath, without beads or drips. See [The foam](#the-foam).
@@ -87,6 +88,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 | Bank | On the home screen, in front of the beers | The same three rows, across the full width |
 | Spill | On the error page, running out of a tilted bottle | The same three rows, along a slope |
 | Filling | In a frame, while loading | Small bumps on top of the beer that rises |
+| Overflow | In your collection, when the page is pulled down too hard | The three rows of the bank, one after the other, up to a full screen of cream, then down again |
 
 - The bumps always point up. The underside never carries any.
 - Two neighboring bumps never have the same radius, otherwise the row looks like a scalloped border.
@@ -100,6 +102,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **A level gained**: the big cap falls from the top of the screen, turning, with four small caps that stay around it. When the level gives a new ring, the badge of the member falls in its place, with the ring on.
 - **A beer that you already have, a new format**: the round cap and the format tag fall from the top of the screen, turning.
 - **The piles of caps**, on the podium, in the view of all the piles, without a friend and side by side: every cap falls from the top of the screen, the bottom one first, all the piles at the same time.
+- **A pile that is touched**, side by side with a friend: it sways like a real one, and its top cap stays askew by 8 degrees until you leave. The next touch tips it to the other side.
 - **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other on a tap, and grow under a finger that slides. A heart bursts into short rays. Two glasses lean and clink under the new beer of a friend.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
 - **From a screen to the next**: a page slides in from the right and leaves the same way, a tab fades in while its mark slides along the bar, the scan rises from the bottom. The photo of a beer grows from its tile into its page, and shrinks back. A swipe that the phone already animates is left alone.
@@ -203,8 +206,7 @@ Six more were built without a drawing, from the blocks of the other screens.
 | "Tu ne l'as pas" | Opened by the scan of a beer that is not in the collection. Shows the ratings of the friends, and "Je l'ai goûtée" adds the beer |
 | "Tu l'as déjà", for a missing format | The same, for a beer that the member has in another format. "Ajouter ce format" adds it |
 | "Proposer un changement" | Opened from the menu of a beer page. Asks what is wrong, then the right value |
-| "Infos" of a beer | Opened from a row of its page, which only shows when we know the brewery or the story. The beer stands above the foam. Below: the brewery, the country, the color, the style and the strength, then the story and the average taste |
-| A brewery | Opened from the info of a beer. How many of its beers are yours, with a bar and the total of our catalog, then those beers as in the collection. On the foam: the place, the year and the story |
+| A brewery | Opened from the bottom of a beer page. How many of its beers are yours, with a bar and the total of our catalog, then those beers as in the collection. On the foam: the place, the year and the story |
 
 "Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The sign-up date closes the page, so that the top stays light.
 
@@ -238,6 +240,8 @@ The beer page was drawn again on 2026-12-25 and approved by Adrien the same day.
 | Your friends who have it | One cap for each friend, with their rating as a medal, in a row that scrolls sideways |
 | All the members | The average rating, the hearts and the owners. The hearts are left out while fewer than three members have the beer, since they would tell who gave them |
 | The average taste | One bar for each flavor, once three members noted the beer |
+| Its story | At most 600 characters, so it stays on the page. Left out when nobody wrote it |
+| Its brewery | The name, in three lines at most, and the country. Leads to the page of the brewery. Left out when we do not know it. The color, the style and the strength stand at the top of the page and are not repeated |
 
 A link opens the same page without an account. It only keeps the beer, the totals and the average taste of all the members, with a button that opens the app.
 
@@ -263,6 +267,17 @@ A link opens the same page without an account. It only keeps the beer, the total
 The figures live in the texts, their sources and the date of the check in `features/tools/alcoholFacts.ts`. Change the date only after reading the sources again.
 
 "Prix d'une unité d'alcool" was built on 2026-12-28, also without a drawing. On one white card: a beer of the collection or none, the amount, the strength and the price, then the price of a unit in the same tiles as the facts. It works out one beer at a time. It keeps, ranks and rewards nothing, because nothing encourages drinking.
+
+"Taux d'alcoolémie" was built the same day, from the same blocks.
+
+| From top to bottom | What it does |
+|---|---|
+| The estimate | A range in g/L, never one figure and never zero. Above 3 g/L it stops counting, so that there is no figure to beat, and the card of a friend who is unwell comes right under it, with its calls |
+| The warning, always there | Never drive after drinking, even when the estimate is low. No color, no limit and no countdown says that someone can drive again |
+| What the member drank | Their weight, twenty beers at most with their time, and a sheet to write one down |
+| Where the figure comes from | The formula, with the pages of the Inserm and of the Sécurité routière |
+
+The low end takes 0.6 liter per kilo and 0.15 g/L an hour, the high end 0.5 and 0.10. The weight is the only fact asked about the body.
 
 ## What the mockup lacks
 

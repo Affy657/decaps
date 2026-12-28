@@ -215,4 +215,32 @@ describe('SendBeer', () => {
     await press('Envoyer à un ami')
     expect(await friend('Lucas')).toHaveAttribute('aria-pressed', 'false')
   })
+
+  it('finds a friend among many, and keeps those already chosen', async () => {
+    const many = Array.from({ length: 13 }, (_, place) =>
+      recipientWith({ username: `Hugo${place}` }),
+    )
+    answerWith([LUCAS, ...many])
+    const container = await openSheet()
+    await userEvent.click(await friend('Lucas'))
+    const field = screen.getByRole('searchbox', { name: 'Chercher par pseudo' })
+    await userEvent.type(field, 'hugo12')
+    expect(screen.queryByRole('button', { name: 'Lucas' })).not.toBeInTheDocument()
+    await press('Hugo12')
+    expect(screen.getByRole('button', { name: 'Envoyer à 2 amis' })).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.type(field, '3')
+    expect(screen.getByText('Inconnu au comptoir')).toBeInTheDocument()
+  })
+
+  it('shows first the friends who can still receive the beer', async () => {
+    answerWith([recipientWith({ username: 'Manon', hasBeer: true }), LUCAS])
+    await openSheet()
+    await friend('Lucas')
+    const row = within(screen.getByRole('list', { name: 'Les membres qui te suivent' }))
+    expect(row.getAllByRole('button').map(({ textContent }) => textContent)).toEqual([
+      'LLucas ',
+      'MManon L’a déjà',
+    ])
+  })
 })

@@ -1,7 +1,12 @@
+import { dayInSentenceIn } from '../days'
+import { browserNames, systemNames } from '../deviceNames'
 import { countOf, dateFormat, dayFormat } from '../englishWording'
 import type { PageTexts } from '../pageTexts'
 
+const dayInSentence = dayInSentenceIn('en-US')
 const euroFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR' })
+const levelFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1 })
+const timeFormat = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' })
 
 export const en: PageTexts = {
   admin: {
@@ -21,6 +26,7 @@ export const en: PageTexts = {
     photoAndCodes: 'Photo and barcodes',
     saveBeer: 'Save the beer page',
     saved: 'Saved.',
+    info: 'Info',
     saveInfo: 'Save the info',
     storyIn: { french: 'Story in French', english: 'Story in English' },
     storyLength: (length, longest) => `${length} out of ${longest}`,
@@ -28,8 +34,10 @@ export const en: PageTexts = {
     addBrewery: 'Add a brewery',
     saveBrewery: 'Save the brewery',
     noBrewery: 'No brewery so far',
+    searchBrewery: 'Search for a brewery',
+    noBreweryFound: 'No brewery with that name',
     missingBrewery: 'This brewery does not exist',
-    breweryFacts: { name: 'Name', city: 'City', foundedIn: 'Founded in' },
+    breweryFacts: { country: 'Country', name: 'Name', city: 'City', foundedIn: 'Founded in' },
     incompleteBrewery:
       'Give at least a name and a country. The year has four digits, like 1897. For the story, fill in both languages or leave both empty.',
     enlargePhoto: 'Enlarge the photo',
@@ -216,6 +224,71 @@ export const en: PageTexts = {
       keep: 'Keep the strike',
     },
   },
+  styleGuide: {
+    what: 'What it is',
+    origin: 'Where it comes from',
+    yourBeers: 'Your beers',
+    none: 'You have none in your collection.',
+    seeInCollection: 'See in my collection',
+    otherStyles: 'The other styles',
+    styles: {
+      lager: {
+        what: 'A beer that ferments in the cold, then rests in a cool place. It is the most common family in the world, and pilsner is part of it. It usually tastes clean, with few fruit aromas.',
+        origin:
+          'From Bavaria, where people were already brewing it in the 15th century. In German, “Lager” means “storeroom”, because the beer waited in cool cellars. The first pale lager was brewed in 1842 in Plzeň, now in Czechia.',
+      },
+      paleAle: {
+        what: 'A golden or copper beer that ferments warmer than a lager. You can taste both the grain and the hops, and the bitterness is moderate.',
+        origin:
+          'From England, around 1700. Grain dried with coke, a fuel made from coal, gave a paler beer than the others, hence the name. American brewers made a version with citrus aromas around 1980.',
+      },
+      ipa: {
+        what: 'A pale ale with a lot more hops, the plant that makes beer bitter. Depending on the variety, they also bring aromas of citrus, pine or tropical fruit. IPA stands for India Pale Ale.',
+        origin:
+          'From England, in the late 18th century. London brewers were sending beer to India, and the hops helped it keep during the trip. American brewers made it popular again from the 1970s on.',
+      },
+      abbey: {
+        what: 'A beer in the spirit of the ones that monks make, blond or brown, often full-bodied, with notes of fruit and spice. An ordinary brewery usually makes it.',
+        origin:
+          'Mostly from Belgium. It carries the name of an abbey, which may or may not still exist. Since the late 1990s, a Belgian label has marked the beers that have a real link with their abbey and pay it money.',
+      },
+      trappist: {
+        what: 'A beer made in a Trappist abbey or right next to it, under the supervision of the monks or nuns. The word says nothing about the taste, since some are blond, brown, light or strong.',
+        origin:
+          'The Trappist order was born at La Trappe Abbey, in Normandy, but its best-known breweries are in Belgium. Since 1997, an association has protected their name. The profits go to the community and to charity.',
+      },
+      tripel: {
+        what: 'A strong golden beer, usually between 7.5 and 9.5%. It is dry and a little spicy, with fruity notes that come from the yeast.',
+        origin:
+          'From Belgium. Westmalle Abbey gave this name to its strongest beer in 1956, and other breweries took it up. Nobody knows where the word comes from. It may come from the three crosses marked on casks of strong beer.',
+      },
+      farmhouse: {
+        what: 'A beer that tastes mostly of grain, often amber, with discreet hops. The French call it “bière de garde”, a beer to keep, because it matures before you drink it.',
+        origin:
+          'From farms in northern France and in Hainaut, in Belgium. They brewed in winter and spring, because the summer heat upset the yeast. The last beers of the season were stronger, so that they would keep through the warm months.',
+      },
+      stout: {
+        what: 'A black beer that tastes of coffee and dark chocolate, because the grain is heavily roasted. Its color says nothing about its strength, and some are light.',
+        origin:
+          'From London, in the 18th century. “Stout” meant “strong” and was used for the strongest porters. Porter was the brown beer that the porters of the city drank. Ireland then made stout its specialty.',
+      },
+      sour: {
+        what: 'An acidic beer, sometimes as sharp as lemon juice. The taste comes from bacteria of the same family as those in yogurt, which turn part of the sugar into acid.',
+        origin:
+          'From several places. Near Brussels, lambic ferments with the yeast and bacteria in the air. In Germany, gose from Goslar is slightly salty, and Berliner Weisse comes from Berlin.',
+      },
+      fruit: {
+        what: 'A beer with added fruit, whole, puréed or as juice. It is sweet or sour, depending on the beer it starts from and the sugar that is left.',
+        origin:
+          'Kriek, from the Brussels area, is one of the oldest. Sour cherries spend several months in lambic, and “kriek” means “cherry” in Flemish. People were already putting fruit in beer before hops became the rule.',
+      },
+      radler: {
+        what: 'A mix of beer and lemon soda, often half and half. It therefore has less alcohol than the beer used to make it.',
+        origin:
+          'People in Bavaria were already drinking it around 1900, under the name Radler, which means “cyclist”. The story goes that an innkeeper invented it for cyclists near Munich in 1922, but older texts mention it.',
+      },
+    },
+  },
   calculators: {
     title: 'Calculators',
     beer: 'Beer',
@@ -232,6 +305,33 @@ export const en: PageTexts = {
     typedNumber: String,
     amount: (euros) => euroFormat.format(euros),
     withoutAlcohol: 'There is no alcohol in this beer, so there is no price to work out.',
+  },
+  bloodAlcohol: {
+    privacy:
+      'Your weight and what you drank stay on your phone. After two days, a beer goes away when you open the app again, and everything goes away when you sign out.',
+    estimate: 'Estimate',
+    range: (lowest, highest) =>
+      lowest === 0
+        ? `Up to ${levelFormat.format(highest)}\u00a0g/L`
+        : `Between ${levelFormat.format(lowest)} and ${levelFormat.format(highest)}\u00a0g/L`,
+    dangerous: 'May be above 3\u00a0g/L',
+    rising: 'Your level may still go up. Alcohol takes up to an hour to reach the blood.',
+    warning:
+      'If you drank, do not drive, even when the estimate is low. Your real level may be higher.',
+    nothingYet: 'Write your weight and what you drank to see an estimate.',
+    drinks: 'What you drank',
+    weight: 'Your weight (kg)',
+    weightProblem: 'Write a weight between 30 and 250.',
+    add: 'Add what I drank',
+    save: 'Add',
+    time: 'Time',
+    timeProblem: 'Choose the time.',
+    unnamed: 'Beer',
+    facts: (time, volume, strength) => `${time}, ${volume} at\u00a0${strength}`,
+    drunkAt: (day, moment) => `${day} at ${timeFormat.format(moment)}`,
+    remove: (name) => `Remove ${name}`,
+    full: (most) => `You can add ${most} beers at most. Remove one to add another.`,
+    method: 'Where this figure comes from',
   },
   alcoholFacts: {
     title: 'Facts about alcohol',
@@ -278,6 +378,17 @@ export const en: PageTexts = {
           'These are averages, and your body may react differently. Never use them to decide to drive.',
         ],
       },
+      levelFormula: {
+        title: 'The formula',
+        figures: [
+          { name: 'A beer adds', value: 'alcohol\u00a0(g) ÷ weight ÷ 0.5\u00a0to\u00a00.6' },
+          { name: 'One hour removes', value: '0.10 to 0.15\u00a0g/L' },
+        ],
+        paragraphs: [
+          'Alcohol spreads through the water of the body. On average, that is 0.5\u00a0liter per kilo for a woman and 0.6 for a man.',
+          'The low end of the range takes the most favorable averages, and the high end the least favorable. What you ate, your age or your health can put you outside this range.',
+        ],
+      },
       health: {
         title: 'Lowering the risks',
         figures: [
@@ -297,6 +408,21 @@ export const en: PageTexts = {
         ],
       },
     },
+  },
+  devices: {
+    info: 'If you do not recognize a device, disconnect it, then change the password of your mailbox or of your Google account.',
+    systems: { ...systemNames, macOrIpad: 'Mac or iPad' },
+    browsers: browserNames,
+    unknown: 'Unknown device',
+    current: 'This device',
+    lastVisit: (day, now) => `Last visit: ${dayInSentence(day, now)}`,
+    signedInOn: (date) => `Signed in on ${dayFormat.format(date)}`,
+    disconnect: 'Disconnect',
+    disconnectOne: (name) => `Disconnect ${name}`,
+    question: 'Disconnect this device?',
+    text: (name) =>
+      `To open your account on this device again (${name}), you will have to sign in.`,
+    keep: 'Keep it signed in',
   },
   privacy: {
     summary:
@@ -366,11 +492,11 @@ export const en: PageTexts = {
           },
           {
             name: 'The notification address of your phone',
-            text: 'If you turn on notifications, until you turn them off, sign out or delete your account.',
+            text: 'If you turn on notifications, until you turn them off, disconnect this phone or delete your account.',
           },
           {
             name: 'Your sessions and the codes we sent',
-            text: 'For security. They are erased the night after they expire, one day later for the codes.',
+            text: 'For security. For each signed-in device, we keep its type, its browser, the day it signed in and the day of its last visit, until you disconnect it. Otherwise, this is erased the night after 180 days. You can see them in the settings. The codes are erased the day after they expire.',
           },
         ],
       },
@@ -390,6 +516,13 @@ export const en: PageTexts = {
         title: 'The camera',
         paragraphs: [
           'It reads the barcode directly on your phone. The picture of the scan is not sent.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'The estimate of your blood alcohol level',
+        paragraphs: [
+          'Your weight and the beers that you add to it stay on your phone. Décaps’ does not receive them. After two days, a beer goes away when you open the app again, and everything goes away when you sign out or delete your account.',
         ],
         entries: [],
       },
@@ -461,6 +594,7 @@ export const en: PageTexts = {
       activity: 'Activity',
       friends: 'Friends',
       profile: 'Profile',
+      tools: 'Tools',
       arrival: 'Arrival',
       app: 'App',
       admin: 'Admin',
@@ -470,6 +604,9 @@ export const en: PageTexts = {
         firstStrike: 'First strike',
         secondStrike: 'Second strike',
         suspended: 'Suspended account',
+        tenDevices: 'Ten signed-in devices',
+        onlyDevice: 'A single signed-in device',
+        stuckDevice: 'Device that cannot be disconnected',
       },
       scan: {
         newBeer: 'New beer',
@@ -488,6 +625,7 @@ export const en: PageTexts = {
         additionsBlocked: 'Additions blocked',
         offline: 'Offline',
         serverDown: 'Server down',
+        tooManyCalls: 'Too many actions at once',
         cameraDenied: 'Camera refused',
         cameraMissing: 'No camera',
       },
@@ -497,8 +635,14 @@ export const en: PageTexts = {
         loading: 'Loading',
         failure: 'Server down',
         cheers: 'Friends raised a glass',
+        popular: 'Many friends have it',
+        sentByMany: 'Sent by many friends',
+        overflowing: 'Foam that overflows',
         unowned: 'Beer of a friend',
         beerRemoved: 'Beer removed from the catalog',
+        styleWithoutBeer: 'Style without a beer',
+        styleFull: 'Style with many beers',
+        styleFailure: 'Style, collection down',
       },
       activity: {
         empty: 'No activity',
@@ -545,9 +689,17 @@ export const en: PageTexts = {
         profileLink: 'Link to a profile',
         beerLink: 'Link to a beer',
       },
+      tools: {
+        oneBeer: 'Level after one beer',
+        evening: 'Level after an evening',
+        dangerous: 'Dangerous level',
+        fullLog: 'Twenty beers drunk',
+        priceWithoutCollection: 'Price without a collection',
+      },
       app: {
         offline: 'Offline',
         serverDown: 'Server down',
+        tooManyCalls: 'Too many actions at once',
         slow: 'Slow opening',
         crash: 'The app crashes',
         notFound: 'Page not found',

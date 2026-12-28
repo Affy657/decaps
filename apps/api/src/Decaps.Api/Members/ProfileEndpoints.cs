@@ -59,7 +59,7 @@ public static class ProfileEndpoints
         }
 
         var profile = new NewProfile(username, body.BadgeColor, body.Language);
-        switch (await createProfile.ExecuteAsync(token, profile, cancellationToken))
+        switch (await createProfile.ExecuteAsync(token, profile, context.Request.ReadDevice(), cancellationToken))
         {
             case CreateProfileResult.Created created:
                 context.KeepSessionToken(created.Token, created.ExpiresAt);

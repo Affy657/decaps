@@ -7,6 +7,7 @@ import {
 } from '@tanstack/react-query'
 import type { NewProfile, Profile, ProfileChanges } from '@/shared/api/client'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
+import { forgetDrinkLog } from '@/shared/drinkLog'
 import {
   closeSession,
   createProfile,
@@ -21,6 +22,7 @@ import { forgetSignUp } from './signUp'
 import { squarePhoto } from './squarePhoto'
 
 function forgetLastMember(queryClient: QueryClient): void {
+  forgetDrinkLog()
   queryClient.getMutationCache().clear()
   queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== PROFILE_KEY[0] })
 }
