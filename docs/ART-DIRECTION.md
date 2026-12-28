@@ -289,7 +289,7 @@ The figures live in the texts, their sources and the date of the check in `featu
 | The weight, then what the member drank | Twenty beers at most, with their photo and their time. A sheet adds one: which beer, then how much and when |
 | The information button, next to the title | A sheet with the formula, the pages of the Inserm and of the Sécurité routière, and what the phone keeps |
 
-Both calculators choose a beer in the same sheet: a search beyond twelve beers, "Pas dans ma collection" to write one by hand, then one row for each format with its photo, the last one added first.
+Both calculators choose a beer in the same sheet: a search beyond twelve beers, "Pas dans ma collection" to write one by hand, then one row for each format with its photo, the last one added first. The last five beers chosen, or typed by hand in "Taux d'alcoolémie", come back on top under "Récentes", which a button erases. They have no date and no count. They make room for the search, and a collection of five rows or fewer is not repeated there.
 
 The low end takes 0.6 liter per kilo and 0.15 g/L an hour, the high end 0.5 and 0.10. The weight is the only fact asked about the body.
 

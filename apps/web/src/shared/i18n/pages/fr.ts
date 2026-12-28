@@ -430,6 +430,9 @@ export const fr = {
     choose: 'Choisir dans ma collection',
     change: (beer: string) => `Changer de bière : ${beer}`,
     otherBeer: 'Pas dans ma collection',
+    recent: 'Récentes',
+    eraseRecent: 'Effacer les bières récentes',
+    collection: 'Ma collection',
     withDetail: (text: string, detail: string) => `${text}, ${detail}`,
     volume: 'Quantité (cl)',
     volumeProblem: 'Écris un nombre comme 33.',
@@ -450,7 +453,7 @@ export const fr = {
   },
   bloodAlcohol: {
     privacy:
-      'Ton poids et ce que tu as bu restent sur ton téléphone. Après deux jours, une bière s’efface quand tu rouvres l’appli, et tout s’efface quand tu te déconnectes.',
+      'Ton poids et ce que tu as bu restent sur ton téléphone. Après deux jours, une bière s’efface quand tu rouvres l’appli. Tes cinq dernières bières choisies restent proposées, sans date, jusqu’à ce que tu les effaces. Tout s’efface quand tu te déconnectes.',
     estimateAt: (now: Date) => `Estimation à ${timeFormat.format(now)}`,
     range: (lowest: number, highest: number) =>
       lowest === 0
@@ -746,9 +749,10 @@ export const fr = {
         entries: [],
       },
       {
-        title: 'Le calcul du taux d’alcoolémie',
+        title: 'Les calculateurs',
         paragraphs: [
-          'Ton poids et les bières que tu y ajoutes restent sur ton téléphone. Décaps’ ne les reçoit pas. Après deux jours, une bière s’efface quand tu rouvres l’appli, et tout s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
+          'Ton poids et les bières ajoutées au calcul du taux d’alcoolémie restent sur ton téléphone. Décaps’ ne les reçoit pas. Après deux jours, une bière s’efface quand tu rouvres l’appli.',
+          'Les cinq dernières bières choisies dans les calculateurs restent aussi sur ton téléphone, sans date, jusqu’à ce que tu les effaces. Tout s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
         ],
         entries: [],
       },
@@ -945,6 +949,7 @@ export const fr = {
         evening: 'Taux après une soirée',
         dangerous: 'Taux dangereux',
         fullLog: 'Vingt bières bues',
+        recentBeers: 'Cinq bières récentes',
         priceWithoutCollection: 'Prix sans collection',
         priceWithHugeCollection: 'Prix, 180 bières au choix',
       },

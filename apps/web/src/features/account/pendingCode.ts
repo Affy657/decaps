@@ -1,4 +1,4 @@
-import { forget, keep, readKept } from '@/shared/storage'
+import { forget, keep, readKeptData } from '@/shared/storage'
 
 const PENDING_CODE = 'pending-code'
 const LIFETIME_MS = 600_000
@@ -19,16 +19,8 @@ function isKeptCode(value: unknown): value is KeptCode {
   return typeof value.email === 'string' && typeof value.sentAt === 'number'
 }
 
-function parse(text: string): unknown {
-  try {
-    return JSON.parse(text)
-  } catch {
-    return null
-  }
-}
-
 export function readPendingCode(): PendingCode | null {
-  const kept = parse(readKept(PENDING_CODE) ?? 'null')
+  const kept = readKeptData(PENDING_CODE)
   if (isKeptCode(kept) && Date.now() - kept.sentAt <= LIFETIME_MS) {
     return { email: kept.email, sentAt: kept.sentAt, membersOnly: kept.membersOnly === true }
   }
