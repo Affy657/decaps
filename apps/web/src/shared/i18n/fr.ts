@@ -1120,7 +1120,14 @@ export const fr = {
   },
   whichFormat: {
     title: 'Quel format ?',
-    groups: { can: 'Canettes', bottle: 'Bouteilles', large: 'Grands formats' },
+    container: 'Contenant',
+    families: {
+      usual: 'Courants',
+      can: 'Canettes',
+      bottle: 'Bouteilles',
+      large: 'Grands formats',
+      keg: 'Fûts',
+    },
     confirm: 'Valider ce format',
   },
   rightFormat: {
