@@ -63,7 +63,7 @@ describe('BreweryPage', () => {
     await userEvent.click(
       await screen.findByRole('button', { name: 'En savoir plus : Tes bières' }),
     )
-    expect(screen.getByText(/bières du catalogue de Décaps’/)).toBeInTheDocument()
+    expect(screen.getByText(/bières de cette brasserie/)).toBeInTheDocument()
   })
 
   it('shows the place alone when the rest is unknown', async () => {

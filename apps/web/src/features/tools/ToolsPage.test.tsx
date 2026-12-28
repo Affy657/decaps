@@ -38,7 +38,7 @@ describe('ToolsPage', () => {
 
   it('never lets a member believe that they can drive', () => {
     renderTools()
-    expect(cardNamed('Conduire en France').getByText(/Tu as bu \? Ne conduis pas/)).toBeVisible()
+    expect(cardNamed('Conduire en France').getByText(/Si tu as bu, ne conduis pas/)).toBeVisible()
     expect(cardNamed('Faire baisser son taux').getByText(/décider de conduire/)).toBeVisible()
   })
 

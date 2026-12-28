@@ -186,7 +186,7 @@ describe('removing from the collection', () => {
     await screen.findByRole('button', { name: 'Plus d’actions' })
     onlineManager.setOnline(false)
     await removePipeau()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Pipeau n’est pas supprimée')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Pipeau n’a pas été supprimée')
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     act(() => onlineManager.setOnline(true))
     expect(await screen.findByRole('status')).toHaveTextContent('Pipeau est supprimée')
@@ -215,7 +215,7 @@ describe('removing from the collection', () => {
   it('shows the beer again when the server refuses, and offers to try again', async () => {
     const page = open('pipeau', { 'DELETE /me/collection/pipeau': refusal(500, 'unexpected') })
     await removePipeau()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Pipeau n’est pas supprimée')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Pipeau n’a pas été supprimée')
     expect(await screen.findByRole('heading', { name: '2 bières' })).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
     stubApi({
@@ -243,7 +243,7 @@ describe('removing from the collection', () => {
       'DELETE /me/collection/pipeau': () => page.nowHolds(AMBER),
     })
     await rate(2)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ta note n’est pas enregistrée')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ta note n’a pas été enregistrée')
     await removePipeau()
     await screen.findByRole('heading', { name: '1 bière' })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -273,7 +273,7 @@ describe('removing from the collection', () => {
     await askToRemove('Supprimer')
     await press('Supprimer toute la bière')
     expect(await screen.findByRole('heading', { name: '2 bières' })).toBeInTheDocument()
-    expect(screen.getByRole('alert')).toHaveTextContent('Ta note n’est pas enregistrée')
+    expect(screen.getByRole('alert')).toHaveTextContent('Ta note n’a pas été enregistrée')
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
@@ -326,7 +326,7 @@ describe('removing from the collection', () => {
     await screen.findByRole('alert')
     await removePipeau()
     await press('Annuler')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ta note n’est pas enregistrée')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ta note n’a pas été enregistrée')
   })
 
   it('shows the beer again when the server is down, even for the next read', async () => {
@@ -334,7 +334,7 @@ describe('removing from the collection', () => {
     await screen.findByRole('button', { name: 'Plus d’actions' })
     page.server.held = Promise.resolve(refusal(400, 'unexpected')())
     await removePipeau()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Pipeau n’est pas supprimée')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Pipeau n’a pas été supprimée')
     expect(await screen.findByRole('heading', { name: '2 bières' })).toBeInTheDocument()
   })
 

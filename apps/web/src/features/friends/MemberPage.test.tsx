@@ -99,7 +99,9 @@ describe('MemberPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Signaler Lucas' }))
     expect(screen.getByRole('radio', { name: 'Sa photo de profil' })).toBeChecked()
     await userEvent.click(screen.getByRole('button', { name: 'Envoyer le signalement' }))
-    expect(await screen.findByText('Ce membre n’existe pas, ou plus.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Ce membre n’existe pas, ou il a supprimé son compte.'),
+    ).toBeInTheDocument()
   })
 
   it('leads from a color to the beers of the member that have it', async () => {

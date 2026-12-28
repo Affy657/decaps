@@ -102,7 +102,7 @@ describe('ComparisonPage', () => {
     await userEvent.click(
       tastes.getByRole('button', { name: 'En savoir plus : Vos goûts en commun' }),
     )
-    expect(tastes.getByText(/au moins 3 bières/)).toBeInTheDocument()
+    expect(tastes.getByText(/à partir de 3/)).toBeInTheDocument()
   })
 
   it('leads to the beers that we have in common, unless there are none', async () => {

@@ -316,9 +316,7 @@ describe('ProfilePage', () => {
   it('leads to my first scan when my collection is empty', async () => {
     answerWith({ beers: [] })
     const { container } = openProfile()
-    expect(
-      await screen.findByRole('heading', { name: '0 bière, pour l’instant' }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Pas encore de bière' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Scanner une bière' })).toHaveAttribute(
       'href',
       '/app/scan',

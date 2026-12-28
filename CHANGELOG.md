@@ -21,6 +21,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Beers added**: the page of your profile that follows your additions to the catalog has a new name, because you can now send a beer to a friend.
 - **A calmer bottom bar**: the page you tap is marked at once. The mark no longer slides across the bar, past the edge of the screen, and no icon disappears on the way.
 - **More room for names in your lists of friends**: a member that you follow has a small button with a check, instead of "Ne plus suivre". Tap it to stop following.
+- **Simpler texts**: the info bubbles, the errors, the empty screens and the confirmations are written again in plain sentences, in French and in English.
 
 ### Fixed
 

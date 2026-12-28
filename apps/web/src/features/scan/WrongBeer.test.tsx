@@ -88,7 +88,7 @@ describe('WrongBeer', () => {
     renderPage()
     await typeName('la factice blonde')
     await press('Envoyer')
-    expect(screen.getByRole('alert')).toHaveTextContent('Ce code donne déjà cette bière')
+    expect(screen.getByRole('alert')).toHaveTextContent('Ce code correspond déjà à cette bière')
     expect(requests).toEqual([])
   })
 
@@ -97,7 +97,7 @@ describe('WrongBeer', () => {
     renderPage()
     await typeName('Bobard Triple')
     await press('Envoyer')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
     expect(nameField()).toHaveValue('Bobard Triple')
     await typeName(' Noire')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()

@@ -85,7 +85,7 @@ describe('MemberAdditionsPage', () => {
   it('says when the block is refused', async () => {
     open(memberAdditionsWith(), { [BLOCK]: refusal(500, 'unexpected') })
     await block()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
   })
 
   it('says when the unblocking is refused', async () => {
@@ -93,6 +93,6 @@ describe('MemberAdditionsPage', () => {
       [UNBLOCK]: refusal(500, 'unexpected'),
     })
     await userEvent.click(await screen.findByRole('button', { name: 'Débloquer ses ajouts' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
   })
 })
