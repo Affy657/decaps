@@ -35,7 +35,7 @@ export function BeerPicker({ choices, onPick }: BeerPickerProps) {
         <Pencil className={styles.icon} aria-hidden="true" />
         {calculators.otherBeer}
       </Button>
-      {found.length === 0 && <p role="status">{collection.noMatchTitle}</p>}
+      {found.length === 0 && <output>{collection.noMatchTitle}</output>}
       <ul ref={listRef} className={styles.choices}>
         {shown.map((choice) => (
           <li key={choice.key}>
