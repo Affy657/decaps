@@ -25,18 +25,18 @@ export default defineConfig({
     contextOptions: { reducedMotion: 'reduce' },
   },
   projects: [
-    { name: 'admin', testMatch: 'admin.setup.ts' },
+    { name: 'sessions', testMatch: 'sessions.setup.ts' },
     {
       name: 'android',
       testIgnore: GOING_BACK,
       use: { ...devices['Pixel 7'] },
-      dependencies: ['admin'],
+      dependencies: ['sessions'],
     },
     {
       name: 'iphone',
       testIgnore: GOING_BACK,
       use: { ...devices['iPhone 15'] },
-      dependencies: ['admin'],
+      dependencies: ['sessions'],
     },
     { name: 'previous version', testMatch: GOING_BACK, dependencies: ['android', 'iphone'] },
   ],

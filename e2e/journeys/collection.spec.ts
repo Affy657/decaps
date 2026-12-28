@@ -1,9 +1,8 @@
 import { expect } from '@playwright/test'
 import { showToCamera } from '../camera'
 import { test } from './journey'
-import { readCollection, recordScan, signUp } from './member'
+import { BARCODE, MEMBER_STATE, readCollection, recordScan, signUp } from './member'
 
-const BARCODE = '2000000000015'
 const BEER = 'La Factice Blonde'
 
 test('a member scans a new beer, which stays in the collection', async ({ page }) => {
@@ -17,37 +16,6 @@ test('a member scans a new beer, which stays in the collection', async ({ page }
   await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
   await page.goto('/app/collection')
   await expect(page.getByRole('heading', { name: '1 bière' })).toBeVisible()
-  await expect(page.getByRole('link', { name: new RegExp(`^${BEER}`) })).toBeVisible()
-})
-
-test('a visitor opens the link of a beer without an account', async ({ page, browser }) => {
-  await signUp(page, 'Lien')
-  await recordScan(page.request, BARCODE)
-  await page.goto('/app/collection')
-  await page.getByRole('link', { name: new RegExp(`^${BEER}`) }).click()
-  await expect(page.getByRole('heading', { name: BEER })).toBeVisible()
-  const link = page.url().replace('/app/collection/', '/beers/')
-  const elsewhere = await browser.newContext()
-  const visitor = await elsewhere.newPage()
-  await visitor.goto(link)
-  await expect(visitor.getByRole('heading', { name: BEER })).toBeVisible()
-  await expect(visitor.getByRole('link', { name: 'Ouvrir Décaps’' })).toBeVisible()
-  await elsewhere.close()
-  await page.goto(link)
-  await expect(page).toHaveURL(/\/app\/collection\//)
-})
-
-test('a member reads the info of a beer, then the page of its brewery', async ({ page }) => {
-  await signUp(page, 'Infos')
-  await recordScan(page.request, BARCODE)
-  await page.goto('/app/collection')
-  await page.getByRole('link', { name: new RegExp(`^${BEER}`) }).click()
-  await page.getByRole('link', { name: /^Infos/ }).click()
-  await expect(page.getByText('Belgique')).toBeVisible()
-  await expect(page.getByText(/servie à l'entracte/)).toBeVisible()
-  await page.getByRole('link', { name: 'Brasserie de la Factice' }).click()
-  await expect(page.getByRole('heading', { name: 'Brasserie de la Factice' })).toBeVisible()
-  await expect(page.getByText('1 sur 3')).toBeVisible()
   await expect(page.getByRole('link', { name: new RegExp(`^${BEER}`) })).toBeVisible()
 })
 
@@ -93,4 +61,35 @@ test('a member rates, describes and likes a beer, removes it, then takes it back
   expect((await restored).ok()).toBe(true)
   await page.reload()
   await expect(card).toHaveAccessibleName(/note 4 sur 5/)
+})
+
+test.describe('with a beer already scanned', () => {
+  test.use({ storageState: MEMBER_STATE })
+
+  test('a visitor opens the link of a beer without an account', async ({ page, browser }) => {
+    await page.goto('/app/collection')
+    await page.getByRole('link', { name: new RegExp(`^${BEER}`) }).click()
+    await expect(page.getByRole('heading', { name: BEER })).toBeVisible()
+    const link = page.url().replace('/app/collection/', '/beers/')
+    const elsewhere = await browser.newContext()
+    const visitor = await elsewhere.newPage()
+    await visitor.goto(link)
+    await expect(visitor.getByRole('heading', { name: BEER })).toBeVisible()
+    await expect(visitor.getByRole('link', { name: 'Ouvrir Décaps’' })).toBeVisible()
+    await elsewhere.close()
+    await page.goto(link)
+    await expect(page).toHaveURL(/\/app\/collection\//)
+  })
+
+  test('a member reads the info of a beer, then the page of its brewery', async ({ page }) => {
+    await page.goto('/app/collection')
+    await page.getByRole('link', { name: new RegExp(`^${BEER}`) }).click()
+    await page.getByRole('link', { name: /^Infos/ }).click()
+    await expect(page.getByText('Belgique')).toBeVisible()
+    await expect(page.getByText(/servie à l'entracte/)).toBeVisible()
+    await page.getByRole('link', { name: 'Brasserie de la Factice' }).click()
+    await expect(page.getByRole('heading', { name: 'Brasserie de la Factice' })).toBeVisible()
+    await expect(page.getByText('1 sur 3')).toBeVisible()
+    await expect(page.getByRole('link', { name: new RegExp(`^${BEER}`) })).toBeVisible()
+  })
 })
