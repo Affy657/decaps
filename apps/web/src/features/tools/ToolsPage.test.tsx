@@ -1,11 +1,9 @@
-import { render, screen, within } from '@testing-library/react'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { alcoholUnitsIn } from '@/shared/domain/alcohol'
-import { keepLanguageChoice, type Language } from '@/shared/i18n/languages'
-import { loadPageTexts } from '@/shared/i18n/pageTexts'
-import { withTexts } from '@/shared/test/withTexts'
+import type { Language } from '@/shared/i18n/languages'
+import { openTool } from './openTool'
 import { ToolsPage } from './ToolsPage'
 
 const OFFICIAL_SITES = new Set([
@@ -15,13 +13,7 @@ const OFFICIAL_SITES = new Set([
   'www.ameli.fr',
 ])
 
-async function renderTools(language: Language = 'fr') {
-  keepLanguageChoice(language)
-  const router = createMemoryRouter([{ path: '/', loader: loadPageTexts, Component: ToolsPage }])
-  const view = render(withTexts(<RouterProvider router={router} />, language))
-  await screen.findByRole('heading', { level: 1 })
-  return view
-}
+const renderTools = (language?: Language) => openTool(ToolsPage, language)
 
 const cardNamed = (name: string) => within(screen.getByRole('region', { name }))
 

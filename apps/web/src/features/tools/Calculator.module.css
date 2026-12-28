@@ -8,3 +8,7 @@
   display: grid;
   gap: var(--space-4);
 }
+
+.heading {
+  font: var(--font-section);
+}
