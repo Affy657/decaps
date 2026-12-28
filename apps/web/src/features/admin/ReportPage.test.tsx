@@ -88,7 +88,9 @@ describe('ReportPage', () => {
       .map((option) => option.textContent)
     expect(names).toEqual(reasons)
     await userEvent.selectOptions(sheet.getByLabelText('Blâme'), 'Contenu offensant')
-    expect(await sheet.findByText('C’est son premier blâme : il l’avertit.')).toBeInTheDocument()
+    expect(
+      await sheet.findByText('C’est son premier blâme. Ce membre sera seulement averti.'),
+    ).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(sheet.getByRole('button', { name: 'Retirer ce contenu' }))
     await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
@@ -127,7 +129,7 @@ describe('ReportPage', () => {
       'PUT /admin/reports/report-1/rejection': refusal(500, 'unexpected'),
     })
     await clickButton('Ignorer le signalement')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
     expect(address()).toBe('/app/admin/reports/report-1')
   })
 

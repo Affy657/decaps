@@ -10,7 +10,7 @@ describe('LoadingPage', () => {
   it('says that it is loading', async () => {
     const { container } = render(withTexts(<LoadingPage />))
     expect(screen.getByRole('status', { name: 'Chargement' })).toHaveTextContent(
-      'Une bière scannée, une capsule en plus',
+      'Chaque nouvelle bière te donne une capsule',
     )
     expect(await axe(container)).toHaveNoViolations()
   })
@@ -21,10 +21,10 @@ describe('LoadingPage', () => {
     act(() => {
       vi.advanceTimersByTime(2900)
     })
-    expect(screen.getByRole('status')).not.toHaveTextContent('Le serveur se réveille')
+    expect(screen.getByRole('status')).not.toHaveTextContent('Le serveur démarre')
     act(() => {
       vi.advanceTimersByTime(100)
     })
-    expect(screen.getByRole('status')).toHaveTextContent(/^Le serveur se réveille/)
+    expect(screen.getByRole('status')).toHaveTextContent(/^Le serveur démarre/)
   })
 })

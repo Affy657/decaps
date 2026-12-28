@@ -28,24 +28,28 @@ export function BottomBar() {
   return (
     <nav className={styles.bar} aria-label={navigation.label}>
       <div className={styles.tabs}>
-        <Tab to={PATHS.collection} icon={LayoutGrid}>
-          {navigation.collection}
-        </Tab>
-        <Tab to={PATHS.activity} icon={Newspaper}>
-          {navigation.activity}
-        </Tab>
+        <div className={styles.side}>
+          <Tab to={PATHS.collection} icon={LayoutGrid}>
+            {navigation.collection}
+          </Tab>
+          <Tab to={PATHS.activity} icon={Newspaper}>
+            {navigation.activity}
+          </Tab>
+        </div>
         <Link to={PATHS.scan} className={styles.scan}>
           <Cap tone="accent">
             <ScanBarcode className={styles.scanIcon} aria-hidden="true" />
             <span className={styles.scanLabel}>{navigation.scan}</span>
           </Cap>
         </Link>
-        <Tab to={PATHS.friends} icon={Users}>
-          {navigation.friends}
-        </Tab>
-        <Tab to={PATHS.profile} icon={User}>
-          {navigation.profile}
-        </Tab>
+        <div className={styles.side}>
+          <Tab to={PATHS.friends} icon={Users}>
+            {navigation.friends}
+          </Tab>
+          <Tab to={PATHS.profile} icon={User}>
+            {navigation.profile}
+          </Tab>
+        </div>
       </div>
     </nav>
   )

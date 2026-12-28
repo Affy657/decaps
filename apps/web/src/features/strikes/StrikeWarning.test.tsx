@@ -54,8 +54,8 @@ describe('StrikeWarning', () => {
     const { container } = open([strikeWith()])
     const sheet = await warning()
     expect(sheet.getByText('Fausse bière : Canular Cerise')).toBeInTheDocument()
-    expect(sheet.getByText(/Il s’efface le 28 juin/)).toBeInTheDocument()
-    expect(sheet.getByText(/Au prochain, tes ajouts/)).toBeInTheDocument()
+    expect(sheet.getByText(/Ce blâme s’effacera le 28 juin/)).toBeInTheDocument()
+    expect(sheet.getByText(/Si tu en reçois un autre, tu ne pourras plus ajouter/)).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -75,7 +75,9 @@ describe('StrikeWarning', () => {
     expect(
       sheet.getByText('Tes ajouts au catalogue sont bloqués jusqu’au 1er février.'),
     ).toBeInTheDocument()
-    expect(sheet.getByText('Au prochain, ton compte sera suspendu.')).toBeInTheDocument()
+    expect(
+      sheet.getByText('Si tu en reçois un autre, ton compte sera suspendu.'),
+    ).toBeInTheDocument()
   })
 
   it('shows nothing once every strike was read', async () => {
@@ -120,6 +122,6 @@ describe('StrikeWarning', () => {
     open([strikeWith()], { [ACKNOWLEDGE]: refusal(500, 'unexpected') })
     await warning()
     await press('J’ai compris')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché, le problème vient de nous.')
   })
 })

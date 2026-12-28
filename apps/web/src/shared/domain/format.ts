@@ -307,25 +307,3 @@ export function centilitersIn(size: BeerSize): number {
 export const FORMATS_BY_VOLUME: readonly BeerFormat[] = BEER_FORMATS.toSorted(
   (one, other) => volumeOf(one) - volumeOf(other),
 )
-
-export const OFFERED_FORMATS = [
-  'slimCan25',
-  'slimCan33',
-  'can33',
-  'can44',
-  'can50',
-  'can56',
-  'can100',
-  'bottle25',
-  'bottle33',
-  'stubbyBottle33',
-  'bottle37',
-  'bottle50',
-  'bottle65',
-  'bottle75',
-  'bottle100',
-  'magnum150',
-  'jeroboam300',
-  'keg500',
-  'keg600',
-] as const satisfies readonly BeerFormat[]

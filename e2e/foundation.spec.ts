@@ -297,7 +297,7 @@ test('the rule of the leaderboard stays in front of the piles', async ({ page })
   await page.goto('/app/friends')
   await page.getByRole('button', { name: 'Voir toutes les piles' }).click()
   await page.getByRole('button', { name: 'En savoir plus : Classement' }).click()
-  const rule = page.getByText('On compte les bières différentes, jamais la quantité.')
+  const rule = page.getByText('Chaque bière compte une seule fois, même si tu la rescannes.')
   await expect
     .poll(() =>
       rule.evaluate((bubble) => {

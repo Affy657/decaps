@@ -94,7 +94,7 @@ A volume deserves its own format when beer is commonly sold in it somewhere in t
 
 In the code and in the contract, a format is named after its container and its volume in centiliters, without the decimal: `slimCan33`, `can56`, `stubbyBottle33`, `magnum150`, `keg500`.
 
-A new format goes online in two versions, because the version before must still read the database if we go back. The first reads and draws it, the second offers it. `OFFERED_FORMATS` lists the formats that a member can choose.
+A new format goes online in two versions, because the version before must still read the database if we go back. The first reads and draws it, the second offers it.
 
 Any other volume, such as a Japanese can of 35 cl, takes the closest format. The code keeps its exact volume, and that is the one we display.
 
@@ -315,6 +315,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `account` | Arrival, sign-in, settings, language, theme, notifications, installation, account deletion | `beers` |
 | `strikes` | The strikes that a member received | `account` |
 | `feedback` | Sending an idea, a problem or a question | `account`, `friends` |
+| `tools` | The facts about alcohol, and later the calculators | `friends` |
 | `admin` | To check, correct, merge, a member's additions, reports, the feedback of the members | `beers`, `account`, `friends`, `identify` |
 
 **Rules**

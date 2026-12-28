@@ -84,7 +84,7 @@ describe('SuggestChangePage', () => {
     await press('Nom')
     expect(screen.getByLabelText('Le bon nom')).toHaveValue('Postiche')
     await press('Envoyer')
-    expect(screen.getByRole('alert')).toHaveTextContent('C’est déjà ce que dit sa fiche')
+    expect(screen.getByRole('alert')).toHaveTextContent('C’est déjà ce qui est écrit sur la fiche')
     await userEvent.type(screen.getByLabelText('Le bon nom'), ' Soleil')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     await press('Envoyer')
@@ -95,7 +95,7 @@ describe('SuggestChangePage', () => {
   it('asks for a style that the beer page lacks', async () => {
     await open()
     await press('Style')
-    expect(screen.getByText('Sa fiche ne le dit pas encore.')).toBeInTheDocument()
+    expect(screen.getByText('Pas encore indiqué sur la fiche.')).toBeInTheDocument()
     await press('Envoyer')
     expect(screen.getByRole('alert')).toHaveTextContent('Choisis son style')
   })
@@ -116,7 +116,7 @@ describe('SuggestChangePage', () => {
     await press('Couleur')
     await press('Ambrée')
     await press('Envoyer')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
     expect(screen.getByRole('button', { name: 'Ambrée' })).toHaveAttribute('aria-pressed', 'true')
   })
 

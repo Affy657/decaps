@@ -62,7 +62,7 @@ The camera picture itself is never tinted.
 ## Lettering
 
 - **Titan One**: titles, figures, buttons.
-- **Rubik**: everything else, never below 14 px. The labels of the bottom bar are the exception: they shrink to 11 px on the narrowest phones, where five of them share the width.
+- **Rubik**: everything else, never below 14 px. The labels of the bottom bar are the exception: they shrink to 11 px on the narrowest phones, where five of them share the width. A word of ten letters or more that is too wide for its place is cut with a hyphen, between two syllables.
 - The big title of a highlight has a white outline and a shadow, like a sticker.
 
 ## The building blocks
@@ -236,7 +236,17 @@ A link opens the same page without an account. It only keeps the beer, the total
 | The podium | The first three in piles of caps, 13 caps at most, the first one in the middle. Each badge wears its rank, and equal piles share it. A free place leads to the search |
 | The other places, on the foam | One row each, with a bar in the colors of the beers. A long ranking stops after seven rows and always shows yours, between its neighbors when it is further down. "Voir tout le classement" opens the rest |
 | All the piles, in the other view | Every member in a row that scrolls sideways, opened on your pile |
-| Who follows you | Two members that you do not follow yet, with the button to follow them. "Tout voir" leads to all of them |
+| Who follows you | Two members that you do not follow yet, with the button to follow them. "Tout voir" leads to all of them. In every list, "Suivre" becomes a square button with a check once the member is followed, which leaves the room to the username |
+
+"Outils" was built on 2026-12-25 without a drawing, from the same blocks. It opens from the toolbox under the settings, on the profile.
+
+| From top to bottom | What it does |
+|---|---|
+| The facts about alcohol, one white card for each | The legal limits to drive, new license included, a friend who is unwell, the unit of alcohol, how the level goes down, the limits for your health and the helpline. The figures stand out in tiles |
+| The calls | 15 as the main button of its card, 112 and the helpline as pills |
+| The sources | A pill for each official site, and the day when the figures were checked at the bottom |
+
+The figures live in the texts, their sources and the date of the check in `features/tools/alcoholFacts.ts`. Change the date only after reading the sources again.
 
 ## What the mockup lacks
 

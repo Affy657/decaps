@@ -66,9 +66,11 @@ test('the admin suspends an account at once, reads the member and gives it back'
   const sheet = admin.getByRole('dialog', { name: `Donner un blâme à ${author} ?` })
   await sheet.getByLabel('Blâme').selectOption('Contenu offensant')
   await sheet.getByRole('switch', { name: 'Suspendre tout de suite' }).check()
-  await expect(sheet.getByText('Il suspend son compte, supprimé 30 jours après.')).toBeVisible()
+  await expect(
+    sheet.getByText('Avec ce blâme, son compte sera suspendu, puis supprimé au bout de 30 jours.'),
+  ).toBeVisible()
   await sheet.getByRole('button', { name: 'Donner un blâme' }).click()
-  await expect(admin.getByText(/^Son compte est suspendu, et supprimé le/)).toBeVisible()
+  await expect(admin.getByText(/^Son compte est suspendu\. Il sera supprimé le/)).toBeVisible()
 
   await page.goto('/app/friends')
   const suspended = page.getByRole('heading', { name: 'Ton compte est suspendu' })

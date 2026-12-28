@@ -73,9 +73,11 @@ describe('InstallApp', () => {
   ])('explains the steps on %s', async (_, userAgent) => {
     stubPhone(userAgent)
     const { container } = render(withTexts(<InstallApp />))
-    expect(await openSheet()).toHaveTextContent('Sur iPhone, ça se passe dans Safari.')
+    expect(await openSheet()).toHaveTextContent(
+      'Sur iPhone, ouvre Décaps’ dans Safari pour l’installer.',
+    )
     expect(screen.getAllByRole('listitem').map((step) => step.textContent)).toEqual([
-      '1Touche Partager, parfois rangé derrière les trois points',
+      '1Touche Partager. Si tu ne le vois pas, touche d’abord les trois points.',
       '2Choisis « Sur l’écran d’accueil »',
     ])
     expect(await axe(container)).toHaveNoViolations()

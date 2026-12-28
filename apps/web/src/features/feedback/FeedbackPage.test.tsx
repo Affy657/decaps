@@ -92,7 +92,7 @@ describe('FeedbackPage', () => {
   })
 
   it.each([
-    { answer: refusal(500, 'unexpected'), problem: 'Un problème est survenu' },
+    { answer: refusal(500, 'unexpected'), problem: 'Ça n’a pas marché' },
     { answer: refusal(429, 'tooManyFeedback'), problem: 'Tu as envoyé 20 messages en un jour' },
     { answer: () => Promise.reject(new TypeError('offline')), problem: 'Vérifie ta connexion' },
   ])('keeps the text and says "$problem"', async ({ answer, problem }) => {

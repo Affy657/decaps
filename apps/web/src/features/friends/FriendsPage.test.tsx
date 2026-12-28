@@ -281,14 +281,14 @@ describe('FriendsPage', () => {
     const fallingPiles = () => [...container.querySelectorAll('svg')].filter(isFalling)
     expect(fallingPiles()).toEqual([])
     piles.release(Response.json([pileWith({ isYou: true, beerCount: 47 })]))
-    await screen.findByRole('heading', { name: 'Ta pile s’ennuie' })
+    await screen.findByRole('heading', { name: 'Invite tes amis' })
     expect(fallingPiles()).toHaveLength(3)
   })
 
   it('invites to find a friend when I follow nobody', async () => {
     answerWith([pileWith({ isYou: true, beerCount: 47 })], [memberWith({ followed: false })])
     openFriends('/app/friends')
-    expect(await screen.findByRole('heading', { name: 'Ta pile s’ennuie' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Invite tes amis' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Chercher' })).toHaveAttribute(
       'href',
       '/app/friends/search',

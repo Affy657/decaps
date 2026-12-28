@@ -267,6 +267,15 @@ describe('routes', () => {
     expect(address()).toBe('/app/news')
   })
 
+  it('leads a member from the profile to the tools and back', async () => {
+    const address = renderAt('/app/profile')
+    await userEvent.click(await screen.findByRole('button', { name: 'Outils' }))
+    expect(await screen.findByRole('heading', { name: 'Outils', level: 1 })).toBeInTheDocument()
+    expect(address()).toBe('/app/tools')
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    await waitFor(() => expect(address()).toBe('/app/profile'))
+  })
+
   it('hides the admin pages from the other members', async () => {
     const requests = stubApi(MEMBER)
     renderAt('/app/admin/reviews')
@@ -372,7 +381,7 @@ describe('routes', () => {
       },
     ]
     render(withTexts(<RouterProvider router={createMemoryRouter(crashing)} />))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Recharge la page pour continuer')
     expect(screen.getByRole('button', { name: 'Recharger' })).toBeInTheDocument()
   })
 

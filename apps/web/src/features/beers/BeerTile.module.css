@@ -19,6 +19,7 @@
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
   overflow: hidden;
+  hyphens: auto;
   overflow-wrap: anywhere;
   text-align: center;
   -webkit-box-orient: vertical;

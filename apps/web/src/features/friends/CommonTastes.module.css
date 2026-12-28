@@ -52,6 +52,7 @@
   grid-column: 1 / -1;
   overflow: hidden;
   font-weight: var(--font-weight-bold);
+  hyphens: auto;
   overflow-wrap: anywhere;
   text-align: center;
   -webkit-box-orient: vertical;

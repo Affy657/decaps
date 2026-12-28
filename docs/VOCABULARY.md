@@ -13,6 +13,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Collection | Collection | The beers you have added | Rayon, frigo |
 | Format | Format | The container and its volume | Variante |
 | Unité d'alcool | Unit of alcohol | 10 g of pure alcohol, the French standard glass, counted for each format of a beer | Verre, dose |
+| Sans alcool | Alcohol-free | A beer that holds 1.2% of alcohol at most, the French limit for that name | 0 % |
 | Catalogue | Catalog | All the beers known to Décaps' | Base |
 | Fiche | Beer page | The information about a beer | Page bière |
 | Brasserie | Brewery | Who brews a beer. One brewery can have several brands | Marque, producteur |
@@ -43,4 +44,6 @@ These words are the ones of the interface, in its two languages. The other words
 | Adresse exclue | Exclusion | The address of an account deleted during its suspension, which cannot sign up again for a year | Liste noire |
 | Nouveautés | What's new | What each version of the app brought, for the members | Changelog, notes de version |
 | Notification | Notification | A message that the phone shows while the app is closed | Alerte, push |
+| Outils | Tools | The area for what helps around beer, without being in a collection | Utilitaires |
+| Repère | Fact | A figure or an advice about alcohol, with its official source | Conseil, règle |
 | Retour | Feedback | An idea, a problem or a question that a member sends to the admin | Avis |

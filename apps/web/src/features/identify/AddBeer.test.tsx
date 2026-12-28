@@ -145,7 +145,7 @@ describe('AddBeer', () => {
   it.each<[number, ApiErrorCode | null, string]>([
     [429, 'tooManyAdditions', 'Tu as ajouté 30 bières en un jour'],
     [400, 'invalidBeerName', 'Écris le nom de la bière'],
-    [500, null, 'Un problème est survenu'],
+    [500, null, 'Ça n’a pas marché'],
   ])('keeps the entry when the server answers %i', async (status, code, text) => {
     vi.mocked(addBeer).mockRejectedValue(new ApiError(status, code))
     await reachEntry()
@@ -297,7 +297,9 @@ describe('AddBeer', () => {
     vi.mocked(shrinkPhoto).mockRejectedValueOnce(new Error('not a photo'))
     const file = new File(['photo'], 'beer.jpg', { type: 'image/jpeg' })
     await userEvent.upload(screen.getByLabelText('Prendre une photo'), file)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Cette photo ne passe pas')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'On ne peut pas utiliser cette photo',
+    )
     await userEvent.upload(screen.getByLabelText('Prendre une photo'), file)
     expect(await screen.findByRole('heading', { name: 'Vérifie la fiche' })).toBeInTheDocument()
   })
@@ -332,7 +334,7 @@ describe('AddBeer', () => {
         }),
     })
     renderPage()
-    expect(await screen.findByText(/^Jusqu’au 1er février/)).toBeInTheDocument()
+    expect(await screen.findByText(/^Ils sont bloqués jusqu’au 1er février/)).toBeInTheDocument()
   })
 
   it('says that the admin checks each new beer, and what a fake one costs', async () => {
