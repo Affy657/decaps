@@ -137,7 +137,7 @@ describe('MemberAdditionsPage', () => {
     expect(sheet.getByRole('button', { name: 'Donner un blâme' })).toBeDisabled()
     await userEvent.selectOptions(sheet.getByLabelText('Blâme'), 'Signalements abusifs')
     expect(
-      await sheet.findByText('C’est son premier blâme. Ce membre sera seulement averti.'),
+      await sheet.findByText('C’est son premier blâme, un simple avertissement.'),
     ).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(sheet.getByRole('button', { name: 'Donner un blâme' }))
@@ -156,9 +156,7 @@ describe('MemberAdditionsPage', () => {
     await userEvent.selectOptions(sheet.getByLabelText('Blâme'), 'Contenu offensant')
     await userEvent.click(sheet.getByRole('switch', { name: 'Suspendre tout de suite' }))
     expect(
-      await sheet.findByText(
-        'Avec ce blâme, son compte sera suspendu, puis supprimé au bout de 30 jours.',
-      ),
+      await sheet.findByText('Son compte sera suspendu, puis supprimé au bout de 30 jours.'),
     ).toBeInTheDocument()
     await userEvent.click(sheet.getByRole('button', { name: 'Donner un blâme' }))
     await screen.findByRole('list', { name: 'Blâmes' })
@@ -174,9 +172,7 @@ describe('MemberAdditionsPage', () => {
     const sheet = within(screen.getByRole('dialog', { name: 'Donner un blâme à Lucas ?' }))
     await userEvent.selectOptions(sheet.getByLabelText('Blâme'), 'Contenu offensant')
     expect(
-      sheet.getByText(
-        'Avec ce blâme, son compte sera suspendu, puis supprimé au bout de 30 jours.',
-      ),
+      sheet.getByText('Son compte sera suspendu, puis supprimé au bout de 30 jours.'),
     ).toBeInTheDocument()
     expect(sheet.queryByRole('switch')).not.toBeInTheDocument()
   })
@@ -184,7 +180,7 @@ describe('MemberAdditionsPage', () => {
   it('says when a suspended account goes, and offers no other strike', async () => {
     open(memberAdditionsWith({ strikes: [STRIKE], deletionAt: '2027-02-01T12:00:00Z' }))
     expect(
-      await screen.findByText('Son compte est suspendu. Il sera supprimé le 1er février'),
+      await screen.findByText('Son compte est suspendu. Il sera supprimé le 1er février.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Donner un blâme' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Retirer' })).toBeInTheDocument()
@@ -194,7 +190,7 @@ describe('MemberAdditionsPage', () => {
     openWithStrikes([STRIKE])
     const given = within(await screen.findByRole('list', { name: 'Blâmes' }))
     expect(given.getByText('Fausse bière : Canular Cerise')).toBeInTheDocument()
-    expect(given.getByText('Donné le 1er décembre, s’efface le 1er juin')).toBeInTheDocument()
+    expect(given.getByText('Donné le 1er décembre, compte jusqu’au 1er juin')).toBeInTheDocument()
     await userEvent.click(given.getByRole('button', { name: 'Retirer' }))
     const sheet = within(screen.getByRole('dialog', { name: 'Retirer ce blâme ?' }))
     await userEvent.click(sheet.getByRole('button', { name: 'Retirer' }))

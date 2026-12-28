@@ -89,7 +89,7 @@ describe('ReportPage', () => {
     expect(names).toEqual(reasons)
     await userEvent.selectOptions(sheet.getByLabelText('Blâme'), 'Contenu offensant')
     expect(
-      await sheet.findByText('C’est son premier blâme. Ce membre sera seulement averti.'),
+      await sheet.findByText('C’est son premier blâme, un simple avertissement.'),
     ).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(sheet.getByRole('button', { name: 'Retirer ce contenu' }))

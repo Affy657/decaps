@@ -40,7 +40,9 @@ test('the admin gives two strikes, for a removed photo and a fake beer, and the 
   await expect(first.getByText(/^Photo hors sujet/)).toBeVisible()
   await first.getByRole('button', { name: 'J’ai compris' }).click()
   const second = page.getByRole('dialog', { name: 'Tu as reçu un 2e blâme' })
-  await expect(second.getByText(/sont bloqués jusqu’au/)).toBeVisible()
+  await expect(
+    second.getByText(/^Tu ne peux plus ajouter de bières au catalogue jusqu’au/),
+  ).toBeVisible()
   await second.getByRole('button', { name: 'Écrire à l’admin' }).click()
   await expect(page.getByLabel('Ton message')).toBeVisible()
 
@@ -67,7 +69,7 @@ test('the admin suspends an account at once, reads the member and gives it back'
   await sheet.getByLabel('Blâme').selectOption('Contenu offensant')
   await sheet.getByRole('switch', { name: 'Suspendre tout de suite' }).check()
   await expect(
-    sheet.getByText('Avec ce blâme, son compte sera suspendu, puis supprimé au bout de 30 jours.'),
+    sheet.getByText('Son compte sera suspendu, puis supprimé au bout de 30 jours.'),
   ).toBeVisible()
   await sheet.getByRole('button', { name: 'Donner un blâme' }).click()
   await expect(admin.getByText(/^Son compte est suspendu\. Il sera supprimé le/)).toBeVisible()

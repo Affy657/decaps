@@ -2,8 +2,8 @@
   "pending": {
     "added": [
       {
-        "fr": "L’admin regarde chaque nouvelle bière. Tu peux recevoir un blâme pour une fausse bière ou une photo déplacée. Au deuxième, tes ajouts sont bloqués pendant 30 jours. Au troisième, ton compte est suspendu. Tu n’en recevras pas pour une erreur honnête.",
-        "en": "The admin looks at every new beer. You can receive a strike for a fake beer or an inappropriate photo. With the second one, your additions are blocked for 30 days. With the third, your account is suspended. You will not receive one for an honest mistake."
+        "fr": "L’admin regarde chaque nouvelle bière. Si tu inventes une bière ou si ta photo est déplacée, tu peux recevoir un blâme. Au deuxième, tu ne peux plus ajouter de bières pendant 30 jours, et au troisième, ton compte est suspendu. Tu ne risques rien pour une erreur de bonne foi.",
+        "en": "The admin looks at every new beer. If you make up a beer or if your photo is inappropriate, you can receive a strike. With the second one, you can’t add beers for 30 days, and with the third, your account is suspended. You risk nothing for an honest mistake."
       }
     ],
     "changed": [],

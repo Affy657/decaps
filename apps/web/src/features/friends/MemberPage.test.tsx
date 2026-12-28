@@ -80,7 +80,7 @@ describe('MemberPage', () => {
     )
     expect(
       sheet.getByText(
-        'Lucas ne saura pas que ça vient de toi. Un signalement abusif peut te valoir un blâme.',
+        'Lucas ne saura pas que ça vient de toi. Si tu signales quelqu’un juste pour l’embêter, tu peux recevoir un blâme.',
       ),
     ).toBeInTheDocument()
     expect(sheet.getByRole('radio', { name: 'Son pseudo' })).toBeChecked()

@@ -54,8 +54,10 @@ describe('StrikeWarning', () => {
     const { container } = open([strikeWith()])
     const sheet = await warning()
     expect(sheet.getByText('Fausse bière : Canular Cerise')).toBeInTheDocument()
-    expect(sheet.getByText(/Ce blâme s’effacera le 28 juin/)).toBeInTheDocument()
-    expect(sheet.getByText(/Si tu en reçois un autre, tu ne pourras plus ajouter/)).toBeInTheDocument()
+    expect(sheet.getByText(/Ce blâme ne comptera plus à partir du 28 juin/)).toBeInTheDocument()
+    expect(
+      sheet.getByText(/Si tu en reçois un autre, tu ne pourras plus ajouter/),
+    ).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -73,7 +75,7 @@ describe('StrikeWarning', () => {
     const sheet = await warning('Tu as reçu un 2e blâme')
     expect(sheet.getByText('Contenu offensant')).toBeInTheDocument()
     expect(
-      sheet.getByText('Tes ajouts au catalogue sont bloqués jusqu’au 1er février.'),
+      sheet.getByText('Tu ne peux plus ajouter de bières au catalogue jusqu’au 1er février.'),
     ).toBeInTheDocument()
     expect(
       sheet.getByText('Si tu en reçois un autre, ton compte sera suspendu.'),
@@ -122,6 +124,8 @@ describe('StrikeWarning', () => {
     open([strikeWith()], { [ACKNOWLEDGE]: refusal(500, 'unexpected') })
     await warning()
     await press('J’ai compris')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché, le problème vient de nous.')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Ça n’a pas marché, le problème vient de nous.',
+    )
   })
 })

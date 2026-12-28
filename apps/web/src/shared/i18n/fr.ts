@@ -124,7 +124,7 @@ const errors: Record<ApiErrorCode, string> = {
   signUpExpired: 'Reconnecte-toi pour créer ton profil.',
   notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
   addressExcluded:
-    'Un compte avec cette adresse a été supprimé après une suspension. Tu pourras te réinscrire avec elle au bout d’un an.',
+    'Le compte lié à cette adresse a été supprimé après une suspension. Tu ne peux pas te réinscrire avec elle pendant un an.',
   accountSuspended: 'Ton compte est suspendu.',
   invalidPhoto: 'On ne peut pas utiliser cette photo. Essaie avec une autre.',
   invalidBeerName: 'Écris le nom de la bière, de 2 à 80 caractères.',
@@ -288,7 +288,7 @@ export const fr = {
     open: (name: string) => `Signaler ${name}`,
     title: 'Que veux-\u2060tu signaler ?',
     text: (name: string) =>
-      `${name} ne saura pas que ça vient de toi. Un signalement abusif peut te valoir un blâme.`,
+      `${name} ne saura pas que ça vient de toi. Si tu signales quelqu’un juste pour l’embêter, tu peux recevoir un blâme.`,
     subjects: {
       photo: 'Sa photo de profil',
       username: 'Son pseudo',
@@ -681,7 +681,7 @@ export const fr = {
       `Ses ajouts sont bloqués jusqu’au ${withFirst(dayFormat.format(date))}`,
     unblock: 'Débloquer ses ajouts',
     suspended: (deletion: Date) =>
-      `Son compte est suspendu. Il sera supprimé le ${withFirst(dayFormat.format(deletion))}`,
+      `Son compte est suspendu. Il sera supprimé le ${withFirst(dayFormat.format(deletion))}.`,
     suspendedAccounts: 'Comptes suspendus',
     deletedOn: (deletion: Date) => `Supprimé le ${withFirst(dayFormat.format(deletion))}`,
     suspendNow: 'Suspendre tout de suite',
@@ -691,23 +691,22 @@ export const fr = {
     withoutStrike: 'Aucun',
     chooseReason: 'Choisir une raison',
     strikeDates: (given: Date, expires: Date) =>
-      `Donné le ${withFirst(dayFormat.format(given))}, s’efface le ${withFirst(dayFormat.format(expires))}`,
+      `Donné le ${withFirst(dayFormat.format(given))}, compte jusqu’au ${withFirst(dayFormat.format(expires))}`,
     nextStrikes: {
-      warning: 'C’est son premier blâme. Ce membre sera seulement averti.',
-      additionsBlocked: 'Avec ce blâme, ses ajouts seront aussi bloqués pendant 30 jours.',
-      accountSuspended:
-        'Avec ce blâme, son compte sera suspendu, puis supprimé au bout de 30 jours.',
+      warning: 'C’est son premier blâme, un simple avertissement.',
+      additionsBlocked: 'Ses ajouts seront aussi bloqués pendant 30 jours.',
+      accountSuspended: 'Son compte sera suspendu, puis supprimé au bout de 30 jours.',
     },
     giveStrike: {
       action: 'Donner un blâme',
       question: (member: string) => `Donner un blâme à ${member} ?`,
-      text: 'Ne donne pas de blâme pour une erreur honnête. Tu pourras le retirer quand tu veux.',
+      text: 'Ne donne pas de blâme pour une erreur de bonne foi. Tu pourras le retirer quand tu veux.',
       keep: 'Annuler',
     },
     takeBackStrike: {
       action: 'Retirer',
       question: 'Retirer ce blâme ?',
-      text: 'Ce blâme ne comptera plus. S’il a bloqué ses ajouts ou suspendu son compte, ça s’arrête.',
+      text: 'Ce blâme ne comptera plus. S’il avait bloqué ses ajouts ou suspendu son compte, ça s’arrête aussi.',
       keep: 'Garder le blâme',
     },
   },
@@ -867,15 +866,15 @@ export const fr = {
           },
           {
             name: 'Ce que d’autres signalent sur ton profil',
-            text: 'La photo, le pseudo ou la description, gardés jusqu’à la décision de l’admin même si tu les changes, puis effacés dans la nuit. Ou avec ton compte.',
+            text: 'Quand quelqu’un signale ta photo, ton pseudo ou ta description, on les garde jusqu’à la décision de l’admin, même si tu les changes. Ils sont effacés la nuit suivante, ou avec ton compte.',
           },
           {
             name: 'Les blâmes que tu reçois',
-            text: 'La raison, la bière concernée et la date, que seuls l’admin et toi voyez. Un blâme est effacé 7 mois après, ou avec ton compte.',
+            text: 'Seuls l’admin et toi voyez la raison, la bière et la date. Un blâme ne compte plus après 6 mois, et il est effacé un mois plus tard, ou avec ton compte.',
           },
           {
             name: 'L’empreinte de ton email, si ton compte est supprimé pendant une suspension',
-            text: 'Pour refuser une nouvelle inscription avec cette adresse, pendant un an. Elle ne permet pas de relire l’adresse.',
+            text: 'On la garde un an, pour refuser une nouvelle inscription avec cette adresse. Elle ne permet pas de retrouver l’adresse.',
           },
           {
             name: 'Les retours que tu envoies',
@@ -1070,11 +1069,11 @@ export const fr = {
     blockedTitle: 'Tes ajouts sont bloqués',
     blockedText: 'Tu peux toujours scanner les bières du catalogue.',
     blockedUntil: (date: Date) =>
-      `Ils sont bloqués jusqu’au ${withFirst(dayFormat.format(date))}. Tu peux toujours scanner les bières du catalogue.`,
+      `C’est jusqu’au ${withFirst(dayFormat.format(date))}. Tu peux toujours scanner les bières du catalogue.`,
     reviewed: 'Vérifiée par l’admin',
-    aboutReview: 'La vérification',
+    aboutReview: 'Comment ta bière est vérifiée',
     reviewText:
-      'L’admin regarde chaque nouvelle bière. Une fausse bière ou une photo déplacée peut te valoir un blâme.',
+      'L’admin regarde chaque nouvelle bière. Si tu inventes une bière ou si ta photo est déplacée, tu peux recevoir un blâme.',
   },
   strikes: {
     title: (rank: number) => (rank === 1 ? 'Tu as reçu un blâme' : `Tu as reçu un ${rank}e blâme`),
@@ -1087,16 +1086,17 @@ export const fr = {
     about: (reason: string, beerName: string | null) =>
       beerName === null ? reason : `${reason} : ${beerName}`,
     nextBlocks:
-      'Si tu en reçois un autre, tu ne pourras plus ajouter de bière au catalogue pendant 30 jours.',
+      'Si tu en reçois un autre, tu ne pourras plus ajouter de bières au catalogue pendant 30 jours.',
     nextSuspends: 'Si tu en reçois un autre, ton compte sera suspendu.',
     blockedUntil: (date: Date) =>
-      `Tes ajouts au catalogue sont bloqués jusqu’au ${withFirst(dayFormat.format(date))}.`,
-    expires: (date: Date) => `Ce blâme s’effacera le ${withFirst(dayFormat.format(date))}.`,
+      `Tu ne peux plus ajouter de bières au catalogue jusqu’au ${withFirst(dayFormat.format(date))}.`,
+    expires: (date: Date) =>
+      `Ce blâme ne comptera plus à partir du ${withFirst(dayFormat.format(date))}.`,
     acknowledge: 'J’ai compris',
     write: 'Écrire à l’admin',
     suspendedTitle: 'Ton compte est suspendu',
     suspended: (deletion: Date) =>
-      `Personne ne voit plus ton profil, et ton compte sera supprimé le ${withFirst(dayFormat.format(deletion))}. Tu ne pourras pas te réinscrire avec la même adresse pendant un an.`,
+      `Personne ne voit plus ton profil. Ton compte sera supprimé le ${withFirst(dayFormat.format(deletion))}, et tu ne pourras pas te réinscrire avec cette adresse pendant un an. Si tu penses que c’est une erreur, écris à l’admin avant cette date.`,
   },
   typeCode: {
     title: 'Taper le code',

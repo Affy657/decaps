@@ -44,7 +44,7 @@ describe('SuspendedPage', () => {
     expect(screen.getByRole('heading', { name: 'Ton compte est suspendu' })).toBeInTheDocument()
     expect(await screen.findByText('Contenu offensant')).toBeInTheDocument()
     expect(screen.queryByText('Fausse bière')).not.toBeInTheDocument()
-    expect(screen.getByText(/ton compte sera supprimé le 1er février/)).toBeInTheDocument()
+    expect(screen.getByText(/Ton compte sera supprimé le 1er février/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Écrire à l’admin' })).toHaveAttribute(
       'href',
       '/app/feedback',
@@ -66,6 +66,6 @@ describe('SuspendedPage', () => {
 
   it('still says when the account goes when the reason does not come', () => {
     open({ 'GET /me/strikes': refusal(500, 'unexpected') })
-    expect(screen.getByText(/ton compte sera supprimé le 1er février/)).toBeInTheDocument()
+    expect(screen.getByText(/Ton compte sera supprimé le 1er février/)).toBeInTheDocument()
   })
 })

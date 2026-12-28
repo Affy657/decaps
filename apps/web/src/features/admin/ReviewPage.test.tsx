@@ -158,7 +158,7 @@ describe('ReviewPage', () => {
     ).toEqual(['Aucun', 'Fausse bière', 'Photo hors sujet', 'Contenu offensant'])
     await userEvent.selectOptions(strike, 'Fausse bière')
     expect(
-      await sheet.findByText('Avec ce blâme, ses ajouts seront aussi bloqués pendant 30 jours.'),
+      await sheet.findByText('Ses ajouts seront aussi bloqués pendant 30 jours.'),
     ).toBeInTheDocument()
     await userEvent.click(sheet.getByRole('button', { name: 'Supprimer la fiche' }))
     await waitFor(() => expect(address()).toBe('/app/admin/reviews'))

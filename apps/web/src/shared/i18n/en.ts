@@ -129,7 +129,7 @@ const errors: Record<ApiErrorCode, string> = {
   signUpExpired: 'Sign in again to create your profile.',
   notInvited: 'To sign up, open your invitation link first.',
   addressExcluded:
-    'An account with this address was deleted after a suspension. You can sign up with it again after a year.',
+    'The account linked to this address was deleted after a suspension. You can’t sign up with it again for a year.',
   accountSuspended: 'Your account is suspended.',
   invalidPhoto: 'We can’t use this photo. Try another one.',
   invalidBeerName: 'Write the name of the beer, from 2 to 80 characters.',
@@ -291,7 +291,7 @@ export const en: Texts = {
     open: (name: string) => `Report ${name}`,
     title: 'What do you want to report?',
     text: (name: string) =>
-      `${name} will not know that it comes from you. An abusive report can earn you a strike.`,
+      `${name} will not know that it comes from you. If you report someone just to annoy them, you can receive a strike.`,
     subjects: {
       photo: 'Their profile picture',
       username: 'Their username',
@@ -681,7 +681,7 @@ export const en: Texts = {
     blockedUntil: (date) => `Their additions are blocked until ${dayFormat.format(date)}`,
     unblock: 'Unblock their additions',
     suspended: (deletion) =>
-      `Their account is suspended. It will be deleted on ${dayFormat.format(deletion)}`,
+      `Their account is suspended. It will be deleted on ${dayFormat.format(deletion)}.`,
     suspendedAccounts: 'Suspended accounts',
     deletedOn: (deletion) => `Deleted on ${dayFormat.format(deletion)}`,
     suspendNow: 'Suspend right away',
@@ -691,23 +691,22 @@ export const en: Texts = {
     withoutStrike: 'None',
     chooseReason: 'Choose a reason',
     strikeDates: (given, expires) =>
-      `Given on ${dayFormat.format(given)}, expires on ${dayFormat.format(expires)}`,
+      `Given on ${dayFormat.format(given)}, counts until ${dayFormat.format(expires)}`,
     nextStrikes: {
-      warning: 'This is their first strike. This member will only be warned.',
-      additionsBlocked: 'With this strike, their additions will also be blocked for 30 days.',
-      accountSuspended:
-        'With this strike, their account will be suspended, then deleted after 30 days.',
+      warning: 'This is their first strike, a simple warning.',
+      additionsBlocked: 'Their additions will also be blocked for 30 days.',
+      accountSuspended: 'Their account will be suspended, then deleted after 30 days.',
     },
     giveStrike: {
       action: 'Give a strike',
       question: (member) => `Give ${member} a strike?`,
-      text: 'Do not give a strike for an honest mistake. You can take it back whenever you want.',
+      text: 'Don’t give a strike for an honest mistake. You can take it back whenever you want.',
       keep: 'Cancel',
     },
     takeBackStrike: {
       action: 'Take back',
       question: 'Take back this strike?',
-      text: 'This strike will no longer count. If it blocked their additions or suspended their account, that stops.',
+      text: 'This strike will no longer count. If it blocked their additions or suspended their account, that stops too.',
       keep: 'Keep the strike',
     },
   },
@@ -864,15 +863,15 @@ export const en: Texts = {
           },
           {
             name: 'What others report on your profile',
-            text: 'The photo, the username or the description, kept until the admin decides even if you change them, then erased during the night. Or with your account.',
+            text: 'When someone reports your photo, your username or your description, we keep them until the admin decides, even if you change them. They are erased the following night, or with your account.',
           },
           {
             name: 'The strikes you receive',
-            text: 'The reason, the beer and the date, which only the admin and you see. A strike is erased 7 months later, or with your account.',
+            text: 'Only the admin and you see the reason, the beer and the date. A strike stops counting after 6 months, and it is erased a month later, or with your account.',
           },
           {
             name: 'The fingerprint of your email, if your account is deleted during a suspension',
-            text: 'To refuse a new sign-up with this address, for a year. It does not allow anyone to find the address.',
+            text: 'We keep it for a year, to refuse a new sign-up with this address. It does not allow anyone to find the address.',
           },
           {
             name: 'The feedback you send',
@@ -1066,11 +1065,11 @@ export const en: Texts = {
     blockedTitle: 'Your additions are blocked',
     blockedText: 'You can still scan the beers in the catalog.',
     blockedUntil: (date) =>
-      `They are blocked until ${dayFormat.format(date)}. You can still scan the beers in the catalog.`,
+      `This lasts until ${dayFormat.format(date)}. You can still scan the beers in the catalog.`,
     reviewed: 'Checked by the admin',
-    aboutReview: 'How it is checked',
+    aboutReview: 'How your beer is checked',
     reviewText:
-      'The admin looks at every new beer. A fake beer or an inappropriate photo can earn you a strike.',
+      'The admin looks at every new beer. If you make up a beer or if your photo is inappropriate, you can receive a strike.',
   },
   strikes: {
     title: (rank) =>
@@ -1085,16 +1084,15 @@ export const en: Texts = {
     },
     about: (reason, beerName) => (beerName === null ? reason : `${reason}: ${beerName}`),
     nextBlocks:
-      'If you receive another one, you will not be able to add beers to the catalog for 30 days.',
+      'If you receive another one, you won’t be able to add beers to the catalog for 30 days.',
     nextSuspends: 'If you receive another one, your account will be suspended.',
-    blockedUntil: (date) =>
-      `Your additions to the catalog are blocked until ${dayFormat.format(date)}.`,
-    expires: (date) => `This strike will expire on ${dayFormat.format(date)}.`,
+    blockedUntil: (date) => `You can’t add beers to the catalog until ${dayFormat.format(date)}.`,
+    expires: (date) => `This strike will stop counting on ${dayFormat.format(date)}.`,
     acknowledge: 'Got it',
     write: 'Write to the admin',
     suspendedTitle: 'Your account is suspended',
     suspended: (deletion) =>
-      `Nobody sees your profile any more, and your account will be deleted on ${dayFormat.format(deletion)}. You will not be able to sign up again with the same address for a year.`,
+      `Nobody sees your profile any more. Your account will be deleted on ${dayFormat.format(deletion)}, and you won’t be able to sign up again with this address for a year. If you think this is a mistake, write to the admin before that date.`,
   },
   typeCode: {
     title: 'Type the code',

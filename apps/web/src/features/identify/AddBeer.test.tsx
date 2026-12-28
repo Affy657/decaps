@@ -334,14 +334,14 @@ describe('AddBeer', () => {
         }),
     })
     renderPage()
-    expect(await screen.findByText(/^Ils sont bloqués jusqu’au 1er février/)).toBeInTheDocument()
+    expect(await screen.findByText(/^C’est jusqu’au 1er février/)).toBeInTheDocument()
   })
 
   it('says that the admin checks each new beer, and what a fake one costs', async () => {
     await reachEntry()
     expect(screen.getByText('Vérifiée par l’admin')).toBeInTheDocument()
-    await press('La vérification')
-    expect(screen.getByText(/peut te valoir un blâme/)).toBeInTheDocument()
+    await press('Comment ta bière est vérifiée')
+    expect(screen.getByText(/tu peux recevoir un blâme/)).toBeInTheDocument()
   })
 
   it('lets a member add again as soon as they are no longer blocked', async () => {
