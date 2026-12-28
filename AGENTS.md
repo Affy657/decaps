@@ -34,7 +34,7 @@ Décaps' is a PWA for friends: scan the barcode of a beer, add it to your collec
 - **A threshold is never lowered** to let a change through. An exception to a rule is declared in the configuration of the tool, with its reason in the commit.
 - **A visible change adds its own file** in [changes](changes/README.md), with its line of the changelog, without jargon, and the news that the members read in French and English. Never write in `CHANGELOG.md` or `news.json` by hand: `pnpm run release` fills them, so that two pull requests do not conflict.
 - **A decision that lasts** gets a record in `docs/adr`. A document changes in the same pull request as the code it describes.
-- **Releasing**, as soon as a version is ready, without asking Adrien, see [0023](docs/adr/0023-release-when-ready.md): `pnpm run release`, a pull request `chore(release): X.Y.Z` from the last `master`, without waiting for the CI of `master` since that pull request tests the same content, then the `Release` workflow once it is merged with a green CI. It saves the database, publishes, deploys and checks the site. Tell Adrien what went online. Never create a tag by hand.
+- **Releasing** waits for Adrien's yes, asked for each version, see [0035](docs/adr/0035-adrien-approves-each-version.md). Everything before it goes ahead without waiting: `pnpm run release`, a pull request `chore(release): X.Y.Z` from the last `master`, without waiting for the CI of `master` since that pull request tests the same content, then, with that yes, the `Release` workflow once it is merged with a green CI. It saves the database, publishes, deploys and checks the site. Tell Adrien what went online. Never create a tag by hand.
 
 ## Where things live
 

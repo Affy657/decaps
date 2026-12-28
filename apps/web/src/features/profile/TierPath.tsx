@@ -5,7 +5,7 @@ import { Badge } from '@/shared/components/Badge/Badge'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { isReached, nextTierOf, stepsAhead } from './tiers'
+import { isReached, nextTierOf } from './tiers'
 import styles from './TierPath.module.css'
 
 type TierPathProps = {
@@ -19,14 +19,19 @@ export function TierPath({ profile, level, tiers }: TierPathProps) {
   const next = nextTierOf(tiers)
   return (
     <ol className={styles.path} aria-label={texts.tiers.path}>
-      {stepsAhead(tiers).map((step) => {
+      {tiers.map((step) => {
         const reached = isReached(step)
         const isNext = step === next
         const isLocked = !reached && !isNext
         return (
           <li
             key={step.tier}
-            className={clsx(styles.step, isNext && styles.next, isLocked && styles.locked)}
+            className={clsx(
+              styles.step,
+              reached && styles.reached,
+              isNext && styles.next,
+              isLocked && styles.locked,
+            )}
           >
             {isNext && (
               <span className={styles.here} aria-hidden="true">
