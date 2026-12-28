@@ -2,6 +2,7 @@ using System.Text.Json;
 using AwesomeAssertions;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
@@ -14,6 +15,8 @@ namespace Decaps.Api.IntegrationTests;
 
 public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>, IDisposable
 {
+    private static readonly object Told = new { french = "Un pari perdu.", english = "A lost bet." };
+
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("decaps-batch-");
 
     public void Dispose() => _folder.Delete(recursive: true);
@@ -27,9 +30,7 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
 
         var summary = await FetchAsync(_folder.FullName);
 
-        using var queue = JsonDocument.Parse(await File.ReadAllTextAsync(
-            Path.Combine(_folder.FullName, "queue.json"),
-            TestContext.Current.CancellationToken));
+        using var queue = await ReadQueueAsync();
         var queued = Find(queue, "additions", addition.Id.Value);
         queued.GetProperty("typedName").GetString().Should().Be("Canular Cerise");
         queued.GetProperty("beer").GetGuid().Should().Be(addition.BeerId!.Value.Value);
@@ -65,11 +66,14 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         var unwanted = await AddNewBeerAsync("My shoe");
         var newCode = await AddNewCodeAsync(added.BeerId!.Value);
         var beer = added.BeerId.Value;
+        var brewery = Guid.CreateVersion7();
         await WritePhotosAsync();
 
         var summary = await PublishAsync(new
         {
+            breweries = new[] { Described(brewery, "Brasserie du Canular") },
             beers = new[] { Completed(beer) },
+            infos = new[] { new { beer = beer.Value, brewery, story = Told } },
             codes = new[] { new { gtin = added.Gtin.Value, beer = beer.Value, format = "bottle33", volumeCentiliters = 33 } },
             photos = new[] { new { beer = beer.Value, small = "small.webp", large = "large.webp" } },
             duplicates = new[] { new { beer = duplicate.BeerId!.Value.Value, kept = beer.Value } },
@@ -77,7 +81,8 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
             rejected = new[] { unwanted.Id.Value },
         });
 
-        summary.Should().Be("1 beers completed, 1 photos published, 1 duplicates merged, 2 additions approved, 1 rejected");
+        summary.Should().Be("1 breweries saved, 1 beers completed, 1 infos told, 1 photos published, "
+            + "1 duplicates merged, 2 additions approved, 1 rejected");
         var stored = (await FindBeerAsync(beer))!;
         stored.Name.Should().Be("Canular Cerise");
         stored.Color.Should().Be(BeerColor.Red);
@@ -85,6 +90,12 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         (await FindBeerAsync(duplicate.BeerId.Value)).Should().BeNull();
         (await FindBeerAsync(unwanted.BeerId!.Value)).Should().BeNull();
         (await FindCodeAsync(added.Gtin)).Should().Be(BeerCode.Of(added.Gtin, beer, BeerFormat.Bottle33, 33));
+        (await FindInfoAsync(beer)).Should().Be(new BeerInfo
+        {
+            BeerId = beer,
+            BreweryId = new BreweryId(brewery),
+            Story = Story.Tell("Un pari perdu.", "A lost bet."),
+        });
         (await StatusAsync(added, newCode, duplicate, unwanted)).Should().Equal(
             ReviewStatus.Approved,
             ReviewStatus.Approved,
@@ -116,9 +127,12 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
     {
         var added = await AddNewBeerAsync("canular");
         var missing = Guid.CreateVersion7();
+        var brewery = Guid.CreateVersion7();
         var publish = () => PublishAsync(new
         {
+            breweries = new[] { Described(brewery, $"Brasserie {brewery}") },
             beers = new[] { Completed(added.BeerId!.Value) },
+            infos = Array.Empty<object>(),
             codes = Array.Empty<object>(),
             photos = Array.Empty<object>(),
             duplicates = Array.Empty<object>(),
@@ -129,6 +143,7 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         await publish.Should().ThrowAsync<InvalidDataException>().WithMessage($"Nothing published, NotFound: {missing}");
 
         (await FindBeerAsync(added.BeerId!.Value))!.Name.Should().Be("canular");
+        (await FindBreweryAsync(brewery)).Should().BeNull();
         (await StatusAsync(added)).Should().Equal(ReviewStatus.ToCheck);
     }
 
@@ -179,7 +194,9 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         await WritePhotosAsync();
         var publish = () => PublishAsync(new
         {
+            breweries = Array.Empty<object>(),
             beers = Array.Empty<object>(),
+            infos = Array.Empty<object>(),
             codes = Array.Empty<object>(),
             photos = new[] { new { beer = PostgresApiFixture.Blonde.Value, small, large = "large.webp" } },
             duplicates = Array.Empty<object>(),
@@ -200,6 +217,8 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         var beer = PostgresApiFixture.Blonde.Value;
         var publish = () => PublishAsync(new
         {
+            breweries = Array.Empty<object>(),
+            infos = Array.Empty<object>(),
             beers = new[] { new { id = beer, name, brand = "Canular", variant = "Cerise", style = (string?)null, color = "red", alcoholByVolume = 5 } },
             codes = new[] { new { gtin, beer, format = "can50", volumeCentiliters = 50 } },
             photos = new[] { new { beer, small = "small.webp", large } },
@@ -211,15 +230,89 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         await publish.Should().ThrowAsync<InvalidDataException>().WithMessage(message);
     }
 
-    private static object Decisions(Guid[]? approved = null, object[]? duplicates = null) => new
+    [Fact]
+    public async Task Downloads_the_breweries_and_what_is_told_about_each_beer()
     {
-        beers = Array.Empty<object>(),
-        codes = Array.Empty<object>(),
-        photos = Array.Empty<object>(),
-        duplicates = duplicates ?? [],
-        approved = approved ?? [],
-        rejected = Array.Empty<Guid>(),
+        var brewery = Guid.CreateVersion7();
+        var beer = await api.AddBeerAsync();
+        var silent = await api.AddBeerAsync();
+        await PublishAsync(Decisions(
+            breweries: [Described(brewery, $"Brasserie {brewery}")],
+            infos: [new { beer = beer.Value, brewery, story = Told }]));
+
+        await FetchAsync(_folder.FullName);
+
+        using var queue = await ReadQueueAsync();
+        var known = Find(queue, "breweries", brewery);
+        known.GetProperty("country").GetString().Should().Be("be");
+        known.GetProperty("foundedIn").GetInt32().Should().Be(1897);
+        known.GetProperty("story").GetProperty("french").GetString().Should().Be("Un pari perdu.");
+        var told = Find(queue, "beers", beer.Value);
+        told.GetProperty("brewery").GetGuid().Should().Be(brewery);
+        told.GetProperty("story").GetProperty("english").GetString().Should().Be("A lost bet.");
+        var untold = Find(queue, "beers", silent.Value);
+        untold.GetProperty("brewery").ValueKind.Should().Be(JsonValueKind.Null);
+        untold.GetProperty("story").ValueKind.Should().Be(JsonValueKind.Null);
+    }
+
+    [Fact]
+    public async Task Refuses_two_breweries_of_the_same_name()
+    {
+        var name = $"Brasserie {Guid.CreateVersion7()}";
+        var second = Guid.CreateVersion7();
+        var publish = () => PublishAsync(Decisions(
+            breweries: [Described(Guid.CreateVersion7(), name), Described(second, name.ToUpperInvariant())]));
+
+        await publish.Should().ThrowAsync<InvalidDataException>().WithMessage($"Nothing published, NameTaken: {second}");
+    }
+
+    [Fact]
+    public async Task Refuses_the_info_of_an_unknown_brewery()
+    {
+        var beer = PostgresApiFixture.Blonde.Value;
+        var publish = () => PublishAsync(Decisions(
+            infos: [new { beer, brewery = Guid.CreateVersion7(), story = Told }]));
+
+        await publish.Should().ThrowAsync<InvalidDataException>().WithMessage($"Nothing published, NotFound: {beer}");
+    }
+
+    [Fact]
+    public async Task Refuses_a_brewery_or_a_story_that_makes_no_sense()
+    {
+        var beer = PostgresApiFixture.Blonde.Value;
+        var nameless = () => PublishAsync(Decisions(breweries: [Described(Guid.CreateVersion7(), " ")]));
+        var halfTold = () => PublishAsync(Decisions(
+            infos: [new { beer, brewery = (Guid?)null, story = new { french = "Un pari perdu.", english = "" } }]));
+
+        await nameless.Should().ThrowAsync<InvalidDataException>().WithMessage("Invalid brewery:  ");
+        await halfTold.Should().ThrowAsync<InvalidDataException>().WithMessage($"Invalid story: {beer}");
+    }
+
+    private static object Described(Guid id, string name) => new
+    {
+        id,
+        name,
+        country = "be",
+        city = "Faussebourg",
+        foundedIn = 1897,
+        story = Told,
     };
+
+    private static object Decisions(
+        Guid[]? approved = null,
+        object[]? duplicates = null,
+        object[]? breweries = null,
+        object[]? infos = null) => new
+        {
+            breweries = breweries ?? [],
+            beers = Array.Empty<object>(),
+            infos = infos ?? [],
+            codes = Array.Empty<object>(),
+            photos = Array.Empty<object>(),
+            duplicates = duplicates ?? [],
+            approved = approved ?? [],
+            rejected = Array.Empty<Guid>(),
+        };
 
     private static object Completed(BeerId beer) => new
     {
@@ -246,6 +339,10 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
             SamplePhotos.ExtendedWebp(360, 960),
             TestContext.Current.CancellationToken);
     }
+
+    private async Task<JsonDocument> ReadQueueAsync() => JsonDocument.Parse(await File.ReadAllTextAsync(
+        Path.Combine(_folder.FullName, "queue.json"),
+        TestContext.Current.CancellationToken));
 
     private async Task<string> FetchAsync(string folder)
     {
@@ -307,6 +404,12 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
 
     private Task<Beer?> FindBeerAsync(BeerId id) => api.InDatabaseAsync(context =>
         context.Beers.AsNoTracking().SingleOrDefaultAsync(beer => beer.Id == id, TestContext.Current.CancellationToken));
+
+    private Task<BeerInfo?> FindInfoAsync(BeerId beer) => api.InDatabaseAsync(context =>
+        context.BeerInfos.AsNoTracking().SingleOrDefaultAsync(info => info.BeerId == beer, TestContext.Current.CancellationToken));
+
+    private Task<Brewery?> FindBreweryAsync(Guid id) => api.InDatabaseAsync(context =>
+        context.Breweries.AsNoTracking().SingleOrDefaultAsync(brewery => brewery.Id == new BreweryId(id), TestContext.Current.CancellationToken));
 
     private Task<BeerCode?> FindCodeAsync(Gtin gtin) => api.InDatabaseAsync(context =>
         context.BeerCodes.AsNoTracking().SingleOrDefaultAsync(code => code.Gtin == gtin, TestContext.Current.CancellationToken));

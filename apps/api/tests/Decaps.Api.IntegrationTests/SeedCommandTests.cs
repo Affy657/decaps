@@ -79,14 +79,14 @@ public sealed class SeedCommandTests(PostgresApiFixture database) : IClassFixtur
         var folder = Directory.CreateTempSubdirectory("decaps-batch-").FullName;
         await File.WriteAllTextAsync(
             Path.Combine(folder, "publication.json"),
-            """{"beers":[],"codes":[],"photos":[],"duplicates":[],"approved":[],"rejected":[]}""",
+            """{"breweries":[],"beers":[],"infos":[],"codes":[],"photos":[],"duplicates":[],"approved":[],"rejected":[]}""",
             TestContext.Current.CancellationToken);
 
         var fetched = await RunBatchAsync("fetch", folder);
         var published = await RunBatchAsync("publish", folder);
 
         fetched.Output.Should().StartWith("0 additions to check", fetched.Error);
-        published.Output.Should().StartWith("0 beers completed", published.Error);
+        published.Output.Should().StartWith("0 breweries saved, 0 beers completed", published.Error);
         File.Exists(Path.Combine(folder, "queue.json")).Should().BeTrue();
         Directory.Delete(folder, recursive: true);
     }

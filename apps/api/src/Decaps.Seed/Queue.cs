@@ -2,7 +2,10 @@ using Decaps.Domain.Beers;
 
 namespace Decaps.Seed;
 
-internal sealed record Queue(IReadOnlyList<QueuedAddition> Additions, IReadOnlyList<QueuedBeer> Beers);
+internal sealed record Queue(
+    IReadOnlyList<QueuedAddition> Additions,
+    IReadOnlyList<DescribedBrewery> Breweries,
+    IReadOnlyList<QueuedBeer> Beers);
 
 internal sealed record QueuedAddition(
     Guid Id,
@@ -21,6 +24,8 @@ internal sealed record QueuedBeer(
     BeerColor? Color,
     decimal? AlcoholByVolume,
     bool HasPhoto,
+    Guid? Brewery,
+    CatalogStory? Story,
     IReadOnlyList<QueuedCode> Codes);
 
 internal sealed record QueuedCode(string Gtin, bool Pack, BeerFormat? Format, decimal? VolumeCentiliters);
