@@ -12,6 +12,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **The info of a beer**: its page opens a new one, with the brewery, the country, the style, the story of the beer and its average taste. The row only shows when we know who brews the beer or its story.
 - **A page for each brewery**: where it is, since when, its story, and how many of its beers you have, out of those in the catalog.
 - **An "Alcohol-free" filter**, with the strengths of your collection: it finds the beers at 1.2% or less.
+- **Tools**, from the toolbox on your profile: the facts to know about alcohol. The limits to drive in France, new license included, what to do when a friend is unwell, what a unit is, and who to call. Each figure has its official source.
 
 ### Changed
 
