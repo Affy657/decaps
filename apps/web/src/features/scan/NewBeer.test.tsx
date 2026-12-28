@@ -194,12 +194,13 @@ describe('NewBeer', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
   })
 
-  it('puts the collection first and another scan second', async () => {
+  it('puts the page of the beer first and another scan second', async () => {
     const onScanAgain = renderNewBeer(blonde)
-    expect(screen.getByRole('link', { name: 'Voir ma collection' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Voir la bière' })).toHaveAttribute(
       'href',
-      '/app/collection',
+      '/app/collection/la-factice-blonde',
     )
+    expect(screen.queryByRole('link', { name: 'Voir ma collection' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Scanner une autre' }))
     expect(onScanAgain).toHaveBeenCalledOnce()
   })

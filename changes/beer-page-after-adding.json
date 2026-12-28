@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**After adding a beer**, the main button opens the page of that beer, with the ratings of your friends, instead of your collection.",
+  "news": {
+    "fr": "Après un ajout, va droit à la fiche de la bière pour voir ce que tes amis en pensent.",
+    "en": "After adding a beer, go straight to its page to see what your friends think of it."
+  }
+}

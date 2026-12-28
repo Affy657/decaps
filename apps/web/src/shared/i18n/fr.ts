@@ -551,6 +551,7 @@ export const fr = {
   },
   tools: {
     title: 'Outils',
+    unitPrice: 'Prix d’une unité d’alcool',
   },
   news: {
     title: 'Nouveautés',
@@ -718,7 +719,7 @@ export const fr = {
     newBrand: 'Nouvelle marque',
     seeCollection: 'Voir ma collection',
     scanAnother: 'Scanner une autre',
-    seeBeer: 'Voir sa fiche',
+    seeBeer: 'Voir la bière',
     seeLevel: 'Voir mon niveau',
   },
   newFormat: {

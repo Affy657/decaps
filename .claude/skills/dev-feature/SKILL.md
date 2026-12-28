@@ -4,7 +4,7 @@ description: Carry a feature or a piece of the development plan from the brief t
 argument-hint: '[feature, stage of the plan or ticket]'
 ---
 
-# From a brief to `master`
+# From a brief to `next`
 
 `$ARGUMENTS` names a piece of `docs/DEVELOPMENT-PLAN.md` or a ticket of the board. A stage of the plan is several pieces. Each piece is one pull request that works on its own, the smallest useful one first.
 
@@ -20,7 +20,7 @@ Adrien steps in three times at most: the **brief** if it leaves a product choice
 
 1. Read the piece with its "done when", the decisions of `docs/adr` that it names, and the matching part of `docs/ARCHITECTURE.md`.
 2. Check the open pull requests and branches, so as not to redo or cross someone's work. If a trial of the plan is waiting for Adrien's answer, do not start the screens that come after it.
-3. Start a branch from an up-to-date `origin/master`. Read the code of the area and the closest existing feature.
+3. Start a branch from an up-to-date `origin/next`. Read the code of the area and the closest existing feature.
 
 In an online session, commit and push often: uncommitted work can disappear.
 
@@ -60,9 +60,9 @@ Play each criterion with the `verify` skill, edge cases included, in Chromium an
 ## 6. Finish
 
 1. Open each new test case from the blue flask, then update the documents that the change makes wrong, and add a file in `changes` if a user can see it. Something noticed on the way goes to `docs/BACKLOG.md`, not in this pull request.
-2. Open the pull request, then follow the `finish-pr` skill: review, fixes, CI.
+2. Open the pull request on `next`, then follow the `finish-pr` skill: review, fixes, checks.
 3. If a member sees the change, show it once the review is done: screenshots of the main states or a short video, what to look at, what could not be checked. **STOP.** Adrien's approval is worth the merge. A problem reported means a test, a fix and a review of the new part.
-4. Merge, and follow the CI of `master` until it is green.
+4. Merge, and follow the CI of `next` until it has tested the change.
 
 ## 7. Close
 

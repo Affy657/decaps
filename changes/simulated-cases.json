@@ -1,4 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**For the admin**: a blue flask on every screen opens 72 cases that are hard to reach, such as a suspended account, a limit reached, no network or a level gained. A fake scan goes through every step of a real one. Nothing is saved, and nobody is told. It replaces the button that simulated a new beer, and goes away before version 1.0.0."
-}

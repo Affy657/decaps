@@ -144,7 +144,7 @@ Cute little drawings, blue or pink background, except the test flask of the admi
 - **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
 - **"Taper le code"** replaces "Saisir le code". It accepts 8 or 13 digits.
 - **After a scan**, nothing is added yet: the main button of "Tu ne l'as pas" is "Je l'ai goûtée". Chosen by Adrien on 2026-12-25.
-- **After an addition**, the main button is "Voir ma collection", never "Scanner une autre bière", so as not to encourage one beer after another.
+- **After an addition**, the main button is "Voir la bière", asked by Adrien on 2026-12-28 so as to see at once what the friends think of the beer. It is never "Scanner une autre", which stays a small button, so as not to encourage one beer after another. With a level gained, "Voir mon niveau" comes before it. Going back from the page does not open the camera again.
 - **The 18+ checkbox** is empty at the start.
 - **A format is preselected** only if it is already known.
 - **If a deletion lowers the level**, the app says so.
@@ -243,11 +243,14 @@ A link opens the same page without an account. It only keeps the beer, the total
 
 | From top to bottom | What it does |
 |---|---|
+| The calculators, one row each on a white card | Each one opens its own page |
 | The facts about alcohol, one white card for each | The legal limits to drive, new license included, a friend who is unwell, the unit of alcohol, how the level goes down, the limits for your health and the helpline. The figures stand out in tiles |
 | The calls | 15 as the main button of its card, 112 and the helpline as pills |
 | The sources | A pill for each official site, and the day when the figures were checked at the bottom |
 
 The figures live in the texts, their sources and the date of the check in `features/tools/alcoholFacts.ts`. Change the date only after reading the sources again.
+
+"Prix d'une unité d'alcool" was built on 2026-12-28, also without a drawing. On one white card: a beer of the collection or none, the amount, the strength and the price, then the price of a unit in the same tiles as the facts. It works out one beer at a time. It keeps, ranks and rewards nothing, because nothing encourages drinking.
 
 ## What the mockup lacks
 
