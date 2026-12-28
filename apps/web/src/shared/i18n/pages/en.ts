@@ -5,6 +5,8 @@ import type { PageTexts } from '../pageTexts'
 
 const dayInSentence = dayInSentenceIn('en-US')
 const euroFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR' })
+const levelFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1 })
+const timeFormat = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' })
 
 export const en: PageTexts = {
   admin: {
@@ -24,6 +26,7 @@ export const en: PageTexts = {
     photoAndCodes: 'Photo and barcodes',
     saveBeer: 'Save the beer page',
     saved: 'Saved.',
+    info: 'Info',
     saveInfo: 'Save the info',
     storyIn: { french: 'Story in French', english: 'Story in English' },
     storyLength: (length, longest) => `${length} out of ${longest}`,
@@ -32,7 +35,7 @@ export const en: PageTexts = {
     saveBrewery: 'Save the brewery',
     noBrewery: 'No brewery so far',
     missingBrewery: 'This brewery does not exist',
-    breweryFacts: { name: 'Name', city: 'City', foundedIn: 'Founded in' },
+    breweryFacts: { country: 'Country', name: 'Name', city: 'City', foundedIn: 'Founded in' },
     incompleteBrewery:
       'Give at least a name and a country. The year has four digits, like 1897. For the story, fill in both languages or leave both empty.',
     enlargePhoto: 'Enlarge the photo',
@@ -301,6 +304,33 @@ export const en: PageTexts = {
     amount: (euros) => euroFormat.format(euros),
     withoutAlcohol: 'There is no alcohol in this beer, so there is no price to work out.',
   },
+  bloodAlcohol: {
+    privacy:
+      'Your weight and what you drank stay on your phone. After two days, a beer goes away when you open the app again, and everything goes away when you sign out.',
+    estimate: 'Estimate',
+    range: (lowest, highest) =>
+      lowest === 0
+        ? `Up to ${levelFormat.format(highest)}\u00a0g/L`
+        : `Between ${levelFormat.format(lowest)} and ${levelFormat.format(highest)}\u00a0g/L`,
+    dangerous: 'May be above 3\u00a0g/L',
+    rising: 'Your level may still go up. Alcohol takes up to an hour to reach the blood.',
+    warning:
+      'If you drank, do not drive, even when the estimate is low. Your real level may be higher.',
+    nothingYet: 'Write your weight and what you drank to see an estimate.',
+    drinks: 'What you drank',
+    weight: 'Your weight (kg)',
+    weightProblem: 'Write a weight between 30 and 250.',
+    add: 'Add what I drank',
+    save: 'Add',
+    time: 'Time',
+    timeProblem: 'Choose the time.',
+    unnamed: 'Beer',
+    facts: (time, volume, strength) => `${time}, ${volume} at\u00a0${strength}`,
+    drunkAt: (day, moment) => `${day} at ${timeFormat.format(moment)}`,
+    remove: (name) => `Remove ${name}`,
+    full: (most) => `You can add ${most} beers at most. Remove one to add another.`,
+    method: 'Where this figure comes from',
+  },
   alcoholFacts: {
     title: 'Facts about alcohol',
     source: (name) => `Source: ${name}`,
@@ -344,6 +374,17 @@ export const en: PageTexts = {
         paragraphs: [
           'Only time brings the level down. Coffee and other tricks change nothing.',
           'These are averages, and your body may react differently. Never use them to decide to drive.',
+        ],
+      },
+      levelFormula: {
+        title: 'The formula',
+        figures: [
+          { name: 'A beer adds', value: 'alcohol\u00a0(g) ÷ weight ÷ 0.5\u00a0to\u00a00.6' },
+          { name: 'One hour removes', value: '0.10 to 0.15\u00a0g/L' },
+        ],
+        paragraphs: [
+          'Alcohol spreads through the water of the body. On average, that is 0.5\u00a0liter per kilo for a woman and 0.6 for a man.',
+          'The low end of the range takes the most favorable averages, and the high end the least favorable. What you ate, your age or your health can put you outside this range.',
         ],
       },
       health: {
@@ -477,6 +518,13 @@ export const en: PageTexts = {
         entries: [],
       },
       {
+        title: 'The estimate of your blood alcohol level',
+        paragraphs: [
+          'Your weight and the beers that you add to it stay on your phone. Décaps’ does not receive them. After two days, a beer goes away when you open the app again, and everything goes away when you sign out or delete your account.',
+        ],
+        entries: [],
+      },
+      {
         title: 'Who else receives data',
         paragraphs: [
           'For Resend, sending data to the United States is covered by the standard contractual clauses of the European Commission.',
@@ -544,6 +592,7 @@ export const en: PageTexts = {
       activity: 'Activity',
       friends: 'Friends',
       profile: 'Profile',
+      tools: 'Tools',
       arrival: 'Arrival',
       app: 'App',
       admin: 'Admin',
@@ -574,6 +623,7 @@ export const en: PageTexts = {
         additionsBlocked: 'Additions blocked',
         offline: 'Offline',
         serverDown: 'Server down',
+        tooManyCalls: 'Too many actions at once',
         cameraDenied: 'Camera refused',
         cameraMissing: 'No camera',
       },
@@ -583,6 +633,7 @@ export const en: PageTexts = {
         loading: 'Loading',
         failure: 'Server down',
         cheers: 'Friends raised a glass',
+        overflowing: 'Foam that overflows',
         unowned: 'Beer of a friend',
         beerRemoved: 'Beer removed from the catalog',
         styleWithoutBeer: 'Style without a beer',
@@ -634,9 +685,17 @@ export const en: PageTexts = {
         profileLink: 'Link to a profile',
         beerLink: 'Link to a beer',
       },
+      tools: {
+        oneBeer: 'Level after one beer',
+        evening: 'Level after an evening',
+        dangerous: 'Dangerous level',
+        fullLog: 'Twenty beers drunk',
+        priceWithoutCollection: 'Price without a collection',
+      },
       app: {
         offline: 'Offline',
         serverDown: 'Server down',
+        tooManyCalls: 'Too many actions at once',
         slow: 'Slow opening',
         crash: 'The app crashes',
         notFound: 'Page not found',

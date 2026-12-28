@@ -77,6 +77,11 @@ export default defineConfig(({ mode }) => ({
               includeDependenciesRecursively: false,
             },
             {
+              name: 'qrCode',
+              test: /[\\/](?:uqr|QrCode)[\\/]/,
+              includeDependenciesRecursively: false,
+            },
+            {
               name: featureOf,
               test: /[\\/](?:src[\\/](?:features|shared)|lucide-react)[\\/]/,
               minShareCount: 2,

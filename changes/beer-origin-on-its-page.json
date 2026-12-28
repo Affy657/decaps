@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**The story and the brewery of a beer** stand at the bottom of its page, in place of a separate \"Info\" page. The brewery leads to its own page.",
+  "news": {
+    "fr": "En bas de la page d’une bière, tu trouves maintenant son histoire et sa brasserie, sans passer par une autre page. Touche la brasserie pour voir ses bières.",
+    "en": "At the bottom of a beer’s page, you now find its story and its brewery, without going through another page. Tap the brewery to see its beers."
+  }
+}

@@ -1,0 +1,29 @@
+.card {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.estimate {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.level {
+  font: var(--font-heading-sm);
+}
+
+.warning {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-weight: var(--font-weight-bold);
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}

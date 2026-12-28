@@ -26,7 +26,13 @@ describe('the simulated cases', () => {
   })
 
   it('starts with the cases of the screen on show', () => {
-    const places = ['/app/scan', '/app/collection/postiche', '/app/members/Lucas', '/app/settings']
-    expect(places.map(placeOf)).toEqual(['scan', 'collection', 'friends', 'account'])
+    const places = [
+      '/app/scan',
+      '/app/collection/postiche',
+      '/app/members/Lucas',
+      '/app/tools',
+      '/app/settings',
+    ]
+    expect(places.map(placeOf)).toEqual(['scan', 'collection', 'friends', 'tools', 'account'])
   })
 })

@@ -138,6 +138,7 @@ const errors: Record<ApiErrorCode, string> = {
   recipientUnavailable: 'Un de ces amis ne peut plus recevoir cette bière. Refais ton choix.',
   tooManySentBeers:
     'Tu peux envoyer une bière 20 fois par jour. Choisis moins d’amis, ou réessaie plus tard.',
+  tooManyCalls: 'Le serveur est tout essoufflé. Attends quelques secondes, puis réessaie.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -193,14 +194,6 @@ export const fr = {
   story: {
     title: 'Son histoire',
     tell: ({ french }: Story) => french,
-  },
-  beerInfo: {
-    title: 'Infos',
-    brewery: 'Brasserie',
-    country: 'Pays',
-    color: 'Couleur',
-    style: 'Style',
-    alcohol: 'Alcool',
   },
   brewery: {
     title: 'Brasserie',
@@ -550,6 +543,7 @@ export const fr = {
   tools: {
     title: 'Outils',
     unitPrice: 'Prix d’une unité d’alcool',
+    bloodAlcohol: 'Taux d’alcoolémie',
   },
   news: {
     title: 'Nouveautés',
@@ -887,6 +881,7 @@ export const fr = {
     firstBeer: '1re bière',
     loadingTitle: 'Chargement',
     loadingText: 'Ta collection arrive.',
+    overflow: 'Doucement, ça mousse !',
   },
   beerPage: {
     title: 'Fiche de la bière',

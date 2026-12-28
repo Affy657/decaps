@@ -51,3 +51,6 @@ export function unitPriceOf(price: number, drink: Drink): number | null {
   const units = exactAlcoholUnitsIn(drink)
   return units === 0 ? null : price / units
 }
+
+export const nameIn = ({ choice }: DrinkDraft, beers: readonly CollectedBeer[]): string | null =>
+  choicesIn(beers).find(({ key }) => key === choice)?.beer.name ?? null

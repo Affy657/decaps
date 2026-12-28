@@ -4,15 +4,9 @@
 
 ## Tools area (idea of 2026-11-06)
 
-The area exists since 2026-12-25, opened from the profile, with the [facts about alcohol](ART-DIRECTION.md#screens-added-after-the-canvas). The price of a unit of alcohol exists since 2026-12-28. One tool remains, on a page of its own.
+The area exists since 2026-12-25, with the facts about alcohol and, since 2026-12-28, the two calculators, see the [art direction](ART-DIRECTION.md#screens-added-after-the-canvas).
 
-- **Estimate your blood alcohol level.** I note what I drank (a beer from my collection, the quantity, the time) and the app estimates my alcohol level.
-
-To be settled before building it:
-
-1. **Blood alcohol level.** The result remains an estimate. The app must never suggest that someone can drive.
-2. **Data.** Weight and consumption relate to health. Assumption: the calculation stays on the phone, and nothing is sent to the server.
-3. **The law.** The French Évin law regulates communication about alcohol. Nobody checked yet what it says of the calculators, the one of the price included. To be read before opening to the public.
+To be read before opening to the public: the French Évin law regulates communication about alcohol, and nobody checked yet what it says of the calculators.
 
 ## Encouraging people to enrich the catalog (idea of 2026-11-06)
 

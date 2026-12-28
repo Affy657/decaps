@@ -79,5 +79,5 @@ A version is one commit, and it goes online exactly as its pull request tested i
    gh api -X PUT repos/Affy657/decaps/pulls/<number>/merge -f merge_method=merge -f sha=<release commit> -f commit_title='chore(release): merge X.Y.Z (#<number>)'
    ```
 
-4. Start `Release`, with the yes of Adrien for that version. It does not wait for the CI of `master`.
+4. Start `Release`. Until the beta opens, it needs no yes, see [0043](../../../docs/adr/0043-versions-without-asking-until-the-beta.md). After that, ask Adrien for each version. It does not wait for the CI of `master`.
 5. Give the version back to `next`, with a pull request from `master` to `next` merged by a **merge commit** too. Otherwise its changes would be told again in the following version.

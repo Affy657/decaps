@@ -308,7 +308,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 |---|---|---|
 | `beers` | Crimped frame, thumbnail, beer page | nothing |
 | `collection` | Cards, list, sorting, filters, rating, taste, deletion, a beer that only friends have, sending a beer | `beers`, `outage` |
-| `breweries` | The info of a beer, and the page of a brewery | `beers`, `collection`, `friends` |
+| `breweries` | The page of a brewery | `beers`, `collection`, `friends` |
 | `scan` | Camera, code by hand, results | `beers`, `collection`, `identify`, `account` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile and collection, the comparison with a member | `beers`, `account`, `collection`, `profile` |
@@ -366,7 +366,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 ## 11. Security and personal data
 
 - **Permissions**: [a matrix](access-matrix.md) says who can do what, route by route, and the tests replay it. See [0019](adr/0019-access-matrix.md).
-- **Limits**: number of calls per member, photo weight, 30 additions and 20 feedback messages per member per day.
+- **Limits**: photo weight, 30 additions and 20 feedback messages per member per day, and the calls of a session and of an address, see [0039](adr/0039-limit-the-calls.md).
 - **Secrets**: in Secret Manager in production, in the .NET user secrets on the workstation.
 - **What we keep**: username, description, photo, collection, ratings, tastes, the beers sent, the feedback sent, the notification address of a phone that asked for them, and for each open session the type of device, the browser and the day of the last visit. No email address in the database, no location, no date of birth.
 - **A suspended account** is hidden from everyone at once, and deleted 30 days later by the `erase-expired` command. The hash of its address stays for one year, to refuse a new sign-up.

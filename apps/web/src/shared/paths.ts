@@ -25,6 +25,7 @@ export const PATHS = {
   news: '/app/news',
   tools: '/app/tools',
   unitPrice: '/app/tools/unit-price',
+  bloodAlcohol: '/app/tools/blood-alcohol',
   privacy: '/privacy',
   legalNotice: '/legal',
   reviews: '/app/admin/reviews',
@@ -43,8 +44,6 @@ export const LEVEL_KEY = 'level'
 export const myLevelPath = `${PATHS.profile}?${LEVEL_KEY}=open`
 
 export const beerPath = (beer: string) => `${PATHS.collection}/${beer}`
-
-export const beerInfoPath = (beer: string) => `${beerPath(beer)}/info`
 
 export const breweryPath = (brewery: string) => `${PATHS.breweries}/${brewery}`
 

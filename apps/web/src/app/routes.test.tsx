@@ -234,7 +234,6 @@ describe('routes', () => {
     ['/app/activity', 'Actualité'],
     ['/app/breweries/factice', 'Brasserie de la Factice'],
     ['/app/styles/ipa', 'IPA'],
-    ['/app/collection/pipeau/info', 'Pipeau'],
   ])('opens %s', async (path, title) => {
     stubApi({
       'GET /me': () => Response.json(SAMPLE_PROFILE),
@@ -290,6 +289,10 @@ describe('routes', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Prix d’une unité d’alcool' }))
     expect(await screen.findByLabelText('Prix (€)')).toBeInTheDocument()
     expect(address()).toBe('/app/tools/unit-price')
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    await userEvent.click(await screen.findByRole('link', { name: 'Taux d’alcoolémie' }))
+    expect(await screen.findByLabelText('Ton poids (kg)')).toBeInTheDocument()
+    expect(address()).toBe('/app/tools/blood-alcohol')
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
     expect(await screen.findByRole('heading', { name: 'Outils', level: 1 })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))

@@ -145,6 +145,7 @@ const errors: Record<ApiErrorCode, string> = {
   breweryNameTaken: 'This brewery already exists.',
   recipientUnavailable: 'One of these friends can no longer receive this beer. Choose again.',
   tooManySentBeers: 'You can send a beer 20 times a day. Choose fewer friends, or try again later.',
+  tooManyCalls: 'The server is out of breath. Wait a few seconds, then try again.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -200,14 +201,6 @@ export const en: Texts = {
   story: {
     title: 'Its story',
     tell: ({ english }) => english,
-  },
-  beerInfo: {
-    title: 'Info',
-    brewery: 'Brewery',
-    country: 'Country',
-    color: 'Color',
-    style: 'Style',
-    alcohol: 'Alcohol',
   },
   brewery: {
     title: 'Brewery',
@@ -552,6 +545,7 @@ export const en: Texts = {
   tools: {
     title: 'Tools',
     unitPrice: 'Price of a unit of alcohol',
+    bloodAlcohol: 'Blood alcohol level',
   },
   news: {
     title: 'What’s new',
@@ -885,6 +879,7 @@ export const en: Texts = {
     firstBeer: '1st beer',
     loadingTitle: 'Loading',
     loadingText: 'Your collection is on its way.',
+    overflow: 'Easy, it’s foaming!',
   },
   beerPage: {
     title: 'Beer',

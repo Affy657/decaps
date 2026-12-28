@@ -25,6 +25,7 @@ import { caseAt } from './simulatedCase'
 import { daysFromNow } from './daysFromNow'
 
 const NOT_FOUND = 404
+const TOO_MANY = 429
 const OPENED_STYLE = 'ipa'
 
 const inOpenedStyle = (beer: OwnedBeer): OwnedBeer => ({ ...beer, style: OPENED_STYLE })
@@ -34,6 +35,7 @@ export const collectionCases = {
   huge: caseAt(PATHS.collection, { 'GET /me/collection': answering(HUGE_COLLECTION) }),
   loading: caseAt(PATHS.collection, { 'GET /me/collection': SILENT }),
   failure: caseAt(PATHS.collection, { 'GET /me/collection': BROKEN }),
+  overflowing: caseAt(PATHS.collection, {}, { isOverflowing: true }),
   cheers: caseAt(beerPath(FACTICE.id), {
     'GET /beers/{beer}': answering({
       ...CATALOG_BEER,
@@ -140,6 +142,7 @@ export const profileCases = {
 export const appCases = {
   offline: caseAt(PATHS.collection, {}, { isOffline: true }),
   serverDown: caseAt(PATHS.collection, { 'GET /me': BROKEN }),
+  tooManyCalls: caseAt(PATHS.collection, { 'GET /me': refusing(TOO_MANY, 'tooManyCalls') }),
   slow: caseAt(PATHS.collection, { 'GET /me': SILENT }),
   crash: caseAt(PATHS.collection, {}, { isCrashing: true }),
   notFound: caseAt('/app/nowhere/at-all'),
