@@ -18,7 +18,7 @@ import { useApproveChange, useRejectChange } from './useAdmin'
 import { useFieldValue } from './useFieldValue'
 import { useAdminTexts } from './useAdminTexts'
 
-const REASONS = ['offensiveContent'] as const
+const REASONS = ['falseInformation', 'offensiveContent'] as const
 
 type ValueProps = {
   readonly label: string

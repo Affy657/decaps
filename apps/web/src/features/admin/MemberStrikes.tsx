@@ -13,7 +13,13 @@ import { StrikeChoice } from './StrikeChoice'
 import { useGiveStrike, useTakeBackStrike } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
-const REASONS = ['fakeBeer', 'offTopicPhoto', 'offensiveContent', 'abusiveReports'] as const
+const REASONS = [
+  'fakeBeer',
+  'falseInformation',
+  'offTopicPhoto',
+  'offensiveContent',
+  'abusiveReports',
+] as const
 
 function GivenStrike({ member, strike }: { readonly member: string; readonly strike: Strike }) {
   const { strikes } = useTexts()
