@@ -10,7 +10,7 @@ import {
 } from './sampleBeers'
 
 type Outcome = AdditionAnswer['outcome']
-type AnswerTo<Name extends Outcome> = Extract<AdditionAnswer, { outcome: Name }>
+export type AnswerTo<Name extends Outcome> = Extract<AdditionAnswer, { outcome: Name }>
 
 const SHORT_WAIT_SECONDS = 5
 
@@ -38,8 +38,8 @@ export const LIMIT_REACHED: AnswerTo<'limitReached'> = {
     style: 'lager',
     color: 'blonde',
     alcoholByVolume: 5.5,
-    format: 'can50',
-    volumeCentiliters: 50,
+    format: 'bottle33',
+    volumeCentiliters: 33,
     catalogPhoto: null,
   },
   waitSeconds: SHORT_WAIT_SECONDS,
@@ -78,7 +78,7 @@ const LEVEL_UP = {
   remainingExperience: 60,
 }
 
-export const LEVEL_GAINED = { ...NEW_BEER, progress: LEVEL_UP }
+export const LEVEL_GAINED: AnswerTo<'newBeer'> = { ...NEW_BEER, progress: LEVEL_UP }
 export const TIER_GAINED: AnswerTo<'newBeer'> = {
   ...NEW_BEER,
   progress: { ...LEVEL_UP, tier: 'silver' },
@@ -97,8 +97,8 @@ export const FIRST_BEER: AnswerTo<'newBeer'> = {
     tier: null,
   },
 }
-export const SENT_BY_FRIEND = { ...NEW_BEER, sentBy: [INES] }
-export const LONG_NAMED = {
+export const SENT_BY_FRIEND: AnswerTo<'newBeer'> = { ...NEW_BEER, sentBy: [INES] }
+export const LONG_NAMED: AnswerTo<'newBeer'> = {
   ...NEW_BEER,
   beer: { ...FACTICE, name: LONG_NAME, brand: LONG_NAME },
 }

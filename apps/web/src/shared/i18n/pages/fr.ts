@@ -446,8 +446,6 @@ export const fr = {
         newBeer: 'Nouvelle bière',
         newFormat: 'Nouveau format',
         alreadyOwned: 'Bière déjà dans la collection',
-        notOwned: 'Bière pas encore ajoutée',
-        otherFormatOwned: 'Déjà dans un autre format',
         formatNeeded: 'Format à choisir',
         limitReached: 'Limite d’ajouts atteinte',
         pack: 'Code d’un pack',

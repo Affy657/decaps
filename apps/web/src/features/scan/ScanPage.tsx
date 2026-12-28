@@ -99,7 +99,7 @@ export function ScanPage() {
     [navigate, record],
   )
   const { videoRef, ...camera } = useBarcodeScanner(open)
-  useSimulatedScan(camera.stop, record)
+  useSimulatedScan({ status: camera.status, stopCamera: camera.stop, record })
   const [isTyping, setIsTyping] = useState(false)
   const { status } = camera
   const isSending = scan.request !== null

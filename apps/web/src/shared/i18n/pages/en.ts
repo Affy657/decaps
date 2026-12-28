@@ -445,8 +445,6 @@ export const en: PageTexts = {
         newBeer: 'New beer',
         newFormat: 'New format',
         alreadyOwned: 'Beer already in the collection',
-        notOwned: 'Beer not added yet',
-        otherFormatOwned: 'Already in another format',
         formatNeeded: 'Format to choose',
         limitReached: 'Limit of additions reached',
         pack: 'Code of a pack',

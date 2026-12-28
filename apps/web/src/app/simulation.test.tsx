@@ -3,10 +3,12 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createQueryClient } from '@/shared/api/queryClient'
+import { chooseFeedback, isFeedbackOn } from '@/shared/feedback/feedbackChoice'
 import { keepLanguageChoice } from '@/shared/i18n/languages'
-import { startSimulation, stopSimulation } from '@/shared/simulation/simulation'
+import { currentSimulation, startSimulation, stopSimulation } from '@/shared/simulation/simulation'
 import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { withTexts } from '@/shared/test/withTexts'
+import { chooseTheme, shownThemeChoice } from '@/shared/theme'
 import { App } from './App'
 import { routes } from './routes'
 
@@ -71,6 +73,18 @@ describe('the test button', () => {
     await userEvent.click(await button(OPEN))
     expect(screen.queryByRole('button', { name: STOP })).not.toBeInTheDocument()
     expect(requests.filter(({ route }) => !route.startsWith('GET'))).toEqual([])
+  })
+
+  it('gives back the theme, the sounds and the language chosen before the test', async () => {
+    openAt('/app/friends/followers', { isAdmin: true })
+    await simulate('Arrivée', 'Sans invitation')
+    chooseTheme('dark')
+    chooseFeedback('sounds', false)
+    await userEvent.click(await screen.findByRole('link', { name: 'Recevoir un code par email' }))
+    await stopTheTest()
+    await waitFor(() => expect(currentSimulation()).toBeNull())
+    expect(shownThemeChoice()).toBe('phone')
+    expect(isFeedbackOn('sounds')).toBe(true)
   })
 
   it('first lists the cases of the screen it is on', async () => {

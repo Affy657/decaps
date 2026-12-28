@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openAsAdmin } from './admin'
+import { showToCamera } from './camera'
 import { findCutTexts, widthOf } from './fit'
 
 const PLACES = [
@@ -17,6 +18,7 @@ const CRASH = 'L’appli plante'
 const NEVER_OPENS = 'Ouverture lente'
 const LOADING = 'Chargement'
 const START = '/app/friends'
+const FOLLOWERS = '/app/friends/followers'
 const RETRIES_MS = 15_000
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
@@ -65,15 +67,28 @@ async function waitForCase(page: Page, name: string) {
   return expect.poll(() => isStill(page), name).toBe(true)
 }
 
+async function checkFit(page: Page, name: string, width: number | undefined) {
+  await expect.poll(() => widthOf(page), name).toBe(width)
+  await expect.poll(() => findCutTexts(page), name).toEqual([])
+  await page.screenshot({ path: test.info().outputPath(`${name}.png`) })
+}
+
 async function checkCase(page: Page, name: string, width: number | undefined) {
   const previousVisit = await visitOf(page)
   await sheetOf(page).getByRole('button', { name, exact: true }).click()
   await expect(sheetOf(page)).toBeHidden()
   await expect.poll(() => visitOf(page), name).not.toBe(previousVisit)
   await waitForCase(page, name)
-  await expect.poll(() => widthOf(page), name).toBe(width)
-  await expect.poll(() => findCutTexts(page), name).toEqual([])
-  await page.screenshot({ path: test.info().outputPath(`${name}.png`) })
+  await checkFit(page, name, width)
+}
+
+async function checkAddition(page: Page, name: string, width: number | undefined) {
+  const add = page.getByRole('button', { name: /^(Je l’ai goûtée|Ajouter ce format)$/ })
+  if (!(await add.isVisible())) return
+  await add.click()
+  await expect(add).toBeHidden()
+  await waitForCase(page, name)
+  await checkFit(page, `${name}, once added`, width)
 }
 
 async function leaveCase(page: Page, name: string) {
@@ -95,6 +110,7 @@ for (const place of PLACES) {
     for (const name of names) {
       await test.step(name, async () => {
         await checkCase(page, name, viewport?.width)
+        await checkAddition(page, name, viewport?.width)
         await leaveCase(page, name)
         await openCases(page, place)
       })
@@ -103,13 +119,40 @@ for (const place of PLACES) {
   })
 }
 
-test('stopping the test brings the admin back where they were', async ({ page }) => {
+const FROM_MEMBER_PAGES = [
+  { place: 'Compte', name: 'Compte suspendu', address: '/app/collection', shown: /suspendu/ },
+  { place: 'Arrivée', name: 'Trop de codes demandés', address: '/app/sign-in', shown: /email/ },
+  { place: 'Arrivée', name: 'Lien d’une bière', address: '/beers/pipeau', shown: /Pipeau/ },
+  { place: 'Arrivée', name: 'Sans invitation', address: '/', shown: /Bêta privée/ },
+  { place: 'Arrivée', name: 'Google : refusé', address: '/', shown: /n’a pas abouti/ },
+]
+
+for (const { place, name, address, shown } of FROM_MEMBER_PAGES) {
+  test(`${name} opens its own page from the page of a member, then goes back there`, async ({
+    page,
+  }) => {
+    await openAsAdmin(page, FOLLOWERS)
+    await openCases(page, place)
+    await sheetOf(page).getByRole('button', { name, exact: true }).click()
+    await expect(page.getByText(shown).first()).toBeVisible()
+    await expect(page).toHaveURL((url) => url.pathname === address)
+    await page.getByRole('button', { name: 'Tester un cas' }).click()
+    await page.getByRole('button', { name: 'Arrêter le test' }).click()
+    await expect(page.getByRole('heading', { name: /suivent|suit/ })).toBeVisible()
+    await expect(page).toHaveURL(FOLLOWERS)
+  })
+}
+
+test('a simulated scan goes through the camera, then asks before it adds the beer', async ({
+  page,
+}) => {
+  await showToCamera(page, '2000000000022')
+  await page.addInitScript(() => localStorage.setItem('camera', 'allowed'))
   await openAsAdmin(page, START)
-  await openCases(page, 'Compte')
-  await sheetOf(page).getByRole('button', { name: 'Compte suspendu' }).click()
-  await expect(page.getByRole('heading', { name: 'Ton compte est suspendu' })).toBeVisible()
-  await page.getByRole('button', { name: 'Tester un cas' }).click()
-  await page.getByRole('button', { name: 'Arrêter le test' }).click()
-  await expect(page).toHaveURL(START)
-  await expect(page.getByRole('heading', { name: 'Amis' })).toBeVisible()
+  await openCases(page, 'Scan')
+  await sheetOf(page).getByRole('button', { name: 'Nouvelle bière' }).click()
+  await expect(page.getByText('Vise le code')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tu ne l’as pas' })).toBeVisible()
+  await page.getByRole('button', { name: 'Je l’ai goûtée' }).click()
+  await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
 })

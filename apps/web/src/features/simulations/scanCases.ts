@@ -1,9 +1,11 @@
 import type { AdditionAnswer } from '@/shared/api/client'
+import type { BeerFormat } from '@/shared/domain/format'
 import { toGtin } from '@/shared/domain/gtin'
 import { PATHS } from '@/shared/paths'
 import { answering, BROKEN, refusing, type Simulation } from '@/shared/simulation/simulation'
 import type { SimulatedAnswers, SimulatedReplies } from '@/shared/simulation/simulatedAnswers'
 import { daysFromNow } from './daysFromNow'
+import { catalogBeerOf } from './sampleBeers'
 import {
   FIRST_BEER,
   LEVEL_GAINED,
@@ -13,6 +15,7 @@ import {
   OUTCOMES,
   SENT_BY_FRIEND,
   TIER_GAINED,
+  type AnswerTo,
 } from './sampleScans'
 import { caseAt } from './simulatedCase'
 
@@ -31,29 +34,47 @@ const afterScan = (
 
 const scanning = (answer: AdditionAnswer) => afterScan(answering(answer))
 
-type OutcomeCases = Record<AdditionAnswer['outcome'], ReturnType<typeof scanning>>
+const tasting = (
+  { beer, sentBy }: AnswerTo<'newBeer'>,
+  additions: SimulatedReplies<AdditionAnswer>,
+  format: BeerFormat | null = 'bottle33',
+) =>
+  afterScan(
+    answering({ outcome: 'notOwned', catalogBeer: { ...catalogBeerOf(beer), sentBy }, format }),
+    { 'POST /me/scans': additions },
+  )
+
+const adding = (answer: AnswerTo<'newBeer'>) => tasting(answer, answering(answer))
+
+type StepOnTheWay = 'notOwned' | 'otherFormatOwned'
+type OutcomeCases = Record<
+  Exclude<AdditionAnswer['outcome'], StepOnTheWay>,
+  ReturnType<typeof scanning>
+>
 
 const outcomeCases = {
-  newBeer: scanning(OUTCOMES.newBeer),
-  newFormat: scanning(OUTCOMES.newFormat),
-  alreadyOwned: scanning(OUTCOMES.alreadyOwned),
-  notOwned: scanning(OUTCOMES.notOwned),
-  otherFormatOwned: afterScan(answering(OUTCOMES.otherFormatOwned), {
+  newBeer: adding(NEW_BEER),
+  newFormat: afterScan(answering(OUTCOMES.otherFormatOwned), {
     'POST /me/scans': answering(OUTCOMES.newFormat),
   }),
-  formatNeeded: scanning(OUTCOMES.formatNeeded),
-  limitReached: afterScan([answering(LIMIT_REACHED), answering(NEW_BEER)]),
+  alreadyOwned: scanning(OUTCOMES.alreadyOwned),
+  formatNeeded: tasting(
+    NEW_BEER,
+    [answering(OUTCOMES.formatNeeded), answering({ ...NEW_BEER, isFormatPicked: true })],
+    null,
+  ),
+  limitReached: tasting(NEW_BEER, [answering(LIMIT_REACHED), answering(NEW_BEER)]),
   pack: scanning(OUTCOMES.pack),
-  unknownCode: scanning(OUTCOMES.unknownCode),
+  unknownCode: afterScan(answering(OUTCOMES.unknownCode), { 'POST /codes': answering(NEW_BEER) }),
 } satisfies OutcomeCases
 
 export const scanCases = {
   ...outcomeCases,
-  firstBeer: scanning(FIRST_BEER),
-  levelGained: scanning(LEVEL_GAINED),
-  tierGained: scanning(TIER_GAINED),
-  sentByFriend: scanning(SENT_BY_FRIEND),
-  longName: scanning(LONG_NAMED),
+  firstBeer: adding(FIRST_BEER),
+  levelGained: adding(LEVEL_GAINED),
+  tierGained: adding(TIER_GAINED),
+  sentByFriend: adding(SENT_BY_FRIEND),
+  longName: adding(LONG_NAMED),
   limitOnNewCode: scanning({ ...LIMIT_REACHED, scannedBeer: null }),
   additionsBlocked: caseAt(
     PATHS.scan,

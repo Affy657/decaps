@@ -85,14 +85,6 @@ describe('a simulation', () => {
     expect(requests.map(({ route }) => route)).toEqual(['GET /me/followers'])
   })
 
-  it('treats everything it does not answer as the rest of its server', async () => {
-    const requests = realServer()
-    startSimulation({ path: '/app', others: BROKEN })
-    await expect(apiClient.GET('/me/followers')).rejects.toThrow(TypeError)
-    await expect(apiClient.DELETE('/me')).rejects.toThrow(TypeError)
-    expect(requests).toEqual([])
-  })
-
   it('keeps the phone offline, whatever the server says', () => {
     const requests = realServer()
     startSimulation({ path: '/app', isOffline: true })

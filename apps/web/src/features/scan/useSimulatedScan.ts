@@ -1,16 +1,24 @@
 import { useEffect } from 'react'
 import type { Gtin } from '@/shared/domain/gtin'
 import { useSimulation } from '@/shared/simulation/useSimulation'
+import type { ScannerStatus } from './useBarcodeScanner'
 
-export function useSimulatedScan(stopCamera: () => void, record: (gtin: Gtin) => void): void {
+type SimulatedScanOptions = {
+  readonly status: ScannerStatus
+  readonly stopCamera: () => void
+  readonly record: (gtin: Gtin) => void
+}
+
+export function useSimulatedScan({ status, stopCamera, record }: SimulatedScanOptions): void {
   const code = useSimulation()?.simulation.scannedCode ?? null
+  const isWithoutCamera = status === 'idle' || status === 'error'
 
   useEffect(() => {
-    if (code === null) return undefined
+    if (code === null || !isWithoutCamera) return undefined
     const reading = setTimeout(() => {
       stopCamera()
       record(code)
     })
     return () => clearTimeout(reading)
-  }, [code, record, stopCamera])
+  }, [code, isWithoutCamera, record, stopCamera])
 }

@@ -35,6 +35,7 @@ The admin sees a blue flask on every screen. It opens a list of cases, each one 
 
 - A new state adds its case in `features/simulations`, in the file of its area, with its name in `i18n/pages`. The case gives the path and the answers of the API, typed by the contract. A new kind of answer to a scan does not compile without its case.
 - While a case runs, a read without a planned answer goes to the real server and a write never does. Every request goes through `shared/api/send.ts`, and what the phone keeps through `shared/storage.ts`: a `fetch` or a `localStorage` elsewhere would escape the test and change real data.
+- A case plays every step that a member goes through, not only its last screen.
 - An invented member or beer comes from the `sample*` files, never from a real one.
 
 ## Tests

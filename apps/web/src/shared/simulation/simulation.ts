@@ -1,12 +1,11 @@
 import { onlineManager } from '@tanstack/react-query'
 import type { ApiErrorCode } from '../api/errors'
 import type { Gtin } from '../domain/gtin'
-import type { SimulatedAnswer, SimulatedAnswers } from './simulatedAnswers'
+import type { SimulatedAnswers } from './simulatedAnswers'
 
 export type Simulation = {
   readonly path: string
   readonly answers?: SimulatedAnswers
-  readonly others?: SimulatedAnswer<never>
   readonly isOffline?: boolean
   readonly kept?: Readonly<Record<string, string | null>>
   readonly cameraProblem?: 'NotAllowedError' | 'NotFoundError'

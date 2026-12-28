@@ -206,3 +206,24 @@ export const CATALOG_BEER: CatalogBeer = {
   cheers: [],
   sentBy: [],
 }
+
+export const catalogBeerOf = ({
+  id,
+  name,
+  brand,
+  variant,
+  style,
+  color,
+  alcoholByVolume,
+  catalogPhoto,
+}: OwnedBeer): CatalogBeer => ({
+  ...CATALOG_BEER,
+  id,
+  name,
+  brand,
+  variant,
+  style,
+  color,
+  alcoholByVolume,
+  catalogPhoto,
+})

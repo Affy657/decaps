@@ -1,7 +1,7 @@
 import { onlineManager } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, TooLongError } from './errors'
-import { BROKEN, startSimulation, stopSimulation } from '../simulation/simulation'
+import { startSimulation, stopSimulation } from '../simulation/simulation'
 import { createQueryClient, PROFILE_KEY, shouldRetry } from './queryClient'
 
 describe('shouldRetry', () => {
@@ -22,7 +22,7 @@ describe('shouldRetry', () => {
   })
 
   it('gives up at once while the admin tests a case, so that its error shows', () => {
-    startSimulation({ path: '/', others: BROKEN })
+    startSimulation({ path: '/' })
     expect(shouldRetry(0, new TypeError('Failed to fetch'))).toBe(false)
     stopSimulation()
   })

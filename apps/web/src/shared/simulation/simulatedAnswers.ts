@@ -89,10 +89,9 @@ export async function answerSimulated(
   request: Request,
   signal: AbortSignal,
 ): Promise<Response> {
-  const { others, isOffline } = running.simulation
-  const answer = plannedFor(running, routeOf(request)) ?? others
-  if (isOffline === true) return toResponse({ kind: 'broken' }, signal)
-  if (answer !== undefined) return toResponse(answer, signal)
+  const answer = plannedFor(running, routeOf(request))
+  if (running.simulation.isOffline === true) return toResponse({ kind: 'broken' }, signal)
+  if (answer !== null) return toResponse(answer, signal)
   if (request.method === 'GET') return globalThis.fetch(request, { signal })
   return new Response(null, { status: NO_CONTENT })
 }
