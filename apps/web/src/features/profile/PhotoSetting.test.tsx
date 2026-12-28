@@ -96,7 +96,7 @@ describe('PhotoSetting', () => {
     [
       'the server is down',
       () => Promise.reject(new TypeError('down')),
-      'Le serveur ne répond pas. Vérifie ta connexion, puis réessaie.',
+      'Le serveur nous ignore. Vérifie ta connexion, puis réessaie.',
     ],
   ])('explains a photo that %s', async (_, answer, message) => {
     const { sheet } = await openSheet(null, { 'PUT /me/photo': answer })

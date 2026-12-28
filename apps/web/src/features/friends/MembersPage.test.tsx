@@ -55,7 +55,9 @@ describe('FollowersPage', () => {
     })
     openFriends('/app/friends/followers')
     expect(
-      await screen.findByRole('heading', { name: 'Personne ne te suit encore' }),
+      await screen.findByRole('heading', {
+        name: 'Personne à tes trousses',
+      }),
     ).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Partager mon lien' })).toBeInTheDocument()
   })
@@ -73,7 +75,7 @@ describe('FollowersPage', () => {
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.type(field, '34')
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Personne avec ce pseudo')
+    expect(screen.getByRole('status')).toHaveTextContent('Inconnu au comptoir')
   })
 
   it('finds the search again after a look at a member', async () => {
