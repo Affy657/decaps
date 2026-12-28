@@ -6,7 +6,7 @@ import { useCollection } from '@/features/collection/useCollection'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
-import { useSentBeers } from '@/features/profile/useSentBeers'
+import { useOwnAdditions } from '@/features/profile/useOwnAdditions'
 import type { OwnAddition, ReviewStatus } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath, PATHS } from '@/shared/paths'
@@ -54,7 +54,7 @@ function SentBeer({ addition, day, isOwned }: SentBeerProps) {
 export function SentBeersPage() {
   const { common, sentBeers } = useTexts()
   const goBack = useGoBack(PATHS.profile)
-  const additions = useSentBeers()
+  const additions = useOwnAdditions()
   const { collection } = useCollection()
   const dayName = useDayName(additions.dataUpdatedAt)
   const owned = new Set(collection?.beers.map(({ id }) => id))

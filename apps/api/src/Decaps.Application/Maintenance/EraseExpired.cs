@@ -25,6 +25,8 @@ public sealed class EraseExpired(IExpiredData expired, ICollectionStore collecti
             await collections.ChangeAsync(member, beer, collected => collected.Forget(until), cancellationToken);
         }
 
+        await expired.EraseCheersWithoutBeerAsync(cancellationToken);
+
         foreach (var photo in await expired.ReadUnusedPhotosAsync(now - TimeToArrive, cancellationToken))
         {
             await photos.EraseAsync(photo, cancellationToken);

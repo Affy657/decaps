@@ -1,0 +1,57 @@
+.glasses {
+  display: block;
+  flex: none;
+  width: var(--glasses-width);
+  overflow: visible;
+}
+
+.glass {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition:
+    translate var(--duration-pop) var(--ease-pop),
+    rotate var(--duration-pop) var(--ease-pop);
+}
+
+.clinking .glass {
+  rotate: 14deg;
+  translate: 10% 0;
+}
+
+.outline,
+.foam {
+  stroke: currentcolor;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.outline {
+  fill: none;
+}
+
+.foam {
+  fill: var(--color-foam);
+}
+
+.beer {
+  fill: var(--color-format);
+}
+
+.sparks {
+  opacity: 0;
+  fill: none;
+  scale: 0.2;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition:
+    opacity var(--duration-fast),
+    scale var(--duration-pop) var(--ease-pop);
+}
+
+.clinking .sparks {
+  opacity: 1;
+  scale: 1;
+}

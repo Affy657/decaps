@@ -7,8 +7,11 @@ import { BeerStage } from './BeerStage'
 import type { CollectedBeer } from './collectedBeer'
 import { EveryMember } from './EveryMember'
 import { FriendsWithBeer } from './FriendsWithBeer'
+import { InfoLink } from './InfoLink'
 import { Opinion } from './Opinion'
+import { OwnCheers } from './OwnCheers'
 import { OwnedBeerMenu } from './OwnedBeerMenu'
+import { SendBeer } from './SendBeer'
 import { collectedFormats } from './shownFormats'
 import { useBeer } from './useBeer'
 import { useOpinion } from './useOpinion'
@@ -34,6 +37,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
             pressed={liked}
             onClick={toggleLike}
           />
+          <SendBeer beer={beer} isShareable={known?.isChecked === true} />
           <OwnedBeerMenu beer={beer} isShareable={known?.isChecked === true} />
         </BeerStage>
       }
@@ -41,6 +45,8 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
       <Opinion rating={rating} onRate={rate} taste={taste} onDescribe={describe} />
       {known !== undefined && (
         <>
+          <InfoLink beer={known} />
+          <OwnCheers members={known.cheers} />
           <FriendsWithBeer
             title={texts.beerPage.friendsHaveIt(known.friends)}
             friends={known.friends}

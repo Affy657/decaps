@@ -1,3 +1,4 @@
+using Decaps.Application.Friends;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 
@@ -15,12 +16,19 @@ public abstract record ScanResult
 
     public sealed record FormatNeeded(Beer Beer) : ScanResult;
 
+    public sealed record NotOwned(BeerAmongFriends Beer, BeerFormat? Format, IReadOnlyList<SentBy> SentBy) : ScanResult;
+
+    public sealed record OtherFormatOwned(OwnedBeer Beer, BeerFormat? Format) : ScanResult;
+
+    public sealed record LimitReached(ScannedBeer? Scanned, TimeSpan Wait) : ScanResult;
+
     public sealed record Collected(
         ScanOutcome Outcome,
         OwnedBeer Beer,
         BeerFormat Format,
         bool IsFormatPicked,
-        OwnedBeers Collection) : ScanResult
+        OwnedBeers Collection,
+        IReadOnlyList<SentBy> SentBy) : ScanResult
     {
         public BeerTraits NewTraits => Collection.NewTraitsOf(Beer);
 

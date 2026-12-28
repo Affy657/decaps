@@ -98,7 +98,7 @@ async function scan({ name, browserType, device }, { code, barcodeUrl, folder })
     await page.addInitScript(installFakeCamera, barcodeUrl)
     await signUp(page, name)
     await page.goto(new URL('/app/scan', APP_URL).href)
-    const answer = page.waitForResponse((response) => response.url().endsWith('/api/me/scans'), {
+    const answer = page.waitForResponse((response) => /\/api\/codes\/\d+$/.test(response.url()), {
       timeout: RESULT_TIMEOUT_MS,
     })
     await page.getByRole('button').first().click()

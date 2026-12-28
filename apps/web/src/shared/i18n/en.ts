@@ -1,16 +1,12 @@
 import type { BadgeColor } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
-import {
-  CENTILITERS_PER_LITER,
-  type BeerSize,
-  type ContainerKind,
-  type FormatKind,
-} from '../domain/format'
+import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../domain/format'
 import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import { pluralsIn } from './plurals'
 import type { Texts } from './texts'
+import { waitIn } from './wait'
 
 const decimalFormat = new Intl.NumberFormat('en-US')
 const shortFormat = new Intl.NumberFormat('en-US', { notation: 'compact' })
@@ -24,6 +20,8 @@ const ordinalSuffixes: Record<Intl.LDMLPluralRule, string> = {
   many: 'th',
   other: 'th',
 }
+
+const listFormat = new Intl.ListFormat('en-US', { type: 'conjunction' })
 
 const beerColors: Record<BeerColor, string> = {
   blonde: 'Blonde',
@@ -82,8 +80,18 @@ const formatKinds: Record<FormatKind, string> = {
   can: 'Can',
   bottle: 'Bottle',
   stubbyBottle: 'Stubby bottle',
+  aluminumBottle: 'Aluminum bottle',
+  plasticBottle: 'Plastic bottle',
+  swingTopBottle: 'Swing-top bottle',
+  growler: 'Growler',
   magnum: 'Magnum',
   jeroboam: 'Jeroboam',
+  rehoboam: 'Rehoboam',
+  methuselah: 'Methuselah',
+  salmanazar: 'Salmanazar',
+  balthazar: 'Balthazar',
+  nebuchadnezzar: 'Nebuchadnezzar',
+  solomon: 'Solomon',
   keg: 'Keg',
 }
 
@@ -99,19 +107,6 @@ const colorGroups: Record<BeerColor, string> = {
   red: 'Red',
   brown: 'Brown',
   black: 'Black',
-}
-
-const beerSizes: Record<BeerSize, string> = {
-  cl25: '25 cl',
-  cl33: '33 cl',
-  cl37: '37.5 cl',
-  cl44: '44 cl',
-  cl50: '50 cl',
-  cl56: '56.8 cl',
-  cl65: '65 cl',
-  cl75: '75 cl',
-  cl100: '1 L',
-  moreThanOneLiter: 'Over 1 L',
 }
 
 const countOf = pluralsIn('en-US')
@@ -146,6 +141,8 @@ const errors: Record<ApiErrorCode, string> = {
   invalidFeedback: 'Write your message, in up to 1,000 characters.',
   tooManyFeedback: 'You sent 20 messages within a day. Try again in a few hours.',
   breweryNameTaken: 'This brewery already exists.',
+  recipientUnavailable: 'One of these friends can no longer receive it. Choose again.',
+  tooManySentBeers: '20 sends a day at most. Choose fewer friends, or try again later.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -196,6 +193,28 @@ export const en: Texts = {
     ratingValue: (stars) =>
       stars === null ? 'not rated yet' : `${decimalFormat.format(stars)} out of 5`,
     like: 'Like this beer',
+  },
+  countries: new Intl.DisplayNames('en-US', { type: 'region' }),
+  story: {
+    title: 'Its story',
+    tell: ({ english }) => english,
+  },
+  beerInfo: {
+    title: 'Info',
+    brewery: 'Brewery',
+    country: 'Country',
+    color: 'Color',
+    style: 'Style',
+    alcohol: 'Alcohol',
+  },
+  brewery: {
+    title: 'Brewery',
+    place: (city, country) => `${city}, ${country}`,
+    since: (year) => `Since ${year}`,
+    yourBeers: 'Your beers',
+    outOf: (count, total) => `${count} out of ${total}`,
+    totalHint: 'The total counts the beers in the catalog of Décaps’. The brewery may make others.',
+    noneYet: 'None so far',
   },
   taste: {
     title: 'Taste',
@@ -338,7 +357,7 @@ export const en: Texts = {
     scan: 'Scan a beer',
   },
   sentBeers: {
-    title: 'Beers sent',
+    title: 'Beers added',
     checked: 'We check every beer that you add. Once accepted, it earns you XP.',
     count: (toCheck: number, approved: number, rejected: number) =>
       [
@@ -351,7 +370,7 @@ export const en: Texts = {
     newBeer: (day: string) => `${day}, new beer`,
     newCode: (day: string) => `${day}, new code`,
     deleted: 'Beer removed',
-    empty: 'You have not sent anything yet.',
+    empty: 'You have not added anything yet.',
     statuses: { toCheck: 'Being checked', approved: 'Accepted', rejected: 'Refused' },
   },
   editProfile: {
@@ -459,6 +478,14 @@ export const en: Texts = {
     title: 'Activity',
     uncapped: (count) => `uncapped ${beersCount(count)}`,
     discovered: 'Never seen before',
+    cheer: (member, beer) => `Raise a glass with ${member}, ${beer}`,
+    cheeredBy: (yours, others) => {
+      const [first, ...rest] = yours ? ['You', ...others] : others
+      if (first === undefined) return null
+      return rest.length > 1
+        ? `${first} and ${rest.length} others`
+        : listFormat.format([first, ...rest])
+    },
     day: dayNamesIn('en-US'),
     loading: 'Your friends’ latest beers are on their way.',
     emptyTitle: 'Nothing new',
@@ -646,7 +673,8 @@ export const en: Texts = {
   },
   notifications: {
     title: 'Notifications',
-    scope: 'When a member follows you, or when your beer is approved.',
+    scope:
+      'When a member follows you, raises a glass with you, sends you a beer or tries yours, and when your addition is approved.',
     blocked: 'Notifications are blocked. Allow them for Décaps’ in the settings of your phone.',
     installFirst: 'On iPhone, notifications arrive in the installed app. It happens in Safari.',
   },
@@ -697,6 +725,14 @@ export const en: Texts = {
             text: 'For the leaderboard and the activity, until you stop following them or delete your account.',
           },
           {
+            name: 'When you raise a glass with a friend',
+            text: 'The beer it is about, until you change your mind, your friend removes the beer or one of you deletes their account.',
+          },
+          {
+            name: 'The beers you send',
+            text: 'To which friend, when, with which word and the day they try it, until your account or theirs is deleted.',
+          },
+          {
             name: 'The beers you add to the catalog',
             text: 'Their name and your photo, which helps to prepare the entry and which other members do not see. All of it stays, without your name, after the account is deleted.',
           },
@@ -726,6 +762,8 @@ export const en: Texts = {
         title: 'What other members see',
         paragraphs: [
           'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
+          'When you raise a glass with a friend, they and the people who follow them see your username under their beer.',
+          'When you try a beer that a friend sent you, they are told.',
           'The taste that you note counts in the average of the beer, without your name. It only shows from three members.',
           'Without an account, the link to your profile only shows your username, your badge and how many beers and formats you have.',
           'Your ratings, your hearts and your tastes also count, without your name, in the totals of each beer, visible even without an account.',
@@ -926,8 +964,20 @@ export const en: Texts = {
     title: 'New format',
     noun: 'formats',
   },
+  notOwned: {
+    title: 'You don’t have it',
+    add: 'I tasted it',
+  },
+  limitReached: {
+    title: 'Not added yet',
+    name: 'Limit of additions',
+    rule: 'Your collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in 24 hours. The ones you already have do not count.',
+    nextAddition: (seconds) => `Next one in ${waitIn(seconds)}`,
+  },
   alreadyOwned: {
     title: 'You have it',
+    missingFormat: (format) => `Missing format: ${format}`,
+    addFormat: 'Add this format',
     text: (date) => `Scanned on ${dateFormat.format(date)}`,
   },
   wrongBeer: {
@@ -1047,7 +1097,6 @@ export const en: Texts = {
       strength: 'Strength',
       units: 'Units of alcohol',
     },
-    sizes: beerSizes,
     opinions: {
       liked: 'Liked',
       fourStars: '4 stars and up',
@@ -1100,9 +1149,33 @@ export const en: Texts = {
         ? `${friends.length} friends have it too`
         : `${friends[0]?.username} has it too`,
     atFriends: 'With your friends',
+    cheeredBy: (members) => `${listFormat.format(members)} raised a glass to your new beer`,
     notYours: 'Not in your collection',
     scanToRate: 'Scan it to rate it.',
     missing: 'This beer is no longer in the catalog',
+  },
+  sending: {
+    open: 'Send to a friend',
+    title: (beer) => `Send ${beer}`,
+    rule: 'You can send a beer to the members who follow you, once to each of them and up to 20 times a day.',
+    recipients: 'The members who follow you',
+    hasBeer: 'Has it',
+    isSent: 'Sent',
+    chosenWord: 'Your word',
+    words: {
+      yourKind: 'This is so you',
+      loved: 'I loved it',
+      knowIt: 'Do you know it?',
+      lookAtTheLabel: 'Look at the label',
+    },
+    send: (count) => (count === 0 ? 'Send' : `Send to ${countOf(count, 'friend', 'friends')}`),
+    nobodyChosen: 'Choose at least one friend.',
+    sent: (count) => `Sent to ${countOf(count, 'friend', 'friends')}`,
+    nobody: 'Nobody follows you yet',
+    sentBy: (name) => `Sent by ${name}`,
+    hadSent: (name) => `${name} had sent it to you`,
+    sendsYou: 'sends you a beer',
+    hasTasted: 'tried your beer',
   },
   removal: {
     open: 'Remove',

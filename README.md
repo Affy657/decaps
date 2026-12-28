@@ -1,6 +1,6 @@
 # Décaps'
 
-A PWA between friends: you scan the barcode of a beer, it joins your collection, you rate it, and you compare yourself with the people you follow.
+A PWA between friends: you scan the barcode of a beer, you say that you tasted it, it joins your collection, you rate it, and you compare yourself with the people you follow.
 
 ## Requirements
 

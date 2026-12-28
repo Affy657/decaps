@@ -261,6 +261,21 @@ public sealed class CollectedBeerTests
     }
 
     [Fact]
+    public void Starts_from_its_oldest_format_left_when_it_gives_away_the_first_one()
+    {
+        var disputed = ScanOf(BeerFormat.Can33, Yesterday) with { Code = SampleCodes.Next() };
+        var kept = ScanOf(BeerFormat.Bottle75, Today);
+        var collected = CollectedBeer.Uncap(Member, Beer, disputed);
+        collected.Add(ScanOf(BeerFormat.Can50, Today.AddHours(1)));
+        collected.Add(kept);
+
+        var taken = collected.TakeOut(disputed.Code);
+
+        (taken.ScanId, taken.AddedAt).Should().Be((disputed.Id, Yesterday));
+        (collected.ScanId, collected.AddedAt).Should().Be((kept.Id, Today));
+    }
+
+    [Fact]
     public void Gives_its_opinion_with_its_last_format()
     {
         var scan = ScanOf(BeerFormat.Can33, Yesterday);

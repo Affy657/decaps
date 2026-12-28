@@ -114,9 +114,12 @@ public static class FriendEndpoints
         Guid beer,
         ClaimsPrincipal user,
         IFriendStore friends,
+        ISentBeerStore sentBeers,
         CancellationToken cancellationToken) =>
         await friends.ReadBeerAsync(user.GetMemberId(), new BeerId(beer), cancellationToken) is { } known
-            ? TypedResults.Ok(BeerResponse.From(known))
+            ? TypedResults.Ok(BeerResponse.From(
+                known,
+                await sentBeers.ReadSendersAsync(user.GetMemberId(), known.Beer.Id, cancellationToken)))
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.Unexpected);
 
     private static ProblemHttpResult UnknownMember() =>

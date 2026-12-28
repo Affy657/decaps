@@ -9,7 +9,8 @@ import { GhostDay } from './GhostDay'
 import { groupFeed } from './groupFeed'
 import { Loaded } from './Loaded'
 import { Screen } from './Screen'
-import { useFeed } from './useFriends'
+import { SentBeerCards } from './SentBeerCards'
+import { useFeed, useSentBeers } from './useFriends'
 
 const FRAMES = 6
 const GHOST_DAYS = [3, 2, 1]
@@ -44,21 +45,29 @@ function EmptyFeed() {
 export function ActivityPage() {
   const texts = useTexts()
   const feed = useFeed()
+  const sent = useSentBeers()
   return (
     <Screen title={texts.activity.title}>
-      <Loaded query={feed} loading={<LoadingFeed />}>
-        {(beers) =>
-          beers.length === 0 ? (
-            <EmptyFeed />
-          ) : (
-            <div className={styles.days}>
-              {groupFeed(beers).map((group) => (
-                <FeedDay key={group.key} group={group} today={new Date(feed.dataUpdatedAt)} />
-              ))}
-            </div>
-          )
-        }
-      </Loaded>
+      {sent.isLoading && sent.failureCount === 0 ? (
+        <LoadingFeed />
+      ) : (
+        <Loaded query={feed} loading={<LoadingFeed />}>
+          {(beers) => (
+            <>
+              {sent.data !== undefined && <SentBeerCards sentBeers={sent.data} />}
+              {beers.length === 0 ? (
+                <EmptyFeed />
+              ) : (
+                <div className={styles.days}>
+                  {groupFeed(beers).map((group) => (
+                    <FeedDay key={group.key} group={group} today={new Date(feed.dataUpdatedAt)} />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </Loaded>
+      )}
     </Screen>
   )
 }
