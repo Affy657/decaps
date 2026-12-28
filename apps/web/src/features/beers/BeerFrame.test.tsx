@@ -44,9 +44,11 @@ describe.each([
     expect(photoIn(show(beer))).toBe(OWN_PHOTO)
   })
 
-  it('shows a cap without any photo', () => {
+  it('shows the silhouette of the format without any photo', () => {
     const beer = { name: 'Bobard Ambré', photo: null, catalogPhoto: null }
-    expect(photoIn(show(beer))).toBeUndefined()
+    const { container } = render(withTexts(show(beer)))
+    expect(container.querySelector('image, img')).toBeNull()
+    expect(container).toHaveTextContent('BA')
   })
 })
 

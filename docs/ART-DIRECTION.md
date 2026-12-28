@@ -68,6 +68,7 @@ The camera picture itself is never tinted.
 ## The building blocks
 
 - **Crimped frame**: the same for every beer. A cut-out photo sits on the color of the beer. A member's photo that is not retouched yet fills the frame. Since 2026-12-23, we cut out all the catalog photos ourselves.
+- **Beer without a photo**: the dark silhouette of its format, with a white outline like a sticker and one or two initials in yellow. It says which beer and which format, and never imitates a label. Chosen by Adrien on 2026-12-28 over a cap with initials.
 - **Cap**: round and crimped. It carries a figure, a letter or an icon, never the photo of the beer.
 - **Heart**: a red heart with a white outline, a sticker of its own, never merged with the rating. In the grid, at the bottom left of the photo, 34 px, opposite the rating, tilted a little. In the list, just before the rating, 30 px, straight. A beer without a heart leaves the place empty.
 - **Foam**: one drawing for the whole app, bulging on top and almost flat underneath, without beads or drips. See [The foam](#the-foam).
@@ -173,7 +174,7 @@ The outlines of the mockup are Python functions, in `mockups/foam-and-caps/sourc
 Useful so that we do not come back to it.
 
 - A **serious or abstract** art direction, and one that was **too tame**: "too boring, too basic".
-- **Drawn beers**: they do not look like the real ones.
+- **Drawn beers** with a label: they do not look like the real ones.
 - A **tilted or messy** collection: it stays straight and tidy.
 - **Caps instead of photos**: you can no longer recognize the beers.
 - A **soft foam** behind the beer: it looks like "sauce".

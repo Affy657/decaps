@@ -38,6 +38,10 @@
       {
         "fr": "Dans tes listes d’amis, un petit bouton avec une coche remplace « Ne plus suivre » : les pseudos ont plus de place.",
         "en": "In your lists of friends, a small button with a check replaces “Unfollow”: the names have more room."
+      },
+      {
+        "fr": "Une bière sans photo montre la silhouette de son format, avec ses initiales.",
+        "en": "A beer without a photo shows the outline of its format, with its initials."
       }
     ],
     "fixed": [
