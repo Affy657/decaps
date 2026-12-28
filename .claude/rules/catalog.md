@@ -10,7 +10,7 @@ paths:
 
 ## Data
 
-- **A beer is a brand and a variant.** The container is a format of that beer, not another beer. One beer often has several barcodes. The 19 formats are in `BeerFormat`.
+- **A beer is a brand and a variant.** The container is a format of that beer, not another beer. One beer often has several barcodes. The formats are in `BeerFormat`, and [the architecture](../../docs/ARCHITECTURE.md#3-the-business-rules) says when a volume deserves its own.
 - **A beer without alcohol is a beer like any other.** Its strength is `0`, and `null` means that nobody knows it. A drink that is not a beer stays out, whatever its strength.
 - **Nothing from Open Food Facts, not even for a test or a mockup**: no name, code or photo, see `docs/adr/0020-*`.
 - A production entry comes from the label, our photo or the photo of a member.
