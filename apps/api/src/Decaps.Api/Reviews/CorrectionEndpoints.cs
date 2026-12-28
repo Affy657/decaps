@@ -48,8 +48,8 @@ public static class CorrectionEndpoints
         ClaimsPrincipal user,
         ICorrections corrections,
         CancellationToken cancellationToken) =>
-        BeerCorrection.TryCreate(body.Field, body.Value) is { } correction
+        body.ToCorrections() is { } right
             ? ApiAnswers.AnswerOf(
-                await corrections.SuggestAsync(user.GetMemberId(), new BeerId(beer), correction, cancellationToken))
+                await corrections.SuggestAsync(user.GetMemberId(), new BeerId(beer), right, cancellationToken))
             : ApiAnswers.BadRequest();
 }

@@ -13,23 +13,39 @@ public sealed class ChangeRequest : Contribution
 
     public BeerId? BeerId { get; private set; }
 
-    public BeerField Field { get; private init; }
-
-    public string Value { get; private init; } = string.Empty;
-
     public DateTimeOffset RequestedAt { get; private init; }
 
-    public static ChangeRequest Open(MemberId member, BeerId beer, BeerCorrection correction, DateTimeOffset at) => new()
+    public BeerCorrections Corrections
+    {
+        get => BeerCorrections.Known([BeerCorrection.Known(Field, Value), .. OtherCorrections]);
+        private set
+        {
+            Field = value.All[0].Field;
+            Value = value.All[0].Value;
+            OtherCorrections = [.. value.All.Skip(1)];
+        }
+    }
+
+    private BeerField Field { get; set; }
+
+    private string Value { get; set; } = string.Empty;
+
+    private List<BeerCorrection> OtherCorrections { get; set; } = [];
+
+    public static ChangeRequest Open(MemberId member, BeerId beer, BeerCorrections corrections, DateTimeOffset at) => new()
     {
         Id = new ChangeRequestId(Guid.CreateVersion7(at)),
         MemberId = member,
         BeerId = beer,
-        Field = correction.Field,
-        Value = correction.Value,
+        Corrections = corrections,
         RequestedAt = at,
     };
 
-    public Beer ApplyTo(Beer beer) => BeerCorrection.Known(Field, Value).ApplyTo(beer);
+    public bool Approve(BeerCorrections accepted, DateTimeOffset at)
+    {
+        Corrections = accepted;
+        return Approve(at);
+    }
 
     public void FollowTo(BeerId kept) => BeerId = kept;
 }

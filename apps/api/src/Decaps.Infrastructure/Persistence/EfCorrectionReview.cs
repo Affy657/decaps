@@ -72,20 +72,29 @@ public sealed class EfCorrectionReview(DecapsDbContext context, TimeProvider tim
             },
             cancellationToken);
 
-    public Task<CatalogChange> ApproveAsync(ChangeRequestId request, CancellationToken cancellationToken) =>
+    public Task<CatalogChange> ApproveAsync(
+        ChangeRequestId request,
+        IReadOnlyCollection<BeerField> accepted,
+        CancellationToken cancellationToken) =>
         context.SaveAsync(
             async () =>
             {
                 var approved = await FindAsync(request, cancellationToken);
-                if (approved is { Status: ReviewStatus.ToCheck })
+                if (approved is not { Status: ReviewStatus.ToCheck })
                 {
-                    var beer = await context.Beers.SingleAsync(
-                        candidate => candidate.Id == approved.BeerId,
-                        cancellationToken);
-                    context.Entry(beer).CurrentValues.SetValues(approved.ApplyTo(beer));
+                    return CatalogChanges.AnswerOf(approved?.Approve(time.GetUtcNow()));
                 }
 
-                return CatalogChanges.AnswerOf(approved?.Approve(time.GetUtcNow()));
+                if (approved.Corrections.Keep(accepted) is not { } corrections)
+                {
+                    return CatalogChange.NotFound;
+                }
+
+                var beer = await context.Beers.SingleAsync(
+                    candidate => candidate.Id == approved.BeerId,
+                    cancellationToken);
+                context.Entry(beer).CurrentValues.SetValues(corrections.ApplyTo(beer));
+                return CatalogChanges.AnswerOf(approved.Approve(corrections, time.GetUtcNow()));
             },
             cancellationToken);
 

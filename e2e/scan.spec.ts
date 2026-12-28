@@ -14,7 +14,7 @@ const nextLevel = {
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
 
-test('a member scans a beer, sees their new level, then their collection', async ({ page }) => {
+test('a member scans a beer, sees their new level, then the page of the beer', async ({ page }) => {
   await addScanned(page, {
     ...gained,
     outcome: 'newBeer',
@@ -26,7 +26,10 @@ test('a member scans a beer, sees their new level, then their collection', async
   await page.getByRole('button', { name: 'Voir mon niveau' }).click()
   await expect(page.getByRole('heading', { name: 'Capsule Argent' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Tu passes au niveau 6' })).toBeVisible()
-  await page.getByRole('link', { name: 'Voir ma collection' }).click()
+  await page.getByRole('link', { name: 'Voir la bière' }).click()
+  await expect(page).toHaveURL('/app/collection/la-factice-blonde')
+  await expect(page.getByRole('heading', { name: 'La Factice Blonde' })).toBeInViewport()
+  await page.getByRole('button', { name: 'Retour' }).click()
   await expect(page).toHaveURL('/app/collection')
 })
 

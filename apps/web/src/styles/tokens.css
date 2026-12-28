@@ -330,12 +330,14 @@
   --compared-figure-width: 6.625rem;
   --divisive-beer-width: 6rem;
   --member-badge-size: 7rem;
+  --facing-badge-size: 5rem;
+  --common-cap-size: 6.625rem;
   --path-badge-size: 4rem;
   --path-line-width: 0.5rem;
-  --average-cap-size: 9rem;
   --own-average-cap-size: 5.5rem;
   --own-pile-width: min(2.75rem, 11.5vw);
   --own-band-height: 5.5rem;
+  --lone-favorite-width: 42%;
   --shelf-frame-width: min(3.75rem, 14.5vw);
   --count-cap-size: 2.375rem;
   --format-width: min(6rem, 24.5vw);

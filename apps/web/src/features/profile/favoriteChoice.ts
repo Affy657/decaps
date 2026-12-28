@@ -5,7 +5,8 @@ import {
 } from '@/features/collection/collectedBeer'
 import type { Favorite } from '@/features/collection/collectionCache'
 import type { BeerFormat } from '@/shared/domain/format'
-import { FAVORITE_PLACES } from './FavoriteTiles'
+
+export const FAVORITE_PLACES = 4
 
 export function favoriteBeersOf({ beers, favorites }: Collection): readonly CollectedBeer[] {
   return favorites
