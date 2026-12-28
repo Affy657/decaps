@@ -538,7 +538,6 @@ describe('the profile and the settings', () => {
     })
     const { address, container } = openAt('/app/profile')
     expect(await screen.findByRole('heading', { name: 'Adrien' })).toBeInTheDocument()
-    expect(screen.getByText('Membre depuis déc. 2026')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await user.click(button('Réglages'))
     expect(await screen.findByText('Tu utilises le compte Adrien')).toBeInTheDocument()

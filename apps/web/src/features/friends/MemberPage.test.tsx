@@ -20,7 +20,6 @@ describe('MemberPage', () => {
     answerWith(profileWith())
     const { container } = openFriends('/app/members/Lucas')
     expect(await screen.findByRole('heading', { name: 'Lucas', level: 1 })).toBeInTheDocument()
-    expect(screen.getByText('Membre depuis oct. 2026')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '3 bières' })).toBeInTheDocument()
     const colors = within(screen.getByRole('list', { name: '3 bières' })).getAllByRole('listitem')
     expect(colors.map((color) => color.textContent)).toEqual([
@@ -35,6 +34,16 @@ describe('MemberPage', () => {
     expect(screen.getByText('4 formats')).toBeInTheDocument()
     expect(screen.getByText('Niveau 2')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it.each([
+    ['a member', false],
+    ['the admin', true],
+  ])('ends with the date they joined, for %s', async (_, isAdmin) => {
+    answerWith(profileWith(), isAdmin)
+    openFriends('/app/members/Lucas')
+    await screen.findByText('Membre depuis oct. 2026')
+    expect(screen.getByRole('main')).toHaveTextContent(/Membre depuis oct\. 2026$/)
   })
 
   it('introduces a member with their words and their favorites', async () => {
