@@ -11,6 +11,7 @@ export type Simulation = {
   readonly cameraProblem?: 'NotAllowedError' | 'NotFoundError'
   readonly scannedCode?: Gtin | null
   readonly isCrashing?: boolean
+  readonly isOverflowing?: boolean
 }
 
 export type RunningSimulation = {

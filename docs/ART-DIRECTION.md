@@ -88,6 +88,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 | Bank | On the home screen, in front of the beers | The same three rows, across the full width |
 | Spill | On the error page, running out of a tilted bottle | The same three rows, along a slope |
 | Filling | In a frame, while loading | Small bumps on top of the beer that rises |
+| Overflow | In your collection, when the page is pulled down too hard | The three rows of the bank, one after the other, up to a full screen of cream, then down again |
 
 - The bumps always point up. The underside never carries any.
 - Two neighboring bumps never have the same radius, otherwise the row looks like a scalloped border.
@@ -101,6 +102,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **A level gained**: the big cap falls from the top of the screen, turning, with four small caps that stay around it. When the level gives a new ring, the badge of the member falls in its place, with the ring on.
 - **A beer that you already have, a new format**: the round cap and the format tag fall from the top of the screen, turning.
 - **The piles of caps**, on the podium, in the view of all the piles, without a friend and side by side: every cap falls from the top of the screen, the bottom one first, all the piles at the same time.
+- **A pile that is touched**, side by side with a friend: it sways like a real one, and its top cap stays askew by 8 degrees until you leave. The next touch tips it to the other side.
 - **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other on a tap, and grow under a finger that slides. A heart bursts into short rays. Two glasses lean and clink under the new beer of a friend.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
 - **From a screen to the next**: a page slides in from the right and leaves the same way, a tab fades in while its mark slides along the bar, the scan rises from the bottom. The photo of a beer grows from its tile into its page, and shrinks back. A swipe that the phone already animates is left alone.

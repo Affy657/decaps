@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**The foam overflows**: pull your collection down too hard and the foam fills the screen, then drains.",
+  "news": {
+    "fr": "Ne tire pas trop fort sur ta collection. On t’aura prévenu.",
+    "en": "Do not pull too hard on your collection. You have been warned."
+  }
+}

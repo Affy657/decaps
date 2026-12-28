@@ -888,6 +888,7 @@ export const fr = {
     firstBeer: '1re bière',
     loadingTitle: 'Chargement',
     loadingText: 'Ta collection arrive.',
+    overflow: 'Doucement, ça mousse !',
   },
   beerPage: {
     title: 'Fiche de la bière',
