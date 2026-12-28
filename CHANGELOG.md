@@ -6,12 +6,14 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
+- **84 beer formats instead of 19**: small and tall cans, swing tops, aluminum and plastic bottles, growlers, very large bottles up to 18 L and kegs from 2 to 50 L, each with its drawing. When you add a beer, the usual formats come first, and the others are one tap away, by family.
 - **Raise a glass to a friend's new beer**: under each beer of the activity, a button clinks two glasses. Your friend gets a notification, and everyone sees under the beer who raised a glass first and how many others did. On the page of your own beer, you see all the names. A second touch takes it back.
 - **Check a beer in a shop**: a beer that you do not have shows with the ratings of your friends, and joins your collection only when you tap "I tasted it".
 - **Send a beer to a friend**: from the page of a beer that you have, tap the paper plane, choose the friends who follow you and a word. They find it in their activity, and you learn when they try it, with both ratings.
 - **The info of a beer**: its page opens a new one, with the brewery, the country, the style, the story of the beer and its average taste. The row only shows when we know who brews the beer or its story.
 - **A page for each brewery**: where it is, since when, its story, and how many of its beers you have, out of those in the catalog.
 - **An "Alcohol-free" filter**, with the strengths of your collection: it finds the beers at 1.2% or less.
+- **Tools**, from the toolbox on your profile: the facts to know about alcohol. The limits to drive in France, new license included, what to do when a friend is unwell, what a unit is, and who to call. Each figure has its official source.
 
 ### Changed
 

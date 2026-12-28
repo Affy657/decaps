@@ -24,6 +24,14 @@
       {
         "fr": "Tu peux filtrer ta collection sur les bières sans alcool.",
         "en": "You can filter your collection by alcohol-free beers."
+      },
+      {
+        "fr": "Ouvre les Outils depuis ton profil pour connaître les limites d’alcool au volant, jeune permis compris, et savoir qui appeler si un ami va mal.",
+        "en": "Open the Tools from your profile to know the alcohol limits for driving in France, new license included, and who to call if a friend is unwell."
+      },
+      {
+        "fr": "Tu as le choix entre 84 formats au lieu de 19, de la canette fine au fût. Ils sont rangés par famille quand tu ajoutes une bière.",
+        "en": "You can pick from 84 formats instead of 19, from slim cans to kegs. They are sorted by family when you add a beer."
       }
     ],
     "changed": [

@@ -692,6 +692,72 @@ export const fr = {
     privacy: 'Confidentialité',
     legalNotice: 'Mentions légales',
   },
+  tools: {
+    title: 'Outils',
+    factsTitle: 'Repères sur l’alcool',
+    source: (name: string) => `Source : ${name}`,
+    call: (phoneNumber: string) => `Appeler le ${phoneNumber}`,
+    checkedOn: (date: Date) => `Chiffres vérifiés le ${dateFormat.format(date)}.`,
+    facts: {
+      driving: {
+        title: 'Conduire en France',
+        figures: [
+          { name: 'Interdit dès', value: '0,5\u00a0g/L' },
+          { name: 'Jeune permis, dès', value: '0,2\u00a0g/L' },
+        ],
+        paragraphs: [
+          'Si tu as bu, ne conduis pas. Laisse le volant à quelqu’un qui n’a rien bu, ou dors sur place.',
+          'Avec un permis probatoire ou en conduite accompagnée, une seule unité d’alcool peut suffire à atteindre la limite.',
+          'À partir de là, tu perds 6\u00a0points et tu paies en général 135\u00a0€ d’amende. Dès 0,8\u00a0g/L, c’est un délit, avec jusqu’à 3\u00a0ans de prison et 9\u00a0000\u00a0€ d’amende.',
+        ],
+      },
+      unwellFriend: {
+        title: 'Un ami va mal',
+        figures: [],
+        paragraphs: [
+          'S’il somnole de façon anormale, couche-le sur le côté, en position latérale de sécurité. Couvre-le, parle-lui et reste avec lui.',
+          'S’il ne répond pas, respire mal ou a la peau froide, appelle tout de suite. Appelle aussi au moindre doute.',
+        ],
+      },
+      unit: {
+        title: 'Une unité d’alcool',
+        figures: [
+          { name: 'Alcool pur', value: '10\u00a0g' },
+          { name: 'Bière à 5\u00a0%', value: '25\u00a0cl' },
+        ],
+        paragraphs: ['Une canette de 50\u00a0cl à 8\u00a0% compte déjà pour 3,2 unités d’alcool.'],
+      },
+      soberingUp: {
+        title: 'Faire baisser son taux',
+        figures: [
+          { name: 'Une unité ajoute', value: '0,20 à 0,25\u00a0g/L' },
+          { name: 'Une heure enlève', value: '0,10 à 0,15\u00a0g/L' },
+        ],
+        paragraphs: [
+          'Seul le temps fait baisser le taux. Le café et les autres astuces n’y changent rien.',
+          'Ce sont des moyennes, et ton corps peut réagir autrement. Ne t’en sers jamais pour décider de conduire.',
+        ],
+      },
+      health: {
+        title: 'Limiter les risques',
+        figures: [
+          { name: 'Par jour, au plus', value: '2 unités' },
+          { name: 'Par semaine, au plus', value: '10 unités' },
+          { name: 'Sans alcool, au moins', value: '2 jours par semaine' },
+        ],
+        paragraphs: [
+          'Ne bois pas d’alcool pendant la grossesse et l’allaitement, avec certains médicaments, ou si tu conduis.',
+        ],
+      },
+      talking: {
+        title: 'En parler',
+        figures: [],
+        paragraphs: [
+          'Pour toi ou pour un proche, Alcool info service répond tous les jours de 8\u00a0h à 23\u00a0h. L’appel est anonyme et non surtaxé.',
+        ],
+      },
+    },
+  },
   news: {
     title: 'Nouveautés',
     version: (number: string) => `Version ${number}`,
@@ -1057,7 +1123,14 @@ export const fr = {
   },
   whichFormat: {
     title: 'Quel format ?',
-    groups: { can: 'Canettes', bottle: 'Bouteilles', large: 'Grands formats' },
+    container: 'Contenant',
+    families: {
+      usual: 'Courants',
+      can: 'Canettes',
+      bottle: 'Bouteilles',
+      large: 'Grands formats',
+      keg: 'Fûts',
+    },
     confirm: 'Valider ce format',
   },
   rightFormat: {

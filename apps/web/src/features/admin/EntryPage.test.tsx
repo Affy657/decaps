@@ -145,13 +145,18 @@ describe('EntryPage', () => {
   it('gives a format to what was taken for a pack', async () => {
     const { changes } = correct()
     const code = await codeNamed('Code 2 000000 000169')
-    await userEvent.selectOptions(code.getByLabelText('Format'), 'Canette 50 cl')
+    await userEvent.selectOptions(code.getByLabelText('Format'), 'Bouteille 66 cl')
     await userEvent.click(code.getByRole('button', { name: 'Enregistrer le code' }))
     await waitFor(() =>
       expect(changes()).toEqual([
         {
           route: `PUT ${CASE}`,
-          body: { beer: 'canular-cerise', isPack: false, format: 'can50', volumeCentiliters: 50 },
+          body: {
+            beer: 'canular-cerise',
+            isPack: false,
+            format: 'bottle66',
+            volumeCentiliters: 66,
+          },
         },
       ]),
     )

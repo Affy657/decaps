@@ -4,7 +4,7 @@ import { Problem } from '@/features/account/Problem'
 import type { AdditionToCheck } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
-import { OFFERED_FORMATS } from '@/shared/domain/format'
+import { BEER_FORMATS } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { entryPath, mergePath } from './adminPaths'
 import { BeerFields } from './BeerFields'
@@ -45,7 +45,7 @@ export function CorrectionForm({ addition, onHandled }: CorrectionFormProps) {
       {isBeer && <BeerFields draft={facts} onChange={setFacts} />}
       <SelectField
         label={admin.format}
-        choices={OFFERED_FORMATS}
+        choices={BEER_FORMATS}
         value={format}
         nameOf={formatName}
         onChange={setFormat}
