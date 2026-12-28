@@ -26,6 +26,7 @@ export const en: PageTexts = {
     countOnly: (count) => numberFormat.format(count),
     seeAll: (count) => `See all ${numberFormat.format(count)}`,
     firstOnes: (shown, count) => `The first ${shown} out of ${numberFormat.format(count)}`,
+    nextOnes: (count) => (count > 1 ? `See the next ${count}` : 'See the next one'),
     blank: 'No data',
     gaps: (names) => `Missing: ${[...names].join(', ')}`,
     beerGaps: {
@@ -197,6 +198,7 @@ export const en: PageTexts = {
     merge: 'Merge',
     searchBeer: 'Search for a beer page',
     tooShort: 'Type at least 2 letters of its name.',
+    noBeer: 'No beer so far',
     noBeerTitle: 'No beer page with that name',
     noBeerText: 'Check the spelling, or type only the beginning.',
     entryFacts: (members, codes) =>

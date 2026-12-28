@@ -43,6 +43,9 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
     public Task<bool> HasAsync(BeerId beer, CancellationToken cancellationToken) =>
         Task.FromResult(_beers.Exists(known => known.Id == beer));
 
+    public Task<IReadOnlyList<Beer>> ReadAllAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Beer>>([.. _beers.OrderBy(beer => beer.Name, StringComparer.Ordinal)]);
+
     public Task<IReadOnlyList<Beer>> SearchAsync(string words, int limit, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Beer>>(
             [.. _beers.Where(beer => beer.Name.Contains(words, StringComparison.Ordinal)).Take(limit)]);

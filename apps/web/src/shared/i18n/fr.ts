@@ -499,7 +499,7 @@ export const fr = {
     seeAdditions: (member: string) => `Voir les ajouts ${ofMember(member)}`,
     correctBeer: 'Corriger la fiche',
     checkCode: 'Vérifier le code',
-    correctOne: 'Corriger une fiche',
+    beers: 'Bières',
     breweries: 'Brasseries',
     correctBrewery: 'Corriger la brasserie',
     changeTitle: 'Changement proposé',

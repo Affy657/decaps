@@ -1,5 +1,5 @@
 import { clsx } from 'clsx'
-import { Check, Factory, Merge, Pencil } from 'lucide-react'
+import { Beer, Check, Factory, Merge } from 'lucide-react'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
@@ -27,8 +27,8 @@ function CatalogActions() {
   return (
     <div className={clsx(styles.actions, styles.boardActions)}>
       <ButtonLink to={PATHS.catalog} variant="ghost">
-        <Pencil className={styles.icon} aria-hidden="true" />
-        {admin.correctOne}
+        <Beer className={styles.icon} aria-hidden="true" />
+        {admin.beers}
       </ButtonLink>
       <ButtonLink to={PATHS.knownBreweries} variant="ghost">
         <Factory className={styles.icon} aria-hidden="true" />

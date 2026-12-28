@@ -239,6 +239,7 @@ export const ADMIN_SCREENS = [
   '/app/admin/claims/typed-name',
   '/app/admin/changes/other-color',
   '/app/admin/changes/several-changes',
+  '/app/admin/beers',
   '/app/admin/beers/la-factice',
   '/app/admin/breweries',
   '/app/admin/breweries/brasserie-de-la-factice',

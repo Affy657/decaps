@@ -155,6 +155,10 @@ export async function reject(addition: string, strike: StrikeReason | null): Pro
   )
 }
 
+export async function readCatalog(): Promise<readonly CatalogEntry[]> {
+  return dataOf(await apiClient.GET('/admin/beers'))
+}
+
 export async function searchCatalog(search: string): Promise<readonly CatalogEntry[]> {
   return dataOf(await apiClient.GET('/admin/beers', { params: { query: { search } } }))
 }
