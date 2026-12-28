@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { startSigningIn } from './account'
 import { ADMIN_SCREENS, openAsAdmin } from './admin'
+import { EXTREME_ADMIN_SCREENS } from './adminExtremes'
+import { EXTREME_SCREENS } from './extremes'
 import { findCutTexts, widthOf } from './fit'
 import { SCREENS } from './screens'
 
@@ -16,6 +18,7 @@ test('the search finds the texts cut by the edge, not those of a row that scroll
       <p style="margin-left: 95vw">cut on the right</p>
       <p style="margin-left: -2rem">cut on the left</p>
       <p style="margin-left: 95vw; visibility: hidden">hidden</p>
+      <p style="margin-left: 95vw; clip-path: inset(50%)">only read aloud</p>
       <div style="overflow-x: auto"><p style="margin-left: 95vw">in a row that scrolls</p></div>
     </body>`)
   expect(await findCutTexts(page)).toEqual(['cut on the right', 'cut on the left'])
@@ -28,7 +31,7 @@ const checkThatItFits = (name: string, open: (page: Page) => Promise<void>) => {
     await expect(page.getByRole('heading').first()).toBeVisible()
     await page.waitForLoadState('networkidle')
     expect(await widthOf(page)).toBe(viewport?.width)
-    expect(await findCutTexts(page)).toEqual([])
+    await expect.poll(() => findCutTexts(page)).toEqual([])
   })
 }
 
@@ -38,4 +41,8 @@ for (const { address, name, open } of SCREENS) {
 
 for (const address of ADMIN_SCREENS) {
   checkThatItFits(`${address} for the admin`, (page) => openAsAdmin(page, address))
+}
+
+for (const { address, name, open } of [...EXTREME_SCREENS, ...EXTREME_ADMIN_SCREENS]) {
+  checkThatItFits(`${name} at its extremes`, (page) => open(page, address))
 }

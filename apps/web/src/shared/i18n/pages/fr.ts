@@ -1,7 +1,7 @@
 import { dayInSentenceIn } from '../days'
 import { browserNames, systemNames } from '../deviceNames'
 import type { BeerStyle } from '@/shared/domain/beer'
-import { countOf, dateFormat, dayFormat, ofMember, withFirst } from '../frenchWording'
+import { countOf, dateFormat, dayFormat, numberFormat, ofMember, withFirst } from '../frenchWording'
 
 const dayInSentence = dayInSentenceIn('fr-FR')
 const euroFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
@@ -10,16 +10,39 @@ const timeFormat = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' })
 
 export const fr = {
   admin: {
-    reportedProfiles: 'Profils signalés',
-    newBeers: 'Nouvelles fiches',
-    newCodes: 'Nouveaux codes-barres',
-    disputedCodes: 'Codes contestés',
-    suggestedChanges: 'Changements proposés',
-    memberFeedback: 'Retours des membres',
+    queues: {
+      reports: 'Profils signalés',
+      newBeers: 'Nouvelles fiches',
+      newCodes: 'Nouveaux codes-barres',
+      claims: 'Codes contestés',
+      changes: 'Changements proposés',
+      feedback: 'Retours des membres',
+      incompleteBeers: 'Bières à compléter',
+      incompleteBreweries: 'Brasseries à compléter',
+    },
+    seeAll: (count: number) => `Voir les ${numberFormat.format(count)}`,
+    firstOnes: (shown: number, count: number) =>
+      `Les ${shown} premières sur ${numberFormat.format(count)}`,
+    blank: 'Sans données',
+    gaps: (names: readonly string[]) => `Manque : ${[...names].join(', ')}`,
+    beerGaps: {
+      brand: 'marque',
+      variant: 'variante',
+      style: 'style',
+      color: 'couleur',
+      alcoholByVolume: 'degré',
+      format: 'format',
+      photo: 'photo',
+      brewery: 'brasserie',
+      story: 'histoire',
+    },
+    breweryGaps: { city: 'ville', foundedIn: 'année de création', story: 'histoire' },
+    memberCount: (members: number) => countOf(members, 'membre', 'membres'),
+    beerCount: (beers: number) => countOf(beers, 'bière', 'bières'),
     addedBy: (day: string, member: string | null) =>
       member === null ? `${day}, compte supprimé` : `${day}, par ${member}`,
-    nothingTitle: 'Tout est vérifié',
-    nothingText: 'Ce que les membres ajoutent ou proposent s’affichera ici.',
+    nothingTitle: 'Tout est à jour',
+    nothingText: 'Ce que les membres ajoutent et les fiches à compléter s’afficheront ici.',
     handledTitle: 'C’est déjà traité',
     handledText: 'Il n’y a plus rien à vérifier ici.',
     seeReviews: 'Voir la liste',
@@ -34,6 +57,8 @@ export const fr = {
     addBrewery: 'Ajouter une brasserie',
     saveBrewery: 'Enregistrer la brasserie',
     noBrewery: 'Aucune brasserie pour l’instant',
+    searchBrewery: 'Chercher une brasserie',
+    noBreweryFound: 'Aucune brasserie avec ce nom',
     missingBrewery: 'Cette brasserie n’existe pas',
     breweryFacts: { country: 'Pays', name: 'Nom', city: 'Ville', foundedIn: 'Année de création' },
     incompleteBrewery:
@@ -499,7 +524,7 @@ export const fr = {
           },
           {
             name: 'Tes connexions et les codes envoyés',
-            text: 'Pour la sécurité. Pour chaque appareil connecté, on garde son type, son navigateur, le jour de sa connexion et celui de sa dernière visite, jusqu’à ce que tu le déconnectes. Sinon, c’est effacé la nuit qui suit ses 180 jours de connexion. Tu les vois dans les réglages. Les codes sont effacés le lendemain de leur expiration.',
+            text: 'Pour la sécurité. Pour chaque appareil connecté, on garde son type, son navigateur, le jour de sa connexion et celui de sa dernière visite, jusqu’à ce que tu le déconnectes. Sinon, c’est effacé la nuit qui suit ses 180 jours de connexion. Tu les vois dans les réglages. Les codes et la date des alertes de nouvel appareil sont effacés au bout de deux jours au plus. Avec Google, ton adresse est chiffrée le temps de te connecter, puis effacée la nuit suivante au plus tard.',
           },
         ],
       },
@@ -542,7 +567,7 @@ export const fr = {
           { name: 'Neon', text: 'La base de données, en Allemagne.' },
           {
             name: 'Resend',
-            text: 'Ton adresse email et le code envoyé, gardés 30 jours aux États-Unis.',
+            text: 'Ton adresse email, et le code ou l’alerte de nouvel appareil qu’on t’envoie, gardés 30 jours aux États-Unis.',
           },
           {
             name: 'Sentry',
@@ -586,6 +611,21 @@ export const fr = {
       ],
       complaint: 'Écrire à la CNIL',
     },
+  },
+  game: {
+    capCount: (count: number) => countOf(count, 'capsule', 'capsules'),
+    lives: (lives: number) =>
+      lives === 0 ? 'Il ne te reste plus de vie' : `Il te reste ${countOf(lives, 'vie', 'vies')}`,
+    board: 'Des capsules tombent sur ta pile',
+    ready: 'Empile tout\u00a0!',
+    spared: 'Ouf',
+    networkBack: 'Le réseau est revenu',
+    over: 'Tout s’écroule',
+    newRecord: 'Nouveau record\u00a0!',
+    result: (count: number) => `${countOf(count, 'capsule', 'capsules')} dans ta pile.`,
+    record: (record: number) => `Ton record : ${countOf(record, 'capsule', 'capsules')}.`,
+    again: 'Rejouer',
+    stop: 'Arrêter de jouer',
   },
   simulations: {
     title: 'Tester un cas',
@@ -639,6 +679,8 @@ export const fr = {
         loading: 'Chargement',
         failure: 'Serveur en panne',
         cheers: 'Des amis ont trinqué',
+        popular: 'Beaucoup d’amis l’ont',
+        sentByMany: 'Envoyée par beaucoup d’amis',
         overflowing: 'Mousse qui déborde',
         unowned: 'Bière d’un ami',
         beerRemoved: 'Bière retirée du catalogue',
@@ -705,10 +747,11 @@ export const fr = {
         slow: 'Ouverture lente',
         crash: 'L’appli plante',
         notFound: 'Page introuvable',
+        game: 'Jeu des capsules',
       },
       admin: {
-        everythingToCheck: 'Un peu de tout à vérifier',
-        nothingToCheck: 'Rien à vérifier',
+        everythingToCheck: 'Un peu de tout à faire',
+        nothingToCheck: 'Rien à faire',
         severalChanges: 'Changements groupés',
         blockedMember: 'Membre bloqué',
         suspendedMember: 'Membre suspendu',

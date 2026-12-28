@@ -1,0 +1,333 @@
+import type { Page } from '@playwright/test'
+import { BEER_FORMATS } from '../apps/web/src/shared/domain/format'
+import { answerMember, CATALOG_BEER, PROFILE } from './account'
+import { showToCamera } from './camera'
+import { SAMPLE_COLLECTION } from './sampleCollection'
+import { answerCode, CODE, gained } from './scan'
+
+const LONGEST_NAME = 160
+const LONGEST_USERNAME = 20
+const LONGEST_DESCRIPTION = 80
+const LONGEST_STORY = 600
+const LONGEST_FEEDBACK = 1000
+const FRIENDS = 150
+const BEERS = 400
+const FEED = 100
+const CARDS = 20
+export const DAY = '2026-12-22T12:00:00Z'
+
+const ONE_WORD = 'Anticonstitutionnellement'.repeat(7).slice(0, LONGEST_NAME)
+export const LONG_NAME = 'La Très Véritable et Très Ancienne Bière Inventée du Canular '
+  .repeat(3)
+  .slice(0, LONGEST_NAME)
+  .trim()
+export const WIDEST_USERNAME = 'W'.repeat(LONGEST_USERNAME)
+export const WIDEST_DESCRIPTION = 'W'.repeat(LONGEST_DESCRIPTION)
+export const WIDEST_FEEDBACK = 'W'.repeat(LONGEST_FEEDBACK)
+
+const BADGE_COLORS = ['green', 'amber', 'red', 'brown', 'blonde', 'black']
+const TIERS = ['brewer', 'emerald', 'ruby', 'gold', 'silver', 'copper', null]
+const WORDS = ['yourKind', 'loved', 'knowIt', 'lookAtTheLabel']
+export const pick = <Value>(values: readonly Value[], place: number) =>
+  values[place % values.length]
+export const many = <Value>(count: number, build: (place: number) => Value) =>
+  Array.from({ length: count }, (_, place) => build(place))
+
+export const usernameAt = (place: number) =>
+  pick(
+    [
+      `${place}`.padEnd(LONGEST_USERNAME, 'W'),
+      `Maximilienne-Mira${place}`.slice(0, LONGEST_USERNAME),
+      `Léo${place}`,
+    ],
+    place,
+  ) ?? ''
+const memberAt = (place: number) => ({
+  username: usernameAt(place),
+  badgeColor: pick(BADGE_COLORS, place),
+  tier: pick(TIERS, place),
+  photo: null,
+})
+export const nameAt = (place: number) =>
+  pick([LONG_NAME, 'Pipeau', ONE_WORD, 'Brasserie Imaginaire Triple'], place) ?? ''
+
+const EVERY_FORMAT = BEER_FORMATS.map((format) => ({
+  format,
+  volumeCentiliters: null,
+  addedAt: DAY,
+  correctableCode: null,
+}))
+const beers = many(BEERS, (place) => ({
+  ...SAMPLE_COLLECTION.beers[place % SAMPLE_COLLECTION.beers.length],
+  id: `beer-${place}`,
+  name: nameAt(place),
+  formats:
+    place === 0 ? EVERY_FORMAT : EVERY_FORMAT.slice(place % 30, (place % 30) + 1 + (place % 4)),
+}))
+const colors = ['blonde', 'white', 'amber', 'red', 'brown', 'black'].map((color, place) => ({
+  color,
+  beerCount: 12_345 - place * 2000,
+}))
+
+const members = many(FRIENDS, (place) => ({
+  ...memberAt(place),
+  beerCount: 12_345 - place * 7,
+  followed: place % 2 === 0,
+}))
+const piles = many(FRIENDS, (place) => ({
+  ...memberAt(place),
+  username: place === 90 ? PROFILE.username : usernameAt(place),
+  isYou: place === 90,
+  beerCount: 12_345 - place * 7,
+  colors,
+}))
+const describe = (place: number) => ({
+  beerId: `beer-${place}`,
+  beerName: nameAt(place),
+  beerColor: 'red',
+  catalogPhoto: null,
+  format: 'plasticBottle150',
+})
+const feed = many(FEED, (place) => ({
+  ...memberAt(place < 60 ? 0 : place),
+  memberPhoto: null,
+  ...describe(place),
+  rating: 4.5,
+  addedAt: DAY,
+  discovered: place % 3 === 0,
+  cheers: { yours: place % 2 === 0, others: many(FRIENDS, usernameAt).slice(0, place) },
+}))
+const sentBeer = (place: number) => ({
+  id: `beer-${place}`,
+  name: nameAt(place),
+  color: 'red',
+  format: 'can50',
+  catalogPhoto: null,
+})
+const senders = many(CARDS, (place) => ({
+  ...memberAt(place),
+  word: pick(WORDS, place),
+  rating: 4.5,
+}))
+
+const LEVEL = {
+  progress: {
+    experience: 1_234_567,
+    level: 156,
+    levelProgress: 0.99,
+    remainingExperience: 12_345,
+    tier: 'brewer',
+  },
+  firstTimes: { ...SAMPLE_COLLECTION.firstTimes, brandCount: 1234 },
+}
+
+export const story = {
+  french: 'Une histoire interminable de houblon et de rideaux rouges. '
+    .repeat(11)
+    .slice(0, LONGEST_STORY),
+  english: 'x'.repeat(LONGEST_STORY),
+}
+const catalogBeer = {
+  ...CATALOG_BEER,
+  id: 'extreme',
+  name: LONG_NAME,
+  brand: LONG_NAME,
+  variant: LONG_NAME,
+  friends: many(FRIENDS, (place) => ({
+    ...memberAt(place),
+    formats: ['bottle33'],
+    rating: place % 3 === 0 ? null : 4.5,
+  })),
+  totals: { memberCount: 123_456, ratingCount: 123_456, averageRating: 4.5, likeCount: 123_456 },
+  info: { brewery: { id: 'extreme', name: LONG_NAME, country: 'cd' }, story },
+  cheers: many(FRIENDS, usernameAt),
+  sentBy: senders,
+}
+
+const profileOf = (username: string) => ({
+  ...PROFILE,
+  ...memberAt(0),
+  username,
+  description: WIDEST_DESCRIPTION,
+  favorites: many(4, describe),
+  followed: true,
+  beerCount: 12_345,
+  formatCount: 54_321,
+  colors,
+  averageRating: 4.5,
+  level: 156,
+  commonBeerCount: 12_345,
+})
+
+const ANSWERS: Record<string, unknown> = {
+  '/api/me': {
+    ...PROFILE,
+    username: WIDEST_USERNAME,
+    description: WIDEST_DESCRIPTION,
+  },
+  '/api/me/collection': {
+    ...SAMPLE_COLLECTION,
+    ...LEVEL,
+    beers,
+    favorites: beers.slice(0, 4).map(({ id }) => id),
+  },
+  '/api/me/following': members,
+  '/api/me/followers': members,
+  '/api/members': members.slice(0, 20),
+  '/api/me/leaderboard': piles,
+  '/api/me/feed': feed,
+  '/api/me/additions': many(50, (place) => ({
+    id: `addition-${place}`,
+    beerId: `beer-${place}`,
+    beerName: nameAt(place),
+    isNewBeer: place % 2 === 0,
+    status: pick(['toCheck', 'approved', 'rejected'], place),
+    addedAt: DAY,
+  })),
+  '/api/me/sent-beers': {
+    received: senders.map((sentBy, place) => ({ sentBy, beer: sentBeer(place) })),
+    tasted: many(CARDS, (place) => ({
+      ...memberAt(place),
+      beer: sentBeer(place),
+      rating: 0.5,
+      ownRating: 4.5,
+    })),
+  },
+  '/api/beers/extreme': catalogBeer,
+  '/api/breweries/extreme': {
+    id: 'extreme',
+    name: LONG_NAME,
+    country: 'cd',
+    city: LONG_NAME,
+    foundedIn: 1040,
+    story,
+    beers: beers.slice(0, 200).map(({ id }) => id),
+  },
+  '/api/members/Lucas': profileOf(WIDEST_USERNAME),
+  '/api/members/Lucas/collection': beers.map((beer) => ({ ...beer, rating: 0.5 })),
+  '/api/beers': many(5, (place) => ({ id: `beer-${place}`, name: nameAt(place), color: 'blonde' })),
+}
+
+const recipients = many(FRIENDS, (place) => ({
+  ...memberAt(place),
+  hasBeer: place % 5 === 3,
+  isSent: place % 7 === 5,
+}))
+
+export async function answerWith(page: Page, answers: Readonly<Record<string, unknown>>) {
+  await page.route(
+    ({ pathname }) => pathname in answers,
+    (route) => route.fulfill({ json: answers[new URL(route.request().url()).pathname] }),
+  )
+}
+
+export async function openAtExtremes(page: Page, address: string): Promise<void> {
+  await answerMember(page)
+  await page.route(/\/api\/beers\/beer-\d+$/, (route) => {
+    const id = new URL(route.request().url()).pathname.split('/').at(-1)
+    return route.fulfill({ json: { ...catalogBeer, ...beers.find((beer) => beer.id === id) } })
+  })
+  await answerWith(page, ANSWERS)
+  await page.route(/\/api\/me\/collection\/[^/]+\/recipients$/, (route) =>
+    route.fulfill({ json: recipients }),
+  )
+  await page.goto(address)
+}
+
+async function openToVisitorAtExtremes(page: Page, address: string): Promise<void> {
+  await page.route(/^https?:\/\/[^/]+\/api\//, (route) => route.fulfill({ status: 401, json: {} }))
+  await answerWith(page, {
+    '/api/profiles/lucas': profileOf(WIDEST_USERNAME),
+    '/api/beers/extreme/public': { ...catalogBeer, formats: BEER_FORMATS },
+  })
+  await page.goto(address)
+}
+
+const openThen =
+  (...names: readonly (string | RegExp)[]) =>
+  async (page: Page, address: string) => {
+    await openAtExtremes(page, address)
+    for (const name of names) await page.getByRole('button', { name }).first().click()
+  }
+
+export const sendBeer = openThen('Envoyer à un ami', 'Léo2')
+
+const scan = (answer: object) => async (page: Page, address: string) => {
+  await showToCamera(page, CODE)
+  await openAtExtremes(page, address)
+  await answerCode(page, answer)
+  await page.getByRole('button', { name: 'Lancer la caméra' }).click()
+  await page.getByRole('heading', { name: LONG_NAME }).waitFor()
+}
+
+export async function tasteBeer(page: Page, address: string): Promise<void> {
+  await scan({ outcome: 'notOwned', catalogBeer, format: 'plasticBottle150' })(page, address)
+  await answerWith(page, {
+    '/api/me/scans': {
+      ...gained,
+      outcome: 'newBeer',
+      beerCount: 12_345,
+      beer: beers[0],
+      sentBy: senders,
+      progress: LEVEL.progress,
+      newTraits: { color: 'blonde', style: 'abbey', brand: LONG_NAME },
+    },
+  })
+  await page.getByRole('button', { name: 'Je l’ai goûtée' }).click()
+  await page.getByRole('heading', { name: 'Nouvelle bière' }).waitFor()
+}
+
+async function openPiles(page: Page, address: string): Promise<void> {
+  await page.addInitScript(() => localStorage.setItem('leaderboard-view', 'piles'))
+  await openAtExtremes(page, address)
+}
+
+export const EXTREME_SCREENS = [
+  ...[
+    '/app/collection',
+    '/app/collection?layout=list',
+    '/app/collection/beer-0',
+    '/app/collection/beer-2',
+    '/app/collection/extreme',
+    '/app/breweries/extreme',
+    '/app/activity',
+    '/app/friends',
+    '/app/friends?leaderboard=whole',
+    '/app/friends/following',
+    '/app/friends/search',
+    '/app/profile',
+    '/app/profile/edit',
+    '/app/profile/favorites',
+    '/app/profile/sent-beers',
+    '/app/members/Lucas',
+    '/app/members/Lucas/collection',
+    '/app/members/Lucas/comparison',
+    '/app/members/Lucas/comparison/beers',
+    '/app/settings',
+  ].map((address) => ({ address, name: address, open: openAtExtremes })),
+  ...['/lucas', '/beers/extreme'].map((address) => ({
+    address,
+    name: address,
+    open: openToVisitorAtExtremes,
+  })),
+  { address: '/app/friends', name: 'all the piles', open: openPiles },
+  { address: '/app/collection/beer-0', name: 'sending a beer', open: sendBeer },
+  {
+    address: '/app/collection/beer-0',
+    name: 'every friend who has the beer',
+    open: openThen(/^Tout voir/),
+  },
+  {
+    address: '/app/collection/beer-0',
+    name: 'removing a beer',
+    open: openThen('Plus d’actions', 'Supprimer'),
+  },
+  { address: '/app/profile', name: 'my level', open: openThen(/^Niveau \d/) },
+  { address: '/app/profile/favorites', name: 'a favorite', open: openThen(/^Favori 1/) },
+  { address: '/app/scan', name: 'a new beer', open: tasteBeer },
+  {
+    address: '/app/scan',
+    name: 'a beer already owned',
+    open: scan({ outcome: 'alreadyOwned', beer: beers[0], format: 'can13' }),
+  },
+]

@@ -2,6 +2,7 @@ import { clsx } from 'clsx'
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode, type SyntheticEvent } from 'react'
 import { flushSync } from 'react-dom'
+import { fittingWords } from '../../fittingWords'
 import { FoamEdge } from '../Foam/FoamEdge'
 import { IconButton } from '../IconButton/IconButton'
 import { WithInfo, type Explanation } from '../InfoBubble/InfoBubble'
@@ -99,7 +100,13 @@ export function Sheet({ open, title, info, closeLabel, onClose, footer, children
             <FoamEdge />
             <div className={styles.header}>
               <WithInfo info={info}>
-                <h2 ref={titleRef} id={titleId} tabIndex={-1} className={styles.title}>
+                <h2
+                  ref={titleRef}
+                  id={titleId}
+                  tabIndex={-1}
+                  className={styles.title}
+                  style={fittingWords(shownTitle)}
+                >
                   {shownTitle}
                 </h2>
               </WithInfo>

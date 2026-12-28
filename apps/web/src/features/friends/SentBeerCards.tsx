@@ -1,5 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
-import { flushSync } from 'react-dom'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { BeerFrame } from '@/features/beers/BeerFrame'
 import { WordBubble } from '@/features/beers/WordBubble'
@@ -9,6 +8,7 @@ import { Button } from '@/shared/components/Button/Button'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath } from '@/shared/paths'
+import { useFoldedList } from '@/shared/useFoldedList'
 import { arrivalRank } from './arrivalRank'
 import styles from './SentBeerCards.module.css'
 
@@ -61,11 +61,7 @@ function Score({ name, rating }: ScoreProps) {
 
 export function SentBeerCards({ sentBeers }: { readonly sentBeers: SentBeers }) {
   const { common, friends, sending } = useTexts()
-  const [isUnfolded, setIsUnfolded] = useState(false)
-  const listRef = useRef<HTMLUListElement>(null)
   const { received, tasted } = sentBeers
-  const count = received.length + tasted.length
-  if (count === 0) return null
   const cards = [
     ...received.map(({ sentBy, beer }) => ({
       key: `received ${beer.id} ${sentBy.username}`,
@@ -87,12 +83,8 @@ export function SentBeerCards({ sentBeers }: { readonly sentBeers: SentBeers }) 
       ),
     })),
   ]
-  const unfold = () => {
-    flushSync(() => setIsUnfolded(true))
-    listRef.current?.querySelectorAll('a').item(FOLDED_CARDS).focus()
-  }
-  const isFolded = !isUnfolded && count > FOLDED_CARDS
-  const shown = isFolded ? cards.slice(0, FOLDED_CARDS) : cards
+  const { shown, hiddenCount, listRef, unfold } = useFoldedList(cards, FOLDED_CARDS)
+  if (cards.length === 0) return null
   return (
     <div className={styles.section}>
       <ul ref={listRef} className={styles.cards}>
@@ -102,9 +94,9 @@ export function SentBeerCards({ sentBeers }: { readonly sentBeers: SentBeers }) 
           </SentBeerCard>
         ))}
       </ul>
-      {isFolded && (
+      {hiddenCount > 0 && (
         <Button variant="ghost" onClick={unfold}>
-          {common.more(count - FOLDED_CARDS)}
+          {common.more(hiddenCount)}
         </Button>
       )}
     </div>

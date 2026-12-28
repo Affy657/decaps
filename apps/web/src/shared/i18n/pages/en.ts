@@ -1,6 +1,6 @@
 import { dayInSentenceIn } from '../days'
 import { browserNames, systemNames } from '../deviceNames'
-import { countOf, dateFormat, dayFormat } from '../englishWording'
+import { countOf, dateFormat, dayFormat, numberFormat } from '../englishWording'
 import type { PageTexts } from '../pageTexts'
 
 const dayInSentence = dayInSentenceIn('en-US')
@@ -10,16 +10,38 @@ const timeFormat = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' })
 
 export const en: PageTexts = {
   admin: {
-    reportedProfiles: 'Reported profiles',
-    newBeers: 'New beer pages',
-    newCodes: 'New barcodes',
-    disputedCodes: 'Disputed codes',
-    suggestedChanges: 'Suggested changes',
-    memberFeedback: 'Feedback from members',
+    queues: {
+      reports: 'Reported profiles',
+      newBeers: 'New beer pages',
+      newCodes: 'New barcodes',
+      claims: 'Disputed codes',
+      changes: 'Suggested changes',
+      feedback: 'Feedback from members',
+      incompleteBeers: 'Beers to complete',
+      incompleteBreweries: 'Breweries to complete',
+    },
+    seeAll: (count) => `See all ${numberFormat.format(count)}`,
+    firstOnes: (shown, count) => `The first ${shown} out of ${numberFormat.format(count)}`,
+    blank: 'No data',
+    gaps: (names) => `Missing: ${[...names].join(', ')}`,
+    beerGaps: {
+      brand: 'brand',
+      variant: 'variant',
+      style: 'style',
+      color: 'color',
+      alcoholByVolume: 'strength',
+      format: 'format',
+      photo: 'photo',
+      brewery: 'brewery',
+      story: 'story',
+    },
+    breweryGaps: { city: 'city', foundedIn: 'founding year', story: 'story' },
+    memberCount: (members) => countOf(members, 'member', 'members'),
+    beerCount: (beers) => countOf(beers, 'beer', 'beers'),
     addedBy: (day, member) =>
       member === null ? `${day}, deleted account` : `${day}, by ${member}`,
-    nothingTitle: 'Everything is checked',
-    nothingText: 'What members add or suggest will show up here.',
+    nothingTitle: 'Everything is up to date',
+    nothingText: 'What members add and the pages to complete will show up here.',
     handledTitle: 'Already handled',
     handledText: 'There is nothing left to check here.',
     seeReviews: 'See the list',
@@ -34,6 +56,8 @@ export const en: PageTexts = {
     addBrewery: 'Add a brewery',
     saveBrewery: 'Save the brewery',
     noBrewery: 'No brewery so far',
+    searchBrewery: 'Search for a brewery',
+    noBreweryFound: 'No brewery with that name',
     missingBrewery: 'This brewery does not exist',
     breweryFacts: { country: 'Country', name: 'Name', city: 'City', foundedIn: 'Founded in' },
     incompleteBrewery:
@@ -494,7 +518,7 @@ export const en: PageTexts = {
           },
           {
             name: 'Your sessions and the codes we sent',
-            text: 'For security. For each signed-in device, we keep its type, its browser, the day it signed in and the day of its last visit, until you disconnect it. Otherwise, this is erased the night after 180 days. You can see them in the settings. The codes are erased the day after they expire.',
+            text: 'For security. For each signed-in device, we keep its type, its browser, the day it signed in and the day of its last visit, until you disconnect it. Otherwise, this is erased the night after 180 days. You can see them in the settings. The codes and the date of the alerts about a new device are erased within two days. With Google, your address is encrypted while you sign in, then erased the following night at the latest.',
           },
         ],
       },
@@ -537,7 +561,7 @@ export const en: PageTexts = {
           { name: 'Neon', text: 'The database, in Germany.' },
           {
             name: 'Resend',
-            text: 'Your email address and the code we sent, kept for 30 days in the United States.',
+            text: 'Your email address, and the code or the alert about a new device that we send you, kept for 30 days in the United States.',
           },
           {
             name: 'Sentry',
@@ -581,6 +605,21 @@ export const en: PageTexts = {
       ],
       complaint: 'Write to the CNIL',
     },
+  },
+  game: {
+    capCount: (count) => countOf(count, 'cap', 'caps'),
+    lives: (lives) =>
+      lives === 0 ? 'You have no life left' : `You have ${countOf(lives, 'life', 'lives')} left`,
+    board: 'Caps fall onto your pile',
+    ready: 'Stack them all!',
+    spared: 'Phew',
+    networkBack: 'The network is back',
+    over: 'It all falls down',
+    newRecord: 'New record!',
+    result: (count) => `${countOf(count, 'cap', 'caps')} in your pile.`,
+    record: (record) => `Your record: ${countOf(record, 'cap', 'caps')}.`,
+    again: 'Play again',
+    stop: 'Stop playing',
   },
   simulations: {
     title: 'Test a case',
@@ -634,6 +673,8 @@ export const en: PageTexts = {
         loading: 'Loading',
         failure: 'Server down',
         cheers: 'Friends raised a glass',
+        popular: 'Many friends have it',
+        sentByMany: 'Sent by many friends',
         overflowing: 'Foam that overflows',
         unowned: 'Beer of a friend',
         beerRemoved: 'Beer removed from the catalog',
@@ -700,10 +741,11 @@ export const en: PageTexts = {
         slow: 'Slow opening',
         crash: 'The app crashes',
         notFound: 'Page not found',
+        game: 'Cap game',
       },
       admin: {
-        everythingToCheck: 'A bit of everything to check',
-        nothingToCheck: 'Nothing to check',
+        everythingToCheck: 'A bit of everything to do',
+        nothingToCheck: 'Nothing to do',
         severalChanges: 'Several changes at once',
         blockedMember: 'Blocked member',
         suspendedMember: 'Suspended member',

@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**A game of falling caps** for the moments without a network: slide the pile under the caps, and avoid the red ones. It is also hidden somewhere else in the app.",
+  "news": {
+    "fr": "Plus de réseau ? Empile des capsules en attendant. Le jeu se cache aussi ailleurs dans l’appli.",
+    "en": "No network? Stack caps while you wait. The game also hides somewhere else in the app."
+  }
+}

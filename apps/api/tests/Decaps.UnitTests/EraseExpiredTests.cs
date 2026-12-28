@@ -102,6 +102,9 @@ public sealed class EraseExpiredTests
         public Task EraseLoginCodesAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken) =>
             Task.CompletedTask;
 
+        public Task EraseSignInAlertsAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+
         public Task EraseSuspendedMembersAsync(
             DateTimeOffset suspendedUntil,
             DateTimeOffset now,

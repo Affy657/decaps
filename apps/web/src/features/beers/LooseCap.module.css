@@ -1,0 +1,65 @@
+.cap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: var(--tap-target-min);
+  min-height: var(--tap-target-min);
+  border-radius: var(--radius-full);
+  rotate: calc(var(--touches) * 16deg);
+  transition: rotate var(--duration-pop) var(--ease-pop);
+  cursor: pointer;
+}
+
+.wobbling {
+  animation: wobble var(--loose-cap-wobble) ease-in-out infinite;
+}
+
+.falling {
+  z-index: var(--layer-header);
+  animation: fall var(--loose-cap-fall) both;
+}
+
+@keyframes wobble {
+  0%,
+  80%,
+  100% {
+    transform: none;
+  }
+
+  84%,
+  92% {
+    transform: rotate(-9deg);
+  }
+
+  88%,
+  96% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes fall {
+  0% {
+    translate: 0 0;
+    transform: rotate(0deg) scale(1);
+  }
+
+  10% {
+    transform: rotate(18deg) scale(1.08);
+  }
+
+  20% {
+    translate: 0 0;
+    transform: rotate(-18deg) scale(1.12);
+  }
+
+  45% {
+    translate: 0 -5.5rem;
+    transform: rotate(90deg) scale(1.15);
+    animation-timing-function: var(--ease-leave);
+  }
+
+  100% {
+    translate: 0 100dvh;
+    transform: rotate(420deg) scale(1);
+  }
+}

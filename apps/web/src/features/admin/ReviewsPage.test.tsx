@@ -1,21 +1,35 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import type { Reviews } from '@/shared/api/client'
+import type { Reviews, SuspendedMember } from '@/shared/api/client'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { openAdmin } from './openAdmin'
 import {
   addedBeerWith,
   additionWith,
+  beerToCompleteWith,
+  breweryToCompleteWith,
   changeWith,
   claimWith,
   feedbackWith,
+  gapsWith,
   reportWith,
   reviewsWith,
 } from './testReviews'
 
-const answerWith = (reviews: Partial<Reviews>) =>
-  stubApi({ 'GET /admin/reviews': () => Response.json(reviewsWith(reviews)) })
+const suspendedMemberWith = (changes: Partial<SuspendedMember>): SuspendedMember => ({
+  username: 'Lucas',
+  badgeColor: 'green',
+  photo: null,
+  deletionAt: '2027-02-01T12:00:00Z',
+  ...changes,
+})
+const answerWith = (reviews: Partial<Reviews>, gaps = gapsWith()) =>
+  stubApi({
+    'GET /admin/reviews': () => Response.json(reviewsWith(reviews)),
+    'GET /admin/catalog-gaps': () => Response.json(gaps),
+  })
 
 describe('ReviewsPage', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -119,34 +133,82 @@ describe('ReviewsPage', () => {
 
   it('lists the suspended accounts, even when nothing waits', async () => {
     answerWith({
-      suspendedMembers: [
-        {
-          username: 'Lucas',
-          badgeColor: 'green',
-          photo: null,
-          deletionAt: '2027-02-01T12:00:00Z',
-        },
-      ],
+      suspendedMembers: [suspendedMemberWith({})],
     })
     const { container } = openAdmin('/app/admin/reviews')
     const suspended = within(await screen.findByRole('list', { name: 'Comptes suspendus' }))
     expect(suspended.getByRole('link')).toHaveTextContent('Supprimé le 1er février')
     expect(suspended.getByRole('link')).toHaveAttribute('href', '/app/admin/members/Lucas')
-    expect(screen.queryByText('Tout est vérifié')).not.toBeInTheDocument()
+    expect(screen.queryByText('Tout est à jour')).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('counts everything that waits', async () => {
-    answerWith({
-      additions: [additionWith()],
-      claims: [claimWith()],
-      changeRequests: [changeWith()],
-      reports: [reportWith()],
-      feedback: [feedbackWith()],
+  it('lists the beers and the breweries to complete, with what they miss', async () => {
+    answerWith(
+      {},
+      gapsWith({
+        beers: [
+          beerToCompleteWith({
+            id: 'canular-cerise',
+            name: 'Canular Cerise',
+            memberCount: 1,
+            toCheck: true,
+            isBlank: true,
+            gaps: ['style', 'alcoholByVolume', 'photo', 'brewery', 'story'],
+          }),
+          beerToCompleteWith(),
+        ],
+        breweries: [
+          breweryToCompleteWith(),
+          breweryToCompleteWith({ id: 'postiche', name: 'Brasserie Postiche', isBlank: true }),
+        ],
+      }),
+    )
+    const { container } = openAdmin('/app/admin/reviews')
+    const beers = within(await screen.findByRole('list', { name: 'Bières à compléter' }))
+    expect(beers.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      expect.stringContaining('Canular Cerise1 membreÀ vérifierSans données'),
+      expect.stringContaining('Toc PilsManque : photo, histoire'),
+    ])
+    expect(beers.getAllByRole('link')[0]).toHaveAttribute('href', '/app/admin/beers/canular-cerise')
+    const breweries = within(screen.getByRole('list', { name: 'Brasseries à compléter' }))
+    expect(breweries.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Brasserie de la FacticeManque : année de création, histoire',
+      'Brasserie Postiche4 bièresSans données',
+    ])
+    expect(breweries.getAllByRole('link')[0]).toHaveAttribute(
+      'href',
+      '/app/admin/breweries/factice',
+    )
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('counts each kind, and shows its first five', async () => {
+    const additions = Array.from({ length: 7 }, (_, index) =>
+      additionWith({ id: `beer-${index}`, beer: addedBeerWith({ name: `Pipeau ${index}` }) }),
+    )
+    answerWith({ additions, claims: [claimWith()] })
+    openAdmin('/app/admin/reviews')
+    const beers = await screen.findByRole('region', { name: 'Nouvelles fiches' })
+    expect(within(beers).getByText('7')).toBeInTheDocument()
+    expect(within(beers).getAllByRole('listitem')).toHaveLength(5)
+    expect(within(beers).getByRole('link', { name: 'Voir les 7' })).toHaveAttribute(
+      'href',
+      '/app/admin/queues/newBeers',
+    )
+    const claims = screen.getByRole('region', { name: 'Codes contestés' })
+    expect(within(claims).getByText('1')).toBeInTheDocument()
+    expect(within(claims).queryByRole('link', { name: /Voir les/ })).not.toBeInTheDocument()
+  })
+
+  it('keeps the reviews in reach when the pages to complete do not load', async () => {
+    stubApi({
+      'GET /admin/reviews': () => Response.json(reviewsWith({ additions: [additionWith()] })),
+      'GET /admin/catalog-gaps': refusal(404, 'unexpected'),
     })
     openAdmin('/app/admin/reviews')
-    await screen.findByRole('list', { name: 'Codes contestés' })
-    expect(screen.getByText('5')).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Nouvelles fiches' })).toBeInTheDocument()
   })
 
   it('keeps a kind without anything to check out of the page', async () => {
@@ -159,15 +221,17 @@ describe('ReviewsPage', () => {
       'Codes contestés',
       'Changements proposés',
       'Retours des membres',
+      'Bières à compléter',
+      'Brasseries à compléter',
     ]) {
       expect(screen.queryByText(title)).not.toBeInTheDocument()
     }
   })
 
-  it('says when everything is checked', async () => {
+  it('says when nothing is left to do', async () => {
     answerWith({})
     openAdmin('/app/admin/reviews')
-    expect(await screen.findByRole('heading', { name: 'Tout est vérifié' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Tout est à jour' })).toBeInTheDocument()
   })
 
   it('offers to try again when the server refuses', async () => {
@@ -175,5 +239,17 @@ describe('ReviewsPage', () => {
     openAdmin('/app/admin/reviews')
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
+  })
+
+  it('folds a long list of suspended accounts', async () => {
+    const suspendedMembers = Array.from({ length: 7 }, (_, place) =>
+      suspendedMemberWith({ username: `Membre ${place}` }),
+    )
+    answerWith({ suspendedMembers })
+    openAdmin('/app/admin/reviews')
+    const members = within(await screen.findByRole('list', { name: 'Comptes suspendus' }))
+    expect(members.getAllByRole('link')).toHaveLength(5)
+    await userEvent.click(screen.getByRole('button', { name: 'Voir les 2 autres' }))
+    expect(members.getAllByRole('link')).toHaveLength(7)
   })
 })

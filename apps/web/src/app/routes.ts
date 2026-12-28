@@ -69,6 +69,12 @@ const adminRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/admin/ReviewPage')).ReviewPage }),
   },
   {
+    path: `${PATHS.queues}/:queue`,
+    ...named(({ admin }) => admin.title),
+    loader: loadPageTexts,
+    lazy: async () => ({ Component: (await import('@/features/admin/QueuePage')).QueuePage }),
+  },
+  {
     path: `${PATHS.claims}/:claimId`,
     ...named(({ admin }) => admin.checkCode),
     loader: loadPageTexts,
@@ -336,6 +342,12 @@ const memberRoutes: RouteObject[] = [
 ]
 
 const publicRoutes: RouteObject[] = [
+  {
+    path: PATHS.game,
+    ...named(({ game }) => game.title),
+    loader: loadPageTexts,
+    lazy: async () => ({ Component: (await import('@/features/game/GamePage')).GamePage }),
+  },
   {
     path: PATHS.privacy,
     ...named(({ about }) => about.privacy),

@@ -18,6 +18,24 @@
   font: var(--font-section);
 }
 
+.about {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hiddenGame {
+  --cap-size: var(--count-cap-size);
+  --cap-shadow: var(--shadow-hard);
+
+  margin-block: calc(var(--space-2-5) * -1);
+}
+
+.smile {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
 .rows > :not(:first-child, dialog) {
   border-top: 2px dashed var(--color-line);
   border-radius: 0;
@@ -29,6 +47,7 @@
   gap: var(--space-3);
   min-height: var(--round-button-size);
   font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
 }
 
 .icon {

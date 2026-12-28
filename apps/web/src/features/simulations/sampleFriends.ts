@@ -1,5 +1,6 @@
 import type {
   FriendBeer,
+  FriendWithBeer,
   MemberBeer,
   MemberProfile,
   MemberSummary,
@@ -7,6 +8,7 @@ import type {
   PublicBeer,
   Recipient,
   SentBeers,
+  SentBy,
   Tier,
 } from '@/shared/api/client'
 import { daysFromNow } from './daysFromNow'
@@ -50,6 +52,30 @@ const summaryOf = ({ isYou: _isYou, colors: _colors, ...member }: Pile): MemberS
 export const FOLLOWED = PODIUM_FRIENDS.map(summaryOf)
 export const FOLLOWERS = CROWD_OF_FRIENDS.slice(0, 3).map((pile) =>
   Object.assign(summaryOf(pile), { followed: false }),
+)
+
+export const CROWD_FOLLOWED = CROWD_OF_FRIENDS.map(summaryOf)
+
+const badgeOf = ({ username, badgeColor, tier, photo }: Pile) => ({
+  username,
+  badgeColor,
+  tier,
+  photo,
+})
+
+export const CROWD_WITH_BEER = CROWD_OF_FRIENDS.map((pile, place): FriendWithBeer =>
+  Object.assign(badgeOf(pile), {
+    formats: ['bottle33' as const],
+    rating: place % 3 === 0 ? null : 4.5,
+  }),
+)
+
+export const CROWD_OF_SENDERS = CROWD_OF_FRIENDS.slice(0, 8).map((pile): SentBy =>
+  Object.assign(badgeOf(pile), { word: INES.word, rating: INES.rating }),
+)
+
+export const CROWD_OF_RECIPIENTS = CROWD_OF_FRIENDS.map((pile, place): Recipient =>
+  Object.assign(badgeOf(pile), { hasBeer: place % 5 === 0, isSent: false }),
 )
 
 export const LUCAS: MemberProfile = {

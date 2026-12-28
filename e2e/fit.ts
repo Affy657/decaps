@@ -6,11 +6,16 @@ export const findCutTexts = (page: Page) =>
       element !== null &&
       (['auto', 'scroll'].includes(getComputedStyle(element).overflowX) ||
         scrollsSideways(element.parentElement))
+    const isOnlyReadAloud = (element: Element | null): boolean =>
+      element !== null &&
+      (getComputedStyle(element).clipPath === 'inset(50%)' ||
+        isOnlyReadAloud(element.parentElement))
     return [...document.querySelectorAll('body *')]
       .flatMap((element) => Array.from(element.childNodes))
       .filter((node) => node.nodeType === Node.TEXT_NODE)
       .filter(({ parentElement }) => parentElement?.checkVisibility({ visibilityProperty: true }))
       .filter(({ parentElement }) => !scrollsSideways(parentElement))
+      .filter(({ parentElement }) => !isOnlyReadAloud(parentElement))
       .filter((text) => {
         const range = document.createRange()
         range.selectNodeContents(text)

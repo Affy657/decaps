@@ -6,6 +6,7 @@ import { dayNamesIn } from './days'
 import { countOf, dateFormat, dayFormat, ofMember, withFirst } from './frenchWording'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Wording } from './news'
+import { someNames } from './someNames'
 import { waitIn } from './wait'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
@@ -495,7 +496,7 @@ export const fr = {
     keepAccount: 'Garder mon compte',
   },
   admin: {
-    title: 'À vérifier',
+    title: 'À faire',
     oneAddition: 'Ajout à vérifier',
     visibility: 'Visible par toi seul',
     seeAdditions: (member: string) => `Voir les ajouts ${ofMember(member)}`,
@@ -911,7 +912,7 @@ export const fr = {
         : `${friends[0]?.username} l’a aussi`,
     atFriends: 'Chez tes amis',
     cheeredBy: (members: readonly string[]) =>
-      `${listFormat.format(members)} ${members.length > 1 ? 'ont' : 'a'} trinqué à ta découverte`,
+      `${listFormat.format(someNames(members, 'autres'))} ${members.length > 1 ? 'ont' : 'a'} trinqué à ta découverte`,
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
     missing: 'Cette bière n’est plus au catalogue',
@@ -992,6 +993,11 @@ export const fr = {
     scan: 'Scanner',
     friends: 'Amis',
     profile: 'Profil',
+  },
+  game: {
+    title: 'Le jeu des capsules',
+    play: 'Jouer en attendant',
+    looseCap: 'Capsule mal serrée',
   },
   outage: {
     title: 'Ça n’a pas marché',

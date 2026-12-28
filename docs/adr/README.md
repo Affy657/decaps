@@ -49,7 +49,8 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0041](0041-blood-alcohol-estimate.md) | The blood alcohol estimate stays on the phone and never clears anyone to drive | Accepted |
 | [0042](0042-google-watches-the-backup-and-the-database.md) | Google Cloud watches the backup and the hours of the database | Accepted |
 | [0043](0043-versions-without-asking-until-the-beta.md) | Until the beta opens, versions go online without asking | Accepted, until the beta opens |
-| [0044](0044-discover-a-beer-of-the-catalog.md) | The first member who adds a beer of the catalog discovers it | Accepted |
+| [0044](0044-email-about-a-new-device.md) | An email about a new device, within a limit | Accepted |
+| [0045](0045-discover-a-beer-of-the-catalog.md) | The first member who adds a beer of the catalog discovers it | Accepted |
 
 ## Format
 

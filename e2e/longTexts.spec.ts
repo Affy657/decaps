@@ -161,32 +161,6 @@ test.use({
   serviceWorkers: 'block',
 })
 
-for (const address of [
-  '/app/collection',
-  '/app/collection?layout=list',
-  '/app/collection/long-name',
-  '/app/collection/long-word',
-  '/app/collection/sent-to-me',
-  '/app/activity',
-  '/app/friends',
-  '/app/friends/following',
-  '/app/members/Lucas',
-  '/app/members/Lucas/collection',
-  '/app/members/Lucas/comparison',
-  '/app/members/Lucas/comparison/beers',
-  '/app/profile',
-  '/app/profile/favorites',
-  '/app/profile/sent-beers',
-]) {
-  test(`${address} stays as wide as the phone with long texts`, async ({ page }) => {
-    await openLongTexts(page, address)
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await page.waitForLoadState('networkidle')
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
-    expect(await cutText(page.locator('h1, h2, main p'))).toEqual([])
-  })
-}
-
 test('the beer that divides two members stays short under a long name', async ({ page }) => {
   await openLongTexts(page, '/app/members/Lucas/comparison')
   const name = page.getByRole('main').getByText(LONG_NAME)

@@ -1,6 +1,7 @@
 using Decaps.Application.Additions;
 using Decaps.Application.Beers;
 using Decaps.Application.Breweries;
+using Decaps.Application.CatalogGaps;
 using Decaps.Application.Collections;
 using Decaps.Application.Friends;
 using Decaps.Application.Maintenance;
@@ -39,6 +40,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IBeerCatalog, EfBeerCatalog>()
             .AddScoped<IBreweries, EfBreweries>()
             .AddScoped<ICatalogEditor, EfCatalogEditor>()
+            .AddScoped<ICatalogGaps, EfCatalogGaps>()
             .AddScoped<ICollectionStore, EfCollectionStore>()
             .AddScoped<IProfilePhotoStore, EfProfilePhotoStore>()
             .AddScoped<IFavoriteStore, EfFavoriteStore>()

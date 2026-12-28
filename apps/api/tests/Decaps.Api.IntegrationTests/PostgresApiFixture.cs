@@ -49,6 +49,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
     public SentCodes Codes { get; } = new();
 
+    public SentAlerts Alerts { get; } = new();
+
     public FakeGoogle Google { get; } = new();
 
     public FakePushService Push { get; } = new();
@@ -182,6 +184,22 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             return context.SaveChangesAsync(TestContext.Current.CancellationToken);
         });
         return beer.Id;
+    }
+
+    public async Task AddNewBeerToCheckAsync(BeerId beer)
+    {
+        BeerName.TryCreate("Postiche Lune", out var name);
+        var submission = new Submission(
+            await JoinAsync(),
+            SampleCodes.Next(),
+            BeerFormat.Can50,
+            Photos.Add(SamplePhotos.Jpeg(1200, 1600)),
+            TimeProvider.System.GetUtcNow());
+        await InDatabaseAsync(context =>
+        {
+            context.Add(Addition.OfNewBeer(submission, beer, name));
+            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
     }
 
     public async Task<Gtin> AddCodeAsync(BeerId beer)
@@ -375,6 +393,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
                 {
                     services.AddSingleton<ILoggerProvider>(Logs);
                     services.AddSingleton<ILoginCodeSender>(Codes);
+                    services.AddSingleton<ISignInAlertSender>(Alerts);
                     services.AddSingleton<IPhotoStore>(Photos);
                     services.AddSingleton<IWebPage, SampleWebPage>();
                     services.AddHttpClient<IGoogleAccounts, GoogleAccounts>()

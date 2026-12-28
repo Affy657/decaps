@@ -17,6 +17,7 @@ public sealed class EraseExpired(IExpiredData expired, ICollectionStore collecti
         await expired.EraseSignUpsAsync(now, cancellationToken);
         await expired.EraseGoogleReturnsAsync(now, cancellationToken);
         await expired.EraseLoginCodesAsync(now - LoginCodeLimits.Memory, cancellationToken);
+        await expired.EraseSignInAlertsAsync(now - SignInAlert.Memory, cancellationToken);
 
         await expired.EraseSuspendedMembersAsync(now - Member.TimeToContest, now, cancellationToken);
         await expired.EraseExclusionsAsync(now, cancellationToken);

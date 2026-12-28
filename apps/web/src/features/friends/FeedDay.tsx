@@ -1,7 +1,6 @@
 import { clsx } from 'clsx'
 import { Sparkles } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import { BeerTile } from '@/features/beers/BeerTile'
@@ -15,6 +14,7 @@ import { Cap } from '@/shared/components/Cap/Cap'
 import { toRating } from '@/shared/domain/rating'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath, memberPath } from '@/shared/paths'
+import { useFoldedList } from '@/shared/useFoldedList'
 import { arrivalRank } from './arrivalRank'
 import { CheerButton } from './CheerButton'
 import styles from './FeedDay.module.css'
@@ -97,14 +97,8 @@ type FeedDayProps = {
 export function FeedDay({ group, today }: FeedDayProps) {
   const texts = useTexts()
   const { username, latest, beers } = group
-  const [unfolded, setUnfolded] = useState(beers.length <= FOLDED_BEERS)
+  const { shown, hiddenCount, listRef, unfold } = useFoldedList(beers, FOLDED_BEERS)
   const [problem, setProblem] = useState<Error | null>(null)
-  const listRef = useRef<HTMLUListElement>(null)
-  const unfold = () => {
-    flushSync(() => setUnfolded(true))
-    listRef.current?.querySelectorAll('a').item(FOLDED_BEERS).focus()
-  }
-  const shown = unfolded ? beers : beers.slice(0, FOLDED_BEERS)
   return (
     <article>
       <header className={styles.header}>
@@ -135,10 +129,10 @@ export function FeedDay({ group, today }: FeedDayProps) {
           <Problem error={problem} />
         </Card>
       )}
-      {!unfolded && (
+      {hiddenCount > 0 && (
         <div className={styles.more}>
           <Button variant="ghost" onClick={unfold}>
-            {texts.common.more(beers.length - FOLDED_BEERS)}
+            {texts.common.more(hiddenCount)}
           </Button>
         </div>
       )}

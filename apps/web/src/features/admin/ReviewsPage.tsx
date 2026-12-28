@@ -1,50 +1,25 @@
 import { Check, Factory, Merge, Pencil } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
-import type {
-  AdditionToCheck,
-  ChangeToCheck,
-  ClaimToCheck,
-  FeedbackToCheck,
-  ReportToCheck,
-  Reviews,
-  SuspendedMember,
-} from '@/shared/api/client'
+import type { SuspendedMember } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
+import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
+import { useTexts } from '@/shared/i18n/useTexts'
 import { memberAdditionsPath, PATHS } from '@/shared/paths'
+import { useFoldedList } from '@/shared/useFoldedList'
 import { useGoBack } from '@/shared/useGoBack'
-import { AdditionPhoto } from './AdditionPhoto'
 import styles from './AdminPages.module.css'
 import { AdminRow } from './AdminRow'
-import { CountCap } from './CountCap'
-import { EntryFrame } from './EntryFrame'
-import { StatusTag } from './StatusTag'
-import { countReviews, useReviews } from './useAdmin'
-import { useDayName } from './useDayName'
+import { gapQueues, reviewQueues } from './queues'
+import { QueueSection } from './QueueSection'
+import { countReviews, useCatalogGaps, useReviews } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
-type ReviewSectionProps<Review> = {
-  readonly title: string
-  readonly reviews: readonly Review[]
-  readonly children: (review: Review) => ReactNode
-}
-
-function ReviewSection<Review>({ title, reviews, children }: ReviewSectionProps<Review>) {
-  if (reviews.length === 0) return null
-  return (
-    <section className={styles.section}>
-      <h2 className={styles.heading}>{title}</h2>
-      <ul className={styles.list} aria-label={title}>
-        {reviews.map(children)}
-      </ul>
-    </section>
-  )
-}
+const FOLDED_ACCOUNTS = 5
 
 function CatalogActions() {
   const admin = useAdminTexts()
@@ -66,7 +41,7 @@ function CatalogActions() {
   )
 }
 
-function NothingToCheck() {
+function NothingToDo() {
   const admin = useAdminTexts()
   return (
     <EmptyPanel
@@ -85,135 +60,67 @@ function NothingToCheck() {
 
 function SuspendedAccounts({ members }: { readonly members: readonly SuspendedMember[] }) {
   const admin = useAdminTexts()
+  const { common } = useTexts()
+  const { shown, hiddenCount, listRef, unfold } = useFoldedList(members, FOLDED_ACCOUNTS)
+  if (members.length === 0) return null
   return (
-    <ReviewSection title={admin.suspendedAccounts} reviews={members}>
-      {(member) => (
-        <AdminRow
-          key={member.username}
-          picture={<MemberBadge member={member} />}
-          title={member.username}
-          detail={admin.deletedOn(new Date(member.deletionAt))}
-          to={memberAdditionsPath(member.username)}
-        />
+    <section className={styles.section}>
+      <h2 className={styles.heading}>{admin.suspendedAccounts}</h2>
+      <ul ref={listRef} className={styles.list} aria-label={admin.suspendedAccounts}>
+        {shown.map((member) => (
+          <AdminRow
+            key={member.username}
+            picture={<MemberBadge member={member} />}
+            title={member.username}
+            detail={admin.deletedOn(new Date(member.deletionAt))}
+            to={memberAdditionsPath(member.username)}
+          />
+        ))}
+      </ul>
+      {hiddenCount > 0 && (
+        <div className={styles.more}>
+          <Button variant="ghost" onClick={unfold}>
+            {common.more(hiddenCount)}
+          </Button>
+        </div>
       )}
-    </ReviewSection>
-  )
-}
-
-type WaitingProps = {
-  readonly reviews: Reviews
-  readonly readAt: number
-}
-
-function Waiting({ reviews, readAt }: WaitingProps) {
-  const admin = useAdminTexts()
-  const dayName = useDayName(readAt)
-  const { additions, claims, changeRequests, reports, feedback } = reviews
-
-  const report = (reported: ReportToCheck) => (
-    <AdminRow
-      key={reported.id}
-      picture={<MemberBadge member={reported} />}
-      title={reported.username}
-      detail={admin.reported[reported.subject](dayName(reported.reportedAt))}
-      to={`${PATHS.reports}/${reported.id}`}
-    />
-  )
-  const addition = ({ id, photo, beer, member, addedAt }: AdditionToCheck) => (
-    <AdminRow
-      key={id}
-      picture={<AdditionPhoto photo={photo} />}
-      title={beer.name}
-      detail={admin.addedBy(dayName(addedAt), member)}
-      to={`${PATHS.reviews}/${id}`}
-    />
-  )
-  const claim = ({ id, disputed, member, claimedAt }: ClaimToCheck) => (
-    <AdminRow
-      key={id}
-      picture={<EntryFrame beer={disputed} />}
-      title={disputed.name}
-      detail={admin.addedBy(dayName(claimedAt), member)}
-      to={`${PATHS.claims}/${id}`}
-    />
-  )
-  const change = ({ id, beer, corrections, member, requestedAt }: ChangeToCheck) => {
-    const day = dayName(requestedAt)
-    const onlyField = corrections.length === 1 ? corrections[0]?.field : undefined
-    return (
-      <AdminRow
-        key={id}
-        picture={<EntryFrame beer={beer} />}
-        title={beer.name}
-        detail={admin.addedBy(
-          onlyField === undefined ? admin.severalChanges(day, corrections.length) : day,
-          member,
-        )}
-        to={`${PATHS.changes}/${id}`}
-      >
-        {onlyField !== undefined && <StatusTag tone="waiting">{admin.fields[onlyField]}</StatusTag>}
-      </AdminRow>
-    )
-  }
-  const received = (sent: FeedbackToCheck) => (
-    <AdminRow
-      key={sent.id}
-      picture={<MemberBadge member={sent} />}
-      title={sent.text}
-      shortened
-      detail={admin.addedBy(admin.received[sent.kind](dayName(sent.sentAt)), sent.username)}
-      to={`${PATHS.receivedFeedback}/${sent.id}`}
-    />
-  )
-
-  return (
-    <>
-      <ReviewSection title={admin.reportedProfiles} reviews={reports}>
-        {report}
-      </ReviewSection>
-      <ReviewSection
-        title={admin.newBeers}
-        reviews={additions.filter(({ kind }) => kind === 'newBeer')}
-      >
-        {addition}
-      </ReviewSection>
-      <ReviewSection
-        title={admin.newCodes}
-        reviews={additions.filter(({ kind }) => kind === 'newCode')}
-      >
-        {addition}
-      </ReviewSection>
-      <ReviewSection title={admin.disputedCodes} reviews={claims}>
-        {claim}
-      </ReviewSection>
-      <ReviewSection title={admin.suggestedChanges} reviews={changeRequests}>
-        {change}
-      </ReviewSection>
-      <ReviewSection title={admin.memberFeedback} reviews={feedback}>
-        {received}
-      </ReviewSection>
-      <SuspendedAccounts members={reviews.suspendedMembers} />
-      <CatalogActions />
-    </>
+    </section>
   )
 }
 
 export function ReviewsPage() {
   const admin = useAdminTexts()
   const goBack = useGoBack(PATHS.settings)
-  const query = useReviews()
-  const count = query.data === undefined ? 0 : countReviews(query.data)
+  const reviews = useReviews()
+  const gaps = useCatalogGaps()
+  const isUpToDate =
+    reviews.data !== undefined &&
+    countReviews(reviews.data) === 0 &&
+    reviews.data.suspendedMembers.length === 0 &&
+    gaps.data !== undefined &&
+    gaps.data.beerCount + gaps.data.breweryCount === 0
   return (
-    <Screen title={admin.title} onBack={goBack} aside={<CountCap count={count} />}>
-      <Loaded query={query} loading={<LoadingMembers />}>
-        {(reviews) =>
-          count === 0 && reviews.suspendedMembers.length === 0 ? (
-            <NothingToCheck />
-          ) : (
-            <Waiting reviews={reviews} readAt={query.dataUpdatedAt} />
-          )
-        }
-      </Loaded>
+    <Screen title={admin.title} onBack={goBack}>
+      {isUpToDate ? (
+        <NothingToDo />
+      ) : (
+        <Loaded query={reviews} loading={<LoadingMembers />}>
+          {(waiting) => (
+            <>
+              {reviewQueues(waiting, reviews.dataUpdatedAt).map((queue) => (
+                <QueueSection key={queue.id} queue={queue} />
+              ))}
+              <Loaded query={gaps} loading={<LoadingMembers />}>
+                {(found) =>
+                  gapQueues(found).map((queue) => <QueueSection key={queue.id} queue={queue} />)
+                }
+              </Loaded>
+              <SuspendedAccounts members={waiting.suspendedMembers} />
+              <CatalogActions />
+            </>
+          )}
+        </Loaded>
+      )}
     </Screen>
   )
 }
