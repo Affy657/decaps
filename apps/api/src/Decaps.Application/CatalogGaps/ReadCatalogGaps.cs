@@ -4,10 +4,16 @@ public sealed class ReadCatalogGaps(ICatalogGaps catalog)
 {
     private const int ListLimit = 100;
 
-    public async Task<FoundGaps> ExecuteAsync(CancellationToken cancellationToken)
+    public Task<FoundGaps> ExecuteAsync(CancellationToken cancellationToken) =>
+        FindAsync(beer => beer.FindGaps() is not [], cancellationToken);
+
+    public Task<FoundGaps> FindFillableAsync(CancellationToken cancellationToken) =>
+        FindAsync(beer => beer.FindFillableGaps() is not [], cancellationToken);
+
+    private async Task<FoundGaps> FindAsync(Func<BeerToComplete, bool> isIncomplete, CancellationToken cancellationToken)
     {
         var beers = (await catalog.ReadBeersAsync(cancellationToken))
-            .Where(beer => beer.FindGaps() is not [])
+            .Where(isIncomplete)
             .OrderByDescending(beer => beer.IsBlank)
             .ThenByDescending(beer => beer.MemberCount)
             .ThenBy(beer => beer.Beer.Name, StringComparer.Ordinal)

@@ -57,5 +57,8 @@ These words are the ones of the interface, in its two languages. The other words
 | Déconnecter | Disconnect | Close the account on another device, from the settings | Révoquer, bannir |
 | Deuxième vérification | Second check | The code of an authenticator app that opens the admin, on top of the sign-in. Its `AdminKey` is what the app and the server share | Double authentification, 2FA, TOTP |
 | Code de secours | Recovery code | Opens the admin once, in place of the code of the app, when the phone is lost | Code de récupération, backup code |
+| Claude | Assistant | What fills the blanks of the catalog from a chat, once the admin has let it in. Its `AssistantAccess` is that permission | Robot, IA, bot |
+| Info de Claude | Catalog fact | A value that Claude wrote on a page, with its source. Not a `Repère` | Donnée, contribution |
+| Retirer | Undo | Take back a value that Claude wrote: the blank comes back | Supprimer, annuler |
 | Tester un cas | Simulation | A screen that is hard to reach, shown to the admin with made-up answers. Nothing is saved | Mode démo, bac à sable |
 | Retour | Feedback | An idea, a problem or a question that a member sends to the admin | Avis |

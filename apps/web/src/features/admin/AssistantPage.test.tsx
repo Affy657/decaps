@@ -1,0 +1,139 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
+import type { Assistant } from '@/shared/api/client'
+import { PATHS } from '@/shared/paths'
+import { refusal, stubApi } from '@/shared/test/answers'
+import { clickButton } from './clickButton'
+import { openAdmin } from './openAdmin'
+import { assistantWith, factWith } from './testReviews'
+
+const done = () => new Response(null, { status: 204 })
+
+function openPage(latest: Assistant[], answers: Parameters<typeof stubApi>[0] = {}) {
+  let visits = 0
+  const requests = stubApi({
+    'GET /admin/assistant': () => {
+      const shown = latest[Math.min(visits, latest.length - 1)]
+      visits += 1
+      return Response.json(shown)
+    },
+    ...answers,
+  })
+  return { requests, ...openAdmin(PATHS.assistant) }
+}
+
+const factRow = async (name: string) => {
+  const row = (await screen.findByText(name)).closest('li')
+  if (row === null) throw new Error(`No row for ${name}`)
+  return within(row)
+}
+
+const inSheet = (name: string) =>
+  userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name }))
+
+describe('AssistantPage', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('gives the address to paste while Claude is not connected', async () => {
+    const { container } = openPage([assistantWith({ access: null, facts: [] })])
+    expect(await screen.findByText('Claude n’est pas connecté')).toBeInTheDocument()
+    expect(screen.getByText('https://decaps.example/api/mcp')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copier l’adresse' })).toBeInTheDocument()
+    expect(screen.getByText('Claude n’a encore rien écrit.')).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('says until when Claude is connected, and closes its access', async () => {
+    const { requests } = openPage([assistantWith(), assistantWith({ access: null })], {
+      'DELETE /admin/assistant': done,
+    })
+    expect(await screen.findByText(/^Connecté jusqu’au 27 janvier/)).toBeInTheDocument()
+    expect(screen.getByText('Dernière visite : aujourd’hui')).toBeInTheDocument()
+    await clickButton('Déconnecter Claude')
+    await inSheet('Déconnecter Claude')
+    expect(await screen.findByText('Claude n’est pas connecté')).toBeInTheDocument()
+    expect(requests.map(({ route }) => route)).toContain('DELETE /admin/assistant')
+  })
+
+  it('shows each fact with its page and its source', async () => {
+    const { container } = openPage([
+      assistantWith({
+        facts: [
+          factWith(),
+          factWith({
+            id: 'strength',
+            beerId: 'canular',
+            breweryId: null,
+            entryName: 'Canular',
+            field: 'alcoholByVolume',
+            value: '5.5',
+          }),
+          factWith({
+            id: 'story',
+            entryName: 'Brasserie Postiche',
+            field: 'story',
+            value: '',
+            story: { french: 'Née dans une grange.', english: 'Born in a barn.' },
+          }),
+        ],
+      }),
+    ])
+    const city = await factRow('Brasserie de la Factice')
+    expect(city.getByText('Ville : Faussebourg')).toBeInTheDocument()
+    expect(city.getByText('Aujourd’hui')).toBeInTheDocument()
+    expect(city.getByRole('link', { name: /Factice/ })).toHaveAttribute(
+      'href',
+      '/app/admin/breweries/factice',
+    )
+    const source = city.getByRole('link', { name: 'Voir la source : factice.example' })
+    expect(source).toHaveAttribute('href', 'https://www.factice.example/histoire')
+    expect(source).toHaveAttribute('target', '_blank')
+    const strength = await factRow('Canular')
+    expect(strength.getByText(/^Degré : 5,5/)).toBeInTheDocument()
+    expect(strength.getByRole('link', { name: /Canular/ })).toHaveAttribute(
+      'href',
+      '/app/admin/beers/canular',
+    )
+    expect(screen.getByText('Histoire : Née dans une grange.')).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('takes a fact back, then marks it', async () => {
+    openPage([assistantWith(), assistantWith({ facts: [factWith({ isUndone: true })] })], {
+      'DELETE /admin/assistant/facts/fact-1': done,
+    })
+    await clickButton('Retirer')
+    expect(screen.getByRole('dialog')).toHaveTextContent('La case redevient vide')
+    await inSheet('Retirer')
+    expect(await screen.findByText('Retirée')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Retirer' })).not.toBeInTheDocument(),
+    )
+  })
+
+  it.each([
+    ['factChangedSince', 'La fiche a changé depuis. Corrige-la à la main.'],
+    ['breweryInUse', 'Cette brasserie sert déjà à une fiche. Retire-la d’abord de cette fiche.'],
+  ])('says why a brewery stays, for %s', async (code, text) => {
+    openPage([assistantWith({ facts: [factWith({ field: 'name', value: 'Factice' })] })], {
+      'DELETE /admin/assistant/facts/fact-1': refusal(409, code),
+    })
+    await clickButton('Retirer')
+    expect(screen.getByRole('dialog')).toHaveTextContent('Retirer cette brasserie ?')
+    await inSheet('Retirer')
+    expect(await screen.findByRole('alert')).toHaveTextContent(text)
+  })
+
+  it('says that older facts are left out, and finds a page by its name', async () => {
+    const facts = Array.from({ length: 100 }, (_, place) =>
+      factWith({ id: `fact-${place}`, entryName: `Brasserie ${place}` }),
+    )
+    openPage([assistantWith({ facts })])
+    expect(await screen.findByText('Les 100 dernières infos')).toBeInTheDocument()
+    await userEvent.type(screen.getByRole('searchbox', { name: 'Chercher une fiche' }), '42')
+    await waitFor(() => expect(screen.queryByText('Brasserie 7')).not.toBeInTheDocument())
+    expect(screen.getByText('Brasserie 42')).toBeInTheDocument()
+  })
+})

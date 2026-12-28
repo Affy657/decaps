@@ -198,6 +198,37 @@ const MEMBER = {
   latest: LATEST,
 }
 
+const FACT = {
+  id: 'city',
+  beerId: null,
+  breweryId: BREWERIES[0].id,
+  entryName: BREWERIES[0].name,
+  field: 'city',
+  value: 'Faussebourg',
+  story: null,
+  source: 'https://www.brasserie-de-la-factice.example/histoire',
+  filledAt: NOW,
+  isUndone: false,
+}
+const ASSISTANT = {
+  address: 'https://decaps.example/api/mcp',
+  access: { approvedAt: NOW, expiresAt: '2027-01-23T12:00:00Z', lastUsedAt: NOW },
+  facts: [
+    FACT,
+    { ...FACT, id: 'undone', field: 'foundedIn', value: '1897', isUndone: true },
+    {
+      ...FACT,
+      id: 'story',
+      beerId: BEER.id,
+      breweryId: null,
+      entryName: BEER.name,
+      field: 'story',
+      value: '',
+      story: BREWERIES[0].story,
+    },
+  ],
+}
+
 const ANSWERS = {
   '/api/me': { ...PROFILE, additionsBlocked: false, isAdmin: true },
   '/api/admin/second-check': { isSetUp: true, isOpen: true, recoveryCodesLeft: 2 },
@@ -230,6 +261,7 @@ const ANSWERS = {
     ],
   },
   '/api/admin/breweries': BREWERIES,
+  '/api/admin/assistant': ASSISTANT,
   '/api/admin/members/Lucas/additions': MEMBER,
   '/api/admin/members/Hugo/additions': { ...MEMBER, ...SUSPENDED },
 }
@@ -256,6 +288,8 @@ export const ADMIN_SCREENS = [
   '/app/admin/members/Lucas',
   '/app/admin/members/Hugo',
   '/app/admin/second-check',
+  '/app/admin/assistant',
+  '/app/admin/assistant/authorization',
 ]
 
 export async function openAsAdmin(page: Page, address: string): Promise<void> {

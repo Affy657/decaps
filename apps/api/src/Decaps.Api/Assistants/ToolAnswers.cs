@@ -1,0 +1,100 @@
+using System.ComponentModel;
+using Decaps.Application.Assistants;
+using Decaps.Application.Beers;
+using Decaps.Application.CatalogGaps;
+using Decaps.Domain.Assistants;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
+
+namespace Decaps.Api.Assistants;
+
+public sealed record IncompleteBeer(Guid Id, string Name, IReadOnlyList<BeerGap> Missing)
+{
+    public static IncompleteBeer From(BeerToComplete beer) =>
+        new(beer.Beer.Id.Value, beer.Beer.Name, beer.FindFillableGaps());
+}
+
+public sealed record IncompleteBrewery(Guid Id, string Name, IReadOnlyList<BreweryGap> Missing)
+{
+    public static IncompleteBrewery From(BreweryToComplete brewery) =>
+        new(brewery.Brewery.Id.Value, brewery.Brewery.Name, brewery.FindGaps());
+}
+
+public sealed record MissingData(
+    int BeerCount,
+    IReadOnlyList<IncompleteBeer> Beers,
+    int BreweryCount,
+    IReadOnlyList<IncompleteBrewery> Breweries)
+{
+    public static MissingData From(FoundGaps found) => new(
+        found.BeerCount,
+        [.. found.Beers.Select(IncompleteBeer.From)],
+        found.BreweryCount,
+        [.. found.Breweries.Select(IncompleteBrewery.From)]);
+}
+
+public sealed record FoundBeer(Guid Id, string Name, string? Brand, string? Variant)
+{
+    public static FoundBeer From(CatalogEntry entry) =>
+        new(entry.Beer.Id.Value, entry.Beer.Name, entry.Beer.Brand, entry.Beer.Variant);
+}
+
+public sealed record FoundBrewery(Guid Id, string Name, Country Country, string? City, int? FoundedIn)
+{
+    public static FoundBrewery From(Brewery brewery) =>
+        new(brewery.Id.Value, brewery.Name, brewery.Country, brewery.City, brewery.FoundedIn);
+}
+
+public sealed record FilledValue(
+    Guid FactId,
+    CatalogField Field,
+    string Value,
+    string Source,
+    DateTimeOffset FilledAt,
+    bool IsUndone)
+{
+    public static FilledValue From(CatalogFact fact) =>
+        new(fact.Id.Value, fact.Field, fact.Value, fact.Source, fact.FilledAt, fact.IsUndone);
+}
+
+public sealed record WrittenValue(string EntryName, FilledValue Written)
+{
+    public static WrittenValue From(WrittenFact written) => new(written.EntryName, FilledValue.From(written.Fact));
+}
+
+public sealed record EntryDetails(
+    string Name,
+    IReadOnlyDictionary<string, string> Known,
+    IReadOnlyList<FilledValue> Written);
+
+public sealed record SourcedText(
+    string Value,
+    [property: Description("The address of the page where you read this value")] string Source);
+
+public sealed record SourcedStyle(
+    BeerStyle Value,
+    [property: Description("The address of the page where you read this value")] string Source);
+
+public sealed record SourcedColor(
+    BeerColor Value,
+    [property: Description("The address of the page where you read this value")] string Source);
+
+public sealed record SourcedAlcohol(
+    [property: Description("In percent by volume, with one decimal at most, such as 6.5")] decimal Value,
+    [property: Description("The address of the page where you read this value")] string Source);
+
+public sealed record SourcedYear(
+    int Value,
+    [property: Description("The address of the page where you read this value")] string Source);
+
+public sealed record SourcedBrewery(
+    [property: Description("The id of a brewery, from list_breweries or add_brewery")] Guid BreweryId,
+    [property: Description("The address of the page where you read this value")] string Source);
+
+public sealed record SourcedStory(
+    [property: Description("One or two sentences in French, in your own words, 600 characters at most, on one line")]
+    string French,
+    [property: Description("The same story in English")] string English,
+    [property: Description("The address of the page where you read this value")] string Source);
+
+public sealed record NewBrewery(Guid BreweryId);

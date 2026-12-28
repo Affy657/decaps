@@ -13,15 +13,12 @@ public sealed class EfAdminKeyStore(DecapsDbContext context) : IAdminKeyStore
         EmailHash email,
         Func<AdminKey, TResult> change,
         CancellationToken cancellationToken) =>
-        context.Database.CreateExecutionStrategy().ExecuteAsync(
+        context.InTransactionAsync(
             async cancelled =>
             {
-                context.ChangeTracker.Clear();
-                await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
                 var key = await LockAsync(email, cancelled);
                 var result = change(key);
                 await context.SaveChangesAsync(cancelled);
-                await transaction.CommitAsync(cancelled);
                 return result;
             },
             cancellationToken);
@@ -33,6 +30,7 @@ public sealed class EfAdminKeyStore(DecapsDbContext context) : IAdminKeyStore
             .ExecuteUpdateAsync(
                 change => change.SetProperty(session => session.AdminProvenAt, (DateTimeOffset?)null),
                 cancellationToken);
+        await context.AssistantAccesses.ExecuteDeleteAsync(cancellationToken);
         await context.AdminKeys.ExecuteDeleteAsync(cancellationToken);
     }
 

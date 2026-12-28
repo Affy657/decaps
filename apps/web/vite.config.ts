@@ -120,6 +120,7 @@ export default defineConfig(({ mode }) => ({
     strictPort: true,
     proxy: {
       '/api': { target: API_ORIGIN, changeOrigin: true },
+      '/.well-known': { target: API_ORIGIN, changeOrigin: true },
     },
   },
   preview: {

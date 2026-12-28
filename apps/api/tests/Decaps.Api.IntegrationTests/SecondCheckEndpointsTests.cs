@@ -22,6 +22,9 @@ public sealed partial class SecondCheckEndpointsTests(PostgresApiFixture api) : 
     private const string Proofs = "/admin/second-check/proofs";
     private const string Stranger = "Nobody";
 
+    private const string AuthorizationOfAnotherSite =
+        """{"responseType":"code","clientId":"https://another.example/","redirectUri":"https://another.example/","codeChallenge":"","codeChallengeMethod":"S256"}""";
+
     private static readonly TimeSpan HalfAnHour = TimeSpan.FromMinutes(30);
 
     public static TheoryData<string, string, string?> SensitiveActions => new()
@@ -37,6 +40,7 @@ public sealed partial class SecondCheckEndpointsTests(PostgresApiFixture api) : 
         { "PUT", $"/admin/change-requests/{Guid.Empty}/rejection", """{"strike":"fakeBeer"}""" },
         { "PUT", $"/admin/reports/{Guid.Empty}/approval", """{"strike":"offensiveContent"}""" },
         { "PUT", $"/admin/reports/{Guid.Empty}/rejection", """{"isAbusive":true}""" },
+        { "POST", "/admin/assistant/authorizations", AuthorizationOfAnotherSite },
         { "POST", Key, null },
         { "PUT", Key, """{"code":"000000"}""" },
     };
@@ -102,7 +106,7 @@ public sealed partial class SecondCheckEndpointsTests(PostgresApiFixture api) : 
     public async Task Sets_the_check_up_then_gives_the_recovery_codes_once()
     {
         using var admin = await api.CreateAdminClientAsync(isProven: false);
-        await ForgetKeysAsync();
+        await api.ForgetAdminKeysAsync();
         (await admin.ReadAsync<SecondCheckResponse>(State))
             .Should().Be(new SecondCheckResponse(IsSetUp: false, IsOpen: false, RecoveryCodesLeft: 0));
 
@@ -207,12 +211,6 @@ public sealed partial class SecondCheckEndpointsTests(PostgresApiFixture api) : 
             .Open(pending.SealedProposal!, pending.EmailHash);
         stored.ToBase32().Should().Be(key.Secret);
         return stored;
-    }
-
-    private async Task ForgetKeysAsync()
-    {
-        using var scope = api.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<IAdminKeyStore>().ForgetAllAsync(TestContext.Current.CancellationToken);
     }
 
     private static async Task<(HttpStatusCode Status, ErrorCode? Code)> SendAsync(

@@ -1,5 +1,11 @@
 import { memberAdditionsPath, PATHS } from '@/shared/paths'
 import { answering, DONE, refusing } from '@/shared/simulation/simulation'
+import {
+  CLOSED_ASSISTANT,
+  CONNECTED_ASSISTANT,
+  NEW_ASSISTANT,
+  UNDONE_FACT,
+} from './sampleAssistant'
 import { GAPS, NOTHING_TO_COMPLETE } from './sampleGaps'
 import {
   BLOCKED_MEMBER,
@@ -21,6 +27,7 @@ import { caseAt } from './simulatedCase'
 
 const BAD_REQUEST = 400
 const FORBIDDEN = 403
+const CONFLICT = 409
 const TOO_MANY_REQUESTS = 429
 
 const reviewing = {
@@ -80,5 +87,27 @@ export const adminCases = {
   fewRecoveryCodes: caseAt(PATHS.secondCheck, {
     ...settingUp,
     'GET /admin/second-check': [answering(FEW_RECOVERY_CODES), answering(SECOND_CHECK_PASSED)],
+  }),
+  assistantToConnect: caseAt(PATHS.assistant, {
+    'GET /admin/assistant': answering(NEW_ASSISTANT),
+  }),
+  assistantConnected: caseAt(PATHS.assistant, {
+    'GET /admin/assistant': [answering(CONNECTED_ASSISTANT), answering(CLOSED_ASSISTANT)],
+    'DELETE /admin/assistant': DONE,
+  }),
+  factToUndo: caseAt(PATHS.assistant, {
+    'GET /admin/assistant': [answering(CONNECTED_ASSISTANT), answering(UNDONE_FACT)],
+    'DELETE /admin/assistant/facts/{fact}': DONE,
+  }),
+  factChanged: caseAt(PATHS.assistant, {
+    'GET /admin/assistant': answering(CONNECTED_ASSISTANT),
+    'DELETE /admin/assistant/facts/{fact}': refusing(CONFLICT, 'factChangedSince'),
+  }),
+  assistantRefused: caseAt(PATHS.connectAssistant, {
+    'GET /admin/assistant': answering(NEW_ASSISTANT),
+    'POST /admin/assistant/authorizations': [
+      refusing(FORBIDDEN, 'secondCheckNeeded'),
+      refusing(BAD_REQUEST, 'notFromClaude'),
+    ],
   }),
 }

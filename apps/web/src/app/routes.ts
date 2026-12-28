@@ -152,6 +152,22 @@ const adminRoutes: RouteObject[] = [
     }),
   },
   {
+    path: PATHS.assistant,
+    ...named(({ admin }) => admin.assistant),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await import('@/features/admin/AssistantPage')).AssistantPage,
+    }),
+  },
+  {
+    path: PATHS.connectAssistant,
+    ...named(({ admin }) => admin.connectAssistant),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await import('@/features/admin/ConnectAssistantPage')).ConnectAssistantPage,
+    }),
+  },
+  {
     path: `${PATHS.memberAdditions}/:username`,
     ...named(({ admin }) => admin.additions),
     loader: loadPageTexts,

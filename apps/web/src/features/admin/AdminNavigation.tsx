@@ -2,6 +2,7 @@ import { clsx } from 'clsx'
 import {
   Barcode,
   Beer,
+  Bot,
   Camera,
   ClipboardPen,
   Factory,
@@ -129,6 +130,9 @@ export function AdminNavigation() {
         </Destination>
         <Destination to={PATHS.merge} icon={Merge}>
           {admin.mergeTwo}
+        </Destination>
+        <Destination to={PATHS.assistant} icon={Bot} end>
+          {admin.assistant}
         </Destination>
       </Destinations>
       <Destinations title={secondCheck.security}>

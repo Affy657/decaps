@@ -148,6 +148,9 @@ const errors: Record<ApiErrorCode, string> = {
   tooManyFeedback:
     'You sent 20 messages within a day, give us time to read them. Try again in a few hours.',
   breweryNameTaken: 'This brewery already exists.',
+  breweryInUse: 'A beer page already uses this brewery. Take it off that page first.',
+  notFromClaude: 'This request does not come from Claude. Start the connection again from Claude.',
+  factChangedSince: 'The page has changed since. Correct it by hand.',
   recipientUnavailable: 'One of these friends can no longer receive this beer. Choose again.',
   tooManySentBeers:
     'It is 20 sends a day, even for the most generous. Choose fewer friends, or try again later.',
@@ -520,6 +523,8 @@ export const en: Texts = {
     mergeTwo: 'Merge two beer pages',
     additions: 'What they added',
     secondCheck: 'Second check',
+    assistant: 'Claude',
+    connectAssistant: 'Connect Claude',
   },
   language: {
     title: 'Language',

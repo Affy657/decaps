@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Decaps.Application.Beers;
 using Decaps.Domain.Additions;
+using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
@@ -186,6 +187,22 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                 Story = target?.Story ?? moving.Story,
             },
             cancellationToken);
+        await MoveFactsAsync(kept, duplicate, target, cancellationToken);
+    }
+
+    private async Task MoveFactsAsync(
+        BeerId kept,
+        BeerId duplicate,
+        BeerInfo? target,
+        CancellationToken cancellationToken)
+    {
+        var facts = await context.CatalogFacts
+            .Where(fact => fact.BeerId == duplicate)
+            .ToListAsync(cancellationToken);
+        facts
+            .FindAll(fact => (fact.Field == CatalogField.Brewery && target?.BreweryId is null)
+                || (fact.Field == CatalogField.Story && target?.Story is null))
+            .ForEach(fact => fact.FollowTo(kept));
     }
 
     private async Task MoveCodesAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
