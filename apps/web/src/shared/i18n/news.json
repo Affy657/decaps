@@ -1,7 +1,12 @@
 {
   "pending": {
     "added": [],
-    "changed": [],
+    "changed": [
+      {
+        "fr": "Dans les filtres, la taille ne propose plus que celles de ta collection, au volume exact.",
+        "en": "In the filters, the size only offers those of your collection, with the exact volume."
+      }
+    ],
     "fixed": []
   },
   "versions": [

@@ -1,13 +1,14 @@
 import { Button } from '@/shared/components/Button/Button'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { BEER_COLORS } from '@/shared/domain/beer'
-import { BEER_SIZES, CONTAINER_KINDS } from '@/shared/domain/format'
+import { centilitersIn, CONTAINER_KINDS } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { ChipGroup } from './ChipGroup'
 import type { CollectedBeer } from './collectedBeer'
 import {
   formatsAmong,
   OPINIONS_SEEN_OF,
+  sizesIn,
   STRENGTH_FILTERS,
   stylesIn,
   toggleFilter,
@@ -65,10 +66,10 @@ export function FilterSheet({
   onClose,
 }: FilterSheetProps) {
   const texts = useTexts()
-  const { filterGroups, colorGroups, sizes, opinions, strengths, units, clear, show } =
-    texts.collection
+  const { filterGroups, colorGroups, opinions, strengths, units, clear, show } = texts.collection
   const shared = { filters, onFilter }
   const styleOptions = stylesIn(beers, filters)
+  const sizeOptions = sizesIn(beers, filters)
   const chosenFormats = formatsAmong(filters)
   return (
     <Sheet
@@ -117,7 +118,15 @@ export function FilterSheet({
           names={texts.beer.containerKinds}
           {...shared}
         />
-        <FilterGroup title={filterGroups.size} options={BEER_SIZES} names={sizes} {...shared} />
+        {sizeOptions.length > 0 && (
+          <ChipGroup
+            title={filterGroups.size}
+            options={sizeOptions}
+            nameOf={(size) => texts.beer.volume(centilitersIn(size))}
+            isSelected={(size) => filters.includes(size)}
+            onPress={(size) => onFilter((current) => toggleFilter(current, size))}
+          />
+        )}
         <FilterGroup
           title={filterGroups.opinions[owner]}
           options={OPINIONS_SEEN_OF[owner]}
