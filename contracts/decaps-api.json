@@ -3445,6 +3445,46 @@
         }
       }
     },
+    "/admin/catalog-gaps": {
+      "get": {
+        "tags": [
+          "CatalogGapsEndpoints"
+        ],
+        "operationId": "ReadCatalogGaps",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogGapsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/members/{username}/additions": {
       "get": {
         "tags": [
@@ -4711,6 +4751,19 @@
           "keg5000"
         ]
       },
+      "BeerGap": {
+        "enum": [
+          "brand",
+          "variant",
+          "style",
+          "color",
+          "alcoholByVolume",
+          "format",
+          "photo",
+          "brewery",
+          "story"
+        ]
+      },
       "BeerInfoBody": {
         "type": "object",
         "properties": {
@@ -4937,6 +4990,64 @@
           }
         }
       },
+      "BeerToCompleteResponse": {
+        "required": [
+          "id",
+          "name",
+          "color",
+          "catalogPhoto",
+          "memberCount",
+          "toCheck",
+          "isBlank",
+          "gaps"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
+              }
+            ]
+          },
+          "memberCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "toCheck": {
+            "type": "boolean"
+          },
+          "isBlank": {
+            "type": "boolean"
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerGap"
+            }
+          }
+        }
+      },
       "BeerTotalsResponse": {
         "required": [
           "memberCount",
@@ -5054,6 +5165,13 @@
           }
         }
       },
+      "BreweryGap": {
+        "enum": [
+          "city",
+          "foundedIn",
+          "story"
+        ]
+      },
       "BreweryPageResponse": {
         "required": [
           "id",
@@ -5125,6 +5243,49 @@
           },
           "country": {
             "$ref": "#/components/schemas/Country"
+          }
+        }
+      },
+      "BreweryToCompleteResponse": {
+        "required": [
+          "id",
+          "name",
+          "country",
+          "city",
+          "beerCount",
+          "isBlank",
+          "gaps"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "country": {
+            "$ref": "#/components/schemas/Country"
+          },
+          "city": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "beerCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isBlank": {
+            "type": "boolean"
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BreweryGap"
+            }
           }
         }
       },
@@ -5309,6 +5470,37 @@
           },
           "toCheck": {
             "type": "boolean"
+          }
+        }
+      },
+      "CatalogGapsResponse": {
+        "required": [
+          "beerCount",
+          "beers",
+          "breweryCount",
+          "breweries"
+        ],
+        "type": "object",
+        "properties": {
+          "beerCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "beers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerToCompleteResponse"
+            }
+          },
+          "breweryCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "breweries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BreweryToCompleteResponse"
+            }
           }
         }
       },
@@ -8573,6 +8765,9 @@
     },
     {
       "name": "CatalogAdminEndpoints"
+    },
+    {
+      "name": "CatalogGapsEndpoints"
     },
     {
       "name": "ReviewEndpoints"

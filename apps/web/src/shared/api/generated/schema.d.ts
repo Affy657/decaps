@@ -916,6 +916,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/catalog-gaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadCatalogGaps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/members/{username}/additions": {
         parameters: {
             query?: never;
@@ -1209,6 +1225,8 @@ export interface components {
         BeerField: "name" | "brand" | "variant" | "style" | "color" | "alcoholByVolume";
         /** @enum {unknown} */
         BeerFormat: "can13" | "can15" | "slimCan20" | "can23" | "slimCan25" | "can25" | "slimCan26" | "can32" | "slimCan33" | "can33" | "slimCan35" | "can35" | "can37" | "can44" | "can45" | "can47" | "can50" | "can56" | "can71" | "can75" | "can90" | "can94" | "can100" | "bottle18" | "bottle20" | "bottle21" | "bottle25" | "stubbyBottle25" | "bottle27" | "bottle28" | "bottle30" | "bottle33" | "stubbyBottle33" | "swingTopBottle33" | "aluminumBottle33" | "bottle34" | "bottle35" | "stubbyBottle35" | "aluminumBottle35" | "bottle37" | "stubbyBottle37" | "swingTopBottle45" | "aluminumBottle47" | "bottle50" | "stubbyBottle50" | "swingTopBottle50" | "plasticBottle50" | "bottle56" | "bottle60" | "bottle62" | "bottle63" | "bottle64" | "bottle65" | "swingTopBottle65" | "bottle66" | "bottle75" | "swingTopBottle75" | "bottle94" | "bottle100" | "swingTopBottle100" | "plasticBottle100" | "bottle120" | "magnum150" | "plasticBottle150" | "growler189" | "swingTopBottle200" | "plasticBottle200" | "jeroboam300" | "rehoboam450" | "methuselah600" | "salmanazar900" | "balthazar1200" | "nebuchadnezzar1500" | "solomon1800" | "keg200" | "keg400" | "keg500" | "keg600" | "keg800" | "keg1000" | "keg1500" | "keg2000" | "keg3000" | "keg5000";
+        /** @enum {unknown} */
+        BeerGap: "brand" | "variant" | "style" | "color" | "alcoholByVolume" | "format" | "photo" | "brewery" | "story";
         BeerInfoBody: {
             /** Format: uuid */
             brewery?: null | string;
@@ -1246,6 +1264,18 @@ export interface components {
             color: null | components["schemas"]["BeerColor"];
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
         };
+        BeerToCompleteResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            color: null | components["schemas"]["BeerColor"];
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            /** Format: int32 */
+            memberCount: number;
+            toCheck: boolean;
+            isBlank: boolean;
+            gaps: components["schemas"]["BeerGap"][];
+        };
         BeerTotalsResponse: {
             /** Format: int32 */
             memberCount: number;
@@ -1274,6 +1304,8 @@ export interface components {
             foundedIn: null | number;
             story: null | components["schemas"]["StoryTexts"];
         };
+        /** @enum {unknown} */
+        BreweryGap: "city" | "foundedIn" | "story";
         BreweryPageResponse: {
             /** Format: uuid */
             id: string;
@@ -1290,6 +1322,17 @@ export interface components {
             id: string;
             name: string;
             country: components["schemas"]["Country"];
+        };
+        BreweryToCompleteResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            country: components["schemas"]["Country"];
+            city: null | string;
+            /** Format: int32 */
+            beerCount: number;
+            isBlank: boolean;
+            gaps: components["schemas"]["BreweryGap"][];
         };
         CatalogBeerResponse: {
             /** Format: uuid */
@@ -1326,6 +1369,14 @@ export interface components {
             /** Format: int32 */
             codeCount: number;
             toCheck: boolean;
+        };
+        CatalogGapsResponse: {
+            /** Format: int32 */
+            beerCount: number;
+            beers: components["schemas"]["BeerToCompleteResponse"][];
+            /** Format: int32 */
+            breweryCount: number;
+            breweries: components["schemas"]["BreweryToCompleteResponse"][];
         };
         CatalogInfoResponse: {
             /** Format: uuid */
@@ -4907,6 +4958,44 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadCatalogGaps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogGapsResponse"];
                 };
             };
             /** @description Unauthorized */
