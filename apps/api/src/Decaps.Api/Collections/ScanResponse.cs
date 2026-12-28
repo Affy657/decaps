@@ -8,6 +8,8 @@ using Decaps.Domain.Collections;
 namespace Decaps.Api.Collections;
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "outcome")]
+[JsonDerivedType(typeof(NotOwned), "notOwned")]
+[JsonDerivedType(typeof(OtherFormatOwned), "otherFormatOwned")]
 [JsonDerivedType(typeof(NewBeer), "newBeer")]
 [JsonDerivedType(typeof(NewFormat), "newFormat")]
 [JsonDerivedType(typeof(AlreadyOwned), "alreadyOwned")]
@@ -22,6 +24,10 @@ public abstract record ScanResponse
         ScanResult.UnknownCode => new UnknownCode(),
         ScanResult.Pack => new Pack(),
         ScanResult.FormatNeeded needed => new FormatNeeded(needed.Beer.Id.Value, needed.Beer.Name),
+        ScanResult.NotOwned missing => new NotOwned(
+            BeerResponse.From(missing.Beer, missing.SentBy),
+            missing.Format),
+        ScanResult.OtherFormatOwned other => new OtherFormatOwned(OwnedBeerResponse.From(other.Beer), other.Format),
         ScanResult.LimitReached reached => new LimitReached(
             reached.Scanned is { } scanned ? ScannedBeerResponse.From(scanned) : null,
             (int)Math.Ceiling(reached.Wait.TotalSeconds)),
@@ -61,6 +67,10 @@ public abstract record ScanResponse
         };
     }
 }
+
+public sealed record NotOwned(BeerResponse CatalogBeer, BeerFormat? Format) : ScanResponse;
+
+public sealed record OtherFormatOwned(OwnedBeerResponse Beer, BeerFormat? Format) : ScanResponse;
 
 public sealed record NewBeer(
     OwnedBeerResponse Beer,

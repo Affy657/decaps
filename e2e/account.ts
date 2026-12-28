@@ -70,7 +70,7 @@ export const SENT_BY = {
   rating: 4.5,
 }
 
-const CATALOG_BEER = {
+export const CATALOG_BEER = {
   id: 'beer-of-a-friend',
   name: 'Canular Cerise',
   brand: 'Canular',

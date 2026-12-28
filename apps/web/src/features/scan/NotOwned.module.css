@@ -1,0 +1,5 @@
+.friends {
+  margin-top: var(--space-3);
+  padding: 0 var(--page-gutter);
+  overflow: hidden;
+}

@@ -10,7 +10,7 @@ Adrien asked for notifications, for example when somebody follows you, then adde
 ## Decision
 
 - **Standard web push, sent by our API**, straight to the service of the browser: Google, Apple, Mozilla or Microsoft. Each message is encrypted for the phone, and these services only carry it.
-- **Three events: a new follower, an addition that is approved, and a friend who raises a glass to your new beer**, see [0028](0028-raise-a-glass-to-a-new-beer.md). A notification is about the member and never encourages drinking. [0030](0030-send-a-beer-to-a-friend.md) adds two more, about a beer that a friend sent.
+- **Three events: a new follower, an addition that is approved, and a friend who raises a glass to your new beer**, see [0028](0028-raise-a-glass-to-a-new-beer.md). A notification is about the member and never encourages drinking. [0031](0031-send-a-beer-to-a-friend.md) adds two more, about a beer that a friend sent.
 - **An approval is announced once.** The addition remembers when it was, and only the approvals of the last day are announced: a version put back online never sends old news. The admin screens announce right after the decision. The `publish` command of a batch does it once its transaction is saved, so it needs the signing key on Adrien's computer.
 - **Off until the member turns it on**, in the settings, because a phone only asks for the permission after a touch. The choice belongs to the device.
 - **The signing key is derived from `Auth__EmailHashKey`**, under its own label. There is no new secret to create, to save or to lose.

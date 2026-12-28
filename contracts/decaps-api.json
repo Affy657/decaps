@@ -98,6 +98,56 @@
         }
       }
     },
+    "/codes/{gtin}": {
+      "get": {
+        "tags": [
+          "CollectionEndpoints"
+        ],
+        "operationId": "LookUpCode",
+        "parameters": [
+          {
+            "name": "gtin",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/scans": {
       "post": {
         "tags": [
@@ -7067,6 +7117,12 @@
         "type": "object",
         "anyOf": [
           {
+            "$ref": "#/components/schemas/ScanResponseNotOwned"
+          },
+          {
+            "$ref": "#/components/schemas/ScanResponseOtherFormatOwned"
+          },
+          {
             "$ref": "#/components/schemas/ScanResponseNewBeer"
           },
           {
@@ -7091,6 +7147,8 @@
         "discriminator": {
           "propertyName": "outcome",
           "mapping": {
+            "notOwned": "#/components/schemas/ScanResponseNotOwned",
+            "otherFormatOwned": "#/components/schemas/ScanResponseOtherFormatOwned",
             "newBeer": "#/components/schemas/ScanResponseNewBeer",
             "newFormat": "#/components/schemas/ScanResponseNewFormat",
             "alreadyOwned": "#/components/schemas/ScanResponseAlreadyOwned",
@@ -7284,6 +7342,62 @@
           },
           "progress": {
             "$ref": "#/components/schemas/ProgressResponse"
+          }
+        }
+      },
+      "ScanResponseNotOwned": {
+        "required": [
+          "catalogBeer",
+          "format",
+          "outcome"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "notOwned"
+            ],
+            "type": "string"
+          },
+          "catalogBeer": {
+            "$ref": "#/components/schemas/BeerResponse"
+          },
+          "format": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerFormat"
+              }
+            ]
+          }
+        }
+      },
+      "ScanResponseOtherFormatOwned": {
+        "required": [
+          "beer",
+          "format",
+          "outcome"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "otherFormatOwned"
+            ],
+            "type": "string"
+          },
+          "beer": {
+            "$ref": "#/components/schemas/OwnedBeerResponse"
+          },
+          "format": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerFormat"
+              }
+            ]
           }
         }
       },

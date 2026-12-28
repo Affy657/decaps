@@ -16,6 +16,10 @@ public abstract record ScanResult
 
     public sealed record FormatNeeded(Beer Beer) : ScanResult;
 
+    public sealed record NotOwned(BeerAmongFriends Beer, BeerFormat? Format, IReadOnlyList<SentBy> SentBy) : ScanResult;
+
+    public sealed record OtherFormatOwned(OwnedBeer Beer, BeerFormat? Format) : ScanResult;
+
     public sealed record LimitReached(ScannedBeer? Scanned, TimeSpan Wait) : ScanResult;
 
     public sealed record Collected(

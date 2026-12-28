@@ -10,7 +10,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Actualité | Activity | Your friends' latest beers | Fil |
 | Envoyer une bière | Send a beer | Show a beer you have to a friend, with a ready-made word | Partager, conseiller |
 | Mot | Word | The short sentence that goes with a sent beer, one of four | Message, commentaire |
-| Collection | Collection | The beers you have scanned | Rayon, frigo |
+| Collection | Collection | The beers you have added | Rayon, frigo |
 | Format | Format | The container and its volume | Variante |
 | Unité d'alcool | Unit of alcohol | 10 g of pure alcohol, the French standard glass, counted for each format of a beer | Verre, dose |
 | Catalogue | Catalog | All the beers known to Décaps' | Base |

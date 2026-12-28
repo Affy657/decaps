@@ -1,4 +1,4 @@
-# 0030 Send a beer to a friend
+# 0031 Send a beer to a friend
 
 - Status: Accepted
 - Date: 2026-12-25

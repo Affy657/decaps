@@ -1,7 +1,5 @@
 using Decaps.Application.Beers;
 using Decaps.Application.Friends;
-using Decaps.Application.Members;
-using Decaps.Application.Reviews;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
@@ -11,9 +9,8 @@ namespace Decaps.Application.Collections;
 public sealed class RecordScan(
     IBeerCatalog catalog,
     ICollectionStore collections,
-    ICorrections corrections,
-    IMemberStore members,
-    IAdminList admins,
+    ReadCode readCode,
+    NewBeerLimit limit,
     AnnounceTasting announceTasting,
     TimeProvider time)
 {
@@ -30,29 +27,21 @@ public sealed class RecordScan(
 
     private async Task<ScanResult?> TryRecordAsync(ScanRequest request, CancellationToken cancellationToken)
     {
-        var match = await catalog.FindByCodeAsync(request.Code, cancellationToken);
-        if (match is null)
+        var reading = await readCode.ExecuteAsync(request.Member, request.Code, cancellationToken);
+        return reading switch
         {
-            return await ReadWaitAsync(request.Member, cancellationToken) is { } wait
-                ? new ScanResult.LimitReached(Scanned: null, wait)
-                : new ScanResult.UnknownCode();
-        }
-
-        if (match.Code.IsPack || match.Beer is null)
-        {
-            return new ScanResult.Pack();
-        }
-
-        var beer = await corrections.FindClaimedBeerAsync(request.Member, request.Code, cancellationToken) ?? match.Beer;
-        return (match.Code.Format ?? request.ChosenFormat) is { } format
-            ? await TryCollectAsync(request, beer, match.Code, format, cancellationToken)
-            : await AskForFormatAsync(request.Member, beer, cancellationToken);
+            CodeReading.Refused refused => refused.Answer,
+            CodeReading.Known(var code, var beer) => (code.Format ?? request.ChosenFormat) is { } format
+                ? await TryCollectAsync(request, beer, code, format, cancellationToken)
+                : await AskForFormatAsync(request.Member, beer, cancellationToken),
+            _ => throw new InvalidOperationException($"Unknown reading: {reading}"),
+        };
     }
 
     private async Task<ScanResult> AskForFormatAsync(MemberId member, Beer beer, CancellationToken cancellationToken)
     {
         var isOwned = (await collections.FindAsync(member, beer.Id, cancellationToken))?.IsOwned == true;
-        return !isOwned && await ReadWaitAsync(member, cancellationToken) is { } wait
+        return !isOwned && await limit.ReadWaitAsync(member, cancellationToken) is { } wait
             ? new ScanResult.LimitReached(new ScannedBeer(beer, Format: null, VolumeCentiliters: null), wait)
             : new ScanResult.FormatNeeded(beer);
     }
@@ -68,7 +57,7 @@ public sealed class RecordScan(
         var collected = await collections.FindForScanAsync(request.Member, beer.Id, scan.Id, cancellationToken);
         if (collected?.Has(scan) != true)
         {
-            if (await ReadWaitAsync(request.Member, cancellationToken) is { } wait)
+            if (await limit.ReadWaitAsync(request.Member, cancellationToken) is { } wait)
             {
                 return new ScanResult.LimitReached(new ScannedBeer(beer, format, code.VolumeCentiliters), wait);
             }
@@ -125,18 +114,9 @@ public sealed class RecordScan(
     {
         known?.Add(scan);
         var collected = known ?? CollectedBeer.Uncap(member, beer, scan);
-        var isSaved = await IsAdminAsync(member, cancellationToken)
-            ? await collections.TrySaveAsync(collected, cancellationToken)
-            : await collections.TrySaveScanAsync(collected, scan.At, cancellationToken);
+        var isSaved = await limit.AppliesToAsync(member, cancellationToken)
+            ? await collections.TrySaveScanAsync(collected, scan.At, cancellationToken)
+            : await collections.TrySaveAsync(collected, cancellationToken);
         return isSaved ? collected : null;
     }
-
-    private async Task<TimeSpan?> ReadWaitAsync(MemberId member, CancellationToken cancellationToken)
-    {
-        var wait = await collections.ReadWaitAsync(member, time.GetUtcNow(), cancellationToken);
-        return wait > TimeSpan.Zero && !await IsAdminAsync(member, cancellationToken) ? wait : null;
-    }
-
-    private async Task<bool> IsAdminAsync(MemberId member, CancellationToken cancellationToken) =>
-        admins.Contains((await members.ReadAsync(member, cancellationToken)).EmailHash);
 }

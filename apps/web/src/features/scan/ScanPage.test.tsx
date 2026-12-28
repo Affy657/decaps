@@ -11,7 +11,13 @@ import { shrinkPhoto } from '@/features/identify/shrinkPhoto'
 import { useBeerCamera } from '@/features/identify/useBeerCamera'
 import type { Collection } from '@/features/collection/collectedBeer'
 import { COLLECTION_KEY } from '@/features/collection/collectionCache'
-import { EXPERIENCE_GAINS, ownedBeer } from '@/features/collection/testBeers'
+import {
+  catalogBeerWith,
+  sentByWith,
+  EXPERIENCE_GAINS,
+  friendWithBeer,
+  ownedBeer,
+} from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
@@ -56,9 +62,12 @@ function readCode(code = beerCode()) {
 }
 
 const SCANS = 'POST /me/scans'
-const answerWith = (status: number, body: unknown) =>
-  stubApi({ [SCANS]: () => Response.json(body, { status }) })
-const neverAnswer = () => stubApi({ [SCANS]: () => new Promise<Response>(() => undefined) })
+const codeRoute = (gtin = '02000000000015') => `GET /codes/${gtin}`
+const LOOK_UP = codeRoute()
+const answerWith = (status: number, body: unknown, route = LOOK_UP) =>
+  stubApi({ [route]: () => Response.json(body, { status }) })
+const neverAnswer = (route = LOOK_UP) =>
+  stubApi({ [route]: () => new Promise<Response>(() => undefined) })
 
 const PROGRESS = {
   experience: 185,
@@ -99,6 +108,18 @@ const newBeer = {
   progress: PROGRESS,
 }
 
+const notOwned = {
+  outcome: 'notOwned',
+  catalogBeer: catalogBeerWith({ id: 'factice', name: 'La Factice Blonde' }),
+  format: 'bottle33',
+}
+
+const answerAddition = (body: unknown) =>
+  stubApi({
+    [LOOK_UP]: () => Response.json(notOwned),
+    [SCANS]: () => Response.json(body),
+  })
+
 type Visit = {
   readonly language?: Language
   readonly isAdmin?: boolean
@@ -129,10 +150,20 @@ function renderPage({ language, isAdmin = false, from = '/' }: Visit = {}) {
 
 const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
 
+async function add() {
+  await userEvent.click(await screen.findByRole('button', { name: 'Je l’ai goûtée' }))
+}
+
 async function typeCode() {
   await press('Taper le code')
   await userEvent.type(screen.getByRole('textbox'), '2000000000015')
   await press('Valider le code')
+}
+
+function renderEmptyCollection() {
+  const page = renderPage()
+  page.client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+  return page
 }
 
 const keptBeers = (client: QueryClient) =>
@@ -279,7 +310,7 @@ describe('ScanPage', () => {
 
   it('shows the code it read when the beer is unknown', async () => {
     readCode(beerCode('2000000000022'))
-    answerWith(200, { outcome: 'unknownCode' })
+    answerWith(200, { outcome: 'unknownCode' }, codeRoute('02000000000022'))
     renderPage()
     expect(await screen.findByText('2 000000 000022')).toBeInTheDocument()
   })
@@ -341,15 +372,102 @@ describe('ScanPage', () => {
     expect(scanner.scan).toHaveBeenCalledOnce()
   })
 
-  it('adds the scanned beer to the collection', async () => {
+  it('shows a beer that the member does not have, without adding it', async () => {
     readCode()
-    const requests = answerWith(200, newBeer)
-    const { client } = renderPage()
-    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    const requests = answerWith(200, {
+      ...notOwned,
+      catalogBeer: {
+        ...notOwned.catalogBeer,
+        friends: [friendWithBeer({ username: 'Lucas' })],
+        sentBy: [sentByWith()],
+      },
+    })
+    const { client, container } = renderEmptyCollection()
+    expect(await screen.findByRole('heading', { name: 'Tu ne l’as pas' })).toHaveFocus()
+    expect(screen.getByText('Envoyée par Inès')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Chez tes amis' })).toHaveTextContent('Lucas')
+    expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toHaveAttribute(
+      'href',
+      '/app/collection/factice',
+    )
+    expect(await axe(container)).toHaveNoViolations()
+    await press('Scanner une autre')
+    expect(scanner.scan).toHaveBeenCalledOnce()
+    expect(requests.map(({ route }) => route)).toEqual([LOOK_UP])
+    expect(keptBeers(client)).toEqual([])
+  })
+
+  it('shows a beer whose format nobody picked yet', async () => {
+    readCode()
+    answerWith(200, { ...notOwned, format: null })
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Tu ne l’as pas' })).toBeInTheDocument()
+    expect(screen.queryByText('Bouteille')).not.toBeInTheDocument()
+  })
+
+  it('waits on the beer while it is added', async () => {
+    readCode()
+    stubApi({
+      [LOOK_UP]: () => Response.json(notOwned),
+      [SCANS]: () => new Promise<Response>(() => undefined),
+    })
+    renderPage()
+    await add()
+    expect(screen.getByRole('button', { name: 'Je l’ai goûtée' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    )
+  })
+
+  it('offers the format that the member does not have', async () => {
+    readCode()
+    const requests = stubApi({
+      [LOOK_UP]: () =>
+        Response.json({
+          outcome: 'otherFormatOwned',
+          beer: ownedBeer({ ...FACTICE, rating: 2.5 }),
+          format: 'can50',
+        }),
+      [SCANS]: () =>
+        Response.json({
+          outcome: 'newFormat',
+          beer: FACTICE,
+          format: 'can50',
+          isFormatPicked: false,
+          earnedExperience: 5,
+          progress: PROGRESS,
+        }),
+    })
+    const { container } = renderPage()
+    expect(await screen.findByRole('heading', { name: 'Tu l’as déjà' })).toHaveFocus()
+    expect(screen.getByText('Pas encore en canette 50 cl')).toBeInTheDocument()
+    expect(screen.getByText('2,5')).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    expect(requests).toHaveLength(1)
+    await press('Ajouter ce format')
+    expect(await screen.findByRole('heading', { name: 'Nouveau format' })).toHaveFocus()
+  })
+
+  it('shows the beer that the member has when the format of the code is not known', async () => {
+    readCode()
+    answerWith(200, { outcome: 'otherFormatOwned', beer: FACTICE, format: null })
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Tu l’as déjà' })).toBeInTheDocument()
+    expect(screen.queryByText(/Pas encore en/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ajouter ce format' })).toBeInTheDocument()
+  })
+
+  it('adds the beer to the collection once the member says so', async () => {
+    readCode()
+    const requests = answerAddition(newBeer)
+    const { client } = renderEmptyCollection()
+    await add()
     expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toHaveFocus()
     expect(keptBeers(client)).toEqual(['factice'])
     expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
     expect(requests).toEqual([
+      { route: LOOK_UP, body: null },
       {
         route: SCANS,
         body: { scanId: expect.any(String), gtin: '02000000000015', format: null },
@@ -360,12 +478,25 @@ describe('ScanPage', () => {
   it('drops a scan that waited for the network, once another one is started', async () => {
     readCode()
     onlineManager.setOnline(false)
-    const requests = answerWith(200, newBeer)
+    const requests = answerWith(200, notOwned)
     const { client } = renderPage()
     await userEvent.click(await screen.findByRole('button', { name: 'Scanner une autre bière' }))
     onlineManager.setOnline(true)
     await client.resumePausedMutations()
     expect(requests).toEqual([])
+  })
+
+  it('drops an addition that waited for the network, once the member leaves it', async () => {
+    readCode()
+    const requests = answerAddition(newBeer)
+    const { client } = renderPage()
+    await screen.findByRole('heading', { name: 'Tu ne l’as pas' })
+    onlineManager.setOnline(false)
+    await add()
+    await userEvent.click(await screen.findByRole('button', { name: 'Scanner une autre bière' }))
+    onlineManager.setOnline(true)
+    await client.resumePausedMutations()
+    expect(requests.map(({ route }) => route)).toEqual([LOOK_UP])
   })
 
   it('drops every try of a waiting scan', async () => {
@@ -389,12 +520,12 @@ describe('ScanPage', () => {
     onlineManager.setOnline(false)
     stubApi({
       'GET /health/ready': () => new Response(null),
-      [SCANS]: () => Response.json(newBeer),
+      [LOOK_UP]: () => Response.json(notOwned),
     })
     const { client } = renderPage()
     client.mount()
     await userEvent.click(await screen.findByRole('button', { name: 'Réessayer' }))
-    expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Tu ne l’as pas' })).toBeInTheDocument()
     client.unmount()
   })
 
@@ -416,18 +547,22 @@ describe('ScanPage', () => {
 
   it('asks again with the same scan, so that the beer is added once', async () => {
     readCode()
-    const failures = answerWith(500, {})
+    const failures = stubApi({
+      [LOOK_UP]: () => Response.json(notOwned),
+      [SCANS]: () => Response.json({}, { status: 500 }),
+    })
     renderPage()
+    await add()
     await screen.findByRole('alert')
-    const successes = answerWith(200, newBeer)
+    const successes = answerWith(200, newBeer, SCANS)
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
     await screen.findByRole('heading', { name: 'Nouvelle bière' })
-    expect(successes[0]?.body).toEqual(failures[0]?.body)
+    expect(successes[0]?.body).toEqual(failures.at(-1)?.body)
   })
 
   it('celebrates a new format of a beer already there', async () => {
     readCode()
-    answerWith(200, {
+    answerAddition({
       outcome: 'newFormat',
       beer: ownedBeer({
         id: 'factice',
@@ -453,6 +588,7 @@ describe('ScanPage', () => {
       progress: PROGRESS,
     })
     renderPage()
+    await add()
     expect(await screen.findByRole('heading', { name: 'Nouveau format' })).toHaveFocus()
     expect(screen.getByText('+5 XP')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toHaveAttribute(
@@ -479,8 +615,7 @@ describe('ScanPage', () => {
       }),
       format: 'bottle33',
     })
-    const { client } = renderPage()
-    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    const { client } = renderEmptyCollection()
     expect(await screen.findByRole('heading', { name: 'Tu l’as déjà' })).toHaveFocus()
     expect(keptBeers(client)).toEqual(['postiche'])
     expect(screen.getByText('Scannée le 12 novembre 2026')).toBeInTheDocument()
@@ -497,11 +632,12 @@ describe('ScanPage', () => {
     vi.mocked(searchBeers).mockResolvedValue([])
     readCode()
     stubApi({
+      [LOOK_UP]: () => Response.json(notOwned),
       [SCANS]: () => Response.json(newBeer),
       'POST /codes/02000000000015/claims': () => new Response(null, { status: 204 }),
     })
-    const { client } = renderPage()
-    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    const { client } = renderEmptyCollection()
+    await add()
     await screen.findByRole('heading', { name: 'Nouvelle bière' })
     await press('Pas la bonne ?')
     expect(screen.queryByRole('heading', { name: 'Nouvelle bière' })).not.toBeInTheDocument()
@@ -516,11 +652,12 @@ describe('ScanPage', () => {
   it('lets the member correct the format that they picked', async () => {
     readCode()
     const requests = stubApi({
+      [LOOK_UP]: () => Response.json(notOwned),
       [SCANS]: () => Response.json({ ...newBeer, isFormatPicked: true }),
       'PUT /codes/02000000000015/format': () => new Response(null, { status: 204 }),
     })
-    const { client } = renderPage()
-    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    const { client } = renderEmptyCollection()
+    await add()
     await screen.findByRole('heading', { name: 'Nouvelle bière' })
     await press('Changer le format')
     expect(screen.getByRole('heading', { name: 'Quel format ?' })).toHaveFocus()
@@ -537,8 +674,9 @@ describe('ScanPage', () => {
 
   it('does not offer to change a format that the member did not pick', async () => {
     readCode()
-    answerWith(200, newBeer)
+    answerAddition(newBeer)
     renderPage()
+    await add()
     await screen.findByRole('heading', { name: 'Nouvelle bière' })
     expect(screen.queryByRole('button', { name: 'Changer le format' })).not.toBeInTheDocument()
   })
@@ -546,10 +684,12 @@ describe('ScanPage', () => {
   it('keeps the rating given before a dispute that is given up', async () => {
     readCode()
     stubApi({
+      [LOOK_UP]: () => Response.json(notOwned),
       [SCANS]: () => Response.json(newBeer),
       'PUT /me/collection/factice/like': () => new Response(null, { status: 204 }),
     })
     renderPage()
+    await add()
     await userEvent.click(await screen.findByRole('button', { name: 'Aimer cette bière' }))
     await press('Pas la bonne ?')
     await press('Retour')
@@ -574,10 +714,10 @@ describe('ScanPage', () => {
   it('leaves a beer out once the limit is reached, then offers to try again', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     readCode()
-    const refused = answerWith(200, LIMIT_REACHED)
+    const refused = answerAddition(LIMIT_REACHED)
     const vibrator = stubVibrator()
-    const { client, container } = renderPage()
-    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    const { client, container } = renderEmptyCollection()
+    await add()
     expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
     expect(vibrator).toHaveBeenCalled()
     expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
@@ -591,59 +731,72 @@ describe('ScanPage', () => {
     expect(await axe(container)).toHaveNoViolations()
 
     await act(() => vi.advanceTimersByTimeAsync(3_900_000))
-    const added = answerWith(200, newBeer)
+    const added = answerWith(200, newBeer, SCANS)
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
     expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
-    expect(added[0]?.body).toEqual(refused[0]?.body)
+    expect(added[0]?.body).toEqual(refused.at(-1)?.body)
     vi.useRealTimers()
   })
 
   it('says how many beers the collection takes', async () => {
     readCode()
-    answerWith(200, LIMIT_REACHED)
+    answerAddition(LIMIT_REACHED)
     renderPage()
+    await add()
     await userEvent.click(
       await screen.findByRole('button', { name: 'En savoir plus : Limite d’ajouts' }),
     )
     expect(screen.getByText(/5 nouvelles bières en 10 minutes/)).toBeInTheDocument()
   })
 
-  it.each([
-    { scannedBeer: null, sheets: 0 },
-    { scannedBeer: { ...LIMIT_REACHED.scannedBeer, format: null }, sheets: 1 },
-  ])('shows the code when no picture suits the refused beer', async ({ scannedBeer, sheets }) => {
+  it('shows the code when a refused beer has no format yet', async () => {
     readCode()
-    answerWith(200, { ...LIMIT_REACHED, scannedBeer, waitSeconds: 480 })
+    answerAddition({
+      ...LIMIT_REACHED,
+      scannedBeer: { ...LIMIT_REACHED.scannedBeer, format: null },
+    })
+    renderPage()
+    await add()
+    expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
+    expect(screen.getByText('La Factice Blonde')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toBeInTheDocument()
+  })
+
+  it('refuses an unknown code over the limit before its photo', async () => {
+    readCode()
+    answerWith(200, { ...LIMIT_REACHED, scannedBeer: null, waitSeconds: 480 })
     renderPage()
     expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
     expect(screen.getByText('Prochain ajout dans 8 min')).toBeInTheDocument()
-    expect(screen.queryAllByRole('link', { name: 'Voir sa fiche' })).toHaveLength(sheets)
+    expect(screen.queryByRole('link', { name: 'Voir sa fiche' })).not.toBeInTheDocument()
     await press('Scanner une autre')
     expect(scanner.scan).toHaveBeenCalledOnce()
   })
 
   it('asks for the format, then adds the beer with it', async () => {
     readCode()
-    const questions = answerWith(200, {
+    const questions = answerAddition({
       outcome: 'formatNeeded',
       beerId: 'factice',
       beerName: 'La Factice Blonde',
     })
     const { container } = renderPage()
+    await add()
     expect(await screen.findByRole('heading', { name: 'Quel format ?' })).toHaveFocus()
     expect(screen.getAllByRole('radio')).toHaveLength(19)
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(screen.getByRole('radio', { name: '50 cl Canette' }))
-    const answers = answerWith(200, newBeer)
+    const answers = answerWith(200, newBeer, SCANS)
     await userEvent.click(screen.getByRole('button', { name: 'Valider ce format' }))
     expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
-    expect(answers[0]?.body).toEqual({ ...(questions[0]?.body as object), format: 'can50' })
+    expect(answers[0]?.body).toEqual({ ...(questions.at(-1)?.body as object), format: 'can50' })
   })
 
   it('waits for a choice before it offers to confirm', async () => {
     readCode()
-    answerWith(200, { outcome: 'formatNeeded', beerId: 'factice', beerName: 'La Factice Blonde' })
+    answerAddition({ outcome: 'formatNeeded', beerId: 'factice', beerName: 'La Factice Blonde' })
     renderPage()
+    await add()
     await screen.findByRole('heading', { name: 'Quel format ?' })
     expect(screen.queryByRole('button', { name: 'Valider ce format' })).not.toBeInTheDocument()
     const vibrator = stubVibrator()
@@ -652,10 +805,29 @@ describe('ScanPage', () => {
     expect(screen.getByRole('button', { name: 'Valider ce format' })).toBeInTheDocument()
   })
 
+  it('comes back to the beer from the choice of its format, without adding it', async () => {
+    readCode()
+    const requests = answerAddition({
+      outcome: 'formatNeeded',
+      beerId: 'factice',
+      beerName: 'La Factice Blonde',
+    })
+    renderPage()
+    await add()
+    await screen.findByRole('heading', { name: 'Quel format ?' })
+    await press('Retour')
+    expect(screen.getByRole('heading', { name: 'Tu ne l’as pas' })).toBeInTheDocument()
+    expect(scanner.scan).not.toHaveBeenCalled()
+    await add()
+    expect(await screen.findByRole('heading', { name: 'Quel format ?' })).toBeInTheDocument()
+    expect(requests.map(({ route }) => route)).toEqual([LOOK_UP, SCANS, SCANS])
+  })
+
   it('shows the level gained once the beer was celebrated', async () => {
     readCode()
-    answerWith(200, { ...newBeer, progress: NEW_LEVEL })
+    answerAddition({ ...newBeer, progress: NEW_LEVEL })
     const { container } = renderPage()
+    await add()
     await userEvent.click(await screen.findByRole('button', { name: 'Voir mon niveau' }))
     expect(screen.getByRole('heading', { name: 'Niveau gagné' })).toHaveFocus()
     expect(screen.getByRole('heading', { name: 'Tu passes au niveau 6' })).toBeInTheDocument()
@@ -695,15 +867,16 @@ describe('ScanPage', () => {
       progress: PROGRESS,
     })
     readCode()
-    const scans = answerWith(200, { outcome: 'unknownCode' })
+    answerWith(200, { outcome: 'unknownCode' })
     renderPage()
     await sendUnknownBeer()
     expect(await screen.findByRole('heading', { name: 'Du jamais vu' })).toHaveFocus()
     expect(screen.getByText(/On vérifie sa fiche/)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Bouteille de Canular Cerise' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Pas la bonne ?' })).not.toBeInTheDocument()
-    expect(scans[0]?.body).toMatchObject({
-      scanId: vi.mocked(addBeer).mock.lastCall?.[0].scanId,
+    expect(vi.mocked(addBeer).mock.lastCall?.[0]).toMatchObject({
+      gtin: '02000000000015',
+      scanId: expect.any(String),
     })
   })
 
@@ -734,14 +907,13 @@ describe('ScanPage', () => {
   )
 
   it('forgets the typed code when the member goes back before the answer', async () => {
-    const { client } = renderPage()
-    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    renderPage()
     const answer = heldAnswer()
-    stubApi({ [SCANS]: () => answer.promise })
+    stubApi({ [LOOK_UP]: () => answer.promise })
     await typeCode()
     await press('Retour')
-    answer.release(Response.json(newBeer))
-    await vi.waitFor(() => expect(keptBeers(client)).toEqual(['factice']))
+    await act(async () => answer.release(Response.json(notOwned)))
+    expect(screen.queryByRole('heading', { name: 'Tu ne l’as pas' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Lancer la caméra' })).toBeInTheDocument()
   })
 
@@ -765,10 +937,10 @@ describe('ScanPage', () => {
 
   it('looks for a code typed by hand', async () => {
     renderPage()
-    const requests = answerWith(200, newBeer)
+    const requests = answerWith(200, notOwned)
     await typeCode()
-    expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
-    expect(requests[0]?.body).toMatchObject({ gtin: '02000000000015' })
+    expect(await screen.findByRole('heading', { name: 'Tu ne l’as pas' })).toBeInTheDocument()
+    expect(requests.map(({ route }) => route)).toEqual([LOOK_UP])
   })
 
   it('keeps the typed code on screen while it looks for the beer', async () => {
@@ -798,13 +970,13 @@ describe('ScanPage', () => {
       error: 'camera-denied',
     })
     vi.mocked(readPhoto).mockResolvedValue(beerCode())
-    answerWith(200, newBeer)
+    answerWith(200, notOwned)
     renderPage()
     await userEvent.upload(
       screen.getByLabelText('Prendre le code en photo'),
       new File(['code'], 'code.jpg', { type: 'image/jpeg' }),
     )
-    expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Tu ne l’as pas' })).toBeInTheDocument()
   })
 
   it('offers to type the code first when the phone cannot read any', () => {
