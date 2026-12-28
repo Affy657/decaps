@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.28.0",
+      "date": "2026-12-28",
+      "added": [
+        {
+          "fr": "Retrouve tes dernières bières en haut des calculateurs, sans les chercher à nouveau.",
+          "en": "Find your last beers at the top of the calculators, without searching again."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
       "version": "0.26.1",
       "date": "2026-12-28",
       "added": [],
