@@ -112,7 +112,10 @@ async function openLongTexts(page: Page, address: string) {
         totals: { memberCount: 3, ratingCount: 0, averageRating: null, likeCount: null },
         isChecked: true,
         tasteProfile: null,
-        info: null,
+        info: {
+          brewery: { id: 'long-name', name: LONG_NAME, country: 'be' },
+          story: { french: LONG_WORD.repeat(8), english: LONG_WORD.repeat(8) },
+        },
         sentBy: SENDERS,
       },
     }),
@@ -187,6 +190,13 @@ for (const address of [
 test('the beer that divides two members stays short under a long name', async ({ page }) => {
   await openLongTexts(page, '/app/members/Lucas/comparison')
   const name = page.getByRole('main').getByText(LONG_NAME)
+  await expect(name).toBeVisible()
+  expect(await linesOf(name)).toBeLessThan(4)
+})
+
+test('the brewery of a beer stays short under a long name', async ({ page }) => {
+  await openLongTexts(page, '/app/collection/sent-to-me')
+  const name = page.getByRole('link', { name: /Belgique$/ }).getByText(LONG_NAME)
   await expect(name).toBeVisible()
   expect(await linesOf(name)).toBeLessThan(4)
 })

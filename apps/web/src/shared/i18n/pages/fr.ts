@@ -23,6 +23,7 @@ export const fr = {
     photoAndCodes: 'Photo et codes-barres',
     saveBeer: 'Enregistrer la fiche',
     saved: 'C’est enregistré.',
+    info: 'Infos',
     saveInfo: 'Enregistrer les infos',
     storyIn: { french: 'Histoire en français', english: 'Histoire en anglais' },
     storyLength: (length: number, longest: number) => `${length} sur ${longest}`,
@@ -31,7 +32,7 @@ export const fr = {
     saveBrewery: 'Enregistrer la brasserie',
     noBrewery: 'Aucune brasserie pour l’instant',
     missingBrewery: 'Cette brasserie n’existe pas',
-    breweryFacts: { name: 'Nom', city: 'Ville', foundedIn: 'Année de création' },
+    breweryFacts: { country: 'Pays', name: 'Nom', city: 'Ville', foundedIn: 'Année de création' },
     incompleteBrewery:
       'Donne au moins un nom et un pays. L’année s’écrit avec quatre chiffres, comme 1897. Pour l’histoire, remplis les deux langues ou laisse les deux vides.',
     enlargePhoto: 'Agrandir la photo',

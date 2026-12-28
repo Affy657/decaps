@@ -202,14 +202,6 @@ export const en: Texts = {
     title: 'Its story',
     tell: ({ english }) => english,
   },
-  beerInfo: {
-    title: 'Info',
-    brewery: 'Brewery',
-    country: 'Country',
-    color: 'Color',
-    style: 'Style',
-    alcohol: 'Alcohol',
-  },
   brewery: {
     title: 'Brewery',
     place: (city, country) => `${city}, ${country}`,
