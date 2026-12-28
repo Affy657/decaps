@@ -9,6 +9,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 - **Raise a glass to a friend's new beer**: under each beer of the activity, a button clinks two glasses. Your friend gets a notification, and everyone sees under the beer who raised a glass first and how many others did. On the page of your own beer, you see all the names. A second touch takes it back.
 - **Check a beer in a shop**: a beer that you do not have shows with the ratings of your friends, and joins your collection only when you tap "I tasted it".
 - **Send a beer to a friend**: from the page of a beer that you have, tap the paper plane, choose the friends who follow you and a word. They find it in their activity, and you learn when they try it, with both ratings.
+- **The info of a beer**: its page opens a new one, with the brewery, the country, the style, the story of the beer and its average taste. The row only shows when we know who brews the beer or its story.
+- **A page for each brewery**: where it is, since when, its story, and how many of its beers you have, out of those in the catalog.
 - **Strikes**: the admin looks at every new beer, and a fake one, an off-topic photo, offensive content or abusive reports can earn a strike. The app says why when you open it. The second one blocks your additions to the catalog for 30 days, the third suspends the account before it is deleted. Each one expires after 6 months, and an honest mistake never earns one.
 
 ### Changed

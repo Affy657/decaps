@@ -126,11 +126,16 @@ public sealed record SuspendedMemberResponse(
     string? Photo,
     DateTimeOffset DeletionAt)
 {
-    public static SuspendedMemberResponse From(Member member) => new(
+    public static IEnumerable<SuspendedMemberResponse> From(IEnumerable<Member> members) =>
+        members
+            .Select(member => member.DeletionAt is { } deletionAt ? From(member, deletionAt) : null)
+            .OfType<SuspendedMemberResponse>();
+
+    private static SuspendedMemberResponse From(Member member, DateTimeOffset deletionAt) => new(
         member.Username.Value,
         member.BadgeColor,
         ProfilePhotoEndpoints.AddressOf(member.Photo?.Name),
-        member.DeletionAt!.Value);
+        deletionAt);
 }
 
 public sealed record ReviewsResponse(

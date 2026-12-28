@@ -62,7 +62,7 @@ public static class ReviewEndpoints
             [.. changes.Select(ChangeToCheckResponse.From)],
             [.. reports.Select(ReportToCheckResponse.From)],
             [.. feedback.Select(FeedbackToCheckResponse.From)],
-            [.. suspended.Select(SuspendedMemberResponse.From)]));
+            [.. SuspendedMemberResponse.From(suspended)]));
     }
 
     private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> ReadPhotoAsync(

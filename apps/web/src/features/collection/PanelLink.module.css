@@ -1,4 +1,4 @@
-.scan {
+.link {
   margin-top: var(--space-5);
   color: var(--color-text);
   text-decoration: none;
@@ -7,6 +7,15 @@
 .icon {
   width: var(--icon-size);
   height: var(--icon-size);
+}
+
+.link > :first-child {
+  flex: none;
+}
+
+.words {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .title {

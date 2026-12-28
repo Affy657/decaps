@@ -197,6 +197,28 @@ export const en: Texts = {
       stars === null ? 'not rated yet' : `${decimalFormat.format(stars)} out of 5`,
     like: 'Like this beer',
   },
+  countries: new Intl.DisplayNames('en-US', { type: 'region' }),
+  story: {
+    title: 'Its story',
+    tell: ({ english }) => english,
+  },
+  beerInfo: {
+    title: 'Info',
+    brewery: 'Brewery',
+    country: 'Country',
+    color: 'Color',
+    style: 'Style',
+    alcohol: 'Alcohol',
+  },
+  brewery: {
+    title: 'Brewery',
+    place: (city, country) => `${city}, ${country}`,
+    since: (year) => `Since ${year}`,
+    yourBeers: 'Your beers',
+    outOf: (count, total) => `${count} out of ${total}`,
+    totalHint: 'The total counts the beers in the catalog of Décaps’. The brewery may make others.',
+    noneYet: 'None so far',
+  },
   taste: {
     title: 'Taste',
     flavors: {
