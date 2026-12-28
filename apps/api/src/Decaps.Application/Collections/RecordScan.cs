@@ -99,6 +99,7 @@ public sealed class RecordScan(
         return new ScanResult.Collected(
             outcome,
             owned,
+            outcome == ScanOutcome.NewBeer && collected.IsDiscovery,
             kept,
             !collection.IsBlocked && (code.Format is null || code.FormatPickedBy == request.Member),
             collection,
@@ -114,6 +115,11 @@ public sealed class RecordScan(
     {
         known?.Add(scan);
         var collected = known ?? CollectedBeer.Uncap(member, beer, scan);
+        if (collected.ScanId == scan.Id && await collections.IsNeverSeenAsync(beer, member, cancellationToken))
+        {
+            collected.Discover();
+        }
+
         var isSaved = await limit.AppliesToAsync(member, cancellationToken)
             ? await collections.TrySaveScanAsync(collected, scan.At, cancellationToken)
             : await collections.TrySaveAsync(collected, cancellationToken);

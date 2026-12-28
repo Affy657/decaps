@@ -8119,6 +8119,7 @@
       "ScanResponseNewBeer": {
         "required": [
           "beer",
+          "discovered",
           "format",
           "isFormatPicked",
           "beerCount",
@@ -8139,6 +8140,9 @@
           },
           "beer": {
             "$ref": "#/components/schemas/OwnedBeerResponse"
+          },
+          "discovered": {
+            "type": "boolean"
           },
           "format": {
             "$ref": "#/components/schemas/BeerFormat"
