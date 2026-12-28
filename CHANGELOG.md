@@ -17,6 +17,7 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 - **A pause after many new beers**: a collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in a day. Beyond, the scan still shows the beer, and "I tasted it" gives you the time left. Your first 10 beers are free, and those you already have never count.
 - **Beers added**: the page of your profile that follows your additions to the catalog has a new name, because you can now send a beer to a friend.
+- **A calmer bottom bar**: the page you tap is marked at once. The mark no longer slides across the bar, past the edge of the screen, and no icon disappears on the way.
 
 ## [0.15.1] - 2026-12-28
 

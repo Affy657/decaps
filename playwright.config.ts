@@ -3,6 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 const DEV_URL = 'http://localhost:5183'
 const BUILD_URL = 'http://localhost:5184'
 const DEV_TESTS = [
+  'bottomBar.spec.ts',
   'collectionToolbar.spec.ts',
   'contrast.spec.ts',
   'foundation.spec.ts',

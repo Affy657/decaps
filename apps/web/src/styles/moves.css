@@ -13,11 +13,6 @@
   mix-blend-mode: normal;
 }
 
-::view-transition-group(current-tab) {
-  z-index: 2;
-  animation-timing-function: var(--ease-bounce);
-}
-
 ::view-transition-group(bottom-bar) {
   z-index: 1;
 }
@@ -60,22 +55,17 @@
   animation: none;
 }
 
-::view-transition-old(bottom-bar) {
-  animation: none;
-}
-
+::view-transition-old(bottom-bar),
 ::view-transition-new(bottom-bar) {
-  display: none;
+  animation: none;
+  mix-blend-mode: normal;
 }
 
-::view-transition-old(bottom-bar):only-child,
-::view-transition-old(current-tab):only-child {
+::view-transition-old(bottom-bar):only-child {
   animation: move-down var(--duration-move) var(--ease-standard) both;
 }
 
-::view-transition-new(bottom-bar):only-child,
-::view-transition-new(current-tab):only-child {
-  display: block;
+::view-transition-new(bottom-bar):only-child {
   animation: move-down var(--duration-move) var(--ease-standard) both;
   animation-direction: reverse;
 }
