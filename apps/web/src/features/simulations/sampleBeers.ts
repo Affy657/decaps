@@ -1,0 +1,229 @@
+import type {
+  CatalogBeer,
+  CollectionAnswer,
+  FriendWithBeer,
+  OwnedBeer,
+  Progress,
+  SentBy,
+  TierStep,
+} from '@/shared/api/client'
+import type { BeerFormat } from '@/shared/domain/format'
+import { UNKNOWN_TASTE } from '@/shared/domain/taste'
+import { daysFromNow } from './daysFromNow'
+
+export const LONG_NAME = 'Brasserie Artisanale du Vieux Moulin de Saint-Glinglin-les-Bains Ambrée'
+export const LONG_USERNAME = 'Maximilienne-Mirabel'
+
+const MANY = 180
+
+type BeerFacts = Partial<Omit<OwnedBeer, 'formats'>> & {
+  readonly name: string
+  readonly formats?: readonly BeerFormat[]
+}
+
+const COMBINING_MARKS = /\p{Mn}/gu
+
+const slugOf = (name: string) =>
+  name.normalize('NFD').replaceAll(COMBINING_MARKS, '').toLowerCase().replaceAll(' ', '-')
+
+export function beerWith({ name, formats = ['bottle33'], ...facts }: BeerFacts): OwnedBeer {
+  return {
+    id: slugOf(name),
+    name,
+    brand: name,
+    variant: '',
+    style: 'lager',
+    color: 'blonde',
+    alcoholByVolume: 5,
+    addedAt: daysFromNow(-3),
+    rating: null,
+    liked: false,
+    taste: UNKNOWN_TASTE,
+    photo: null,
+    catalogPhoto: null,
+    formats: formats.map((format, place) => ({
+      format,
+      volumeCentiliters: null,
+      addedAt: daysFromNow(place - 9),
+      correctableCode: null,
+    })),
+    favoriteFormat: null,
+    ...facts,
+  }
+}
+
+export const FACTICE = beerWith({
+  name: 'La Factice Blonde',
+  brand: 'La Factice',
+  variant: 'Blonde',
+  alcoholByVolume: 5.5,
+})
+
+export const FACTICE_IN_TWO_FORMATS = beerWith({
+  ...FACTICE,
+  rating: 4,
+  formats: ['bottle33', 'can50'],
+})
+
+const BEERS: OwnedBeer[] = [
+  FACTICE,
+  beerWith({ name: 'Songe Creux', color: 'black', style: 'stout', rating: 5, formats: ['can33'] }),
+  beerWith({
+    name: 'La Factice Ambrée',
+    color: 'amber',
+    style: 'abbey',
+    rating: 4.5,
+    liked: true,
+    formats: ['bottle33', 'bottle25', 'bottle75'],
+  }),
+  beerWith({ name: 'Canular Cerise', color: 'red', style: 'fruit', rating: 3.5 }),
+  beerWith({
+    name: 'Trois Bobards',
+    style: 'farmhouse',
+    rating: 4,
+    liked: true,
+    formats: ['bottle75', 'can50'],
+  }),
+  beerWith({ name: 'La Factice Blanche', color: 'white', style: null, rating: 3 }),
+  beerWith({ name: 'Simili Brune', color: 'brown', style: 'abbey', formats: ['can33'] }),
+]
+
+export const EXPERIENCE_GAINS: CollectionAnswer['experienceGains'] = {
+  newBeer: 10,
+  newFormat: 5,
+  newColor: 10,
+  newStyle: 10,
+  newBrand: 5,
+  discoveredBeer: 20,
+  newCode: 5,
+  correction: 5,
+}
+
+export const TIERS: TierStep[] = [
+  { tier: 'copper', level: 3, remainingExperience: 0 },
+  { tier: 'silver', level: 6, remainingExperience: 20 },
+  { tier: 'gold', level: 10, remainingExperience: 315 },
+  { tier: 'ruby', level: 15, remainingExperience: 965 },
+  { tier: 'emerald', level: 20, remainingExperience: 1865 },
+  { tier: 'brewer', level: 30, remainingExperience: 4415 },
+]
+
+export const PROGRESS: Progress = {
+  experience: 185,
+  level: 5,
+  levelProgress: 0.7,
+  remainingExperience: 20,
+  tier: 'copper',
+}
+
+export const COLLECTION: CollectionAnswer = {
+  beers: BEERS,
+  favorites: ['la-factice-ambree', 'songe-creux', 'trois-bobards'],
+  progress: PROGRESS,
+  tiers: TIERS,
+  firstTimes: {
+    colors: ['blonde', 'white', 'amber', 'red', 'brown', 'black'],
+    styles: ['lager', 'stout', 'abbey', 'fruit', 'farmhouse'],
+    brandCount: 5,
+  },
+  experienceGains: EXPERIENCE_GAINS,
+}
+
+const notReached = (step: TierStep): TierStep => ({
+  ...step,
+  remainingExperience: step.level * 10,
+})
+
+export const EMPTY_COLLECTION: CollectionAnswer = {
+  ...COLLECTION,
+  beers: [],
+  favorites: [],
+  progress: { experience: 0, level: 1, levelProgress: 0, remainingExperience: 10, tier: null },
+  tiers: TIERS.map(notReached),
+  firstTimes: { colors: [], styles: [], brandCount: 0 },
+}
+
+function oneOfMany(place: number): OwnedBeer {
+  const beer = BEERS[place % BEERS.length] ?? FACTICE
+  const name = place % 5 === 0 ? LONG_NAME : beer.name
+  return { ...beer, id: `${beer.id}-${place}`, name }
+}
+
+export const HUGE_COLLECTION: CollectionAnswer = {
+  ...COLLECTION,
+  beers: Array.from({ length: MANY }, (_, place) => oneOfMany(place)),
+  favorites: [],
+}
+
+export const INES: SentBy = {
+  username: 'Inès',
+  badgeColor: 'red',
+  tier: 'gold',
+  photo: null,
+  word: 'loved',
+  rating: 4.5,
+}
+
+const FRIENDS: FriendWithBeer[] = [
+  {
+    username: 'Lucas',
+    badgeColor: 'green',
+    tier: 'emerald',
+    photo: null,
+    formats: ['bottle33'],
+    rating: 4.5,
+  },
+  {
+    username: LONG_USERNAME,
+    badgeColor: 'amber',
+    tier: null,
+    photo: null,
+    formats: ['can50'],
+    rating: null,
+  },
+]
+
+export const CATALOG_BEER: CatalogBeer = {
+  id: 'pipeau',
+  name: 'Pipeau',
+  brand: 'Pipeau',
+  variant: '',
+  style: 'abbey',
+  color: 'amber',
+  alcoholByVolume: 8.4,
+  catalogPhoto: null,
+  friends: FRIENDS,
+  totals: { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 },
+  isChecked: true,
+  tasteProfile: { members: 12, bitter: 3.4, sweet: 2.6, sour: 1.2, fruity: 2.8, roasted: 3.9 },
+  info: {
+    brewery: { id: 'factice', name: 'Brasserie de la Factice', country: 'be' },
+    story: {
+      french: 'Née d’un pari perdu, elle doit sa couleur à un malt que personne n’a jamais vu.',
+      english: 'Born from a lost bet, it owes its color to a malt that nobody has ever seen.',
+    },
+  },
+  cheers: [],
+  sentBy: [],
+}
+
+export const catalogBeerOf = ({
+  id,
+  name,
+  brand,
+  variant,
+  style,
+  color,
+  alcoholByVolume,
+  catalogPhoto,
+}: OwnedBeer): CatalogBeer => ({
+  ...CATALOG_BEER,
+  id,
+  name,
+  brand,
+  variant,
+  style,
+  color,
+  alcoholByVolume,
+  catalogPhoto,
+})

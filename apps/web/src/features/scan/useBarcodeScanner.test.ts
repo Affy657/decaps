@@ -1,5 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { toGtin } from '@/shared/domain/gtin'
+import { startSimulation, stopSimulation } from '@/shared/simulation/simulation'
 import { heldAnswer } from '@/shared/test/answers'
 import { createDetector, pickEngine, type DetectedCode } from './detector'
 import { useBarcodeScanner } from './useBarcodeScanner'
@@ -86,10 +88,21 @@ describe('useBarcodeScanner', () => {
   })
 
   afterEach(() => {
+    stopSimulation()
     Reflect.deleteProperty(navigator, 'vibrate')
     Reflect.deleteProperty(navigator, 'permissions')
     localStorage.clear()
     vi.clearAllMocks()
+  })
+
+  it('reads the code of a simulation, whatever the camera sees', async () => {
+    detectInOrder([OTHER_CODE])
+    startSimulation({ path: '/app/scan', scannedCode: toGtin('2000000000015', 'ean_13') })
+    const { result } = renderScanner()
+    await act(() => result.current.start())
+    expect(result.current.status).toBe('scanning')
+    await waitFor(() => expect(result.current.status).toBe('read'), { timeout: 3000 })
+    expect(onRead).toHaveBeenCalledExactlyOnceWith({ kind: 'beer', gtin: '02000000000015' })
   })
 
   it('starts idle', () => {

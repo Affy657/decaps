@@ -39,8 +39,12 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0031](0031-send-a-beer-to-a-friend.md) | Send a beer to a friend | Accepted |
 | [0032](0032-strikes.md) | Strikes for abuse | Accepted |
 | [0033](0033-merge-in-parallel.md) | Pull requests merge without waiting for each other | Accepted |
+| [0034](0034-simulated-cases.md) | Simulated cases for the admin | Accepted |
 | [0035](0035-adrien-approves-each-version.md) | Adrien says yes to each version before it goes online | Accepted |
-| [0037](0037-google-watches-the-backup-and-the-database.md) | Google Cloud watches the backup and the hours of the database | Accepted |
+| [0036](0036-release-from-a-frozen-commit.md) | A version leaves from a frozen commit, while the others merge | Accepted |
+| [0037](0037-gather-on-next.md) | Until the beta opens, the changes gather on `next` and are tested together | Accepted |
+| [0038](0038-entries-from-public-sources.md) | Common beers entered in advance, from public sources | Accepted |
+| [0041](0041-google-watches-the-backup-and-the-database.md) | Google Cloud watches the backup and the hours of the database | Accepted |
 
 ## Format
 

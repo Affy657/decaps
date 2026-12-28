@@ -1,6 +1,7 @@
 import { replace, type LoaderFunctionArgs } from 'react-router'
 import { ApiError } from '@/shared/api/errors'
 import { PATHS } from '@/shared/paths'
+import { currentSimulation } from '@/shared/simulation/simulation'
 import { forget, keep, readKept } from '@/shared/storage'
 import { openGoogleSession } from './accountApi'
 import { readInvitation } from './invitation'
@@ -26,6 +27,7 @@ function readOrCreateScreenKey(): string {
 }
 
 export async function googleAddress(): Promise<string> {
+  if (currentSimulation() !== null) return PATHS.googleReturn
   const key = new TextEncoder().encode(readOrCreateScreenKey())
   const screen = toHex(new Uint8Array(await crypto.subtle.digest('SHA-256', key)))
   return `${START_ADDRESS}?screen=${screen}`

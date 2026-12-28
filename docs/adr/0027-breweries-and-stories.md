@@ -25,6 +25,6 @@ A brand is not a brewery. One brewery often has several brands, and the brand is
 
 ## Consequences
 
-- A story comes from the label, the brewery or our own tasting, in our own words. Nothing comes from Open Food Facts, see [0020](0020-no-open-food-facts-data.md).
+- A story comes from the label, the brewery, our own tasting or, since [0038](0038-entries-from-public-sources.md), a public source that we noted, in our own words. Nothing comes from Open Food Facts, see [0020](0020-no-open-food-facts-data.md).
 - A beer without a brewery or a story shows nothing about them.
 - The count is only as complete as our catalog, and the page says so.
