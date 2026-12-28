@@ -285,12 +285,59 @@ public sealed class CollectedBeerTests
         var collected = CollectedBeer.Uncap(Member, Beer, scan);
         collected.Add(ScanOf(BeerFormat.Can50, Yesterday));
         collected.RemoveFormat(BeerFormat.Can50, Today);
-        collected.PutInFavorites(2);
+        collected.PutInFavorites(2, BeerFormat.Can33);
 
         var taken = collected.TakeOut(scan.Code);
 
-        taken.FavoritePosition.Should().Be(2);
-        collected.FavoritePosition.Should().BeNull();
+        (taken.FavoritePosition, taken.FavoriteFormat).Should().Be((2, BeerFormat.Can33));
+        (collected.FavoritePosition, collected.FavoriteFormat).Should().Be((null, null));
+    }
+
+    [Fact]
+    public void Keeps_the_format_shown_in_the_favorites_until_another_is_chosen()
+    {
+        var collected = WithTwoFormats();
+
+        collected.PutInFavorites(0, BeerFormat.Bottle75);
+        collected.PutInFavorites(1, format: null);
+        collected.FavoriteFormat.Should().Be(BeerFormat.Bottle75);
+        collected.PutInFavorites(1, BeerFormat.Can33);
+        collected.FavoriteFormat.Should().Be(BeerFormat.Can33);
+        collected.LeaveFavorites();
+
+        (collected.FavoritePosition, collected.FavoriteFormat).Should().Be((null, null));
+    }
+
+    [Theory]
+    [InlineData(BeerFormat.Can33, BeerFormat.Can50, BeerFormat.Can50)]
+    [InlineData(BeerFormat.Can33, BeerFormat.Bottle75, BeerFormat.Bottle75)]
+    [InlineData(BeerFormat.Bottle75, BeerFormat.Can50, BeerFormat.Bottle75)]
+    public void Shows_the_right_format_in_the_favorites_after_a_correction(BeerFormat chosen, BeerFormat right, BeerFormat expected)
+    {
+        var scan = ScanOf(BeerFormat.Can33, Yesterday) with { Code = SampleCodes.Next() };
+        var collected = CollectedBeer.Uncap(Member, Beer, scan);
+        collected.Add(ScanOf(BeerFormat.Bottle75, Yesterday));
+        collected.PutInFavorites(0, chosen);
+
+        collected.CorrectFormat(scan.Code, BeerFormat.Can33, right, Today);
+
+        collected.FavoriteFormat.Should().Be(expected);
+    }
+
+    [Theory]
+    [InlineData(null, BeerFormat.Bottle75, BeerFormat.Bottle75)]
+    [InlineData(BeerFormat.Can33, BeerFormat.Bottle75, BeerFormat.Can33)]
+    public void Shows_the_format_of_the_other_beer_when_it_had_none(BeerFormat? kept, BeerFormat other, BeerFormat expected)
+    {
+        var absorbing = Favorite(0, kept);
+        var joined = Favorite(0, kept);
+
+        absorbing.Absorb(Favorite(1, other));
+        joined.Join(Favorite(1, other));
+
+        absorbing.FavoriteFormat.Should().Be(expected);
+        joined.FavoriteFormat.Should().Be(expected);
+        Favorite(1, other).MoveTo(OtherBeer).FavoriteFormat.Should().Be(other);
     }
 
     [Theory]
@@ -315,12 +362,12 @@ public sealed class CollectedBeerTests
     [Fact]
     public void Leaves_the_favorites_when_it_starts_again_from_zero()
     {
-        var collected = Favorite(1);
+        var collected = Favorite(1, BeerFormat.Can33);
         collected.Remove(Today);
 
         collected.Add(ScanOf(BeerFormat.Can33, Today));
 
-        collected.FavoritePosition.Should().BeNull();
+        (collected.FavoritePosition, collected.FavoriteFormat).Should().Be((null, null));
     }
 
     [Fact]
@@ -533,10 +580,14 @@ public sealed class CollectedBeerTests
         return intensity;
     }
 
-    private static CollectedBeer Favorite(int? position)
+    private static CollectedBeer Favorite(int? position, BeerFormat? format = null)
     {
-        var collected = CollectedBeer.Uncap(Member, Beer, ScanOf(BeerFormat.Can33, Yesterday));
-        collected.PutInFavorites(position);
+        var collected = WithTwoFormats();
+        if (position is { } place)
+        {
+            collected.PutInFavorites(place, format);
+        }
+
         return collected;
     }
 
