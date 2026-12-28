@@ -1,7 +1,10 @@
 import type {
   AdditionToCheck,
+  BeerToComplete,
   BreweryEntry,
+  BreweryToComplete,
   CatalogEntry,
+  CatalogGaps,
   ChangeToCheck,
   ClaimToCheck,
   FeedbackToCheck,
@@ -105,6 +108,40 @@ export function reviewsWith(facts: Partial<Reviews> = {}): Reviews {
     suspendedMembers: [],
     ...facts,
   }
+}
+
+export function beerToCompleteWith(facts: Partial<BeerToComplete> = {}): BeerToComplete {
+  return {
+    id: 'toc-pils',
+    name: 'Toc Pils',
+    color: 'blonde',
+    catalogPhoto: null,
+    memberCount: 3,
+    toCheck: false,
+    isBlank: false,
+    gaps: ['photo', 'story'],
+    ...facts,
+  }
+}
+
+export function breweryToCompleteWith(facts: Partial<BreweryToComplete> = {}): BreweryToComplete {
+  return {
+    id: 'factice',
+    name: 'Brasserie de la Factice',
+    country: 'be',
+    city: 'Faussebourg',
+    beerCount: 4,
+    isBlank: false,
+    gaps: ['foundedIn', 'story'],
+    ...facts,
+  }
+}
+
+export function gapsWith(
+  facts: Partial<Pick<CatalogGaps, 'beers' | 'breweries'>> = {},
+): CatalogGaps {
+  const { beers = [], breweries = [] } = facts
+  return { beers, beerCount: beers.length, breweries, breweryCount: breweries.length }
 }
 
 export function entryWith(facts: Partial<CatalogEntry> = {}): CatalogEntry {

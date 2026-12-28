@@ -71,7 +71,7 @@ public static class SignInEndpoints
             return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.WrongCode);
         }
 
-        var result = await openSession.ExecuteAsync(email, digits, context.Request.ReadDevice(), cancellationToken);
+        var result = await openSession.ExecuteAsync(email, digits, context.Request.ReadBrowser(), cancellationToken);
         return await context.AnswerAsync(result, closeSession, cancellationToken);
     }
 

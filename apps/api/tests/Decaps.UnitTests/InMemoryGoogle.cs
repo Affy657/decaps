@@ -3,7 +3,8 @@ using Decaps.Domain.Members;
 
 namespace Decaps.UnitTests;
 
-internal sealed class InMemoryGoogle(EmailAddress account) : IGoogleAccounts, IGoogleStateSeal, IGoogleReturnStore
+internal sealed class InMemoryGoogle(EmailAddress account)
+    : IGoogleAccounts, IGoogleStateSeal, IGoogleReturnStore, IEmailSeal
 {
     private readonly Dictionary<string, GoogleState> _states = new(StringComparer.Ordinal);
     private readonly Dictionary<string, GoogleReturn> _returns = new(StringComparer.Ordinal);
@@ -21,6 +22,13 @@ internal sealed class InMemoryGoogle(EmailAddress account) : IGoogleAccounts, IG
     }
 
     public GoogleState? Open(string? sealedState) => _states.GetValueOrDefault(sealedState ?? string.Empty);
+
+    public string Seal(EmailAddress email, ReturnCode code) => $"{code.Value} {email.Value}";
+
+    public EmailAddress? Open(string? sealedEmail, ReturnCode code) =>
+        EmailAddress.TryCreate(sealedEmail?.Replace($"{code.Value} ", string.Empty, StringComparison.Ordinal), out var email)
+            ? email
+            : null;
 
     public Task AddAsync(GoogleReturn googleReturn, CancellationToken cancellationToken)
     {

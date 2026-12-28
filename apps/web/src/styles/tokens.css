@@ -241,6 +241,8 @@
   --duration-spin: 900ms;
   --duration-rays: 60s;
   --duration-aim: 1.8s;
+  --loose-cap-wobble: 3.2s;
+  --loose-cap-fall: 1.05s;
   --ease-standard: cubic-bezier(0.2, 0.7, 0.4, 1);
   --ease-bounce: cubic-bezier(0.3, 1.5, 0.5, 1);
   --ease-pop: cubic-bezier(0.3, 2.4, 0.5, 1);
@@ -274,6 +276,7 @@
   --opacity-busy: 0.7;
   --opacity-rays: 0.6;
   --opacity-locked: 0.5;
+  --opacity-lost-life: 0.3;
   --shade-behind: 8%;
   --opacity-foam-shadow: 0.28;
 
@@ -355,6 +358,9 @@
   --glasses-width: 2.625rem;
   --formats-icon-size: 1.25rem;
   --heart-size: 2.125rem;
+  --game-heart-size: 1.75rem;
+  --game-ground-height: 2.875rem;
+  --game-foam-width: 30rem;
   --count-badge-size: 1.875rem;
   --badge-outline: 0.1875rem;
   --badge-overhang: -0.5625rem;

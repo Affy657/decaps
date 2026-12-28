@@ -2,6 +2,20 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.19.0] - 2026-12-28
+
+### Added
+
+- **See where your account is open**, in the settings: each signed-in device with its last visit, and a button to disconnect one.
+
+### Changed
+
+- **Long lists stay short**: a search for friends, beers in common and breweries beyond twelve, and the rest of a list behind a button on the page of a beer, a brewery, the news and the reviews.
+
+### Fixed
+
+- **Long names and large numbers fit**: they no longer overflow in the settings, the profile link, the piles, the caps, the sheets and the admin.
+
 ## [0.18.0] - 2026-12-28
 
 ### Added

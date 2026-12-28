@@ -11,7 +11,7 @@ public sealed class OpenSession(
     public async Task<OpenSessionResult> ExecuteAsync(
         EmailAddress address,
         LoginDigits digits,
-        SignInDevice device,
+        ArrivingBrowser browser,
         CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
@@ -28,7 +28,7 @@ public sealed class OpenSession(
         }
 
         return await codes.TryUseAsync(attempt.Code, now, cancellationToken)
-            ? await welcomePerson.ExecuteAsync(email, device, cancellationToken)
+            ? await welcomePerson.ExecuteAsync(email, address, browser, cancellationToken)
             : new OpenSessionResult.ExpiredCode();
     }
 }

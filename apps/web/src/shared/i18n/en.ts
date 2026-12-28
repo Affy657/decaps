@@ -500,7 +500,7 @@ export const en: Texts = {
     keepAccount: 'Keep my account',
   },
   admin: {
-    title: 'To check',
+    title: 'To do',
     oneAddition: 'Addition to check',
     visibility: 'Only you can see this',
     seeAdditions: (member) => `See what ${member} added`,
@@ -990,6 +990,11 @@ export const en: Texts = {
     scan: 'Scan',
     friends: 'Friends',
     profile: 'Profile',
+  },
+  game: {
+    title: 'The cap game',
+    play: 'Play while you wait',
+    looseCap: 'Loose cap',
   },
   outage: {
     title: 'That didn’t work',
