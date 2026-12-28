@@ -4,6 +4,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-28
+
 ### Added
 
 - **Strikes**: the admin looks at every new beer, and a fake one, an off-topic photo, offensive content or abusive reports can earn a strike. The app says why when you open it. The second one blocks your additions to the catalog for 30 days, the third suspends the account before it is deleted. Each one expires after 6 months, and an honest mistake never earns one.
