@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**Suggest several changes to a beer at once**: its name, color, style and strength go in the same request, and the admin can accept only some of them. Requests waiting for the same beer become one, which gives its XP once.",
+  "news": {
+    "fr": "Propose plusieurs changements d’un coup sur la fiche d’une bière.",
+    "en": "Suggest several changes to a beer at once."
+  }
+}

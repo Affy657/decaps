@@ -35,10 +35,18 @@ const CLAIM = {
 const CHANGE = {
   id: 'other-color',
   beer: { ...BEER, color: 'blonde' },
-  field: 'color',
-  value: 'red',
+  corrections: [{ field: 'color', value: 'red' }],
   member: 'Lucas',
   requestedAt: NOW,
+}
+const SEVERAL_CHANGES = {
+  ...CHANGE,
+  id: 'several-changes',
+  corrections: [
+    { field: 'name', value: 'Canular Griotte' },
+    { field: 'color', value: 'red' },
+    { field: 'alcoholByVolume', value: '5.5' },
+  ],
 }
 const REPORT = {
   id: 'reported-description',
@@ -147,7 +155,7 @@ const ANSWERS = {
   '/api/admin/reviews': {
     additions: [ADDITION, { ...ADDITION, id: 'new-code', kind: 'newCode' }],
     claims: [CLAIM, { ...CLAIM, id: 'typed-name', right: null, name: 'Factice' }],
-    changeRequests: [CHANGE],
+    changeRequests: [CHANGE, SEVERAL_CHANGES],
     reports: [REPORT, CHANGED_SINCE],
     feedback: [FEEDBACK],
     suspendedMembers: [SUSPENDED],
@@ -179,6 +187,7 @@ export const ADMIN_SCREENS = [
   '/app/admin/claims/disputed-code',
   '/app/admin/claims/typed-name',
   '/app/admin/changes/other-color',
+  '/app/admin/changes/several-changes',
   '/app/admin/beers/la-factice',
   '/app/admin/breweries',
   '/app/admin/breweries/brasserie-de-la-factice',

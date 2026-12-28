@@ -33,5 +33,21 @@ export function changeIn(draft: ChangeDraft): BeerChange | null {
   return value === null ? null : { field: draft.field, value }
 }
 
+const inPageOrder = (drafts: readonly ChangeDraft[]) =>
+  CHANGEABLE_FIELDS.flatMap((field) => drafts.filter((draft) => draft.field === field))
+
+export function toggled(
+  drafts: readonly ChangeDraft[],
+  field: ChangeableField,
+  beer: CollectedBeer,
+): readonly ChangeDraft[] {
+  const others = drafts.filter((draft) => draft.field !== field)
+  if (others.length < drafts.length) return others
+  return inPageOrder([...drafts, { field, typed: field === 'name' ? beer.name : '' }])
+}
+
+export const written = (drafts: readonly ChangeDraft[], latest: ChangeDraft) =>
+  drafts.map((draft) => (draft.field === latest.field ? latest : draft))
+
 export const isAlreadyWritten = ({ field, value }: BeerChange, beer: CollectedBeer) =>
   value === writtenOn(beer, field)

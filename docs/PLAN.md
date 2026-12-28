@@ -78,7 +78,7 @@ Approved on 2026-12-23. The values will be adjusted with usage.
 | First beer of a brand | 5 more |
 | Beer still missing from the catalog, once checked | 20 more |
 | New barcode for a known beer, once checked | 5 |
-| Accepted catalog correction | 5 |
+| Accepted catalog correction, whatever the number of changes in it | 5 |
 
 - **The goal is to record beers**, and that is what gets rewarded. Rating, noting a taste, liking, following, scanning again or coming back every day earns nothing.
 - **A first time rewards variety, never the quantity**, see [decision 0025](adr/0025-first-times-give-xp.md). It goes to the beer that arrived first, and counts as soon as the entry gives the color, the style or the brand.
@@ -109,7 +109,7 @@ Approved on 2026-12-23.
 - The admin can give a member a strike, by hand, for a fake beer, an off-topic photo, offensive content or abusive reports. The first warns, the second blocks the additions for 30 days, the third suspends the account, and each one expires after 6 months. A serious case suspends at once.
 - A suspended account is hidden, and deleted after 30 days if the admin does not take the strike back. Its address cannot sign up again for a year.
 
-**Correcting an entry**: "Suggest a change" asks what is wrong and what the right value is. Nothing changes before the admin agrees. No votes and no discussion between members.
+**Correcting an entry**: "Suggest a change" asks what is wrong and what the right values are, several at once if needed. What a member suggests on a beer before the admin answers makes a single request, and gives its XP once, so that splitting it earns nothing. The admin can accept only a part of it. Nothing changes before the admin agrees. No votes and no discussion between members.
 
 **Safeguards**
 - **Variety, never quantity**: scanning a beer again earns nothing, no "drink X" challenge, no daily streak.

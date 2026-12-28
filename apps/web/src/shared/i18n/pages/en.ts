@@ -102,7 +102,18 @@ export const en: PageTexts = {
     },
     currentValue: 'On its page',
     proposedValue: 'Suggested',
+    severalChanges: (day, count) => `${day}, ${countOf(count, 'change', 'changes')}`,
+    accept: 'Accept',
+    reject: 'Reject',
     approveChange: 'Change the page',
+    approveChanges: (accepted, all) =>
+      accepted === all ? 'Accept everything' : `Accept ${accepted} of ${all}`,
+    rejectChanges: {
+      action: 'Reject everything',
+      question: 'Reject all these changes?',
+      text: 'The page stays as it is.',
+      keep: 'Keep the suggestion',
+    },
     rejectChange: {
       action: 'Reject the change',
       question: 'Reject this change?',

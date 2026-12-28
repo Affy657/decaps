@@ -965,7 +965,7 @@ export const fr = {
   },
   suggestChange: {
     title: 'Proposer un changement',
-    text: 'On vérifie ta proposition avant de changer la fiche.',
+    text: 'Tu peux proposer plusieurs changements à la fois. On les vérifie avant de changer la fiche.',
     wrong: 'Qu’est-ce qui est faux ?',
     nothingChosen: 'Choisis ce qui est faux.',
     fields: { name: 'Nom', color: 'Couleur', style: 'Style', alcoholByVolume: 'Degré' },
