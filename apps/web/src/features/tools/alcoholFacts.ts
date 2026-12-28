@@ -7,14 +7,14 @@ import {
   MessageCircle,
   type LucideIcon,
 } from 'lucide-react'
-import type { Texts } from '@/shared/i18n/texts'
+import type { PageTexts } from '@/shared/i18n/pageTexts'
 
 type Call = { readonly phoneNumber: string; readonly isUrgent: boolean }
 
 type Source = { readonly name: string; readonly address: string }
 
 export type AlcoholFact = {
-  readonly topic: keyof Texts['tools']['facts']
+  readonly topic: keyof PageTexts['alcoholFacts']['topics']
   readonly icon: LucideIcon
   readonly calls: readonly Call[]
   readonly sources: readonly Source[]

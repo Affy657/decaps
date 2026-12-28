@@ -4,6 +4,7 @@ import { forgetInviter } from '@/features/account/inviter'
 import { readPendingCode } from '@/features/account/pendingCode'
 import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
+import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { beerInfoPath, beerLinkPath, breweryPath, PATHS, rightFormatPath } from '@/shared/paths'
 import { AdminRoute } from './AdminRoute'
 import { BeerLinkRoute } from './BeerLinkRoute'
@@ -167,6 +168,7 @@ const memberRoutes: RouteObject[] = [
   {
     path: PATHS.tools,
     ...named(({ tools }) => tools.title),
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('@/features/tools/ToolsPage')).ToolsPage }),
   },
   { Component: AdminRoute, children: adminRoutes },
@@ -286,6 +288,7 @@ const publicRoutes: RouteObject[] = [
   {
     path: PATHS.privacy,
     ...named(({ about }) => about.privacy),
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('./pages/PrivacyPage')).PrivacyPage }),
   },
   {

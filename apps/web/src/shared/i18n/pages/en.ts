@@ -1,0 +1,224 @@
+import type { PageTexts } from '../pageTexts'
+
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
+
+export const en: PageTexts = {
+  alcoholFacts: {
+    title: 'Facts about alcohol',
+    source: (name) => `Source: ${name}`,
+    call: (phoneNumber) => `Call ${phoneNumber}`,
+    checkedOn: (date) => `Figures checked on ${dateFormat.format(date)}.`,
+    topics: {
+      driving: {
+        title: 'Driving in France',
+        figures: [
+          { name: 'Forbidden from', value: '0.5\u00a0g/L' },
+          { name: 'New license, from', value: '0.2\u00a0g/L' },
+        ],
+        paragraphs: [
+          'If you have been drinking, do not drive. Let someone who drank nothing take the wheel, or sleep there.',
+          'With a probationary license or as an accompanied learner, a single unit of alcohol can be enough to reach the limit.',
+          'From there, you lose 6\u00a0points and usually pay a €135 fine. From 0.8\u00a0g/L, it is a criminal offense: up to 3\u00a0years in prison and a €9,000 fine.',
+        ],
+      },
+      unwellFriend: {
+        title: 'A friend is unwell',
+        figures: [],
+        paragraphs: [
+          'If they are unusually drowsy, lay them on their side, in the recovery position. Cover them, talk to them and stay with them.',
+          'If they don’t answer, breathe badly or have cold skin, call right away. Call too if you have any doubt.',
+        ],
+      },
+      unit: {
+        title: 'A unit of alcohol',
+        figures: [
+          { name: 'Pure alcohol', value: '10\u00a0g' },
+          { name: 'Beer at 5%', value: '25\u00a0cl' },
+        ],
+        paragraphs: ['A 50\u00a0cl can at 8% already counts for 3.2 units of alcohol.'],
+      },
+      soberingUp: {
+        title: 'Sobering up',
+        figures: [
+          { name: 'One unit adds', value: '0.20 to 0.25\u00a0g/L' },
+          { name: 'One hour removes', value: '0.10 to 0.15\u00a0g/L' },
+        ],
+        paragraphs: [
+          'Only time brings the level down. Coffee and other tricks change nothing.',
+          'These are averages, and your body may react differently. Never use them to decide to drive.',
+        ],
+      },
+      health: {
+        title: 'Lowering the risks',
+        figures: [
+          { name: 'A day, at most', value: '2 units' },
+          { name: 'A week, at most', value: '10 units' },
+          { name: 'Without alcohol, at least', value: '2 days a week' },
+        ],
+        paragraphs: [
+          'Do not drink alcohol while pregnant or breastfeeding, with some medicines, or if you drive.',
+        ],
+      },
+      talking: {
+        title: 'Talking about it',
+        figures: [],
+        paragraphs: [
+          'For you or someone close, Alcool info service answers in French every day from 8\u00a0am to 11\u00a0pm. The call is anonymous, at the normal rate.',
+        ],
+      },
+    },
+  },
+  privacy: {
+    summary:
+      'Décaps’ only keeps what the app needs to work, and does not use it for advertising. You can delete your account from the settings.',
+    owner: {
+      title: 'Who looks after your data',
+      text: (name) => `${name}, who created Décaps’. For any question, write to this address:`,
+    },
+    sections: [
+      {
+        title: 'What Décaps’ keeps',
+        paragraphs: [
+          'This data is there to provide the app. Without it, you cannot have an account. You also confirm that you are 18 or over, without giving your date of birth.',
+        ],
+        entries: [
+          {
+            name: 'Your profile',
+            text: 'Your username, badge color, language and the date you joined, until the account is deleted. Your photo and your description, if you add them, until you remove them.',
+          },
+          {
+            name: 'A fingerprint of your email address',
+            text: 'It is there to recognize you, and the address cannot be read from it. It stays until the account is deleted.',
+          },
+          {
+            name: 'Your collection',
+            text: 'The beers you scanned, your ratings, the tastes you note and your hearts, until you remove them or delete your account.',
+          },
+          {
+            name: 'The friends you follow',
+            text: 'For the leaderboard and the activity, until you stop following them or delete your account.',
+          },
+          {
+            name: 'When you raise a glass with a friend',
+            text: 'The beer it is about, until you change your mind, your friend removes the beer or one of you deletes their account.',
+          },
+          {
+            name: 'The beers you send',
+            text: 'To which friend, when, with which word and the day they try it, until your account or theirs is deleted.',
+          },
+          {
+            name: 'The beers you add to the catalog',
+            text: 'Their name and your photo, which helps to prepare the entry and which other members do not see. All of it stays, without your name, after the account is deleted.',
+          },
+          {
+            name: 'The mistakes you report on a beer',
+            text: 'What you suggest, until you suggest something else. All of it stays, without your name, after the account is deleted.',
+          },
+          {
+            name: 'The profiles you report',
+            text: 'What you report, so that the admin can decide. The member you report never learns that it was you. The report stays, without your name, after the account is deleted.',
+          },
+          {
+            name: 'What others report on your profile',
+            text: 'When someone reports your photo, your username or your description, we keep them until the admin decides, even if you change them. They are erased the following night, or with your account.',
+          },
+          {
+            name: 'The strikes you receive',
+            text: 'Only the admin and you see the reason, the beer and the date. A strike stops counting after 6 months, and it is erased a month later, or with your account.',
+          },
+          {
+            name: 'The fingerprint of your email, if your account is deleted during a suspension',
+            text: 'We keep it for a year, to refuse a new sign-up with this address. It does not allow anyone to find the address.',
+          },
+          {
+            name: 'The feedback you send',
+            text: 'Your message and your username, which only the admin reads, until you delete your account.',
+          },
+          {
+            name: 'The notification address of your phone',
+            text: 'If you turn on notifications, until you turn them off, sign out or delete your account.',
+          },
+          {
+            name: 'Your sessions and the codes we sent',
+            text: 'For security. They are erased the night after they expire, one day later for the codes.',
+          },
+        ],
+      },
+      {
+        title: 'What other members see',
+        paragraphs: [
+          'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
+          'When you raise a glass with a friend, they and the people who follow them see your username under their beer.',
+          'When you try a beer that a friend sent you, they are told.',
+          'The taste that you note counts in the average of the beer, without your name. It only shows from three members.',
+          'Without an account, the link to your profile only shows your username, your badge and how many beers and formats you have.',
+          'Your ratings, your hearts and your tastes also count, without your name, in the totals of each beer, visible even without an account.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'The camera',
+        paragraphs: [
+          'It reads the barcode directly on your phone. The picture of the scan is not sent.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Who else receives data',
+        paragraphs: [
+          'For Resend, sending data to the United States is covered by the standard contractual clauses of the European Commission.',
+        ],
+        entries: [
+          {
+            name: 'Google Cloud and Firebase',
+            text: 'The app, the photos and the technical logs, with your IP address, kept for 30 days. In Belgium, and on the worldwide network of Google to show the pages.',
+          },
+          { name: 'Neon', text: 'The database, in Germany.' },
+          {
+            name: 'Resend',
+            text: 'Your email address and the code we sent, kept for 30 days in the United States.',
+          },
+          {
+            name: 'Sentry',
+            text: 'The error reports, without your identity or your IP address, kept for 90 days at most, in Germany.',
+          },
+          {
+            name: 'Google, if you sign in with it',
+            text: 'The fact that you sign in to Décaps’, under the rules of Google.',
+          },
+          {
+            name: 'Apple, Google, Mozilla or Microsoft, if you turn on notifications',
+            text: 'The maker of your phone or your browser carries the notification, encrypted: they know that there is one, but cannot read it.',
+          },
+          {
+            name: 'Anthropic',
+            text: 'The photos of beers that you suggest, to prepare their page. They are kept in the United States.',
+          },
+        ],
+      },
+      {
+        title: 'No advertising, no tracking',
+        paragraphs: [
+          'Décaps’ uses no audience measurement and no advertising tool. The only cookie keeps you signed in. Your phone also remembers a few choices, such as the language.',
+        ],
+        entries: [],
+      },
+      {
+        title: 'Backups',
+        paragraphs: [
+          'The database is copied every night, and the copy is kept for 30 days. After you delete your account, your data therefore leaves the backups after 30 days.',
+        ],
+        entries: [],
+      },
+    ],
+    rights: {
+      title: 'Your rights',
+      paragraphs: [
+        'You can ask to see your data, correct it, get a copy, limit its use or erase it. You delete your account yourself in the settings. For the rest, write to the address above.',
+        'Security and technical logs rely on our legitimate interest in protecting the app.',
+        'If the answer does not suit you, you can turn to the CNIL, the French data protection authority.',
+      ],
+      complaint: 'Write to the CNIL',
+    },
+  },
+}
