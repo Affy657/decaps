@@ -102,7 +102,6 @@
 }
 
 .remaining {
-  justify-self: center;
   margin-top: var(--space-1);
   padding: var(--space-1) var(--space-1-5);
   border-radius: var(--radius-full);

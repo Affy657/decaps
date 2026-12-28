@@ -8,7 +8,7 @@ import styles from './LevelDetails.module.css'
 import { MyFirstTimes } from './MyFirstTimes'
 import { TierPath } from './TierPath'
 
-type LevelDetailsProps = Pick<
+export type LevelDetailsProps = Pick<
   Collection,
   'progress' | 'tiers' | 'firstTimes' | 'experienceGains'
 > & {

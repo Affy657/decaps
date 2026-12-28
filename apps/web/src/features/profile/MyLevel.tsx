@@ -1,22 +1,16 @@
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import type { Collection } from '@/features/collection/collectedBeer'
-import type { Profile } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { LEVEL_KEY } from '@/shared/paths'
-import { LevelDetails } from './LevelDetails'
+import { LevelDetails, type LevelDetailsProps } from './LevelDetails'
 import styles from './MyLevel.module.css'
 import { nextTierOf } from './tiers'
 
-type MyLevelProps = Pick<Collection, 'progress' | 'tiers' | 'firstTimes' | 'experienceGains'> & {
-  readonly profile: Profile
-}
-
-export function MyLevel(props: MyLevelProps) {
+export function MyLevel(props: LevelDetailsProps) {
   const { common, myLevel, newBeer, tiers } = useTexts()
   const [address, setAddress] = useSearchParams()
   const [open, setOpen] = useState(address.has(LEVEL_KEY))
