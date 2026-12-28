@@ -41,7 +41,7 @@ const ADDED_BEERS = ['toCheck', 'approved', 'rejected'].map((status) => ({
   id: status,
   beerId: 'wide-word',
   beerName: WIDE_WORD,
-  isNewBeer: true,
+  kind: 'newBeer',
   status,
   addedAt: '2026-12-22T12:00:00Z',
 }))

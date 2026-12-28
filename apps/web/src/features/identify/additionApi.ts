@@ -1,4 +1,4 @@
-import { dataOf } from '@/shared/api/answers'
+import { checkAnswer, dataOf } from '@/shared/api/answers'
 import {
   apiClient,
   fetchWithin,
@@ -34,6 +34,17 @@ export async function addBeer({ beer, ...addition }: Addition): Promise<Addition
   return dataOf(
     await apiClient.POST('/codes', {
       body: { ...addition, ...beer },
+      bodySerializer: formOf,
+      fetch: fetchWithin(PHOTO_WAIT_MS),
+    }),
+  )
+}
+
+export async function sendBeerPhoto(beer: string, photo: Blob): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/me/collection/{beer}/photo', {
+      params: { path: { beer } },
+      body: { photo },
       bodySerializer: formOf,
       fetch: fetchWithin(PHOTO_WAIT_MS),
     }),

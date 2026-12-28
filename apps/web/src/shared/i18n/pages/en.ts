@@ -14,6 +14,7 @@ export const en: PageTexts = {
       reports: 'Reported profiles',
       newBeers: 'New beer pages',
       newCodes: 'New barcodes',
+      photos: 'Photos sent',
       claims: 'Disputed codes',
       changes: 'Suggested changes',
       feedback: 'Feedback from members',
@@ -90,13 +91,31 @@ export const en: PageTexts = {
     unknown: 'To be set',
     formatName: (kind, volume) => `${kind} ${volume}`,
     incomplete: 'It needs a brand, a variant, a color, and a strength like 5.5 if you know it.',
-    approveBeer: 'Approve the beer page',
-    approveCode: 'Approve the barcode',
-    rejectBeer: {
-      action: 'Delete the beer page',
-      question: 'Delete this beer page?',
-      text: 'The page and its barcode will be removed from the catalog. Members who have this beer will lose it from their collection.',
-      keep: 'Keep the beer page',
+    checkPhoto: 'Check the photo',
+    approveAddition: {
+      newBeer: 'Approve the beer page',
+      newCode: 'Approve the barcode',
+      photo: 'Approve the photo',
+    },
+    rejectAddition: {
+      newBeer: {
+        action: 'Delete the beer page',
+        question: 'Delete this beer page?',
+        text: 'The page and its barcode will be removed from the catalog. Members who have this beer will lose it from their collection.',
+        keep: 'Keep the beer page',
+      },
+      newCode: {
+        action: 'Reject the barcode',
+        question: 'Reject this barcode?',
+        text: 'This code will be removed from the catalog. The beer page stays.',
+        keep: 'Keep the barcode',
+      },
+      photo: {
+        action: 'Reject the photo',
+        question: 'Reject this photo?',
+        text: 'The photo will be deleted. The beer page stays, and the app will ask for a photo again.',
+        keep: 'Keep the photo',
+      },
     },
     deleteBeer: {
       action: 'Delete the beer page',
@@ -106,12 +125,6 @@ export const en: PageTexts = {
           ? 'The page and its barcodes will be removed from the catalog. No member has this beer. This is final.'
           : `The page and its barcodes will be removed from the catalog. ${countOf(members, 'member', 'members')} will lose this beer and its rating. This is final.`,
       keep: 'Keep the beer page',
-    },
-    rejectCode: {
-      action: 'Reject the barcode',
-      question: 'Reject this barcode?',
-      text: 'This code will be removed from the catalog. The beer page stays.',
-      keep: 'Keep the barcode',
     },
     disputed: 'Disputed',
     proposed: 'Suggested',
@@ -743,6 +756,7 @@ export const en: PageTexts = {
         sentByMany: 'Sent by many friends',
         overflowing: 'Foam that overflows',
         unowned: 'Beer of a friend',
+        photoMissing: 'Beer without a photo',
         suggestChange: 'Change to suggest',
         beerRemoved: 'Beer removed from the catalog',
         styleWithoutBeer: 'Style without a beer',

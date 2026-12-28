@@ -114,6 +114,32 @@ describe('ReviewPage', () => {
     ])
   })
 
+  it('approves a photo without touching the beer page', async () => {
+    const { changes, address } = review(additionWith({ kind: 'photo', beer: COMPLETE }))
+    expect(await screen.findByRole('heading', { name: 'Vérifier la photo' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('Format')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Photo et codes-barres' })).toHaveAttribute(
+      'href',
+      '/app/admin/beers/canular-cerise',
+    )
+    expect(screen.queryByRole('link', { name: /Fusionner/ })).not.toBeInTheDocument()
+    await clickButton('Valider la photo')
+    await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
+    expect(changes()).toEqual([APPROVAL])
+  })
+
+  it('refuses a photo, with a strike when it shows something else', async () => {
+    const { changes, address } = review(additionWith({ kind: 'photo' }))
+    await clickButton('Refuser la photo')
+    const sheet = within(screen.getByRole('dialog', { name: 'Refuser cette photo ?' }))
+    expect(sheet.queryByText('Fausse bière')).not.toBeInTheDocument()
+    await userEvent.click(sheet.getByRole('button', { name: 'Refuser la photo' }))
+    await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
+    expect(changes()).toEqual([
+      { route: 'PUT /admin/additions/addition-1/rejection', body: { strike: null } },
+    ])
+  })
+
   it('stays on the page when the approval is refused', async () => {
     const { address } = review(additionWith({ beer: COMPLETE }), {
       'PUT /admin/additions/addition-1/approval': refusal(500, 'unexpected'),

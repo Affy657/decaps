@@ -41,13 +41,18 @@ public sealed class EfAdditionReview(DecapsDbContext context, TimeProvider time)
                     return CatalogChange.NotFound;
                 }
 
-                if (approved is { IsNewBeer: false, BeerId: { } beer }
+                if (approved.Kind != AdditionKind.NewBeer
+                    && approved.BeerId is { } beer
                     && await context.IsToCheckAsync(beer, cancellationToken))
                 {
                     return CatalogChange.BeerToCheck;
                 }
 
-                await SettleFormatAsync(approved.Gtin, cancellationToken);
+                if (approved.Kind != AdditionKind.Photo)
+                {
+                    await SettleFormatAsync(approved.Gtin, cancellationToken);
+                }
+
                 return CatalogChanges.AnswerOf(approved.Approve(time.GetUtcNow()));
             },
             cancellationToken);
@@ -64,14 +69,23 @@ public sealed class EfAdditionReview(DecapsDbContext context, TimeProvider time)
 
                 if (rejected is { Status: ReviewStatus.ToCheck, BeerId: { } beer })
                 {
-                    await (rejected.IsNewBeer
-                        ? context.DeleteBeerAsync(beer, now, cancellationToken)
-                        : DeleteCodeAsync(rejected.Gtin, beer, cancellationToken));
+                    await TakeBackAsync(rejected, beer, now, cancellationToken);
                 }
 
                 return CatalogChanges.AnswerOf(rejected.Reject(now));
             },
             cancellationToken);
+
+    private Task TakeBackAsync(
+        Addition rejected,
+        BeerId beer,
+        DateTimeOffset at,
+        CancellationToken cancellationToken) => rejected.Kind switch
+        {
+            AdditionKind.NewBeer => context.DeleteBeerAsync(beer, at, cancellationToken),
+            AdditionKind.NewCode => DeleteCodeAsync(rejected.Gtin, beer, cancellationToken),
+            _ => Task.CompletedTask,
+        };
 
     private async Task SettleFormatAsync(Gtin gtin, CancellationToken cancellationToken)
     {

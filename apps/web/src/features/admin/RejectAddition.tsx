@@ -3,7 +3,8 @@ import { Rejection } from './Rejection'
 import { useReject } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
-const REASONS = ['fakeBeer', 'offTopicPhoto', 'offensiveContent'] as const
+const PHOTO_REASONS = ['offTopicPhoto', 'offensiveContent'] as const
+const REASONS = ['fakeBeer', ...PHOTO_REASONS] as const
 
 type RejectAdditionProps = {
   readonly addition: AdditionToCheck
@@ -14,9 +15,9 @@ export function RejectAddition({ addition, onHandled }: RejectAdditionProps) {
   const admin = useAdminTexts()
   return (
     <Rejection
-      texts={addition.kind === 'newBeer' ? admin.rejectBeer : admin.rejectCode}
+      texts={admin.rejectAddition[addition.kind]}
       member={addition.member}
-      reasons={REASONS}
+      reasons={addition.kind === 'photo' ? PHOTO_REASONS : REASONS}
       rejection={useReject(addition)}
       onHandled={onHandled}
     />

@@ -1,4 +1,12 @@
-import { Beer, Milk, PencilLine, ScanBarcode, Sparkles, type LucideIcon } from 'lucide-react'
+import {
+  Beer,
+  Camera,
+  Milk,
+  PencilLine,
+  ScanBarcode,
+  Sparkles,
+  type LucideIcon,
+} from 'lucide-react'
 import type { ExperienceGains } from '@/shared/api/client'
 import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -9,6 +17,7 @@ const GAINS = [
   ['discoveredBeer', Sparkles],
   ['newFormat', Milk],
   ['newCode', ScanBarcode],
+  ['beerPhoto', Camera],
   ['correction', PencilLine],
 ] as const satisfies readonly (readonly [keyof ExperienceGains, LucideIcon])[]
 

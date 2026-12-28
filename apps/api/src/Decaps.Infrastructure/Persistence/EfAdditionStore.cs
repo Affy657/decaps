@@ -12,8 +12,8 @@ public sealed class EfAdditionStore(DecapsDbContext context, TimeProvider time) 
     public Task<bool> IsBlockedAsync(MemberId member, CancellationToken cancellationToken) =>
         context.IsBlockedAsync(member, time.GetUtcNow(), cancellationToken);
 
-    public Task<bool> HasAddedAsync(MemberId member, CancellationToken cancellationToken) =>
-        context.Additions.AnyAsync(addition => addition.MemberId == member, cancellationToken);
+    public Task<bool> HasAddedCodeAsync(MemberId member, CancellationToken cancellationToken) =>
+        context.Additions.AnyAsync(addition => addition.MemberId == member && !addition.IsPhoto, cancellationToken);
 
     public Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
         context.Additions.CountAsync(
@@ -22,7 +22,7 @@ public sealed class EfAdditionStore(DecapsDbContext context, TimeProvider time) 
 
     public Task<AdditionOutcome> AddUnlessTooManyAsync(
         Addition addition,
-        BeerCode code,
+        BeerCode? code,
         Beer? newBeer,
         AdditionLimit limit,
         CancellationToken cancellationToken) =>
@@ -47,7 +47,12 @@ public sealed class EfAdditionStore(DecapsDbContext context, TimeProvider time) 
                     context.Add(newBeer);
                 }
 
-                context.AddRange(code, addition);
+                if (code is not null)
+                {
+                    context.Add(code);
+                }
+
+                context.Add(addition);
                 if (!await context.TrySaveChangesAsync(cancelled))
                 {
                     return AdditionOutcome.CodeTaken;
@@ -59,8 +64,8 @@ public sealed class EfAdditionStore(DecapsDbContext context, TimeProvider time) 
             cancellationToken);
 
     public Task<PhotoName?> FindPhotoAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
-        context.PhotosOf(member)
-            .Where(addition => addition.BeerId == beer)
+        context.SentPhotos()
+            .Where(addition => addition.MemberId == member && addition.BeerId == beer)
             .OrderByDescending(addition => addition.AddedAt)
             .Select(addition => addition.Photo)
             .FirstOrDefaultAsync(cancellationToken);

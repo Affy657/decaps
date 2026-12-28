@@ -908,7 +908,7 @@
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/ProfilePhotoForm"
+                "$ref": "#/components/schemas/PhotoForm"
               }
             }
           },
@@ -1545,6 +1545,88 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "AdditionEndpoints"
+        ],
+        "operationId": "SendBeerPhoto",
+        "parameters": [
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoForm"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4654,7 +4736,8 @@
       "AdditionKind": {
         "enum": [
           "newBeer",
-          "newCode"
+          "newCode",
+          "photo"
         ]
       },
       "AdditionToCheckResponse": {
@@ -6308,6 +6391,7 @@
           "newBrand",
           "discoveredBeer",
           "newCode",
+          "beerPhoto",
           "correction"
         ],
         "type": "object",
@@ -6337,6 +6421,10 @@
             "format": "int32"
           },
           "newCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "beerPhoto": {
             "type": "integer",
             "format": "int32"
           },
@@ -7166,7 +7254,7 @@
           "id",
           "beerId",
           "beerName",
-          "isNewBeer",
+          "kind",
           "status",
           "addedAt"
         ],
@@ -7189,8 +7277,8 @@
               "string"
             ]
           },
-          "isNewBeer": {
-            "type": "boolean"
+          "kind": {
+            "$ref": "#/components/schemas/AdditionKind"
           },
           "status": {
             "$ref": "#/components/schemas/ReviewStatus"
@@ -7316,6 +7404,7 @@
           "taste",
           "photo",
           "catalogPhoto",
+          "awaitsPhoto",
           "formats",
           "favoriteFormat"
         ],
@@ -7400,6 +7489,9 @@
               }
             ]
           },
+          "awaitsPhoto": {
+            "type": "boolean"
+          },
           "formats": {
             "type": "array",
             "items": {
@@ -7446,6 +7538,17 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "PhotoForm": {
+        "required": [
+          "photo"
+        ],
+        "type": "object",
+        "properties": {
+          "photo": {
+            "$ref": "#/components/schemas/IFormFile"
           }
         }
       },
@@ -7528,17 +7631,6 @@
               "null",
               "string"
             ]
-          }
-        }
-      },
-      "ProfilePhotoForm": {
-        "required": [
-          "photo"
-        ],
-        "type": "object",
-        "properties": {
-          "photo": {
-            "$ref": "#/components/schemas/IFormFile"
           }
         }
       },
