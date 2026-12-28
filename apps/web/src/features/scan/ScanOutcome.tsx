@@ -14,6 +14,7 @@ import { arriveAtTop } from '@/shared/arriveAtTop'
 import { AlreadyOwned } from './AlreadyOwned'
 import { BarcodeCard } from './BarcodeCard'
 import { LevelUp } from './LevelUp'
+import { LimitReached } from './LimitReached'
 import { NewBeer } from './NewBeer'
 import { NewFormat } from './NewFormat'
 import { NotOwned } from './NotOwned'
@@ -168,6 +169,17 @@ function Answered({ gtin, answer, isNeverSeen, ...outcome }: AnsweredProps) {
   if (answer.outcome === 'notOwned') return <NotOwned answer={answer} {...addition} />
   if (answer.outcome === 'otherFormatOwned') {
     return <OtherFormatOwned answer={answer} {...addition} />
+  }
+  if (answer.outcome === 'limitReached') {
+    return (
+      <LimitReached
+        gtin={gtin}
+        answer={answer}
+        isRetrying={scan.isSendingAgain}
+        onRetry={scan.retry}
+        onScanAgain={onScanAgain}
+      />
+    )
   }
   if (answer.outcome === 'formatNeeded') {
     return (

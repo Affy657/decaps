@@ -20,6 +20,8 @@ public abstract record ScanResult
 
     public sealed record OtherFormatOwned(OwnedBeer Beer, BeerFormat? Format) : ScanResult;
 
+    public sealed record LimitReached(ScannedBeer? Scanned, TimeSpan Wait) : ScanResult;
+
     public sealed record Collected(
         ScanOutcome Outcome,
         OwnedBeer Beer,

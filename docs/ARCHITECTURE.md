@@ -175,10 +175,11 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 | `newFormat` | New format |
 | `alreadyOwned` | You already have it |
 | `formatNeeded` | Which format? |
+| `limitReached` | Not added yet, with the time left, see [0028](adr/0028-limit-new-beers.md) |
 | `pack` | Packs do not count |
 | `unknownCode` | New code, take a photo of the beer |
 
-Reading a code gives `notOwned`, `otherFormatOwned`, `alreadyOwned`, `pack` or `unknownCode`. Adding never gives the first two.
+Reading a code gives `notOwned`, `otherFormatOwned`, `alreadyOwned`, `pack` or `unknownCode`. For an unknown code, it gives `limitReached` once the limit is reached, so that nobody takes a photo for nothing. Adding never gives the first two.
 
 `POST /codes` uses the same list, so the screens that follow a photo are the same. When someone else added the code in the meantime, it behaves like a scan and keeps neither the photo nor the name.
 

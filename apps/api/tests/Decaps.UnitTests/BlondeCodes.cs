@@ -10,6 +10,7 @@ internal static class BlondeCodes
     public static readonly Gtin UnsortedCode = SampleCodes.Of("02000000000039");
     public static readonly Gtin PackCode = SampleCodes.Of("02000000000046");
     public static readonly Gtin LonePackCode = SampleCodes.Of("02000000000053");
+    public static readonly Gtin UnknownCode = SampleCodes.Of("02000000009902");
 
     public static InMemoryCatalog Catalog()
     {

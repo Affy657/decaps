@@ -11,12 +11,15 @@ public sealed class LookUpCode(
     IBeerCatalog catalog,
     ICollectionStore collections,
     ICorrections corrections,
-    IFriendStore friends)
+    IFriendStore friends,
+    NewBeerLimit limit)
 {
     public async Task<ScanResult> ExecuteAsync(MemberId member, Gtin code, CancellationToken cancellationToken) =>
         await catalog.FindByCodeAsync(code, cancellationToken) switch
         {
-            null => new ScanResult.UnknownCode(),
+            null => await limit.ReadWaitAsync(member, cancellationToken) is { } wait
+                ? new ScanResult.LimitReached(Scanned: null, wait)
+                : new ScanResult.UnknownCode(),
             { Code.IsPack: true } or { Beer: null } => new ScanResult.Pack(),
             { Beer: { } beer } match => await CompareAsync(
                 member,

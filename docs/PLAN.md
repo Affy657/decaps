@@ -101,7 +101,8 @@ Approved on 2026-12-23.
 **Against abuse**
 - The barcode and the photo are required to create an entry.
 - A rejected entry leaves the collection, along with its XP.
-- At most 30 additions per member per day.
+- A collection takes at most 5 new beers in 10 minutes, 8 in 1 hour, 15 in 4 hours and 30 in 24 hours, after the first 10 of the member. The admin has no limit.
+- At most 30 additions to the catalog per member per day.
 - The admin can block a member's additions.
 
 **Correcting an entry**: "Suggest a change" asks what is wrong and what the right value is. Nothing changes before the admin agrees. No votes and no discussion between members.
@@ -153,7 +154,7 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 | Unknown code | Photo of the beer |
 | QR code of a member | Their profile. Any other QR code is ignored, since a beer often carries one |
 
-**A scan never adds a beer by itself**, so that you can check in a shop what you already have. "I tasted it" adds the beer, with the animation, and "Add this format" adds the format. Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0028](adr/0028-a-scan-reads-a-button-adds.md).
+**A scan never adds a beer by itself**, so that you can check in a shop what you already have. "I tasted it" adds the beer, with the animation, and "Add this format" adds the format. Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0029](adr/0029-a-scan-reads-a-button-adds.md).
 
 **Barcodes in a PWA**
 - Formats read: EAN-13, EAN-8, UPC, and the **GS1 Digital Link** QR code, which holds the same number. The QR code of a profile or of an invitation is read too, when it leads to the address of the app itself.

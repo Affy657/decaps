@@ -8,7 +8,13 @@ import {
   openWithoutNetwork,
   openWithoutServer,
 } from './account'
-import { openNotOwned, openOtherFormatOwned } from './scan'
+import {
+  limitReached,
+  limitReachedOnNewCode,
+  openNotOwned,
+  openOtherFormatOwned,
+  scanOverTheLimit,
+} from './scan'
 
 export const SCREENS = [
   ...[
@@ -59,6 +65,16 @@ export const SCREENS = [
     address: '/app/scan',
     name: 'a missing format',
     open: openOtherFormatOwned,
+  },
+  {
+    address: '/app/scan',
+    name: 'a beer over the limit',
+    open: scanOverTheLimit(limitReached),
+  },
+  {
+    address: '/app/scan',
+    name: 'a new code over the limit',
+    open: scanOverTheLimit(limitReachedOnNewCode),
   },
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },
   { address: '/app/collection', name: 'no network', open: openWithoutNetwork },

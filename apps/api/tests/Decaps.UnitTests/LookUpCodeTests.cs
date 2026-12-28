@@ -12,7 +12,7 @@ namespace Decaps.UnitTests;
 
 public sealed class LookUpCodeTests
 {
-    private static readonly MemberId Adrien = new(Guid.CreateVersion7());
+    private static readonly Member Adrien = SampleMembers.Of("Adrien", new EmailHash("hash of adrien"));
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
     private static readonly BeerAmongFriends Blonde = Among(SampleBeers.Blonde);
 
@@ -20,6 +20,8 @@ public sealed class LookUpCodeTests
     private readonly InMemoryClaims _claims = new();
     private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde);
     private readonly InMemoryFriendStore _friends = new() { Beers = [Blonde] };
+    private readonly InMemoryAccounts _accounts = new() { Members = { Adrien } };
+    private readonly KnownAdmins _admins = new();
 
     [Fact]
     public async Task Shows_a_beer_that_the_member_does_not_have_without_adding_it()
@@ -51,7 +53,7 @@ public sealed class LookUpCodeTests
     [Fact]
     public async Task Says_when_the_format_is_the_pick_of_the_member()
     {
-        await _catalog.FillFormatAsync(UnsortedCode, BeerFormat.Can33, Adrien, TestContext.Current.CancellationToken);
+        await _catalog.FillFormatAsync(UnsortedCode, BeerFormat.Can33, Adrien.Id, TestContext.Current.CancellationToken);
         Own(BeerFormat.Can33);
 
         (await PickAsync()).Should().BeTrue();
@@ -96,12 +98,39 @@ public sealed class LookUpCodeTests
     {
         (await LookUpAsync(PackCode)).Should().Be(new ScanResult.Pack());
         (await LookUpAsync(LonePackCode)).Should().Be(new ScanResult.Pack());
-        (await LookUpAsync(SampleCodes.Of("02000000009902"))).Should().Be(new ScanResult.UnknownCode());
+        (await LookUpAsync(UnknownCode)).Should().Be(new ScanResult.UnknownCode());
     }
+
+    [Fact]
+    public async Task Refuses_an_unknown_code_before_its_photo_once_the_limit_is_reached()
+    {
+        ReachTheLimit();
+
+        (await LookUpAsync(UnknownCode)).Should().Be(new ScanResult.LimitReached(Scanned: null, TimeSpan.FromMinutes(10)));
+    }
+
+    [Fact]
+    public async Task Shows_an_unknown_code_to_an_admin_whatever_the_limit()
+    {
+        ReachTheLimit();
+        _admins.Emails.Add(Adrien.EmailHash);
+
+        (await LookUpAsync(UnknownCode)).Should().Be(new ScanResult.UnknownCode());
+    }
+
+    [Fact]
+    public async Task Still_shows_a_known_beer_once_the_limit_is_reached()
+    {
+        ReachTheLimit();
+
+        (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>();
+    }
+
+    private void ReachTheLimit() => _collections.OtherAdditions.AddRange(Enumerable.Repeat(Now, 15));
 
     private void Own(BeerFormat format) =>
         _collections.Stored = CollectedBeer.Uncap(
-            Adrien,
+            Adrien.Id,
             SampleBeers.Blonde.Id,
             new BeerScan(new ScanId(Guid.CreateVersion7()), CanCode, format, Now));
 
@@ -109,8 +138,13 @@ public sealed class LookUpCodeTests
         (await LookUpAsync(UnsortedCode)).Should().BeOfType<ScanResult.Collected>().Subject.IsFormatPicked;
 
     private Task<ScanResult> LookUpAsync(Gtin code) =>
-        new LookUpCode(_catalog, _collections, _claims, _friends)
-            .ExecuteAsync(Adrien, code, TestContext.Current.CancellationToken);
+        new LookUpCode(
+            _catalog,
+            _collections,
+            _claims,
+            _friends,
+            new NewBeerLimit(_collections, _accounts, _admins, new FixedTime(Now)))
+            .ExecuteAsync(Adrien.Id, code, TestContext.Current.CancellationToken);
 
     private static BeerAmongFriends Among(Beer beer) =>
         new(beer, Friends: [], new BeerTotals([]), IsChecked: true, TasteProfile: null, Info: null);

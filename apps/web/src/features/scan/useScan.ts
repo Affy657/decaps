@@ -14,7 +14,13 @@ const SCAN_KEY = ['scan']
 
 type CodeScan = ScanRequest & { readonly gtin: Gtin; readonly isTasted: boolean }
 
+const SECOND_MS = 1000
+
 function toScanAnswer(answer: AdditionAnswer) {
+  if (answer.outcome === 'limitReached') {
+    const { waitSeconds, ...refusal } = answer
+    return { ...refusal, nextAdditionAt: Date.now() + waitSeconds * SECOND_MS }
+  }
   return 'beer' in answer ? { ...answer, beer: toCollectedBeer(answer.beer) } : answer
 }
 
@@ -98,7 +104,8 @@ export function useScan() {
     setAdded({ kind: 'answered', answer: toScanAnswer(addition), isNeverSeen })
   const sendAgain = (change: Pick<Partial<CodeScan>, 'format' | 'isTasted'>) => {
     if (variables === undefined) return
-    setPrevious(latest)
+    setPrevious(added ?? latest)
+    setAdded(null)
     mutate({ ...variables, ...change })
   }
 

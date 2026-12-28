@@ -3,9 +3,11 @@ import { fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './OutcomeScreen.module.css'
 
-type NamedBeer = DescribedBeer & { readonly name: string }
+type BeerWordsProps = {
+  readonly beer: DescribedBeer & { readonly name: string }
+}
 
-export function BeerWords({ beer }: { readonly beer: NamedBeer }) {
+export function BeerWords({ beer }: BeerWordsProps) {
   const texts = useTexts()
   return (
     <>

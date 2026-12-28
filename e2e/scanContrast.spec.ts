@@ -1,7 +1,16 @@
 import { expect, test } from '@playwright/test'
 import { openAsMember } from './account'
 import { findWeakTexts, showWholePage } from './contrast'
-import { addUnknownBeer, gained, notOwned, otherFormatOwned, progress, scan, taste } from './scan'
+import {
+  addUnknownBeer,
+  gained,
+  limitReached,
+  notOwned,
+  otherFormatOwned,
+  progress,
+  scan,
+  taste,
+} from './scan'
 
 const LOOKED_UP = [
   { heading: 'Tu ne l’as pas', answer: notOwned },
@@ -21,6 +30,7 @@ const TASTED = [
     heading: 'Quel format ?',
     answer: { outcome: 'formatNeeded', beerId: 'sornette', beerName: 'Sornette' },
   },
+  { heading: 'Pas encore ajoutée', answer: limitReached },
 ]
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
