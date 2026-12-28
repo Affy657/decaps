@@ -581,7 +581,7 @@ export const fr = {
     offline: 'Pas de réseau',
     offlineHint: 'Même pas une petite barre. La fiche s’affichera dès que la connexion reviendra.',
     offlineAdditionHint:
-      'Même pas une petite barre. La bière s’ajoutera dès que la connexion reviendra.',
+      'Même pas une petite barre. Reste ici, la bière s’ajoutera dès que la connexion reviendra.',
     errors: {
       'camera-denied': {
         title: 'On est dans le noir',

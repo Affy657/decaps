@@ -584,7 +584,7 @@ export const en: Texts = {
     offline: 'No connection',
     offlineHint: 'Not even one little bar. The beer will show up as soon as you are back online.',
     offlineAdditionHint:
-      'Not even one little bar. The beer will be added as soon as you are back online.',
+      'Not even one little bar. Stay here, the beer will be added as soon as you are back online.',
     errors: {
       'camera-denied': {
         title: 'We are in the dark',
