@@ -1,6 +1,11 @@
 {
   "pending": {
-    "added": [],
+    "added": [
+      {
+        "fr": "Trinque à la découverte d’un ami dans l’actualité : touche les deux verres sous sa bière. Il reçoit une notification, et voit sur la page de sa bière tous ceux qui ont trinqué.",
+        "en": "Raise a glass to a friend’s new beer in the activity: tap the two glasses under it. They get a notification, and see everyone who raised a glass on the page of their beer."
+      }
+    ],
     "changed": [],
     "fixed": []
   },

@@ -4,6 +4,10 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Added
+
+- **Raise a glass to a friend's new beer**: under each beer of the activity, a button clinks two glasses. Your friend gets a notification, and everyone sees under the beer who raised a glass first and how many others did. On the page of your own beer, you see all the names. A second touch takes it back.
+
 ## [0.15.1] - 2026-12-28
 
 ### Changed

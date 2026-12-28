@@ -186,7 +186,8 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             await ReadTotalsAsync(beer, cancellationToken),
             await context.CheckedBeers().AnyAsync(known => known.Id == beer, cancellationToken),
             await context.ReadTasteProfileAsync(beer, cancellationToken),
-            await context.ReadInfoAsync(beer, cancellationToken));
+            await context.ReadInfoAsync(beer, cancellationToken),
+            await ReadOwnCheersAsync(member, beer, cancellationToken));
     }
 
     public async Task<PublicBeer?> ReadPublicBeerAsync(BeerId beer, CancellationToken cancellationToken)
@@ -250,7 +251,20 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                     context.Additions.Any(addition =>
                         addition.MemberId == added.friend.Id
                         && addition.BeerId == added.beer.Id
-                        && addition.Name != null)),
+                        && addition.Name != null),
+                    new Cheers(
+                        context.Cheers.Any(cheer =>
+                            cheer.FriendId == added.friend.Id
+                            && cheer.ScanId == added.collected.ScanId
+                            && cheer.MemberId == member),
+                        context.Cheers
+                            .Where(cheer =>
+                                cheer.FriendId == added.friend.Id
+                                && cheer.ScanId == added.collected.ScanId
+                                && cheer.MemberId != member)
+                            .OrderBy(cheer => cheer.RaisedAt)
+                            .Join(context.Members, cheer => cheer.MemberId, other => other.Id, (_, other) => other.Username)
+                            .ToList())),
             })
             .ToListAsync(cancellationToken);
         var friends = latest.Select(added => added.Id).Distinct().ToList();
@@ -258,6 +272,21 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
         var tiers = statistics.ToDictionary(friend => friend.Key, friend => friend.Value.Progress.Tier);
         return latest.ConvertAll(added => added.Shown with { Tier = tiers[added.Id] });
     }
+
+    private async Task<IReadOnlyList<Username>> ReadOwnCheersAsync(
+        MemberId member,
+        BeerId beer,
+        CancellationToken cancellationToken) =>
+        await Collected
+            .Where(collected => collected.MemberId == member && collected.BeerId == beer)
+            .Join(
+                context.Cheers,
+                collected => new { FriendId = collected.MemberId, collected.ScanId },
+                cheer => new { cheer.FriendId, cheer.ScanId },
+                (_, cheer) => cheer)
+            .OrderBy(cheer => cheer.RaisedAt)
+            .Join(context.Members, cheer => cheer.MemberId, other => other.Id, (_, other) => other.Username)
+            .ToListAsync(cancellationToken);
 
     private async Task<BeerTotals> ReadTotalsAsync(BeerId beer, CancellationToken cancellationToken) =>
         new(await Collected

@@ -20,6 +20,8 @@ const ordinalSuffixes: Record<Intl.LDMLPluralRule, string> = {
   other: 'th',
 }
 
+const listFormat = new Intl.ListFormat('en-US', { type: 'conjunction' })
+
 const beerColors: Record<BeerColor, string> = {
   blonde: 'Blonde',
   white: 'White',
@@ -451,6 +453,14 @@ export const en: Texts = {
     title: 'Activity',
     uncapped: (count) => `uncapped ${beersCount(count)}`,
     discovered: 'Never seen before',
+    cheer: (member, beer) => `Raise a glass with ${member}, ${beer}`,
+    cheeredBy: (yours, others) => {
+      const [first, ...rest] = yours ? ['You', ...others] : others
+      if (first === undefined) return null
+      return rest.length > 1
+        ? `${first} and ${rest.length} others`
+        : listFormat.format([first, ...rest])
+    },
     day: dayNamesIn('en-US'),
     loading: 'Your friends’ latest beers are on their way.',
     emptyTitle: 'Nothing new',
@@ -638,7 +648,7 @@ export const en: Texts = {
   },
   notifications: {
     title: 'Notifications',
-    scope: 'When a member follows you, or when your beer is approved.',
+    scope: 'When a member follows you or raises a glass with you, or when your beer is approved.',
     blocked: 'Notifications are blocked. Allow them for Décaps’ in the settings of your phone.',
     installFirst: 'On iPhone, notifications arrive in the installed app. It happens in Safari.',
   },
@@ -689,6 +699,10 @@ export const en: Texts = {
             text: 'For the leaderboard and the activity, until you stop following them or delete your account.',
           },
           {
+            name: 'When you raise a glass with a friend',
+            text: 'The beer it is about, until you change your mind, your friend removes the beer or one of you deletes their account.',
+          },
+          {
             name: 'The beers you add to the catalog',
             text: 'Their name and your photo, which helps to prepare the entry and which other members do not see. All of it stays, without your name, after the account is deleted.',
           },
@@ -718,6 +732,7 @@ export const en: Texts = {
         title: 'What other members see',
         paragraphs: [
           'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
+          'When you raise a glass with a friend, they and the people who follow them see your username under their beer.',
           'The taste that you note counts in the average of the beer, without your name. It only shows from three members.',
           'Without an account, the link to your profile only shows your username, your badge and how many beers and formats you have.',
           'Your ratings, your hearts and your tastes also count, without your name, in the totals of each beer, visible even without an account.',
@@ -1086,6 +1101,7 @@ export const en: Texts = {
         ? `${friends.length} friends have it too`
         : `${friends[0]?.username} has it too`,
     atFriends: 'With your friends',
+    cheeredBy: (members) => `${listFormat.format(members)} raised a glass to your new beer`,
     notYours: 'Not in your collection',
     scanToRate: 'Scan it to rate it.',
     missing: 'This beer is no longer in the catalog',

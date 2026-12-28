@@ -19,6 +19,13 @@ public sealed record NotificationText(string Title, string Language, string Tag,
                 isFrench ? "fr" : "en",
                 $"follower-{follower.Value}",
                 new Uri(app, $"/app/members/{Uri.EscapeDataString(follower.Value)}")),
+            Notification.CheerReceived(var member, var beer, var name) => new NotificationText(
+                isFrench
+                    ? $"{member.Value} a trinqué à ta découverte : {name}"
+                    : $"{member.Value} raised a glass to your new beer: {name}",
+                isFrench ? "fr" : "en",
+                $"cheer-{member.Value}",
+                new Uri(app, $"/app/collection/{beer.Value}")),
             Notification.AdditionApproved(var beer, var name) => new NotificationText(
                 isFrench ? $"{name} est validée, merci pour ton ajout" : $"{name} is approved, thanks for adding it",
                 isFrench ? "fr" : "en",

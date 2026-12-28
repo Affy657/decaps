@@ -8,6 +8,7 @@ import type { CollectedBeer } from './collectedBeer'
 import { EveryMember } from './EveryMember'
 import { FriendsWithBeer } from './FriendsWithBeer'
 import { Opinion } from './Opinion'
+import { OwnCheers } from './OwnCheers'
 import { OwnedBeerMenu } from './OwnedBeerMenu'
 import { collectedFormats } from './shownFormats'
 import { useBeer } from './useBeer'
@@ -41,6 +42,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
       <Opinion rating={rating} onRate={rate} taste={taste} onDescribe={describe} />
       {known !== undefined && (
         <>
+          <OwnCheers members={known.cheers} />
           <FriendsWithBeer
             title={texts.beerPage.friendsHaveIt(known.friends)}
             friends={known.friends}

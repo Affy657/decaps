@@ -9,6 +9,7 @@ const PUBLIC_PROFILE_REQUEST = /\/api\/profiles\/lucas$/
 const COLLECTION_REQUEST = /\/api\/me\/collection$/
 const LEADERBOARD_REQUEST = /\/api\/me\/leaderboard$/
 const FOLLOWERS_REQUEST = /\/api\/me\/followers$/
+const FEED_REQUEST = /\/api\/me\/feed$/
 const BEER_REQUEST = /\/api\/beers\/[^/]+$/
 const PUBLIC_BEER_REQUEST = /\/api\/beers\/[^/]+\/public$/
 export const PROFILE = {
@@ -88,6 +89,7 @@ const CATALOG_BEER = {
   totals: { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 },
   isChecked: true,
   tasteProfile: { members: 12, bitter: 1.4, sweet: 3.6, sour: 4.2, fruity: 4.8, roasted: null },
+  cheers: ['Lucas', 'Manon', 'Zoé'],
 }
 
 const PUBLIC_BEER = {
@@ -126,6 +128,29 @@ const FOLLOWERS = [
   { username: 'Hugo', badgeColor: 'black', tier: null, photo: null, beerCount: 5, followed: true },
 ]
 
+const LONGEST_USERNAME = 'Maximilienne-Mirabel'
+const CHEERS = [
+  { yours: true, others: ['Manon', 'Zoé'] },
+  { yours: false, others: [] },
+  { yours: false, others: [LONGEST_USERNAME, 'Zoé', 'Hugo'] },
+  { yours: true, others: [] },
+]
+const FEED = SAMPLE_COLLECTION.beers.slice(0, CHEERS.length).map((beer, place) => ({
+  username: 'Lucas',
+  badgeColor: 'green',
+  tier: 'emerald',
+  memberPhoto: null,
+  beerId: beer.id,
+  beerName: beer.name,
+  beerColor: beer.color,
+  format: beer.formats[0]?.format,
+  catalogPhoto: null,
+  rating: beer.rating,
+  addedAt: '2026-12-24T12:00:00Z',
+  discovered: place === 0,
+  cheers: CHEERS[place],
+}))
+
 export async function answerCollection(page: Page): Promise<void> {
   await page.route(COLLECTION_REQUEST, (route) => route.fulfill({ json: SAMPLE_COLLECTION }))
 }
@@ -137,6 +162,7 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(MEMBER_COLLECTION_REQUEST, (route) => route.fulfill({ json: LUCAS_BEERS }))
   await page.route(BEER_REQUEST, (route) => route.fulfill({ json: CATALOG_BEER }))
   await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
+  await page.route(FEED_REQUEST, (route) => route.fulfill({ json: FEED }))
   await page.route(FOLLOWERS_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
   await answerCollection(page)
 }
