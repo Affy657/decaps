@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import type { Reviews } from '@/shared/api/client'
+import type { Reviews, SuspendedMember } from '@/shared/api/client'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { openAdmin } from './openAdmin'
 import {
@@ -17,6 +18,13 @@ import {
   reviewsWith,
 } from './testReviews'
 
+const suspendedMemberWith = (changes: Partial<SuspendedMember>): SuspendedMember => ({
+  username: 'Lucas',
+  badgeColor: 'green',
+  photo: null,
+  deletionAt: '2027-02-01T12:00:00Z',
+  ...changes,
+})
 const answerWith = (reviews: Partial<Reviews>, gaps = gapsWith()) =>
   stubApi({
     'GET /admin/reviews': () => Response.json(reviewsWith(reviews)),
@@ -125,14 +133,7 @@ describe('ReviewsPage', () => {
 
   it('lists the suspended accounts, even when nothing waits', async () => {
     answerWith({
-      suspendedMembers: [
-        {
-          username: 'Lucas',
-          badgeColor: 'green',
-          photo: null,
-          deletionAt: '2027-02-01T12:00:00Z',
-        },
-      ],
+      suspendedMembers: [suspendedMemberWith({})],
     })
     const { container } = openAdmin('/app/admin/reviews')
     const suspended = within(await screen.findByRole('list', { name: 'Comptes suspendus' }))
@@ -238,5 +239,17 @@ describe('ReviewsPage', () => {
     openAdmin('/app/admin/reviews')
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument()
+  })
+
+  it('folds a long list of suspended accounts', async () => {
+    const suspendedMembers = Array.from({ length: 7 }, (_, place) =>
+      suspendedMemberWith({ username: `Membre ${place}` }),
+    )
+    answerWith({ suspendedMembers })
+    openAdmin('/app/admin/reviews')
+    const members = within(await screen.findByRole('list', { name: 'Comptes suspendus' }))
+    expect(members.getAllByRole('link')).toHaveLength(5)
+    await userEvent.click(screen.getByRole('button', { name: 'Voir les 2 autres' }))
+    expect(members.getAllByRole('link')).toHaveLength(7)
   })
 })

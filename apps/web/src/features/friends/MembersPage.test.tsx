@@ -59,4 +59,37 @@ describe('FollowersPage', () => {
     ).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Partager mon lien' })).toBeInTheDocument()
   })
+
+  it('searches a long list by username', async () => {
+    const members = Array.from({ length: 13 }, (_, place) =>
+      memberWith({ username: `Lucas${place}` }),
+    )
+    stubApi({ 'GET /me/followers': () => Response.json([...members, memberWith()]) })
+    const { container } = openFriends('/app/friends/followers')
+    const field = await screen.findByRole('searchbox', { name: 'Chercher par pseudo' })
+    await userEvent.type(field, 'lucas12')
+    expect(screen.getByRole('listitem')).toHaveTextContent('Lucas12')
+    expect(await title()).toHaveTextContent('14 te suivent')
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.type(field, '34')
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Personne avec ce pseudo')
+  })
+
+  it('finds the search again after a look at a member', async () => {
+    const members = Array.from({ length: 13 }, (_, place) =>
+      memberWith({ username: `Lucas${place}` }),
+    )
+    stubApi({ 'GET /me/followers': () => Response.json(members) })
+    openFriends('/app/friends/followers?search=lucas12')
+    expect(await screen.findByRole('searchbox')).toHaveValue('lucas12')
+    expect(screen.getByRole('listitem')).toHaveTextContent('Lucas12')
+  })
+
+  it('leaves the search out of a short list', async () => {
+    stubApi({ 'GET /me/followers': () => Response.json([memberWith()]) })
+    openFriends('/app/friends/followers')
+    expect(await screen.findByRole('listitem')).toBeInTheDocument()
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+  })
 })

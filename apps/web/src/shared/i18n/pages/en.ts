@@ -56,6 +56,8 @@ export const en: PageTexts = {
     addBrewery: 'Add a brewery',
     saveBrewery: 'Save the brewery',
     noBrewery: 'No brewery so far',
+    searchBrewery: 'Search for a brewery',
+    noBreweryFound: 'No brewery with that name',
     missingBrewery: 'This brewery does not exist',
     breweryFacts: { country: 'Country', name: 'Name', city: 'City', foundedIn: 'Founded in' },
     incompleteBrewery:
@@ -655,6 +657,8 @@ export const en: PageTexts = {
         loading: 'Loading',
         failure: 'Server down',
         cheers: 'Friends raised a glass',
+        popular: 'Many friends have it',
+        sentByMany: 'Sent by many friends',
         overflowing: 'Foam that overflows',
         unowned: 'Beer of a friend',
         beerRemoved: 'Beer removed from the catalog',

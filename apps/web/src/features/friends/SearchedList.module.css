@@ -1,0 +1,16 @@
+.search {
+  position: relative;
+  z-index: var(--layer-content);
+  padding: var(--space-3) var(--space-3-5) var(--space-1);
+}
+
+.nothing {
+  display: block;
+  padding: var(--space-5) var(--space-2);
+  font: var(--font-label);
+  text-align: center;
+}
+
+.nothing:empty {
+  display: none;
+}

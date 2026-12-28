@@ -1,0 +1,8 @@
+{
+  "kind": "fixed",
+  "changelog": "**Long names and large numbers fit**: they no longer overflow in the settings, the profile link, the piles, the caps, the sheets and the admin.",
+  "news": {
+    "fr": "Les longs noms et les grands nombres ne débordent plus.",
+    "en": "Long names and large numbers no longer overflow."
+  }
+}

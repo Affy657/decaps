@@ -3,6 +3,7 @@ import { pileCaps } from '@/features/beers/pileCaps'
 import { PileOfCaps } from '@/features/beers/PileOfCaps'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Cap } from '@/shared/components/Cap/Cap'
+import { fittingInCap, fittingWords } from '@/shared/fittingWords'
 import styles from './PileColumn.module.css'
 import { RankedName } from './RankedName'
 import type { RankedPile } from './ranking'
@@ -21,11 +22,13 @@ export function PileColumn({ pile, tallest, capsOfTallest, falling }: PileColumn
     <Link className={styles.column} {...useRankedLink(pile)}>
       <span className={styles.badge}>
         <MemberBadge member={pile} />
-        <span className={styles.rank}>
+        <span className={styles.rank} style={fittingInCap(String(rank))}>
           <Cap>{rank}</Cap>
         </span>
       </span>
-      <strong className={styles.count}>{beerCount}</strong>
+      <strong className={styles.count} style={fittingWords(String(beerCount))}>
+        {beerCount}
+      </strong>
       <PileOfCaps falling={falling} caps={pileCaps(colors, tallest, capsOfTallest)} />
       <span className={styles.name}>
         <RankedName pile={pile} />

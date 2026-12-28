@@ -32,7 +32,7 @@ It installs the packages, starts Postgres, loads the invented beers, then the AP
 | Sign-in | The invitation is `/?invitation=development-invitation`. No email leaves: `pnpm --silent aspire logs api --non-interactive --format Json` shows `Sign-in code: 123456 for` and the address |
 | Scan | The script below |
 
-**Every size of phone**: `e2e/phoneSizes.spec.ts` opens the screens of `e2e/screens.ts` and `e2e/admin.ts` with invented data. It fails when a page scrolls sideways or when a text is cut by the edge, and keeps a picture of each screen in `test-results`. It starts the app by itself. A new screen joins one of these two lists.
+**Every size of phone**: `e2e/phoneSizes.spec.ts` opens the screens of `e2e/screens.ts` and `e2e/admin.ts` with invented data. It fails when a page scrolls sideways or when a text is cut by the edge, and keeps a picture of each screen in `test-results`. It starts the app by itself. A new screen joins one of these two lists. The same check opens the screens of `e2e/extremes.ts` and `e2e/adminExtremes.ts` with the longest names, 400 beers and 150 friends: `-g "extremes"` runs those alone. A new screen joins them too.
 
 ```bash
 pnpm exec playwright test phoneSizes -g "/app/friends"

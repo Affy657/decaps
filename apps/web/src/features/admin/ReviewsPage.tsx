@@ -5,9 +5,12 @@ import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
 import type { SuspendedMember } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
+import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
+import { useTexts } from '@/shared/i18n/useTexts'
 import { memberAdditionsPath, PATHS } from '@/shared/paths'
+import { useFoldedList } from '@/shared/useFoldedList'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './AdminPages.module.css'
 import { AdminRow } from './AdminRow'
@@ -15,6 +18,8 @@ import { gapQueues, reviewQueues } from './queues'
 import { QueueSection } from './QueueSection'
 import { countReviews, useCatalogGaps, useReviews } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
+
+const FOLDED_ACCOUNTS = 5
 
 function CatalogActions() {
   const admin = useAdminTexts()
@@ -55,12 +60,14 @@ function NothingToDo() {
 
 function SuspendedAccounts({ members }: { readonly members: readonly SuspendedMember[] }) {
   const admin = useAdminTexts()
+  const { common } = useTexts()
+  const { shown, hiddenCount, listRef, unfold } = useFoldedList(members, FOLDED_ACCOUNTS)
   if (members.length === 0) return null
   return (
     <section className={styles.section}>
       <h2 className={styles.heading}>{admin.suspendedAccounts}</h2>
-      <ul className={styles.list} aria-label={admin.suspendedAccounts}>
-        {members.map((member) => (
+      <ul ref={listRef} className={styles.list} aria-label={admin.suspendedAccounts}>
+        {shown.map((member) => (
           <AdminRow
             key={member.username}
             picture={<MemberBadge member={member} />}
@@ -70,6 +77,13 @@ function SuspendedAccounts({ members }: { readonly members: readonly SuspendedMe
           />
         ))}
       </ul>
+      {hiddenCount > 0 && (
+        <div className={styles.more}>
+          <Button variant="ghost" onClick={unfold}>
+            {common.more(hiddenCount)}
+          </Button>
+        </div>
+      )}
     </section>
   )
 }

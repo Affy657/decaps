@@ -28,31 +28,26 @@
   flex: none;
 }
 
-.body {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-3);
-  min-width: 0;
-}
-
 .words {
-  flex: 1 1 var(--row-words-width);
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-1);
   min-width: 0;
-}
-
-.title {
-  display: block;
-  font: var(--font-label);
   overflow-wrap: anywhere;
 }
 
-.shortened {
+.title,
+.detail {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: var(--name-lines);
+}
+
+.title {
+  font: var(--font-label);
 }
 
 .detail {

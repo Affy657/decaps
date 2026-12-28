@@ -92,7 +92,6 @@ export function FeedbackRow({ waiting: feedback, readAt }: RowProps<FeedbackToCh
     <AdminRow
       picture={<MemberBadge member={feedback} />}
       title={text}
-      shortened
       detail={admin.addedBy(admin.received[kind](dayName(sentAt)), username)}
       to={`${PATHS.receivedFeedback}/${id}`}
     />

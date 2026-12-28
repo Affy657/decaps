@@ -7,6 +7,7 @@ const DEV_TESTS = [
   'bottomBar.spec.ts',
   'collectionToolbar.spec.ts',
   'contrast.spec.ts',
+  'extremes.spec.ts',
   'foundation.spec.ts',
   'longTexts.spec.ts',
   'qrCode.spec.ts',

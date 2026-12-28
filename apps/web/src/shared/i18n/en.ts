@@ -6,6 +6,7 @@ import { dayNamesIn } from './days'
 import { countOf, dateFormat, dayFormat } from './englishWording'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Texts } from './texts'
+import { someNames } from './someNames'
 import { waitIn } from './wait'
 
 const decimalFormat = new Intl.NumberFormat('en-US')
@@ -907,7 +908,8 @@ export const en: Texts = {
         ? `${friends.length} friends have it too`
         : `${friends[0]?.username} has it too`,
     atFriends: 'With your friends',
-    cheeredBy: (members) => `${listFormat.format(members)} raised a glass to your new beer`,
+    cheeredBy: (members) =>
+      `${listFormat.format(someNames(members, 'others'))} raised a glass to your new beer`,
     notYours: 'Not in your collection',
     scanToRate: 'Scan it to rate it.',
     missing: 'This beer is no longer in the catalog',

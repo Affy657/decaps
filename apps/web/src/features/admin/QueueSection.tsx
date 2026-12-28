@@ -26,7 +26,7 @@ export function QueueSection({ queue: { id, count, rows } }: { readonly queue: Q
         {rows.slice(0, SHOWN_ROWS)}
       </ul>
       {count > SHOWN_ROWS && (
-        <div className={sectionStyles.all}>
+        <div className={styles.more}>
           <ButtonLink to={queuePath(id)} variant="ghost">
             <ListChecks className={styles.icon} aria-hidden="true" />
             {admin.seeAll(count)}
