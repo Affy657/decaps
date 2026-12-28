@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { it } from 'node:test'
 
 const PLAYWRIGHT = 'node_modules/@playwright/test/cli.js'
@@ -11,12 +12,18 @@ const listTests = (part) =>
     env: { ...process.env, ...part },
   }).match(TEST_LINE) ?? []
 
-it('plays every browser test once when the CI cuts them in two', () => {
-  const [first, second] = ['1', '2'].map((part) =>
-    listTests({ BROWSER_PART: part, BROWSER_PARTS: '2' }),
-  )
-  const all = listTests({ BROWSER_PART: '', BROWSER_PARTS: '' })
-  assert.equal(first.length + second.length, all.length)
-  assert.deepEqual(new Set([...first, ...second]), new Set(all))
-  assert.ok(Math.abs(first.length - second.length) <= 1)
+const PART_OF_CI = /\{ phone: (?<phone>\w+), part: (?<part>\d), parts: (?<parts>\d) \}/g
+
+const partsOfCi = () =>
+  [...readFileSync('.github/workflows/ci.yml', 'utf8').matchAll(PART_OF_CI)].map(({ groups }) => ({
+    BROWSER_PHONE: groups?.phone,
+    BROWSER_PART: groups?.part,
+    BROWSER_PARTS: groups?.parts,
+  }))
+
+it('plays every browser test once when the CI cuts them in parts', () => {
+  const all = listTests({ BROWSER_PHONE: '', BROWSER_PART: '', BROWSER_PARTS: '' })
+  const played = partsOfCi().flatMap(listTests)
+  assert.equal(played.length, all.length)
+  assert.deepEqual(new Set(played), new Set(all))
 })

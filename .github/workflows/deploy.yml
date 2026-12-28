@@ -7,6 +7,9 @@ on:
       version:
         description: Number of a release, such as 0.2.0. An older number goes back to it
         required: true
+      backup:
+        description: Run of the backup to wait for, given by the Release workflow
+        required: false
 
 permissions:
   contents: read
@@ -106,6 +109,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
+      actions: read
       contents: read
       id-token: write
     steps:
@@ -137,6 +141,12 @@ jobs:
           docker tag decaps-api:verify "$REGISTRY/$GCP_PROJECT_ID/decaps/api:$VERSION"
           docker login --username oauth2accesstoken --password-stdin "https://$REGISTRY" <<< "$GOOGLE_OAUTH_ACCESS_TOKEN"
           docker push "$REGISTRY/$GCP_PROJECT_ID/decaps/api:$VERSION"
+      - name: Wait until the database is saved
+        if: inputs.backup != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BACKUP: ${{ inputs.backup }}
+        run: node scripts/run-workflow.mjs wait-for "$BACKUP"
       - name: Ship the version
         env:
           GOOGLE_OAUTH_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}

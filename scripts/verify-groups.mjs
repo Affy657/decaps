@@ -1,4 +1,3 @@
-const API_FORMATTING = ['api formatting', 'pnpm run format:api:check']
 const SECRETS = ['secrets', 'pnpm run check:secrets']
 
 const RULES = [
@@ -10,10 +9,11 @@ const RULES = [
   ['types', 'pnpm run typecheck'],
   ['dead code', 'pnpm run check:dead-code'],
   ['duplication', 'pnpm run check:duplication'],
+  ['api formatting', 'pnpm run format:api:check'],
 ]
 
 export const GROUPS = {
-  quick: { parallel: true, steps: [...RULES, API_FORMATTING, SECRETS] },
+  quick: { parallel: true, steps: [...RULES, SECRETS] },
   rules: { parallel: true, steps: RULES },
   web: {
     parallel: false,
@@ -25,7 +25,6 @@ export const GROUPS = {
   api: {
     parallel: false,
     steps: [
-      API_FORMATTING,
       ['api build and contract', 'dotnet build apps/api/Decaps.slnx -c Release'],
       ['tools build', 'dotnet build tools/VisionTest -c Release'],
       ['api contract types', 'pnpm run openapi:types:check'],

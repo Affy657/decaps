@@ -9,5 +9,4 @@ export type Changes = Readonly<Record<KindOfChange, readonly Wording[]>>
 
 type Version = Changes & { readonly version: string; readonly date: string }
 
-export const news: { readonly pending: Changes; readonly versions: readonly Version[] } =
-  writtenNews
+export const news: { readonly versions: readonly Version[] } = writtenNews

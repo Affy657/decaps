@@ -67,7 +67,7 @@ describe('news', () => {
   })
 
   it('leaves no text empty and follows the typography rules', () => {
-    const sentences = [news.pending, ...news.versions].flatMap(wordingsOf).flatMap(sentencesOf)
+    const sentences = news.versions.flatMap(wordingsOf).flatMap(sentencesOf)
     expect(sentences.filter((sentence) => sentence.trim() === '')).toEqual([])
     expect(sentences.filter((sentence) => FORBIDDEN_TYPOGRAPHY.test(sentence))).toEqual([])
   })

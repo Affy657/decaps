@@ -38,6 +38,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0030](0030-a-scan-reads-a-button-adds.md) | A scan reads, a button adds | Accepted |
 | [0031](0031-send-a-beer-to-a-friend.md) | Send a beer to a friend | Accepted |
 | [0032](0032-strikes.md) | Strikes for abuse | Accepted |
+| [0033](0033-merge-in-parallel.md) | Pull requests merge without waiting for each other | Accepted |
 
 ## Format
 
