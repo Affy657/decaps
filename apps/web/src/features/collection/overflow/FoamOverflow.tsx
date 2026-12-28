@@ -40,9 +40,9 @@ export function FoamOverflow({ children }: { readonly children: ReactNode }) {
           </div>
         ))}
         {isOverflowing && (
-          <div className={styles.word} data-surface="light" role="status">
+          <output className={styles.word} data-surface="light">
             <StickerTitle size="lg">{collection.overflow}</StickerTitle>
-          </div>
+          </output>
         )}
       </div>
     </>
