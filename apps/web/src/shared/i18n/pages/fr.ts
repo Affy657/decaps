@@ -215,12 +215,12 @@ export const fr = {
       lager: {
         what: 'Une bière qui fermente au froid, puis qui repose au frais. C’est la famille la plus répandue dans le monde, et la pils en fait partie. Elle a en général un goût net, avec peu d’arômes de fruits.',
         origin:
-          'De Bavière, où on la brassait déjà au XVe siècle. En allemand, « Lager » veut dire « réserve », car la bière attendait dans des caves fraîches. La première lager blonde a été brassée en 1842 à Pilsen, aujourd’hui en Tchéquie.',
+          'De Bavière, où on la brassait déjà au XVe siècle. En allemand, «\u00a0Lager\u00a0» veut dire «\u00a0réserve\u00a0», car la bière attendait dans des caves fraîches. La première lager blonde a été brassée en 1842 à Pilsen, aujourd’hui en Tchéquie.',
       },
       paleAle: {
         what: 'Une bière dorée ou cuivrée, qui fermente plus au chaud qu’une lager. On y sent à la fois les céréales et le houblon, avec une amertume modérée.',
         origin:
-          'D’Angleterre, vers 1700. Les céréales séchées au coke, un combustible tiré du charbon, donnaient une bière plus claire que les autres, d’où son nom, qui veut dire « bière pâle ». Les Américains en ont fait une version aux arômes d’agrumes vers 1980.',
+          'D’Angleterre, vers 1700. Les céréales séchées au coke, un combustible tiré du charbon, donnaient une bière plus claire que les autres, d’où son nom, qui veut dire «\u00a0bière pâle\u00a0». Les Américains en ont fait une version aux arômes d’agrumes vers 1980.',
       },
       ipa: {
         what: 'Une pale ale avec beaucoup plus de houblon, la plante qui rend la bière amère. Selon la variété, il donne aussi des arômes d’agrumes, de pin ou de fruits tropicaux. IPA veut dire India Pale Ale.',
@@ -243,14 +243,14 @@ export const fr = {
           'De Belgique. L’abbaye de Westmalle a donné ce nom à sa bière la plus forte en 1956, et d’autres brasseries l’ont repris. Personne ne sait d’où vient le mot. Il pourrait venir des trois croix que l’on marquait sur les tonneaux de bière forte.',
       },
       farmhouse: {
-        what: 'Une bière où l’on sent surtout les céréales, souvent ambrée, avec un houblon discret. On la laisse mûrir avant de la boire, et c’est ce que veut dire « garde ».',
+        what: 'Une bière où l’on sent surtout les céréales, souvent ambrée, avec un houblon discret. On la laisse mûrir avant de la boire, et c’est ce que veut dire «\u00a0garde\u00a0».',
         origin:
           'Des fermes du nord de la France et du Hainaut, en Belgique. On brassait en hiver et au printemps, car la chaleur de l’été gênait la levure. Les dernières bières de la saison étaient plus fortes, pour se conserver pendant les mois chauds.',
       },
       stout: {
         what: 'Une bière noire, avec un goût de café et de chocolat noir qui vient de céréales très grillées. Sa couleur ne dit rien de sa force, car il y en a des légères.',
         origin:
-          'De Londres, au XVIIIe siècle. « Stout » voulait dire « fort » et désignait les porters les plus forts. Le porter était la bière brune que buvaient les porteurs de la ville. L’Irlande en a fait ensuite sa spécialité.',
+          'De Londres, au XVIIIe siècle. «\u00a0Stout\u00a0» voulait dire «\u00a0fort\u00a0» et désignait les porters les plus forts. Le porter était la bière brune que buvaient les porteurs de la ville. L’Irlande en a fait ensuite sa spécialité.',
       },
       sour: {
         what: 'Une bière acide, parfois autant qu’un jus de citron. Ce goût vient de bactéries, de la même famille que celles du yaourt, qui changent une partie du sucre en acide.',
@@ -260,12 +260,12 @@ export const fr = {
       fruit: {
         what: 'Une bière à laquelle on ajoute des fruits entiers, en purée ou en jus. Elle est douce ou acide selon la bière de départ et le sucre qui reste.',
         origin:
-          'La kriek, de la région de Bruxelles, est une des plus anciennes. Des cerises acides y passent plusieurs mois dans du lambic, et « kriek » veut dire « cerise » en flamand. On mettait déjà des fruits dans la bière avant que le houblon devienne la règle.',
+          'La kriek, de la région de Bruxelles, est une des plus anciennes. Des cerises acides y passent plusieurs mois dans du lambic, et «\u00a0kriek\u00a0» veut dire «\u00a0cerise\u00a0» en flamand. On mettait déjà des fruits dans la bière avant que le houblon devienne la règle.',
       },
       radler: {
         what: 'Un mélange de bière et de limonade, souvent moitié-moitié. Il contient donc moins d’alcool que la bière qui a servi à le faire.',
         origin:
-          'On en buvait déjà en Bavière vers 1900, sous le nom de Radler, qui veut dire « cycliste ». On raconte qu’un aubergiste l’a inventé pour des cyclistes près de Munich en 1922, mais des textes en parlent avant.',
+          'On en buvait déjà en Bavière vers 1900, sous le nom de Radler, qui veut dire «\u00a0cycliste\u00a0». On raconte qu’un aubergiste l’a inventé pour des cyclistes près de Munich en 1922, mais des textes en parlent avant.',
       },
     } satisfies Record<BeerStyle, { what: string; origin: string }>,
   },
