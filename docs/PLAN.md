@@ -43,7 +43,8 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
 | Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code that the scan of the app reads. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
-| Notifications | When a member follows you, and when a beer that you added is approved (2026-12-25). Off until you turn them on in the settings. They are about you and never encourage drinking, so the beers of your friends send none. |
+| Activity | The new beers of your friends, by day. **You raise a glass** to one of them (2026-12-25), your friend is told, and everyone who sees the beer there sees who did. No XP, see [decision 0028](adr/0028-raise-a-glass-to-a-new-beer.md). |
+| Notifications | When a member follows you or raises a glass to your new beer, and when a beer that you added is approved (2026-12-25). Off until you turn them on in the settings. They are about you and never encourage drinking, so the beers of your friends send none. |
 | A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings. Their hearts, the tastes they noted and the photos they took stay theirs. No location. |
 | The totals of a beer | The average rating, the hearts and the members who have it, for everyone, even without an account by a link (2026-12-25). Never a name. The hearts are counted from three members, and visitors see the average from three ratings. One member alone is not counted on the page. |
 | Leaderboard | You and your friends, by number of different beers. |

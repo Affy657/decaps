@@ -60,6 +60,23 @@ export async function unfollow(username: string): Promise<void> {
   )
 }
 
+const cheeredBeer = (username: string, beer: string) => ({ params: { path: { username, beer } } })
+
+export async function raiseCheer(username: string, beer: string): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/members/{username}/collection/{beer}/cheer', cheeredBeer(username, beer)),
+  )
+}
+
+export async function takeCheerBack(username: string, beer: string): Promise<void> {
+  checkAnswer(
+    await apiClient.DELETE(
+      '/members/{username}/collection/{beer}/cheer',
+      cheeredBeer(username, beer),
+    ),
+  )
+}
+
 export async function reportMember(username: string, subject: ReportSubject): Promise<void> {
   checkAnswer(
     await apiClient.POST('/members/{username}/reports', {

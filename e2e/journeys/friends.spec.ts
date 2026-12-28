@@ -6,7 +6,7 @@ const BARCODE = '2000000000053'
 const OTHER_BARCODE = '2000000000015'
 const BEER = 'La Factice Blanche'
 
-test('a member follows a friend, sees them in the leaderboard, the activity and on a beer, then looks at their collection and compares it', async ({
+test('a member follows a friend, sees them in the leaderboard, the activity and on a beer, raises a glass with them, then looks at their collection and compares it', async ({
   page,
   browser,
 }) => {
@@ -14,9 +14,8 @@ test('a member follows a friend, sees them in the leaderboard, the activity and 
   const friendPage = await home.newPage()
   const friend = await signUp(friendPage, 'Lucas')
   await recordScan(friendPage.request, BARCODE)
-  await home.close()
 
-  await signUp(page, 'Manon')
+  const member = await signUp(page, 'Manon')
   await page.goto('/app/friends')
   await page.getByRole('link', { name: 'Chercher' }).click()
   await page.getByRole('searchbox').fill(friend)
@@ -26,6 +25,15 @@ test('a member follows a friend, sees them in the leaderboard, the activity and 
   await page.getByRole('button', { name: 'Retour' }).click()
   await expect(page.getByRole('link', { name: `${friend}, 1 bière` })).toBeVisible()
   await page.getByRole('link', { name: 'Actualité' }).click()
+  const cheer = page.getByRole('button', { name: `Trinquer avec ${friend}, ${BEER}` })
+  await cheer.click()
+  await expect(cheer).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('Toi', { exact: true })).toBeVisible()
+  await friendPage.goto('/app/collection')
+  await friendPage.getByRole('link', { name: new RegExp(`^${BEER}`) }).click()
+  await expect(friendPage.getByText(`${member} a trinqué à ta découverte`)).toBeVisible()
+  await home.close()
+
   await page.getByRole('link', { name: new RegExp(`^${BEER}`) }).click()
   await expect(page.getByRole('heading', { name: BEER })).toBeVisible()
   await expect(page.getByRole('link', { name: new RegExp(`^${friend},`) })).toBeVisible()

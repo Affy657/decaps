@@ -10,6 +10,7 @@ using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 using Decaps.Tests;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Decaps.Api.IntegrationTests.AccessMatrix;
@@ -22,6 +23,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     private const string Author = "Author";
     private const string Admin = "Admin";
     private const string AdminRoutes = " /admin/";
+    private const string CheerRoutes = "/collection/{beer}/cheer";
     private const string PickedFormatRoute = "PUT /codes/{gtin}/format";
 
     private static readonly HttpMethod[] EveryMethod =
@@ -127,6 +129,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             : (PostgresApiFixture.Blonde, await CodeForAsync(route, person, client));
         var photo = await api.PhotographAsync(PostgresApiFixture.Blonde);
         var contribution = await AddContributionAsync(route, beer);
+        await GiveBeerToFriendAsync(route);
         var before = await api.ReadEveryRowAsync();
         foreach (var (method, path) in RequestsFor(route, beer, code, photo, contribution))
         {
@@ -152,6 +155,23 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     {
         var beer = await api.AddBeerAsync();
         return (beer, (await api.AddCodeAsync(beer)).Value);
+    }
+
+    private async Task GiveBeerToFriendAsync(string route)
+    {
+        if (!route.EndsWith(CheerRoutes, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        Username.TryCreate(PostgresApiFixture.KnownMember, out var friend);
+        var isGiven = await api.InDatabaseAsync(context => context.CollectedBeers.AnyAsync(
+            collected => context.Members.Any(member => member.Id == collected.MemberId && member.Username == friend),
+            TestContext.Current.CancellationToken));
+        if (!isGiven)
+        {
+            await api.CollectAsync(PostgresApiFixture.KnownMember, [PostgresApiFixture.Blonde]);
+        }
     }
 
     private async Task<string> CodeForAsync(string route, string person, HttpClient client)

@@ -19,7 +19,8 @@ public sealed record BeerResponse(
     BeerTotalsResponse Totals,
     bool IsChecked,
     TasteProfileResponse? TasteProfile,
-    BeerInfoResponse? Info)
+    BeerInfoResponse? Info,
+    IReadOnlyList<string> Cheers)
 {
     public static BeerResponse From(BeerAmongFriends known) => new(
         known.Beer.Id.Value,
@@ -34,5 +35,6 @@ public sealed record BeerResponse(
         BeerTotalsResponse.From(known.Totals),
         known.IsChecked,
         TasteProfileResponse.From(known.TasteProfile),
-        BeerInfoResponse.From(known.Info));
+        BeerInfoResponse.From(known.Info),
+        [.. known.Cheers.Select(member => member.Value)]);
 }

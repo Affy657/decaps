@@ -60,6 +60,28 @@ public sealed class DeviceEndpointsTests(PostgresApiFixture api) : IClassFixture
             .Should().Be($"http://localhost:5183/app/members/{Uri.EscapeDataString(Lucas)}");
     }
 
+    [Theory]
+    [InlineData(MemberLanguage.French, "{0} a trinqué à ta découverte : La Factice Blonde")]
+    [InlineData(MemberLanguage.English, "{0} raised a glass to your new beer: La Factice Blonde")]
+    public async Task Tells_a_member_who_cheers_their_new_beer(MemberLanguage language, string title)
+    {
+        var name = $"Emma{_suffix}";
+        using var emma = await api.CreateMemberClientAsync(collected: PostgresApiFixture.Blonde, name: name, language: language);
+        await _phone.RegisterAsync(emma);
+        var beer = PostgresApiFixture.Blonde.Value;
+
+        using var cheered = await _lucas.PutAsync(
+            new Uri($"/members/{name}/collection/{beer}/cheer", UriKind.Relative),
+            content: null,
+            Cancelled);
+
+        cheered.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        var shown = _phone.ShownBy(api.Push).Should().ContainSingle().Subject;
+        shown.GetProperty("title").GetString().Should().Be(title.Replace("{0}", Lucas, StringComparison.Ordinal));
+        shown.GetProperty("tag").GetString().Should().Be($"cheer-{Lucas}");
+        shown.GetProperty("navigate").GetString().Should().Be($"http://localhost:5183/app/collection/{beer}");
+    }
+
     [Fact]
     public async Task Never_writes_the_address_of_a_device_in_the_logs()
     {

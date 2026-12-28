@@ -1810,6 +1810,108 @@
         }
       }
     },
+    "/members/{username}/collection/{beer}/cheer": {
+      "put": {
+        "tags": [
+          "CheerEndpoints"
+        ],
+        "operationId": "RaiseCheer",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "CheerEndpoints"
+        ],
+        "operationId": "TakeCheerBack",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "beer",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/additions": {
       "get": {
         "tags": [
@@ -4127,7 +4229,8 @@
           "totals",
           "isChecked",
           "tasteProfile",
-          "info"
+          "info",
+          "cheers"
         ],
         "type": "object",
         "properties": {
@@ -4218,6 +4321,12 @@
                 "$ref": "#/components/schemas/BeerInfoResponse"
               }
             ]
+          },
+          "cheers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -4753,6 +4862,24 @@
           "requestedAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "CheersResponse": {
+        "required": [
+          "yours",
+          "others"
+        ],
+        "type": "object",
+        "properties": {
+          "yours": {
+            "type": "boolean"
+          },
+          "others": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -5479,7 +5606,8 @@
           "catalogPhoto",
           "rating",
           "addedAt",
-          "discovered"
+          "discovered",
+          "cheers"
         ],
         "type": "object",
         "properties": {
@@ -5548,6 +5676,9 @@
           },
           "discovered": {
             "type": "boolean"
+          },
+          "cheers": {
+            "$ref": "#/components/schemas/CheersResponse"
           }
         }
       },
@@ -7295,6 +7426,9 @@
     },
     {
       "name": "FriendEndpoints"
+    },
+    {
+      "name": "CheerEndpoints"
     },
     {
       "name": "ContributorEndpoints"
