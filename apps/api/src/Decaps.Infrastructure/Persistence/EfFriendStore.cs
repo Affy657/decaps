@@ -40,6 +40,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
     {
         var members = context.Members
             .FromSqlRaw(MembersStartingWith, beginning.Value)
+            .WhereShown()
             .Where(member => member.Id != reader)
             .OrderBy(member => EF.Property<string>(member, MemberConfiguration.UsernameKey))
             .Take(SearchLimit);
@@ -63,7 +64,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
         var followers = context.Follows
             .Where(follow => follow.FollowedId == member)
             .OrderByDescending(follow => follow.Since)
-            .Join(context.Members, follow => follow.FollowerId, candidate => candidate.Id, (_, candidate) => candidate);
+            .Join(context.ShownMembers(), follow => follow.FollowerId, candidate => candidate.Id, (_, candidate) => candidate);
         return await SummarizeAsync(followers, member, cancellationToken);
     }
 
@@ -128,7 +129,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
 
     public async Task<IReadOnlyList<Pile>> ReadPilesByNameAsync(MemberId member, CancellationToken cancellationToken)
     {
-        var owners = await context.Members.AsNoTracking()
+        var owners = await context.ShownMembers().AsNoTracking()
             .Where(candidate => candidate.Id == member
                 || context.Follows.Any(follow => follow.FollowerId == member && follow.FollowedId == candidate.Id))
             .OrderBy(candidate => EF.Property<string>(candidate, MemberConfiguration.UsernameKey))
@@ -263,7 +264,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                                 && cheer.ScanId == added.collected.ScanId
                                 && cheer.MemberId != member)
                             .OrderBy(cheer => cheer.RaisedAt)
-                            .Join(context.Members, cheer => cheer.MemberId, other => other.Id, (_, other) => other.Username)
+                            .Join(context.ShownMembers(), cheer => cheer.MemberId, other => other.Id, (_, other) => other.Username)
                             .ToList())),
             })
             .ToListAsync(cancellationToken);
@@ -285,7 +286,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
                 cheer => new { cheer.FriendId, cheer.ScanId },
                 (_, cheer) => cheer)
             .OrderBy(cheer => cheer.RaisedAt)
-            .Join(context.Members, cheer => cheer.MemberId, other => other.Id, (_, other) => other.Username)
+            .Join(context.ShownMembers(), cheer => cheer.MemberId, other => other.Id, (_, other) => other.Username)
             .ToListAsync(cancellationToken);
 
     private async Task<BeerTotals> ReadTotalsAsync(BeerId beer, CancellationToken cancellationToken) =>
@@ -295,7 +296,7 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             .ToListAsync(cancellationToken));
 
     private IQueryable<Member> FollowedBy(MemberId member) =>
-        context.Members.Where(candidate =>
+        context.ShownMembers().Where(candidate =>
             context.Follows.Any(follow => follow.FollowerId == member && follow.FollowedId == candidate.Id));
 
     private async Task<IReadOnlyList<MemberSummary>> SummarizeAsync(

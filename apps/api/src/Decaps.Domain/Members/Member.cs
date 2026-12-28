@@ -2,6 +2,8 @@ namespace Decaps.Domain.Members;
 
 public sealed class Member
 {
+    public static readonly TimeSpan TimeToContest = TimeSpan.FromDays(30);
+
     private Member()
     {
     }
@@ -24,6 +26,14 @@ public sealed class Member
 
     public DateTimeOffset? AdditionsBlockedAt { get; }
 
+    public DateTimeOffset? AdditionsBlockedUntil { get; private set; }
+
+    public DateTimeOffset? SuspendedAt { get; private set; }
+
+    public bool IsSuspended => SuspendedAt is not null;
+
+    public DateTimeOffset? DeletionAt => SuspendedAt + TimeToContest;
+
     public static Member Join(
         Username username,
         EmailHash emailHash,
@@ -45,6 +55,14 @@ public sealed class Member
         MemberLanguage language,
         ProfileDescription description) =>
         (Username, BadgeColor, Language, Description) = (username, badgeColor, language, description);
+
+    public void Answer(Standing standing) =>
+        (AdditionsBlockedUntil, SuspendedAt) = (standing.AdditionsBlockedUntil, standing.SuspendedAt);
+
+    public bool AreAdditionsBlockedAt(DateTimeOffset at) => AdditionsBlockedAt is not null || AdditionsBlockedUntil > at;
+
+    public DateTimeOffset? EndOfBlockAt(DateTimeOffset at) =>
+        AdditionsBlockedAt is null && AdditionsBlockedUntil > at ? AdditionsBlockedUntil : null;
 
     public string? ContentOf(ReportSubject subject) => subject switch
     {

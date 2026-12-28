@@ -1,13 +1,19 @@
 using Decaps.Application.Additions;
+using Decaps.Application.Breweries;
 using Decaps.Application.Photos;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
 using Decaps.Domain.Photos;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Seed;
 
-public sealed class QueueDownload(DecapsDbContext context, IAdditionReview review, IPhotoStore photos)
+public sealed class QueueDownload(
+    DecapsDbContext context,
+    IAdditionReview review,
+    IBreweries breweries,
+    IPhotoStore photos)
 {
     private const string QueueFile = "queue.json";
 
@@ -20,8 +26,12 @@ public sealed class QueueDownload(DecapsDbContext context, IAdditionReview revie
             additions.Add(await DownloadAsync(toCheck, folder, cancellationToken));
         }
 
+        var known = await breweries.ReadAllByNameAsync(cancellationToken);
         var beers = await ReadBeersAsync(cancellationToken);
-        await CatalogFile.WriteAsync(Path.Combine(folder, QueueFile), new Queue(additions, beers), cancellationToken);
+        await CatalogFile.WriteAsync(
+            Path.Combine(folder, QueueFile),
+            new Queue(additions, [.. known.Select(ToDescribed)], beers),
+            cancellationToken);
         return $"{additions.Count} additions to check, {beers.Count(beer => !beer.HasPhoto)} beers without a photo";
     }
 
@@ -52,10 +62,22 @@ public sealed class QueueDownload(DecapsDbContext context, IAdditionReview revie
         var beers = await context.Beers.AsNoTracking().OrderBy(beer => beer.Name).ToListAsync(cancellationToken);
         var codes = (await context.BeerCodes.AsNoTracking().OrderBy(code => code.Gtin).ToListAsync(cancellationToken))
             .ToLookup(code => code.BeerId);
-        return [.. beers.Select(beer => ToQueued(beer, codes[beer.Id]))];
+        var infos = await context.BeerInfos.AsNoTracking().ToDictionaryAsync(info => info.BeerId, cancellationToken);
+        return [.. beers.Select(beer => ToQueued(beer, infos.GetValueOrDefault(beer.Id), codes[beer.Id]))];
     }
 
-    private static QueuedBeer ToQueued(Beer beer, IEnumerable<BeerCode> codes) => new(
+    private static DescribedBrewery ToDescribed(Brewery brewery) => new(
+        brewery.Id.Value,
+        brewery.Name,
+        brewery.Country,
+        brewery.City,
+        brewery.FoundedIn,
+        ToCatalog(brewery.Story));
+
+    private static CatalogStory? ToCatalog(Story? story) =>
+        story is null ? null : new CatalogStory(story.French.Value, story.English.Value);
+
+    private static QueuedBeer ToQueued(Beer beer, BeerInfo? info, IEnumerable<BeerCode> codes) => new(
         beer.Id.Value,
         beer.Name,
         beer.Brand,
@@ -64,6 +86,8 @@ public sealed class QueueDownload(DecapsDbContext context, IAdditionReview revie
         beer.Color,
         beer.AlcoholByVolume,
         beer.Photo is not null,
+        info?.BreweryId?.Value,
+        ToCatalog(info?.Story),
         [.. codes.Select(code => new QueuedCode(code.Gtin.Value, code.IsPack, code.Format, code.VolumeCentiliters))]);
 
     private static string ExtensionOf(Photo photo) => photo.Type == PhotoType.Webp ? ".webp" : ".jpg";

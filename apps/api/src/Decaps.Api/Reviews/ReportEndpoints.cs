@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
+using Decaps.Api.Photos;
 using Decaps.Application.Reviews;
 using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
@@ -14,6 +15,10 @@ public static class ReportEndpoints
     {
         routes.MapPost("/members/{username}/reports", ReportAsync).WithName("ReportMember").ProducesChangeProblems();
         var admin = routes.MapAdminGroup();
+        admin.MapGet("/reports/{report}/photo", ReadPhotoAsync)
+            .WithName("ReadReportedPhoto")
+            .ProducesPhoto()
+            .ProducesChangeProblems();
         admin.MapPut("/reports/{report}/approval", ApproveAsync).WithName("ApproveReport").ProducesChangeProblems();
         admin.MapPut("/reports/{report}/rejection", RejectAsync).WithName("RejectReport").ProducesChangeProblems();
         return routes;
@@ -40,17 +45,26 @@ public static class ReportEndpoints
         };
     }
 
+    private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> ReadPhotoAsync(
+        Guid report,
+        ReadReportedPhoto readReportedPhoto,
+        HttpContext context,
+        CancellationToken cancellationToken) =>
+        context.Show(await readReportedPhoto.ExecuteAsync(new ReportId(report), cancellationToken));
+
     private static async Task<Results<NoContent, ProblemHttpResult>> ApproveAsync(
         Guid report,
-        IReportReview review,
+        ReportApprovalBody? body,
+        DecideReport decideReport,
         CancellationToken cancellationToken) =>
-        ApiAnswers.DoneOrNotFound(await review.ApproveAsync(new ReportId(report), cancellationToken));
+        ApiAnswers.DoneOrNotFound(await decideReport.ApproveAsync(new ReportId(report), body?.Strike, cancellationToken));
 
     private static async Task<Results<NoContent, ProblemHttpResult>> RejectAsync(
         Guid report,
-        IReportReview review,
+        ReportRejectionBody? body,
+        DecideReport decideReport,
         CancellationToken cancellationToken) =>
-        ApiAnswers.DoneOrNotFound(await review.RejectAsync(new ReportId(report), cancellationToken));
+        ApiAnswers.DoneOrNotFound(await decideReport.RejectAsync(new ReportId(report), body?.IsAbusive ?? false, cancellationToken));
 
     private static ProblemHttpResult UnknownMember() =>
         ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.UnknownMember);

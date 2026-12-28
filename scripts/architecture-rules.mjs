@@ -11,6 +11,7 @@ const FEATURE_EDGES = {
   outage: ['beers'],
   profile: ['account', 'beers', 'collection', 'outage'],
   identify: ['account', 'beers'],
+  strikes: ['account'],
   scan: ['account', 'beers', 'collection', 'identify'],
   tools: ['friends'],
 }
@@ -38,7 +39,7 @@ const JSX_LITERAL_LABEL =
   /\b(?:aria-label|ariaLabel|closeLabel|label|title|placeholder|alt|hint|description|error)="[^"]*\p{L}/gu
 const IMPORT_TARGET = /(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)'([^']+)'/g
 
-const LANGUAGE_FILE = /^src\/shared\/i18n\/[a-z]{2}$/
+const LANGUAGE_FILE = /^src\/shared\/i18n\/(?:pages\/)?[a-z]{2}$/
 const LANGUAGE_READERS = /^src\/shared\/(?:i18n|test)\//
 
 const DESIGN_PAGE = /^src\/app\/design\//

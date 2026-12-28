@@ -5,7 +5,7 @@ internal static class AccessMatrixDocument
     private const string RouteColumn = "Route";
     private const int LinesOfHeader = 2;
 
-    private static readonly string[] People = ["Visitor", "Member", "Author", "Admin"];
+    private static readonly string[] People = ["Visitor", "Member", "Suspended", "Author", "Admin"];
 
     public static IReadOnlyList<AccessMatrixRow> Parse(IEnumerable<string> lines)
     {

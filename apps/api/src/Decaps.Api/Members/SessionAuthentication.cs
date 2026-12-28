@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Decaps.Application.Members;
 using Decaps.Domain.Members;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -8,6 +9,8 @@ namespace Decaps.Api.Members;
 public static class SessionAuthentication
 {
     private const string AdminPolicy = "Admin";
+    private const string SuspendedTooPolicy = "SuspendedToo";
+    private const string SuspendedClaim = "suspended";
 
     public static IServiceCollection RequireSessionByDefault(this IServiceCollection services)
     {
@@ -18,7 +21,11 @@ public static class SessionAuthentication
         services.AddScoped<IAuthorizationHandler, AdminOnlyHandler>();
         services.AddAuthorizationBuilder()
             .AddPolicy(AdminPolicy, policy => policy.RequireAuthenticatedUser().AddRequirements(new AdminOnly()))
-            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+            .AddPolicy(SuspendedTooPolicy, policy => policy.RequireAuthenticatedUser())
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder()
+                .RequireAuthenticatedUser()
+                .RequireAssertion(context => !context.User.IsSuspended())
+                .Build());
         return services;
     }
 
@@ -28,6 +35,18 @@ public static class SessionAuthentication
         group.RequireAuthorization(AdminPolicy);
         return group;
     }
+
+    public static RouteHandlerBuilder OpenToSuspended(this RouteHandlerBuilder route) =>
+        route.RequireAuthorization(SuspendedTooPolicy);
+
+    public static ClaimsIdentity IdentityOf(SignedInMember member) => new(
+        [
+            new Claim(ClaimTypes.NameIdentifier, member.Id.Value.ToString()),
+            .. member.IsSuspended ? new[] { new Claim(SuspendedClaim, string.Empty) } : [],
+        ],
+        SessionAuthenticationHandler.SchemeName);
+
+    public static bool IsSuspended(this ClaimsPrincipal user) => user.HasClaim(claim => claim.Type == SuspendedClaim);
 
     public static MemberId GetMemberId(this ClaimsPrincipal user) =>
         new(Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)

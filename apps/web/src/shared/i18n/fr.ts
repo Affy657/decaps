@@ -3,9 +3,9 @@ import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../domain/format'
 import { dayNamesIn } from './days'
+import { countOf, dateFormat, dayFormat, ofMember, withFirst } from './frenchWording'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Wording } from './news'
-import { pluralsIn } from './plurals'
 import { waitIn } from './wait'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
@@ -86,14 +86,9 @@ const formatKinds: Record<FormatKind, string> = {
   keg: 'Fût',
 }
 
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
 const frenchDayName = dayNamesIn('fr-FR')
-const STARTS_WITH_A_VOWEL = /^[aeiouhàâäéèêëîïôöùûüœæ]/i
-const ofMember = (name: string) => (STARTS_WITH_A_VOWEL.test(name) ? `d’${name}` : `de ${name}`)
 const ratingOutOfFive = (rating: number | null) =>
   rating === null ? 'sans note' : `${decimalFormat.format(rating)} sur 5`
-const withFirst = (date: string) => date.replace(/^1 /, '1er ')
-const dayFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' })
 
 const colorGroups: Record<BeerColor, string> = {
   blonde: 'Blondes',
@@ -104,7 +99,6 @@ const colorGroups: Record<BeerColor, string> = {
   black: 'Noires',
 }
 
-const countOf = pluralsIn('fr-FR')
 const beersCount = (count: number) => countOf(count, 'bière', 'bières')
 const formatsCount = (count: number) => countOf(count, 'format', 'formats')
 
@@ -123,6 +117,9 @@ const errors: Record<ApiErrorCode, string> = {
   usernameTaken: 'Ce pseudo est déjà pris',
   signUpExpired: 'Reconnecte-toi pour créer ton profil.',
   notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
+  addressExcluded:
+    'Le compte lié à cette adresse a été supprimé après une suspension. Tu ne peux pas te réinscrire avec elle pendant un an.',
+  accountSuspended: 'Ton compte est suspendu.',
   invalidPhoto: 'On ne peut pas utiliser cette photo. Essaie avec une autre.',
   invalidBeerName: 'Écris le nom de la bière, de 2 à 80 caractères.',
   unknownBeer: 'Cette bière n’est plus au catalogue. Écris son nom.',
@@ -243,6 +240,7 @@ export const fr = {
     problems: {
       refused: 'La connexion Google n’a pas abouti. Réessaie, ou reçois un code par email.',
       notInvited: 'Pour t’inscrire, ouvre d’abord ton lien d’invitation.',
+      addressExcluded: errors.addressExcluded,
       unmanagedAddress:
         'On ne peut pas utiliser l’adresse de ce compte Google. Demande plutôt un code par email.',
     },
@@ -283,7 +281,8 @@ export const fr = {
   report: {
     open: (name: string) => `Signaler ${name}`,
     title: 'Que veux-\u2060tu signaler ?',
-    text: (name: string) => `${name} ne saura pas que ça vient de toi.`,
+    text: (name: string) =>
+      `${name} ne saura pas que ça vient de toi. Si tu signales quelqu’un juste pour l’embêter, tu peux recevoir un blâme.`,
     subjects: {
       photo: 'Sa photo de profil',
       username: 'Son pseudo',
@@ -309,7 +308,6 @@ export const fr = {
       `${decimalFormat.format(count)} sur ${decimalFormat.format(most)}`,
     missing: 'Écris d’abord ton message.',
     sentTitle: 'Merci !',
-    backToSettings: 'Revenir aux réglages',
     writeAnother: 'Écrire un autre message',
   },
   profileLink: {
@@ -507,160 +505,17 @@ export const fr = {
     title: 'À vérifier',
     oneAddition: 'Ajout à vérifier',
     visibility: 'Visible par toi seul',
-    reportedProfiles: 'Profils signalés',
-    newBeers: 'Nouvelles fiches',
-    newCodes: 'Nouveaux codes-barres',
-    disputedCodes: 'Codes contestés',
-    suggestedChanges: 'Changements proposés',
-    memberFeedback: 'Retours des membres',
-    addedBy: (day: string, member: string | null) =>
-      member === null ? `${day}, compte supprimé` : `${day}, par ${member}`,
     seeAdditions: (member: string) => `Voir les ajouts ${ofMember(member)}`,
-    nothingTitle: 'Tout est vérifié',
-    nothingText: 'Ce que les membres ajoutent ou proposent s’affichera ici.',
-    handledTitle: 'C’est déjà traité',
-    handledText: 'Il n’y a plus rien à vérifier ici.',
-    seeReviews: 'Voir la liste',
     correctBeer: 'Corriger la fiche',
     checkCode: 'Vérifier le code',
     correctOne: 'Corriger une fiche',
-    photoAndCodes: 'Photo et codes-barres',
-    saveBeer: 'Enregistrer la fiche',
-    saved: 'C’est enregistré.',
-    enlargePhoto: 'Agrandir la photo',
-    sentPhoto: 'Photo envoyée',
-    seeProfile: 'Voir son profil',
-    addPhoto: 'Ajouter une photo',
-    changePhoto: 'Changer la photo',
-    codes: 'Codes-barres',
-    noCode: 'Aucun code-barres ne mène à cette fiche.',
-    pack: 'Pack',
-    saveCode: 'Enregistrer le code',
-    detachCode: {
-      action: 'Détacher le code',
-      question: 'Détacher ce code ?',
-      text: 'Au prochain scan, ce code sera inconnu et il faudra créer une fiche. Les collections ne changent pas.',
-      keep: 'Garder le code',
-    },
-    brand: 'Marque',
-    variant: 'Variante',
-    style: 'Style',
-    strength: 'Degré',
-    color: 'Couleur de la bière',
-    format: 'Format',
-    unknown: 'À préciser',
-    formatName: (kind: string, volume: string) => `${kind} ${volume}`,
-    incomplete:
-      'Il faut une marque, une variante, une couleur, et un degré comme 5,5 s’il est connu.',
-    approveBeer: 'Valider la fiche',
-    approveCode: 'Valider le code-barres',
-    rejectBeer: {
-      action: 'Supprimer la fiche',
-      question: 'Supprimer cette fiche ?',
-      text: 'La fiche et son code-barres seront retirés du catalogue. Les membres qui ont cette bière ne l’auront plus dans leur collection.',
-      keep: 'Garder la fiche',
-    },
-    deleteBeer: {
-      action: 'Supprimer la fiche',
-      question: 'Supprimer cette fiche ?',
-      text: (members: number) =>
-        members === 0
-          ? 'La fiche et ses codes-barres seront retirés du catalogue. Aucun membre n’a cette bière. C’est définitif.'
-          : `La fiche et ses codes-barres seront retirés du catalogue. ${countOf(members, 'membre perdra cette bière et sa note', 'membres perdront cette bière et leur note')}. C’est définitif.`,
-      keep: 'Garder la fiche',
-    },
-    rejectCode: {
-      action: 'Refuser le code-barres',
-      question: 'Refuser ce code-barres ?',
-      text: 'Ce code sera retiré du catalogue. La fiche de la bière reste.',
-      keep: 'Garder le code-barres',
-    },
-    disputed: 'Contestée',
-    proposed: 'Proposée',
-    claimedName: (name: string, member: string | null) =>
-      member === null ? `Le bon nom proposé : ${name}` : `Le bon nom, selon ${member} : ${name}`,
-    claimText:
-      'Aux prochains scans, ce code ouvrira la fiche proposée. Les collections ne changent pas.',
-    approveClaim: 'Corriger le code',
-    rejectClaim: {
-      action: 'Laisser le code où il est',
-      question: 'Laisser ce code où il est ?',
-      text: 'La contestation sera retirée de la liste. Le code garde sa fiche actuelle.',
-      keep: 'Garder la contestation',
-    },
+    breweries: 'Brasseries',
+    correctBrewery: 'Corriger la brasserie',
     changeTitle: 'Changement proposé',
-    fields: {
-      name: 'Nom',
-      brand: 'Marque',
-      variant: 'Variante',
-      style: 'Style',
-      color: 'Couleur',
-      alcoholByVolume: 'Degré',
-    },
-    currentValue: 'Sur sa fiche',
-    proposedValue: 'Proposé',
-    approveChange: 'Changer la fiche',
-    rejectChange: {
-      action: 'Refuser le changement',
-      question: 'Refuser ce changement ?',
-      text: 'La fiche reste comme elle est.',
-      keep: 'Garder la proposition',
-    },
     reportTitle: 'Profil signalé',
-    reported: {
-      photo: (day: string) => `${day}, photo signalée`,
-      username: (day: string) => `${day}, pseudo signalé`,
-      description: (day: string) => `${day}, description signalée`,
-    },
-    removeContent: {
-      action: 'Retirer ce contenu',
-      question: 'Retirer ce contenu ?',
-      keep: 'Garder ce contenu',
-    },
-    removalEffects: {
-      photo: 'Sa photo est effacée. Le membre garde son compte et sa collection.',
-      username: 'Un pseudo neutre prend sa place. Le membre garde son compte et sa collection.',
-      description: 'Sa description est effacée. Le membre garde son compte et sa collection.',
-    },
-    ignoreReport: 'Ignorer le signalement',
     feedbackTitle: 'Retour d’un membre',
-    received: {
-      idea: (day: string) => `${day}, une idée`,
-      problem: (day: string) => `${day}, un problème`,
-      other: (day: string) => `${day}, autre chose`,
-    },
-    handleFeedback: 'Marquer comme traité',
-    mergeThis: 'Fusionner avec une autre',
     mergeTwo: 'Fusionner deux fiches',
-    mergeWith: 'Fusionner avec',
-    merge: 'Fusionner',
-    searchBeer: 'Chercher une fiche',
-    tooShort: 'Tape au moins 2 lettres de son nom.',
-    noBeerTitle: 'Aucune fiche avec ce nom',
-    noBeerText: 'Vérifie l’orthographe, ou tape seulement le début.',
-    entryFacts: (members: number, codes: number) =>
-      `${countOf(members, 'membre', 'membres')}, ${countOf(codes, 'code-barres', 'codes-barres')}`,
-    kept: 'On garde',
-    removed: 'Disparaît',
-    mergeText:
-      'Les codes-barres et les notes passent sur la fiche gardée. Personne ne perd sa bière.',
-    confirmMerge: 'Fusionner les fiches',
-    swap: 'Inverser les deux',
     additions: 'Ses ajouts',
-    additionCount: (added: number, rejected: number) =>
-      `${countOf(added, 'fiche ajoutée', 'fiches ajoutées')}, ${countOf(rejected, 'refusée', 'refusées')}`,
-    latest: 'Ses derniers ajouts',
-    noAddition: 'Aucun ajout pour l’instant.',
-    deletedBeer: 'Fiche supprimée',
-    statuses: { toCheck: 'À vérifier', approved: 'Validée', rejected: 'Refusée' },
-    block: 'Bloquer ses ajouts',
-    blockQuestion: (member: string) => `Bloquer les ajouts ${ofMember(member)} ?`,
-    blockText:
-      'Ce membre ne pourra plus ajouter de fiche. Il garde son compte, sa collection et ses notes. Ses fiches à vérifier restent dans la liste, et tu peux le débloquer quand tu veux.',
-    cancel: 'Annuler',
-    blocked: (date: Date) =>
-      `Ses ajouts sont bloqués depuis le ${withFirst(dayFormat.format(date))}`,
-    unblock: 'Débloquer ses ajouts',
   },
   language: {
     title: 'Langue',
@@ -694,69 +549,6 @@ export const fr = {
   },
   tools: {
     title: 'Outils',
-    factsTitle: 'Repères sur l’alcool',
-    source: (name: string) => `Source : ${name}`,
-    call: (phoneNumber: string) => `Appeler le ${phoneNumber}`,
-    checkedOn: (date: Date) => `Chiffres vérifiés le ${dateFormat.format(date)}.`,
-    facts: {
-      driving: {
-        title: 'Conduire en France',
-        figures: [
-          { name: 'Interdit dès', value: '0,5\u00a0g/L' },
-          { name: 'Jeune permis, dès', value: '0,2\u00a0g/L' },
-        ],
-        paragraphs: [
-          'Si tu as bu, ne conduis pas. Laisse le volant à quelqu’un qui n’a rien bu, ou dors sur place.',
-          'Avec un permis probatoire ou en conduite accompagnée, une seule unité d’alcool peut suffire à atteindre la limite.',
-          'À partir de là, tu perds 6\u00a0points et tu paies en général 135\u00a0€ d’amende. Dès 0,8\u00a0g/L, c’est un délit, avec jusqu’à 3\u00a0ans de prison et 9\u00a0000\u00a0€ d’amende.',
-        ],
-      },
-      unwellFriend: {
-        title: 'Un ami va mal',
-        figures: [],
-        paragraphs: [
-          'S’il somnole de façon anormale, couche-le sur le côté, en position latérale de sécurité. Couvre-le, parle-lui et reste avec lui.',
-          'S’il ne répond pas, respire mal ou a la peau froide, appelle tout de suite. Appelle aussi au moindre doute.',
-        ],
-      },
-      unit: {
-        title: 'Une unité d’alcool',
-        figures: [
-          { name: 'Alcool pur', value: '10\u00a0g' },
-          { name: 'Bière à 5\u00a0%', value: '25\u00a0cl' },
-        ],
-        paragraphs: ['Une canette de 50\u00a0cl à 8\u00a0% compte déjà pour 3,2 unités d’alcool.'],
-      },
-      soberingUp: {
-        title: 'Faire baisser son taux',
-        figures: [
-          { name: 'Une unité ajoute', value: '0,20 à 0,25\u00a0g/L' },
-          { name: 'Une heure enlève', value: '0,10 à 0,15\u00a0g/L' },
-        ],
-        paragraphs: [
-          'Seul le temps fait baisser le taux. Le café et les autres astuces n’y changent rien.',
-          'Ce sont des moyennes, et ton corps peut réagir autrement. Ne t’en sers jamais pour décider de conduire.',
-        ],
-      },
-      health: {
-        title: 'Limiter les risques',
-        figures: [
-          { name: 'Par jour, au plus', value: '2 unités' },
-          { name: 'Par semaine, au plus', value: '10 unités' },
-          { name: 'Sans alcool, au moins', value: '2 jours par semaine' },
-        ],
-        paragraphs: [
-          'Ne bois pas d’alcool pendant la grossesse et l’allaitement, avec certains médicaments, ou si tu conduis.',
-        ],
-      },
-      talking: {
-        title: 'En parler',
-        figures: [],
-        paragraphs: [
-          'Pour toi ou pour un proche, Alcool info service répond tous les jours de 8\u00a0h à 23\u00a0h. L’appel est anonyme et non surtaxé.',
-        ],
-      },
-    },
   },
   news: {
     title: 'Nouveautés',
@@ -764,148 +556,6 @@ export const fr = {
     day: (date: Date) => withFirst(dateFormat.format(date)),
     kinds: { added: 'Nouveau', changed: 'Amélioré', fixed: 'Corrigé' },
     wording: ({ fr: words }: Wording) => words,
-  },
-  privacy: {
-    summary:
-      'Décaps’ garde seulement ce qui sert à faire marcher l’appli, et ne s’en sert pas pour la publicité. Tu peux supprimer ton compte depuis les réglages.',
-    owner: {
-      title: 'Qui s’occupe de tes données',
-      text: (name: string) =>
-        `${name}, qui a créé Décaps’. Pour toute question, écris à cette adresse :`,
-    },
-    sections: [
-      {
-        title: 'Ce que Décaps’ garde',
-        paragraphs: [
-          'Ces données servent à te fournir l’appli. Sans elles, tu ne peux pas avoir de compte. Tu confirmes aussi avoir 18 ans ou plus, sans donner ta date de naissance.',
-        ],
-        entries: [
-          {
-            name: 'Ton profil',
-            text: 'Ton pseudo, ta couleur de pastille, ta langue et ta date d’arrivée, jusqu’à la suppression du compte. Ta photo et ta description, si tu en mets, jusqu’à ce que tu les retires.',
-          },
-          {
-            name: 'Une empreinte de ton adresse email',
-            text: 'Elle sert à te reconnaître et ne permet pas de relire l’adresse. Elle reste jusqu’à la suppression du compte.',
-          },
-          {
-            name: 'Ta collection',
-            text: 'Tes bières scannées, tes notes, les goûts que tu notes et tes cœurs, jusqu’à ce que tu les retires ou que tu supprimes ton compte.',
-          },
-          {
-            name: 'Les amis que tu suis',
-            text: 'Pour le classement et l’actualité, jusqu’à ce que tu arrêtes de les suivre ou que tu supprimes ton compte.',
-          },
-          {
-            name: 'Quand tu trinques avec un ami',
-            text: 'La bière concernée, jusqu’à ce que tu changes d’avis, que ton ami retire sa bière ou que l’un de vous supprime son compte.',
-          },
-          {
-            name: 'Les bières que tu envoies',
-            text: 'À quel ami, quand, avec quel mot et le jour où il la goûte, jusqu’à la suppression de ton compte ou du sien.',
-          },
-          {
-            name: 'Les bières que tu ajoutes au catalogue',
-            text: 'Leur nom et ta photo, qui sert à préparer la fiche et que les autres membres ne voient pas. Tout reste, sans ton nom, après la suppression du compte.',
-          },
-          {
-            name: 'Les erreurs que tu signales sur une bière',
-            text: 'Ce que tu proposes, jusqu’à ce que tu proposes autre chose. Tout reste, sans ton nom, après la suppression du compte.',
-          },
-          {
-            name: 'Les profils que tu signales',
-            text: 'Ce que tu signales, pour que l’admin décide. Le membre signalé ne sait jamais que c’est toi. Le signalement reste, sans ton nom, après la suppression du compte.',
-          },
-          {
-            name: 'Les retours que tu envoies',
-            text: 'Ton message et ton pseudo, que seul l’admin lit, jusqu’à la suppression du compte.',
-          },
-          {
-            name: 'L’adresse de notification de ton téléphone',
-            text: 'Si tu actives les notifications, jusqu’à ce que tu les coupes, que tu te déconnectes ou que tu supprimes ton compte.',
-          },
-          {
-            name: 'Tes connexions et les codes envoyés',
-            text: 'Pour la sécurité. Ils sont effacés dans la nuit une fois expirés, un jour plus tard pour les codes.',
-          },
-        ],
-      },
-      {
-        title: 'Ce que voient les autres membres',
-        paragraphs: [
-          'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
-          'Quand tu trinques avec un ami, lui et ceux qui le suivent voient ton pseudo sous sa bière.',
-          'Quand tu goûtes une bière qu’un ami t’a envoyée, il en est prévenu.',
-          'Le goût que tu notes compte dans la moyenne de la bière, sans ton nom. Elle ne s’affiche qu’à partir de trois membres.',
-          'Sans compte, le lien de ton profil montre seulement ton pseudo, ta pastille et combien de bières et de formats tu as.',
-          'Tes notes, tes cœurs et tes goûts comptent aussi, sans ton nom, dans les totaux de chaque bière, visibles même sans compte.',
-        ],
-        entries: [],
-      },
-      {
-        title: 'La caméra',
-        paragraphs: [
-          'Elle lit le code-barres directement sur ton téléphone. L’image du scan n’est pas envoyée.',
-        ],
-        entries: [],
-      },
-      {
-        title: 'Qui d’autre reçoit des données',
-        paragraphs: [
-          'Pour Resend, l’envoi vers les États-Unis est encadré par les clauses types de la Commission européenne.',
-        ],
-        entries: [
-          {
-            name: 'Google Cloud et Firebase',
-            text: 'L’appli, les photos et les journaux techniques, avec ton adresse IP, gardés 30 jours. En Belgique, et sur le réseau mondial de Google pour afficher les pages.',
-          },
-          { name: 'Neon', text: 'La base de données, en Allemagne.' },
-          {
-            name: 'Resend',
-            text: 'Ton adresse email et le code envoyé, gardés 30 jours aux États-Unis.',
-          },
-          {
-            name: 'Sentry',
-            text: 'Les rapports d’erreurs, sans ton identité ni ton adresse IP, gardés 90 jours au plus, en Allemagne.',
-          },
-          {
-            name: 'Google, si tu te connectes avec',
-            text: 'Le fait que tu te connectes à Décaps’, selon les règles de Google.',
-          },
-          {
-            name: 'Apple, Google, Mozilla ou Microsoft, si tu actives les notifications',
-            text: 'Celui qui a fait ton téléphone ou ton navigateur transporte la notification, chiffrée : il sait qu’il y en a une, sans pouvoir la lire.',
-          },
-          {
-            name: 'Anthropic',
-            text: 'Les photos de bières que tu proposes, pour préparer leur fiche. Elles sont gardées aux États-Unis.',
-          },
-        ],
-      },
-      {
-        title: 'Pas de publicité, pas de suivi',
-        paragraphs: [
-          'Décaps’ n’utilise aucun outil de mesure d’audience ni de publicité. Le seul cookie sert à te garder connecté. Ton téléphone retient aussi quelques choix, comme la langue.',
-        ],
-        entries: [],
-      },
-      {
-        title: 'Les sauvegardes',
-        paragraphs: [
-          'Une copie de la base est faite chaque nuit et gardée 30 jours. Après la suppression de ton compte, tes données disparaissent donc des sauvegardes au bout de 30 jours.',
-        ],
-        entries: [],
-      },
-    ],
-    rights: {
-      title: 'Tes droits',
-      paragraphs: [
-        'Tu peux demander à voir tes données, à les corriger, à les récupérer, à limiter leur usage ou à les effacer. Tu effaces ton compte toi-même dans les réglages. Pour le reste, écris à l’adresse plus haut.',
-        'La sécurité et les journaux techniques reposent sur notre intérêt légitime à protéger l’appli.',
-        'Si la réponse ne te convient pas, tu peux t’adresser à la CNIL.',
-      ],
-      complaint: 'Écrire à la CNIL',
-    },
   },
   legalNotice: {
     publisher: 'Éditeur',
@@ -1008,6 +658,35 @@ export const fr = {
     thanks: 'Merci ! On va vérifier la fiche.',
     blockedTitle: 'Tes ajouts sont bloqués',
     blockedText: 'Tu peux toujours scanner les bières du catalogue.',
+    blockedUntil: (date: Date) =>
+      `C’est jusqu’au ${withFirst(dayFormat.format(date))}. Tu peux toujours scanner les bières du catalogue.`,
+    reviewed: 'Vérifiée par l’admin',
+    aboutReview: 'Comment ta bière est vérifiée',
+    reviewText:
+      'L’admin regarde chaque nouvelle bière. Si tu inventes une bière ou si ta photo est déplacée, tu peux recevoir un blâme.',
+  },
+  strikes: {
+    title: (rank: number) => (rank === 1 ? 'Tu as reçu un blâme' : `Tu as reçu un ${rank}e blâme`),
+    reasons: {
+      fakeBeer: 'Fausse bière',
+      offTopicPhoto: 'Photo hors sujet',
+      offensiveContent: 'Contenu offensant',
+      abusiveReports: 'Signalements abusifs',
+    },
+    about: (reason: string, beerName: string | null) =>
+      beerName === null ? reason : `${reason} : ${beerName}`,
+    nextBlocks:
+      'Si tu en reçois un autre, tu ne pourras plus ajouter de bières au catalogue pendant 30 jours.',
+    nextSuspends: 'Si tu en reçois un autre, ton compte sera suspendu.',
+    blockedUntil: (date: Date) =>
+      `Tu ne peux plus ajouter de bières au catalogue jusqu’au ${withFirst(dayFormat.format(date))}.`,
+    expires: (date: Date) =>
+      `Ce blâme ne comptera plus à partir du ${withFirst(dayFormat.format(date))}.`,
+    acknowledge: 'J’ai compris',
+    write: 'Écrire à l’admin',
+    suspendedTitle: 'Ton compte est suspendu',
+    suspended: (deletion: Date) =>
+      `Personne ne voit plus ton profil. Ton compte sera supprimé le ${withFirst(dayFormat.format(deletion))}, et tu ne pourras pas te réinscrire avec cette adresse pendant un an. Si tu penses que c’est une erreur, écris à l’admin avant cette date.`,
   },
   typeCode: {
     title: 'Taper le code',

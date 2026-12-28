@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom'
 import { Link } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import { BeerTile } from '@/features/beers/BeerTile'
+import { RatedFrame } from '@/features/beers/RatedFrame'
 import { hasLeftCollection } from '@/features/collection/collectionChanges'
 import type { FriendBeer } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
@@ -22,13 +23,24 @@ import { useToggleCheer } from './useFriends'
 
 const FOLDED_BEERS = 6
 
+function Discovery() {
+  return (
+    <span className={styles.discovery}>
+      <Cap tone="accent">
+        <Sparkles className={styles.sparkles} aria-hidden="true" />
+      </Cap>
+    </span>
+  )
+}
+
 type FeedBeerProps = {
   readonly beer: FriendBeer
+  readonly isAlone: boolean
   readonly unfoldedRank: number
   readonly onProblem: (error: Error | null) => void
 }
 
-function FeedBeer({ beer, unfoldedRank, onProblem }: FeedBeerProps) {
+function FeedBeer({ beer, isAlone, unfoldedRank, onProblem }: FeedBeerProps) {
   const { beerId, beerName, catalogPhoto, beerColor, format, discovered } = beer
   const texts = useTexts()
   const { mutate } = useToggleCheer(beer)
@@ -46,25 +58,30 @@ function FeedBeer({ beer, unfoldedRank, onProblem }: FeedBeerProps) {
   ]
     .filter(Boolean)
     .join(', ')
+  const picture = {
+    beer: { name: beerName, color: beerColor, catalogPhoto },
+    format,
+    rating,
+    children: discovered && <Discovery />,
+  }
   return (
     <li
-      className={clsx(styles.place, unfoldedRank >= 0 && styles.unfolded)}
+      className={clsx(styles.place, isAlone && styles.alone, unfoldedRank >= 0 && styles.unfolded)}
       style={{ '--arrival-rank': arrivalRank(unfoldedRank) }}
     >
+      {isAlone && (
+        <span className={styles.lonePicture} aria-hidden="true">
+          <RatedFrame {...picture} />
+        </span>
+      )}
       <Link className={styles.beer} to={beerPath(beerId)} aria-label={label}>
-        <BeerTile
-          beer={{ name: beerName, color: beerColor, catalogPhoto }}
-          format={format}
-          rating={rating}
-        >
-          {discovered && (
-            <span className={styles.discovery}>
-              <Cap tone="accent">
-                <Sparkles className={styles.sparkles} aria-hidden="true" />
-              </Cap>
-            </span>
-          )}
-        </BeerTile>
+        {isAlone ? (
+          <span className={styles.loneName} aria-hidden="true">
+            {beerName}
+          </span>
+        ) : (
+          <BeerTile {...picture} />
+        )}
         {discovered && <span className={styles.discovered}>{texts.activity.discovered}</span>}
       </Link>
       <CheerButton beer={beer} onToggle={toggleCheer} />
@@ -107,6 +124,7 @@ export function FeedDay({ group, today }: FeedDayProps) {
           <FeedBeer
             key={beer.beerId}
             beer={beer}
+            isAlone={beers.length === 1}
             unfoldedRank={position - FOLDED_BEERS}
             onProblem={setProblem}
           />

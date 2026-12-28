@@ -43,6 +43,10 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
 
     public DbSet<ProfilePhoto> ProfilePhotos => Set<ProfilePhoto>();
 
+    public DbSet<Strike> Strikes => Set<Strike>();
+
+    public DbSet<Exclusion> Exclusions => Set<Exclusion>();
+
     public DbSet<Follow> Follows => Set<Follow>();
 
     public DbSet<Cheer> Cheers => Set<Cheer>();

@@ -5,6 +5,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ReviewFacts.module.css'
 import { shownCode } from './shownCode'
 import { useDayName } from './useDayName'
+import { useAdminTexts } from './useAdminTexts'
 
 type SourceProps = {
   readonly member: string | null
@@ -14,7 +15,8 @@ type SourceProps = {
 }
 
 export function Source({ member, sentAt, readAt, gtin }: SourceProps) {
-  const { admin, identify } = useTexts()
+  const { identify } = useTexts()
+  const admin = useAdminTexts()
   const dayName = useDayName(readAt)
   return (
     <div>

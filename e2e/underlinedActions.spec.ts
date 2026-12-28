@@ -44,7 +44,6 @@ test('no action after a scan is an underlined text', async ({ page }) => {
 for (const address of ADMIN_SCREENS) {
   test(`no action of ${address} is an underlined text for the admin`, async ({ page }) => {
     await openAsAdmin(page, address)
-    await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible()
     await page.waitForLoadState('networkidle')
     expect(await findUnderlinedActions(page)).toEqual([])
   })

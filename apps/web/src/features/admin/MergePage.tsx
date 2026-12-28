@@ -2,13 +2,13 @@ import { useSearchParams } from 'react-router'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { chosenBeer, isChosenHere, mergePath } from './adminPaths'
 import { ChooseEntry, NoEntry } from './ChooseEntry'
 import { ConfirmMerge } from './ConfirmMerge'
 import { useChosenEntries, type ChosenBeer } from './useAdmin'
+import { useAdminTexts } from './useAdminTexts'
 
 type BothChosenProps = {
   readonly beer: ChosenBeer
@@ -32,7 +32,7 @@ function BothChosen({ beer, other, isFromHere }: BothChosenProps) {
 }
 
 export function MergePage() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const goBack = useGoBack(PATHS.reviews)
   const [address] = useSearchParams()
   const beer = chosenBeer(address.get('beer'), address.get('name'))

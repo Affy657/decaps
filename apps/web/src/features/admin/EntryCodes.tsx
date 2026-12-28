@@ -12,6 +12,7 @@ import { SelectField } from './SelectField'
 import { shownCode } from './shownCode'
 import { useCorrectCode, useDetachCode, type CodeUse } from './useAdmin'
 import { useFormatName } from './useFormatName'
+import { useAdminTexts } from './useAdminTexts'
 
 const CODE_USES = [...BEER_FORMATS, 'pack'] as const
 
@@ -21,7 +22,8 @@ type CodeProps = {
 }
 
 function Code({ beer, code }: CodeProps) {
-  const { admin, identify } = useTexts()
+  const { identify } = useTexts()
+  const admin = useAdminTexts()
   const formatName = useFormatName()
   const titleId = useId()
   const known: CodeUse = code.isPack ? 'pack' : code.format
@@ -64,7 +66,7 @@ function Code({ beer, code }: CodeProps) {
 }
 
 export function EntryCodes({ entry }: { readonly entry: WholeEntry }) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   return (
     <section className={styles.details}>
       <h2 className={styles.heading}>{admin.codes}</h2>

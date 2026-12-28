@@ -82,7 +82,7 @@ describe('ActivityPage', () => {
     const catalogPhoto = { small: '/api/photos/canular/small', large: '/api/photos/canular/large' }
     answerWith([friendBeerWith({ beerName: 'Bobard Ambré', catalogPhoto, addedAt: today })])
     openFriends('/app/activity')
-    const beer = await screen.findByRole('link', { name: 'Bobard Ambré' })
+    const beer = await screen.findByRole('listitem')
     expect(beer.querySelector('image')).toHaveAttribute('href', catalogPhoto.small)
   })
 

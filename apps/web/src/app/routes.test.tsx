@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Brewery, MemberProfile } from '@/shared/api/client'
 import {
   additionWith,
+  breweryWith,
   changeWith,
   reportWith,
   claimWith,
@@ -14,14 +15,15 @@ import {
   wholeEntryWith,
 } from '@/features/admin/testReviews'
 import { catalogBeerWith, collectionOf, ownedBeer } from '@/features/collection/testBeers'
-import type { Language } from '@/shared/i18n/languages'
+import { keepLanguageChoice, type Language } from '@/shared/i18n/languages'
 import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
 import { forgetNotifyingPhone, stubNotifyingPhone } from '@/shared/test/notifyingPhone'
 import { withApp } from '@/shared/test/withApp'
 import { withTexts } from '@/shared/test/withTexts'
 import { routes } from './routes'
 
-function renderAt(path: string, language?: Language) {
+function renderAt(path: string, language: Language = 'fr') {
+  keepLanguageChoice(language)
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(withApp(<RouterProvider router={router} />, language))
   return () => router.state.location.pathname
@@ -97,6 +99,62 @@ describe('routes', () => {
       expect(requests).toContainEqual(expect.objectContaining({ route: 'PUT /me/device' })),
     )
     forgetNotifyingPhone()
+  })
+
+  it('warns a member of a strike on whichever screen they open', async () => {
+    stubApi({
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+      'GET /me/strikes': () =>
+        Response.json([
+          {
+            id: 'strike-1',
+            reason: 'offTopicPhoto',
+            beerName: 'Canular Cerise',
+            expiresAt: '2027-06-28T12:00:00Z',
+            additionsBlockedUntil: null,
+            suspends: false,
+            rank: 1,
+            isAcknowledged: false,
+          },
+        ]),
+    })
+    renderAt('/app/settings')
+    expect(await screen.findByRole('dialog', { name: 'Tu as reçu un blâme' })).toBeInTheDocument()
+  })
+
+  it.each(['/app/collection', '/app/settings', '/app/members/Lucas'])(
+    'only shows a suspended member why, on %s',
+    async (path) => {
+      stubApi({
+        'GET /me': () => Response.json({ ...SAMPLE_PROFILE, deletionAt: '2027-01-27T12:00:00Z' }),
+        'GET /me/strikes': () => Response.json([]),
+      })
+      renderAt(path)
+      expect(
+        await screen.findByRole('heading', { name: 'Ton compte est suspendu' }),
+      ).toBeInTheDocument()
+    },
+  )
+
+  it('lets a suspended member write to the admin', async () => {
+    stubApi({
+      'GET /me': () => Response.json({ ...SAMPLE_PROFILE, deletionAt: '2027-01-27T12:00:00Z' }),
+    })
+    renderAt('/app/feedback')
+    expect(await screen.findByLabelText('Ton message')).toBeInTheDocument()
+  })
+
+  it('gives the app back once the admin takes the strike back', async () => {
+    let deletionAt: string | null = '2027-01-27T12:00:00Z'
+    stubApi({
+      'GET /me': () => Response.json({ ...SAMPLE_PROFILE, deletionAt }),
+      'GET /me/strikes': () => Response.json([]),
+    })
+    renderAt('/app/settings')
+    await screen.findByRole('heading', { name: 'Ton compte est suspendu' })
+    deletionAt = null
+    window.dispatchEvent(new Event('visibilitychange'))
+    expect(await screen.findByRole('heading', { name: 'Réglages' })).toBeInTheDocument()
   })
 
   it.each(['/app', '/app/scan', '/app/collection', '/app/profile', '/app/settings'])(
@@ -250,6 +308,8 @@ describe('routes', () => {
     { path: '/app/admin/changes/change-1', title: 'Changement proposé' },
     { path: '/app/admin/beers', title: 'Corriger une fiche' },
     { path: '/app/admin/beers/canular-cerise', title: 'Corriger la fiche' },
+    { path: '/app/admin/breweries', title: 'Brasseries' },
+    { path: '/app/admin/breweries/factice', title: 'Corriger la brasserie' },
     { path: '/app/admin/reports/report-1', title: 'Profil signalé' },
     { path: '/app/admin/feedback/feedback-1', title: 'Retour d’un membre' },
   ])('shows the admin $path', async ({ path, title }) => {
@@ -266,6 +326,7 @@ describe('routes', () => {
           }),
         ),
       'GET /admin/beers/canular-cerise': () => Response.json(wholeEntryWith()),
+      'GET /admin/breweries': () => Response.json([breweryWith()]),
     })
     renderAt(path)
     expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()

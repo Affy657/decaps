@@ -26,6 +26,7 @@ internal static class DomainValues
         model.Properties<ChangeRequestId>().HaveConversion<ChangeRequestIdConverter>();
         model.Properties<CodeClaimId>().HaveConversion<CodeClaimIdConverter>();
         model.Properties<ReportId>().HaveConversion<ReportIdConverter>();
+        model.Properties<StrikeId>().HaveConversion<StrikeIdConverter>();
         model.Properties<FeedbackId>().HaveConversion<FeedbackIdConverter>();
         model.Properties<FeedbackText>()
             .HaveConversion<FeedbackTextConverter>()
@@ -115,6 +116,8 @@ internal static class DomainValues
         : ValueConverter<CodeClaimId, Guid>(id => id.Value, value => new CodeClaimId(value));
 
     private sealed class ReportIdConverter() : ValueConverter<ReportId, Guid>(id => id.Value, value => new ReportId(value));
+
+    private sealed class StrikeIdConverter() : ValueConverter<StrikeId, Guid>(id => id.Value, value => new StrikeId(value));
 
     private sealed class FeedbackIdConverter()
         : ValueConverter<FeedbackId, Guid>(id => id.Value, value => new FeedbackId(value));

@@ -2,11 +2,16 @@ import { checkAnswer, dataOf } from '@/shared/api/answers'
 import {
   apiClient,
   type BeerCorrection,
+  type BeerInfoChange,
+  type BreweryDescription,
+  type BreweryEntry,
   type CatalogEntry,
   type ClaimToCheck,
   type MemberAdditions,
   type Reviews,
   type ScannedBeer,
+  type StrikeBody,
+  type StrikeReason,
   type WholeEntry,
 } from '@/shared/api/client'
 import { ApiError } from '@/shared/api/errors'
@@ -27,6 +32,20 @@ export async function correctBeer(beer: string, correction: BeerCorrection): Pro
 
 export async function deleteBeer(beer: string): Promise<void> {
   checkAnswer(await apiClient.DELETE('/admin/beers/{beer}', { params: { path: { beer } } }))
+}
+
+export async function readBreweries(): Promise<readonly BreweryEntry[]> {
+  return dataOf(await apiClient.GET('/admin/breweries'))
+}
+
+export async function saveBrewery(brewery: string, body: BreweryDescription): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/admin/breweries/{brewery}', { params: { path: { brewery } }, body }),
+  )
+}
+
+export async function informBeer(beer: string, body: BeerInfoChange): Promise<void> {
+  checkAnswer(await apiClient.PUT('/admin/beers/{beer}/info', { params: { path: { beer } }, body }))
 }
 
 type DescribedCode = Pick<ScannedBeer, 'format' | 'volumeCentiliters'> & {
@@ -86,15 +105,21 @@ export async function rejectChange(changeRequest: string): Promise<void> {
   )
 }
 
-export async function approveReport(report: string): Promise<void> {
+export async function approveReport(report: string, strike: StrikeReason | null): Promise<void> {
   checkAnswer(
-    await apiClient.PUT('/admin/reports/{report}/approval', { params: { path: { report } } }),
+    await apiClient.PUT('/admin/reports/{report}/approval', {
+      params: { path: { report } },
+      body: { strike },
+    }),
   )
 }
 
-export async function rejectReport(report: string): Promise<void> {
+export async function rejectReport(report: string, isAbusive: boolean): Promise<void> {
   checkAnswer(
-    await apiClient.PUT('/admin/reports/{report}/rejection', { params: { path: { report } } }),
+    await apiClient.PUT('/admin/reports/{report}/rejection', {
+      params: { path: { report } },
+      body: { isAbusive },
+    }),
   )
 }
 
@@ -110,10 +135,11 @@ export async function approve(addition: string): Promise<void> {
   )
 }
 
-export async function reject(addition: string): Promise<void> {
+export async function reject(addition: string, strike: StrikeReason | null): Promise<void> {
   checkAnswer(
     await apiClient.PUT('/admin/additions/{addition}/rejection', {
       params: { path: { addition } },
+      body: { strike },
     }),
   )
 }
@@ -146,4 +172,20 @@ export async function unblockAdditions(username: string): Promise<void> {
       params: { path: { username } },
     }),
   )
+}
+
+const STRIKE_PATH = '/admin/members/{username}/strikes/{strike}'
+
+export async function giveStrike(
+  username: string,
+  strike: string,
+  offence: StrikeBody,
+): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT(STRIKE_PATH, { params: { path: { username, strike } }, body: offence }),
+  )
+}
+
+export async function takeBackStrike(username: string, strike: string): Promise<void> {
+  checkAnswer(await apiClient.DELETE(STRIKE_PATH, { params: { path: { username, strike } } }))
 }

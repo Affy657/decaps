@@ -147,6 +147,22 @@ public sealed class CheerEndpointsTests(PostgresApiFixture api) : IClassFixture<
         (await ReadOwnCheersAsync(_lucas, kept)).Should().Equal(Adrien);
     }
 
+    [Fact]
+    public async Task Hides_the_cheers_of_a_suspended_member_and_takes_none_for_them()
+    {
+        await CheerAsync(_ines);
+        await CheerAsync(_adrien);
+
+        await api.SuspendAsync(Ines);
+
+        (await ReadFeedCheersAsync(_adrien)).Others.Should().BeEmpty();
+        (await ReadOwnCheersAsync(_lucas)).Should().Equal(Adrien);
+
+        await api.SuspendAsync(Lucas);
+
+        await SendAsync(_adrien, HttpMethod.Put, Blonde, HttpStatusCode.NotFound);
+    }
+
     private static async Task<T> ReadAsync<T>(HttpClient reader, string path)
         where T : class
     {

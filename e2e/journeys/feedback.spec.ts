@@ -1,19 +1,21 @@
 import { expect } from '@playwright/test'
 import { test } from './journey'
-import { ADMIN_STATE, newName, signUp } from './member'
+import { ADMIN_STATE, MEMBER_STATE, newName } from './member'
+
+test.use({ storageState: MEMBER_STATE })
 
 test('a member proposes an idea, and the admin reads it then handles it', async ({
   page,
   browser,
 }) => {
   const idea = newName('Trier par marque ')
-  const author = await signUp(page, 'Idee')
+  const { username: author } = await (await page.request.get('/api/me')).json()
   await page.goto('/app/settings')
   await page.getByRole('link', { name: /^Envoyer un retour/ }).click()
   await page.getByLabel('Ton message').fill(`${idea}\nEt par style.`)
   await page.getByRole('button', { name: 'Envoyer', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Merci !' })).toBeVisible()
-  await page.getByRole('button', { name: 'Revenir aux réglages' }).click()
+  await page.getByRole('button', { name: 'Retour' }).click()
   await expect(page.getByRole('heading', { name: 'Réglages' })).toBeVisible()
 
   const office = await browser.newContext({ storageState: ADMIN_STATE })

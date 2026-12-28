@@ -16,11 +16,13 @@ type ConfirmedActionProps = {
   readonly change: Pick<UseMutationResult, 'error' | 'isPending' | 'reset'>
   readonly variant: 'danger' | 'ghostDanger'
   readonly icon?: ReactNode
+  readonly disabled?: boolean
   readonly onConfirm: () => void
+  readonly children?: ReactNode
 }
 
 export function ConfirmedAction(props: ConfirmedActionProps) {
-  const { texts, change, variant, icon, onConfirm } = props
+  const { texts, change, variant, icon, disabled = false, onConfirm, children } = props
   const { common } = useTexts()
   const [asking, setAsking] = useState(false)
 
@@ -39,8 +41,15 @@ export function ConfirmedAction(props: ConfirmedActionProps) {
       <Sheet open={asking} title={texts.question} closeLabel={common.close} onClose={keep}>
         <div className={styles.choice}>
           <p>{texts.text}</p>
+          {children}
           <Problem error={change.error} />
-          <Button variant="danger" fullWidth loading={change.isPending} onClick={onConfirm}>
+          <Button
+            variant="danger"
+            fullWidth
+            loading={change.isPending}
+            disabled={disabled}
+            onClick={onConfirm}
+          >
             {texts.action}
           </Button>
           <Button variant="secondary" fullWidth disabled={change.isPending} onClick={keep}>

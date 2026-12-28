@@ -1,5 +1,6 @@
 import { Lock } from 'lucide-react'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { ContactLink } from './ContactLink'
 import { PUBLISHER } from './publisher'
@@ -8,7 +9,8 @@ import { TextPage, TextSection } from './TextPage'
 const COMPLAINTS = 'https://www.cnil.fr/fr/plaintes'
 
 export function PrivacyPage() {
-  const { about, privacy } = useTexts()
+  const { about } = useTexts()
+  const { privacy } = usePageTexts()
   return (
     <TextPage title={about.privacy} icon={Lock}>
       <p>{privacy.summary}</p>

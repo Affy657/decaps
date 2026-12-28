@@ -21,6 +21,7 @@ public static class DeviceEndpoints
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         routes.MapDelete(DevicePath, RemoveAsync)
             .WithName("RemoveDevice")
+            .OpenToSuspended()
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         return routes;
     }

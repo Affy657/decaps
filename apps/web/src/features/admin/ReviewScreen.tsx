@@ -7,14 +7,14 @@ import { Screen } from '@/features/friends/Screen'
 import type { Reviews } from '@/shared/api/client'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './AdminPages.module.css'
 import { useReviews } from './useAdmin'
+import { useAdminTexts } from './useAdminTexts'
 
 function AlreadyHandled() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   return (
     <EmptyPanel
       picture={

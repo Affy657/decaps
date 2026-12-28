@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
+using Decaps.Api.Errors;
 using Decaps.Application.Members;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -28,14 +29,17 @@ public sealed class SessionAuthenticationHandler(
             return AuthenticateResult.Fail("The session is unknown or expired.");
         }
 
-        var identity = new ClaimsIdentity(
-            [new Claim(ClaimTypes.NameIdentifier, member.Value.Value.ToString())],
-            SchemeName);
-        return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName));
+        var principal = new ClaimsPrincipal(SessionAuthentication.IdentityOf(member));
+        return AuthenticateResult.Success(new AuthenticationTicket(principal, SchemeName));
     }
 
     protected override Task HandleForbiddenAsync(AuthenticationProperties properties)
     {
+        if (Context.User.IsSuspended())
+        {
+            return ApiProblems.Problem(StatusCodes.Status403Forbidden, ErrorCode.AccountSuspended).ExecuteAsync(Context);
+        }
+
         Response.StatusCode = StatusCodes.Status404NotFound;
         return Task.CompletedTask;
     }

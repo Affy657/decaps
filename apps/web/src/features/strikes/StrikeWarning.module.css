@@ -1,0 +1,9 @@
+.warning {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.reason {
+  font-weight: var(--font-weight-heavy);
+  overflow-wrap: anywhere;
+}

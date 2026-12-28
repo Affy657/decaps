@@ -72,6 +72,11 @@ describe('findImportViolations', () => {
     ])
   })
 
+  it('refuses a page that reads its texts in one language directly', () => {
+    const source = "import { fr } from '@/shared/i18n/pages/fr'"
+    assert.equal(findImportViolations('src/app/pages/A.tsx', source).length, 1)
+  })
+
   it('refuses a language read from another folder of shared', () => {
     const source = "import { en } from '../i18n/en'"
     assert.equal(findImportViolations('src/shared/api/a.ts', source).length, 1)

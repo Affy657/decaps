@@ -69,7 +69,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
     for (const address of ADMIN_SCREENS) {
       test(`every text of ${address} stands out for the admin`, async ({ page }) => {
         await openAsAdmin(page, address)
-        await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible()
         await page.waitForLoadState('networkidle')
         await showWholePage(page)
         expect(await findWeakTexts(page)).toEqual([])

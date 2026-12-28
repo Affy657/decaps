@@ -53,7 +53,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Profile picture | A photo, or a colored badge with the initial. |
 | Ratings | From 0.5 to 5 stars, and a heart, on the beers of your own collection. |
 | Taste | Five flavors from 1 to 5: bitter, sweet, sour, fruity, roasted (2026-12-25). Noting them is optional. The page of a beer shows the average of every member who noted them, from three members so that none is recognized, one profile per beer whatever the format. |
-| Reporting | A member can report a profile. Their name is never shown. |
+| Reporting | A member can report a profile. Their name is never shown. The admin sees what was reported until they answer, even if the member changed it. |
 | Feedback | A member sends an idea, a problem or a question from the settings (2026-12-25). It reaches the admin with their username, and no email leaves. |
 | Cost | **As cheap as possible**. |
 | Scope | **Simple and effective**. No rarity, no badges to unlock. The ring that a badge wears follows the level alone (2026-12-25), see [decision 0026](adr/0026-badges-change-with-the-level.md). What comes next depends on usage. |
@@ -106,6 +106,8 @@ Approved on 2026-12-23.
 - A collection takes at most 5 new beers in 10 minutes, 8 in 1 hour, 15 in 4 hours and 30 in 24 hours, after the first 10 of the member. The admin has no limit.
 - At most 30 additions to the catalog per member per day.
 - The admin can block a member's additions.
+- The admin can give a member a strike, by hand, for a fake beer, an off-topic photo, offensive content or abusive reports. The first warns, the second blocks the additions for 30 days, the third suspends the account, and each one expires after 6 months. A serious case suspends at once.
+- A suspended account is hidden, and deleted after 30 days if the admin does not take the strike back. Its address cannot sign up again for a year.
 
 **Correcting an entry**: "Suggest a change" asks what is wrong and what the right value is. Nothing changes before the admin agrees. No votes and no discussion between members.
 

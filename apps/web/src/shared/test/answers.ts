@@ -11,6 +11,8 @@ export const SAMPLE_PROFILE: Profile = {
   language: 'french',
   memberSince: '2026-12-24T12:00:00Z',
   additionsBlocked: false,
+  additionsBlockedUntil: null,
+  deletionAt: null,
   isAdmin: false,
 }
 

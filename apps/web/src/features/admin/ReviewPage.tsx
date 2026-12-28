@@ -1,14 +1,14 @@
 import { useParams } from 'react-router'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import type { AdditionToCheck } from '@/shared/api/client'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { CorrectionForm } from './CorrectionForm'
 import { EnlargeablePhoto } from './EnlargeablePhoto'
 import { ReviewFacts, Source } from './ReviewFacts'
 import { ReviewScreen } from './ReviewScreen'
+import { useAdminTexts } from './useAdminTexts'
 
 export function ReviewPage() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { additionId } = useParams()
   return (
     <ReviewScreen<AdditionToCheck>

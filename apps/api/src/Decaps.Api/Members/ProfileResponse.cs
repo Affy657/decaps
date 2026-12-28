@@ -11,9 +11,11 @@ public sealed record ProfileResponse(
     MemberLanguage Language,
     DateTimeOffset MemberSince,
     bool AdditionsBlocked,
+    DateTimeOffset? AdditionsBlockedUntil,
+    DateTimeOffset? DeletionAt,
     bool IsAdmin)
 {
-    public static ProfileResponse From(Member member, IAdminList admins) =>
+    public static ProfileResponse From(Member member, IAdminList admins, DateTimeOffset now) =>
         new(
             member.Username.Value,
             member.BadgeColor,
@@ -21,6 +23,8 @@ public sealed record ProfileResponse(
             member.Description.Value,
             member.Language,
             member.AdultConfirmedAt,
-            member.AdditionsBlockedAt is not null,
+            member.AreAdditionsBlockedAt(now),
+            member.EndOfBlockAt(now),
+            member.DeletionAt,
             admins.Contains(member.EmailHash));
 }

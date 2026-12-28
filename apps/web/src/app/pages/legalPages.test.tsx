@@ -3,12 +3,13 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import type { Language } from '@/shared/i18n/languages'
+import { keepLanguageChoice, type Language } from '@/shared/i18n/languages'
 import { SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { routes } from '../routes'
 
-function openAt(path: string, language?: Language) {
+function openAt(path: string, language: Language = 'fr') {
+  keepLanguageChoice(language)
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   const { container } = render(withApp(<RouterProvider router={router} />, language))
   return { container, address: () => router.state.location.pathname }
@@ -17,6 +18,7 @@ function openAt(path: string, language?: Language) {
 describe('the privacy page and the legal notice', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    localStorage.clear()
   })
 
   it.each([
