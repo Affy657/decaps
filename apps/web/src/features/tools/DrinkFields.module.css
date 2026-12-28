@@ -4,3 +4,9 @@
   align-items: start;
   gap: var(--space-3);
 }
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

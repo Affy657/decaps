@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { BEER_FORMATS } from '../apps/web/src/shared/domain/format'
-import { answerMember, CATALOG_BEER, PROFILE } from './account'
+import { answerMember, CATALOG_BEER, PROFILE, thenTouching } from './account'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
 import { answerCode, CODE, gained } from './scan'
@@ -246,12 +246,7 @@ async function openToVisitorAtExtremes(page: Page, address: string): Promise<voi
   await page.goto(address)
 }
 
-const openThen =
-  (...names: readonly (string | RegExp)[]) =>
-  async (page: Page, address: string) => {
-    await openAtExtremes(page, address)
-    for (const name of names) await page.getByRole('button', { name }).first().click()
-  }
+const openThen = thenTouching(openAtExtremes)
 
 export const sendBeer = openThen('Envoyer à un ami', 'Léo2')
 
@@ -278,6 +273,21 @@ export async function tasteBeer(page: Page, address: string): Promise<void> {
   })
   await page.getByRole('button', { name: 'Je l’ai goûtée' }).click()
   await page.getByRole('heading', { name: 'Nouvelle bière' }).waitFor()
+}
+
+async function openDrinks(page: Page, address: string): Promise<void> {
+  const drinks = many(20, (place) => ({
+    name: nameAt(place),
+    choice: null,
+    centiliters: 5000,
+    alcoholByVolume: 99.9,
+    drunkAt: Date.now() - place,
+  }))
+  await page.addInitScript(
+    (log) => localStorage.setItem('drink-log', log),
+    JSON.stringify({ weight: 249.9, drinks }),
+  )
+  await openAtExtremes(page, address)
 }
 
 async function openPiles(page: Page, address: string): Promise<void> {
@@ -323,6 +333,17 @@ export const EXTREME_SCREENS = [
     address: '/app/collection/beer-0',
     name: 'removing a beer',
     open: openThen('Plus d’actions', 'Supprimer'),
+  },
+  { address: '/app/tools/blood-alcohol', name: 'twenty strong beers', open: openDrinks },
+  {
+    address: '/app/tools/unit-price',
+    name: 'choosing among many beers',
+    open: openThen('Choisir dans ma collection'),
+  },
+  {
+    address: '/app/tools/unit-price',
+    name: 'a beer with a long name',
+    open: openThen('Choisir dans ma collection', /^La Très Véritable/),
   },
   { address: '/app/profile', name: 'my level', open: openThen(/^Niveau \d/) },
   { address: '/app/profile/favorites', name: 'a favorite', open: openThen(/^Favori 1/) },
