@@ -8,6 +8,7 @@ import {
 import type { NewProfile, Profile, ProfileChanges } from '@/shared/api/client'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
 import { forgetDrinkLog } from '@/shared/drinkLog'
+import { forgetRecentBeers } from '@/shared/recentBeers'
 import {
   closeSession,
   createProfile,
@@ -23,6 +24,7 @@ import { squarePhoto } from './squarePhoto'
 
 function forgetLastMember(queryClient: QueryClient): void {
   forgetDrinkLog()
+  forgetRecentBeers()
   queryClient.getMutationCache().clear()
   queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== PROFILE_KEY[0] })
 }

@@ -426,6 +426,9 @@ export const en: PageTexts = {
     choose: 'Choose from my collection',
     change: (beer) => `Change the beer: ${beer}`,
     otherBeer: 'Not in my collection',
+    recent: 'Recent',
+    eraseRecent: 'Erase the recent beers',
+    collection: 'My collection',
     withDetail: (text, detail) => `${text}, ${detail}`,
     volume: 'Amount (cl)',
     volumeProblem: 'Write a number like 33.',
@@ -446,7 +449,7 @@ export const en: PageTexts = {
   },
   bloodAlcohol: {
     privacy:
-      'Your weight and what you drank stay on your phone. After two days, a beer goes away when you open the app again, and everything goes away when you sign out.',
+      'Your weight and what you drank stay on your phone. After two days, a beer goes away when you open the app again. The last five beers that you chose stay at hand, without a date, until you erase them. Everything goes away when you sign out.',
     estimateAt: (now) => `Estimate at ${timeFormat.format(now)}`,
     range: (lowest, highest) =>
       lowest === 0
@@ -738,9 +741,10 @@ export const en: PageTexts = {
         entries: [],
       },
       {
-        title: 'The estimate of your blood alcohol level',
+        title: 'The calculators',
         paragraphs: [
-          'Your weight and the beers that you add to it stay on your phone. Décaps’ does not receive them. After two days, a beer goes away when you open the app again, and everything goes away when you sign out or delete your account.',
+          'Your weight and the beers that you add to the blood alcohol estimate stay on your phone. Décaps’ does not receive them. After two days, a beer goes away when you open the app again.',
+          'The last five beers that you chose in the calculators stay on your phone too, without a date, until you erase them. Everything goes away when you sign out or delete your account.',
         ],
         entries: [],
       },
@@ -937,6 +941,7 @@ export const en: PageTexts = {
         evening: 'Level after an evening',
         dangerous: 'Dangerous level',
         fullLog: 'Twenty beers drunk',
+        recentBeers: 'Five recent beers',
         priceWithoutCollection: 'Price without a collection',
         priceWithHugeCollection: 'Price, 180 beers to choose from',
       },

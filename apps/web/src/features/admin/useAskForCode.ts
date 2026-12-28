@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 
 type Settle = (isProven: boolean) => void
@@ -31,7 +31,7 @@ export function useAskForCode() {
       }),
     [answer, pathname],
   )
-  useEffect(() => {
+  useLayoutEffect(() => {
     visit.current = pathname
     return () => {
       visit.current = null

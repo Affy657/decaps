@@ -15,7 +15,7 @@ Adrien asked for an estimate of the blood alcohol level in the tools (ticket 69)
 - **Nothing sounds safe.** The high end is rounded up and never reaches zero. The warning is always there, whatever the estimate. No color, no legal limit and no countdown sits next to it.
 - **The method is one touch away.** The formula, its sources and what the phone keeps open from the information button, so that the page itself only holds the figure and the warning.
 - **Nothing to beat.** Above 3 g/L the app stops counting and shows how to call for help.
-- **Nothing leaves the phone.** The weight and the drinks are kept there, a drink goes away the first time the app opens after two days, and signing out erases everything. The privacy page says so.
+- **Nothing leaves the phone.** The weight and the drinks are kept there, a drink goes away the first time the app opens after two days, and signing out erases everything. The privacy page says so. The last five beers chosen in a calculator stay too, without a date or a count, until the member erases them or signs out: they save typing, and cannot tell when or how much someone drank.
 
 ## Alternatives ruled out
 

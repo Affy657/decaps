@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.28.0] - 2026-12-28
+
+### Added
+
+- **Find your recent beers again in the calculators**: the last five chosen, or typed by hand for the blood alcohol estimate, come first. They stay on the phone, and a button erases them.
+
 ## [0.27.0] - 2026-12-28
 
 ### Added

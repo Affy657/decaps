@@ -292,6 +292,19 @@ async function openDrinks(page: Page, address: string): Promise<void> {
   await openAtExtremes(page, address)
 }
 
+async function openRecentBeers(page: Page, address: string): Promise<void> {
+  const recent = beers
+    .slice(0, 4)
+    .flatMap(({ id, formats }) => formats.slice(0, 1).map(({ format }) => `${id} ${format}`))
+  await page.addInitScript(
+    (kept) => localStorage.setItem('recent-beers', kept),
+    JSON.stringify([{ centiliters: 5000, alcoholByVolume: 99.9 }, ...recent]),
+  )
+  await openAtExtremes(page, address)
+  await page.getByRole('button', { name: 'Ajouter ce que j’ai bu' }).click()
+  await page.getByRole('heading', { name: 'Récentes' }).waitFor()
+}
+
 async function openPiles(page: Page, address: string): Promise<void> {
   await page.addInitScript(() => localStorage.setItem('leaderboard-view', 'piles'))
   await openAtExtremes(page, address)
@@ -348,6 +361,7 @@ export const EXTREME_SCREENS = [
     open: openThen('Plus d’actions', 'Supprimer'),
   },
   { address: '/app/tools/blood-alcohol', name: 'twenty strong beers', open: openDrinks },
+  { address: '/app/tools/blood-alcohol', name: 'my recent beers', open: openRecentBeers },
   {
     address: '/app/tools/unit-price',
     name: 'choosing among many beers',

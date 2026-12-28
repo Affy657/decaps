@@ -73,11 +73,14 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         var answers = await CallAsync(claude, "complete_beer", new()
         {
             ["beerId"] = beer.Value,
-            ["brand"] = new { value = "Another", source = Source },
-            ["style"] = new { value = "stout", source = Source },
-            ["alcoholByVolume"] = new { value = 6.5, source = "https://world.openfoodfacts.org/product/1" },
-            ["brewery"] = new { breweryId = brewery, source = Source },
-            ["story"] = new { french = "Née d'une blague.", english = "Born as a joke.", source = Source },
+            ["values"] = new
+            {
+                brand = new { value = "Another", source = Source },
+                style = new { value = "stout", source = Source },
+                alcoholByVolume = new { value = 6.5, source = "https://world.openfoodfacts.org/product/1" },
+                brewery = new { breweryId = brewery, source = Source },
+                story = new { french = "Née d'une blague.", english = "Born as a joke.", source = Source },
+            },
         });
 
         Read<JsonElement>(answers).EnumerateArray().Select(answer => answer.GetProperty("answer").GetString())
@@ -125,8 +128,11 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         var filled = new Dictionary<string, object?>
         {
             ["breweryId"] = brewery.Value,
-            ["city"] = new { value = "Lille", source = Source },
-            ["foundedIn"] = new { value = 1857, source = Source },
+            ["values"] = new
+            {
+                city = new { value = "Lille", source = Source },
+                foundedIn = new { value = 1857, source = Source },
+            },
         };
 
         await CallAsync(claude, "complete_brewery", filled);
@@ -172,8 +178,8 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         await RefuseAsync(claude, "read_beer", new() { ["beerId"] = unknown }, "No beer has this id.");
         await RefuseAsync(claude, "read_brewery", new() { ["breweryId"] = unknown }, "No brewery has this id.");
         await RefuseAsync(claude, "search_beers", new() { ["words"] = " " }, "Type one word at least.");
-        await RefuseAsync(claude, "complete_beer", new() { ["beerId"] = unknown }, "Give one value at least.");
-        await RefuseAsync(claude, "complete_brewery", new() { ["breweryId"] = unknown, ["city"] = city }, "Nothing in the catalog has this id.");
+        await RefuseAsync(claude, "complete_beer", new() { ["beerId"] = unknown, ["values"] = new { } }, "Give one value at least.");
+        await RefuseAsync(claude, "complete_brewery", new() { ["breweryId"] = unknown, ["values"] = new { city } }, "Nothing in the catalog has this id.");
         await RefuseAsync(claude, "undo_written_data", new() { ["factId"] = unknown }, "No written value has this factId.");
         await RefuseAsync(claude, "add_brewery", NewBreweryOf(known.ToUpperInvariant(), Source), "The catalog already has a brewery with this name.");
         await RefuseAsync(claude, "add_brewery", NewBreweryOf("Postiche", "my memory"), "This source is not an address that can be used.");
@@ -189,7 +195,10 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         var answers = await CallAsync(claude, "complete_beer", new()
         {
             ["beerId"] = beer.Value,
-            ["brewery"] = new { breweryId = Guid.CreateVersion7(), source = Source },
+            ["values"] = new
+            {
+                brewery = new { breweryId = Guid.CreateVersion7(), source = Source },
+            },
         });
 
         answers.Should().Contain("unknownBrewery");
@@ -254,7 +263,10 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         await CallAsync(claude, "complete_beer", new()
         {
             ["beerId"] = beer.Value,
-            ["brewery"] = new { breweryId = first.Value, source = Source },
+            ["values"] = new
+            {
+                brewery = new { breweryId = first.Value, source = Source },
+            },
         });
 
         await using var other = new NpgsqlConnection(
@@ -269,7 +281,10 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         var filling = CallAsync(claude, "complete_beer", new()
         {
             ["beerId"] = beer.Value,
-            ["story"] = new { french = "Née d'une blague.", english = "Born as a joke.", source = Source },
+            ["values"] = new
+            {
+                story = new { french = "Née d'une blague.", english = "Born as a joke.", source = Source },
+            },
         });
         await api.WaitForABlockedRequestAsync();
         await writing.CommitAsync(TestContext.Current.CancellationToken);
@@ -306,7 +321,10 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             await CallAsync(claude, "complete_beer", new()
             {
                 ["beerId"] = duplicate.Value,
-                ["story"] = new { french = "Née d'une blague.", english = "Born as a joke.", source = Source },
+                ["values"] = new
+                {
+                    story = new { french = "Née d'une blague.", english = "Born as a joke.", source = Source },
+                },
             });
         }
 
