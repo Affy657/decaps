@@ -36,6 +36,7 @@
   --p-google-yellow: #fbbc05;
   --p-google-red: #ea4335;
   --p-red-800: #8f150d;
+  --p-blue-600: #1f6fd6;
 
   --beer-blonde: #ffd23f;
   --beer-white: #fff1cc;
@@ -137,6 +138,8 @@
   --color-alert: var(--p-red-500);
   --color-on-alert: var(--p-white);
   --color-danger: var(--p-red-700);
+  --color-test: var(--p-blue-600);
+  --color-on-test: var(--p-white);
   --color-google-blue: var(--p-google-blue);
   --color-google-green: var(--p-google-green);
   --color-google-yellow: var(--p-google-yellow);
@@ -321,12 +324,14 @@
   --compared-figure-width: 6.625rem;
   --divisive-beer-width: 6rem;
   --member-badge-size: 7rem;
+  --facing-badge-size: 5rem;
+  --common-cap-size: 6.625rem;
   --path-badge-size: 4rem;
   --path-line-width: 0.5rem;
-  --average-cap-size: 9rem;
   --own-average-cap-size: 5.5rem;
   --own-pile-width: min(2.75rem, 11.5vw);
   --own-band-height: 5.5rem;
+  --lone-favorite-width: 42%;
   --shelf-frame-width: min(3.75rem, 14.5vw);
   --count-cap-size: 2.375rem;
   --format-width: min(6rem, 24.5vw);
@@ -376,6 +381,7 @@
   --layer-background: -1;
   --layer-content: 1;
   --layer-header: 2;
+  --layer-test: 2;
   --layer-bar: 3;
 }
 

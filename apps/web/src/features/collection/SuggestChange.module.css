@@ -4,3 +4,8 @@
   flex: none;
   width: var(--entry-photo-size);
 }
+
+.answers {
+  display: grid;
+  gap: var(--space-5);
+}

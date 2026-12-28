@@ -261,6 +261,14 @@ export async function openTasteSheet(page: Page, address: string) {
   await page.getByRole('radio', { name: '4 sur 5' }).first().check()
 }
 
+export async function openSeveralChanges(page: Page, address: string) {
+  await openAsMember(page, address)
+  for (const wrong of ['Nom', 'Couleur', 'Style', 'Degré']) {
+    await page.getByRole('button', { name: wrong, exact: true }).click()
+  }
+  await page.getByRole('button', { name: 'Envoyer' }).click()
+}
+
 export async function openWithStrike(page: Page, address: string): Promise<void> {
   await answerMember(page)
   await page.route(STRIKES_REQUEST, (route) => route.fulfill({ json: [STRIKE] }))

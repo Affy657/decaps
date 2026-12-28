@@ -20,6 +20,7 @@ import {
 } from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
+import { answering, startSimulation, stopSimulation } from '@/shared/simulation/simulation'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { withTexts } from '@/shared/test/withTexts'
@@ -122,17 +123,17 @@ const answerAddition = (body: unknown) =>
 
 type Visit = {
   readonly language?: Language
-  readonly isAdmin?: boolean
   readonly from?: string
 }
 
-function renderPage({ language, isAdmin = false, from = '/' }: Visit = {}) {
+function renderPage({ language, from = '/' }: Visit = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  client.setQueryData(PROFILE_KEY, { ...SAMPLE_PROFILE, isAdmin })
+  client.setQueryData(PROFILE_KEY, SAMPLE_PROFILE)
   const router = createMemoryRouter(
     [
       { path: '/', Component: ScanPage },
       { path: '/app/collection', element: 'The collection' },
+      { path: '/app/collection/:beerId', element: 'The page of the beer' },
       { path: '/app/members/:username', element: 'A member' },
     ],
     { initialEntries: [from] },
@@ -194,6 +195,7 @@ describe('ScanPage', () => {
   })
 
   afterEach(() => {
+    stopSimulation()
     onlineManager.setOnline(true)
     vi.unstubAllGlobals()
     removeVibrator()
@@ -387,7 +389,7 @@ describe('ScanPage', () => {
     expect(screen.getByText('Envoyée par Inès')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Chez tes amis' })).toHaveTextContent('Lucas')
-    expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Voir la bière' })).toHaveAttribute(
       'href',
       '/app/collection/factice',
     )
@@ -447,6 +449,7 @@ describe('ScanPage', () => {
     expect(requests).toHaveLength(1)
     await press('Ajouter ce format')
     expect(await screen.findByRole('heading', { name: 'Nouveau format' })).toHaveFocus()
+    expect(screen.queryByRole('link', { name: 'Voir ma collection' })).not.toBeInTheDocument()
   })
 
   it('shows the beer that the member has when the format of the code is not known', async () => {
@@ -591,10 +594,24 @@ describe('ScanPage', () => {
     await add()
     expect(await screen.findByRole('heading', { name: 'Nouveau format' })).toHaveFocus()
     expect(screen.getByText('+5 XP')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Voir la bière' })).toHaveAttribute(
       'href',
       '/app/collection/factice',
     )
+  })
+
+  it('opens the page of the added beer, from which going back skips the camera', async () => {
+    readCode()
+    answerAddition(newBeer)
+    const { router } = renderPage()
+    await act(() => router.navigate('/app/collection'))
+    await act(() => router.navigate('/'))
+    await add()
+    await userEvent.click(await screen.findByRole('link', { name: 'Voir la bière' }))
+    expect(screen.getByText('The page of the beer')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/app/collection/factice')
+    await act(() => router.navigate(-1))
+    expect(screen.getByText('The collection')).toBeInTheDocument()
   })
 
   it('says since when the beer is there', async () => {
@@ -620,7 +637,7 @@ describe('ScanPage', () => {
     expect(keptBeers(client)).toEqual(['postiche'])
     expect(screen.getByText('Scannée le 12 novembre 2026')).toBeInTheDocument()
     expect(screen.getByText('2,5')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Voir la bière' })).toHaveAttribute(
       'href',
       '/app/collection/postiche',
     )
@@ -723,7 +740,7 @@ describe('ScanPage', () => {
     expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
     expect(screen.getByText('Prochain ajout dans 1 h 05 min')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Voir la bière' })).toHaveAttribute(
       'href',
       '/app/collection/factice',
     )
@@ -759,7 +776,7 @@ describe('ScanPage', () => {
     await add()
     expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
     expect(screen.getByText('La Factice Blonde')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir la bière' })).toBeInTheDocument()
   })
 
   it('refuses an unknown code over the limit before its photo', async () => {
@@ -768,7 +785,8 @@ describe('ScanPage', () => {
     renderPage()
     expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
     expect(screen.getByText('Prochain ajout dans 8 min')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Voir sa fiche' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Voir la bière' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir ma collection' })).toBeInTheDocument()
     await press('Scanner une autre')
     expect(scanner.scan).toHaveBeenCalledOnce()
   })
@@ -828,11 +846,13 @@ describe('ScanPage', () => {
     answerAddition({ ...newBeer, progress: NEW_LEVEL })
     const { container } = renderPage()
     await add()
-    await userEvent.click(await screen.findByRole('button', { name: 'Voir mon niveau' }))
+    const seeLevel = await screen.findByRole('button', { name: 'Voir mon niveau' })
+    expect(screen.getByRole('link', { name: 'Voir la bière' })).toBeInTheDocument()
+    await userEvent.click(seeLevel)
     expect(screen.getByRole('heading', { name: 'Niveau gagné' })).toHaveFocus()
     expect(screen.getByRole('heading', { name: 'Tu passes au niveau 6' })).toBeInTheDocument()
     expect(screen.getByText('Encore 70 XP avant le niveau 7.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Voir ma collection' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir la bière' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -874,6 +894,7 @@ describe('ScanPage', () => {
     expect(screen.getByText(/On va vérifier la fiche/)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Bouteille de Canular Cerise' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Pas la bonne ?' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir la bière' })).toBeInTheDocument()
     expect(vi.mocked(addBeer).mock.lastCall?.[0]).toMatchObject({
       gtin: '02000000000015',
       scanId: expect.any(String),
@@ -1024,47 +1045,18 @@ describe('ScanPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur ne répond pas')
   })
 
-  it('lets the admin simulate a new beer without keeping anything', async () => {
-    vi.mocked(useBarcodeScanner).mockReturnValue({ ...scanner, status: 'scanning' })
+  it('reads the code of a simulation without the camera', async () => {
     const requests = stubApi({})
-    const { client, container } = renderPage({ isAdmin: true })
-    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
-    await press('Simuler une nouvelle bière')
-    expect(scanner.stop).toHaveBeenCalledOnce()
-    expect(screen.getByRole('heading', { name: 'Nouvelle bière' })).toHaveFocus()
-    expect(container.querySelector('.curtain')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Pas la bonne ?' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Fermer' })).not.toBeInTheDocument()
-    await press('Aimer cette bière')
-    expect(screen.getByRole('button', { name: 'Aimer cette bière' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    expect(await axe(container)).toHaveNoViolations()
-    expect(client.getMutationCache().getAll()).toEqual([])
-    expect(requests).toEqual([])
-    expect(keptBeers(client)).toEqual([])
-  })
-
-  it('films again after a simulation', async () => {
-    renderPage({ isAdmin: true })
-    await press('Simuler une nouvelle bière')
-    await press('Scanner une autre')
-    expect(screen.queryByRole('heading', { name: 'Nouvelle bière' })).not.toBeInTheDocument()
-    expect(scanner.scan).toHaveBeenCalledOnce()
-  })
-
-  it('does not offer a simulation while a scanned beer is on its way', async () => {
-    readCode()
-    neverAnswer()
-    renderPage({ isAdmin: true })
-    await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Simuler une nouvelle bière' })).toBeNull(),
-    )
-  })
-
-  it('keeps the simulation away from the other members', () => {
+    startSimulation({
+      path: '/app/scan',
+      scannedCode: toGtin('2000000000015', 'ean_13'),
+      answers: { 'GET /codes/{gtin}': answering({ outcome: 'pack' }) },
+    })
     renderPage()
-    expect(screen.queryByRole('button', { name: 'Simuler une nouvelle bière' })).toBeNull()
+    expect(
+      await screen.findByRole('heading', { name: 'Les packs ne comptent pas' }),
+    ).toBeInTheDocument()
+    expect(scanner.stop).toHaveBeenCalled()
+    expect(requests).toEqual([])
   })
 })

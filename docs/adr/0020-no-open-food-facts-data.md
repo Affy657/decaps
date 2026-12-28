@@ -11,7 +11,7 @@
 
 We make every entry, code and photo of the catalog ourselves, from zero. **Open Food Facts is no longer used anywhere**: not in the app, the tests or the mockup.
 
-- An entry comes from the label, our photo or the photo of a member.
+- An entry comes from the label, our photo or the photo of a member. Since [0038](0038-entries-from-public-sources.md), it can also come from public sources.
 - Tests and mockups use invented beers, with codes that start with `02`, which no real product uses. The loader refuses to send them to production.
 
 ## Alternatives ruled out

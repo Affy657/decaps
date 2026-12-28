@@ -22,6 +22,16 @@ function review(change: ChangeToCheck = changeWith(), answers = {}) {
   )
 }
 
+const SEVERAL = changeWith({
+  corrections: [
+    { field: 'name', value: 'Canular Griotte' },
+    { field: 'color', value: 'red' },
+    { field: 'alcoholByVolume', value: '5.5' },
+  ],
+})
+
+const choiceOn = async (name: string) => within(await screen.findByRole('group', { name }))
+
 describe('ChangePage', () => {
   afterEach(() => vi.unstubAllGlobals())
 
@@ -51,7 +61,7 @@ describe('ChangePage', () => {
     },
   ] as const)('writes a change of $field like the beer page', async (change) => {
     const { field, value, title, before } = change
-    review(changeWith({ field, value }))
+    review(changeWith({ corrections: [{ field, value }] }))
     expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument()
     expect(screen.getByRole('definition', { name: 'Sur sa fiche' }).textContent).toBe(before)
     expect(screen.getByRole('definition', { name: 'Proposé' }).textContent).toBe(
@@ -64,7 +74,47 @@ describe('ChangePage', () => {
     await clickButton('Changer la fiche')
     await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
     expect(changes()).toEqual([
-      { route: 'PUT /admin/change-requests/change-1/approval', body: null },
+      { route: 'PUT /admin/change-requests/change-1/approval', body: { fields: ['color'] } },
+    ])
+  })
+
+  it('applies every change of a request at once', async () => {
+    const { container, changes, address } = review(SEVERAL)
+    expect(await screen.findByRole('heading', { name: 'Nom' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Degré' })).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    await clickButton('Tout accepter')
+    await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
+    expect(changes()).toEqual([
+      {
+        route: 'PUT /admin/change-requests/change-1/approval',
+        body: { fields: ['name', 'color', 'alcoholByVolume'] },
+      },
+    ])
+  })
+
+  it('applies only the changes that the admin accepts', async () => {
+    const { changes } = review(SEVERAL)
+    await userEvent.click((await choiceOn('Couleur')).getByRole('button', { name: 'Refuser' }))
+    await clickButton('Accepter 2 sur 3')
+    await waitFor(() => expect(changes()).toHaveLength(1))
+    expect(changes()[0]?.body).toEqual({ fields: ['name', 'alcoholByVolume'] })
+  })
+
+  it('leaves only the refusal when no change is accepted', async () => {
+    const { changes, address } = review(SEVERAL)
+    await userEvent.click((await choiceOn('Nom')).getByRole('button', { name: 'Refuser' }))
+    await userEvent.click((await choiceOn('Couleur')).getByRole('button', { name: 'Refuser' }))
+    await userEvent.click((await choiceOn('Degré')).getByRole('button', { name: 'Refuser' }))
+    expect(screen.getByRole('button', { name: 'Accepter 0 sur 3' })).toBeDisabled()
+    await userEvent.click((await choiceOn('Nom')).getByRole('button', { name: 'Accepter' }))
+    expect(screen.getByRole('button', { name: 'Accepter 1 sur 3' })).toBeEnabled()
+    await clickButton('Tout refuser')
+    const sheet = within(screen.getByRole('dialog', { name: 'Refuser tous ces changements ?' }))
+    await userEvent.click(sheet.getByRole('button', { name: 'Tout refuser' }))
+    await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
+    expect(changes()).toEqual([
+      { route: 'PUT /admin/change-requests/change-1/rejection', body: null },
     ])
   })
 

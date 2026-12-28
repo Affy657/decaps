@@ -28,6 +28,6 @@ internal sealed class InMemoryClaims : ICorrections
     public Task<CatalogChange> SuggestAsync(
         MemberId member,
         BeerId beer,
-        BeerCorrection correction,
+        BeerCorrections corrections,
         CancellationToken cancellationToken) => throw new NotSupportedException();
 }

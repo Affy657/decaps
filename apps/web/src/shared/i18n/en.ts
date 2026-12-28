@@ -334,8 +334,6 @@ export const en: Texts = {
   profile: {
     memberSince: (date) => `Member since ${monthFormat.format(date)}`,
     averageRating: 'Average rating',
-    noRating: 'No rating yet',
-    uncolored: 'To be set',
     otherColor: 'Other',
     allFormats: 'See all',
     missing: 'This member does not exist',
@@ -405,6 +403,8 @@ export const en: Texts = {
     followingTitle: 'My friends',
     followersTitle: 'Who follows you',
     memberTitle: 'Member profile',
+    followed: 'One of your friends',
+    unfollowFriend: (name) => `One of your friends, unfollow ${name}`,
     leaderboard: 'Leaderboard',
     podium: 'Podium',
     seePodium: 'See the podium',
@@ -431,7 +431,6 @@ export const en: Texts = {
     nobodyTitle: 'Nobody with that username',
     nobodyText: 'Check the spelling, or send them your link.',
     follow: 'Follow',
-    unfollow: 'Unfollow',
     followMember: (name) => `Follow ${name}`,
     unfollowMember: (name) => `Unfollow ${name}`,
     noFollowingTitle: 'You don’t follow anyone',
@@ -440,14 +439,15 @@ export const en: Texts = {
   comparison: {
     screen: 'Comparison with a member',
     title: (name) => `You and ${name}`,
-    compare: 'Compare',
     collections: 'Your collections',
     inCommon: 'in common',
     beersInCommon: (count) => `${beersCount(count)} in common`,
     commonBeers: 'In common',
     noCommonBeer: 'No beer in common yet',
     statistics: 'Statistics',
+    beers: 'Beers',
     formats: 'Formats',
+    figure: (count) => decimalFormat.format(count),
     level: 'Level',
     averageRating: 'Average rating',
     favoriteColor: 'Favorite color',
@@ -465,7 +465,6 @@ export const en: Texts = {
   memberCollection: {
     screen: 'Collection of a member',
     title: (name) => `${name}’s collection`,
-    see: 'Collection',
     loading: 'Their collection is on its way.',
     emptyTitle: 'No beer yet',
   },
@@ -543,6 +542,7 @@ export const en: Texts = {
   },
   tools: {
     title: 'Tools',
+    unitPrice: 'Price of a unit of alcohol',
   },
   news: {
     title: 'What’s new',
@@ -596,7 +596,6 @@ export const en: Texts = {
     lightOn: 'Turn on the light',
     lightOff: 'Turn off the light',
     again: 'Scan another beer',
-    simulate: 'Simulate a new beer',
     serverDown: 'The server is not responding',
     offline: 'No connection',
     offlineHint: 'The beer will show up as soon as you are back online.',
@@ -954,7 +953,7 @@ export const en: Texts = {
   },
   suggestChange: {
     title: 'Suggest a change',
-    text: 'We check your suggestion before changing the page.',
+    text: 'You can suggest several changes at once. We check them before changing the page.',
     wrong: 'What is wrong?',
     nothingChosen: 'Choose what is wrong.',
     fields: { name: 'Name', color: 'Color', style: 'Style', alcoholByVolume: 'Strength' },
@@ -977,6 +976,7 @@ export const en: Texts = {
     thanksText: 'We will check your suggestion.',
     back: 'Back to the beer',
   },
+  simulation: { open: 'Test a case', stop: 'Stop the test' },
   navigation: {
     label: 'Navigation',
     collection: 'Collection',

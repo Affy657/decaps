@@ -13,7 +13,9 @@ paths:
 - **A beer is a brand and a variant.** The container is a format of that beer, not another beer. One beer often has several barcodes. The formats are in `BeerFormat`, and [the architecture](../../docs/ARCHITECTURE.md#3-the-business-rules) says when a volume deserves its own.
 - **A beer without alcohol is a beer like any other.** Its strength is `0`, and `null` means that nobody knows it. A drink that is not a beer stays out, whatever its strength.
 - **Nothing from Open Food Facts, not even for a test or a mockup**: no name, code or photo, see `docs/adr/0020-*`.
-- A production entry comes from the label, our photo or the photo of a member.
+- A production entry comes from the label, our photo, the photo of a member, or public sources that we noted, see `docs/adr/0038-*`.
+- **A barcode found on the web needs two different sites that give it for that exact format**, because a wrong code opens the wrong beer. One site alone is not enough: leave the code out. A shop often lists the code of the pack under the name of the bottle.
+- A site whose terms forbid taking its data is not a source, and neither is a copy of Open Food Facts. A photo never comes from the web.
 - `catalogue/` holds invented beers only, with codes that start with `02`, which no real product uses. A beer in a test follows the same rule.
 
 ## Codes

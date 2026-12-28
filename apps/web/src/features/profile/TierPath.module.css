@@ -28,6 +28,10 @@
   content: '';
 }
 
+.step.reached::before {
+  background: var(--color-progress);
+}
+
 .next {
   margin-top: var(--space-8);
 }

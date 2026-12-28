@@ -10,6 +10,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ChooseFavorites.module.css'
 import { ChosenFavorites, type ChosenFavorite } from './ChosenFavorites'
 import {
+  FAVORITE_PLACES,
   afterTap,
   favoriteBeersOf,
   favoriteOf,
@@ -20,7 +21,6 @@ import {
 } from './favoriteChoice'
 import { FavoriteOption } from './FavoriteOption'
 import { FavoriteSheet } from './FavoriteSheet'
-import { FAVORITE_PLACES } from './FavoriteTiles'
 import { UnsavedChanges } from './UnsavedChanges'
 import { useReplaceFavorites } from './useReplaceFavorites'
 import { useUnsavedChanges } from './useUnsavedChanges'

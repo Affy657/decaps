@@ -1,0 +1,133 @@
+import type { Tier, TierStep } from '@/shared/api/client'
+import { beerPath, comparisonPath, memberPath, PATHS } from '@/shared/paths'
+import { answering, BROKEN, refusing, SILENT } from '@/shared/simulation/simulation'
+import {
+  CATALOG_BEER,
+  COLLECTION,
+  EMPTY_COLLECTION,
+  FACTICE,
+  HUGE_COLLECTION,
+  INES,
+  LONG_USERNAME,
+} from './sampleBeers'
+import {
+  CROWD_OF_FRIENDS,
+  GREAT_COLLECTOR,
+  LUCAS,
+  myPile,
+  NEW_MEMBER,
+  PODIUM_FRIENDS,
+  RECEIVED,
+  TASTED,
+  UNSHARED_BEER,
+} from './sampleFriends'
+import { caseAt } from './simulatedCase'
+import { daysFromNow } from './daysFromNow'
+
+const NOT_FOUND = 404
+
+export const collectionCases = {
+  empty: caseAt(PATHS.collection, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
+  huge: caseAt(PATHS.collection, { 'GET /me/collection': answering(HUGE_COLLECTION) }),
+  loading: caseAt(PATHS.collection, { 'GET /me/collection': SILENT }),
+  failure: caseAt(PATHS.collection, { 'GET /me/collection': BROKEN }),
+  cheers: caseAt(beerPath(FACTICE.id), {
+    'GET /beers/{beer}': answering({
+      ...CATALOG_BEER,
+      id: FACTICE.id,
+      name: FACTICE.name,
+      cheers: ['Lucas', 'Inès', LONG_USERNAME],
+    }),
+  }),
+  unowned: caseAt(beerPath(CATALOG_BEER.id), {
+    'GET /beers/{beer}': answering({ ...CATALOG_BEER, sentBy: [INES] }),
+  }),
+  beerRemoved: caseAt(beerPath(CATALOG_BEER.id), {
+    'GET /beers/{beer}': refusing(NOT_FOUND, 'unknownBeer'),
+  }),
+}
+
+export const activityCases = {
+  empty: caseAt(PATHS.activity, { 'GET /me/feed': answering([]) }),
+  loading: caseAt(PATHS.activity, { 'GET /me/feed': SILENT }),
+  beersReceived: caseAt(PATHS.activity, { 'GET /me/sent-beers': answering(RECEIVED) }),
+  beerTasted: caseAt(PATHS.activity, { 'GET /me/sent-beers': answering(TASTED) }),
+  cheers: caseAt(PATHS.activity),
+}
+
+export const friendsCases = {
+  alone: caseAt(PATHS.friends, ({ username }) => ({
+    'GET /me/leaderboard': answering([myPile(username)]),
+    'GET /me/followers': answering([]),
+  })),
+  podium: caseAt(PATHS.friends, ({ username }) => ({
+    'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(username)]),
+  })),
+  crowd: caseAt(PATHS.friends, ({ username }) => ({
+    'GET /me/leaderboard': answering([...CROWD_OF_FRIENDS, myPile(username)]),
+  })),
+  memberMissing: caseAt(memberPath(LUCAS.username), {
+    'GET /members/{username}': refusing(NOT_FOUND, 'unknownMember'),
+  }),
+  newMember: caseAt(memberPath(NEW_MEMBER.username), {
+    'GET /members/{username}': answering(NEW_MEMBER),
+  }),
+  greatCollector: caseAt(memberPath(GREAT_COLLECTOR.username), {
+    'GET /members/{username}': answering(GREAT_COLLECTOR),
+  }),
+  nothingInCommon: caseAt(comparisonPath(LUCAS.username), {
+    'GET /members/{username}': answering({ ...LUCAS, commonBeerCount: 0 }),
+    'GET /members/{username}/collection': answering([UNSHARED_BEER]),
+  }),
+}
+
+const stepSeenFrom =
+  (level: number) =>
+  (step: TierStep): TierStep => ({
+    ...step,
+    remainingExperience: Math.max(0, step.level - level) * 100,
+  })
+
+const withTier = (tier: Tier | null, level: number) =>
+  caseAt(PATHS.profile, {
+    'GET /me/collection': answering({
+      ...COLLECTION,
+      progress: { ...COLLECTION.progress, tier, level },
+      tiers: COLLECTION.tiers.map(stepSeenFrom(level)),
+    }),
+  })
+
+const tierCases = {
+  copper: withTier('copper', 3),
+  silver: withTier('silver', 6),
+  gold: withTier('gold', 10),
+  ruby: withTier('ruby', 15),
+  emerald: withTier('emerald', 20),
+  brewer: withTier('brewer', 30),
+} satisfies Record<Tier, unknown>
+
+export const profileCases = {
+  empty: caseAt(PATHS.profile, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
+  noTier: withTier(null, 2),
+  ...tierCases,
+  additions: caseAt(PATHS.sentBeers, () => ({
+    'GET /me/additions': answering(
+      (['toCheck', 'approved', 'rejected'] as const).map((status, place) => ({
+        id: status,
+        beerId: status === 'approved' ? FACTICE.id : null,
+        beerName: status === 'rejected' ? null : FACTICE.name,
+        isNewBeer: place !== 1,
+        status,
+        addedAt: daysFromNow(-place),
+      })),
+    ),
+  })),
+}
+
+export const appCases = {
+  offline: caseAt(PATHS.collection, {}, { isOffline: true }),
+  serverDown: caseAt(PATHS.collection, { 'GET /me': BROKEN }),
+  slow: caseAt(PATHS.collection, { 'GET /me': SILENT }),
+  crash: caseAt(PATHS.collection, {}, { isCrashing: true }),
+  notFound: caseAt('/app/nowhere/at-all'),
+}

@@ -201,6 +201,35 @@ test('the brewery of a beer stays short under a long name', async ({ page }) => 
   expect(await linesOf(name)).toBeLessThan(4)
 })
 
+test('the figures of two members stay in their column', async ({ page }) => {
+  await openLongTexts(page, '/app/members/Lucas')
+  await page.route(/\/api\/members\/Lucas$/, (route) =>
+    route.fulfill({
+      json: {
+        ...PROFILE,
+        tier: null,
+        favorites: [],
+        followed: true,
+        beerCount: 1244,
+        formatCount: 12_893,
+        colors: [{ color: 'blonde', beerCount: 1244 }],
+        averageRating: null,
+        level: 143,
+        commonBeerCount: 318,
+      },
+    }),
+  )
+  await page.reload()
+  const figures = page.getByRole('table', { name: 'Statistiques' }).getByRole('cell')
+  await expect(figures.getByText('Aucune')).toBeVisible()
+  const wide = await figures.evaluateAll((cells) =>
+    cells
+      .filter(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth)
+      .map(({ textContent }) => textContent),
+  )
+  expect(wide).toEqual([])
+})
+
 test('a scan shows the whole name of a beer', async ({ page }) => {
   await openLongTexts(page, '/app/scan')
   await page.getByRole('button', { name: 'Taper le code' }).click()

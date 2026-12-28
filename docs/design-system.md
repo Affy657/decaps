@@ -69,7 +69,7 @@ The yellow corners that say where to aim, over the image of the camera. It darke
 
 ## Beers
 
-`BeerFrame`, in `features/beers`, picks the photo of a beer. Without any, it shows `BeerSilhouette`: the dark shape of the can, the bottle or the keg, with the first letters of the two main words of the name. The cap of the app stays for a beer whose format is not known. A list uses it rather than `CrimpedFrame`.
+`BeerFrame`, in `features/beers`, picks the photo of a beer. Without any, it shows `BeerSilhouette`: the dark shape of the can, the bottle or the keg, with the first letters of the two main words of the name. `closureShapes` draws what closes it: a crimped crown, a swing top with its wire, a grooved screw cap or the tap of a keg, always inside the white outline. The cap of the app stays for a beer whose format is not known. A list uses it rather than `CrimpedFrame`.
 
 `BeerForm`, in the same folder, is the page of a question about a beer: the title, the beer on the beer color, the fields on the foam and the button at the bottom.
 
@@ -148,6 +148,7 @@ An action that an icon is enough to understand. `ariaLabel` is required. `presse
 | `raised` | on the beer or on the foam |
 | `highlighted` | the way out of a sheet, or a filter that is on |
 | `danger` | removes one item of a list |
+| `test` | the blue flask that only the admin sees, to test a case. Never for a member |
 
 ### InfoBubble
 
@@ -162,6 +163,10 @@ The label, the control and its help. It gives the control its identifier, its li
 ### SearchField
 
 A round field with a magnifier, that searches as you type. `focused` opens the keyboard when it appears: use it right after a tap, never on the way back to a screen. `close` adds the cross, and the Escape key does the same.
+
+### SelectField
+
+One answer in a long list, such as a beer of the collection. The phone opens its own picker, so the list can hold hundreds of names, and a name too long for the field ends with an ellipsis. `noneLabel` names the empty answer. For a few answers, use `Chip` or `ChoiceCard`, which show them all.
 
 ### ChoiceCard
 
