@@ -22,7 +22,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
   const { data: known } = useBeer(beer.id)
   return (
     <BeerPanel
-      isOwned
+      reader="owner"
       beer={beer}
       stage={
         <BeerStage
