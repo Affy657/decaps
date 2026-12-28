@@ -15,7 +15,7 @@ const LONG_ENOUGH_TO_LOSE = 20_000
 const FAR_RIGHT = 0.9
 const MIDDLE = 0.5
 
-const board = () => screen.getByRole('img', { name: 'Des capsules tombent sur ta pile' })
+const board = () => screen.getByText('Des capsules tombent sur ta pile')
 const lives = () => screen.getByRole('img', { name: /te reste/ })
 const after = (time: number) => act(() => vi.advanceTimersByTimeAsync(time))
 
