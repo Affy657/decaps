@@ -355,11 +355,11 @@ export const en: PageTexts = {
           },
           {
             name: 'The notification address of your phone',
-            text: 'If you turn on notifications, until you turn them off, sign out or delete your account.',
+            text: 'If you turn on notifications, until you turn them off, disconnect this phone or delete your account.',
           },
           {
             name: 'Your sessions and the codes we sent',
-            text: 'For security. For each signed-in device, we keep its type, its browser and the day of its last visit, until you disconnect it or at most 180 days after it signed in. You can see them in the settings. The codes are erased the day after they expire.',
+            text: 'For security. For each signed-in device, we keep its type, its browser, the day it signed in and the day of its last visit, until you disconnect it. Otherwise, this is erased the night after 180 days. You can see them in the settings. The codes are erased the day after they expire.',
           },
         ],
       },

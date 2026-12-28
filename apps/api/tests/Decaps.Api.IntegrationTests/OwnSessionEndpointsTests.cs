@@ -58,6 +58,19 @@ public sealed class OwnSessionEndpointsTests(PostgresApiFixture api) : IClassFix
     }
 
     [Fact]
+    public async Task Leaves_the_session_of_another_member_open()
+    {
+        using var phone = await api.CreateMemberClientAsync(name: _name);
+        using var stranger = await api.CreateMemberClientAsync(name: $"{_name}2");
+        var theirs = (await ReadAsync(stranger)).Should().ContainSingle().Subject;
+
+        using var refused = await CloseAsync(phone, theirs.Id);
+
+        refused.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await ReadAsync(stranger)).Should().ContainSingle();
+    }
+
+    [Fact]
     public async Task Learns_the_device_of_a_session_opened_before_it_was_kept()
     {
         using var phone = await api.CreateMemberClientAsync(name: _name);

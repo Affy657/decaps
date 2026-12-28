@@ -9,12 +9,12 @@ A session lasts 180 days, see [0008](0008-sign-in-handled-by-the-api.md). A memb
 
 ## Decision
 
-**The settings list the open sessions, and close any of them but the current one.**
+**The settings list the open sessions, and close any of them.** The app does not offer it for the current one, which has "Sign out".
 
-- **Three facts per session**: the type of device, the browser and the day of the last visit. The API reads the first two in the `User-Agent` header, keeps two codes and forgets the header.
-- **No address, no place, no precise time.** They would help little and tell where a member goes.
+- **Four facts per session**: the type of device, the browser, the day it was opened and the day of the last visit. The API reads the first two in the `User-Agent` header, keeps two codes and forgets the header.
+- **No address, no place, no hour of a visit.** They would help little and tell where a member goes.
 - **The last visit is written once a day**, so that reading a page does not write in the database.
-- **Ten sessions at most.** An eleventh closes the one unused for longest, so that the list stays readable.
+- **Ten sessions at most.** An eleventh closes the one whose last day of use is the oldest, so that the list stays readable.
 - **The public identifier of a session** comes from a hash of its hash. It opens nothing.
 - **Closing a session erases its notification address too**, since `devices` depends on it.
 - **An iPad says that it is a Mac**, so Safari on macOS is shown as "Mac or iPad".
@@ -29,4 +29,6 @@ A session lasts 180 days, see [0008](0008-sign-in-handled-by-the-api.md). A memb
 
 - Two similar phones look the same, except for their dates.
 - A session opened before this change has no device until its next visit.
+- The day of a visit is the one in UTC, so a visit just after midnight in France counts for the day before.
+- A stolen cookie shares the line of the device it comes from. Disconnecting that device stops both.
 - A session closed from afar answers 401 at its next request, and the app goes back to the home.

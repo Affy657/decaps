@@ -356,11 +356,11 @@ export const fr = {
           },
           {
             name: 'L’adresse de notification de ton téléphone',
-            text: 'Si tu actives les notifications, jusqu’à ce que tu les coupes, que tu te déconnectes ou que tu supprimes ton compte.',
+            text: 'Si tu actives les notifications, jusqu’à ce que tu les coupes, que tu déconnectes ce téléphone ou que tu supprimes ton compte.',
           },
           {
             name: 'Tes connexions et les codes envoyés',
-            text: 'Pour la sécurité. Pour chaque appareil connecté, on garde son type, son navigateur et le jour de sa dernière visite, jusqu’à ce que tu le déconnectes ou au plus tard 180 jours après sa connexion. Tu les vois dans les réglages. Les codes sont effacés le lendemain de leur expiration.',
+            text: 'Pour la sécurité. Pour chaque appareil connecté, on garde son type, son navigateur, le jour de sa connexion et celui de sa dernière visite, jusqu’à ce que tu le déconnectes. Sinon, c’est effacé la nuit qui suit ses 180 jours de connexion. Tu les vois dans les réglages. Les codes sont effacés le lendemain de leur expiration.',
           },
         ],
       },
