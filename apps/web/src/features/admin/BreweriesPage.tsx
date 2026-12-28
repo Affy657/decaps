@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { Factory, Plus } from 'lucide-react'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
@@ -40,7 +41,7 @@ function BreweryList({ breweries }: { readonly breweries: readonly BreweryEntry[
       >
         {(found) => (
           <div className={styles.section}>
-            <ul className={styles.list} aria-label={texts.admin.breweries}>
+            <ul className={clsx(styles.list, styles.wideList)} aria-label={texts.admin.breweries}>
               {found.map((brewery) => (
                 <AdminRow
                   key={brewery.id}

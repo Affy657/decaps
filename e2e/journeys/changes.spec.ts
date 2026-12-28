@@ -15,6 +15,7 @@ async function openChange(page: Page, beer: string) {
 
 async function sendChange(page: Page) {
   await press(page, 'Envoyer')
+  await press(page, 'J’ai vérifié, j’envoie')
   await expect(page.getByRole('heading', { name: 'Merci' })).toBeVisible()
 }
 

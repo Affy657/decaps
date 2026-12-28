@@ -14,6 +14,8 @@ public interface ICollectionStore
         ScanId scan,
         CancellationToken cancellationToken);
 
+    Task<bool> IsNeverSeenAsync(BeerId beer, MemberId member, CancellationToken cancellationToken);
+
     Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken);
 
     Task<bool> TrySaveScanAsync(CollectedBeer collected, DateTimeOffset now, CancellationToken cancellationToken);

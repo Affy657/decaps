@@ -1,4 +1,5 @@
 using Decaps.Application.Friends;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 
@@ -25,6 +26,7 @@ public abstract record ScanResult
     public sealed record Collected(
         ScanOutcome Outcome,
         OwnedBeer Beer,
+        bool IsDiscovery,
         BeerFormat Format,
         bool IsFormatPicked,
         OwnedBeers Collection,
@@ -34,7 +36,9 @@ public abstract record ScanResult
 
         public int EarnedExperience => Outcome switch
         {
-            ScanOutcome.NewBeer => Progress.NewBeerExperience + FirstTimes.Of([NewTraits]).Experience,
+            ScanOutcome.NewBeer => Progress.NewBeerExperience
+                + FirstTimes.Of([NewTraits]).Experience
+                + (IsDiscovery ? CatalogHelp.NewBeerExperience : 0),
             ScanOutcome.NewFormat => Progress.NewFormatExperience,
             _ => 0,
         };

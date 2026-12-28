@@ -13,6 +13,7 @@ import { ConfirmedAction } from './ConfirmedAction'
 import { EntryFrame } from './EntryFrame'
 import { ReviewFacts, Source } from './ReviewFacts'
 import { ReviewScreen, type ReviewedProps } from './ReviewScreen'
+import { SideBySide } from './SideBySide'
 import { useApproveChange, useRejectChange } from './useAdmin'
 import { useFieldValue } from './useFieldValue'
 import { useAdminTexts } from './useAdminTexts'
@@ -97,10 +98,13 @@ function Change({ review, readAt, onHandled }: ReviewedProps<ChangeToCheck>) {
     setRejected(isAccepted ? others : [...others, field])
   }
   return (
-    <>
-      <ReviewFacts picture={<EntryFrame beer={beer} />} name={beer.name}>
-        <Source member={member} sentAt={requestedAt} readAt={readAt} />
-      </ReviewFacts>
+    <SideBySide
+      facts={
+        <ReviewFacts picture={<EntryFrame beer={beer} />} name={beer.name}>
+          <Source member={member} sentAt={requestedAt} readAt={readAt} />
+        </ReviewFacts>
+      }
+    >
       <FoamPanel>
         <div className={styles.details}>
           {corrections.map((correction) => (
@@ -134,7 +138,7 @@ function Change({ review, readAt, onHandled }: ReviewedProps<ChangeToCheck>) {
           />
         </div>
       </FoamPanel>
-    </>
+    </SideBySide>
   )
 }
 

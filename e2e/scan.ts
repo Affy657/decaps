@@ -7,6 +7,7 @@ export const CODE = '2000000000015'
 export const beer = SAMPLE_COLLECTION.beers.find(({ id }) => id === 'la-factice-blonde')
 export const gained = {
   beer,
+  discovered: false,
   format: 'can50',
   isFormatPicked: false,
   earnedExperience: 35,

@@ -365,6 +365,7 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
     {
         using var scope = database.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
+        await context.CollectedBeers.ExecuteDeleteAsync(TestContext.Current.CancellationToken);
         await context.BeerCodes.ExecuteDeleteAsync(TestContext.Current.CancellationToken);
         await context.Beers.ExecuteDeleteAsync(TestContext.Current.CancellationToken);
         await context.Breweries.ExecuteDeleteAsync(TestContext.Current.CancellationToken);

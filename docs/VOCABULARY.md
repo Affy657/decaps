@@ -35,6 +35,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Statistiques | Statistics | The figures of a profile | Stats |
 | XP | XP | What an addition to the collection or a contribution to the catalog earns | Points |
 | Première fois | First time | The first beer of a color, a style or a brand in a collection | Succès, exploit |
+| Du jamais vu | Never seen before | A beer that no other member had when it was added, whether or not the catalog knew it. A `Discovery` in the code | Exclusivité |
 | Niveau | Level | Rises with XP, and each level costs 10 XP more | Rang |
 | Capsule Cuivre, Argent, Or, Rubis, Émeraude, Brasseur | Tier | The ring that a badge wears from some levels on | Rareté, grade |
 | Photo de profil | Profile photo | The picture chosen by the member | Avatar |

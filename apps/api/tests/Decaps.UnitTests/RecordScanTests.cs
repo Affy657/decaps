@@ -36,6 +36,32 @@ public sealed class RecordScanTests
     }
 
     [Fact]
+    public async Task Discovers_a_beer_that_nobody_has()
+    {
+        _collections.IsNeverSeen = true;
+        var scan = new ScanId(Guid.CreateVersion7());
+
+        var discovered = (ScanResult.Collected)await ScanAsync(CanCode, scan: scan);
+        _collections.IsNeverSeen = false;
+        var again = (ScanResult.Collected)await ScanAsync(CanCode, scan: scan);
+
+        (discovered.IsDiscovery, discovered.EarnedExperience).Should().Be((true, 45));
+        (again.IsDiscovery, again.EarnedExperience).Should().Be((true, 45));
+    }
+
+    [Fact]
+    public async Task Discovers_nothing_with_another_format()
+    {
+        await CollectAsync(CanCode);
+        _collections.IsNeverSeen = true;
+
+        var collected = await CollectAsync(BottleCode);
+
+        (collected.IsDiscovery, collected.EarnedExperience).Should().Be((false, 5));
+        _collections.Stored!.IsDiscovery.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Adds_a_new_format_to_the_same_beer()
     {
         await CollectAsync(CanCode);

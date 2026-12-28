@@ -1,4 +1,4 @@
-import { Beer, Wheat, Tag } from 'lucide-react'
+import { Beer, Sparkles, Tag, Wheat } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { ExperienceGains, NewTraits } from '@/shared/api/client'
 import { Card } from '@/shared/components/Card/Card'
@@ -25,11 +25,12 @@ function Gain({ icon, experience, children }: GainProps) {
 }
 
 type FirstTimesProps = {
+  readonly isDiscovery: boolean
   readonly newTraits: NewTraits
   readonly experienceGains: ExperienceGains
 }
 
-export function FirstTimes({ newTraits, experienceGains }: FirstTimesProps) {
+export function FirstTimes({ isDiscovery, newTraits, experienceGains }: FirstTimesProps) {
   const { newBeer } = useTexts()
   const { color, style, brand } = newTraits
   return (
@@ -38,6 +39,11 @@ export function FirstTimes({ newTraits, experienceGains }: FirstTimesProps) {
         <Gain icon={<Beer />} experience={experienceGains.newBeer}>
           {newBeer.title}
         </Gain>
+        {isDiscovery && (
+          <Gain icon={<Sparkles />} experience={experienceGains.discoveredBeer}>
+            {newBeer.discovery}
+          </Gain>
+        )}
         {color !== null && (
           <Gain
             icon={<i className={styles.dot} style={{ '--dot-color': `var(--beer-${color})` }} />}

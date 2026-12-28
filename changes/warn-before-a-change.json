@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**Before a suggested change leaves**, the app asks to check it, and recalls that sending nonsense can earn a strike. An honest mistake risks nothing.",
+  "news": {
+    "fr": "Avant d’envoyer un changement sur une bière, l’appli te demande de le vérifier.",
+    "en": "Before sending a change to a beer, the app asks you to check it."
+  }
+}
