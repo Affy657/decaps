@@ -16,6 +16,8 @@ const PHOTO = {
 
 export const ADMIN_EMAIL = 'admin@example.com'
 export const ADMIN_STATE = 'test-results/journeys/admin.json'
+export const MEMBER_STATE = 'test-results/journeys/member.json'
+export const BARCODE = '2000000000015'
 
 const outputOf = (command: string) =>
   execSync(command, { encoding: 'utf8', maxBuffer: ONE_HUNDRED_MEGABYTES })

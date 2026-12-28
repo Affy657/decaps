@@ -26,6 +26,7 @@ const WIRE_END = 11
 const HANDLE_TOP = 7
 const HANDLE_CORNER = 5
 const HANDLE_END = 0.3
+const KEG_RADIUS = 9
 
 const can = (width: number, height: number): Can => ({ kind: 'can', width, height })
 
@@ -198,4 +199,12 @@ export function swingTopWire({ width, neckInset }: Bottle): string {
 export function handleOutline({ width, height, neckInset }: Bottle): string {
   const neck = width - width * neckInset
   return `M${neck} ${HANDLE_TOP}H${width - HANDLE_CORNER}q${HANDLE_CORNER} 0 ${HANDLE_CORNER} ${HANDLE_CORNER}V${height * HANDLE_END}`
+}
+
+export function kegOutline({ width, height }: Keg): string {
+  const round = (x: number, y: number) =>
+    `a${KEG_RADIUS} ${KEG_RADIUS} 0 0 1 ${x * KEG_RADIUS} ${y * KEG_RADIUS}`
+  const across = width - 2 * KEG_RADIUS
+  const down = height - 2 * KEG_RADIUS
+  return `M${KEG_RADIUS} 0h${across}${round(1, 1)}v${down}${round(-1, 1)}h${-across}${round(-1, -1)}v${-down}${round(1, -1)}z`
 }

@@ -1,9 +1,11 @@
 using Decaps.Application.Additions;
 using Decaps.Application.Beers;
+using Decaps.Application.Breweries;
 using Decaps.Application.Notifications;
 using Decaps.Application.Photos;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
 using Decaps.Domain.Photos;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +15,7 @@ namespace Decaps.Seed;
 public sealed class BatchPublication(
     DecapsDbContext context,
     ICatalogEditor editor,
+    IBreweries breweries,
     IAdditionReview review,
     IPhotoStore photos,
     AnnounceApprovals announceApprovals)
@@ -24,7 +27,9 @@ public sealed class BatchPublication(
         var publication = await CatalogFile.ReadAsync<Publication>(
             Path.Combine(folder, PublicationFile),
             cancellationToken);
+        var described = publication.Breweries.Select(ToBrewery).ToList();
         var beers = publication.Beers.Select(ToBeer).ToList();
+        var infos = publication.Infos.Select(ToInfo).ToList();
         var codes = publication.Codes.Select(ToCode).ToList();
         var prepared = await ReadPhotosAsync(publication.Photos, folder, cancellationToken);
 
@@ -38,14 +43,31 @@ public sealed class BatchPublication(
         {
             context.ChangeTracker.Clear();
             await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
+            await DescribeAsync(described, infos, cancellationToken);
             await CorrectAsync(beers, codes, published, cancellationToken);
             await DecideAsync(publication, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         });
         await announceApprovals.ExecuteAsync(cancellationToken);
-        return $"{beers.Count} beers completed, {published.Count} photos published, "
-            + $"{publication.Duplicates.Count} duplicates merged, "
+        return $"{described.Count} breweries saved, {beers.Count} beers completed, {infos.Count} infos told, "
+            + $"{published.Count} photos published, {publication.Duplicates.Count} duplicates merged, "
             + $"{publication.Approved.Count} additions approved, {publication.Rejected.Count} rejected";
+    }
+
+    private async Task DescribeAsync(
+        List<Brewery> described,
+        List<BeerInfo> infos,
+        CancellationToken cancellationToken)
+    {
+        foreach (var brewery in described)
+        {
+            Require(await breweries.SaveAsync(brewery, cancellationToken), BreweryChange.Done, brewery.Id.Value);
+        }
+
+        foreach (var info in infos)
+        {
+            Require(await breweries.InformAsync(info, cancellationToken), info.BeerId.Value);
+        }
     }
 
     private async Task CorrectAsync(
@@ -136,6 +158,23 @@ public sealed class BatchPublication(
             ? File.ReadAllBytesAsync(Path.Combine(folder, file), cancellationToken)
             : throw new InvalidDataException($"Not a file of the batch: {file}");
 
+    private static Brewery ToBrewery(DescribedBrewery brewery) =>
+        Brewery.Describe(
+            new BreweryId(brewery.Id),
+            brewery.Name,
+            brewery.Country,
+            brewery.City,
+            brewery.FoundedIn,
+            CatalogMapper.ToStory(brewery.Story, brewery.Id))
+        ?? throw new InvalidDataException($"Invalid brewery: {brewery.Name}");
+
+    private static BeerInfo ToInfo(ToldBeer told) => new()
+    {
+        BeerId = new BeerId(told.Beer),
+        BreweryId = told.Brewery is { } brewery ? new BreweryId(brewery) : null,
+        Story = CatalogMapper.ToStory(told.Story, told.Beer),
+    };
+
     private static Beer ToBeer(CompletedBeer beer) =>
         Beer.Describe(
             new BeerId(beer.Id),
@@ -156,9 +195,12 @@ public sealed class BatchPublication(
                 : throw new InvalidDataException($"Invalid code: {code.Gtin}");
     }
 
-    private static void Require(CatalogChange change, object subject)
+    private static void Require(CatalogChange change, object subject) => Require(change, CatalogChange.Done, subject);
+
+    private static void Require<TChange>(TChange change, TChange done, object subject)
+        where TChange : struct, Enum
     {
-        if (change != CatalogChange.Done)
+        if (!change.Equals(done))
         {
             throw new InvalidDataException($"Nothing published, {change}: {subject}");
         }

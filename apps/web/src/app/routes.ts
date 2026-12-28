@@ -98,6 +98,20 @@ const adminRoutes: RouteObject[] = [
     }),
   },
   {
+    path: PATHS.knownBreweries,
+    ...named(({ admin }) => admin.breweries),
+    lazy: async () => ({
+      Component: (await import('@/features/admin/BreweriesPage')).BreweriesPage,
+    }),
+  },
+  {
+    path: `${PATHS.knownBreweries}/:breweryId`,
+    ...named(({ admin }) => admin.correctBrewery),
+    lazy: async () => ({
+      Component: (await import('@/features/admin/BreweryEntryPage')).BreweryEntryPage,
+    }),
+  },
+  {
     path: PATHS.merge,
     ...named(({ admin }) => admin.mergeTwo),
     lazy: async () => ({ Component: (await import('@/features/admin/MergePage')).MergePage }),

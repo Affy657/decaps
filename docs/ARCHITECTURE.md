@@ -316,7 +316,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `strikes` | The strikes that a member received | `account` |
 | `feedback` | Sending an idea, a problem or a question | `account`, `friends` |
 | `tools` | The facts about alcohol, and later the calculators | `friends` |
-| `admin` | To check, correct, merge, a member's additions, reports, the feedback of the members | `beers`, `account`, `friends`, `identify` |
+| `admin` | To check, correct, merge, the breweries, a member's additions, reports, the feedback of the members | `beers`, `account`, `friends`, `identify` |
 
 **Rules**
 

@@ -13,7 +13,7 @@ import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { ProgressBar } from '@/shared/components/ProgressBar/ProgressBar'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { focusOnMount } from '@/shared/focusOnMount'
-import { countryName } from '@/shared/i18n/countryName'
+import { breweryPlace } from '@/shared/i18n/countryName'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
@@ -26,14 +26,11 @@ const GHOSTS = 3
 
 function Origin({ brewery }: { readonly brewery: Brewery }) {
   const texts = useTexts()
-  const { city, country, foundedIn } = brewery
-  const inCountry = countryName(country, texts)
+  const { foundedIn } = brewery
   return (
     <ul className={styles.origin}>
       <li>
-        <IconLabel icon={MapPin}>
-          {city === null ? inCountry : texts.brewery.place(city, inCountry)}
-        </IconLabel>
+        <IconLabel icon={MapPin}>{breweryPlace(brewery, texts)}</IconLabel>
       </li>
       {foundedIn !== null && (
         <li>

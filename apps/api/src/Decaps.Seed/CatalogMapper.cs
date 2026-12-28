@@ -33,7 +33,7 @@ internal static class CatalogMapper
         Story = ToStory(beer.Story, beer.Id),
     };
 
-    private static Story? ToStory(CatalogStory? story, string subject) =>
+    public static Story? ToStory(CatalogStory? story, object subject) =>
         story is null
             ? null
             : Story.Tell(story.French, story.English) ?? throw new InvalidDataException($"Invalid story: {subject}");
