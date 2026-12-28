@@ -2,15 +2,16 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [master, next]
   pull_request:
+    branches: [master]
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/next' }}
 
 env:
   CONTENT: ${{ startsWith(github.event.pull_request.title, 'chore(release)') && github.event.pull_request.head.sha || '' }}
@@ -18,7 +19,7 @@ env:
 jobs:
   tested:
     name: Look for the same content already tested
-    if: github.event_name == 'push'
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

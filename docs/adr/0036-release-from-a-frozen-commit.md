@@ -11,7 +11,7 @@
 
 **A version is one commit, `chore(release): X.Y.Z`. What is tested, approved and put online is that commit, and `master` keeps moving.**
 
-1. **`pnpm run release` freezes the content**: its commit sits on the `master` of that moment. What merges later goes to the next version.
+1. **`pnpm run release` freezes the content**: its commit sits on what was merged at that moment, on `master` or, until the beta opens, on [`next`](0037-gather-on-next.md). What merges later goes to the next version.
 2. **The CI tests that commit alone.** For any other pull request, GitHub tests it merged with the last `master`. For a version, recognized by its title, every job takes the commit itself.
 3. **Its pull request enters by a merge commit.** A squash would write a new commit that holds what `master` received since. With a merge commit, the tested commit itself is on `master`, so the tag, the way back and `Deploy` do not change.
 4. **`Release` looks for that commit in the history of `master`**, not at its tip. It refuses it if its own CI is not green, or if it holds a change without its line.
