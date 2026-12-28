@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query'
 import type { NewProfile, Profile, ProfileChanges } from '@/shared/api/client'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
 import {
@@ -21,14 +27,16 @@ function forgetLastMember(queryClient: QueryClient): void {
 
 const isSuspended = (profile: Profile | null | undefined) => typeof profile?.deletionAt === 'string'
 
-export function useProfile() {
-  return useQuery({
-    queryKey: PROFILE_KEY,
-    queryFn: readProfile,
-    staleTime: Infinity,
-    refetchOnWindowFocus: ({ state }) => (isSuspended(state.data) ? 'always' : false),
-  })
-}
+const PROFILE_QUERY = queryOptions({
+  queryKey: PROFILE_KEY,
+  queryFn: readProfile,
+  staleTime: Infinity,
+  refetchOnWindowFocus: ({ state }) => (isSuspended(state.data) ? 'always' : false),
+})
+
+export const useProfile = () => useQuery(PROFILE_QUERY)
+
+export const useKnownProfile = () => useQuery({ ...PROFILE_QUERY, enabled: false }).data ?? null
 
 export function useWelcomeMember() {
   const queryClient = useQueryClient()

@@ -148,6 +148,7 @@ An action that an icon is enough to understand. `ariaLabel` is required. `presse
 | `raised` | on the beer or on the foam |
 | `highlighted` | the way out of a sheet, or a filter that is on |
 | `danger` | removes one item of a list |
+| `test` | the blue flask that only the admin sees, to test a case. Never for a member |
 
 ### InfoBubble
 
