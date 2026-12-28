@@ -5,11 +5,17 @@ import type { Problem } from '@/shared/api/problem'
 import { findNetwork } from '@/shared/api/wakeServer'
 import { Button } from '@/shared/components/Button/Button'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
+import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { EmptyBottle } from './EmptyBottle'
 import styles from './OutageScreen.module.css'
 import { SpilledBottle } from './SpilledBottle'
+
+function descriptionOf(problem: Problem, texts: Texts): string {
+  if (problem === 'offline' || problem === 'serverDown') return texts.outage[problem]
+  return problem === 'tooManyCalls' ? texts.errors.tooManyCalls : texts.outage.unexpected
+}
 
 type OutageScreenProps = {
   readonly problem: Problem
@@ -25,12 +31,11 @@ export function OutageScreen({ problem, onRetry }: OutageScreenProps) {
     void findNetwork()
     onRetry()
   }
-  const description = isOffline || problem === 'serverDown' ? problem : 'unexpected'
   return (
     <MessageScreen
       tone="error"
       title={isOffline ? texts.scan.offline : texts.outage.title}
-      description={texts.outage[description]}
+      description={descriptionOf(problem, texts)}
       picture={
         isOffline ? (
           <EmptyBottle hold={hold} onUncapped={() => void navigate(PATHS.game)} />

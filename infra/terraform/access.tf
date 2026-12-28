@@ -16,6 +16,12 @@ resource "google_project_iam_member" "deployment_publishes" {
   member  = module.github_identity.members["deploy"]
 }
 
+resource "google_project_iam_member" "database_usage_sends" {
+  project = var.project_id
+  role    = "roles/monitoring.metricWriter"
+  member  = module.github_identity.members["database-usage"]
+}
+
 resource "google_project_iam_member" "infrastructure" {
   for_each = toset([
     "roles/artifactregistry.admin",

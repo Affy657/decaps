@@ -6,6 +6,7 @@ import { CollectionHeader } from './CollectionHeader'
 import styles from './CollectionPage.module.css'
 import { EmptyCollection } from './EmptyCollection'
 import { LoadingCollection } from './LoadingCollection'
+import { FoamOverflow } from './overflow/FoamOverflow'
 import { useCollection } from './useCollection'
 
 function CollectionScreen() {
@@ -36,14 +37,16 @@ function CollectionScreen() {
   }
   const formatCount = collection.beers.flatMap(({ formats }) => formats).length
   return (
-    <ArrangedBeers
-      beers={collection.beers}
-      owner="you"
-      header={{
-        title: texts.collection.beers(collection.beers.length),
-        detail: texts.collection.formats(formatCount),
-      }}
-    />
+    <FoamOverflow>
+      <ArrangedBeers
+        beers={collection.beers}
+        owner="you"
+        header={{
+          title: texts.collection.beers(collection.beers.length),
+          detail: texts.collection.formats(formatCount),
+        }}
+      />
+    </FoamOverflow>
   )
 }
 

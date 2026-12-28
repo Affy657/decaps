@@ -5957,7 +5957,8 @@
           "tooManyFeedback",
           "breweryNameTaken",
           "recipientUnavailable",
-          "tooManySentBeers"
+          "tooManySentBeers",
+          "tooManyCalls"
         ]
       },
       "ExperienceGainsResponse": {

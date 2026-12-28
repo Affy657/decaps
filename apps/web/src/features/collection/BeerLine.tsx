@@ -5,6 +5,7 @@ import type { BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './BeerLine.module.css'
 import type { CollectedBeer } from './collectedBeer'
+import { FormatsIcon } from './FormatsIcon'
 
 type BeerLineProps = {
   readonly beer: CollectedBeer
@@ -16,18 +17,23 @@ type BeerLineProps = {
 export function BeerLine({ beer, format, opens, children }: BeerLineProps) {
   const texts = useTexts()
   const { name, color, formats } = beer
-  const count = texts.collection.formats(formats.length)
   return (
     <span className={styles.line} aria-hidden="true">
       <OpenedBeer beer={opens}>
         <span className={styles.picture}>
-          <BeerFrame beer={beer} format={format} />
+          <BeerFrame beer={beer} format={format} formatCount={formats.length} />
         </span>
       </OpenedBeer>
       <span className={styles.words}>
         <span className={styles.name}>{name}</span>
         <span className={styles.summary}>
-          {color === null ? count : `${texts.beer.colors[color]}, ${count}`}
+          {color !== null && <span>{texts.beer.colors[color]}</span>}
+          {formats.length > 1 && (
+            <span className={styles.formats}>
+              <FormatsIcon />
+              <span>{formats.length}</span>
+            </span>
+          )}
         </span>
       </span>
       {children}

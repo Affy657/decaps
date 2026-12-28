@@ -1,4 +1,4 @@
-import { Coins } from 'lucide-react'
+import { Coins, Gauge } from 'lucide-react'
 import { SettingsLink } from '@/features/account/SettingsRow'
 import { Screen } from '@/features/friends/Screen'
 import { Card } from '@/shared/components/Card/Card'
@@ -18,7 +18,8 @@ export function ToolsPage() {
     <Screen title={tools.title} onBack={goBack}>
       <div className={styles.section}>
         <h2 className={styles.heading}>{calculators.title}</h2>
-        <Card>
+        <Card className={styles.links}>
+          <SettingsLink icon={Gauge} label={tools.bloodAlcohol} to={PATHS.bloodAlcohol} />
           <SettingsLink icon={Coins} label={tools.unitPrice} to={PATHS.unitPrice} />
         </Card>
       </div>

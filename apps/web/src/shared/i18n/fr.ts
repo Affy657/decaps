@@ -138,6 +138,7 @@ const errors: Record<ApiErrorCode, string> = {
   recipientUnavailable: 'Un de ces amis ne peut plus recevoir cette bière. Refais ton choix.',
   tooManySentBeers:
     'Tu peux envoyer une bière 20 fois par jour. Choisis moins d’amis, ou réessaie plus tard.',
+  tooManyCalls: 'Le serveur est tout essoufflé. Attends quelques secondes, puis réessaie.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -337,8 +338,6 @@ export const fr = {
   profile: {
     memberSince: (date: Date) => `Membre depuis ${monthFormat.format(date)}`,
     averageRating: 'Note moyenne',
-    noRating: 'Pas encore de note',
-    uncolored: 'À préciser',
     otherColor: 'Autre',
     allFormats: 'Tout voir',
     missing: 'Ce membre n’existe pas',
@@ -408,6 +407,8 @@ export const fr = {
     followingTitle: 'Mes amis',
     followersTitle: 'Qui te suit',
     memberTitle: 'Profil d’un membre',
+    followed: 'Dans tes amis',
+    unfollowFriend: (name: string) => `Dans tes amis, ne plus suivre ${name}`,
     leaderboard: 'Classement',
     podium: 'Podium',
     seePodium: 'Voir le podium',
@@ -435,7 +436,6 @@ export const fr = {
     nobodyTitle: 'Personne avec ce pseudo',
     nobodyText: 'Vérifie l’orthographe, ou envoie-lui ton lien.',
     follow: 'Suivre',
-    unfollow: 'Ne plus suivre',
     followMember: (name: string) => `Suivre ${name}`,
     unfollowMember: (name: string) => `Ne plus suivre ${name}`,
     noFollowingTitle: 'Tu ne suis personne',
@@ -444,14 +444,15 @@ export const fr = {
   comparison: {
     screen: 'Comparaison avec un membre',
     title: (name: string) => `Toi et ${name}`,
-    compare: 'Comparer',
     collections: 'Vos collections',
     inCommon: 'en commun',
     beersInCommon: (count: number) => `${beersCount(count)} en commun`,
     commonBeers: 'En commun',
     noCommonBeer: 'Pas encore de bière en commun',
     statistics: 'Statistiques',
+    beers: 'Bières',
     formats: 'Formats',
+    figure: (count: number) => decimalFormat.format(count),
     level: 'Niveau',
     averageRating: 'Note moyenne',
     favoriteColor: 'Couleur préférée',
@@ -469,7 +470,6 @@ export const fr = {
   memberCollection: {
     screen: 'Collection d’un membre',
     title: (name: string) => `Collection ${ofMember(name)}`,
-    see: 'Sa collection',
     loading: 'Sa collection arrive.',
     emptyTitle: 'Pas encore de bière',
   },
@@ -550,6 +550,7 @@ export const fr = {
   tools: {
     title: 'Outils',
     unitPrice: 'Prix d’une unité d’alcool',
+    bloodAlcohol: 'Taux d’alcoolémie',
   },
   news: {
     title: 'Nouveautés',
@@ -887,6 +888,7 @@ export const fr = {
     firstBeer: '1re bière',
     loadingTitle: 'Chargement',
     loadingText: 'Ta collection arrive.',
+    overflow: 'Doucement, ça mousse !',
   },
   beerPage: {
     title: 'Fiche de la bière',
