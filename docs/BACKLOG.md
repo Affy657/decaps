@@ -4,13 +4,12 @@
 
 ## Tools area (idea of 2026-11-06)
 
-A place in the app that gathers small tools. The idea comes from the old beer project: these are calculations young people often look for.
+The area exists since 2026-12-25, opened from the profile, with the [facts about alcohol](ART-DIRECTION.md#screens-added-after-the-canvas). Two tools remain, each in a section of its own above the facts.
 
 - **Estimate your blood alcohol level.** I note what I drank (a beer from my collection, the quantity, the time) and the app estimates my alcohol level.
-- **Prevention.** Reference points and advice around this calculation.
 - **Booze for the buck.** Compare how cost-effective a beer is: its price against its amount of alcohol.
 
-To be settled before building it:
+To be settled before building them:
 
 1. **Blood alcohol level.** The result remains an estimate. The app must never suggest that someone can drive.
 2. **Cost-effectiveness.** This calculation goes against the "nothing that encourages drinking" rule. The French Évin law also regulates communication about alcohol. This is an assumption to be checked, not legal advice.

@@ -22,7 +22,7 @@ describe('OutageScreen', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Le serveur ne répond pas')
     leave()
     open('unexpected')
-    expect(screen.getByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(screen.getByRole('alert')).toHaveTextContent(/marché\s*Réessaie dans un instant/)
   })
 
   it.each(['offline', 'serverDown'] as const)('offers to try again when %s', async (problem) => {

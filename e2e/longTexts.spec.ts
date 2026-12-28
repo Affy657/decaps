@@ -7,6 +7,7 @@ const LONG_NAME = 'La Très Véritable et Très Ancienne Bière Inventée du Can
   .repeat(3)
   .slice(0, 160)
 const LONG_WORD = 'Anticonstitutionnellement'.repeat(3)
+const WIDE_WORD = 'Calembredaine'
 const FORMATS = ['bottle33', 'can50', 'bottle75', 'keg500'].map((format) => ({
   format,
   volumeCentiliters: null,
@@ -17,9 +18,11 @@ const BEERS = [
   { ...sample, id: 'long-name', name: LONG_NAME, formats: FORMATS },
   { ...sample, id: 'long-word', name: LONG_WORD, formats: FORMATS.slice(0, 1) },
   { ...sample, id: 'usual-name', name: 'Pipeau', formats: FORMATS.slice(0, 1) },
+  { ...sample, id: 'wide-word', name: WIDE_WORD, formats: FORMATS.slice(0, 1) },
+  { ...sample, id: 'short-words', name: 'Canular Cerise', formats: FORMATS.slice(0, 1) },
 ]
 const THEIR_BEERS = BEERS.map((beer) => ({ ...beer, rating: beer.id === 'long-name' ? 0.5 : 4.5 }))
-const FAVORITES = BEERS.map(({ id, name }) => ({
+const FAVORITES = BEERS.slice(0, 3).map(({ id, name }) => ({
   beerId: id,
   beerName: name,
   beerColor: 'red',
@@ -34,7 +37,14 @@ const MEMBERS = ['Capucine', 'Anne-Charlotte_Marie', 'W'.repeat(20)].map((userna
   beerCount: 57,
   followed: true,
 }))
-
+const ADDED_BEERS = ['toCheck', 'approved', 'rejected'].map((status) => ({
+  id: status,
+  beerId: 'wide-word',
+  beerName: WIDE_WORD,
+  isNewBeer: true,
+  status,
+  addedAt: '2026-12-22T12:00:00Z',
+}))
 const PILES = Array.from({ length: 12 }, (_, place) => ({
   ...MEMBERS[2 - (place % 3)],
   username: `${place}${'W'.repeat(18)}`,
@@ -63,6 +73,7 @@ async function openLongTexts(page: Page, address: string) {
     route.fulfill({ json: { ...SAMPLE_COLLECTION, beers: BEERS, favorites: ['long-name'] } }),
   )
   await page.route(/\/api\/me\/(following|followers)$/, (route) => route.fulfill({ json: MEMBERS }))
+  await page.route(/\/api\/me\/additions$/, (route) => route.fulfill({ json: ADDED_BEERS }))
   await page.route(/\/api\/me\/leaderboard$/, (route) => route.fulfill({ json: PILES }))
   await page.route(/\/api\/members\/Lucas$/, (route) =>
     route.fulfill({
@@ -127,6 +138,20 @@ const linesOf = (text: Locator) =>
     (element) => element.clientHeight / Number.parseFloat(getComputedStyle(element).lineHeight),
   )
 
+const linesOfText = (text: Locator) =>
+  text.evaluate((element) => {
+    const [letters] = element.childNodes
+    const range = document.createRange()
+    const lines = new Map<number, string>()
+    for (const [place, letter] of Array.from(letters?.textContent ?? '').entries()) {
+      range.setStart(letters, place)
+      range.setEnd(letters, place + 1)
+      const top = [...range.getClientRects()].at(-1)?.top ?? 0
+      lines.set(top, `${lines.get(top) ?? ''}${letter}`)
+    }
+    return [...lines.values()].map((line) => line.trim())
+  })
+
 test.use({
   viewport: { width: 320, height: 568 },
   contextOptions: { reducedMotion: 'reduce' },
@@ -148,6 +173,7 @@ for (const address of [
   '/app/members/Lucas/comparison/beers',
   '/app/profile',
   '/app/profile/favorites',
+  '/app/profile/sent-beers',
 ]) {
   test(`${address} stays as wide as the phone with long texts`, async ({ page }) => {
     await openLongTexts(page, address)
@@ -233,11 +259,55 @@ test('many formats scroll sideways on a small phone', async ({ page }) => {
   await expect(formats.last()).toBeInViewport({ ratio: 0.9 })
 })
 
-test('a usual username stays on one line next to its button', async ({ page }) => {
+test('a word too wide for its tile is cut between two syllables', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'WebKit on Linux has no French dictionary, unlike an iPhone')
+  await openLongTexts(page, '/app/collection')
+  const name = page.getByText(WIDE_WORD)
+  await expect(name).toBeVisible()
+  expect(await linesOfText(name)).toEqual(['Calembre', 'daine'])
+})
+
+test('a short word goes to the next line whole', async ({ page }) => {
+  await openLongTexts(page, '/app/collection')
+  const name = page.getByText('Canular Cerise')
+  await expect(name).toBeVisible()
+  expect(await linesOfText(name)).toEqual(['Canular', 'Cerise'])
+})
+
+test('a username has more room than the button next to it', async ({ page }) => {
   await openLongTexts(page, '/app/friends/following')
   const username = page.getByText('Capucine', { exact: true })
   await expect(username).toBeVisible()
   expect(await linesOf(username)).toBeLessThan(2)
   const button = page.getByRole('button', { name: 'Ne plus suivre Capucine' })
-  expect((await button.boundingBox())?.height).toBeLessThan(64)
+  const [words, icon] = await Promise.all([username.boundingBox(), button.boundingBox()])
+  expect(words?.width).toBeGreaterThan(2 * (icon?.width ?? 0))
 })
+
+test('the state of a sent beer leaves its name on one line', async ({ page }) => {
+  await openLongTexts(page, '/app/profile/sent-beers')
+  const names = page.getByText(WIDE_WORD, { exact: true })
+  await expect(names).toHaveCount(ADDED_BEERS.length)
+  expect(await linesOf(names.first())).toBeLessThan(2)
+})
+
+for (const { address, tab } of [
+  { address: '/app/collection', tab: 'Collection' },
+  { address: '/app/activity', tab: 'Actualité' },
+]) {
+  test(`the labels of the bottom bar stay apart on "${tab}"`, async ({ page }) => {
+    await openLongTexts(page, address)
+    const bar = page.getByRole('navigation', { name: 'Navigation' })
+    await expect(bar.getByRole('link', { name: tab })).toHaveAttribute('aria-current', 'page')
+    const edges = await bar.getByRole('link').evaluateAll((links) =>
+      links.map((link) => {
+        const range = document.createRange()
+        range.selectNodeContents(link)
+        const { left, right } = range.getBoundingClientRect()
+        return { left, right }
+      }),
+    )
+    const [collection, activity] = edges
+    expect((activity?.left ?? 0) - (collection?.right ?? 0)).toBeGreaterThanOrEqual(4)
+  })
+}

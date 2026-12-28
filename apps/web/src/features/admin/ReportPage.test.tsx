@@ -73,7 +73,7 @@ describe('ReportPage', () => {
       'PUT /admin/reports/report-1/rejection': refusal(500, 'unexpected'),
     })
     await clickButton('Ignorer le signalement')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
     expect(address()).toBe('/app/admin/reports/report-1')
   })
 

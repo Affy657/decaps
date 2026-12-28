@@ -54,7 +54,7 @@ describe('ShareProfile', () => {
     const { sheet, user, writeText } = await openSheet()
     writeText.mockRejectedValue(new Error('refused'))
     await user.click(sheet.getByRole('button', { name: 'Copier le lien' }))
-    expect(await sheet.findByText(/Appuie longtemps sur le lien/)).toBeInTheDocument()
+    expect(await sheet.findByText(/Appuie longtemps dessus/)).toBeInTheDocument()
   })
 
   it('offers the sharing of the phone, and only there', async () => {

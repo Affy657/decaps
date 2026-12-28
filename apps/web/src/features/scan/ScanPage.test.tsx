@@ -625,7 +625,7 @@ describe('ScanPage', () => {
       '/app/collection/postiche',
     )
     await press('Pas la bonne ?')
-    expect(screen.getByText(/Ce code donne La Factice Blonde/)).toBeInTheDocument()
+    expect(screen.getByText(/Ce code correspond à La Factice Blonde/)).toBeInTheDocument()
   })
 
   it('lets the member dispute the beer of the code', async () => {
@@ -783,7 +783,7 @@ describe('ScanPage', () => {
     const { container } = renderPage()
     await add()
     expect(await screen.findByRole('heading', { name: 'Quel format ?' })).toHaveFocus()
-    expect(screen.getAllByRole('radio')).toHaveLength(19)
+    expect(screen.getAllByRole('radio')).toHaveLength(12)
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(screen.getByRole('radio', { name: '50 cl Canette' }))
     const answers = answerWith(200, newBeer, SCANS)
@@ -871,7 +871,7 @@ describe('ScanPage', () => {
     renderPage()
     await sendUnknownBeer()
     expect(await screen.findByRole('heading', { name: 'Du jamais vu' })).toHaveFocus()
-    expect(screen.getByText(/On vérifie sa fiche/)).toBeInTheDocument()
+    expect(screen.getByText(/On va vérifier la fiche/)).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Bouteille de Canular Cerise' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Pas la bonne ?' })).not.toBeInTheDocument()
     expect(vi.mocked(addBeer).mock.lastCall?.[0]).toMatchObject({
