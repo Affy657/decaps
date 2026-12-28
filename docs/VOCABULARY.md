@@ -17,6 +17,8 @@ These words are the ones of the interface, in its two languages. The other words
 | Catalogue | Catalog | All the beers known to Décaps' | Base |
 | Fiche | Beer page | The information about a beer | Page bière |
 | Brasserie | Brewery | Who brews a beer. One brewery can have several brands | Marque, producteur |
+| À compléter | To complete | A beer or a brewery that misses something. Each missing fact is a `Gap` in the code | Incomplet |
+| Sans données | No data | A beer without a style, a strength, a brewery nor a story, or a brewery known by its name and country alone | Vide |
 | Histoire | Story | A few lines about a beer or a brewery, written by us | Description |
 | Scanner | Scan | Read a barcode | Attraper |
 | Décapsuler | Uncap | Add a new beer, the brand's own verb | Capturer |

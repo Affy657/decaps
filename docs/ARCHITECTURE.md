@@ -171,7 +171,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 | Beer page | `GET /beers/{beer}`, `GET /breweries/{brewery}` |
 | Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `PUT`, `DELETE /members/{username}/collection/{beer}/cheer`, `POST /members/{username}/reports` |
 | Sending a beer | `GET`, `POST /me/collection/{beer}/recipients`, `GET /me/sent-beers` |
-| Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `PUT`, `DELETE /admin/members/{username}/strikes/{strike}`, `GET /admin/beers`, `GET`, `PUT`, `DELETE /admin/beers/{beer}`, `PUT /admin/beers/{beer}/photo`, `PUT /admin/beers/{beer}/info`, `GET /admin/breweries`, `PUT /admin/breweries/{brewery}`, `POST /admin/beers/merge`, `PUT`, `DELETE /admin/codes/{gtin}`, `GET /admin/reports/{report}/photo`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection`, `PUT /admin/feedback/{feedback}/handling` |
+| Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `PUT`, `DELETE /admin/members/{username}/strikes/{strike}`, `GET /admin/beers`, `GET`, `PUT`, `DELETE /admin/beers/{beer}`, `PUT /admin/beers/{beer}/photo`, `PUT /admin/beers/{beer}/info`, `GET /admin/breweries`, `PUT /admin/breweries/{brewery}`, `GET /admin/catalog-gaps`, `POST /admin/beers/merge`, `PUT`, `DELETE /admin/codes/{gtin}`, `GET /admin/reports/{report}/photo`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection`, `PUT /admin/feedback/{feedback}/handling` |
 
 **Rules**
 
@@ -316,7 +316,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `strikes` | The strikes that a member received | `account` |
 | `feedback` | Sending an idea, a problem or a question | `account`, `friends` |
 | `tools` | The facts about alcohol, and later the calculators | `friends` |
-| `admin` | To check, correct, merge, the breweries, a member's additions, reports, the feedback of the members | `beers`, `account`, `friends`, `identify` |
+| `admin` | To check, to complete, correct, merge, the breweries, a member's additions, reports, the feedback of the members | `beers`, `account`, `friends`, `identify` |
 
 **Rules**
 

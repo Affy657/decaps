@@ -293,7 +293,7 @@ describe('routes', () => {
       'GET /admin/members/Lucas/additions': () => Response.json(memberAdditionsWith()),
     })
     const address = renderAt('/app/settings')
-    await userEvent.click(await screen.findByRole('link', { name: /À vérifier/ }))
+    await userEvent.click(await screen.findByRole('link', { name: /À faire/ }))
     await userEvent.click(await screen.findByRole('link', { name: /Canular Cerise/ }))
     await userEvent.click(await screen.findByRole('link', { name: 'Voir les ajouts de Lucas' }))
     await screen.findByRole('heading', { name: 'Ses ajouts' })

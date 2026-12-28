@@ -20,11 +20,13 @@ export function AdminRow(props: AdminRowProps) {
       <span className={styles.picture} aria-hidden="true">
         {picture}
       </span>
-      <span className={styles.words}>
-        <span className={clsx(styles.title, shortened && styles.shortened)}>{title}</span>
-        <span className={styles.detail}>{detail}</span>
+      <span className={styles.body}>
+        <span className={styles.words}>
+          <span className={clsx(styles.title, shortened && styles.shortened)}>{title}</span>
+          <span className={styles.detail}>{detail}</span>
+        </span>
+        {children}
       </span>
-      {children}
     </>
   )
   return (

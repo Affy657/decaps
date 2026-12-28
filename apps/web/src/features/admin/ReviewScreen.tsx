@@ -13,7 +13,7 @@ import styles from './AdminPages.module.css'
 import { useReviews } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
-function AlreadyHandled() {
+export function AlreadyHandled() {
   const admin = useAdminTexts()
   return (
     <EmptyPanel

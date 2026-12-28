@@ -1,0 +1,11 @@
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.all {
+  display: grid;
+  padding-top: var(--space-3);
+}

@@ -31,16 +31,16 @@ describe('ReviewsRow', () => {
 
   it('counts what the admin has to check, and leads there', async () => {
     const { address } = openFor(true)
-    const row = await screen.findByRole('link', { name: /À vérifier/ })
-    await waitFor(() => expect(row).toHaveTextContent('À vérifierVisible par toi seul3'))
+    const row = await screen.findByRole('link', { name: /À faire/ })
+    await waitFor(() => expect(row).toHaveTextContent('À faireVisible par toi seul3'))
     await userEvent.click(row)
     expect(address()).toBe('/app/admin/reviews')
   })
 
   it('shows no count when nothing is waiting', async () => {
     openFor(true, reviewsWith())
-    const row = await screen.findByRole('link', { name: /À vérifier/ })
-    expect(row).toHaveTextContent('À vérifierVisible par toi seul')
+    const row = await screen.findByRole('link', { name: /À faire/ })
+    expect(row).toHaveTextContent('À faireVisible par toi seul')
     expect(row).not.toHaveTextContent('0')
   })
 

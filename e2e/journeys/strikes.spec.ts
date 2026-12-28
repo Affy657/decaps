@@ -13,7 +13,7 @@ test('the admin gives two strikes, for a removed photo and a fake beer, and the 
 
   const office = await browser.newContext({ storageState: ADMIN_STATE })
   const admin = await office.newPage()
-  const queue = admin.getByRole('heading', { name: 'À vérifier', level: 1 })
+  const queue = admin.getByRole('heading', { name: 'À faire', level: 1 })
   await reportPhoto(admin.request, author)
   expect((await page.request.delete('/api/me/photo')).ok()).toBe(true)
   await admin.goto('/app/admin/reviews')

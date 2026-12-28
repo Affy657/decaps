@@ -44,10 +44,10 @@ test('the admin approves an added beer, and handles a reported profile', async (
   await admin.getByRole('button', { name: 'Envoyer le signalement' }).click()
   await expect(admin.getByRole('dialog', { name: 'Signalement envoyé' })).toBeVisible()
 
-  const queue = admin.getByRole('heading', { name: 'À vérifier', level: 1 })
+  const queue = admin.getByRole('heading', { name: 'À faire', level: 1 })
   const reportedProfile = admin.getByRole('link', { name: new RegExp(`^${author}`) })
   await admin.goto('/app/settings')
-  await admin.getByRole('link', { name: /^À vérifier/ }).click()
+  await admin.getByRole('link', { name: /^À faire/ }).click()
   await admin.getByRole('link', { name: new RegExp(`^${beer}`) }).click()
   await admin.getByLabel('Marque').fill('Canular')
   await admin.getByLabel('Variante').fill(variant)

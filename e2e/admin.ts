@@ -105,6 +105,54 @@ const BREWERIES = [
     story: null,
   },
 ]
+const TO_COMPLETE = {
+  id: 'la-factice',
+  name: 'La Factice',
+  color: 'blonde',
+  catalogPhoto: null,
+  memberCount: 9,
+  toCheck: false,
+  isBlank: false,
+  gaps: ['format', 'photo', 'story'],
+}
+const EVERY_GAP = [
+  'brand',
+  'variant',
+  'style',
+  'color',
+  'alcoholByVolume',
+  'format',
+  'photo',
+  'brewery',
+  'story',
+]
+const GAPS = {
+  beerCount: 240,
+  beers: [
+    { ...TO_COMPLETE, id: BEER.id, name: BEER.name, color: null, isBlank: true, gaps: EVERY_GAP },
+    {
+      ...TO_COMPLETE,
+      id: 'long-name',
+      name: 'Brasserie Artisanale du Vieux Moulin Triple Réserve Interminable',
+      toCheck: true,
+      gaps: EVERY_GAP,
+    },
+    { ...TO_COMPLETE, id: 'one' },
+    { ...TO_COMPLETE, id: 'two' },
+    { ...TO_COMPLETE, id: 'three' },
+    { ...TO_COMPLETE, id: 'four' },
+  ],
+  breweryCount: 2,
+  breweries: BREWERIES.map(({ id, name, country, city }, index) => ({
+    id,
+    name,
+    country,
+    city,
+    beerCount: 4,
+    isBlank: index === 1,
+    gaps: ['city', 'foundedIn', 'story'],
+  })),
+}
 const LATEST = ['toCheck', 'approved', 'rejected'].map((status) => ({
   id: status,
   photo: null,
@@ -152,6 +200,7 @@ const ANSWERS = {
     feedback: [FEEDBACK],
     suspendedMembers: [SUSPENDED],
   },
+  '/api/admin/catalog-gaps': GAPS,
   '/api/admin/beers': ENTRIES,
   '/api/admin/beers/la-factice': {
     ...BEER,
@@ -175,6 +224,8 @@ const ANSWERS = {
 export const ADMIN_SCREENS = [
   '/app/settings',
   '/app/admin/reviews',
+  '/app/admin/queues/incompleteBeers',
+  '/app/admin/queues/incompleteBreweries',
   '/app/admin/reviews/new-beer',
   '/app/admin/claims/disputed-code',
   '/app/admin/claims/typed-name',

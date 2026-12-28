@@ -26,7 +26,7 @@ test('a member proposes an idea, and the admin reads it then handles it', async 
   await expect(admin.getByRole('heading', { name: author })).toBeVisible()
   await expect(admin.getByText('Et par style.')).toBeVisible()
   await admin.getByRole('button', { name: 'Marquer comme traité' }).click()
-  await expect(admin.getByRole('heading', { name: 'À vérifier', level: 1 })).toBeVisible()
+  await expect(admin.getByRole('heading', { name: 'À faire', level: 1 })).toBeVisible()
   await expect(received).toBeHidden()
   await office.close()
 })

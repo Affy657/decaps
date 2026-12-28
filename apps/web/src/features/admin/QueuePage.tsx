@@ -1,0 +1,70 @@
+import { useParams } from 'react-router'
+import { Loaded } from '@/features/friends/Loaded'
+import { LoadingMembers } from '@/features/friends/MemberList'
+import { Screen } from '@/features/friends/Screen'
+import { PATHS } from '@/shared/paths'
+import { useGoBack } from '@/shared/useGoBack'
+import styles from './AdminPages.module.css'
+import {
+  GAP_QUEUES,
+  gapQueues,
+  REVIEW_QUEUES,
+  reviewQueues,
+  type GapQueue,
+  type Queue,
+  type ReviewQueue,
+} from './queues'
+import { AlreadyHandled } from './ReviewScreen'
+import { useCatalogGaps, useReviews } from './useAdmin'
+import { useAdminTexts } from './useAdminTexts'
+
+function WholeQueue({ queue }: { readonly queue: Queue | undefined }) {
+  const admin = useAdminTexts()
+  if (queue === undefined || queue.count === 0) return <AlreadyHandled />
+  const { id, count, rows } = queue
+  return (
+    <div className={styles.section}>
+      {rows.length < count && <p className={styles.text}>{admin.firstOnes(rows.length, count)}</p>}
+      <ul className={styles.list} aria-label={admin.queues[id]}>
+        {rows}
+      </ul>
+    </div>
+  )
+}
+
+function WaitingReviews({ id }: { readonly id: ReviewQueue }) {
+  const query = useReviews()
+  return (
+    <Loaded query={query} loading={<LoadingMembers />}>
+      {(reviews) => (
+        <WholeQueue
+          queue={reviewQueues(reviews, query.dataUpdatedAt).find((queue) => queue.id === id)}
+        />
+      )}
+    </Loaded>
+  )
+}
+
+function WaitingGaps({ id }: { readonly id: GapQueue }) {
+  return (
+    <Loaded query={useCatalogGaps()} loading={<LoadingMembers />}>
+      {(gaps) => <WholeQueue queue={gapQueues(gaps).find((queue) => queue.id === id)} />}
+    </Loaded>
+  )
+}
+
+export function QueuePage() {
+  const admin = useAdminTexts()
+  const goBack = useGoBack(PATHS.reviews)
+  const { queue } = useParams()
+  const review = REVIEW_QUEUES.find((id) => id === queue)
+  const gap = GAP_QUEUES.find((id) => id === queue)
+  const known = review ?? gap
+  return (
+    <Screen title={known === undefined ? admin.title : admin.queues[known]} onBack={goBack}>
+      {review !== undefined && <WaitingReviews id={review} />}
+      {gap !== undefined && <WaitingGaps id={gap} />}
+      {known === undefined && <AlreadyHandled />}
+    </Screen>
+  )
+}

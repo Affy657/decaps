@@ -2,26 +2,15 @@ using System.Net;
 using System.Net.Http.Json;
 using AwesomeAssertions;
 using Decaps.Api.CatalogGaps;
-using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Tests;
 
 namespace Decaps.Api.IntegrationTests;
 
-public sealed class CatalogGapsEndpointsTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>, IAsyncLifetime
+public sealed class CatalogGapsEndpointsTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>
 {
     private static readonly object Story = new { french = "Née d'une blague.", english = "Born as a joke." };
-
-    private HttpClient _admin = new();
-
-    public async ValueTask InitializeAsync() => _admin = await api.CreateAdminClientAsync();
-
-    public ValueTask DisposeAsync()
-    {
-        _admin.Dispose();
-        return ValueTask.CompletedTask;
-    }
 
     [Fact]
     public async Task Lists_a_beer_with_what_it_misses()
@@ -45,18 +34,7 @@ public sealed class CatalogGapsEndpointsTests(PostgresApiFixture api) : IClassFi
     public async Task Marks_a_beer_that_an_admin_has_not_checked_yet()
     {
         var beer = await api.AddBeerAsync();
-        BeerName.TryCreate("Postiche Lune", out var name);
-        var submission = new Submission(
-            await api.JoinAsync(),
-            SampleCodes.Next(),
-            BeerFormat.Can50,
-            api.Photos.Add(SamplePhotos.Jpeg(1200, 1600)),
-            TimeProvider.System.GetUtcNow());
-        await api.InDatabaseAsync(context =>
-        {
-            context.Add(Addition.OfNewBeer(submission, beer, name));
-            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
-        });
+        await api.AddNewBeerToCheckAsync(beer);
 
         (await FindBeerAsync(beer))!.ToCheck.Should().BeTrue();
     }
@@ -108,11 +86,16 @@ public sealed class CatalogGapsEndpointsTests(PostgresApiFixture api) : IClassFi
     private async Task<BreweryToCompleteResponse?> FindBreweryAsync(BreweryId brewery) =>
         (await ReadAsync()).Breweries.SingleOrDefault(found => found.Id == brewery.Value);
 
-    private Task<CatalogGapsResponse> ReadAsync() => _admin.ReadAsync<CatalogGapsResponse>("/admin/catalog-gaps");
+    private async Task<CatalogGapsResponse> ReadAsync()
+    {
+        using var admin = await api.CreateAdminClientAsync();
+        return await admin.ReadAsync<CatalogGapsResponse>("/admin/catalog-gaps");
+    }
 
     private async Task SendAsync(string path, object body)
     {
-        using var answer = await _admin.PutAsJsonAsync(
+        using var admin = await api.CreateAdminClientAsync();
+        using var answer = await admin.PutAsJsonAsync(
             new Uri(path, UriKind.Relative),
             body,
             TestContext.Current.CancellationToken);
