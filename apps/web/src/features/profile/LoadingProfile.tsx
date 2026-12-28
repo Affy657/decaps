@@ -4,7 +4,7 @@ import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { BEER_COLORS } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { FavoriteShelf } from './FavoriteShelf'
-import { FAVORITE_PLACES } from './FavoriteTiles'
+import { FAVORITE_PLACES } from './favoriteChoice'
 import styles from './LoadingProfile.module.css'
 import { SectionHeading } from './SectionHeading'
 

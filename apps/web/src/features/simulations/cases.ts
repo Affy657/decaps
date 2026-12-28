@@ -27,6 +27,7 @@ export type CaseNames = {
 const PLACE_OF_PATH: readonly (readonly [string, Place])[] = [
   [PATHS.scan, 'scan'],
   [PATHS.collection, 'collection'],
+  [PATHS.styles, 'collection'],
   [PATHS.activity, 'activity'],
   [PATHS.friends, 'friends'],
   [PATHS.members, 'friends'],

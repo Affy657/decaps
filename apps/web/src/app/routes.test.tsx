@@ -233,6 +233,7 @@ describe('routes', () => {
     ['/app/members/Lucas/comparison/beers', 'En commun'],
     ['/app/activity', 'Actualité'],
     ['/app/breweries/factice', 'Brasserie de la Factice'],
+    ['/app/styles/ipa', 'IPA'],
     ['/app/collection/pipeau/info', 'Pipeau'],
   ])('opens %s', async (path, title) => {
     stubApi({

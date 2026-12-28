@@ -43,6 +43,8 @@ export const SCREENS = [
     '/app/collection/beer-of-a-friend',
     '/app/collection/beer-of-a-friend/info',
     '/app/breweries/factice',
+    '/app/styles/farmhouse',
+    '/app/styles/lager',
     '/app/activity',
     '/app/friends',
     '/app/friends/search',

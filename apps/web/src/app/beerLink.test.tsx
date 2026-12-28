@@ -53,6 +53,13 @@ describe('the link of a beer', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('only tells the style, since the guide is for the members', async () => {
+    stubBeer(() => Response.json({ ...PIPEAU, style: 'tripel' }))
+    openLink()
+    expect(await screen.findByText('Ambrée, triple, 7,8 %')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /triple/i })).not.toBeInTheDocument()
+  })
+
   it.each([
     [404, 'unknownBeer'],
     [400, 'unexpected'],
