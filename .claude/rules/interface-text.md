@@ -47,4 +47,5 @@ Adrien asked for it on 2026-12-28: a limit, a wait, a network that drops, a wron
 - One joke per message, short, that a friend would say out loud. Tease the situation, the phone, the server or us. A tease about the member stays kind.
 - Write the joke again in English instead of translating it.
 - No joke about drinking fast, a lot or often.
+- No sexist or racist joke, nor any that mocks who people are.
 - **These stay sober**: strikes, a suspension, a report, deleting an account or a beer, privacy, the age limit, everything about alcohol, and the admin.
