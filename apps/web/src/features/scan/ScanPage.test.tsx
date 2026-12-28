@@ -79,6 +79,7 @@ const newBeer = {
   newTraits: { color: null, style: null, brand: null },
   experienceGains: EXPERIENCE_GAINS,
   gainedTier: null,
+  sentBy: [],
   progress: PROGRESS,
 }
 
@@ -613,6 +614,7 @@ describe('ScanPage', () => {
       newTraits: newBeer.newTraits,
       experienceGains: EXPERIENCE_GAINS,
       gainedTier: null,
+      sentBy: [],
       progress: PROGRESS,
     })
     readCode()

@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Decaps.Api.Friends;
 using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
@@ -41,7 +42,8 @@ public abstract record ScanResponse
                     NewTraitsResponse.From(collected.NewTraits),
                     ExperienceGainsResponse.Current,
                     gainedTier,
-                    progress),
+                    progress,
+                    SentByResponse.From(collected.SentBy)),
             ScanOutcome.NewFormat =>
                 new NewFormat(
                     beer,
@@ -64,7 +66,8 @@ public sealed record NewBeer(
     NewTraitsResponse NewTraits,
     ExperienceGainsResponse ExperienceGains,
     Tier? GainedTier,
-    ProgressResponse Progress) : ScanResponse;
+    ProgressResponse Progress,
+    IReadOnlyList<SentByResponse> SentBy) : ScanResponse;
 
 public sealed record NewFormat(
     OwnedBeerResponse Beer,

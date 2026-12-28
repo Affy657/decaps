@@ -12,4 +12,8 @@ public abstract record Notification
     public sealed record NewFollower(Username Follower) : Notification;
 
     public sealed record AdditionApproved(BeerId Beer, string Name) : Notification;
+
+    public sealed record BeerReceived(Username Sender, BeerId Beer, string Name) : Notification;
+
+    public sealed record BeerTasted(Username Friend, string Name) : Notification;
 }

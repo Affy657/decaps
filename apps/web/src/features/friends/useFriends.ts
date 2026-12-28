@@ -8,6 +8,7 @@ import {
   readLeaderboard,
   readMember,
   readMemberCollection,
+  readSentBeers,
   searchMembers,
   unfollow,
 } from './friendsApi'
@@ -34,6 +35,14 @@ export function useFeed() {
   return useQuery({
     queryKey: [...FRIENDS_KEY, 'feed'],
     queryFn: readFeed,
+    refetchOnWindowFocus: true,
+  })
+}
+
+export function useSentBeers() {
+  return useQuery({
+    queryKey: [...FRIENDS_KEY, 'sent-beers'],
+    queryFn: readSentBeers,
     refetchOnWindowFocus: true,
   })
 }

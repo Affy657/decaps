@@ -24,6 +24,16 @@ public sealed record NotificationText(string Title, string Language, string Tag,
                 isFrench ? "fr" : "en",
                 $"beer-{beer.Value}",
                 new Uri(app, $"/app/collection/{beer.Value}")),
+            Notification.BeerReceived(var sender, var beer, var name) => new NotificationText(
+                isFrench ? $"{sender.Value} t’envoie une bière : {name}" : $"{sender.Value} sent you a beer: {name}",
+                isFrench ? "fr" : "en",
+                $"sent-by-{sender.Value}",
+                new Uri(app, $"/app/collection/{beer.Value}")),
+            Notification.BeerTasted(var friend, var name) => new NotificationText(
+                isFrench ? $"{friend.Value} a goûté ta bière : {name}" : $"{friend.Value} tried your beer: {name}",
+                isFrench ? "fr" : "en",
+                $"tasted-by-{friend.Value}",
+                new Uri(app, "/app/activity")),
             _ => throw new ArgumentOutOfRangeException(nameof(notification), notification, "It has no text."),
         };
     }

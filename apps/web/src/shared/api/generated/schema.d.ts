@@ -532,6 +532,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/collection/{beer}/recipients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadRecipients"];
+        put?: never;
+        post: operations["SendBeer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/sent-beers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadSentBeers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/additions": {
         parameters: {
             query?: never;
@@ -1106,6 +1138,7 @@ export interface components {
             isChecked: boolean;
             tasteProfile: null | components["schemas"]["TasteProfileResponse"];
             info: null | components["schemas"]["BeerInfoResponse"];
+            sentBy: components["schemas"]["SentByResponse"][];
         };
         /** @enum {unknown} */
         BeerStyle: "lager" | "paleAle" | "ipa" | "abbey" | "trappist" | "tripel" | "farmhouse" | "stout" | "sour" | "fruit" | "radler";
@@ -1269,7 +1302,7 @@ export interface components {
             secret: null | string;
         };
         /** @enum {unknown} */
-        ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback" | "breweryNameTaken";
+        ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback" | "breweryNameTaken" | "recipientUnavailable" | "tooManySentBeers";
         ExperienceGainsResponse: {
             /** Format: int32 */
             newBeer: number;
@@ -1574,6 +1607,18 @@ export interface components {
             /** Format: double */
             rating: number;
         };
+        ReceivedBeerResponse: {
+            sentBy: components["schemas"]["SentByResponse"];
+            beer: components["schemas"]["SentBeerResponse"];
+        };
+        RecipientResponse: {
+            username: string;
+            badgeColor: components["schemas"]["BadgeColor"];
+            tier: null | components["schemas"]["Tier"];
+            photo: null | string;
+            hasBeer: boolean;
+            isSent: boolean;
+        };
         ReportBody: {
             subject: components["schemas"]["ReportSubject"];
         };
@@ -1634,6 +1679,7 @@ export interface components {
             experienceGains: components["schemas"]["ExperienceGainsResponse"];
             gainedTier: null | components["schemas"]["Tier"];
             progress: components["schemas"]["ProgressResponse"];
+            sentBy: components["schemas"]["SentByResponse"][];
         };
         ScanResponseNewFormat: {
             /** @enum {string} */
@@ -1669,6 +1715,33 @@ export interface components {
             volumeCentiliters: null | number;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
         };
+        SendingBody: {
+            recipients: string[];
+            word: components["schemas"]["SentWord"];
+        };
+        SentBeerResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            color: null | components["schemas"]["BeerColor"];
+            format: components["schemas"]["BeerFormat"];
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+        };
+        SentBeersResponse: {
+            received: components["schemas"]["ReceivedBeerResponse"][];
+            tasted: components["schemas"]["TastedBeerResponse"][];
+        };
+        SentByResponse: {
+            username: string;
+            badgeColor: components["schemas"]["BadgeColor"];
+            tier: null | components["schemas"]["Tier"];
+            photo: null | string;
+            word: components["schemas"]["SentWord"];
+            /** Format: double */
+            rating: null | number;
+        };
+        /** @enum {unknown} */
+        SentWord: "yourKind" | "loved" | "knowIt" | "lookAtTheLabel";
         SessionBody: {
             email: string;
             code: string;
@@ -1717,6 +1790,17 @@ export interface components {
             fruity: null | number;
             /** Format: int32 */
             roasted: null | number;
+        };
+        TastedBeerResponse: {
+            username: string;
+            badgeColor: components["schemas"]["BadgeColor"];
+            tier: null | components["schemas"]["Tier"];
+            photo: null | string;
+            beer: components["schemas"]["SentBeerResponse"];
+            /** Format: double */
+            rating: null | number;
+            /** Format: double */
+            ownRating: null | number;
         };
         /** @enum {unknown} */
         Tier: "copper" | "silver" | "gold" | "ruby" | "emerald" | "brewer";
@@ -3289,6 +3373,144 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadRecipients: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beer: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipientResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    SendBeer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beer: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendingBody"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadSentBeers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SentBeersResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

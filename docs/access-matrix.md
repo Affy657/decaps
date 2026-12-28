@@ -96,10 +96,12 @@ A cell changes when the rule changes, never to make the test pass.
 | `PUT /me/collection/{beer}/taste` | 401 | 404 | yes | 404 |
 | `PUT /me/collection/{beer}/like` | 401 | 404 | yes | 404 |
 | `DELETE /me/collection/{beer}/like` | 401 | 404 | yes | 404 |
+| `GET /me/collection/{beer}/recipients` | 401 | 404 | yes | 404 |
+| `POST /me/collection/{beer}/recipients` | 401 | 404 | yes | 404 |
 
 ## Friends
 
-Any member may read the profile and the collection of any other, without the hearts, the tastes nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. The page of a beer names only the friends of the reader who have it, and counts everyone. Its public page counts too, names nobody, and answers `404` until an admin has checked a beer that a member added. So that a total does not give one member away, the hearts are counted from three members who have the beer, and visitors see the average from three ratings. The average taste shows once three members noted it.
+Any member may read the profile and the collection of any other, without the hearts, the tastes nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. The page of a beer names only the friends of the reader who have it, and counts everyone. Its public page counts too, names nobody, and answers `404` until an admin has checked a beer that a member added. So that a total does not give one member away, the hearts are counted from three members who have the beer, and visitors see the average from three ratings. The average taste shows once three members noted it. A beer goes only to a member who follows the sender, so unfollowing stops what someone sends, and only the two of them see it.
 
 | Route | Visitor | Member | Author | Admin |
 |---|---|---|---|---|
@@ -115,6 +117,7 @@ Any member may read the profile and the collection of any other, without the hea
 | `GET /beers/{beer}` | 401 | yes | yes | yes |
 | `GET /breweries/{brewery}` | 401 | yes | yes | yes |
 | `GET /me/feed` | 401 | yes | yes | yes |
+| `GET /me/sent-beers` | 401 | yes | yes | yes |
 | `POST /members/{username}/reports` | 401 | yes | yes | yes |
 
 ## Admin

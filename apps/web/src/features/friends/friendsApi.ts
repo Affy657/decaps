@@ -7,6 +7,7 @@ import {
   type MemberSummary,
   type Pile,
   type ReportSubject,
+  type SentBeers,
 } from '@/shared/api/client'
 import { UNKNOWN_TASTE } from '@/shared/domain/taste'
 
@@ -47,6 +48,10 @@ export async function readMemberCollection(username: string): Promise<readonly C
 
 export async function readFeed(): Promise<readonly FriendBeer[]> {
   return dataOf(await apiClient.GET('/me/feed'))
+}
+
+export async function readSentBeers(): Promise<SentBeers> {
+  return dataOf(await apiClient.GET('/me/sent-beers'))
 }
 
 export async function follow(username: string): Promise<void> {

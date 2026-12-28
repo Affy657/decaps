@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { ScanBarcode } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -9,8 +10,10 @@ import { PATHS } from '@/shared/paths'
 import { BeerMenu } from './BeerMenu'
 import { BeerPanel } from './BeerPanel'
 import { BeerStage } from './BeerStage'
+import rowStyles from './CardRow.module.css'
 import { EveryMember } from './EveryMember'
 import { FriendsWithBeer } from './FriendsWithBeer'
+import { SentByFriends } from './SentByFriends'
 import { ShareBeer } from './ShareBeer'
 import { formatsOfFriends } from './shownFormats'
 import styles from './UnownedBeer.module.css'
@@ -30,7 +33,7 @@ function ShareMenu({ beer }: { readonly beer: CatalogBeer }) {
 }
 
 export function UnownedBeer({ beer }: { readonly beer: CatalogBeer }) {
-  const { beerPage } = useTexts()
+  const { beerPage, sending } = useTexts()
   const { friends, tasteProfile } = beer
   return (
     <BeerPanel
@@ -45,7 +48,8 @@ export function UnownedBeer({ beer }: { readonly beer: CatalogBeer }) {
         </BeerStage>
       }
     >
-      <Link className={styles.scan} to={PATHS.scan}>
+      <SentByFriends sentBy={beer.sentBy} title={sending.sentBy} />
+      <Link className={clsx(rowStyles.row, styles.scan)} to={PATHS.scan}>
         <Cap>
           <ScanBarcode className={styles.icon} aria-hidden="true" />
         </Cap>

@@ -1,9 +1,13 @@
+import { sentByWith } from '@/features/collection/testBeers'
 import type {
   FriendBeer,
   MemberBeer,
   MemberProfile,
   MemberSummary,
   Pile,
+  ReceivedBeer,
+  SentBeers,
+  TastedBeer,
 } from '@/shared/api/client'
 
 export function friendBeerWith(facts: Partial<FriendBeer> = {}): FriendBeer {
@@ -87,3 +91,34 @@ export function memberBeerWith(facts: Partial<MemberBeer> = {}): MemberBeer {
     ...facts,
   }
 }
+
+const SENT_BEER = {
+  id: 'canular-cerise',
+  name: 'Canular Cerise',
+  color: 'red',
+  format: 'bottle33',
+  catalogPhoto: null,
+} as const
+
+export function receivedBeerWith(facts: Partial<ReceivedBeer> = {}): ReceivedBeer {
+  return { sentBy: sentByWith(), beer: SENT_BEER, ...facts }
+}
+
+export function tastedBeerWith(facts: Partial<TastedBeer> = {}): TastedBeer {
+  return {
+    username: 'Lucas',
+    badgeColor: 'green',
+    tier: null,
+    photo: null,
+    beer: SENT_BEER,
+    rating: 4,
+    ownRating: 4.5,
+    ...facts,
+  }
+}
+
+export const sentBeersWith = (facts: Partial<SentBeers> = {}): SentBeers => ({
+  received: [],
+  tasted: [],
+  ...facts,
+})

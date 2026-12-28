@@ -47,6 +47,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
 
     public DbSet<CollectedBeer> CollectedBeers => Set<CollectedBeer>();
 
+    public DbSet<SentBeer> SentBeers => Set<SentBeer>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
         configurationBuilder.StoreDomainValues();
 

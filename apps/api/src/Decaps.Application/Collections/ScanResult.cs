@@ -1,3 +1,4 @@
+using Decaps.Application.Friends;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 
@@ -20,7 +21,8 @@ public abstract record ScanResult
         OwnedBeer Beer,
         BeerFormat Format,
         bool IsFormatPicked,
-        OwnedBeers Collection) : ScanResult
+        OwnedBeers Collection,
+        IReadOnlyList<SentBy> SentBy) : ScanResult
     {
         public BeerTraits NewTraits => Collection.NewTraitsOf(Beer);
 

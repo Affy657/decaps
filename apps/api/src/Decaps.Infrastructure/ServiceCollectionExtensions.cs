@@ -43,6 +43,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IFavoriteStore, EfFavoriteStore>()
             .AddScoped<IAdditionStore, EfAdditionStore>()
             .AddScoped<IFriendStore, EfFriendStore>()
+            .AddScoped<ISentBeerStore, EfSentBeerStore>()
             .AddScoped<IAdditionReview, EfAdditionReview>()
             .AddScoped<IContributors, EfContributors>()
             .AddScoped<ICorrections, EfCorrections>()

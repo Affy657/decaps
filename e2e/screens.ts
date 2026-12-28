@@ -3,6 +3,7 @@ import {
   openAsMember,
   openAsVisitor,
   openMyLevel,
+  openSendingSheet,
   openTasteSheet,
   openWithoutNetwork,
   openWithoutServer,
@@ -28,6 +29,7 @@ export const SCREENS = [
     '/app/collection/beer-of-a-friend',
     '/app/friends',
     '/app/friends/search',
+    '/app/activity',
     '/app/profile',
     '/app/profile/edit',
     '/app/profile/favorites',
@@ -42,6 +44,7 @@ export const SCREENS = [
   { address: '/app/friends', name: 'all the piles', open: openAllPiles },
   { address: '/app/profile', name: 'my level', open: openMyLevel },
   { address: '/app/collection/sornette', name: 'the taste of a beer', open: openTasteSheet },
+  { address: '/app/collection/sornette', name: 'sending a beer', open: openSendingSheet },
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },
   { address: '/app/collection', name: 'no network', open: openWithoutNetwork },
 ]

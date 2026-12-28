@@ -10,7 +10,9 @@ namespace Decaps.UnitTests;
 
 public sealed class RecordScanTests
 {
-    private static readonly MemberId Adrien = new(Guid.CreateVersion7());
+    private static readonly Member Taster = SampleMembers.Of("Adrien", new EmailHash("adrien"));
+    private static readonly Member Lucas = SampleMembers.Of("Lucas", new EmailHash("lucas"));
+    private static readonly MemberId Adrien = Taster.Id;
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
     private static readonly Gtin CanCode = SampleCodes.Of("02000000000015");
     private static readonly Gtin BottleCode = SampleCodes.Of("02000000000022");
@@ -21,6 +23,7 @@ public sealed class RecordScanTests
     private readonly InMemoryCatalog _catalog = CatalogOfBlonde();
     private readonly InMemoryClaims _claims = new();
     private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde);
+    private readonly InMemorySentBeers _sentBeers = new(SampleBeers.Blonde, Lucas);
 
     [Fact]
     public async Task Adds_a_beer_never_scanned()
@@ -191,13 +194,43 @@ public sealed class RecordScanTests
         again.Collection.Beers.Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task Says_who_had_sent_the_new_beer_even_when_the_scan_is_sent_again()
+    {
+        _sentBeers.Sent.Add(SentBeer.Send(Lucas.Id, Adrien, SampleBeers.Blonde.Id, SentWord.Loved, Now.AddDays(-1)));
+        var scan = new ScanId(Guid.CreateVersion7());
+
+        var first = (ScanResult.Collected)await ScanAsync(CanCode, scan: scan);
+        var again = (ScanResult.Collected)await ScanAsync(CanCode, scan: scan);
+
+        first.SentBy.Should().ContainSingle().Which.Username.Should().Be(Lucas.Username);
+        again.SentBy.Should().Equal(first.SentBy);
+        _sentBeers.Sent.Should().OnlyContain(sent => sent.TastedAt == Now);
+    }
+
+    [Fact]
+    public async Task Says_nothing_of_the_sending_for_another_format()
+    {
+        await CollectAsync(CanCode);
+        _sentBeers.Sent.Add(SentBeer.Send(Lucas.Id, Adrien, SampleBeers.Blonde.Id, SentWord.Loved, Now));
+
+        (await CollectAsync(BottleCode)).SentBy.Should().BeEmpty();
+
+        _sentBeers.Sent.Should().OnlyContain(sent => sent.TastedAt == null);
+    }
+
     private async Task<ScanResult.Collected> CollectAsync(Gtin code, BeerFormat? chosen = null) =>
         (await ScanAsync(code, chosen)).Should().BeOfType<ScanResult.Collected>().Subject;
 
     private Task<ScanResult> ScanAsync(Gtin code, BeerFormat? chosen = null, ScanId? scan = null) =>
-        new RecordScan(_catalog, _collections, _claims, new FixedTime(Now)).ExecuteAsync(
-            new ScanRequest(Adrien, scan ?? new ScanId(Guid.CreateVersion7()), code, chosen),
-            TestContext.Current.CancellationToken);
+        new RecordScan(
+            _catalog,
+            _collections,
+            _claims,
+            _sentBeers.AnnounceTasting(new InMemoryAccounts { Members = { Taster, Lucas } }, new(), new FixedTime(Now)),
+            new FixedTime(Now)).ExecuteAsync(
+                new ScanRequest(Adrien, scan ?? new ScanId(Guid.CreateVersion7()), code, chosen),
+                TestContext.Current.CancellationToken);
 
     private static InMemoryCatalog CatalogOfBlonde()
     {

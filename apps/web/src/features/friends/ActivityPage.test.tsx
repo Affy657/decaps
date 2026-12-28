@@ -2,14 +2,20 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { stubApi } from '@/shared/test/answers'
+import type { SentBeers } from '@/shared/api/client'
+import { refusal, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
-import { friendBeerWith } from './testFriends'
+import { friendBeerWith, receivedBeerWith, sentBeersWith, tastedBeerWith } from './testFriends'
 
 const today = new Date().toISOString()
 
-const answerWith = (feed: readonly unknown[]) =>
-  stubApi({ 'GET /me/feed': () => Response.json(feed) })
+const sentBeer = (id: string) => ({ ...receivedBeerWith().beer, id })
+
+const answerWith = (feed: readonly unknown[], sent: Partial<SentBeers> = {}) =>
+  stubApi({
+    'GET /me/feed': () => Response.json(feed),
+    'GET /me/sent-beers': () => Response.json(sentBeersWith(sent)),
+  })
 
 describe('ActivityPage', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -82,7 +88,14 @@ describe('ActivityPage', () => {
     act(() => {
       window.dispatchEvent(new Event('visibilitychange'))
     })
-    await waitFor(() => expect(requests).toHaveLength(2))
+    await waitFor(() =>
+      expect(requests.map(({ route }) => route)).toEqual([
+        'GET /me/feed',
+        'GET /me/sent-beers',
+        'GET /me/feed',
+        'GET /me/sent-beers',
+      ]),
+    )
   })
 
   it('leads to the search when there is nothing new', async () => {
@@ -97,5 +110,67 @@ describe('ActivityPage', () => {
     stubApi({ 'GET /me/feed': () => new Promise<Response>(() => undefined) })
     openFriends('/app/activity')
     expect(screen.getByRole('status')).toHaveTextContent('Les dernières bières de tes amis')
+  })
+
+  it('puts the beer that a friend sent above the news', async () => {
+    answerWith([friendBeerWith({ addedAt: today })], { received: [receivedBeerWith()] })
+    const { container } = openFriends('/app/activity')
+    const card = await screen.findByRole('link', { name: /t’envoie une bière/ })
+    expect(card).toHaveTextContent('Inès t’envoie une bière')
+    expect(card).toHaveTextContent('Canular Cerise')
+    expect(card).toHaveTextContent('Gros coup de cœur')
+    expect(card).toHaveAttribute('href', '/app/collection/canular-cerise')
+    const news = screen.getByRole('article')
+    expect(card.compareDocumentPosition(news)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('tells that a friend tried a beer that I sent, with both ratings', async () => {
+    answerWith([friendBeerWith()], { tasted: [tastedBeerWith()] })
+    const { container } = openFriends('/app/activity')
+    const card = await screen.findByRole('link', { name: /a goûté ta bière/ })
+    expect(card).toHaveTextContent('Lucas a goûté ta bière')
+    expect(within(card).getByLabelText('Lucas, note 4 sur 5')).toBeInTheDocument()
+    expect(within(card).getByLabelText('Toi, note 4,5 sur 5')).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('leaves out a rating that is not given yet', async () => {
+    answerWith([friendBeerWith()], { tasted: [tastedBeerWith({ rating: null })] })
+    openFriends('/app/activity')
+    const card = await screen.findByRole('link', { name: /a goûté ta bière/ })
+    expect(within(card).queryByLabelText(/^Lucas/)).not.toBeInTheDocument()
+    expect(within(card).getByLabelText('Toi, note 4,5 sur 5')).toBeInTheDocument()
+  })
+
+  it('shows a sent beer even when the friends uncapped nothing', async () => {
+    answerWith([], { received: [receivedBeerWith()] })
+    openFriends('/app/activity')
+    expect(await screen.findByRole('link', { name: /t’envoie une bière/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Rien de neuf' })).toBeInTheDocument()
+  })
+
+  it('folds the sent beers after three', async () => {
+    answerWith([friendBeerWith()], {
+      received: ['one', 'two', 'three'].map((id) => receivedBeerWith({ beer: sentBeer(id) })),
+      tasted: ['four', 'five'].map((id) => tastedBeerWith({ beer: sentBeer(id) })),
+    })
+    openFriends('/app/activity')
+    const more = await screen.findByRole('button', { name: 'Voir les 2 autres' })
+    expect(screen.queryByRole('link', { name: /a goûté ta bière/ })).not.toBeInTheDocument()
+    await userEvent.click(more)
+    const returned = screen.getAllByRole('link', { name: /a goûté ta bière/ })
+    expect(returned).toHaveLength(2)
+    expect(returned[0]).toHaveFocus()
+    expect(more).not.toBeInTheDocument()
+  })
+
+  it('still shows the news when the sent beers do not come', async () => {
+    stubApi({
+      'GET /me/feed': () => Response.json([friendBeerWith()]),
+      'GET /me/sent-beers': refusal(403, 'unexpected'),
+    })
+    openFriends('/app/activity')
+    expect(await screen.findByRole('article')).toBeInTheDocument()
   })
 })

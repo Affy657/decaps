@@ -43,6 +43,20 @@ const PILES = Array.from({ length: 12 }, (_, place) => ({
   colors: [{ color: 'blonde', beerCount: 1244 - place }],
 }))
 
+const [LONG_BEER, WIDE_BEER] = FAVORITES.map(({ beerId, beerName, beerColor, format }) => ({
+  id: beerId,
+  name: beerName,
+  color: beerColor,
+  format,
+  catalogPhoto: null,
+}))
+const RECIPIENTS = MEMBERS.map((member) => ({ ...member, hasBeer: false, isSent: false }))
+const SENDERS = MEMBERS.map((member) => ({ ...member, word: 'lookAtTheLabel', rating: 4.5 }))
+const SENT_BEERS = {
+  received: SENDERS.map((sentBy) => ({ sentBy, beer: LONG_BEER })),
+  tasted: MEMBERS.map((member) => ({ ...member, beer: WIDE_BEER, rating: 0.5, ownRating: 4.5 })),
+}
+
 async function openLongTexts(page: Page, address: string) {
   await openAsMember(page, '/legal')
   await page.route(/\/api\/me\/collection$/, (route) =>
@@ -70,6 +84,27 @@ async function openLongTexts(page: Page, address: string) {
   )
   await page.route(/\/api\/members\/Lucas\/collection$/, (route) =>
     route.fulfill({ json: THEIR_BEERS }),
+  )
+  await page.route(/\/api\/me\/sent-beers$/, (route) => route.fulfill({ json: SENT_BEERS }))
+  await page.route(/\/api\/me\/collection\/[^/]+\/recipients$/, (route) =>
+    route.fulfill({
+      json: RECIPIENTS,
+    }),
+  )
+  await page.route(/\/api\/beers\/sent-to-me$/, (route) =>
+    route.fulfill({
+      json: {
+        ...sample,
+        id: 'sent-to-me',
+        name: LONG_NAME,
+        friends: [],
+        totals: { memberCount: 3, ratingCount: 0, averageRating: null, likeCount: null },
+        isChecked: true,
+        tasteProfile: null,
+        info: null,
+        sentBy: SENDERS,
+      },
+    }),
   )
   await page.route(/\/api\/me\/scans$/, (route) =>
     route.fulfill({ json: { outcome: 'alreadyOwned', beer: BEERS[1], format: 'bottle33' } }),
@@ -105,6 +140,8 @@ for (const address of [
   '/app/collection?layout=list',
   '/app/collection/long-name',
   '/app/collection/long-word',
+  '/app/collection/sent-to-me',
+  '/app/activity',
   '/app/friends',
   '/app/friends/following',
   '/app/members/Lucas',
@@ -147,6 +184,15 @@ test('the question before removing a beer shows its whole name', async ({ page }
   const question = page.getByRole('dialog').getByRole('heading')
   await expect(question).toBeVisible()
   expect(await cutText(question)).toEqual([])
+})
+
+test('the sheet that sends a beer keeps its button within reach', async ({ page }) => {
+  await openLongTexts(page, '/app/collection/long-word')
+  await page.getByRole('button', { name: 'Envoyer à un ami' }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByRole('button', { name: 'Capucine' }).click()
+  await expect(sheet.getByRole('button', { name: 'Envoyer à 1 ami' })).toBeInViewport({ ratio: 1 })
+  expect(await cutText(sheet.getByRole('heading'))).toEqual([])
 })
 
 for (const layout of ['cards', 'list']) {

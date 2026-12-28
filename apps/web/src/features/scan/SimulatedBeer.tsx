@@ -34,6 +34,7 @@ const SIMULATED_ANSWER: AnswerTo<'newBeer'> = {
     correction: 5,
   },
   gainedTier: null,
+  sentBy: [],
   progress: {
     experience: 185,
     level: 5,

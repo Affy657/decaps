@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using AwesomeAssertions;
 using Decaps.Api.Friends;
+using Decaps.Api.Members;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
@@ -55,6 +56,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             publicKey = Base64Url.EncodeToString([4, .. new byte[64]]),
             secret = Base64Url.EncodeToString(new byte[16]),
         },
+        ["POST /me/collection/{beer}/recipients"] = new { recipients = new[] { PostgresApiFixture.KnownMember }, word = "loved" },
         ["PUT /me/favorites"] = new { beers = new[] { PostgresApiFixture.Blonde.Value } },
         ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
         ["PUT /me/collection/{beer}/taste"] = new { bitter = 4 },
@@ -127,6 +129,11 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             : (PostgresApiFixture.Blonde, await CodeForAsync(route, person, client));
         var photo = await api.PhotographAsync(PostgresApiFixture.Blonde);
         var contribution = await AddContributionAsync(route, beer);
+        if (person != Visitor)
+        {
+            await api.FollowAsync(PostgresApiFixture.KnownMember, (await client.ReadAsync<ProfileResponse>("/me")).Username);
+        }
+
         var before = await api.ReadEveryRowAsync();
         foreach (var (method, path) in RequestsFor(route, beer, code, photo, contribution))
         {

@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { openAsMember } from './account'
+import { openAsMember, SENT_BY } from './account'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
 
@@ -13,6 +13,7 @@ export const gained = {
   newTraits: { color: 'blonde', style: 'abbey', brand: 'La Factice' },
   experienceGains: SAMPLE_COLLECTION.experienceGains,
   gainedTier: null,
+  sentBy: [SENT_BY],
 }
 export const progress = SAMPLE_COLLECTION.progress
 
