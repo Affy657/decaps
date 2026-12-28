@@ -66,13 +66,13 @@ export function WhichFormat({
       />
       <div className={styles.content}>
         {beerName !== undefined && <p>{beerName}</p>}
-        <div className={styles.families} role="group" aria-label={texts.whichFormat.container}>
+        <fieldset className={styles.families} aria-label={texts.whichFormat.container}>
           {FORMAT_FAMILIES.map((family) => (
             <Chip key={family} selected={family === shown} onClick={() => show(family)}>
               {texts.whichFormat.families[family]}
             </Chip>
           ))}
-        </div>
+        </fieldset>
         <fieldset className={styles.formats} aria-label={texts.whichFormat.families[shown]}>
           {formatsIn(shown).map((format) => (
             <label key={format} className={styles.format}>
