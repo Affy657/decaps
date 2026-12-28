@@ -9,9 +9,9 @@ public sealed class AssistantAccessTests
     private const string Client = "https://claude.ai/oauth/client";
 
     private static readonly DateTimeOffset Now = new(2026, 12, 28, 21, 0, 0, TimeSpan.Zero);
-    private static readonly AssistantTokens First = AssistantTokens.Generate();
-    private static readonly AssistantTokens Second = AssistantTokens.Generate();
-    private static readonly AssistantTokens Third = AssistantTokens.Generate();
+    private static readonly AssistantTokens First = AssistantTokens.Generate("approval");
+    private static readonly AssistantTokens Second = AssistantTokens.Generate("approval");
+    private static readonly AssistantTokens Third = AssistantTokens.Generate("approval");
 
     private readonly AssistantSecret _code = AssistantSecret.Generate();
     private readonly AssistantAccess _access;
@@ -41,7 +41,7 @@ public sealed class AssistantAccessTests
         _access.TokenExpiresAt.Should().Be(Now.AddSeconds(59).AddHours(1));
         _access.Accepts(First.Access, Now.AddMinutes(60)).Should().BeTrue();
         _access.Accepts(First.Access, Now.AddMinutes(61)).Should().BeFalse();
-        _access.Accepts(First.Refresh, Now.AddMinutes(1)).Should().BeFalse();
+        _access.Accepts(new AssistantSecret(First.Refresh.Value), Now.AddMinutes(1)).Should().BeFalse();
     }
 
     [Fact]
@@ -87,8 +87,24 @@ public sealed class AssistantAccessTests
 
         Refresh(First, Third, Now.AddMinutes(50).AddSeconds(59)).Should().Be(TokenAnswer.Given);
 
+        _access.Accepts(Second.Access, Now.AddMinutes(51)).Should().BeTrue();
         _access.Accepts(Third.Access, Now.AddMinutes(51)).Should().BeTrue();
         Refresh(First, First, Now.AddMinutes(51)).Should().Be(TokenAnswer.Stolen);
+    }
+
+    [Fact]
+    public void Keeps_only_one_of_two_answers_after_the_next_refresh()
+    {
+        Exchange(First, Now);
+        Refresh(First, Second, Now.AddMinutes(50));
+        Refresh(First, Third, Now.AddMinutes(50));
+        var fourth = AssistantTokens.Generate("approval");
+
+        Refresh(Third, fourth, Now.AddMinutes(51)).Should().Be(TokenAnswer.Given);
+
+        _access.Accepts(Second.Access, Now.AddMinutes(51)).Should().BeFalse();
+        _access.Accepts(fourth.Access, Now.AddMinutes(51)).Should().BeTrue();
+        Refresh(Second, First, Now.AddMinutes(51)).Should().Be(TokenAnswer.Stolen);
     }
 
     [Fact]
@@ -101,12 +117,22 @@ public sealed class AssistantAccessTests
     }
 
     [Fact]
-    public void Refuses_a_refresh_from_another_client_or_with_an_unknown_token()
+    public void Takes_a_refresh_token_older_than_the_last_one_for_a_theft()
     {
+        Exchange(First, Now);
+        Refresh(First, Second, Now);
+        Refresh(Second, Third, Now.AddSeconds(1));
+
+        Refresh(First, AssistantTokens.Generate("approval"), Now.AddSeconds(2)).Should().Be(TokenAnswer.Stolen);
+    }
+
+    [Fact]
+    public void Refuses_a_refresh_from_another_client_or_before_the_code_is_exchanged()
+    {
+        Refresh(First, Second, Now).Should().Be(TokenAnswer.Refused);
         Exchange(First, Now);
 
         _access.Refresh(First.Refresh, "https://claude.ai/other", Second, Now).Should().Be(TokenAnswer.Refused);
-        Refresh(Second, Third, Now).Should().Be(TokenAnswer.Refused);
     }
 
     [Fact]
@@ -133,7 +159,11 @@ public sealed class AssistantAccessTests
         CodeChallenge.TryCreate(candidate, out _).Should().BeFalse();
 
     [Fact]
-    public void Never_writes_a_secret_in_a_log() => _code.ToString().Should().Be(nameof(AssistantSecret));
+    public void Never_writes_a_secret_in_a_log()
+    {
+        _code.ToString().Should().Be(nameof(AssistantSecret));
+        First.ToString().Should().NotContainAny(First.Access.Value, First.Refresh.Value);
+    }
 
     private TokenAnswer Exchange(AssistantTokens given, DateTimeOffset at) =>
         _access.Exchange(_code, SampleChallenge.Verifier, Client, given, at);

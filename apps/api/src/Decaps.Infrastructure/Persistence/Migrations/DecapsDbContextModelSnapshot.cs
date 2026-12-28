@@ -100,10 +100,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("member_id");
 
-                    b.Property<string>("AccessTokenHash")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("access_token_hash");
+                    b.PrimitiveCollection<string[]>("AccessTokenHashes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("access_token_hashes");
 
                     b.Property<DateTimeOffset>("ApprovedAt")
                         .HasColumnType("timestamp with time zone")
@@ -131,10 +131,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_used_at");
 
-                    b.Property<string>("RefreshTokenHash")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("refresh_token_hash");
+                    b.PrimitiveCollection<string[]>("RefreshTokenHashes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("refresh_token_hashes");
 
                     b.Property<DateTimeOffset?>("RefreshedAt")
                         .HasColumnType("timestamp with time zone")

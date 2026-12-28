@@ -73,7 +73,7 @@ public sealed class AssistantConnectionTests
 
         given.Lifetime.Should().Be(TimeSpan.FromHours(1));
         (await FindAsync(given.Tokens.Access)).Should().Be(_admin.Id);
-        (await FindAsync(given.Tokens.Refresh)).Should().BeNull();
+        (await FindAsync(new AssistantSecret(given.Tokens.Refresh.Value))).Should().BeNull();
         (await FindAsync(given.Tokens.Access, Now.AddHours(1))).Should().BeNull();
     }
 
@@ -82,7 +82,7 @@ public sealed class AssistantConnectionTests
     {
         var first = await ConnectAsync();
 
-        var second = await Giving(Now.AddMinutes(55)).ForRefreshAsync(first.Tokens.Refresh, Client, CancellationToken.None);
+        var second = await RefreshAsync(first.Tokens.Refresh, Now.AddMinutes(55));
 
         (await FindAsync(first.Tokens.Access, Now.AddMinutes(55))).Should().BeNull();
         (await FindAsync(second!.Tokens.Access, Now.AddMinutes(100))).Should().Be(_admin.Id);
@@ -92,20 +92,36 @@ public sealed class AssistantConnectionTests
     public async Task Closes_the_access_when_a_secret_comes_back()
     {
         var first = await ConnectAsync();
-        var second = await Giving(Now.AddMinutes(1)).ForRefreshAsync(first.Tokens.Refresh, Client, CancellationToken.None);
+        var second = await RefreshAsync(first.Tokens.Refresh, Now.AddMinutes(1));
 
-        (await Giving(Now.AddMinutes(3)).ForRefreshAsync(first.Tokens.Refresh, Client, CancellationToken.None))
-            .Should().BeNull();
+        (await RefreshAsync(first.Tokens.Refresh, Now.AddMinutes(3))).Should().BeNull();
 
         (await FindAsync(second!.Tokens.Access, Now.AddMinutes(3))).Should().BeNull();
         _accesses.All.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task Refuses_an_unknown_secret()
+    public async Task Closes_the_access_when_an_older_secret_comes_back()
     {
-        (await Giving(Now).ForRefreshAsync(AssistantSecret.Generate(), Client, CancellationToken.None)).Should().BeNull();
-        (await FindAsync(AssistantSecret.Generate())).Should().BeNull();
+        var first = await ConnectAsync();
+        var second = await RefreshAsync(first.Tokens.Refresh, Now.AddMinutes(1));
+        await RefreshAsync(second!.Tokens.Refresh, Now.AddMinutes(2));
+
+        (await RefreshAsync(first.Tokens.Refresh, Now.AddMinutes(3))).Should().BeNull();
+
+        _accesses.All.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("unknown")]
+    [InlineData("unknown.secret")]
+    public async Task Refuses_an_unknown_secret(string secret)
+    {
+        await ConnectAsync();
+
+        (await RefreshAsync(new RefreshToken(secret), Now)).Should().BeNull();
+        (await FindAsync(new AssistantSecret(secret))).Should().BeNull();
+        _accesses.All.Should().ContainSingle();
     }
 
     [Fact]
@@ -141,6 +157,9 @@ public sealed class AssistantConnectionTests
         var given = await Giving(Now).ForCodeAsync(code, SampleChallenge.Verifier, Client, CancellationToken.None);
         return given!;
     }
+
+    private Task<GivenTokens?> RefreshAsync(RefreshToken used, DateTimeOffset at) =>
+        Giving(at).ForRefreshAsync(used, Client, CancellationToken.None);
 
     private GiveAssistantTokens Giving(DateTimeOffset now) => new(_accesses, new FixedTime(now));
 

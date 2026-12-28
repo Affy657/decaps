@@ -1,4 +1,6 @@
+import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
+import { keepAskedPage } from '@/features/account/inviter'
 import { readPendingCode } from '@/features/account/pendingCode'
 import { useKeepNotifications } from '@/features/account/useNotifications'
 import { isSigningUp } from '@/features/account/signUp'
@@ -10,6 +12,14 @@ import { ProfileGate } from './ProfileGate'
 function whereTheyStopped(): string {
   if (isSigningUp()) return PATHS.newProfile
   return readPendingCode() === null ? PATHS.home : PATHS.code
+}
+
+function WayToSignIn() {
+  const { pathname, search } = useLocation()
+  useEffect(() => {
+    if (pathname === PATHS.connectAssistant) keepAskedPage(pathname + search)
+  }, [pathname, search])
+  return <Navigate to={whereTheyStopped()} replace />
 }
 
 function SuspendedPages({ deletionAt }: { readonly deletionAt: string }) {
@@ -31,7 +41,7 @@ export function MemberRoute() {
   return (
     <ProfileGate>
       {(profile) => {
-        if (profile === null) return <Navigate to={whereTheyStopped()} replace />
+        if (profile === null) return <WayToSignIn />
         const { deletionAt } = profile
         return typeof deletionAt === 'string' ? (
           <SuspendedPages deletionAt={deletionAt} />

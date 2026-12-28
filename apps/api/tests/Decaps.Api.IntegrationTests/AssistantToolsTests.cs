@@ -11,6 +11,7 @@ using Decaps.Domain.Breweries;
 using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
+using Npgsql;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -106,6 +107,9 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
 
         (await UndoAsync(admin, added)).Status.Should().Be(HttpStatusCode.NoContent);
         (await UndoAsync(admin, added)).Status.Should().Be(HttpStatusCode.NotFound);
+        (await admin.ReadAsync<AssistantResponse>("/admin/assistant")).Facts
+            .Single(fact => fact.BeerId == beer.Value && fact.Field == CatalogField.Brewery)
+            .Value.Should().BeNull();
         (await ReadBeerAsync(beer)).Style.Should().BeNull();
         (await ReadInfoAsync(beer)).Should().BeNull();
         (await api.InDatabaseAsync(context => context.Breweries.AnyAsync(
@@ -128,6 +132,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         await CallAsync(claude, "complete_brewery", filled);
 
         var details = Read<JsonElement>(await CallAsync(claude, "read_brewery", new() { ["breweryId"] = brewery.Value }));
+        details.GetProperty("country").GetString().Should().Be("be");
         details.GetProperty("known").GetProperty("foundedIn").GetString().Should().Be("1857");
         var city = details.GetProperty("written").EnumerateArray()
             .Single(written => written.GetProperty("field").GetString() == "city");
@@ -211,6 +216,86 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     }
 
     [Fact]
+    public async Task Lists_what_it_wrote_page_by_page()
+    {
+        var beer = await api.AddBeerAsync();
+        await api.InDatabaseAsync(async context =>
+        {
+            context.AddRange(Enumerable.Range(0, 101).Select(minute => CatalogFact.Of(
+                new EntryId.OfBeer(beer),
+                CatalogField.Brand,
+                $"Brand {minute}",
+                Source,
+                DateTimeOffset.UnixEpoch.AddMinutes(minute))));
+            return await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        using var admin = await api.CreateAdminClientAsync();
+        var first = await admin.ReadAsync<AssistantResponse>("/admin/assistant");
+        var both = await admin.ReadAsync<AssistantResponse>("/admin/assistant?pages=2");
+        await using var claude = await ConnectAsync();
+
+        var second = Read<JsonElement>(await CallAsync(claude, "list_written_data", new() { ["page"] = 2 }));
+
+        first.Facts.Should().HaveCount(100);
+        first.FactCount.Should().BeGreaterThan(100);
+        both.Facts.Should().HaveCount(Math.Min(first.FactCount, 200));
+        both.Facts.Take(100).Select(fact => fact.Id).Should().Equal(first.Facts.Select(fact => fact.Id));
+        second.GetProperty("count").GetInt32().Should().Be(first.FactCount);
+        second.GetProperty("latest").EnumerateArray().Select(fact => fact.GetProperty("written").GetProperty("factId").GetGuid())
+            .Should().Equal(both.Facts.Skip(100).Select(fact => fact.Id));
+    }
+
+    [Fact]
+    public async Task Keeps_what_the_admin_writes_at_the_same_time()
+    {
+        var beer = await api.AddBeerAsync();
+        var (first, brewery) = (await api.AddBreweryAsync(), await api.AddBreweryAsync());
+        await using var claude = await ConnectAsync();
+        await CallAsync(claude, "complete_beer", new()
+        {
+            ["beerId"] = beer.Value,
+            ["brewery"] = new { breweryId = first.Value, source = Source },
+        });
+
+        await using var other = new NpgsqlConnection(
+            await api.InDatabaseAsync(context => Task.FromResult(context.Database.GetConnectionString())));
+        await other.OpenAsync(TestContext.Current.CancellationToken);
+        await using var writing = await other.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        await using var write = new NpgsqlCommand("UPDATE beer_infos SET brewery_id = $1 WHERE beer_id = $2", other, writing)
+        {
+            Parameters = { new() { Value = brewery.Value }, new() { Value = beer.Value } },
+        };
+        await write.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+        var filling = CallAsync(claude, "complete_beer", new()
+        {
+            ["beerId"] = beer.Value,
+            ["story"] = new { french = "Née d'une blague.", english = "Born as a joke.", source = Source },
+        });
+        await api.WaitForABlockedRequestAsync();
+        await writing.CommitAsync(TestContext.Current.CancellationToken);
+
+        (await filling).Should().Contain("filled");
+        var info = await ReadInfoAsync(beer);
+        info!.BreweryId.Should().Be(brewery);
+        info.Story.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task Remembers_what_was_taken_back_from_a_merged_beer()
+    {
+        var kept = await api.AddBeerAsync();
+        var duplicate = await api.AddBeerAsync();
+        var fact = await api.FillAsync(duplicate);
+        using var admin = await api.CreateAdminClientAsync();
+        (await UndoAsync(admin, fact.Value)).Status.Should().Be(HttpStatusCode.NoContent);
+
+        await admin.MergeAsync(kept, duplicate);
+
+        (await api.InDatabaseAsync(context => context.CatalogFacts
+            .SingleAsync(known => known.Id == fact, TestContext.Current.CancellationToken))).BeerId.Should().Be(kept);
+    }
+
+    [Fact]
     public async Task Keeps_the_sources_of_what_a_merge_keeps()
     {
         var kept = await api.AddBeerAsync();
@@ -226,12 +311,8 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         }
 
         using var admin = await api.CreateAdminClientAsync();
-        using var merged = await admin.PostAsJsonAsync(
-            new Uri("/admin/beers/merge", UriKind.Relative),
-            new { kept = kept.Value, duplicate = duplicate.Value },
-            TestContext.Current.CancellationToken);
+        await admin.MergeAsync(kept, duplicate);
 
-        merged.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var facts = await api.InDatabaseAsync(context => context.CatalogFacts
             .Where(fact => fact.BeerId == kept || fact.BeerId == duplicate)
             .ToListAsync(TestContext.Current.CancellationToken));

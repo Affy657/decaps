@@ -9,7 +9,7 @@ public interface IFilledEntries
 
     Task<EntryId?> FindAsync(FactId fact, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<WrittenFact>> ReadLatestAsync(int limit, CancellationToken cancellationToken);
+    Task<WrittenFacts> ReadLatestAsync(Range places, CancellationToken cancellationToken);
 
     Task<TResult?> ChangeAsync<TResult>(
         EntryId entry,

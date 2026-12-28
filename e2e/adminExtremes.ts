@@ -137,6 +137,7 @@ const ANSWERS = {
   '/api/admin/assistant': {
     address: `https://${'d'.repeat(LONGEST_HOST_PART)}.example/api/mcp`,
     access: { approvedAt: DAY, expiresAt: DAY, lastUsedAt: DAY },
+    factCount: 12_345,
     facts: many(FULL_QUEUE, (place) => ({
       id: `fact-${place}`,
       beerId: `beer-${place}`,

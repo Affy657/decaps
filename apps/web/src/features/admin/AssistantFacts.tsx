@@ -2,6 +2,7 @@ import { clsx } from 'clsx'
 import { Beer, ExternalLink, Factory } from 'lucide-react'
 import { SearchedList } from '@/features/friends/SearchedList'
 import type { CatalogFact } from '@/shared/api/client'
+import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
@@ -17,7 +18,7 @@ import { useUndoFact } from './useAssistant'
 import { useDayName } from './useDayName'
 import { useFieldValue } from './useFieldValue'
 
-const LATEST_LIMIT = 100
+const PAGE_SIZE = 100
 
 const siteOf = (source: string) => new URL(source).hostname.replace(/^www\./, '')
 
@@ -57,6 +58,7 @@ function FactRow({ fact, readAt }: FactRowProps) {
   const dayName = useDayName(readAt)
   const valueOf = useFieldValue(fact.field)
   const { beerId, entryName, field, value, story, source, filledAt, isUndone } = fact
+  const shown = value === null ? assistant.removedFromCatalog : valueOf(value)
   const Icon = beerId === null ? Factory : Beer
   return (
     <AdminRow
@@ -66,10 +68,7 @@ function FactRow({ fact, readAt }: FactRowProps) {
         </Cap>
       }
       title={entryName}
-      detail={assistant.fact(
-        admin.fields[field],
-        story === null ? valueOf(value) : stories.tell(story),
-      )}
+      detail={assistant.fact(admin.fields[field], story === null ? shown : stories.tell(story))}
       to={pathOf(fact)}
       actions={
         <>
@@ -86,18 +85,27 @@ function FactRow({ fact, readAt }: FactRowProps) {
 
 type AssistantFactsProps = {
   readonly facts: readonly CatalogFact[]
+  readonly count: number
   readonly readAt: number
+  readonly isReadingMore: boolean
+  readonly onReadMore: () => void
 }
 
-export function AssistantFacts({ facts, readAt }: AssistantFactsProps) {
+export function AssistantFacts({
+  facts,
+  count,
+  readAt,
+  isReadingMore,
+  onReadMore,
+}: AssistantFactsProps) {
   const { assistant } = usePageTexts()
+  const admin = useAdminTexts()
+  const leftOut = count - facts.length
   return (
     <section className={pages.section}>
       <h2 className={pages.heading}>{assistant.written}</h2>
       {facts.length === 0 && <p>{assistant.nothingWritten}</p>}
-      {facts.length >= LATEST_LIMIT && (
-        <p className={pages.text}>{assistant.latest(facts.length)}</p>
-      )}
+      {leftOut > 0 && <p className={pages.text}>{admin.firstOnes(facts.length, count)}</p>}
       <SearchedList
         items={facts}
         nameOf={({ entryName }) => entryName}
@@ -112,6 +120,13 @@ export function AssistantFacts({ facts, readAt }: AssistantFactsProps) {
           </ul>
         )}
       </SearchedList>
+      {leftOut > 0 && (
+        <div className={pages.actions}>
+          <Button variant="ghost" loading={isReadingMore} onClick={onReadMore}>
+            {admin.nextOnes(Math.min(leftOut, PAGE_SIZE))}
+          </Button>
+        </div>
+      )}
     </section>
   )
 }

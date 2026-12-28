@@ -15,7 +15,7 @@ public sealed class EfAssistantAccesses(DecapsDbContext context) : IAssistantAcc
     {
         var hash = token.Hash();
         return context.AssistantAccesses.AsNoTracking()
-            .SingleOrDefaultAsync(access => access.AccessTokenHash == hash, cancellationToken);
+            .SingleOrDefaultAsync(access => access.AccessTokenHashes.Contains(hash), cancellationToken);
     }
 
     public Task ReplaceAsync(AssistantAccess access, CancellationToken cancellationToken) =>
@@ -31,13 +31,13 @@ public sealed class EfAssistantAccesses(DecapsDbContext context) : IAssistantAcc
             cancellationToken);
 
     public Task<AssistantAccess?> ChangeAsync(
-        AssistantSecret presented,
+        string approval,
         Func<AssistantAccess, TokenAnswer> change,
         CancellationToken cancellationToken) =>
         context.InTransactionAsync(
             async cancelled =>
             {
-                if (await FindLockedAsync(presented.Hash(), cancelled) is not { } access)
+                if (await FindLockedAsync(approval, cancelled) is not { } access)
                 {
                     return null;
                 }
@@ -56,19 +56,13 @@ public sealed class EfAssistantAccesses(DecapsDbContext context) : IAssistantAcc
     public Task ForgetAsync(MemberId member, CancellationToken cancellationToken) =>
         context.AssistantAccesses.Where(access => access.MemberId == member).ExecuteDeleteAsync(cancellationToken);
 
-    private async Task<AssistantAccess?> FindLockedAsync(string hash, CancellationToken cancellationToken)
+    private async Task<AssistantAccess?> FindLockedAsync(string approval, CancellationToken cancellationToken)
     {
         await context.Database.ExecuteSqlAsync(
-            $"""
-            SELECT 1 FROM assistant_accesses
-            WHERE {hash} IN (code_hash, refresh_token_hash, used_refresh_token_hash)
-            FOR UPDATE
-            """,
+            $"SELECT 1 FROM assistant_accesses WHERE code_hash = {approval} FOR UPDATE",
             cancellationToken);
         return await context.AssistantAccesses.SingleOrDefaultAsync(
-            access => access.CodeHash == hash
-                || access.RefreshTokenHash == hash
-                || access.UsedRefreshTokenHash == hash,
+            access => access.CodeHash == approval,
             cancellationToken);
     }
 }

@@ -62,8 +62,15 @@ public sealed record WrittenValue(string EntryName, FilledValue Written)
     public static WrittenValue From(WrittenFact written) => new(written.EntryName, FilledValue.From(written.Fact));
 }
 
+public sealed record WrittenData(int Count, IReadOnlyList<WrittenValue> Latest)
+{
+    public static WrittenData From(WrittenFacts written) =>
+        new(written.Count, [.. written.Latest.Select(WrittenValue.From)]);
+}
+
 public sealed record EntryDetails(
     string Name,
+    [property: Description("The country of a brewery, as a code of two letters")] Country? Country,
     IReadOnlyDictionary<string, string> Known,
     IReadOnlyList<FilledValue> Written);
 

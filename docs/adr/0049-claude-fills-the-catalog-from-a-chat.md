@@ -23,16 +23,16 @@ An access that writes in the catalog of production has to be hard to steal, narr
 ### Where each value comes from
 
 - **Each value comes with the address of the page where Claude read it**, kept in `catalog_facts` with the value and the date.
-- A source at Open Food Facts, or at one of the copies we met, is refused: the database would owe them its license. The list is in `FactSource`.
-- **The admin page "Claude" lists the last hundred values with their source, and takes one back in two taps.** The blank comes back, and the same value is refused from then on. A value that someone corrected since stays.
-- Taking back the name of a brewery that Claude added removes the brewery, unless a beer uses it or someone completed it.
+- A source at Open Food Facts, at one of the copies we met, or at an archive of them, is refused: the database would owe them its license. The list is in `FactSource`.
+- **The admin page "Claude" lists the values with their source, the latest first, and takes one back in two taps.** The blank comes back, and the same value is refused from then on, also after a merge. A value that someone corrected since stays. A value emptied by hand in a form is not remembered: Claude could write it again.
+- Taking back the name of a brewery that Claude added removes the brewery and all that was written about it, unless a beer uses it or someone completed it. Nothing remembers it after that. A country corrected by hand does not stop the removal.
 
 ### How it gets in
 
 - **OAuth 2.1, as the connectors of Claude ask for it**: an authorization code with PKCE, and the addresses of discovery under `/.well-known`.
 - **Only Claude can receive the code**: the API knows one return address, `https://claude.ai/api/mcp/auth_callback`, and refuses any other. There is no registration of clients.
 - **The approval is an admin page, and a sensitive action**: it asks for a code of the authenticator app of less than 15 minutes, see [0048](0048-second-check-for-the-admin.md).
-- **An access lasts 30 days, whatever happens**, and there is only one per admin: a new approval ends the previous one. The access token lasts an hour. A refresh token works once, and showing an old one again closes the access.
+- **An access lasts 30 days, whatever happens**, and there is only one per admin: a new approval ends the previous one. The access token lasts an hour. A refresh token works once. For a minute, it can be shown again, because an answer can get lost on the way. After that, showing any refresh token already used closes the access: either Claude or a thief holds a copy.
 - **The token opens `/api/mcp` and nothing else, and no session opens `/api/mcp`**, not even the one of the admin.
 - The database keeps the tokens as hashes only.
 - The access closes from the admin page, when the key of the second check changes, with `forget-admin-keys`, with the account, and when the address leaves the list of admins.
@@ -46,7 +46,8 @@ An access that writes in the catalog of production has to be hard to steal, narr
 
 ## Consequences
 
-- **Whoever gets Adrien to approve a request from their own Claude gets in.** The return address is the same for everyone who uses Claude. The approval page says to go on only after starting the connection oneself, and the limits above bound the harm.
+- The request of Claude waits when Adrien is signed out: the app keeps its address and opens it after the sign-in.
+- **Whoever gets Adrien to approve a request from their own Claude gets in.** The return address is the same for everyone who uses Claude. The approval page says where it leads and to go on only after starting the connection oneself, and the limits above bound the harm.
 - Claude reads web pages, which can hold instructions written for it. It could then fill blanks with wrong values, never replace or delete a right one, nor reach the members.
 - The page shows what an attacker would have written, but nobody is told. Adrien has a look after each session of work.
 - `ModelContextProtocol.AspNetCore` stays below 2.5, which asks for libraries of .NET 11. Dependabot ignores it until we move.

@@ -100,6 +100,11 @@ describe('AssistantPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('says that a brewery left the catalog', async () => {
+    openPage([assistantWith({ facts: [factWith({ field: 'brewery', value: null })] })])
+    expect(await screen.findByText('Brasserie : retirée du catalogue')).toBeInTheDocument()
+  })
+
   it('takes a fact back, then marks it', async () => {
     openPage([assistantWith(), assistantWith({ facts: [factWith({ isUndone: true })] })], {
       'DELETE /admin/assistant/facts/fact-1': done,
@@ -126,12 +131,19 @@ describe('AssistantPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(text)
   })
 
-  it('says that older facts are left out, and finds a page by its name', async () => {
-    const facts = Array.from({ length: 100 }, (_, place) =>
+  it('reads the older facts page by page, and finds a page by its name', async () => {
+    const facts = Array.from({ length: 120 }, (_, place) =>
       factWith({ id: `fact-${place}`, entryName: `Brasserie ${place}` }),
     )
-    openPage([assistantWith({ facts })])
-    expect(await screen.findByText('Les 100 dernières infos')).toBeInTheDocument()
+    const { requests } = openPage([
+      assistantWith({ facts: facts.slice(0, 100), factCount: 120 }),
+      assistantWith({ facts }),
+    ])
+    expect(await screen.findByText('Les 100 premières sur 120')).toBeInTheDocument()
+    await clickButton('Voir les 20 suivantes')
+    expect(await screen.findByText('Brasserie 119')).toBeInTheDocument()
+    expect(screen.queryByText(/premières sur/)).not.toBeInTheDocument()
+    expect(requests).toHaveLength(2)
     await userEvent.type(screen.getByRole('searchbox', { name: 'Chercher une fiche' }), '42')
     await waitFor(() => expect(screen.queryByText('Brasserie 7')).not.toBeInTheDocument())
     expect(screen.getByText('Brasserie 42')).toBeInTheDocument()

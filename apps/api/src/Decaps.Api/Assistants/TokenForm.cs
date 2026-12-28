@@ -17,11 +17,9 @@ internal sealed class TokenForm(IFormCollection form)
 
     public string? Resource => Read("resource");
 
-    public AssistantSecret? Code => ReadSecret("code");
+    public AssistantSecret? Code => Read("code") is { } value ? new AssistantSecret(value) : null;
 
-    public AssistantSecret? Refresh => ReadSecret(RefreshGrant);
-
-    private AssistantSecret? ReadSecret(string name) => Read(name) is { } value ? new AssistantSecret(value) : null;
+    public RefreshToken? Refresh => Read(RefreshGrant) is { } value ? new RefreshToken(value) : null;
 
     private string? Read(string name) => form.TryGetValue(name, out var values) && values is [{ Length: > 0 } value] ? value : null;
 }

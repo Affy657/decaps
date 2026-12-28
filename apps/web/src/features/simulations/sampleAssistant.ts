@@ -20,6 +20,16 @@ const FACTS: readonly CatalogFact[] = [
   { ...FACT, id: 'brewery', field: 'name', value: 'Brasserie Postiche' },
   {
     ...FACT,
+    id: 'removed',
+    beerId: 'canular-cerise',
+    breweryId: null,
+    entryName: 'Canular Cerise',
+    field: 'brewery',
+    value: null,
+    isUndone: true,
+  },
+  {
+    ...FACT,
     id: 'strength',
     beerId: 'canular-cerise',
     breweryId: null,
@@ -47,6 +57,7 @@ const FACTS: readonly CatalogFact[] = [
 export const NEW_ASSISTANT: Assistant = {
   address: 'https://decaps.example/api/mcp',
   access: null,
+  factCount: 0,
   facts: [],
 }
 
@@ -57,6 +68,7 @@ export const CONNECTED_ASSISTANT: Assistant = {
     expiresAt: daysFromNow(21),
     lastUsedAt: daysFromNow(0),
   },
+  factCount: FACTS.length,
   facts: [...FACTS],
 }
 

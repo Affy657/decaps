@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
+using Decaps.Application;
 using Decaps.Application.Assistants;
 using Decaps.Domain.Assistants;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -40,14 +41,16 @@ public static class AssistantEndpoints
         IFilledEntries entries,
         AssistantAddresses addresses,
         TimeProvider time,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        int pages = 1)
     {
         var access = await accesses.FindAsync(user.GetMemberId(), cancellationToken);
-        var facts = await entries.ReadLatestAsync(WrittenFact.ListLimit, cancellationToken);
+        var facts = await entries.ReadLatestAsync(..ListPage.Of(pages).End, cancellationToken);
         return TypedResults.Ok(new AssistantResponse(
             addresses.Resource,
             AssistantAccessResponse.From(access, time.GetUtcNow()),
-            [.. facts.Select(CatalogFactResponse.From)]));
+            facts.Count,
+            [.. facts.Latest.Select(CatalogFactResponse.From)]));
     }
 
     private static async Task<NoContent> CloseAsync(

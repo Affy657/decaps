@@ -1,4 +1,5 @@
 import { Bot, Unplug } from 'lucide-react'
+import { useState } from 'react'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
@@ -57,7 +58,8 @@ export function AssistantPage() {
   const { admin, common } = useTexts()
   const { assistant } = usePageTexts()
   const goBack = useGoBack(PATHS.reviews)
-  const query = useAssistant()
+  const [factPages, setFactPages] = useState(1)
+  const query = useAssistant(factPages)
   return (
     <Screen
       title={admin.assistant}
@@ -66,7 +68,7 @@ export function AssistantPage() {
     >
       <div className={styles.page}>
         <Loaded query={query} loading={<LoadingMembers />}>
-          {({ address, access, facts }) => (
+          {({ address, access, factCount, facts }) => (
             <>
               <div className={pages.section}>
                 {access === null ? (
@@ -75,7 +77,13 @@ export function AssistantPage() {
                   <OpenAccess access={access} readAt={query.dataUpdatedAt} />
                 )}
               </div>
-              <AssistantFacts facts={facts} readAt={query.dataUpdatedAt} />
+              <AssistantFacts
+                facts={facts}
+                count={factCount}
+                readAt={query.dataUpdatedAt}
+                isReadingMore={query.isPlaceholderData}
+                onReadMore={() => setFactPages(factPages + 1)}
+              />
             </>
           )}
         </Loaded>

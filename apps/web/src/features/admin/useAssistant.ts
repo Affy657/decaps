@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { checkAnswer, dataOf } from '@/shared/api/answers'
 import { apiClient, type Assistant, type AssistantRequest } from '@/shared/api/client'
 import { leaveFor } from '@/shared/leaveFor'
@@ -6,8 +6,8 @@ import { useWithRecentProof } from './recentProof'
 
 const ASSISTANT_KEY = ['admin', 'assistant']
 
-async function readAssistant(): Promise<Assistant> {
-  return dataOf(await apiClient.GET('/admin/assistant'))
+async function readAssistant(pages: number): Promise<Assistant> {
+  return dataOf(await apiClient.GET('/admin/assistant', { params: { query: { pages } } }))
 }
 
 async function closeAssistant(): Promise<void> {
@@ -25,8 +25,12 @@ async function undoFact(fact: string): Promise<void> {
   )
 }
 
-export function useAssistant() {
-  return useQuery({ queryKey: ASSISTANT_KEY, queryFn: readAssistant })
+export function useAssistant(pages: number) {
+  return useQuery({
+    queryKey: [...ASSISTANT_KEY, pages],
+    queryFn: () => readAssistant(pages),
+    placeholderData: keepPreviousData,
+  })
 }
 
 export function useCloseAssistant() {

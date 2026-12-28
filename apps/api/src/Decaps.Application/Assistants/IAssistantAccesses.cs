@@ -12,7 +12,7 @@ public interface IAssistantAccesses
     Task ReplaceAsync(AssistantAccess access, CancellationToken cancellationToken);
 
     Task<AssistantAccess?> ChangeAsync(
-        AssistantSecret presented,
+        string approval,
         Func<AssistantAccess, TokenAnswer> change,
         CancellationToken cancellationToken);
 

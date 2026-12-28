@@ -12,24 +12,24 @@ public sealed class GiveAssistantTokens(IAssistantAccesses accesses, TimeProvide
         string client,
         CancellationToken cancellationToken) =>
         GiveAsync(
-            code,
+            code.Hash(),
             (access, tokens, now) => access.Exchange(code, verifier, client, tokens, now),
             cancellationToken);
 
     public Task<GivenTokens?> ForRefreshAsync(
-        AssistantSecret used,
+        RefreshToken used,
         string client,
         CancellationToken cancellationToken) =>
-        GiveAsync(used, (access, tokens, now) => access.Refresh(used, client, tokens, now), cancellationToken);
+        GiveAsync(used.Approval, (access, tokens, now) => access.Refresh(used, client, tokens, now), cancellationToken);
 
     private async Task<GivenTokens?> GiveAsync(
-        AssistantSecret presented,
+        string approval,
         Func<AssistantAccess, AssistantTokens, DateTimeOffset, TokenAnswer> give,
         CancellationToken cancellationToken)
     {
-        var tokens = AssistantTokens.Generate();
+        var tokens = AssistantTokens.Generate(approval);
         var now = time.GetUtcNow();
-        return await accesses.ChangeAsync(presented, access => give(access, tokens, now), cancellationToken) is { } given
+        return await accesses.ChangeAsync(approval, access => give(access, tokens, now), cancellationToken) is { } given
             ? new GivenTokens(tokens, given.TokenExpiresAt - now)
             : null;
     }

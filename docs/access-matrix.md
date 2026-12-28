@@ -52,7 +52,7 @@ A cell changes when the rule changes, never to make the test pass.
 
 ## Claude
 
-No session opens `POST /mcp`, not even the one of the admin: it takes the token that Claude received after the approval of the admin, and that token opens nothing else. `AssistantConnectionTests` covers both. The three other routes are how Claude asks for a token, and `POST /assistant/tokens` gives one only for a code that the admin approved less than a minute before, or for the last refresh token. The reasons are in [decision 0049](adr/0049-claude-fills-the-catalog-from-a-chat.md).
+No session opens `POST /mcp`, not even the one of the admin: it takes the token that Claude received after the approval of the admin, and that token opens nothing else. `AssistantConnectionTests` covers both. The three other routes are how Claude asks for a token, and `POST /assistant/tokens` gives one only for a code that the admin approved less than a minute before, or for the last refresh token, which can be shown again for a minute. The reasons are in [decision 0049](adr/0049-claude-fills-the-catalog-from-a-chat.md).
 
 | Route | Visitor | Member | Suspended | Author | Admin |
 |---|---|---|---|---|---|

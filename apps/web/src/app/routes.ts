@@ -1,6 +1,6 @@
 import { replace, type RouteObject } from 'react-router'
 import { receiveGoogleReturn } from '@/features/account/googleSignIn'
-import { forgetInviter } from '@/features/account/inviter'
+import { forgetAskedPage, forgetInviter } from '@/features/account/inviter'
 import { readPendingCode } from '@/features/account/pendingCode'
 import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
@@ -162,7 +162,10 @@ const adminRoutes: RouteObject[] = [
   {
     path: PATHS.connectAssistant,
     ...named(({ admin }) => admin.connectAssistant),
-    loader: loadPageTexts,
+    loader: () => {
+      forgetAskedPage()
+      return loadPageTexts()
+    },
     lazy: async () => ({
       Component: (await import('@/features/admin/ConnectAssistantPage')).ConnectAssistantPage,
     }),

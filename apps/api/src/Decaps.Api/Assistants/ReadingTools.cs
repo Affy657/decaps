@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Decaps.Application;
 using Decaps.Application.Assistants;
 using Decaps.Application.Beers;
 using Decaps.Application.Breweries;
@@ -14,14 +15,17 @@ namespace Decaps.Api.Assistants;
 [McpServerToolType]
 public sealed class ReadingTools(IFilledEntries entries)
 {
+    private const string PageDescription = "The page to read, from 1";
+
     private static readonly CatalogField[] Fields = Enum.GetValues<CatalogField>();
 
     [McpServerTool(Name = "list_missing_data", Title = "List what is missing", ReadOnly = true, OpenWorld = false)]
-    [Description("Lists the beers and the breweries that have blanks, with the names of these blanks. At most 100 of each, the emptiest first, with the full counts.")]
+    [Description("Lists the beers and the breweries that have blanks, with the names of these blanks. The emptiest first, 100 of each on a page, with the full counts.")]
     public static async Task<MissingData> ListMissingDataAsync(
         ReadCatalogGaps gaps,
-        CancellationToken cancellationToken) =>
-        MissingData.From(await gaps.FindFillableAsync(cancellationToken));
+        CancellationToken cancellationToken,
+        [Description(PageDescription)] int page = 1) =>
+        MissingData.From(await gaps.FindFillableAsync(ListPage.Of(page), cancellationToken));
 
     [McpServerTool(Name = "search_beers", Title = "Search the beers", ReadOnly = true, OpenWorld = false)]
     [Description("Finds the beers of the catalog whose name matches the words. At most 50.")]
@@ -57,14 +61,20 @@ public sealed class ReadingTools(IFilledEntries entries)
         ?? throw new McpException("No brewery has this id.");
 
     [McpServerTool(Name = "list_written_data", Title = "List what was written", ReadOnly = true, OpenWorld = false)]
-    [Description("Lists the last 100 values written with these tools, the latest first, with their source.")]
-    public async Task<IReadOnlyList<WrittenValue>> ListWrittenDataAsync(CancellationToken cancellationToken) =>
-        [.. (await entries.ReadLatestAsync(WrittenFact.ListLimit, cancellationToken)).Select(WrittenValue.From)];
+    [Description("Lists the values written with these tools, with their source. The latest first, 100 on a page, with the full count.")]
+    public async Task<WrittenData> ListWrittenDataAsync(
+        CancellationToken cancellationToken,
+        [Description(PageDescription)] int page = 1)
+    {
+        var read = ListPage.Of(page);
+        return WrittenData.From(await entries.ReadLatestAsync(read.Start..read.End, cancellationToken));
+    }
 
     private async Task<EntryDetails?> ReadAsync(EntryId id, CancellationToken cancellationToken) =>
         await entries.ReadAsync(id, cancellationToken) is { } entry
             ? new EntryDetails(
                 NameOf(entry.Content),
+                (entry.Content as BreweryContent)?.Brewery.Country,
                 Fields
                     .Where(field => field != CatalogField.Name && entry.Content.Read(field) is not null)
                     .ToDictionary(field => EnumNames.Of(field), field => entry.Content.Read(field)!),

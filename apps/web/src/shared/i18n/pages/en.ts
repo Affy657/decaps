@@ -60,7 +60,7 @@ export const en: PageTexts = {
       keep: 'Keep the access',
     },
     written: 'What Claude wrote',
-    latest: (count) => `The latest ${count} facts`,
+    removedFromCatalog: 'removed from the catalog',
     nothingWritten: 'Claude has not written anything yet.',
     searchFact: 'Search for a page',
     noFactFound: 'Claude wrote nothing on this page',
@@ -80,7 +80,7 @@ export const en: PageTexts = {
       keep: 'Keep the brewery',
     },
     onlyIfYouAsked:
-      'Go on only if you have just started the connection in Claude. Otherwise, someone is trying to get in instead of you.',
+      'You will then go back to claude.ai. Go on only if you have just started the connection in Claude. Otherwise, someone is trying to get in instead of you.',
     allowed: 'Claude will be able to',
     refused: 'Claude will not be able to',
     allowedActions: [

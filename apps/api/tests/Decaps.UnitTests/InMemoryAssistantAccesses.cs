@@ -12,7 +12,7 @@ internal sealed class InMemoryAssistantAccesses : IAssistantAccesses
         Task.FromResult(All.Find(access => access.MemberId == member));
 
     public Task<AssistantAccess?> FindByTokenAsync(AssistantSecret token, CancellationToken cancellationToken) =>
-        Task.FromResult(All.Find(access => access.AccessTokenHash == token.Hash()));
+        Task.FromResult(All.Find(access => access.AccessTokenHashes.Contains(token.Hash())));
 
     public Task ReplaceAsync(AssistantAccess access, CancellationToken cancellationToken)
     {
@@ -22,13 +22,11 @@ internal sealed class InMemoryAssistantAccesses : IAssistantAccesses
     }
 
     public Task<AssistantAccess?> ChangeAsync(
-        AssistantSecret presented,
+        string approval,
         Func<AssistantAccess, TokenAnswer> change,
         CancellationToken cancellationToken)
     {
-        var hash = presented.Hash();
-        var access = All.Find(known =>
-            known.CodeHash == hash || known.RefreshTokenHash == hash || known.UsedRefreshTokenHash == hash);
+        var access = All.Find(known => known.CodeHash == approval);
         var answer = access is null ? TokenAnswer.Refused : change(access);
         if (answer == TokenAnswer.Stolen)
         {

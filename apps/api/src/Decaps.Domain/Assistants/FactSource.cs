@@ -26,7 +26,7 @@ public readonly record struct FactSource
         if (!Uri.TryCreate(candidate, UriKind.Absolute, out var address)
             || address.AbsoluteUri.Length > MaximumLength
             || !CanBeOpened(address)
-            || RefusedSites.Any(site => IsOn(address, site)))
+            || RefusedSites.Any(site => address.AbsoluteUri.Contains(site, StringComparison.OrdinalIgnoreCase)))
         {
             return false;
         }
@@ -37,7 +37,4 @@ public readonly record struct FactSource
 
     private static bool CanBeOpened(Uri address) =>
         (address.Scheme == Uri.UriSchemeHttps || address.Scheme == Uri.UriSchemeHttp) && address.UserInfo.Length == 0;
-
-    private static bool IsOn(Uri address, string site) =>
-        address.IdnHost == site || address.IdnHost.EndsWith($".{site}", StringComparison.Ordinal);
 }

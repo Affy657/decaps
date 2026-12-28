@@ -12,8 +12,8 @@ internal sealed class AssistantAccessConfiguration : IEntityTypeConfiguration<As
         builder.HasKey(access => access.MemberId);
         builder.Property(access => access.Client).HasMaxLength(AssistantAccess.ClientLength);
         builder.Property(access => access.CodeHash).HasMaxLength(DomainValues.HashLength);
-        builder.Property(access => access.AccessTokenHash).HasMaxLength(DomainValues.HashLength);
-        builder.Property(access => access.RefreshTokenHash).HasMaxLength(DomainValues.HashLength);
+        builder.PrimitiveCollection(access => access.AccessTokenHashes);
+        builder.PrimitiveCollection(access => access.RefreshTokenHashes);
         builder.Property(access => access.UsedRefreshTokenHash).HasMaxLength(DomainValues.HashLength);
         builder.HasOne<Member>().WithMany().HasForeignKey(access => access.MemberId).OnDelete(DeleteBehavior.Cascade);
     }

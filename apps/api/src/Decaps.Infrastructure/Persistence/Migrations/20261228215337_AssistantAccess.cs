@@ -20,8 +20,8 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     challenge = table.Column<string>(type: "character varying(43)", maxLength: 43, nullable: false),
                     code_hash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
                     approved_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    access_token_hash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
-                    refresh_token_hash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
+                    access_token_hashes = table.Column<string[]>(type: "text[]", nullable: false),
+                    refresh_token_hashes = table.Column<string[]>(type: "text[]", nullable: false),
                     used_refresh_token_hash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: true),
                     refreshed_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     last_used_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)

@@ -1350,6 +1350,8 @@ export interface components {
         AssistantResponse: {
             address: string;
             access: null | components["schemas"]["AssistantAccessResponse"];
+            /** Format: int32 */
+            factCount: number;
             facts: components["schemas"]["CatalogFactResponse"][];
         };
         AuthorizationBody: {
@@ -1542,7 +1544,7 @@ export interface components {
             breweryId: null | string;
             entryName: string;
             field: components["schemas"]["CatalogField"];
-            value: string;
+            value: null | string;
             story: null | components["schemas"]["StoryTexts"];
             source: string;
             /** Format: date-time */
@@ -6701,7 +6703,9 @@ export interface operations {
     };
     ReadAssistant: {
         parameters: {
-            query?: never;
+            query?: {
+                pages?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;

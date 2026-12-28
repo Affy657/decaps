@@ -61,7 +61,7 @@ export const fr = {
       keep: 'Garder l’accès',
     },
     written: 'Ce que Claude a écrit',
-    latest: (count: number) => `Les ${count} dernières infos`,
+    removedFromCatalog: 'retirée du catalogue',
     nothingWritten: 'Claude n’a encore rien écrit.',
     searchFact: 'Chercher une fiche',
     noFactFound: 'Claude n’a rien écrit sur cette fiche',
@@ -81,7 +81,7 @@ export const fr = {
       keep: 'Garder la brasserie',
     },
     onlyIfYouAsked:
-      'Continue seulement si tu viens de lancer la connexion dans Claude. Sinon, quelqu’un essaie d’entrer à ta place.',
+      'Tu reviendras ensuite sur claude.ai. Continue seulement si tu viens de lancer la connexion dans Claude. Sinon, quelqu’un essaie d’entrer à ta place.',
     allowed: 'Claude pourra',
     refused: 'Claude ne pourra pas',
     allowedActions: [

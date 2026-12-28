@@ -1,6 +1,7 @@
 namespace Decaps.Domain.Assistants;
 
-public sealed record AssistantTokens(AssistantSecret Access, AssistantSecret Refresh)
+public sealed record AssistantTokens(AssistantSecret Access, RefreshToken Refresh)
 {
-    public static AssistantTokens Generate() => new(AssistantSecret.Generate(), AssistantSecret.Generate());
+    public static AssistantTokens Generate(string approval) =>
+        new(AssistantSecret.Generate(), RefreshToken.Generate(approval));
 }

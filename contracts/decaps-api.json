@@ -5206,6 +5206,17 @@
           "AssistantEndpoints"
         ],
         "operationId": "ReadAssistant",
+        "parameters": [
+          {
+            "name": "pages",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          }
+        ],
         "responses": {
           "403": {
             "description": "Forbidden",
@@ -5594,6 +5605,7 @@
         "required": [
           "address",
           "access",
+          "factCount",
           "facts"
         ],
         "type": "object",
@@ -5610,6 +5622,10 @@
                 "$ref": "#/components/schemas/AssistantAccessResponse"
               }
             ]
+          },
+          "factCount": {
+            "type": "integer",
+            "format": "int32"
           },
           "facts": {
             "type": "array",
@@ -6617,7 +6633,10 @@
             "$ref": "#/components/schemas/CatalogField"
           },
           "value": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "story": {
             "oneOf": [

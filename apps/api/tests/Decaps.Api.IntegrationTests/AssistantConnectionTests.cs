@@ -55,7 +55,7 @@ public sealed class AssistantConnectionTests(PostgresApiFixture api) : IClassFix
         var code = await ApproveAsync(admin);
         (await ReadAccessAsync(admin)).Should().BeNull();
         var first = await AskAsync(SampleAssistant.FormOf(code));
-        var second = await AskAsync(SampleAssistant.RefreshFormOf(first.GetProperty("refresh_token").GetString()!));
+        var second = await AskAsync(SampleAssistant.RefreshFormOf(RefreshTokenOf(first)));
 
         second.GetProperty("token_type").GetString().Should().Be("Bearer");
         second.GetProperty("expires_in").GetInt32().Should().Be(3_600);
@@ -64,7 +64,7 @@ public sealed class AssistantConnectionTests(PostgresApiFixture api) : IClassFix
         var access = await ReadAccessAsync(admin);
         access!.ExpiresAt.Should().Be(access.ApprovedAt.AddDays(30));
         var rows = await api.ReadEveryRowAsync();
-        rows.Should().NotContainAny(code, TokenOf(first), TokenOf(second), second.GetProperty("refresh_token").GetString());
+        rows.Should().NotContainAny(code, TokenOf(first), TokenOf(second), RefreshTokenOf(second));
 
         using var closed = await admin.DeleteAsync(new Uri("/admin/assistant", UriKind.Relative), TestContext.Current.CancellationToken);
 
@@ -84,6 +84,34 @@ public sealed class AssistantConnectionTests(PostgresApiFixture api) : IClassFix
             .Should().Be("invalid_grant");
 
         (await PingAsync(TokenOf(given))).Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Closes_everything_when_an_older_refresh_token_comes_back()
+    {
+        using var admin = await api.CreateAdminClientAsync();
+        var first = await AskAsync(SampleAssistant.FormOf(await ApproveAsync(admin)));
+        var second = await AskAsync(SampleAssistant.RefreshFormOf(RefreshTokenOf(first)));
+        var third = await AskAsync(SampleAssistant.RefreshFormOf(RefreshTokenOf(second)));
+
+        await AskAsync(SampleAssistant.RefreshFormOf(RefreshTokenOf(first)), HttpStatusCode.BadRequest);
+
+        (await PingAsync(TokenOf(third))).Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Keeps_both_answers_of_two_refreshes_that_arrive_together()
+    {
+        using var admin = await api.CreateAdminClientAsync();
+        var first = await AskAsync(SampleAssistant.FormOf(await ApproveAsync(admin)));
+        var form = SampleAssistant.RefreshFormOf(RefreshTokenOf(first));
+
+        var answers = await Task.WhenAll(AskAsync(form), AskAsync(form));
+
+        foreach (var answer in answers)
+        {
+            (await PingAsync(TokenOf(answer))).Should().Be(HttpStatusCode.OK);
+        }
     }
 
     [Fact]
@@ -173,6 +201,8 @@ public sealed class AssistantConnectionTests(PostgresApiFixture api) : IClassFix
     }
 
     private static string TokenOf(JsonElement given) => given.GetProperty("access_token").GetString()!;
+
+    private static string RefreshTokenOf(JsonElement given) => given.GetProperty("refresh_token").GetString()!;
 
     private static async Task<AssistantAccessResponse?> ReadAccessAsync(HttpClient admin) =>
         (await admin.ReadAsync<AssistantResponse>("/admin/assistant")).Access;

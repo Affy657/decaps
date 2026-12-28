@@ -22,12 +22,13 @@ public sealed class EfFilledEntries(DecapsDbContext context) : IFilledEntries
             _ => null,
         };
 
-    public async Task<IReadOnlyList<WrittenFact>> ReadLatestAsync(int limit, CancellationToken cancellationToken)
+    public async Task<WrittenFacts> ReadLatestAsync(Range places, CancellationToken cancellationToken)
     {
         var facts = await context.CatalogFacts.AsNoTracking()
             .OrderByDescending(fact => fact.FilledAt)
             .ThenByDescending(fact => fact.Id)
-            .Take(limit)
+            .Skip(places.Start.Value)
+            .Take(places.End.Value - places.Start.Value)
             .ToListAsync(cancellationToken);
         var beers = facts.Select(fact => fact.BeerId).OfType<BeerId>().ToList();
         var beerNames = await context.Beers
@@ -35,15 +36,16 @@ public sealed class EfFilledEntries(DecapsDbContext context) : IFilledEntries
             .ToDictionaryAsync(beer => beer.Id, beer => beer.Name, cancellationToken);
         var breweryNames = await context.Breweries
             .ToDictionaryAsync(brewery => brewery.Id, brewery => brewery.Name, cancellationToken);
-        return
-        [
-            .. facts.Select(fact => new WrittenFact(
-                fact,
-                fact is { BreweryId: { } brewery } ? breweryNames[brewery] : beerNames[fact.BeerId.GetValueOrDefault()],
-                fact.Field == CatalogField.Brewery
-                    ? breweryNames.GetValueOrDefault(new BreweryId(Guid.Parse(fact.Value)))
-                    : null)),
-        ];
+        return new WrittenFacts(
+            await context.CatalogFacts.CountAsync(cancellationToken),
+            [
+                .. facts.Select(fact => new WrittenFact(
+                    fact,
+                    fact is { BreweryId: { } brewery } ? breweryNames[brewery] : beerNames[fact.BeerId.GetValueOrDefault()],
+                    fact.Field == CatalogField.Brewery
+                        ? breweryNames.GetValueOrDefault(new BreweryId(Guid.Parse(fact.Value)))
+                        : null)),
+            ]);
     }
 
     public Task<TResult?> ChangeAsync<TResult>(
@@ -110,7 +112,11 @@ public sealed class EfFilledEntries(DecapsDbContext context) : IFilledEntries
         context.Database.ExecuteSqlAsync(
             entry switch
             {
-                EntryId.OfBeer(var beer) => $"SELECT 1 FROM beers WHERE id = {beer.Value} FOR NO KEY UPDATE",
+                EntryId.OfBeer(var beer) =>
+                    $"""
+                    SELECT 1 FROM beers WHERE id = {beer.Value} FOR NO KEY UPDATE;
+                    SELECT 1 FROM beer_infos WHERE beer_id = {beer.Value} FOR UPDATE
+                    """,
                 EntryId.OfBrewery(var brewery) => $"SELECT 1 FROM breweries WHERE id = {brewery.Value} FOR UPDATE",
                 _ => throw new InvalidOperationException("The entry is neither a beer nor a brewery."),
             },

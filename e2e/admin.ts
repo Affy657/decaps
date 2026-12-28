@@ -213,6 +213,7 @@ const FACT = {
 const ASSISTANT = {
   address: 'https://decaps.example/api/mcp',
   access: { approvedAt: NOW, expiresAt: '2027-01-23T12:00:00Z', lastUsedAt: NOW },
+  factCount: 3,
   facts: [
     FACT,
     { ...FACT, id: 'undone', field: 'foundedIn', value: '1897', isUndone: true },

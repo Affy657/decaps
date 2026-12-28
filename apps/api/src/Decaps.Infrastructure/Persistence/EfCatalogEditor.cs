@@ -173,12 +173,13 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
 
     private async Task MoveInfoAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
     {
+        var target = await context.FindInfoAsync(kept, cancellationToken);
+        await MoveFactsAsync(kept, duplicate, target, cancellationToken);
         if (await context.FindInfoAsync(duplicate, cancellationToken) is not { } moving)
         {
             return;
         }
 
-        var target = await context.FindInfoAsync(kept, cancellationToken);
         await context.ReplaceInfoAsync(
             new BeerInfo
             {
@@ -187,7 +188,6 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                 Story = target?.Story ?? moving.Story,
             },
             cancellationToken);
-        await MoveFactsAsync(kept, duplicate, target, cancellationToken);
     }
 
     private async Task MoveFactsAsync(
@@ -200,7 +200,8 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             .Where(fact => fact.BeerId == duplicate)
             .ToListAsync(cancellationToken);
         facts
-            .FindAll(fact => (fact.Field == CatalogField.Brewery && target?.BreweryId is null)
+            .FindAll(fact => fact.IsUndone
+                || (fact.Field == CatalogField.Brewery && target?.BreweryId is null)
                 || (fact.Field == CatalogField.Story && target?.Story is null))
             .ForEach(fact => fact.FollowTo(kept));
     }

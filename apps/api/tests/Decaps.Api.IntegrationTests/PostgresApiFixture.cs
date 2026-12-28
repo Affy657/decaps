@@ -151,7 +151,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             .Join(context.Members, key => key.EmailHash, member => member.EmailHash, (_, member) => member.Id)
             .SingleAsync(TestContext.Current.CancellationToken));
         CodeChallenge.TryCreate(SampleAssistant.Challenge, out var challenge);
-        var (code, tokens, now) = (AssistantSecret.Generate(), AssistantTokens.Generate(), TimeProvider.System.GetUtcNow());
+        var (code, now) = (AssistantSecret.Generate(), TimeProvider.System.GetUtcNow());
+        var tokens = AssistantTokens.Generate(code.Hash());
         var access = AssistantAccess.Approve(owner, SampleAssistant.Client, challenge, code, now);
         access.Exchange(code, SampleAssistant.Verifier, SampleAssistant.Client, tokens, now);
         await SaveAsync(access);

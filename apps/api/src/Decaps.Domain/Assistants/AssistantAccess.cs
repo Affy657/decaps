@@ -25,9 +25,9 @@ public sealed class AssistantAccess
 
     public DateTimeOffset ApprovedAt { get; private init; }
 
-    public string? AccessTokenHash { get; private set; }
+    public IReadOnlyList<string> AccessTokenHashes { get; private set; } = [];
 
-    public string? RefreshTokenHash { get; private set; }
+    public IReadOnlyList<string> RefreshTokenHashes { get; private set; } = [];
 
     public string? UsedRefreshTokenHash { get; private set; }
 
@@ -78,35 +78,38 @@ public sealed class AssistantAccess
         return now < ApprovedAt + CodeLifetime ? Give(given, now) : TokenAnswer.Refused;
     }
 
-    public TokenAnswer Refresh(AssistantSecret used, string client, AssistantTokens given, DateTimeOffset now)
+    public TokenAnswer Refresh(RefreshToken used, string client, AssistantTokens given, DateTimeOffset now)
     {
-        if (client != Client || now >= ExpiresAt)
+        if (!IsConnected || client != Client || now >= ExpiresAt)
         {
             return TokenAnswer.Refused;
         }
 
         var hash = used.Hash();
-        if (hash == RefreshTokenHash)
+        if (RefreshTokenHashes.Contains(hash))
         {
             (UsedRefreshTokenHash, RefreshedAt) = (hash, now);
             return Give(given, now);
         }
 
-        if (hash != UsedRefreshTokenHash)
-        {
-            return TokenAnswer.Refused;
-        }
-
-        return now < RefreshedAt + TimeToAskAgain ? Give(given, now) : TokenAnswer.Stolen;
+        return hash == UsedRefreshTokenHash && now < RefreshedAt + TimeToAskAgain
+            ? GiveAgain(given, now)
+            : TokenAnswer.Stolen;
     }
 
     public bool Accepts(AssistantSecret token, DateTimeOffset now) =>
-        IsConnected && token.Hash() == AccessTokenHash && now < TokenExpiresAt;
+        IsConnected && AccessTokenHashes.Contains(token.Hash()) && now < TokenExpiresAt;
 
     private TokenAnswer Give(AssistantTokens tokens, DateTimeOffset now)
     {
-        AccessTokenHash = tokens.Access.Hash();
-        RefreshTokenHash = tokens.Refresh.Hash();
+        (AccessTokenHashes, RefreshTokenHashes) = ([], []);
+        return GiveAgain(tokens, now);
+    }
+
+    private TokenAnswer GiveAgain(AssistantTokens tokens, DateTimeOffset now)
+    {
+        AccessTokenHashes = [.. AccessTokenHashes, tokens.Access.Hash()];
+        RefreshTokenHashes = [.. RefreshTokenHashes, tokens.Refresh.Hash()];
         LastUsedAt = now;
         return TokenAnswer.Given;
     }

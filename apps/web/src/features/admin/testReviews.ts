@@ -242,7 +242,8 @@ export function factWith(facts: Partial<CatalogFact> = {}): CatalogFact {
   }
 }
 
-export function assistantWith(facts: Partial<Assistant> = {}): Assistant {
+export function assistantWith(changed: Partial<Assistant> = {}): Assistant {
+  const facts = changed.facts ?? [factWith()]
   return {
     address: 'https://decaps.example/api/mcp',
     access: {
@@ -250,7 +251,8 @@ export function assistantWith(facts: Partial<Assistant> = {}): Assistant {
       expiresAt: '2027-01-27T12:00:00Z',
       lastUsedAt: new Date().toISOString(),
     },
-    facts: [factWith()],
-    ...facts,
+    factCount: facts.length,
+    facts,
+    ...changed,
   }
 }

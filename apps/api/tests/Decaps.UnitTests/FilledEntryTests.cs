@@ -91,6 +91,8 @@ public sealed class FilledEntryTests
     [InlineData("https://openfoodfacts.org/product/1")]
     [InlineData("https://fr.OpenBeautyFacts.org/product/1")]
     [InlineData("https://www.foodfactor.net/1")]
+    [InlineData("https://world.openfoodfacts.org./product/1")]
+    [InlineData("https://web.archive.example/web/2026/https://world.OpenFoodFacts.org/product/1")]
     public void Refuses_a_value_without_a_source_that_can_be_opened_and_used(string? source) =>
         OfBeer(Unknown).Fill(CatalogField.Brand, "Postiche", source, Now).Should().Be(FactAnswer.InvalidSource);
 

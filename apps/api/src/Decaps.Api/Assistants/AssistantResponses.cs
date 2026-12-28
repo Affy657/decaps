@@ -37,7 +37,7 @@ public sealed record CatalogFactResponse(
     Guid? BreweryId,
     string EntryName,
     CatalogField Field,
-    string Value,
+    string? Value,
     StoryTexts? Story,
     string Source,
     DateTimeOffset FilledAt,
@@ -59,11 +59,11 @@ public sealed record CatalogFactResponse(
             fact.IsUndone);
     }
 
-    private static string Show(WrittenFact written) => written.Fact.Field switch
+    private static string? Show(WrittenFact written) => written.Fact.Field switch
     {
         CatalogField.Style => EnumNames.Of(Enum.Parse<BeerStyle>(written.Fact.Value)),
         CatalogField.Color => EnumNames.Of(Enum.Parse<BeerColor>(written.Fact.Value)),
-        CatalogField.Brewery => written.BreweryName ?? string.Empty,
+        CatalogField.Brewery => written.BreweryName,
         _ => written.Fact.Value,
     };
 }
@@ -71,4 +71,5 @@ public sealed record CatalogFactResponse(
 public sealed record AssistantResponse(
     string Address,
     AssistantAccessResponse? Access,
+    int FactCount,
     IReadOnlyList<CatalogFactResponse> Facts);
