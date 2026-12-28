@@ -185,6 +185,14 @@ describe('routes', () => {
     expect(await screen.findByRole('heading', { name: '1 bière' })).toBeInTheDocument()
   }, 15_000)
 
+  it('opens the game even when the server knows nothing of the member', async () => {
+    stubApi({})
+    const address = renderAt('/app/game')
+    expect(await screen.findByRole('heading', { name: '1 capsule' })).toBeInTheDocument()
+    expect(document.title).toBe("Le jeu des capsules | Décaps'")
+    expect(address()).toBe('/app/game')
+  })
+
   it('sends an unknown address to the not found page', async () => {
     renderAt('/nowhere/else')
     expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument()

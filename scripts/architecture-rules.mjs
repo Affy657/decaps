@@ -7,13 +7,14 @@ const FEATURE_EDGES = {
   breweries: ['beers', 'collection', 'friends'],
   collection: ['beers', 'outage'],
   feedback: ['account', 'friends', 'profile'],
+  game: ['collection'],
   friends: ['account', 'beers', 'collection', 'profile'],
   outage: ['beers'],
   profile: ['account', 'beers', 'collection', 'outage'],
   identify: ['account', 'beers'],
   strikes: ['account'],
   scan: ['account', 'beers', 'collection', 'identify'],
-  simulations: ['account', 'beers', 'collection'],
+  simulations: ['account', 'beers', 'collection', 'game'],
   tools: ['account', 'collection', 'friends'],
 }
 

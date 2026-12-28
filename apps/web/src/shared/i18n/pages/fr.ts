@@ -453,6 +453,21 @@ export const fr = {
       complaint: 'Écrire à la CNIL',
     },
   },
+  game: {
+    capCount: (count: number) => countOf(count, 'capsule', 'capsules'),
+    lives: (lives: number) =>
+      lives === 0 ? 'Il ne te reste plus de vie' : `Il te reste ${countOf(lives, 'vie', 'vies')}`,
+    board: 'Des capsules tombent sur ta pile',
+    ready: 'Empile tout\u00a0!',
+    spared: 'Ouf',
+    networkBack: 'Le réseau est revenu',
+    over: 'Tout s’écroule',
+    newRecord: 'Nouveau record\u00a0!',
+    result: (count: number) => `${countOf(count, 'capsule', 'capsules')} dans ta pile.`,
+    record: (record: number) => `Ton record : ${countOf(record, 'capsule', 'capsules')}.`,
+    again: 'Rejouer',
+    stop: 'Arrêter de jouer',
+  },
   simulations: {
     title: 'Tester un cas',
     place: 'Écran',
@@ -551,6 +566,7 @@ export const fr = {
         slow: 'Ouverture lente',
         crash: 'L’appli plante',
         notFound: 'Page introuvable',
+        game: 'Jeu des capsules',
       },
       admin: {
         everythingToCheck: 'Un peu de tout à vérifier',

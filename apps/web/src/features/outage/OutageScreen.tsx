@@ -1,9 +1,12 @@
 import { RotateCw } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { useLooseCap } from '@/features/beers/useLooseCap'
 import type { Problem } from '@/shared/api/problem'
 import { findNetwork } from '@/shared/api/wakeServer'
 import { Button } from '@/shared/components/Button/Button'
 import { MessageScreen } from '@/shared/components/MessageScreen/MessageScreen'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
 import { EmptyBottle } from './EmptyBottle'
 import styles from './OutageScreen.module.css'
 import { SpilledBottle } from './SpilledBottle'
@@ -15,6 +18,8 @@ type OutageScreenProps = {
 
 export function OutageScreen({ problem, onRetry }: OutageScreenProps) {
   const texts = useTexts()
+  const navigate = useNavigate()
+  const hold = useLooseCap(1)
   const isOffline = problem === 'offline'
   const retry = () => {
     void findNetwork()
@@ -26,12 +31,23 @@ export function OutageScreen({ problem, onRetry }: OutageScreenProps) {
       tone="error"
       title={isOffline ? texts.scan.offline : texts.outage.title}
       description={texts.outage[description]}
-      picture={isOffline ? <EmptyBottle /> : <SpilledBottle />}
+      picture={
+        isOffline ? (
+          <EmptyBottle hold={hold} onUncapped={() => void navigate(PATHS.game)} />
+        ) : (
+          <SpilledBottle />
+        )
+      }
     >
       <Button fullWidth onClick={retry}>
         <RotateCw className={styles.icon} aria-hidden="true" />
         {texts.common.retry}
       </Button>
+      {isOffline && (
+        <Button variant="ghost" fullWidth onClick={hold.touch}>
+          {texts.game.play}
+        </Button>
+      )}
     </MessageScreen>
   )
 }

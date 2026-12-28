@@ -1,3 +1,4 @@
+import { RECORD_NAME } from '@/features/game/record'
 import type { Tier, TierStep } from '@/shared/api/client'
 import { beerPath, comparisonPath, memberPath, PATHS } from '@/shared/paths'
 import { answering, BROKEN, refusing, SILENT } from '@/shared/simulation/simulation'
@@ -122,4 +123,5 @@ export const appCases = {
   slow: caseAt(PATHS.collection, { 'GET /me': SILENT }),
   crash: caseAt(PATHS.collection, {}, { isCrashing: true }),
   notFound: caseAt('/app/nowhere/at-all'),
+  game: caseAt(PATHS.game, {}, { kept: { [RECORD_NAME]: '3' } }),
 }

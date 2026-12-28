@@ -316,6 +316,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `strikes` | The strikes that a member received | `account` |
 | `feedback` | Sending an idea, a problem or a question | `account`, `friends` |
 | `tools` | The facts about alcohol and the calculators | `account`, `collection`, `friends` |
+| `game` | The caps to stack, on a canvas. `round.ts` holds the rules without drawing anything | `collection` |
 | `admin` | To check, correct, merge, the breweries, a member's additions, reports, the feedback of the members | `beers`, `account`, `friends`, `identify` |
 
 **Rules**

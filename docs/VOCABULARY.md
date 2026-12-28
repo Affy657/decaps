@@ -45,6 +45,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Nouveautés | What's new | What each version of the app brought, for the members | Changelog, notes de version |
 | Notification | Notification | A message that the phone shows while the app is closed | Alerte, push |
 | Outils | Tools | The area for what helps around beer, without being in a collection | Utilitaires |
+| Jeu des capsules | Cap game | The game that waits for the network with the member | Mini-jeu, easter egg |
 | Calculateur | Calculator | A page of the tools that works out a figure from what the member types | Simulateur, outil |
 | Bière bue | Drink | An amount of beer and its strength, in a calculator | Conso, verre |
 | Repère | Fact | A figure or an advice about alcohol, with its official source | Conseil, règle |

@@ -58,6 +58,7 @@ export const SCREENS = [
     '/app/tools',
     '/app/tools/unit-price',
     '/app/scan',
+    '/app/game',
   ].map((address) => ({ address, name: address, open: openAsMember })),
   { address: '/app/friends', name: 'all the piles', open: openAllPiles },
   { address: '/app/profile', name: 'my level', open: openMyLevel },
