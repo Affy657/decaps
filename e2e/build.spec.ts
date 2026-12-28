@@ -194,6 +194,18 @@ test.describe('without the service worker, which would bring the app back', () =
     })
   }
 
+  test('what only the other screens use waits for them', async ({ page }) => {
+    const later: string[] = []
+    page.on('request', (request) => {
+      if (request.url().includes('Later-')) later.push(request.url())
+    })
+    await openAsMember(page, '/app/collection')
+    await page.waitForLoadState('networkidle')
+    expect(later).toEqual([])
+    await page.getByRole('link', { name: 'Amis' }).click()
+    await expect.poll(() => later).not.toEqual([])
+  })
+
   for (const { phone, chosen, background } of [
     { phone: 'light', chosen: 'dark', background: 'rgb(69, 32, 15)' },
     { phone: 'dark', chosen: 'light', background: 'rgb(255, 203, 36)' },

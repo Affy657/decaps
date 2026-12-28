@@ -21,7 +21,26 @@ function readSiteHeaders(): Record<string, string> | undefined {
 
 const FEATURE_FILE = /[\\/]src[\\/]features[\\/](?<feature>\w+)[\\/]/
 
-const featureOf = (file: string) => FEATURE_FILE.exec(file)?.groups?.feature ?? 'shared'
+const FIRST_LOAD_FILE =
+  /[\\/]src[\\/](?:main|shared[\\/]i18n[\\/](?:fr|en)|features[\\/](?:account[\\/]HomePage|collection[\\/]CollectionPage))\.tsx?$/
+
+type ModuleGraph = {
+  readonly getModuleInfo: (file: string) => { readonly importers: readonly string[] } | null
+}
+
+function isInFirstLoad(file: string, graph: ModuleGraph): boolean {
+  const files = new Set([file])
+  for (const reached of files) {
+    if (FIRST_LOAD_FILE.test(reached)) return true
+    for (const importer of graph.getModuleInfo(reached)?.importers ?? []) files.add(importer)
+  }
+  return false
+}
+
+function groupOf(file: string, graph: ModuleGraph): string {
+  const feature = FEATURE_FILE.exec(file)?.groups?.feature ?? 'shared'
+  return isInFirstLoad(file, graph) ? feature : `${feature}Later`
+}
 
 export default defineConfig(({ mode }) => ({
   plugins: [
@@ -82,7 +101,7 @@ export default defineConfig(({ mode }) => ({
               includeDependenciesRecursively: false,
             },
             {
-              name: featureOf,
+              name: groupOf,
               test: /[\\/](?:src[\\/](?:features|shared)|lucide-react)[\\/]/,
               minShareCount: 2,
               includeDependenciesRecursively: false,

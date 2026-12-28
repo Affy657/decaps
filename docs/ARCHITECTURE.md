@@ -334,7 +334,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 
 | Measure | Limit |
 |---|---|
-| JavaScript on first load | 200 KB compressed, about 184 today for a member. `build.spec.ts` measures it. Error tracking, 32 KB more, arrives beside it and is not counted |
+| JavaScript on first load | 200 KB compressed, about 186 today for a member. `build.spec.ts` measures it. What only the other screens share goes to files of its own, named `Later`, sorted by the build from the imports of the first screens and of the texts. Error tracking, 32 KB more, arrives beside it and is not counted |
 | Files of a version | 150, about 120 today. Chrome downloads them three at a time during an update, so their number decides how long a phone waits. `vite.config.ts` gathers the shared code by feature |
 | Answer to a scan, server awake | less than a second |
 | Wake-up when the app opens | about a second: 0.8 and 0.9 seconds measured online after a pause, 0.09 once awake |
