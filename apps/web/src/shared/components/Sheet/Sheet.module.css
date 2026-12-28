@@ -57,20 +57,28 @@
 }
 
 .header {
+  --title-lines: 3;
+
   display: flex;
   align-items: start;
   justify-content: space-between;
   gap: var(--space-2-5);
   padding: 0 var(--page-gutter) var(--space-1);
   box-shadow: 0 1px 0 var(--color-surface);
+  container-type: inline-size;
 }
 
 .title {
+  display: -webkit-box;
   min-width: 0;
   padding-top: var(--space-1);
+  overflow: hidden;
   font: var(--font-heading-sm);
+  font-size: clamp(var(--font-size-md), var(--fitting-size), var(--font-size-title-sm));
   overflow-wrap: anywhere;
   text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--title-lines);
 }
 
 .content {

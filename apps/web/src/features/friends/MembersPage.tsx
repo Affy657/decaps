@@ -12,6 +12,7 @@ import { Loaded } from './Loaded'
 import { LoadingMembers, MemberList } from './MemberList'
 import styles from './MembersPage.module.css'
 import { Screen } from './Screen'
+import { SearchedList } from './SearchedList'
 import { ShareMyLink } from './ShareMyLink'
 import { useFollowers, useFollowing } from './useFriends'
 
@@ -28,7 +29,20 @@ function MembersPage({ query, titleOf, empty }: MembersPageProps) {
   return (
     <Screen title={title} onBack={goBack}>
       <Loaded query={query} loading={<LoadingMembers />}>
-        {(members) => (members.length === 0 ? empty : <MemberList members={members} />)}
+        {(members) =>
+          members.length === 0 ? (
+            empty
+          ) : (
+            <SearchedList
+              items={members}
+              nameOf={({ username }) => username}
+              label={texts.friends.findByUsername}
+              nothing={texts.friends.nobodyTitle}
+            >
+              {(found) => <MemberList members={found} />}
+            </SearchedList>
+          )
+        }
       </Loaded>
     </Screen>
   )

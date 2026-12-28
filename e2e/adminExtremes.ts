@@ -1,0 +1,170 @@
+import type { Page } from '@playwright/test'
+import { PROFILE } from './account'
+import {
+  answerWith,
+  DAY,
+  LONG_NAME,
+  many,
+  nameAt,
+  openAtExtremes,
+  story,
+  usernameAt,
+  WIDEST_DESCRIPTION,
+  WIDEST_FEEDBACK,
+  WIDEST_USERNAME,
+} from './extremes'
+
+const FULL_QUEUE = 100
+const BREWERIES = 300
+const GTIN = '02000000000909'
+
+const beer = {
+  id: 'extreme',
+  name: LONG_NAME,
+  brand: LONG_NAME,
+  variant: LONG_NAME,
+  style: null,
+  color: null,
+  alcoholByVolume: null,
+  format: 'plasticBottle150',
+  volumeCentiliters: 150,
+  catalogPhoto: null,
+}
+const EVERY_CORRECTION = [
+  { field: 'name', value: LONG_NAME },
+  { field: 'brand', value: LONG_NAME },
+  { field: 'variant', value: LONG_NAME },
+  { field: 'style', value: LONG_NAME },
+  { field: 'color', value: 'red' },
+  { field: 'alcoholByVolume', value: '14.5' },
+]
+const entryAt = (place: number) => ({
+  id: `beer-${place}`,
+  name: nameAt(place),
+  color: 'red',
+  catalogPhoto: null,
+})
+const memberAt = (place: number) => ({
+  username: usernameAt(place),
+  badgeColor: 'red',
+  photo: null,
+})
+
+const ANSWERS = {
+  '/api/me': { ...PROFILE, username: WIDEST_USERNAME, additionsBlocked: false, isAdmin: true },
+  '/api/admin/reviews': {
+    additions: many(FULL_QUEUE, (place) => ({
+      id: `addition-${place}`,
+      kind: place % 2 === 0 ? 'newBeer' : 'newCode',
+      gtin: GTIN,
+      beer: { ...beer, name: nameAt(place) },
+      member: usernameAt(place),
+      addedAt: DAY,
+      photo: '/api/admin/additions/extreme/photo',
+    })),
+    claims: many(FULL_QUEUE, (place) => ({
+      id: `claim-${place}`,
+      gtin: GTIN,
+      disputed: entryAt(place),
+      right: entryAt(place + 1),
+      name: null,
+      member: usernameAt(place),
+      claimedAt: DAY,
+    })),
+    changeRequests: many(FULL_QUEUE, (place) => ({
+      id: `change-${place}`,
+      beer: { ...beer, name: nameAt(place) },
+      corrections: EVERY_CORRECTION,
+      member: usernameAt(place),
+      requestedAt: DAY,
+    })),
+    reports: many(FULL_QUEUE, (place) => ({
+      ...memberAt(place),
+      id: `report-${place}`,
+      subject: 'description',
+      reportedPhoto: null,
+      content: WIDEST_DESCRIPTION,
+      isShown: true,
+      reportedAt: DAY,
+    })),
+    feedback: many(FULL_QUEUE, (place) => ({
+      ...memberAt(place),
+      id: `feedback-${place}`,
+      kind: 'idea',
+      text: WIDEST_FEEDBACK,
+      sentAt: DAY,
+    })),
+    suspendedMembers: many(FULL_QUEUE, (place) => ({ ...memberAt(place), deletionAt: DAY })),
+  },
+  '/api/admin/beers': many(50, (place) => ({
+    ...entryAt(place),
+    memberCount: 12_345,
+    codeCount: 1234,
+    toCheck: place % 2 === 0,
+  })),
+  '/api/admin/breweries': many(BREWERIES, (place) => ({
+    id: `brewery-${place}`,
+    name: nameAt(place),
+    country: 'cd',
+    city: LONG_NAME,
+    foundedIn: 1040,
+    story,
+  })),
+  '/api/admin/beers/extreme': {
+    ...beer,
+    memberCount: 12_345,
+    toCheck: true,
+    info: { brewery: 'brewery-0', story },
+    codes: many(60, () => ({
+      gtin: GTIN,
+      isPack: false,
+      format: 'plasticBottle150',
+      volumeCentiliters: 150,
+    })),
+  },
+  '/api/admin/members/Lucas/additions': {
+    username: WIDEST_USERNAME,
+    badgeColor: 'green',
+    memberSince: DAY,
+    blockedAt: null,
+    blockedUntil: DAY,
+    deletionAt: null,
+    strikes: many(3, (place) => ({
+      id: `strike-${place}`,
+      reason: 'fakeBeer',
+      beerName: nameAt(place),
+      givenAt: DAY,
+      expiresAt: DAY,
+    })),
+    nextStrike: 'additionsBlocked',
+    addedCount: 12_345,
+    rejectedCount: 1234,
+    latest: many(50, (place) => ({
+      id: `latest-${place}`,
+      photo: null,
+      beerName: nameAt(place),
+      status: 'toCheck',
+      addedAt: DAY,
+    })),
+  },
+}
+
+async function openAdminAtExtremes(page: Page, address: string): Promise<void> {
+  await openAtExtremes(page, '/legal')
+  await answerWith(page, ANSWERS)
+  await page.goto(address)
+}
+
+export const EXTREME_ADMIN_SCREENS = [
+  '/app/admin/reviews',
+  '/app/admin/reviews/addition-0',
+  '/app/admin/claims/claim-0',
+  '/app/admin/changes/change-0',
+  '/app/admin/reports/report-0',
+  '/app/admin/feedback/feedback-0',
+  '/app/admin/beers?search=can',
+  '/app/admin/beers/extreme',
+  '/app/admin/breweries',
+  '/app/admin/breweries/brewery-0',
+  '/app/admin/members/Lucas',
+].map((address) => ({ address, name: address, open: openAdminAtExtremes }))

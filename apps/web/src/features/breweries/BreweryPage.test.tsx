@@ -106,4 +106,18 @@ describe('BreweryPage', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
     expect(router.state.location.pathname).toBe('/app/collection')
   })
+
+  it('folds my beers when they are many, so that the story stays in reach', async () => {
+    const beers = Array.from({ length: 14 }, (_, place) => `beer-${place}`)
+    stubApi({
+      'GET /me/collection': () =>
+        Response.json(collectionOf(...beers.map((id) => ownedBeer({ id })))),
+      'GET /breweries/factice': () => Response.json({ ...FACTICE, beers }),
+    })
+    openBreweries(ADDRESS)
+    const more = await screen.findByRole('button', { name: 'Voir les 5 autres' })
+    expect(screen.getAllByRole('link')).toHaveLength(9)
+    await userEvent.click(more)
+    expect(screen.getAllByRole('link')).toHaveLength(14)
+  })
 })

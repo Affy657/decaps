@@ -27,6 +27,7 @@
 .hint {
   display: block;
   font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
 }
 
 .icon {

@@ -14,6 +14,11 @@
   list-style: none;
 }
 
+.more {
+  display: grid;
+  padding-top: var(--space-3);
+}
+
 .hint {
   padding: var(--space-5) var(--space-6);
   font-weight: var(--font-weight-bold);

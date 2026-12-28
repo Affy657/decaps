@@ -1,6 +1,13 @@
 .versions {
   display: grid;
+  gap: inherit;
+  list-style: none;
+}
+
+.page {
+  display: grid;
   gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
   padding: var(--space-4) var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
 }
 

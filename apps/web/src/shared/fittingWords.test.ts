@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fittingWords } from './fittingWords'
+import { fittingInCap, fittingWords } from './fittingWords'
 
 describe('fittingWords', () => {
   it.each([
@@ -16,5 +16,11 @@ describe('fittingWords', () => {
     ['', '1'],
   ])('measures the length of %j', (title, length) => {
     expect(fittingWords(title)).toMatchObject({ '--title-length': length })
+  })
+})
+
+describe('fittingInCap', () => {
+  it.each(['8', '12345e'])('shares the width of the cap between the characters of %j', (words) => {
+    expect(fittingInCap(words)['--fitting-size']).toContain(`${words.length} * var(--title-letter)`)
   })
 })

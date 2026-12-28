@@ -34,6 +34,8 @@ export const fr = {
     addBrewery: 'Ajouter une brasserie',
     saveBrewery: 'Enregistrer la brasserie',
     noBrewery: 'Aucune brasserie pour l’instant',
+    searchBrewery: 'Chercher une brasserie',
+    noBreweryFound: 'Aucune brasserie avec ce nom',
     missingBrewery: 'Cette brasserie n’existe pas',
     breweryFacts: { country: 'Pays', name: 'Nom', city: 'Ville', foundedIn: 'Année de création' },
     incompleteBrewery:
@@ -638,6 +640,8 @@ export const fr = {
         loading: 'Chargement',
         failure: 'Serveur en panne',
         cheers: 'Des amis ont trinqué',
+        popular: 'Beaucoup d’amis l’ont',
+        sentByMany: 'Envoyée par beaucoup d’amis',
         overflowing: 'Mousse qui déborde',
         unowned: 'Bière d’un ami',
         beerRemoved: 'Bière retirée du catalogue',
