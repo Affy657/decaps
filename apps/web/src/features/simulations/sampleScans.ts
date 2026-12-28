@@ -68,7 +68,7 @@ export const OUTCOMES: { readonly [Name in Outcome]: AnswerTo<Name> } = {
   formatNeeded: { outcome: 'formatNeeded', beerId: FACTICE.id, beerName: FACTICE.name },
   limitReached: LIMIT_REACHED,
   pack: { outcome: 'pack' },
-  unknownCode: { outcome: 'unknownCode' },
+  unknownCode: { outcome: 'unknownCode', isFirstAddition: false },
 }
 
 const LEVEL_UP = {

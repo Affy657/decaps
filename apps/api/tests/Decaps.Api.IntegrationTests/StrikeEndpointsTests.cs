@@ -178,6 +178,53 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
         (await ReadOwnAsync()).Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task Rejects_a_false_change_with_a_strike_that_names_the_beer()
+    {
+        await SuggestAsync("Une insulte");
+        var change = await ReadChangeToCheckAsync();
+
+        (await RejectChangeAsync(change, StrikeReason.FalseInformation)).Should().Be(HttpStatusCode.NoContent);
+        (await RejectChangeAsync(change, StrikeReason.FalseInformation)).Should().Be(HttpStatusCode.NoContent);
+
+        var strike = (await ReadOwnAsync()).Should().ContainSingle().Subject;
+        strike.Reason.Should().Be(StrikeReason.FalseInformation);
+        strike.BeerName.Should().Be("La Factice Blonde");
+    }
+
+    [Fact]
+    public async Task Rejects_an_honest_change_without_a_strike()
+    {
+        await SuggestAsync("La Factice Dorée");
+        var change = await ReadChangeToCheckAsync();
+
+        using var response = await _admin.PutAsync(
+            RejectionOf(change),
+            content: null,
+            TestContext.Current.CancellationToken);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await ReadOwnAsync()).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Gives_no_strike_for_a_change_that_was_accepted()
+    {
+        var beer = await api.AddBeerAsync();
+        await SuggestAsync("Postiche", beer);
+        var change = await ReadChangeToCheckAsync();
+        using var approval = await _admin.PutAsJsonAsync(
+            new Uri($"/admin/change-requests/{change}/approval", UriKind.Relative),
+            new { fields = new[] { BeerField.Name } },
+            ApiJson.Options,
+            TestContext.Current.CancellationToken);
+        approval.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        (await RejectChangeAsync(change, StrikeReason.OffensiveContent)).Should().Be(HttpStatusCode.NotFound);
+
+        (await ReadOwnAsync()).Should().BeEmpty();
+    }
+
     [Theory]
     [InlineData("Nobody")]
     [InlineData("%20")]
@@ -230,6 +277,28 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
         return response.StatusCode;
     }
 
+    private static Uri RejectionOf(Guid change) => new($"/admin/change-requests/{change}/rejection", UriKind.Relative);
+
+    private async Task<HttpStatusCode> RejectChangeAsync(Guid change, StrikeReason strike)
+    {
+        using var response = await _admin.PutAsJsonAsync(
+            RejectionOf(change),
+            new { strike },
+            ApiJson.Options,
+            TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
+    private async Task SuggestAsync(string name, BeerId? beer = null)
+    {
+        using var response = await _lucas.PostAsJsonAsync(
+            new Uri($"/beers/{(beer ?? PostgresApiFixture.Blonde).Value}/change-requests", UriKind.Relative),
+            new { corrections = new[] { new { field = BeerField.Name, value = name } } },
+            ApiJson.Options,
+            TestContext.Current.CancellationToken);
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
     private async Task<HttpStatusCode> AddAsync(string? name, BeerId? beer = null)
     {
         using var content = SampleForms.ContentOf(
@@ -244,6 +313,10 @@ public sealed class StrikeEndpointsTests(PostgresApiFixture api) : IClassFixture
     private async Task<Guid> ReadAdditionToCheckAsync() =>
         (await ReadAsync<ReviewsResponse>(_admin, "/admin/reviews"))
             .Additions.Single(addition => addition.Member == _username).Id;
+
+    private async Task<Guid> ReadChangeToCheckAsync() =>
+        (await ReadAsync<ReviewsResponse>(_admin, "/admin/reviews"))
+            .ChangeRequests.Single(change => change.Member == _username).Id;
 
     private Task<IReadOnlyList<OwnStrikeResponse>> ReadOwnAsync() =>
         ReadAsync<IReadOnlyList<OwnStrikeResponse>>(_lucas, "/me/strikes");

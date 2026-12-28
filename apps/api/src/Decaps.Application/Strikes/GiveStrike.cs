@@ -15,17 +15,19 @@ public sealed class GiveStrike(IStrikeStore strikes, IAdminList admins, TimeProv
         await strikes.FindMemberAsync(username, cancellationToken) is { } member
         && await TryGiveAsync(id, member, offence, cancellationToken);
 
-    public async Task ForAdditionAsync(AdditionId addition, StrikeReason reason, CancellationToken cancellationToken)
-    {
-        if (await strikes.FindAuthorAsync(addition, cancellationToken) is { } author)
-        {
-            await TryGiveAsync(
-                new StrikeId(addition.Value),
-                author.Member,
-                new Offence(reason, author.BeerName),
-                cancellationToken);
-        }
-    }
+    public async Task ForAdditionAsync(AdditionId addition, StrikeReason reason, CancellationToken cancellationToken) =>
+        await GiveToAuthorAsync(
+            new StrikeId(addition.Value),
+            await strikes.FindAuthorAsync(addition, cancellationToken),
+            reason,
+            cancellationToken);
+
+    public async Task ForChangeAsync(ChangeRequestId request, StrikeReason reason, CancellationToken cancellationToken) =>
+        await GiveToAuthorAsync(
+            new StrikeId(request.Value),
+            await strikes.FindAuthorAsync(request, cancellationToken),
+            reason,
+            cancellationToken);
 
     public async Task ForReportedAsync(ReportId report, StrikeReason reason, CancellationToken cancellationToken)
     {
@@ -44,6 +46,18 @@ public sealed class GiveStrike(IStrikeStore strikes, IAdminList admins, TimeProv
                 reporter.Member,
                 new Offence(StrikeReason.AbusiveReports),
                 cancellationToken);
+        }
+    }
+
+    private async Task GiveToAuthorAsync(
+        StrikeId id,
+        ContributionAuthor? author,
+        StrikeReason reason,
+        CancellationToken cancellationToken)
+    {
+        if (author is not null)
+        {
+            await TryGiveAsync(id, author.Member, new Offence(reason, author.BeerName), cancellationToken);
         }
     }
 

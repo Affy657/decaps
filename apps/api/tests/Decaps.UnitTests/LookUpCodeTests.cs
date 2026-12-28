@@ -2,9 +2,11 @@ using AwesomeAssertions;
 using Decaps.Application.Beers;
 using Decaps.Application.Collections;
 using Decaps.Application.Friends;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
 using Decaps.Tests;
 using static Decaps.UnitTests.BlondeCodes;
 
@@ -103,7 +105,7 @@ public sealed class LookUpCodeTests
     {
         _friends.Beers = [];
 
-        (await LookUpAsync(CanCode)).Should().Be(new ScanResult.UnknownCode());
+        (await LookUpAsync(CanCode)).Should().Be(new ScanResult.UnknownCode(IsFirstAddition: true));
     }
 
     [Fact]
@@ -111,7 +113,16 @@ public sealed class LookUpCodeTests
     {
         (await LookUpAsync(PackCode)).Should().Be(new ScanResult.Pack());
         (await LookUpAsync(LonePackCode)).Should().Be(new ScanResult.Pack());
-        (await LookUpAsync(UnknownCode)).Should().Be(new ScanResult.UnknownCode());
+        (await LookUpAsync(UnknownCode)).Should().Be(new ScanResult.UnknownCode(IsFirstAddition: true));
+    }
+
+    [Fact]
+    public async Task Says_when_the_member_already_added_to_the_catalog()
+    {
+        var submission = new Submission(Adrien.Id, UnknownCode, BeerFormat.Can33, PhotoName.Generate(), Now.AddMonths(-2));
+        _catalog.Add(Addition.OfNewCode(submission, SampleBeers.Blonde.Id));
+
+        (await LookUpAsync(UnknownCode)).Should().Be(new ScanResult.UnknownCode(IsFirstAddition: false));
     }
 
     [Fact]
@@ -128,7 +139,7 @@ public sealed class LookUpCodeTests
         ReachTheLimit();
         _admins.Emails.Add(Adrien.EmailHash);
 
-        (await LookUpAsync(UnknownCode)).Should().Be(new ScanResult.UnknownCode());
+        (await LookUpAsync(UnknownCode)).Should().Be(new ScanResult.UnknownCode(IsFirstAddition: true));
     }
 
     [Fact]
@@ -153,7 +164,7 @@ public sealed class LookUpCodeTests
     private Task<ScanResult> LookUpAsync(Gtin code)
     {
         var limit = new NewBeerLimit(_collections, _accounts, _admins, new FixedTime(Now));
-        return new LookUpCode(new ReadCode(_catalog, _claims, limit), _collections, _friends, _sentBeers)
+        return new LookUpCode(new ReadCode(_catalog, _claims, _catalog, limit), _collections, _friends, _sentBeers)
             .ExecuteAsync(Adrien.Id, code, TestContext.Current.CancellationToken);
     }
 

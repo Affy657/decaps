@@ -9,6 +9,8 @@ public interface IAdditionStore
 {
     Task<bool> IsBlockedAsync(MemberId member, CancellationToken cancellationToken);
 
+    Task<bool> HasAddedAsync(MemberId member, CancellationToken cancellationToken);
+
     Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken);
 
     Task<AdditionOutcome> AddUnlessTooManyAsync(

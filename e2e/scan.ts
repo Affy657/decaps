@@ -63,8 +63,10 @@ export const scanOverTheLimit = (answer: object) => async (page: Page) => {
   await expect(page.getByRole('heading', { name: 'Tout doux !' })).toBeVisible()
 }
 
-export async function addUnknownBeer(page: Page) {
-  await scan(page, { outcome: 'unknownCode' })
+export const unknownCode = { outcome: 'unknownCode', isFirstAddition: false }
+
+export async function addUnknownBeer(page: Page, answer: object = unknownCode) {
+  await scan(page, answer)
   await page.route(/\/api\/beers\?/, (route) =>
     route.fulfill({ json: [{ id: 'canular', name: 'Canular Cerise', color: 'red' }] }),
   )
@@ -82,6 +84,20 @@ export async function addUnknownBeer(page: Page) {
   const shutter = page.getByRole('button', { name: 'Prendre la photo' })
   await expect(shutter).not.toHaveAttribute('aria-busy', 'true')
   await shutter.click()
+}
+
+export async function describeBeer(page: Page) {
+  await page.getByLabel('Nom de la bière').fill('Bobard Ambré')
+  await page.getByRole('button', { name: 'Format Choisir' }).click()
+  await page.getByRole('radio', { name: '50 cl Canette' }).check()
+  await page.getByRole('button', { name: 'Valider ce format' }).click()
+}
+
+export async function sendFirstBeer(page: Page) {
+  await addUnknownBeer(page, { ...unknownCode, isFirstAddition: true })
+  await describeBeer(page)
+  await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
+  await expect(page.getByRole('dialog', { name: 'Tout est juste ?' })).toBeVisible()
 }
 
 async function openAddition(page: Page, answer: object, action: string) {

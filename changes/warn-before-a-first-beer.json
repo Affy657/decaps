@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**Before the first beer of a member joins the catalog**, the app asks to check it, and recalls that a made-up beer can earn a strike.",
+  "news": {
+    "fr": "La première fois que tu ajoutes une bière au catalogue, l’appli te demande de la vérifier.",
+    "en": "The first time you add a beer to the catalog, the app asks you to check it."
+  }
+}

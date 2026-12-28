@@ -23,6 +23,7 @@ import {
   openNotOwned,
   openOtherFormatOwned,
   scanOverTheLimit,
+  sendFirstBeer,
 } from './scan'
 
 export const SCREENS = [
@@ -118,6 +119,11 @@ export const SCREENS = [
     address: '/app/scan',
     name: 'a new code over the limit',
     open: scanOverTheLimit(limitReachedOnNewCode),
+  },
+  {
+    address: '/app/scan',
+    name: 'the warning before a first beer leaves',
+    open: sendFirstBeer,
   },
   { address: '/app/collection', name: 'a strike', open: openWithStrike },
   { address: '/app/collection', name: 'a suspended account', open: openSuspended },

@@ -5,7 +5,7 @@ using Decaps.Domain.Reviews;
 
 namespace Decaps.Application.Strikes;
 
-public sealed record AdditionAuthor(Member Member, BeerName? BeerName);
+public sealed record ContributionAuthor(Member Member, BeerName? BeerName);
 
 public sealed record Reporter(ReportId Report, Member Member);
 
@@ -13,7 +13,9 @@ public interface IStrikeStore
 {
     Task<Member?> FindMemberAsync(Username member, CancellationToken cancellationToken);
 
-    Task<AdditionAuthor?> FindAuthorAsync(AdditionId addition, CancellationToken cancellationToken);
+    Task<ContributionAuthor?> FindAuthorAsync(AdditionId addition, CancellationToken cancellationToken);
+
+    Task<ContributionAuthor?> FindAuthorAsync(ChangeRequestId request, CancellationToken cancellationToken);
 
     Task<Member?> FindReportedAsync(ReportId report, CancellationToken cancellationToken);
 

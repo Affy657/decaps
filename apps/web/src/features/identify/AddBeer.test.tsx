@@ -43,12 +43,13 @@ function answerMeWith(...blocks: readonly [boolean, ...boolean[]]) {
 const onAdded = vi.fn()
 const onSaved = vi.fn()
 const onCancel = vi.fn()
-function renderPage() {
+function renderPage({ isFirstAddition = false } = {}) {
   if (GTIN === null) throw new Error('The sample code is wrong.')
   const { router, screen: page } = withRouter(
     <AddBeer
       gtin={GTIN}
       scanId={SCAN_ID}
+      isFirstAddition={isFirstAddition}
       onSaved={onSaved}
       onAdded={onAdded}
       onCancel={onCancel}
@@ -61,8 +62,8 @@ const sent = () => vi.mocked(addBeer).mock.lastCall?.[0]
 const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
 const typeName = (name: string) => userEvent.type(screen.getByLabelText('Nom de la bière'), name)
 
-async function reachEntry() {
-  const page = renderPage()
+async function reachEntry(member?: { readonly isFirstAddition: boolean }) {
+  const page = renderPage(member)
   await press('Prendre la photo')
   await screen.findByRole('heading', { name: 'Vérifie la fiche' })
   return page
@@ -73,6 +74,16 @@ async function chooseBottle() {
   await userEvent.click(screen.getByRole('radio', { name: '33 cl Bouteille' }))
   await press('Valider ce format')
 }
+
+async function fillFirstEntry() {
+  const page = await reachEntry({ isFirstAddition: true })
+  await typeName('Canular Cerise')
+  await chooseBottle()
+  return page
+}
+
+const CONFIRM = 'J’ai vérifié, j’envoie'
+const warning = () => screen.queryByRole('dialog', { name: 'Tout est juste ?' })
 
 describe('AddBeer', () => {
   beforeEach(() => {
@@ -132,6 +143,62 @@ describe('AddBeer', () => {
     await press('Ajouter au catalogue')
     await vi.waitFor(() => expect(onAdded).toHaveBeenCalled())
     expect(sent()?.beer).toEqual({ name: 'Canular Cerise Noire' })
+  })
+
+  it('warns about strikes before the first beer of a member leaves', async () => {
+    const { container } = await fillFirstEntry()
+    await press('Ajouter au catalogue')
+    expect(warning()).toHaveTextContent(/Si tu inventes une bière/)
+    expect(warning()).toHaveTextContent('Si tu te trompes de bonne foi, tu ne risques rien.')
+    expect(await axe(container)).toHaveNoViolations()
+    expect(addBeer).not.toHaveBeenCalled()
+    await press(CONFIRM)
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(ANSWER, true))
+    expect(addBeer).toHaveBeenCalledOnce()
+  })
+
+  it('warns a member who already added to the catalog no more', async () => {
+    await reachEntry()
+    await typeName('Canular Cerise')
+    await chooseBottle()
+    await press('Ajouter au catalogue')
+    expect(warning()).not.toBeInTheDocument()
+    expect(addBeer).toHaveBeenCalledOnce()
+  })
+
+  it('warns only once the entry is complete', async () => {
+    await reachEntry({ isFirstAddition: true })
+    await press('Ajouter au catalogue')
+    expect(warning()).not.toBeInTheDocument()
+    expect(screen.getByText('Choisis son format.')).toBeInTheDocument()
+  })
+
+  it('keeps the entry when the member wants to read it again', async () => {
+    await fillFirstEntry()
+    await press('Ajouter au catalogue')
+    await press('Fermer')
+    expect(warning()).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Nom de la bière')).toHaveValue('Canular Cerise')
+    expect(addBeer).not.toHaveBeenCalled()
+  })
+
+  it('forgets the warning when the member goes back to the photo', async () => {
+    const { router } = await fillFirstEntry()
+    await press('Ajouter au catalogue')
+    await act(() => router.navigate(-1))
+    await press('Prendre la photo')
+    await screen.findByRole('heading', { name: 'Vérifie la fiche' })
+    expect(warning()).not.toBeInTheDocument()
+  })
+
+  it('does not warn twice when the first sending fails', async () => {
+    vi.mocked(addBeer).mockRejectedValueOnce(new TypeError('offline'))
+    await fillFirstEntry()
+    await press('Ajouter au catalogue')
+    await press(CONFIRM)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur nous ignore')
+    await press('Ajouter au catalogue')
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalled())
   })
 
   it('says what is missing before it sends anything', async () => {

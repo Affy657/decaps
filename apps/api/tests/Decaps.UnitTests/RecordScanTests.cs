@@ -176,7 +176,7 @@ public sealed class RecordScanTests
     [Fact]
     public async Task Says_when_the_code_is_unknown()
     {
-        (await ScanAsync(UnknownCode)).Should().Be(new ScanResult.UnknownCode());
+        (await ScanAsync(UnknownCode)).Should().Be(new ScanResult.UnknownCode(IsFirstAddition: true));
     }
 
     [Fact]
@@ -200,7 +200,7 @@ public sealed class RecordScanTests
             new BeerScan(new ScanId(Guid.CreateVersion7()), BottleCode, BeerFormat.Bottle33, Now));
         _catalog.ReadsLeft = 1;
 
-        (await ScanAsync(CanCode)).Should().Be(new ScanResult.UnknownCode());
+        (await ScanAsync(CanCode)).Should().Be(new ScanResult.UnknownCode(IsFirstAddition: true));
     }
 
     [Fact]
@@ -338,7 +338,7 @@ public sealed class RecordScanTests
         return new RecordScan(
             _catalog,
             _collections,
-            new ReadCode(_catalog, _claims, limit),
+            new ReadCode(_catalog, _claims, _catalog, limit),
             limit,
             _sentBeers.AnnounceTasting(_accounts, new(), time),
             time).ExecuteAsync(

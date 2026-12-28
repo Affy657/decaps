@@ -1,7 +1,5 @@
-import { useState } from 'react'
-import type { AdditionToCheck, StrikeReason } from '@/shared/api/client'
-import { ConfirmedAction } from './ConfirmedAction'
-import { OptionalStrike } from './OptionalStrike'
+import type { AdditionToCheck } from '@/shared/api/client'
+import { Rejection } from './Rejection'
 import { useReject } from './useAdmin'
 import { useAdminTexts } from './useAdminTexts'
 
@@ -14,19 +12,13 @@ type RejectAdditionProps = {
 
 export function RejectAddition({ addition, onHandled }: RejectAdditionProps) {
   const admin = useAdminTexts()
-  const rejection = useReject(addition)
-  const [strike, setStrike] = useState<StrikeReason | null>(null)
-  const { member } = addition
   return (
-    <ConfirmedAction
+    <Rejection
       texts={addition.kind === 'newBeer' ? admin.rejectBeer : admin.rejectCode}
-      change={rejection}
-      variant="ghostDanger"
-      onConfirm={() => rejection.mutate(strike, { onSuccess: onHandled })}
-    >
-      {member !== null && (
-        <OptionalStrike member={member} reasons={REASONS} value={strike} onChange={setStrike} />
-      )}
-    </ConfirmedAction>
+      member={addition.member}
+      reasons={REASONS}
+      rejection={useReject(addition)}
+      onHandled={onHandled}
+    />
   )
 }

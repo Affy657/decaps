@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AbuseWarning } from '@/features/beers/AbuseWarning'
 import { BeerForm } from '@/features/beers/BeerForm'
 import { BeerFrame } from '@/features/beers/BeerFrame'
 import { problemText } from '@/shared/api/problem'
@@ -9,7 +10,6 @@ import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
-import { AbuseWarning } from './AbuseWarning'
 import {
   CHANGEABLE_FIELDS,
   changeIn,
@@ -109,7 +109,12 @@ export function SuggestChange({ beer }: { readonly beer: CollectedBeer }) {
           ))}
         </div>
       </BeerForm>
-      <AbuseWarning open={isWarned} onSend={send} onClose={() => setIsWarned(false)} />
+      <AbuseWarning
+        open={isWarned}
+        text={suggestChange.abuse}
+        onSend={send}
+        onClose={() => setIsWarned(false)}
+      />
     </>
   )
 }

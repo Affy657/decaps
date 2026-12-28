@@ -711,6 +711,7 @@ export const fr = {
         limitReached: 'Limite d’ajouts atteinte',
         pack: 'Code d’un pack',
         unknownCode: 'Bière inconnue',
+        firstAddition: 'Premier ajout au catalogue',
         firstBeer: 'Toute première bière',
         discovery: 'Bière que personne n’avait',
         levelGained: 'Passage de niveau',

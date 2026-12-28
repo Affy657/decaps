@@ -705,6 +705,7 @@ export const en: PageTexts = {
         limitReached: 'Limit of additions reached',
         pack: 'Code of a pack',
         unknownCode: 'Unknown beer',
+        firstAddition: 'First addition to the catalog',
         firstBeer: 'Very first beer',
         discovery: 'Beer that nobody had',
         levelGained: 'Level gained',
