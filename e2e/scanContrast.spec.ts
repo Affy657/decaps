@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { openAsMember } from './account'
 import { findWeakTexts, showWholePage } from './contrast'
-import { addUnknownBeer, gained, progress, scan } from './scan'
+import { addUnknownBeer, gained, limitReached, progress, scan } from './scan'
 
 const ANSWERS = [
   {
@@ -14,6 +14,7 @@ const ANSWERS = [
     heading: 'Quel format ?',
     answer: { outcome: 'formatNeeded', beerId: 'sornette', beerName: 'Sornette' },
   },
+  { heading: 'Pas encore ajoutée', answer: limitReached },
   { heading: 'Les packs ne comptent pas', answer: { outcome: 'pack' } },
   { heading: 'Nouveau code', answer: { outcome: 'unknownCode' } },
 ]

@@ -69,6 +69,22 @@ const PROGRESS = {
 }
 const NEW_LEVEL = { experience: 210, level: 6, levelProgress: 0, remainingExperience: 70 }
 const FACTICE = ownedBeer({ id: 'factice', name: 'La Factice Blonde' })
+const LIMIT_REACHED = {
+  outcome: 'limitReached',
+  scannedBeer: {
+    id: 'factice',
+    name: 'La Factice Blonde',
+    brand: 'La Factice',
+    variant: 'Blonde',
+    style: null,
+    color: 'blonde',
+    alcoholByVolume: 6.6,
+    format: 'bottle33',
+    volumeCentiliters: 33,
+    catalogPhoto: null,
+  },
+  waitSeconds: 3900,
+}
 const newBeer = {
   outcome: 'newBeer',
   beer: FACTICE,
@@ -538,6 +554,57 @@ describe('ScanPage', () => {
     expect(await screen.findByRole('heading', { name: 'Les packs ne comptent pas' })).toHaveFocus()
     expect(vibrator).toHaveBeenCalledOnce()
     await userEvent.click(screen.getByRole('button', { name: 'Scanner une bière' }))
+    expect(scanner.scan).toHaveBeenCalledOnce()
+  })
+
+  it('leaves a beer out once the limit is reached, then offers to try again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    readCode()
+    const refused = answerWith(200, LIMIT_REACHED)
+    const vibrator = stubVibrator()
+    const { client, container } = renderPage()
+    client.setQueryData(COLLECTION_KEY, { beers: [], progress: PROGRESS })
+    expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
+    expect(vibrator).toHaveBeenCalled()
+    expect(screen.getByRole('heading', { name: 'La Factice Blonde' })).toBeInTheDocument()
+    expect(screen.getByText('Prochain ajout dans 1 h 05 min')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir sa fiche' })).toHaveAttribute(
+      'href',
+      '/app/collection/factice',
+    )
+    expect(keptBeers(client)).toEqual([])
+    expect(await axe(container)).toHaveNoViolations()
+
+    await act(() => vi.advanceTimersByTimeAsync(3_900_000))
+    const added = answerWith(200, newBeer)
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
+    expect(added[0]?.body).toEqual(refused[0]?.body)
+    vi.useRealTimers()
+  })
+
+  it('says how many beers the collection takes', async () => {
+    readCode()
+    answerWith(200, LIMIT_REACHED)
+    renderPage()
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'En savoir plus : Limite d’ajouts' }),
+    )
+    expect(screen.getByText(/5 nouvelles bières en 10 minutes/)).toBeInTheDocument()
+  })
+
+  it.each([
+    { scannedBeer: null, sheets: 0 },
+    { scannedBeer: { ...LIMIT_REACHED.scannedBeer, format: null }, sheets: 1 },
+  ])('shows the code when no picture suits the refused beer', async ({ scannedBeer, sheets }) => {
+    readCode()
+    answerWith(200, { ...LIMIT_REACHED, scannedBeer, waitSeconds: 480 })
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Pas encore ajoutée' })).toHaveFocus()
+    expect(screen.getByText('Prochain ajout dans 8 min')).toBeInTheDocument()
+    expect(screen.queryAllByRole('link', { name: 'Voir sa fiche' })).toHaveLength(sheets)
+    await press('Scanner une autre')
     expect(scanner.scan).toHaveBeenCalledOnce()
   })
 

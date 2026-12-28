@@ -42,9 +42,12 @@ public sealed class CollectedBeer
         return collected;
     }
 
+    public bool Has(BeerScan scan) =>
+        _formats.Exists(known => known.ScanId == scan.Id) || Owns(scan.Format);
+
     public bool Add(BeerScan scan)
     {
-        if (_formats.Exists(known => known.ScanId == scan.Id) || Owns(scan.Format))
+        if (Has(scan))
         {
             return false;
         }

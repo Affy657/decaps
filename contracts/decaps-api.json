@@ -6652,6 +6652,9 @@
             "$ref": "#/components/schemas/ScanResponseFormatNeeded"
           },
           {
+            "$ref": "#/components/schemas/ScanResponseLimitReached"
+          },
+          {
             "$ref": "#/components/schemas/ScanResponsePack"
           },
           {
@@ -6665,6 +6668,7 @@
             "newFormat": "#/components/schemas/ScanResponseNewFormat",
             "alreadyOwned": "#/components/schemas/ScanResponseAlreadyOwned",
             "formatNeeded": "#/components/schemas/ScanResponseFormatNeeded",
+            "limitReached": "#/components/schemas/ScanResponseLimitReached",
             "pack": "#/components/schemas/ScanResponsePack",
             "unknownCode": "#/components/schemas/ScanResponseUnknownCode"
           }
@@ -6714,6 +6718,35 @@
           },
           "beerName": {
             "type": "string"
+          }
+        }
+      },
+      "ScanResponseLimitReached": {
+        "required": [
+          "scannedBeer",
+          "waitSeconds",
+          "outcome"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "limitReached"
+            ],
+            "type": "string"
+          },
+          "scannedBeer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ScannedBeerResponse"
+              }
+            ]
+          },
+          "waitSeconds": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

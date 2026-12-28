@@ -11,6 +11,7 @@ import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Wording } from './news'
 import { pluralsIn } from './plurals'
+import { waitIn } from './wait'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
 const shortFormat = new Intl.NumberFormat('fr-FR', { notation: 'compact' })
@@ -932,6 +933,12 @@ export const fr = {
   newFormat: {
     title: 'Nouveau format',
     noun: 'formats',
+  },
+  limitReached: {
+    title: 'Pas encore ajoutée',
+    name: 'Limite d’ajouts',
+    rule: 'Ta collection prend 5 nouvelles bières en 10 minutes, 8 en une heure, 15 en 4 heures et 30 en 24 heures. Celles que tu as déjà ne comptent pas.',
+    nextAddition: (seconds: number) => `Prochain ajout dans ${waitIn(seconds)}`,
   },
   alreadyOwned: {
     title: 'Tu l’as déjà',

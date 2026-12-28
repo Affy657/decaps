@@ -101,7 +101,8 @@ Approved on 2026-12-23.
 **Against abuse**
 - The barcode and the photo are required to create an entry.
 - A rejected entry leaves the collection, along with its XP.
-- At most 30 additions per member per day.
+- A collection takes at most 5 new beers in 10 minutes, 8 in 1 hour, 15 in 4 hours and 30 in 24 hours, after the first 10 of the member. The admin has no limit.
+- At most 30 additions to the catalog per member per day.
 - The admin can block a member's additions.
 
 **Correcting an entry**: "Suggest a change" asks what is wrong and what the right value is. Nothing changes before the admin agrees. No votes and no discussion between members.

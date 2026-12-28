@@ -8,6 +8,7 @@ import {
   openWithoutNetwork,
   openWithoutServer,
 } from './account'
+import { limitReached, limitReachedOnNewCode, scanOverTheLimit } from './scan'
 
 export const SCREENS = [
   ...[
@@ -49,6 +50,16 @@ export const SCREENS = [
     open: openFavoriteFormats,
   },
   { address: '/app/collection/sornette', name: 'the taste of a beer', open: openTasteSheet },
+  {
+    address: '/app/scan',
+    name: 'a beer over the limit',
+    open: scanOverTheLimit(limitReached),
+  },
+  {
+    address: '/app/scan',
+    name: 'a new code over the limit',
+    open: scanOverTheLimit(limitReachedOnNewCode),
+  },
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },
   { address: '/app/collection', name: 'no network', open: openWithoutNetwork },
 ]
