@@ -113,6 +113,7 @@ function toBeer([name, color, style, alcoholByVolume, rating, liked, scans]: Sam
     liked,
     taste: { bitter: null, sweet: null, sour: null, fruity: null, roasted: null },
     formats,
+    favoriteFormat: null,
   }
 }
 

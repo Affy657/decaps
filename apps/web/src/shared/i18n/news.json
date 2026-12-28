@@ -2,6 +2,14 @@
   "pending": {
     "added": [
       {
+        "fr": "Pour choisir tes favoris, tu as maintenant la recherche, les filtres et le tri de ta collection.",
+        "en": "To choose your favorites, you now have the search, the filters and the order of your collection."
+      },
+      {
+        "fr": "Touche un favori que tu as choisi pour changer le format mis en avant sur ton profil.",
+        "en": "Tap a favorite that you chose to change the format on display on your profile."
+      },
+      {
         "fr": "Ta pastille change avec ton niveau : Cuivre au niveau 3, puis Argent, Or, Rubis, Émeraude et Brasseur. Tes amis la voient partout.",
         "en": "Your badge changes with your level: Copper at level 3, then Silver, Gold, Ruby, Emerald and Brewer. Your friends see it everywhere."
       },
