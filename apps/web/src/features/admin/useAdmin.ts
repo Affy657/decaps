@@ -178,7 +178,7 @@ export function useApproveChange(change: string) {
 }
 
 export function useRejectChange(change: string) {
-  return useReviewChange(() => rejectChange(change))
+  return useReviewChange((strike: StrikeReason | null) => rejectChange(change, strike))
 }
 
 export function useApproveReport(report: string) {

@@ -157,6 +157,14 @@ export const BLOCKED_MEMBER: MemberAdditions = {
   strikes: SUSPENDED_MEMBER.strikes.slice(1),
 }
 
+export const WARNED_MEMBER: MemberAdditions = {
+  ...BLOCKED_MEMBER,
+  username: LONG_USERNAME,
+  blockedUntil: null,
+  strikes: BLOCKED_MEMBER.strikes.slice(1),
+  nextStrike: 'additionsBlocked',
+}
+
 export const ENTRY: WholeEntry = {
   id: CATALOG_BEER.id,
   name: CATALOG_BEER.name,

@@ -108,6 +108,22 @@ export async function addBeer(request: APIRequestContext, name: string): Promise
   })
 }
 
+export const press = (page: Page, name: string) =>
+  page.getByRole('button', { name, exact: true }).click()
+
+export async function openChange(page: Page, beer: string) {
+  await page.goto('/app/collection')
+  await page.getByRole('link', { name: new RegExp(`^${beer}`) }).click()
+  await page.getByRole('button', { name: 'Plus d’actions' }).click()
+  await page.getByRole('link', { name: 'Proposer un changement' }).click()
+}
+
+export async function sendChange(page: Page) {
+  await press(page, 'Envoyer')
+  await press(page, 'J’ai vérifié, j’envoie')
+  await expect(page.getByRole('heading', { name: 'Merci' })).toBeVisible()
+}
+
 const drawPhoto = (page: Page) =>
   page.evaluate((side) => {
     const canvas = document.createElement('canvas')

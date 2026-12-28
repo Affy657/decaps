@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useProfile } from '@/features/account/useProfile'
+import { AbuseWarning } from '@/features/beers/AbuseWarning'
 import { WhichFormat } from '@/features/beers/WhichFormat'
 import type { AdditionAnswer } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Gtin } from '@/shared/domain/gtin'
 import { ApiError } from '@/shared/api/errors'
 import { BackStep } from '@/shared/BackStep'
+import { useTexts } from '@/shared/i18n/useTexts'
 import { AdditionsBlocked } from './AdditionsBlocked'
 import { CheckEntry } from './CheckEntry'
 import { contentOf, EMPTY_DRAFT, type Draft } from './draft'
@@ -17,18 +19,23 @@ type TakenPhoto = { readonly file: Blob; readonly address: string }
 const isBlocked = (error: Error | null) =>
   error instanceof ApiError && error.code === 'additionsBlocked'
 
+type WarningStep = 'toWarn' | 'warning' | 'confirmed'
+
 type AddBeerProps = {
   readonly gtin: Gtin
   readonly scanId: string
+  readonly isFirstAddition: boolean
   readonly onSaved: (answer: AdditionAnswer) => void
   readonly onAdded: (answer: AdditionAnswer, isNeverSeen: boolean) => void
   readonly onCancel: () => void
 }
 
-function Addition({ gtin, scanId, onSaved, onAdded, onCancel }: AddBeerProps) {
+function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }: AddBeerProps) {
   const [photo, setPhoto] = useState<TakenPhoto | null>(null)
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [isChoosingFormat, setIsChoosingFormat] = useState(false)
+  const [warning, setWarning] = useState<WarningStep>(isFirstAddition ? 'toWarn' : 'confirmed')
+  const { identify } = useTexts()
   const adding = useAddBeer(onSaved)
 
   useEffect(
@@ -68,16 +75,26 @@ function Addition({ gtin, scanId, onSaved, onAdded, onCancel }: AddBeerProps) {
     )
   }
 
+  const content = contentOf(draft)
   const send = () => {
-    const content = contentOf(draft)
     if (content === null) return
+    setWarning('confirmed')
     adding.mutate(
       { gtin, scanId, photo: photo.file, ...content },
       { onSuccess: (answer) => onAdded(answer, draft.knownBeer === null) },
     )
   }
+  const check = () => {
+    if (content !== null && warning === 'toWarn') setWarning('warning')
+    else send()
+  }
+  const closeWarning = () => {
+    if (warning === 'warning') setWarning('toWarn')
+  }
   const retakePhoto = () => {
-    if (!adding.isPending) setPhoto(null)
+    if (adding.isPending) return
+    closeWarning()
+    setPhoto(null)
   }
   return (
     <>
@@ -91,7 +108,13 @@ function Addition({ gtin, scanId, onSaved, onAdded, onCancel }: AddBeerProps) {
         onChange={change}
         onChooseFormat={() => setIsChoosingFormat(!adding.isPending)}
         onRetakePhoto={retakePhoto}
+        onSend={check}
+      />
+      <AbuseWarning
+        open={warning === 'warning'}
+        text={identify.reviewText}
         onSend={send}
+        onClose={closeWarning}
       />
     </>
   )

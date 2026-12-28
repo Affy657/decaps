@@ -7,6 +7,7 @@ import {
   REVIEWS,
   SEVERAL_CHANGES,
   SUSPENDED_MEMBER,
+  WARNED_MEMBER,
 } from './sampleReviews'
 import { caseAt } from './simulatedCase'
 
@@ -21,7 +22,10 @@ export const adminCases = {
     'GET /admin/reviews': answering(NOTHING_TO_CHECK),
     'GET /admin/catalog-gaps': answering(NOTHING_TO_COMPLETE),
   }),
-  severalChanges: caseAt(`${PATHS.changes}/${SEVERAL_CHANGES}`, reviewing),
+  severalChanges: caseAt(`${PATHS.changes}/${SEVERAL_CHANGES}`, {
+    ...reviewing,
+    'GET /admin/members/{username}/additions': answering(WARNED_MEMBER),
+  }),
   blockedMember: caseAt(memberAdditionsPath(BLOCKED_MEMBER.username), {
     'GET /admin/members/{username}/additions': answering(BLOCKED_MEMBER),
   }),

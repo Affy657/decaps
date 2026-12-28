@@ -12,7 +12,7 @@ public sealed class EfStrikes(DecapsDbContext context, TimeProvider time) : IStr
     public Task<Member?> FindMemberAsync(Username member, CancellationToken cancellationToken) =>
         context.Members.AsNoTracking().SingleOrDefaultAsync(candidate => candidate.Username == member, cancellationToken);
 
-    public async Task<AdditionAuthor?> FindAuthorAsync(AdditionId addition, CancellationToken cancellationToken)
+    public async Task<ContributionAuthor?> FindAuthorAsync(AdditionId addition, CancellationToken cancellationToken)
     {
         var found = await context.Additions
             .Where(candidate => candidate.Id == addition)
@@ -31,14 +31,20 @@ public sealed class EfStrikes(DecapsDbContext context, TimeProvider time) : IStr
                 })
             .AsNoTracking()
             .SingleOrDefaultAsync(cancellationToken);
-        if (found is null)
-        {
-            return null;
-        }
+        return found is null ? null : AuthorOf(found.Member, found.Known, found.Name);
+    }
 
-        return new AdditionAuthor(
-            found.Member,
-            BeerName.TryCreate(found.Known, out var known) ? known : found.Name);
+    public async Task<ContributionAuthor?> FindAuthorAsync(ChangeRequestId request, CancellationToken cancellationToken)
+    {
+        var found = await (
+            from suggested in context.ChangeRequests
+            where suggested.Id == request
+            join member in context.Members on suggested.MemberId equals (MemberId?)member.Id
+            join beer in context.Beers on suggested.BeerId equals (BeerId?)beer.Id
+            select new { Member = member, beer.Name })
+            .AsNoTracking()
+            .SingleOrDefaultAsync(cancellationToken);
+        return found is null ? null : AuthorOf(found.Member, found.Name);
     }
 
     public Task<Member?> FindReportedAsync(ReportId report, CancellationToken cancellationToken) =>
@@ -104,6 +110,9 @@ public sealed class EfStrikes(DecapsDbContext context, TimeProvider time) : IStr
         read?.Acknowledge(time.GetUtcNow());
         return read is not null && await context.TrySaveChangesAsync(cancellationToken);
     }
+
+    private static ContributionAuthor AuthorOf(Member member, string? known, BeerName? proposed = null) =>
+        new(member, BeerName.TryCreate(known, out var name) ? name : proposed);
 
     private Task<bool> ChangeAsync(
         MemberId id,

@@ -2,7 +2,17 @@ import { expect, test } from '@playwright/test'
 import { openAsMember } from './account'
 import { showToCamera } from './camera'
 import { collectConsoleErrors } from './console'
-import { addUnknownBeer, answerCode, CODE, gained, notOwned, scan, addScanned } from './scan'
+import {
+  addUnknownBeer,
+  answerCode,
+  CODE,
+  describeBeer,
+  gained,
+  notOwned,
+  scan,
+  addScanned,
+  sendFirstBeer,
+} from './scan'
 
 const nextLevel = {
   experience: 256,
@@ -36,10 +46,7 @@ test('a member scans a beer, sees their new level, then the page of the beer', a
 test('a member adds a beer that the catalog does not know', async ({ page }) => {
   const errors = collectConsoleErrors(page)
   await addUnknownBeer(page)
-  await page.getByLabel('Nom de la bière').fill('Bobard Ambré')
-  await page.getByRole('button', { name: 'Format Choisir' }).click()
-  await page.getByRole('radio', { name: '50 cl Canette' }).check()
-  await page.getByRole('button', { name: 'Valider ce format' }).click()
+  await describeBeer(page)
   const addition = page.waitForRequest(/\/api\/codes$/)
   await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
   await expect(page.getByRole('heading', { name: 'Du jamais vu' })).toBeVisible()
@@ -47,6 +54,18 @@ test('a member adds a beer that the catalog does not know', async ({ page }) => 
   expect(sent.headers()['content-type']).toContain('multipart/form-data')
   expect(sent.postDataBuffer()?.toString('latin1')).toMatch(/name="format"\s+can50\s/)
   expect(errors).toEqual([])
+})
+
+test('a member checks the first beer that they add before it leaves', async ({ page }) => {
+  const additions: string[] = []
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/codes')) additions.push(request.method())
+  })
+  await sendFirstBeer(page)
+  expect(additions).toEqual([])
+  await page.getByRole('button', { name: 'J’ai vérifié, j’envoie' }).click()
+  await expect(page.getByRole('heading', { name: 'Du jamais vu' })).toBeVisible()
+  expect(additions).toEqual(['POST'])
 })
 
 test('a member types a code instead of filming it', async ({ page }) => {

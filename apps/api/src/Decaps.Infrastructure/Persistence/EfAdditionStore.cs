@@ -12,6 +12,9 @@ public sealed class EfAdditionStore(DecapsDbContext context, TimeProvider time) 
     public Task<bool> IsBlockedAsync(MemberId member, CancellationToken cancellationToken) =>
         context.IsBlockedAsync(member, time.GetUtcNow(), cancellationToken);
 
+    public Task<bool> HasAddedAsync(MemberId member, CancellationToken cancellationToken) =>
+        context.Additions.AnyAsync(addition => addition.MemberId == member, cancellationToken);
+
     public Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
         context.Additions.CountAsync(
             addition => addition.MemberId == member && addition.AddedAt > since,
