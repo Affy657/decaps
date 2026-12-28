@@ -10,6 +10,9 @@ internal sealed class SessionConfiguration : IEntityTypeConfiguration<Session>
     {
         builder.HasKey(session => session.TokenHash);
         builder.Property(session => session.TokenHash).HasMaxLength(Session.TokenHashLength);
+        builder.Ignore(session => session.Id);
+        builder.Ignore(session => session.OpenedAt);
+        builder.Ignore(session => session.Device);
         builder.HasOne<Member>().WithMany().HasForeignKey(session => session.MemberId).OnDelete(DeleteBehavior.Cascade);
     }
 }

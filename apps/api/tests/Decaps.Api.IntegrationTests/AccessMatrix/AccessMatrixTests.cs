@@ -136,7 +136,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             ? await AddEntryAsync()
             : (PostgresApiFixture.Blonde, await CodeForAsync(route, person, client));
         var photo = await api.PhotographAsync(PostgresApiFixture.Blonde);
-        var contribution = await AddContributionAsync(route, beer);
+        var contribution = await AddContributionAsync(route, beer, person, client);
         await GiveBeerToFriendAsync(route);
         var follower = route == RecipientsRoute ? await AddMemberWithoutBeerAsync() : PostgresApiFixture.KnownMember;
         if (person != Visitor)
@@ -260,7 +260,11 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         return new { code = code.Value, screenKey, invitation = PostgresApiFixture.Invitation };
     }
 
-    private async Task<Guid> AddContributionAsync(string route, BeerId beer) => Parameter().Match(route).Groups["name"].Value switch
+    private async Task<Guid> AddContributionAsync(
+        string route,
+        BeerId beer,
+        string person,
+        HttpClient client) => Parameter().Match(route).Groups["name"].Value switch
     {
         "addition" => (await api.AddAdditionAsync(beer)).Value,
         "claim" => (await api.AddClaimAsync(beer)).Value,
@@ -270,6 +274,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         "brewery" => (await api.AddBreweryAsync()).Value,
         "feedback" => (await api.AddFeedbackAsync()).Value,
         "strike" => _received.Value,
+        "session" when person == Author => (await client.ReadAsync<OwnSessionResponse[]>("/me/sessions"))[0].Id,
         "username" when IsAboutStrike(route) => await AddStruckMemberAsync(),
         _ => Guid.Empty,
     };
@@ -322,7 +327,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                 "beer" => beer.Value.ToString(),
                 "gtin" => code,
                 "photo" => photo.Value,
-                "addition" or "brewery" or "claim" or "changeRequest" or "report" or "feedback" or "strike" => contribution.ToString(),
+                "addition" or "brewery" or "claim" or "changeRequest" or "report" or "feedback" or "strike" or "session" => contribution.ToString(),
                 "profilePhoto" => contribution.ToString("N"),
                 "username" when IsAboutStrike(route) => _struck,
                 var name => ParameterValues[name],

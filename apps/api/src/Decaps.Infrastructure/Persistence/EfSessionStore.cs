@@ -7,7 +7,7 @@ namespace Decaps.Infrastructure.Persistence;
 public sealed class EfSessionStore(DecapsDbContext context) : ISessionStore
 {
     public Task<OpenedSession?> FindOpenedAsync(SessionToken token, CancellationToken cancellationToken) =>
-        Matching(token)
+        Matching(token.Hash())
             .Join(
                 context.Members,
                 session => session.MemberId,
@@ -16,18 +16,48 @@ public sealed class EfSessionStore(DecapsDbContext context) : ISessionStore
             .AsNoTracking()
             .SingleOrDefaultAsync(cancellationToken);
 
-    public Task AddAsync(Session session, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Session>> ReadOwnAsync(
+        MemberId member,
+        DateTimeOffset now,
+        CancellationToken cancellationToken) =>
+        await LastUsedFirst(member)
+            .Where(session => session.ExpiresAt > now)
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+
+    public async Task AddAsync(Session session, CancellationToken cancellationToken)
     {
         context.Sessions.Add(session);
-        return context.SaveChangesAsync(cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+        var forgotten = LastUsedFirst(session.MemberId)
+            .Where(other => other.TokenHash != session.TokenHash)
+            .Skip(Session.MostPerMember - 1)
+            .Select(other => other.TokenHash);
+        await context.Sessions
+            .Where(other => forgotten.Contains(other.TokenHash))
+            .ExecuteDeleteAsync(cancellationToken);
     }
+
+    public Task KeepUseAsync(Session session, CancellationToken cancellationToken) =>
+        Matching(session.TokenHash).ExecuteUpdateAsync(
+            change => change
+                .SetProperty(kept => kept.System, session.System)
+                .SetProperty(kept => kept.Browser, session.Browser)
+                .SetProperty(kept => kept.LastUsedOn, session.LastUsedOn),
+            cancellationToken);
 
     public Task RemoveAsync(SessionToken token, CancellationToken cancellationToken) =>
-        Matching(token).ExecuteDeleteAsync(cancellationToken);
+        Matching(token.Hash()).ExecuteDeleteAsync(cancellationToken);
 
-    private IQueryable<Session> Matching(SessionToken token)
-    {
-        var hash = token.Hash();
-        return context.Sessions.Where(session => session.TokenHash == hash);
-    }
+    public async Task<bool> RemoveAsync(Session session, CancellationToken cancellationToken) =>
+        await Matching(session.TokenHash).ExecuteDeleteAsync(cancellationToken) > 0;
+
+    private IQueryable<Session> Matching(string tokenHash) =>
+        context.Sessions.Where(session => session.TokenHash == tokenHash);
+
+    private IQueryable<Session> LastUsedFirst(MemberId member) =>
+        context.Sessions
+            .Where(session => session.MemberId == member)
+            .OrderByDescending(session => session.LastUsedOn ?? DateOnly.MinValue)
+            .ThenByDescending(session => session.ExpiresAt);
 }
