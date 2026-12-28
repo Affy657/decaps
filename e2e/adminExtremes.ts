@@ -64,6 +64,7 @@ const memberAt = (place: number) => ({
 
 const ANSWERS = {
   '/api/me': { ...PROFILE, username: WIDEST_USERNAME, additionsBlocked: false, isAdmin: true },
+  '/api/admin/second-check': { isSetUp: true, isOpen: true, recoveryCodesLeft: 10 },
   '/api/admin/reviews': {
     additions: many(FULL_QUEUE, (place) => ({
       id: `addition-${place}`,

@@ -40,6 +40,7 @@ export const PATHS = {
   receivedFeedback: '/app/admin/feedback',
   merge: '/app/admin/merge',
   memberAdditions: '/app/admin/members',
+  secondCheck: '/app/admin/second-check',
 } as const
 
 export const LEVEL_KEY = 'level'

@@ -43,6 +43,7 @@ import {
   unblockAdditions,
 } from './adminApi'
 import { replaceCatalogPhoto } from './photoApi'
+import { useWithRecentProof } from './recentProof'
 
 const ADMIN_KEY = ['admin']
 const SHORTEST_NAME = 2
@@ -104,9 +105,10 @@ export function useMemberAdditions(username: string) {
 
 function useReviewChange<Change>(change: (facts: Change) => Promise<void>) {
   const queryClient = useQueryClient()
+  const withRecentProof = useWithRecentProof()
   return useMutation({
     networkMode: 'always',
-    mutationFn: change,
+    mutationFn: withRecentProof(change),
     onSuccess: () => {
       void queryClient.invalidateQueries()
     },
@@ -209,9 +211,10 @@ export function useMerge() {
 
 function useMemberChange<Change>(change: (facts: Change) => Promise<void>) {
   const queryClient = useQueryClient()
+  const withRecentProof = useWithRecentProof()
   return useMutation({
     networkMode: 'always',
-    mutationFn: change,
+    mutationFn: withRecentProof(change),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_KEY }),
   })
 }

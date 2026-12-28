@@ -435,6 +435,46 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("sent_beers", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Members.AdminKey", b =>
+                {
+                    b.Property<string>("EmailHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("email_hash");
+
+                    b.Property<long>("LastStep")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_step");
+
+                    b.Property<DateTimeOffset?>("PausedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paused_until");
+
+                    b.PrimitiveCollection<string[]>("RecoveryCodeHashes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("recovery_code_hashes");
+
+                    b.Property<string>("SealedProposal")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sealed_proposal");
+
+                    b.Property<string>("SealedSecret")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sealed_secret");
+
+                    b.Property<int>("WrongCodes")
+                        .HasColumnType("integer")
+                        .HasColumnName("wrong_codes");
+
+                    b.HasKey("EmailHash")
+                        .HasName("pk_admin_keys");
+
+                    b.ToTable("admin_keys", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.Device", b =>
                 {
                     b.Property<string>("SessionHash")
@@ -700,6 +740,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
                         .HasColumnName("token_hash");
+
+                    b.Property<DateTimeOffset?>("AdminProvenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("admin_proven_at");
 
                     b.Property<string>("Browser")
                         .HasMaxLength(120)

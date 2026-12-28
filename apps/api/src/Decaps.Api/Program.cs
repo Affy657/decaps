@@ -29,6 +29,7 @@ using Decaps.Infrastructure;
 const string ContractGenerator = "GetDocument.Insider";
 const string MigrateCommand = "migrate";
 const string EraseExpiredCommand = "erase-expired";
+const string ForgetAdminKeysCommand = "forget-admin-keys";
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -83,6 +84,7 @@ builder.Services.AddScoped<RemoveCollected>();
 builder.Services.AddScoped<SearchBeers>();
 builder.Services.AddScoped<SearchCatalogEntries>();
 builder.Services.AddScoped<ReplaceCatalogPhoto>();
+builder.Services.AddScoped<SecondCheck>();
 builder.Services.AddScoped<SendBeer>();
 builder.Services.AddScoped<SendFeedback>();
 builder.Services.AddScoped<GiveStrike>();
@@ -118,6 +120,13 @@ if (args is [EraseExpiredCommand])
     return;
 }
 
+if (args is [ForgetAdminKeysCommand])
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<IAdminKeyStore>().ForgetAllAsync(CancellationToken.None);
+    return;
+}
+
 app.UsePathBase(ApiAddress.Base);
 app.UseNoCacheByDefault();
 app.UseExceptionHandler();
@@ -125,6 +134,7 @@ app.UseStatusCodePages();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseAdminProofs();
 app.MapOpenApi().AllowAnonymous();
 app.MapHealthEndpoints();
 app.MapBeerEndpoints();
@@ -155,5 +165,6 @@ app.MapReviewEndpoints();
 app.MapReportEndpoints();
 app.MapFeedbackEndpoints();
 app.MapStrikeEndpoints();
+app.MapSecondCheckEndpoints();
 
 await app.RunAsync();

@@ -12,6 +12,7 @@ import type {
   MemberAdditions,
   ReportToCheck,
   Reviews,
+  SecondCheck,
   WholeEntry,
 } from '@/shared/api/client'
 
@@ -217,4 +218,8 @@ export function memberAdditionsWith(facts: Partial<MemberAdditions> = {}): Membe
     latest: [memberAdditionWith()],
     ...facts,
   }
+}
+
+export function secondCheckWith(facts: Partial<SecondCheck> = {}): SecondCheck {
+  return { isSetUp: true, isOpen: true, recoveryCodesLeft: 10, ...facts }
 }

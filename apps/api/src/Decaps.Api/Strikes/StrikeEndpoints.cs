@@ -21,8 +21,8 @@ public static class StrikeEndpoints
             .WithName("AcknowledgeStrike")
             .ProducesChangeProblems();
         var admin = routes.MapAdminGroup();
-        admin.MapPut(StrikePath, GiveAsync).WithName("GiveStrike").ProducesChangeProblems();
-        admin.MapDelete(StrikePath, TakeBackAsync).WithName("TakeBackStrike").ProducesChangeProblems();
+        admin.MapPut(StrikePath, GiveAsync).WithName("GiveStrike").RequireRecentProof().ProducesChangeProblems();
+        admin.MapDelete(StrikePath, TakeBackAsync).WithName("TakeBackStrike").RequireRecentProof().ProducesChangeProblems();
         return routes;
     }
 

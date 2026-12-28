@@ -144,6 +144,14 @@ const adminRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/admin/MergePage')).MergePage }),
   },
   {
+    path: PATHS.secondCheck,
+    ...named(({ admin }) => admin.secondCheck),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await import('@/features/admin/SecondCheckPage')).SecondCheckPage,
+    }),
+  },
+  {
     path: `${PATHS.memberAdditions}/:username`,
     ...named(({ admin }) => admin.additions),
     loader: loadPageTexts,

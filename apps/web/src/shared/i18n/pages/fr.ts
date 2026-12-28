@@ -9,6 +9,44 @@ const levelFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1 })
 const timeFormat = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' })
 
 export const fr = {
+  secondCheck: {
+    security: 'Sécurité',
+    code: 'Code de ton appli',
+    recoveryCode: 'Code de secours',
+    recoveryCodes: 'Codes de secours',
+    open: 'Ouvrir l’admin',
+    goOn: 'Continuer',
+    wrongCode: 'Ce n’est pas le bon code.',
+    confirm: 'Confirme avec un code',
+    confirmInfo:
+      'Cette action touche au compte d’un membre ou efface des données. Un code de moins d’un quart d’heure prouve que c’est bien toi.',
+    gateInfo:
+      'L’admin demande un code de ton appli, en plus de ta connexion. Il reste ensuite ouvert douze heures sur cet appareil.',
+    setUpInfo:
+      'Une appli de codes affiche un nouveau code toutes les 30 secondes. L’admin le demandera en plus de ta connexion, pour qu’un appareil volé ne suffise pas à l’ouvrir.',
+    redoInfo:
+      'Refais la configuration si tu changes de téléphone, ou si tu n’as presque plus de codes de secours. Tu recevras dix nouveaux codes, et les anciens ne marcheront plus.',
+    useRecovery: 'Utiliser un code de secours',
+    useApp: 'Utiliser mon appli',
+    start: 'Commencer',
+    redo: 'Refaire la configuration',
+    addKey: 'Ajoute la clé à ton appli de codes',
+    knownApps:
+      'Google Authenticator, Bitwarden, Aegis et Proton Authenticator conviennent. Microsoft Authenticator, Authy et Duo affichent des codes que l’admin refuse.',
+    qrCode: 'QR code de la clé',
+    copyKey: 'Copier la clé',
+    openApp: 'Ouvrir mon appli de codes',
+    typeCode: 'Tape le code qu’elle affiche',
+    finish: 'Terminer',
+    keepCodes:
+      'Garde-les ailleurs que sur ton téléphone. Si tu le perds, chacun ouvre l’admin une fois. Ils ne s’afficheront plus après cet écran.',
+    copyCodes: 'Copier les codes',
+    codesKept: 'Je les ai gardés',
+    copied: 'C’est copié',
+    notCopied: 'Rien n’a été copié. Réessaie.',
+    codesLeft: (count: number) => countOf(count, 'code de secours', 'codes de secours'),
+    almostNone: 'Bientôt épuisés',
+  },
   admin: {
     queues: {
       reports: 'Profils signalés',
@@ -872,6 +910,12 @@ export const fr = {
         severalChanges: 'Changements groupés',
         blockedMember: 'Membre bloqué',
         suspendedMember: 'Membre suspendu',
+        setSecondCheckUp: 'Première configuration',
+        enterCode: 'Code demandé à l’entrée',
+        wrongSecondCode: 'Code refusé',
+        tooManyWrongCodes: 'Trop de codes faux',
+        sensitiveAction: 'Code demandé avant de bloquer',
+        fewRecoveryCodes: 'Presque plus de codes de secours',
       },
     },
   },

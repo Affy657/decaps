@@ -27,6 +27,7 @@ import {
   scanOverTheLimit,
   sendFirstBeer,
 } from './scan'
+import { SECOND_CHECK_SCREENS } from './secondCheck'
 
 const openThen = thenTouching(openAsMember)
 
@@ -115,6 +116,7 @@ export const SCREENS = [
     open: openAbuseWarning,
   },
   ...BEER_PHOTO_SCREENS,
+  ...SECOND_CHECK_SCREENS,
   { address: '/app/collection/sornette', name: 'sending a beer', open: openSendingSheet },
   {
     address: '/app/settings/devices',
