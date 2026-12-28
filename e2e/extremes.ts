@@ -318,6 +318,7 @@ export const EXTREME_SCREENS = [
     '/app/members/Lucas/collection',
     '/app/members/Lucas/comparison/beers',
     '/app/settings',
+    '/app/settings/data',
   ].map((address) => ({ address, name: address, open: openAtExtremes })),
   ...['/lucas', '/beers/extreme'].map((address) => ({
     address,
