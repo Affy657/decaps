@@ -1,7 +1,7 @@
 import { dayInSentenceIn } from '../days'
 import { browserNames, systemNames } from '../deviceNames'
 import type { BeerStyle } from '@/shared/domain/beer'
-import { countOf, dateFormat, dayFormat, ofMember, withFirst } from '../frenchWording'
+import { countOf, dateFormat, dayFormat, numberFormat, ofMember, withFirst } from '../frenchWording'
 
 const dayInSentence = dayInSentenceIn('fr-FR')
 const euroFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
@@ -10,16 +10,39 @@ const timeFormat = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' })
 
 export const fr = {
   admin: {
-    reportedProfiles: 'Profils signalés',
-    newBeers: 'Nouvelles fiches',
-    newCodes: 'Nouveaux codes-barres',
-    disputedCodes: 'Codes contestés',
-    suggestedChanges: 'Changements proposés',
-    memberFeedback: 'Retours des membres',
+    queues: {
+      reports: 'Profils signalés',
+      newBeers: 'Nouvelles fiches',
+      newCodes: 'Nouveaux codes-barres',
+      claims: 'Codes contestés',
+      changes: 'Changements proposés',
+      feedback: 'Retours des membres',
+      incompleteBeers: 'Bières à compléter',
+      incompleteBreweries: 'Brasseries à compléter',
+    },
+    seeAll: (count: number) => `Voir les ${numberFormat.format(count)}`,
+    firstOnes: (shown: number, count: number) =>
+      `Les ${shown} premières sur ${numberFormat.format(count)}`,
+    blank: 'Sans données',
+    gaps: (names: readonly string[]) => `Manque : ${[...names].join(', ')}`,
+    beerGaps: {
+      brand: 'marque',
+      variant: 'variante',
+      style: 'style',
+      color: 'couleur',
+      alcoholByVolume: 'degré',
+      format: 'format',
+      photo: 'photo',
+      brewery: 'brasserie',
+      story: 'histoire',
+    },
+    breweryGaps: { city: 'ville', foundedIn: 'année de création', story: 'histoire' },
+    memberCount: (members: number) => countOf(members, 'membre', 'membres'),
+    beerCount: (beers: number) => countOf(beers, 'bière', 'bières'),
     addedBy: (day: string, member: string | null) =>
       member === null ? `${day}, compte supprimé` : `${day}, par ${member}`,
-    nothingTitle: 'Tout est vérifié',
-    nothingText: 'Ce que les membres ajoutent ou proposent s’affichera ici.',
+    nothingTitle: 'Tout est à jour',
+    nothingText: 'Ce que les membres ajoutent et les fiches à compléter s’afficheront ici.',
     handledTitle: 'C’est déjà traité',
     handledText: 'Il n’y a plus rien à vérifier ici.',
     seeReviews: 'Voir la liste',
@@ -726,8 +749,8 @@ export const fr = {
         game: 'Jeu des capsules',
       },
       admin: {
-        everythingToCheck: 'Un peu de tout à vérifier',
-        nothingToCheck: 'Rien à vérifier',
+        everythingToCheck: 'Un peu de tout à faire',
+        nothingToCheck: 'Rien à faire',
         severalChanges: 'Changements groupés',
         blockedMember: 'Membre bloqué',
         suspendedMember: 'Membre suspendu',

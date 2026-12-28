@@ -7,6 +7,7 @@ import {
   type BreweryDescription,
   type BreweryEntry,
   type CatalogEntry,
+  type CatalogGaps,
   type ClaimToCheck,
   type MemberAdditions,
   type Reviews,
@@ -19,6 +20,10 @@ import { ApiError } from '@/shared/api/errors'
 
 export async function readReviews(): Promise<Reviews> {
   return dataOf(await apiClient.GET('/admin/reviews'))
+}
+
+export async function readCatalogGaps(): Promise<CatalogGaps> {
+  return dataOf(await apiClient.GET('/admin/catalog-gaps'))
 }
 
 export async function readEntry(beer: string): Promise<WholeEntry> {

@@ -500,7 +500,7 @@ export const en: Texts = {
     keepAccount: 'Keep my account',
   },
   admin: {
-    title: 'To check',
+    title: 'To do',
     oneAddition: 'Addition to check',
     visibility: 'Only you can see this',
     seeAdditions: (member) => `See what ${member} added`,

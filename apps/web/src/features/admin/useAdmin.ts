@@ -28,6 +28,7 @@ import {
   informBeer,
   merge,
   readBreweries,
+  readCatalogGaps,
   readEntry,
   readMemberAdditions,
   readReviews,
@@ -56,6 +57,10 @@ export const isSearchable = (name: string) => name.length >= SHORTEST_NAME
 
 export function useReviews(enabled = true) {
   return useQuery({ queryKey: [...ADMIN_KEY, 'reviews'], queryFn: readReviews, enabled })
+}
+
+export function useCatalogGaps() {
+  return useQuery({ queryKey: [...ADMIN_KEY, 'gaps'], queryFn: readCatalogGaps })
 }
 
 export const countReviews = (reviews: Reviews) => {
