@@ -6,6 +6,7 @@ import { capitalized } from '@/shared/capitalized'
 import type { CorrectionDraft } from './correction'
 import styles from './CorrectionForm.module.css'
 import { SelectField } from './SelectField'
+import { useAdminTexts } from './useAdminTexts'
 
 type BeerFieldsProps = {
   readonly draft: CorrectionDraft
@@ -15,7 +16,8 @@ type BeerFieldsProps = {
 type TypedFact = 'brand' | 'variant' | 'strength'
 
 export function BeerFields({ draft, onChange }: BeerFieldsProps) {
-  const { admin, beer } = useTexts()
+  const { beer } = useTexts()
+  const admin = useAdminTexts()
 
   const typed = (fact: TypedFact, inputMode?: 'decimal') => (
     <Field label={admin[fact]}>

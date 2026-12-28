@@ -1,8 +1,8 @@
 import { clsx } from 'clsx'
 import { ChevronDown } from 'lucide-react'
 import { Field } from '@/shared/components/Field/Field'
-import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './SelectField.module.css'
+import { useAdminTexts } from './useAdminTexts'
 
 type SelectFieldProps<Choice extends string> = {
   readonly label: string
@@ -14,7 +14,7 @@ type SelectFieldProps<Choice extends string> = {
 }
 
 export function SelectField<Choice extends string>(props: SelectFieldProps<Choice>) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { label, choices, value, noneLabel = admin.unknown, nameOf, onChange } = props
   const choose = (chosen: string) => onChange(choices.find((choice) => choice === chosen) ?? null)
   return (

@@ -21,6 +21,7 @@ import { MemberStrikes } from './MemberStrikes'
 import { StatusTag } from './StatusTag'
 import { useAdditionBlock, useMemberAdditions } from './useAdmin'
 import { useDayName } from './useDayName'
+import { useAdminTexts } from './useAdminTexts'
 
 const TONES = {
   toCheck: 'waiting',
@@ -33,7 +34,8 @@ type MemberProps = {
 }
 
 function MemberHead({ member }: MemberProps) {
-  const { admin, profile } = useTexts()
+  const { profile } = useTexts()
+  const admin = useAdminTexts()
   const { username, badgeColor, memberSince, addedCount, rejectedCount } = member
   return (
     <div className={styles.head}>
@@ -53,7 +55,7 @@ type LatestAdditionsProps = {
 }
 
 function LatestAdditions({ additions, readAt }: LatestAdditionsProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const dayName = useDayName(readAt)
   return (
     <section className={pages.section}>
@@ -80,7 +82,7 @@ function LatestAdditions({ additions, readAt }: LatestAdditionsProps) {
 }
 
 function BlockAdditions({ member: { username, blockedAt } }: MemberProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const block = useAdditionBlock(username)
   if (blockedAt === null) {
     return (
@@ -116,7 +118,7 @@ function BlockAdditions({ member: { username, blockedAt } }: MemberProps) {
 }
 
 function SuspendedBanner({ deletionAt }: { readonly deletionAt: string }) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   return (
     <output className={styles.banner}>
       <UserX className={pages.icon} aria-hidden="true" />
@@ -126,7 +128,7 @@ function SuspendedBanner({ deletionAt }: { readonly deletionAt: string }) {
 }
 
 function BlockedBanner({ member: { blockedAt, blockedUntil } }: MemberProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   if (blockedAt === null && blockedUntil === null) return null
   return (
     <output className={styles.banner}>
@@ -139,7 +141,7 @@ function BlockedBanner({ member: { blockedAt, blockedUntil } }: MemberProps) {
 }
 
 export function MemberAdditionsPage() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const goBack = useGoBack(PATHS.reviews)
   const { username = '' } = useParams()
   const additions = useMemberAdditions(username)

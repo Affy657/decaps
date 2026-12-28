@@ -13,6 +13,7 @@ import { draftOfStory, storyOf, type StoryDraft } from './story'
 import { StoryFields } from './StoryFields'
 import { useBreweries, useInformBeer } from './useAdmin'
 import { useKeptDraft } from './useKeptDraft'
+import { useAdminTexts } from './useAdminTexts'
 
 type InfoDraft = {
   readonly brewery: string | null
@@ -20,7 +21,8 @@ type InfoDraft = {
 }
 
 export function EntryInfo({ entry: { id, info } }: { readonly entry: WholeEntry }) {
-  const { admin, beerInfo } = useTexts()
+  const { beerInfo } = useTexts()
+  const admin = useAdminTexts()
   const { data: breweries = [], error } = useBreweries()
   const saving = useInformBeer(id)
   const [isRefused, setIsRefused] = useState(false)

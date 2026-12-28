@@ -16,7 +16,6 @@ import type {
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { memberAdditionsPath, PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { AdditionPhoto } from './AdditionPhoto'
@@ -27,6 +26,7 @@ import { EntryFrame } from './EntryFrame'
 import { StatusTag } from './StatusTag'
 import { countReviews, useReviews } from './useAdmin'
 import { useDayName } from './useDayName'
+import { useAdminTexts } from './useAdminTexts'
 
 type ReviewSectionProps<Review> = {
   readonly title: string
@@ -47,7 +47,7 @@ function ReviewSection<Review>({ title, reviews, children }: ReviewSectionProps<
 }
 
 function CatalogActions() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   return (
     <div className={styles.actions}>
       <ButtonLink to={PATHS.catalog} variant="ghost">
@@ -67,7 +67,7 @@ function CatalogActions() {
 }
 
 function NothingToCheck() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   return (
     <EmptyPanel
       picture={
@@ -84,7 +84,7 @@ function NothingToCheck() {
 }
 
 function SuspendedAccounts({ members }: { readonly members: readonly SuspendedMember[] }) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   return (
     <ReviewSection title={admin.suspendedAccounts} reviews={members}>
       {(member) => (
@@ -106,7 +106,7 @@ type WaitingProps = {
 }
 
 function Waiting({ reviews, readAt }: WaitingProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const dayName = useDayName(readAt)
   const { additions, claims, changeRequests, reports, feedback } = reviews
 
@@ -192,7 +192,7 @@ function Waiting({ reviews, readAt }: WaitingProps) {
 }
 
 export function ReviewsPage() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const goBack = useGoBack(PATHS.settings)
   const query = useReviews()
   const count = query.data === undefined ? 0 : countReviews(query.data)

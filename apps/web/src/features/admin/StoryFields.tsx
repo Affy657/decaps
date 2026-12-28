@@ -1,6 +1,6 @@
 import { Field } from '@/shared/components/Field/Field'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { LONGEST_STORY, type StoryDraft } from './story'
+import { useAdminTexts } from './useAdminTexts'
 
 const LINES = 5
 const LANGUAGES = ['french', 'english'] as const
@@ -11,7 +11,7 @@ type StoryFieldsProps = {
 }
 
 export function StoryFields({ draft, onChange }: StoryFieldsProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   return LANGUAGES.map((language) => (
     <Field
       key={language}

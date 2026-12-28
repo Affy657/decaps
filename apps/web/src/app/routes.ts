@@ -4,6 +4,7 @@ import { forgetInviter } from '@/features/account/inviter'
 import { readPendingCode } from '@/features/account/pendingCode'
 import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
+import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { beerInfoPath, beerLinkPath, breweryPath, PATHS, rightFormatPath } from '@/shared/paths'
 import { AdminRoute } from './AdminRoute'
 import { BeerLinkRoute } from './BeerLinkRoute'
@@ -57,41 +58,49 @@ const adminRoutes: RouteObject[] = [
   {
     path: PATHS.reviews,
     ...named(({ admin }) => admin.title),
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('@/features/admin/ReviewsPage')).ReviewsPage }),
   },
   {
     path: `${PATHS.reviews}/:additionId`,
     ...named(({ admin }) => admin.oneAddition),
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('@/features/admin/ReviewPage')).ReviewPage }),
   },
   {
     path: `${PATHS.claims}/:claimId`,
     ...named(({ admin }) => admin.checkCode),
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('@/features/admin/ClaimPage')).ClaimPage }),
   },
   {
     path: `${PATHS.changes}/:changeId`,
     ...named(({ admin }) => admin.changeTitle),
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('@/features/admin/ChangePage')).ChangePage }),
   },
   {
     path: PATHS.catalog,
     ...named(({ admin }) => admin.correctOne),
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('@/features/admin/CatalogPage')).CatalogPage }),
   },
   {
     path: `${PATHS.catalog}/:beerId`,
     ...named(({ admin }) => admin.correctBeer),
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('@/features/admin/EntryPage')).EntryPage }),
   },
   {
     path: `${PATHS.reports}/:reportId`,
     ...named(({ admin }) => admin.reportTitle),
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('@/features/admin/ReportPage')).ReportPage }),
   },
   {
     path: `${PATHS.receivedFeedback}/:feedbackId`,
     ...named(({ admin }) => admin.feedbackTitle),
+    loader: loadPageTexts,
     lazy: async () => ({
       Component: (await import('@/features/admin/MemberFeedbackPage')).MemberFeedbackPage,
     }),
@@ -99,6 +108,7 @@ const adminRoutes: RouteObject[] = [
   {
     path: PATHS.knownBreweries,
     ...named(({ admin }) => admin.breweries),
+    loader: loadPageTexts,
     lazy: async () => ({
       Component: (await import('@/features/admin/BreweriesPage')).BreweriesPage,
     }),
@@ -106,6 +116,7 @@ const adminRoutes: RouteObject[] = [
   {
     path: `${PATHS.knownBreweries}/:breweryId`,
     ...named(({ admin }) => admin.correctBrewery),
+    loader: loadPageTexts,
     lazy: async () => ({
       Component: (await import('@/features/admin/BreweryEntryPage')).BreweryEntryPage,
     }),
@@ -113,11 +124,13 @@ const adminRoutes: RouteObject[] = [
   {
     path: PATHS.merge,
     ...named(({ admin }) => admin.mergeTwo),
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('@/features/admin/MergePage')).MergePage }),
   },
   {
     path: `${PATHS.memberAdditions}/:username`,
     ...named(({ admin }) => admin.additions),
+    loader: loadPageTexts,
     lazy: async () => ({
       Component: (await import('@/features/admin/MemberAdditionsPage')).MemberAdditionsPage,
     }),
@@ -181,9 +194,13 @@ const memberRoutes: RouteObject[] = [
   {
     path: PATHS.tools,
     ...named(({ tools }) => tools.title),
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('@/features/tools/ToolsPage')).ToolsPage }),
   },
-  { Component: AdminRoute, children: adminRoutes },
+  {
+    Component: AdminRoute,
+    children: adminRoutes,
+  },
   {
     path: PATHS.editProfile,
     ...named(({ profile }) => profile.edit),
@@ -300,6 +317,7 @@ const publicRoutes: RouteObject[] = [
   {
     path: PATHS.privacy,
     ...named(({ about }) => about.privacy),
+    loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('./pages/PrivacyPage')).PrivacyPage }),
   },
   {

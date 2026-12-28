@@ -6,7 +6,6 @@ import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import type { ChangeToCheck } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
-import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './AdminPages.module.css'
 import valueStyles from './ChangePage.module.css'
 import { ConfirmedAction } from './ConfirmedAction'
@@ -15,6 +14,7 @@ import { ReviewFacts, Source } from './ReviewFacts'
 import { ReviewScreen, type ReviewedProps } from './ReviewScreen'
 import { useApproveChange, useRejectChange } from './useAdmin'
 import { useFieldValue } from './useFieldValue'
+import { useAdminTexts } from './useAdminTexts'
 
 type ValueProps = {
   readonly label: string
@@ -36,7 +36,7 @@ function Value({ label, value }: ValueProps) {
 }
 
 function Change({ review, readAt, onHandled }: ReviewedProps<ChangeToCheck>) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { id, beer, field, value, member, requestedAt } = review
   const valueOf = useFieldValue(field)
   const approval = useApproveChange(id)
@@ -77,7 +77,7 @@ function Change({ review, readAt, onHandled }: ReviewedProps<ChangeToCheck>) {
 }
 
 export function ChangePage() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { changeId } = useParams()
   return (
     <ReviewScreen

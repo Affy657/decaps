@@ -255,7 +255,7 @@ describe('CatalogPage', () => {
         ]),
     })
     openAdmin('/app/admin/beers')
-    expect(screen.getByRole('heading', { name: 'Corriger une fiche' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Corriger une fiche' })).toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Chercher une fiche'), 'canular')
     expect(await screen.findByRole('link', { name: /Canular Cerise/ })).toHaveAttribute(
       'href',

@@ -14,9 +14,10 @@ import styles from './AdminPages.module.css'
 import { knownBreweryPath, NEW_BREWERY_PATH } from './adminPaths'
 import { AdminRow } from './AdminRow'
 import { useBreweries } from './useAdmin'
+import { useAdminTexts } from './useAdminTexts'
 
 function AddBrewery() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   return (
     <ButtonLink to={NEW_BREWERY_PATH}>
       <Plus className={styles.icon} aria-hidden="true" />
@@ -54,7 +55,7 @@ function BreweryList({ breweries }: { readonly breweries: readonly BreweryEntry[
 }
 
 export function BreweriesPage() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   return (
     <Screen title={admin.breweries} onBack={useGoBack(PATHS.reviews)}>
       <Loaded query={useBreweries()} loading={<LoadingMembers />}>

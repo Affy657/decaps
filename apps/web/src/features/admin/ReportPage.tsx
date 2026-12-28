@@ -3,7 +3,6 @@ import { useParams } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import type { ReportToCheck, StrikeReason } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { ConfirmedAction } from './ConfirmedAction'
 import { OptionalStrike } from './OptionalStrike'
 import { ReviewedMember } from './ReviewedMember'
@@ -11,6 +10,7 @@ import { ReviewScreen, type ReviewedProps } from './ReviewScreen'
 import { StatusTag } from './StatusTag'
 import { useApproveReport, useRejectReport } from './useAdmin'
 import { useDayName } from './useDayName'
+import { useAdminTexts } from './useAdminTexts'
 
 const REASONS = {
   photo: ['offTopicPhoto', 'offensiveContent'],
@@ -24,7 +24,7 @@ type AcceptReportProps = {
 }
 
 function AcceptReport({ report, onHandled }: AcceptReportProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { id, subject, username, isShown } = report
   const approval = useApproveReport(id)
   const [strike, setStrike] = useState<StrikeReason | null>(null)
@@ -55,7 +55,7 @@ type AbusiveReportProps = {
 }
 
 function AbusiveReport({ report, onHandled }: AbusiveReportProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const rejection = useRejectReport(report)
   return (
     <ConfirmedAction
@@ -68,7 +68,7 @@ function AbusiveReport({ report, onHandled }: AbusiveReportProps) {
 }
 
 function Report({ review, readAt, onHandled }: ReviewedProps<ReportToCheck>) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { id, subject, reportedPhoto, content, isShown, reportedAt } = review
   const dayName = useDayName(readAt)
   const rejection = useRejectReport(id)
@@ -95,7 +95,7 @@ function Report({ review, readAt, onHandled }: ReviewedProps<ReportToCheck>) {
 }
 
 export function ReportPage() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { reportId } = useParams()
   return (
     <ReviewScreen

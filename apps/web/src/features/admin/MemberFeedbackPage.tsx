@@ -2,14 +2,14 @@ import { useParams } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import type { FeedbackToCheck } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { ReviewedMember } from './ReviewedMember'
 import { ReviewScreen, type ReviewedProps } from './ReviewScreen'
 import { useHandleFeedback } from './useAdmin'
 import { useDayName } from './useDayName'
+import { useAdminTexts } from './useAdminTexts'
 
 function MemberFeedback({ review, readAt, onHandled }: ReviewedProps<FeedbackToCheck>) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { id, kind, text, sentAt } = review
   const dayName = useDayName(readAt)
   const handling = useHandleFeedback(id)
@@ -28,7 +28,7 @@ function MemberFeedback({ review, readAt, onHandled }: ReviewedProps<FeedbackToC
 }
 
 export function MemberFeedbackPage() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { feedbackId } = useParams()
   return (
     <ReviewScreen

@@ -2,15 +2,15 @@ import { ExternalLink, Phone } from 'lucide-react'
 import { useId } from 'react'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Card } from '@/shared/components/Card/Card'
-import { useTexts } from '@/shared/i18n/useTexts'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import styles from './AlcoholFactCard.module.css'
 import type { AlcoholFact } from './alcoholFacts'
 
 const callAddress = (phoneNumber: string) => `tel:${phoneNumber.replaceAll(/\s/g, '')}`
 
 export function AlcoholFactCard({ topic, icon: Icon, calls, sources }: AlcoholFact) {
-  const { tools } = useTexts()
-  const { title, figures, paragraphs } = tools.facts[topic]
+  const { alcoholFacts } = usePageTexts()
+  const { title, figures, paragraphs } = alcoholFacts.topics[topic]
   const heading = useId()
   return (
     <section aria-labelledby={heading}>
@@ -39,12 +39,12 @@ export function AlcoholFactCard({ topic, icon: Icon, calls, sources }: AlcoholFa
             to={callAddress(phoneNumber)}
           >
             <Phone className={styles.icon} aria-hidden="true" />
-            {tools.call(phoneNumber)}
+            {alcoholFacts.call(phoneNumber)}
           </ButtonLink>
         ))}
         <div className={styles.sources}>
           {sources.map(({ name, address }) => (
-            <ButtonLink key={address} variant="ghost" to={address} ariaLabel={tools.source(name)}>
+            <ButtonLink key={address} variant="ghost" to={address} ariaLabel={alcoholFacts.source(name)}>
               <ExternalLink className={styles.sourceIcon} aria-hidden="true" />
               {name}
             </ButtonLink>

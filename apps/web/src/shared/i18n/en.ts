@@ -3,8 +3,8 @@ import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../domain/format'
 import { dayNamesIn } from './days'
+import { countOf, dateFormat, dayFormat } from './englishWording'
 import { MEMBER_LANGUAGES } from './languages'
-import { pluralsIn } from './plurals'
 import type { Texts } from './texts'
 import { waitIn } from './wait'
 
@@ -97,8 +97,6 @@ const formatKinds: Record<FormatKind, string> = {
 
 const ratingOutOfFive = (rating: number | null) =>
   rating === null ? 'without a rating' : `${decimalFormat.format(rating)} out of 5`
-const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
-const dayFormat = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long' })
 
 const colorGroups: Record<BeerColor, string> = {
   blonde: 'Blonde',
@@ -109,7 +107,6 @@ const colorGroups: Record<BeerColor, string> = {
   black: 'Black',
 }
 
-const countOf = pluralsIn('en-US')
 const beersCount = (count: number) => countOf(count, 'beer', 'beers')
 const formatsCount = (count: number) => countOf(count, 'format', 'formats')
 
@@ -512,216 +509,17 @@ export const en: Texts = {
     title: 'To check',
     oneAddition: 'Addition to check',
     visibility: 'Only you can see this',
-    reportedProfiles: 'Reported profiles',
-    newBeers: 'New beer pages',
-    newCodes: 'New barcodes',
-    disputedCodes: 'Disputed codes',
-    suggestedChanges: 'Suggested changes',
-    memberFeedback: 'Feedback from members',
-    addedBy: (day, member) =>
-      member === null ? `${day}, deleted account` : `${day}, by ${member}`,
     seeAdditions: (member) => `See what ${member} added`,
-    nothingTitle: 'Everything is checked',
-    nothingText: 'What members add or suggest will show up here.',
-    handledTitle: 'Already handled',
-    handledText: 'There is nothing left to check here.',
-    seeReviews: 'See the list',
     correctBeer: 'Correct the beer page',
     checkCode: 'Check the code',
     correctOne: 'Correct a beer page',
-    photoAndCodes: 'Photo and barcodes',
-    saveBeer: 'Save the beer page',
-    saved: 'Saved.',
-    saveInfo: 'Save the info',
-    storyIn: { french: 'Story in French', english: 'Story in English' },
-    storyLength: (length, longest) => `${length} out of ${longest}`,
-    incompleteStory: 'Fill in the story in both languages, or leave both empty.',
     breweries: 'Breweries',
-    addBrewery: 'Add a brewery',
     correctBrewery: 'Correct the brewery',
-    saveBrewery: 'Save the brewery',
-    noBrewery: 'No brewery so far',
-    missingBrewery: 'This brewery does not exist',
-    breweryFacts: { name: 'Name', city: 'City', foundedIn: 'Founded in' },
-    incompleteBrewery:
-      'Give at least a name and a country. The year has four digits, like 1897. For the story, fill in both languages or leave both empty.',
-    enlargePhoto: 'Enlarge the photo',
-    sentPhoto: 'Photo sent',
-    seeProfile: 'See their profile',
-    addPhoto: 'Add a photo',
-    changePhoto: 'Change the photo',
-    codes: 'Barcodes',
-    noCode: 'No barcode leads to this beer page.',
-    pack: 'Pack',
-    saveCode: 'Save the code',
-    detachCode: {
-      action: 'Detach the code',
-      question: 'Detach this code?',
-      text: 'At the next scan, this code will be unknown and will need a new beer page. Collections do not change.',
-      keep: 'Keep the code',
-    },
-    brand: 'Brand',
-    variant: 'Variant',
-    style: 'Style',
-    strength: 'Strength',
-    color: 'Beer color',
-    format: 'Format',
-    unknown: 'To be set',
-    formatName: (kind, volume) => `${kind} ${volume}`,
-    incomplete: 'It needs a brand, a variant, a color, and a strength like 5.5 if you know it.',
-    approveBeer: 'Approve the beer page',
-    approveCode: 'Approve the barcode',
-    rejectBeer: {
-      action: 'Delete the beer page',
-      question: 'Delete this beer page?',
-      text: 'The page and its barcode will be removed from the catalog. Members who have this beer will lose it from their collection.',
-      keep: 'Keep the beer page',
-    },
-    deleteBeer: {
-      action: 'Delete the beer page',
-      question: 'Delete this beer page?',
-      text: (members) =>
-        members === 0
-          ? 'The page and its barcodes will be removed from the catalog. No member has this beer. This is final.'
-          : `The page and its barcodes will be removed from the catalog. ${countOf(members, 'member', 'members')} will lose this beer and its rating. This is final.`,
-      keep: 'Keep the beer page',
-    },
-    rejectCode: {
-      action: 'Reject the barcode',
-      question: 'Reject this barcode?',
-      text: 'This code will be removed from the catalog. The beer page stays.',
-      keep: 'Keep the barcode',
-    },
-    disputed: 'Disputed',
-    proposed: 'Suggested',
-    claimedName: (name, member) =>
-      member === null
-        ? `The right name, as suggested: ${name}`
-        : `The right name, according to ${member}: ${name}`,
-    claimText:
-      'From the next scan, this code will open the suggested page. Collections do not change.',
-    approveClaim: 'Correct the code',
-    rejectClaim: {
-      action: 'Leave the code where it is',
-      question: 'Leave this code where it is?',
-      text: 'The dispute will be removed from the list. The code keeps its current page.',
-      keep: 'Keep the dispute',
-    },
     changeTitle: 'Suggested change',
-    fields: {
-      name: 'Name',
-      brand: 'Brand',
-      variant: 'Variant',
-      style: 'Style',
-      color: 'Color',
-      alcoholByVolume: 'Strength',
-    },
-    currentValue: 'On its page',
-    proposedValue: 'Suggested',
-    approveChange: 'Change the page',
-    rejectChange: {
-      action: 'Reject the change',
-      question: 'Reject this change?',
-      text: 'The page stays as it is.',
-      keep: 'Keep the suggestion',
-    },
     reportTitle: 'Reported profile',
-    reported: {
-      photo: (day) => `${day}, photo reported`,
-      username: (day) => `${day}, username reported`,
-      description: (day) => `${day}, description reported`,
-    },
-    removeContent: {
-      action: 'Remove this content',
-      question: 'Remove this content?',
-      keep: 'Keep this content',
-    },
-    removalEffects: {
-      photo: 'Their photo is erased. The member keeps their account and collection.',
-      username:
-        'A neutral username takes its place. The member keeps their account and collection.',
-      description: 'Their description is erased. The member keeps their account and collection.',
-    },
-    noLongerShown: 'No longer shown',
-    acceptReport: {
-      action: 'Accept the report',
-      question: 'Accept the report?',
-      text: 'There is nothing left to remove, but you can give a strike.',
-      keep: 'Cancel',
-    },
-    ignoreReport: 'Ignore the report',
-    abusiveReport: {
-      action: 'Abusive report',
-      question: 'Abusive report?',
-      text: 'The profile stays as it is. The members who reported it receive a strike.',
-      keep: 'Cancel',
-    },
     feedbackTitle: 'Feedback from a member',
-    received: {
-      idea: (day) => `${day}, an idea`,
-      problem: (day) => `${day}, a problem`,
-      other: (day) => `${day}, something else`,
-    },
-    handleFeedback: 'Mark as handled',
-    mergeThis: 'Merge with another',
     mergeTwo: 'Merge two beer pages',
-    mergeWith: 'Merge with',
-    merge: 'Merge',
-    searchBeer: 'Search for a beer page',
-    tooShort: 'Type at least 2 letters of its name.',
-    noBeerTitle: 'No beer page with that name',
-    noBeerText: 'Check the spelling, or type only the beginning.',
-    entryFacts: (members, codes) =>
-      `${countOf(members, 'member', 'members')}, ${countOf(codes, 'barcode', 'barcodes')}`,
-    kept: 'We keep',
-    removed: 'Goes away',
-    mergeText: 'Barcodes and ratings move to the page we keep. Nobody loses their beer.',
-    confirmMerge: 'Merge the pages',
-    swap: 'Swap them',
     additions: 'What they added',
-    additionCount: (added, rejected) =>
-      `${countOf(added, 'beer page added', 'beer pages added')}, ${rejected} rejected`,
-    latest: 'Latest additions',
-    noAddition: 'Nothing added yet.',
-    deletedBeer: 'Deleted beer page',
-    statuses: { toCheck: 'To check', approved: 'Approved', rejected: 'Rejected' },
-    block: 'Block their additions',
-    blockQuestion: (member) => `Block additions from ${member}?`,
-    blockText:
-      'This member will no longer be able to add beer pages. They keep their account, collection and ratings. Their pages to check stay in the list, and you can unblock them whenever you want.',
-    cancel: 'Cancel',
-    blocked: (date) => `Their additions have been blocked since ${dayFormat.format(date)}`,
-    blockedUntil: (date) => `Their additions are blocked until ${dayFormat.format(date)}`,
-    unblock: 'Unblock their additions',
-    suspended: (deletion) =>
-      `Their account is suspended. It will be deleted on ${dayFormat.format(deletion)}.`,
-    suspendedAccounts: 'Suspended accounts',
-    deletedOn: (deletion) => `Deleted on ${dayFormat.format(deletion)}`,
-    suspendNow: 'Suspend right away',
-    strike: 'Strike',
-    strikes: 'Strikes',
-    noStrike: 'No strike.',
-    withoutStrike: 'None',
-    chooseReason: 'Choose a reason',
-    strikeDates: (given, expires) =>
-      `Given on ${dayFormat.format(given)}, counts until ${dayFormat.format(expires)}`,
-    nextStrikes: {
-      warning: 'This is their first strike, a simple warning.',
-      additionsBlocked: 'Their additions will also be blocked for 30 days.',
-      accountSuspended: 'Their account will be suspended, then deleted after 30 days.',
-    },
-    giveStrike: {
-      action: 'Give a strike',
-      question: (member) => `Give ${member} a strike?`,
-      text: 'Don’t give a strike for an honest mistake. You can take it back whenever you want.',
-      keep: 'Cancel',
-    },
-    takeBackStrike: {
-      action: 'Take back',
-      question: 'Take back this strike?',
-      text: 'This strike will no longer count. If it blocked their additions or suspended their account, that stops too.',
-      keep: 'Keep the strike',
-    },
   },
   language: {
     title: 'Language',
@@ -753,69 +551,6 @@ export const en: Texts = {
   },
   tools: {
     title: 'Tools',
-    factsTitle: 'Facts about alcohol',
-    source: (name) => `Source: ${name}`,
-    call: (phoneNumber) => `Call ${phoneNumber}`,
-    checkedOn: (date) => `Figures checked on ${dateFormat.format(date)}.`,
-    facts: {
-      driving: {
-        title: 'Driving in France',
-        figures: [
-          { name: 'Forbidden from', value: '0.5\u00a0g/L' },
-          { name: 'New license, from', value: '0.2\u00a0g/L' },
-        ],
-        paragraphs: [
-          'If you have been drinking, do not drive. Let someone who drank nothing take the wheel, or sleep there.',
-          'With a probationary license or as an accompanied learner, a single unit of alcohol can be enough to reach the limit.',
-          'From there, you lose 6\u00a0points and usually pay a €135 fine. From 0.8\u00a0g/L, it is a criminal offense: up to 3\u00a0years in prison and a €9,000 fine.',
-        ],
-      },
-      unwellFriend: {
-        title: 'A friend is unwell',
-        figures: [],
-        paragraphs: [
-          'If they are unusually drowsy, lay them on their side, in the recovery position. Cover them, talk to them and stay with them.',
-          'If they don’t answer, breathe badly or have cold skin, call right away. Call too if you have any doubt.',
-        ],
-      },
-      unit: {
-        title: 'A unit of alcohol',
-        figures: [
-          { name: 'Pure alcohol', value: '10\u00a0g' },
-          { name: 'Beer at 5%', value: '25\u00a0cl' },
-        ],
-        paragraphs: ['A 50\u00a0cl can at 8% already counts for 3.2 units of alcohol.'],
-      },
-      soberingUp: {
-        title: 'Sobering up',
-        figures: [
-          { name: 'One unit adds', value: '0.20 to 0.25\u00a0g/L' },
-          { name: 'One hour removes', value: '0.10 to 0.15\u00a0g/L' },
-        ],
-        paragraphs: [
-          'Only time brings the level down. Coffee and other tricks change nothing.',
-          'These are averages, and your body may react differently. Never use them to decide to drive.',
-        ],
-      },
-      health: {
-        title: 'Lowering the risks',
-        figures: [
-          { name: 'A day, at most', value: '2 units' },
-          { name: 'A week, at most', value: '10 units' },
-          { name: 'Without alcohol, at least', value: '2 days a week' },
-        ],
-        paragraphs: [
-          'Do not drink alcohol while pregnant or breastfeeding, with some medicines, or if you drive.',
-        ],
-      },
-      talking: {
-        title: 'Talking about it',
-        figures: [],
-        paragraphs: [
-          'For you or someone close, Alcool info service answers in French every day from 8\u00a0am to 11\u00a0pm. The call is anonymous, at the normal rate.',
-        ],
-      },
-    },
   },
   news: {
     title: 'What’s new',
@@ -823,159 +558,6 @@ export const en: Texts = {
     day: (date) => dateFormat.format(date),
     kinds: { added: 'New', changed: 'Improved', fixed: 'Fixed' },
     wording: ({ en: words }) => words,
-  },
-  privacy: {
-    summary:
-      'Décaps’ only keeps what the app needs to work, and does not use it for advertising. You can delete your account from the settings.',
-    owner: {
-      title: 'Who looks after your data',
-      text: (name) => `${name}, who created Décaps’. For any question, write to this address:`,
-    },
-    sections: [
-      {
-        title: 'What Décaps’ keeps',
-        paragraphs: [
-          'This data is there to provide the app. Without it, you cannot have an account. You also confirm that you are 18 or over, without giving your date of birth.',
-        ],
-        entries: [
-          {
-            name: 'Your profile',
-            text: 'Your username, badge color, language and the date you joined, until the account is deleted. Your photo and your description, if you add them, until you remove them.',
-          },
-          {
-            name: 'A fingerprint of your email address',
-            text: 'It is there to recognize you, and the address cannot be read from it. It stays until the account is deleted.',
-          },
-          {
-            name: 'Your collection',
-            text: 'The beers you scanned, your ratings, the tastes you note and your hearts, until you remove them or delete your account.',
-          },
-          {
-            name: 'The friends you follow',
-            text: 'For the leaderboard and the activity, until you stop following them or delete your account.',
-          },
-          {
-            name: 'When you raise a glass with a friend',
-            text: 'The beer it is about, until you change your mind, your friend removes the beer or one of you deletes their account.',
-          },
-          {
-            name: 'The beers you send',
-            text: 'To which friend, when, with which word and the day they try it, until your account or theirs is deleted.',
-          },
-          {
-            name: 'The beers you add to the catalog',
-            text: 'Their name and your photo, which helps to prepare the entry and which other members do not see. All of it stays, without your name, after the account is deleted.',
-          },
-          {
-            name: 'The mistakes you report on a beer',
-            text: 'What you suggest, until you suggest something else. All of it stays, without your name, after the account is deleted.',
-          },
-          {
-            name: 'The profiles you report',
-            text: 'What you report, so that the admin can decide. The member you report never learns that it was you. The report stays, without your name, after the account is deleted.',
-          },
-          {
-            name: 'What others report on your profile',
-            text: 'When someone reports your photo, your username or your description, we keep them until the admin decides, even if you change them. They are erased the following night, or with your account.',
-          },
-          {
-            name: 'The strikes you receive',
-            text: 'Only the admin and you see the reason, the beer and the date. A strike stops counting after 6 months, and it is erased a month later, or with your account.',
-          },
-          {
-            name: 'The fingerprint of your email, if your account is deleted during a suspension',
-            text: 'We keep it for a year, to refuse a new sign-up with this address. It does not allow anyone to find the address.',
-          },
-          {
-            name: 'The feedback you send',
-            text: 'Your message and your username, which only the admin reads, until you delete your account.',
-          },
-          {
-            name: 'The notification address of your phone',
-            text: 'If you turn on notifications, until you turn them off, sign out or delete your account.',
-          },
-          {
-            name: 'Your sessions and the codes we sent',
-            text: 'For security. They are erased the night after they expire, one day later for the codes.',
-          },
-        ],
-      },
-      {
-        title: 'What other members see',
-        paragraphs: [
-          'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
-          'When you raise a glass with a friend, they and the people who follow them see your username under their beer.',
-          'When you try a beer that a friend sent you, they are told.',
-          'The taste that you note counts in the average of the beer, without your name. It only shows from three members.',
-          'Without an account, the link to your profile only shows your username, your badge and how many beers and formats you have.',
-          'Your ratings, your hearts and your tastes also count, without your name, in the totals of each beer, visible even without an account.',
-        ],
-        entries: [],
-      },
-      {
-        title: 'The camera',
-        paragraphs: [
-          'It reads the barcode directly on your phone. The picture of the scan is not sent.',
-        ],
-        entries: [],
-      },
-      {
-        title: 'Who else receives data',
-        paragraphs: [
-          'For Resend, sending data to the United States is covered by the standard contractual clauses of the European Commission.',
-        ],
-        entries: [
-          {
-            name: 'Google Cloud and Firebase',
-            text: 'The app, the photos and the technical logs, with your IP address, kept for 30 days. In Belgium, and on the worldwide network of Google to show the pages.',
-          },
-          { name: 'Neon', text: 'The database, in Germany.' },
-          {
-            name: 'Resend',
-            text: 'Your email address and the code we sent, kept for 30 days in the United States.',
-          },
-          {
-            name: 'Sentry',
-            text: 'The error reports, without your identity or your IP address, kept for 90 days at most, in Germany.',
-          },
-          {
-            name: 'Google, if you sign in with it',
-            text: 'The fact that you sign in to Décaps’, under the rules of Google.',
-          },
-          {
-            name: 'Apple, Google, Mozilla or Microsoft, if you turn on notifications',
-            text: 'The maker of your phone or your browser carries the notification, encrypted: they know that there is one, but cannot read it.',
-          },
-          {
-            name: 'Anthropic',
-            text: 'The photos of beers that you suggest, to prepare their page. They are kept in the United States.',
-          },
-        ],
-      },
-      {
-        title: 'No advertising, no tracking',
-        paragraphs: [
-          'Décaps’ uses no audience measurement and no advertising tool. The only cookie keeps you signed in. Your phone also remembers a few choices, such as the language.',
-        ],
-        entries: [],
-      },
-      {
-        title: 'Backups',
-        paragraphs: [
-          'The database is copied every night, and the copy is kept for 30 days. After you delete your account, your data therefore leaves the backups after 30 days.',
-        ],
-        entries: [],
-      },
-    ],
-    rights: {
-      title: 'Your rights',
-      paragraphs: [
-        'You can ask to see your data, correct it, get a copy, limit its use or erase it. You delete your account yourself in the settings. For the rest, write to the address above.',
-        'Security and technical logs rely on our legitimate interest in protecting the app.',
-        'If the answer does not suit you, you can turn to the CNIL, the French data protection authority.',
-      ],
-      complaint: 'Write to the CNIL',
-    },
   },
   legalNotice: {
     publisher: 'Publisher',

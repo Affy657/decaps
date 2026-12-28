@@ -7,7 +7,6 @@ import { LoadingMembers } from '@/features/friends/MemberList'
 import type { BeerSuggestion, ClaimToCheck } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import styles from './AdminPages.module.css'
 import { chosenBeer, claimPath } from './adminPaths'
@@ -18,11 +17,12 @@ import { PairFrames, PairNames } from './PairOfBeers'
 import { ReviewFacts, Source } from './ReviewFacts'
 import { ReviewScreen, type ReviewedProps } from './ReviewScreen'
 import { useApproveClaim, useChosenEntries, useRejectClaim, type ChosenBeer } from './useAdmin'
+import { useAdminTexts } from './useAdminTexts'
 
 type ClaimProps = ReviewedProps<ClaimToCheck>
 
 function RejectClaim({ review, onHandled }: Omit<ClaimProps, 'readAt'>) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const rejection = useRejectClaim(review.id)
   return (
     <ConfirmedAction
@@ -40,7 +40,7 @@ function ClaimSource({ review, readAt }: Omit<ClaimProps, 'onHandled'>) {
 }
 
 function CompareBeers({ right, ...claim }: ClaimProps & { readonly right: BeerSuggestion }) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { review, onHandled } = claim
   const { disputed } = review
   const approval = useApproveClaim(review)
@@ -90,7 +90,7 @@ function ChosenRight({ chosen, ...claim }: ClaimProps & { readonly chosen: Chose
 }
 
 function ChooseRight(claim: ClaimProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { id, disputed, name, member } = claim.review
   return (
     <>
@@ -119,7 +119,7 @@ function Claim(claim: ClaimProps) {
 }
 
 export function ClaimPage() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { claimId } = useParams()
   return (
     <ReviewScreen

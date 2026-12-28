@@ -15,14 +15,15 @@ import {
   wholeEntryWith,
 } from '@/features/admin/testReviews'
 import { catalogBeerWith, collectionOf, ownedBeer } from '@/features/collection/testBeers'
-import type { Language } from '@/shared/i18n/languages'
+import { keepLanguageChoice, type Language } from '@/shared/i18n/languages'
 import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
 import { forgetNotifyingPhone, stubNotifyingPhone } from '@/shared/test/notifyingPhone'
 import { withApp } from '@/shared/test/withApp'
 import { withTexts } from '@/shared/test/withTexts'
 import { routes } from './routes'
 
-function renderAt(path: string, language?: Language) {
+function renderAt(path: string, language: Language = 'fr') {
+  keepLanguageChoice(language)
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(withApp(<RouterProvider router={router} />, language))
   return () => router.state.location.pathname
