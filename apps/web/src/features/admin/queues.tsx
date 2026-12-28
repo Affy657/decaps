@@ -1,0 +1,71 @@
+import type { ComponentType, ReactElement } from 'react'
+import type { CatalogGaps, Reviews } from '@/shared/api/client'
+import {
+  AdditionRow,
+  BeerToCompleteRow,
+  BreweryToCompleteRow,
+  ChangeRow,
+  ClaimRow,
+  FeedbackRow,
+  ReportRow,
+  type RowProps,
+} from './QueueRows'
+
+export const REVIEW_QUEUES = [
+  'reports',
+  'newBeers',
+  'newCodes',
+  'claims',
+  'changes',
+  'feedback',
+] as const
+
+export const GAP_QUEUES = ['incompleteBeers', 'incompleteBreweries'] as const
+
+export type ReviewQueue = (typeof REVIEW_QUEUES)[number]
+export type GapQueue = (typeof GAP_QUEUES)[number]
+
+export type Queue = {
+  readonly id: ReviewQueue | GapQueue
+  readonly count: number
+  readonly rows: readonly ReactElement[]
+}
+
+export function reviewQueues(reviews: Reviews, readAt: number): readonly Queue[] {
+  const queueOf = <Waiting extends { readonly id: string }>(
+    id: ReviewQueue,
+    all: readonly Waiting[],
+    Row: ComponentType<RowProps<Waiting>>,
+  ): Queue => ({
+    id,
+    count: all.length,
+    rows: all.map((waiting) => <Row key={waiting.id} waiting={waiting} readAt={readAt} />),
+  })
+  const { additions, claims, changeRequests, reports, feedback } = reviews
+  const added = (wanted: 'newBeer' | 'newCode') => additions.filter(({ kind }) => kind === wanted)
+  return [
+    queueOf('reports', reports, ReportRow),
+    queueOf('newBeers', added('newBeer'), AdditionRow),
+    queueOf('newCodes', added('newCode'), AdditionRow),
+    queueOf('claims', claims, ClaimRow),
+    queueOf('changes', changeRequests, ChangeRow),
+    queueOf('feedback', feedback, FeedbackRow),
+  ]
+}
+
+export function gapQueues(gaps: CatalogGaps): readonly Queue[] {
+  return [
+    {
+      id: 'incompleteBeers',
+      count: gaps.beerCount,
+      rows: gaps.beers.map((beer) => <BeerToCompleteRow key={beer.id} beer={beer} />),
+    },
+    {
+      id: 'incompleteBreweries',
+      count: gaps.breweryCount,
+      rows: gaps.breweries.map((brewery) => (
+        <BreweryToCompleteRow key={brewery.id} brewery={brewery} />
+      )),
+    },
+  ]
+}

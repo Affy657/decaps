@@ -4,6 +4,7 @@ namespace Decaps.Application.Members;
 
 public sealed class OpenGoogleSession(
     IGoogleReturnStore returns,
+    IEmailSeal emailSeal,
     PrivateBeta beta,
     WelcomePerson welcomePerson,
     TimeProvider time)
@@ -12,7 +13,7 @@ public sealed class OpenGoogleSession(
         ReturnCode code,
         string screenKey,
         string? invitation,
-        SignInDevice device,
+        ArrivingBrowser browser,
         CancellationToken cancellationToken)
     {
         var received = await returns.TakeAsync(code, cancellationToken);
@@ -21,8 +22,12 @@ public sealed class OpenGoogleSession(
             return new OpenSessionResult.ExpiredCode();
         }
 
-        return await beta.WelcomesAsync(received.EmailHash, invitation, cancellationToken)
-            ? await welcomePerson.ExecuteAsync(received.EmailHash, device, cancellationToken)
-            : new OpenSessionResult.NotInvited();
+        if (!await beta.WelcomesAsync(received.EmailHash, invitation, cancellationToken))
+        {
+            return new OpenSessionResult.NotInvited();
+        }
+
+        var address = emailSeal.Open(received.SealedEmail, code);
+        return await welcomePerson.ExecuteAsync(received.EmailHash, address, browser, cancellationToken);
     }
 }

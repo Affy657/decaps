@@ -498,7 +498,7 @@ export const fr = {
     keepAccount: 'Garder mon compte',
   },
   admin: {
-    title: 'À vérifier',
+    title: 'À faire',
     oneAddition: 'Ajout à vérifier',
     visibility: 'Visible par toi seul',
     seeAdditions: (member: string) => `Voir les ajouts ${ofMember(member)}`,
@@ -999,6 +999,11 @@ export const fr = {
     scan: 'Scanner',
     friends: 'Amis',
     profile: 'Profil',
+  },
+  game: {
+    title: 'Le jeu des capsules',
+    play: 'Jouer en attendant',
+    looseCap: 'Capsule mal serrée',
   },
   outage: {
     title: 'On a tout renversé',

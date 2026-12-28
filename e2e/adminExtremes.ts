@@ -30,6 +30,17 @@ const beer = {
   volumeCentiliters: 150,
   catalogPhoto: null,
 }
+const EVERY_BEER_GAP = [
+  'brand',
+  'variant',
+  'style',
+  'color',
+  'alcoholByVolume',
+  'format',
+  'photo',
+  'brewery',
+  'story',
+]
 const EVERY_CORRECTION = [
   { field: 'name', value: LONG_NAME },
   { field: 'brand', value: LONG_NAME },
@@ -96,6 +107,24 @@ const ANSWERS = {
     })),
     suspendedMembers: many(FULL_QUEUE, (place) => ({ ...memberAt(place), deletionAt: DAY })),
   },
+  '/api/admin/catalog-gaps': {
+    beerCount: 12_345,
+    beers: many(FULL_QUEUE, (place) => ({
+      ...entryAt(place),
+      memberCount: 12_345,
+      toCheck: place % 2 === 0,
+      isBlank: place % 3 === 0,
+      gaps: EVERY_BEER_GAP,
+    })),
+    breweryCount: 12_345,
+    breweries: many(FULL_QUEUE, (place) => ({
+      id: `brewery-${place}`,
+      name: nameAt(place),
+      beerCount: 12_345,
+      isBlank: place % 2 === 0,
+      gaps: ['city', 'foundedIn', 'story'],
+    })),
+  },
   '/api/admin/beers': many(50, (place) => ({
     ...entryAt(place),
     memberCount: 12_345,
@@ -157,6 +186,9 @@ async function openAdminAtExtremes(page: Page, address: string): Promise<void> {
 
 export const EXTREME_ADMIN_SCREENS = [
   '/app/admin/reviews',
+  '/app/admin/queues/changes',
+  '/app/admin/queues/incompleteBeers',
+  '/app/admin/queues/incompleteBreweries',
   '/app/admin/reviews/addition-0',
   '/app/admin/claims/claim-0',
   '/app/admin/changes/change-0',

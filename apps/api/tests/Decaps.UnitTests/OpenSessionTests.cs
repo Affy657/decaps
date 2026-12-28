@@ -128,10 +128,10 @@ public sealed class OpenSessionTests
     private Task<OpenSessionResult> OpenAsync(string value) =>
         new OpenSession(
                 _accounts,
-                new WelcomePerson(_accounts, _accounts, _accounts, new FixedTime(Now)),
+                _accounts.WelcomePerson(new SentAlerts(), Now),
                 _accounts,
                 new FixedTime(Now))
-            .ExecuteAsync(_email, Digits(value), Phone, TestContext.Current.CancellationToken);
+            .ExecuteAsync(_email, Digits(value), new ArrivingBrowser(Phone, PreviousSession: null), TestContext.Current.CancellationToken);
 
     private static LoginDigits Digits(string value)
     {

@@ -10,5 +10,6 @@ internal sealed class GoogleReturnConfiguration : IEntityTypeConfiguration<Googl
     {
         builder.HasKey(received => received.CodeHash);
         builder.Property(received => received.CodeHash).HasMaxLength(DomainValues.HashLength);
+        builder.Property(received => received.SealedEmail).HasMaxLength(GoogleReturn.LongestSealedEmail);
     }
 }

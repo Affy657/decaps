@@ -72,13 +72,14 @@ public sealed class ResendLoginCodeSenderTests
         {
             EmailAddress.TryCreate("prenom@exemple.fr", out var email);
             LoginDigits.TryCreate("012345", out var digits);
-            using var http = new HttpClient(this, disposeHandler: false) { BaseAddress = ResendLoginCodeSender.Address };
+            using var http = new HttpClient(this, disposeHandler: false) { BaseAddress = ResendEmails.Address };
             var options = Options.Create(new SignInOptions
             {
                 ResendApiKey = "key",
                 EmailSender = "Décaps' <codes@example.com>",
             });
-            return await new ResendLoginCodeSender(http, options, NullLogger<ResendLoginCodeSender>.Instance)
+            var emails = new ResendEmails(http, options, NullLogger<ResendEmails>.Instance);
+            return await new ResendLoginCodeSender(emails)
                 .TrySendAsync(email, digits, language, TestContext.Current.CancellationToken);
         }
 

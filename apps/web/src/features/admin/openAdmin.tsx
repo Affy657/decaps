@@ -13,6 +13,7 @@ import { EntryPage } from './EntryPage'
 import { MemberAdditionsPage } from './MemberAdditionsPage'
 import { MemberFeedbackPage } from './MemberFeedbackPage'
 import { MergePage } from './MergePage'
+import { QueuePage } from './QueuePage'
 import { ReportPage } from './ReportPage'
 import { ReviewPage } from './ReviewPage'
 import { ReviewsPage } from './ReviewsPage'
@@ -22,6 +23,7 @@ const loader = loadPageTexts
 const PAGES = [
   { path: PATHS.reviews, loader, Component: ReviewsPage },
   { path: `${PATHS.reviews}/:additionId`, loader, Component: ReviewPage },
+  { path: `${PATHS.queues}/:queue`, loader, Component: QueuePage },
   { path: `${PATHS.claims}/:claimId`, loader, Component: ClaimPage },
   { path: `${PATHS.changes}/:changeId`, loader, Component: ChangePage },
   { path: PATHS.catalog, loader, Component: CatalogPage },

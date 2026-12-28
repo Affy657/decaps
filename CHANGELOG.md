@@ -2,6 +2,40 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.19.0] - 2026-12-28
+
+### Added
+
+- **See where your account is open**, in the settings: each signed-in device with its last visit, and a button to disconnect one.
+
+### Changed
+
+- **Long lists stay short**: a search for friends, beers in common and breweries beyond twelve, and the rest of a list behind a button on the page of a beer, a brewery, the news and the reviews.
+
+### Fixed
+
+- **Long names and large numbers fit**: they no longer overflow in the settings, the profile link, the piles, the caps, the sheets and the admin.
+
+## [0.18.0] - 2026-12-28
+
+### Added
+
+- **Estimate of the blood alcohol level**: in the tools, a range from your weight and the beers that you write down. Both stay on your phone.
+- **The foam overflows**: pull your collection down too hard and the foam fills the screen, then drains.
+- **Price of a unit of alcohol**: in the tools, pick a beer of your collection or type its amount and strength, then its price.
+- **The guide of the styles**: touching the style of a beer, such as IPA or stout, tells what it is, where it comes from, and shows your beers of that style.
+- **The piles of caps sway under the finger** when you compare yourself with a friend, and the top cap stays askew.
+
+### Changed
+
+- **The story and the brewery of a beer** stand at the bottom of its page, in place of a separate "Info" page. The brewery leads to its own page.
+- **After adding a beer**, the main button opens the page of that beer, with the ratings of your friends, instead of your collection.
+- **The profile of a friend, drawn again**: your figures next to theirs, their first favorite in large and their beers in piles of caps.
+- **The server slows down a phone or a robot that calls it in a loop**, so that the app stays fast for everyone. The app then asks to wait a few seconds.
+- **A beer without a photo** has a clearer drawing: crimped caps, swing tops, screw caps and keg taps now look like the real ones, inside the white outline.
+- **A beer that you have in several formats** shows frames stacked behind its photo in the collection, with their number, instead of the word "formats".
+- **Suggest several changes to a beer at once**: its name, color, style and strength go in the same request, and the admin can accept only some of them. Requests waiting for the same beer become one, which gives its XP once.
+
 ## [0.17.1] - 2026-12-28
 
 ### Added

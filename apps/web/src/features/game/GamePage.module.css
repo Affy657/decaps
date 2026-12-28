@@ -1,0 +1,147 @@
+.game {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ground {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  height: var(--game-ground-height);
+  pointer-events: none;
+}
+
+.foam {
+  flex: none;
+  align-self: flex-start;
+  width: min(100%, var(--game-foam-width));
+  translate: 0 calc(var(--space-6) - 100%);
+  clip-path: inset(-100% 0);
+}
+
+.foam:nth-child(even) {
+  scale: -1 1;
+}
+
+.ground::after {
+  position: absolute;
+  inset: var(--space-5) 0 0;
+  background: var(--color-foam);
+  content: '';
+}
+
+.top {
+  --title-lines: 1;
+
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.top > :first-child {
+  width: 100%;
+}
+
+.top button {
+  pointer-events: auto;
+}
+
+.lives {
+  --heart-size: var(--game-heart-size);
+
+  display: flex;
+  gap: var(--space-1-5);
+}
+
+.life {
+  transition:
+    scale var(--duration-pop) var(--ease-pop),
+    opacity var(--duration-pop);
+}
+
+.life[data-lost] {
+  opacity: var(--opacity-lost-life);
+  filter: grayscale(1);
+  scale: 0.8;
+}
+
+.network {
+  margin-top: var(--space-3);
+  animation: arrive var(--duration-pop) var(--ease-bounce) both;
+}
+
+.ready {
+  position: absolute;
+  inset: 0 0 30%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  color: var(--color-on-beer);
+  pointer-events: none;
+  animation: arrive var(--duration-pop) var(--ease-bounce) both;
+}
+
+.slide {
+  width: var(--cap-icon-size);
+  height: var(--cap-icon-size);
+  animation: slide var(--duration-aim) ease-in-out infinite alternate;
+}
+
+.over {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  animation: rise var(--duration-sheet) var(--ease-land) both;
+}
+
+.verdict {
+  font: var(--font-heading);
+  text-wrap: balance;
+}
+
+.result {
+  padding: var(--space-2) 0 var(--space-5);
+  font-size: var(--font-size-lg);
+}
+
+.actions {
+  display: grid;
+  gap: var(--space-2-5);
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes slide {
+  from {
+    translate: calc(var(--space-6) * -1);
+  }
+
+  to {
+    translate: var(--space-6);
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 100%;
+  }
+}

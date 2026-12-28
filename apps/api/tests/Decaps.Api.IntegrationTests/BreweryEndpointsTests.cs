@@ -5,7 +5,6 @@ using Decaps.Api.Beers;
 using Decaps.Api.Breweries;
 using Decaps.Api.Errors;
 using Decaps.Api.Friends;
-using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Tests;
@@ -52,7 +51,7 @@ public sealed class BreweryEndpointsTests(PostgresApiFixture api) : IClassFixtur
     {
         var brewery = await AddBreweryAsync("Brasserie de l'Attente");
         var beer = await BrewAsync(brewery);
-        await SubmitAsync(beer);
+        await api.AddNewBeerToCheckAsync(beer);
         using var owner = await api.CreateMemberClientAsync(collected: beer);
         using var other = await api.CreateMemberClientAsync();
 
@@ -233,22 +232,6 @@ public sealed class BreweryEndpointsTests(PostgresApiFixture api) : IClassFixtur
 
     private async Task InformAsync(BeerId beer, object info) =>
         await SendAsync($"/admin/beers/{beer.Value}/info", info);
-
-    private async Task SubmitAsync(BeerId beer)
-    {
-        BeerName.TryCreate("Postiche Lune", out var name);
-        var submission = new Submission(
-            await api.JoinAsync(),
-            SampleCodes.Next(),
-            BeerFormat.Can50,
-            api.Photos.Add(SamplePhotos.Jpeg(1200, 1600)),
-            TimeProvider.System.GetUtcNow());
-        await api.InDatabaseAsync(context =>
-        {
-            context.Add(Addition.OfNewBeer(submission, beer, name));
-            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
-        });
-    }
 
     private async Task MergeAsync(BeerId kept, BeerId duplicate)
     {

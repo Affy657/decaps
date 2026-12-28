@@ -55,6 +55,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Taste | Five flavors from 1 to 5: bitter, sweet, sour, fruity, roasted (2026-12-25). Noting them is optional. The page of a beer shows the average of every member who noted them, from three members so that none is recognized, one profile per beer whatever the format. |
 | Reporting | A member can report a profile. Their name is never shown. The admin sees what was reported until they answer, even if the member changed it. |
 | Feedback | A member sends an idea, a problem or a question from the settings (2026-12-25). It reaches the admin with their username, and no email leaves. |
+| Game | Without a network, caps fall and the member stacks them (2026-12-28). It works offline and also hides in the settings. The record stays on the phone. It gives no XP and says nothing about drinking. |
 | Cost | **As cheap as possible**. |
 | Scope | **Simple and effective**. No rarity, no badges to unlock. The ring that a badge wears follows the level alone (2026-12-25), see [decision 0026](adr/0026-badges-change-with-the-level.md). What comes next depends on usage. |
 | Platform | PWA (installable web app). |
@@ -96,7 +97,7 @@ Approved on 2026-12-23.
 2. The member types the name, with known beers suggested along the way, then picks the format. We fill in the rest.
 3. The beer enters their collection with 10 XP. The 20 discovery XP arrive after the check, and so do the first times, since we fill in the color, the style and the brand.
 
-**The back office**: every new entry lands in a queue. It is processed in batches, in a session with Claude, who prepares the entry and the photo. The admin approves, corrects, merges or rejects.
+**The back office**: every new entry lands in a queue. It is processed in batches, in a session with Claude, who prepares the entry and the photo. The admin approves, corrects, merges or rejects. The same page lists the beers and the breweries that miss something, those without any data first, so that we look it up and fill them.
 
 **Before the check**: during the beta, friends see the entry right away, without the member's photo. Once the app is open to the public, they will see it only after the check.
 
