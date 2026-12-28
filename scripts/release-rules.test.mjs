@@ -4,48 +4,79 @@ import {
   isNewer,
   isReleaseOf,
   nextVersion,
+  readChange,
   releaseChangelog,
   releaseNews,
   releaseNotes,
 } from './release-rules.mjs'
 
 const HEADER = '# Changelog\n\n'
+const HISTORY = '## [0.1.0] - 2026-12-24\n\n### Added\n\n- Before.\n'
+const RELEASE = { version: '0.1.1', date: '2026-12-25' }
 
-function changelogWith(unreleased, history = '') {
-  return `${HEADER}## [Unreleased]\n\n${unreleased}${history}`
-}
+const podium = { fr: 'Un podium.', en: 'A podium.' }
+const bug = { fr: 'Une panne en moins.', en: 'One bug less.' }
+
+const added = { kind: 'added', changelog: 'A podium.', news: podium }
+const fixed = { kind: 'fixed', changelog: 'A bug.', news: bug }
+const silentFix = { kind: 'fixed', changelog: 'A bug of the admin pages.' }
+
+const read = (change, name = 'a-podium.json') => readChange(name, JSON.stringify(change))
+
+describe('readChange', () => {
+  it('returns a change with its news, and one that no member notices', () => {
+    assert.deepEqual(read(added), added)
+    assert.deepEqual(read(silentFix), silentFix)
+  })
+
+  it('names the file that is wrong', () => {
+    assert.throws(() => readChange('a-podium.json', '{'), /a-podium\.json/)
+    assert.throws(() => read({ ...added, kind: 'new' }), /a-podium\.json.*added, changed/)
+  })
+
+  it('refuses a name that is not in lowercase words', () => {
+    assert.throws(() => read(added, 'A podium.json'), /A podium\.json/)
+    assert.throws(() => read(added, 'podium.md'), /podium\.md/)
+  })
+
+  it('refuses a missing text, an empty one or one on several lines', () => {
+    assert.throws(() => read({ kind: 'added', news: podium }), /changelog/)
+    assert.throws(() => read({ ...added, changelog: ' ' }), /changelog/)
+    assert.throws(() => read({ ...added, changelog: 'One.\n- Two.' }), /changelog/)
+    assert.throws(() => read({ ...added, news: { fr: 'Un podium.' } }), /news\.en/)
+    assert.throws(() => read({ ...added, news: 'A podium.' }), /news\.fr/)
+  })
+
+  it('refuses the punctuation that the project does not use', () => {
+    assert.throws(() => read({ ...added, changelog: 'A podium \u2014 at last.' }), /changelog/)
+    assert.throws(() => read({ ...added, news: { ...podium, en: 'A \u2192 B' } }), /news\.en/)
+  })
+
+  it('refuses a field that nothing reads', () => {
+    assert.throws(() => read({ ...added, title: 'Podium' }), /title/)
+    assert.throws(() => read({ ...added, news: { ...podium, de: 'Ein Podium.' } }), /de/)
+  })
+
+  it('refuses news for a removal, which the app has no place for', () => {
+    assert.throws(() => read({ ...added, kind: 'removed' }), /changed/)
+  })
+})
 
 describe('nextVersion', () => {
   it('raises the minor number for a novelty', () => {
-    assert.equal(nextVersion('0.1.3', changelogWith('### Added\n\n- A novelty.\n')), '0.2.0')
+    assert.equal(nextVersion('0.1.3', [added]), '0.2.0')
   })
 
   it('raises the patch number for a fix', () => {
-    assert.equal(nextVersion('0.1.3', changelogWith('### Fixed\n\n- A bug.\n')), '0.1.4')
+    assert.equal(nextVersion('0.1.3', [fixed]), '0.1.4')
   })
 
   it('raises the minor number when a novelty comes with a fix', () => {
-    const changelog = changelogWith('### Fixed\n\n- A bug.\n\n### Added\n\n- A novelty.\n')
-    assert.equal(nextVersion('1.4.2', changelog), '1.5.0')
+    assert.equal(nextVersion('1.4.2', [fixed, added]), '1.5.0')
   })
 
   it('refuses to release nothing', () => {
-    assert.throws(() => nextVersion('0.1.0', changelogWith('')), /nothing to release/i)
-  })
-
-  it('refuses a heading without an entry', () => {
-    assert.throws(() => nextVersion('0.1.0', changelogWith('### Added\n')), /nothing to release/i)
-  })
-
-  it('refuses an unknown heading', () => {
-    const changelog = changelogWith('### New\n\n- A novelty.\n')
-    assert.throws(() => nextVersion('0.1.0', changelog), /New/)
-  })
-
-  it('ignores the versions already released', () => {
-    const history = '\n## [0.1.0] - 2026-12-24\n\n### Added\n\n- Before.\n'
-    const changelog = changelogWith('### Fixed\n\n- A bug.\n', history)
-    assert.equal(nextVersion('0.1.0', changelog), '0.1.1')
+    assert.throws(() => nextVersion('0.1.0', []), /nothing to release/i)
   })
 })
 
@@ -63,60 +94,56 @@ describe('isNewer', () => {
 })
 
 describe('releaseChangelog', () => {
-  it('dates the pending entries and opens an empty section', () => {
-    const changelog = changelogWith('### Added\n\n- A novelty.\n')
+  it('writes the changes above the last version, by kind', () => {
+    const other = { kind: 'fixed', changelog: 'Another bug.' }
     assert.equal(
-      releaseChangelog(changelog, '0.1.0', '2026-12-24'),
-      `${HEADER}## [Unreleased]\n\n## [0.1.0] - 2026-12-24\n\n### Added\n\n- A novelty.\n`,
+      releaseChangelog(HEADER + HISTORY, [fixed, added, other], RELEASE),
+      `${HEADER}## [0.1.1] - 2026-12-25\n\n### Added\n\n- A podium.\n\n### Fixed\n\n- A bug.\n- Another bug.\n\n${HISTORY}`,
+    )
+  })
+
+  it('writes the first version', () => {
+    assert.equal(
+      releaseChangelog(HEADER, [added], RELEASE),
+      `${HEADER}## [0.1.1] - 2026-12-25\n\n### Added\n\n- A podium.\n`,
     )
   })
 
   it('refuses a version already in the changelog', () => {
-    const changelog = changelogWith('### Added\n\n- A.\n', '\n## [0.1.0] - 2026-12-24\n\n- B.\n')
-    assert.throws(() => releaseChangelog(changelog, '0.1.0', '2026-12-25'), /0\.1\.0/)
+    const again = { ...RELEASE, version: '0.1.0' }
+    assert.throws(() => releaseChangelog(HEADER + HISTORY, [added], again), /0\.1\.0/)
   })
 })
 
 describe('releaseNotes', () => {
-  const history =
-    '\n## [0.2.0] - 2026-12-25\n\n### Added\n\n- Two.\n\n## [0.1.0] - 2026-12-24\n\n### Added\n\n- One.\n'
+  const changelog = `${HEADER}## [0.2.0] - 2026-12-25\n\n### Added\n\n- Two.\n\n${HISTORY}`
 
   it('returns the entries of one version', () => {
-    assert.equal(releaseNotes(changelogWith('', history), '0.2.0'), '### Added\n\n- Two.')
+    assert.equal(releaseNotes(changelog, '0.2.0'), '### Added\n\n- Two.')
   })
 
   it('returns the entries of the oldest version', () => {
-    assert.equal(releaseNotes(changelogWith('', history), '0.1.0'), '### Added\n\n- One.')
+    assert.equal(releaseNotes(changelog, '0.1.0'), '### Added\n\n- Before.')
   })
 
   it('refuses a version that is not in the changelog', () => {
-    assert.throws(() => releaseNotes(changelogWith('', history), '0.3.0'), /0\.3\.0/)
+    assert.throws(() => releaseNotes(changelog, '0.3.0'), /0\.3\.0/)
   })
 })
 
 describe('releaseNews', () => {
   const nothing = { added: [], changed: [], fixed: [] }
-  const podium = { fr: 'Un podium.', en: 'A podium.' }
-  const changelog = changelogWith('### Fixed\n\n- A bug.\n')
-  const release = { version: '0.1.1', date: '2026-12-25' }
   const first = { version: '0.1.0', date: '2026-12-24', ...nothing, added: [podium] }
+  const news = { versions: [first] }
 
-  it('puts the pending news first, under their version, and empties the pending ones', () => {
-    const news = { pending: { ...nothing, fixed: [podium] }, versions: [first] }
-    assert.deepEqual(releaseNews(news, changelog, release), {
-      pending: nothing,
-      versions: [{ ...release, ...nothing, fixed: [podium] }, first],
+  it('puts the news of the changes first, under their version', () => {
+    assert.deepEqual(releaseNews(news, [silentFix, fixed, added], RELEASE), {
+      versions: [{ ...RELEASE, ...nothing, added: [podium], fixed: [bug] }, first],
     })
   })
 
-  it('refuses to hide from the members what the changelog tells', () => {
-    const news = { pending: nothing, versions: [first] }
-    assert.throws(() => releaseNews(news, changelog, release), /news\.json/)
-  })
-
-  it('stays silent about a version that changes nothing for the members', () => {
-    const news = { pending: nothing, versions: [first] }
-    assert.deepEqual(releaseNews(news, changelogWith(''), release), news)
+  it('refuses a version whose changes tell the members nothing', () => {
+    assert.throws(() => releaseNews(news, [silentFix], RELEASE), /news/)
   })
 })
 

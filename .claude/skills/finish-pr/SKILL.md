@@ -40,7 +40,9 @@ The description of the pull request says what changes, why, what the review foun
 | Changes a screen, a text or a behavior of the app | Adrien, on screenshots of the result in light and dark. Their approval is worth the merge |
 | Deploys, costs money, deletes data, changes who can access something, or makes the repository public | Adrien, on that exact step |
 
-Before merging, check again: the branch is up to date with `master`, every check is green on its last commit, no review thread is open.
+Before merging, check again: every check is green on its last commit, no review thread is open, GitHub sees no conflict.
+
+A green branch merges even if `master` has moved since, see [0032](../../../docs/adr/0032-merge-in-parallel.md). Take `master` again only for a conflict, or when it brought something that the change depends on: a migration, a route, a shared component. Several ready pull requests merge one right after the other.
 
 1. Merge with **squash**, and nothing else: GitHub signs that commit, and the CI refuses an unsigned one. Name the reviewed commit, so that a late push is not merged unseen:
 
@@ -48,5 +50,5 @@ Before merging, check again: the branch is up to date with `master`, every check
    gh api -X PUT repos/Affy657/decaps/pulls/<number>/merge -f merge_method=squash -f sha=<reviewed commit>
    ```
 
-2. Follow the CI of `master`. If it turns red, fixing it comes before anything else.
+2. Follow the CI of `master`, on its last commit only: a new merge stops the run of the one before. If it turns red, fixing it comes before anything else.
 3. Start the next branch from the new `master`. Never reuse a merged branch.

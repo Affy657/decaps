@@ -1,9 +1,49 @@
-const PENDING_HEADING = '## [Unreleased]'
-const NOVELTY = 'Added'
-const HEADINGS = new Set([NOVELTY, 'Changed', 'Fixed', 'Removed'])
+const HEADINGS = { added: 'Added', changed: 'Changed', fixed: 'Fixed', removed: 'Removed' }
+const NEWS_KINDS = ['added', 'changed', 'fixed']
+const LANGUAGES = ['fr', 'en']
+const CHANGE_FILE = /^[a-z0-9]+(?:-[a-z0-9]+)*\.json$/
+const FORBIDDEN_TYPOGRAPHY = /[\u2013\u2014\u00b7\u2190-\u21ff]/
 const PULL_REQUEST_SUFFIX = / \(#\d+\)$/
-const ENTRY = /^- /m
 const VERSION = /^(\d+)\.(\d+)\.(\d+)$/
+
+function checkFields(value, allowed) {
+  const unknown = Object.keys(value).find((field) => !allowed.includes(field))
+  if (unknown !== undefined) throw new Error(`"${unknown}" is not read.`)
+}
+
+function checkText(value, field) {
+  if (typeof value !== 'string' || value.trim() === '') throw new Error(`${field} is missing.`)
+  if (value.includes('\n')) throw new Error(`${field} takes a single line.`)
+  if (FORBIDDEN_TYPOGRAPHY.test(value)) {
+    throw new Error(`${field} has a dash, a middle dot or an arrow that the project does not use.`)
+  }
+}
+
+function checkNews(news, kind) {
+  for (const language of LANGUAGES) checkText(news?.[language], `news.${language}`)
+  checkFields(news, LANGUAGES)
+  if (!NEWS_KINDS.includes(kind)) throw new Error('What a member no longer finds is "changed".')
+}
+
+function parseChange(content) {
+  const change = JSON.parse(content)
+  checkFields(change, ['kind', 'changelog', 'news'])
+  if (!Object.hasOwn(HEADINGS, change.kind)) {
+    throw new Error(`kind is one of ${Object.keys(HEADINGS).join(', ')}.`)
+  }
+  checkText(change.changelog, 'changelog')
+  if (change.news !== undefined) checkNews(change.news, change.kind)
+  return change
+}
+
+export function readChange(name, content) {
+  if (!CHANGE_FILE.test(name)) throw new Error(`${name} is not a name like raise-a-glass.json.`)
+  try {
+    return parseChange(content)
+  } catch (cause) {
+    throw new Error(`${name}: ${cause instanceof Error ? cause.message : String(cause)}`, { cause })
+  }
+}
 
 function sectionAfter(changelog, heading) {
   const start = changelog.indexOf(heading)
@@ -26,37 +66,40 @@ export function isNewer(candidate, current) {
   return difference !== -1 && next[difference] > previous[difference]
 }
 
-export function nextVersion(current, changelog) {
-  const pending = sectionAfter(changelog, PENDING_HEADING)
-  if (pending === null) throw new Error(`The changelog has no "${PENDING_HEADING}" section.`)
-  if (!ENTRY.test(pending)) throw new Error('Nothing to release: the pending section is empty.')
-
-  const headings = [...pending.matchAll(/^### (.+)$/gm)].map(([, title]) => title.trim())
-  const unknown = headings.find((title) => !HEADINGS.has(title))
-  if (unknown !== undefined) throw new Error(`Unknown changelog heading "${unknown}".`)
-
+export function nextVersion(current, changes) {
+  if (changes.length === 0) throw new Error('Nothing to release: no change is waiting.')
   const [major, minor, patch] = parseVersion(current)
-  return headings.includes(NOVELTY) ? `${major}.${minor + 1}.0` : `${major}.${minor}.${patch + 1}`
+  const hasNovelty = changes.some(({ kind }) => kind === 'added')
+  return hasNovelty ? `${major}.${minor + 1}.0` : `${major}.${minor}.${patch + 1}`
 }
 
-export function releaseChangelog(changelog, version, date) {
+function describeChanges(changes) {
+  return Object.entries(HEADINGS).flatMap(([kind, heading]) => {
+    const entries = changes.filter((change) => change.kind === kind)
+    if (entries.length === 0) return []
+    return [`### ${heading}`, entries.map(({ changelog }) => `- ${changelog}`).join('\n')]
+  })
+}
+
+export function releaseChangelog(changelog, changes, { version, date }) {
   if (changelog.includes(`## [${version}]`)) {
     throw new Error(`Version ${version} is already in the changelog.`)
   }
-  return changelog.replace(PENDING_HEADING, `${PENDING_HEADING}\n\n## [${version}] - ${date}`)
+  const start = changelog.indexOf('## [')
+  const [introduction, history] =
+    start === -1 ? [changelog, ''] : [changelog.slice(0, start), changelog.slice(start)]
+  const section = [`## [${version}] - ${date}`, ...describeChanges(changes)].join('\n\n')
+  return [`${introduction}${section}\n`, history].filter((part) => part !== '').join('\n')
 }
 
-export function releaseNews(news, changelog, { version, date }) {
-  const { pending, versions } = news
-  const kinds = Object.entries(pending)
-  if (kinds.every(([, changes]) => changes.length === 0)) {
-    if (!ENTRY.test(sectionAfter(changelog, PENDING_HEADING))) return news
-    throw new Error('The changelog has news for the members: write them in news.json.')
+export function releaseNews({ versions }, changes, { version, date }) {
+  const told = changes.filter(({ news }) => news !== undefined)
+  if (told.length === 0) {
+    throw new Error('No change has news for the members: write at least one.')
   }
-  return {
-    pending: Object.fromEntries(kinds.map(([kind]) => [kind, []])),
-    versions: [{ version, date, ...pending }, ...versions],
-  }
+  const newsOf = (kind) => told.filter((change) => change.kind === kind).map(({ news }) => news)
+  const byKind = Object.fromEntries(NEWS_KINDS.map((kind) => [kind, newsOf(kind)]))
+  return { versions: [{ version, date, ...byKind }, ...versions] }
 }
 
 export function releaseNotes(changelog, version) {

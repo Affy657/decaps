@@ -1,9 +1,4 @@
 {
-  "pending": {
-    "added": [],
-    "changed": [],
-    "fixed": []
-  },
   "versions": [
     {
       "version": "0.16.0",

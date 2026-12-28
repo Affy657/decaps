@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { it } from 'node:test'
 
 const PLAYWRIGHT = 'node_modules/@playwright/test/cli.js'
@@ -11,12 +12,20 @@ const listTests = (part) =>
     env: { ...process.env, ...part },
   }).match(TEST_LINE) ?? []
 
-it('plays every browser test once when the CI cuts them in two', () => {
-  const [first, second] = ['1', '2'].map((part) =>
-    listTests({ BROWSER_PART: part, BROWSER_PARTS: '2' }),
+const partsOfCi = () =>
+  /part: \[(?<list>[\d, ]+)\]/
+    .exec(readFileSync('.github/workflows/ci.yml', 'utf8'))
+    ?.groups?.list?.split(', ') ?? []
+
+it('plays every browser test once when the CI cuts them in parts', () => {
+  const numbers = partsOfCi()
+  const parts = numbers.map((part) =>
+    listTests({ BROWSER_PART: part, BROWSER_PARTS: String(numbers.length) }),
   )
   const all = listTests({ BROWSER_PART: '', BROWSER_PARTS: '' })
-  assert.equal(first.length + second.length, all.length)
-  assert.deepEqual(new Set([...first, ...second]), new Set(all))
-  assert.ok(Math.abs(first.length - second.length) <= 1)
+  const played = parts.flat()
+  assert.equal(played.length, all.length)
+  assert.deepEqual(new Set(played), new Set(all))
+  const sizes = parts.map(({ length }) => length)
+  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1)
 })

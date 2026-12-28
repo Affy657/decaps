@@ -58,7 +58,7 @@ Play each criterion with the `verify` skill, edge cases included, in Chromium an
 
 ## 6. Finish
 
-1. Update the documents that the change makes wrong, and the changelog if a user can see it. Something noticed on the way goes to `docs/BACKLOG.md`, not in this pull request.
+1. Update the documents that the change makes wrong, and add a file in `changes` if a user can see it. Something noticed on the way goes to `docs/BACKLOG.md`, not in this pull request.
 2. Open the pull request, then follow the `finish-pr` skill: review, fixes, CI.
 3. If a member sees the change, show it once the review is done: screenshots of the main states or a short video, what to look at, what could not be checked. **STOP.** Adrien's approval is worth the merge. A problem reported means a test, a fix and a review of the new part.
 4. Merge, and follow the CI of `master` until it is green.

@@ -24,16 +24,17 @@ The CI plays eight groups in parallel. Their steps are in `scripts/verify-groups
 
 | Group | Checks |
 |---|---|
-| `rules` | script tests with coverage thresholds, architecture, formatting, typed lint, Sonar rules, types, dead code (Knip), duplication (jscpd) |
+| `rules` | script tests with coverage thresholds, architecture, formatting, typed lint, Sonar rules, types, dead code (Knip), duplication (jscpd), formatting of the API |
 | `web` | tests with coverage thresholds, build |
-| `api` | formatting, build with analyzers, contract, architecture tests, tests on a real Postgres with coverage thresholds |
+| `api` | build with analyzers, contract, architecture tests, tests on a real Postgres with coverage thresholds |
 | `browser` | Chromium and WebKit, in development and on the final build, contrast of the texts |
 | `journeys` | the complete journeys on the whole app: the final build, the real API, a real Postgres. Then the API of the last published version on the same database |
 | `design` | reference screenshots of `/design` |
 | `security` | forgotten secrets, vulnerable packages, Docker image of the API |
 | `infrastructure` | formatting, validity and tests of Terraform, dangerous settings, a backup restored for real |
 
-- The CI cuts `browser`, its longest group, in two parts. The `Browser tests` job gathers them, because GitHub requires a check by its name before a merge.
+- The CI cuts `browser`, its longest group, in four parts. The `Browser tests` job gathers them, because GitHub requires a check by its name before a merge.
+- On `master`, the CI skips the groups when a pull request already tested the same files, see [0032](../../docs/adr/0032-merge-in-parallel.md). A new job of `ci.yml` takes the same condition as the others.
 - `pnpm run check:workflows` checks the workflows. The CI runs it with `security`.
 - A new check joins a group, so that it runs the same way on a computer and in the CI. The `quick` group stays under a minute.
 - **Coverage: at least 95% of lines and 90% of branches**, on the front, on the rules in `scripts` and on each API project. A front file also has its own floor of 80%, and an API project that no test loads fails the check. The floors are in `apps/web/vite.config.ts`, `package.json` and `scripts/check-api-coverage.mjs`.

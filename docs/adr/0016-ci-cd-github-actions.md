@@ -33,7 +33,7 @@ A single verification exists today, in one block of 4 to 5 minutes. Movie Picker
 
 - **The same commands** on the workstation and in CI.
 - **Before a push, only the quick checks**, in less than a minute. The CI runs everything, and a deployment requires it to be green.
-- **Target: less than 10 minutes** per push.
+- **Target: less than 5 minutes** per push. [0032](0032-merge-in-parallel.md) says what runs in parallel, and when `master` reuses the run of a pull request.
 - **Every action is pinned** to an exact hash, and GitHub connects to Google Cloud without a key.
 
 ## Alternatives ruled out

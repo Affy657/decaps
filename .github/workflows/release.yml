@@ -55,9 +55,12 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-      - name: Save the database
-        run: node scripts/run-workflow.mjs backup.yml
+      - name: Start to save the database
+        id: backup
+        run: node scripts/run-workflow.mjs start backup.yml
       - name: Publish the release
         run: node scripts/publish-release.mjs publish
-      - name: Deploy it
-        run: node scripts/run-workflow.mjs deploy.yml "$VERSION"
+      - name: Deploy it, once the database is saved
+        env:
+          BACKUP: ${{ steps.backup.outputs.run }}
+        run: node scripts/run-workflow.mjs run deploy.yml version="$VERSION" backup="$BACKUP"

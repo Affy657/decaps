@@ -12,9 +12,9 @@
 **Claude puts a version online as soon as it is ready, without asking.** Adrien chose it on 2026-12-25, for every version until they say otherwise. The `Release` workflow, started by hand, does the whole delivery:
 
 1. it finds the version ready on `master`, refuses a tip that is not a release or whose CI is not green, and shows what the version brings;
-2. it saves the database, with the `Backup` workflow;
+2. it starts to save the database, with the `Backup` workflow;
 3. it publishes the tag and the release;
-4. it deploys, with the `Deploy` workflow, which ends with the check of the site.
+4. it deploys, with the `Deploy` workflow, which builds during the backup, waits for its success before it touches the database, and ends with the check of the site.
 
 - **Ready** means that the changes are merged, each under the rules of its pull request, and that none is half done on `master`.
 - **Claude says afterwards what went online.**

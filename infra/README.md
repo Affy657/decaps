@@ -10,7 +10,7 @@
 
 ## Deliver a new version
 
-Run the `Release` workflow. It saves the database, publishes the version ready on `master`, deploys it and checks the site, see [0023](../docs/adr/0023-release-when-ready.md).
+Run the `Release` workflow. It saves the database while it publishes and builds the version ready on `master`, then deploys it and checks the site, see [0023](../docs/adr/0023-release-when-ready.md).
 
 ## Deploy a version again, or go back
 

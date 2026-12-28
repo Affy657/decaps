@@ -1,15 +1,13 @@
 import { setTimeout as wait } from 'node:timers/promises'
 
-const PAUSE = 15_000
-const FAILED_READS = 5
+const PAUSE = 5000
+const FAILED_READS = 15
 const BRANCH = 'master'
 const API_VERSION = '2022-11-28'
 
-export async function runWorkflow({
+export function createWorkflows({
   repository,
   token,
-  workflow,
-  inputs = {},
   fetch = globalThis.fetch,
   pause = (duration) => wait(duration),
   log = console.log,
@@ -26,26 +24,33 @@ export async function runWorkflow({
   }
 
   async function readRun(run, triesLeft = FAILED_READS) {
-    await pause(PAUSE)
     try {
       return await request('GET', `runs/${run}`)
     } catch (cause) {
       if (triesLeft === 1) throw cause
+      await pause(PAUSE)
       return readRun(run, triesLeft - 1)
     }
   }
 
-  async function waitForEnd(run) {
-    const { status, conclusion } = await readRun(run)
-    return status === 'completed' ? conclusion : waitForEnd(run)
+  async function waitFor(run) {
+    const { status, conclusion, name, html_url: page } = await readRun(run)
+    if (status !== 'completed') {
+      await pause(PAUSE)
+      return waitFor(run)
+    }
+    if (conclusion !== 'success') throw new Error(`${name} ended with ${conclusion}: ${page}`)
   }
 
-  const { workflow_run_id: run, html_url: page } = await request(
-    'POST',
-    `workflows/${workflow}/dispatches`,
-    { ref: BRANCH, inputs, return_run_details: true },
-  )
-  log(`${workflow}: ${page}`)
-  const conclusion = await waitForEnd(run)
-  if (conclusion !== 'success') throw new Error(`${workflow} ended with ${conclusion}: ${page}`)
+  async function start(workflow, inputs = {}) {
+    const { workflow_run_id: run, html_url: page } = await request(
+      'POST',
+      `workflows/${workflow}/dispatches`,
+      { ref: BRANCH, inputs, return_run_details: true },
+    )
+    log(`${workflow}: ${page}`)
+    return run
+  }
+
+  return { start, waitFor }
 }
