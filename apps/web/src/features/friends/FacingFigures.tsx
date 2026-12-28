@@ -41,18 +41,22 @@ export function FacingFigures({ mine, theirs }: FacingFiguresProps) {
     const theirFigure = read(theirs)
     return (
       <>
-        <tr>
-          <td className={styles.figure}>{mine !== undefined && wordsOf(myFigure)}</td>
-          <th className={styles.subject} scope="row">
-            {title}
-          </th>
-          <td className={styles.figure}>{wordsOf(theirFigure)}</td>
-        </tr>
-        <tr aria-hidden="true">
-          <td className={styles.shares} colSpan={3}>
-            <SharedBar mine={myFigure} theirs={theirFigure} />
-          </td>
-        </tr>
+        <tbody>
+          <tr>
+            <td className={styles.figure}>{mine !== undefined && wordsOf(myFigure)}</td>
+            <th className={styles.subject} scope="row">
+              {title}
+            </th>
+            <td className={styles.figure}>{wordsOf(theirFigure)}</td>
+          </tr>
+        </tbody>
+        <tbody aria-hidden="true">
+          <tr>
+            <td className={styles.shares} colSpan={3}>
+              <SharedBar mine={myFigure} theirs={theirFigure} />
+            </td>
+          </tr>
+        </tbody>
       </>
     )
   }

@@ -32,10 +32,12 @@ export function ComparedStatistics({ mine, theirs }: ComparedStatisticsProps) {
     <>
       <div className={styles.statistics}>
         <FacingTable username={theirs.username} sideClassName={styles.side}>
-          {row(comparison.formats, ({ formatCount }) => formatCount)}
-          {row(comparison.level, ({ level }) => level)}
-          {row(comparison.averageRating, ratingOf)}
-          {row(comparison.favoriteColor, colorOf)}
+          <tbody>
+            {row(comparison.formats, ({ formatCount }) => formatCount)}
+            {row(comparison.level, ({ level }) => level)}
+            {row(comparison.averageRating, ratingOf)}
+            {row(comparison.favoriteColor, colorOf)}
+          </tbody>
         </FacingTable>
       </div>
       <ButtonLink variant="secondary" to={memberCollectionPath(theirs.username)}>

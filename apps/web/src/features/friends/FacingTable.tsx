@@ -24,7 +24,7 @@ export function FacingTable({ username, sideClassName, children }: FacingTablePr
           <th scope="col">{username}</th>
         </tr>
       </thead>
-      <tbody>{children}</tbody>
+      {children}
     </table>
   )
 }
