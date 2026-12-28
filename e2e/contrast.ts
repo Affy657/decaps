@@ -50,6 +50,10 @@ function readTextAreas(root: string): TextArea[] {
   const LARGE = 24
   const LARGE_BOLD = 18.66
   const BOLD = 700
+  const LINE_HEIGHT = 1.5
+
+  const lineHeightOf = ({ fontSize }: CSSStyleDeclaration) =>
+    Number.parseFloat(fontSize) * LINE_HEIGHT
 
   const minimumFor = ({ fontSize, fontWeight }: CSSStyleDeclaration) => {
     const size = Number.parseFloat(fontSize)
@@ -97,9 +101,18 @@ function readTextAreas(root: string): TextArea[] {
   if (container === null) throw new Error(`Nothing matches ${root}`)
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
   const typed = 'input:not([type="range"], [type="radio"], [type="checkbox"])'
-  const areas = [...container.querySelectorAll<HTMLInputElement>(typed)].flatMap((input) =>
-    areasIn(input, input.value, [input.getBoundingClientRect()]),
-  )
+  const areas = [...container.querySelectorAll<HTMLInputElement>(typed)].flatMap((input) => {
+    const { x, y, height } = input.getBoundingClientRect()
+    const style = getComputedStyle(input)
+    const start = Number.parseFloat(style.paddingLeft)
+    const line = new DOMRect(
+      x + input.clientLeft + start,
+      y + (height - lineHeightOf(style)) / 2,
+      input.clientWidth - start - Number.parseFloat(style.paddingRight),
+      lineHeightOf(style),
+    )
+    return areasIn(input, input.value, [line])
+  })
   while (walker.nextNode()) {
     const { currentNode } = walker
     const range = document.createRange()
