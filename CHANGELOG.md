@@ -2,6 +2,18 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.21.0] - 2026-12-28
+
+### Added
+
+- **Discover a beer of the catalog**: the first member who adds a beer that nobody had sees "Du jamais vu" and earns 20 XP more.
+- **More things react to the finger**: the bubbles burst, the cap of the beers in common spins like a coin, and the envelope of the sign-in code shakes.
+
+### Changed
+
+- **The admin uses the whole screen of a computer**: a menu on the left counts what is left to do, and a page shows the photo next to the form.
+- **Before a suggested change leaves**, the app asks to check it, and recalls that sending nonsense can earn a strike. An honest mistake risks nothing.
+
 ## [0.20.0] - 2026-12-28
 
 ### Added

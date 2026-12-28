@@ -1,6 +1,23 @@
 {
   "versions": [
     {
+      "version": "0.21.0",
+      "date": "2026-12-28",
+      "added": [
+        {
+          "fr": "Si personne n’avait une bière avant toi, elle te rapporte 20 XP de plus.",
+          "en": "If nobody had a beer before you, it earns you 20 more XP."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "Avant d’envoyer un changement sur une bière, l’appli te demande de le vérifier.",
+          "en": "Before sending a change to a beer, the app asks you to check it."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.20.0",
       "date": "2026-12-28",
       "added": [
