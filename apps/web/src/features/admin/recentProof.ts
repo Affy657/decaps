@@ -3,7 +3,7 @@ import { ApiError } from '@/shared/api/errors'
 
 type AskForCode = () => Promise<boolean>
 
-export const AskForCodeContext = createContext<AskForCode>(async () => false)
+export const AskForCodeContext = createContext<AskForCode>(() => Promise.resolve(false))
 
 export const isProofMissing = (error: unknown) =>
   error instanceof ApiError && error.code === 'secondCheckNeeded'
