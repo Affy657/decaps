@@ -4,6 +4,7 @@ import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './BeerTitle.module.css'
 import { OwnedBeerFacts } from './OwnedBeerFacts'
+import { StyleLink } from './StyleLink'
 
 export type TitledBeer = DescribedBeer & { readonly name: string }
 
@@ -21,19 +22,33 @@ function BeerFacts({ beer }: { readonly beer: DescribedBeer }) {
   )
 }
 
-export type BeerTitleProps = {
-  readonly beer: TitledBeer
-  readonly isOwned?: boolean | undefined
+function GuidedBeerFacts({ beer }: { readonly beer: DescribedBeer }) {
+  const { style } = beer
+  if (style === null) return <BeerFacts beer={beer} />
+  return (
+    <div className={styles.guided}>
+      <BeerFacts beer={{ ...beer, style: null }} />
+      <StyleLink style={style} />
+    </div>
+  )
 }
 
-export function BeerTitle({ beer, isOwned = false }: BeerTitleProps) {
+const FACTS = { owner: OwnedBeerFacts, member: GuidedBeerFacts, visitor: BeerFacts }
+
+export type BeerTitleProps = {
+  readonly beer: TitledBeer
+  readonly reader?: keyof typeof FACTS | undefined
+}
+
+export function BeerTitle({ beer, reader = 'member' }: BeerTitleProps) {
   const { name } = beer
+  const Facts = FACTS[reader]
   return (
     <>
       <h1 ref={focusOnMount} tabIndex={-1} className={styles.name} style={fittingWords(name)}>
         {name}
       </h1>
-      {isOwned ? <OwnedBeerFacts beer={beer} /> : <BeerFacts beer={beer} />}
+      <Facts beer={beer} />
     </>
   )
 }
