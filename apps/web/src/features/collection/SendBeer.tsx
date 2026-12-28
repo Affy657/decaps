@@ -41,10 +41,14 @@ function Recipients({ query, sending }: RecipientsProps) {
       </div>
     )
   }
+  const retry = () => {
+    if (isPaused) void findNetwork()
+    else void refetch()
+  }
   return (
     <div className={styles.waiting}>
       <p role="alert">{problemTitle(problem, texts)}</p>
-      <Button variant="secondary" onClick={() => void (isPaused ? findNetwork() : refetch())}>
+      <Button variant="secondary" onClick={retry}>
         {texts.common.retry}
       </Button>
     </div>
