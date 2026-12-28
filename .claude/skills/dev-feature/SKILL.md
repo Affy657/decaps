@@ -29,7 +29,7 @@ In an online session, commit and push often: uncommitted work can disappear.
 Write it short. The tests, the mockup and the review follow it:
 
 1. what the piece does, seen by each role: visitor, member, admin;
-2. the edge cases: empty, duplicate, limit, no access, offline, double tap, slow server, French and English, data that already exists;
+2. the edge cases: empty, duplicate, limit, no access, offline, double tap, slow server, French and English, data that already exists. For each text, number and list, the longest it can be and what the screen does then, see "Limits" in `.claude/rules/design.md`;
 3. what it leaves out;
 4. the acceptance criteria, one per behavior, each testable alone;
 5. the test cases to add to the blue flask: every edge case above that Adrien could not reach alone on his phone, see [web.md](../../rules/web.md#test-cases).

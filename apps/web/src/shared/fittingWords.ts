@@ -4,6 +4,15 @@ const FITTING_SIZE = `min(
   100cqi * var(--title-lines) / (var(--title-length) * var(--title-letter))
 )`
 
+export function fittingInCap(words: string) {
+  return {
+    '--fitting-size': `calc(
+      var(--cap-size, var(--cap-size-md)) * var(--cap-words-share) /
+      (${words.length} * var(--title-letter))
+    )`,
+  }
+}
+
 export function fittingWords(title: string) {
   const lengths = (title.match(WORDS) ?? []).map((word) => word.length)
   return {

@@ -1,5 +1,5 @@
 import { Field } from '@/shared/components/Field/Field'
-import { BEER_STYLES } from '@/shared/domain/beer'
+import { BEER_STYLES, LONGEST_BEER_NAME } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { BeerColorChoice } from './BeerColorChoice'
 import { capitalized } from '@/shared/capitalized'
@@ -27,6 +27,7 @@ export function BeerFields({ draft, onChange }: BeerFieldsProps) {
           type="text"
           inputMode={inputMode}
           autoComplete="off"
+          maxLength={LONGEST_BEER_NAME}
           value={draft[fact]}
           onChange={(event) => onChange({ ...draft, [fact]: event.target.value })}
         />

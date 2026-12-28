@@ -1,10 +1,12 @@
 import { CircleFadingArrowUp, Sparkles, Wrench } from 'lucide-react'
 import { useId } from 'react'
 import { Screen } from '@/features/friends/Screen'
+import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import { KINDS_OF_CHANGE, news, type KindOfChange, type Wording } from '@/shared/i18n/news'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
+import { useFoldedList } from '@/shared/useFoldedList'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './NewsPage.module.css'
 
@@ -52,15 +54,27 @@ function VersionCard({ version }: { readonly version: (typeof news.versions)[num
   )
 }
 
+const LATEST_VERSIONS = 5
+
 export function NewsPage() {
   const texts = useTexts()
+  const { shown, hiddenCount, listRef, unfold } = useFoldedList(news.versions, LATEST_VERSIONS)
   const goBack = useGoBack(PATHS.settings)
   return (
     <Screen title={texts.news.title} onBack={goBack}>
-      <div className={styles.versions}>
-        {news.versions.map((version) => (
-          <VersionCard key={version.version} version={version} />
-        ))}
+      <div className={styles.page}>
+        <ul ref={listRef} className={styles.versions}>
+          {shown.map((version) => (
+            <li key={version.version} tabIndex={-1}>
+              <VersionCard version={version} />
+            </li>
+          ))}
+        </ul>
+        {hiddenCount > 0 && (
+          <Button variant="ghost" onClick={unfold}>
+            {texts.common.more(hiddenCount)}
+          </Button>
+        )}
       </div>
     </Screen>
   )

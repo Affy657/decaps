@@ -7,6 +7,7 @@ const DEV_TESTS = [
   'bottomBar.spec.ts',
   'collectionToolbar.spec.ts',
   'contrast.spec.ts',
+  'extremes.spec.ts',
   'foundation.spec.ts',
   'longTexts.spec.ts',
   'qrCode.spec.ts',
@@ -34,6 +35,7 @@ const phoneSize = (name: string, device: string, testMatch = PHONE_SIZE_TESTS) =
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  workers: process.env.CI === undefined ? '50%' : '100%',
   shard: part && parts ? { current: Number(part), total: Number(parts) } : null,
   forbidOnly: process.env.CI !== undefined,
   retries: process.env.CI === undefined ? 0 : 1,

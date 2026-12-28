@@ -1,6 +1,7 @@
 .panel {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3-5);
   padding: var(--space-3) var(--page-gutter) calc(var(--space-5) + var(--safe-bottom));
   background: var(--color-foam);
@@ -11,6 +12,7 @@
 .words {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 

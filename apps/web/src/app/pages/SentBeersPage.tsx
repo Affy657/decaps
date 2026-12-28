@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { StatusTag } from '@/features/admin/StatusTag'
 import { useDayName } from '@/features/admin/useDayName'
+import lineStyles from '@/features/collection/BeerLine.module.css'
 import { useCollection } from '@/features/collection/useCollection'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
@@ -30,7 +31,7 @@ function SentBeer({ addition, day, isOwned }: SentBeerProps) {
   const { beerId, beerName, isNewBeer, status } = addition
   const facts = (
     <span className={styles.words}>
-      <span className={styles.name}>{beerName ?? sentBeers.deleted}</span>
+      <span className={lineStyles.name}>{beerName ?? sentBeers.deleted}</span>
       <span className={styles.state}>
         <StatusTag tone={TONES[status]}>{sentBeers.statuses[status]}</StatusTag>
         <span>{isNewBeer ? sentBeers.newBeer(day) : sentBeers.newCode(day)}</span>

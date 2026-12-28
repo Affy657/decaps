@@ -1,7 +1,13 @@
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
 .senders {
   display: grid;
   gap: var(--space-3);
-  margin-top: var(--space-4);
   color: var(--color-text);
   text-align: start;
   list-style: none;

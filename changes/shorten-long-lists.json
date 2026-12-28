@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**Long lists stay short**: a search for friends, beers in common and breweries beyond twelve, and the rest of a list behind a button on the page of a beer, a brewery, the news and the reviews.",
+  "news": {
+    "fr": "Cherche un ami par son pseudo dans tes listes et quand tu envoies une bière.",
+    "en": "Search for a friend by username in your lists and when you send a beer."
+  }
+}
