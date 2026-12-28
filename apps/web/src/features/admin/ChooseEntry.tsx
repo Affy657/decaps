@@ -7,12 +7,12 @@ import { useSettled } from '@/features/friends/useSettled'
 import type { CatalogEntry } from '@/shared/api/client'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
-import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './AdminPages.module.css'
 import { AdminRow } from './AdminRow'
 import { EntryFrame } from './EntryFrame'
 import { StatusTag } from './StatusTag'
 import { isSearchable, useCatalogSearch } from './useAdmin'
+import { useAdminTexts } from './useAdminTexts'
 
 const SEARCH_KEY = 'search'
 
@@ -22,7 +22,7 @@ type EntriesProps = {
 }
 
 export function NoEntry() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   return (
     <EmptyPanel
       announced
@@ -40,7 +40,7 @@ export function NoEntry() {
 }
 
 function Entries({ entries, pathOf }: EntriesProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   if (entries.length === 0) return <NoEntry />
   return (
     <div className={styles.section}>
@@ -68,7 +68,7 @@ type ChooseEntryProps = {
 }
 
 export function ChooseEntry({ except, startWith = '', pathOf }: ChooseEntryProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const [address, setAddress] = useSearchParams()
   const [text, setText] = useState(address.get(SEARCH_KEY) ?? startWith)
   const name = text.trim()

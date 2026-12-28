@@ -71,7 +71,7 @@ public sealed class EfCorrections(DecapsDbContext context, TimeProvider time) : 
                     return CatalogChange.NotFound;
                 }
 
-                if (await context.IsBlockedAsync(member, cancellationToken))
+                if (await context.IsBlockedAsync(member, time.GetUtcNow(), cancellationToken))
                 {
                     return CatalogChange.Blocked;
                 }

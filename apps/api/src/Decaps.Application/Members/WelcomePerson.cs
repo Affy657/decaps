@@ -17,6 +17,11 @@ public sealed class WelcomePerson(IMemberStore members, ISessionStore sessions, 
             return new OpenSessionResult.SignedIn(token, session.ExpiresAt);
         }
 
+        if (await members.IsExcludedAsync(email, now, cancellationToken))
+        {
+            return new OpenSessionResult.Excluded();
+        }
+
         var signUp = SignUp.Start(email, token, now + SignUpLifetime);
         await signUps.AddAsync(signUp, cancellationToken);
         return new OpenSessionResult.ProfileNeeded(token, signUp.ExpiresAt);

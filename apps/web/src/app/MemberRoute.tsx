@@ -1,7 +1,9 @@
-import { Navigate, Outlet } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import { readPendingCode } from '@/features/account/pendingCode'
 import { useKeepNotifications } from '@/features/account/useNotifications'
 import { isSigningUp } from '@/features/account/signUp'
+import { StrikeWarning } from '@/features/strikes/StrikeWarning'
+import { SuspendedPage } from '@/features/strikes/SuspendedPage'
 import { PATHS } from '@/shared/paths'
 import { ProfileGate } from './ProfileGate'
 
@@ -10,17 +12,33 @@ function whereTheyStopped(): string {
   return readPendingCode() === null ? PATHS.home : PATHS.code
 }
 
+function SuspendedPages({ deletionAt }: { readonly deletionAt: string }) {
+  const { pathname } = useLocation()
+  return pathname === PATHS.feedback ? <Outlet /> : <SuspendedPage deletionAt={deletionAt} />
+}
+
 function MemberPages() {
   useKeepNotifications()
-  return <Outlet />
+  return (
+    <>
+      <Outlet />
+      <StrikeWarning />
+    </>
+  )
 }
 
 export function MemberRoute() {
   return (
     <ProfileGate>
-      {(profile) =>
-        profile === null ? <Navigate to={whereTheyStopped()} replace /> : <MemberPages />
-      }
+      {(profile) => {
+        if (profile === null) return <Navigate to={whereTheyStopped()} replace />
+        const { deletionAt } = profile
+        return typeof deletionAt === 'string' ? (
+          <SuspendedPages deletionAt={deletionAt} />
+        ) : (
+          <MemberPages />
+        )
+      }}
     </ProfileGate>
   )
 }

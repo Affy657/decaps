@@ -8,6 +8,8 @@ public interface IContributors
 
     Task<IReadOnlyList<MemberAddition>> ReadAllAsync(MemberId member, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Member>> ReadSuspendedAsync(int limit, CancellationToken cancellationToken);
+
     Task<bool> BlockAsync(Username member, CancellationToken cancellationToken);
 
     Task<bool> UnblockAsync(Username member, CancellationToken cancellationToken);

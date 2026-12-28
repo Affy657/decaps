@@ -3,15 +3,15 @@ import { useState, type SubmitEvent } from 'react'
 import { Problem } from '@/features/account/Problem'
 import type { WholeEntry } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { BeerFields } from './BeerFields'
 import { correctionOf, draftOf, type CorrectionDraft } from './correction'
 import styles from './CorrectionForm.module.css'
 import { useCorrectBeer } from './useAdmin'
 import { useKeptDraft } from './useKeptDraft'
+import { useAdminTexts } from './useAdminTexts'
 
 export function EntryForm({ entry }: { readonly entry: WholeEntry }) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const saving = useCorrectBeer(entry.id)
   const [draft, setDraft] = useKeptDraft(`${entry.id} facts`, draftOf(entry))
   const [isRefused, setIsRefused] = useState(false)

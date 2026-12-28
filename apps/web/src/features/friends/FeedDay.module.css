@@ -46,6 +46,58 @@
   padding-bottom: var(--space-5);
 }
 
+.alone {
+  --cheer-align: start;
+
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: auto;
+  grid-template-columns: subgrid;
+  grid-template-rows: 1fr repeat(3, auto) 1fr;
+}
+
+.lonePicture {
+  grid-row: 1 / -1;
+}
+
+.lonePicture ~ * {
+  grid-column: 2 / -1;
+}
+
+.alone > .beer {
+  grid-row: 2;
+}
+
+.alone > button {
+  grid-row: 3;
+}
+
+.alone > p {
+  grid-row: 4;
+}
+
+.alone > .beer::after {
+  position: absolute;
+  inset: 0 auto var(--space-5) 0;
+  width: calc((100% - 2 * var(--space-3)) / 3);
+  content: '';
+}
+
+.loneName {
+  display: -webkit-box;
+  overflow: hidden;
+  font: var(--font-label);
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
+}
+
+.alone .discovered {
+  padding-top: var(--space-1);
+  text-align: start;
+}
+
 .problem {
   margin-top: var(--space-3);
 }

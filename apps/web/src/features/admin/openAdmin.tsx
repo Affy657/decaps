@@ -1,7 +1,11 @@
 import { render } from '@testing-library/react'
 import { createBrowserRouter, createMemoryRouter, RouterProvider } from 'react-router'
+import { keepLanguageChoice } from '@/shared/i18n/languages'
+import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { PATHS } from '@/shared/paths'
 import { withApp } from '@/shared/test/withApp'
+import { BreweriesPage } from './BreweriesPage'
+import { BreweryEntryPage } from './BreweryEntryPage'
 import { CatalogPage } from './CatalogPage'
 import { ChangePage } from './ChangePage'
 import { ClaimPage } from './ClaimPage'
@@ -13,30 +17,35 @@ import { ReportPage } from './ReportPage'
 import { ReviewPage } from './ReviewPage'
 import { ReviewsPage } from './ReviewsPage'
 
+const loader = loadPageTexts
+
 const PAGES = [
-  { path: PATHS.reviews, Component: ReviewsPage },
-  { path: `${PATHS.reviews}/:additionId`, Component: ReviewPage },
-  { path: `${PATHS.claims}/:claimId`, Component: ClaimPage },
-  { path: `${PATHS.changes}/:changeId`, Component: ChangePage },
-  { path: PATHS.catalog, Component: CatalogPage },
-  { path: `${PATHS.catalog}/:beerId`, Component: EntryPage },
-  { path: `${PATHS.reports}/:reportId`, Component: ReportPage },
-  { path: `${PATHS.receivedFeedback}/:feedbackId`, Component: MemberFeedbackPage },
-  { path: PATHS.merge, Component: MergePage },
-  { path: `${PATHS.memberAdditions}/:username`, Component: MemberAdditionsPage },
+  { path: PATHS.reviews, loader, Component: ReviewsPage },
+  { path: `${PATHS.reviews}/:additionId`, loader, Component: ReviewPage },
+  { path: `${PATHS.claims}/:claimId`, loader, Component: ClaimPage },
+  { path: `${PATHS.changes}/:changeId`, loader, Component: ChangePage },
+  { path: PATHS.catalog, loader, Component: CatalogPage },
+  { path: `${PATHS.catalog}/:beerId`, loader, Component: EntryPage },
+  { path: `${PATHS.reports}/:reportId`, loader, Component: ReportPage },
+  { path: `${PATHS.receivedFeedback}/:feedbackId`, loader, Component: MemberFeedbackPage },
+  { path: PATHS.knownBreweries, loader, Component: BreweriesPage },
+  { path: `${PATHS.knownBreweries}/:breweryId`, loader, Component: BreweryEntryPage },
+  { path: PATHS.merge, loader, Component: MergePage },
+  { path: `${PATHS.memberAdditions}/:username`, loader, Component: MemberAdditionsPage },
 ]
 
 type Router = ReturnType<typeof createMemoryRouter>
 
-const openWith = (router: Router) => ({
-  router,
-  ...render(withApp(<RouterProvider router={router} />)),
-})
+function openWith(createRouter: () => Router) {
+  keepLanguageChoice('fr')
+  const router = createRouter()
+  return { router, ...render(withApp(<RouterProvider router={router} />)) }
+}
 
 export const openAdmin = (address: string) =>
-  openWith(createMemoryRouter(PAGES, { initialEntries: [address] }))
+  openWith(() => createMemoryRouter(PAGES, { initialEntries: [address] }))
 
 export function openAdminInBrowser(address: string) {
   window.history.replaceState(null, '', address)
-  return openWith(createBrowserRouter(PAGES))
+  return openWith(() => createBrowserRouter(PAGES))
 }

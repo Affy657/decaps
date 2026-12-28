@@ -2,9 +2,13 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type {
   AdditionToCheck,
   BeerCorrection,
+  BeerInfoChange,
+  BreweryDescription,
   CatalogEntry,
   ClaimToCheck,
   Reviews,
+  StrikeBody,
+  StrikeReason,
 } from '@/shared/api/client'
 import { volumeOf, type BeerFormat } from '@/shared/domain/format'
 import {
@@ -18,8 +22,11 @@ import {
   deleteBeer,
   detachCode,
   giveCodeTo,
+  giveStrike,
   handleFeedback,
+  informBeer,
   merge,
+  readBreweries,
   readEntry,
   readMemberAdditions,
   readReviews,
@@ -27,7 +34,9 @@ import {
   rejectChange,
   rejectClaim,
   rejectReport,
+  saveBrewery,
   searchCatalog,
+  takeBackStrike,
   unblockAdditions,
 } from './adminApi'
 import { replaceCatalogPhoto } from './photoApi'
@@ -108,6 +117,18 @@ export function useCorrectBeer(beer: string) {
   return useReviewChange((correction: BeerCorrection) => correctBeer(beer, correction))
 }
 
+export function useBreweries() {
+  return useQuery({ queryKey: [...ADMIN_KEY, 'breweries'], queryFn: readBreweries })
+}
+
+export function useSaveBrewery(brewery: string) {
+  return useReviewChange((described: BreweryDescription) => saveBrewery(brewery, described))
+}
+
+export function useInformBeer(beer: string) {
+  return useReviewChange((info: BeerInfoChange) => informBeer(beer, info))
+}
+
 export function useDeleteBeer(beer: string) {
   return useReviewChange(() => deleteBeer(beer))
 }
@@ -132,7 +153,7 @@ export function useDetachCode(gtin: string) {
 }
 
 export function useReject(addition: AdditionToCheck) {
-  return useReviewChange(() => reject(addition.id))
+  return useReviewChange((strike: StrikeReason | null) => reject(addition.id, strike))
 }
 
 export function useApproveClaim(claim: ClaimToCheck) {
@@ -155,11 +176,11 @@ export function useRejectChange(change: string) {
 }
 
 export function useApproveReport(report: string) {
-  return useReviewChange(() => approveReport(report))
+  return useReviewChange((strike: StrikeReason | null) => approveReport(report, strike))
 }
 
 export function useRejectReport(report: string) {
-  return useReviewChange(() => rejectReport(report))
+  return useReviewChange((isAbusive: boolean) => rejectReport(report, isAbusive))
 }
 
 export function useHandleFeedback(feedback: string) {
@@ -175,12 +196,29 @@ export function useMerge() {
   return useReviewChange(({ kept, duplicate }: MergedBeers) => merge(kept, duplicate))
 }
 
-export function useAdditionBlock(username: string) {
+function useMemberChange<Change>(change: (facts: Change) => Promise<void>) {
   const queryClient = useQueryClient()
   return useMutation({
     networkMode: 'always',
-    mutationFn: (blocked: boolean) =>
-      blocked ? blockAdditions(username) : unblockAdditions(username),
+    mutationFn: change,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_KEY }),
   })
+}
+
+export function useAdditionBlock(username: string) {
+  return useMemberChange((blocked: boolean) =>
+    blocked ? blockAdditions(username) : unblockAdditions(username),
+  )
+}
+
+type GivenStrike = Required<StrikeBody> & { readonly strike: string }
+
+export function useGiveStrike(username: string) {
+  return useMemberChange(({ strike, ...offence }: GivenStrike) =>
+    giveStrike(username, strike, offence),
+  )
+}
+
+export function useTakeBackStrike(username: string) {
+  return useMemberChange((strike: string) => takeBackStrike(username, strike))
 }

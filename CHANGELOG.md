@@ -2,6 +2,18 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.17.0] - 2026-12-28
+
+### Added
+
+- **Strikes**: the admin looks at every new beer, and a fake one, an off-topic photo, offensive content or abusive reports can earn a strike. The app says why when you open it. The second one blocks your additions to the catalog for 30 days, the third suspends the account before it is deleted. Each one expires after 6 months, and an honest mistake never earns one.
+- **For the admin**: a list of breweries to fill in, and on each beer page its brewery and its story, in French and in English.
+
+### Changed
+
+- **A beer without a photo** shows the outline of its bottle, can or keg with its initials, so that two of them no longer look the same.
+- **A single beer in the activity** has its name, its two glasses and the friends who raised one beside the photo, where the screen was empty.
+
 ## [0.16.0] - 2026-12-28
 
 ### Added

@@ -1,6 +1,27 @@
 {
   "versions": [
     {
+      "version": "0.17.0",
+      "date": "2026-12-28",
+      "added": [
+        {
+          "fr": "L’admin regarde chaque nouvelle bière. Si tu inventes une bière ou si ta photo est déplacée, tu peux recevoir un blâme. Au deuxième, tu ne peux plus ajouter de bières pendant 30 jours, et au troisième, ton compte est suspendu. Tu ne risques rien pour une erreur de bonne foi.",
+          "en": "The admin looks at every new beer. If you make up a beer or if your photo is inappropriate, you can receive a strike. With the second one, you can’t add beers for 30 days, and with the third, your account is suspended. You risk nothing for an honest mistake."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "Quand une bière n’a pas de photo, tu vois la forme de sa bouteille, de sa canette ou de son fût, avec les initiales de la bière.",
+          "en": "When a beer has no photo, you see the shape of its bottle, can or keg, with the initials of the beer."
+        },
+        {
+          "fr": "Dans l’actualité, quand un ami n’a ajouté qu’une bière, tu vois le nom de la bière et les deux verres à côté de la photo.",
+          "en": "In the activity, when a friend added only one beer, you see the name of the beer and the two glasses beside the photo."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.16.0",
       "date": "2026-12-28",
       "added": [

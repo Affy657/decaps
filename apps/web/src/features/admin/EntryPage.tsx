@@ -20,13 +20,15 @@ import { ConfirmedAction } from './ConfirmedAction'
 import { EntryCodes } from './EntryCodes'
 import { EntryForm } from './EntryForm'
 import { EntryFrame } from './EntryFrame'
+import { EntryInfo } from './EntryInfo'
 import { ReviewFacts } from './ReviewFacts'
 import { useDeleteBeer, useEntry, useReplacePhoto } from './useAdmin'
+import { useAdminTexts } from './useAdminTexts'
 
 const NOT_FOUND = 404
 
 function EntryPhoto({ entry }: { readonly entry: WholeEntry }) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const replacing = useReplacePhoto(entry.id)
   return (
     <>
@@ -48,7 +50,7 @@ type EntryProps = {
 }
 
 function DeleteEntry({ entry, onDeleted }: EntryProps) {
-  const { deleteBeer } = useTexts().admin
+  const { deleteBeer } = useAdminTexts()
   const deletion = useDeleteBeer(entry.id)
   return (
     <ConfirmedAction
@@ -62,7 +64,7 @@ function DeleteEntry({ entry, onDeleted }: EntryProps) {
 }
 
 function Entry({ entry, onDeleted }: EntryProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { name, memberCount, codes } = entry
   return (
     <>
@@ -73,6 +75,7 @@ function Entry({ entry, onDeleted }: EntryProps) {
         <div className={styles.details}>
           <EntryPhoto entry={entry} />
           <EntryForm entry={entry} />
+          <EntryInfo entry={entry} />
           <EntryCodes entry={entry} />
           <ButtonLink to={mergePath(entry)} variant="ghost">
             <Merge className={styles.icon} aria-hidden="true" />
@@ -86,7 +89,8 @@ function Entry({ entry, onDeleted }: EntryProps) {
 }
 
 function LeftCatalog() {
-  const { admin, beerPage, common } = useTexts()
+  const { beerPage, common } = useTexts()
+  const admin = useAdminTexts()
   return (
     <EmptyPanel
       picture={<Cap>{common.appName}</Cap>}
@@ -99,7 +103,7 @@ function LeftCatalog() {
 }
 
 export function EntryPage() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const { beerId = '' } = useParams()
   const query = useEntry(beerId)
   const goBack = useGoBack(PATHS.reviews)

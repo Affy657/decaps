@@ -64,6 +64,29 @@ public sealed class SentBeerEndpointsTests(PostgresApiFixture api) : IClassFixtu
     }
 
     [Fact]
+    public async Task Hides_the_beers_of_a_suspended_sender()
+    {
+        await SendAsync([Lucas]);
+
+        await api.SuspendAsync(Adrien);
+
+        (await ReadSentBeersAsync(_lucas)).Received.Should().BeEmpty();
+        (await ReadBeerAsync(_lucas)).SentBy.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Hides_a_suspended_friend_from_the_sender()
+    {
+        await SendAsync([Lucas]);
+        await ScanAsync(_lucas);
+
+        await api.SuspendAsync(Lucas);
+
+        (await ReadSentBeersAsync(_adrien)).Tasted.Should().BeEmpty();
+        (await ReadRecipientsAsync()).Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Shows_and_announces_the_beer_to_the_friend()
     {
         await RateAsync(_adrien, 4.5m);

@@ -1,6 +1,7 @@
 import type { BeerField } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { capitalized } from '@/shared/capitalized'
+import { useAdminTexts } from './useAdminTexts'
 
 function nameOf(names: Readonly<Record<string, string>>, code: string): string {
   const known = Object.entries(names).find(([key]) => key.toLowerCase() === code.toLowerCase())
@@ -8,7 +9,8 @@ function nameOf(names: Readonly<Record<string, string>>, code: string): string {
 }
 
 export function useFieldValue(field: BeerField): (value: string | number | null) => string {
-  const { admin, beer } = useTexts()
+  const { beer } = useTexts()
+  const admin = useAdminTexts()
   return (value) => {
     if (value === null) return admin.unknown
     if (field === 'style') return nameOf(beer.styles, String(value))

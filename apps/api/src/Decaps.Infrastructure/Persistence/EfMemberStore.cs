@@ -6,7 +6,7 @@ using Npgsql;
 
 namespace Decaps.Infrastructure.Persistence;
 
-public sealed class EfMemberStore(DecapsDbContext context) : IMemberStore
+public sealed class EfMemberStore(DecapsDbContext context, TimeProvider time) : IMemberStore
 {
     public Task<MemberId?> FindByEmailAsync(EmailHash email, CancellationToken cancellationToken) =>
         context.Members
@@ -14,17 +14,16 @@ public sealed class EfMemberStore(DecapsDbContext context) : IMemberStore
             .Select(member => (MemberId?)member.Id)
             .SingleOrDefaultAsync(cancellationToken);
 
+    public Task<bool> IsExcludedAsync(EmailHash email, DateTimeOffset now, CancellationToken cancellationToken) =>
+        context.Exclusions.AnyAsync(
+            exclusion => exclusion.EmailHash == email && exclusion.EndsAt > now,
+            cancellationToken);
+
     public Task<Member> ReadAsync(MemberId member, CancellationToken cancellationToken) =>
         context.Members.AsNoTracking().SingleAsync(candidate => candidate.Id == member, cancellationToken);
 
-    public async Task RemoveAsync(MemberId member, CancellationToken cancellationToken)
-    {
-        var leaving = context.Members.Where(candidate => candidate.Id == member);
-        await context.SignUps
-            .Where(signUp => leaving.Any(candidate => candidate.EmailHash == signUp.EmailHash))
-            .ExecuteDeleteAsync(cancellationToken);
-        await leaving.ExecuteDeleteAsync(cancellationToken);
-    }
+    public Task RemoveAsync(MemberId member, CancellationToken cancellationToken) =>
+        context.RemoveAsync(member, _ => true, time.GetUtcNow(), cancellationToken);
 
     public async Task<Member?> TryEditAsync(
         MemberId member,

@@ -1,4 +1,4 @@
-import { Ban } from 'lucide-react'
+import { Ban, UserX } from 'lucide-react'
 import { useParams } from 'react-router'
 import { Problem } from '@/features/account/Problem'
 import { Loaded } from '@/features/friends/Loaded'
@@ -17,9 +17,11 @@ import pages from './AdminPages.module.css'
 import { AdminRow } from './AdminRow'
 import { ConfirmedAction } from './ConfirmedAction'
 import styles from './MemberAdditionsPage.module.css'
+import { MemberStrikes } from './MemberStrikes'
 import { StatusTag } from './StatusTag'
 import { useAdditionBlock, useMemberAdditions } from './useAdmin'
 import { useDayName } from './useDayName'
+import { useAdminTexts } from './useAdminTexts'
 
 const TONES = {
   toCheck: 'waiting',
@@ -32,7 +34,8 @@ type MemberProps = {
 }
 
 function MemberHead({ member }: MemberProps) {
-  const { admin, profile } = useTexts()
+  const { profile } = useTexts()
+  const admin = useAdminTexts()
   const { username, badgeColor, memberSince, addedCount, rejectedCount } = member
   return (
     <div className={styles.head}>
@@ -52,7 +55,7 @@ type LatestAdditionsProps = {
 }
 
 function LatestAdditions({ additions, readAt }: LatestAdditionsProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const dayName = useDayName(readAt)
   return (
     <section className={pages.section}>
@@ -79,7 +82,7 @@ function LatestAdditions({ additions, readAt }: LatestAdditionsProps) {
 }
 
 function BlockAdditions({ member: { username, blockedAt } }: MemberProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const block = useAdditionBlock(username)
   if (blockedAt === null) {
     return (
@@ -114,18 +117,31 @@ function BlockAdditions({ member: { username, blockedAt } }: MemberProps) {
   )
 }
 
-function BlockedBanner({ since }: { readonly since: string }) {
-  const { admin } = useTexts()
+function SuspendedBanner({ deletionAt }: { readonly deletionAt: string }) {
+  const admin = useAdminTexts()
+  return (
+    <output className={styles.banner}>
+      <UserX className={pages.icon} aria-hidden="true" />
+      {admin.suspended(new Date(deletionAt))}
+    </output>
+  )
+}
+
+function BlockedBanner({ member: { blockedAt, blockedUntil } }: MemberProps) {
+  const admin = useAdminTexts()
+  if (blockedAt === null && blockedUntil === null) return null
   return (
     <output className={styles.banner}>
       <Ban className={pages.icon} aria-hidden="true" />
-      {admin.blocked(new Date(since))}
+      {blockedUntil === null
+        ? blockedAt !== null && admin.blocked(new Date(blockedAt))
+        : admin.blockedUntil(new Date(blockedUntil))}
     </output>
   )
 }
 
 export function MemberAdditionsPage() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const goBack = useGoBack(PATHS.reviews)
   const { username = '' } = useParams()
   const additions = useMemberAdditions(username)
@@ -135,9 +151,14 @@ export function MemberAdditionsPage() {
         {(member) => (
           <>
             <MemberHead member={member} />
-            {member.blockedAt !== null && <BlockedBanner since={member.blockedAt} />}
+            {member.deletionAt === null ? (
+              <BlockedBanner member={member} />
+            ) : (
+              <SuspendedBanner deletionAt={member.deletionAt} />
+            )}
             <LatestAdditions additions={member.latest} readAt={additions.dataUpdatedAt} />
-            <BlockAdditions member={member} />
+            <MemberStrikes member={member} />
+            {member.deletionAt === null && <BlockAdditions member={member} />}
           </>
         )}
       </Loaded>

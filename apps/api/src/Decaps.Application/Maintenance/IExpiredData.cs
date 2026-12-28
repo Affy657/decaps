@@ -12,7 +12,16 @@ public interface IExpiredData
 
     Task EraseLoginCodesAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken);
 
-    Task EraseReportsNoLongerShownAsync(CancellationToken cancellationToken);
+    Task EraseSuspendedMembersAsync(
+        DateTimeOffset suspendedUntil,
+        DateTimeOffset now,
+        CancellationToken cancellationToken);
+
+    Task EraseExclusionsAsync(DateTimeOffset until, CancellationToken cancellationToken);
+
+    Task EraseStrikesAsync(DateTimeOffset expiredUntil, CancellationToken cancellationToken);
+
+    Task EraseHandledReportsAsync(CancellationToken cancellationToken);
 
     Task EraseCheersWithoutBeerAsync(CancellationToken cancellationToken);
 

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { en } from './en'
 import { fr } from './fr'
-import { LANGUAGES } from './languages'
+import { keepLanguageChoice, LANGUAGES } from './languages'
 import { news, type Changes } from './news'
+import { loadPageTexts } from './pageTexts'
+import { en as englishPages } from './pages/en'
+import { fr as frenchPages } from './pages/fr'
 import { loadTexts } from './texts'
 
 const FORBIDDEN_TYPOGRAPHY = /[\u2013\u2014\u00b7\u2190-\u21ff]/
@@ -27,9 +30,19 @@ describe('loadTexts', () => {
   })
 })
 
+describe('loadPageTexts', () => {
+  it('loads the texts of the chosen language', async () => {
+    keepLanguageChoice('fr')
+    expect(await loadPageTexts()).toBe(frenchPages)
+    keepLanguageChoice('en')
+    expect(await loadPageTexts()).toBe(englishPages)
+  })
+})
+
 describe.each(LANGUAGES)('texts in %s', (language) => {
   it('leaves no text empty and follows the typography rules', async () => {
-    const sentences = sentencesOf(await loadTexts(language))
+    keepLanguageChoice(language)
+    const sentences = sentencesOf([await loadTexts(language), await loadPageTexts()])
     expect(sentences.filter((sentence) => sentence.trim() === '')).toEqual([])
     expect(sentences.filter((sentence) => FORBIDDEN_TYPOGRAPHY.test(sentence))).toEqual([])
   })

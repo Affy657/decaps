@@ -1,4 +1,4 @@
-import { Check, Merge, Pencil } from 'lucide-react'
+import { Check, Factory, Merge, Pencil } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
@@ -11,12 +11,12 @@ import type {
   FeedbackToCheck,
   ReportToCheck,
   Reviews,
+  SuspendedMember,
 } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
-import { useTexts } from '@/shared/i18n/useTexts'
-import { PATHS } from '@/shared/paths'
+import { memberAdditionsPath, PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import { AdditionPhoto } from './AdditionPhoto'
 import styles from './AdminPages.module.css'
@@ -26,6 +26,7 @@ import { EntryFrame } from './EntryFrame'
 import { StatusTag } from './StatusTag'
 import { countReviews, useReviews } from './useAdmin'
 import { useDayName } from './useDayName'
+import { useAdminTexts } from './useAdminTexts'
 
 type ReviewSectionProps<Review> = {
   readonly title: string
@@ -46,12 +47,16 @@ function ReviewSection<Review>({ title, reviews, children }: ReviewSectionProps<
 }
 
 function CatalogActions() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   return (
     <div className={styles.actions}>
       <ButtonLink to={PATHS.catalog} variant="ghost">
         <Pencil className={styles.icon} aria-hidden="true" />
         {admin.correctOne}
+      </ButtonLink>
+      <ButtonLink to={PATHS.knownBreweries} variant="ghost">
+        <Factory className={styles.icon} aria-hidden="true" />
+        {admin.breweries}
       </ButtonLink>
       <ButtonLink to={PATHS.merge} variant="ghost">
         <Merge className={styles.icon} aria-hidden="true" />
@@ -62,7 +67,7 @@ function CatalogActions() {
 }
 
 function NothingToCheck() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   return (
     <EmptyPanel
       picture={
@@ -78,13 +83,30 @@ function NothingToCheck() {
   )
 }
 
+function SuspendedAccounts({ members }: { readonly members: readonly SuspendedMember[] }) {
+  const admin = useAdminTexts()
+  return (
+    <ReviewSection title={admin.suspendedAccounts} reviews={members}>
+      {(member) => (
+        <AdminRow
+          key={member.username}
+          picture={<MemberBadge member={member} />}
+          title={member.username}
+          detail={admin.deletedOn(new Date(member.deletionAt))}
+          to={memberAdditionsPath(member.username)}
+        />
+      )}
+    </ReviewSection>
+  )
+}
+
 type WaitingProps = {
   readonly reviews: Reviews
   readonly readAt: number
 }
 
 function Waiting({ reviews, readAt }: WaitingProps) {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const dayName = useDayName(readAt)
   const { additions, claims, changeRequests, reports, feedback } = reviews
 
@@ -163,13 +185,14 @@ function Waiting({ reviews, readAt }: WaitingProps) {
       <ReviewSection title={admin.memberFeedback} reviews={feedback}>
         {received}
       </ReviewSection>
+      <SuspendedAccounts members={reviews.suspendedMembers} />
       <CatalogActions />
     </>
   )
 }
 
 export function ReviewsPage() {
-  const { admin } = useTexts()
+  const admin = useAdminTexts()
   const goBack = useGoBack(PATHS.settings)
   const query = useReviews()
   const count = query.data === undefined ? 0 : countReviews(query.data)
@@ -177,7 +200,7 @@ export function ReviewsPage() {
     <Screen title={admin.title} onBack={goBack} aside={<CountCap count={count} />}>
       <Loaded query={query} loading={<LoadingMembers />}>
         {(reviews) =>
-          count === 0 ? (
+          count === 0 && reviews.suspendedMembers.length === 0 ? (
             <NothingToCheck />
           ) : (
             <Waiting reviews={reviews} readAt={query.dataUpdatedAt} />

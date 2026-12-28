@@ -1,5 +1,6 @@
 using Decaps.Application.Reviews;
 using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
 using Microsoft.EntityFrameworkCore;
 
@@ -48,29 +49,38 @@ public sealed class EfReports(DecapsDbContext context, TimeProvider time) : IRep
         return
         [
             .. open
-                .Where(toCheck => toCheck.Report.IsShownBy(toCheck.Reported))
                 .OrderBy(toCheck => toCheck.Report.ReportedAt)
-                .DistinctBy(toCheck => (toCheck.Reported.Id, toCheck.Report.Subject))
+                .DistinctBy(toCheck => (toCheck.Reported.Id, toCheck.Report.Subject, toCheck.Report.Content))
                 .Take(limit),
         ];
     }
 
+    public async Task<PhotoName?> FindPhotoAsync(ReportId report, CancellationToken cancellationToken) =>
+        PhotoName.TryCreate(
+            await context.ReportedPhotos()
+                .Where(reported => reported.Id == report)
+                .Select(reported => reported.Content)
+                .SingleOrDefaultAsync(cancellationToken),
+            out var photo)
+            ? photo
+            : null;
+
     public Task<bool> ApproveAsync(ReportId report, CancellationToken cancellationToken) =>
         DecideAsync(
             report,
-            (same, reported) =>
+            (same, reported, now) =>
             {
                 if (same.Status == ReviewStatus.ToCheck && same.IsShownBy(reported))
                 {
                     reported.TakeBack(same.Subject);
                 }
 
-                return same.Approve(time.GetUtcNow());
+                return same.Approve(now);
             },
             cancellationToken);
 
     public Task<bool> RejectAsync(ReportId report, CancellationToken cancellationToken) =>
-        DecideAsync(report, (same, _) => same.Reject(time.GetUtcNow()), cancellationToken);
+        DecideAsync(report, (same, _, now) => same.Reject(now), cancellationToken);
 
     private async Task ReplaceAsync(Report? latest, CancellationToken cancellationToken)
     {
@@ -100,7 +110,7 @@ public sealed class EfReports(DecapsDbContext context, TimeProvider time) : IRep
 
     private async Task<bool> DecideAsync(
         ReportId id,
-        Func<Report, Member, bool> decide,
+        Func<Report, Member, DateTimeOffset, bool> decide,
         CancellationToken cancellationToken)
     {
         var strategy = context.Database.CreateExecutionStrategy();
@@ -118,7 +128,7 @@ public sealed class EfReports(DecapsDbContext context, TimeProvider time) : IRep
 
     private async Task<bool?> TryDecideAsync(
         ReportId id,
-        Func<Report, Member, bool> decide,
+        Func<Report, Member, DateTimeOffset, bool> decide,
         CancellationToken cancellationToken)
     {
         context.ChangeTracker.Clear();
@@ -133,7 +143,8 @@ public sealed class EfReports(DecapsDbContext context, TimeProvider time) : IRep
         var reported = await context.Members.SingleOrDefaultAsync(
             member => member.Id == decided.ReportedMemberId,
             cancellationToken);
-        if (reported is null || !decide(decided, reported))
+        var now = time.GetUtcNow();
+        if (reported is null || !decide(decided, reported, now))
         {
             return false;
         }
@@ -145,7 +156,7 @@ public sealed class EfReports(DecapsDbContext context, TimeProvider time) : IRep
                 && report.Status == ReviewStatus.ToCheck
                 && report.Id != id)
             .ToListAsync(cancellationToken);
-        others.ForEach(report => decide(report, reported));
+        others.ForEach(report => decide(report, reported, now));
         if (!await context.TrySaveChangesAsync(cancellationToken))
         {
             return null;

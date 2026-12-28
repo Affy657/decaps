@@ -7,6 +7,7 @@ import { problemText } from '@/shared/api/problem'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { Field } from '@/shared/components/Field/Field'
 import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
+import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { isBeerName } from '@/shared/domain/beer'
 import { FORMAT_KINDS, volumeOf, type BeerFormat } from '@/shared/domain/format'
 import { printedCode, type Gtin } from '@/shared/domain/gtin'
@@ -107,7 +108,14 @@ export function CheckEntry({
           <CrimpedFrame photo={photoAddress} />
         </div>
       }
-      intro={<p className={styles.code}>{identify.code(printedCode(gtin))}</p>}
+      intro={
+        <>
+          <p className={styles.code}>{identify.code(printedCode(gtin))}</p>
+          <InfoBubble ariaLabel={identify.aboutReview} text={identify.reviewText}>
+            <p className={styles.code}>{identify.reviewed}</p>
+          </InfoBubble>
+        </>
+      }
       problem={problem.general}
       sending={sending}
       onBack={onRetakePhoto}

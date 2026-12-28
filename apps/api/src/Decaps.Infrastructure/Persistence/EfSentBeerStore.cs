@@ -28,7 +28,7 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
             return null;
         }
 
-        var followers = await context.Members
+        var followers = await context.ShownMembers()
             .Where(member => context.Follows.Any(follow =>
                 follow.FollowerId == member.Id && follow.FollowedId == sender))
             .OrderByDescending(member => context.Follows.Any(follow =>
@@ -136,7 +136,7 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
     {
         var received = await (
             from sent in sentBeers
-            join sender in context.Members on sent.SenderId equals sender.Id
+            join sender in context.ShownMembers() on sent.SenderId equals sender.Id
             join beer in context.Beers on sent.BeerId equals beer.Id
             join collected in Collected
                 on new { MemberId = sent.SenderId, sent.BeerId } equals new { collected.MemberId, collected.BeerId }
@@ -173,7 +173,7 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
         var tasted = await (
             from sent in context.SentBeers
             where sent.SenderId == member && sent.TastedAt > since
-            join friend in context.Members on sent.RecipientId equals friend.Id
+            join friend in context.ShownMembers() on sent.RecipientId equals friend.Id
             join beer in context.Beers on sent.BeerId equals beer.Id
             join collected in Collected
                 on new { MemberId = sent.RecipientId, sent.BeerId } equals new { collected.MemberId, collected.BeerId }

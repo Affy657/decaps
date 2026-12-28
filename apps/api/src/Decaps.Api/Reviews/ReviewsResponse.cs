@@ -80,17 +80,25 @@ public sealed record ReportToCheckResponse(
     string Username,
     BadgeColor BadgeColor,
     string? Photo,
-    string Description,
+    string? ReportedPhoto,
+    string? Content,
+    bool IsShown,
     DateTimeOffset ReportedAt)
 {
-    public static ReportToCheckResponse From(ReportToCheck toCheck) => new(
-        toCheck.Report.Id.Value,
-        toCheck.Report.Subject,
-        toCheck.Reported.Username.Value,
-        toCheck.Reported.BadgeColor,
-        ProfilePhotoEndpoints.AddressOf(toCheck.Reported.Photo?.Name),
-        toCheck.Reported.Description.Value,
-        toCheck.Report.ReportedAt);
+    public static ReportToCheckResponse From(ReportToCheck toCheck)
+    {
+        var isPhoto = toCheck.Report.Subject == ReportSubject.Photo;
+        return new(
+            toCheck.Report.Id.Value,
+            toCheck.Report.Subject,
+            toCheck.Reported.Username.Value,
+            toCheck.Reported.BadgeColor,
+            ProfilePhotoEndpoints.AddressOf(toCheck.Reported.Photo?.Name),
+            isPhoto ? $"{ApiAddress.Base}/admin/reports/{toCheck.Report.Id.Value}/photo" : null,
+            isPhoto ? null : toCheck.Report.Content,
+            toCheck.IsShown,
+            toCheck.Report.ReportedAt);
+    }
 }
 
 public sealed record FeedbackToCheckResponse(
@@ -112,9 +120,28 @@ public sealed record FeedbackToCheckResponse(
         toCheck.Feedback.SentAt);
 }
 
+public sealed record SuspendedMemberResponse(
+    string Username,
+    BadgeColor BadgeColor,
+    string? Photo,
+    DateTimeOffset DeletionAt)
+{
+    public static IEnumerable<SuspendedMemberResponse> From(IEnumerable<Member> members) =>
+        members
+            .Select(member => member.DeletionAt is { } deletionAt ? From(member, deletionAt) : null)
+            .OfType<SuspendedMemberResponse>();
+
+    private static SuspendedMemberResponse From(Member member, DateTimeOffset deletionAt) => new(
+        member.Username.Value,
+        member.BadgeColor,
+        ProfilePhotoEndpoints.AddressOf(member.Photo?.Name),
+        deletionAt);
+}
+
 public sealed record ReviewsResponse(
     IReadOnlyList<AdditionToCheckResponse> Additions,
     IReadOnlyList<ClaimToCheckResponse> Claims,
     IReadOnlyList<ChangeToCheckResponse> ChangeRequests,
     IReadOnlyList<ReportToCheckResponse> Reports,
-    IReadOnlyList<FeedbackToCheckResponse> Feedback);
+    IReadOnlyList<FeedbackToCheckResponse> Feedback,
+    IReadOnlyList<SuspendedMemberResponse> SuspendedMembers);

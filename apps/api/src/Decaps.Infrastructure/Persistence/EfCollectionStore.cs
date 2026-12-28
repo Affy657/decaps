@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Infrastructure.Persistence;
 
-public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStore
+public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time) : ICollectionStore
 {
     public Task<CollectedBeer?> FindAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
         context.CollectedBeers.SingleOrDefaultAsync(
@@ -65,7 +65,7 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
         var photographed = await context.PhotosOf(member).Select(addition => addition.BeerId).ToHashSetAsync(cancellationToken);
 
         var help = await context.ReadHelpAsync(member, cancellationToken);
-        var isBlocked = await context.IsBlockedAsync(member, cancellationToken);
+        var isBlocked = await context.IsBlockedAsync(member, time.GetUtcNow(), cancellationToken);
 
         return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(
             owned.beer,

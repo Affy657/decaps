@@ -1,5 +1,6 @@
 using Decaps.Application.Maintenance;
 using Decaps.Domain.Additions;
+using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
 using Microsoft.EntityFrameworkCore;
@@ -20,9 +21,37 @@ public sealed class EfExpiredData(DecapsDbContext context) : IExpiredData
     public Task EraseLoginCodesAsync(DateTimeOffset sentUntil, CancellationToken cancellationToken) =>
         context.LoginCodes.Where(code => code.SentAt <= sentUntil).ExecuteDeleteAsync(cancellationToken);
 
-    public async Task EraseReportsNoLongerShownAsync(CancellationToken cancellationToken)
+    public async Task EraseSuspendedMembersAsync(
+        DateTimeOffset suspendedUntil,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        var suspended = await context.Members
+            .Where(member => member.SuspendedAt <= suspendedUntil)
+            .Select(member => member.Id)
+            .ToListAsync(cancellationToken);
+        foreach (var member in suspended)
+        {
+            await context.RemoveAsync(
+                member,
+                candidate => candidate.SuspendedAt <= suspendedUntil,
+                now,
+                cancellationToken);
+        }
+    }
+
+    public Task EraseExclusionsAsync(DateTimeOffset until, CancellationToken cancellationToken) =>
+        context.Exclusions.Where(exclusion => exclusion.EndsAt <= until).ExecuteDeleteAsync(cancellationToken);
+
+    public Task EraseStrikesAsync(DateTimeOffset expiredUntil, CancellationToken cancellationToken) =>
+        context.Strikes
+            .Where(strike => strike.GivenAt.AddMonths(Strike.MonthsCounted) <= expiredUntil)
+            .ExecuteDeleteAsync(cancellationToken);
+
+    public async Task EraseHandledReportsAsync(CancellationToken cancellationToken)
     {
         var reports = await context.Reports
+            .Where(report => report.Status != ReviewStatus.ToCheck)
             .Join(
                 context.Members,
                 report => report.ReportedMemberId,
@@ -52,6 +81,7 @@ public sealed class EfExpiredData(DecapsDbContext context) : IExpiredData
             .Select(addition => addition.Photo)
             .Concat(context.ProfilePhotos
                 .Where(photo => photo.MemberId == null && (photo.AnnouncedAt == null || photo.AnnouncedAt <= announcedUntil))
+                .Where(photo => !context.ReportedPhotos().Any(reported => reported.Content == (string)(object)photo.Name))
                 .Select(photo => (PhotoName?)photo.Name))
             .ToListAsync(cancellationToken);
         return [.. photos.OfType<PhotoName>()];

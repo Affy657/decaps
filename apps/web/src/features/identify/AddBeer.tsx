@@ -106,7 +106,7 @@ export function AddBeer(props: AddBeerProps) {
   }, [isBlockedAlready, refetch])
 
   return isBlockedAlready ? (
-    <AdditionsBlocked onScanAgain={props.onCancel} />
+    <AdditionsBlocked until={profile.additionsBlockedUntil} onScanAgain={props.onCancel} />
   ) : (
     <Addition {...props} />
   )

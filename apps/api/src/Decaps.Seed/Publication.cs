@@ -1,14 +1,27 @@
 using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
 
 namespace Decaps.Seed;
 
 internal sealed record Publication(
+    IReadOnlyList<DescribedBrewery> Breweries,
     IReadOnlyList<CompletedBeer> Beers,
+    IReadOnlyList<ToldBeer> Infos,
     IReadOnlyList<CompletedCode> Codes,
     IReadOnlyList<PreparedPhoto> Photos,
     IReadOnlyList<Duplicate> Duplicates,
     IReadOnlyList<Guid> Approved,
     IReadOnlyList<Guid> Rejected);
+
+internal sealed record DescribedBrewery(
+    Guid Id,
+    string Name,
+    Country Country,
+    string? City,
+    int? FoundedIn,
+    CatalogStory? Story);
+
+internal sealed record ToldBeer(Guid Beer, Guid? Brewery, CatalogStory? Story);
 
 internal sealed record CompletedBeer(
     Guid Id,

@@ -18,12 +18,14 @@ public static class ProfileEndpoints
             .ProducesApiProblem(StatusCodes.Status409Conflict);
         routes.MapGet("/me", ReadProfileAsync)
             .WithName("ReadProfile")
+            .OpenToSuspended()
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         routes.MapGet("/me/invitation", ReadInvitation)
             .WithName("ReadInvitation")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         routes.MapDelete("/me", DeleteAccountAsync)
             .WithName("DeleteAccount")
+            .OpenToSuspended()
             .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         routes.MapPatch("/me", EditProfileAsync)
             .WithName("EditProfile")
@@ -37,6 +39,7 @@ public static class ProfileEndpoints
         NewProfileBody body,
         CreateProfile createProfile,
         IAdminList admins,
+        TimeProvider time,
         HttpContext context,
         CancellationToken cancellationToken)
     {
@@ -60,7 +63,7 @@ public static class ProfileEndpoints
         {
             case CreateProfileResult.Created created:
                 context.KeepSessionToken(created.Token, created.ExpiresAt);
-                return TypedResults.Ok(ProfileResponse.From(created.Member, admins));
+                return TypedResults.Ok(ProfileResponse.From(created.Member, admins, time.GetUtcNow()));
             case CreateProfileResult.UsernameTaken:
                 return ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.UsernameTaken);
             default:
@@ -72,8 +75,12 @@ public static class ProfileEndpoints
         ClaimsPrincipal user,
         IMemberStore members,
         IAdminList admins,
+        TimeProvider time,
         CancellationToken cancellationToken) =>
-        TypedResults.Ok(ProfileResponse.From(await members.ReadAsync(user.GetMemberId(), cancellationToken), admins));
+        TypedResults.Ok(ProfileResponse.From(
+            await members.ReadAsync(user.GetMemberId(), cancellationToken),
+            admins,
+            time.GetUtcNow()));
 
     private static Ok<InvitationResponse> ReadInvitation(IInvitation invitation) =>
         TypedResults.Ok(new InvitationResponse(invitation.Code));
@@ -94,6 +101,7 @@ public static class ProfileEndpoints
         ClaimsPrincipal user,
         EditProfile editProfile,
         IAdminList admins,
+        TimeProvider time,
         CancellationToken cancellationToken)
     {
         Username? username = Username.TryChoose(body.Username, out var chosen) ? chosen : null;
@@ -111,7 +119,7 @@ public static class ProfileEndpoints
         var changes = new ProfileChanges(username, body.BadgeColor, body.Language, description);
         return await editProfile.ExecuteAsync(user.GetMemberId(), changes, cancellationToken)
             is EditProfileResult.Edited edited
-            ? TypedResults.Ok(ProfileResponse.From(edited.Member, admins))
+            ? TypedResults.Ok(ProfileResponse.From(edited.Member, admins, time.GetUtcNow()))
             : ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.UsernameTaken);
     }
 }

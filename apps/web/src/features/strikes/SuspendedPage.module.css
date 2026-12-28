@@ -1,0 +1,19 @@
+.page {
+  min-height: 100dvh;
+}
+
+.shield {
+  width: var(--cap-icon-size);
+  height: var(--cap-icon-size);
+}
+
+.icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.reason {
+  font-weight: var(--font-weight-heavy);
+  overflow-wrap: anywhere;
+}

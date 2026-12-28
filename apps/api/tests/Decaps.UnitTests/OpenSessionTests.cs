@@ -48,6 +48,23 @@ public sealed class OpenSessionTests
     }
 
     [Fact]
+    public async Task Refuses_an_address_until_its_exclusion_ends()
+    {
+        _accounts.Exclusions.Add(Exclusion.Of(SampleMembers.Of("Adrien", _hash), Now.AddYears(-1).AddSeconds(1)));
+        Keep("123456");
+
+        (await OpenAsync("123456")).Should().BeOfType<OpenSessionResult.Excluded>();
+        _accounts.SignUps.Should().BeEmpty();
+
+        _accounts.Codes.Clear();
+        _accounts.Exclusions.Clear();
+        _accounts.Exclusions.Add(Exclusion.Of(SampleMembers.Of("Adrien", _hash), Now.AddYears(-1)));
+        Keep("654321");
+
+        (await OpenAsync("654321")).Should().BeOfType<OpenSessionResult.ProfileNeeded>();
+    }
+
+    [Fact]
     public async Task Accepts_a_code_only_once()
     {
         Keep("123456");
