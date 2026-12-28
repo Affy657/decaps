@@ -7,10 +7,10 @@ import { IconButton } from '@/shared/components/IconButton/IconButton'
 import type { Explanation } from '@/shared/components/InfoBubble/InfoBubble'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import {
-  BEER_FORMATS,
+  CENTILITERS_PER_LITER,
   containerOf,
   FORMAT_KINDS,
-  sizeOf,
+  OFFERED_FORMATS,
   volumeOf,
   type BeerFormat,
 } from '@/shared/domain/format'
@@ -23,7 +23,7 @@ const FORMAT_GROUPS = ['can', 'bottle', 'large'] as const
 
 function groupOf(format: BeerFormat): (typeof FORMAT_GROUPS)[number] {
   const container = containerOf(format)
-  return container === 'keg' || sizeOf(format) === 'moreThanOneLiter' ? 'large' : container
+  return container === 'keg' || volumeOf(format) > CENTILITERS_PER_LITER ? 'large' : container
 }
 
 type WhichFormatProps = {
@@ -76,7 +76,7 @@ export function WhichFormat({
           <fieldset key={group} className={styles.group}>
             <legend className={styles.legend}>{texts.whichFormat.groups[group]}</legend>
             <div className={styles.formats}>
-              {BEER_FORMATS.filter((format) => groupOf(format) === group).map((format) => (
+              {OFFERED_FORMATS.filter((format) => groupOf(format) === group).map((format) => (
                 <label key={format} className={styles.format}>
                   <CoveringRadio
                     name="format"

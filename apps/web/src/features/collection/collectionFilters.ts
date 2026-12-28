@@ -8,11 +8,12 @@ import {
 import { alcoholUnitsIn } from '@/shared/domain/alcohol'
 import {
   BEER_FORMATS,
-  BEER_SIZES,
   CONTAINER_KINDS,
   containerOf,
+  FORMATS_BY_VOLUME,
   sizeOf,
   type BeerFormat,
+  type BeerSize,
 } from '@/shared/domain/format'
 import type { CollectedBeer, CollectedFormat } from './collectedBeer'
 
@@ -37,7 +38,8 @@ const BEER_FILTER_GROUPS = [
   RATING_FILTERS,
   STRENGTH_FILTERS,
 ] as const
-const FORMAT_FILTER_GROUPS = [BEER_FORMATS, CONTAINER_KINDS, BEER_SIZES, UNIT_FILTERS] as const
+const SIZE_FILTERS = [...new Set(FORMATS_BY_VOLUME.map(sizeOf))]
+const FORMAT_FILTER_GROUPS = [BEER_FORMATS, CONTAINER_KINDS, SIZE_FILTERS, UNIT_FILTERS] as const
 
 type BeerFilter = (typeof BEER_FILTER_GROUPS)[number][number]
 type FormatFilter = (typeof FORMAT_FILTER_GROUPS)[number][number]
@@ -153,6 +155,16 @@ export function stylesIn(
   return BEER_STYLES.filter(
     (style) => filters.includes(style) || beers.some((beer) => beer.style === style),
   )
+}
+
+export function sizesIn(
+  beers: readonly CollectedBeer[],
+  filters: readonly CollectionFilter[],
+): readonly BeerSize[] {
+  const collected = new Set(
+    beers.flatMap(({ formats }) => formats.map(({ format }) => sizeOf(format))),
+  )
+  return SIZE_FILTERS.filter((size) => filters.includes(size) || collected.has(size))
 }
 
 export function formatsAmong(filters: readonly CollectionFilter[]): readonly BeerFormat[] {
