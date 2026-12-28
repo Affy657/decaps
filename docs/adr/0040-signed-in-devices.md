@@ -9,7 +9,7 @@ A session lasts 180 days, see [0008](0008-sign-in-handled-by-the-api.md). A memb
 
 ## Decision
 
-**The settings list the open sessions, and close any of them.** The app does not offer it for the current one, which has "Sign out".
+**The settings list the open sessions, and close any of them.** The app does not offer it for the current one, which has "Sign out". From two other devices on, one button closes them all at once.
 
 - **Four facts per session**: the type of device, the browser, the day it was opened and the day of the last visit. The API reads the first two in the `User-Agent` header, keeps two codes and forgets the header.
 - **No address, no place, no hour of a visit.** They would help little and tell where a member goes.

@@ -2,7 +2,7 @@ import type { OwnStrike, Profile } from '@/shared/api/client'
 import { PATHS } from '@/shared/paths'
 import { answering, BROKEN } from '@/shared/simulation/simulation'
 import { daysFromNow } from './daysFromNow'
-import { ONLY_SESSION, TEN_SESSIONS } from './sampleSessions'
+import { ONLY_SESSION, TEN_SESSIONS, THREE_SESSIONS } from './sampleSessions'
 import { caseAt } from './simulatedCase'
 
 const SUSPENSION_DAYS = 30
@@ -48,5 +48,9 @@ export const accountCases = {
   })),
   tenDevices: caseAt(PATHS.devices, { 'GET /me/sessions': answering(TEN_SESSIONS) }),
   onlyDevice: caseAt(PATHS.devices, { 'GET /me/sessions': answering(ONLY_SESSION) }),
-  stuckDevice: caseAt(PATHS.devices, { 'DELETE /me/sessions/{session}': BROKEN }),
+  stuckDevice: caseAt(PATHS.devices, {
+    'GET /me/sessions': answering(THREE_SESSIONS),
+    'DELETE /me/sessions': BROKEN,
+    'DELETE /me/sessions/{session}': BROKEN,
+  }),
 }
