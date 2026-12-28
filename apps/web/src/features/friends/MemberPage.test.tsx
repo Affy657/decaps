@@ -2,13 +2,26 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import pileStyles from '@/features/beers/PileOfCaps.module.css'
+import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import figureStyles from './FacingFigures.module.css'
 import { openFriends } from './openFriends'
 import { profileWith } from './testFriends'
+
+const MINE = collectionOf(ownedBeer({ id: 'a', rating: 4.5 }), ownedBeer({ id: 'b' }))
+
+const readFigures = () =>
+  within(screen.getByRole('table', { name: 'Statistiques' }))
+    .getAllByRole('row')
+    .map((row) => [...row.children].map(({ textContent }) => textContent))
+
+const FOLLOWED = { name: 'Dans tes amis, ne plus suivre Lucas' }
 
 const answerWith = (profile: unknown, isAdmin = false) =>
   stubApi({
     'GET /me': () => Response.json({ ...SAMPLE_PROFILE, isAdmin }),
+    'GET /me/collection': () => Response.json(MINE),
     'GET /members/Lucas': () => Response.json(profile),
     'PUT /me/following/Lucas': () => new Response(null, { status: 204 }),
   })
@@ -16,23 +29,20 @@ const answerWith = (profile: unknown, isAdmin = false) =>
 describe('MemberPage', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('shows the statistics of a member, every color included', async () => {
+  it('piles up the beers of a member, the most frequent color first', async () => {
     answerWith(profileWith())
     const { container } = openFriends('/app/members/Lucas')
     expect(await screen.findByRole('heading', { name: 'Lucas', level: 1 })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '3 bières' })).toBeInTheDocument()
     const colors = within(screen.getByRole('list', { name: '3 bières' })).getAllByRole('listitem')
     expect(colors.map((color) => color.textContent)).toEqual([
-      '2Blondes',
-      '0Blanches',
-      '0Ambrées',
-      '0Rouges',
-      '0Brunes',
-      '1Noires',
+      '2 Blonde',
+      '1 Noire',
+      '0 Blanche',
+      '0 Ambrée',
+      '0 Rouge',
+      '0 Brune',
     ])
-    expect(screen.getByText('3,8')).toBeInTheDocument()
-    expect(screen.getByText('4 formats')).toBeInTheDocument()
-    expect(screen.getByText('Niveau 2')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -128,14 +138,14 @@ describe('MemberPage', () => {
     answerWith(profileWith({ colors: [{ color: null, beerCount: 3 }] }))
     openFriends('/app/members/Lucas')
     const colors = within(await screen.findByRole('list', { name: '3 bières' }))
-    expect(colors.getAllByRole('listitem').at(-1)).toHaveTextContent('3À préciser')
+    expect(colors.getAllByRole('listitem').at(-1)).toHaveTextContent('3 Autre')
   })
 
   it('follows the member', async () => {
     answerWith(profileWith())
     openFriends('/app/members/Lucas')
     await userEvent.click(await screen.findByRole('button', { name: 'Suivre Lucas' }))
-    expect(await screen.findByRole('button', { name: 'Ne plus suivre Lucas' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', FOLLOWED)).toHaveTextContent('Dans tes amis')
   })
 
   it('keeps the choice when an older answer arrives after it', async () => {
@@ -154,13 +164,12 @@ describe('MemberPage', () => {
     const follow = await screen.findByRole('button', { name: 'Suivre Lucas' })
     act(() => void client.refetchQueries({ queryKey: ['friends'] }))
     await userEvent.click(follow)
-    const followed = { name: 'Ne plus suivre Lucas' }
-    expect(await screen.findByRole('button', followed)).toBeInTheDocument()
+    expect(await screen.findByRole('button', FOLLOWED)).toBeInTheDocument()
     await act(async () => {
       older.release(Response.json(profileWith()))
       await older.promise
     })
-    expect(screen.getByRole('button', followed)).toBeInTheDocument()
+    expect(screen.getByRole('button', FOLLOWED)).toBeInTheDocument()
   })
 
   it('sends the member to their own profile', async () => {
@@ -172,16 +181,77 @@ describe('MemberPage', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/app/profile'))
   })
 
-  it('says when a member has rated nothing', async () => {
-    answerWith(profileWith({ averageRating: null }))
+  it('puts my figures next to those of the member', async () => {
+    answerWith(profileWith())
     openFriends('/app/members/Lucas')
-    expect(await screen.findByText('Pas encore de note')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(readFigures()).toEqual([
+        ['Toi', 'Statistiques', 'Lucas'],
+        ['2', 'Bières', '3'],
+        ['2', 'Formats', '4'],
+        ['5', 'Niveau', '2'],
+        ['4,5', 'Note moyenne', '3,8'],
+      ]),
+    )
+  })
+
+  it('shows the figures of the member when mine do not arrive', async () => {
+    stubApi({
+      'GET /me': () => Response.json(SAMPLE_PROFILE),
+      'GET /me/collection': refusal(404, 'unknown'),
+      'GET /members/Lucas': () => Response.json(profileWith({ averageRating: null })),
+    })
+    openFriends('/app/members/Lucas')
+    await screen.findByRole('heading', { name: 'Lucas', level: 1 })
+    expect(readFigures().slice(1)).toEqual([
+      ['', 'Bières', '3'],
+      ['', 'Formats', '4'],
+      ['', 'Niveau', '2'],
+      ['', 'Note moyenne', 'Aucune'],
+    ])
+  })
+
+  it('leads to the beers that we have in common', async () => {
+    answerWith(profileWith())
+    openFriends('/app/members/Lucas')
+    expect(await screen.findByRole('link', { name: '1 bière en commun' })).toHaveAttribute(
+      'href',
+      '/app/members/Lucas/comparison/beers',
+    )
+  })
+
+  it('stays short for a member without a beer', async () => {
+    answerWith(
+      profileWith({
+        beerCount: 0,
+        colors: [],
+        formatCount: 0,
+        averageRating: null,
+        commonBeerCount: 0,
+      }),
+    )
+    const { container } = openFriends('/app/members/Lucas')
+    expect(await screen.findByRole('heading', { name: 'Pas encore de bière' })).toBeInTheDocument()
+    await waitFor(() => expect(container.querySelector(`.${figureStyles['mine']}`)).toBeVisible())
+    expect(container.querySelectorAll(`.${figureStyles['theirs']}`)).toHaveLength(1)
+    expect(screen.queryByRole('link', { name: /bières? en commun/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: '0 bière' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Tout voir/ })).not.toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('shows the piles already built, without a cap falling', async () => {
+    answerWith(profileWith())
+    openFriends('/app/members/Lucas')
+    const piles = await screen.findByRole('list', { name: '3 bières' })
+    expect(piles.querySelectorAll('svg')).toHaveLength(6)
+    expect(piles.querySelectorAll(`.${pileStyles['falling']}`)).toHaveLength(0)
   })
 
   it('leads to the collection of the member', async () => {
     answerWith(profileWith())
     openFriends('/app/members/Lucas')
-    expect(await screen.findByRole('link', { name: 'Sa collection' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Tout voir : 3 bières' })).toHaveAttribute(
       'href',
       '/app/members/Lucas/collection',
     )
@@ -190,10 +260,8 @@ describe('MemberPage', () => {
   it('leads to the comparison of our collections', async () => {
     answerWith(profileWith())
     openFriends('/app/members/Lucas')
-    expect(await screen.findByRole('link', { name: 'Comparer' })).toHaveAttribute(
-      'href',
-      '/app/members/Lucas/comparison',
-    )
+    const comparison = await screen.findByRole('link', { name: 'Vos goûts en commun' })
+    expect(comparison).toHaveAttribute('href', '/app/members/Lucas/comparison')
   })
 
   it('elides the name of a member that starts with a vowel', async () => {
@@ -215,7 +283,7 @@ describe('MemberPage', () => {
     const requests = answerWith(profileWith())
     openFriends('/app/members/Lucas')
     await screen.findByRole('heading', { name: 'Lucas', level: 1 })
-    await vi.waitFor(() => expect(requests).toHaveLength(2))
+    await vi.waitFor(() => expect(requests).toHaveLength(3))
     expect(screen.queryByRole('link', { name: /Voir les ajouts/ })).not.toBeInTheDocument()
   })
 

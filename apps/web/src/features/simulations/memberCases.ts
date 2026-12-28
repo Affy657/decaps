@@ -12,8 +12,10 @@ import {
 } from './sampleBeers'
 import {
   CROWD_OF_FRIENDS,
+  GREAT_COLLECTOR,
   LUCAS,
   myPile,
+  NEW_MEMBER,
   PODIUM_FRIENDS,
   RECEIVED,
   TASTED,
@@ -66,6 +68,12 @@ export const friendsCases = {
   })),
   memberMissing: caseAt(memberPath(LUCAS.username), {
     'GET /members/{username}': refusing(NOT_FOUND, 'unknownMember'),
+  }),
+  newMember: caseAt(memberPath(NEW_MEMBER.username), {
+    'GET /members/{username}': answering(NEW_MEMBER),
+  }),
+  greatCollector: caseAt(memberPath(GREAT_COLLECTOR.username), {
+    'GET /members/{username}': answering(GREAT_COLLECTOR),
   }),
   nothingInCommon: caseAt(comparisonPath(LUCAS.username), {
     'GET /members/{username}': answering({ ...LUCAS, commonBeerCount: 0 }),

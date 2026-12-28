@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type {
   AdditionToCheck,
   BeerCorrection,
+  BeerField,
   BeerInfoChange,
   BreweryDescription,
   CatalogEntry,
@@ -168,7 +169,7 @@ export function useRejectClaim(claim: string) {
 }
 
 export function useApproveChange(change: string) {
-  return useReviewChange(() => approveChange(change))
+  return useReviewChange((accepted: BeerField[]) => approveChange(change, accepted))
 }
 
 export function useRejectChange(change: string) {

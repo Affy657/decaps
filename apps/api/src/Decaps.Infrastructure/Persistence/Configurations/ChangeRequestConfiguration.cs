@@ -11,7 +11,15 @@ internal sealed class ChangeRequestConfiguration : IEntityTypeConfiguration<Chan
     {
         builder.HasKey(request => request.Id);
         builder.IsReviewed();
-        builder.Property(request => request.Value).HasMaxLength(BeerText.MaximumLength);
+        builder.Ignore(request => request.Corrections);
+        builder.Property<BeerField>("Field");
+        builder.Property<string>("Value").HasMaxLength(BeerText.MaximumLength);
+        builder.ComplexCollection<List<BeerCorrection>, BeerCorrection>("OtherCorrections", others =>
+        {
+            others.ToJson();
+            others.Property(correction => correction.Field);
+            others.Property(correction => correction.Value);
+        });
         builder.HasIndex(request => new { request.MemberId, request.BeerId })
             .IsUnique()
             .HasFilter(ContributionConfiguration.IsOpen);

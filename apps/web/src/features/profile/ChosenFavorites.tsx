@@ -7,7 +7,7 @@ import { volumeOf, type BeerFormat } from '@/shared/domain/format'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ChosenFavorites.module.css'
-import { FAVORITE_PLACES } from './FavoriteTiles'
+import { FAVORITE_PLACES } from './favoriteChoice'
 
 export type ChosenFavorite = { readonly beer: CollectedBeer; readonly format: BeerFormat }
 

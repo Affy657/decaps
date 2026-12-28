@@ -103,7 +103,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 - **Under the finger**: buttons, chips and choices sink, then spring back. The stars fill one after the other on a tap, and grow under a finger that slides. A heart bursts into short rays. Two glasses lean and clink under the new beer of a friend.
 - **A panel** slides up with its foam and slides down when it closes, while the page lights up again.
 - **From a screen to the next**: a page slides in from the right and leaves the same way, a tab fades in while its mark slides along the bar, the scan rises from the bottom. The photo of a beer grows from its tile into its page, and shrinks back. A swipe that the phone already animates is left alone.
-- **What you gathered arrives in turn**: the caps of the colors of a friend's profile fall from the top of the screen, the bars of the leaderboard fill one after the other, and the beers unfolded in the activity pop one by one.
+- **What you gathered arrives in turn**: the bars that compare two members grow from each side, the bars of the leaderboard fill one after the other, and the beers unfolded in the activity pop one by one.
 - **Loading**: the frames fill with beer.
 - **Reduced motion**: if the phone asks for it, the screen arrives finished.
 
@@ -206,7 +206,7 @@ Six more were built without a drawing, from the blocks of the other screens.
 | "Infos" of a beer | Opened from a row of its page, which only shows when we know the brewery or the story. The beer stands above the foam. Below: the brewery, the country, the color, the style and the strength, then the story and the average taste |
 | A brewery | Opened from the info of a beer. How many of its beers are yours, with a bar and the total of our catalog, then those beers as in the collection. On the foam: the place, the year and the story |
 
-"Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The profile of another member keeps the first drawing. On both, the sign-up date closes the page, so that the top stays light.
+"Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The sign-up date closes the page, so that the top stays light.
 
 | From top to bottom | What it does |
 |---|---|
@@ -215,6 +215,18 @@ Six more were built without a drawing, from the blocks of the other screens.
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
 | The average rating and the formats, on the foam | The formats as icons in a row, the most frequent first, that scrolls sideways. One is cut at the edge to show that others follow. Beyond three, "Tout voir" shows them all at once in a sheet |
+
+The profile of another member was drawn again on 2026-12-28. Adrien chose it among three drawings, because it opens on both members. It replaces the one of the mockup, and the sign-up date closes it too.
+
+| From top to bottom | What it does |
+|---|---|
+| The two badges, yours smaller, and the cap of the beers in common | The cap opens those beers. It is the only tilted element of the screen |
+| "Suivre", or "Dans tes amis" once followed | The big button becomes a small white pill, and a tap on it stops following |
+| The figures of both members | Beers, formats, level and average rating, with a bar shared between the two. A figure that is missing leaves its bar empty. "Vos goûts en commun" opens the comparison |
+| Their favorites | The first one in large, as on your profile. A single favorite has its name beside it |
+| Their beers, in piles of caps, on the foam | The same piles as on your profile, standing still. A pile opens their collection on its color, "Tout voir" opens it whole |
+
+A member without a beer only shows the badges, the figures and "Pas encore de bière".
 
 The beer page was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
 
