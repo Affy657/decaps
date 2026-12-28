@@ -14,6 +14,10 @@ internal sealed class InMemoryCollectionStore(Beer entry) : ICollectionStore
 
     public bool IsBlocked { get; set; }
 
+    public List<DateTimeOffset> OtherAdditions { get; } = [];
+
+    public Action? BeforeScanSaved { get; set; }
+
     public bool IsEmpty => Stored is null;
 
     public Task<CollectedBeer?> FindAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
@@ -32,6 +36,16 @@ internal sealed class InMemoryCollectionStore(Beer entry) : ICollectionStore
         SavedMeanwhile = null;
         return Task.FromResult(isFree);
     }
+
+    public async Task<bool> TrySaveScanAsync(CollectedBeer collected, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        BeforeScanSaved?.Invoke();
+        return await ReadWaitAsync(collected.MemberId, now, cancellationToken) <= TimeSpan.Zero
+            && await TrySaveAsync(collected, cancellationToken);
+    }
+
+    public Task<TimeSpan> ReadWaitAsync(MemberId member, DateTimeOffset now, CancellationToken cancellationToken) =>
+        Task.FromResult(ScanLimits.WaitAfter(OtherAdditions, now));
 
     public Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken) =>
         Task.FromResult(new OwnedBeers(Stored is { IsOwned: true } owned ? [View(owned)] : [], CatalogHelp.None, IsBlocked));

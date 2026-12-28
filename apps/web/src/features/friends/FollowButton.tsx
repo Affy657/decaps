@@ -1,3 +1,4 @@
+import { UserCheck } from 'lucide-react'
 import { Problem } from '@/features/account/Problem'
 import type { MemberSummary } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
@@ -18,9 +19,10 @@ export function FollowButton({ member, place }: FollowButtonProps) {
   const { username, followed } = member
   const toggle = () =>
     toggling.mutate(undefined, { onSuccess: () => vibrate(followed ? 'tap' : 'success') })
+  const isShort = followed && place === 'row'
   return (
     <>
-      <div className={styles[place]}>
+      <div className={isShort ? styles.followed : styles[place]}>
         <Button
           fullWidth
           variant={followed ? 'secondary' : 'primary'}
@@ -28,7 +30,8 @@ export function FollowButton({ member, place }: FollowButtonProps) {
           aria-label={followed ? friends.unfollowMember(username) : friends.followMember(username)}
           onClick={toggle}
         >
-          {followed ? friends.unfollow : friends.follow}
+          {isShort && <UserCheck className={styles.icon} aria-hidden="true" />}
+          {!isShort && (followed ? friends.unfollow : friends.follow)}
         </Button>
       </div>
       {toggling.error !== null && (

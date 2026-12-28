@@ -25,31 +25,28 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
             .OrderByDescending(collected => collected.Formats.Any(format => format.ScanId == scan))
             .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken)
-    {
-        if (context.Entry(collected).State == EntityState.Detached)
-        {
-            context.Add(collected);
-        }
+    public Task<bool> TrySaveAsync(CollectedBeer collected, CancellationToken cancellationToken) =>
+        TrySaveAsync(collected, cancelled => LockAsync(collected, cancelled), cancellationToken);
 
-        context.MarkChanged(collected);
-        var isSaved = await context.Database.CreateExecutionStrategy().ExecuteAsync(
+    public Task<bool> TrySaveScanAsync(CollectedBeer collected, DateTimeOffset now, CancellationToken cancellationToken) =>
+        TrySaveAsync(
+            collected,
             async cancelled =>
             {
-                await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
+                await context.LockAsync(collected.MemberId, cancelled);
                 await LockAsync(collected, cancelled);
-                if (!await context.TrySaveChangesAsync(cancelled, acceptChanges: false))
-                {
-                    return false;
-                }
-
-                await transaction.CommitAsync(cancelled);
-                return true;
+                return await ReadWaitAsync(collected.MemberId, now, cancelled) <= TimeSpan.Zero;
             },
             cancellationToken);
-        context.ChangeTracker.AcceptAllChanges();
-        return isSaved;
-    }
+
+    public async Task<TimeSpan> ReadWaitAsync(MemberId member, DateTimeOffset now, CancellationToken cancellationToken) =>
+        ScanLimits.WaitAfter(
+            await context.CollectedBeers
+                .Where(collected => collected.MemberId == member)
+                .SelectMany(collected => collected.Formats)
+                .Select(format => format.AddedAt)
+                .ToListAsync(cancellationToken),
+            now);
 
     public async Task<OwnedBeers> ReadAsync(MemberId member, CancellationToken cancellationToken)
     {
@@ -78,12 +75,49 @@ public sealed class EfCollectionStore(DecapsDbContext context) : ICollectionStor
             codes))], help, isBlocked);
     }
 
-    private Task<int> LockAsync(CollectedBeer collected, CancellationToken cancellationToken) =>
-        context.Database.ExecuteSqlAsync(
+    private async Task<bool> TrySaveAsync(
+        CollectedBeer collected,
+        Func<CancellationToken, Task<bool>> isAllowed,
+        CancellationToken cancellationToken)
+    {
+        if (context.Entry(collected).State == EntityState.Detached)
+        {
+            context.Add(collected);
+        }
+
+        context.MarkChanged(collected);
+        var isSaved = await context.Database.CreateExecutionStrategy().ExecuteAsync(
+            async cancelled =>
+            {
+                await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
+                if (!await isAllowed(cancelled))
+                {
+                    context.ChangeTracker.Clear();
+                    return false;
+                }
+
+                if (!await context.TrySaveChangesAsync(cancelled, acceptChanges: false))
+                {
+                    return false;
+                }
+
+                await transaction.CommitAsync(cancelled);
+                return true;
+            },
+            cancellationToken);
+        context.ChangeTracker.AcceptAllChanges();
+        return isSaved;
+    }
+
+    private async Task<bool> LockAsync(CollectedBeer collected, CancellationToken cancellationToken)
+    {
+        await context.Database.ExecuteSqlAsync(
             $"""
             SELECT 1 FROM collection_beers
             WHERE member_id = {collected.MemberId.Value} AND beer_id = {collected.BeerId.Value}
             FOR UPDATE
             """,
             cancellationToken);
+        return true;
+    }
 }

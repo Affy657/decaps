@@ -62,7 +62,7 @@ The camera picture itself is never tinted.
 ## Lettering
 
 - **Titan One**: titles, figures, buttons.
-- **Rubik**: everything else, never below 14 px. The labels of the bottom bar are the exception: they shrink to 11 px on the narrowest phones, where five of them share the width.
+- **Rubik**: everything else, never below 14 px. The labels of the bottom bar are the exception: they shrink to 11 px on the narrowest phones, where five of them share the width. A word of ten letters or more that is too wide for its place is cut with a hyphen, between two syllables.
 - The big title of a highlight has a white outline and a shadow, like a sticker.
 
 ## The building blocks
@@ -95,7 +95,7 @@ Redrawn on 2026-12-24 after Adrien found the previous one upside down on some sc
 
 ## Motion
 
-- **After a scan**, about 2 seconds: the cap shakes, pops, foam sprays and swells, the beer sticks on, the cap falls back and becomes "47e bière".
+- **After an addition**, about 2 seconds: the cap shakes, pops, foam sprays and swells, the beer sticks on, the cap falls back and becomes "47e bière".
 - **A level gained**: the big cap falls from the top of the screen, turning, with four small caps that stay around it. When the level gives a new ring, the badge of the member falls in its place, with the ring on.
 - **A beer that you already have, a new format**: the round cap and the format tag fall from the top of the screen, turning.
 - **The piles of caps**, on the podium, in the view of all the piles, without a friend and side by side: every cap falls from the top of the screen, the bottom one first, all the piles at the same time.
@@ -142,7 +142,8 @@ Cute little drawings, blue or pink background, a page made only of caps, text th
 - **Deletion**: a sheet lists the formats, with "Supprimer toute la bière" at the bottom.
 - **Leaderboard**: stacks of caps in the colors of the beers. Drawn again on 2026-12-25, see below.
 - **"Taper le code"** replaces "Saisir le code". It accepts 8 or 13 digits.
-- **After a scan**, the main button is "Voir ma collection", never "Scanner une autre bière", so as not to encourage one beer after another.
+- **After a scan**, nothing is added yet: the main button of "Tu ne l'as pas" is "Je l'ai goûtée". Chosen by Adrien on 2026-12-25.
+- **After an addition**, the main button is "Voir ma collection", never "Scanner une autre bière", so as not to encourage one beer after another.
 - **The 18+ checkbox** is empty at the start.
 - **A format is preselected** only if it is already known.
 - **If a deletion lowers the level**, the app says so.
@@ -193,12 +194,16 @@ Drawn on 2026-12-24 in the navigable mockup, with the same building blocks. Appr
 
 "Du jamais vu" now reads “Elle n'était pas au catalogue, merci ! Elle rejoint ta collection, et on vérifie sa fiche.”, because an entry is reviewed before everyone sees it.
 
-Two more were built without a drawing, from the same blocks as "Vérifie la fiche".
+Six more were built without a drawing, from the blocks of the other screens.
 
 | Screen | What it does |
 |---|---|
 | "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |
+| "Tu ne l'as pas" | Opened by the scan of a beer that is not in the collection. Shows the ratings of the friends, and "Je l'ai goûtée" adds the beer |
+| "Tu l'as déjà", for a missing format | The same, for a beer that the member has in another format. "Ajouter ce format" adds it |
 | "Proposer un changement" | Opened from the menu of a beer page. Asks what is wrong, then the right value |
+| "Infos" of a beer | Opened from a row of its page, which only shows when we know the brewery or the story. The beer stands above the foam. Below: the brewery, the country, the color, the style and the strength, then the story and the average taste |
+| A brewery | Opened from the info of a beer. How many of its beers are yours, with a bar and the total of our catalog, then those beers as in the collection. On the foam: the place, the year and the story |
 
 "Mon profil" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup. The profile of another member keeps the first drawing. On both, the sign-up date closes the page, so that the top stays light.
 
@@ -231,7 +236,17 @@ A link opens the same page without an account. It only keeps the beer, the total
 | The podium | The first three in piles of caps, 13 caps at most, the first one in the middle. Each badge wears its rank, and equal piles share it. A free place leads to the search |
 | The other places, on the foam | One row each, with a bar in the colors of the beers. A long ranking stops after seven rows and always shows yours, between its neighbors when it is further down. "Voir tout le classement" opens the rest |
 | All the piles, in the other view | Every member in a row that scrolls sideways, opened on your pile |
-| Who follows you | Two members that you do not follow yet, with the button to follow them. "Tout voir" leads to all of them |
+| Who follows you | Two members that you do not follow yet, with the button to follow them. "Tout voir" leads to all of them. In every list, "Suivre" becomes a square button with a check once the member is followed, which leaves the room to the username |
+
+"Outils" was built on 2026-12-25 without a drawing, from the same blocks. It opens from the toolbox under the settings, on the profile.
+
+| From top to bottom | What it does |
+|---|---|
+| The facts about alcohol, one white card for each | The legal limits to drive, new license included, a friend who is unwell, the unit of alcohol, how the level goes down, the limits for your health and the helpline. The figures stand out in tiles |
+| The calls | 15 as the main button of its card, 112 and the helpline as pills |
+| The sources | A pill for each official site, and the day when the figures were checked at the bottom |
+
+The figures live in the texts, their sources and the date of the check in `features/tools/alcoholFacts.ts`. Change the date only after reading the sources again.
 
 ## What the mockup lacks
 

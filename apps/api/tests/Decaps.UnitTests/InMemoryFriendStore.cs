@@ -10,6 +10,8 @@ internal sealed class InMemoryFriendStore : IFriendStore
 
     public IReadOnlyList<Pile> Piles { get; init; } = [];
 
+    public IReadOnlyList<BeerAmongFriends> Beers { get; set; } = [];
+
     public List<Follow> Follows { get; } = [];
 
     public Task<MemberId?> FindAsync(Username username, CancellationToken cancellationToken) =>
@@ -56,7 +58,8 @@ internal sealed class InMemoryFriendStore : IFriendStore
     public Task<BeerAmongFriends?> ReadBeerAsync(
         MemberId member,
         BeerId beer,
-        CancellationToken cancellationToken) => throw new NotSupportedException();
+        CancellationToken cancellationToken) =>
+        Task.FromResult(Beers.SingleOrDefault(known => known.Beer.Id == beer));
 
     public Task<PublicBeer?> ReadPublicBeerAsync(BeerId beer, CancellationToken cancellationToken) =>
         throw new NotSupportedException();

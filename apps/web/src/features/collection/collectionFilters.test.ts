@@ -4,6 +4,7 @@ import {
   countByColor,
   filterBeers,
   sizesIn,
+  STRENGTH_FILTERS,
   stylesIn,
   type CollectionFilter,
 } from './collectionFilters'
@@ -84,9 +85,16 @@ describe('filterBeers', () => {
     expect(filterBeers([free], ['medium', 'strong'])).toEqual([])
   })
 
+  it('finds the beers without alcohol, which hold 1.2% at most', () => {
+    const beers = [0, 0.5, 1.2, 1.3, 5].map((strength) =>
+      beerWith({ id: String(strength), alcoholByVolume: strength }),
+    )
+    expect(filterBeers(beers, ['alcoholFree']).map(({ id }) => id)).toEqual(['0', '0.5', '1.2'])
+  })
+
   it('leaves a beer of unknown strength out of every strength', () => {
     const unknown = beerWith({ alcoholByVolume: null })
-    expect(filterBeers([unknown], ['light', 'medium', 'strong'])).toEqual([])
+    expect(filterBeers([unknown], STRENGTH_FILTERS)).toEqual([])
   })
 })
 

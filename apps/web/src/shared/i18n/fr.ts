@@ -1,4 +1,4 @@
-import type { BadgeColor } from '../api/client'
+import type { BadgeColor, Story } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../domain/format'
@@ -6,6 +6,7 @@ import { dayNamesIn } from './days'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Wording } from './news'
 import { pluralsIn } from './plurals'
+import { waitIn } from './wait'
 
 const decimalFormat = new Intl.NumberFormat('fr-FR')
 const shortFormat = new Intl.NumberFormat('fr-FR', { notation: 'compact' })
@@ -136,6 +137,8 @@ const errors: Record<ApiErrorCode, string> = {
   invalidFeedback: 'Écris ton message, en 1\u00a0000 caractères au plus.',
   tooManyFeedback: 'Tu as envoyé 20 messages en un jour. Réessaie dans quelques heures.',
   breweryNameTaken: 'Cette brasserie existe déjà.',
+  recipientUnavailable: 'Un de ces amis ne peut plus la recevoir. Refais ton choix.',
+  tooManySentBeers: '20 envois par jour au maximum. Choisis moins d’amis, ou réessaie plus tard.',
 }
 
 const badgeColors: Record<BadgeColor, string> = {
@@ -186,6 +189,29 @@ export const fr = {
     ratingValue: (stars: number | null) =>
       stars === null ? 'pas encore notée' : `${decimalFormat.format(stars)} sur 5`,
     like: 'Aimer cette bière',
+  },
+  countries: new Intl.DisplayNames('fr-FR', { type: 'region' }),
+  story: {
+    title: 'Son histoire',
+    tell: ({ french }: Story) => french,
+  },
+  beerInfo: {
+    title: 'Infos',
+    brewery: 'Brasserie',
+    country: 'Pays',
+    color: 'Couleur',
+    style: 'Style',
+    alcohol: 'Alcool',
+  },
+  brewery: {
+    title: 'Brasserie',
+    place: (city: string, country: string) => `${city}, ${country}`,
+    since: (year: number) => `Depuis ${year}`,
+    yourBeers: 'Tes bières',
+    outOf: (count: number, total: number) => `${count} sur ${total}`,
+    totalHint:
+      'Le total compte les bières du catalogue de Décaps’. La brasserie en fait peut-être d’autres.',
+    noneYet: 'Aucune pour l’instant',
   },
   taste: {
     title: 'Goût',
@@ -328,7 +354,7 @@ export const fr = {
     scan: 'Scanner une bière',
   },
   sentBeers: {
-    title: 'Bières envoyées',
+    title: 'Bières ajoutées',
     checked: 'On vérifie chaque bière que tu ajoutes. Acceptée, elle te rapporte de l’XP.',
     count: (toCheck: number, approved: number, rejected: number) =>
       [
@@ -341,7 +367,7 @@ export const fr = {
     newBeer: (day: string) => `${day}, nouvelle bière`,
     newCode: (day: string) => `${day}, nouveau code`,
     deleted: 'Bière retirée',
-    empty: 'Tu n’as encore rien envoyé.',
+    empty: 'Tu n’as encore rien ajouté.',
     statuses: { toCheck: 'En vérification', approved: 'Acceptée', rejected: 'Refusée' },
   },
   editProfile: {
@@ -647,7 +673,8 @@ export const fr = {
   },
   notifications: {
     title: 'Notifications',
-    scope: 'Quand un membre te suit ou trinque avec toi, ou quand ta bière est validée.',
+    scope:
+      'Quand un membre te suit, trinque avec toi, t’envoie une bière ou goûte la tienne, et quand ton ajout est validé.',
     blocked:
       'Les notifications sont bloquées. Autorise-les pour Décaps’ dans les réglages de ton téléphone.',
     installFirst:
@@ -661,6 +688,72 @@ export const fr = {
     title: 'À propos',
     privacy: 'Confidentialité',
     legalNotice: 'Mentions légales',
+  },
+  tools: {
+    title: 'Outils',
+    factsTitle: 'Repères sur l’alcool',
+    source: (name: string) => `Source : ${name}`,
+    call: (phoneNumber: string) => `Appeler le ${phoneNumber}`,
+    checkedOn: (date: Date) => `Chiffres vérifiés le ${dateFormat.format(date)}.`,
+    facts: {
+      driving: {
+        title: 'Conduire en France',
+        figures: [
+          { name: 'Interdit dès', value: '0,5\u00a0g/L' },
+          { name: 'Jeune permis, dès', value: '0,2\u00a0g/L' },
+        ],
+        paragraphs: [
+          'Tu as bu ? Ne conduis pas : laisse le volant à quelqu’un qui n’a rien bu, ou dors sur place.',
+          'Avec un permis probatoire ou en conduite accompagnée, une seule unité d’alcool peut suffire à atteindre la limite.',
+          'À partir de là, c’est 6\u00a0points en moins et en général 135\u00a0€ d’amende. Dès 0,8\u00a0g/L, c’est un délit : jusqu’à 3\u00a0ans de prison et 9\u00a0000\u00a0€ d’amende.',
+        ],
+      },
+      unwellFriend: {
+        title: 'Un ami va mal',
+        figures: [],
+        paragraphs: [
+          'Il somnole anormalement ? Couche-le sur le côté, en position latérale de sécurité. Couvre-le, parle-lui et reste avec lui.',
+          'Il ne répond pas, respire mal ou a la peau froide ? Appelle tout de suite. Au moindre doute aussi.',
+        ],
+      },
+      unit: {
+        title: 'Une unité d’alcool',
+        figures: [
+          { name: 'Alcool pur', value: '10\u00a0g' },
+          { name: 'Bière à 5\u00a0%', value: '25\u00a0cl' },
+        ],
+        paragraphs: ['Une canette de 50\u00a0cl à 8\u00a0% compte déjà pour 3,2 unités d’alcool.'],
+      },
+      soberingUp: {
+        title: 'Faire baisser son taux',
+        figures: [
+          { name: 'Une unité ajoute', value: '0,20 à 0,25\u00a0g/L' },
+          { name: 'Une heure enlève', value: '0,10 à 0,15\u00a0g/L' },
+        ],
+        paragraphs: [
+          'Seul le temps fait baisser le taux. Ni le café ni aucune astuce ne l’accélère.',
+          'Ce sont des moyennes, et ton corps peut réagir autrement. Ne t’en sers jamais pour décider de conduire.',
+        ],
+      },
+      health: {
+        title: 'Limiter les risques',
+        figures: [
+          { name: 'Par jour, au plus', value: '2 unités' },
+          { name: 'Par semaine, au plus', value: '10 unités' },
+          { name: 'Sans alcool, au moins', value: '2 jours par semaine' },
+        ],
+        paragraphs: [
+          'Et zéro alcool pendant la grossesse et l’allaitement, avec certains médicaments, ou si tu conduis.',
+        ],
+      },
+      talking: {
+        title: 'En parler',
+        figures: [],
+        paragraphs: [
+          'Pour toi ou pour un proche, Alcool info service répond tous les jours de 8\u00a0h à 23\u00a0h. L’appel est anonyme et non surtaxé.',
+        ],
+      },
+    },
   },
   news: {
     title: 'Nouveautés',
@@ -705,6 +798,10 @@ export const fr = {
             text: 'La bière concernée, jusqu’à ce que tu changes d’avis, que ton ami retire sa bière ou que l’un de vous supprime son compte.',
           },
           {
+            name: 'Les bières que tu envoies',
+            text: 'À quel ami, quand, avec quel mot et le jour où il la goûte, jusqu’à la suppression de ton compte ou du sien.',
+          },
+          {
             name: 'Les bières que tu ajoutes au catalogue',
             text: 'Leur nom et ta photo, qui sert à préparer la fiche et que les autres membres ne voient pas. Tout reste, sans ton nom, après la suppression du compte.',
           },
@@ -735,6 +832,7 @@ export const fr = {
         paragraphs: [
           'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
           'Quand tu trinques avec un ami, lui et ceux qui le suivent voient ton pseudo sous sa bière.',
+          'Quand tu goûtes une bière qu’un ami t’a envoyée, il en est prévenu.',
           'Le goût que tu notes compte dans la moyenne de la bière, sans ton nom. Elle ne s’affiche qu’à partir de trois membres.',
           'Sans compte, le lien de ton profil montre seulement ton pseudo, ta pastille et combien de bières et de formats tu as.',
           'Tes notes, tes cœurs et tes goûts comptent aussi, sans ton nom, dans les totaux de chaque bière, visibles même sans compte.',
@@ -940,8 +1038,20 @@ export const fr = {
     title: 'Nouveau format',
     noun: 'formats',
   },
+  notOwned: {
+    title: 'Tu ne l’as pas',
+    add: 'Je l’ai goûtée',
+  },
+  limitReached: {
+    title: 'Pas encore ajoutée',
+    name: 'Limite d’ajouts',
+    rule: 'Ta collection prend 5 nouvelles bières en 10 minutes, 8 en une heure, 15 en 4 heures et 30 en 24 heures. Celles que tu as déjà ne comptent pas.',
+    nextAddition: (seconds: number) => `Prochain ajout dans ${waitIn(seconds)}`,
+  },
   alreadyOwned: {
     title: 'Tu l’as déjà',
+    missingFormat: (format: string) => `Pas encore en ${format}`,
+    addFormat: 'Ajouter ce format',
     text: (date: Date) => `Scannée le ${withFirst(dateFormat.format(date))}`,
   },
   wrongBeer: {
@@ -1076,7 +1186,12 @@ export const fr = {
       threeStars: '3 étoiles et plus',
       unrated: 'Pas notées',
     },
-    strengths: { light: 'Moins de 5 %', medium: '5 à 7 %', strong: 'Plus de 7 %' },
+    strengths: {
+      alcoholFree: 'Sans alcool',
+      light: 'Moins de 5 %',
+      medium: '5 à 7 %',
+      strong: 'Plus de 7 %',
+    },
     units: {
       upToOneUnit: 'Jusqu’à 1 unité',
       oneToTwoUnits: '1 à 2 unités',
@@ -1121,6 +1236,30 @@ export const fr = {
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
     missing: 'Cette bière n’est plus au catalogue',
+  },
+  sending: {
+    open: 'Envoyer à un ami',
+    title: (beer: string) => `Envoyer ${beer}`,
+    rule: 'Tu peux envoyer une bière aux membres qui te suivent, une fois à chacun et 20 fois par jour au plus.',
+    recipients: 'Les membres qui te suivent',
+    hasBeer: 'L’a déjà',
+    isSent: 'Envoyée',
+    chosenWord: 'Ton mot',
+    words: {
+      yourKind: 'C’est ton genre',
+      loved: 'Gros coup de cœur',
+      knowIt: 'Tu connais ?',
+      lookAtTheLabel: 'Regarde l’étiquette',
+    },
+    send: (count: number) =>
+      count === 0 ? 'Envoyer' : `Envoyer à ${countOf(count, 'ami', 'amis')}`,
+    nobodyChosen: 'Choisis au moins un ami.',
+    sent: (count: number) => `Envoyée à ${countOf(count, 'ami', 'amis')}`,
+    nobody: 'Personne ne te suit encore',
+    sentBy: (name: string) => `Envoyée par ${name}`,
+    hadSent: (name: string) => `${name} te l’avait envoyée`,
+    sendsYou: 't’envoie une bière',
+    hasTasted: 'a goûté ta bière',
   },
   removal: {
     open: 'Supprimer',

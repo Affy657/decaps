@@ -9,6 +9,7 @@ import {
   readLeaderboard,
   readMember,
   readMemberCollection,
+  readSentBeers,
   searchMembers,
   takeCheerBack,
   unfollow,
@@ -38,6 +39,14 @@ export function useFeed() {
   return useQuery({
     queryKey: FEED_KEY,
     queryFn: readFeed,
+    refetchOnWindowFocus: true,
+  })
+}
+
+export function useSentBeers() {
+  return useQuery({
+    queryKey: [...FRIENDS_KEY, 'sent-beers'],
+    queryFn: readSentBeers,
     refetchOnWindowFocus: true,
   })
 }

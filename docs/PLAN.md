@@ -17,7 +17,7 @@
 ## 1. The concept
 
 A **fun PWA, between friends**.
-You scan the barcode of an industrial beer, it joins your collection, you can rate it, and you compare yourself with the friends you follow.
+You scan the barcode of an industrial beer, you say that you tasted it, it joins your collection, you can rate it, and you compare yourself with the friends you follow.
 
 ---
 
@@ -39,12 +39,13 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | One beer, one card | Brand and variant. The scanned formats are kept on the same card. |
 | Formats | As many as beer is sold in: 84 cans, bottles, large formats and kegs, from 13.5 cl to 50 L. **Packs do not count.** |
 | Level | It rises with **XP** (2026-12-23), see [the scale](#xp-and-levels). |
-| Collection | No empty slots: we show what has been scanned. |
+| Collection | No empty slots: we show the beers that the member added. |
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
 | Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code that the scan of the app reads. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
 | Activity | The new beers of your friends, by day. **You raise a glass** to one of them (2026-12-25), your friend is told, and everyone who sees the beer there sees who did. No XP, see [decision 0028](adr/0028-raise-a-glass-to-a-new-beer.md). |
-| Notifications | When a member follows you or raises a glass to your new beer, and when a beer that you added is approved (2026-12-25). Off until you turn them on in the settings. They are about you and never encourage drinking, so the beers of your friends send none. |
+| Notifications | When a member follows you or raises a glass to your new beer, when a beer that you added is approved, when a friend sends you a beer and when they try one that you sent (2026-12-25). Off until you turn them on in the settings. They are about you and never encourage drinking, so the beers of your friends send none. |
+| Sending a beer | A member sends a beer that they have to the friends who follow them (2026-12-25), with one of four ready-made words. Once per friend and per beer, 20 a day at most, without XP. The friend finds it in their activity, on the beer page and when they scan it, and the sender is told once the friend adds it. See [decision 0031](adr/0031-send-a-beer-to-a-friend.md). |
 | A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings. Their hearts, the tastes they noted and the photos they took stay theirs. No location. |
 | The totals of a beer | The average rating, the hearts and the members who have it, for everyone, even without an account by a link (2026-12-25). Never a name. The hearts are counted from three members, and visitors see the average from three ratings. One member alone is not counted on the page. |
 | Leaderboard | You and your friends, by number of different beers. |
@@ -62,7 +63,7 @@ You scan the barcode of an industrial beer, it joins your collection, you can ra
 | Beta | Private, with a secret invitation link that can be switched off. Every member can send it to a friend, or show its QR code, from the sharing of their profile. |
 | Art direction | **"Foam and caps"**, approved on 2026-12-23 with its 96 screens. |
 
-**Rejected ideas, not to be suggested again**: shelf mode, wall of caps, first of the group, to-taste list, tasting notebook, monthly recap.
+**Rejected ideas, not to be suggested again**: shelf mode, wall of caps, first of the group, tasting notebook, monthly recap. Checking one beer in a shop is not the shelf mode: the scan stays the same, and only the addition waits for a button. The to-taste list left this list on 2026-12-25: Adrien likes the idea, once the catalog holds enough beers.
 
 ### XP and levels
 
@@ -102,7 +103,8 @@ Approved on 2026-12-23.
 **Against abuse**
 - The barcode and the photo are required to create an entry.
 - A rejected entry leaves the collection, along with its XP.
-- At most 30 additions per member per day.
+- A collection takes at most 5 new beers in 10 minutes, 8 in 1 hour, 15 in 4 hours and 30 in 24 hours, after the first 10 of the member. The admin has no limit.
+- At most 30 additions to the catalog per member per day.
 - The admin can block a member's additions.
 
 **Correcting an entry**: "Suggest a change" asks what is wrong and what the right value is. Nothing changes before the admin agrees. No votes and no discussion between members.
@@ -146,13 +148,15 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 
 | Case | Answer |
 |---|---|
-| Beer never scanned | New beer, with the animation |
-| Known beer, new format | New format, added to the same card |
+| Beer that you do not have | "You don't have it", with the ratings of your friends. Nothing is added |
+| Known beer, new format | "You already have it", and the format that is missing. Nothing is added |
 | Beer and format already there | "You already have it" |
 | Pack | Packs do not count, scan a bottle or a can |
-| Code without a known format | "Which format?" |
+| Code without a known format | "Which format?", once you add the beer |
 | Unknown code | Photo of the beer |
 | QR code of a member | Their profile. Any other QR code is ignored, since a beer often carries one |
+
+**A scan never adds a beer by itself**, so that you can check in a shop what you already have. "I tasted it" adds the beer, with the animation, and "Add this format" adds the format. Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0030](adr/0030-a-scan-reads-a-button-adds.md).
 
 **Barcodes in a PWA**
 - Formats read: EAN-13, EAN-8, UPC, and the **GS1 Digital Link** QR code, which holds the same number. The QR code of a profile or of an invitation is read too, when it leads to the address of the app itself.
@@ -207,7 +211,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 
 **Scanning**
 - Continuous scanning, flashlight, code typed by hand.
-- New beer, new format, "You already have it", pack refused.
+- "You don't have it" and "You already have it", which add nothing, then new beer and new format. Pack refused.
 - Unknown code: photo, name, format, then a notification once the beer is approved.
 - "Not the right one?" to dispute a beer.
 - "Suggest a change" on a beer page.
@@ -228,6 +232,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 **My profile**
 - Username, photo or badge, description, statistics, 4 favorites.
 - Level and remaining XP, with the path of the tiers and what gives how much XP.
+- Tools: the facts about alcohol, from official sources.
 
 **Admin (you only)**
 - Queue of new entries: approve, correct, merge, reject.

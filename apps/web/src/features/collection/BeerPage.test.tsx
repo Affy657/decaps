@@ -3,11 +3,12 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import type { BeerInfo } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { BeerPage } from './BeerPage'
-import { catalogBeerWith, collectionOf, friendWithBeer, ownedBeer } from './testBeers'
+import { catalogBeerWith, collectionOf, friendWithBeer, ownedBeer, sentByWith } from './testBeers'
 
 function open(address: string) {
   const router = createMemoryRouter(
@@ -61,6 +62,41 @@ describe('BeerPage', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     offerSharing(undefined)
+  })
+
+  it.each(['/app/collection/pipeau', '/app/collection/postiche'])(
+    'leads from %s to the info of the beer',
+    async (address) => {
+      const info: BeerInfo = {
+        brewery: { id: 'factice', name: 'Brasserie de la Factice', country: 'be' },
+        story: null,
+      }
+      stubApi({
+        ...ANSWERS,
+        'GET /beers/pipeau': () => Response.json(catalogBeerWith({ info })),
+        'GET /beers/postiche': () => Response.json(catalogBeerWith({ id: 'postiche', info })),
+      })
+      open(address)
+      const link = await screen.findByRole('link', {
+        name: 'Infos Brasserie de la Factice, Belgique',
+      })
+      expect(link).toHaveAttribute('href', `${address}/info`)
+    },
+  )
+
+  it('names the story when the brewery is unknown, and offers no info without either', async () => {
+    const story = { french: 'Une blague.', english: 'A joke.' }
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/pipeau': () => Response.json(catalogBeerWith({ info: { brewery: null, story } })),
+      'GET /beers/postiche': () => Response.json(catalogBeerWith({ id: 'postiche' })),
+    })
+    const { unmount } = open('/app/collection/pipeau')
+    expect(await screen.findByRole('link', { name: 'Infos Son histoire' })).toBeInTheDocument()
+    unmount()
+    open('/app/collection/postiche')
+    await screen.findByText('Pas dans ta collection')
+    expect(screen.queryByRole('link', { name: /^Infos/ })).not.toBeInTheDocument()
   })
 
   it('shows the average taste of a beer, owned or not', async () => {
@@ -527,5 +563,18 @@ describe('BeerPage', () => {
     stubApi({ 'GET /me/collection': refusal(500, 'unexpected') })
     open('/app/collection/pipeau')
     expect(await screen.findByRole('alert')).toHaveTextContent('Un problème est survenu')
+  })
+
+  it('tells who sent a beer that I do not have', async () => {
+    const sentBy = [sentByWith({ word: 'lookAtTheLabel' })]
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/postiche': () => Response.json(catalogBeerWith({ id: 'postiche', sentBy })),
+    })
+    const { container } = open('/app/collection/postiche')
+    expect(await screen.findByText('Envoyée par Inès')).toBeInTheDocument()
+    expect(screen.getByText('Regarde l’étiquette')).toBeInTheDocument()
+    expect(screen.getByLabelText('note 4,5 sur 5')).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
   })
 })

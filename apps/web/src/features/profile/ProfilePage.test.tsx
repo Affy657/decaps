@@ -73,7 +73,7 @@ describe('ProfilePage', () => {
       { ...sent, id: 'fourth', status: 'rejected' },
     ])
     openProfile()
-    const link = await screen.findByRole('link', { name: /Bières envoyées/ })
+    const link = await screen.findByRole('link', { name: /Bières ajoutées/ })
     expect(link).toHaveTextContent('1 en vérification, 2 acceptées, 1 refusée')
     expect(link).toHaveAttribute('href', '/app/profile/sent-beers')
   })
@@ -82,7 +82,7 @@ describe('ProfilePage', () => {
     answerWith({})
     openProfile()
     await screen.findByRole('list', { name: '2 bières' })
-    expect(screen.queryByRole('link', { name: /Bières envoyées/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Bières ajoutées/ })).not.toBeInTheDocument()
   })
 
   it('asks for favorites as long as I have none', async () => {
@@ -359,5 +359,15 @@ describe('ProfilePage', () => {
     const { address } = openProfile()
     await userEvent.click(await screen.findByRole('button', { name: 'Réglages' }))
     expect(address()).toBe('/app/settings')
+  })
+
+  it.each([
+    ['a filled collection', {}],
+    ['an empty collection', { beers: [] }],
+  ])('opens the tools, with %s', async (_, collection) => {
+    answerWith(collection)
+    const { address } = openProfile()
+    await userEvent.click(await screen.findByRole('button', { name: 'Outils' }))
+    expect(address()).toBe('/app/tools')
   })
 })

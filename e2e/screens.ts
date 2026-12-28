@@ -6,10 +6,18 @@ import {
   openFormats,
   openFavoriteFormats,
   openMyLevel,
+  openSendingSheet,
   openTasteSheet,
   openWithoutNetwork,
   openWithoutServer,
 } from './account'
+import {
+  limitReached,
+  limitReachedOnNewCode,
+  openNotOwned,
+  openOtherFormatOwned,
+  scanOverTheLimit,
+} from './scan'
 
 export const SCREENS = [
   ...[
@@ -29,6 +37,8 @@ export const SCREENS = [
     '/app/collection?filters=bottle33',
     '/app/collection/sornette',
     '/app/collection/beer-of-a-friend',
+    '/app/collection/beer-of-a-friend/info',
+    '/app/breweries/factice',
     '/app/activity',
     '/app/friends',
     '/app/friends/search',
@@ -42,6 +52,7 @@ export const SCREENS = [
     '/app/members/Lucas/comparison/beers',
     '/app/settings',
     '/app/feedback',
+    '/app/tools',
     '/app/scan',
   ].map((address) => ({ address, name: address, open: openAsMember })),
   { address: '/app/friends', name: 'all the piles', open: openAllPiles },
@@ -57,6 +68,27 @@ export const SCREENS = [
     name: `the choice of a format, ${family}`,
     open: (page: Page, address: string) => openFormats(page, address, family),
   })),
+  { address: '/app/collection/sornette', name: 'sending a beer', open: openSendingSheet },
+  {
+    address: '/app/scan',
+    name: 'a beer not tasted yet',
+    open: openNotOwned,
+  },
+  {
+    address: '/app/scan',
+    name: 'a missing format',
+    open: openOtherFormatOwned,
+  },
+  {
+    address: '/app/scan',
+    name: 'a beer over the limit',
+    open: scanOverTheLimit(limitReached),
+  },
+  {
+    address: '/app/scan',
+    name: 'a new code over the limit',
+    open: scanOverTheLimit(limitReachedOnNewCode),
+  },
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },
   { address: '/app/collection', name: 'no network', open: openWithoutNetwork },
 ]
