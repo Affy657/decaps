@@ -1,6 +1,7 @@
 import createClient from 'openapi-fetch'
 import { TooLongError } from './errors'
 import type { components, paths } from './generated/schema'
+import { send } from './send'
 
 export type CatalogPhoto = components['schemas']['CatalogPhotoResponse']
 export type OwnedBeer = components['schemas']['OwnedBeerResponse']
@@ -81,7 +82,7 @@ export const fetchWithin =
     const patience = AbortSignal.timeout(longestWaitMs)
     try {
       const signal = AbortSignal.any([request.signal, patience])
-      const response = await globalThis.fetch(request, { signal })
+      const response = await send(request, signal)
       await response.clone().arrayBuffer()
       return response
     } catch (error) {

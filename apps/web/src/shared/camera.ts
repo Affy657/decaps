@@ -1,3 +1,5 @@
+import { currentSimulation } from './simulation/simulation'
+
 declare global {
   interface MediaTrackConstraintSet {
     focusMode?: 'continuous'
@@ -16,6 +18,8 @@ type PictureSize = {
 const SHARP: MediaTrackConstraintSet = { focusMode: 'continuous' }
 
 export async function openBackCamera({ width, height }: PictureSize): Promise<MediaStream> {
+  const problem = currentSimulation()?.simulation.cameraProblem
+  if (problem !== undefined) throw new DOMException('A simulated camera problem.', problem)
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: false,
     video: {

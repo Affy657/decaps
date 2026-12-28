@@ -32,7 +32,7 @@ The screen is a glass of beer. The foam carries the title, the beer carries the 
 | Black beers | `#1A0A04` |
 | Approved, kept, one of the profile colors | `#1F7A55` |
 
-Never pink or blue as a background.
+Never pink or blue as a background. Blue has one meaning: the flask of the admin, `#1F6FD6`, which is only there to test and leaves before version 1.0.0.
 
 ### Dark theme
 
@@ -133,7 +133,7 @@ Lists are always straight. Only one thing tilts per screen, by 8 degrees at most
 
 ## To avoid
 
-Cute little drawings, blue or pink background, a page made only of caps, text that encourages drinking.
+Cute little drawings, blue or pink background, except the test flask of the admin, a page made only of caps, text that encourages drinking.
 
 ## Screen choices approved with the mockup
 

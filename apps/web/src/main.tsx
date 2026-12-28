@@ -22,13 +22,14 @@ import { prepareSounds } from './shared/feedback/sounds'
 import { languageOf, readLanguageChoice } from './shared/i18n/languages'
 import { loadTexts } from './shared/i18n/texts'
 import { TextsProvider } from './shared/i18n/TextsProvider'
+import { currentSimulation } from './shared/simulation/simulation'
 
 const queryClient = createQueryClient()
 const router = createBrowserRouter(routes)
 
 reloadOnUpdate(navigator.serviceWorker, document, {
   onPageChange: (listener) => onPageChange(router, listener),
-  isBusy: () => hasUnsavedWork(queryClient),
+  isBusy: () => currentSimulation() !== null || hasUnsavedWork(queryClient),
   isResting: () => isRestingPage(window),
   reload: () => location.reload(),
 })

@@ -604,7 +604,6 @@ export const en: Texts = {
     lightOn: 'Turn on the light',
     lightOff: 'Turn off the light',
     again: 'Scan another beer',
-    simulate: 'Simulate a new beer',
     serverDown: 'The server is not responding',
     offline: 'No connection',
     offlineHint: 'The beer will show up as soon as you are back online.',
@@ -985,6 +984,7 @@ export const en: Texts = {
     thanksText: 'We will check your suggestion.',
     back: 'Back to the beer',
   },
+  simulation: { open: 'Test a case', stop: 'Stop the test' },
   navigation: {
     label: 'Navigation',
     collection: 'Collection',

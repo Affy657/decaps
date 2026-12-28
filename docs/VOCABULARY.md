@@ -48,4 +48,5 @@ These words are the ones of the interface, in its two languages. The other words
 | Notification | Notification | A message that the phone shows while the app is closed | Alerte, push |
 | Outils | Tools | The area for what helps around beer, without being in a collection | Utilitaires |
 | Repère | Fact | A figure or an advice about alcohol, with its official source | Conseil, règle |
+| Tester un cas | Simulation | A screen that is hard to reach, shown to the admin with made-up answers. Nothing is saved | Mode démo, bac à sable |
 | Retour | Feedback | An idea, a problem or a question that a member sends to the admin | Avis |
