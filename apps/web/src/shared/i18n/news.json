@@ -1,15 +1,22 @@
 {
   "pending": {
     "added": [],
-    "changed": [
-      {
-        "fr": "Dans les filtres, la taille ne propose plus que celles de ta collection, au volume exact.",
-        "en": "In the filters, the size only offers those of your collection, with the exact volume."
-      }
-    ],
+    "changed": [],
     "fixed": []
   },
   "versions": [
+    {
+      "version": "0.15.1",
+      "date": "2026-12-28",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Dans les filtres, la taille ne propose plus que celles de ta collection, au volume exact.",
+          "en": "In the filters, the size only offers those of your collection, with the exact volume."
+        }
+      ],
+      "fixed": []
+    },
     {
       "version": "0.15.0",
       "date": "2026-12-28",

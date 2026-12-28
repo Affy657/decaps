@@ -4,6 +4,8 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-28
+
 ### Changed
 
 - **The size filter of a collection** lists the sizes that its beers have, each with its exact volume, instead of the same ten for everyone.
