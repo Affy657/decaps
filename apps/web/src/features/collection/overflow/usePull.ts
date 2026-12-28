@@ -8,13 +8,8 @@ const isInSheet = (target: EventTarget | null) =>
 
 export function usePull(onTooHard: () => void) {
   const pageRef = useRef<HTMLDivElement>(null)
-  const onTooHardRef = useRef(onTooHard)
   const fingerRef = useRef<Finger | null>(null)
   const [pull, setPull] = useState(0)
-
-  useEffect(() => {
-    onTooHardRef.current = onTooHard
-  }, [onTooHard])
 
   useEffect(() => {
     const page = pageRef.current
@@ -44,7 +39,7 @@ export function usePull(onTooHard: () => void) {
       fingerRef.current = { ...finger, isPulling }
       if (isTooHard(down, window.innerHeight)) {
         release()
-        onTooHardRef.current()
+        onTooHard()
       } else {
         setPull(Math.max(0, down))
       }
@@ -60,7 +55,7 @@ export function usePull(onTooHard: () => void) {
       page.removeEventListener('touchend', release)
       page.removeEventListener('touchcancel', release)
     }
-  }, [])
+  }, [onTooHard])
 
   return { pageRef, pull }
 }
