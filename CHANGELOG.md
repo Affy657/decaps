@@ -4,6 +4,12 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ## [Unreleased]
 
+### Changed
+
+- **The size filter of a collection** lists the sizes that its beers have, each with its exact volume, instead of the same ten for everyone.
+
+## [0.15.0] - 2026-12-28
+
 ### Added
 
 - **Find a beer for your favorites**: the search, the filters and the order of your collection are now at the top of the page where you choose them. Your four places stay in view at the bottom.
@@ -14,7 +20,6 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Changed
 
-- **The size filter of a collection** lists the sizes that its beers have, each with its exact volume, instead of the same ten for everyone.
 - **Rating with stars**: slide your finger along the stars, by halves, and the cap follows it with the figure. All the way to the left removes the rating, also right after a scan. A tap still gives a whole star.
 - **A lighter profile**: the date a member joined is now at the very bottom, on your profile and on those of the others.
 

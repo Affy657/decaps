@@ -32,14 +32,6 @@
   box-shadow: var(--shadow-focus);
 }
 
-.input {
-  position: absolute;
-  inset: 0;
-  z-index: var(--layer-content);
-  opacity: 0;
-  cursor: inherit;
-}
-
 .check {
   width: var(--icon-size);
   height: var(--icon-size);
