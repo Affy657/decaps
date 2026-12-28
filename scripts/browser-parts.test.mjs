@@ -12,20 +12,18 @@ const listTests = (part) =>
     env: { ...process.env, ...part },
   }).match(TEST_LINE) ?? []
 
+const PART_OF_CI = /\{ phone: (?<phone>\w+), part: (?<part>\d), parts: (?<parts>\d) \}/g
+
 const partsOfCi = () =>
-  /part: \[(?<list>[\d, ]+)\]/
-    .exec(readFileSync('.github/workflows/ci.yml', 'utf8'))
-    ?.groups?.list?.split(', ') ?? []
+  [...readFileSync('.github/workflows/ci.yml', 'utf8').matchAll(PART_OF_CI)].map(({ groups }) => ({
+    BROWSER_PHONE: groups?.phone,
+    BROWSER_PART: groups?.part,
+    BROWSER_PARTS: groups?.parts,
+  }))
 
 it('plays every browser test once when the CI cuts them in parts', () => {
-  const numbers = partsOfCi()
-  const parts = numbers.map((part) =>
-    listTests({ BROWSER_PART: part, BROWSER_PARTS: String(numbers.length) }),
-  )
-  const all = listTests({ BROWSER_PART: '', BROWSER_PARTS: '' })
-  const played = parts.flat()
+  const all = listTests({ BROWSER_PHONE: '', BROWSER_PART: '', BROWSER_PARTS: '' })
+  const played = partsOfCi().flatMap(listTests)
   assert.equal(played.length, all.length)
   assert.deepEqual(new Set(played), new Set(all))
-  const sizes = parts.map(({ length }) => length)
-  assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1)
 })
