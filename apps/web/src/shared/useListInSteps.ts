@@ -1,17 +1,23 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { useSearchParams } from 'react-router'
+import { NavigationType, useLocation, useNavigationType, useSearchParams } from 'react-router'
 import { focusItem } from './focusItem'
 
 const SHOWN_KEY = 'shown'
 
 export function useListInSteps<Item>(items: readonly Item[], step: number) {
   const [address, setAddress] = useSearchParams()
-  const [limit, setLimit] = useState(() => {
-    const addressed = Number(address.get(SHOWN_KEY))
-    return Number.isInteger(addressed) ? Math.max(addressed, step) : step
-  })
+  const { key } = useLocation()
+  const isSamePlace = useNavigationType() === NavigationType.Replace
+  const written = Number(address.get(SHOWN_KEY))
+  const addressed = Number.isInteger(written) ? Math.max(written, step) : step
+  const [visit, setVisit] = useState(key)
+  const [limit, setLimit] = useState(addressed)
   const listRef = useRef<HTMLUListElement>(null)
+  if (!isSamePlace && visit !== key) {
+    setVisit(key)
+    setLimit(addressed)
+  }
   const showNext = () => {
     const next = limit + step
     flushSync(() => setLimit(next))

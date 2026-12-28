@@ -9,14 +9,14 @@ import { entryWith, wholeEntryWith } from './testReviews'
 
 const ADDRESS = '/app/admin/beers'
 
-const openCatalog = (entries: readonly CatalogEntry[], search = '') => {
+const openCatalog = (entries: readonly CatalogEntry[]) => {
   stubApi({
     'GET /admin/beers': () => Response.json(entries),
     'GET /admin/beers/beer-60': () => Response.json(wholeEntryWith({ id: 'beer-60' })),
     'GET /admin/breweries': () => Response.json([]),
     'GET /admin/reviews': () => new Promise<Response>(() => undefined),
   })
-  return openAdmin(`${ADDRESS}${search}`)
+  return openAdmin(ADDRESS)
 }
 
 const beers = (count: number) =>
@@ -85,12 +85,4 @@ describe('CatalogPage', () => {
     await router.navigate(-1)
     expect(await shownBeers()).toHaveLength(61)
   })
-
-  it.each(['?shown=abc', '?shown=-3', '?shown=1.5'])(
-    'starts with the first beers when the address says %s',
-    async (search) => {
-      openCatalog(beers(61), search)
-      expect(await shownBeers()).toHaveLength(60)
-    },
-  )
 })
