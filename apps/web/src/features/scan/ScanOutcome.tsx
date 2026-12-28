@@ -39,6 +39,7 @@ function Addition({ answer, isNeverSeen, onDispute, ...actions }: AdditionProps)
   if (isLevelShown) {
     return (
       <LevelUp
+        beerId={answer.beer.id}
         progress={answer.progress}
         gainedTier={answer.gainedTier}
         onScanAgain={actions.onScanAgain}

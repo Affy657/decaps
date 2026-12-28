@@ -1,8 +1,6 @@
 import type { BeerCorrection, WholeEntry } from '@/shared/api/client'
+import { strengthIn } from '@/shared/domain/alcohol'
 import type { BeerColor, BeerStyle } from '@/shared/domain/beer'
-
-const ONE_DECIMAL_AT_MOST = /^\d{1,3}(?:[.,]\d)?$/
-const STRONGEST_BEER = 100
 
 export type KnownFacts = Pick<
   WholeEntry,
@@ -31,11 +29,7 @@ export function draftOf(beer: KnownFacts): CorrectionDraft {
 }
 
 function strengthOf(typed: string): number | null | undefined {
-  const text = typed.trim()
-  if (text === '') return null
-  if (!ONE_DECIMAL_AT_MOST.test(text)) return undefined
-  const strength = Number(text.replace(',', '.'))
-  return strength <= STRONGEST_BEER ? strength : undefined
+  return typed.trim() === '' ? null : (strengthIn(typed) ?? undefined)
 }
 
 function nameOf(brand: string, variant: string, beer: KnownFacts): string {

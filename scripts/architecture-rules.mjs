@@ -14,7 +14,7 @@ const FEATURE_EDGES = {
   strikes: ['account'],
   scan: ['account', 'beers', 'collection', 'identify'],
   simulations: ['account', 'beers', 'collection'],
-  tools: ['friends'],
+  tools: ['account', 'collection', 'friends'],
 }
 
 const ALLOWED_DIRECTIVE = /^\s*(oxlint-|@ts-expect-error|\/ <reference)/

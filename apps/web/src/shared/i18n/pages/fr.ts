@@ -1,5 +1,7 @@
 import { countOf, dateFormat, dayFormat, ofMember, withFirst } from '../frenchWording'
 
+const euroFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
+
 export const fr = {
   admin: {
     reportedProfiles: 'Profils signalés',
@@ -202,6 +204,23 @@ export const fr = {
       text: 'Ce blâme ne comptera plus. S’il avait bloqué ses ajouts ou suspendu son compte, ça s’arrête aussi.',
       keep: 'Garder le blâme',
     },
+  },
+  calculators: {
+    title: 'Calculateurs',
+    beer: 'Bière',
+    otherBeer: 'Pas dans ma collection',
+    beerInFormat: (name: string, format: string) => `${name}, ${format}`,
+    volume: 'Quantité (cl)',
+    volumeProblem: 'Écris un nombre comme 33.',
+    strength: 'Degré (%)',
+    strengthProblem: 'Écris un degré comme 5,5.',
+    price: 'Prix (€)',
+    priceProblem: 'Écris un prix comme 2,50.',
+    unitPrice: 'Une unité coûte',
+    units: 'Unités d’alcool',
+    typedNumber: (number: number) => String(number).replace('.', ','),
+    amount: (euros: number) => euroFormat.format(euros),
+    withoutAlcohol: 'Il n’y a pas d’alcool dans cette bière, donc pas de prix à calculer.',
   },
   alcoholFacts: {
     title: 'Repères sur l’alcool',

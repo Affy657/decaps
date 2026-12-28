@@ -14,7 +14,7 @@
 - **The question comes early**, as soon as the content of the version is known, so that the answer is there when the checks are green.
 - **Only the `Release` workflow waits.** Merging the changes, preparing the version and merging its pull request go ahead, since none of them deploys anything.
 - **The delivery does not change.** `Release`, started by hand, does all of it:
-  1. it finds the version ready on `master`, refuses a tip that is not a release or whose CI is not green, and shows what the version brings;
+  1. it finds the version prepared on `master`, refuses it if its CI is not green, and shows what the version brings;
   2. it starts to save the database, with the `Backup` workflow;
   3. it publishes the tag and the release;
   4. it deploys, with the `Deploy` workflow, which builds during the backup, waits for its success before it touches the database, and ends with the check of the site.
@@ -31,4 +31,4 @@
 - Going back is `Deploy` with the previous number.
 - `pnpm run release:publish` still works on a computer, if GitHub Actions is down, with the same yes.
 - A failed step is run again from the failed job, without a new yes: it is the same version.
-- If someone merges between the start and the publication, the tip of `master` is no longer the release: the workflow stops, and the version is prepared again.
+- The version leaves from the commit that Adrien said yes to, even if `master` has moved since, see [0036](0036-release-from-a-frozen-commit.md).
