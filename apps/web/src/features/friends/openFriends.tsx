@@ -6,7 +6,6 @@ import { PATHS } from '@/shared/paths'
 import { withTexts } from '@/shared/test/withTexts'
 import { ActivityPage } from './ActivityPage'
 import { CommonBeersPage } from './CommonBeersPage'
-import { ComparisonPage } from './ComparisonPage'
 import { FindFriendPage } from './FindFriendPage'
 import { FollowersPage, FollowingPage } from './MembersPage'
 import { FriendsPage } from './FriendsPage'
@@ -19,7 +18,6 @@ const PAGES = [
   { path: PATHS.following, Component: FollowingPage },
   { path: PATHS.followers, Component: FollowersPage },
   { path: `${PATHS.members}/:username`, Component: MemberPage },
-  { path: `${PATHS.members}/:username/comparison`, Component: ComparisonPage },
   { path: `${PATHS.members}/:username/comparison/beers`, Component: CommonBeersPage },
   { path: `${PATHS.members}/:username/collection`, Component: MemberCollectionPage },
   { path: `${PATHS.collection}/:beerId`, element: 'A beer' },

@@ -131,7 +131,9 @@ describe('SuggestChangePage', () => {
     await press('Nom')
     expect(screen.getByLabelText('Le bon nom')).toHaveValue('Postiche')
     await press('Envoyer')
-    expect(screen.getByRole('alert')).toHaveTextContent('C’est déjà ce qui est écrit sur la fiche')
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Les grands esprits se rencontrent, c’est déjà écrit sur la fiche',
+    )
     await userEvent.type(screen.getByLabelText('Le bon nom'), ' Soleil')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     await send()

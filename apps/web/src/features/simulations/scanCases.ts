@@ -52,13 +52,20 @@ const owning = (beer: OwnedBeer): SimulatedAnswers => ({
   'GET /beers/{beer}': answering(catalogBeerOf(beer)),
 })
 
+const friendsWith = (beer: OwnedBeer, isUnseen: boolean) =>
+  isUnseen ? [] : catalogBeerOf(beer).friends
+
 const tasting = (
-  { beer, sentBy }: AnswerTo<'newBeer'>,
+  { beer, sentBy, discovered }: AnswerTo<'newBeer'>,
   additions: SimulatedReplies<AdditionAnswer>,
   format: BeerFormat | null = 'bottle33',
 ) =>
   afterScan(
-    answering({ outcome: 'notOwned', catalogBeer: { ...catalogBeerOf(beer), sentBy }, format }),
+    answering({
+      outcome: 'notOwned',
+      catalogBeer: { ...catalogBeerOf(beer), friends: friendsWith(beer, discovered), sentBy },
+      format,
+    }),
     { 'POST /me/scans': additions, ...owning(beer) },
   )
 

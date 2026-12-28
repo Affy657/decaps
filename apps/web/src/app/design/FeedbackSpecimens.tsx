@@ -15,9 +15,10 @@ import { QrCode } from '@/shared/components/QrCode/QrCode'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { initialOf } from '@/shared/domain/member'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
+import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './FeedbackSpecimens.module.css'
 import { Row, Specimen } from './Specimen'
-import { useDesignTexts } from './useDesignTexts'
 
 const BADGE_COLORS = ['black', 'blonde', 'amber', 'red', 'brown', 'green'] as const
 const TIERS = ['copper', 'silver', 'gold', 'ruby', 'emerald', 'brewer'] as const
@@ -29,11 +30,12 @@ const SAMPLE_LINKS = [
 const SAMPLE_RATIOS = [0, 0.55, 1]
 
 function PageHeaderSpecimen() {
-  const texts = useDesignTexts()
+  const texts = useTexts()
+  const { design } = usePageTexts()
   return (
     <Specimen name="PageHeader">
       <div className={styles.screenTop}>
-        <PageHeader title={texts.design.sampleMember}>
+        <PageHeader title={design.sampleMember}>
           <IconButton icon={Funnel} ariaLabel={texts.collection.filter} variant="highlighted" />
         </PageHeader>
       </div>
@@ -42,7 +44,7 @@ function PageHeaderSpecimen() {
       </div>
       <div className={styles.screenTop}>
         <PageHeader
-          title={texts.design.longBeer}
+          title={design.longBeer}
           start={
             <IconButton icon={ChevronLeft} ariaLabel={texts.common.back} variant="highlighted" />
           }
@@ -53,49 +55,51 @@ function PageHeaderSpecimen() {
 }
 
 function SheetSpecimen() {
-  const texts = useDesignTexts()
+  const texts = useTexts()
+  const { design } = usePageTexts()
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
   return (
     <Specimen name="Sheet">
       <Button fullWidth variant="secondary" onClick={() => setOpen(true)}>
-        {texts.design.sheetOpen}
+        {design.sheetOpen}
       </Button>
       <Sheet
         open={open}
-        title={texts.design.sheetTitle}
+        title={design.sheetTitle}
         closeLabel={texts.common.close}
         onClose={close}
         footer={
           <Button fullWidth onClick={close}>
-            {texts.design.primary}
+            {design.primary}
           </Button>
         }
       >
-        <p>{texts.design.longText}</p>
+        <p>{design.longText}</p>
       </Sheet>
     </Specimen>
   )
 }
 
 function MessageScreenSpecimen() {
-  const texts = useDesignTexts()
+  const texts = useTexts()
+  const { design } = usePageTexts()
   return (
     <Specimen name="MessageScreen">
       <MessageScreen
-        title={texts.design.emptyTitle}
-        description={texts.design.emptyText}
+        title={design.emptyTitle}
+        description={design.emptyText}
         picture={<Cap>{texts.common.appName}</Cap>}
       >
-        <Button fullWidth>{texts.design.primary}</Button>
+        <Button fullWidth>{design.primary}</Button>
         <Button fullWidth variant="secondary">
-          {texts.design.secondary}
+          {design.secondary}
         </Button>
       </MessageScreen>
       <MessageScreen
         tone="error"
-        title={texts.design.longLabel}
-        description={texts.design.longText}
+        title={design.longLabel}
+        description={design.longText}
         picture={<Cap tone="red">{texts.common.appName}</Cap>}
       />
     </Specimen>
@@ -103,33 +107,34 @@ function MessageScreenSpecimen() {
 }
 
 function MissingFrameSpecimen() {
-  const texts = useDesignTexts()
+  const { design } = usePageTexts()
   return (
     <Specimen name="MissingFrame">
-      <MessageScreen title={texts.design.emptyTitle} picture={<MissingFrame />} />
+      <MessageScreen title={design.emptyTitle} picture={<MissingFrame />} />
     </Specimen>
   )
 }
 
 export function FeedbackSpecimens() {
-  const texts = useDesignTexts()
+  const texts = useTexts()
+  const { design } = usePageTexts()
   return (
     <>
       <Specimen name="Card">
         <Card>
-          <p className={styles.cardTitle}>{texts.design.sampleBeer}</p>
-          <p className={styles.cardText}>{texts.design.sampleStyle}</p>
+          <p className={styles.cardTitle}>{design.sampleBeer}</p>
+          <p className={styles.cardText}>{design.sampleStyle}</p>
         </Card>
         <Card>
-          <p className={styles.cardTitle}>{texts.design.longBeer}</p>
-          <p className={styles.cardText}>{texts.design.longText}</p>
+          <p className={styles.cardTitle}>{design.longBeer}</p>
+          <p className={styles.cardText}>{design.longText}</p>
         </Card>
       </Specimen>
       <Specimen name="Badge">
         <Row>
           {BADGE_COLORS.map((color) => (
             <Badge key={color} color={color}>
-              {initialOf(texts.design.sampleMember)}
+              {initialOf(design.sampleMember)}
             </Badge>
           ))}
           <Badge color="amber" />
@@ -138,11 +143,11 @@ export function FeedbackSpecimens() {
       <Specimen name="MemberBadge">
         <Row>
           <MemberBadge
-            member={{ username: texts.design.sampleMember, badgeColor: 'green', photo: null }}
+            member={{ username: design.sampleMember, badgeColor: 'green', photo: null }}
           />
           <MemberBadge
             member={{
-              username: texts.design.sampleMember,
+              username: design.sampleMember,
               badgeColor: 'green',
               photo: SAMPLE_PHOTO,
             }}
@@ -153,7 +158,7 @@ export function FeedbackSpecimens() {
             <MemberBadge
               key={tier}
               member={{
-                username: texts.design.sampleMember,
+                username: design.sampleMember,
                 badgeColor: BADGE_COLORS[place] ?? 'green',
                 tier,
                 photo: null,
@@ -162,7 +167,7 @@ export function FeedbackSpecimens() {
           ))}
           <MemberBadge
             member={{
-              username: texts.design.sampleMember,
+              username: design.sampleMember,
               badgeColor: 'green',
               tier: 'brewer',
               photo: SAMPLE_PHOTO,

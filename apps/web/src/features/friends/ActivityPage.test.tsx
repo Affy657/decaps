@@ -249,7 +249,7 @@ describe('ActivityPage', () => {
   it('reads the news again when the member comes back to the app', async () => {
     const requests = answerWith([])
     openFriends('/app/activity')
-    await screen.findByRole('heading', { name: 'Rien de neuf' })
+    await screen.findByRole('heading', { name: 'C’est le calme plat' })
     act(() => {
       window.dispatchEvent(new Event('visibilitychange'))
     })
@@ -266,7 +266,7 @@ describe('ActivityPage', () => {
   it('leads to the search when there is nothing new', async () => {
     answerWith([])
     const { container } = openFriends('/app/activity')
-    expect(await screen.findByRole('heading', { name: 'Rien de neuf' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'C’est le calme plat' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Trouver un ami' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
   })
@@ -312,7 +312,7 @@ describe('ActivityPage', () => {
     answerWith([], { received: [receivedBeerWith()] })
     openFriends('/app/activity')
     expect(await screen.findByRole('link', { name: /t’envoie une bière/ })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Rien de neuf' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'C’est le calme plat' })).toBeInTheDocument()
   })
 
   it('folds the sent beers after three', async () => {

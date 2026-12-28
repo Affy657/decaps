@@ -1,7 +1,8 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import { endAnimation } from '@/shared/test/animations'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
 import pileStyles from '@/features/beers/PileOfCaps.module.css'
@@ -48,6 +49,19 @@ const capsIn = (place: HTMLElement) =>
 
 const barIn = (place: HTMLElement) => place.querySelector<HTMLElement>(`.${placeStyles['bar']}`)
 
+const findPile = async (name: RegExp) => {
+  const link = await screen.findByRole('link', { name })
+  const pile = link.querySelector(`.${pileStyles['pile']}`)
+  if (pile === null) throw new Error('There is no pile.')
+  return pile
+}
+
+const topCapIn = (pile: Element) => {
+  const cap = [...pile.querySelectorAll(`.${pileStyles['swaying']}`)].at(-1)
+  if (cap === undefined) throw new Error('The pile does not sway.')
+  return cap
+}
+
 const isFalling = (pile: Element) => pile.querySelector(`.${pileStyles['falling']}`) !== null
 
 describe('FriendsPage', () => {
@@ -88,6 +102,43 @@ describe('FriendsPage', () => {
     const podium = within(await screen.findByRole('list', { name: 'Podium' }))
     await userEvent.click(podium.getByRole('link', { name: 'Trouver un ami' }))
     expect(router.state.location.pathname).toBe('/app/friends/search')
+  })
+
+  it('lets a pile sway under the finger, then opens its member once', async () => {
+    answerWith(PILES)
+    const { router } = openFriends('/app/friends')
+    const pile = await findPile(/Inès/)
+    await userEvent.click(pile)
+    expect(router.state.location.pathname).toBe('/app/friends')
+    const cap = topCapIn(pile)
+    const navigate = vi.spyOn(router, 'navigate')
+    endAnimation(cap)
+    endAnimation(cap)
+    expect(navigate).toHaveBeenCalledOnce()
+    expect(router.state.location.pathname).toBe('/app/members/In%C3%A8s')
+  })
+
+  it('leaves to the browser a pile opened in another tab', async () => {
+    answerWith(PILES)
+    const { router } = openFriends('/app/friends')
+    const pile = await findPile(/Inès/)
+    fireEvent.click(pile, { ctrlKey: true })
+    endAnimation(topCapIn(pile))
+    expect(router.state.location.pathname).toBe('/app/friends')
+  })
+
+  it('opens nothing when the piles have only landed', async () => {
+    answerWith(PILES)
+    const { router } = openFriends('/app/friends')
+    endAnimation(await findPile(/Inès/))
+    expect(router.state.location.pathname).toBe('/app/friends')
+  })
+
+  it('opens the member at once from the badge or the name', async () => {
+    answerWith(PILES)
+    const { router } = openFriends('/app/friends')
+    await userEvent.click(await screen.findByText('Inès'))
+    expect(router.state.location.pathname).toBe('/app/members/In%C3%A8s')
   })
 
   it('lists the others under the podium, with the same rank for equal piles', async () => {
@@ -201,6 +252,25 @@ describe('FriendsPage', () => {
     const leaderboard = await screen.findByRole('list', { name: 'Classement' })
     const places = within(leaderboard).getAllByRole('listitem').map(isFalling)
     expect(places.flatMap((falls, place) => (falls ? [place] : []))).toEqual(falling)
+  })
+
+  it('draws only the piles around mine, and the others once they come near', async () => {
+    localStorage.setItem('leaderboard-view', 'piles')
+    answerWith(rankingOf(100, 50))
+    openFriends('/app/friends')
+    const leaderboard = await screen.findByRole('list', { name: 'Classement' })
+    const drawnPlaces = () =>
+      within(leaderboard)
+        .getAllByRole('listitem')
+        .flatMap((place, index) => (capsIn(place) > 0 ? [index] : []))
+    const isDrawn = (place: number) => drawnPlaces().includes(place)
+    expect(within(leaderboard).getAllByRole('link')).toHaveLength(100)
+    expect([47, 50, 53].every(isDrawn)).toBe(true)
+    expect(drawnPlaces().length).toBeLessThan(30)
+    Object.defineProperty(leaderboard, 'scrollWidth', { value: 5000 })
+    fireEvent.scroll(leaderboard, { target: { scrollLeft: 4650 } })
+    expect([50, 93, 99].every(isDrawn)).toBe(true)
+    expect(isDrawn(20)).toBe(false)
   })
 
   it('counts my friends and who follows me', async () => {

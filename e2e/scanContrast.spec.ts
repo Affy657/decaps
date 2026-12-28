@@ -16,7 +16,7 @@ const LOOKED_UP = [
   { heading: 'Nouvelle bière', answer: notOwned },
   { heading: 'Tu l’as déjà', answer: { ...gained, outcome: 'alreadyOwned' } },
   { heading: 'Nouveau format', answer: otherFormatOwned },
-  { heading: 'Les packs ne comptent pas', answer: { outcome: 'pack' } },
+  { heading: 'Bien tenté !', answer: { outcome: 'pack' } },
   { heading: 'Nouveau code', answer: { outcome: 'unknownCode' } },
 ]
 
@@ -30,7 +30,7 @@ const ADDED = [
     heading: 'Quel format ?',
     answer: { outcome: 'formatNeeded', beerId: 'sornette', beerName: 'Sornette' },
   },
-  { heading: 'Pas encore ajoutée', answer: limitReached },
+  { heading: 'Tout doux !', answer: limitReached },
 ]
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })

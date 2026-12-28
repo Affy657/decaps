@@ -13,15 +13,16 @@ import { StarRating } from '@/shared/components/StarRating/StarRating'
 import { Toggle } from '@/shared/components/Toggle/Toggle'
 import { MAX_RATING, MIN_RATING, toRating, type Rating } from '@/shared/domain/rating'
 import { toIntensity } from '@/shared/domain/taste'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
+import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './InputSpecimens.module.css'
 import { Row, Specimen } from './Specimen'
-import { useDesignTexts } from './useDesignTexts'
 
 const INITIAL_RATING = toRating(3.5)
 const SHOWN_RATINGS = [null, INITIAL_RATING, toRating(MIN_RATING), toRating(MAX_RATING)]
 
 function RatingInputSpecimen() {
-  const texts = useDesignTexts()
+  const texts = useTexts()
   const [rating, setRating] = useState<Rating | null>(INITIAL_RATING)
   return (
     <Specimen name="RatingInput">
@@ -42,7 +43,7 @@ function RatingInputSpecimen() {
 }
 
 function StarRatingSpecimen() {
-  const texts = useDesignTexts()
+  const texts = useTexts()
   return (
     <Specimen name="StarRating">
       <Card>
@@ -60,7 +61,8 @@ function StarRatingSpecimen() {
 }
 
 function LevelScaleSpecimen() {
-  const { design, taste } = useDesignTexts()
+  const { taste } = useTexts()
+  const { design } = usePageTexts()
   const [level, setLevel] = useState(toIntensity(3))
   return (
     <Specimen name="LevelScale">
@@ -83,7 +85,8 @@ function LevelScaleSpecimen() {
 }
 
 function SearchFieldSpecimen() {
-  const { collection, design } = useDesignTexts()
+  const { collection } = useTexts()
+  const { design } = usePageTexts()
   const [typed, setTyped] = useState(design.longBeer)
   const close = { label: collection.closeSearch, onClose: () => setTyped('') }
   return (
@@ -97,7 +100,7 @@ function SearchFieldSpecimen() {
 const BEERS = ['sampleBeer', 'longBeer'] as const
 
 function SelectFieldSpecimen() {
-  const { design } = useDesignTexts()
+  const { design } = usePageTexts()
   const [chosen, setChosen] = useState<(typeof BEERS)[number] | null>('longBeer')
   return (
     <Specimen name="SelectField">
@@ -119,7 +122,7 @@ function SelectFieldSpecimen() {
 const BADGES = ['green', 'amber'] as const
 
 function ChoiceCardSpecimen() {
-  const texts = useDesignTexts()
+  const texts = useTexts()
   const group = useId()
   const [chosen, setChosen] = useState<(typeof BADGES)[number]>('green')
   return (
@@ -140,7 +143,7 @@ function ChoiceCardSpecimen() {
 }
 
 function CoveringRadioSpecimen() {
-  const texts = useDesignTexts()
+  const texts = useTexts()
   const group = useId()
   const [chosen, setChosen] = useState<(typeof BADGES)[number]>('green')
   return (
@@ -163,7 +166,7 @@ function CoveringRadioSpecimen() {
 }
 
 function ToggleSpecimen() {
-  const { feedback } = useDesignTexts()
+  const { feedback } = useTexts()
   const [isOn, setIsOn] = useState(true)
   return (
     <Specimen name="Toggle">
@@ -178,18 +181,18 @@ function ToggleSpecimen() {
 }
 
 export function InputSpecimens() {
-  const texts = useDesignTexts()
+  const { design } = usePageTexts()
   return (
     <>
       <Specimen name="Field">
-        <Field label={texts.design.fieldLabel} hint={texts.design.fieldHint}>
-          {(control) => <input {...control} defaultValue={texts.design.sampleMember} />}
+        <Field label={design.fieldLabel} hint={design.fieldHint}>
+          {(control) => <input {...control} defaultValue={design.sampleMember} />}
         </Field>
-        <Field label={texts.design.fieldLabel} error={texts.design.fieldError}>
+        <Field label={design.fieldLabel} error={design.fieldError}>
           {(control) => <input {...control} />}
         </Field>
-        <Field label={texts.design.longLabel} hint={texts.design.longText}>
-          {(control) => <input {...control} defaultValue={texts.design.longBeer} />}
+        <Field label={design.longLabel} hint={design.longText}>
+          {(control) => <input {...control} defaultValue={design.longBeer} />}
         </Field>
       </Specimen>
       <SearchFieldSpecimen />

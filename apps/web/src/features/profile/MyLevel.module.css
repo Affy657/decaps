@@ -52,39 +52,6 @@
   height: var(--space-5);
 }
 
-.details {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.total {
-  display: grid;
-  gap: var(--space-1-5);
-}
-
-.experience {
-  font: var(--font-section);
-}
-
-.title {
-  padding-bottom: var(--space-1-5);
-  font: var(--font-section);
-}
-
-.gains {
-  list-style: none;
-}
-
-.gain {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-block: var(--space-2);
-  border-top: 2px dashed var(--color-line);
-  font-weight: var(--font-weight-bold);
-}
-
 .earned {
   flex: none;
   font-family: var(--font-family-title);

@@ -1,20 +1,5 @@
-.tastes {
-  margin-bottom: var(--space-3);
-}
-
-.agreement {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-3);
-  align-items: center;
-}
-
-.percent {
-  font: var(--font-section);
-}
-
 .question {
-  padding-top: var(--space-4);
+  padding-top: var(--space-2);
   font: var(--font-label);
   text-align: center;
 }

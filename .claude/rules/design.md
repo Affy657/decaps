@@ -24,6 +24,7 @@ Everything that grows has a limit, chosen for its place when the screen is writt
 - **A name in a list** stops after `--name-lines`. The page of its own shows it whole, smaller when it is long, with `fittingWords`.
 - **A number** shrinks to its place: `fittingWords` in a column, `fittingInCap` in a cap. Five figures fit.
 - **A list inside a page** shows its first items, then "Voir les N autres", with `useFoldedList`. A row that scrolls sideways shows a few items, then "Tout voir" opens a sheet.
+- **A row that scrolls sideways with everyone in it** draws only what is near the screen, and keeps the place, the name and the number of the others, as `useDrawnPiles` does. The badges and caps of 150 friends froze a slow phone for three seconds.
 - **A list that is the page** gets a search beyond twelve items, with `SearchedList`, which keeps it in the address. People who can still be chosen come first.
 - **A sentence with names** gives two of them, then "et N autres", with `someNames`.
 - A list never stops without a word: the button that shows the rest is always there.

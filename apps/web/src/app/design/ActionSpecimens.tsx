@@ -8,27 +8,29 @@ import { ChipLink } from '@/shared/components/Chip/ChipLink'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
+import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ActionSpecimens.module.css'
 import { Row, Specimen } from './Specimen'
-import { useDesignTexts } from './useDesignTexts'
 
 function ButtonSpecimen() {
-  const texts = useDesignTexts()
+  const texts = useTexts()
+  const { design } = usePageTexts()
   return (
     <Specimen name="Button">
-      <Button fullWidth>{texts.design.primary}</Button>
+      <Button fullWidth>{design.primary}</Button>
       <Button fullWidth variant="secondary">
-        {texts.design.secondary}
+        {design.secondary}
       </Button>
       <Button fullWidth variant="danger">
         {texts.settings.deleteAccount}
       </Button>
       <Button variant="ghostDanger">{texts.settings.deleteAccount}</Button>
-      <Button variant="ghost">{texts.design.ghost}</Button>
+      <Button variant="ghost">{design.ghost}</Button>
       <Button fullWidth loading>
         {texts.common.loading}
       </Button>
-      <Button fullWidth>{texts.design.longLabel}</Button>
+      <Button fullWidth>{design.longLabel}</Button>
       <Row>
         <Button>{texts.common.close}</Button>
       </Row>
@@ -37,7 +39,8 @@ function ButtonSpecimen() {
 }
 
 function ChipSpecimen() {
-  const texts = useDesignTexts()
+  const texts = useTexts()
+  const { design } = usePageTexts()
   const [color, setColor] = useState<BeerColor>('blonde')
   return (
     <Specimen name="Chip">
@@ -64,14 +67,15 @@ function ChipSpecimen() {
         ))}
       </Row>
       <Row>
-        <Chip>{texts.design.emptyTitle}</Chip>
+        <Chip>{design.emptyTitle}</Chip>
       </Row>
     </Specimen>
   )
 }
 
 function ChipLinkSpecimen() {
-  const texts = useDesignTexts()
+  const texts = useTexts()
+  const { design } = usePageTexts()
   return (
     <Specimen name="ChipLink">
       <Row>
@@ -80,14 +84,14 @@ function ChipLinkSpecimen() {
             {texts.beer.colors[beerColor]}
           </ChipLink>
         ))}
-        <ChipLink to="/">{texts.design.emptyTitle}</ChipLink>
+        <ChipLink to="/">{design.emptyTitle}</ChipLink>
       </Row>
     </Specimen>
   )
 }
 
 function IconButtonSpecimen() {
-  const texts = useDesignTexts()
+  const texts = useTexts()
   const [liked, setLiked] = useState(false)
   return (
     <Specimen name="IconButton">
@@ -114,39 +118,38 @@ function IconButtonSpecimen() {
 }
 
 function InfoBubbleSpecimen() {
-  const texts = useDesignTexts()
+  const texts = useTexts()
+  const { design } = usePageTexts()
   return (
     <Specimen name="InfoBubble">
       <InfoBubble
-        ariaLabel={texts.common.about(texts.design.sampleMember)}
+        ariaLabel={texts.common.about(design.sampleMember)}
         icon={Heart}
-        text={texts.design.longText}
+        text={design.longText}
       >
-        <h3 className={styles.explained}>{texts.design.sampleMember}</h3>
+        <h3 className={styles.explained}>{design.sampleMember}</h3>
       </InfoBubble>
-      <InfoBubble
-        ariaLabel={texts.common.about(texts.design.longBeer)}
-        text={texts.design.emptyText}
-      >
-        <h3 className={styles.explained}>{texts.design.longBeer}</h3>
+      <InfoBubble ariaLabel={texts.common.about(design.longBeer)} text={design.emptyText}>
+        <h3 className={styles.explained}>{design.longBeer}</h3>
       </InfoBubble>
     </Specimen>
   )
 }
 
 export function ActionSpecimens() {
-  const texts = useDesignTexts()
+  const texts = useTexts()
+  const { design } = usePageTexts()
   return (
     <>
       <ButtonSpecimen />
       <Specimen name="ButtonLink">
         <ButtonLink to="/">{texts.notFound.action}</ButtonLink>
         <ButtonLink to="/" variant="secondary">
-          {texts.design.secondary}
+          {design.secondary}
         </ButtonLink>
-        <ButtonLink to="/">{texts.design.longLabel}</ButtonLink>
+        <ButtonLink to="/">{design.longLabel}</ButtonLink>
         <ButtonLink to="/" variant="ghost">
-          {texts.design.ghost}
+          {design.ghost}
         </ButtonLink>
       </Specimen>
       <ChipSpecimen />

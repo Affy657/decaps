@@ -34,5 +34,5 @@ it('says what to do when the photo shows no code', async () => {
 it('blames the connection when the reader cannot be loaded', async () => {
   vi.mocked(readPhoto).mockRejectedValue(new Error('broken'))
   await pick()
-  expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur ne répond pas')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Le serveur nous ignore')
 })

@@ -71,6 +71,23 @@ public sealed class OwnSessionEndpointsTests(PostgresApiFixture api) : IClassFix
     }
 
     [Fact]
+    public async Task Disconnects_every_other_device_at_once()
+    {
+        using var phone = await api.CreateMemberClientAsync(name: _name);
+        using var stranger = await api.CreateMemberClientAsync(name: $"{_name}2");
+        using var computer = api.CreateClientWithSession((await OpenAsync(Now, Computer)).Value);
+        await OpenAsync(Now.AddDays(-3), Computer);
+
+        using var closed = await phone.DeleteAsync(new Uri("/me/sessions", UriKind.Relative), Cancelled);
+        using var refused = await computer.GetAsync(new Uri("/me", UriKind.Relative), Cancelled);
+
+        closed.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        refused.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await ReadAsync(phone)).Should().ContainSingle().Which.IsCurrent.Should().BeTrue();
+        (await ReadAsync(stranger)).Should().ContainSingle();
+    }
+
+    [Fact]
     public async Task Learns_the_device_of_a_session_opened_before_it_was_kept()
     {
         using var phone = await api.CreateMemberClientAsync(name: _name);

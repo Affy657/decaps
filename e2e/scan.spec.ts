@@ -55,7 +55,7 @@ test('a member types a code instead of filming it', async ({ page }) => {
   await page.getByRole('button', { name: 'Taper le code' }).click()
   await page.getByRole('textbox', { name: 'Chiffres du code' }).fill(CODE)
   await page.getByRole('button', { name: 'Valider le code' }).click()
-  await expect(page.getByRole('heading', { name: 'Les packs ne comptent pas' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Bien tenté !' })).toBeVisible()
 })
 
 test('a member scans the QR code of a friend, sees their profile, then goes back', async ({
@@ -76,7 +76,7 @@ test('a member scans the QR code of a friend, sees their profile, then goes back
 
 test('a phone that already filmed opens the camera at once', async ({ page }) => {
   await scan(page, { outcome: 'pack' })
-  const refusal = page.getByRole('heading', { name: 'Les packs ne comptent pas' })
+  const refusal = page.getByRole('heading', { name: 'Bien tenté !' })
   await expect(refusal).toBeVisible()
   await page.goto('/app/collection')
   await page.getByRole('link', { name: 'Scanner' }).click()

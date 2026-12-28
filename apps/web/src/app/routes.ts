@@ -10,6 +10,7 @@ import {
   beerChangePath,
   beerLinkPath,
   breweryPath,
+  memberPath,
   PATHS,
   rightFormatPath,
   stylePath,
@@ -302,10 +303,8 @@ const memberRoutes: RouteObject[] = [
   },
   {
     path: `${PATHS.members}/:username/comparison`,
-    ...named(({ comparison }) => comparison.screen),
-    lazy: async () => ({
-      Component: (await import('@/features/friends/ComparisonPage')).ComparisonPage,
-    }),
+    ...named(({ friends }) => friends.memberTitle),
+    loader: ({ params: { username = '' } }) => replace(memberPath(username)),
   },
   {
     path: `${PATHS.members}/:username/comparison/beers`,

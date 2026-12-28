@@ -9,9 +9,7 @@ import { DesignPage } from './DesignPage'
 
 async function renderDesignPage() {
   keepLanguageChoice('fr')
-  const router = createMemoryRouter([
-    { path: '/', loader: loadPageTexts, Component: DesignPage, HydrateFallback: () => null },
-  ])
+  const router = createMemoryRouter([{ path: '/', loader: loadPageTexts, Component: DesignPage }])
   render(withTexts(<RouterProvider router={router} />))
   await screen.findByRole('region', { name: 'Clair' })
 }

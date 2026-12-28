@@ -202,7 +202,9 @@ describe('NewBeer', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Noter le goût' }))
     await userEvent.click(screen.getAllByRole('radio', { name: '3 sur 5' })[0] as HTMLElement)
     await userEvent.click(screen.getByRole('button', { name: 'Valider' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Le goût n’a pas été enregistré')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Le goût nous a échappé, il n’est pas enregistré',
+    )
     expect(screen.getByRole('button', { name: 'Goût noté' })).toBeInTheDocument()
   })
 
@@ -210,7 +212,9 @@ describe('NewBeer', () => {
     stubApi({ 'PUT /me/collection/la-factice-blonde/rating': refusal(500, 'unexpected') })
     renderNewBeer(blonde)
     await userEvent.click(document.querySelectorAll('[data-star]')[2] as HTMLElement)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ta note n’a pas été enregistrée')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Ta note a glissé, elle n’est pas enregistrée',
+    )
     stubApi({ 'PUT /me/collection/la-factice-blonde/rating': noContent })
     await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())

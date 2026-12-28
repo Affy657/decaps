@@ -58,7 +58,7 @@ describe('CommonBeersPage', () => {
     answerWith([])
     const { router } = openFriends(ADDRESS)
     await userEvent.click(await screen.findByRole('button', { name: 'Retour' }))
-    expect(router.state.location.pathname).toBe('/app/members/Lucas/comparison')
+    expect(router.state.location.pathname).toBe('/app/members/Lucas')
   })
 
   it('searches a long list by name', async () => {
@@ -72,6 +72,6 @@ describe('CommonBeersPage', () => {
     await userEvent.type(field, 'bobard 12')
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
     await userEvent.type(field, '3')
-    expect(screen.getByRole('status')).toHaveTextContent('Aucune bière ne correspond')
+    expect(screen.getByRole('status')).toHaveTextContent('Aucune bière à l’horizon')
   })
 })

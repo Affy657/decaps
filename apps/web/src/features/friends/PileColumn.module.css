@@ -12,6 +12,7 @@
 
 .badge {
   position: relative;
+  min-height: var(--cap-size);
 }
 
 .rank {
@@ -27,6 +28,12 @@
   padding-block: var(--space-2);
   font: var(--font-heading-sm);
   font-size: min(var(--font-size-title-sm), var(--fitting-size));
+}
+
+.touchable {
+  --duration-sway: var(--duration-sway-before-opening);
+
+  display: contents;
 }
 
 .name {

@@ -233,6 +233,7 @@
   --duration-drain: 900ms;
   --overflow-step: 90ms;
   --duration-sway: 1.3s;
+  --duration-sway-before-opening: 700ms;
   --duration-coin: 760ms;
   --duration-shake: 620ms;
   --spray-step: 10ms;
@@ -333,13 +334,11 @@
   --rank-cap-size: 1.875rem;
   --rank-width: 1.75rem;
   --rank-badge-size: 2.75rem;
-  --compared-pile-width: 5.375rem;
-  --compared-badge-size: 4.75rem;
-  --compared-figure-width: 6.625rem;
   --divisive-beer-width: 6rem;
   --member-badge-size: 7rem;
   --facing-badge-size: 5rem;
   --common-cap-size: 6.625rem;
+  --level-badge-size: 5rem;
   --path-badge-size: 4rem;
   --path-line-width: 0.5rem;
   --own-average-cap-size: 5.5rem;
