@@ -98,7 +98,7 @@
 
   --color-foam: light-dark(var(--p-foam-50), var(--p-foam-300));
   --color-bubble: light-dark(rgb(255 247 227 / 55%), rgb(235 207 156 / 20%));
-  --color-bubble-shine: light-dark(var(--p-white), rgb(235 207 156 / 45%));
+  --color-bubble-shine: light-dark(var(--p-white), rgb(235 207 156 / 40%));
   --color-foam-middle: color-mix(in srgb, var(--color-foam) 52%, var(--color-foam-shade));
   --color-foam-shade: light-dark(var(--p-foam-200), var(--p-foam-400));
   --color-foam-shadow: light-dark(var(--p-amber-900), var(--p-stout-1000));
@@ -152,7 +152,7 @@
   --font-family: 'Rubik Variable', system-ui, sans-serif;
   --font-family-title: 'Titan One', 'Arial Black', sans-serif;
   --font-size-sm: 0.875rem;
-  --font-size-tab: clamp(0.6875rem, 3.6vw, 0.875rem);
+  --font-size-tab: clamp(0.6875rem, 3.4vw, 0.875rem);
   --font-size-chip: 0.9375rem;
   --font-size-md: 1rem;
   --font-size-input: 1rem;
@@ -337,6 +337,8 @@
   --option-cap-size: 2rem;
   --toggle-width: 3.75rem;
   --app-icon-size: 5rem;
+  --cheer-width: 4.75rem;
+  --glasses-width: 2.625rem;
   --heart-size: 2.125rem;
   --badge-outline: 0.1875rem;
   --badge-overhang: -0.5625rem;
@@ -346,6 +348,8 @@
   --rating-cap-lift: 4.625rem;
   --friend-width: 5rem;
   --fact-width: 7.5rem;
+  --recipient-row-height: 7.25rem;
+  --sent-photo-width: clamp(4.25rem, 21.5vw, 5.25rem);
   --progress-height: 0.75rem;
   --badge-size-lg: clamp(6rem, 17dvh, 9.125rem);
   --badge-initial-size: clamp(2.5rem, 7.5dvh, 4rem);

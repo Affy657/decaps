@@ -73,7 +73,7 @@ describe('ProfilePage', () => {
       { ...sent, id: 'fourth', status: 'rejected' },
     ])
     openProfile()
-    const link = await screen.findByRole('link', { name: /Bières envoyées/ })
+    const link = await screen.findByRole('link', { name: /Bières ajoutées/ })
     expect(link).toHaveTextContent('1 en vérification, 2 acceptées, 1 refusée')
     expect(link).toHaveAttribute('href', '/app/profile/sent-beers')
   })
@@ -82,7 +82,7 @@ describe('ProfilePage', () => {
     answerWith({})
     openProfile()
     await screen.findByRole('list', { name: '2 bières' })
-    expect(screen.queryByRole('link', { name: /Bières envoyées/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Bières ajoutées/ })).not.toBeInTheDocument()
   })
 
   it('asks for favorites as long as I have none', async () => {
@@ -301,7 +301,16 @@ describe('ProfilePage', () => {
     answerWith({}, { description: 'Les ambrées d’abord.' })
     openProfile()
     expect(await screen.findByText('Les ambrées d’abord.')).toBeInTheDocument()
-    expect(screen.getByText('Membre depuis déc. 2026')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['a filled collection', {}],
+    ['an empty collection', { beers: [] }],
+  ])('ends with the date I joined, with %s', async (_, collection) => {
+    answerWith(collection)
+    openProfile()
+    await screen.findByText('Membre depuis déc. 2026')
+    expect(screen.getByRole('main')).toHaveTextContent(/Membre depuis déc\. 2026$/)
   })
 
   it('leads to my first scan when my collection is empty', async () => {

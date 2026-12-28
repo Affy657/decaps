@@ -7,7 +7,10 @@ import { loadTexts } from './texts'
 
 const FORBIDDEN_TYPOGRAPHY = /[\u2013\u2014\u00b7\u2190-\u21ff]/
 
-const SAMPLE = Object.assign(new Date(0), { valueOf: () => 1.5 })
+const SAMPLE = Object.assign(new Date(0), {
+  valueOf: () => 1.5,
+  [Symbol.iterator]: () => ['Lucas', 'Zoé'].values(),
+})
 
 function sentencesOf(value: unknown): string[] {
   if (typeof value === 'string') return [value]
@@ -29,6 +32,11 @@ describe.each(LANGUAGES)('texts in %s', (language) => {
     const sentences = sentencesOf(await loadTexts(language))
     expect(sentences.filter((sentence) => sentence.trim() === '')).toEqual([])
     expect(sentences.filter((sentence) => FORBIDDEN_TYPOGRAPHY.test(sentence))).toEqual([])
+  })
+
+  it('gives each kind of format a name of its own', async () => {
+    const names = Object.values((await loadTexts(language)).beer.formatKinds)
+    expect(new Set(names).size).toBe(names.length)
   })
 })
 

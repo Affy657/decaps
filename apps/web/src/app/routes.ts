@@ -4,7 +4,7 @@ import { forgetInviter } from '@/features/account/inviter'
 import { readPendingCode } from '@/features/account/pendingCode'
 import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
-import { beerLinkPath, PATHS, rightFormatPath } from '@/shared/paths'
+import { beerInfoPath, beerLinkPath, breweryPath, PATHS, rightFormatPath } from '@/shared/paths'
 import { AdminRoute } from './AdminRoute'
 import { BeerLinkRoute } from './BeerLinkRoute'
 import { MainLayout } from './MainLayout'
@@ -122,6 +122,20 @@ const memberRoutes: RouteObject[] = [
     ...named(({ suggestChange }) => suggestChange.title),
     lazy: async () => ({
       Component: (await import('@/features/collection/SuggestChangePage')).SuggestChangePage,
+    }),
+  },
+  {
+    path: beerInfoPath(':beerId'),
+    ...named(({ beerInfo }) => beerInfo.title),
+    lazy: async () => ({
+      Component: (await import('@/features/breweries/BeerInfoPage')).BeerInfoPage,
+    }),
+  },
+  {
+    path: breweryPath(':breweryId'),
+    ...named(({ brewery }) => brewery.title),
+    lazy: async () => ({
+      Component: (await import('@/features/breweries/BreweryPage')).BreweryPage,
     }),
   },
   {

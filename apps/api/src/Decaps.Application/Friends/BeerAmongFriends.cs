@@ -1,6 +1,7 @@
 using Decaps.Application.Beers;
 using Decaps.Application.Breweries;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
 
 namespace Decaps.Application.Friends;
 
@@ -10,4 +11,5 @@ public sealed record BeerAmongFriends(
     BeerTotals Totals,
     bool IsChecked,
     TasteProfile? TasteProfile,
-    DescribedInfo? Info);
+    DescribedInfo? Info,
+    IReadOnlyList<Username> Cheers);

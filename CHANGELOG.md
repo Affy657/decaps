@@ -6,16 +6,46 @@ What changes in Décaps', version by version, without jargon. The numbers follow
 
 ### Added
 
+- **Raise a glass to a friend's new beer**: under each beer of the activity, a button clinks two glasses. Your friend gets a notification, and everyone sees under the beer who raised a glass first and how many others did. On the page of your own beer, you see all the names. A second touch takes it back.
+- **Check a beer in a shop**: a beer that you do not have shows with the ratings of your friends, and joins your collection only when you tap "I tasted it".
+- **Send a beer to a friend**: from the page of a beer that you have, tap the paper plane, choose the friends who follow you and a word. They find it in their activity, and you learn when they try it, with both ratings.
+- **The info of a beer**: its page opens a new one, with the brewery, the country, the style, the story of the beer and its average taste. The row only shows when we know who brews the beer or its story.
+- **A page for each brewery**: where it is, since when, its story, and how many of its beers you have, out of those in the catalog.
+- **An "Alcohol-free" filter**, with the strengths of your collection: it finds the beers at 1.2% or less.
+- **Tools**, from the toolbox on your profile: the facts to know about alcohol. The limits to drive in France, new license included, what to do when a friend is unwell, what a unit is, and who to call. Each figure has its official source.
+
+### Changed
+
+- **A pause after many new beers**: a collection takes 5 new beers in 10 minutes, 8 in an hour, 15 in 4 hours and 30 in a day. Beyond, the scan still shows the beer, and "I tasted it" gives you the time left. Your first 10 beers are free, and those you already have never count.
+- **Beers added**: the page of your profile that follows your additions to the catalog has a new name, because you can now send a beer to a friend.
+- **A calmer bottom bar**: the page you tap is marked at once. The mark no longer slides across the bar, past the edge of the screen, and no icon disappears on the way.
+- **More room for names in your lists of friends**: a member that you follow has a small button with a check, instead of "Ne plus suivre". Tap it to stop following.
+
+### Fixed
+
+- **The names of beers stay easy to read on a small phone**: a long word is cut with a hyphen, between two syllables, and the state of a beer that you sent no longer squeezes its name.
+- **"Collection" and "Actualité" no longer touch** in the bottom bar of the smallest phones.
+
+## [0.15.1] - 2026-12-28
+
+### Changed
+
+- **The size filter of a collection** lists the sizes that its beers have, each with its exact volume, instead of the same ten for everyone.
+
+## [0.15.0] - 2026-12-28
+
+### Added
+
 - **Find a beer for your favorites**: the search, the filters and the order of your collection are now at the top of the page where you choose them. Your four places stay in view at the bottom.
 - **Choose the format on display**: tap a favorite at the bottom of that page to show the bottle or the can that you prefer. The format is written on your profile, and your friends see it too.
 - **Your badge changes with your level**: a copper ring at level 3, then silver at 6, gold at 10, ruby at 15, emerald at 20 and brewer at 30. Your friends see it in the leaderboard, the activity, the beers and your profile.
 - **The path of the caps**, in your level: the ring that you have, the next one with the XP still to earn, and the others. A scan that gives you a new ring celebrates it.
-- **Tools**, from the toolbox on your profile: the facts to know about alcohol. The limits to drive in France, new license included, what to do when a friend is unwell, what a unit is, and who to call. Each figure has its official source.
 - **The beers you have in common**: when you compare yourself with a member, tap the cap in the middle to see them all, with both ratings side by side.
 
 ### Changed
 
 - **Rating with stars**: slide your finger along the stars, by halves, and the cap follows it with the figure. All the way to the left removes the rating, also right after a scan. A tap still gives a whole star.
+- **A lighter profile**: the date a member joined is now at the very bottom, on your profile and on those of the others.
 
 ### Fixed
 

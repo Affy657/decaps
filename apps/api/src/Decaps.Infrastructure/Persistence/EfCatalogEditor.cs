@@ -130,6 +130,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                 await MoveCollectedAsync(kept, duplicate, cancellationToken);
                 await MoveAdditionsAsync(kept, duplicate, cancellationToken);
                 await MoveCorrectionsAsync(kept, duplicate, cancellationToken);
+                await MoveSentAsync(kept, duplicate, cancellationToken);
                 return CatalogChange.Done;
             },
             cancellationToken);
@@ -223,6 +224,28 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             else
             {
                 request.FollowTo(kept);
+            }
+        }
+    }
+
+    private async Task MoveSentAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
+    {
+        var sent = await context.SentBeers
+            .Where(candidate => candidate.BeerId == kept || candidate.BeerId == duplicate)
+            .ToListAsync(cancellationToken);
+        var known = sent
+            .Where(candidate => candidate.BeerId == kept)
+            .ToDictionary(candidate => (candidate.SenderId, candidate.RecipientId));
+        foreach (var moving in sent.Where(candidate => candidate.BeerId == duplicate))
+        {
+            context.Remove(moving);
+            if (!known.TryGetValue((moving.SenderId, moving.RecipientId), out var same))
+            {
+                context.Add(moving.MoveTo(kept));
+            }
+            else if (moving.TastedAt is { } tastedAt)
+            {
+                same.Taste(tastedAt);
             }
         }
     }
