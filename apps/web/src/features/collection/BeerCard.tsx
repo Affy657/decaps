@@ -19,10 +19,14 @@ export function BeerCard({ beer }: { readonly beer: CollectedBeer }) {
       state={shown}
       aria-label={beerLabel(beer, texts)}
     >
-      <BeerTile beer={beer} format={formats[0].format} rating={rating} opens={id}>
-        {formats.length > 1 && (
-          <span className={styles.formats}>{texts.collection.formats(formats.length)}</span>
-        )}
+      <BeerTile
+        beer={beer}
+        format={formats[0].format}
+        formatCount={formats.length}
+        rating={rating}
+        opens={id}
+      >
+        {formats.length > 1 && <span className={styles.formats}>{formats.length}</span>}
         {liked && (
           <span className={styles.heart}>
             <Heart />

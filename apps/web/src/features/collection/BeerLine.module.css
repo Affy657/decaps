@@ -39,6 +39,16 @@
 }
 
 .summary {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2-5);
   font-weight: var(--font-weight-bold);
+}
+
+.formats {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: var(--font-weight-heavy);
 }

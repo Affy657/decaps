@@ -264,6 +264,7 @@
   --opacity-busy: 0.7;
   --opacity-rays: 0.6;
   --opacity-locked: 0.5;
+  --shade-behind: 8%;
   --opacity-foam-shadow: 0.28;
 
   --tap-target-min: 2.75rem;
@@ -339,7 +340,9 @@
   --app-icon-size: 5rem;
   --cheer-width: 4.75rem;
   --glasses-width: 2.625rem;
+  --formats-icon-size: 1.25rem;
   --heart-size: 2.125rem;
+  --count-badge-size: 1.875rem;
   --badge-outline: 0.1875rem;
   --badge-overhang: -0.5625rem;
   --beer-frame-width: 11.25rem;

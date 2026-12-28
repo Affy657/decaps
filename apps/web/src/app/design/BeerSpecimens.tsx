@@ -80,6 +80,8 @@ export function BeerSpecimens() {
         <div className={styles.portraits}>
           <BeerFrame beer={sample} format="can50" />
           <BeerFrame beer={sample} format="keg500" />
+          <BeerFrame beer={sample} format="can50" formatCount={2} />
+          <BeerFrame beer={sample} format="can50" formatCount={3} />
         </div>
       </Specimen>
       <FormatIconSpecimen />
