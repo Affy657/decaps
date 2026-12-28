@@ -1,6 +1,32 @@
 {
   "versions": [
     {
+      "version": "0.22.0",
+      "date": "2026-12-28",
+      "added": [
+        {
+          "fr": "Déconnecte tous tes autres appareils d’un coup, depuis les réglages.",
+          "en": "Disconnect all your other devices at once, from the settings."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "Vos goûts en commun sont maintenant sur le profil de ton ami, avec vos bières en commun.",
+          "en": "Your shared tastes are now on your friend’s profile, with your beers in common."
+        },
+        {
+          "fr": "Touche ton niveau : tes six capsules tiennent en un coup d’œil, et ce qui rapporte des XP vient juste après.",
+          "en": "Tap your level: your six caps show at a glance, and what gives XP comes right after."
+        }
+      ],
+      "fixed": [
+        {
+          "fr": "Toutes les piles du classement s’ouvrent plus vite quand tu as beaucoup d’amis.",
+          "en": "All the piles of the leaderboard open faster when you have many friends."
+        }
+      ]
+    },
+    {
       "version": "0.21.0",
       "date": "2026-12-28",
       "added": [
