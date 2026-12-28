@@ -72,6 +72,11 @@ export default defineConfig(({ mode }) => ({
         codeSplitting: {
           groups: [
             {
+              name: 'requests',
+              test: /[\\/]@tanstack[\\/]/,
+              includeDependenciesRecursively: false,
+            },
+            {
               name: featureOf,
               test: /[\\/](?:src[\\/](?:features|shared)|lucide-react)[\\/]/,
               minShareCount: 2,

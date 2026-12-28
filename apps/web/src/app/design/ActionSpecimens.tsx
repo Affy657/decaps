@@ -1,4 +1,4 @@
-import { Funnel, Heart, Trash2 } from 'lucide-react'
+import { FlaskConical, Funnel, Heart, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
@@ -95,6 +95,7 @@ function IconButtonSpecimen() {
         <IconButton icon={Funnel} ariaLabel={texts.collection.filter} variant="raised" />
         <IconButton icon={Heart} ariaLabel={texts.collection.liked} variant="raised" pressed />
         <IconButton icon={Funnel} ariaLabel={texts.collection.filter} variant="highlighted" />
+        <IconButton icon={FlaskConical} ariaLabel={texts.simulation.open} variant="test" />
       </Row>
       <Card>
         <Row>

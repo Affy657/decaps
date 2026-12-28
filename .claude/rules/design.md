@@ -48,5 +48,6 @@ Everything that grows has a limit, chosen for its place when the screen is writt
 ## Never
 
 - Lists are straight. One element per screen may tilt, by 8 degrees at most. The scan and "New beer" follow the tilted stickers of the mockup.
-- No pink or blue background, no drawn beers in place of photos, no text drawn inside an image.
+- No pink or blue background, except the test flask of the admin. Blue says "this is only a test", so nothing else takes it.
+- No drawn beers in place of photos, no text drawn inside an image.
 - Nothing encourages drinking. After an addition, the main action is seeing the collection, not scanning again.

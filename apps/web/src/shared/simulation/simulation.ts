@@ -1,0 +1,69 @@
+import { onlineManager } from '@tanstack/react-query'
+import type { ApiErrorCode } from '../api/errors'
+import type { Gtin } from '../domain/gtin'
+import type { SimulatedAnswers } from './simulatedAnswers'
+
+export type Simulation = {
+  readonly path: string
+  readonly answers?: SimulatedAnswers
+  readonly isOffline?: boolean
+  readonly kept?: Readonly<Record<string, string | null>>
+  readonly cameraProblem?: 'NotAllowedError' | 'NotFoundError'
+  readonly scannedCode?: Gtin | null
+  readonly isCrashing?: boolean
+}
+
+export type RunningSimulation = {
+  readonly id: number
+  readonly simulation: Simulation
+  readonly kept: Map<string, string | null>
+  readonly turns: Map<string, number>
+  readonly isArrived: boolean
+}
+
+export const SILENT = { kind: 'silent' } as const
+export const BROKEN = { kind: 'broken' } as const
+
+export const answering = <Body>(body: Body) => ({ kind: 'body', body }) as const
+
+export const refusing = (status: number, code: ApiErrorCode) =>
+  ({ kind: 'refusal', status, code }) as const
+
+let running: RunningSimulation | null = null
+let started = 0
+const listeners = new Set<() => void>()
+
+function run(next: RunningSimulation | null): void {
+  running = next
+  onlineManager.setOnline(isNetworkThere())
+  for (const listener of listeners) listener()
+}
+
+export const currentSimulation = (): RunningSimulation | null => running
+
+export const isNetworkThere = (): boolean =>
+  navigator.onLine && running?.simulation.isOffline !== true
+
+export function startSimulation(simulation: Simulation): void {
+  started += 1
+  run({
+    id: started,
+    simulation,
+    kept: new Map(Object.entries(simulation.kept ?? {})),
+    turns: new Map(),
+    isArrived: false,
+  })
+}
+
+export function moveSimulation(isArrived: boolean): void {
+  if (running !== null) run({ ...running, isArrived })
+}
+
+export const stopSimulation = (): void => run(null)
+
+export function onSimulationChange(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}

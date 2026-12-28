@@ -3,6 +3,7 @@ import { useLoaderData } from 'react-router'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
+import { useSimulation } from '@/shared/simulation/useSimulation'
 import { GoogleFailure } from './GoogleFailure'
 import { GoogleMark } from './GoogleMark'
 import type { VisitorData } from './receiveVisitor'
@@ -11,6 +12,7 @@ import styles from './SignInPanel.module.css'
 export function SignInPanel({ children }: { readonly children: ReactNode }) {
   const { about, home } = useTexts()
   const { googleAddress, problem } = useLoaderData<VisitorData>()
+  const isSimulated = useSimulation() !== null
   return (
     <div className={styles.panel} data-surface="light">
       {problem === null ? (
@@ -18,7 +20,7 @@ export function SignInPanel({ children }: { readonly children: ReactNode }) {
       ) : (
         <GoogleFailure problem={problem} />
       )}
-      <ButtonLink to={googleAddress} variant="secondary" reloadDocument>
+      <ButtonLink to={googleAddress} variant="secondary" reloadDocument={!isSimulated}>
         <GoogleMark />
         {home.signInWithGoogle}
       </ButtonLink>
