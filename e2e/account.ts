@@ -11,6 +11,7 @@ const LEADERBOARD_REQUEST = /\/api\/me\/leaderboard$/
 const FOLLOWERS_REQUEST = /\/api\/me\/followers$/
 const FEED_REQUEST = /\/api\/me\/feed$/
 const BEER_REQUEST = /\/api\/beers\/[^/]+$/
+const BREWERY_REQUEST = /\/api\/breweries\/[^/]+$/
 const SENT_BEERS_REQUEST = /\/api\/me\/sent-beers$/
 const RECIPIENTS_REQUEST = /\/api\/me\/collection\/[^/]+\/recipients$/
 const PUBLIC_BEER_REQUEST = /\/api\/beers\/[^/]+\/public$/
@@ -61,6 +62,21 @@ const LUCAS = {
 const [DIVISIVE_BEER, ...OTHER_BEERS] = SAMPLE_COLLECTION.beers
 const LUCAS_BEERS = [{ ...DIVISIVE_BEER, rating: 1 }, ...OTHER_BEERS]
 
+const BREWERY = {
+  id: 'factice',
+  name: 'Brasserie de la Factice et des Fariboles réunies',
+  country: 'be',
+  city: 'Faussebourg-sur-Escaut',
+  foundedIn: 1897,
+  story: {
+    french:
+      'Trois sœurs ouvrent la brasserie dans une ancienne fabrique de décors de théâtre. Les cuves sont encore rangées derrière un rideau rouge.',
+    english:
+      'Three sisters open the brewery in a former factory of theater sets. The tanks still stand behind a red curtain.',
+  },
+  beers: [...SAMPLE_COLLECTION.beers.slice(0, 4).map(({ id }) => id), 'beer-of-a-friend'],
+}
+
 export const SENT_BY = {
   username: 'Inès',
   badgeColor: 'red',
@@ -100,6 +116,14 @@ export const CATALOG_BEER = {
   totals: { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 },
   isChecked: true,
   tasteProfile: { members: 12, bitter: 1.4, sweet: 3.6, sour: 4.2, fruity: 4.8, roasted: null },
+  info: {
+    brewery: { id: BREWERY.id, name: BREWERY.name, country: BREWERY.country },
+    story: {
+      french:
+        'Née d’un pari perdu, elle doit sa couleur à des cerises que personne n’a jamais vues.',
+      english: 'Born from a lost bet, it owes its color to cherries that nobody has ever seen.',
+    },
+  },
   cheers: ['Lucas', 'Manon', 'Zoé'],
   sentBy: [SENT_BY],
 }
@@ -200,6 +224,7 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(MEMBER_REQUEST, (route) => route.fulfill({ json: LUCAS }))
   await page.route(MEMBER_COLLECTION_REQUEST, (route) => route.fulfill({ json: LUCAS_BEERS }))
   await page.route(BEER_REQUEST, (route) => route.fulfill({ json: CATALOG_BEER }))
+  await page.route(BREWERY_REQUEST, (route) => route.fulfill({ json: BREWERY }))
   await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
   await page.route(FEED_REQUEST, (route) => route.fulfill({ json: FEED }))
   await page.route(FOLLOWERS_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))

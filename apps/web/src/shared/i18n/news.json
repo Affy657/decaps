@@ -12,6 +12,14 @@
       {
         "fr": "Envoie une bière à un ami : l’avion en papier, sur la fiche d’une bière que tu as. Il la retrouve dans son actualité, et tu sais quand il l’a goûtée.",
         "en": "Send a beer to a friend: the paper plane, on the page of a beer that you have. They find it in their activity, and you know when they try it."
+      },
+      {
+        "fr": "Touche « Infos » sur une fiche pour savoir qui brasse la bière, dans quel pays, et son histoire, dès qu’on les connaît.",
+        "en": "Tap \"Info\" on a beer page to see who brews the beer, in which country, and its story, as soon as we know them."
+      },
+      {
+        "fr": "Chaque brasserie a sa page, avec son histoire et le nombre de ses bières que tu as.",
+        "en": "Each brewery has its page, with its story and how many of its beers you have."
       }
     ],
     "changed": [

@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { MemberProfile } from '@/shared/api/client'
+import type { Brewery, MemberProfile } from '@/shared/api/client'
 import {
   additionWith,
   changeWith,
@@ -13,7 +13,7 @@ import {
   reviewsWith,
   wholeEntryWith,
 } from '@/features/admin/testReviews'
-import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
+import { catalogBeerWith, collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
 import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
 import { forgetNotifyingPhone, stubNotifyingPhone } from '@/shared/test/notifyingPhone'
@@ -60,6 +60,16 @@ const CORRECTABLE = ownedBeer({
     },
   ],
 })
+
+const BREWERY: Brewery = {
+  id: 'factice',
+  name: 'Brasserie de la Factice',
+  country: 'be',
+  city: null,
+  foundedIn: null,
+  story: null,
+  beers: [],
+}
 
 const MEMBER = {
   'GET /me': () => Response.json(SAMPLE_PROFILE),
@@ -164,6 +174,8 @@ describe('routes', () => {
     ['/app/members/Lucas/comparison', 'Toi et Lucas'],
     ['/app/members/Lucas/comparison/beers', 'En commun'],
     ['/app/activity', 'Actualité'],
+    ['/app/breweries/factice', 'Brasserie de la Factice'],
+    ['/app/collection/pipeau/info', 'Pipeau'],
   ])('opens %s', async (path, title) => {
     stubApi({
       'GET /me': () => Response.json(SAMPLE_PROFILE),
@@ -171,9 +183,11 @@ describe('routes', () => {
       'GET /me/following': () => Response.json([]),
       'GET /me/followers': () => Response.json([]),
       'GET /me/feed': () => Response.json([]),
-      'GET /me/collection': () => Response.json(collectionOf()),
       'GET /members/Lucas': () => Response.json(LUCAS),
       'GET /members/Lucas/collection': () => Response.json([]),
+      'GET /me/collection': () => Response.json(collectionOf(CORRECTABLE)),
+      'GET /breweries/factice': () => Response.json(BREWERY),
+      'GET /beers/pipeau': () => Response.json(catalogBeerWith()),
     })
     renderAt(path)
     expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()
