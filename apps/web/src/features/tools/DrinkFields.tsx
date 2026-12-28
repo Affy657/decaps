@@ -14,10 +14,11 @@ const NO_BEER: readonly CollectedBeer[] = []
 
 type DrinkFieldsProps = {
   readonly draft: DrinkDraft
+  readonly isNeeded?: boolean
   readonly onChange: (draft: DrinkDraft) => void
 }
 
-export function DrinkFields({ draft, onChange }: DrinkFieldsProps) {
+export function DrinkFields({ draft, isNeeded = false, onChange }: DrinkFieldsProps) {
   const texts = useTexts()
   const { calculators } = usePageTexts()
   const beers = useCollection().collection?.beers ?? NO_BEER
@@ -50,6 +51,7 @@ export function DrinkFields({ draft, onChange }: DrinkFieldsProps) {
           label={calculators.volume}
           value={draft.volume}
           problem={calculators.volumeProblem}
+          isNeeded={isNeeded}
           read={volumeIn}
           onChange={(volume) => onChange({ ...draft, volume })}
         />
@@ -57,6 +59,7 @@ export function DrinkFields({ draft, onChange }: DrinkFieldsProps) {
           label={calculators.strength}
           value={draft.strength}
           problem={calculators.strengthProblem}
+          isNeeded={isNeeded}
           read={strengthIn}
           onChange={(strength) => onChange({ ...draft, strength })}
         />

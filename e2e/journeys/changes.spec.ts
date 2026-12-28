@@ -49,7 +49,7 @@ test('the changes of a member reach the admin as one, who accepts a part of them
     .getByRole('button', { name: 'Refuser' })
     .click()
   await press(admin, 'Accepter 2 sur 3')
-  await expect(admin.getByRole('heading', { name: 'À faire', level: 1 })).toBeVisible()
+  await expect(admin.getByRole('heading', { name: 'Changements proposés', level: 1 })).toBeVisible()
   await expect(waiting).toBeHidden()
   await office.close()
 

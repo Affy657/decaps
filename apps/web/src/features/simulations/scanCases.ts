@@ -21,6 +21,7 @@ import { caseAt } from './simulatedCase'
 
 const BLOCK_DAYS = 30
 const FORBIDDEN = 403
+const TOO_MANY = 429
 
 const CAMERA_OPENED = { camera: 'allowed' }
 
@@ -103,6 +104,7 @@ export const scanCases = {
   ),
   offline: afterScan(BROKEN, {}, { isOffline: true }),
   serverDown: afterScan(BROKEN),
+  tooManyCalls: afterScan(refusing(TOO_MANY, 'tooManyCalls')),
   cameraDenied: caseAt(PATHS.scan, {}, { cameraProblem: 'NotAllowedError', kept: CAMERA_OPENED }),
   cameraMissing: caseAt(PATHS.scan, {}, { cameraProblem: 'NotFoundError', kept: CAMERA_OPENED }),
 }

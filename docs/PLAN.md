@@ -234,7 +234,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 **My profile**
 - Username, photo or badge, description, statistics, 4 favorites.
 - Level and remaining XP, with the path of the tiers and what gives how much XP.
-- Tools: the facts about alcohol, from official sources, and the price of a unit of alcohol, without a ranking or a reward.
+- Tools: the facts about alcohol, from official sources, the price of a unit of alcohol, without a ranking or a reward, and an estimate of the blood alcohol level, worked out and kept on the phone.
 
 **Admin (you only)**
 - Queue of new entries: approve, correct, merge, reject.

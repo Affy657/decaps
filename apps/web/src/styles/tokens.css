@@ -227,6 +227,10 @@
   --duration-pop: 340ms;
   --duration-burst: 520ms;
   --duration-spray: 1.1s;
+  --duration-overflow: 1.1s;
+  --duration-drain: 900ms;
+  --overflow-step: 90ms;
+  --duration-sway: 1.3s;
   --spray-step: 10ms;
   --star-step: 45ms;
   --arrival-step: 45ms;
@@ -240,6 +244,7 @@
   --ease-pop: cubic-bezier(0.3, 2.4, 0.5, 1);
   --ease-land: cubic-bezier(0.2, 1.15, 0.4, 1);
   --ease-leave: cubic-bezier(0.5, 0, 0.9, 0.5);
+  --ease-sway: cubic-bezier(0.4, 0, 0.6, 1);
 
   --opening-change: 400ms;
   --reveal-cap: 2s;
@@ -267,6 +272,7 @@
   --opacity-busy: 0.7;
   --opacity-rays: 0.6;
   --opacity-locked: 0.5;
+  --shade-behind: 8%;
   --opacity-foam-shadow: 0.28;
 
   --tap-target-min: 2.75rem;
@@ -300,6 +306,7 @@
   --cap-below: -6rem;
   --cutout-width: 3px;
   --foam-band-height: 7.375rem;
+  --foam-bank-height: calc(100vw * 112 / 390);
   --bar-height: 5.125rem;
   --bar-cap-size: 6rem;
   --bar-cap-rise: -2.25rem;
@@ -324,12 +331,14 @@
   --compared-figure-width: 6.625rem;
   --divisive-beer-width: 6rem;
   --member-badge-size: 7rem;
+  --facing-badge-size: 5rem;
+  --common-cap-size: 6.625rem;
   --path-badge-size: 4rem;
   --path-line-width: 0.5rem;
-  --average-cap-size: 9rem;
   --own-average-cap-size: 5.5rem;
   --own-pile-width: min(2.75rem, 11.5vw);
   --own-band-height: 5.5rem;
+  --lone-favorite-width: 42%;
   --shelf-frame-width: min(3.75rem, 14.5vw);
   --count-cap-size: 2.375rem;
   --format-width: min(6rem, 24.5vw);
@@ -343,7 +352,9 @@
   --app-icon-size: 5rem;
   --cheer-width: 4.75rem;
   --glasses-width: 2.625rem;
+  --formats-icon-size: 1.25rem;
   --heart-size: 2.125rem;
+  --count-badge-size: 1.875rem;
   --badge-outline: 0.1875rem;
   --badge-overhang: -0.5625rem;
   --beer-frame-width: 11.25rem;
@@ -382,6 +393,7 @@
   --layer-header: 2;
   --layer-test: 2;
   --layer-bar: 3;
+  --layer-overflow: 4;
 }
 
 [data-surface='light'] {

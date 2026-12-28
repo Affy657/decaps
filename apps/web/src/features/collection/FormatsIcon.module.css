@@ -1,0 +1,9 @@
+.icon {
+  flex: none;
+  width: var(--formats-icon-size);
+  height: var(--formats-icon-size);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}

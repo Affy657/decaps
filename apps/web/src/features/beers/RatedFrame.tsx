@@ -9,10 +9,10 @@ export type RatedFrameProps = BeerFrameProps & {
   readonly children?: ReactNode
 }
 
-export function RatedFrame({ beer, format, rating, children }: RatedFrameProps) {
+export function RatedFrame({ beer, format, formatCount, rating, children }: RatedFrameProps) {
   return (
     <span className={styles.picture}>
-      <BeerFrame beer={beer} format={format} />
+      <BeerFrame beer={beer} format={format} formatCount={formatCount} />
       {children}
       {rating !== null && (
         <span className={styles.rating}>

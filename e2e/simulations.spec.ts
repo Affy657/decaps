@@ -10,6 +10,7 @@ const PLACES = [
   'Actualité',
   'Amis',
   'Profil',
+  'Outils',
   'Arrivée',
   'Appli',
   'Admin',
