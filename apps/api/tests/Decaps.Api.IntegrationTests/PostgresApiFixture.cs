@@ -49,6 +49,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
     public SentCodes Codes { get; } = new();
 
+    public SentAlerts Alerts { get; } = new();
+
     public FakeGoogle Google { get; } = new();
 
     public FakePushService Push { get; } = new();
@@ -391,6 +393,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
                 {
                     services.AddSingleton<ILoggerProvider>(Logs);
                     services.AddSingleton<ILoginCodeSender>(Codes);
+                    services.AddSingleton<ISignInAlertSender>(Alerts);
                     services.AddSingleton<IPhotoStore>(Photos);
                     services.AddSingleton<IWebPage, SampleWebPage>();
                     services.AddHttpClient<IGoogleAccounts, GoogleAccounts>()

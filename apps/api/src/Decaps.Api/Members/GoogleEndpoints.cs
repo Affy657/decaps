@@ -70,7 +70,7 @@ public static partial class GoogleEndpoints
             new ReturnCode(body.Code),
             body.ScreenKey,
             body.Invitation,
-            context.Request.ReadDevice(),
+            context.Request.ReadBrowser(),
             cancellationToken);
         return await context.AnswerAsync(result, closeSession, cancellationToken);
     }

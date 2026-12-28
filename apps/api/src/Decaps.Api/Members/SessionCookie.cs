@@ -1,3 +1,4 @@
+using Decaps.Application.Members;
 using Decaps.Domain.Members;
 
 namespace Decaps.Api.Members;
@@ -11,6 +12,9 @@ public static class SessionCookie
 
     public static SignInDevice ReadDevice(this HttpRequest request) =>
         SignInDevice.ReadFrom(request.Headers.UserAgent);
+
+    public static ArrivingBrowser ReadBrowser(this HttpRequest request) =>
+        new(request.ReadDevice(), request.ReadSessionToken());
 
     public static void KeepSessionToken(this HttpContext context, SessionToken token, DateTimeOffset expiresAt)
     {
