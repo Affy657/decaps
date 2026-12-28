@@ -1,3 +1,4 @@
+using Decaps.Application.Assistants;
 using Decaps.Domain.Members;
 
 namespace Decaps.Application.Members;
@@ -13,6 +14,7 @@ public sealed class SecondCheck(
     IAdminKeyStore keys,
     IAdminKeySeal seal,
     ISessionStore sessions,
+    IAssistantAccesses assistants,
     TimeProvider time)
 {
     public async Task<AdminKeyState> ReadAsync(MemberId member, CancellationToken cancellationToken)
@@ -60,6 +62,7 @@ public sealed class SecondCheck(
         }
 
         await sessions.ForgetAdminProofsAsync(member, CancellationToken.None);
+        await assistants.ForgetAsync(member, CancellationToken.None);
         await KeepProofAsync(token, now);
         return new KeyConfirmation(answer, codes);
     }

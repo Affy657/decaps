@@ -140,6 +140,9 @@ const errors: Record<ApiErrorCode, string> = {
   tooManyFeedback:
     'Tu as envoyé 20 messages en un jour, laisse-nous le temps de les lire. Réessaie dans quelques heures.',
   breweryNameTaken: 'Cette brasserie existe déjà.',
+  breweryInUse: 'Cette brasserie sert déjà à une fiche. Retire-la d’abord de cette fiche.',
+  notFromClaude: 'Cette demande ne vient pas de Claude. Relance la connexion depuis Claude.',
+  factChangedSince: 'La fiche a changé depuis. Corrige-la à la main.',
   recipientUnavailable: 'Un de ces amis ne peut plus recevoir cette bière. Refais ton choix.',
   tooManySentBeers:
     'C’est 20 envois par jour, même pour les plus généreux. Choisis moins d’amis, ou réessaie plus tard.',
@@ -515,6 +518,8 @@ export const fr = {
     mergeTwo: 'Fusionner deux fiches',
     additions: 'Ses ajouts',
     secondCheck: 'Deuxième vérification',
+    assistant: 'Claude',
+    connectAssistant: 'Connecter Claude',
   },
   language: {
     title: 'Langue',

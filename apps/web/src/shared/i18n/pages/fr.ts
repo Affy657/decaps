@@ -19,7 +19,7 @@ export const fr = {
     wrongCode: 'Ce n’est pas le bon code.',
     confirm: 'Confirme avec un code',
     confirmInfo:
-      'Cette action touche au compte d’un membre ou efface des données. Un code de moins d’un quart d’heure prouve que c’est bien toi.',
+      'Cette action touche au compte d’un membre, efface des données ou ouvre un accès. Un code de moins d’un quart d’heure prouve que c’est bien toi.',
     gateInfo:
       'L’admin demande un code de ton appli, en plus de ta connexion. Il reste ensuite ouvert douze heures sur cet appareil.',
     setUpInfo:
@@ -46,6 +46,55 @@ export const fr = {
     notCopied: 'Rien n’a été copié. Réessaie.',
     codesLeft: (count: number) => countOf(count, 'code de secours', 'codes de secours'),
     almostNone: 'Bientôt épuisés',
+  },
+  assistant: {
+    info: 'Claude lit la liste des fiches à compléter et remplit les cases vides, avec la source de chaque info. Il ne peut pas changer ce qui est déjà écrit, et il ne voit rien des membres. Son accès s’arrête au bout de 30 jours.',
+    off: 'Claude n’est pas connecté',
+    howTo:
+      'Dans les réglages de Claude, ajoute un connecteur personnalisé et colle l’adresse de Décaps’.',
+    copyAddress: 'Copier l’adresse',
+    connectedUntil: (date: Date) => `Connecté jusqu’au ${withFirst(dayFormat.format(date))}`,
+    disconnect: {
+      action: 'Déconnecter Claude',
+      question: 'Déconnecter Claude ?',
+      text: 'Claude ne pourra plus lire ni compléter les fiches. Ce qu’il a déjà écrit reste.',
+      keep: 'Garder l’accès',
+    },
+    written: 'Ce que Claude a écrit',
+    removedFromCatalog: 'retirée du catalogue',
+    nothingWritten: 'Claude n’a encore rien écrit.',
+    searchFact: 'Chercher une fiche',
+    noFactFound: 'Claude n’a rien écrit sur cette fiche',
+    fact: (field: string, value: string) => `${field} : ${value}`,
+    seeSource: (site: string) => `Voir la source : ${site}`,
+    undone: 'Retirée',
+    undo: {
+      action: 'Retirer',
+      question: 'Retirer cette info ?',
+      text: 'La case redevient vide sur la fiche, et Claude ne pourra pas y remettre la même valeur.',
+      keep: 'Garder l’info',
+    },
+    removeBrewery: {
+      action: 'Retirer',
+      question: 'Retirer cette brasserie ?',
+      text: 'La brasserie ajoutée par Claude sort du catalogue, avec tout ce qu’il a écrit sur elle.',
+      keep: 'Garder la brasserie',
+    },
+    onlyIfYouAsked:
+      'Tu reviendras ensuite sur claude.ai. Continue seulement si tu viens de lancer la connexion dans Claude. Sinon, quelqu’un essaie d’entrer à ta place.',
+    allowed: 'Claude pourra',
+    refused: 'Claude ne pourra pas',
+    allowedActions: [
+      'lire les fiches et ce qu’il y manque',
+      'remplir les cases vides, avec une source',
+      'ajouter une brasserie',
+    ],
+    refusedActions: [
+      'changer ou effacer ce que d’autres ont écrit',
+      'voir les membres, leurs notes ou leurs collections',
+    ],
+    approve: 'Donner l’accès pour 30 jours',
+    refuse: 'Refuser',
   },
   admin: {
     queues: {
@@ -187,6 +236,10 @@ export const fr = {
       style: 'Style',
       color: 'Couleur',
       alcoholByVolume: 'Degré',
+      brewery: 'Brasserie',
+      city: 'Ville',
+      foundedIn: 'Année de création',
+      story: 'Histoire',
     },
     currentValue: 'Sur sa fiche',
     proposedValue: 'Proposé',
@@ -916,6 +969,11 @@ export const fr = {
         tooManyWrongCodes: 'Trop de codes faux',
         sensitiveAction: 'Code demandé avant de bloquer',
         fewRecoveryCodes: 'Presque plus de codes de secours',
+        assistantToConnect: 'Claude à connecter',
+        assistantConnected: 'Claude à déconnecter',
+        factToUndo: 'Info de Claude à retirer',
+        factChanged: 'Info de Claude corrigée depuis',
+        assistantRefused: 'Demande qui ne vient pas de Claude',
       },
     },
   },

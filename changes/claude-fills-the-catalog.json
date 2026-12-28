@@ -1,0 +1,4 @@
+{
+  "kind": "added",
+  "changelog": "**Claude completes the catalog from a chat**: once the admin lets it in, it reads what is missing and fills the blanks, each with its source. A page of the admin lists what it wrote, takes a value back and closes its access."
+}

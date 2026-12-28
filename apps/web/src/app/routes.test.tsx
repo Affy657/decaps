@@ -368,6 +368,8 @@ describe('routes', () => {
     { path: '/app/admin/breweries', title: 'Brasseries' },
     { path: '/app/admin/breweries/factice', title: 'Corriger la brasserie' },
     { path: '/app/admin/second-check', title: 'Deuxième vérification' },
+    { path: '/app/admin/assistant', title: 'Claude' },
+    { path: '/app/admin/assistant/authorization', title: 'Connecter Claude' },
     { path: '/app/admin/reports/report-1', title: 'Profil signalé' },
     { path: '/app/admin/feedback/feedback-1', title: 'Retour d’un membre' },
   ])('shows the admin $path', async ({ path, title }) => {

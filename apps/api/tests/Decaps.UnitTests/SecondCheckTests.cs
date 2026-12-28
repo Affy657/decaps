@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using Decaps.Application.Members;
+using Decaps.Domain.Assistants;
 using Decaps.Domain.Members;
 
 namespace Decaps.UnitTests;
@@ -13,6 +14,7 @@ public sealed class SecondCheckTests
     private readonly SessionToken _computer = SessionToken.Generate();
     private readonly InMemoryAccounts _accounts;
     private readonly InMemoryAdminKeys _keys = new();
+    private readonly InMemoryAssistantAccesses _assistants = new();
 
     public SecondCheckTests()
     {
@@ -65,6 +67,26 @@ public sealed class SecondCheckTests
         (await ReadAsync()).RecoveryCodesLeft.Should().Be(10);
         ProofOf(_phone).Should().Be(AdminProof.None);
         (await ProveAsync(_phone, confirmation.RecoveryCodes[1].Value, later)).Should().Be(SecondCheckAnswer.WrongCode);
+    }
+
+    [Fact]
+    public async Task Closes_the_access_of_the_assistant_when_the_key_changes()
+    {
+        await SetUpAsync();
+        await _assistants.ReplaceAsync(
+            AssistantAccess.Approve(
+                _admin.Id,
+                "https://claude.ai/oauth/client",
+                SampleChallenge.Challenge,
+                AssistantSecret.Generate(),
+                Now),
+            TestContext.Current.CancellationToken);
+
+        (await ProveAsync(_computer, "12345", Now)).Should().Be(SecondCheckAnswer.WrongCode);
+        _assistants.All.Should().ContainSingle();
+        await SetUpAsync(_computer, Now.AddMinutes(1), AdminProof.Recent);
+
+        _assistants.All.Should().BeEmpty();
     }
 
     [Fact]
@@ -140,7 +162,8 @@ public sealed class SecondCheckTests
     private Task<AdminKeyState> ReadAsync() =>
         CheckAt(Now).ReadAsync(_admin.Id, TestContext.Current.CancellationToken);
 
-    private SecondCheck CheckAt(DateTimeOffset now) => new(_accounts, _keys, _keys, _accounts, new FixedTime(now));
+    private SecondCheck CheckAt(DateTimeOffset now) =>
+        new(_accounts, _keys, _keys, _accounts, _assistants, new FixedTime(now));
 
     private AdminProof ProofOf(SessionToken token) =>
         _accounts.Sessions.Single(session => session.TokenHash == token.Hash()).AdminProofAt(Now.AddMinutes(1));

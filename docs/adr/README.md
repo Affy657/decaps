@@ -54,6 +54,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0046](0046-ask-members-for-missing-photos.md) | Members send the photo that a beer of the catalog misses | Accepted |
 | [0047](0047-member-data-in-a-spreadsheet.md) | Members download their data in a spreadsheet made on the phone | Accepted |
 | [0048](0048-second-check-for-the-admin.md) | The admin asks for a second check | Accepted |
+| [0049](0049-claude-fills-the-catalog-from-a-chat.md) | Claude fills the catalog from a chat, with a source and an undo | Accepted |
 
 ## Format
 

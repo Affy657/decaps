@@ -156,6 +156,15 @@ describe('names shared with Terraform', () => {
     assert.deepEqual(api, { glob: '/api/**', run: { serviceId: API_SERVICE, region: REGION } })
   })
 
+  it('let Claude read where to ask for an access', () => {
+    for (const address of [
+      '/.well-known/oauth-authorization-server',
+      '/.well-known/oauth-protected-resource/api/mcp',
+    ]) {
+      assert.equal(servedBy(address), API_SERVICE, address)
+    }
+  })
+
   it('let the API serve the page of a member and of a beer, and nothing else outside /api', () => {
     for (const address of ['/adrien', '/Zo%C3%A9', '/jean.michel', '/beers/3']) {
       assert.equal(servedBy(address), API_SERVICE, address)

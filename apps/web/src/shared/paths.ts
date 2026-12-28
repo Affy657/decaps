@@ -41,6 +41,8 @@ export const PATHS = {
   merge: '/app/admin/merge',
   memberAdditions: '/app/admin/members',
   secondCheck: '/app/admin/second-check',
+  assistant: '/app/admin/assistant',
+  connectAssistant: '/app/admin/assistant/authorization',
 } as const
 
 export const LEVEL_KEY = 'level'

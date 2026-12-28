@@ -192,12 +192,12 @@ public sealed class BreweryEndpointsTests(PostgresApiFixture api) : IClassFixtur
         var (kept, duplicate, bare) = (await BrewAsync(brewery), await api.AddBeerAsync(), await api.AddBeerAsync());
         await InformAsync(duplicate, new { brewery = other, story = Story });
 
-        await MergeAsync(kept, duplicate);
+        await _admin.MergeAsync(kept, duplicate);
         var info = (await _admin.ReadAsync<CatalogBeerResponse>($"/admin/beers/{kept.Value}")).Info;
         info!.Brewery.Should().Be(brewery);
         info.Story.Should().NotBeNull();
 
-        await MergeAsync(bare, kept);
+        await _admin.MergeAsync(bare, kept);
         (await _admin.ReadAsync<CatalogBeerResponse>($"/admin/beers/{bare.Value}")).Info.Should().Be(info);
     }
 
@@ -232,15 +232,6 @@ public sealed class BreweryEndpointsTests(PostgresApiFixture api) : IClassFixtur
 
     private async Task InformAsync(BeerId beer, object info) =>
         await SendAsync($"/admin/beers/{beer.Value}/info", info);
-
-    private async Task MergeAsync(BeerId kept, BeerId duplicate)
-    {
-        using var merged = await _admin.PostAsJsonAsync(
-            new Uri("/admin/beers/merge", UriKind.Relative),
-            new { kept = kept.Value, duplicate = duplicate.Value },
-            TestContext.Current.CancellationToken);
-        merged.StatusCode.Should().Be(HttpStatusCode.NoContent);
-    }
 
     private async Task<ApiProblem?> SendAsync(string path, object body, HttpStatusCode expected = HttpStatusCode.NoContent)
     {

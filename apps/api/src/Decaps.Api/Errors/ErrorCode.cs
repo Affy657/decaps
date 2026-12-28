@@ -36,4 +36,7 @@ public enum ErrorCode
     RecipientUnavailable,
     TooManySentBeers,
     TooManyCalls,
+    NotFromClaude,
+    FactChangedSince,
+    BreweryInUse,
 }
