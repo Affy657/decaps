@@ -20,6 +20,10 @@
       {
         "fr": "Chaque brasserie a sa page, avec son histoire et le nombre de ses bières que tu as.",
         "en": "Each brewery has its page, with its story and how many of its beers you have."
+      },
+      {
+        "fr": "Un filtre « Sans alcool » dans ta collection, avec les degrés.",
+        "en": "An “Alcohol-free” filter in your collection, next to the strengths."
       }
     ],
     "changed": [
