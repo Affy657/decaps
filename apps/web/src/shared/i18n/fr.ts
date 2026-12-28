@@ -375,7 +375,12 @@ export const fr = {
   favorites: {
     title: 'Mes favoris',
     count: (count: number, most: number) => `${count} sur ${most}`,
+    yourBeers: 'Tes bières',
     chosen: (name: string, place: number) => `${name}, favori ${place}`,
+    chosenBeers: 'Favoris choisis',
+    open: (place: number, name: string, format: string) => `Favori ${place}, ${name}, ${format}`,
+    format: 'Format mis en avant',
+    remove: 'Retirer des favoris',
     full: 'Retire d’abord un favori.',
     save: 'Enregistrer',
   },
@@ -642,7 +647,8 @@ export const fr = {
   },
   notifications: {
     title: 'Notifications',
-    scope: 'Quand un membre te suit, t’envoie une bière ou goûte la tienne, et quand ton ajout est validé.',
+    scope:
+      'Quand un membre te suit, t’envoie une bière ou goûte la tienne, et quand ton ajout est validé.',
     blocked:
       'Les notifications sont bloquées. Autorise-les pour Décaps’ dans les réglages de ton téléphone.',
     installFirst:

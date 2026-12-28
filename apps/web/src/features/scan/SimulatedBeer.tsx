@@ -17,6 +17,7 @@ const SIMULATED_ANSWER: AnswerTo<'newBeer'> = {
     photo: null,
     catalogPhoto: null,
     formats: [{ format: 'bottle33', addedAt: '2026-12-25T12:00:00Z', correctableCode: null }],
+    favoriteFormat: null,
   },
   format: 'bottle33',
   isFormatPicked: false,

@@ -10,6 +10,7 @@ import { averageRatingOf, countColors, countFormats, rankColors } from './collec
 import { EmptyProfile } from './EmptyProfile'
 import { favoriteBeersOf } from './favoriteChoice'
 import { LoadingLevel, LoadingProfile } from './LoadingProfile'
+import { MemberSince } from './MemberSince'
 import { MyAverageRating } from './MyAverageRating'
 import { MyColors } from './MyColors'
 import { MyFavorites } from './MyFavorites'
@@ -19,7 +20,12 @@ import { ProfileHeader } from './ProfileHeader'
 import styles from './ProfilePage.module.css'
 import { SentBeers } from './SentBeers'
 
-function MyBeers({ collection }: { readonly collection: Collection }) {
+type MyBeersProps = {
+  readonly collection: Collection
+  readonly memberSince: string
+}
+
+function MyBeers({ collection, memberSince }: MyBeersProps) {
   const { beers } = collection
   return (
     <>
@@ -29,6 +35,7 @@ function MyBeers({ collection }: { readonly collection: Collection }) {
         <MyAverageRating average={averageRatingOf(beers)} />
         <MyFormats formats={countFormats(beers)} />
         <SentBeers />
+        <MemberSince date={memberSince} />
       </FoamPanel>
     </>
   )
@@ -61,13 +68,18 @@ export function ProfilePage() {
   if (!profile) return null
 
   if (collection !== undefined) {
+    const { memberSince } = profile
     return (
       <ProfileScreen
         profile={profile}
         tier={collection.progress.tier}
         level={<MyLevel {...collection} profile={profile} />}
       >
-        {collection.beers.length === 0 ? <EmptyProfile /> : <MyBeers collection={collection} />}
+        {collection.beers.length === 0 ? (
+          <EmptyProfile memberSince={memberSince} />
+        ) : (
+          <MyBeers collection={collection} memberSince={memberSince} />
+        )}
       </ProfileScreen>
     )
   }

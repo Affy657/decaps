@@ -379,7 +379,12 @@ export const en: Texts = {
   favorites: {
     title: 'My favorites',
     count: (count: number, most: number) => `${count} of ${most}`,
+    yourBeers: 'Your beers',
     chosen: (name: string, place: number) => `${name}, favorite ${place}`,
+    chosenBeers: 'Chosen favorites',
+    open: (place: number, name: string, format: string) => `Favorite ${place}, ${name}, ${format}`,
+    format: 'Format on display',
+    remove: 'Take out of favorites',
     full: 'Take a favorite out first.',
     save: 'Save',
   },
@@ -643,7 +648,8 @@ export const en: Texts = {
   },
   notifications: {
     title: 'Notifications',
-    scope: 'When a member follows you, sends you a beer or tries yours, and when your addition is approved.',
+    scope:
+      'When a member follows you, sends you a beer or tries yours, and when your addition is approved.',
     blocked: 'Notifications are blocked. Allow them for Décaps’ in the settings of your phone.',
     installFirst: 'On iPhone, notifications arrive in the installed app. It happens in Safari.',
   },

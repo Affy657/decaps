@@ -48,7 +48,7 @@ describe('SendBeer', () => {
   it('reads the friends only once the sheet opens', async () => {
     const requests = answerWith([LUCAS])
     render(withApp(<SendBeer beer={beerWith()} isShareable />))
-    await act(async () => Promise.resolve())
+    await act(async () => undefined)
     expect(requests).toHaveLength(0)
     await press('Envoyer à un ami')
     expect(await screen.findByRole('heading', { name: 'Envoyer Postiche' })).toHaveFocus()
