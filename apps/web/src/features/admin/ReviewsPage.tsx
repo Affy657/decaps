@@ -1,4 +1,4 @@
-import { Check, Merge, Pencil } from 'lucide-react'
+import { Check, Factory, Merge, Pencil } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
@@ -52,6 +52,10 @@ function CatalogActions() {
       <ButtonLink to={PATHS.catalog} variant="ghost">
         <Pencil className={styles.icon} aria-hidden="true" />
         {admin.correctOne}
+      </ButtonLink>
+      <ButtonLink to={PATHS.knownBreweries} variant="ghost">
+        <Factory className={styles.icon} aria-hidden="true" />
+        {admin.breweries}
       </ButtonLink>
       <ButtonLink to={PATHS.merge} variant="ghost">
         <Merge className={styles.icon} aria-hidden="true" />

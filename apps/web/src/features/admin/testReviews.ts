@@ -1,5 +1,6 @@
 import type {
   AdditionToCheck,
+  BreweryEntry,
   CatalogEntry,
   ChangeToCheck,
   ClaimToCheck,
@@ -127,6 +128,18 @@ export function wholeEntryWith(facts: Partial<WholeEntry> = {}): WholeEntry {
       { gtin: '02000000000909', isPack: false, format: 'bottle33', volumeCentiliters: 33 },
       { gtin: '02000000000169', isPack: true, format: null, volumeCentiliters: null },
     ],
+    ...facts,
+  }
+}
+
+export function breweryWith(facts: Partial<BreweryEntry> = {}): BreweryEntry {
+  return {
+    id: 'factice',
+    name: 'Brasserie de la Factice',
+    country: 'be',
+    city: 'Faussebourg',
+    foundedIn: 1897,
+    story: null,
     ...facts,
   }
 }

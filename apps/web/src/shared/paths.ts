@@ -27,6 +27,7 @@ export const PATHS = {
   claims: '/app/admin/claims',
   changes: '/app/admin/changes',
   catalog: '/app/admin/beers',
+  knownBreweries: '/app/admin/breweries',
   reports: '/app/admin/reports',
   receivedFeedback: '/app/admin/feedback',
   merge: '/app/admin/merge',

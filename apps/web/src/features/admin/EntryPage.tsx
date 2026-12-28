@@ -20,6 +20,7 @@ import { ConfirmedAction } from './ConfirmedAction'
 import { EntryCodes } from './EntryCodes'
 import { EntryForm } from './EntryForm'
 import { EntryFrame } from './EntryFrame'
+import { EntryInfo } from './EntryInfo'
 import { ReviewFacts } from './ReviewFacts'
 import { useDeleteBeer, useEntry, useReplacePhoto } from './useAdmin'
 
@@ -73,6 +74,7 @@ function Entry({ entry, onDeleted }: EntryProps) {
         <div className={styles.details}>
           <EntryPhoto entry={entry} />
           <EntryForm entry={entry} />
+          <EntryInfo entry={entry} />
           <EntryCodes entry={entry} />
           <ButtonLink to={mergePath(entry)} variant="ghost">
             <Merge className={styles.icon} aria-hidden="true" />

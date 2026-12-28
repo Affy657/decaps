@@ -2,6 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type {
   AdditionToCheck,
   BeerCorrection,
+  BeerInfoChange,
+  BreweryDescription,
   CatalogEntry,
   ClaimToCheck,
   Reviews,
@@ -19,7 +21,9 @@ import {
   detachCode,
   giveCodeTo,
   handleFeedback,
+  informBeer,
   merge,
+  readBreweries,
   readEntry,
   readMemberAdditions,
   readReviews,
@@ -27,6 +31,7 @@ import {
   rejectChange,
   rejectClaim,
   rejectReport,
+  saveBrewery,
   searchCatalog,
   unblockAdditions,
 } from './adminApi'
@@ -106,6 +111,18 @@ export function useApprove(addition: AdditionToCheck) {
 
 export function useCorrectBeer(beer: string) {
   return useReviewChange((correction: BeerCorrection) => correctBeer(beer, correction))
+}
+
+export function useBreweries() {
+  return useQuery({ queryKey: [...ADMIN_KEY, 'breweries'], queryFn: readBreweries })
+}
+
+export function useSaveBrewery(brewery: string) {
+  return useReviewChange((described: BreweryDescription) => saveBrewery(brewery, described))
+}
+
+export function useInformBeer(beer: string) {
+  return useReviewChange((info: BeerInfoChange) => informBeer(beer, info))
 }
 
 export function useDeleteBeer(beer: string) {

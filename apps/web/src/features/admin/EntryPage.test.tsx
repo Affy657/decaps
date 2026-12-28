@@ -21,6 +21,7 @@ const CASE = '/admin/codes/02000000000169'
 function correct(entry: WholeEntry = wholeEntryWith(), answers = {}) {
   const requests = stubApi({
     [`GET ${ENTRY}`]: () => Response.json(entry),
+    'GET /admin/breweries': () => Response.json([]),
     [`PUT ${ENTRY}`]: noContent,
     [`PUT ${SINGLE}`]: noContent,
     [`PUT ${CASE}`]: noContent,

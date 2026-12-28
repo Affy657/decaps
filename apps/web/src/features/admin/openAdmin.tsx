@@ -2,6 +2,8 @@ import { render } from '@testing-library/react'
 import { createBrowserRouter, createMemoryRouter, RouterProvider } from 'react-router'
 import { PATHS } from '@/shared/paths'
 import { withApp } from '@/shared/test/withApp'
+import { BreweriesPage } from './BreweriesPage'
+import { BreweryEntryPage } from './BreweryEntryPage'
 import { CatalogPage } from './CatalogPage'
 import { ChangePage } from './ChangePage'
 import { ClaimPage } from './ClaimPage'
@@ -22,6 +24,8 @@ const PAGES = [
   { path: `${PATHS.catalog}/:beerId`, Component: EntryPage },
   { path: `${PATHS.reports}/:reportId`, Component: ReportPage },
   { path: `${PATHS.receivedFeedback}/:feedbackId`, Component: MemberFeedbackPage },
+  { path: PATHS.knownBreweries, Component: BreweriesPage },
+  { path: `${PATHS.knownBreweries}/:breweryId`, Component: BreweryEntryPage },
   { path: PATHS.merge, Component: MergePage },
   { path: `${PATHS.memberAdditions}/:username`, Component: MemberAdditionsPage },
 ]

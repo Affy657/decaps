@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { answerMember, PROFILE } from './account'
 
 const NOW = '2026-12-24T12:00:00Z'
@@ -78,6 +78,24 @@ const ENTRIES = [
     catalogPhoto: null,
   },
 ]
+const BREWERIES = [
+  {
+    id: 'brasserie-de-la-factice',
+    name: 'Brasserie de la Factice',
+    country: 'be',
+    city: 'Faussebourg',
+    foundedIn: 1897,
+    story: { french: 'Une brasserie pour de faux.', english: 'A make-believe brewery.' },
+  },
+  {
+    id: 'brasserie-au-nom-interminable',
+    name: 'Brasserie Artisanale du Vieux Moulin de Saint-Glinglin-les-Bains',
+    country: 'cd',
+    city: null,
+    foundedIn: null,
+    story: null,
+  },
+]
 const LATEST = ['toCheck', 'approved', 'rejected'].map((status) => ({
   id: status,
   photo: null,
@@ -104,11 +122,13 @@ const ANSWERS = {
     memberCount: 9,
     toCheck: false,
     catalogPhoto: null,
+    info: { brewery: BREWERIES[1].id, story: BREWERIES[0].story },
     codes: [
       { gtin: '02000000000909', isPack: false, format: 'bottle33', volumeCentiliters: 33 },
       { gtin: '02000000000169', isPack: true, format: null, volumeCentiliters: null },
     ],
   },
+  '/api/admin/breweries': BREWERIES,
   '/api/admin/members/Lucas/additions': {
     username: 'Lucas',
     badgeColor: 'green',
@@ -128,6 +148,8 @@ export const ADMIN_SCREENS = [
   '/app/admin/claims/typed-name',
   '/app/admin/changes/other-color',
   '/app/admin/beers/la-factice',
+  '/app/admin/breweries',
+  '/app/admin/breweries/brasserie-de-la-factice',
   '/app/admin/reports/reported-description',
   '/app/admin/feedback/received-idea',
   '/app/admin/merge?beer=la-factice&name=La+Factice&other=factice&otherName=Factice',
@@ -143,4 +165,5 @@ export async function openAsAdmin(page: Page, address: string): Promise<void> {
     )
   }
   await page.goto(address)
+  await expect(page.locator('h2, form, li a').first()).toBeVisible()
 }

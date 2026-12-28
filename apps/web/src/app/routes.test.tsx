@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Brewery, MemberProfile } from '@/shared/api/client'
 import {
   additionWith,
+  breweryWith,
   changeWith,
   reportWith,
   claimWith,
@@ -241,6 +242,8 @@ describe('routes', () => {
     { path: '/app/admin/changes/change-1', title: 'Changement proposé' },
     { path: '/app/admin/beers', title: 'Corriger une fiche' },
     { path: '/app/admin/beers/canular-cerise', title: 'Corriger la fiche' },
+    { path: '/app/admin/breweries', title: 'Brasseries' },
+    { path: '/app/admin/breweries/factice', title: 'Corriger la brasserie' },
     { path: '/app/admin/reports/report-1', title: 'Profil signalé' },
     { path: '/app/admin/feedback/feedback-1', title: 'Retour d’un membre' },
   ])('shows the admin $path', async ({ path, title }) => {
@@ -257,6 +260,7 @@ describe('routes', () => {
           }),
         ),
       'GET /admin/beers/canular-cerise': () => Response.json(wholeEntryWith()),
+      'GET /admin/breweries': () => Response.json([breweryWith()]),
     })
     renderAt(path)
     expect(await screen.findByRole('heading', { name: title, level: 1 })).toBeInTheDocument()

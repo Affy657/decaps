@@ -2,6 +2,9 @@ import { checkAnswer, dataOf } from '@/shared/api/answers'
 import {
   apiClient,
   type BeerCorrection,
+  type BeerInfoChange,
+  type BreweryDescription,
+  type BreweryEntry,
   type CatalogEntry,
   type ClaimToCheck,
   type MemberAdditions,
@@ -27,6 +30,20 @@ export async function correctBeer(beer: string, correction: BeerCorrection): Pro
 
 export async function deleteBeer(beer: string): Promise<void> {
   checkAnswer(await apiClient.DELETE('/admin/beers/{beer}', { params: { path: { beer } } }))
+}
+
+export async function readBreweries(): Promise<readonly BreweryEntry[]> {
+  return dataOf(await apiClient.GET('/admin/breweries'))
+}
+
+export async function saveBrewery(brewery: string, body: BreweryDescription): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/admin/breweries/{brewery}', { params: { path: { brewery } }, body }),
+  )
+}
+
+export async function informBeer(beer: string, body: BeerInfoChange): Promise<void> {
+  checkAnswer(await apiClient.PUT('/admin/beers/{beer}/info', { params: { path: { beer } }, body }))
 }
 
 type DescribedCode = Pick<ScannedBeer, 'format' | 'volumeCentiliters'> & {
