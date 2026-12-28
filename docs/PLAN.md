@@ -80,6 +80,7 @@ Approved on 2026-12-23. The values will be adjusted with usage.
 | Beer still missing from the catalog, once checked | 20 more |
 | Beer of the catalog that no other member has | 20 more |
 | New barcode for a known beer, once checked | 5 |
+| Photo of a beer of the catalog that has none, once checked | 5 |
 | Accepted catalog correction, whatever the number of changes in it | 5 |
 
 - **The goal is to record beers**, and that is what gets rewarded. Rating, noting a taste, liking, following, scanning again or coming back every day earns nothing.
@@ -109,10 +110,12 @@ Approved on 2026-12-23.
 - A collection takes at most 5 new beers in 10 minutes, 8 in 1 hour, 15 in 4 hours and 30 in 24 hours, after the first 10 of the member. The admin has no limit.
 - At most 30 additions to the catalog per member per day.
 - The admin can block a member's additions.
-- The admin can give a member a strike, by hand, for a fake beer, an off-topic photo, offensive content or abusive reports. The first warns, the second blocks the additions for 30 days, the third suspends the account, and each one expires after 6 months. A serious case suspends at once.
+- The admin can give a member a strike, by hand, for a fake beer, false information, an off-topic photo, offensive content or abusive reports. The first warns, the second blocks the additions for 30 days, the third suspends the account, and each one expires after 6 months. A serious case suspends at once.
 - Refusing an addition or a suggested change can give a strike, when the admin chooses a reason. None is chosen in advance.
 - Before a suggested change leaves, and before the first addition of a member, the app says that sending nonsense can earn a strike, what the first three do, and that an honest mistake risks nothing.
 - A suspended account is hidden, and deleted after 30 days if the admin does not take the strike back. Its address cannot sign up again for a year.
+
+**Sending a missing photo**: a beer of the collection that has no photo offers to take one. The member sees it at once, and we cut it out before the others do, see [decision 0046](adr/0046-ask-members-for-missing-photos.md). A rejected photo leaves the beer in the collection.
 
 **Correcting an entry**: "Suggest a change" asks what is wrong and what the right values are, several at once if needed. What a member suggests on a beer before the admin answers makes a single request, and gives its XP once, so that splitting it earns nothing. The admin can accept only a part of it. Nothing changes before the admin agrees. No votes and no discussion between members.
 

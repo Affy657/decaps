@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openAsAdmin } from './admin'
+import { takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
 import { findCutTexts, widthOf } from './fit'
+import { CODE } from './scan'
 
 const PLACES = [
   'Compte',
@@ -107,6 +109,19 @@ async function checkPageOfBeer(page: Page, name: string, width: number | undefin
   await checkFit(page, `${name}, page of the beer`, width)
 }
 
+async function checkPhoto(page: Page, name: string, width: number | undefined) {
+  const take = page.getByRole('link', { name: /Il manque sa photo/ })
+  if (!(await take.isVisible())) return
+  await take.click()
+  await takePhoto(page)
+  await checkFit(page, `${name}, once taken`, width)
+  await page.getByRole('button', { name: 'Envoyer' }).click()
+  await page.getByRole('button', { name: 'Voir la bière' }).click()
+  await expect(take).toBeHidden()
+  await waitForCase(page, name)
+  await checkFit(page, `${name}, once sent`, width)
+}
+
 async function leaveCase(page: Page, name: string) {
   if (name === CRASH) await page.goto(START)
   const close = page.getByRole('dialog').getByRole('button', { name: 'Fermer' })
@@ -120,6 +135,7 @@ for (const place of PLACES) {
   }) => {
     test.slow()
     const writes = countWrites(page)
+    await showToCamera(page, CODE)
     await openAsAdmin(page, START)
     const names = await (await openCases(page, place)).allTextContents()
     expect(names).not.toEqual([])
@@ -128,6 +144,7 @@ for (const place of PLACES) {
         await checkCase(page, name, viewport?.width)
         await checkAddition(page, name, viewport?.width)
         await checkPageOfBeer(page, name, viewport?.width)
+        await checkPhoto(page, name, viewport?.width)
         await leaveCase(page, name)
         await openCases(page, place)
       })

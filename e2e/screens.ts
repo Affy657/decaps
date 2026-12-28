@@ -18,6 +18,7 @@ import {
   openWithoutServer,
   thenTouching,
 } from './account'
+import { BEER_PHOTO_SCREENS } from './beerPhoto'
 import {
   limitReached,
   limitReachedOnNewCode,
@@ -112,6 +113,7 @@ export const SCREENS = [
     name: 'the warning before a change leaves',
     open: openAbuseWarning,
   },
+  ...BEER_PHOTO_SCREENS,
   { address: '/app/collection/sornette', name: 'sending a beer', open: openSendingSheet },
   {
     address: '/app/settings/devices',

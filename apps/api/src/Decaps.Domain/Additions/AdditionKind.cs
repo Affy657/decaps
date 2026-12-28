@@ -1,7 +1,8 @@
-namespace Decaps.Api.Additions;
+namespace Decaps.Domain.Additions;
 
 public enum AdditionKind
 {
     NewBeer,
     NewCode,
+    Photo,
 }

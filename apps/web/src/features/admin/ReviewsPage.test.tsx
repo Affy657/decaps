@@ -64,6 +64,15 @@ describe('ReviewsPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('lists the photos of the beers that had none', async () => {
+    answerWith({ additions: [additionWith({ kind: 'photo' })] })
+    openAdmin('/app/admin/reviews')
+    const photos = within(await screen.findByRole('list', { name: 'Photos envoyées' }))
+    expect(photos.getByRole('link')).toHaveTextContent('Canular CeriseAujourd’hui, par Lucas')
+    expect(photos.getByRole('link')).toHaveAttribute('href', '/app/admin/reviews/addition-1')
+    expect(screen.queryByRole('list', { name: 'Nouvelles fiches' })).not.toBeInTheDocument()
+  })
+
   it('lists the disputed barcodes and the suggested changes', async () => {
     answerWith({ claims: [claimWith()], changeRequests: [changeWith({ member: null })] })
     const { container } = openAdmin('/app/admin/reviews')

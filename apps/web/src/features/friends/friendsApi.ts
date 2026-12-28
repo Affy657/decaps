@@ -41,6 +41,7 @@ export async function readMemberCollection(username: string): Promise<readonly C
       liked: false,
       taste: UNKNOWN_TASTE,
       photo: null,
+      awaitsPhoto: false,
       favoriteFormat: null,
       formats: formats.map((format) => ({ ...format, correctableCode: null })),
     }),

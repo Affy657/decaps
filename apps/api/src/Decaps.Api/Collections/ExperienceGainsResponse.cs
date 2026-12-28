@@ -11,6 +11,7 @@ public sealed record ExperienceGainsResponse(
     int NewBrand,
     int DiscoveredBeer,
     int NewCode,
+    int BeerPhoto,
     int Correction)
 {
     public static ExperienceGainsResponse Current { get; } = new(
@@ -21,5 +22,6 @@ public sealed record ExperienceGainsResponse(
         FirstTimes.NewBrandExperience,
         CatalogHelp.NewBeerExperience,
         CatalogHelp.NewCodeExperience,
+        CatalogHelp.PhotoExperience,
         CatalogHelp.CorrectionExperience);
 }

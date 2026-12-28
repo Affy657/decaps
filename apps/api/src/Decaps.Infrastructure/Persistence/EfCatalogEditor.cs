@@ -98,6 +98,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                 var additions = await context.Additions
                     .Where(addition => addition.Gtin == code
                         && addition.Name == null
+                        && !addition.IsPhoto
                         && addition.Status == ReviewStatus.ToCheck)
                     .ToListAsync(cancellationToken);
                 additions.ForEach(addition => addition.Reject(now));

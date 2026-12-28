@@ -53,22 +53,22 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
     public Task<bool> IsBlockedAsync(MemberId member, CancellationToken cancellationToken) =>
         Task.FromResult(member == Blocked);
 
-    public Task<bool> HasAddedAsync(MemberId member, CancellationToken cancellationToken) =>
-        Task.FromResult(_additions.Exists(addition => addition.MemberId == member));
+    public Task<bool> HasAddedCodeAsync(MemberId member, CancellationToken cancellationToken) =>
+        Task.FromResult(_additions.Exists(addition => addition.MemberId == member && !addition.IsPhoto));
 
     public Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
         Task.FromResult(_additions.Count(addition => addition.MemberId == member && addition.AddedAt > since));
 
     public Task<AdditionOutcome> AddUnlessTooManyAsync(
         Addition addition,
-        BeerCode code,
+        BeerCode? code,
         Beer? newBeer,
         AdditionLimit limit,
         CancellationToken cancellationToken)
     {
         BeforeAdding?.Invoke();
         cancellationToken.ThrowIfCancellationRequested();
-        if (_matches.ContainsKey(code.Gtin))
+        if (code is not null && _matches.ContainsKey(code.Gtin))
         {
             return Task.FromResult(AdditionOutcome.CodeTaken);
         }
@@ -84,7 +84,11 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
         }
 
         _additions.Add(addition);
-        Add(code);
+        if (code is not null)
+        {
+            Add(code);
+        }
+
         return Task.FromResult(AdditionOutcome.Added);
     }
 

@@ -50,6 +50,7 @@ public sealed class QueueDownload(
 
         return new QueuedAddition(
             addition.Id.Value,
+            addition.Kind,
             toCheck.Beer.Id.Value,
             addition.Gtin.Value,
             addition.Name?.Value,

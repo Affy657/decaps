@@ -78,7 +78,7 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
         collection.Tiers.Select(step => (step.Tier, step.Level, step.RemainingExperience)).Should().StartWith(
             [(Tier.Copper, 3, 20), (Tier.Silver, 6, 170)]);
         collection.ExperienceGains.Should().Be(new ExperienceGainsResponse(
-            NewBeer: 10, NewFormat: 5, NewColor: 10, NewStyle: 10, NewBrand: 5, DiscoveredBeer: 20, NewCode: 5, Correction: 5));
+            NewBeer: 10, NewFormat: 5, NewColor: 10, NewStyle: 10, NewBrand: 5, DiscoveredBeer: 20, NewCode: 5, BeerPhoto: 5, Correction: 5));
         collection.Beers.Should().ContainSingle().Which.Formats
             .Select(format => (format.Format, format.VolumeCentiliters))
             .Should().Equal((BeerFormat.Bottle33, null), (BeerFormat.Can50, 50m));

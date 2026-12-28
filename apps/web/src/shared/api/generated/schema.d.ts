@@ -428,7 +428,7 @@ export interface paths {
             cookie?: never;
         };
         get: operations["ReadOwnPhoto"];
-        put?: never;
+        put: operations["SendBeerPhoto"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1222,7 +1222,7 @@ export interface components {
             beerId?: null | string;
         };
         /** @enum {unknown} */
-        AdditionKind: "newBeer" | "newCode";
+        AdditionKind: "newBeer" | "newCode" | "photo";
         AdditionToCheckResponse: {
             /** Format: uuid */
             id: string;
@@ -1512,6 +1512,8 @@ export interface components {
             /** Format: int32 */
             newCode: number;
             /** Format: int32 */
+            beerPhoto: number;
+            /** Format: int32 */
             correction: number;
         };
         FavoriteBeerResponse: {
@@ -1710,7 +1712,7 @@ export interface components {
             /** Format: uuid */
             beerId: null | string;
             beerName: null | string;
-            isNewBeer: boolean;
+            kind: components["schemas"]["AdditionKind"];
             status: components["schemas"]["ReviewStatus"];
             /** Format: date-time */
             addedAt: string;
@@ -1758,6 +1760,7 @@ export interface components {
             taste: components["schemas"]["TasteResponse"];
             photo: null | string;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            awaitsPhoto: boolean;
             formats: components["schemas"]["OwnedFormatResponse"][];
             favoriteFormat: null | components["schemas"]["BeerFormat"];
         };
@@ -1768,6 +1771,9 @@ export interface components {
             /** Format: date-time */
             addedAt: string;
             correctableCode: null | string;
+        };
+        PhotoForm: {
+            photo: components["schemas"]["IFormFile"];
         };
         PileResponse: {
             username: string;
@@ -1786,9 +1792,6 @@ export interface components {
             /** @enum {unknown} */
             language?: "french" | "english";
             description?: null | string;
-        };
-        ProfilePhotoForm: {
-            photo: components["schemas"]["IFormFile"];
         };
         ProfileResponse: {
             username: string;
@@ -2923,7 +2926,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["ProfilePhotoForm"];
+                "multipart/form-data": components["schemas"]["PhotoForm"];
             };
         };
         responses: {
@@ -3473,6 +3476,75 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    SendBeerPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                beer: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PhotoForm"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

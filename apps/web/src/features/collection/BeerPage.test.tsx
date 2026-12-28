@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -85,6 +85,24 @@ describe('BeerPage', () => {
       expect(await axe(container)).toHaveNoViolations()
     },
   )
+
+  it('offers to photograph the beer that has no photo', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /me/collection': () =>
+        Response.json(collectionOf(ownedBeer({ awaitsPhoto: true }), ownedBeer({ id: 'pipeau' }))),
+    })
+    const { container } = open('/app/collection/postiche')
+    expect(await screen.findByRole('link', { name: /Il manque sa photo/ })).toHaveAttribute(
+      'href',
+      '/app/collection/postiche/photo',
+    )
+    expect(await axe(container)).toHaveNoViolations()
+    cleanup()
+    open('/app/collection/pipeau')
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Il manque sa photo/ })).not.toBeInTheDocument()
+  })
 
   it('leaves out the story or the brewery that nobody knows', async () => {
     const story = { french: 'Une blague.', english: 'A joke.' }

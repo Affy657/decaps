@@ -9,7 +9,7 @@ namespace Decaps.Infrastructure.Persistence;
 
 public sealed class EfApprovedAdditions(DecapsDbContext context, TimeProvider time) : IApprovedAdditions
 {
-    public async Task<IReadOnlyList<(MemberId Member, Notification.AdditionApproved Approval)>> TakeAsync(
+    public async Task<IReadOnlyList<(MemberId Member, Notification Approval)>> TakeAsync(
         DateTimeOffset since,
         CancellationToken cancellationToken)
     {
@@ -21,9 +21,9 @@ public sealed class EfApprovedAdditions(DecapsDbContext context, TimeProvider ti
                 && addition.MemberId != null
             join beer in context.Beers on addition.BeerId equals (BeerId?)beer.Id
             orderby addition.AddedAt, addition.Id
-            select new { addition.Id, addition.MemberId, Beer = beer.Id, beer.Name })
+            select new { addition.Id, addition.MemberId, addition.IsPhoto, Beer = beer.Id, beer.Name })
             .ToListAsync(cancellationToken);
-        var taken = new List<(MemberId, Notification.AdditionApproved)>();
+        var taken = new List<(MemberId, Notification)>();
         foreach (var approved in waiting)
         {
             var marked = await context.Additions
@@ -35,7 +35,11 @@ public sealed class EfApprovedAdditions(DecapsDbContext context, TimeProvider ti
                     cancellationToken);
             if (marked == 1 && approved.MemberId is { } member)
             {
-                taken.Add((member, new Notification.AdditionApproved(approved.Beer, approved.Name)));
+                taken.Add((
+                    member,
+                    approved.IsPhoto
+                        ? new Notification.PhotoApproved(approved.Beer, approved.Name)
+                        : new Notification.AdditionApproved(approved.Beer, approved.Name)));
             }
         }
 

@@ -4,12 +4,14 @@ import { beerChangePath, beerPath, memberPath, PATHS, stylePath } from '@/shared
 import { answering, BROKEN, refusing, SILENT } from '@/shared/simulation/simulation'
 import {
   CATALOG_BEER,
+  catalogBeerOf,
   COLLECTION,
   EMPTY_COLLECTION,
   FACTICE,
   HUGE_COLLECTION,
   INES,
   LONG_USERNAME,
+  NEVER_PHOTOGRAPHED,
 } from './sampleBeers'
 import {
   CROWD_FOLLOWED,
@@ -26,6 +28,7 @@ import {
   RECEIVED,
   TASTED,
 } from './sampleFriends'
+import { PHOTO } from './sampleReviews'
 import { caseAt } from './simulatedCase'
 import { daysFromNow } from './daysFromNow'
 
@@ -33,6 +36,8 @@ const NOT_FOUND = 404
 const TOO_MANY = 429
 const OPENED_STYLE = 'ipa'
 const FEW_BEERS = LUCAS_BEERS.slice(0, 2)
+
+const collectionWith = (beer: OwnedBeer) => ({ ...COLLECTION, beers: [beer, ...COLLECTION.beers] })
 
 const inOpenedStyle = (beer: OwnedBeer): OwnedBeer => ({ ...beer, style: OPENED_STYLE })
 
@@ -65,6 +70,13 @@ export const collectionCases = {
   }),
   unowned: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': answering({ ...CATALOG_BEER, sentBy: [INES] }),
+  }),
+  photoMissing: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
+    'GET /me/collection': [
+      answering(collectionWith(NEVER_PHOTOGRAPHED)),
+      answering(collectionWith({ ...NEVER_PHOTOGRAPHED, awaitsPhoto: false, photo: PHOTO })),
+    ],
+    'GET /beers/{beer}': answering(catalogBeerOf(NEVER_PHOTOGRAPHED)),
   }),
   suggestChange: caseAt(beerChangePath(FACTICE.id)),
   beerRemoved: caseAt(beerPath(CATALOG_BEER.id), {
@@ -155,11 +167,17 @@ export const profileCases = {
   ...tierCases,
   additions: caseAt(PATHS.sentBeers, () => ({
     'GET /me/additions': answering(
-      (['toCheck', 'approved', 'rejected'] as const).map((status, place) => ({
+      (
+        [
+          ['toCheck', 'newBeer'],
+          ['approved', 'photo'],
+          ['rejected', 'newCode'],
+        ] as const
+      ).map(([status, kind], place) => ({
         id: status,
         beerId: status === 'approved' ? FACTICE.id : null,
         beerName: status === 'rejected' ? null : FACTICE.name,
-        isNewBeer: place !== 1,
+        kind,
         status,
         addedAt: daysFromNow(-place),
       })),

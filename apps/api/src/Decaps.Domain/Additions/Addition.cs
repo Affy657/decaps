@@ -24,31 +24,45 @@ public sealed class Addition : Contribution
 
     public DateTimeOffset AddedAt { get; private init; }
 
-    public bool IsNewBeer => Name is not null;
+    public bool IsPhoto { get; private init; }
+
+    public AdditionKind Kind => (IsPhoto, Name) switch
+    {
+        (true, _) => AdditionKind.Photo,
+        (_, null) => AdditionKind.NewCode,
+        _ => AdditionKind.NewBeer,
+    };
 
     public static Addition OfNewBeer(Submission submission, BeerId beer, BeerName name) => From(submission, beer, name);
 
-    public static Addition OfNewCode(Submission submission, BeerId beer) => From(submission, beer, name: null);
+    public static Addition OfNewCode(Submission submission, BeerId beer) => From(submission, beer);
+
+    public static Addition OfPhoto(Submission submission, BeerId beer) => From(submission, beer, isPhoto: true);
 
     public void FollowTo(BeerId kept, DateTimeOffset at)
     {
         BeerId = kept;
-        if (IsNewBeer && Status == ReviewStatus.ToCheck)
+        if (Kind == AdditionKind.NewBeer && Status == ReviewStatus.ToCheck)
         {
             Name = null;
             Approve(at);
         }
     }
 
-    private static Addition From(Submission submission, BeerId beer, BeerName? name) => new()
-    {
-        Id = new AdditionId(Guid.CreateVersion7(submission.At)),
-        MemberId = submission.Member,
-        Gtin = submission.Code,
-        BeerId = beer,
-        Name = name,
-        Format = submission.Format,
-        Photo = submission.Photo,
-        AddedAt = submission.At,
-    };
+    private static Addition From(
+        Submission submission,
+        BeerId beer,
+        BeerName? name = null,
+        bool isPhoto = false) => new()
+        {
+            Id = new AdditionId(Guid.CreateVersion7(submission.At)),
+            MemberId = submission.Member,
+            Gtin = submission.Code,
+            BeerId = beer,
+            Name = name,
+            IsPhoto = isPhoto,
+            Format = submission.Format,
+            Photo = submission.Photo,
+            AddedAt = submission.At,
+        };
 }

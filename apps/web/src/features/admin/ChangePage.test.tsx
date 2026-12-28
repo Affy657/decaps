@@ -149,8 +149,14 @@ describe('ChangePage', () => {
         Response.json(memberAdditionsWith({ nextStrike: 'warning' })),
     })
     const sheet = await refuseEverything()
-    expect(sheet.getByLabelText('Blâme')).toHaveDisplayValue('Aucun')
-    await userEvent.selectOptions(sheet.getByLabelText('Blâme'), 'Contenu offensant')
+    const strike = sheet.getByLabelText('Blâme')
+    expect(strike).toHaveDisplayValue('Aucun')
+    expect(
+      within(strike)
+        .getAllByRole('option')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Aucun', 'Fausse info', 'Contenu offensant'])
+    await userEvent.selectOptions(strike, 'Fausse info')
     expect(
       await sheet.findByText('C’est son premier blâme, un simple avertissement.'),
     ).toBeInTheDocument()
@@ -159,7 +165,7 @@ describe('ChangePage', () => {
       expect(changes()).toEqual([
         {
           route: 'PUT /admin/change-requests/change-1/rejection',
-          body: { strike: 'offensiveContent' },
+          body: { strike: 'falseInformation' },
         },
       ]),
     )

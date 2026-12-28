@@ -67,7 +67,7 @@ const ANSWERS = {
   '/api/admin/reviews': {
     additions: many(FULL_QUEUE, (place) => ({
       id: `addition-${place}`,
-      kind: place % 2 === 0 ? 'newBeer' : 'newCode',
+      kind: ['newBeer', 'newCode', 'photo'][place % 3],
       gtin: GTIN,
       beer: { ...beer, name: nameAt(place) },
       member: usernameAt(place),

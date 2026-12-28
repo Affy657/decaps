@@ -72,7 +72,12 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
             .Where(code => scanned.Contains(code.Gtin))
             .ToDictionaryAsync(code => code.Gtin, cancellationToken);
 
-        var photographed = await context.PhotosOf(member).Select(addition => addition.BeerId).ToHashSetAsync(cancellationToken);
+        var withoutPhoto = beers.Where(owned => owned.beer.Photo is null).Select(owned => (BeerId?)owned.beer.Id).ToList();
+        var sent = (await context.SentPhotos()
+            .Where(addition => withoutPhoto.Contains(addition.BeerId))
+            .Select(addition => new { addition.BeerId, addition.MemberId })
+            .ToListAsync(cancellationToken))
+            .ToLookup(photo => photo.BeerId, photo => photo.MemberId);
 
         var help = await context.ReadHelpAsync(member, cancellationToken);
         var isBlocked = await context.IsBlockedAsync(member, time.GetUtcNow(), cancellationToken);
@@ -80,9 +85,19 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
         return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(
             owned.beer,
             owned.collected,
-            photographed.Contains(owned.beer.Id),
+            SentPhotoOf(member, sent[owned.beer.Id]),
             isBlocked,
             codes))], help, isBlocked);
+    }
+
+    private static SentPhoto SentPhotoOf(MemberId member, IEnumerable<MemberId?> senders)
+    {
+        if (senders.Contains(member))
+        {
+            return SentPhoto.Own;
+        }
+
+        return senders.Any() ? SentPhoto.OfAnotherMember : SentPhoto.None;
     }
 
     private async Task<bool> TrySaveAsync(

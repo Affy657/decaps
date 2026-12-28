@@ -12,7 +12,7 @@ const POSTICHE: OwnAddition = {
   id: 'first',
   beerId: 'postiche',
   beerName: 'Postiche',
-  isNewBeer: true,
+  kind: 'newBeer',
   status: 'approved',
   addedAt: '2026-12-01T12:00:00Z',
 }
@@ -37,15 +37,17 @@ describe('SentBeersPage', () => {
 
   it('tells what became of each beer that I sent', async () => {
     const { container } = open(
-      { ...POSTICHE, id: 'waiting', status: 'toCheck', isNewBeer: false },
+      { ...POSTICHE, id: 'photo', kind: 'photo' },
+      { ...POSTICHE, id: 'waiting', status: 'toCheck', kind: 'newCode' },
       POSTICHE,
       { ...POSTICHE, id: 'refused', beerId: null, beerName: null, status: 'rejected' },
     )
     const list = await screen.findByRole('list', { name: 'Bières ajoutées' })
     const rows = within(list).getAllByRole('listitem')
-    expect(rows[0]).toHaveTextContent(/En vérification.*nouveau code/)
-    expect(rows[1]).toHaveTextContent(/Postiche.*Acceptée.*nouvelle bière/)
-    expect(rows[2]).toHaveTextContent(/Bière retirée.*Refusée/)
+    expect(rows[0]).toHaveTextContent(/Postiche.*Acceptée.*photo/)
+    expect(rows[1]).toHaveTextContent(/En vérification.*nouveau code/)
+    expect(rows[2]).toHaveTextContent(/Postiche.*Acceptée.*nouvelle bière/)
+    expect(rows[3]).toHaveTextContent(/Bière retirée.*Refusée/)
     expect(await axe(container)).toHaveNoViolations()
   })
 

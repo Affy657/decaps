@@ -232,7 +232,7 @@ public sealed class AddUnknownBeerTests
 
     private void FillTheDay(MemberId member, DateTimeOffset at)
     {
-        foreach (var _ in Enumerable.Range(0, AddUnknownBeer.DailyLimit))
+        foreach (var _ in Enumerable.Range(0, AdditionLimit.Daily))
         {
             var code = SampleCodes.Next();
             var submission = new Submission(member, code, BeerFormat.Can33, PhotoName.Generate(), at);

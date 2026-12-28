@@ -107,7 +107,7 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 | `beers` | name, brand, variant, style, alcohol content, color, photo, origin | The identifier never changes, even if the name is corrected. One photo per beer, whatever its formats. A beer added by a member only has a name until the check. |
 | `breweries` | name, country, city, year it was founded, story in French and in English | The name is unique, ignoring accents and case. The country of a beer is the one of its brewery. |
 | `beer_infos` | beer, brewery, story in French and in English | One row per beer that has something to tell, apart from `beers` so that a list of beers never loads the stories, and so that correcting a beer never erases them. |
-| `additions` | code, beer, typed name, format, photo, member, date, decision date, date the member was notified, status: to check, approved or rejected | One row per code added by a member, kept after the decision and after the member leaves. Without a typed name, the code was linked to a known beer. |
+| `additions` | code, beer, typed name, format, photo, whether it brings only a photo, member, date, decision date, date the member was notified, status: to check, approved or rejected | One row per code or missing photo added by a member, kept after the decision and after the member leaves. Without a typed name, the code was linked to a known beer. |
 | `beer_codes` | barcode, beer, format, exact volume, pack or not | A normal code always has a beer, and its format may still be unknown: the first member who adds the beer picks it, for everyone. A pack code may have no beer, and never has a format. |
 | `code_claims` | disputed code, right beer or its typed name, member, status, dates | Created by "Not the right one?". A single open claim per member and per code: a new one replaces it. |
 | `change_requests` | beer, first field and its new value, the other fields and theirs, member, status, dates | Created by "Suggest a change", with one new value per field. A single open request per member and per beer: a new one joins it, and the last value sent for a field wins. The admin accepts all of it or only some fields, and an approved request keeps only those. The first field has its own columns so that the version before 0.18.0 still reads the row. |
@@ -134,7 +134,7 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 - **Undo names what it gives back**, the beer or one format. So undoing one deletion never brings back another. A deleted beer that is scanned again starts from zero, but the scan that added it, sent again by a bad network, does not bring it back as long as the night has not passed.
 - **The collection keeps its own link to the beer and the format.** If a member disputes a code, their collection is right immediately, their next scans of that code too, and the code waits for the admin. A format that the right beer already had stays as it was. Naming the beer that the code already gives takes the claim back. A member who owned the disputed beer through another code keeps it, and receives the right one besides.
 - **An approved correction applies itself**: the code moves to the right beer, or the field takes its new value. When the right beer only has a typed name, the admin corrects the code by hand, and the approval then moves the beer of the member who claimed. Deleting a beer or a code rejects what was still to check about it.
-- **A decision is taken once.** Approving an addition keeps the entry and gives its XP. Rejecting a new beer deletes its entry, rejecting a new code deletes the code and the formats scanned with it. A member who scanned that format again with the right code scans it once more. The photo of an addition that is rejected, or whose beer is deleted, is erased the following night.
+- **A decision is taken once.** Approving an addition keeps the entry and gives its XP. Rejecting a new beer deletes its entry, rejecting a new code deletes the code and the formats scanned with it, rejecting the photo of a known beer deletes nothing else. A member who scanned that format again with the right code scans it once more. The photo of an addition that is rejected, or whose beer is deleted, is erased the following night.
 - **A beer still to check receives nothing**: neither another beer by a merge, nor an approved or corrected code. Rejecting it would delete them.
 - **Merging a beer to check** into one we already had approves the addition as a new code: the member helped, but discovered nothing. The activity feed marks a beer as discovered by the friend who added its entry, from the first day. A merge before the check takes the mark away, a merge after it does not, as for the XP.
 - **Merging two entries** happens in a single transaction: codes, ratings, formats, favorites and photos move to the entry we keep, and so do the brewery and the story that it lacks. A member who has both keeps the rating and the taste of the entry we keep, the heart of either, and the older date. A claim between the two entries is settled.
@@ -166,7 +166,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 | Sign-in | `POST /auth/codes`, `POST /auth/sessions`, `DELETE /auth/sessions`, `GET /auth/google`, `GET /auth/google/return`, `POST /auth/google/sessions` |
 | My account | `POST`, `GET`, `PATCH`, `DELETE /me`, `PUT`, `DELETE /me/photo`, `PUT /me/favorites`, `POST /me/feedback`, `GET /me/invitation`, `GET /me/push-key`, `PUT`, `DELETE /me/device`, `GET`, `DELETE /me/sessions`, `DELETE /me/sessions/{session}` |
 | Scanning | `GET /codes/{gtin}`, `POST /me/scans` |
-| Unknown beer | `GET /beers?search=`, `POST /codes`, `GET /me/collection/{beer}/photo`, `POST /codes/{gtin}/claims`, `PUT /codes/{gtin}/format`, `POST /beers/{beer}/change-requests` |
+| Unknown beer | `GET /beers?search=`, `POST /codes`, `GET`, `PUT /me/collection/{beer}/photo`, `POST /codes/{gtin}/claims`, `PUT /codes/{gtin}/format`, `POST /beers/{beer}/change-requests` |
 | My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `POST /me/collection/{beer}/restore`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/formats/{format}/restore` |
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT /me/collection/{beer}/taste`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}`, `GET /breweries/{brewery}` |
@@ -229,7 +229,7 @@ They are not asked for the style, alcohol content or color: those are on the lab
 | Kind | Who sees it | Control |
 |---|---|---|
 | Catalog | everyone | Made by us |
-| Photo sent with an unknown beer | the member who took it, then the admin | It serves as a source, then ours replaces it |
+| Photo sent with an unknown beer, or for a beer of the catalog that has none | the member who took it, then the admin | It serves as a source, then ours replaces it |
 | Profile picture | all members | Report, then removal by the admin |
 
 A member does not replace the photo of a beer page with their own. So there is very little to moderate.

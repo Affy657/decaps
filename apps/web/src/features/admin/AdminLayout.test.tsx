@@ -59,6 +59,7 @@ describe('AdminLayout', () => {
         'Profils signalés0',
         'Nouvelles fiches1',
         'Nouveaux codes-barres0',
+        'Photos envoyées0',
         'Codes contestés1',
         'Changements proposés0',
         'Retours des membres0',

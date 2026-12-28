@@ -53,7 +53,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         ["POST /codes"] = SampleForms.Addition(Guid.CreateVersion7(), "02000000000930", name: "Canular Cerise"),
         ["POST /me"] = new { username = "Newcomer", badgeColor = "green", language = "french", adultConfirmed = true },
         ["PATCH /me"] = new { description = "Ambers first." },
-        ["PUT /me/photo"] = SampleForms.ProfilePhoto(SamplePhotos.Jpeg(480, 480)),
+        ["PUT /me/photo"] = SampleForms.SinglePhoto(SamplePhotos.Jpeg(480, 480)),
         ["PUT /me/device"] = new
         {
             address = "https://web.push.apple.com/device",
@@ -61,6 +61,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             secret = Base64Url.EncodeToString(new byte[16]),
         },
         ["PUT /me/favorites"] = new { beers = new[] { PostgresApiFixture.Blonde.Value } },
+        ["PUT /me/collection/{beer}/photo"] = SampleForms.SinglePhoto(SamplePhotos.Jpeg(1200, 1600)),
         ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
         ["PUT /me/collection/{beer}/taste"] = new { bitter = 4 },
         ["PUT /admin/beers/{beer}"] = new

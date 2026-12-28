@@ -8,6 +8,7 @@ import { openStyle } from '@/features/styles/openStyle'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import {
   beerChangePath,
+  beerPhotoPath,
   beerLinkPath,
   breweryPath,
   memberPath,
@@ -164,6 +165,13 @@ const memberRoutes: RouteObject[] = [
     ...named(({ suggestChange }) => suggestChange.title),
     lazy: async () => ({
       Component: (await import('@/features/collection/SuggestChangePage')).SuggestChangePage,
+    }),
+  },
+  {
+    path: beerPhotoPath(':beerId'),
+    ...named(({ identify }) => identify.noCameraTitle),
+    lazy: async () => ({
+      Component: (await import('@/features/identify/BeerPhotoPage')).BeerPhotoPage,
     }),
   },
   {

@@ -4,7 +4,7 @@ import { AbuseWarning } from '@/features/beers/AbuseWarning'
 import { WhichFormat } from '@/features/beers/WhichFormat'
 import type { AdditionAnswer } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
-import type { Gtin } from '@/shared/domain/gtin'
+import { printedCode, type Gtin } from '@/shared/domain/gtin'
 import { ApiError } from '@/shared/api/errors'
 import { BackStep } from '@/shared/BackStep'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -13,8 +13,7 @@ import { CheckEntry } from './CheckEntry'
 import { contentOf, EMPTY_DRAFT, type Draft } from './draft'
 import { TakePhoto } from './TakePhoto'
 import { useAddBeer } from './useAddBeer'
-
-type TakenPhoto = { readonly file: Blob; readonly address: string }
+import { useTakenPhoto } from './useTakenPhoto'
 
 const isBlocked = (error: Error | null) =>
   error instanceof ApiError && error.code === 'additionsBlocked'
@@ -31,21 +30,13 @@ type AddBeerProps = {
 }
 
 function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }: AddBeerProps) {
-  const [photo, setPhoto] = useState<TakenPhoto | null>(null)
+  const { photo, keepPhoto, dropPhoto } = useTakenPhoto()
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [isChoosingFormat, setIsChoosingFormat] = useState(false)
   const [warning, setWarning] = useState<WarningStep>(isFirstAddition ? 'toWarn' : 'confirmed')
   const { identify } = useTexts()
   const adding = useAddBeer(onSaved)
 
-  useEffect(
-    () => () => {
-      if (photo !== null) URL.revokeObjectURL(photo.address)
-    },
-    [photo],
-  )
-
-  const keepPhoto = (file: Blob) => setPhoto({ file, address: URL.createObjectURL(file) })
   const change = (changed: Draft) => {
     if (adding.isPending) return
     setDraft(changed)
@@ -61,7 +52,12 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
     return (
       <>
         <BackStep onBack={onCancel} />
-        <TakePhoto gtin={gtin} onPhoto={keepPhoto} onCancel={onCancel} />
+        <TakePhoto
+          title={identify.photoTitle}
+          caption={printedCode(gtin)}
+          onPhoto={keepPhoto}
+          onCancel={onCancel}
+        />
       </>
     )
   }
@@ -94,7 +90,7 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
   const retakePhoto = () => {
     if (adding.isPending) return
     closeWarning()
-    setPhoto(null)
+    dropPhoto()
   }
   return (
     <>
