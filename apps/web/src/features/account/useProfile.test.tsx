@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { PropsWithChildren } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
+import { EMPTY_LOG, keepDrinkLog, readDrinkLog } from '@/shared/drinkLog'
 import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { forgetNotifyingPhone, stubNotifyingPhone } from '@/shared/test/notifyingPhone'
 import { useOpenSession } from './useOpenSession'
@@ -32,6 +33,16 @@ describe('what the phone knows of a member', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(client.getQueryData(COLLECTION_KEY)).toBeUndefined()
     expect(client.getQueryData(['profile'])).toBeNull()
+  })
+
+  it('forgets what they drank and their weight when they sign out', async () => {
+    keepDrinkLog({ weight: 70, drinks: [] })
+    stubApi({ 'DELETE /auth/sessions': () => new Response(null, { status: 204 }) })
+    const { wrapper } = clientOfTheLastMember()
+    const { result } = renderHook(useSignOut, { wrapper })
+    act(() => result.current.mutate())
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(readDrinkLog()).toEqual(EMPTY_LOG)
   })
 
   it('takes the notifications along when they sign out', async () => {

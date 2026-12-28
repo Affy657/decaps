@@ -17,6 +17,7 @@ import { moveScreens, playMove } from './app/screenMoves'
 import { hasUnsavedWork } from './app/unsavedWork'
 import { watchInstallationOffer } from './features/account/installation'
 import { createQueryClient } from './shared/api/queryClient'
+import { eraseOldDrinks } from './shared/drinkLog'
 import { startErrorTracking } from './shared/errors/startErrorTracking'
 import { prepareSounds } from './shared/feedback/sounds'
 import { languageOf, readLanguageChoice } from './shared/i18n/languages'
@@ -46,6 +47,7 @@ if (container === null) throw new Error('The #root element is missing.')
 
 watchInstallationOffer()
 prepareSounds(document)
+eraseOldDrinks()
 
 const language = languageOf(readLanguageChoice())
 const texts = await loadTexts(language)

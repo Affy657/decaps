@@ -550,6 +550,7 @@ export const fr = {
   tools: {
     title: 'Outils',
     unitPrice: 'Prix d’une unité d’alcool',
+    bloodAlcohol: 'Taux d’alcoolémie',
   },
   news: {
     title: 'Nouveautés',
