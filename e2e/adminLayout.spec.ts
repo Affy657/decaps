@@ -1,8 +1,9 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { startSigningIn } from './account'
 import { ADMIN_SCREENS, openAsAdmin } from './admin'
 import { findWeakTexts, showWholePage } from './contrast'
 import { findCutTexts, widthOf } from './fit'
+import { watchNextMove } from './moves'
 
 const BOARD = '/app/admin/reviews'
 const SCREENS = ADMIN_SCREENS.filter((address) => address.startsWith('/app/admin/'))
@@ -14,6 +15,12 @@ const COMPUTERS = [
 test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
 
 const menuOf = (page: Page) => page.getByRole('navigation', { name: 'Admin' })
+
+async function boxOf(shown: Locator) {
+  const box = await shown.boundingBox()
+  if (box === null) throw new Error('Not on the screen')
+  return box
+}
 
 for (const viewport of COMPUTERS) {
   test.describe(`on a computer ${viewport.width} wide`, () => {
@@ -31,6 +38,26 @@ for (const viewport of COMPUTERS) {
           expect(await findCutTexts(page)).toEqual([])
         })
       }
+      expect(await menuOf(page).evaluate((menu) => menu.scrollWidth <= menu.clientWidth)).toBe(true)
+    })
+
+    test('a page keeps the photo beside the form', async ({ page }) => {
+      await startSigningIn(page)
+      await openAsAdmin(page, '/app/admin/beers/la-factice')
+      const facts = await boxOf(page.getByRole('heading', { name: 'La Factice' }))
+      const form = await boxOf(page.getByLabel('Marque'))
+      expect(facts.x + facts.width).toBeLessThan(form.x)
+    })
+
+    test('the board uses two columns', async ({ page }) => {
+      await startSigningIn(page)
+      await openAsAdmin(page, BOARD)
+      const first = await boxOf(page.getByRole('region', { name: 'Profils signalés' }))
+      const second = await boxOf(page.getByRole('region', { name: 'Bières à compléter' }))
+      expect(first.x + first.width).toBeLessThanOrEqual(second.x)
+      await expect(
+        page.getByRole('main').getByRole('link', { name: 'Corriger une fiche' }),
+      ).toBeHidden()
     })
   })
 }
@@ -59,4 +86,20 @@ test('the phone keeps the whole width for the screen', async ({ page }) => {
   await openAsAdmin(page, BOARD)
   await expect(menuOf(page)).toBeHidden()
   await expect(page.getByRole('link', { name: 'Corriger une fiche' })).toBeVisible()
+})
+
+test.describe('with animations, on a computer', () => {
+  test.use({
+    contextOptions: { reducedMotion: 'no-preference' },
+    viewport: { width: 1440, height: 900 },
+    isMobile: false,
+    hasTouch: false,
+  })
+
+  test('the menu stands still while the page moves', async ({ page }) => {
+    await openAsAdmin(page, BOARD)
+    const move = watchNextMove(page, 'admin-menu')
+    await menuOf(page).getByRole('link', { name: 'Brasseries', exact: true }).click()
+    expect(await move).toEqual({ isShown: true, movingParts: [] })
+  })
 })

@@ -5,9 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { keepLanguageChoice } from '@/shared/i18n/languages'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
+import { PATHS } from '@/shared/paths'
 import { stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { AdminLayout } from './AdminLayout'
+import { CatalogPage } from './CatalogPage'
 import { additionWith, beerToCompleteWith, claimWith, gapsWith, reviewsWith } from './testReviews'
 
 function openLayout(address: string) {
@@ -17,7 +19,10 @@ function openLayout(address: string) {
       {
         loader: loadPageTexts,
         Component: AdminLayout,
-        children: [{ path: '*', Component: () => <h1>Écran</h1> }],
+        children: [
+          { path: PATHS.catalog, loader: loadPageTexts, Component: CatalogPage },
+          { path: '*', Component: () => <h1>Écran</h1> },
+        ],
       },
     ],
     { initialEntries: [address] },
@@ -69,6 +74,21 @@ describe('AdminLayout', () => {
     await userEvent.click(linkTo(/^Bières à compléter/))
     expect(address()).toBe('/app/admin/queues/incompleteBeers')
     expect(linkTo(/^Bières à compléter/)).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('starts a new search from the menu', async () => {
+    stubApi({
+      'GET /admin/reviews': () => Response.json(reviewsWith()),
+      'GET /admin/catalog-gaps': () => Response.json(gapsWith()),
+      'GET /admin/beers': () => Response.json([]),
+    })
+    openLayout('/app/admin/beers?search=canular')
+    const field = await screen.findByRole('searchbox')
+    expect(field).toHaveValue('canular')
+    await userEvent.type(field, ' cerise')
+    expect(screen.getByRole('searchbox')).toHaveValue('canular cerise')
+    await userEvent.click(linkTo(/^Corriger une fiche/))
+    await waitFor(() => expect(screen.getByRole('searchbox')).toHaveValue(''))
   })
 
   it('keeps the names while the counts are on their way', async () => {

@@ -24,6 +24,12 @@
   font-weight: var(--font-weight-bold);
 }
 
+.choice {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
 .actions {
   display: grid;
   gap: var(--space-3);
@@ -58,6 +64,7 @@
   .board {
     columns: 2;
     gap: 0;
+    padding-bottom: var(--space-8);
   }
 
   .board > * {

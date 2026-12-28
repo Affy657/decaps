@@ -104,7 +104,7 @@ function ChooseRight(claim: ClaimProps) {
         </ReviewFacts>
       }
     >
-      <div>
+      <div className={styles.choice}>
         {name !== null && <p className={styles.hint}>{admin.claimedName(name, member)}</p>}
         <ChooseEntry
           except={disputed.id}
