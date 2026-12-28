@@ -1,6 +1,9 @@
+import { dayInSentenceIn } from '../days'
+import { browserNames, systemNames } from '../deviceNames'
 import type { BeerStyle } from '@/shared/domain/beer'
 import { countOf, dateFormat, dayFormat, numberFormat, ofMember, withFirst } from '../frenchWording'
 
+const dayInSentence = dayInSentenceIn('fr-FR')
 const euroFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
 const levelFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1 })
 const timeFormat = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' })
@@ -431,6 +434,21 @@ export const fr = {
       },
     },
   },
+  devices: {
+    info: 'Si tu ne reconnais pas un appareil, déconnecte-le, puis change le mot de passe de ta boîte mail ou de ton compte Google.',
+    systems: { ...systemNames, macOrIpad: 'Mac ou iPad' },
+    browsers: browserNames,
+    unknown: 'Appareil inconnu',
+    current: 'Cet appareil',
+    lastVisit: (day: Date, now: Date) => `Dernière visite : ${dayInSentence(day, now)}`,
+    signedInOn: (date: Date) => `Connecté le ${withFirst(dayFormat.format(date))}`,
+    disconnect: 'Déconnecter',
+    disconnectOne: (name: string) => `Déconnecter ${name}`,
+    question: 'Déconnecter cet appareil ?',
+    text: (name: string) =>
+      `Pour rouvrir ton compte sur cet appareil (${name}), il faudra se connecter à nouveau.`,
+    keep: 'Le garder connecté',
+  },
   privacy: {
     summary:
       'Décaps’ garde seulement ce qui sert à faire marcher l’appli, et ne s’en sert pas pour la publicité. Tu peux supprimer ton compte depuis les réglages.',
@@ -500,11 +518,11 @@ export const fr = {
           },
           {
             name: 'L’adresse de notification de ton téléphone',
-            text: 'Si tu actives les notifications, jusqu’à ce que tu les coupes, que tu te déconnectes ou que tu supprimes ton compte.',
+            text: 'Si tu actives les notifications, jusqu’à ce que tu les coupes, que tu déconnectes ce téléphone ou que tu supprimes ton compte.',
           },
           {
             name: 'Tes connexions et les codes envoyés',
-            text: 'Pour la sécurité. Ils sont effacés dans la nuit une fois expirés, un jour plus tard pour les codes.',
+            text: 'Pour la sécurité. Pour chaque appareil connecté, on garde son type, son navigateur, le jour de sa connexion et celui de sa dernière visite, jusqu’à ce que tu le déconnectes. Sinon, c’est effacé la nuit qui suit ses 180 jours de connexion. Tu les vois dans les réglages. Les codes sont effacés le lendemain de leur expiration.',
           },
         ],
       },
@@ -612,6 +630,9 @@ export const fr = {
         firstStrike: 'Premier blâme',
         secondStrike: 'Deuxième blâme',
         suspended: 'Compte suspendu',
+        tenDevices: 'Dix appareils connectés',
+        onlyDevice: 'Un seul appareil connecté',
+        stuckDevice: 'Appareil impossible à déconnecter',
       },
       scan: {
         newBeer: 'Nouvelle bière',

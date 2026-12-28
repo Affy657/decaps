@@ -16,6 +16,7 @@ import {
 import { NOTHING_TO_COMPLETE } from './sampleGaps'
 import { BREWERIES, ENTRIES, ENTRY, NOTHING_TO_CHECK, SUSPENDED_MEMBER } from './sampleReviews'
 import { NEW_BEER } from './sampleScans'
+import { TWO_SESSIONS } from './sampleSessions'
 
 export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   'PATCH /me': answering(profile),
@@ -23,6 +24,7 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   'GET /me/invitation': answering({ code: 'simulation' }),
   'GET /me/collection': answering(COLLECTION),
   'GET /me/strikes': answering([]),
+  'GET /me/sessions': answering(TWO_SESSIONS),
   'GET /me/additions': answering([]),
   'GET /me/leaderboard': answering([...PODIUM_FRIENDS, myPile(profile.username)]),
   'GET /me/feed': answering(FEED),

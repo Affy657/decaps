@@ -6,13 +6,16 @@ public sealed class WelcomePerson(IMemberStore members, ISessionStore sessions, 
 {
     private static readonly TimeSpan SignUpLifetime = TimeSpan.FromMinutes(30);
 
-    public async Task<OpenSessionResult> ExecuteAsync(EmailHash email, CancellationToken cancellationToken)
+    public async Task<OpenSessionResult> ExecuteAsync(
+        EmailHash email,
+        SignInDevice device,
+        CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
         var token = SessionToken.Generate();
         if (await members.FindByEmailAsync(email, cancellationToken) is { } member)
         {
-            var session = Session.OpenAt(now, member, token);
+            var session = Session.OpenAt(now, member, token, device);
             await sessions.AddAsync(session, cancellationToken);
             return new OpenSessionResult.SignedIn(token, session.ExpiresAt);
         }

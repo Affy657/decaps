@@ -186,6 +186,12 @@ const memberRoutes: RouteObject[] = [
     }),
   },
   {
+    path: PATHS.devices,
+    ...named(({ settings }) => settings.devices),
+    loader: loadPageTexts,
+    lazy: async () => ({ Component: (await import('./pages/DevicesPage')).DevicesPage }),
+  },
+  {
     path: PATHS.feedback,
     ...named(({ memberFeedback }) => memberFeedback.title),
     lazy: async () => ({

@@ -5,6 +5,7 @@ import {
   Lock,
   LogOut,
   MessageCircle,
+  MonitorSmartphone,
   Pencil,
   Sparkles,
 } from 'lucide-react'
@@ -55,6 +56,11 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
               {profile && texts.settings.signedInAs(profile.username)}
             </p>
             <SettingsLink icon={Pencil} label={texts.profile.edit} to={PATHS.editProfile} />
+            <SettingsLink
+              icon={MonitorSmartphone}
+              label={texts.settings.devices}
+              to={PATHS.devices}
+            />
             <LanguageSetting />
             <ThemeSetting />
             <NotificationSetting />

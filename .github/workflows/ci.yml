@@ -19,7 +19,7 @@ env:
 jobs:
   tested:
     name: Look for the same content already tested
-    if: github.ref == 'refs/heads/master'
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -27,6 +27,7 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
+      documents: ${{ steps.search.outputs.documents }}
       tested: ${{ steps.search.outputs.tested }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -74,7 +75,7 @@ jobs:
   web:
     name: Web tests
     needs: tested
-    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' && needs.tested.outputs.documents != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -88,7 +89,7 @@ jobs:
   api:
     name: API tests and contract
     needs: tested
-    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' && needs.tested.outputs.documents != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -107,7 +108,7 @@ jobs:
   browser-part:
     name: Browser tests, ${{ matrix.phone }} ${{ matrix.part }}
     needs: tested
-    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' && needs.tested.outputs.documents != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -145,7 +146,7 @@ jobs:
   browser:
     name: Browser tests
     needs: [tested, browser-part]
-    if: ${{ always() && needs.tested.outputs.tested != 'true' }}
+    if: ${{ always() && needs.tested.outputs.tested != 'true' && needs.tested.outputs.documents != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -156,7 +157,7 @@ jobs:
   journeys:
     name: Complete journeys
     needs: tested
-    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' && needs.tested.outputs.documents != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -183,7 +184,7 @@ jobs:
   design:
     name: Reference screenshots
     needs: tested
-    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' && needs.tested.outputs.documents != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -219,7 +220,7 @@ jobs:
   infrastructure:
     name: Infrastructure
     needs: tested
-    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' && needs.tested.outputs.documents != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

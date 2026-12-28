@@ -85,7 +85,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         using var scope = CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
         context.Members.Add(member);
-        context.Sessions.Add(Session.Open(member.Id, token, now + (sessionLength ?? TimeSpan.FromHours(1))));
+        context.Sessions.Add(OpenSession(member, token, now, sessionLength ?? TimeSpan.FromHours(1)));
         if (collected is { } beer)
         {
             Gtin.TryCreate(CanCode, out var code);
@@ -125,7 +125,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             .Where(member => member.EmailHash == hash)
             .ExecuteDeleteAsync(TestContext.Current.CancellationToken);
         context.Members.Add(admin);
-        context.Sessions.Add(Session.Open(admin.Id, token, now.AddHours(1)));
+        context.Sessions.Add(OpenSession(admin, token, now, TimeSpan.FromHours(1)));
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         return CreateClientWithSession(token.Value);
     }
@@ -308,6 +308,13 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         var member = JoinMember(TimeProvider.System.GetUtcNow());
         await SaveAsync(member);
         return member.Id;
+    }
+
+    private static Session OpenSession(Member member, SessionToken token, DateTimeOffset now, TimeSpan length)
+    {
+        var session = Session.Open(member.Id, token, now + length);
+        session.TryUse(device: default, now);
+        return session;
     }
 
     private Member JoinMember(
