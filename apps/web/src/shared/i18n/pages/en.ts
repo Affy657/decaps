@@ -543,8 +543,8 @@ export const en: PageTexts = {
         notFound: 'Page not found',
       },
       admin: {
-        everythingToCheck: 'A bit of everything to check',
-        nothingToCheck: 'Nothing to check',
+        everythingToCheck: 'A bit of everything to do',
+        nothingToCheck: 'Nothing to do',
         blockedMember: 'Blocked member',
         suspendedMember: 'Suspended member',
       },

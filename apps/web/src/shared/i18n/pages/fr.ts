@@ -545,8 +545,8 @@ export const fr = {
         notFound: 'Page introuvable',
       },
       admin: {
-        everythingToCheck: 'Un peu de tout à vérifier',
-        nothingToCheck: 'Rien à vérifier',
+        everythingToCheck: 'Un peu de tout à faire',
+        nothingToCheck: 'Rien à faire',
         blockedMember: 'Membre bloqué',
         suspendedMember: 'Membre suspendu',
       },
