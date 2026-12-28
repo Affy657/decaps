@@ -20,6 +20,10 @@ export const fr = {
       incompleteBeers: 'Bières à compléter',
       incompleteBreweries: 'Brasseries à compléter',
     },
+    navigation: 'Admin',
+    everything: 'Tout voir',
+    catalog: 'Catalogue',
+    countOnly: (count: number) => numberFormat.format(count),
     seeAll: (count: number) => `Voir les ${numberFormat.format(count)}`,
     firstOnes: (shown: number, count: number) =>
       `Les ${shown} premières sur ${numberFormat.format(count)}`,

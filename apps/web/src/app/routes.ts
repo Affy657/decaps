@@ -227,7 +227,15 @@ const memberRoutes: RouteObject[] = [
   },
   {
     Component: AdminRoute,
-    children: adminRoutes,
+    children: [
+      {
+        loader: loadPageTexts,
+        lazy: async () => ({
+          Component: (await import('@/features/admin/AdminLayout')).AdminLayout,
+        }),
+        children: adminRoutes,
+      },
+    ],
   },
   {
     path: PATHS.editProfile,

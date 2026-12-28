@@ -7,6 +7,7 @@ import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { memberPath } from '@/shared/paths'
 import styles from './AdminPages.module.css'
 import memberStyles from './ReviewedMember.module.css'
+import { SideBySide } from './SideBySide'
 import { useAdminTexts } from './useAdminTexts'
 
 type ReviewedMemberProps = {
@@ -26,10 +27,13 @@ export function ReviewedMember({
 }: ReviewedMemberProps) {
   const admin = useAdminTexts()
   return (
-    <>
-      <div className={memberStyles.badge}>
-        <MemberBadge member={member} />
-      </div>
+    <SideBySide
+      facts={
+        <div className={memberStyles.badge}>
+          <MemberBadge member={member} />
+        </div>
+      }
+    >
       <FoamPanel>
         <div className={styles.details}>
           <div>
@@ -48,6 +52,6 @@ export function ReviewedMember({
           {children}
         </div>
       </FoamPanel>
-    </>
+    </SideBySide>
   )
 }

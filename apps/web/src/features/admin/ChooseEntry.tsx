@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
@@ -41,7 +42,7 @@ function Entries({ entries, pathOf }: EntriesProps) {
   if (entries.length === 0) return <NoEntry />
   return (
     <div className={styles.section}>
-      <ul className={styles.list}>
+      <ul className={clsx(styles.list, styles.wideList)}>
         {entries.map((entry) => (
           <AdminRow
             key={entry.id}
