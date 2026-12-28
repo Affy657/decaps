@@ -1,10 +1,8 @@
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { Card } from '@/shared/components/Card/Card'
-import { StarRating } from '@/shared/components/StarRating/StarRating'
-import type { Rating } from '@/shared/domain/rating'
 import { useTexts } from '@/shared/i18n/useTexts'
-import styles from './AlreadyOwned.module.css'
 import { BeerWords } from './BeerWords'
+import { GivenRating } from './GivenRating'
 import { OutcomeActions } from './OutcomeActions'
 import { OutcomeScreen } from './OutcomeScreen'
 import screenStyles from './OutcomeScreen.module.css'
@@ -16,21 +14,6 @@ type AlreadyOwnedProps = {
   readonly onDispute: () => void
   readonly onChangeFormat?: (() => void) | undefined
   readonly onScanAgain: () => void
-}
-
-function GivenRating({ rating }: { readonly rating: Rating }) {
-  const texts = useTexts()
-  return (
-    <span className={styles.words}>
-      <span className={styles.label}>{texts.beer.ratingLabel}</span>
-      <span className={styles.rating}>{texts.beer.ratingNumber(rating)}</span>
-      <StarRating
-        value={rating}
-        ariaLabel={texts.beer.ratingLabel}
-        formatValue={texts.beer.ratingValue}
-      />
-    </span>
-  )
 }
 
 function additionOf({ formats, addedAt }: CollectedBeer, format: string): Date {

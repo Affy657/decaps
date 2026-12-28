@@ -8,14 +8,17 @@ import { BrandCap } from './BrandCap'
 
 type BeerPictureProps = {
   readonly beer: PicturedBeer
-  readonly format: BeerFormat
+  readonly format: BeerFormat | null
 }
 
 export function BeerPicture({ beer, format }: BeerPictureProps) {
   const texts = useTexts()
   const cutOut = cutOutOf(beer, format, 'large')
   const { isBroken, watch } = useBrokenPhoto(cutOut)
-  const alt = texts.beer.photo(texts.beer.formatKinds[FORMAT_KINDS[format]], beer.name)
+  const alt =
+    format === null
+      ? beer.name
+      : texts.beer.photo(texts.beer.formatKinds[FORMAT_KINDS[format]], beer.name)
   if (cutOut !== undefined && !isBroken) {
     return <img ref={watch} loading="lazy" className={styles.photo} src={cutOut} alt={alt} />
   }

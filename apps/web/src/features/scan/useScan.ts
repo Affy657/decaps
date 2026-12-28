@@ -12,7 +12,7 @@ import type { Gtin } from '@/shared/domain/gtin'
 
 const SCAN_KEY = ['scan']
 
-type CodeScan = ScanRequest & { readonly gtin: Gtin }
+type CodeScan = ScanRequest & { readonly gtin: Gtin; readonly isTasted: boolean }
 
 function toScanAnswer(answer: AdditionAnswer) {
   return 'beer' in answer ? { ...answer, beer: toCollectedBeer(answer.beer) } : answer
@@ -50,8 +50,12 @@ function dropWaitingScans(queryClient: QueryClient): void {
     .forEach((waiting) => mutations.remove(waiting))
 }
 
-async function recordScan(request: CodeScan): Promise<ScanAnswer> {
-  return toScanAnswer(dataOf(await apiClient.POST('/me/scans', { body: request })))
+const lookUp = (gtin: Gtin) => apiClient.GET('/codes/{gtin}', { params: { path: { gtin } } })
+
+const recordScan = (body: ScanRequest) => apiClient.POST('/me/scans', { body })
+
+async function answerTo({ isTasted, ...request }: CodeScan): Promise<ScanAnswer> {
+  return toScanAnswer(dataOf(await (isTasted ? recordScan(request) : lookUp(request.gtin))))
 }
 
 export function useScan() {
@@ -69,7 +73,7 @@ export function useScan() {
     CodeScan
   >({
     mutationKey: SCAN_KEY,
-    mutationFn: recordScan,
+    mutationFn: answerTo,
     retry: shouldRetry,
     onSuccess: collect,
   })
@@ -80,7 +84,7 @@ export function useScan() {
   const record = useCallback(
     (gtin: Gtin) => {
       setPrevious(null)
-      mutate({ scanId: crypto.randomUUID(), gtin, format: null })
+      mutate({ scanId: crypto.randomUUID(), gtin, format: null, isTasted: false })
     },
     [mutate],
   )
@@ -92,7 +96,7 @@ export function useScan() {
   }
   const settle = (addition: AdditionAnswer, isNeverSeen: boolean) =>
     setAdded({ kind: 'answered', answer: toScanAnswer(addition), isNeverSeen })
-  const sendAgain = (change: Pick<Partial<ScanRequest>, 'format'>) => {
+  const sendAgain = (change: Pick<Partial<CodeScan>, 'format' | 'isTasted'>) => {
     if (variables === undefined) return
     setPrevious(latest)
     mutate({ ...variables, ...change })
@@ -107,6 +111,7 @@ export function useScan() {
     keep: (addition: AdditionAnswer) => collect(toScanAnswer(addition)),
     settle,
     retry: () => (isPaused ? void findNetwork() : sendAgain({})),
+    add: () => sendAgain({ isTasted: true }),
     chooseFormat: (format: BeerFormat) => sendAgain({ format }),
   }
 }

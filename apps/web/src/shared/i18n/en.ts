@@ -920,8 +920,14 @@ export const en: Texts = {
     title: 'New format',
     noun: 'formats',
   },
+  notOwned: {
+    title: 'Not yours yet',
+    taste: 'I tasted it',
+  },
   alreadyOwned: {
     title: 'You have it',
+    missingFormat: (format) => `Missing format: ${format}`,
+    addFormat: 'Add this format',
     text: (date) => `Scanned on ${dateFormat.format(date)}`,
   },
   wrongBeer: {

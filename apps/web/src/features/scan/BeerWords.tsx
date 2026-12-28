@@ -1,10 +1,11 @@
-import { factsOf } from '@/features/beers/beerFacts'
-import type { CollectedBeer } from '@/features/collection/collectedBeer'
+import { factsOf, type DescribedBeer } from '@/features/beers/beerFacts'
 import { fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './OutcomeScreen.module.css'
 
-export function BeerWords({ beer }: { readonly beer: CollectedBeer }) {
+type NamedBeer = DescribedBeer & { readonly name: string }
+
+export function BeerWords({ beer }: { readonly beer: NamedBeer }) {
   const texts = useTexts()
   return (
     <>
