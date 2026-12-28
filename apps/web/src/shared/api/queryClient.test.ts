@@ -2,7 +2,7 @@ import { onlineManager } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, TooLongError } from './errors'
 import { startSimulation, stopSimulation } from '../simulation/simulation'
-import { createQueryClient, PROFILE_KEY, shouldRetry } from './queryClient'
+import { createQueryClient, PROFILE_KEY, SECOND_CHECK_KEY, shouldRetry } from './queryClient'
 
 describe('shouldRetry', () => {
   it('gives up at once on a refused request', () => {
@@ -62,6 +62,22 @@ describe('createQueryClient', () => {
       const refused = client.query({ queryKey: ['beers'], queryFn: refuse, retry: false })
       await expect(refused).rejects.toThrow(ApiError)
       expect(client.getQueryState(PROFILE_KEY)?.isInvalidated).toBe(isAskedAgain)
+    },
+  )
+
+  it.each([
+    ['secondCheckNeeded', true],
+    ['additionsBlocked', false],
+  ] as const)(
+    'after a change refused with %s, asks whether the admin is open: %s',
+    async (code, isAskedAgain) => {
+      const client = createQueryClient()
+      client.setQueryData(SECOND_CHECK_KEY, 'open')
+      const change = client.getMutationCache().build(client, {
+        mutationFn: () => Promise.reject(new ApiError(403, code)),
+      })
+      await expect(change.execute(undefined)).rejects.toThrow(ApiError)
+      expect(client.getQueryState(SECOND_CHECK_KEY)?.isInvalidated).toBe(isAskedAgain)
     },
   )
 })

@@ -12,6 +12,7 @@ import {
   feedbackWith,
   memberAdditionsWith,
   reviewsWith,
+  secondCheckWith,
   wholeEntryWith,
 } from '@/features/admin/testReviews'
 import { catalogBeerWith, collectionOf, ownedBeer } from '@/features/collection/testBeers'
@@ -344,6 +345,7 @@ describe('routes', () => {
     stubApi({
       ...MEMBER,
       'GET /me': () => Response.json({ ...SAMPLE_PROFILE, isAdmin: true }),
+      'GET /admin/second-check': () => Response.json(secondCheckWith()),
       'GET /admin/reviews': () => Response.json(reviewsWith({ additions: [additionWith()] })),
       'GET /admin/members/Lucas/additions': () => Response.json(memberAdditionsWith()),
     })
@@ -365,12 +367,14 @@ describe('routes', () => {
     { path: '/app/admin/beers/canular-cerise', title: 'Corriger la fiche' },
     { path: '/app/admin/breweries', title: 'Brasseries' },
     { path: '/app/admin/breweries/factice', title: 'Corriger la brasserie' },
+    { path: '/app/admin/second-check', title: 'Deuxième vérification' },
     { path: '/app/admin/reports/report-1', title: 'Profil signalé' },
     { path: '/app/admin/feedback/feedback-1', title: 'Retour d’un membre' },
   ])('shows the admin $path', async ({ path, title }) => {
     stubApi({
       ...MEMBER,
       'GET /me': () => Response.json({ ...SAMPLE_PROFILE, isAdmin: true }),
+      'GET /admin/second-check': () => Response.json(secondCheckWith()),
       'GET /admin/reviews': () =>
         Response.json(
           reviewsWith({

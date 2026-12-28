@@ -17,6 +17,7 @@ import { QueuePage } from './QueuePage'
 import { ReportPage } from './ReportPage'
 import { ReviewPage } from './ReviewPage'
 import { ReviewsPage } from './ReviewsPage'
+import { SecondCheckPage } from './SecondCheckPage'
 
 const loader = loadPageTexts
 
@@ -33,6 +34,7 @@ const PAGES = [
   { path: PATHS.knownBreweries, loader, Component: BreweriesPage },
   { path: `${PATHS.knownBreweries}/:breweryId`, loader, Component: BreweryEntryPage },
   { path: PATHS.merge, loader, Component: MergePage },
+  { path: PATHS.secondCheck, loader, Component: SecondCheckPage },
   { path: `${PATHS.memberAdditions}/:username`, loader, Component: MemberAdditionsPage },
 ]
 

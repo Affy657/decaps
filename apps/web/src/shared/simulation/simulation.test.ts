@@ -9,6 +9,7 @@ import {
   answering,
   BROKEN,
   currentSimulation,
+  DONE,
   refusing,
   SILENT,
   startSimulation,
@@ -55,6 +56,15 @@ describe('a simulation', () => {
     })
     const statuses = [await readProfile(), await readProfile(), await readProfile()]
     expect(statuses.map(({ response }) => response.status)).toEqual([401, 200, 200])
+  })
+
+  it('accepts at the second try a change that it refused first', async () => {
+    startSimulation({
+      path: '/app',
+      answers: { 'DELETE /me': [refusing(403, 'secondCheckNeeded'), DONE] },
+    })
+    const answers = [await apiClient.DELETE('/me'), await apiClient.DELETE('/me')]
+    expect(answers.map(({ response }) => response.status)).toEqual([403, 204])
   })
 
   it('breaks a request, like a server that is down', async () => {

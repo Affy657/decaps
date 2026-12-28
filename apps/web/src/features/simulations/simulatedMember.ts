@@ -16,6 +16,7 @@ import {
 import { NOTHING_TO_COMPLETE } from './sampleGaps'
 import { BREWERIES, ENTRIES, ENTRY, NOTHING_TO_CHECK, SUSPENDED_MEMBER } from './sampleReviews'
 import { NEW_BEER } from './sampleScans'
+import { SECOND_CHECK_PASSED } from './sampleSecondCheck'
 import { TWO_SESSIONS } from './sampleSessions'
 
 export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
@@ -48,6 +49,7 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   }),
   'POST /me/scans': answering(NEW_BEER),
   'POST /codes': answering(NEW_BEER),
+  'GET /admin/second-check': answering(SECOND_CHECK_PASSED),
   'GET /admin/reviews': answering(NOTHING_TO_CHECK),
   'GET /admin/catalog-gaps': answering(NOTHING_TO_COMPLETE),
   'GET /admin/beers': answering(ENTRIES),

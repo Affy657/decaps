@@ -24,6 +24,7 @@ export type RunningSimulation = {
 
 export const SILENT = { kind: 'silent' } as const
 export const BROKEN = { kind: 'broken' } as const
+export const DONE = { kind: 'done' } as const
 
 export const answering = <Body>(body: Body) => ({ kind: 'body', body }) as const
 

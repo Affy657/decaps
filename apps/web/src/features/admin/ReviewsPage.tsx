@@ -1,5 +1,5 @@
 import { clsx } from 'clsx'
-import { Beer, Check, Factory, Merge } from 'lucide-react'
+import { Beer, Check, Factory, Merge, ShieldCheck } from 'lucide-react'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
@@ -37,6 +37,10 @@ function CatalogActions() {
       <ButtonLink to={PATHS.merge} variant="ghost">
         <Merge className={styles.icon} aria-hidden="true" />
         {admin.mergeTwo}
+      </ButtonLink>
+      <ButtonLink to={PATHS.secondCheck} variant="ghost">
+        <ShieldCheck className={styles.icon} aria-hidden="true" />
+        {admin.secondCheck}
       </ButtonLink>
     </div>
   )

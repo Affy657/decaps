@@ -39,6 +39,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
 
     public DbSet<Session> Sessions => Set<Session>();
 
+    public DbSet<AdminKey> AdminKeys => Set<AdminKey>();
+
     public DbSet<SignInAlert> SignInAlerts => Set<SignInAlert>();
 
     public DbSet<Device> Devices => Set<Device>();

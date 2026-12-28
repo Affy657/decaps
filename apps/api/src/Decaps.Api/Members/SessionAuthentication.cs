@@ -11,6 +11,7 @@ public static class SessionAuthentication
     private const string AdminPolicy = "Admin";
     private const string SuspendedTooPolicy = "SuspendedToo";
     private const string SuspendedClaim = "suspended";
+    private const string AdminProofClaim = "adminProof";
 
     public static IServiceCollection RequireSessionByDefault(this IServiceCollection services)
     {
@@ -29,7 +30,10 @@ public static class SessionAuthentication
         return services;
     }
 
-    public static RouteGroupBuilder MapAdminGroup(this IEndpointRouteBuilder routes)
+    public static RouteGroupBuilder MapAdminGroup(this IEndpointRouteBuilder routes) =>
+        routes.MapAdminGroupBeforeSecondCheck().RequireProof();
+
+    public static RouteGroupBuilder MapAdminGroupBeforeSecondCheck(this IEndpointRouteBuilder routes)
     {
         var group = routes.MapGroup("/admin");
         group.RequireAuthorization(AdminPolicy);
@@ -42,11 +46,15 @@ public static class SessionAuthentication
     public static ClaimsIdentity IdentityOf(SignedInMember member) => new(
         [
             new Claim(ClaimTypes.NameIdentifier, member.Id.Value.ToString()),
+            new Claim(AdminProofClaim, member.AdminProof.ToString()),
             .. member.IsSuspended ? new[] { new Claim(SuspendedClaim, string.Empty) } : [],
         ],
         SessionAuthenticationHandler.SchemeName);
 
     public static bool IsSuspended(this ClaimsPrincipal user) => user.HasClaim(claim => claim.Type == SuspendedClaim);
+
+    public static AdminProof GetAdminProof(this ClaimsPrincipal user) =>
+        Enum.TryParse<AdminProof>(user.FindFirstValue(AdminProofClaim), out var proof) ? proof : AdminProof.None;
 
     public static MemberId GetMemberId(this ClaimsPrincipal user) =>
         new(Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)

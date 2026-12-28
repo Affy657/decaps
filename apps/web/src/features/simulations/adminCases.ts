@@ -1,5 +1,5 @@
 import { memberAdditionsPath, PATHS } from '@/shared/paths'
-import { answering } from '@/shared/simulation/simulation'
+import { answering, DONE, refusing } from '@/shared/simulation/simulation'
 import { GAPS, NOTHING_TO_COMPLETE } from './sampleGaps'
 import {
   BLOCKED_MEMBER,
@@ -9,12 +9,36 @@ import {
   SUSPENDED_MEMBER,
   WARNED_MEMBER,
 } from './sampleReviews'
+import {
+  FEW_RECOVERY_CODES,
+  NEW_KEY,
+  NEW_RECOVERY_CODES,
+  NO_SECOND_CHECK,
+  SECOND_CHECK_ASKED,
+  SECOND_CHECK_PASSED,
+} from './sampleSecondCheck'
 import { caseAt } from './simulatedCase'
+
+const BAD_REQUEST = 400
+const FORBIDDEN = 403
+const TOO_MANY_REQUESTS = 429
 
 const reviewing = {
   'GET /admin/reviews': answering(REVIEWS),
   'GET /admin/catalog-gaps': answering(GAPS),
 }
+
+const settingUp = {
+  'POST /admin/second-check/key': answering(NEW_KEY),
+  'PUT /admin/second-check/key': answering(NEW_RECOVERY_CODES),
+} as const
+
+const refusingCode = (status: number, code: 'wrongCode' | 'tooManyWrongCodes') =>
+  caseAt(PATHS.reviews, {
+    ...reviewing,
+    'GET /admin/second-check': answering(SECOND_CHECK_ASKED),
+    'POST /admin/second-check/proofs': refusing(status, code),
+  })
 
 export const adminCases = {
   everythingToCheck: caseAt(PATHS.reviews, reviewing),
@@ -31,5 +55,30 @@ export const adminCases = {
   }),
   suspendedMember: caseAt(memberAdditionsPath(SUSPENDED_MEMBER.username), {
     'GET /admin/members/{username}/additions': answering(SUSPENDED_MEMBER),
+  }),
+  setSecondCheckUp: caseAt(PATHS.reviews, {
+    ...reviewing,
+    ...settingUp,
+    'GET /admin/second-check': [answering(NO_SECOND_CHECK), answering(SECOND_CHECK_PASSED)],
+  }),
+  enterCode: caseAt(PATHS.reviews, {
+    ...reviewing,
+    'GET /admin/second-check': [answering(SECOND_CHECK_ASKED), answering(SECOND_CHECK_PASSED)],
+  }),
+  wrongSecondCode: refusingCode(BAD_REQUEST, 'wrongCode'),
+  tooManyWrongCodes: refusingCode(TOO_MANY_REQUESTS, 'tooManyWrongCodes'),
+  sensitiveAction: caseAt(memberAdditionsPath(WARNED_MEMBER.username), {
+    'GET /admin/members/{username}/additions': [
+      answering(WARNED_MEMBER),
+      answering(BLOCKED_MEMBER),
+    ],
+    'PUT /admin/members/{username}/addition-block': [
+      refusing(FORBIDDEN, 'secondCheckNeeded'),
+      DONE,
+    ],
+  }),
+  fewRecoveryCodes: caseAt(PATHS.secondCheck, {
+    ...settingUp,
+    'GET /admin/second-check': [answering(FEW_RECOVERY_CODES), answering(SECOND_CHECK_PASSED)],
   }),
 }

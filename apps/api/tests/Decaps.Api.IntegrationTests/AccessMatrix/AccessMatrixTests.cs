@@ -243,6 +243,9 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             case "POST /admin/beers/merge":
                 return new { kept = PostgresApiFixture.Blonde.Value, duplicate = beer.Value };
 
+            case "PUT /admin/second-check/key" or "POST /admin/second-check/proofs":
+                return new { code = PostgresApiFixture.AdminAppCode };
+
             default:
                 return Bodies.GetValueOrDefault(route);
         }

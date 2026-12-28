@@ -12,8 +12,7 @@ public readonly record struct LoginDigits
 
     public string Value { get; }
 
-    public static LoginDigits Generate() =>
-        new(RandomNumberGenerator.GetInt32(Combinations).ToString($"D{Length}", CultureInfo.InvariantCulture));
+    public static LoginDigits Generate() => EndOf(RandomNumberGenerator.GetInt32(Combinations));
 
     public static bool TryCreate(string? candidate, out LoginDigits digits)
     {
@@ -27,6 +26,9 @@ public readonly record struct LoginDigits
         digits = new LoginDigits(compact);
         return true;
     }
+
+    internal static LoginDigits EndOf(int number) =>
+        new((number % Combinations).ToString($"D{Length}", CultureInfo.InvariantCulture));
 
     public override string ToString() => nameof(LoginDigits);
 }

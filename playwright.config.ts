@@ -15,6 +15,7 @@ const DEV_TESTS = [
   'reader.spec.ts',
   'removal.spec.ts',
   'scanContrast.spec.ts',
+  'secondCheck.spec.ts',
   'underlinedActions.spec.ts',
 ]
 const BUILD_TESTS = ['build.spec.ts', 'scan.spec.ts']

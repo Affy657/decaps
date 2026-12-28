@@ -13,10 +13,12 @@ import {
   NotebookPen,
   PencilLine,
   Scale,
+  ShieldCheck,
   type LucideIcon,
 } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { NavLink } from 'react-router'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { PATHS } from '@/shared/paths'
 import styles from './AdminNavigation.module.css'
 import { queuePath } from './adminPaths'
@@ -104,6 +106,7 @@ function Destinations({
 
 export function AdminNavigation() {
   const admin = useAdminTexts()
+  const { secondCheck } = usePageTexts()
   const counts = useQueueCounts()
   return (
     <nav className={styles.navigation} aria-label={admin.navigation}>
@@ -126,6 +129,11 @@ export function AdminNavigation() {
         </Destination>
         <Destination to={PATHS.merge} icon={Merge}>
           {admin.mergeTwo}
+        </Destination>
+      </Destinations>
+      <Destinations title={secondCheck.security}>
+        <Destination to={PATHS.secondCheck} icon={ShieldCheck}>
+          {admin.secondCheck}
         </Destination>
       </Destinations>
     </nav>

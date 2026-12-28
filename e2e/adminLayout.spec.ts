@@ -4,6 +4,7 @@ import { ADMIN_SCREENS, openAsAdmin } from './admin'
 import { findWeakTexts, showWholePage } from './contrast'
 import { findCutTexts, widthOf } from './fit'
 import { watchNextMove } from './moves'
+import { SECOND_CHECK_SCREENS } from './secondCheck'
 
 const BOARD = '/app/admin/reviews'
 const SCREENS = ADMIN_SCREENS.filter((address) => address.startsWith('/app/admin/'))
@@ -40,6 +41,15 @@ for (const viewport of COMPUTERS) {
       }
       expect(await menuOf(page).evaluate((menu) => menu.scrollWidth <= menu.clientWidth)).toBe(true)
     })
+
+    for (const { name, open } of SECOND_CHECK_SCREENS) {
+      test(`${name} fits, without the menu`, async ({ page }) => {
+        await open(page)
+        await expect(menuOf(page)).toBeHidden()
+        expect(await widthOf(page)).toBe(viewport.width)
+        expect(await findCutTexts(page)).toEqual([])
+      })
+    }
 
     test('a page keeps the photo beside the form', async ({ page }) => {
       await startSigningIn(page)
