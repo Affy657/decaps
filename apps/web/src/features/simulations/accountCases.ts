@@ -30,7 +30,7 @@ const struck = (...strikes: readonly OwnStrike[]) =>
 const suspended = (profile: Profile) =>
   answering({ ...profile, deletionAt: daysFromNow(SUSPENSION_DAYS) })
 
-export const accountCases = {
+export const strikeCases = {
   firstStrike: caseAt(PATHS.collection, () => ({ 'GET /me/strikes': struck(strikeWith({})) })),
   secondStrike: caseAt(PATHS.collection, () => ({
     'GET /me/strikes': struck(
@@ -48,6 +48,9 @@ export const accountCases = {
       strikeWith({ reason: 'offensiveContent', beerName: null, rank: 3, suspends: true }),
     ]),
   })),
+}
+
+export const accountCases = {
   tenDevices: caseAt(PATHS.devices, { 'GET /me/sessions': answering(TEN_SESSIONS) }),
   onlyDevice: caseAt(PATHS.devices, { 'GET /me/sessions': answering(ONLY_SESSION) }),
   stuckDevice: caseAt(PATHS.devices, {

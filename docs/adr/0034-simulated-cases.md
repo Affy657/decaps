@@ -9,9 +9,10 @@ Many screens only show in a rare case: a suspended account, a limit reached, a s
 
 ## Decision
 
-A **blue flask** on every screen, which only the admin sees, opens a list of cases sorted by screen. Choosing one shows the real screen with made-up answers. "Arrêter le test" goes back to where the admin was.
+A **blue flask** on every screen, which only the admin sees, opens the cases of the page it is on. Choosing one shows the real screen with made-up answers. "Arrêter le test" goes back to where the admin was.
 
 - The case gives a path and the answers of the API, typed by the contract. The screens are the real ones and do not know that they are tested.
+- **The flask shows the cases of the page it is on, and nothing else.** Adrien got lost in the list of every page. The page of a case comes from its path, and a page that is hard to open alone, such as an addition to check, also gives its cases to the one that leads there. A page without a case shows those of the whole app. "Voir les autres pages" opens the rest.
 - **Nothing real changes.** A read without a planned answer goes to the server, and a write never does. What the phone keeps is also set aside, each case has its own cache, and the theme, the language and the sounds come back when the test stops.
 - **A case follows the whole path.** A simulated scan opens the camera, waits as if it aimed, reads a made-up code, says whether the member has the beer, then adds it when they ask. Without a camera, it starts at the code.
 - A failed request is not tried again during a case, so that the error shows at once.
