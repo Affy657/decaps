@@ -1743,7 +1743,7 @@ export interface components {
             coordinates: null | components["schemas"]["CoordinatesBody"];
         };
         /** @enum {unknown} */
-        BreweryGap: "city" | "foundedIn" | "story";
+        BreweryGap: "city" | "foundedIn" | "story" | "coordinates";
         BreweryPageResponse: {
             /** Format: uuid */
             id: string;

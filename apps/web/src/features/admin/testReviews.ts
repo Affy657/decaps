@@ -171,7 +171,7 @@ export function breweryToCompleteWith(facts: Partial<BreweryToComplete> = {}): B
     city: 'Faussebourg',
     beerCount: 4,
     isBlank: false,
-    gaps: ['foundedIn', 'story'],
+    gaps: ['foundedIn', 'story', 'coordinates'],
     ...facts,
   }
 }

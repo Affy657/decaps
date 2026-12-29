@@ -204,7 +204,7 @@ describe('ReviewsPage', () => {
     expect(beers.getAllByRole('link')[0]).toHaveAttribute('href', '/app/admin/beers/canular-cerise')
     const breweries = within(screen.getByRole('list', { name: 'Brasseries à compléter' }))
     expect(breweries.getAllByRole('link').map((link) => link.textContent)).toEqual([
-      'Brasserie de la FacticeManque : année de création, histoire',
+      'Brasserie de la FacticeManque : année de création, histoire, lieu sur la carte',
       'Brasserie Postiche4 bièresSans données',
     ])
     expect(breweries.getAllByRole('link')[0]).toHaveAttribute(

@@ -92,11 +92,19 @@ public sealed class CatalogGapsEndpointsTests(PostgresApiFixture api) : IClassFi
             City: null,
             BeerCount: 1,
             IsBlank: true,
-            [BreweryGap.City, BreweryGap.FoundedIn, BreweryGap.Story]));
+            [BreweryGap.City, BreweryGap.FoundedIn, BreweryGap.Story, BreweryGap.Coordinates]));
 
         await SendAsync(
             $"/admin/breweries/{brewery.Value}",
-            new { name = $"Brasserie {brewery.Value}", country = "be", city = "Lille", foundedIn = 1987, story = Story });
+            new
+            {
+                name = $"Brasserie {brewery.Value}",
+                country = "be",
+                city = "Lille",
+                foundedIn = 1987,
+                story = Story,
+                coordinates = new { latitude = 50.63, longitude = 3.06 },
+            });
         (await FindBreweryAsync(brewery)).Should().BeNull();
     }
 
