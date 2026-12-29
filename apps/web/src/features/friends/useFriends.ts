@@ -15,7 +15,7 @@ import {
   unfollow,
 } from './friendsApi'
 
-const FRIENDS_KEY = ['friends']
+export const FRIENDS_KEY = ['friends']
 const FEED_KEY = [...FRIENDS_KEY, 'feed']
 const CHEERS_KEY = [...FRIENDS_KEY, 'cheers']
 const LEADERBOARD_KEY = [...FRIENDS_KEY, 'leaderboard']

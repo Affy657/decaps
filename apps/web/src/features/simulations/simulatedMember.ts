@@ -3,6 +3,7 @@ import { answering } from '@/shared/simulation/simulation'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { CATALOG_BEER, COLLECTION } from './sampleBeers'
 import {
+  BLOCKED,
   FEED,
   FOLLOWED,
   FOLLOWERS,
@@ -32,6 +33,7 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   'GET /me/sent-beers': answering(NOTHING_SENT),
   'GET /me/following': answering(FOLLOWED),
   'GET /me/followers': answering(FOLLOWERS),
+  'GET /me/blocked-members': answering(BLOCKED),
   'GET /me/collection/{beer}/recipients': answering(RECIPIENTS),
   'GET /members': answering(FOLLOWED),
   'GET /members/{username}': answering(LUCAS),

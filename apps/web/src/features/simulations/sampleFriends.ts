@@ -56,6 +56,11 @@ export const FOLLOWERS = CROWD_OF_FRIENDS.slice(0, 3).map((pile) =>
 
 export const CROWD_FOLLOWED = CROWD_OF_FRIENDS.map(summaryOf)
 
+const blocked = (member: MemberSummary): MemberSummary => ({ ...member, followed: false })
+
+export const BLOCKED = FOLLOWED.map(blocked)
+export const CROWD_BLOCKED = CROWD_FOLLOWED.map(blocked)
+
 const badgeOf = ({ username, badgeColor, tier, photo }: Pile) => ({
   username,
   badgeColor,

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { checkAnswer, dataOf } from '@/shared/api/answers'
 import { apiClient, type Recipient, type Sending, type SentWord } from '@/shared/api/client'
@@ -8,7 +8,8 @@ export const SENT_WORDS: readonly SentWord[] = ['yourKind', 'loved', 'knowIt', '
 const FIRST_WORD = 'yourKind'
 const NOBODY: readonly string[] = []
 
-const recipientsKey = (beer: string) => ['recipients', beer]
+const RECIPIENTS_KEY = ['recipients']
+const recipientsKey = (beer: string) => [...RECIPIENTS_KEY, beer]
 
 async function readRecipients(beer: string): Promise<readonly Recipient[]> {
   return dataOf(
@@ -24,6 +25,9 @@ async function sendBeer(beer: string, sending: Sending): Promise<void> {
     }),
   )
 }
+
+export const forgetRecipients = (queryClient: QueryClient) =>
+  queryClient.removeQueries({ queryKey: RECIPIENTS_KEY })
 
 export function useRecipients(beer: string, isOpen: boolean) {
   return useQuery({

@@ -180,7 +180,7 @@ This is the heart of the app. Adding an unknown beer is part of it, because the 
 
 **Finished when**: they use it without you explaining.
 
-**Before opening to the public**, later: block a member, and only show an entry to others once it is checked.
+**Before opening to the public**: a member can block another since 2026-12-29, see [0053](adr/0053-block-a-member.md). What remains is to keep the name of an entry from the others until it is checked.
 
 ---
 

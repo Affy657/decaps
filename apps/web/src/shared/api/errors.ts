@@ -23,6 +23,7 @@ const API_ERROR_CODES = [
   'unknownMember',
   'cannotFollowYourself',
   'cannotReportYourself',
+  'cannotBlockYourself',
   'additionsBlocked',
   'beerToCheck',
   'invalidDescription',

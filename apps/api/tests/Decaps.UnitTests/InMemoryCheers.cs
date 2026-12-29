@@ -11,7 +11,11 @@ internal sealed class InMemoryCheers : ICheerStore
 
     public List<Cheer> Cheers { get; } = [];
 
-    public Task<NewBeer?> FindNewBeerAsync(Username owner, BeerId beer, CancellationToken cancellationToken) =>
+    public Task<NewBeer?> FindNewBeerAsync(
+        MemberId reader,
+        Username owner,
+        BeerId beer,
+        CancellationToken cancellationToken) =>
         Task.FromResult(NewBeers.GetValueOrDefault((owner, beer)));
 
     public Task<bool> TryAddAsync(Cheer cheer, CancellationToken cancellationToken)
