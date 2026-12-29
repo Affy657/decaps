@@ -152,6 +152,12 @@ const adminRoutes: RouteObject[] = [
     }),
   },
   {
+    path: PATHS.usage,
+    ...named(({ admin }) => admin.usage),
+    loader: loadPageTexts,
+    lazy: async () => ({ Component: (await import('@/features/admin/UsagePage')).UsagePage }),
+  },
+  {
     path: PATHS.assistant,
     ...named(({ admin }) => admin.assistant),
     loader: loadPageTexts,

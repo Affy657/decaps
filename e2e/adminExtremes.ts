@@ -134,6 +134,18 @@ const ANSWERS = {
     codeCount: 1234,
     toCheck: place % 2 === 0,
   })),
+  '/api/admin/usage': {
+    weeks: many(6, (place) => ({
+      startsOn: `2026-10-${12 + place}`,
+      memberCount: 12_345,
+      scanCount: 98_765,
+      addedBeerCount: 88_888 - place,
+      followCount: 44_444,
+      sentBeerCount: place,
+    })),
+    joinedCount: 12_345,
+    returnedCount: 10_000,
+  },
   '/api/admin/assistant': {
     address: `https://${'d'.repeat(LONGEST_HOST_PART)}.example/api/mcp`,
     access: { approvedAt: DAY, expiresAt: DAY, lastUsedAt: DAY },
@@ -220,5 +232,6 @@ export const EXTREME_ADMIN_SCREENS = [
   '/app/admin/breweries',
   '/app/admin/breweries/brewery-0',
   '/app/admin/members/Lucas',
+  '/app/admin/usage',
   '/app/admin/assistant',
 ].map((address) => ({ address, name: address, open: openAdminAtExtremes }))

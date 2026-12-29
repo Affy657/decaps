@@ -17,10 +17,12 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
 
     public List<Exclusion> Exclusions { get; } = [];
 
+    public InMemoryUsage Usage { get; } = new();
+
     public WelcomePerson WelcomePerson(SentAlerts alerts, DateTimeOffset now)
     {
         var time = new FixedTime(now);
-        return new WelcomePerson(this, this, this, new AlertAboutNewDevice(alerts, time), time);
+        return new WelcomePerson(this, this, this, Usage, new AlertAboutNewDevice(alerts, time), time);
     }
 
     public EmailHash Hash(EmailAddress email) => new($"hash of {email.Value}");

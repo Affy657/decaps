@@ -1197,6 +1197,26 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("reports", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Usage.WeekTotals", b =>
+                {
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<int>("MemberCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("member_count");
+
+                    b.Property<int>("ScanCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("scan_count");
+
+                    b.HasKey("StartsAt")
+                        .HasName("pk_week_totals");
+
+                    b.ToTable("week_totals", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Additions.Addition", b =>
                 {
                     b.HasOne("Decaps.Domain.Beers.Beer", null)

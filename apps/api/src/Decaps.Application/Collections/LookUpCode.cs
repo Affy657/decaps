@@ -1,7 +1,9 @@
 using Decaps.Application.Friends;
+using Decaps.Application.Usage;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Usage;
 
 namespace Decaps.Application.Collections;
 
@@ -9,15 +11,20 @@ public sealed class LookUpCode(
     ReadCode readCode,
     ICollectionStore collections,
     IFriendStore friends,
-    ISentBeerStore sentBeers)
+    ISentBeerStore sentBeers,
+    IUsage usage,
+    TimeProvider time)
 {
-    public async Task<ScanResult> ExecuteAsync(MemberId member, Gtin code, CancellationToken cancellationToken) =>
-        await readCode.ExecuteAsync(member, code, cancellationToken) switch
+    public async Task<ScanResult> ExecuteAsync(MemberId member, Gtin code, CancellationToken cancellationToken)
+    {
+        await usage.CountScanAsync(Week.Of(time.GetUtcNow()), cancellationToken);
+        return await readCode.ExecuteAsync(member, code, cancellationToken) switch
         {
             CodeReading.Refused refused => refused.Answer,
             CodeReading.Known known => await CompareAsync(member, known.Code, known.Beer.Id, cancellationToken),
             var reading => throw new InvalidOperationException($"Unknown reading: {reading}"),
         };
+    }
 
     private async Task<ScanResult> CompareAsync(
         MemberId member,

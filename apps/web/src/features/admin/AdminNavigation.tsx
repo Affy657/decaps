@@ -4,6 +4,7 @@ import {
   Beer,
   Bot,
   Camera,
+  ChartColumn,
   ClipboardPen,
   Factory,
   FilePlus,
@@ -133,6 +134,11 @@ export function AdminNavigation() {
         </Destination>
         <Destination to={PATHS.assistant} icon={Bot} end>
           {admin.assistant}
+        </Destination>
+      </Destinations>
+      <Destinations title={admin.members}>
+        <Destination to={PATHS.usage} icon={ChartColumn}>
+          {admin.usage}
         </Destination>
       </Destinations>
       <Destinations title={secondCheck.security}>

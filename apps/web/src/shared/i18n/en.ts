@@ -523,6 +523,7 @@ export const en: Texts = {
     mergeTwo: 'Merge two beer pages',
     additions: 'What they added',
     secondCheck: 'Second check',
+    usage: 'What gets used',
     assistant: 'Claude',
     connectAssistant: 'Connect Claude',
   },

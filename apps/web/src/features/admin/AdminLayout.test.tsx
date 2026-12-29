@@ -87,6 +87,8 @@ describe('AdminLayout', () => {
     await userEvent.click(linkTo(/^Bières à compléter/))
     expect(address()).toBe('/app/admin/queues/incompleteBeers')
     expect(linkTo(/^Bières à compléter/)).toHaveAttribute('aria-current', 'page')
+    await userEvent.click(linkTo(/^Ce qui sert$/))
+    expect(address()).toBe('/app/admin/usage')
   })
 
   it('starts a new search from the menu', async () => {
