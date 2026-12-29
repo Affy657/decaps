@@ -31,6 +31,18 @@
   box-shadow: var(--shadow-focus);
 }
 
+.ghost {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  cursor: default;
+}
+
+.ghost:active {
+  scale: none;
+}
+
 .filled {
   background: var(--chip-color, var(--color-surface-raised));
 }

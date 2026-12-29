@@ -1,9 +1,13 @@
 import { useSearchParams } from 'react-router'
-import type { SeriesCategory } from '@/shared/api/client'
-import { SERIES_CATEGORIES, SERIES_ORDERS, type SeriesOrder } from './arrangedSeries'
+import {
+  CRATE_CATEGORIES,
+  SERIES_ORDERS,
+  type CrateCategory,
+  type SeriesOrder,
+} from './arrangedCrates'
 
 type Arrangement = {
-  readonly category: SeriesCategory | null
+  readonly category: CrateCategory | null
   readonly order: SeriesOrder
 }
 
@@ -21,7 +25,7 @@ export function useArrangement() {
       },
       { replace: true },
     )
-  const category = SERIES_CATEGORIES.find((one) => one === address.get('category')) ?? null
+  const category = CRATE_CATEGORIES.find((one) => one === address.get('category')) ?? null
   const order = SERIES_ORDERS.find((one) => one === address.get('order')) ?? 'progress'
   return { category, order, arrange }
 }

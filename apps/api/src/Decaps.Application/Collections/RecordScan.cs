@@ -102,7 +102,8 @@ public sealed class RecordScan(
                 new Dictionary<BeerFormat, SentPhoto>(),
                 new HashSet<BeerField>(),
                 collection.IsBlocked,
-                new Dictionary<Gtin, BeerCode> { [request.Code] = code });
+                new Dictionary<Gtin, BeerCode> { [request.Code] = code },
+                catalogFormats: []);
         var outcome = collected.OutcomeOf(request.Scan);
         return new ScanResult.Collected(
             outcome,

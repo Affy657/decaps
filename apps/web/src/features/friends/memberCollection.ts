@@ -15,6 +15,7 @@ export const toMemberCollection = (
       taste: UNKNOWN_TASTE,
       ownPhotos: [],
       missingPhotos: [],
+      knownFormats: formats.map(({ format }) => format),
       awaitedFields: [],
       favoriteFormat: null,
       formats: formats.map((format) => ({ ...format, correctableCode: null })),

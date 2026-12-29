@@ -307,6 +307,7 @@
   --opacity-locked: 0.5;
   --opacity-lost-life: 0.3;
   --opacity-missing: 0.75;
+  --opacity-format-to-find: 0.55;
   --shade-behind: 8%;
   --opacity-foam-shadow: 0.28;
   --opacity-shadow: 0.38;
@@ -385,6 +386,7 @@
   --crate-mark-size: calc(1.5 * var(--phone-rem));
   --crate-title-letter: 0.7;
   --crate-place-width: calc(2.875 * var(--phone-rem));
+  --plank-least-width: calc(9 * var(--phone-rem));
   --shelf-room: calc(15 * var(--phone-rem));
   --header-room: calc(10 * var(--phone-rem));
   --result-room: calc(13 * var(--phone-rem));

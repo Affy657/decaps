@@ -4,7 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
-import type { Series, SeriesCategory } from '@/shared/api/client'
+import type { OwnedBeer, Series, SeriesCategory } from '@/shared/api/client'
 import { PATHS, seriesPath } from '@/shared/paths'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
@@ -29,11 +29,42 @@ const titlesShown = () =>
 
 const answering = (series: readonly Series[]) => () => Response.json(series)
 
-function openAt(address: string, answer: () => Response, owned: readonly string[]) {
+const collected = (facts: Partial<OwnedBeer> & { readonly id: string }) =>
+  ownedBeer({ name: `Bière ${facts.id}`, ...facts })
+
+const IN_SEVERAL_FORMATS = [
+  collected({ id: 'a', knownFormats: ['bottle33', 'can50', 'bottle75'] }),
+  collected({
+    id: 'b',
+    addedAt: '2026-12-02T20:00:00Z',
+    formats: (['bottle33', 'can50'] as const).map((format) => ({
+      format,
+      volumeCentiliters: null,
+      addedAt: '2026-12-02T20:00:00Z',
+      correctableCode: null,
+    })),
+  }),
+  collected({
+    id: 'c',
+    addedAt: '2026-12-03T20:00:00Z',
+    knownFormats: ['bottle33', 'can50'],
+  }),
+  collected({ id: 'd' }),
+]
+
+function openAt(
+  address: string,
+  answer: () => Response,
+  owned: readonly string[] | readonly OwnedBeer[],
+) {
   stubApi({
     'GET /series': answer,
     'GET /me/collection': () =>
-      Response.json(collectionOf(...owned.map((id) => ownedBeer({ id, name: `Bière ${id}` })))),
+      Response.json(
+        collectionOf(
+          ...owned.map((beer) => (typeof beer === 'string' ? collected({ id: beer }) : beer)),
+        ),
+      ),
     'GET /me/wishes': () => Response.json([shownBeerOf('b')]),
   })
   const router = createMemoryRouter(
@@ -144,6 +175,50 @@ describe('AllSeriesPage', () => {
     await userEvent.click(orders.getByRole('radio', { name: 'Plus récentes' }))
     await userEvent.click(orders.getByRole('button', { name: 'Fermer' }))
     expect(titlesShown().slice(0, 2)).toEqual(['Série 12', 'Série 11'])
+  })
+
+  it('shows my beers that exist in several formats, and what is left to find', async () => {
+    const { container } = openAt(PATHS.series, answering(MANY), IN_SEVERAL_FORMATS)
+    const chips = within(await screen.findByRole('group', { name: 'Catégories' }))
+    expect(chips.getAllByRole('button').map(({ textContent }) => textContent)).toEqual([
+      'Toutes 13',
+      'Marques 2',
+      'Voyages 1',
+      'Thèmes 10',
+      'Formats 3',
+    ])
+    expect(titlesShown()).toHaveLength(13)
+
+    await userEvent.click(chips.getByRole('button', { name: 'Formats 3' }))
+    expect(
+      screen.getAllByRole('link').map((link) => [link.ariaLabel, link.getAttribute('href')]),
+    ).toEqual([
+      ['Bière c, 1 sur 2', '/app/collection/c'],
+      ['Bière a, 1 sur 3', '/app/collection/a'],
+      ['Bière b, tous les formats', '/app/collection/b'],
+    ])
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('searches among the beers once their formats are shown', async () => {
+    openAt(`${PATHS.series}?category=formats&order=newest`, answering(MANY), IN_SEVERAL_FORMATS)
+    await userEvent.click(await screen.findByRole('button', { name: 'En savoir plus : Séries' }))
+    expect(screen.getByText(/bières qui existent en plusieurs formats/)).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(screen.getByRole('button', { name: 'Chercher une bière' }))
+    expect(titlesShown()).toEqual(['Bière c', 'Bière b', 'Bière a'])
+    await userEvent.type(screen.getByRole('searchbox'), 'b')
+    await userEvent.type(screen.getByRole('searchbox'), 'ière a')
+    expect(titlesShown()).toEqual(['Bière a'])
+    await userEvent.type(screen.getByRole('searchbox'), '0000')
+    expect(screen.getAllByText('Aucune bière à ce nom')).not.toHaveLength(0)
+  })
+
+  it('offers no formats when none of my beers has several', async () => {
+    openAt(`${PATHS.series}?category=formats`, answering(MANY), ['a'])
+    await screen.findByRole('group', { name: 'Catégories' })
+    expect(screen.queryByRole('button', { name: /Formats/ })).not.toBeInTheDocument()
+    expect(titlesShown()).toHaveLength(13)
   })
 
   it('reads the series again after a failure', async () => {

@@ -45,6 +45,8 @@ describe('the simulated cases', () => {
       'noSeries',
       'manySeries',
       'seriesOfCategory',
+      'formatsToComplete',
+      'manyFormatsToComplete',
       'noSuchSeries',
       'seriesFromMemory',
       'seriesFailure',
@@ -86,7 +88,9 @@ describe('the simulated cases', () => {
 
   it('shows on the page of a beer neither the collection nor the wishes', () => {
     const names = namesOn('/app/collection/postiche')
-    expect(names).toEqual(expect.arrayContaining(['cheers', 'photoMissing', 'beerRemoved']))
+    expect(names).toEqual(
+      expect.arrayContaining(['cheers', 'formatsToFind', 'photoMissing', 'beerRemoved']),
+    )
     expect(names).not.toContain('huge')
     expect(names).not.toContain('manyWishes')
   })

@@ -10084,6 +10084,7 @@
           "missingPhotos",
           "awaitedFields",
           "formats",
+          "knownFormats",
           "favoriteFormat"
         ],
         "type": "object",
@@ -10189,6 +10190,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OwnedFormatResponse"
+            }
+          },
+          "knownFormats": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerFormat"
             }
           },
           "favoriteFormat": {

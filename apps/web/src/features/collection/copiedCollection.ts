@@ -55,6 +55,7 @@ const isCollectedBeer = objectOf<CollectedBeer>({
   catalogPhotos: listOf(objectOf<FormatPhoto>({ format: isFormat, small: isText, large: isText })),
   ownPhotos: listOf(objectOf<OwnPhoto>({ format: isFormat, address: isText })),
   missingPhotos: listOf(isFormat),
+  knownFormats: listOf(isFormat),
   awaitedFields: listOf(oneOf(AWAITED_FIELDS)),
   favoriteFormat: orNull(isFormat),
   rating: orNull(oneOf(RATING_VALUES)),

@@ -69,6 +69,7 @@ const beers = many(BEERS, (place) => ({
   awaitedFields: place === 0 ? ['style', 'color', 'alcoholByVolume'] : [],
   formats:
     place === 0 ? EVERY_FORMAT : EVERY_FORMAT.slice(place % 30, (place % 30) + 1 + (place % 4)),
+  knownFormats: BEER_FORMATS,
 }))
 const extras = many(BEERS, (place) => ({
   extra: {
@@ -433,6 +434,7 @@ export const EXTREME_SCREENS = [
     '/app/collection',
     '/app/collection?layout=list',
     '/app/collection/beer-0',
+    '/app/collection/beer-1',
     '/app/collection/beer-2',
     '/app/collection/extreme',
     '/app/breweries',
@@ -440,6 +442,7 @@ export const EXTREME_SCREENS = [
     '/app/breweries/extreme',
     '/app/wishes',
     '/app/series',
+    '/app/series?category=formats',
     '/app/series/series-0',
     '/app/series/series-1',
     '/app/activity',

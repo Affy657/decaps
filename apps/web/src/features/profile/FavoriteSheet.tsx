@@ -1,6 +1,7 @@
 import { BeerPicture } from '@/features/beers/BeerPicture'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { FormatChoice } from '@/features/collection/FormatChoice'
+import { ownedPlaces } from '@/features/collection/formatPlaces'
 import { Button } from '@/shared/components/Button/Button'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import type { BeerFormat } from '@/shared/domain/format'
@@ -34,7 +35,7 @@ export function FavoriteSheet({ favorite, onChoose, onRemove, onClose }: Favorit
               <h3 className={styles.title}>{texts.favorites.format}</h3>
               <FormatChoice
                 title={texts.favorites.format}
-                formats={favorite.beer.formats}
+                places={ownedPlaces(favorite.beer.formats)}
                 chosen={favorite.format}
                 onChoose={(format) => onChoose(favorite.beer, format)}
               />

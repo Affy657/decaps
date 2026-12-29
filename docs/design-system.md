@@ -142,6 +142,10 @@ A choice among a few, that stays visible once made. `selected` is announced as a
 
 A fact that leads to everything that shares it, with the look of a `Chip`. `beerColor` adds the same dot. On the page of a beer that you have, its color and its style open your collection on them.
 
+### GhostChip
+
+The place of a `Chip` that is still missing, such as a format to find on the page of a beer: a dashed outline, with the text in the color of what is behind. It opens nothing, so it is announced as a picture, and `ariaLabel` says that it is missing.
+
 ### LightButton
 
 The lamp of the phone, in the corner of a camera. It shows nothing when the phone has no lamp.

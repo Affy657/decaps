@@ -27,7 +27,9 @@ import {
   catalogBeerOf,
   COLLECTION,
   EMPTY_COLLECTION,
+  EVERY_FORMAT_FOUND,
   FACTICE,
+  FORMATS_TO_FIND,
   FULL_SERIES,
   HUGE_COLLECTION,
   INES,
@@ -90,6 +92,12 @@ const missingFacts = (answers: SimulatedAnswers) =>
     },
     { kept: { [STRIKES_KNOWN]: null } },
   )
+
+const beerInFormats = (beer: OwnedBeer) =>
+  caseAt(beerPath(beer.id), {
+    'GET /me/collection': answering(collectionWith(beer)),
+    'GET /beers/{beer}': answering(catalogBeerOf(beer)),
+  })
 
 export const collectionCases = {
   empty: caseAt(PATHS.collection, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
@@ -180,6 +188,14 @@ export const collectionCases = {
   seriesOfCategory: caseAt(`${PATHS.series}?category=region`, {
     'GET /series': answering(MANY_SERIES),
   }),
+  formatsToComplete: caseAt(`${PATHS.series}?category=formats`, {
+    'GET /series': answering(MANY_SERIES),
+    'GET /me/collection': answering(collectionWith(FORMATS_TO_FIND)),
+  }),
+  manyFormatsToComplete: caseAt(`${PATHS.series}?category=formats`, {
+    'GET /series': answering(MANY_SERIES),
+    'GET /me/collection': answering(HUGE_COLLECTION),
+  }),
   noSuchSeries: caseAt(`${PATHS.series}?search=licorne`, {
     'GET /series': answering(MANY_SERIES),
   }),
@@ -199,6 +215,8 @@ export const collectionCases = {
   }),
   seriesFull: caseAt(seriesPath(FULL_SERIES.id)),
   seriesRemoved: caseAt(seriesPath('gone')),
+  formatsToFind: beerInFormats(FORMATS_TO_FIND),
+  everyFormatFound: beerInFormats(EVERY_FORMAT_FOUND),
   breweries: caseAt(PATHS.breweries),
   noBreweryFound: caseAt(PATHS.breweries, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
   noBrewery: caseAt(PATHS.breweries, { 'GET /breweries': answering([]) }),
