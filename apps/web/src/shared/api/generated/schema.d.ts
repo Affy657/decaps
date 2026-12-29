@@ -2017,6 +2017,7 @@ export interface components {
             photo: null | string;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
             awaitsPhoto: boolean;
+            awaitedFields: components["schemas"]["BeerField"][];
             formats: components["schemas"]["OwnedFormatResponse"][];
             favoriteFormat: null | components["schemas"]["BeerFormat"];
         };

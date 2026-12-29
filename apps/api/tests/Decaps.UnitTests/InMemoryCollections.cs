@@ -3,6 +3,7 @@ using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Reviews;
 
 namespace Decaps.UnitTests;
 
@@ -47,6 +48,7 @@ internal sealed class InMemoryCollections(InMemoryCatalog catalog) : ICollection
         catalog.BeerOf(collected.BeerId),
         collected,
         sentPhoto: null,
+        sentFields: new HashSet<BeerField>(),
         isBlocked: false,
         new Dictionary<Gtin, BeerCode>());
 }

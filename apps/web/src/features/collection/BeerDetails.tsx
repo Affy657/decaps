@@ -2,14 +2,13 @@ import { Heart } from 'lucide-react'
 import { TasteBars } from '@/features/beers/TasteBars'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { useTexts } from '@/shared/i18n/useTexts'
-import styles from './BeerDetails.module.css'
 import { BeerOrigin } from './BeerOrigin'
 import { BeerPanel } from './BeerPanel'
 import { BeerStage } from './BeerStage'
 import type { CollectedBeer } from './collectedBeer'
 import { EveryMember } from './EveryMember'
 import { FriendsWithBeer } from './FriendsWithBeer'
-import { MissingPhoto } from './MissingPhoto'
+import { MissingInfo } from './MissingInfo'
 import { Opinion } from './Opinion'
 import { OwnCheers } from './OwnCheers'
 import { OwnedBeerMenu } from './OwnedBeerMenu'
@@ -44,11 +43,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
         </BeerStage>
       }
     >
-      {beer.awaitsPhoto && (
-        <div className={styles.photo}>
-          <MissingPhoto beerId={beer.id} />
-        </div>
-      )}
+      <MissingInfo beer={beer} />
       <Opinion rating={rating} onRate={rate} taste={taste} onDescribe={describe} />
       {known !== undefined && (
         <>

@@ -81,6 +81,14 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
             .ToListAsync(cancellationToken))
             .ToLookup(photo => photo.BeerId, photo => photo.MemberId == member ? photo.Photo : null);
 
+        var incomplete = beers.Where(owned => owned.beer.MissingFields.Any()).Select(owned => (BeerId?)owned.beer.Id).ToList();
+        var sentFields = (await context.ChangeRequests
+            .AsNoTracking()
+            .Where(request => request.Status == ReviewStatus.ToCheck && incomplete.Contains(request.BeerId))
+            .ToListAsync(cancellationToken))
+            .SelectMany(request => request.Corrections.All, (request, correction) => (request.BeerId, correction.Field))
+            .ToLookup(sentField => sentField.BeerId, sentField => sentField.Field);
+
         var help = await context.ReadHelpAsync(member, cancellationToken);
         var isBlocked = await context.IsBlockedAsync(member, time.GetUtcNow(), cancellationToken);
 
@@ -88,6 +96,7 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
             owned.beer,
             owned.collected,
             SentPhotoOf([.. sent[owned.beer.Id]]),
+            sentFields[owned.beer.Id].ToHashSet(),
             isBlocked,
             codes))], help, isBlocked);
     }

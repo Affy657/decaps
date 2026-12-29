@@ -34,8 +34,8 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
         _admin = await api.CreateAdminClientAsync();
         _beer = await api.AddBeerAsync();
         _code = await api.AddCodeAsync(_beer);
-        await CollectAsync(_adrien);
-        await CollectAsync(_lucas);
+        await _adrien.CollectAsync(_code);
+        await _lucas.CollectAsync(_code);
     }
 
     public ValueTask DisposeAsync()
@@ -79,7 +79,7 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
     {
         using var ines = await api.CreateMemberClientAsync();
 
-        (await CollectAsync(ines)).Beer.AwaitsPhoto.Should().BeTrue();
+        (await ines.CollectAsync(_code)).Beer.AwaitsPhoto.Should().BeTrue();
     }
 
     [Fact]
@@ -243,15 +243,6 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
 
     private Task<int> CountPhotosAsync() => api.InDatabaseAsync(context =>
         context.Additions.CountAsync(addition => addition.BeerId == _beer, Cancelled));
-
-    private async Task<NewBeer> CollectAsync(HttpClient member)
-    {
-        using var scanned = await member.PostAsJsonAsync(
-            new Uri("/me/scans", UriKind.Relative),
-            new { scanId = Guid.CreateVersion7(), gtin = _code.Value, format = "bottle33" },
-            Cancelled);
-        return (NewBeer)(await scanned.Content.ReadFromJsonAsync<ScanResponse>(ApiJson.Options, Cancelled))!;
-    }
 
     private async Task<HttpStatusCode> SendAsync(HttpClient member)
     {

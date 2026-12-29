@@ -3,6 +3,7 @@ using Decaps.Application.Friends;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Reviews;
 
 namespace Decaps.Application.Collections;
 
@@ -99,6 +100,7 @@ public sealed class RecordScan(
                 beer,
                 collected,
                 sentPhoto: null,
+                sentFields: new HashSet<BeerField>(),
                 collection.IsBlocked,
                 new Dictionary<Gtin, BeerCode> { [request.Code] = code });
         var outcome = collected.OutcomeOf(request.Scan);

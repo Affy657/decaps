@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { OwnedBeer } from '@/shared/api/client'
 import { favoriteFormatOf, toCollectedBeer } from './collectedBeer'
 import { beerWith, formatWith, ownedBeer } from './testBeers'
 
@@ -17,6 +18,15 @@ describe('toCollectedBeer', () => {
     expect(toCollectedBeer(ownedBeer({ awaitsPhoto: true })).awaitsPhoto).toBe(true)
     const invented = ownedBeer({ name: 'Pipeau', awaitsPhoto: true })
     expect(toCollectedBeer(invented).awaitsPhoto).toBe(false)
+  })
+
+  it('asks for the facts that the page misses, the strength first', () => {
+    const awaitedFields: OwnedBeer['awaitedFields'] = ['style', 'color', 'alcoholByVolume']
+    expect(toCollectedBeer(ownedBeer({ awaitedFields })).awaitedFields).toEqual([
+      'alcoholByVolume',
+      'color',
+      'style',
+    ])
   })
 
   it('refuses a beer without a format, which cannot be in a collection', () => {

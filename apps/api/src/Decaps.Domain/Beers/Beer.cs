@@ -1,4 +1,5 @@
 using Decaps.Domain.Photos;
+using Decaps.Domain.Reviews;
 
 namespace Decaps.Domain.Beers;
 
@@ -19,6 +20,16 @@ public sealed record Beer
     public decimal? AlcoholByVolume { get; init; }
 
     public PhotoName? Photo { get; init; }
+
+    public IEnumerable<BeerField> MissingFields =>
+        new (BeerField Field, object? Value)[]
+        {
+            (BeerField.Style, Style),
+            (BeerField.Color, Color),
+            (BeerField.AlcoholByVolume, AlcoholByVolume),
+        }
+        .Where(fact => fact.Value is null)
+        .Select(fact => fact.Field);
 
     public static Beer? Describe(
         BeerId id,

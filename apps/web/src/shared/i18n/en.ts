@@ -1023,6 +1023,28 @@ export const en: Texts = {
     formatNotRemoved: (format) => `Format not removed: ${format}`,
     notGivenBack: 'The undo didn’t work',
   },
+  missingInfo: {
+    title: 'Missing',
+    info: (experience) => `Each correct fact earns you ${experience} XP once we have checked it.`,
+    photo: 'Its photo',
+    fields: { alcoholByVolume: 'Its strength', color: 'Its color', style: 'Its style' },
+    alone: {
+      alcoholByVolume: 'Its strength is missing',
+      color: 'Its color is missing',
+      style: 'Its style is missing',
+    },
+    hints: {
+      alcoholByVolume: 'Look at the label.',
+      color: 'Blonde, amber, brown?',
+      style: 'IPA, lager, tripel?',
+    },
+    question: {
+      alcoholByVolume: 'How strong is it?',
+      color: 'What color is it?',
+      style: 'What style is it?',
+    },
+    thanks: 'Thank you, we will check it.',
+  },
   suggestChange: {
     title: 'Suggest a change',
     text: 'You can suggest several changes at once. We check them before changing the page.',

@@ -117,6 +117,7 @@ function toBeer([name, color, style, alcoholByVolume, rating, liked, scans]: Sam
     photo: null,
     catalogPhoto: null,
     awaitsPhoto: false,
+    awaitedFields: [],
   }
 }
 

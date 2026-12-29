@@ -8924,6 +8924,7 @@
           "photo",
           "catalogPhoto",
           "awaitsPhoto",
+          "awaitedFields",
           "formats",
           "favoriteFormat"
         ],
@@ -9010,6 +9011,12 @@
           },
           "awaitsPhoto": {
             "type": "boolean"
+          },
+          "awaitedFields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerField"
+            }
           },
           "formats": {
             "type": "array",

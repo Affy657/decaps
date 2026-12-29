@@ -64,6 +64,7 @@ const beers = many(BEERS, (place) => ({
   id: `beer-${place}`,
   name: nameAt(place),
   awaitsPhoto: place === 0,
+  awaitedFields: place === 0 ? ['style', 'color', 'alcoholByVolume'] : [],
   formats:
     place === 0 ? EVERY_FORMAT : EVERY_FORMAT.slice(place % 30, (place % 30) + 1 + (place % 4)),
 }))

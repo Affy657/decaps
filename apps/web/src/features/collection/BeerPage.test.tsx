@@ -93,7 +93,7 @@ describe('BeerPage', () => {
         Response.json(collectionOf(ownedBeer({ awaitsPhoto: true }), ownedBeer({ id: 'pipeau' }))),
     })
     const { container } = open('/app/collection/postiche')
-    expect(await screen.findByRole('link', { name: /Il manque sa photo/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Sa photo' })).toHaveAttribute(
       'href',
       '/app/collection/postiche/photo',
     )
@@ -101,7 +101,40 @@ describe('BeerPage', () => {
     cleanup()
     open('/app/collection/pipeau')
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /Il manque sa photo/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Sa photo' })).not.toBeInTheDocument()
+  })
+
+  it('says what the page of the beer misses, and nothing on a complete page', async () => {
+    const incomplete = ownedBeer({
+      style: null,
+      color: null,
+      alcoholByVolume: null,
+      awaitsPhoto: true,
+      awaitedFields: ['style', 'color', 'alcoholByVolume'],
+    })
+    stubApi({
+      ...ANSWERS,
+      'GET /me/collection': () =>
+        Response.json(collectionOf(incomplete, ownedBeer({ id: 'pipeau' }))),
+    })
+    const { container } = open('/app/collection/postiche')
+    const missing = await screen.findByRole('list', { name: 'Il manque' })
+    expect(
+      within(missing)
+        .getAllByRole('button')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Son degré', 'Sa couleur', 'Son style'])
+    expect(within(missing).getByRole('link', { name: 'Sa photo' })).toHaveAttribute(
+      'href',
+      '/app/collection/postiche/photo',
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'En savoir plus : Il manque' }))
+    expect(screen.getByText(/rapporte 5 XP/)).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    cleanup()
+    open('/app/collection/pipeau')
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Il manque' })).not.toBeInTheDocument()
   })
 
   it('leaves out the story or the brewery that nobody knows', async () => {
