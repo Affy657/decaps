@@ -1,14 +1,17 @@
-import { onlineManager } from '@tanstack/react-query'
+import { onlineManager, type QueryKey } from '@tanstack/react-query'
 import type { ApiErrorCode } from '../api/errors'
 import type { Gtin } from '../domain/gtin'
 import type { PhotoProblem } from '../domain/photoProblem'
 import type { SimulatedAnswers } from './simulatedAnswers'
+
+type Remembered = { readonly key: QueryKey; readonly data: unknown; readonly readAt: number }
 
 export type Simulation = {
   readonly path: string
   readonly answers?: SimulatedAnswers
   readonly isOffline?: boolean
   readonly kept?: Readonly<Record<string, string | null>>
+  readonly remembered?: readonly Remembered[]
   readonly cameraProblem?: 'NotAllowedError' | 'NotFoundError'
   readonly photoProblem?: PhotoProblem
   readonly scannedCode?: Gtin | null

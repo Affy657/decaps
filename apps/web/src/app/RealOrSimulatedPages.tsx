@@ -6,10 +6,13 @@ import type { RunningSimulation, Simulation } from '@/shared/simulation/simulati
 import { useSimulation } from '@/shared/simulation/useSimulation'
 import { LoadingPage } from './pages/LoadingPage'
 
-function clientFor({ answers }: Simulation, realClient: QueryClient): QueryClient {
+function clientFor({ answers, remembered = [] }: Simulation, realClient: QueryClient): QueryClient {
   const client = createQueryClient()
   if (answers?.['GET /me'] === undefined) {
     client.setQueryData(PROFILE_KEY, realClient.getQueryData(PROFILE_KEY))
+  }
+  for (const { key, data, readAt } of remembered) {
+    client.setQueryData(key, data, { updatedAt: readAt })
   }
   return client
 }

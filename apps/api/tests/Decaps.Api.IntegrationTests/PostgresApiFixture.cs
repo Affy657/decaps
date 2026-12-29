@@ -27,11 +27,10 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Testcontainers.PostgreSql;
 
 namespace Decaps.Api.IntegrationTests;
 
-public sealed class PostgresApiFixture : IAsyncLifetime
+public sealed class PostgresApiFixture(PostgresServer server) : IAsyncLifetime
 {
     public const string KnownCode = "02000000000015";
     public const string CanCode = "02000000000022";
@@ -48,7 +47,6 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
     public static readonly ExtraId Gull = new(new Guid("019b4f00-0000-7000-8000-000000000002"));
 
-    private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:18-alpine").Build();
     private WebApplicationFactory<Program>? _factory;
     private int _memberCount;
 
@@ -67,7 +65,11 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
     internal InMemoryPhotoStore Photos { get; } = new();
 
-    public string ConnectionString => _database.GetConnectionString();
+    public string ConnectionString
+    {
+        get => field ?? throw new InvalidOperationException("The fixture is not started.");
+        private set;
+    }
 
     public HttpClient CreateClient() =>
         Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
@@ -442,17 +444,24 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     public async Task WaitForABlockedRequestAsync()
     {
         while (!await InDatabaseAsync(context => context.Database
-            .SqlQuery<bool>($"SELECT EXISTS (SELECT FROM pg_locks WHERE NOT granted) AS \"Value\"")
+            .SqlQuery<bool>($"""
+                SELECT EXISTS (
+                    SELECT FROM pg_locks
+                    JOIN pg_stat_activity USING (pid)
+                    WHERE NOT granted AND datname = current_database()) AS "Value"
+                """)
             .SingleAsync(TestContext.Current.CancellationToken)))
         {
             await Task.Delay(10, TestContext.Current.CancellationToken);
         }
     }
 
-    public Task CloseConnectionsAsync() =>
-        _database.ExecScriptAsync(
-            "select pg_terminate_backend(pid) from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid()",
-            TestContext.Current.CancellationToken);
+    public Task CloseConnectionsAsync() => InDatabaseAsync(context => context.Database.ExecuteSqlAsync(
+        $"""
+        SELECT pg_terminate_backend(pid) FROM pg_stat_activity
+        WHERE datname = current_database() AND pid <> pg_backend_pid()
+        """,
+        TestContext.Current.CancellationToken));
 
     public async Task MigrateAsync(string? target = null)
     {
@@ -470,7 +479,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        await _database.StartAsync();
+        ConnectionString = await server.CreateDatabaseAsync();
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(host =>
             host
                 .UseSetting("ConnectionStrings:Decaps", ConnectionString)
@@ -492,7 +501,6 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
         using var scope = _factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
-        await context.Database.MigrateAsync();
         Gtin.TryCreate(KnownCode, out var gtin);
         Gtin.TryCreate(CanCode, out var canGtin);
         Gtin.TryCreate(PackCode, out var packGtin);
@@ -542,6 +550,5 @@ public sealed class PostgresApiFixture : IAsyncLifetime
 
         Google.Dispose();
         Push.Dispose();
-        await _database.DisposeAsync();
     }
 }

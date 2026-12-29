@@ -11,6 +11,7 @@ import { useOwnAdditions } from '@/features/profile/useOwnAdditions'
 import type { OwnAddition, ReviewStatus } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPath, PATHS } from '@/shared/paths'
+import { useCurrentTime } from '@/shared/useCurrentTime'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './SentBeersPage.module.css'
 
@@ -57,7 +58,7 @@ export function SentBeersPage() {
   const goBack = useGoBack(PATHS.profile)
   const additions = useOwnAdditions()
   const { collection } = useCollection()
-  const dayName = useDayName(additions.dataUpdatedAt)
+  const dayName = useDayName(useCurrentTime(additions.dataUpdatedAt))
   const owned = new Set(collection?.beers.map(({ id }) => id))
   return (
     <Screen

@@ -1,5 +1,6 @@
 import createClient from 'openapi-fetch'
 import { TooLongError } from './errors'
+import { noteChange } from './freshness'
 import type { components, paths } from './generated/schema'
 import { send } from './send'
 
@@ -115,4 +116,10 @@ export const fetchWithin =
 export const apiClient = createClient<paths>({
   baseUrl: new URL('/api', window.location.origin).href,
   fetch: fetchWithin(LONGEST_WAIT_MS),
+})
+
+apiClient.use({
+  onResponse: ({ request, response }) => {
+    if (request.method !== 'GET' && response.ok) noteChange()
+  },
 })

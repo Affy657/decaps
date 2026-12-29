@@ -1,3 +1,5 @@
+import { noteChange } from '@/shared/api/freshness'
+
 const APP_ICON = '/icon-192.png'
 const STATUS_BAR_ICON = '/icon-notification.png'
 
@@ -58,6 +60,8 @@ export function visitFromNotifications(
 ): void {
   worker?.addEventListener('message', (event) => {
     const path = fieldOf(fieldOf(event, 'data'), 'visit')
-    if (typeof path === 'string') visit(path)
+    if (typeof path !== 'string') return
+    noteChange()
+    visit(path)
   })
 }

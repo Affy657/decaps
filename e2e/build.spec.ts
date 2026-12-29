@@ -7,6 +7,7 @@ import { collectConsoleErrors } from './console'
 type ManifestIcon = { src: string; sizes: string; purpose?: string }
 
 const HEAVIEST_FIRST_LOAD = 200_000
+const AFTER_RETRIES_MS = 15_000
 const MOST_KEPT_FILES = 150
 const PUBLIC_ADDRESS: string = JSON.parse(
   readFileSync('apps/api/src/Decaps.Api/appsettings.json', 'utf8'),
@@ -122,6 +123,83 @@ test('the collection opens without a network once it was read, and goes away wit
     Object.keys(localStorage).filter((name) => name.endsWith('-copy')),
   )
   expect(copies).toEqual([])
+})
+
+test.describe('on a phone that keeps its data, unlike a private window of WebKit', () => {
+  const onPhone = test.extend<{ page: Page }>({
+    page: async ({ playwright, browserName, baseURL, locale, viewport }, provide, testInfo) => {
+      const phone = await playwright[browserName].launchPersistentContext(
+        testInfo.outputPath('phone'),
+        { baseURL, locale, viewport, serviceWorkers: 'block' },
+      )
+      await provide(await phone.newPage())
+      await phone.close()
+    },
+  })
+
+  onPhone(
+    'the screens already seen show when the server does not answer, and go away with the member',
+    async ({ page }) => {
+      const addressesKept = () =>
+        page.evaluate(async () =>
+          (await (await caches.open('member-answers')).keys()).map(({ url }) => url).join(),
+        )
+      await openAsMember(page, '/app/friends')
+      await expect(page.getByRole('link', { name: /^Membre0/ })).toBeVisible()
+      await expect.poll(addressesKept).toContain('leaderboard')
+      const silence = /^https?:\/\/[^/]+\/api\//
+      await page.route(silence, (route) => route.abort())
+      await page.reload()
+      await expect(page.getByText(/^De mémoire/)).toBeVisible({ timeout: AFTER_RETRIES_MS })
+      await expect(page.getByRole('link', { name: /^Membre0/ })).toBeVisible()
+      await page.unroute(silence)
+      await page.route(/\/api\/auth\/sessions$/, (route) => route.fulfill({ status: 204 }))
+      await page.getByRole('button', { name: 'Réessayer' }).click()
+      await expect(page.getByText(/^De mémoire/)).toBeHidden()
+      await page.goto('/app/settings')
+      await page.getByRole('button', { name: 'Se déconnecter' }).click()
+      await expect(page).toHaveURL('/')
+      expect(await addressesKept()).toBe('')
+    },
+  )
+})
+
+test('the photos already seen show without a network, and those of the members leave with them', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Playwright drives service workers on Chromium only')
+  await openAsMember(page, '/app')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  let isOnline = true
+  await context.route(/\/api\/(?:profile-)?photos\//, (route) =>
+    isOnline
+      ? route.fulfill({ path: 'apps/web/public/icon-192.png', contentType: 'image/png' })
+      : route.abort(),
+  )
+  const isShown = (address: string) =>
+    page.evaluate(async (source) => {
+      const photo = new Image()
+      photo.src = source
+      return photo.decode().then(
+        () => true,
+        () => false,
+      )
+    }, address)
+  const catalog = '/api/photos/0a1b/list'
+  const member = '/api/profile-photos/0a1b'
+  expect(await isShown(catalog)).toBe(true)
+  expect(await isShown(member)).toBe(true)
+  isOnline = false
+  await page.reload()
+  expect(await isShown(catalog)).toBe(true)
+  expect(await isShown(member)).toBe(true)
+  await page.goto('/app/settings')
+  await page.getByRole('button', { name: 'Se déconnecter' }).click()
+  await expect(page).toHaveURL('/')
+  expect(await page.evaluate(() => caches.keys())).toContain('catalog-photos')
+  expect(await page.evaluate(() => caches.has('member-photos'))).toBe(false)
 })
 
 test('the game opens without a network, even for the first time', async ({

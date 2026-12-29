@@ -106,7 +106,7 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
             collected => collected.Forget(Now),
             async save =>
             {
-                await WaitForABlockedRequestAsync();
+                await database.WaitForABlockedRequestAsync();
                 await ExecuteAsync(new NpgsqlCommand("SELECT 1 FROM collection_formats FOR UPDATE NOWAIT", other, transaction));
                 await transaction.CommitAsync(TestContext.Current.CancellationToken);
                 return await save;
@@ -223,16 +223,6 @@ public sealed class CollectionPersistenceTests(PostgresApiFixture database) : IC
         await using (command)
         {
             await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
-        }
-    }
-
-    private async Task WaitForABlockedRequestAsync()
-    {
-        while (!await database.InDatabaseAsync(context => context.Database
-            .SqlQuery<bool>($"SELECT EXISTS (SELECT FROM pg_locks WHERE NOT granted) AS \"Value\"")
-            .SingleAsync(TestContext.Current.CancellationToken)))
-        {
-            await Task.Delay(10, TestContext.Current.CancellationToken);
         }
     }
 
