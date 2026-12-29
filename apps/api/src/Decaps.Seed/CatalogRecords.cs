@@ -38,3 +38,9 @@ internal sealed record CatalogExtra(
     ExtraFamily Family,
     BeerFormat Format,
     IReadOnlyList<string> Codes);
+
+internal sealed record CatalogSeries(
+    string Id,
+    CatalogStory Title,
+    IReadOnlyList<string> Beers,
+    CatalogStory? Story = null);

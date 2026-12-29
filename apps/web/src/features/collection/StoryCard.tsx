@@ -4,10 +4,15 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PanelSection } from './PanelSection'
 import styles from './StoryCard.module.css'
 
-export function StoryCard({ story }: { readonly story: Story }) {
+type StoryCardProps = {
+  readonly story: Story
+  readonly title?: string
+}
+
+export function StoryCard({ story, title }: StoryCardProps) {
   const { story: texts } = useTexts()
   return (
-    <PanelSection title={texts.title}>
+    <PanelSection title={title ?? texts.title}>
       <Card>
         <p className={styles.story}>{texts.tell(story)}</p>
       </Card>

@@ -6,6 +6,7 @@ using Decaps.Domain.Collections;
 using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
+using Decaps.Domain.Series;
 using Decaps.Domain.Usage;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
@@ -77,6 +78,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
     public DbSet<SentBeer> SentBeers => Set<SentBeer>();
 
     public DbSet<Wish> Wishes => Set<Wish>();
+
+    public DbSet<BeerSeries> Series => Set<BeerSeries>();
 
     public DbSet<WeekTotals> WeekTotals => Set<WeekTotals>();
 

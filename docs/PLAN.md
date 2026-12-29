@@ -39,7 +39,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | One beer, one card | Brand and variant. The scanned formats are kept on the same card. |
 | Formats | As many as beer is sold in: 84 cans, bottles, large formats and kegs, from 13.5 cl to 50 L. **Packs do not count.** |
 | Level | It rises with **XP** (2026-12-23), see [the scale](#xp-and-levels). |
-| Collection | No empty slots: we show the beers that the member added. |
+| Collection | No empty slots: we show the beers that the member added. What is left to find lives in the series, on their own page. |
 | Oddities | Cans that are not beers, starting with the energy drinks (2026-12-29). The scan makes the joke, "Ceci n'est pas une bière", then the can joins a shelf of its own, with a rating and a heart. No XP, no leaderboard, no shared tastes, and nothing about mixing it with alcohol. See [decision 0059](adr/0059-cans-that-are-not-beers.md). |
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
 | Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code that the scan of the app reads. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
@@ -55,6 +55,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Ratings | From 0.5 to 5 stars, and a heart, on the beers of your own collection. |
 | Taste | Five flavors from 1 to 5: bitter, sweet, sour, fruity, roasted (2026-12-25). Noting them is optional. The page of a beer shows the average of every member who noted them, from three members so that none is recognized, one profile per beer whatever the format. |
 | Wish list | On the page of a beer that you do not have, **"I'd like to taste it"** keeps it in your list (2026-12-29), whether a friend sent it or you saw it on a profile. Nobody else sees the list, it gives no XP, and a beer leaves it by itself once it joins your collection, see [decision 0053](adr/0053-a-wish-list-that-empties-itself.md). |
+| Series | Lists of beers that go together, written by us (2026-12-29): every version of a beer, a brewery, a theme. A beer fills its place once it is in the collection, and the missing ones show their name. No XP, no badge, no end date, see [decision 0063](adr/0063-series-of-chosen-beers.md). |
 | Reporting | A member can report a profile. Their name is never shown. The admin sees what was reported until they answer, even if the member changed it. |
 | Feedback | A member sends an idea, a problem or a question from the settings (2026-12-25). It reaches the admin with their username, and no email leaves. |
 | Game | Without a network, caps fall and the member stacks them (2026-12-28), with surprises to catch: a magnet, slow motion, a life and showers of caps (2026-12-29). It works offline and also hides in the settings. The record is the highest that the pile went, kept on the phone as soon as it is beaten. It gives no XP and says nothing about drinking. |
@@ -239,6 +240,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 - Beer page: photo, formats, style, alcohol content, units of alcohol per format, rating, taste, heart, the friends who have it, and the totals of all the members. A link opens it without an account, with the totals and the average taste only.
 - Delete a format or the beer, with an undo.
 - Wish list: the beers to find, kept from the page of a beer that you do not have. It opens from the profile.
+- Series: lists of beers to complete, that open from the profile. The screen of a new beer names those that move on.
 
 **Friends**
 - Search, follow, unfollow, share your link.

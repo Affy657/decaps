@@ -1,10 +1,8 @@
 import {
-  bottleOutline,
   canLines,
-  canOutline,
+  containerOutline,
   FORMAT_SHAPES,
   handleOutline,
-  kegOutline,
   linesAcross,
 } from '@/shared/components/FormatIcon/formatShapes'
 import { HardShadow } from '@/shared/components/HardShadow/HardShadow'
@@ -26,12 +24,6 @@ const LABELS = {
 
 type Shape = (typeof FORMAT_SHAPES)[BeerFormat]
 
-function outlineOf(shape: Shape): string {
-  if (shape.kind === 'can') return canOutline(shape)
-  if (shape.kind === 'bottle') return bottleOutline(shape)
-  return kegOutline(shape)
-}
-
 function linesOf(shape: Shape): string {
   if (shape.kind === 'can') return canLines(shape)
   if (shape.kind === 'keg') return linesAcross(shape.width, shape.hoops)
@@ -50,7 +42,7 @@ export function BeerSilhouette({ name, format }: BeerSilhouetteProps) {
   const shape = FORMAT_SHAPES[format]
   const width = shape.width + 2 * ROOM_BESIDE
   const height = shape.height + 2 * ROOM_ABOVE
-  const outline = outlineOf(shape)
+  const outline = containerOutline(shape)
   const handle = shape.kind === 'bottle' && shape.hasHandle ? handleOutline(shape) : ''
   const { solid, wire, grooves } = closureShape(shape)
   const box = `${-ROOM_BESIDE} ${-ROOM_ABOVE} ${width} ${height}`

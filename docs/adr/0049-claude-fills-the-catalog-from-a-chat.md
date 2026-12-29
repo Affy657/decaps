@@ -18,6 +18,7 @@ An access that writes in the catalog of production has to be hard to steal, narr
 - **Read** what is missing, a beer with its barcodes, a brewery, and what it wrote before. It can ask for the beers that members added alone, and for the queue of the admin with its look-alikes and doubtful codes: it sees when, never who added them.
 - **Fill a blank** of a beer or of a brewery, and **add a beer or a brewery**. An added beer has no barcode: most of those found on the web come from Open Food Facts. A value that is already there is never replaced, whoever wrote it.
 - **Take back what it wrote**, and nothing else.
+- **Write the series**, and rewrite or delete them (2026-12-29), see [0063](0063-series-of-chosen-beers.md).
 - It has no tool to delete a beer, to give a strike, to merge, to touch a code or a photo. No tool answers with the name, the rating or the number of members of anything.
 
 ### Where each value comes from
@@ -48,7 +49,7 @@ An access that writes in the catalog of production has to be hard to steal, narr
 
 - The request of Claude waits when Adrien is signed out: the app keeps its address and opens it after the sign-in.
 - **Whoever gets Adrien to approve a request from their own Claude gets in.** The return address is the same for everyone who uses Claude. The approval page says where it leads and to go on only after starting the connection oneself, and the limits above bound the harm.
-- Claude reads web pages, which can hold instructions written for it. It could then fill blanks with wrong values, never replace or delete a right one, nor reach the members.
+- Claude reads web pages, which can hold instructions written for it. It could then fill blanks with wrong values, never replace or delete a right one, nor reach the members. It could also rewrite or delete a series, which every member sees, and which the page does not show nor undo.
 - The page shows what an attacker would have written, but nobody is told. Adrien has a look after each session of work.
 - `ModelContextProtocol.AspNetCore` stays below 2.5, which asks for libraries of .NET 11. Dependabot ignores it until we move.
 - Firebase Hosting serves the two addresses under `/.well-known` from the API. The check of the site after a release reads them.

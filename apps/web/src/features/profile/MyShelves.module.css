@@ -1,5 +1,6 @@
 .shelves {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
   padding: var(--space-1) var(--page-gutter) var(--space-3);
 }
@@ -17,7 +18,7 @@
   margin-left: calc(-0.5 * var(--phone-rem));
 }
 
-.wish {
+.drawing {
   width: var(--icon-size-lg);
   height: var(--icon-size-lg);
   color: var(--color-accent);

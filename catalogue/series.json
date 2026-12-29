@@ -1,0 +1,60 @@
+[
+  {
+    "id": "la-factice",
+    "title": {
+      "french": "Toute La Factice",
+      "english": "All of La Factice"
+    },
+    "story": {
+      "french": "Les trois actes de la maison, dans l'ordre où les trois sœurs les ont écrits. C'est toujours l'ambrée qui fait tomber le rideau.",
+      "english": "The three acts of the house, in the order the three sisters wrote them. The amber always brings the curtain down."
+    },
+    "beers": [
+      "la-factice-blonde",
+      "la-factice-blanche",
+      "la-factice-ambree"
+    ]
+  },
+  {
+    "id": "du-jour-a-la-nuit",
+    "title": {
+      "french": "Du jour à la nuit",
+      "english": "From day to night"
+    },
+    "story": {
+      "french": "Une bière de chaque couleur, de la plus claire à la plus sombre. Alignées, elles font un joli coucher de soleil.",
+      "english": "One beer of each color, from the lightest to the darkest. In a row, they make a fine sunset."
+    },
+    "beers": [
+      "la-factice-blanche",
+      "la-factice-blonde",
+      "la-factice-ambree",
+      "houblon-fictif-rouge",
+      "brasserie-imaginaire-brune",
+      "brasserie-imaginaire-stout"
+    ]
+  },
+  {
+    "id": "le-houblon-fictif",
+    "title": {
+      "french": "Le Houblon Fictif",
+      "english": "Houblon Fictif"
+    },
+    "beers": [
+      "houblon-fictif-ipa",
+      "houblon-fictif-rouge"
+    ]
+  },
+  {
+    "id": "la-brasserie-imaginaire",
+    "title": {
+      "french": "L'Imaginaire au complet",
+      "english": "The whole Imaginaire"
+    },
+    "beers": [
+      "brasserie-imaginaire-brune",
+      "brasserie-imaginaire-triple",
+      "brasserie-imaginaire-stout"
+    ]
+  }
+]

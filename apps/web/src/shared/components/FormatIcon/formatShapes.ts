@@ -209,3 +209,9 @@ export function kegOutline({ width, height }: Keg): string {
   const down = height - 2 * KEG_RADIUS
   return `M${KEG_RADIUS} 0h${across}${round(1, 1)}v${down}${round(-1, 1)}h${-across}${round(-1, -1)}v${-down}${round(1, -1)}z`
 }
+
+export function containerOutline(shape: Can | Bottle | Keg): string {
+  if (shape.kind === 'can') return canOutline(shape)
+  if (shape.kind === 'bottle') return bottleOutline(shape)
+  return kegOutline(shape)
+}

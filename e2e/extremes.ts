@@ -11,6 +11,8 @@ const LONGEST_TYPED_TEXT = 80
 const LONGEST_USERNAME = 20
 const LONGEST_DESCRIPTION = 80
 const LONGEST_STORY = 600
+const LONGEST_TITLE = 40
+const MOST_BEERS_IN_SERIES = 24
 const LONGEST_FEEDBACK = 1000
 const FRIENDS = 150
 const BEERS = 400
@@ -209,6 +211,18 @@ const ANSWERS: Record<string, unknown> = {
     ...sentBeer(place),
     format: place % 4 === 0 ? null : 'can50',
   })),
+  '/api/series': many(60, (place) => ({
+    id: `series-${place}`,
+    title: {
+      french: pick([ONE_WORD, LONG_NAME, 'Les introuvables'], place)?.slice(0, LONGEST_TITLE),
+      english: 'Nowhere to be found',
+    },
+    story,
+    beers: many(place === 2 ? 2 : MOST_BEERS_IN_SERIES, (beer) => ({
+      ...sentBeer(beer * (place + 1)),
+      format: beer % 4 === 0 ? null : 'can50',
+    })),
+  })),
   '/api/me/sent-beers': {
     received: senders.map((sentBy, place) => ({ sentBy, beer: sentBeer(place) })),
     tasted: many(CARDS, (place) => ({
@@ -301,6 +315,7 @@ export async function tasteBeer(page: Page, address: string): Promise<void> {
   })
   await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
   await page.getByRole('heading', { name: 'Ajoutée !' }).waitFor()
+  await page.getByRole('list', { name: 'Tes séries avancent' }).waitFor()
 }
 
 const suggestions = many(5, (place) => ({
@@ -392,6 +407,9 @@ export const EXTREME_SCREENS = [
     '/app/collection/extreme',
     '/app/breweries/extreme',
     '/app/wishes',
+    '/app/series',
+    '/app/series/series-0',
+    '/app/series/series-1',
     '/app/activity',
     '/app/extras',
     '/app/extras?layout=list',

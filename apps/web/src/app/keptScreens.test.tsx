@@ -21,6 +21,7 @@ import {
 } from '@/features/friends/useFriends'
 import { useBlockMember } from '@/features/friends/useBlocks'
 import { useOwnAdditions } from '@/features/profile/useOwnAdditions'
+import { useSeries } from '@/features/series/useSeries'
 import { keepCopy } from '@/shared/api/copies'
 import { FEED_KEY, profileKey } from '@/shared/api/friendKeys'
 import { keepAnswers } from '@/shared/api/keptAnswers'
@@ -67,6 +68,7 @@ describe('the screens that the phone keeps', () => {
     ['a beer', '/beers/postiche', () => useBeer('postiche')],
     ['a brewery', '/breweries/factice', () => useBrewery('factice')],
     ['the wish list', '/me/wishes', useWishes],
+    ['the series', '/series', useSeries],
     ['the cans that are not beers', '/me/extras', useExtras],
     ['the beers sent for checking', '/me/additions', useOwnAdditions],
   ])('hold %s', async (_, address, useScreen) => {

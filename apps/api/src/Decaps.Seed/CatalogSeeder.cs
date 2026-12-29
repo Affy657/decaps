@@ -1,5 +1,6 @@
 using Decaps.Domain.Beers;
 using Decaps.Domain.Extras;
+using Decaps.Domain.Series;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,7 @@ public static class CatalogSeeder
     private const string BreweriesFile = "breweries.json";
     private const string CodesFile = "codes.json";
     private const string ExtrasFile = "extras.json";
+    private const string SeriesFile = "series.json";
 
     public static async Task<CatalogSyncSummary> SyncAsync(
         DecapsDbContext context,
@@ -22,7 +24,8 @@ public static class CatalogSeeder
         var beerLines = await CatalogFile.ReadAsync<List<CatalogBeer>>(Path.Combine(catalogFolder, BeersFile), cancellationToken);
         var codeLines = await CatalogFile.ReadAsync<List<CatalogCode>>(Path.Combine(catalogFolder, CodesFile), cancellationToken);
         var extraLines = await ReadExtrasAsync(catalogFolder, cancellationToken);
-        RequireKnownBeers(beerLines, codeLines);
+        var seriesLines = await ReadSeriesAsync(catalogFolder, cancellationToken);
+        RequireKnownBeers(beerLines, [.. codeLines.Select(code => code.Beer), .. seriesLines.SelectMany(line => line.Beers)]);
         RequireKnownBreweries(breweryLines, beerLines);
         var breweries = breweryLines.Select(CatalogMapper.ToBrewery).ToList();
         var infos = beerLines.Select(CatalogMapper.ToInfo).Where(info => !info.IsEmpty).ToList();
@@ -32,6 +35,7 @@ public static class CatalogSeeder
         var extraCodes = extraLines.SelectMany(CatalogMapper.ToExtraCodes).ToList();
         RequireOneMeaning([.. codes.Select(code => code.Gtin), .. extraCodes.Select(code => code.Gtin)]);
         await RequireFreeCodesAsync(context, extraCodes, cancellationToken);
+        var series = seriesLines.Select(CatalogMapper.ToSeries).ToList();
         if (target == CatalogTarget.Production)
         {
             RefuseInventedDrinks([.. codes.Select(code => code.Gtin), .. extraCodes.Select(code => code.Gtin)]);
@@ -43,17 +47,18 @@ public static class CatalogSeeder
         await MergeAsync(context, codes, code => code.Gtin, target, cancellationToken);
         await MergeAsync(context, extras, extra => extra.Id, target, cancellationToken);
         await MergeAsync(context, extraCodes, code => code.Gtin, target, cancellationToken);
+        await MergeSeriesAsync(context, series, target, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
         return new CatalogSyncSummary(beers.Count, codes.Count);
     }
 
-    private static void RequireKnownBeers(List<CatalogBeer> beers, List<CatalogCode> codes)
+    private static void RequireKnownBeers(List<CatalogBeer> beers, List<string?> named)
     {
         var known = beers.Select(beer => beer.Id).ToHashSet(StringComparer.Ordinal);
-        var orphan = codes.Find(code => code.Beer is not null && !known.Contains(code.Beer));
+        var orphan = named.Find(beer => beer is not null && !known.Contains(beer));
         if (orphan is not null)
         {
-            throw new InvalidDataException($"Unknown beer: {orphan.Beer}");
+            throw new InvalidDataException($"Unknown beer: {orphan}");
         }
     }
 
@@ -73,6 +78,28 @@ public static class CatalogSeeder
         if (shared is not null)
         {
             throw new InvalidDataException($"Code written twice: {shared.Key}");
+        }
+    }
+
+    private static async Task MergeSeriesAsync(
+        DecapsDbContext context,
+        List<BeerSeries> lines,
+        CatalogTarget target,
+        CancellationToken cancellationToken)
+    {
+        var known = await context.Series
+            .Include(series => series.Beers)
+            .ToDictionaryAsync(series => series.Id, cancellationToken);
+        foreach (var line in lines)
+        {
+            if (!known.TryGetValue(line.Id, out var stored))
+            {
+                context.Add(line);
+            }
+            else if (target == CatalogTarget.Development)
+            {
+                stored.Become(line);
+            }
         }
     }
 
@@ -103,6 +130,12 @@ public static class CatalogSeeder
     {
         var path = Path.Combine(catalogFolder, ExtrasFile);
         return File.Exists(path) ? await CatalogFile.ReadAsync<List<CatalogExtra>>(path, cancellationToken) : [];
+    }
+
+    private static async Task<List<CatalogSeries>> ReadSeriesAsync(string catalogFolder, CancellationToken cancellationToken)
+    {
+        var path = Path.Combine(catalogFolder, SeriesFile);
+        return File.Exists(path) ? await CatalogFile.ReadAsync<List<CatalogSeries>>(path, cancellationToken) : [];
     }
 
     private static async Task MergeAsync<TEntity, TKey>(
