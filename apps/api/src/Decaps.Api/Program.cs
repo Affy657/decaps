@@ -151,6 +151,7 @@ app.MapOpenApi().AllowAnonymous();
 app.MapHealthEndpoints();
 app.MapBeerEndpoints();
 app.MapCatalogAdminEndpoints();
+app.MapCodeAdminEndpoints();
 app.MapBreweryEndpoints();
 app.MapCatalogGapsEndpoints();
 app.MapCollectionEndpoints();

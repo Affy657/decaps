@@ -9,6 +9,8 @@ public interface ICatalogEditor
 
     Task<CatalogBeer?> ReadAsync(BeerId beer, CancellationToken cancellationToken);
 
+    Task<CatalogChange> AddAsync(Beer beer, BeerCode? code, CancellationToken cancellationToken);
+
     Task<CatalogChange> CorrectAsync(Beer beer, CancellationToken cancellationToken);
 
     Task<CatalogChange> CorrectAsync(BeerCode code, CancellationToken cancellationToken);

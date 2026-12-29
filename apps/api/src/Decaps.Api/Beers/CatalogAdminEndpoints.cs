@@ -24,6 +24,10 @@ public static class CatalogAdminEndpoints
             .WithName("ReadCatalogBeer")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized)
             .ProducesApiProblem(StatusCodes.Status404NotFound);
+        admin.MapPost("/beers", CreateBeerAsync)
+            .WithName("CreateBeer")
+            .ProducesApiProblem(StatusCodes.Status409Conflict)
+            .ProducesChangeProblems();
         admin.MapPut("/beers/{beer}", CorrectBeerAsync).WithName("CorrectBeer").ProducesChangeProblems();
         admin.MapPut("/beers/{beer}/photo", ReplacePhotoAsync)
             .WithName("ReplaceCatalogPhoto")
@@ -36,8 +40,6 @@ public static class CatalogAdminEndpoints
             .RequireRecentProof()
             .ProducesApiProblem(StatusCodes.Status409Conflict)
             .ProducesChangeProblems();
-        admin.MapPut("/codes/{gtin}", CorrectCodeAsync).WithName("CorrectCode").ProducesChangeProblems();
-        admin.MapDelete("/codes/{gtin}", DetachCodeAsync).WithName("DetachCode").RequireRecentProof().ProducesChangeProblems();
         return routes;
     }
 
@@ -64,13 +66,31 @@ public static class CatalogAdminEndpoints
             ? ApiAnswers.AnswerOf(await replaceCatalogPhoto.ExecuteAsync(new BeerId(beer), photo, cancellationToken))
             : ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.InvalidPhoto);
 
-    private static async Task<Results<NoContent, ProblemHttpResult>> DetachCodeAsync(
-        string gtin,
+    private static async Task<Results<NoContent, ProblemHttpResult>> CreateBeerAsync(
+        NewBeerBody body,
         ICatalogEditor catalog,
-        CancellationToken cancellationToken) =>
-        Gtin.TryCreate(gtin, out var code)
-            ? ApiAnswers.AnswerOf(await catalog.DetachAsync(code, cancellationToken))
+        CancellationToken cancellationToken)
+    {
+        var id = new BeerId(body.Id);
+        if (body.Beer.ToBeer(id) is not { } beer)
+        {
+            return ApiAnswers.BadRequest();
+        }
+
+        if (body.Code is not { } typed)
+        {
+            return ApiAnswers.AnswerOf(await catalog.AddAsync(beer, code: null, cancellationToken));
+        }
+
+        if (!Gtin.TryCreate(typed.Gtin, out var gtin))
+        {
+            return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.InvalidGtin);
+        }
+
+        return typed.ToCode(gtin, id) is { } code
+            ? ApiAnswers.AnswerOf(await catalog.AddAsync(beer, code, cancellationToken))
             : ApiAnswers.BadRequest();
+    }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> CorrectBeerAsync(
         Guid beer,
@@ -102,13 +122,4 @@ public static class CatalogAdminEndpoints
         await announceApprovals.ExecuteAsync(CancellationToken.None);
         return ApiAnswers.AnswerOf(change);
     }
-
-    private static async Task<Results<NoContent, ProblemHttpResult>> CorrectCodeAsync(
-        string gtin,
-        CodeBody body,
-        ICatalogEditor catalog,
-        CancellationToken cancellationToken) =>
-        Gtin.TryCreate(gtin, out var code) && body.ToCode(code) is { } corrected
-            ? ApiAnswers.AnswerOf(await catalog.CorrectAsync(corrected, cancellationToken))
-            : ApiAnswers.BadRequest();
 }

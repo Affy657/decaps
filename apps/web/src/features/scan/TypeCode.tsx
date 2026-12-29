@@ -5,12 +5,17 @@ import { FoamEdge } from '@/shared/components/Foam/FoamEdge'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import type { Gtin } from '@/shared/domain/gtin'
+import {
+  LONGEST_CODE,
+  onlyDigits,
+  readTypedCode,
+  type TypingProblem,
+} from '@/shared/domain/typedCode'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { arriveAtTop } from '@/shared/arriveAtTop'
 import { Bars } from './Bars'
 import styles from './TypeCode.module.css'
-import { LONGEST_CODE, onlyDigits, readTypedCode, type TypingProblem } from './typedCode'
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 const PLACES = Array.from({ length: LONGEST_CODE }, (_, place) => place)

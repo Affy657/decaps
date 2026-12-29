@@ -50,6 +50,8 @@ public sealed class CollectedFormat
         RemovedAt = null;
     }
 
+    internal void CorrectCode(Gtin right) => Code = right;
+
     internal void Remove(DateTimeOffset at) => RemovedAt ??= at;
 
     internal void Restore() => RemovedAt = null;

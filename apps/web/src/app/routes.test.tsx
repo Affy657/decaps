@@ -365,6 +365,8 @@ describe('routes', () => {
     { path: '/app/admin/changes/change-1', title: 'Changement proposé' },
     { path: '/app/admin/beers', title: 'Bières' },
     { path: '/app/admin/beers/canular-cerise', title: 'Corriger la fiche' },
+    { path: '/app/admin/beers/new', title: 'Ajouter une bière' },
+    { path: '/app/admin/codes/02000000000909', title: 'Déplacer le code' },
     { path: '/app/admin/breweries', title: 'Brasseries' },
     { path: '/app/admin/breweries/factice', title: 'Corriger la brasserie' },
     { path: '/app/admin/second-check', title: 'Deuxième vérification' },
