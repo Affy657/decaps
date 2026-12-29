@@ -23,9 +23,16 @@ const stream = {
   getTracks: () => [{ stop: stopTrack }],
 } as unknown as MediaStream
 
+type ApplyConstraints = (constraints: MediaTrackConstraints) => Promise<void>
+
+const refuseUnsupportedFirstSet: ApplyConstraints = ({ advanced }) =>
+  advanced?.[0]?.focusMode === undefined
+    ? Promise.resolve()
+    : Promise.reject(new DOMException('Unsupported focusMode.', 'OverconstrainedError'))
+
 function streamOf(
   capabilities: MediaTrackCapabilities | undefined,
-  applyConstraints = vi.fn(() => Promise.resolve()),
+  applyConstraints = vi.fn<ApplyConstraints>(() => Promise.resolve()),
 ) {
   const track = {
     addEventListener: vi.fn(),
@@ -224,7 +231,7 @@ describe('useBarcodeScanner', () => {
   })
 
   describe('with a light', () => {
-    const applyConstraints = vi.fn(() => Promise.resolve())
+    const applyConstraints = vi.fn<ApplyConstraints>(() => Promise.resolve())
 
     beforeEach(() => {
       getUserMedia.mockResolvedValue(streamOf({ torch: true }, applyConstraints))
@@ -248,13 +255,20 @@ describe('useBarcodeScanner', () => {
       await act(async () => result.current.toggleLight())
       expect(result.current.light).toBe('on')
       expect(applyConstraints).toHaveBeenLastCalledWith({
-        advanced: [{ focusMode: 'continuous' }, { torch: true }],
+        advanced: [{ torch: true }, { focusMode: 'continuous' }],
       })
       await act(async () => result.current.toggleLight())
       expect(result.current.light).toBe('off')
       expect(applyConstraints).toHaveBeenLastCalledWith({
-        advanced: [{ focusMode: 'continuous' }, { torch: false }],
+        advanced: [{ torch: false }, { focusMode: 'continuous' }],
       })
+    })
+
+    it('turns the light on when the camera cannot focus continuously', async () => {
+      const result = await filmWithLight()
+      applyConstraints.mockImplementationOnce(refuseUnsupportedFirstSet)
+      await act(async () => result.current.toggleLight())
+      expect(result.current.light).toBe('on')
     })
 
     it('says that the light is off when the phone refuses it', async () => {
@@ -272,12 +286,12 @@ describe('useBarcodeScanner', () => {
       detect.mockResolvedValue([VALID_CODE])
       await waitFor(() => expect(result.current.status).toBe('read'))
       expect(applyConstraints).toHaveBeenLastCalledWith({
-        advanced: [{ focusMode: 'continuous' }, { torch: false }],
+        advanced: [{ torch: false }, { focusMode: 'continuous' }],
       })
       await act(async () => result.current.scan())
       expect(result.current.light).toBe('on')
       expect(applyConstraints).toHaveBeenLastCalledWith({
-        advanced: [{ focusMode: 'continuous' }, { torch: true }],
+        advanced: [{ torch: true }, { focusMode: 'continuous' }],
       })
     })
   })

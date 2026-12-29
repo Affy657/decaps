@@ -1139,7 +1139,7 @@ export const en: PageTexts = {
         emerald: 'Emerald cap',
         brewer: 'Brewer cap',
         additions: 'Sent beers to check',
-        shelves: 'Cards of the oddities and the wish list',
+        shelves: 'Card of the oddities',
         extras: 'Oddities',
         manyExtras: 'Oddities, 180 cans',
         extrasFromMemory: 'No connection, oddities kept',

@@ -1,10 +1,7 @@
 .card {
   display: grid;
-  flex: 1 1 5rem;
   align-items: center;
-  min-width: 0;
   min-height: calc(4 * var(--phone-rem));
-  container-type: inline-size;
   padding: var(--space-2) var(--space-2-5);
   border-radius: var(--radius-lg);
   background: var(--color-surface-raised);
@@ -45,29 +42,4 @@
   flex: none;
   width: var(--icon-size);
   height: var(--icon-size);
-}
-
-@container (max-width: 8.5rem) {
-  .chevron {
-    display: none;
-  }
-}
-
-@container (max-width: 6.5rem) {
-  .inside {
-    flex-wrap: wrap;
-    justify-content: center;
-    text-align: center;
-  }
-
-  .words {
-    display: contents;
-  }
-
-  .title {
-    flex-basis: 100%;
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-tight);
-  }
 }

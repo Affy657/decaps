@@ -252,13 +252,20 @@ export async function backgroundOf(element: Locator): Promise<Color> {
   return [red, green, blue]
 }
 
-export async function showWholePage(page: Page): Promise<void> {
+const MOST_GROWTHS = 3
+
+export async function showWholePage(page: Page, growths = MOST_GROWTHS): Promise<void> {
   const { width, height } = await page.evaluate(() => ({
     width: window.innerWidth,
     height: document.documentElement.scrollHeight,
   }))
   await page.setViewportSize({ width, height })
   await page.waitForFunction((expected) => window.innerHeight === expected, height)
+  await waitForStillLayout(page)
+  const isCut = await page.evaluate(
+    () => document.documentElement.scrollHeight > window.innerHeight,
+  )
+  if (isCut && growths > 1) await showWholePage(page, growths - 1)
 }
 
 async function waitForStillLayout(page: Page): Promise<void> {

@@ -335,11 +335,11 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `collection` | Cards, list, sorting, filters, rating, taste, deletion, a beer that only friends have, sending a beer | `beers`, `outage` |
 | `breweries` | The page of a brewery | `beers`, `collection`, `friends` |
 | `series` | The series and the formats to complete, one series, the ones that a new beer moves on | `beers`, `collection`, `friends` |
-| `map` | The map of the breweries, and those of a place or a country | `beers`, `breweries`, `collection`, `friends` |
+| `map` | The map of the breweries, and those of a place or a country | `beers`, `breweries`, `collection`, `friends`, `series` |
 | `scan` | Camera, code by hand, results | `beers`, `collection`, `identify`, `account`, `series` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile, with the comparison, and their collection, the blocked members | `beers`, `account`, `collection`, `profile` |
-| `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `outage`, `map`, `series` |
+| `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `outage` |
 | `account` | Arrival, sign-in, settings, language, theme, notifications, installation, account deletion | `beers` |
 | `strikes` | The strikes that a member received | `account` |
 | `feedback` | Sending an idea, a problem or a question | `account`, `friends` |
@@ -354,7 +354,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 - **The phone never waits for one thing before it asks for the next.** The same `public/opening.js` runs before the code of the app arrives: it wakes the server and the database, and asks for the texts in the language of the phone, whose file the build writes in the page. The two first pages, the home and the collection, come with the code of the app.
 - **Someone who comes with the invitation sees the home at once**, while the server says whether they are already a member. Without an invitation in the phone, the opening screen waits for that answer: the home would tell a member that the beta is private.
 - **The foam and the crimped edges are single SVG outlines written in the page**, not hundreds of shapes. They take the colors of the theme, which an exported image cannot do.
-- **A new version shows by itself.** The app looks for it when it opens and when it comes back on the screen. It reloads at once if nobody has touched it since, and otherwise on the next page, or when the member leaves the app. Leaving or coming back only reloads the four main pages, at the top, without an open panel, and never over unsaved work: a reload loses the place in a list.
+- **A new version shows by itself.** The app looks for it when it opens and when it comes back on the screen. It reloads at once if nobody has touched it since, and otherwise on the next page, or when the member leaves the app. Leaving or coming back only reloads the pages of the bottom bar, at the top, without an open panel, and never over unsaved work: a reload loses the place in a list.
 - **A smoothness check**: 200 beers on screen on the OnePlus, without stutter.
 
 **The limits to hold**

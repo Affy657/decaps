@@ -19,7 +19,7 @@ describe('MainLayout', () => {
     stubApi({ ...COLLECTION, 'PUT /me/collection/postiche/rating': refusal(500, 'unexpected') })
     const children = [
       { path: '/app/collection/:beerId', Component: BeerPage },
-      { path: '/app/friends', element: 'The friends' },
+      { path: '/app/activity', element: 'The friends' },
     ]
     const router = createMemoryRouter([{ Component: MainLayout, children }], {
       initialEntries: ['/app/collection/postiche'],

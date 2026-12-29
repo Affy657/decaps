@@ -238,6 +238,10 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 The title of a page, on its band of foam. Its buttons are as close to the top of the screen as the tabs of the bottom bar are to its edge, and so are those of the profile. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right. A title too long shrinks until its longest word fits on a line and the whole title in about five, thanks to `fittingWords`. `detail` says one more thing after the title, smaller, such as the formats next to the beers, and goes under it when both do not fit. `info` adds an `InfoBubble` after the title.
 
+### SectionTabs
+
+The pages that share one tab of the bottom bar, two or three, under the title that they share. Each one keeps its address and is a link: the current one is on `accent`, and going from one to the other adds nothing to the history, so the back button leaves the section. The names share the width, in two lines at most.
+
 ### Sheet
 
 A question or a few settings, above the current screen. It is a real modal window: the page behind does not move, Escape and a tap outside close it, the title takes the focus, then the button that opened it gets it back. A long title shrinks, then stops after three lines. The main action goes into `footer`, which stays visible when the content scrolls. When it closes, it slides away with its last words, out of reach of a finger and of a screen reader. `onClosed` runs once it has slid away and given the focus back, for a screen that wants the focus elsewhere. `info` adds an `InfoBubble` after the title.

@@ -73,6 +73,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0065](0065-claude-repairs-the-catalog-alone.md) | Claude repairs the catalog alone, with a proof | Accepted |
 | [0066](0066-map-of-the-breweries.md) | Map of the breweries | Accepted |
 | [0067](0067-formats-still-to-find.md) | Formats still to find, from the known barcodes | Accepted |
+| [0068](0068-pages-by-section.md) | Pages by section, five questions in the bottom bar | Accepted |
 
 ## Format
 

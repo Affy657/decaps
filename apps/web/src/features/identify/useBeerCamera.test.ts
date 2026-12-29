@@ -50,7 +50,7 @@ describe('useBeerCamera', () => {
     act(() => result.current.toggleLight())
     expect(result.current.light).toBe('on')
     expect(lamp.applyConstraints).toHaveBeenLastCalledWith({
-      advanced: [{ focusMode: 'continuous' }, { torch: true }],
+      advanced: [{ torch: true }, { focusMode: 'continuous' }],
     })
   })
 

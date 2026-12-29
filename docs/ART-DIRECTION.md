@@ -229,7 +229,7 @@ The admin is the only part laid out for a computer too, asked by Adrien on 2026-
 |---|---|
 | The badge or the photo, half on the foam | Opens the changes of the profile. The sharing and the settings are on each side |
 | The level, across the whole width | Shows the XP, what remains before the next level and the next ring, and opens its details: the member's cap with the XP, the path of the six rings in two rows, those earned, the next one and the others, then what gives how much, then the first times, with the XP of each and the colors and the styles still to find |
-| The other shelves, as cards side by side | "Hors-série" with its last three cans, for the cans that are not beers, "Séries" with a crate, for the lists to complete, and "Envies" with a bookmark, for the wish list. When three do not fit side by side, each one puts its name under its count, then they go on several rows. Each one shows its count. A card without anything behind it does not show. Chosen by Adrien on 2026-12-29 over rows at the bottom of the page, and over tabs or cards in the collection |
+| "Hors-série", on a card | The count and the last three cans, for the cans that are not beers. It does not show while there are none. "Séries" and "Envies" stood next to it until they joined the bottom bar, see [0068](adr/0068-pages-by-section.md) |
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
 | The average rating and the formats, on the foam | The formats as icons in a row, the most frequent first, that scrolls sideways. One is cut at the edge to show that others follow. Beyond three, "Tout voir" shows them all at once in a sheet |
@@ -266,6 +266,13 @@ A beer that you do not have opens the same page without the heart, the rating an
 
 A link opens the same page without an account. It only keeps the beer, the totals and the average taste of all the members, with a button that opens the app.
 
+The pages were put back in order on 2026-12-29, with the same look, see [0068](adr/0068-pages-by-section.md). Two tabs of the bottom bar hold several pages, that a row of names joins under the title:
+
+| Tab of the bottom bar | Its pages, the first one opens |
+|---|---|
+| Séries | "Séries", "Brasseries" with the map, "Envies" |
+| Amis | "Actualité", "Classement" |
+
 "Amis" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
 
 | From top to bottom | What it does |
@@ -276,7 +283,7 @@ A link opens the same page without an account. It only keeps the beer, the total
 | All the piles, in the other view | Every member in a row that scrolls sideways, opened on your pile |
 | Who follows you | Two members that you do not follow yet, with the button to follow them. "Tout voir" leads to all of them. In every list, "Suivre" becomes a square button with a check once the member is followed, which leaves the room to the username |
 
-The wish list was built on 2026-12-29 without a drawing. It shows its beers in the same frames as the collection, three in a row on a phone, and opens from a card at the top of the profile. Adrien wants nothing more above the beers of the collection, which already gives a lot of its screen to its buttons.
+The wish list was built on 2026-12-29 without a drawing. It shows its beers in the same frames as the collection, three in a row on a phone, and is the last tab of the series. Adrien wants nothing more above the beers of the collection, which already gives a lot of its screen to its buttons.
 
 The series were drawn on 2026-12-29 in three directions, and Adrien chose this one the same day.
 
@@ -286,7 +293,7 @@ The series were drawn on 2026-12-29 in three directions, and Adrien chose this o
 | A series | The count and its bar on a white card, then the beers in the frames of the collection, in the order of the series. A missing one is a pale frame with the dashed outline, and a bookmark when it is on the wish list. The foam below says why these beers go together |
 | A new beer, after a scan | Under the XP, one row for each series that moves on, three at most |
 
-"Outils" was built on 2026-12-25 without a drawing, from the same blocks. It opens from the toolbox under the settings, on the profile.
+"Outils" was built on 2026-12-25 without a drawing, from the same blocks. It opens from the settings.
 
 | From top to bottom | What it does |
 |---|---|

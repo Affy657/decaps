@@ -2,6 +2,16 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.43.2] - 2026-12-30
+
+### Changed
+
+- **Pages put back in order**: the series, the breweries and the wish list share a tab of the bottom bar, the activity joins the friends, and the tools move to the settings.
+
+### Fixed
+
+- **The light of the scan turns on with more cameras**: a camera that cannot focus continuously no longer refuses it.
+
 ## [0.43.1] - 2026-12-29
 
 ### Changed

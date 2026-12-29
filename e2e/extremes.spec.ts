@@ -66,13 +66,12 @@ for (const width of [320, 360, 393]) {
   test.describe(`on a phone of ${width} px`, () => {
     test.use({ viewport: { width, height: 700 } })
 
-    test('the words of the cards of the profile keep clear of the arrow', async ({ page }) => {
+    test('the words of the card of the cans keep clear of its arrow', async ({ page }) => {
       await openAtExtremes(page, '/app/profile')
-      for (const name of [/Hors.*série$/, /Séries$/, /Envies$/]) {
-        const title = page.getByRole('link', { name }).getByText(name)
-        await expect(title).toBeVisible()
-        expect(await roomRightOf(title)).toBeGreaterThanOrEqual(0)
-      }
+      const name = /Hors.*série$/
+      const title = page.getByRole('link', { name }).getByText(name)
+      await expect(title).toBeVisible()
+      expect(await roomRightOf(title)).toBeGreaterThanOrEqual(0)
     })
   })
 }

@@ -1,11 +1,11 @@
 import { addTransitionType, startTransition } from 'react'
 import { NavigationType, type createBrowserRouter } from 'react-router'
-import { PATHS } from '@/shared/paths'
+import { PATHS, TAB_PAGES } from '@/shared/paths'
 
 type Router = Pick<ReturnType<typeof createBrowserRouter>, 'state' | 'subscribe'>
 type Move = 'tab' | 'forward' | 'back' | 'rise' | 'fall'
 
-const TABS = new Set<string>([PATHS.collection, PATHS.activity, PATHS.friends, PATHS.profile])
+const TABS = new Set<string>(TAB_PAGES)
 
 export function moveBetween(from: string, to: string, action: NavigationType): Move {
   if (to === PATHS.scan) return 'rise'

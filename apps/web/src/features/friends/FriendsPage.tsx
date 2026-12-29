@@ -1,5 +1,4 @@
 import { ChartNoAxesColumnDecreasing, Search, Trophy } from 'lucide-react'
-import { useNavigate } from 'react-router'
 import { SectionHeading } from '@/features/profile/SectionHeading'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
@@ -9,12 +8,12 @@ import { PATHS } from '@/shared/paths'
 import { AllPiles } from './AllPiles'
 import { EmptyMessage } from './EmptyPanel'
 import styles from './FriendsPage.module.css'
+import { FriendsScreen } from './FriendsScreen'
 import { Loaded } from './Loaded'
 import { MyFollowers } from './MyFollowers'
 import { OtherPlaces } from './OtherPlaces'
 import { GhostPodium, Podium } from './Podium'
 import { PODIUM_PLACES, rankPiles, type RankedPile } from './ranking'
-import { Screen } from './Screen'
 import { ShareMyLink } from './ShareMyLink'
 import { useLeaderboard } from './useFriends'
 import { useLeaderboardView, type LeaderboardView } from './useLeaderboardView'
@@ -104,30 +103,14 @@ function Ranking({ piles, view }: RankingProps) {
 }
 
 export function FriendsPage() {
-  const { friends } = useTexts()
-  const navigate = useNavigate()
   const leaderboard = useLeaderboard()
   const { view, show } = useLeaderboardView()
   const hasOtherView = (leaderboard.data?.length ?? 0) > PODIUM_PLACES
   return (
-    <Screen
-      title={friends.title}
-      aside={
-        <>
-          {hasOtherView && <ViewButton view={view} onShow={show} />}
-          <IconButton
-            icon={Search}
-            ariaLabel={friends.find}
-            variant="highlighted"
-            onClick={() => void navigate(PATHS.findFriend)}
-          />
-          <ShareMyLink />
-        </>
-      }
-    >
+    <FriendsScreen aside={hasOtherView && <ViewButton view={view} onShow={show} />}>
       <Loaded query={leaderboard} loading={<LoadingPiles />}>
         {(piles) => <Ranking piles={rankPiles(piles)} view={view} />}
       </Loaded>
-    </Screen>
+    </FriendsScreen>
   )
 }

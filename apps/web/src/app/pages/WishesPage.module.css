@@ -1,7 +1,7 @@
 .list {
   display: grid;
   gap: var(--space-5);
-  padding: var(--space-4) var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+  padding: var(--space-4) var(--page-gutter) var(--space-10);
 }
 
 .tiles {
