@@ -29,6 +29,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
 
         tools.Select(tool => tool.Name).Should().BeEquivalentTo(
             "list_missing_data",
+            "list_additions_to_check",
             "search_beers",
             "list_breweries",
             "read_beer",
@@ -37,6 +38,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             "complete_beer",
             "complete_brewery",
             "add_brewery",
+            "add_beer",
             "undo_written_data");
         var complete = tools.Single(tool => tool.Name == "complete_beer").JsonSchema.ToString();
         complete.Should().Contain("paleAle").And.Contain("600 characters").And.NotContain("\"complete\"");
@@ -153,6 +155,82 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     }
 
     [Fact]
+    public async Task Shows_what_is_doubtful_in_the_queue_without_naming_the_member()
+    {
+        var known = await api.AddBeerAsync();
+        var right = await api.AddCodeAsync(known);
+        var added = await api.AddBeerAsync();
+        var addition = await api.AddNewBeerToCheckAsync(added, SampleCodes.SimilarTo(right));
+        await using var claude = await ConnectAsync();
+
+        var text = await CallAsync(claude, "list_additions_to_check");
+
+        var toCheck = Read<JsonElement>(text).EnumerateArray()
+            .Single(entry => entry.GetProperty("beer").GetProperty("id").GetGuid() == added.Value);
+        toCheck.GetProperty("kind").GetString().Should().Be("newBeer");
+        toCheck.GetProperty("code").GetString().Should().Be(addition.Gtin.Value);
+        toCheck.GetProperty("format").GetString().Should().Be("can50");
+        IdsOf(toCheck.GetProperty("lookAlikes")).Should().Contain(known.Value).And.NotContain(added.Value);
+        var similar = toCheck.GetProperty("similarCode");
+        similar.GetProperty("code").GetString().Should().Be(right.Value);
+        similar.GetProperty("beer").GetProperty("id").GetGuid().Should().Be(known.Value);
+        text.Should().NotContain("member").And.NotContain("/photo");
+    }
+
+    [Fact]
+    public async Task Adds_a_beer_then_takes_it_back()
+    {
+        await using var claude = await ConnectAsync();
+        var name = $"Bobard {Guid.CreateVersion7()}";
+
+        var beer = Read<NewBeer>(await CallAsync(claude, "add_beer", NewBeerOf(name))).BeerId;
+
+        var details = Read<JsonElement>(await CallAsync(claude, "read_beer", new() { ["beerId"] = beer }));
+        details.GetProperty("name").GetString().Should().Be(name);
+        details.GetProperty("known").GetProperty("color").GetString().Should().Be("Amber");
+        var written = details.GetProperty("written").EnumerateArray().ToList();
+        written.Select(fact => fact.GetProperty("field").GetString())
+            .Should().BeEquivalentTo("name", "brand", "variant", "color");
+        written.Should().OnlyContain(fact => fact.GetProperty("source").GetString() == Source);
+        await RefuseAsync(claude, "add_beer", NewBeerOf(name.ToUpperInvariant()), "The catalog already has a beer with this name.");
+
+        var fact = new Dictionary<string, object?>
+        {
+            ["factId"] = written.Single(filled => filled.GetProperty("field").GetString() == "name").GetProperty("factId").GetGuid(),
+        };
+        await CallAsync(claude, "complete_beer", new()
+        {
+            ["beerId"] = beer,
+            ["values"] = new
+            {
+                story = new { french = "Née d'une blague.", english = "Born as a joke.", source = Source },
+            },
+        });
+        (await CallAsync(claude, "undo_written_data", fact)).Should().Be("Done.");
+        await RefuseAsync(claude, "read_beer", new() { ["beerId"] = beer }, "No beer has this id.");
+        await RefuseAsync(claude, "undo_written_data", fact, "No written value has this factId.");
+    }
+
+    [Fact]
+    public async Task Keeps_an_added_beer_that_the_app_uses()
+    {
+        await using var claude = await ConnectAsync();
+        var beer = Read<NewBeer>(await CallAsync(claude, "add_beer", NewBeerOf($"Bobard {Guid.CreateVersion7()}"))).BeerId;
+        await api.AddCodeAsync(new BeerId(beer));
+        var name = await api.InDatabaseAsync(context => context.CatalogFacts.SingleAsync(
+            fact => fact.BeerId == new BeerId(beer) && fact.Field == CatalogField.Name,
+            TestContext.Current.CancellationToken));
+
+        await RefuseAsync(
+            claude,
+            "undo_written_data",
+            new() { ["factId"] = name.Id.Value },
+            "The app already uses this beer, so it stays.");
+        using var admin = await api.CreateAdminClientAsync();
+        (await UndoAsync(admin, name.Id.Value)).Should().Be((HttpStatusCode.Conflict, ErrorCode.BeerInUse));
+    }
+
+    [Fact]
     public async Task Fills_a_brewery_and_reads_what_it_wrote()
     {
         var brewery = await api.AddBreweryAsync();
@@ -216,6 +294,8 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         await RefuseAsync(claude, "add_brewery", NewBreweryOf(known.ToUpperInvariant(), Source), "The catalog already has a brewery with this name.");
         await RefuseAsync(claude, "add_brewery", NewBreweryOf("Postiche", "my memory"), "This source is not an address that can be used.");
         await RefuseAsync(claude, "add_brewery", NewBreweryOf(" ", Source), "This name is not valid.");
+        await RefuseAsync(claude, "add_beer", NewBeerOf(" "), "This name is not valid.");
+        await RefuseAsync(claude, "add_beer", NewBeerOf("Bobard", "my memory"), "This source is not an address that can be used.");
     }
 
     [Fact]
@@ -371,6 +451,15 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
 
     private static Dictionary<string, object?> NewBreweryOf(string name, string source) =>
         new() { ["name"] = name, ["country"] = "be", ["source"] = source };
+
+    private static Dictionary<string, object?> NewBeerOf(string name, string source = Source) => new()
+    {
+        ["name"] = name,
+        ["brand"] = "Bobard",
+        ["variant"] = "Ambrée",
+        ["color"] = "amber",
+        ["source"] = source,
+    };
 
     private static JsonElement Find(JsonElement entries, Guid id) =>
         entries.EnumerateArray().Single(entry => entry.GetProperty("id").GetGuid() == id);

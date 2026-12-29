@@ -15,8 +15,8 @@ An access that writes in the catalog of production has to be hard to steal, narr
 
 ### What Claude can do
 
-- **Read** what is missing, a beer with its barcodes, a brewery, and what it wrote before. It can ask for the beers that members added alone: it sees the day, never who added them.
-- **Fill a blank** of a beer or of a brewery, and **add a brewery**. A value that is already there is never replaced, whoever wrote it.
+- **Read** what is missing, a beer with its barcodes, a brewery, and what it wrote before. It can ask for the beers that members added alone, and for the queue of the admin with its look-alikes and doubtful codes: it sees the day, never who added them.
+- **Fill a blank** of a beer or of a brewery, and **add a beer or a brewery**. An added beer has no barcode: most of those found on the web come from Open Food Facts. A value that is already there is never replaced, whoever wrote it.
 - **Take back what it wrote**, and nothing else.
 - It has no tool to delete a beer, to give a strike, to merge, to touch a code or a photo. No tool answers with the name, the rating or the number of members of anything.
 
@@ -25,7 +25,7 @@ An access that writes in the catalog of production has to be hard to steal, narr
 - **Each value comes with the address of the page where Claude read it**, kept in `catalog_facts` with the value and the date.
 - A source at Open Food Facts, at one of the copies we met, or at an archive of them, is refused: the database would owe them its license. The list is in `FactSource`.
 - **The admin page "Claude" lists the values with their source, the latest first, and takes one back in two taps.** The blank comes back, and the same value is refused from then on, also after a merge. A value that someone corrected since stays. A value emptied by hand in a form is not remembered: Claude could write it again.
-- Taking back the name of a brewery that Claude added removes the brewery and all that was written about it, unless a beer uses it or someone completed it. Nothing remembers it after that. A country corrected by hand does not stop the removal.
+- Taking back the name of a beer or of a brewery that Claude added removes it and all that was written about it, unless it is used or someone completed it. A beer is used as soon as it has a barcode, a photo or a trace of a member. Nothing remembers it after that. A country corrected by hand does not stop the removal.
 
 ### How it gets in
 

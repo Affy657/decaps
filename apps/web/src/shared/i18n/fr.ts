@@ -143,6 +143,7 @@ const errors: Record<ApiErrorCode, string> = {
     'Tu as envoyé 20 messages en un jour, laisse-nous le temps de les lire. Réessaie dans quelques heures.',
   breweryNameTaken: 'Cette brasserie existe déjà.',
   breweryInUse: 'Cette brasserie sert déjà à une fiche. Retire-la d’abord de cette fiche.',
+  beerInUse: 'Cette bière sert déjà dans l’appli. Supprime-la depuis sa fiche.',
   codeTaken:
     'Ce code-barres est déjà au catalogue, sur une autre fiche ou sur un pack. Fusionne les deux fiches, ou déplace d’abord ce code.',
   notFromClaude: 'Cette demande ne vient pas de Claude. Relance la connexion depuis Claude.',

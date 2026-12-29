@@ -62,18 +62,26 @@ public sealed class WritingTools(CompleteEntry complete)
         CancellationToken cancellationToken)
     {
         var (answer, brewery) = await add.ExecuteAsync(name, country, source, cancellationToken);
-        return brewery is { } id
-            ? new NewBrewery(id.Value)
-            : throw new McpException(answer switch
-            {
-                AddBreweryAnswer.NameTaken => "The catalog already has a brewery with this name.",
-                AddBreweryAnswer.InvalidSource => "This source is not an address that can be used.",
-                _ => "This name is not valid.",
-            });
+        return brewery is { } id ? new NewBrewery(id.Value) : throw Refuse(answer, "a brewery");
+    }
+
+    [McpServerTool(Name = "add_beer", Title = "Add a beer", Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Adds a beer that the catalog does not have. Look for it with search_beers first, under each of its names. It has no barcode: only a scan or the admin brings one. Fill the rest with complete_beer.")]
+    public static async Task<NewBeer> AddBeerAsync(
+        AddBeer add,
+        [Description("The full name, with the brand, such as La Goudale Blonde")] string name,
+        [Description("The brand, such as La Goudale")] string brand,
+        [Description("What tells this beer from the others of the brand, such as Blonde")] string variant,
+        BeerColor color,
+        [Description("The address of the page where you read all of this")] string source,
+        CancellationToken cancellationToken)
+    {
+        var (answer, beer) = await add.ExecuteAsync(name, brand, variant, color, source, cancellationToken);
+        return beer is { } id ? new NewBeer(id.Value) : throw Refuse(answer, "a beer");
     }
 
     [McpServerTool(Name = "undo_written_data", Title = "Undo a written value", Destructive = true, Idempotent = true, OpenWorld = false)]
-    [Description("Takes back one value written with these tools, by its factId. The blank comes back. Undoing the name of a brewery that you added removes this brewery.")]
+    [Description("Takes back one value written with these tools, by its factId. The blank comes back. Undoing the name of a beer or of a brewery that you added removes it.")]
     public static async Task<string> UndoAsync(
         UndoFact undo,
         [Description("The factId, from list_written_data, read_beer or read_brewery")] Guid factId,
@@ -82,9 +90,17 @@ public sealed class WritingTools(CompleteEntry complete)
         {
             UndoAnswer.Undone => "Done.",
             UndoAnswer.ChangedSince => throw new McpException("The value was corrected since, so it stays."),
-            UndoAnswer.InUse => throw new McpException("A beer uses this brewery. Undo the brewery of the beer first."),
+            UndoAnswer.BreweryInUse => throw new McpException("A beer uses this brewery. Undo the brewery of the beer first."),
+            UndoAnswer.BeerInUse => throw new McpException("The app already uses this beer, so it stays."),
             _ => throw new McpException("No written value has this factId."),
         };
+
+    private static McpException Refuse(AddEntryAnswer answer, string entry) => new(answer switch
+    {
+        AddEntryAnswer.NameTaken => $"The catalog already has {entry} with this name.",
+        AddEntryAnswer.InvalidSource => "This source is not an address that can be used.",
+        _ => "This name is not valid.",
+    });
 
     private async Task<IReadOnlyList<AnsweredFact>> CompleteAsync(
         EntryId entry,

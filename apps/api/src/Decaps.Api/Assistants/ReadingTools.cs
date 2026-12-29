@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Decaps.Application;
+using Decaps.Application.Additions;
 using Decaps.Application.Assistants;
 using Decaps.Application.Beers;
 using Decaps.Application.Breweries;
@@ -15,6 +16,7 @@ namespace Decaps.Api.Assistants;
 [McpServerToolType]
 public sealed class ReadingTools(IFilledEntries entries)
 {
+    private const int AdditionLimit = 100;
     private const string PageDescription = "The page to read, from 1";
 
     [McpServerTool(Name = "list_missing_data", Title = "List what is missing", ReadOnly = true, OpenWorld = false)]
@@ -27,6 +29,13 @@ public sealed class ReadingTools(IFilledEntries entries)
         MissingData.From(addedByMembers
             ? await gaps.FindAddedAsync(ListPage.Of(page), cancellationToken)
             : await gaps.FindFillableAsync(ListPage.Of(page), cancellationToken));
+
+    [McpServerTool(Name = "list_additions_to_check", Title = "List what waits for a check", ReadOnly = true, OpenWorld = false)]
+    [Description("Lists the beers, the barcodes and the photos that members sent and that nobody checked yet, the oldest first, 100 at most. A beer comes with the beers of the catalog that look like it, a barcode with the known one that ends the same.")]
+    public static async Task<IReadOnlyList<AddedEntry>> ListAdditionsToCheckAsync(
+        ExamineAdditions examine,
+        CancellationToken cancellationToken) =>
+        [.. (await examine.ExecuteAsync(AdditionLimit, cancellationToken)).Select(AddedEntry.From)];
 
     [McpServerTool(Name = "search_beers", Title = "Search the beers", ReadOnly = true, OpenWorld = false)]
     [Description("Finds the beers of the catalog whose name matches the words. At most 50.")]

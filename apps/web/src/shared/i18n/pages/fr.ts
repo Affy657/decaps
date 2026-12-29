@@ -102,6 +102,12 @@ export const fr = {
       text: 'La brasserie ajoutée par Claude sort du catalogue, avec tout ce qu’il a écrit sur elle.',
       keep: 'Garder la brasserie',
     },
+    removeBeer: {
+      action: 'Retirer',
+      question: 'Retirer cette bière ?',
+      text: 'La bière ajoutée par Claude sort du catalogue, avec tout ce qu’il a écrit sur elle.',
+      keep: 'Garder la bière',
+    },
     onlyIfYouAsked:
       'Tu reviendras ensuite sur claude.ai. Continue seulement si tu viens de lancer la connexion dans Claude. Sinon, quelqu’un essaie d’entrer à ta place.',
     allowed: 'Claude pourra',
@@ -109,7 +115,8 @@ export const fr = {
     allowedActions: [
       'lire les fiches et ce qu’il y manque',
       'remplir les cases vides, avec une source',
-      'ajouter une brasserie',
+      'voir ce qui attend une vérification, sans savoir qui l’a envoyé',
+      'ajouter une bière ou une brasserie',
     ],
     refusedActions: [
       'changer ou effacer ce que d’autres ont écrit',
