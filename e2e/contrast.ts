@@ -102,13 +102,14 @@ function readTextAreas(root: string): TextArea[] {
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT)
   const typed = 'input:not([type="range"], [type="radio"], [type="checkbox"])'
   const areas = [...container.querySelectorAll<HTMLInputElement>(typed)].flatMap((input) => {
-    const { x, y, height } = input.getBoundingClientRect()
+    const { x, y, width, height } = input.getBoundingClientRect()
     const style = getComputedStyle(input)
-    const start = Number.parseFloat(style.paddingLeft)
+    const start = Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.paddingLeft)
+    const end = Number.parseFloat(style.borderRightWidth) + Number.parseFloat(style.paddingRight)
     const line = new DOMRect(
-      x + input.clientLeft + start,
+      x + start,
       y + (height - lineHeightOf(style)) / 2,
-      input.clientWidth - start - Number.parseFloat(style.paddingRight),
+      width - start - end,
       lineHeightOf(style),
     )
     return areasIn(input, input.value, [line])

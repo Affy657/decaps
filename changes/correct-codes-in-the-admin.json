@@ -1,4 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**Codes and beers of the admin**: replace a misread barcode without touching the collections, move a barcode to another beer or to a new one along with the collections that it filled, and create a beer from scratch."
-}

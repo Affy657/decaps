@@ -67,7 +67,7 @@ def cut_out(photo: np.ndarray, outline: Outline) -> Image.Image:
     mask = soft_mask(points, turned.shape)
     beer = mask > 220
     picture = with_full_contrast(in_white_light(turned, beer), beer)
-    rows, columns = np.where(mask > 20)
+    rows, columns = np.nonzero(mask > 20)
     colors = np.round(picture[..., ::-1] * 255).astype(np.uint8)
     whole = np.dstack([colors, mask])
     return Image.fromarray(whole[rows.min() : rows.max() + 1, columns.min() : columns.max() + 1])

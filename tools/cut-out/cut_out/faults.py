@@ -61,7 +61,7 @@ def has_colored_light(photo: np.ndarray) -> bool:
 
 
 def lowest_row(mask: np.ndarray, columns: slice) -> int:
-    rows = np.where((mask[:, columns] > 127).any(axis=1))[0]
+    rows = np.nonzero((mask[:, columns] > 127).any(axis=1))[0]
     return int(rows[-1]) if len(rows) else 0
 
 

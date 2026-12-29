@@ -35,7 +35,7 @@ class Reader:
 
 
 def around_the_beer(part: np.ndarray) -> tuple[slice, slice]:
-    rows, columns = np.where(part)
+    rows, columns = np.nonzero(part)
     margin = int(np.ptp(rows) * MARGIN)
     return (
         slice(max(0, rows.min() - margin), rows.max() + margin + 1),
