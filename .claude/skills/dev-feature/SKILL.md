@@ -49,7 +49,7 @@ Skip it only when:
 
 In doubt, draw.
 
-1. **Draw two or three versions**, A, B and C. They differ in what a member notices: what comes first, how it is grouped, how many touches it takes. The same screen in two colors is one version. All of them keep the art direction.
+1. **Draw two or three versions**, A, B and C. They differ in what a member notices: what comes first, how it is grouped, how many touches it takes. The same screen in two colors is one version. They keep the art direction, unless the piece is a graphic redesign: then their look differs too.
 2. **Start from the real screen**, at phone size, with the real tokens and components and the invented beers of `catalogue`. When the screen exists already, show it as it is today next to the versions.
 3. **Show what decides**: the usual state with its final texts, in light and dark, then the empty, loading and error states and the longest content. An animation plays by itself. For a screen of the admin, show the computer too.
 4. **Publish one private page that opens on a phone**, with the versions side by side. Keep its source in the shared folder of the project, never in the repository.

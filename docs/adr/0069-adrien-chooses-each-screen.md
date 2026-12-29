@@ -12,7 +12,7 @@ The mockup step only covered a new screen that the approved mockup lacked. Any o
 **A change that shows on a screen is drawn in two or three versions, and Adrien chooses one before the screen is coded.**
 
 - It holds for every change started from that day, on a screen that exists already as much as on a new one.
-- The versions differ in how the screen is organized. All of them keep the "Foam and caps" art direction.
+- The versions differ in how the screen is organized, and keep the "Foam and caps" art direction. In a graphic redesign, their look differs too.
 - The code of the screen waits for the answer. What every version needs alike, such as the API, goes on.
 - The merge is still never asked: the choice comes before the code.
 
@@ -27,4 +27,4 @@ The steps, and the few changes that skip them, are in the `dev-feature` skill.
 ## Consequences
 
 - A change of a screen waits for Adrien. Another piece of work goes on in the meantime.
-- The approved mockup remains the reference of the style, not a reason to skip the choice.
+- The approved mockup remains the reference of the style until a redesign replaces it. It is never a reason to skip the choice.
