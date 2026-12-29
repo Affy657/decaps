@@ -39,7 +39,7 @@ function HardShadowSpecimen() {
     <Specimen name="HardShadow">
       <span className={styles.shadowed}>
         <HardShadow>
-          <svg viewBox={SHAPE_BOX}>
+          <svg viewBox={SHAPE_BOX} aria-hidden="true">
             <path d={CRIMPED_EDGE} />
           </svg>
         </HardShadow>
