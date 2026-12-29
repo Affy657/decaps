@@ -161,6 +161,7 @@
   --font-size-cap-sm: calc(0.875 * var(--phone-rem));
   --font-size-cap-md: calc(1 * var(--phone-rem));
   --font-size-cap-lg: calc(1.125 * var(--phone-rem));
+  --font-size-cap-xl: calc(2.25 * var(--phone-rem));
   --font-size-tab: clamp(calc(0.6875 * var(--phone-rem)), 3.4vw, 0.875rem);
   --font-size-chip: 0.9375rem;
   --font-size-md: 1rem;
@@ -169,6 +170,7 @@
   --font-size-button: min(1.25rem, 6.6vw);
   --font-size-xl: min(1.4375rem, 7.6vw);
   --font-size-row: min(1.25rem, 5.6vw);
+  --font-size-answer: min(1rem, 5vw);
   --font-size-podium: min(0.9375rem, 20cqi);
   --font-size-section: min(1.3125rem, 7.2vw);
   --font-size-title-sm: min(1.6875rem, 8.8vw);
@@ -207,6 +209,9 @@
   --space-6: calc(1.5 * var(--phone-rem));
   --space-8: calc(2 * var(--phone-rem));
   --space-10: calc(2.5 * var(--phone-rem));
+
+  --format-stage-height: calc(9 * var(--phone-rem));
+  --format-drawing-height: calc(3 * var(--phone-rem));
 
   --radius-sm: calc(0.5625 * var(--phone-rem));
   --radius-md: calc(0.75 * var(--phone-rem));
