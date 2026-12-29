@@ -26,7 +26,7 @@ The CI plays eight groups in parallel. Their steps are in `scripts/verify-groups
 |---|---|
 | `rules` | script tests with coverage thresholds, architecture, formatting, typed lint, Sonar rules, types, dead code (Knip), duplication (jscpd), formatting of the API |
 | `web` | tests with coverage thresholds, build |
-| `api` | build with analyzers, contract, architecture tests, tests on a real Postgres with coverage thresholds |
+| `api` | build with analyzers, tests of the tools, contract, architecture tests, tests on a real Postgres with coverage thresholds |
 | `browser` | Chromium and WebKit, in development and on the final build, contrast of the texts |
 | `journeys` | the complete journeys on the whole app: the final build, the real API, a real Postgres. Then the API of the last published version on the same database |
 | `design` | reference screenshots of `/design` |
@@ -46,7 +46,7 @@ The CI plays eight groups in parallel. Their steps are in `scripts/verify-groups
 - In a workflow, each action is pinned to the exact commit of its version, with the version in a comment.
 - The Playwright version is written in `package.json`, in the image of `ci.yml` and in `compose.browser.yaml`. They change together, `ci-browsers.test.mjs` checks it. The reference screenshots are taken again in the same pull request.
 - A dependency needs a reason in its commit. Look first at what the browser, .NET or an installed package already does.
-- **No npm package younger than seven days**, by `minimumReleaseAge` in `pnpm-workspace.yaml`. Dependabot waits as long, and one younger package in `pnpm-lock.yaml` makes all its npm updates fail. `package-age.test.mjs` compares the two delays. A security fix that cannot wait goes under `minimumReleaseAgeExclude`, and leaves it once it is old enough.
+- **No npm package younger than seven days**, by `minimumReleaseAge` in `pnpm-workspace.yaml`. Dependabot waits as long, and one younger package in `pnpm-lock.yaml` makes all its npm updates fail. `package-age.test.mjs` compares the two delays. `exclude-newer` gives the same delay to the Python packages of `tools/cut-out`. A security fix that cannot wait goes under `minimumReleaseAgeExclude`, and leaves it once it is old enough.
 - No secret in the repository, in a log or in an environment variable of an online session.
 
 ## Sonar

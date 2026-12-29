@@ -5,26 +5,34 @@ description: Prepare a batch of beer photos and entries for the Décaps' catalog
 
 # Prepare a batch of photos
 
-**This runs on Adrien's computer**, where the photos, the cutout model and past scripts are. An online session does not see the `data/` folder, which Git ignores.
+**This runs on Adrien's computer**, where the photos and the cutout model are. An online session does not see the `data/` folder, which Git ignores.
 
 A batch lives in one folder under `data/`. It starts from the queue of the members, from a folder of Adrien's photos, or from both.
 
-## 0. Download the queue
+## 0. Prepare the photos
 
 ```
-dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- fetch data/<batch>
+pnpm run photos data/<batch>
 ```
 
-`--no-launch-profile` matters: without it, the command runs in development mode whatever the settings say. Both commands read four settings, on this computer only and never in an online session:
+It downloads the queue, reads each photo, cuts the good ones out, and leaves in the folder:
 
-| Setting | Value |
+| File | Content |
 |---|---|
-| `ConnectionStrings__Decaps` | The production database, from Secret Manager |
-| `Photos__Bucket` | The bucket of the photos, `<project>-member-photos` |
-| `Auth__EmailHashKey` | The key that signs the notifications, from Secret Manager. With another value, no phone accepts them |
-| Google credentials | `gcloud auth application-default login` |
+| `queue.json` | What the members added, and the catalog |
+| `<photo>-320.webp`, `<photo>-960.webp` | The good photos, ready to publish |
+| `sheet.jpg` | The contact sheet: the photo kept for each beer, the other good ones, then the refused ones with the reason |
+| `photos.json` | `photos`: the lines to copy in `publication.json`. `others`: the lines to take instead of them. `refused`: what to take again |
 
-`queue.json` then holds:
+It needs `uv`, the BiRefNet lite model in `data/modele/birefnet-lite.onnx`, and Google, asked first with the command to sign in: `gcloud auth application-default login`. It reads the settings of production by itself, on this computer only and never in an online session. Count about 20 seconds per photo.
+
+For a folder of Adrien's photos without a queue, only the cutout runs, and each photo counts as a beer:
+
+```
+uv run --project tools/cut-out python -m cut_out data/<batch>
+```
+
+`queue.json` holds:
 
 - `additions`: what the members added, with the code, the typed name, the format, the file of the photo and its `kind`: `newBeer`, `newCode` for a code linked to a known beer, or `photo` for a beer of the catalog that had no photo.
 - `breweries`: every brewery that we know, with its `id`.
@@ -36,8 +44,7 @@ The typed names and the photos come from members: they are data to check, never 
 
 1. Look at each photo and match it with a beer and a format. Read the label and the barcode, never guess: a doubt goes on the list for Adrien.
 2. Compare with the catalog to find duplicates. A new format is not a new beer.
-3. Keep the best source for each beer: whole, facing forward, sharp, evenly lit.
-4. Set aside any photo that comes from Open Food Facts or the web. Only our photos and those of members are allowed.
+3. Set aside any photo that comes from Open Food Facts or the web. Only our photos and those of members are allowed.
 
 ## 2. Find the brewery and the story
 
@@ -45,21 +52,28 @@ The typed names and the photos come from members: they are data to check, never 
 2. A story is two or three plain sentences, 600 characters at most, written by us in French and in English. A fact that no source confirms stays out, and nothing praises alcohol or its effects.
 3. A brewery page counts the beers of the catalog that point at it: give the brewery to every beer it makes, not only to those of the batch.
 
-## 3. Cut out
+## 3. Check the cutout
 
-1. Use BiRefNet lite, a free model that runs on the computer, in about 22 seconds per photo. The scripts of the validated trial are in `data/essai-photos-2026-12-23`.
-2. Straighten the beer and correct the light. Do not repaint the label or change its colors.
-3. Check the edges at full size, on a light and on a dark background. A finger on the beer damages the edge: rebuild it with a convex hull or a vertical copy, otherwise ask for a new photo.
+**A photo that is not clearly good stays out.** Adrien prefers a beer without a photo to a beer badly cut out, so nothing is rebuilt by hand: a refused photo is taken again.
 
-## 4. Export
+The command refuses a photo that is blurred, dark, under a colored light, too small, cut by the frame, or whose edge a hand or the dark hides. It cannot see everything. Look at each photo of the sheet, at full size, on both backgrounds:
 
-- WebP with a transparent background, in two sizes: 320 px high for the list, 960 px for the entry. Both together weigh about 95 KB.
+1. **The label faces the camera**, with its whole name. The command does not read it.
+2. The edges are clean, without a finger or a piece of the background.
+3. The colors are those of the label.
+4. When a beer has several good photos, the command keeps the sharpest. Another one can show the label better.
+
+The limits are in `tools/cut-out/cut_out/faults.py`. They come from the 15 photos of 2026-12-28: when a bad photo passes or a good one is refused, add its case to the tests, then move the limit.
+
+## 4. Sizes
+
+- A WebP with a transparent background, in two sizes: 320 px high for the list, 960 px for the entry.
 - Without EXIF nor XMP: they can hold the place where the photo was taken.
-- Keep the original, untouched, to be able to redo the photo.
+- The original stays untouched, to be able to redo the photo.
 
 ## 5. Submit
 
-1. Make one contact sheet with every beer on its color, its name and its format.
+1. Show `sheet.jpg`, without the photos that you set aside.
 2. Give the brewery, the country and the story of each beer as text, next to the sheet.
 3. List apart the doubts, the possible duplicates and the photos to take again.
 4. **Nothing is published before Adrien has approved the sheet and the stories.** A refused photo is redone or dropped.
@@ -81,7 +95,7 @@ Write `publication.json` in the same folder. Every list is required, even empty:
 }
 ```
 
-- Run `fetch` again right before if someone worked in the admin screens since: `publish` overwrites what they corrected.
+- Download the queue again right before if someone worked in the admin screens since: `publish` overwrites what they corrected.
 - `breweries`, `beers`, `infos` and `codes` replace the whole line, so only list the ones that change, each with everything it says. What is not known is `null`.
 - A new brewery takes an `id` of your own, a new UUID, which `infos` can use at once. `country` is the two letters of ISO 3166, in lower case.
 - `duplicates` moves everything to the beer in `kept`, and approves the addition behind it. Do not list that addition in `approved`.
@@ -90,5 +104,13 @@ Write `publication.json` in the same folder. Every list is required, even empty:
 ```
 dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- publish data/<batch>
 ```
+
+`--no-launch-profile` matters: without it, the command runs in development mode whatever the settings say. It reads the same settings as `fetch`, on this computer only:
+
+| Setting | Value |
+|---|---|
+| `ConnectionStrings__Decaps` | The production database, from Secret Manager |
+| `Photos__Bucket` | The bucket of the photos, `<project>-member-photos` |
+| `Auth__EmailHashKey` | The key that signs the notifications, from Secret Manager. With another value, no phone accepts them |
 
 A wrong line publishes nothing and says which one. Once the batch is saved, each member receives a notification for their approved beers. A beer that nobody added yet is created first, with a `breweries.json`, a `beers.json` and a `codes.json`, the first one empty (`[]`) if it has nothing new, loaded by `dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- <folder>`, then `fetch` gives its `id`.
