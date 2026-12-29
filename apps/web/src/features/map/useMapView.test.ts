@@ -82,8 +82,8 @@ describe('useMapView', () => {
     expect(result.current.isMoving).toBe(true)
     expect(onRest).not.toHaveBeenCalled()
     await waitFor(() => expect(onRest).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(result.current.isMoving).toBe(false))
     expect(result.current.view.scale).toBeGreaterThan(START.scale)
-    expect(result.current.isMoving).toBe(false)
   })
 
   it('leaves a tap to the cap under it', () => {
