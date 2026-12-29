@@ -2365,7 +2365,7 @@ export interface components {
             strike: null | components["schemas"]["StrikeReason"];
         };
         /** @enum {unknown} */
-        RepairKind: "codeReplaced" | "codeMoved" | "beersMerged";
+        RepairKind: "codeReplaced" | "codeMoved" | "beersMerged" | "additionApproved";
         ReplacementBody: {
             gtin: string;
         };

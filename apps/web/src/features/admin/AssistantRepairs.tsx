@@ -13,6 +13,7 @@ import { useDayName } from './useDayName'
 const describe = ({ kind, codes, before }: CatalogRepair, { assistant }: PageTexts) => {
   const shown = codes.map(shownCode)
   if (kind === 'beersMerged') return assistant.beersMerged(before, shown)
+  if (kind === 'additionApproved') return assistant.additionApproved(shown.join())
   return kind === 'codeMoved'
     ? assistant.codeMoved(shown.join(), before)
     : assistant.codeReplaced(shown.join(), shownCode(before))
