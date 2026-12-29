@@ -15,6 +15,7 @@ const AXE_OPTIONS: RunOptions = {
   },
 }
 const SETTLING_MS = 500
+export const SHEET_IN_FRONT = 'dialog:modal:not(:has(~ dialog:modal))'
 const CONTROLS = 'a[href], button, input, select, textarea, [tabindex="0"]'
 const STILL = '*, *::before, *::after { animation: none !important; transition: none !important; }'
 
@@ -29,8 +30,9 @@ export async function findAxeFaults(page: Page): Promise<readonly string[]> {
 export async function findControlsWithoutFocusRing(page: Page): Promise<readonly string[]> {
   await page.addStyleTag({ content: STILL })
   await page.keyboard.press('Tab')
-  return page.evaluate((controls) => {
-    const front = document.querySelector('dialog:modal') ?? document
+  const selectors = { controls: CONTROLS, sheet: SHEET_IN_FRONT }
+  return page.evaluate(({ controls, sheet }) => {
+    const front = document.querySelector(sheet) ?? document
     return [...front.querySelectorAll<HTMLElement>(controls)]
       .filter(
         (control) =>
@@ -56,7 +58,7 @@ export async function findControlsWithoutFocusRing(page: Page): Promise<readonly
         return look() === focused
       })
       .map((control) => control.getAttribute('aria-label') ?? control.textContent)
-  }, CONTROLS)
+  }, selectors)
 }
 
 const isFocusCovered = (page: Page) =>
