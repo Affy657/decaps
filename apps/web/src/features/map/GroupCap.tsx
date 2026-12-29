@@ -1,4 +1,5 @@
 import { clsx } from 'clsx'
+import type { MouseEvent } from 'react'
 import { Cap } from '@/shared/components/Cap/Cap'
 import { countFound } from './foundBreweries'
 import styles from './GroupCap.module.css'
@@ -12,7 +13,7 @@ type GroupCapProps = {
   readonly place: MapPoint
   readonly label: string
   readonly isChosen: boolean
-  readonly onChoose: () => void
+  readonly onChoose: (event: MouseEvent) => void
 }
 
 export function GroupCap({ group, place, label, isChosen, onChoose }: GroupCapProps) {

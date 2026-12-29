@@ -40,6 +40,9 @@ function openMap(
   return { router, ...render(withApp(<RouterProvider router={router} />)) }
 }
 
+const pixelsOf = (place: HTMLElement) =>
+  place.style.transform.match(/-?[\d.]+/g)?.map((pixels) => Math.round(Number(pixels)))
+
 const cap = (name: string) => screen.findByRole('button', { name })
 const heading = (name: string) => screen.findByRole('heading', { name, level: 2 })
 const listed = () =>
@@ -68,7 +71,7 @@ describe('MapPage', () => {
       ['Fable, Lille, à trouver', '/app/breweries/fable'],
     ])
     expect(lille).toHaveAttribute('aria-pressed', 'true')
-    expect(router.state.location.search).toBe('?brewery=fable')
+    expect(router.state.location.search).toContain('brewery=fable')
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(lille)
     expect(await heading('2 brasseries sur 6')).toBeInTheDocument()
@@ -85,6 +88,48 @@ describe('MapPage', () => {
     await waitFor(() => expect(router.state.location.search).toMatch(/view=\d+,|view=\d+%2C/))
     await userEvent.click(screen.getByRole('button', { name: 'Revoir tous les pays' }))
     expect(await heading('2 brasseries sur 6')).toBeInTheDocument()
+  })
+
+  it('stays in place when I choose a cap that gathers two towns', async () => {
+    openMap([
+      breweryIn('Lille', 'Fable'),
+      breweryIn('Roubaix', 'Ruse'),
+      breweryIn('Lyon', 'Songe'),
+      breweryIn('Liège', 'Mirage', { country: 'be' }),
+    ])
+    const north = await cap('Roubaix et alentours, 1 sur 2')
+    const before = pixelsOf(north)
+    await userEvent.click(north)
+    expect(await heading('Roubaix et alentours')).toBeInTheDocument()
+    expect(listed()).toHaveLength(2)
+    expect(pixelsOf(north)).toEqual(before)
+  })
+
+  it('keeps the view of the chosen country without any animation', async () => {
+    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }))
+    const { router } = openMap()
+    await cap('Lyon, 0 sur 1')
+    await userEvent.click(screen.getByRole('button', { name: 'Dézoomer' }))
+    const before = new URLSearchParams(router.state.location.search).get('view')
+    await userEvent.click(await cap('Belgique, 1 sur 2'))
+    await heading('Belgique')
+    const address = new URLSearchParams(router.state.location.search)
+    expect(address.get('country')).toBe('be')
+    expect(address.get('view')).not.toBe(before)
+  })
+
+  it('leaves the page where it is scrolled when the map moves', async () => {
+    const { router } = openMap()
+    await userEvent.click(await cap('Lille, 1 sur 2'))
+    expect(router.state.preventScrollReset).toBe(true)
+  })
+
+  it('moves the focus to the panel when the button that I used goes away', async () => {
+    openMap()
+    await userEvent.click(await cap('Belgique, 1 sur 2'))
+    expect(await heading('Belgique')).toHaveFocus()
+    await userEvent.click(screen.getByRole('button', { name: 'Revoir tous les pays' }))
+    expect(await heading('2 brasseries sur 6')).toHaveFocus()
   })
 
   it('comes back to the map as I left it', async () => {
@@ -114,12 +159,15 @@ describe('MapPage', () => {
     const lyon = await cap('Lyon, 0 sur 1')
     const before = lyon.style.transform
     fireEvent.pointerDown(lyon, { pointerId: 1, clientX: 100, clientY: 100, button: 0 })
-    fireEvent.pointerMove(lyon, { pointerId: 1, clientX: 160, clientY: 100 })
+    fireEvent.pointerMove(lyon, { pointerId: 1, clientX: 160, clientY: 100, buttons: 1 })
     fireEvent.pointerCancel(lyon, { pointerId: 1, clientX: 160, clientY: 100 })
-    fireEvent.click(lyon)
+    fireEvent.click(lyon, { detail: 1 })
     await waitFor(() => expect(router.state.location.search).toContain('view='))
     expect(lyon.style.transform).not.toBe(before)
     expect(await heading('2 brasseries sur 6')).toBeInTheDocument()
+    lyon.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(await heading('Lyon')).toBeInTheDocument()
   })
 
   it('keeps a long list short until I ask for the rest', async () => {

@@ -13,11 +13,11 @@ function openView() {
     useMapView({ stage, size: SIZE, startAt: () => START, onRest }),
   )
   const finger =
-    (kind: 'onPointerDown' | 'onPointerMove' | 'onPointerUp') =>
+    (kind: 'onPointerDown' | 'onPointerMove' | 'onPointerUp', buttons = 1) =>
     (pointerId: number, clientX: number, timeStamp: number) =>
       act(() => {
         const type = kind.slice(2).toLowerCase()
-        const event = { pointerId, clientX, clientY: 200, timeStamp, button: 0, type }
+        const event = { pointerId, clientX, clientY: 200, timeStamp, button: 0, buttons, type }
         result.current.fingers[kind](event as PointerEvent)
       })
   return {
@@ -25,7 +25,12 @@ function openView() {
     onRest,
     press: finger('onPointerDown'),
     move: finger('onPointerMove'),
-    lift: finger('onPointerUp'),
+    lift: finger('onPointerUp', 0),
+    hover: finger('onPointerMove', 0),
+    pinchOnTrackpad: (deltaY: number) =>
+      act(() => {
+        stage.current.dispatchEvent(new WheelEvent('wheel', { deltaY, ctrlKey: true }))
+      }),
   }
 }
 
@@ -60,6 +65,25 @@ describe('useMapView', () => {
     lift(2, 300, 17)
     expect(onRest).toHaveBeenCalledWith(result.current.view)
     expect(result.current.view).toMatchObject({ x: expect.closeTo(20_000), y: 14_000 })
+  })
+
+  it('lets go of a mouse released outside the map', () => {
+    const { result, press, hover } = openView()
+    press(1, 200, 0)
+    hover(1, 100, 16)
+    hover(1, 50, 32)
+    expect(result.current.view).toEqual(START)
+  })
+
+  it('settles once a pinch on a trackpad stops', async () => {
+    const { result, onRest, pinchOnTrackpad } = openView()
+    pinchOnTrackpad(-40)
+    pinchOnTrackpad(-40)
+    expect(result.current.isMoving).toBe(true)
+    expect(onRest).not.toHaveBeenCalled()
+    await waitFor(() => expect(onRest).toHaveBeenCalledTimes(1))
+    expect(result.current.view.scale).toBeGreaterThan(START.scale)
+    expect(result.current.isMoving).toBe(false)
   })
 
   it('leaves a tap to the cap under it', () => {

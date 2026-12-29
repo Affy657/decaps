@@ -75,21 +75,24 @@ export type GroupName =
   | { readonly kind: 'country'; readonly country: Country }
   | { readonly kind: 'city' | 'around' | 'brewery'; readonly name: string }
 
-export function nameGroup(
-  { x, y, breweries }: Group,
-  everywhere: readonly PlacedBrewery[],
-): GroupName {
+function nameByTown({ x, y, breweries }: Group): GroupName {
   const fromMiddle = ({ place }: PlacedBrewery) => Math.hypot(place.x - x, place.y - y)
   const [closest] = breweries.toSorted((one, other) => fromMiddle(one) - fromMiddle(other))
   const cities = new Set(breweries.map(({ city }) => city))
-  const [country, ...otherCountries] = new Set(breweries.map((brewery) => brewery.country))
-  const isWhole =
-    otherCountries.length === 0 &&
-    everywhere.filter((brewery) => brewery.country === country).length === breweries.length
-  if (cities.size > 1 && country !== undefined && isWhole) return { kind: 'country', country }
-  const count = otherCountries.length + 1
-  if (count > MOST_COUNTRIES_NEARBY) return { kind: 'countries', count }
   const { city = null, name = '' } = closest ?? {}
   if (city === null) return { kind: 'brewery', name }
   return { kind: cities.size > 1 ? 'around' : 'city', name: city }
+}
+
+export function nameGroup(group: Group, everywhere: readonly PlacedBrewery[]): GroupName {
+  const { breweries } = group
+  const countries = new Set(breweries.map(({ country }) => country))
+  if (countries.size > MOST_COUNTRIES_NEARBY) return { kind: 'countries', count: countries.size }
+  const [country, otherCountry] = countries
+  const isWhole =
+    otherCountry === undefined &&
+    everywhere.filter((brewery) => brewery.country === country).length === breweries.length
+  const isOneTown = new Set(breweries.map(({ city }) => city)).size === 1
+  if (country !== undefined && isWhole && !isOneTown) return { kind: 'country', country }
+  return nameByTown(group)
 }

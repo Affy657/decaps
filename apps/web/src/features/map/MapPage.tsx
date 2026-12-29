@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useRef, type ReactNode, type RefObject } from 'react'
 import { useSearchParams } from 'react-router'
 import { useCollectionQuery } from '@/features/collection/useCollection'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
@@ -36,16 +36,18 @@ import { useSize } from './useSize'
 import { ZoomButtons } from './ZoomButtons'
 
 const MISSING_FRAMES = 3
-const REPLACE = { replace: true }
+const IN_PLACE = { replace: true, preventScrollReset: true }
+const BACK_TO_THE_TOP = { ...IN_PLACE, preventScrollReset: false }
 
 type PanelProps = {
+  readonly heading: RefObject<HTMLHeadingElement | null>
   readonly title: string
   readonly count?: string
   readonly onClose?: () => void
   readonly children: ReactNode
 }
 
-function Panel({ title, count, onClose, children }: PanelProps) {
+function Panel({ heading, title, count, onClose, children }: PanelProps) {
   const { map } = useTexts()
   return (
     <div className={styles.over}>
@@ -53,7 +55,9 @@ function Panel({ title, count, onClose, children }: PanelProps) {
         <section className={styles.panel}>
           <div className={styles.heading}>
             <div className={styles.titles} aria-live="polite">
-              <h2 className={styles.title}>{title}</h2>
+              <h2 ref={heading} tabIndex={-1} className={styles.title}>
+                {title}
+              </h2>
               {count !== undefined && <span className={styles.count}>{count}</span>}
             </div>
             {onClose && <IconButton icon={X} ariaLabel={map.seeAll} onClick={onClose} />}
@@ -69,13 +73,16 @@ function useNamedGroups(breweries: readonly FoundBrewery[], scale: number) {
   const texts = useTexts()
   const placed = useMemo(() => breweries.filter(isPlaced), [breweries])
   const groups = useMemo(() => groupBreweries(placed, scale), [placed, scale])
-  const nameOf = (group: Group) => {
-    const named = nameGroup(group, placed)
-    if (named.kind === 'country') return countryName(named.country, texts)
-    if (named.kind === 'countries') return texts.map.countries(named.count)
-    return named.kind === 'around' ? texts.map.around(named.name) : named.name
-  }
-  return { groups, nameOf }
+  const names = useMemo(() => {
+    const nameOf = (group: Group) => {
+      const named = nameGroup(group, placed)
+      if (named.kind === 'country') return countryName(named.country, texts)
+      if (named.kind === 'countries') return texts.map.countries(named.count)
+      return named.kind === 'around' ? texts.map.around(named.name) : named.name
+    }
+    return new Map(groups.map((group) => [group, nameOf(group)]))
+  }, [groups, placed, texts])
+  return { groups, nameOf: (group: Group) => names.get(group) ?? '' }
 }
 
 function Explorer({ breweries }: { readonly breweries: readonly FoundBrewery[] }) {
@@ -87,14 +94,16 @@ function Explorer({ breweries }: { readonly breweries: readonly FoundBrewery[] }
     stage,
     size,
     startAt: (shown) => readView(address) ?? startOf(breweries, selection, shown),
-    onRest: (view) => setAddress((current) => withView(current, view), REPLACE),
+    onRest: (view) => setAddress((current) => withView(current, view), IN_PLACE),
   })
   const { groups, nameOf } = useNamedGroups(breweries, steadyScale(map.view.scale))
   const countries = useMemo(() => byCountry(breweries), [breweries])
   const found = useMemo(() => foundCountries(breweries), [breweries])
   const outOf = (some: readonly FoundBrewery[]) => texts.map.outOf(countFound(some), some.length)
-  const select = (chosen: Selection | null) =>
-    setAddress((current) => withSelection(current, chosen), REPLACE)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const select = (chosen: Selection | null, view = map.view, options = IN_PLACE) =>
+    setAddress((current) => withSelection(withView(current, view), chosen), options)
+  const focusOnPanel = () => heading.current?.focus({ preventScroll: true })
   const chosenGroup = selection?.kind === 'brewery' ? groupOf(groups, selection.id) : undefined
   const chosenCountry =
     selection?.kind === 'country'
@@ -102,9 +111,14 @@ function Explorer({ breweries }: { readonly breweries: readonly FoundBrewery[] }
       : undefined
   const chosen = chosenGroup ?? chosenCountry
   const chooseCountry = (country: string) => {
-    const view = viewOfCountry(country, breweries, size)
-    if (view !== null) map.glideTo(view)
-    select({ kind: 'country', id: country })
+    const view = viewOfCountry(country, breweries, size) ?? map.view
+    map.glideTo(view)
+    select({ kind: 'country', id: country }, view, BACK_TO_THE_TOP)
+    focusOnPanel()
+  }
+  const close = () => {
+    select(null)
+    focusOnPanel()
   }
   const chosenTitle = () => {
     if (chosenGroup !== undefined) return nameOf(chosenGroup)
@@ -127,11 +141,16 @@ function Explorer({ breweries }: { readonly breweries: readonly FoundBrewery[] }
         <ZoomButtons onZoom={map.zoomBy} />
       </div>
       {chosen === undefined ? (
-        <Panel title={texts.map.found(countFound(breweries), breweries.length)}>
+        <Panel heading={heading} title={texts.map.found(countFound(breweries), breweries.length)}>
           <CountryRows countries={countries} onChoose={chooseCountry} />
         </Panel>
       ) : (
-        <Panel title={chosenTitle()} count={outOf(chosen.breweries)} onClose={() => select(null)}>
+        <Panel
+          heading={heading}
+          title={chosenTitle()}
+          count={outOf(chosen.breweries)}
+          onClose={close}
+        >
           <BreweryRows key={`${selection?.kind} ${selection?.id}`} breweries={chosen.breweries} />
         </Panel>
       )}

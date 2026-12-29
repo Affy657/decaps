@@ -1,4 +1,5 @@
 import { ChevronRight, MapPin } from 'lucide-react'
+import { memo } from 'react'
 import { Link } from 'react-router'
 import { BeerFrame } from '@/features/beers/BeerFrame'
 import { IconLabel } from '@/features/breweries/IconLabel'
@@ -51,7 +52,9 @@ function BreweryRow({ brewery }: { readonly brewery: FoundBrewery }) {
   )
 }
 
-export function BreweryRows({ breweries }: { readonly breweries: readonly FoundBrewery[] }) {
+type BreweryRowsProps = { readonly breweries: readonly FoundBrewery[] }
+
+export const BreweryRows = memo(function BreweryRows({ breweries }: BreweryRowsProps) {
   const { common } = useTexts()
   const { shown, hiddenCount, listRef, unfold } = useFoldedList(breweries, FOLDED_BREWERIES)
   return (
@@ -68,4 +71,4 @@ export function BreweryRows({ breweries }: { readonly breweries: readonly FoundB
       )}
     </>
   )
-}
+})

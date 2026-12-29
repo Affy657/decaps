@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './BreweryMap.module.css'
@@ -44,8 +44,8 @@ export function BreweryMap(props: BreweryMapProps) {
         x < size.width + CAP_REACH &&
         y < size.height + CAP_REACH,
     )
-  const choose = (group: Group) => {
-    if (map.wasDragged()) return
+  const choose = (group: Group, { detail: touches }: MouseEvent) => {
+    if (touches > 0 && map.wasDragged()) return
     vibrate('tap')
     onChoose(group === chosen ? null : group)
   }
@@ -67,7 +67,7 @@ export function BreweryMap(props: BreweryMapProps) {
               place={place}
               label={labelOf(group)}
               isChosen={group === chosen}
-              onChoose={() => choose(group)}
+              onChoose={(event) => choose(group, event)}
             />
           </li>
         ))}
