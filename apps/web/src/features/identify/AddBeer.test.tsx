@@ -69,11 +69,8 @@ async function reachEntry(member?: { readonly isFirstAddition: boolean }) {
   return page
 }
 
-async function chooseBottle() {
-  await press('Format Choisir')
-  await userEvent.click(screen.getByRole('radio', { name: '33 cl Bouteille' }))
-  await press('Valider ce format')
-}
+const choose = (name: string) => userEvent.click(screen.getByRole('radio', { name }))
+const chooseBottle = () => choose('33 cl')
 
 async function fillFirstEntry() {
   const page = await reachEntry({ isFirstAddition: true })
@@ -234,7 +231,8 @@ describe('AddBeer', () => {
     await chooseBottle()
     await press('Ajouter au catalogue')
     await typeName(' Noire')
-    await press(/Changer/)
+    await choose('75 cl')
+    expect(screen.getByRole('radio', { name: '33 cl' })).toBeChecked()
     expect(screen.getByLabelText('Nom de la bière')).toHaveValue('Canular Cerise')
     expect(screen.getByRole('button', { name: 'Ajouter au catalogue' })).toHaveAttribute(
       'aria-busy',
@@ -308,7 +306,7 @@ describe('AddBeer', () => {
     expect(screen.getByRole('heading', { name: 'Vérifie la fiche' })).toHaveFocus()
     await typeName('canu')
     await userEvent.click(await screen.findByRole('button', { name: 'Canular Cerise Rouge' }))
-    expect(screen.getByRole('button', { name: 'Format Choisir' })).toHaveFocus()
+    expect(screen.getByRole('group', { name: 'Format' })).toHaveFocus()
   })
 
   it('keeps the name when the photo is taken again', async () => {
@@ -319,14 +317,18 @@ describe('AddBeer', () => {
     expect(await screen.findByLabelText('Nom de la bière')).toHaveValue('Canular Cerise')
   })
 
-  it('goes back one step with the back button of the phone, and keeps the name', async () => {
+  it('goes back one step with the back button of the phone, and keeps the entry', async () => {
     const { router } = await reachEntry()
     await typeName('Canular')
-    await press(/Format/)
-    await act(() => router.navigate(-1))
-    expect(screen.getByLabelText('Nom de la bière')).toHaveValue('Canular')
+    await press('Voir les 28 autres volumes')
+    await choose('3 L')
     await act(() => router.navigate(-1))
     expect(await screen.findByRole('button', { name: 'Prendre la photo' })).toBeInTheDocument()
+    await press('Prendre la photo')
+    expect(await screen.findByLabelText('Nom de la bière')).toHaveValue('Canular')
+    expect(screen.getByRole('radio', { name: '3 L' })).toBeChecked()
+    await act(() => router.navigate(-1))
+    await screen.findByRole('button', { name: 'Prendre la photo' })
     expect(onCancel).not.toHaveBeenCalled()
     await act(() => router.navigate(-1))
     expect(onCancel).toHaveBeenCalledOnce()
@@ -421,7 +423,10 @@ describe('AddBeer', () => {
   it('is accessible at each step', async () => {
     const { container } = await reachEntry()
     expect(await axe(container)).toHaveNoViolations()
-    await press('Format Choisir')
+    await press('Ajouter au catalogue')
+    expect(screen.getByRole('group', { name: 'Format' })).toHaveAccessibleDescription(
+      'Choisis son format.',
+    )
     expect(await axe(container)).toHaveNoViolations()
   })
 })

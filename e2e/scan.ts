@@ -88,9 +88,13 @@ export async function addUnknownBeer(page: Page, answer: object = unknownCode) {
 
 export async function describeBeer(page: Page) {
   await page.getByLabel('Nom de la bière').fill('Bobard Ambré')
-  await page.getByRole('button', { name: 'Format Choisir' }).click()
-  await page.getByRole('radio', { name: '50 cl Canette' }).check()
-  await page.getByRole('button', { name: 'Valider ce format' }).click()
+  await page.getByRole('radio', { name: 'Canette' }).check()
+  await page.getByRole('radio', { name: '33 cl' }).check()
+}
+
+export async function openEntry(page: Page) {
+  await addUnknownBeer(page)
+  await describeBeer(page)
 }
 
 export async function sendFirstBeer(page: Page) {

@@ -173,6 +173,11 @@ const keptBeers = (client: QueryClient) =>
 
 const UNKNOWN_CODE = { outcome: 'unknownCode', isFirstAddition: false }
 
+async function chooseCan() {
+  await userEvent.click(screen.getByRole('radio', { name: 'Canette' }))
+  await userEvent.click(screen.getByRole('radio', { name: '50 cl' }))
+}
+
 async function sendUnknownBeer() {
   URL.createObjectURL = () => 'blob:photo'
   vi.mocked(shrinkPhoto).mockResolvedValue(new Blob(['photo']))
@@ -180,9 +185,7 @@ async function sendUnknownBeer() {
   await screen.findByRole('heading', { name: 'Nouveau code' })
   await press('Prendre la photo')
   await userEvent.type(await screen.findByLabelText('Nom de la bière'), 'Canular Cerise')
-  await press('Format Choisir')
-  await userEvent.click(screen.getByRole('radio', { name: '33 cl Bouteille' }))
-  await press('Valider ce format')
+  await userEvent.click(screen.getByRole('radio', { name: '33 cl' }))
   await press('Ajouter au catalogue')
 }
 
@@ -681,7 +684,7 @@ describe('ScanPage', () => {
     await screen.findByRole('heading', { name: 'Nouvelle bière' })
     await press('Changer le format')
     expect(screen.getByRole('heading', { name: 'Quel format ?' })).toHaveFocus()
-    await userEvent.click(screen.getByRole('radio', { name: /50\s*cl.*Canette/ }))
+    await chooseCan()
     await press('Valider ce format')
     expect(await screen.findByRole('heading', { name: 'C’est corrigé' })).toHaveFocus()
     expect(screen.getByText(/La Factice Blonde est en canette 50 cl/)).toBeInTheDocument()
@@ -808,9 +811,9 @@ describe('ScanPage', () => {
     const { container } = renderPage()
     await add()
     expect(await screen.findByRole('heading', { name: 'Quel format ?' })).toHaveFocus()
-    expect(screen.getAllByRole('radio')).toHaveLength(12)
+    expect(screen.getAllByRole('radio')).toHaveLength(10)
     expect(await axe(container)).toHaveNoViolations()
-    await userEvent.click(screen.getByRole('radio', { name: '50 cl Canette' }))
+    await chooseCan()
     const answers = answerWith(200, newBeer, SCANS)
     await userEvent.click(screen.getByRole('button', { name: 'Valider ce format' }))
     expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
@@ -825,8 +828,8 @@ describe('ScanPage', () => {
     await screen.findByRole('heading', { name: 'Quel format ?' })
     expect(screen.queryByRole('button', { name: 'Valider ce format' })).not.toBeInTheDocument()
     const vibrator = stubVibrator()
-    await userEvent.click(screen.getByRole('radio', { name: '50 cl Canette' }))
-    expect(vibrator).toHaveBeenCalledOnce()
+    await chooseCan()
+    expect(vibrator).toHaveBeenCalledTimes(2)
     expect(screen.getByRole('button', { name: 'Valider ce format' })).toBeInTheDocument()
   })
 
