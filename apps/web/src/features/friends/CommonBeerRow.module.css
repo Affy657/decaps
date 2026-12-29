@@ -20,6 +20,7 @@
   display: -webkit-box;
   overflow: hidden;
   font: var(--font-label);
+  font-size: var(--font-size-row);
   hyphens: auto;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
@@ -32,6 +33,6 @@
   }
 
   .name {
-    font-size: var(--font-size-md);
+    font-size: min(var(--font-size-md), var(--font-size-row));
   }
 }
