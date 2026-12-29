@@ -166,7 +166,7 @@ export const activityCases = {
   fromMemory: caseAt(
     PATHS.activity,
     {},
-    { isOffline: true, remembered: [fromLastNight(FEED_KEY, FEED)] },
+    { isOffline: true, remembered: [fromLastNight(FEED_KEY, FEED.slice(1))] },
   ),
 }
 
