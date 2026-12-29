@@ -14,7 +14,8 @@ import { useArrangement } from './useArrangement'
 
 export function ArrangedSeries({ series }: { readonly series: readonly FilledSeries[] }) {
   const { common, series: texts, story } = useTexts()
-  const { category, order, arrange } = useArrangement()
+  const { category: addressed, order, arrange } = useArrangement()
+  const category = series.some((one) => one.category === addressed) ? addressed : null
   const [search, setSearch] = useAddressedSearch()
   const [isSearching, setIsSearching] = useState(search !== '')
   const [isSorting, setIsSorting] = useState(false)

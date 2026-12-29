@@ -100,7 +100,7 @@ describe('AllSeriesPage', () => {
     expect(titlesShown()).toHaveLength(13)
   })
 
-  it('opens on the category, the order and the search of its address', async () => {
+  it('opens on the category and the order of its address', async () => {
     openAt(`${PATHS.series}?category=brand&order=newest`, answering(MANY), [])
     await screen.findByRole('group', { name: 'Catégories' })
     expect(titlesShown()).toEqual(['Série 1', 'Série 0'])
@@ -109,6 +109,13 @@ describe('AllSeriesPage', () => {
   it('ignores an address that means nothing', async () => {
     openAt(`${PATHS.series}?category=nowhere&order=sideways`, answering(MANY), [])
     await screen.findByRole('group', { name: 'Catégories' })
+    expect(titlesShown()).toHaveLength(13)
+  })
+
+  it('shows every series when no series is left in the category of its address', async () => {
+    openAt(`${PATHS.series}?category=style`, answering(MANY), [])
+    const chips = within(await screen.findByRole('group', { name: 'Catégories' }))
+    expect(chips.getByRole('button', { name: 'Toutes 13', pressed: true })).toBeInTheDocument()
     expect(titlesShown()).toHaveLength(13)
   })
 
