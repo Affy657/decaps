@@ -66,7 +66,7 @@
       }
     },
     {
-      "files": ["*.config.{ts,mjs}", "**/*.config.ts"],
+      "files": ["*.config.{ts,mjs}", "**/*.config.ts", "e2e/parts.ts"],
       "rules": {
         "import/no-default-export": "off"
       }
