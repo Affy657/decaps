@@ -1,10 +1,12 @@
 import { ScanBarcode } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { GhostFrames } from '@/features/beers/FrameGrid'
 import { ArrangedBeers } from '@/features/collection/ArrangedBeers'
 import { CollectionHeader } from '@/features/collection/CollectionHeader'
 import { LoadingCollection } from '@/features/collection/LoadingCollection'
+import { MemoryNotice } from '@/features/collection/MemoryNotice'
 import { OutageScreen } from '@/features/outage/OutageScreen'
+import { problemOf } from '@/shared/api/problem'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -38,10 +40,11 @@ function NoExtra() {
 
 type ShelfProps = {
   readonly extras: readonly CollectedExtra[]
+  readonly notice: ReactNode
   readonly onBack: () => void
 }
 
-function ExtraShelf({ extras, onBack }: ShelfProps) {
+function ExtraShelf({ extras, notice, onBack }: ShelfProps) {
   const texts = useTexts()
   const [opening, setOpening] = useState({ id: '', count: 0 })
   const [isOpen, setIsOpen] = useState(false)
@@ -56,6 +59,7 @@ function ExtraShelf({ extras, onBack }: ShelfProps) {
         beers={extras.map(onShelf)}
         owner="you"
         shelf={EXTRA_SHELF}
+        notice={notice}
         header={{ title: texts.extras.count(extras.length), onBack }}
         choice={{
           title: texts.extras.title,
@@ -80,18 +84,28 @@ function ExtraShelf({ extras, onBack }: ShelfProps) {
 function ExtrasScreen() {
   const texts = useTexts()
   const goBack = useGoBack(PATHS.profile)
-  const { extras, problem, retry } = useExtras()
+  const query = useExtras()
+  const { data: extras } = query
+  const notice = <MemoryNotice query={query} />
+  const problem = problemOf(query.error, query.isPaused)
   if (extras !== undefined && extras.length > 0) {
-    return <ExtraShelf extras={extras} onBack={goBack} />
+    return <ExtraShelf extras={extras} notice={notice} onBack={goBack} />
   }
   if (extras === undefined && problem !== null) {
-    return <OutageScreen problem={problem} onRetry={retry} />
+    return <OutageScreen problem={problem} onRetry={() => void query.refetch()} />
   }
   return (
     <>
       <CollectionHeader title={texts.extras.title} onBack={goBack} />
       <div className={styles.content}>
-        {extras === undefined ? <LoadingCollection text={texts.extras.loading} /> : <NoExtra />}
+        {extras === undefined ? (
+          <LoadingCollection text={texts.extras.loading} />
+        ) : (
+          <>
+            {notice}
+            <NoExtra />
+          </>
+        )}
       </div>
     </>
   )
@@ -99,7 +113,7 @@ function ExtrasScreen() {
 
 export function ExtrasPage() {
   const main = useRef<HTMLElement>(null)
-  const count = useExtras().extras?.length ?? 0
+  const count = useExtras().data?.length ?? 0
   const lastCount = useRef(count)
 
   useEffect(() => {

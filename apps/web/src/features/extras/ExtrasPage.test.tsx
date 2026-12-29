@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
@@ -5,15 +6,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { OwnedExtra } from '@/shared/api/client'
 import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
-import { withApp } from '@/shared/test/withApp'
+import { withClient } from '@/shared/test/withApp'
 import { ExtrasPage } from './ExtrasPage'
 import { ownedExtra } from './testExtras'
+import { EXTRAS_KEY } from './useExtras'
 
 const CITRON = ownedExtra('Citron', { rating: 2.5, addedAt: '2026-12-20T20:00:00Z' })
 const ORIGINAL = ownedExtra('Original', { rating: 4, liked: true })
 const READ = 'GET /me/extras'
+const clientOfTest = () => new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
-function open(answers: Parameters<typeof stubApi>[0], address = '/app/extras') {
+function open(
+  answers: Parameters<typeof stubApi>[0],
+  address = '/app/extras',
+  client = clientOfTest(),
+) {
   const requests = stubApi(answers)
   const router = createMemoryRouter(
     [
@@ -22,7 +29,9 @@ function open(answers: Parameters<typeof stubApi>[0], address = '/app/extras') {
     ],
     { initialEntries: [address] },
   )
-  const { container } = render(withApp(<RouterProvider router={router} />))
+  const { container } = render(<RouterProvider router={router} />, {
+    wrapper: withClient(client),
+  })
   return { container, requests }
 }
 
@@ -52,6 +61,14 @@ describe('ExtrasPage', () => {
     expect(screen.queryByRole('group', { name: 'Couleurs' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Filtrer' })).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('says that the cans come from memory when the server cannot be reached', async () => {
+    const client = clientOfTest()
+    client.setQueryData(EXTRAS_KEY, [CITRON], { updatedAt: Date.now() - 60_000 })
+    open({ [READ]: refusal(503, 'unexpected') }, '/app/extras', client)
+    expect(await screen.findByText(/^De mémoire/)).toBeInTheDocument()
+    expect(names()).toEqual(['Citron'])
   })
 
   it('sorts them, with the orders that mean something for a can', async () => {

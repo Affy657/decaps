@@ -21,7 +21,7 @@ function LastCans({ extras }: { readonly extras: readonly CollectedExtra[] }) {
 
 export function MyShelves() {
   const texts = useTexts()
-  const { extras = [] } = useExtras()
+  const { data: extras = [] } = useExtras()
   const { data: wishes = [] } = useWishes()
   const { data: series = [] } = useSeries()
   const shelves = [

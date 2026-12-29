@@ -1,5 +1,7 @@
 import type { QueryKey } from '@tanstack/react-query'
 import { toCollectedBeer } from '@/features/collection/collectedBeer'
+import { toCollectedExtra } from '@/features/extras/collectedExtra'
+import { EXTRAS_KEY } from '@/features/extras/useExtras'
 import { RECORD_NAME } from '@/features/game/record'
 import type { OwnedBeer, Tier, TierStep } from '@/shared/api/client'
 import { writtenCopy } from '@/shared/api/copies'
@@ -339,6 +341,11 @@ export const profileCases = {
   }),
   manyExtras: caseAt(PATHS.extras, { 'GET /me/extras': answering(HUGE_EXTRAS) }),
   shelves: caseAt(PATHS.profile),
+  extrasFromMemory: caseAt(
+    PATHS.extras,
+    {},
+    { isOffline: true, remembered: [fromLastNight(EXTRAS_KEY, EXTRAS.map(toCollectedExtra))] },
+  ),
   noExtra: caseAt(PATHS.extras, { 'GET /me/extras': answering([]) }),
   extrasFailure: caseAt(PATHS.extras, { 'GET /me/extras': BROKEN }),
   additions: caseAt(PATHS.sentBeers, () => ({

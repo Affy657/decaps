@@ -884,7 +884,7 @@ export const fr = {
         title: 'Pas de publicité, pas de suivi',
         paragraphs: [
           'Décaps’ n’utilise aucun outil de mesure d’audience ni de publicité. Le seul cookie sert à te garder connecté. Ton téléphone retient aussi quelques choix, comme la langue.',
-          'Il garde une copie de ton profil et de ta collection, pour te les montrer sans réseau. Il garde aussi, une semaine au plus, ta liste d’envies, ce que tu as vu de tes amis et les photos des membres. Tout s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
+          'Il garde une copie de ton profil et de ta collection, pour te les montrer sans réseau. Il garde aussi, une semaine au plus, ta liste d’envies, tes Hors-série, ce que tu as vu de tes amis et les photos des membres. Tout s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
           'Pour savoir ce qui sert, on garde seulement des totaux par semaine, comme le nombre de scans. Ils ne disent pas qui a fait quoi.',
         ],
         entries: [],
@@ -1078,6 +1078,7 @@ export const fr = {
         shelves: 'Cartes Hors-série et Envies',
         extras: 'Hors-série',
         manyExtras: 'Hors-série, 180 canettes',
+        extrasFromMemory: 'Sans réseau, Hors-série gardés',
         noExtra: 'Hors-série, page vide',
         extrasFailure: 'Hors-série en panne',
       },

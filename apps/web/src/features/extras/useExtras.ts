@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { checkAnswer, dataOf } from '@/shared/api/answers'
 import { apiClient } from '@/shared/api/client'
-import { problemOf } from '@/shared/api/problem'
+import { changeShown } from '@/shared/api/changeShown'
+import { keptOnPhone } from '@/shared/api/keptAnswers'
 import { toCollectedExtra, type CollectedExtra, type ExtraOpinion } from './collectedExtra'
 
-const EXTRAS_KEY = ['extras']
+export const EXTRAS_KEY = ['extras']
 const ONE_CHANGE_AT_A_TIME = {
   mutationKey: ['extrasChange'],
   networkMode: 'always',
@@ -34,23 +35,17 @@ const isLastChange = (queryClient: QueryClient) =>
 const readAgain = (queryClient: QueryClient) =>
   void queryClient.invalidateQueries({ queryKey: EXTRAS_KEY })
 
-async function show(
-  queryClient: QueryClient,
-  update: (extras: Extras | undefined) => Extras | undefined,
-): Promise<{ readonly hasStoppedReading: boolean }> {
-  const isReading = queryClient.isFetching({ queryKey: EXTRAS_KEY }) > 0
-  await queryClient.cancelQueries({ queryKey: EXTRAS_KEY })
-  queryClient.setQueryData<Extras>(EXTRAS_KEY, update)
-  return { hasStoppedReading: isReading }
+function isReadingUnfinished(queryClient: QueryClient): boolean {
+  const reading = queryClient.getQueryState(EXTRAS_KEY)
+  if (reading === undefined) return false
+  return reading.fetchStatus !== 'idle' || reading.status === 'error' || reading.isInvalidated
 }
 
+const stopReading = (queryClient: QueryClient) =>
+  queryClient.cancelQueries({ queryKey: EXTRAS_KEY })
+
 export function useExtras() {
-  const { data, error, isPaused, refetch } = useQuery({ queryKey: EXTRAS_KEY, queryFn: readExtras })
-  return {
-    extras: data,
-    problem: problemOf(error, isPaused),
-    retry: () => void refetch(),
-  }
+  return useQuery({ queryKey: EXTRAS_KEY, queryFn: readExtras, ...keptOnPhone })
 }
 
 export function useKeepExtra() {
@@ -59,12 +54,18 @@ export function useKeepExtra() {
     ...ONE_CHANGE_AT_A_TIME,
     mutationFn: keepExtra,
     onMutate: async ({ id, ...opinion }) => {
-      await show(queryClient, (extras) =>
-        extras?.map((owned) => (owned.extra.id === id ? { ...owned, ...opinion } : owned)),
+      await stopReading(queryClient)
+      changeShown<Extras>(queryClient, EXTRAS_KEY, (extras) =>
+        extras.map((owned) => (owned.extra.id === id ? { ...owned, ...opinion } : owned)),
       )
     },
     onSuccess: async (extras) => {
-      if (isLastChange(queryClient)) await show(queryClient, () => extras)
+      if (!isLastChange(queryClient)) {
+        await queryClient.invalidateQueries({ queryKey: EXTRAS_KEY, refetchType: 'none' })
+        return
+      }
+      await stopReading(queryClient)
+      queryClient.setQueryData<Extras>(EXTRAS_KEY, extras)
     },
     onError: () => readAgain(queryClient),
   })
@@ -76,10 +77,12 @@ export function useRemoveExtra() {
     ...ONE_CHANGE_AT_A_TIME,
     mutationFn: removeExtra,
     onSuccess: async (_, id) => {
-      const { hasStoppedReading } = await show(queryClient, (extras) =>
-        extras?.filter(({ extra }) => extra.id !== id),
+      const isUnfinished = isReadingUnfinished(queryClient)
+      await stopReading(queryClient)
+      changeShown<Extras>(queryClient, EXTRAS_KEY, (extras) =>
+        extras.filter(({ extra }) => extra.id !== id),
       )
-      if (hasStoppedReading) readAgain(queryClient)
+      if (isUnfinished) readAgain(queryClient)
     },
   })
 }
