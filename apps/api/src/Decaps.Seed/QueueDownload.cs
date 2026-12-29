@@ -55,7 +55,7 @@ public sealed class QueueDownload(
             addition.Gtin.Value,
             addition.Name?.Value,
             addition.Origin?.Value,
-            addition.Format,
+            toCheck.Code?.Format ?? addition.Format,
             file);
     }
 

@@ -135,6 +135,15 @@ describe('BeerPage', () => {
     )
   })
 
+  it('shows the format of its address, which follows the chosen one', async () => {
+    const { router } = open('/app/collection/la-factice-ambree?format=bottle25')
+    const chosen = { pressed: true, name: /cl$/ }
+    expect(await screen.findByRole('button', chosen)).toHaveAccessibleName('Bouteille 25 cl')
+    await userEvent.click(screen.getByRole('button', { name: 'Bouteille 75 cl' }))
+    expect(screen.getByRole('button', chosen)).toHaveAccessibleName('Bouteille 75 cl')
+    expect(router.state.location.search).toBe('?format=bottle75')
+  })
+
   it('leaves out the story or the brewery that nobody knows', async () => {
     const story = { french: 'Une blague.', english: 'A joke.' }
     const brewery = { id: 'factice', name: 'Brasserie de la Factice', country: 'be' } as const

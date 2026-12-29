@@ -53,6 +53,11 @@ export const myLevelPath = `${PATHS.profile}?${LEVEL_KEY}=open`
 
 export const beerPath = (beer: string) => `${PATHS.collection}/${beer}`
 
+export const FORMAT_KEY = 'format'
+
+export const beerInFormatPath = (beer: string, format: string) =>
+  `${beerPath(beer)}?${FORMAT_KEY}=${format}`
+
 export const beerChangePath = (beer: string) => `${beerPath(beer)}/change`
 
 export const breweryPath = (brewery: string) => `${PATHS.breweries}/${brewery}`

@@ -41,6 +41,7 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                             SELECT COALESCE(beer_codes.format, additions.format)
                             FROM additions
                             LEFT JOIN beer_codes ON beer_codes.gtin = additions.gtin
+                                AND beer_codes.beer_id = additions.beer_id
                             WHERE additions.beer_id = beers.id
                                 AND additions.photo IS NOT NULL
                                 AND additions.status <> 'Rejected'

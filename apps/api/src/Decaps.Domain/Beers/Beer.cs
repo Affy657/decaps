@@ -56,12 +56,12 @@ public sealed record Beer
         _photos.Add(new BeerPhoto(format, photo));
     }
 
-    public void CorrectFormat(BeerFormat wrong, BeerFormat right)
+    public void MovePhoto(BeerFormat wrong, BeerFormat right)
     {
-        if (PhotoOf(wrong) is { } photo)
+        if (PhotoOf(wrong) is { } photo && PhotoOf(right) is null)
         {
             _photos.RemoveAll(shown => shown.Format == wrong);
-            ShowIfMissing(right, photo);
+            Show(right, photo);
         }
     }
 

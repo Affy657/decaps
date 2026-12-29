@@ -150,6 +150,7 @@ describe('BeerPhotoPage', () => {
     await act(() => router.navigate(PHOTO_PAGE, { replace: true }))
     await press('Fermer')
     expect(await screen.findByText('The beer page')).toBeInTheDocument()
+    expect(router.state.location.search).toBe('?format=bottle33')
     await act(() => router.navigate(-1))
     expect(screen.getByText('The home')).toBeInTheDocument()
   })

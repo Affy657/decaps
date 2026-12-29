@@ -51,6 +51,22 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
     }
 
     [Fact]
+    public async Task Downloads_the_format_of_the_code_once_it_is_corrected()
+    {
+        var addition = await AddNewBeerAsync("Canular Cerise");
+        await api.InDatabaseAsync(context => context.BeerCodes
+            .Where(code => code.Gtin == addition.Gtin)
+            .ExecuteUpdateAsync(
+                update => update.SetProperty(code => code.Format, BeerFormat.Bottle33),
+                TestContext.Current.CancellationToken));
+
+        await FetchAsync(_folder.FullName);
+
+        using var queue = await ReadQueueAsync();
+        Find(queue, "additions", addition.Id.Value).GetProperty("format").GetString().Should().Be("bottle33");
+    }
+
+    [Fact]
     public async Task Never_writes_who_added_a_beer()
     {
         await AddNewBeerAsync("Canular Cerise");

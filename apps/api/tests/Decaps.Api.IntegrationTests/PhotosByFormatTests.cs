@@ -159,15 +159,52 @@ public sealed class PhotosByFormatTests(PostgresApiFixture api) : IClassFixture<
     }
 
     [Fact]
+    public async Task Keeps_both_photos_when_the_corrected_format_has_its_own()
+    {
+        var (beer, code) = await AddCanAsync();
+        var can = await api.PhotographAsync(beer);
+        var bottle = await api.PhotographAsync(beer, BeerFormat.Bottle33);
+
+        await CorrectFormatAsync(beer, code, "bottle33", 33);
+
+        (await FindBeerAsync(beer)).Photos.Should().BeEquivalentTo(
+            [new BeerPhoto(BeerFormat.Can50, can), new BeerPhoto(BeerFormat.Bottle33, bottle)]);
+    }
+
+    [Fact]
+    public async Task Leaves_the_photo_of_the_catalog_when_a_member_corrects_a_format()
+    {
+        var (beer, code) = await AddCanAsync();
+        var photo = await api.PhotographAsync(beer);
+
+        using var corrected = await _adrien.PutAsJsonAsync(
+            new Uri($"/codes/{code}/format", UriKind.Relative),
+            new { format = "bottle33" },
+            Cancelled);
+
+        corrected.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await FindBeerAsync(beer)).Photos.Should().Equal(new BeerPhoto(BeerFormat.Can50, photo));
+    }
+
+    [Fact]
+    public async Task Keeps_the_photo_of_a_member_when_its_code_goes_to_another_beer()
+    {
+        var (beer, code) = await AddCanAsync();
+        var other = await api.AddBeerAsync();
+        await ScanAsync(await AddSecondCodeAsync(beer), "can50");
+
+        await CorrectFormatAsync(other, code, "bottle33", 33);
+
+        (await _adrien.ReadAsync<CollectionResponse>("/me/collection")).Beers.Single(owned => owned.Id == beer.Value)
+            .OwnPhotos.Should().ContainSingle().Which.Format.Should().Be(BeerFormat.Can50);
+    }
+
+    [Fact]
     public async Task Leaves_the_photo_of_a_format_that_another_code_still_has()
     {
         var (beer, code) = await AddCanAsync();
         var photo = await api.PhotographAsync(beer);
-        await api.InDatabaseAsync(context =>
-        {
-            context.Add(BeerCode.Of(SampleCodes.Next(), beer, BeerFormat.Can50, volumeCentiliters: 50));
-            return context.SaveChangesAsync(Cancelled);
-        });
+        await AddSecondCodeAsync(beer);
 
         await CorrectFormatAsync(beer, code, "can44", 44);
 
@@ -193,15 +230,17 @@ public sealed class PhotosByFormatTests(PostgresApiFixture api) : IClassFixture<
     }
 
     [Fact]
-    public async Task Leaves_the_photo_of_the_version_before_when_the_beer_is_completed()
+    public async Task Leaves_the_photos_when_the_beer_is_completed()
     {
         var beer = await api.AddBeerAsync();
+        var photo = await api.PhotographAsync(beer);
         await api.InDatabaseAsync(context => context.Database.ExecuteSqlAsync(
             $"UPDATE beers SET photo = 'former' WHERE id = {beer.Value}",
             Cancelled));
 
         await api.FillAsync(beer);
 
+        (await FindBeerAsync(beer)).Photos.Should().Equal(new BeerPhoto(BeerFormat.Can50, photo));
         (await api.InDatabaseAsync(context => context.Database
             .SqlQuery<string?>($"SELECT photo AS \"Value\" FROM beers WHERE id = {beer.Value}")
             .SingleAsync(Cancelled))).Should().Be("former");
@@ -247,6 +286,17 @@ public sealed class PhotosByFormatTests(PostgresApiFixture api) : IClassFixture<
         using var form = SampleForms.ContentOf(SampleForms.SinglePhoto(BottlePhoto));
         using var response = await _adrien.PutAsync(AddressOf(beer, format), form, Cancelled);
         return response.StatusCode;
+    }
+
+    private async Task<Gtin> AddSecondCodeAsync(BeerId beer)
+    {
+        var code = SampleCodes.Next();
+        await api.InDatabaseAsync(context =>
+        {
+            context.Add(BeerCode.Of(code, beer, BeerFormat.Can50, volumeCentiliters: 50));
+            return context.SaveChangesAsync(Cancelled);
+        });
+        return code;
     }
 
     private async Task CorrectFormatAsync(BeerId beer, Gtin code, string format, int volumeCentiliters)

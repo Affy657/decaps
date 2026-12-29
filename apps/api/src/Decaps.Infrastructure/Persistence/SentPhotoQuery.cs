@@ -9,7 +9,8 @@ internal static class SentPhotoQuery
     public static IQueryable<SentAddition> SentPhotos(this DecapsDbContext context) =>
         from addition in context.Additions
         where addition.Photo != null && addition.Status != ReviewStatus.Rejected
-        join code in context.BeerCodes on addition.Gtin equals code.Gtin into codes
+        join code in context.BeerCodes
+            on new { addition.Gtin, addition.BeerId } equals new { code.Gtin, code.BeerId } into codes
         from code in codes.DefaultIfEmpty()
         select new SentAddition { Addition = addition, Format = code == null || code.Format == null ? addition.Format : code.Format.Value };
 
