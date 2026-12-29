@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.41.1] - 2026-12-29
+
+### Changed
+
+- **Claude settles the misread barcodes and the duplicates alone**: from a chat, it now sees the photo of an addition, and corrects or merges as soon as the photo, the barcode or a shop proves it.
+
 ## [0.41.0] - 2026-12-29
 
 ### Added
