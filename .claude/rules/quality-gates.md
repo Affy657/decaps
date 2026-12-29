@@ -33,7 +33,7 @@ The CI plays eight groups in parallel. Their steps are in `scripts/verify-groups
 | `security` | forgotten secrets, vulnerable packages, Docker image of the API |
 | `infrastructure` | formatting, validity and tests of Terraform, dangerous settings, a backup restored for real |
 
-- The CI cuts `browser`, its longest group, in six parts: two for Android, four for iPhone, because WebKit takes twice as long. The `Browser tests` job gathers them, because GitHub requires a check by its name before a merge.
+- The CI cuts `browser`, its longest group, in ten parts. `e2e/parts.ts` deals the tests out one by one, so that each part gets the same share of the slow files: the slowest part alone decides how long a version waits. Too long again, `part` in `ci.yml` takes one more number. A run stays under the 20 machines of the account. The `Browser tests` job gathers the parts, because GitHub requires a check by its name before a merge.
 - Until the beta opens, the CI does not run on a pull request that targets `next`. It runs on `next` itself, one run at a time, so that what enters during a run is tested together by the next one, see [0037](../../docs/adr/0037-gather-on-next.md).
 - On `master`, the CI skips the groups when a pull request already tested the same files, see [0033](../../docs/adr/0033-merge-in-parallel.md). A new job of `ci.yml` takes the same condition as the others.
 - `pnpm run check:workflows` checks the workflows. The CI runs it with `security`.

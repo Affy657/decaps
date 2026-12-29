@@ -70,7 +70,7 @@ export const BEER_PHOTO_SCREENS = [
     open: async (page: Page) => {
       await openBeer(page, BEER, { beer: WITH_ITS_CAN_PHOTOGRAPHED })
       await page.getByRole('button', { name: 'Bouteille 33 cl' }).click()
-      await page.getByRole('link', { name: 'Il manque la photo de ce format' }).waitFor()
+      await page.getByRole('link', { name: 'La photo de ce format' }).waitFor()
     },
   },
   {
