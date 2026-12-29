@@ -7,10 +7,11 @@ import styles from './pages/FullPage.module.css'
 import { LoadingPage } from './pages/LoadingPage'
 
 type ProfileGateProps = {
+  readonly waiting?: ReactElement | undefined
   readonly children: (profile: Profile | null) => ReactElement
 }
 
-export function ProfileGate({ children }: ProfileGateProps) {
+export function ProfileGate({ waiting, children }: ProfileGateProps) {
   const { data: profile, error, isPaused, refetch } = useProfile()
   const problem = problemOf(error, isPaused)
   if (!profile && problem !== null) {
@@ -20,6 +21,6 @@ export function ProfileGate({ children }: ProfileGateProps) {
       </main>
     )
   }
-  if (profile === undefined) return <LoadingPage />
+  if (profile === undefined) return waiting ?? <LoadingPage />
   return children(profile)
 }

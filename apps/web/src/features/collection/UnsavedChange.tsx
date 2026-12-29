@@ -1,6 +1,6 @@
 import { clsx } from 'clsx'
 import { WifiOff } from 'lucide-react'
-import { findNetwork } from '@/shared/api/wakeServer'
+import { findNetwork } from '@/shared/api/findNetwork'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import type { Change } from './collectionChanges'

@@ -330,7 +330,9 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 
 **Rules**
 
-- **Dark mode is planned from the very first tokens.** Adding it afterwards would cost much more. It follows the phone, or the choice that the member made on this device. `public/theme.js` applies that choice before the first paint, because the app starts too late to avoid a flash of the other theme.
+- **Dark mode is planned from the very first tokens.** Adding it afterwards would cost much more. It follows the phone, or the choice that the member made on this device. `public/opening.js` applies that choice before the first paint, because the app starts too late to avoid a flash of the other theme.
+- **The phone never waits for one thing before it asks for the next.** The same `public/opening.js` runs before the code of the app arrives: it wakes the server and the database, and asks for the texts in the language of the phone, whose file the build writes in the page. The two first pages, the home and the collection, come with the code of the app.
+- **Someone who comes with the invitation sees the home at once**, while the server says whether they are already a member. Without an invitation in the phone, the opening screen waits for that answer: the home would tell a member that the beta is private.
 - **The foam and the crimped edges are single SVG outlines written in the page**, not hundreds of shapes. They take the colors of the theme, which an exported image cannot do.
 - **A new version shows by itself.** The app looks for it when it opens and when it comes back on the screen. It reloads at once if nobody has touched it since, and otherwise on the next page, or when the member leaves the app. Leaving or coming back only reloads the four main pages, at the top, without an open panel, and never over unsaved work: a reload loses the place in a list.
 - **A smoothness check**: 200 beers on screen on the OnePlus, without stutter.
@@ -342,7 +344,9 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | JavaScript on first load | 200 KB compressed, about 186 today for a member. `build.spec.ts` measures it. What only the other screens share goes to files of its own, named `Later`, sorted by the build from the imports of the first screens and of the texts. Error tracking, 32 KB more, arrives beside it and is not counted |
 | Files of a version | 150, about 120 today. Chrome downloads them three at a time during an update, so their number decides how long a phone waits. `vite.config.ts` gathers the shared code by feature |
 | Answer to a scan, server awake | less than a second |
-| Wake-up when the app opens | about a second: 0.8 and 0.9 seconds measured online after a pause, 0.09 once awake |
+| Wake-up when the app opens | about a second: 0.8 and 0.9 seconds measured online after a pause, 0.09 once awake. The check of Google Cloud calls the API every five minutes, so it is mostly the database that sleeps |
+| First visit with the invitation | the home within 2 seconds on a slow 4G, 0.7 on a good one, server asleep or not, on a simulated phone four times slower than a computer |
+| Opening once installed | the collection in 0.6 second on the same phone, from the copy that it keeps |
 | Wait for an answer of the server | 20 seconds, or a minute when a photo is sent, then the app says that it does not answer and offers to try again |
 | Phones | iOS 17.5 and Chrome 123 at least, because of `light-dark()` |
 

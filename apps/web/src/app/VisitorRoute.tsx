@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from 'react'
-import { Navigate, Outlet } from 'react-router'
+import { useMemo } from 'react'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import { arrivalPath } from '@/features/account/inviter'
-import { wakeServer } from '@/shared/api/wakeServer'
+import { readInvitation } from '@/features/account/invitation'
+import { PATHS } from '@/shared/paths'
 import { ProfileGate } from './ProfileGate'
 
 function Arrival() {
@@ -10,6 +11,11 @@ function Arrival() {
 }
 
 export function VisitorRoute() {
-  useEffect(wakeServer, [])
-  return <ProfileGate>{(profile) => (profile === null ? <Outlet /> : <Arrival />)}</ProfileGate>
+  const { pathname } = useLocation()
+  const isWelcome = pathname === PATHS.home && readInvitation() !== null
+  return (
+    <ProfileGate waiting={isWelcome ? <Outlet /> : undefined}>
+      {(profile) => (profile === null ? <Outlet /> : <Arrival />)}
+    </ProfileGate>
+  )
 }
