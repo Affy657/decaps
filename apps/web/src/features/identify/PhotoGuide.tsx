@@ -14,7 +14,7 @@ export function PhotoGuide({ problem }: { readonly problem: LightProblem | null 
   const { identify } = useTexts()
   return (
     <div className={styles.guide}>
-      <p role="status" className={clsx(styles.advice, problem !== null && styles.warning)}>
+      <output className={clsx(styles.advice, problem !== null && styles.warning)}>
         {problem === null ? (
           identify.photoText
         ) : (
@@ -23,7 +23,7 @@ export function PhotoGuide({ problem }: { readonly problem: LightProblem | null 
             {identify.lightProblems[problem]}
           </>
         )}
-      </p>
+      </output>
       <ul className={styles.tips}>
         {TIPS.map(({ name, Icon }) => (
           <li key={name} className={styles.tip}>
