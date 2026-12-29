@@ -24,6 +24,7 @@ internal static class DomainValues
     {
         model.Properties<Enum>().HaveConversion<string>().HaveMaxLength(EnumLength);
         model.Properties<FactId>().HaveConversion<FactIdConverter>();
+        model.Properties<RepairId>().HaveConversion<RepairIdConverter>();
         model.Properties<CodeChallenge>().HaveConversion<CodeChallengeConverter>().HaveMaxLength(CodeChallenge.Length);
         model.Properties<AdditionId>().HaveConversion<AdditionIdConverter>();
         model.Properties<ChangeRequestId>().HaveConversion<ChangeRequestIdConverter>();
@@ -125,6 +126,8 @@ internal static class DomainValues
     }
 
     private sealed class FactIdConverter() : ValueConverter<FactId, Guid>(id => id.Value, value => new FactId(value));
+
+    private sealed class RepairIdConverter() : ValueConverter<RepairId, Guid>(id => id.Value, value => new RepairId(value));
 
     private sealed class AdditionIdConverter()
         : ValueConverter<AdditionId, Guid>(id => id.Value, value => new AdditionId(value));

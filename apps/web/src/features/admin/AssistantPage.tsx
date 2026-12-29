@@ -12,6 +12,7 @@ import { useGoBack } from '@/shared/useGoBack'
 import pages from './AdminPages.module.css'
 import { AssistantFacts } from './AssistantFacts'
 import styles from './AssistantPage.module.css'
+import { AssistantRepairs } from './AssistantRepairs'
 import { ConfirmedAction } from './ConfirmedAction'
 import { CopyButton } from './CopyButton'
 import { useAssistant, useCloseAssistant } from './useAssistant'
@@ -68,7 +69,7 @@ export function AssistantPage() {
     >
       <div className={styles.page}>
         <Loaded query={query} loading={<LoadingMembers />}>
-          {({ address, access, factCount, facts }) => (
+          {({ address, access, repairCount, repairs, factCount, facts }) => (
             <>
               <div className={pages.section}>
                 {access === null ? (
@@ -77,6 +78,11 @@ export function AssistantPage() {
                   <OpenAccess access={access} readAt={query.dataUpdatedAt} />
                 )}
               </div>
+              <AssistantRepairs
+                repairs={repairs}
+                count={repairCount}
+                readAt={query.dataUpdatedAt}
+              />
               <AssistantFacts
                 facts={facts}
                 count={factCount}

@@ -1,6 +1,6 @@
 # 0049 Claude fills the catalog from a chat
 
-- Status: Accepted
+- Status: Accepted, completed by [0053](0053-claude-repairs-the-catalog-after-a-yes.md) for the barcodes and the merges
 - Date: 2026-12-28
 
 ## Context

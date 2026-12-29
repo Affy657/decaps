@@ -1,4 +1,4 @@
-import type { Assistant, CatalogFact } from '@/shared/api/client'
+import type { Assistant, CatalogFact, CatalogRepair } from '@/shared/api/client'
 import { daysFromNow } from './daysFromNow'
 import { LONG_NAME } from './sampleBeers'
 
@@ -63,9 +63,44 @@ const FACTS: readonly CatalogFact[] = [
   },
 ]
 
+const REPAIR: CatalogRepair = {
+  id: 'merged',
+  kind: 'beersMerged',
+  beerId: 'bobard-ambree',
+  beerName: 'Bobard Ambrée',
+  code: null,
+  before: LONG_NAME,
+  repairedAt: daysFromNow(0),
+}
+
+const REPAIRS: readonly CatalogRepair[] = [
+  REPAIR,
+  {
+    ...REPAIR,
+    id: 'replaced',
+    kind: 'codeReplaced',
+    beerId: 'canular-cerise',
+    beerName: 'Canular Cerise',
+    code: '02000000000015',
+    before: '02000000000022',
+  },
+  {
+    ...REPAIR,
+    id: 'moved',
+    kind: 'codeMoved',
+    beerId: null,
+    beerName: LONG_NAME,
+    code: '02000000000039',
+    before: 'Canular Cerise',
+    repairedAt: daysFromNow(-1),
+  },
+]
+
 export const NEW_ASSISTANT: Assistant = {
   address: 'https://decaps.example/api/mcp',
   access: null,
+  repairCount: 0,
+  repairs: [],
   factCount: 0,
   facts: [],
 }
@@ -77,6 +112,8 @@ export const CONNECTED_ASSISTANT: Assistant = {
     expiresAt: daysFromNow(21),
     lastUsedAt: daysFromNow(0),
   },
+  repairCount: REPAIRS.length,
+  repairs: [...REPAIRS],
   factCount: FACTS.length,
   facts: [...FACTS],
 }

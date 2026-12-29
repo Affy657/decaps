@@ -1405,6 +1405,9 @@ export interface components {
             address: string;
             access: null | components["schemas"]["AssistantAccessResponse"];
             /** Format: int32 */
+            repairCount: number;
+            repairs: components["schemas"]["CatalogRepairResponse"][];
+            /** Format: int32 */
             factCount: number;
             facts: components["schemas"]["CatalogFactResponse"][];
         };
@@ -1631,6 +1634,18 @@ export interface components {
         CatalogPhotoResponse: {
             small: string;
             large: string;
+        };
+        CatalogRepairResponse: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["RepairKind"];
+            /** Format: uuid */
+            beerId: null | string;
+            beerName: string;
+            code: null | string;
+            before: string;
+            /** Format: date-time */
+            repairedAt: string;
         };
         ChangeRequestBody: {
             corrections: components["schemas"]["BeerCorrectionBody"][];
@@ -2086,6 +2101,8 @@ export interface components {
         RejectionBody: {
             strike: null | components["schemas"]["StrikeReason"];
         };
+        /** @enum {unknown} */
+        RepairKind: "codeReplaced" | "codeMoved" | "beersMerged";
         ReplacementBody: {
             gtin: string;
         };

@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto'
-import { expect, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, type APIRequestContext, type APIResponse, type Page } from '@playwright/test'
 import { test } from './journey'
 import { ADMIN_STATE, newName } from './member'
 
@@ -49,6 +49,9 @@ const callToolWith = (request: APIRequestContext, token: string) => (name: strin
     data: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: facts } },
   })
 
+const readBeerId = async (answer: APIResponse) =>
+  /[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/.exec(await answer.text())?.[0] ?? ''
+
 test('the admin lets Claude in, takes back what it wrote, then closes its access', async ({
   browser,
   playwright,
@@ -82,10 +85,20 @@ test('the admin lets Claude in, takes back what it wrote, then closes its access
   const toCheck = await callTool('list_additions_to_check', {})
   expect(await toCheck.text()).not.toContain('"isError":true')
 
+  const duplicate = newName('Bobard ')
+  const addedDuplicate = await callTool('add_beer', { name: duplicate, source: SOURCE })
+  const merged = await callTool('merge_beers', {
+    kept: { id: await readBeerId(addedBeer), name: beer },
+    duplicate: { id: await readBeerId(addedDuplicate), name: duplicate },
+  })
+  expect(await merged.text()).toContain('Done.')
+
   await admin.goto('/app/admin/assistant')
   await expect(admin.getByText(/^Connecté jusqu’au/)).toBeVisible()
+  await expect(admin.getByText(`Fusionnée avec ${duplicate}`)).toBeVisible()
+  const written = admin.getByRole('list', { name: 'Ce que Claude a écrit' })
   for (const added of [brewery, beer]) {
-    const rows = admin.getByRole('listitem').filter({ hasText: added })
+    const rows = written.getByRole('listitem').filter({ hasText: added })
     const row = rows.filter({ hasText: `Nom : ${added}` })
     await expect(
       row.getByRole('link', { name: 'Voir la source : brasserie.example' }),

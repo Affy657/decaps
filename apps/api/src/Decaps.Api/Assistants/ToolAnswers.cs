@@ -129,6 +129,13 @@ public sealed record BreweryValues(
     [property: Description("The year of the foundation")] SourcedYear? FoundedIn = null,
     SourcedStory? Story = null);
 
+public sealed record ShownBeer(
+    [property: Description("The id of the beer")] Guid Id,
+    [property: Description("Its name, exactly as read_beer gives it and as you showed it to the person")] string Name)
+{
+    public NamedBeer ToNamed() => new(new BeerId(Id), Name);
+}
+
 public sealed record NewBeer(Guid BeerId);
 
 public sealed record NewBrewery(Guid BreweryId);

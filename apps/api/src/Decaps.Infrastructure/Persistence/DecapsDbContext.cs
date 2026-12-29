@@ -47,6 +47,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
 
     public DbSet<CatalogFact> CatalogFacts => Set<CatalogFact>();
 
+    public DbSet<CatalogRepair> CatalogRepairs => Set<CatalogRepair>();
+
     public DbSet<SignInAlert> SignInAlerts => Set<SignInAlert>();
 
     public DbSet<Device> Devices => Set<Device>();

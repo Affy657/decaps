@@ -11,6 +11,7 @@ namespace Decaps.Api.Assistants;
 public static class AssistantEndpoints
 {
     private const string Path = "/assistant";
+    private const int ShownRepairs = 50;
 
     public static IEndpointRouteBuilder MapAssistantEndpoints(this IEndpointRouteBuilder routes)
     {
@@ -39,6 +40,7 @@ public static class AssistantEndpoints
         ClaimsPrincipal user,
         IAssistantAccesses accesses,
         IFilledEntries entries,
+        ICatalogRepairs repairs,
         AssistantAddresses addresses,
         TimeProvider time,
         CancellationToken cancellationToken,
@@ -46,9 +48,12 @@ public static class AssistantEndpoints
     {
         var access = await accesses.FindAsync(user.GetMemberId(), cancellationToken);
         var facts = await entries.ReadLatestAsync(..ListPage.Of(pages).End, cancellationToken);
+        var done = await repairs.ReadLatestAsync(ShownRepairs, cancellationToken);
         return TypedResults.Ok(new AssistantResponse(
             addresses.Resource,
             AssistantAccessResponse.From(access, time.GetUtcNow()),
+            done.Count,
+            [.. done.Latest.Select(CatalogRepairResponse.From)],
             facts.Count,
             [.. facts.Latest.Select(CatalogFactResponse.From)]));
     }

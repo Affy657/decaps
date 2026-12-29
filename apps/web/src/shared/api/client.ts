@@ -83,6 +83,8 @@ export type WeekOfUse = components['schemas']['WeekOfUseResponse']
 export type Assistant = components['schemas']['AssistantResponse']
 export type AssistantAccess = components['schemas']['AssistantAccessResponse']
 export type CatalogFact = components['schemas']['CatalogFactResponse']
+
+export type CatalogRepair = components['schemas']['CatalogRepairResponse']
 export type AssistantRequest = components['schemas']['AuthorizationBody']
 export type SuspendedMember = components['schemas']['SuspendedMemberResponse']
 export type StrikeReason = components['schemas']['StrikeReason']

@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
@@ -13,8 +12,8 @@ using Decaps.Domain.Members;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Client;
-using ModelContextProtocol.Protocol;
 using Npgsql;
+using static Decaps.Api.IntegrationTests.ClaudeCalls;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -23,9 +22,9 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     private const string Source = "https://brasserie.example/postiche";
 
     [Fact]
-    public async Task Offers_only_reading_filling_and_undoing()
+    public async Task Offers_only_what_the_admin_allowed()
     {
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
 
         var tools = await claude.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
@@ -41,7 +40,10 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             "complete_brewery",
             "add_brewery",
             "add_beer",
-            "undo_written_data");
+            "undo_written_data",
+            "replace_code",
+            "move_code",
+            "merge_beers");
         var complete = tools.Single(tool => tool.Name == "complete_beer").JsonSchema.ToString();
         complete.Should().Contain("paleAle").And.Contain("600 characters").And.NotContain("\"complete\"");
         claude.ServerInstructions.Should().Contain("Never use Open Food Facts");
@@ -52,7 +54,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     {
         var beer = await api.AddBeerAsync();
         var brewery = await api.AddBreweryAsync();
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
 
         var text = await CallAsync(claude, "list_missing_data");
 
@@ -79,7 +81,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             return context.SaveChangesAsync(TestContext.Current.CancellationToken);
         });
         var otherBrewery = await api.AddBreweryAsync();
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
 
         var text = await CallAsync(claude, "list_missing_data", new() { ["addedByMembers"] = true });
 
@@ -99,7 +101,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     public async Task Fills_a_beer_with_a_new_brewery_then_gives_the_blanks_back()
     {
         var beer = await api.AddBeerAsync();
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
         var name = $"Brasserie {beer.Value}";
         var brewery = Read<NewBrewery>(await CallAsync(
             claude,
@@ -163,7 +165,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         var right = await api.AddCodeAsync(known);
         var added = await api.AddBeerAsync();
         var addition = await api.AddNewBeerToCheckAsync(added, SampleCodes.SimilarTo(right));
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
 
         var text = await CallAsync(claude, "list_additions_to_check");
 
@@ -182,7 +184,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     [Fact]
     public async Task Adds_a_beer_then_takes_it_back()
     {
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
         var name = $"Bobard {Guid.CreateVersion7()}";
 
         var beer = Read<NewBeer>(await CallAsync(claude, "add_beer", NewBeerOf(name))).BeerId;
@@ -216,7 +218,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     [Fact]
     public async Task Adds_a_beer_that_only_has_a_name()
     {
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
         var name = $"Bobard {Guid.CreateVersion7()}";
 
         var beer = Read<NewBeer>(await CallAsync(
@@ -237,7 +239,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     [InlineData("sent")]
     public async Task Keeps_an_added_beer_that_the_app_uses(string trace)
     {
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
         var (beer, name) = await AddBeerAsync(claude);
         Task leavingATrace = trace switch
         {
@@ -263,7 +265,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     [Fact]
     public async Task Keeps_an_added_beer_that_a_member_sends_at_the_same_time()
     {
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
         var (beer, name) = await AddBeerAsync(claude);
         var sender = await SendAsync(await api.AddBeerAsync());
 
@@ -285,7 +287,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     public async Task Fills_a_brewery_and_reads_what_it_wrote()
     {
         var brewery = await api.AddBreweryAsync();
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
         var filled = new Dictionary<string, object?>
         {
             ["breweryId"] = brewery.Value,
@@ -314,7 +316,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     [Fact]
     public async Task Finds_and_reads_a_beer()
     {
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
 
         (await CallAsync(claude, "search_beers", new() { ["words"] = "Factice" }))
             .Should().Contain(PostgresApiFixture.Blonde.Value.ToString());
@@ -331,7 +333,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     [Fact]
     public async Task Says_what_is_wrong_with_a_call()
     {
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
         var known = $"Brasserie {(await api.AddBreweryAsync()).Value}";
         var unknown = Guid.CreateVersion7();
         var city = new { value = "Lille", source = Source };
@@ -354,7 +356,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     public async Task Refuses_a_brewery_that_does_not_exist()
     {
         var beer = await api.AddBeerAsync();
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
 
         var answers = await CallAsync(claude, "complete_beer", new()
         {
@@ -383,7 +385,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
 
         (await UndoAsync(admin, fact.Value)).Should().Be((HttpStatusCode.Conflict, ErrorCode.FactChangedSince));
 
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
         await RefuseAsync(claude, "undo_written_data", new() { ["factId"] = fact.Value }, "The value was corrected since, so it stays.");
         (await ReadBeerAsync(beer)).Style.Should().Be(BeerStyle.Sour);
     }
@@ -405,7 +407,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         using var admin = await api.CreateAdminClientAsync();
         var first = await admin.ReadAsync<AssistantResponse>("/admin/assistant");
         var both = await admin.ReadAsync<AssistantResponse>("/admin/assistant?pages=2");
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
 
         var second = Read<JsonElement>(await CallAsync(claude, "list_written_data", new() { ["page"] = 2 }));
 
@@ -423,7 +425,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     {
         var beer = await api.AddBeerAsync();
         var (first, brewery) = (await api.AddBreweryAsync(), await api.AddBreweryAsync());
-        await using var claude = await ConnectAsync();
+        await using var claude = await ConnectAsync(api);
         await CallAsync(claude, "complete_beer", new()
         {
             ["beerId"] = beer.Value,
@@ -471,7 +473,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         var kept = await api.AddBeerAsync();
         var duplicate = await api.AddBeerAsync();
         await api.FillAsync(duplicate);
-        await using (var claude = await ConnectAsync())
+        await using (var claude = await ConnectAsync(api))
         {
             await CallAsync(claude, "complete_beer", new()
             {
@@ -512,42 +514,6 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
 
     private static IEnumerable<Guid> IdsOf(JsonElement entries) =>
         entries.EnumerateArray().Select(entry => entry.GetProperty("id").GetGuid());
-
-    private static T Read<T>(string text) => JsonSerializer.Deserialize<T>(text, ApiJson.Options)!;
-
-    private static async Task<string> CallAsync(
-        McpClient claude,
-        string tool,
-        Dictionary<string, object?>? arguments = null)
-    {
-        var (text, isError) = await AskAsync(claude, tool, arguments);
-        isError.Should().BeFalse(text);
-        return text;
-    }
-
-    private static async Task RefuseAsync(
-        McpClient claude,
-        string tool,
-        Dictionary<string, object?> arguments,
-        string reason)
-    {
-        var (text, isError) = await AskAsync(claude, tool, arguments);
-        isError.Should().BeTrue();
-        text.Should().EndWith($": {reason}");
-    }
-
-    private static async Task<(string Text, bool IsError)> AskAsync(
-        McpClient claude,
-        string tool,
-        Dictionary<string, object?>? arguments)
-    {
-        var result = await claude.CallToolAsync(
-            tool,
-            arguments ?? [],
-            cancellationToken: TestContext.Current.CancellationToken);
-        var text = string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text));
-        return (text, result.IsError == true);
-    }
 
     private static async Task<(HttpStatusCode Status, ErrorCode? Code)> UndoAsync(HttpClient admin, Guid fact)
     {
@@ -619,20 +585,4 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         context.Add(entity);
         return context.SaveChangesAsync(TestContext.Current.CancellationToken);
     });
-
-    private async Task<McpClient> ConnectAsync()
-    {
-        var client = api.CreateClient();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await api.OpenAssistantAsync());
-        return await McpClient.CreateAsync(
-            new HttpClientTransport(
-                new HttpClientTransportOptions
-                {
-                    Endpoint = new Uri(client.BaseAddress!, "/api/mcp"),
-                    TransportMode = HttpTransportMode.StreamableHttp,
-                },
-                client,
-                ownsHttpClient: true),
-            cancellationToken: TestContext.Current.CancellationToken);
-    }
 }
