@@ -1,9 +1,11 @@
-.link {
+.panel {
   color: var(--color-text);
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
 }
 
-.link:focus-visible {
+.panel:focus-visible {
   box-shadow: var(--shadow-focus);
 }
 
@@ -14,7 +16,7 @@
   height: var(--icon-size);
 }
 
-.link > :first-child {
+.panel > :first-child {
   flex: none;
 }
 

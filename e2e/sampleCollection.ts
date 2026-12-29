@@ -118,6 +118,7 @@ function toBeer([name, color, style, alcoholByVolume, rating, liked, scans]: Sam
     catalogPhotos: [],
     ownPhotos: [],
     missingPhotos: [],
+    awaitedFields: [],
   }
 }
 

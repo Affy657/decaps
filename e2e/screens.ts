@@ -20,6 +20,7 @@ import {
   thenTouching,
 } from './account'
 import { BEER_PHOTO_SCREENS } from './beerPhoto'
+import { MISSING_INFO_SCREENS } from './missingInfo'
 import {
   advanceSeries,
   limitReached,
@@ -127,6 +128,7 @@ export const SCREENS = [
     open: openAbuseWarning,
   },
   ...BEER_PHOTO_SCREENS,
+  ...MISSING_INFO_SCREENS,
   ...SECOND_CHECK_SCREENS,
   { address: '/app/collection/sornette', name: 'sending a beer', open: openSendingSheet },
   {

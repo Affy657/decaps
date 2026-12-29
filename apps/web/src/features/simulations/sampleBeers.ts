@@ -45,6 +45,7 @@ export function beerWith({ name, formats = ['bottle33'], ...facts }: BeerFacts):
     catalogPhotos: [],
     ownPhotos: [],
     missingPhotos: [],
+    awaitedFields: [],
     formats: formats.map((format, place) => ({
       format,
       volumeCentiliters: null,
@@ -86,6 +87,15 @@ export const PHOTOGRAPHED_IN_ONE_FORMAT = beerWith({
   color: 'amber',
   formats: ['can50', 'bottle33'],
   missingPhotos: ['bottle33'],
+})
+
+export const NEARLY_EMPTY = beerWith({
+  name: 'Galéjade Mystère',
+  style: null,
+  color: null,
+  alcoholByVolume: null,
+  missingPhotos: ['bottle33'],
+  awaitedFields: ['style', 'color', 'alcoholByVolume'],
 })
 
 const BEERS: OwnedBeer[] = [

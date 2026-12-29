@@ -1,4 +1,4 @@
-# 0058 Series of chosen beers
+# 0060 Series of chosen beers
 
 - Status: Accepted
 - Date: 2026-12-29

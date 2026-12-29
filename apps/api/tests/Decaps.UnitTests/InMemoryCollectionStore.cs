@@ -3,6 +3,7 @@ using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Reviews;
 
 namespace Decaps.UnitTests;
 
@@ -56,5 +57,5 @@ internal sealed class InMemoryCollectionStore(Beer entry) : ICollectionStore
         Task.FromResult(new OwnedBeers(Stored is { IsOwned: true } owned ? [View(owned)] : [], CatalogHelp.None, IsBlocked));
 
     private OwnedBeer View(CollectedBeer collected) =>
-        OwnedBeer.From(entry, collected, new Dictionary<BeerFormat, SentPhoto>(), IsBlocked, new Dictionary<Gtin, BeerCode>());
+        OwnedBeer.From(entry, collected, new Dictionary<BeerFormat, SentPhoto>(), new HashSet<BeerField>(), IsBlocked, new Dictionary<Gtin, BeerCode>());
 }

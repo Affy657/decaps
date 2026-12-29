@@ -16,6 +16,7 @@ import {
   catalogBeerOf,
   COLLECTION,
   LAST_BEER_SERIES,
+  NEARLY_EMPTY,
   NEVER_PHOTOGRAPHED,
   SERIES_TO_FILL,
 } from './sampleBeers'
@@ -133,6 +134,7 @@ export const scanCases = {
   firstBeer: adding(FIRST_BEER),
   discovery: adding(DISCOVERY),
   addedWithoutPhoto: adding({ ...NEW_BEER, beer: NEVER_PHOTOGRAPHED }),
+  addedNearlyEmpty: adding({ ...NEW_BEER, beer: NEARLY_EMPTY }),
   levelGained: adding(LEVEL_GAINED),
   tierGained: adding(TIER_GAINED),
   sentByFriend: adding(SENT_BY_FRIEND),
