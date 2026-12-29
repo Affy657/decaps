@@ -12,5 +12,10 @@ public interface ISeriesStore
 
     Task<SeriesChange> ReplaceAsync(BeerSeries series, CancellationToken cancellationToken);
 
+    Task<SeriesChange> MoveAsync(
+        IReadOnlySet<SeriesId> series,
+        SeriesCategory category,
+        CancellationToken cancellationToken);
+
     Task<bool> DeleteAsync(SeriesId series, CancellationToken cancellationToken);
 }

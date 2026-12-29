@@ -100,14 +100,15 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
     {
         object[] beers = [BeerLine(Blonde, "La Factice Blonde"), BeerLine(Ipa, "Houblon Fictif IPA")];
         await WriteCatalog(beers, []);
-        await WriteSeries("Old", Blonde, Ipa);
+        await WriteSeries("Old", "brand", Blonde, Ipa);
         await SyncAsync();
 
-        await WriteSeries("New", Ipa, Blonde);
+        await WriteSeries("New", "region", Ipa, Blonde);
         await SyncAsync();
 
         var series = (await SeriesAsync()).Should().ContainSingle().Which;
         series.Title.French.Value.Should().Be("New");
+        series.Category.Should().Be(SeriesCategory.Region);
         series.Beers.OrderBy(beer => beer.Place).Select(beer => beer.BeerId)
             .Should().Equal(await BeerIdOfAsync("Houblon Fictif IPA"), await BeerIdOfAsync("La Factice Blonde"));
     }
@@ -119,7 +120,7 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
     public async Task Names_the_line_of_a_wrong_series(string title, string second, string message)
     {
         await WriteCatalog([BeerLine(Blonde, "La Factice Blonde"), BeerLine(Ipa, "Houblon Fictif IPA")], []);
-        await WriteSeries(title, Blonde, second);
+        await WriteSeries(title, "brand", Blonde, second);
         var sync = () => SyncAsync();
 
         await sync.Should().ThrowAsync<InvalidDataException>().WithMessage(message);
@@ -388,9 +389,9 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
             TestContext.Current.CancellationToken);
     }
 
-    private Task WriteSeries(string title, params string[] beers) => File.WriteAllTextAsync(
+    private Task WriteSeries(string title, string category, params string[] beers) => File.WriteAllTextAsync(
         Path.Combine(_folder.FullName, "series.json"),
-        JsonSerializer.Serialize(new[] { new { id = "the-pair", title = StoryLine(title), beers } }),
+        JsonSerializer.Serialize(new[] { new { id = "the-pair", category, title = StoryLine(title), beers } }),
         TestContext.Current.CancellationToken);
 
     private Task<CatalogSyncSummary> SyncAsync(CatalogTarget target = CatalogTarget.Development) =>

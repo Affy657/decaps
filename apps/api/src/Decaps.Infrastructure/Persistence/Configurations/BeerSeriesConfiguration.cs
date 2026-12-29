@@ -14,6 +14,7 @@ internal sealed class BeerSeriesConfiguration : IEntityTypeConfiguration<BeerSer
     {
         builder.ToTable("series");
         builder.HasKey(series => series.Id);
+        builder.Property(series => series.Category).HasDefaultValue(SeriesCategory.Theme);
         builder.ComplexProperty(series => series.Title);
         builder.Property<string>(TitleKey)
             .HasComputedColumnSql(WithoutAccentsNorCase.Of("title_french"), stored: true);

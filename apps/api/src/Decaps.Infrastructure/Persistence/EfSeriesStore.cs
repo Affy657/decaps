@@ -58,6 +58,29 @@ public sealed class EfSeriesStore(DecapsDbContext context) : ISeriesStore
             },
             cancellationToken);
 
+    public Task<SeriesChange> MoveAsync(
+        IReadOnlySet<SeriesId> series,
+        SeriesCategory category,
+        CancellationToken cancellationToken) =>
+        SaveAsync(
+            async () =>
+            {
+                var stored = await context.Series.Where(known => series.Contains(known.Id)).ToListAsync(cancellationToken);
+                if (stored.Count != series.Count)
+                {
+                    return SeriesChange.NotFound;
+                }
+
+                foreach (var known in stored)
+                {
+                    known.MoveTo(category);
+                    context.MarkChanged(known);
+                }
+
+                return SeriesChange.Done;
+            },
+            cancellationToken);
+
     public async Task<bool> DeleteAsync(SeriesId series, CancellationToken cancellationToken) =>
         await context.Series.Where(known => known.Id == series).ExecuteDeleteAsync(cancellationToken) > 0;
 

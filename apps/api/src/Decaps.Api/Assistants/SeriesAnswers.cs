@@ -1,10 +1,12 @@
 using Decaps.Application.Series;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Series;
 
 namespace Decaps.Api.Assistants;
 
 public sealed record ListedSeries(
     Guid Id,
+    SeriesCategory Category,
     string TitleFrench,
     string TitleEnglish,
     IReadOnlyList<ListedBeer> Beers,
@@ -16,6 +18,7 @@ public sealed record ListedSeries(
         var (series, beers) = written.Shown;
         return new(
             series.Id.Value,
+            series.Category,
             series.Title.French.Value,
             series.Title.English.Value,
             [.. beers.Select(shown => ListedBeer.From(shown.Beer, written.CheckedBeers.Contains(shown.Beer.Id)))],
