@@ -1,7 +1,7 @@
 .band {
   position: relative;
   z-index: var(--layer-content);
-  padding: calc(var(--safe-top) + var(--space-3)) var(--space-4) var(--space-5);
+  padding: calc(var(--safe-top) + var(--space-1)) var(--space-4) var(--space-5);
   color: var(--color-text);
 }
 
