@@ -580,6 +580,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/blocked-members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadBlockedMembers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/blocked-members/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["BlockMember"];
+        post?: never;
+        delete: operations["UnblockMember"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/members/{username}/collection/{beer}/cheer": {
         parameters: {
             query?: never;
@@ -1751,7 +1783,7 @@ export interface components {
         /** @enum {unknown} */
         DeviceSystem: "iphone" | "ipad" | "macOrIpad" | "mac" | "android" | "windows" | "chromeOs" | "linux";
         /** @enum {unknown} */
-        ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "tooManyWrongCodes" | "secondCheckNeeded" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "addressExcluded" | "accountSuspended" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback" | "breweryNameTaken" | "recipientUnavailable" | "tooManySentBeers" | "tooManyCalls" | "notFromClaude" | "factChangedSince" | "breweryInUse" | "beerInUse" | "codeTaken";
+        ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "tooManyWrongCodes" | "secondCheckNeeded" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "addressExcluded" | "accountSuspended" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "cannotBlockYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback" | "breweryNameTaken" | "recipientUnavailable" | "tooManySentBeers" | "tooManyCalls" | "notFromClaude" | "factChangedSince" | "breweryInUse" | "beerInUse" | "codeTaken";
         ExperienceGainsResponse: {
             /** Format: int32 */
             newBeer: number;
@@ -4248,6 +4280,120 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BeerResponse"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadBlockedMembers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberSummaryResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    BlockMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    UnblockMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                username: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unauthorized */
             401: {

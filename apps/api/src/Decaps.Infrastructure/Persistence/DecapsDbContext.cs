@@ -60,6 +60,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
 
     public DbSet<Follow> Follows => Set<Follow>();
 
+    public DbSet<Block> Blocks => Set<Block>();
+
     public DbSet<Cheer> Cheers => Set<Cheer>();
 
     public DbSet<CollectedBeer> CollectedBeers => Set<CollectedBeer>();

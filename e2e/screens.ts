@@ -73,6 +73,7 @@ export const SCREENS = [
     '/app/members/Lucas/comparison/beers',
     '/app/settings',
     '/app/settings/devices',
+    '/app/settings/blocked',
     '/app/settings/data',
     '/app/feedback',
     '/app/tools',
@@ -127,6 +128,11 @@ export const SCREENS = [
   ...BEER_PHOTO_SCREENS,
   ...SECOND_CHECK_SCREENS,
   { address: '/app/collection/sornette', name: 'sending a beer', open: openSendingSheet },
+  {
+    address: '/app/members/Lucas',
+    name: 'blocking a member',
+    open: openThen('Bloquer Lucas'),
+  },
   {
     address: '/app/settings/devices',
     name: 'disconnecting a device',

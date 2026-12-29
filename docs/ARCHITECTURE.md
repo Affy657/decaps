@@ -120,6 +120,7 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 | `sign_in_alerts` | member, date sent | One row per email about a new device, because the limits count them. It loses its member when the account is deleted. Erased the night after one day. |
 | `devices` | session, address given by the browser, its two encryption keys | One row per session that turned the notifications on, erased with it. The address belongs to the service of a known browser. |
 | `follows` | who follows whom | You cannot follow yourself. |
+| `blocks` | who blocks whom, date | It works both ways and deletes the follows between the two. You cannot block yourself. Erased with the account of either. See [0056](adr/0056-block-a-member.md). |
 | `cheers` | friend, scan number of their beer, member who raised a glass, date | One row per member and per scan that added a beer, never on your own. See [0028](adr/0028-raise-a-glass-to-a-new-beer.md). |
 | `sent_beers` | sender, recipient, beer, word, date sent, date tried | One row per sender, recipient and beer, so the same beer is never sent twice to a friend. The word is a code. Erased with the account of either. |
 | `collection_beers` | member, beer, rating, taste, heart, position and format in favorites, date | One row per member and per beer. |
@@ -178,7 +179,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 | My collection | `GET /me/collection`, `DELETE /me/collection/{beer}`, `POST /me/collection/{beer}/restore`, `DELETE /me/collection/{beer}/formats/{format}`, `POST /me/collection/{beer}/formats/{format}/restore` |
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT /me/collection/{beer}/taste`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}`, `GET /breweries/{brewery}` |
-| Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `PUT`, `DELETE /members/{username}/collection/{beer}/cheer`, `POST /members/{username}/reports` |
+| Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/blocked-members`, `PUT`, `DELETE /me/blocked-members/{username}`, `GET /me/leaderboard`, `GET /me/feed`, `PUT`, `DELETE /members/{username}/collection/{beer}/cheer`, `POST /members/{username}/reports` |
 | Sending a beer | `GET`, `POST /me/collection/{beer}/recipients`, `GET /me/sent-beers` |
 | Admin | `GET /admin/second-check`, `POST`, `PUT /admin/second-check/key`, `POST /admin/second-check/proofs`, `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `PUT`, `DELETE /admin/members/{username}/strikes/{strike}`, `GET`, `POST /admin/beers`, `GET`, `PUT`, `DELETE /admin/beers/{beer}`, `PUT /admin/beers/{beer}/formats/{format}/photo`, `PUT /admin/beers/{beer}/info`, `GET /admin/breweries`, `PUT /admin/breweries/{brewery}`, `GET /admin/catalog-gaps`, `GET /admin/usage`, `POST /admin/beers/merge`, `PUT`, `DELETE /admin/codes/{gtin}`, `PUT /admin/codes/{gtin}/replacement`, `PUT /admin/codes/{gtin}/beer`, `GET /admin/reports/{report}/photo`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection`, `PUT /admin/feedback/{feedback}/handling`, `GET`, `DELETE /admin/assistant`, `POST /admin/assistant/authorizations`, `DELETE /admin/assistant/facts/{fact}` |
 | Claude | `POST /mcp`, `POST /assistant/tokens`, and outside `/api`, `GET /.well-known/oauth-protected-resource/api/mcp` and `GET /.well-known/oauth-authorization-server` |
@@ -326,7 +327,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `breweries` | The page of a brewery | `beers`, `collection`, `friends` |
 | `scan` | Camera, code by hand, results | `beers`, `collection`, `identify`, `account` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
-| `friends` | Friends, leaderboard, activity feed, a member's profile, with the comparison, and their collection | `beers`, `account`, `collection`, `profile` |
+| `friends` | Friends, leaderboard, activity feed, a member's profile, with the comparison, and their collection, the blocked members | `beers`, `account`, `collection`, `profile` |
 | `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `outage` |
 | `account` | Arrival, sign-in, settings, language, theme, notifications, installation, account deletion | `beers` |
 | `strikes` | The strikes that a member received | `account` |

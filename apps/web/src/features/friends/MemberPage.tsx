@@ -4,6 +4,7 @@ import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
+import { BlockMember } from './BlockMember'
 import { Loaded } from './Loaded'
 import { MemberDetails } from './MemberDetails'
 import { MemberGate } from './MemberGate'
@@ -26,7 +27,12 @@ export function MemberPage() {
               variant="raised"
               onClick={goBack}
             />
-            {member.data && <ReportMember member={member.data} />}
+            {member.data && (
+              <div className={styles.actions}>
+                <ReportMember member={member.data} />
+                <BlockMember username={member.data.username} />
+              </div>
+            )}
           </div>
           <Loaded query={member} loading={<LoadingMembers />}>
             {(profile) => <MemberDetails member={profile} />}

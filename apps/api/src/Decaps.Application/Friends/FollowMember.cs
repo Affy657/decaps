@@ -12,7 +12,7 @@ public sealed class FollowMember(
 {
     public async Task<FollowResult> ExecuteAsync(MemberId member, Username username, CancellationToken cancellationToken)
     {
-        if (await friends.FindAsync(username, cancellationToken) is not { } followed)
+        if (await friends.FindAsync(member, username, cancellationToken) is not { } followed)
         {
             return FollowResult.UnknownMember;
         }

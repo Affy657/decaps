@@ -9,6 +9,7 @@ const PUBLIC_PROFILE_REQUEST = /\/api\/profiles\/lucas$/
 const COLLECTION_REQUEST = /\/api\/me\/collection$/
 const LEADERBOARD_REQUEST = /\/api\/me\/leaderboard$/
 const FOLLOWERS_REQUEST = /\/api\/me\/followers$/
+const BLOCKED_REQUEST = /\/api\/me\/blocked-members$/
 const FEED_REQUEST = /\/api\/me\/feed$/
 const BEER_REQUEST = /\/api\/beers\/[^/]+$/
 const STRIKES_REQUEST = /\/api\/me\/strikes$/
@@ -305,6 +306,7 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(LEADERBOARD_REQUEST, (route) => route.fulfill({ json: PILES }))
   await page.route(FEED_REQUEST, (route) => route.fulfill({ json: FEED }))
   await page.route(FOLLOWERS_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
+  await page.route(BLOCKED_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
   await page.route(OWN_SESSIONS_REQUEST, (route) => route.fulfill({ json: OWN_SESSIONS }))
   await page.route(WISHES_REQUEST, (route) => route.fulfill({ json: WISHES }))
   await page.route(SERIES_REQUEST, (route) => route.fulfill({ json: SERIES }))
