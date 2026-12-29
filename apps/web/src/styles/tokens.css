@@ -374,6 +374,7 @@
   --crate-height: min(calc(4.75 * var(--phone-rem)), 48cqi);
   --crated-beer-height: min(calc(5.5 * var(--phone-rem)), 55cqi);
   --crate-mark-size: calc(1.5 * var(--phone-rem));
+  --crate-title-letter: 0.7;
   --crate-place-width: calc(2.875 * var(--phone-rem));
   --shelf-room: calc(15 * var(--phone-rem));
   --header-room: calc(10 * var(--phone-rem));

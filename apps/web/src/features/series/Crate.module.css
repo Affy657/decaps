@@ -36,6 +36,7 @@
 }
 
 .front {
+  --title-letter: var(--crate-title-letter);
   --title-lines: var(--name-lines);
 
   container-type: inline-size;

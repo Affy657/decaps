@@ -30,11 +30,11 @@ test('a format of the profile opens the collection on the beers that come in it'
   await expect(format).toHaveCount(0)
 })
 
-async function openWithSeries(page: Page) {
+async function openWithSeries(page: Page, title = 'Caisse') {
   const series = Array.from({ length: 20 }, (_, place) => ({
     id: `series-${place}`,
     category: place < 6 ? 'brand' : 'theme',
-    title: { french: `Caisse ${place}`, english: `Crate ${place}` },
+    title: { french: `${title} ${place}`, english: `${title} ${place}` },
     story: null,
     beers: SAMPLE_COLLECTION.beers.slice(0, 2).map(({ id, name, color }) => ({
       id,
@@ -55,6 +55,20 @@ test('the smallest phone opens the series on their whole search button', async (
   await expect(page.getByRole('button', { name: 'Chercher une série' })).toBeInViewport({
     ratio: 1,
   })
+})
+
+test('a wide name of ten letters stays whole on its crate', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await openWithSeries(page, 'Desperados')
+  await page.goto('/app/series')
+  const lines = await page.getByText('Desperados 0').evaluate(({ firstChild }) => {
+    const name = document.createRange()
+    if (firstChild === null) return 0
+    name.setStart(firstChild, 0)
+    name.setEnd(firstChild, 'Desperados'.length)
+    return name.getClientRects().length
+  })
+  expect(lines).toBe(1)
 })
 
 test('the series open on their category, in sight, and leave the page where it was', async ({
