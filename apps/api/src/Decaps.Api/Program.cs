@@ -97,6 +97,7 @@ builder.Services.AddScoped<ShowProfilePhoto>();
 builder.Services.AddScoped<RemoveCollected>();
 builder.Services.AddScoped<SearchBeers>();
 builder.Services.AddScoped<SearchCatalogEntries>();
+builder.Services.AddScoped<ReadAssistantWork>();
 builder.Services.AddScoped<RepairCatalog>();
 builder.Services.AddScoped<ReplaceCatalogPhoto>();
 builder.Services.AddScoped<SecondCheck>();

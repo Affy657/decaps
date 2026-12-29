@@ -38,22 +38,19 @@ public static class AssistantEndpoints
     private static async Task<Ok<AssistantResponse>> ReadAsync(
         ClaimsPrincipal user,
         IAssistantAccesses accesses,
-        IFilledEntries entries,
-        ICatalogRepairs repairs,
+        ReadAssistantWork work,
         AssistantAddresses addresses,
         TimeProvider time,
         CancellationToken cancellationToken,
         int pages = 1)
     {
         var access = await accesses.FindAsync(user.GetMemberId(), cancellationToken);
-        var shown = ListPage.Of(pages).End;
-        var facts = await entries.ReadLatestAsync(..shown, cancellationToken);
-        var done = await repairs.ReadLatestAsync(shown, cancellationToken);
+        var (facts, repairs) = await work.ExecuteAsync(ListPage.Of(pages).End, cancellationToken);
         return TypedResults.Ok(new AssistantResponse(
             addresses.Resource,
             AssistantAccessResponse.From(access, time.GetUtcNow()),
-            done.Count,
-            [.. done.Latest.Select(CatalogRepairResponse.From)],
+            repairs.Count,
+            [.. repairs.Latest.Select(CatalogRepairResponse.From)],
             facts.Count,
             [.. facts.Latest.Select(CatalogFactResponse.From)]));
     }
