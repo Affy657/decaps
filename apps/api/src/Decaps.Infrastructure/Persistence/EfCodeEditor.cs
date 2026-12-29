@@ -19,25 +19,16 @@ public sealed class EfCodeEditor(DecapsDbContext context, TimeProvider time) : I
                     return known is null ? CatalogChange.NotFound : CatalogChange.Done;
                 }
 
-                if (known is not null && (known.IsPack != replaced.IsPack || known.BeerId != replaced.BeerId))
+                if (await RefusalAsync(replaced, right, known, cancellationToken) is { } refusal)
                 {
-                    return CatalogChange.CodeTaken;
+                    return refusal;
                 }
 
                 if (known is null)
                 {
-                    if (await context.ExtraCodes.AnyAsync(code => code.Gtin == right, cancellationToken))
-                    {
-                        return CatalogChange.CodeTaken;
-                    }
-
                     context.Add(replaced.WithGtin(right));
                     await CorrectClaimsAsync(misread, right, cancellationToken);
                     context.Remove(replaced);
-                }
-                else if (await ApprovesTooEarlyAsync(replaced, cancellationToken))
-                {
-                    return CatalogChange.BeerToCheck;
                 }
                 else
                 {
@@ -95,6 +86,26 @@ public sealed class EfCodeEditor(DecapsDbContext context, TimeProvider time) : I
 
     private Task<bool> ExistsAsync(BeerId beer, CancellationToken cancellationToken) =>
         context.Beers.AnyAsync(known => known.Id == beer, cancellationToken);
+
+    private async Task<CatalogChange?> RefusalAsync(
+        BeerCode replaced,
+        Gtin right,
+        BeerCode? known,
+        CancellationToken cancellationToken)
+    {
+        if (known is null)
+        {
+            var isExtra = await context.ExtraCodes.AnyAsync(code => code.Gtin == right, cancellationToken);
+            return isExtra ? CatalogChange.CodeTaken : null;
+        }
+
+        if (known.IsPack != replaced.IsPack || known.BeerId != replaced.BeerId)
+        {
+            return CatalogChange.CodeTaken;
+        }
+
+        return await ApprovesTooEarlyAsync(replaced, cancellationToken) ? CatalogChange.BeerToCheck : null;
+    }
 
     private async Task<bool> ApprovesTooEarlyAsync(BeerCode misread, CancellationToken cancellationToken) =>
         misread.BeerId is { } beer
