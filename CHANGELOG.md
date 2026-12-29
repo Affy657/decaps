@@ -2,6 +2,14 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.38.0] - 2026-12-29
+
+### Added
+
+- **What a page misses**: the page of a beer lists its missing strength, color, style and photo, and each one opens the right field. After an addition, the screen asks for one of them.
+- **Cans that are not beers**: an energy drink of the catalog is greeted with a joke at the scan, and joins a shelf of its own, opened from the profile, with a rating and a heart. It gives no XP.
+- **The name of an added beer waits for the check**: until then, the others see a beer being checked. Whoever added it, has it or scans it sees everything.
+
 ## [0.37.0] - 2026-12-29
 
 ### Added
