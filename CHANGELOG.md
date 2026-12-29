@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.43.1] - 2026-12-29
+
+### Changed
+
+- **The place of a brewery from a chat**: Claude can fill it, with its source, and the admin lists the breweries that miss theirs.
+
 ## [0.43.0] - 2026-12-29
 
 ### Added
