@@ -50,9 +50,10 @@ type ArrangedBeersProps = {
   readonly owner: BeerOwner
   readonly header: Omit<CollectionHeaderProps, 'children'>
   readonly choice?: BeerChoice
+  readonly notice?: ReactNode
 }
 
-export function ArrangedBeers({ beers, owner, header, choice }: ArrangedBeersProps) {
+export function ArrangedBeers({ beers, owner, header, choice, notice }: ArrangedBeersProps) {
   const texts = useTexts()
   const { view, changeView, changeFilters, changeSearch, clear } = useCollectionView()
   const [openSheet, setOpenSheet] = useState<'arrange' | 'filters' | null>(null)
@@ -74,6 +75,7 @@ export function ArrangedBeers({ beers, owner, header, choice }: ArrangedBeersPro
         />
       </CollectionHeader>
       <div className={styles.content}>
+        {notice}
         {shownBeers.length > 0 ? (
           <BeerList beers={shownBeers} layout={view.layout} choice={choice} />
         ) : (

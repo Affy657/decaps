@@ -30,4 +30,5 @@ window.matchMedia ??= () =>
 
 afterEach(() => {
   cleanup()
+  localStorage.clear()
 })

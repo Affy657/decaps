@@ -1,5 +1,6 @@
 import { MutationCache, onlineManager, QueryCache, QueryClient } from '@tanstack/react-query'
 import { currentSimulation, isNetworkThere } from '../simulation/simulation'
+import { copyAnswer } from './copies'
 import { ApiError, TooLongError } from './errors'
 
 const MAX_RETRIES = 2
@@ -27,7 +28,10 @@ export function createQueryClient(): QueryClient {
     }
   }
   const client = new QueryClient({
-    queryCache: new QueryCache({ onError: askAgainWhoIsThere }),
+    queryCache: new QueryCache({
+      onError: askAgainWhoIsThere,
+      onSuccess: (data, { queryKey }) => copyAnswer(queryKey, data),
+    }),
     mutationCache: new MutationCache({ onError: askAgainWhoIsThere }),
     defaultOptions: { queries: { retry: shouldRetry, refetchOnWindowFocus: false } },
   })

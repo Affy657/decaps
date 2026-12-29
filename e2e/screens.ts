@@ -7,6 +7,7 @@ import {
   openDisconnection,
   openDisconnectionOfOthers,
   openFormats,
+  openFromMemory,
   openFavoriteFormats,
   openMyLevel,
   openSendingSheet,
@@ -157,4 +158,5 @@ export const SCREENS = [
   { address: '/app/collection', name: 'a suspended account', open: openSuspended },
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },
   { address: '/app/collection', name: 'no network', open: openWithoutNetwork },
+  { address: '/app/collection', name: 'the collection from memory', open: openFromMemory },
 ]
