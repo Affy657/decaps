@@ -8,6 +8,7 @@ using Decaps.Api.Errors;
 using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
+using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
@@ -57,6 +58,37 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             .Should().Equal("style", "alcoholByVolume", "brewery", "story");
         Find(missing.GetProperty("breweries"), brewery.Value).GetProperty("missing").GetArrayLength().Should().Be(3);
         text.Should().NotContain("member").And.NotContain("photo");
+    }
+
+    [Fact]
+    public async Task Lists_apart_what_the_members_brought_with_what_tells_it_apart()
+    {
+        var brewery = await api.AddBreweryAsync();
+        var ofCatalog = await api.AddBeerAsync();
+        var ofMember = await api.AddBeerAsync();
+        var addition = await api.AddNewBeerToCheckAsync(ofMember);
+        var code = await api.AddCodeAsync(ofMember);
+        await api.InDatabaseAsync(context =>
+        {
+            context.Add(BeerCode.OfPack(SampleCodes.Next(), ofMember));
+            context.Add(new BeerInfo { BeerId = ofMember, BreweryId = brewery });
+            return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        var otherBrewery = await api.AddBreweryAsync();
+        await using var claude = await ConnectAsync();
+
+        var text = await CallAsync(claude, "list_missing_data", new() { ["addedByMembers"] = true });
+
+        var missing = Read<JsonElement>(text);
+        var found = Find(missing.GetProperty("beers"), ofMember.Value);
+        found.GetProperty("toCheck").GetBoolean().Should().BeTrue();
+        found.GetProperty("addedAt").GetDateTimeOffset()
+            .Should().BeCloseTo(addition.AddedAt, TimeSpan.FromMilliseconds(1));
+        IdsOf(missing.GetProperty("beers")).Should().NotContain(ofCatalog.Value);
+        IdsOf(missing.GetProperty("breweries")).Should().Contain(brewery.Value).And.NotContain(otherBrewery.Value);
+
+        var read = Read<JsonElement>(await CallAsync(claude, "read_beer", new() { ["beerId"] = ofMember.Value }));
+        read.GetProperty("codes").EnumerateArray().Select(printed => printed.GetString()).Should().Equal(code.Value);
     }
 
     [Fact]
@@ -342,6 +374,9 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
 
     private static JsonElement Find(JsonElement entries, Guid id) =>
         entries.EnumerateArray().Single(entry => entry.GetProperty("id").GetGuid() == id);
+
+    private static IEnumerable<Guid> IdsOf(JsonElement entries) =>
+        entries.EnumerateArray().Select(entry => entry.GetProperty("id").GetGuid());
 
     private static T Read<T>(string text) => JsonSerializer.Deserialize<T>(text, ApiJson.Options)!;
 

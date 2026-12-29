@@ -1,6 +1,27 @@
 {
   "versions": [
     {
+      "version": "0.29.0",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "fr": "Ta collection s’affiche même sans réseau, pour savoir si tu as déjà une bière.",
+          "en": "Your collection shows even without a connection, so you know whether you already have a beer."
+        },
+        {
+          "fr": "Quand tu invites un ami, ton lien s’affiche avec ton nom et une image dans la conversation.",
+          "en": "When you invite a friend, your link shows your name and a picture in the conversation."
+        }
+      ],
+      "changed": [],
+      "fixed": [
+        {
+          "fr": "Avec un clavier ou un lecteur d’écran, on voit toujours où on est, et une recherche dit combien elle trouve de résultats.",
+          "en": "With a keyboard or a screen reader, you always see where you are, and a search says how many results it finds."
+        }
+      ]
+    },
+    {
       "version": "0.28.0",
       "date": "2026-12-28",
       "added": [

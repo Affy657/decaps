@@ -1435,6 +1435,8 @@ export interface components {
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
             /** Format: int32 */
             memberCount: number;
+            /** Format: date-time */
+            addedAt: null | string;
             toCheck: boolean;
             isBlank: boolean;
             gaps: components["schemas"]["BeerGap"][];

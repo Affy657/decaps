@@ -132,6 +132,7 @@ export const en: PageTexts = {
     beerCount: (beers) => countOf(beers, 'beer', 'beers'),
     addedBy: (day, member) =>
       member === null ? `${day}, deleted account` : `${day}, by ${member}`,
+    addedByMember: (day, gaps) => [`${day}, by a member`, gaps].filter(Boolean).join('. '),
     nothingTitle: 'Everything is up to date',
     nothingText: 'What members add and the pages to complete will show up here.',
     handledTitle: 'Already handled',
