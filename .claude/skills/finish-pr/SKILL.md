@@ -48,8 +48,8 @@ The description of the pull request says what changes, why, what the review foun
 
 | The pull request | Who decides |
 |---|---|
-| Changes nothing that a member sees | Claude merges |
-| Changes a screen, a text or a behavior of the app | Adrien, on screenshots of the result in light and dark. Their approval is worth the merge |
+| Changes the app, screens and texts included | Claude merges, without asking. Adrien asked for it on 2026-12-29, and sees the screens afterwards |
+| Holds a real choice of design that nothing settles yet | Adrien chooses the design before the code is written, not the merge |
 | Deploys, costs money, deletes data, changes who can access something, or makes the repository public | Adrien, on that exact step |
 
 Before merging, check again: the checks were green on the last commit, no review thread is open, GitHub sees no conflict.
