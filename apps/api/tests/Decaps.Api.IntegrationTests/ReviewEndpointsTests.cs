@@ -7,6 +7,7 @@ using Decaps.Api.Beers;
 using Decaps.Api.Collections;
 using Decaps.Api.Photos;
 using Decaps.Api.Reviews;
+using Decaps.Application.Additions;
 using Decaps.Application.Maintenance;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
@@ -82,6 +83,21 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         (await ReadQueueAsync()).Single(addition => addition.Id == added.Id)
             .LookAlikes.Should().ContainSingle().Which.Id.Should().Be(known.Beer.Id);
         (await AddAsync(name: "Sornette Quinquina")).LookAlikes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Shows_no_beer_that_waits_further_down_the_queue()
+    {
+        await AddAsync(name: "Galéjade");
+        await AddAsync(name: "Galéjade");
+        using var scope = api.CreateScope();
+        var examineAdditions = scope.ServiceProvider.GetRequiredService<ExamineAdditions>();
+        var place = (await ReadQueueAsync()).ToList().FindIndex(addition => addition.Beer.Name == "Galéjade");
+
+        var examined = await examineAdditions.ExecuteAsync(place + 1, TestContext.Current.CancellationToken);
+
+        examined[^1].ToCheck.Beer.Name.Should().Be("Galéjade");
+        examined[^1].LookAlikes.Should().BeEmpty();
     }
 
     [Fact]

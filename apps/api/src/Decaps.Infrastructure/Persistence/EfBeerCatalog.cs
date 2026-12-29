@@ -142,7 +142,7 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
             .Where(beer => ids.Contains(beer.Id))
             .AsNoTracking()
             .ToDictionaryAsync(beer => beer.Id, cancellationToken);
-        return found.ToLookup(
+        return found.Where(lookAlike => known.ContainsKey(new BeerId(lookAlike.Id))).ToLookup(
             lookAlike => beers[(int)lookAlike.Place - 1].Id,
             lookAlike => known[new BeerId(lookAlike.Id)]);
     }

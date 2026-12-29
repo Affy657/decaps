@@ -10,8 +10,8 @@ public sealed class ExamineAdditions(IAdditionReview review, IBeerCatalog catalo
 
     public async Task<IReadOnlyList<ExaminedAddition>> ExecuteAsync(int limit, CancellationToken cancellationToken)
     {
-        var queue = await review.ReadQueueAsync(limit, cancellationToken);
         var beersToCheck = await review.ReadBeersToCheckAsync(cancellationToken);
+        var queue = await review.ReadQueueAsync(limit, cancellationToken);
         var similarCodes = await catalog.FindSimilarCodesAsync(
             [.. queue.Where(BringsACode).Select(toCheck => toCheck.Addition.Gtin)],
             cancellationToken);
