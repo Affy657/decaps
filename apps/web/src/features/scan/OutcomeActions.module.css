@@ -1,18 +1,32 @@
-.actions {
+.main {
   --button-gutter: var(--space-2);
 
-  display: grid;
-  gap: var(--space-3);
-  padding-top: var(--space-3);
+  position: var(--main-action-position, static);
+  bottom: calc(var(--space-2) + var(--safe-bottom));
+  z-index: var(--layer-content);
+  margin-top: var(--space-3);
+}
+
+.main::before {
+  position: absolute;
+  inset: 50% calc(-1 * var(--page-gutter)) calc(-1 * var(--space-2) - var(--safe-bottom));
+  z-index: -1;
+  display: var(--main-action-backdrop, none);
+  background: var(--color-beer-end);
+  content: '';
+  pointer-events: none;
 }
 
 .others {
   --button-font-size: clamp(var(--font-size-sm), 4.2vw, var(--font-size-md));
   --button-gutter: var(--space-1);
 
+  position: relative;
+  z-index: var(--layer-content);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2-5);
+  margin-top: var(--space-3);
 }
 
 .others > :is(a, button) {

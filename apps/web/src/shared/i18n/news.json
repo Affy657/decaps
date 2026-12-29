@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.35.1",
+      "date": "2026-12-29",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Après un scan, note la bière tout de suite : « Ajouter à ma collection » enregistre tout d’un coup.",
+          "en": "After a scan, rate the beer right away: “Add to my collection” saves it all at once."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.35.0",
       "date": "2026-12-29",
       "added": [

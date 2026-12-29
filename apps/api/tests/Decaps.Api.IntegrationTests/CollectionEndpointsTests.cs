@@ -165,6 +165,46 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
     }
 
     [Fact]
+    public async Task Tells_what_an_addition_brings_before_it_is_made()
+    {
+        using var missing = await LookUpAsync(PostgresApiFixture.CanCode);
+        missing.RootElement.GetProperty("earnedExperience").GetInt32().Should().Be(35);
+        missing.RootElement.GetProperty("newTraits").GetProperty("style").GetString().Should().Be("abbey");
+        missing.RootElement.GetProperty("experienceGains").GetProperty("newBeer").GetInt32().Should().Be(10);
+        missing.RootElement.GetProperty("progress").GetProperty("experience").GetInt32().Should().Be(0);
+
+        await OutcomeAsync(PostgresApiFixture.CanCode);
+
+        using var other = await LookUpAsync(PostgresApiFixture.KnownCode);
+        other.RootElement.GetProperty("earnedExperience").GetInt32().Should().Be(5);
+        other.RootElement.GetProperty("progress").GetProperty("experience").GetInt32().Should().Be(35);
+    }
+
+    [Fact]
+    public async Task Adds_the_beer_and_its_opinion_in_one_call()
+    {
+        using var response = await JudgeAsync("""{ "rating": 4.5, "liked": true, "taste": { "bitter": 4 } }""");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var beer = (await ReadAsync(_adrien)).Beers.Should().ContainSingle().Subject;
+        (beer.Rating, beer.Liked, beer.Taste.Bitter).Should().Be((4.5m, true, 4));
+    }
+
+    [Theory]
+    [InlineData("""{ "rating": 4.7, "liked": true, "taste": {} }""")]
+    [InlineData("""{ "rating": 6, "liked": true, "taste": {} }""")]
+    [InlineData("""{ "rating": null, "liked": true, "taste": { "bitter": 9 } }""")]
+    [InlineData("""{ "rating": null, "liked": true, "taste": null }""")]
+    [InlineData("""{ "rating": null, "liked": true }""")]
+    public async Task Refuses_an_invented_opinion_without_adding_the_beer(string opinion)
+    {
+        using var response = await JudgeAsync(opinion);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ReadAsync(_adrien)).Beers.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Refuses_to_look_up_an_invalid_code()
     {
         using var response = await _adrien.GetAsync(CodePath("not-a-code"), TestContext.Current.CancellationToken);
@@ -267,6 +307,15 @@ public sealed class CollectionEndpointsTests(PostgresApiFixture api) : IClassFix
         return await JsonDocument.ParseAsync(
             await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken),
             cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    private async Task<HttpResponseMessage> JudgeAsync(string opinion)
+    {
+        using var body = new StringContent(
+            $$"""{ "scanId": "{{Guid.CreateVersion7()}}", "gtin": "{{PostgresApiFixture.CanCode}}", "format": null, "opinion": {{opinion}} }""",
+            Encoding.UTF8,
+            "application/json");
+        return await _adrien.PostAsync(new Uri(ScansPath, UriKind.Relative), body, TestContext.Current.CancellationToken);
     }
 
     private Task<HttpResponseMessage> PostAsync(string gtin, string? format, Guid scanId) =>

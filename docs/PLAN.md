@@ -159,15 +159,15 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 
 | Case | Answer |
 |---|---|
-| Beer that you do not have | "You don't have it", with the ratings of your friends. Nothing is added |
-| Known beer, new format | "You already have it", and the format that is missing. Nothing is added |
+| Beer that you do not have | "New beer", with the rating to give, the XP to earn and the ratings of your friends. Nothing is added |
+| Known beer, new format | "New format", and those that you already have. Nothing is added |
 | Beer and format already there | "You already have it" |
 | Pack | Packs do not count, scan a bottle or a can |
-| Code without a known format | "Which format?", once you add the beer |
+| Code without a known format | "Which format?", on the same screen |
 | Unknown code | Photo of the beer |
 | QR code of a member | Their profile. Any other QR code is ignored, since a beer often carries one |
 
-**A scan never adds a beer by itself**, so that you can check in a shop what you already have. "Add to my collection" adds the beer, with the animation on the same screen, and "Add this format" adds the format. Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0030](adr/0030-a-scan-reads-a-button-adds.md).
+**A scan never adds a beer by itself**, so that you can check in a shop what you already have. The screen of the scan already takes the rating and the taste, and shows the XP to earn: "Add to my collection" saves it all at once, for a new beer as for a new format, with the animation on the same screen, see [0054](adr/0054-one-press-adds-the-beer-and-its-opinion.md). Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0030](adr/0030-a-scan-reads-a-button-adds.md).
 
 **Barcodes in a PWA**
 - Formats read: EAN-13, EAN-8, UPC, and the **GS1 Digital Link** QR code, which holds the same number. The QR code of a profile or of an invitation is read too, when it leads to the address of the app itself.
