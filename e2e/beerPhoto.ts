@@ -65,10 +65,10 @@ export const BEER_PHOTO_SCREENS = [
     open: (page: Page, address: string) => openBeer(page, address),
   },
   {
-    address: BEER,
+    address: `${BEER}?format=bottle33`,
     name: 'a beer with one format without a photo',
-    open: async (page: Page, address: string) => {
-      await openBeer(page, address, { beer: WITH_ITS_CAN_PHOTOGRAPHED })
+    open: async (page: Page) => {
+      await openBeer(page, BEER, { beer: WITH_ITS_CAN_PHOTOGRAPHED })
       await page.getByRole('button', { name: 'Bouteille 33 cl' }).click()
       await page.getByRole('link', { name: 'Il manque la photo de ce format' }).waitFor()
     },
