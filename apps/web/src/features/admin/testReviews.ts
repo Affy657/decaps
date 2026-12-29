@@ -16,6 +16,8 @@ import type {
   Reviews,
   SecondCheck,
   WholeEntry,
+  Usage,
+  WeekOfUse,
 } from '@/shared/api/client'
 
 type AddedBeer = AdditionToCheck['beer']
@@ -120,6 +122,7 @@ export function beerToCompleteWith(facts: Partial<BeerToComplete> = {}): BeerToC
     color: 'blonde',
     catalogPhoto: null,
     memberCount: 3,
+    addedAt: null,
     toCheck: false,
     isBlank: false,
     gaps: ['photo', 'story'],
@@ -255,4 +258,20 @@ export function assistantWith(changed: Partial<Assistant> = {}): Assistant {
     facts,
     ...changed,
   }
+}
+
+export function weekWith(facts: Partial<WeekOfUse> = {}): WeekOfUse {
+  return {
+    startsOn: '2026-12-28',
+    memberCount: 4,
+    scanCount: 30,
+    addedBeerCount: 12,
+    followCount: 3,
+    sentBeerCount: 2,
+    ...facts,
+  }
+}
+
+export function usageWith(facts: Partial<Usage> = {}): Usage {
+  return { weeks: [weekWith()], joinedCount: 9, returnedCount: 6, ...facts }
 }

@@ -4969,6 +4969,56 @@
         }
       }
     },
+    "/admin/usage": {
+      "get": {
+        "tags": [
+          "UsageEndpoints"
+        ],
+        "operationId": "ReadUsage",
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/second-check": {
       "get": {
         "tags": [
@@ -6107,6 +6157,7 @@
           "color",
           "catalogPhoto",
           "memberCount",
+          "addedAt",
           "toCheck",
           "isBlank",
           "gaps"
@@ -6143,6 +6194,13 @@
           "memberCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "addedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           },
           "toCheck": {
             "type": "boolean"
@@ -10049,6 +10107,67 @@
             "format": "int32"
           }
         }
+      },
+      "UsageResponse": {
+        "required": [
+          "weeks",
+          "joinedCount",
+          "returnedCount"
+        ],
+        "type": "object",
+        "properties": {
+          "weeks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WeekOfUseResponse"
+            }
+          },
+          "joinedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "returnedCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "WeekOfUseResponse": {
+        "required": [
+          "startsOn",
+          "memberCount",
+          "scanCount",
+          "addedBeerCount",
+          "followCount",
+          "sentBeerCount"
+        ],
+        "type": "object",
+        "properties": {
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "memberCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "scanCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "addedBeerCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "followCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "sentBeerCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       }
     }
   },
@@ -10136,6 +10255,9 @@
     },
     {
       "name": "ReviewEndpoints"
+    },
+    {
+      "name": "UsageEndpoints"
     },
     {
       "name": "SecondCheckEndpoints"

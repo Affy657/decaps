@@ -173,6 +173,7 @@ Being on the admin list is not enough: the admin of this table passed the second
 | `GET /admin/breweries` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/breweries/{brewery}` | 401 | 404 | 403 | 404 | yes |
 | `GET /admin/catalog-gaps` | 401 | 404 | 403 | 404 | yes |
+| `GET /admin/usage` | 401 | 404 | 403 | 404 | yes |
 | `POST /admin/beers/merge` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/codes/{gtin}` | 401 | 404 | 403 | 404 | yes |
 | `DELETE /admin/codes/{gtin}` | 401 | 404 | 403 | 404 | yes |

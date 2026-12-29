@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**Compare several prices of a unit**: each beer added to the comparison stays in a line under the calculator, with its amount, its strength, its price and the price of a unit.",
+  "news": {
+    "fr": "Compare plusieurs bières dans le prix d’une unité : chaque calcul reste affiché en bas de la page.",
+    "en": "Compare several beers in the price of a unit: each one stays in sight at the bottom of the page."
+  }
+}

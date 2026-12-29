@@ -8,10 +8,15 @@ using Decaps.Domain.Breweries;
 
 namespace Decaps.Api.Assistants;
 
-public sealed record IncompleteBeer(Guid Id, string Name, IReadOnlyList<BeerGap> Missing)
+public sealed record IncompleteBeer(
+    Guid Id,
+    string Name,
+    IReadOnlyList<BeerGap> Missing,
+    [property: Description("When a member added this beer. Absent from the others")] DateTimeOffset? AddedAt,
+    [property: Description("True while nobody has checked the name that the member typed")] bool ToCheck)
 {
     public static IncompleteBeer From(BeerToComplete beer) =>
-        new(beer.Beer.Id.Value, beer.Beer.Name, beer.FindFillableGaps());
+        new(beer.Beer.Id.Value, beer.Beer.Name, beer.FindFillableGaps(), beer.AddedAt, beer.IsToCheck);
 }
 
 public sealed record IncompleteBrewery(Guid Id, string Name, IReadOnlyList<BreweryGap> Missing)
@@ -72,7 +77,9 @@ public sealed record EntryDetails(
     string Name,
     [property: Description("The country of a brewery, as a code of two letters")] Country? Country,
     IReadOnlyDictionary<string, string> Known,
-    IReadOnlyList<FilledValue> Written);
+    IReadOnlyList<FilledValue> Written,
+    [property: Description("The barcodes of a beer, on 14 digits. The zeros in front may not be printed")]
+    IReadOnlyList<string>? Codes = null);
 
 public sealed record SourcedText(
     string Value,

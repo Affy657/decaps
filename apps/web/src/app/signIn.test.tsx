@@ -6,7 +6,7 @@ import { axe } from 'vitest-axe'
 import { keepPendingCode } from '@/features/account/pendingCode'
 import { keepSignUp } from '@/features/account/signUp'
 import { readLanguageChoice } from '@/shared/i18n/languages'
-import { refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
+import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi, visitor } from '@/shared/test/answers'
 import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { withApp } from '@/shared/test/withApp'
 import { routes } from './routes'
@@ -133,6 +133,43 @@ describe('the home', () => {
     await waitFor(() => expect(address()).not.toBe(path))
     await goBack()
     expect(address()).toBe('/nowhere/else')
+  })
+
+  it('welcomes the person who holds the link before the server answers, then stays there', async () => {
+    const waking = heldAnswer()
+    stubApi({ 'GET /me': () => waking.promise })
+    const { address } = openAt('/?invitation=secret')
+    const title = await screen.findByRole('heading', { name: "Décaps'" })
+    waking.release(visitor())
+    await act(() => vi.advanceTimersByTimeAsync(100))
+    expect(address()).toBe('/')
+    expect(title).toBeInTheDocument()
+  })
+
+  it('leads a member who opens the link again to the collection once the server answers', async () => {
+    const waking = heldAnswer()
+    stubApi({ 'GET /me': () => waking.promise })
+    const { address } = openAt('/?invitation=secret')
+    expect(await screen.findByText(/Scanne tes bières/)).toBeInTheDocument()
+    waking.release(profile())
+    await waitFor(() => expect(address()).toBe('/app/collection'))
+  })
+
+  it('offers the invited person to try again once the server is known to be down', async () => {
+    stubApi({ 'GET /me': serverDown })
+    openAt('/?invitation=secret')
+    expect(await screen.findByText(/Scanne tes bières/)).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: 'Réessayer' }, { timeout: 9000 }),
+    ).toBeInTheDocument()
+  }, 12_000)
+
+  it('waits for the server on the other pages of a visitor', async () => {
+    localStorage.setItem('invitation', 'secret')
+    stubApi({ 'GET /me': () => heldAnswer().promise })
+    openAt('/app/sign-in')
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+    expect(screen.getByRole('status', { name: 'Chargement' })).toBeInTheDocument()
   })
 
   it('does not take a member for a stranger when the server is down', async () => {

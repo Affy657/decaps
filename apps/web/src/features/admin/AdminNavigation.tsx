@@ -4,6 +4,7 @@ import {
   Beer,
   Bot,
   Camera,
+  ChartColumn,
   ClipboardPen,
   Factory,
   FilePlus,
@@ -48,10 +49,10 @@ const ICONS = {
 
 function useQueueCounts(): ReadonlyMap<ReviewQueue | GapQueue, number> {
   const reviews = useReviews()
-  const { data: gaps } = useCatalogGaps()
+  const gaps = useCatalogGaps()
   const queues = [
     ...(reviews.data === undefined ? [] : reviewQueues(reviews.data, reviews.dataUpdatedAt)),
-    ...(gaps === undefined ? [] : gapQueues(gaps)),
+    ...(gaps.data === undefined ? [] : gapQueues(gaps.data, gaps.dataUpdatedAt)),
   ]
   return new Map(queues.map(({ id, count }) => [id, count]))
 }
@@ -133,6 +134,11 @@ export function AdminNavigation() {
         </Destination>
         <Destination to={PATHS.assistant} icon={Bot} end>
           {admin.assistant}
+        </Destination>
+      </Destinations>
+      <Destinations title={admin.members}>
+        <Destination to={PATHS.usage} icon={ChartColumn}>
+          {admin.usage}
         </Destination>
       </Destinations>
       <Destinations title={secondCheck.security}>

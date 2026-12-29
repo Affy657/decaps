@@ -20,6 +20,7 @@ import { ReportPage } from './ReportPage'
 import { ReviewPage } from './ReviewPage'
 import { ReviewsPage } from './ReviewsPage'
 import { SecondCheckPage } from './SecondCheckPage'
+import { UsagePage } from './UsagePage'
 
 const loader = loadPageTexts
 
@@ -38,6 +39,7 @@ const PAGES = [
   { path: PATHS.merge, loader, Component: MergePage },
   { path: PATHS.assistant, loader, Component: AssistantPage },
   { path: PATHS.connectAssistant, loader, Component: ConnectAssistantPage },
+  { path: PATHS.usage, loader, Component: UsagePage },
   { path: PATHS.secondCheck, loader, Component: SecondCheckPage },
   { path: `${PATHS.memberAdditions}/:username`, loader, Component: MemberAdditionsPage },
 ]

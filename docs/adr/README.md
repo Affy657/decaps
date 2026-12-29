@@ -56,6 +56,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0048](0048-second-check-for-the-admin.md) | The admin asks for a second check | Accepted |
 | [0049](0049-claude-fills-the-catalog-from-a-chat.md) | Claude fills the catalog from a chat, with a source and an undo | Accepted |
 | [0050](0050-a-copy-of-the-collection-on-the-phone.md) | A copy of the collection on the phone, to read it without a network | Accepted |
+| [0051](0051-count-what-gets-used-without-names.md) | Count what gets used, by week and without names | Accepted |
 
 ## Format
 

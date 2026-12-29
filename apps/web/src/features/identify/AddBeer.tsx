@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useProfile } from '@/features/account/useProfile'
 import { AbuseWarning } from '@/features/beers/AbuseWarning'
-import { WhichFormat } from '@/features/beers/WhichFormat'
 import type { AdditionAnswer } from '@/shared/api/client'
-import type { BeerFormat } from '@/shared/domain/format'
 import { printedCode, type Gtin } from '@/shared/domain/gtin'
 import { ApiError } from '@/shared/api/errors'
 import { BackStep } from '@/shared/BackStep'
@@ -32,7 +30,6 @@ type AddBeerProps = {
 function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }: AddBeerProps) {
   const { photo, keepPhoto, dropPhoto } = useTakenPhoto()
   const [draft, setDraft] = useState(EMPTY_DRAFT)
-  const [isChoosingFormat, setIsChoosingFormat] = useState(false)
   const [warning, setWarning] = useState<WarningStep>(isFirstAddition ? 'toWarn' : 'confirmed')
   const { identify } = useTexts()
   const adding = useAddBeer(onSaved)
@@ -41,10 +38,6 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
     if (adding.isPending) return
     setDraft(changed)
     adding.reset()
-  }
-  const chooseFormat = (format: BeerFormat) => {
-    change({ ...draft, format })
-    setIsChoosingFormat(false)
   }
 
   if (isBlocked(adding.error)) return <AdditionsBlocked onScanAgain={onCancel} />
@@ -61,16 +54,6 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
       </>
     )
   }
-  if (isChoosingFormat) {
-    const keepFormat = () => setIsChoosingFormat(false)
-    return (
-      <>
-        <BackStep onBack={keepFormat} />
-        <WhichFormat initialFormat={draft.format} onChoose={chooseFormat} onBack={keepFormat} />
-      </>
-    )
-  }
-
   const content = contentOf(draft)
   const send = () => {
     if (content === null) return
@@ -102,7 +85,6 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
         sending={adding.isPending}
         error={adding.error}
         onChange={change}
-        onChooseFormat={() => setIsChoosingFormat(!adding.isPending)}
         onRetakePhoto={retakePhoto}
         onSend={check}
       />

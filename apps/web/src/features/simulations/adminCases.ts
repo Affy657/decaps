@@ -23,6 +23,7 @@ import {
   SECOND_CHECK_ASKED,
   SECOND_CHECK_PASSED,
 } from './sampleSecondCheck'
+import { FIRST_FIGURES, USAGE } from './sampleUsage'
 import { caseAt } from './simulatedCase'
 
 const BAD_REQUEST = 400
@@ -88,6 +89,8 @@ export const adminCases = {
     ...settingUp,
     'GET /admin/second-check': [answering(FEW_RECOVERY_CODES), answering(SECOND_CHECK_PASSED)],
   }),
+  usage: caseAt(PATHS.usage, { 'GET /admin/usage': answering(USAGE) }),
+  firstWeek: caseAt(PATHS.usage, { 'GET /admin/usage': answering(FIRST_FIGURES) }),
   assistantToConnect: caseAt(PATHS.assistant, {
     'GET /admin/assistant': answering(NEW_ASSISTANT),
   }),

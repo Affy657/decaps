@@ -200,6 +200,9 @@
   --space-8: 2rem;
   --space-10: 2.5rem;
 
+  --format-stage-height: 9rem;
+  --format-drawing-height: 3rem;
+
   --radius-sm: 0.5625rem;
   --radius-md: 0.75rem;
   --radius-lg: 1.25rem;
@@ -406,6 +409,7 @@
   --admin-side-width: 20rem;
   --admin-page-width: 64rem;
   --admin-column-width: 22rem;
+  --usage-bar-height: 5rem;
   --admin-picture-width: clamp(10rem, 14vw, 14rem);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);

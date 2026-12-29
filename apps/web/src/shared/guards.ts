@@ -16,10 +16,10 @@ export const listOf =
   (value: unknown): value is Value[] =>
     Array.isArray(value) && value.every((item) => isValue(item))
 
-export const oneOf =
-  <Value>(values: readonly Value[]) =>
-  (value: unknown): value is Value =>
-    values.some((known) => known === value)
+export function oneOf<Value>(values: readonly Value[]): Guard<Value> {
+  const known: readonly unknown[] = values
+  return (value): value is Value => known.includes(value)
+}
 
 export const codeOf =
   <Code extends string>(codes: Readonly<Record<Code, unknown>>) =>

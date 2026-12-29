@@ -1,4 +1,5 @@
 import type { Drink } from './domain/alcohol'
+import { keptDrinkIn } from './keptDrink'
 import { forget, keep, readKeptData } from './storage'
 
 const RECENT_BEERS = 'recent-beers'
@@ -9,15 +10,6 @@ export type RecentBeer = string | Drink
 export const keyOf = (beer: RecentBeer): string =>
   typeof beer === 'string' ? beer : `${beer.centiliters} ${beer.alcoholByVolume}`
 
-function drinkIn(kept: unknown): Drink | null {
-  if (typeof kept !== 'object' || kept === null) return null
-  if (!('centiliters' in kept) || !('alcoholByVolume' in kept)) return null
-  const { centiliters, alcoholByVolume } = kept
-  return typeof centiliters === 'number' && typeof alcoholByVolume === 'number'
-    ? { centiliters, alcoholByVolume }
-    : null
-}
-
 export const writtenRecentBeers = (beers: readonly RecentBeer[]) => ({
   [RECENT_BEERS]: JSON.stringify(beers),
 })
@@ -27,7 +19,7 @@ export function readRecentBeers(): readonly RecentBeer[] {
   if (!Array.isArray(kept)) return []
   const beers: readonly unknown[] = kept
   return beers
-    .map((beer) => (typeof beer === 'string' ? beer : drinkIn(beer)))
+    .map((beer) => (typeof beer === 'string' ? beer : keptDrinkIn(beer)))
     .filter((beer) => beer !== null)
 }
 

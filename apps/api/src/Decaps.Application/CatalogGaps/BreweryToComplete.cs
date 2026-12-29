@@ -2,7 +2,7 @@ using Decaps.Domain.Breweries;
 
 namespace Decaps.Application.CatalogGaps;
 
-public sealed record BreweryToComplete(Brewery Brewery, int BeerCount)
+public sealed record BreweryToComplete(Brewery Brewery, int BeerCount, bool HasAddedBeer)
 {
     public IReadOnlyList<BreweryGap> FindGaps() =>
     [

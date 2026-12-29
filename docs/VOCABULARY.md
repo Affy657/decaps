@@ -61,5 +61,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Claude | Assistant | What fills the blanks of the catalog from a chat, once the admin has let it in. Its `AssistantAccess` is that permission | Robot, IA, bot |
 | Info de Claude | Catalog fact | A value that Claude wrote on a page, with its source. Not a `Repère` | Donnée, contribution |
 | Retirer | Undo | Take back a value that Claude wrote: the blank comes back | Supprimer, annuler |
+| Ce qui sert | What gets used | The figures of the app for the admin, week by week. `Usage` in the code | Audience, analytics |
+| Membre actif | Active member | A member who opened the app during the week | Utilisateur actif |
 | Tester un cas | Simulation | A screen that is hard to reach, shown to the admin with made-up answers. Nothing is saved | Mode démo, bac à sable |
 | Retour | Feedback | An idea, a problem or a question that a member sends to the admin | Avis |

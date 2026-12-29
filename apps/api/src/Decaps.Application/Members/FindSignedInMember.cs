@@ -1,10 +1,12 @@
+using Decaps.Application.Usage;
 using Decaps.Domain.Members;
+using Decaps.Domain.Usage;
 
 namespace Decaps.Application.Members;
 
 public sealed record SignedInMember(MemberId Id, bool IsSuspended, AdminProof AdminProof);
 
-public sealed class FindSignedInMember(ISessionStore sessions, TimeProvider time)
+public sealed class FindSignedInMember(ISessionStore sessions, IUsage usage, TimeProvider time)
 {
     public async Task<SignedInMember?> ExecuteAsync(
         SessionToken token,
@@ -21,6 +23,7 @@ public sealed class FindSignedInMember(ISessionStore sessions, TimeProvider time
         if (session.TryUse(device, now))
         {
             await sessions.KeepUseAsync(session, cancellationToken);
+            await usage.CountMembersAsync(Week.Of(now), cancellationToken);
         }
 
         return new SignedInMember(session.MemberId, isSuspended, session.AdminProofAt(now));

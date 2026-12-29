@@ -1204,6 +1204,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/second-check": {
         parameters: {
             query?: never;
@@ -1435,6 +1451,8 @@ export interface components {
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
             /** Format: int32 */
             memberCount: number;
+            /** Format: date-time */
+            addedAt: null | string;
             toCheck: boolean;
             isBlank: boolean;
             gaps: components["schemas"]["BeerGap"][];
@@ -2272,6 +2290,27 @@ export interface components {
             level: number;
             /** Format: int32 */
             remainingExperience: number;
+        };
+        UsageResponse: {
+            weeks: components["schemas"]["WeekOfUseResponse"][];
+            /** Format: int32 */
+            joinedCount: number;
+            /** Format: int32 */
+            returnedCount: number;
+        };
+        WeekOfUseResponse: {
+            /** Format: date */
+            startsOn: string;
+            /** Format: int32 */
+            memberCount: number;
+            /** Format: int32 */
+            scanCount: number;
+            /** Format: int32 */
+            addedBeerCount: number;
+            /** Format: int32 */
+            followCount: number;
+            /** Format: int32 */
+            sentBeerCount: number;
         };
     };
     responses: never;
@@ -6458,6 +6497,53 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadUsage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageResponse"];
                 };
             };
             /** @description Unauthorized */
