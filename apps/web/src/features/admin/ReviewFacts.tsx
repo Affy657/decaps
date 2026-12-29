@@ -12,9 +12,10 @@ type SourceProps = {
   readonly sentAt: string
   readonly readAt: number
   readonly gtin?: string
+  readonly children?: ReactNode
 }
 
-export function Source({ member, sentAt, readAt, gtin }: SourceProps) {
+export function Source({ member, sentAt, readAt, gtin, children }: SourceProps) {
   const { identify } = useTexts()
   const admin = useAdminTexts()
   const dayName = useDayName(readAt)
@@ -22,6 +23,7 @@ export function Source({ member, sentAt, readAt, gtin }: SourceProps) {
     <div>
       <p>{admin.addedBy(dayName(sentAt), member)}</p>
       {gtin !== undefined && <p>{identify.code(shownCode(gtin))}</p>}
+      {children}
       {member !== null && (
         <div className={styles.member}>
           <ButtonLink variant="ghost" to={memberAdditionsPath(member)}>

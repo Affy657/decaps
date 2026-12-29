@@ -337,6 +337,15 @@ export const fr = {
       other: (day: string) => `${day}, autre chose`,
     },
     handleFeedback: 'Marquer comme traité',
+    possibleDuplicate: 'Doublon possible',
+    doubtfulCode: 'Code douteux',
+    sameEnding: (code: string, beer: string | null) =>
+      [`Même fin que le code ${code}`, beer === null ? null : `de ${beer}`]
+        .filter(Boolean)
+        .join(', '),
+    origin: (origin: string) => `Brasserie ou pays : ${origin}`,
+    lookAlikes: 'Déjà au catalogue ?',
+    mergeWithBeer: (beer: string) => `Fusionner avec ${beer}`,
     mergeThis: 'Fusionner avec une autre',
     mergeWith: 'Fusionner avec',
     merge: 'Fusionner',
@@ -1030,6 +1039,7 @@ export const fr = {
         severalChanges: 'Changements groupés',
         blockedMember: 'Membre bloqué',
         suspendedMember: 'Membre suspendu',
+        possibleDuplicate: 'Doublon possible et code douteux',
         misreadCode: 'Code mal lu à remplacer',
         codeToMove: 'Code à déplacer',
         moveRefused: 'Déplacement refusé',

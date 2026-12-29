@@ -335,6 +335,15 @@ export const en: PageTexts = {
       other: (day) => `${day}, something else`,
     },
     handleFeedback: 'Mark as handled',
+    possibleDuplicate: 'Possible duplicate',
+    doubtfulCode: 'Doubtful code',
+    sameEnding: (code: string, beer: string | null) =>
+      [`Same ending as the code ${code}`, beer === null ? null : `of ${beer}`]
+        .filter(Boolean)
+        .join(', '),
+    origin: (origin: string) => `Brewery or country: ${origin}`,
+    lookAlikes: 'Already in the catalog?',
+    mergeWithBeer: (beer: string) => `Merge with ${beer}`,
     mergeThis: 'Merge with another',
     mergeWith: 'Merge with',
     merge: 'Merge',
@@ -1021,6 +1030,7 @@ export const en: PageTexts = {
         severalChanges: 'Several changes at once',
         blockedMember: 'Blocked member',
         suspendedMember: 'Suspended member',
+        possibleDuplicate: 'Possible duplicate and doubtful code',
         misreadCode: 'Misread code to replace',
         codeToMove: 'Code to move',
         moveRefused: 'Refused move',

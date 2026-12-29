@@ -7,6 +7,10 @@ public interface IBeerCatalog
 {
     Task<CatalogMatch?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<CatalogMatch>> FindSimilarCodesAsync(
+        IReadOnlyCollection<Gtin> codes,
+        CancellationToken cancellationToken);
+
     Task FillFormatAsync(Gtin gtin, BeerFormat format, MemberId pickedBy, CancellationToken cancellationToken);
 
     Task<bool> HasAsync(BeerId beer, CancellationToken cancellationToken);

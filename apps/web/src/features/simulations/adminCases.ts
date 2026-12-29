@@ -10,7 +10,9 @@ import { GAPS, NOTHING_TO_COMPLETE } from './sampleGaps'
 import {
   BLOCKED_MEMBER,
   CODE,
+  DUPLICATES,
   ENTRY,
+  NEW_BEER,
   NOTHING_TO_CHECK,
   OTHER_ENTRY,
   REVIEWS,
@@ -73,6 +75,11 @@ export const adminCases = {
   }),
   suspendedMember: caseAt(memberAdditionsPath(SUSPENDED_MEMBER.username), {
     'GET /admin/members/{username}/additions': answering(SUSPENDED_MEMBER),
+  }),
+  possibleDuplicate: caseAt(`${PATHS.reviews}/${NEW_BEER}`, {
+    ...reviewing,
+    'GET /admin/beers': answering(DUPLICATES),
+    'POST /admin/beers/merge': DONE,
   }),
   misreadCode: caseAt(`${PATHS.catalog}/${ENTRY.id}`, {
     'PUT /admin/codes/{gtin}/replacement': [refusing(CONFLICT, 'codeTaken'), DONE],

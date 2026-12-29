@@ -52,6 +52,23 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<CatalogMatch>> FindSimilarCodesAsync(
+        IReadOnlyCollection<Gtin> codes,
+        CancellationToken cancellationToken)
+    {
+        string[] endings = [.. codes.Select(code => code.RightHalf).Distinct()];
+        return await context.BeerCodes
+            .FromSql($"SELECT * FROM beer_codes WHERE right(gtin, {Gtin.RightHalfLength}) = ANY({endings})")
+            .OrderBy(code => code.Gtin)
+            .LeftJoin(
+                context.Beers,
+                code => code.BeerId,
+                beer => (BeerId?)beer.Id,
+                (code, beer) => new CatalogMatch(code, beer))
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+    }
+
     public Task FillFormatAsync(
         Gtin gtin,
         BeerFormat format,

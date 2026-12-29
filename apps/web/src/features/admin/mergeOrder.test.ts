@@ -19,15 +19,14 @@ describe('mergeOrder', () => {
 })
 
 describe('screensToLeave', () => {
-  it('returns to the page of the beer that is kept', () => {
-    expect(screensToLeave({ isFromHere: false, isFirstGone: false })).toBe(2)
-  })
-
-  it('leaves the page of the beer that is gone', () => {
-    expect(screensToLeave({ isFromHere: false, isFirstGone: true })).toBe(3)
-  })
-
-  it.each([true, false])('leaves both choices when they were made here (%s)', (isFirstGone) => {
-    expect(screensToLeave({ isFromHere: true, isFirstGone })).toBe(3)
+  it.each([
+    { start: 'beer', isFirstGone: false, count: 2, end: 'the page of the beer that is kept' },
+    { start: 'beer', isFirstGone: true, count: 3, end: 'the page behind the beer that is gone' },
+    { start: 'nothing', isFirstGone: false, count: 3, end: 'the page behind both choices' },
+    { start: 'nothing', isFirstGone: true, count: 3, end: 'the page behind both choices' },
+    { start: 'lookAlike', isFirstGone: false, count: 1, end: 'the review of the beer' },
+    { start: 'lookAlike', isFirstGone: true, count: 2, end: 'the page behind that review' },
+  ] as const)('returns to $end, from $start', ({ start, isFirstGone, count }) => {
+    expect(screensToLeave({ start, isFirstGone })).toBe(count)
   })
 })

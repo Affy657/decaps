@@ -47,7 +47,12 @@ export function AdditionRow({ waiting: addition, readAt }: RowProps<AdditionToCh
       title={addition.beer.name}
       detail={admin.addedBy(dayName(addition.addedAt), addition.member)}
       to={`${PATHS.reviews}/${addition.id}`}
-    />
+    >
+      {addition.lookAlikes.length > 0 && (
+        <StatusTag tone="waiting">{admin.possibleDuplicate}</StatusTag>
+      )}
+      {addition.similarCode !== null && <StatusTag tone="waiting">{admin.doubtfulCode}</StatusTag>}
+    </AdminRow>
   )
 }
 

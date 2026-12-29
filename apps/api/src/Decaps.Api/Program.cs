@@ -80,6 +80,7 @@ builder.Services.AddScoped<PrivateBeta>();
 builder.Services.AddScoped<RaiseCheer>();
 builder.Services.AddScoped<ReadLeaderboard>();
 builder.Services.AddScoped<ReadMemberBeers>();
+builder.Services.AddScoped<ExamineAdditions>();
 builder.Services.AddScoped<ReadAdditionPhoto>();
 builder.Services.AddScoped<ReadCatalogPhoto>();
 builder.Services.AddScoped<ReadCode>();

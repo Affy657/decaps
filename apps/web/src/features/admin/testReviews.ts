@@ -48,6 +48,8 @@ export function additionWith(facts: Partial<AdditionToCheck> = {}): AdditionToCh
     member: 'Lucas',
     addedAt: new Date().toISOString(),
     photo: '/api/admin/additions/addition-1/photo',
+    lookAlikes: [],
+    similarCode: null,
     ...facts,
   }
 }

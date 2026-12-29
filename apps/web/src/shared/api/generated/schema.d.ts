@@ -1381,6 +1381,8 @@ export interface components {
             /** Format: date-time */
             addedAt: string;
             photo: string;
+            lookAlikes: components["schemas"]["BeerSuggestionResponse"][];
+            similarCode: null | components["schemas"]["SimilarCodeResponse"];
         };
         ApiProblem: {
             type?: null | string;
@@ -2256,6 +2258,10 @@ export interface components {
         };
         SessionResponse: {
             profileNeeded: boolean;
+        };
+        SimilarCodeResponse: {
+            gtin: string;
+            beer: null | components["schemas"]["BeerSuggestionResponse"];
         };
         StoryTexts: {
             french: string;

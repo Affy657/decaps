@@ -86,6 +86,36 @@ test('the admin approves an added beer, and handles a reported profile', async (
   await office.close()
 })
 
+test('the admin merges a new beer with the one that the queue points out', async ({
+  page,
+  browser,
+}) => {
+  const name = newName('Sosie')
+  const office = await browser.newContext({ storageState: ADMIN_STATE })
+  const admin = await office.newPage()
+  await admin.goto('/app/admin/beers/new')
+  await admin.getByLabel('Marque').fill('Canular')
+  await admin.getByLabel('Variante').fill(name)
+  await admin.getByRole('radio', { name: 'Blonde' }).check()
+  await press(admin, 'Créer la fiche')
+  await expect(admin.getByRole('heading', { name: `Canular ${name}` })).toBeVisible()
+  await signUp(page, 'Doublon')
+  await addBeer(page.request, name)
+
+  await admin.goto('/app/admin/queues/newBeers')
+  const added = admin.getByRole('link', { name: new RegExp(`^${name}`) })
+  await expect(added.getByText('Doublon possible')).toBeVisible()
+  await added.click()
+  await admin.getByRole('link', { name: `Fusionner avec Canular ${name}` }).click()
+  await press(admin, 'Fusionner les fiches')
+  await expect(admin.getByRole('heading', { name: 'Nouvelles fiches', level: 1 })).toBeVisible()
+  await expect(added).toBeHidden()
+  await office.close()
+
+  await page.goto('/app/collection')
+  await expect(page.getByRole('link', { name: new RegExp(`^Canular ${name}`) })).toBeVisible()
+})
+
 test('the admin says who brews a beer, and the member reads it', async ({ page, browser }) => {
   const beer = newName('Canular ')
   const brewery = newName('Brasserie ')
