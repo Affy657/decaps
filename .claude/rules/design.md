@@ -25,7 +25,7 @@ Everything that grows has a limit, chosen for its place when the screen is writt
 - **A number** shrinks to its place: `fittingWords` in a column, `fittingInCap` in a cap. Five figures fit.
 - **A list inside a page** shows its first items, then "Voir les N autres", with `useFoldedList`. A row that scrolls sideways shows a few items, then "Tout voir" opens a sheet.
 - **A row that scrolls sideways with everyone in it** draws only what is near the screen, and keeps the place, the name and the number of the others, as `useDrawnPiles` does. The badges and caps of 150 friends froze a slow phone for three seconds.
-- **A list that is the page** gets a search beyond twelve items, with `SearchedList`, which keeps it in the address. People who can still be chosen come first. When it can hold hundreds of items, it also draws them in steps, with `useListInSteps`.
+- **A list that is the page** gets a search beyond twelve items, with `SearchedList`, which keeps it in the address. People who can still be chosen come first. When it can hold hundreds of items, each one is a `NearbyItem`: its text is always there, so the search of the browser and the screen reader find it, but its badge and its caps are drawn only near the screen. A list that nobody comes back to in the middle can be drawn in steps instead, with `useListInSteps`, as the wish list and the catalog of the admin.
 - **A sentence with names** gives two of them, then "et N autres", with `someNames`.
 - A list never stops without a word: the button that shows the rest is always there.
 
@@ -45,6 +45,8 @@ Everything that grows has a limit, chosen for its place when the screen is writt
 - A touch target is at least `--tap-target-min`.
 - An input keeps `--font-size-input`, otherwise Safari zooms in.
 - An animation has a version for `prefers-reduced-motion`, where the screen arrives finished.
+- **What moves inside a drawing moves with `transform`, on its own `<svg>`.** Chromium hands neither `translate`, `rotate` nor `scale` on an SVG element to the graphics chip, nor what moves inside an `<svg>` that has a shadow: it paints the whole drawing again at each frame, and a slow phone skips frames. `PileOfCaps` shows the way.
+- **A shadow or an effect that repeats in a list is never a `filter`.** An iPhone computes it with its processor at each scroll: a collection of 400 beers took ten times longer to draw. A drawing takes `HardShadow`, a box takes `box-shadow`.
 - Fixed elements respect `--safe-top` and `--safe-bottom`.
 - **The bar of the phone above the app continues the screen.** A surface that can touch the top of the screen, other than the beer background, carries `foamAtTop`, `amberAtTop` or `cameraAtTop` as its `ref`, from `shared/topOfScreen.ts`. Its colors are those of the tokens, and `phoneBars.spec.ts` compares them with the page.
 - **The bar of the phone below the app has one color, for both themes.** Android reads it in `theme_color` of the manifest, never in the page. It is the white of `--color-bar` in the light theme, so the two change together.

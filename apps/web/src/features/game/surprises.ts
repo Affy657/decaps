@@ -22,8 +22,9 @@ const PULL = 5
 const PUSH = 70
 const PULL_FROM = 0.15
 
-export const isGift = (kind: FallingCap['kind']): kind is Gift =>
-  GIFTS.some((gift) => gift === kind)
+const GIFT_KINDS: ReadonlySet<FallingCap['kind']> = new Set(GIFTS)
+
+export const isGift = (kind: FallingCap['kind']): kind is Gift => GIFT_KINDS.has(kind)
 
 export const fallSecondsOf = ({ slow }: Round, seconds: number): number =>
   slow > 0 ? seconds * SLOWNESS : seconds

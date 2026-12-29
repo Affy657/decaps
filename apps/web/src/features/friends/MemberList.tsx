@@ -4,15 +4,21 @@ import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { NearbyItem } from '@/shared/nearby/NearbyItem'
 import { memberPath } from '@/shared/paths'
 import { FollowButton } from './FollowButton'
 import styles from './MemberList.module.css'
 
-function MemberRow({ member }: { readonly member: MemberSummary }) {
+type MemberRowProps = {
+  readonly member: MemberSummary
+  readonly place: number
+}
+
+function MemberRow({ member, place }: MemberRowProps) {
   const texts = useTexts()
   const { username, beerCount } = member
   return (
-    <li className={styles.row}>
+    <NearbyItem name={username} place={place} className={styles.row}>
       <Link
         className={styles.member}
         to={memberPath(username)}
@@ -27,7 +33,7 @@ function MemberRow({ member }: { readonly member: MemberSummary }) {
         </span>
       </Link>
       <FollowButton member={member} place="row" />
-    </li>
+    </NearbyItem>
   )
 }
 
@@ -38,8 +44,8 @@ type MembersProps = {
 export function MemberRows({ members }: MembersProps) {
   return (
     <ul className={styles.rows}>
-      {members.map((member) => (
-        <MemberRow key={member.username} member={member} />
+      {members.map((member, place) => (
+        <MemberRow key={member.username} member={member} place={place} />
       ))}
     </ul>
   )

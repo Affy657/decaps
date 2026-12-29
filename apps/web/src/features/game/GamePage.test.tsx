@@ -45,6 +45,9 @@ async function catchCaps(seconds: number) {
   await after(seconds * 1000)
 }
 
+const picturesOn = ({ strokes }: ReturnType<typeof stubPen>) =>
+  strokes.filter(({ name }) => name === 'clearRect').length
+
 function placeOfPile({ strokes }: ReturnType<typeof stubPen>): number {
   const picture = strokes.slice(strokes.findLastIndex(({ name }) => name === 'clearRect'))
   const bottomCap = picture.find(
@@ -87,6 +90,25 @@ describe('GamePage', () => {
     expect(screen.queryByText(/^Ton record/)).not.toBeInTheDocument()
     fireEvent.pointerDown(board(), { clientX: 195 })
     expect(screen.queryByText('Empile tout !')).not.toBeInTheDocument()
+  })
+
+  it('paints again only while something can move', async () => {
+    const { container } = await openGame()
+    await after(100)
+    const paintedIn = async (time: number) => {
+      const before = picturesOn(canvas)
+      await after(time)
+      return picturesOn(canvas) - before
+    }
+    expect(picturesOn(canvas)).toBeGreaterThan(0)
+    expect(await paintedIn(1000)).toBe(0)
+    fireEvent(window, new Event('resize'))
+    expect(await paintedIn(1000)).toBe(1)
+    fireEvent.pointerMove(board(), { clientX: 300 })
+    expect(await paintedIn(1000)).toBe(1)
+    await loseARound()
+    expect(container.querySelector('canvas')).toBeInTheDocument()
+    expect(await paintedIn(1000)).toBe(0)
   })
 
   it('counts each cap that lands on the pile, with a vibration', async () => {
