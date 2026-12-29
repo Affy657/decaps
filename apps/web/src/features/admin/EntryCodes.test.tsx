@@ -64,12 +64,22 @@ describe('EntryCodes', () => {
     expect(sheet.queryByRole('alert')).not.toBeInTheDocument()
   })
 
+  it('forgets what I typed when I keep the code', async () => {
+    open()
+    const sheet = await askForTheRightCode()
+    await replaceBy(sheet, '20000')
+    await userEvent.click(sheet.getByRole('button', { name: 'Garder le code' }))
+    const askedAgain = await askForTheRightCode()
+    expect(askedAgain.getByLabelText('Le bon code')).toHaveValue('')
+    expect(askedAgain.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
   it('says that the right code leads to another beer', async () => {
     open({ [REPLACEMENT]: refusal(409, 'codeTaken') })
     const sheet = await askForTheRightCode()
     await replaceBy(sheet, '2000000000015')
     expect(await sheet.findByRole('alert')).toHaveTextContent(
-      'Ce code-barres mène déjà à une autre fiche.',
+      'Ce code-barres est déjà au catalogue',
     )
   })
 

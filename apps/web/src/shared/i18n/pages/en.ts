@@ -196,7 +196,7 @@ export const en: PageTexts = {
     replaceCode: {
       action: 'Replace the code',
       question: 'Replace this code?',
-      text: 'Type the code printed on the package. It takes the place of this one, and collections do not change.',
+      text: 'Type the code printed on the package. It takes the place of this one, and nobody loses their beer.',
       keep: 'Keep the code',
     },
     rightCode: 'The right code',

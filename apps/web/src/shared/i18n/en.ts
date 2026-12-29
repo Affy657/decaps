@@ -150,7 +150,7 @@ const errors: Record<ApiErrorCode, string> = {
   breweryNameTaken: 'This brewery already exists.',
   breweryInUse: 'A beer page already uses this brewery. Take it off that page first.',
   codeTaken:
-    'This barcode already leads to another beer page. Merge the two pages, or move that code first.',
+    'This barcode is already in the catalog, on another beer page or on a pack. Merge the two pages, or move that code first.',
   notFromClaude: 'This request does not come from Claude. Start the connection again from Claude.',
   factChangedSince: 'The page has changed since. Correct it by hand.',
   recipientUnavailable: 'One of these friends can no longer receive this beer. Choose again.',

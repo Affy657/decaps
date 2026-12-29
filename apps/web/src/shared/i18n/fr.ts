@@ -144,7 +144,7 @@ const errors: Record<ApiErrorCode, string> = {
   breweryNameTaken: 'Cette brasserie existe déjà.',
   breweryInUse: 'Cette brasserie sert déjà à une fiche. Retire-la d’abord de cette fiche.',
   codeTaken:
-    'Ce code-barres mène déjà à une autre fiche. Fusionne les deux fiches, ou déplace d’abord ce code.',
+    'Ce code-barres est déjà au catalogue, sur une autre fiche ou sur un pack. Fusionne les deux fiches, ou déplace d’abord ce code.',
   notFromClaude: 'Cette demande ne vient pas de Claude. Relance la connexion depuis Claude.',
   factChangedSince: 'La fiche a changé depuis. Corrige-la à la main.',
   recipientUnavailable: 'Un de ces amis ne peut plus recevoir cette bière. Refais ton choix.',

@@ -81,6 +81,29 @@ public sealed class CodeEditingTests(PostgresApiFixture api) : IClassFixture<Pos
     }
 
     [Fact]
+    public async Task Approves_no_new_code_by_joining_it_to_a_beer_still_to_check()
+    {
+        var beer = await api.AddBeerAsync();
+        await api.AddNewBeerToCheckAsync(beer);
+        var (misread, right) = (await api.AddCodeAsync(beer), await api.AddCodeAsync(beer));
+        var addition = await AddCodeToCheckAsync(beer, misread);
+
+        (await ReplaceAsync(misread, right)).Should().Be((HttpStatusCode.Conflict, ErrorCode.BeerToCheck));
+
+        (await FindAdditionAsync(addition)).Should().Be((misread, beer, ReviewStatus.ToCheck));
+    }
+
+    [Fact]
+    public async Task Answers_the_same_when_a_replacement_is_sent_twice()
+    {
+        var (misread, right) = (await api.AddCodeAsync(await api.AddBeerAsync()), SampleCodes.Next());
+
+        await ReplaceAsync(misread, right);
+
+        (await ReplaceAsync(misread, right)).Should().Be((HttpStatusCode.NoContent, null));
+    }
+
+    [Fact]
     public async Task Refuses_the_code_of_another_beer_or_of_a_pack()
     {
         var beer = await api.AddBeerAsync();
@@ -117,6 +140,9 @@ public sealed class CodeEditingTests(PostgresApiFixture api) : IClassFixture<Pos
         using var onlyMoved = await api.CreateMemberClientAsync();
         await onlyMoved.ScanAsync(moved.Value);
         await RateAsync(onlyMoved, mixed);
+        using var owner = await api.CreateMemberClientAsync();
+        var known = await api.AddCodeAsync(right);
+        await owner.ScanAsync(known.Value);
         var addition = await AddCodeToCheckAsync(mixed, moved);
 
         (await MoveAsync(moved, right)).Should().Be((HttpStatusCode.NoContent, null));
@@ -124,10 +150,47 @@ public sealed class CodeEditingTests(PostgresApiFixture api) : IClassFixture<Pos
         (await FindCodeAsync(moved))!.BeerId.Should().Be(right);
         (await FindCodeAsync(kept))!.BeerId.Should().Be(mixed);
         CodesOf(await CollectedAsync(mixed)).Should().Equal(kept);
-        CodesOf(await CollectedAsync(right)).Should().Equal(moved, moved);
-        (await CollectedAsync(right)).Select(collected => collected.Rating?.Stars).Should().BeEquivalentTo([4.5m, (decimal?)null]);
-        (await CollectedAsync(right)).Should().NotContain(collected => collected.IsDiscovery);
+        CodesOf(await CollectedAsync(right)).Should().BeEquivalentTo([known, moved, moved]);
+        (await CollectedAsync(right)).Select(collected => collected.Rating?.Stars).Should().BeEquivalentTo([4.5m, (decimal?)null, null]);
+        (await CollectedAsync(right)).Where(collected => collected.IsDiscovery)
+            .Should().NotContain(collected => collected.Formats.Any(format => format.Code == moved));
         (await FindAdditionAsync(addition)).Should().Be((moved, right, ReviewStatus.ToCheck));
+    }
+
+    [Fact]
+    public async Task Settles_the_claims_that_the_move_proves_right()
+    {
+        var right = await api.AddBeerAsync();
+        var code = await api.AddCodeAsync(await api.AddBeerAsync());
+        BeerName.TryCreate("Postiche Original", out var typed);
+        var claims = new[]
+        {
+            await ClaimAsync(code, new RightBeer.Known(right)),
+            await ClaimAsync(code, new RightBeer.Named(typed)),
+            await ClaimAsync(code),
+        };
+
+        await MoveAsync(code, right);
+
+        var statuses = new List<ReviewStatus>();
+        foreach (var claim in claims)
+        {
+            statuses.Add((await FindClaimAsync(claim)).Status);
+        }
+
+        statuses.Should().Equal(ReviewStatus.Approved, ReviewStatus.Approved, ReviewStatus.ToCheck);
+    }
+
+    [Fact]
+    public async Task Gives_the_discovery_of_a_beer_that_nobody_had_to_the_first_member_moved()
+    {
+        var (right, code) = (await api.AddBeerAsync(), await api.AddCodeAsync(await api.AddBeerAsync()));
+        using var member = await api.CreateMemberClientAsync();
+        await member.ScanAsync(code.Value);
+
+        await MoveAsync(code, right);
+
+        (await CollectedAsync(right)).Should().ContainSingle().Which.IsDiscovery.Should().BeTrue();
     }
 
     [Fact]
@@ -284,10 +347,10 @@ public sealed class CodeEditingTests(PostgresApiFixture api) : IClassFixture<Pos
         return addition.Id;
     }
 
-    private async Task<CodeClaimId> ClaimAsync(Gtin code)
+    private async Task<CodeClaimId> ClaimAsync(Gtin code, RightBeer? right = null)
     {
-        var right = new RightBeer.Known(PostgresApiFixture.Blonde);
-        var claim = CodeClaim.Open(await api.JoinAsync(), code, right, TimeProvider.System.GetUtcNow());
+        var claimed = right ?? new RightBeer.Known(PostgresApiFixture.Blonde);
+        var claim = CodeClaim.Open(await api.JoinAsync(), code, claimed, TimeProvider.System.GetUtcNow());
         await api.InDatabaseAsync(context =>
         {
             context.Add(claim);

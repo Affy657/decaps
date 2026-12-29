@@ -13,12 +13,12 @@ public sealed class EfCodeEditor(DecapsDbContext context, TimeProvider time) : I
         context.SaveAsync(
             async () =>
             {
+                var known = await FindAsync(right, cancellationToken);
                 if (await FindAsync(misread, cancellationToken) is not { } replaced)
                 {
-                    return CatalogChange.NotFound;
+                    return known is null ? CatalogChange.NotFound : CatalogChange.Done;
                 }
 
-                var known = await FindAsync(right, cancellationToken);
                 if (known is not null && (known.IsPack != replaced.IsPack || known.BeerId != replaced.BeerId))
                 {
                     return CatalogChange.CodeTaken;
@@ -29,6 +29,10 @@ public sealed class EfCodeEditor(DecapsDbContext context, TimeProvider time) : I
                     context.Add(replaced.WithGtin(right));
                     await CorrectClaimsAsync(misread, right, cancellationToken);
                     context.Remove(replaced);
+                }
+                else if (await ApprovesTooEarlyAsync(replaced, cancellationToken))
+                {
+                    return CatalogChange.BeerToCheck;
                 }
                 else
                 {
@@ -77,10 +81,6 @@ public sealed class EfCodeEditor(DecapsDbContext context, TimeProvider time) : I
 
                 context.Add(beer);
                 await MoveAsync(moved, beer.Id, cancellationToken);
-                context.CollectedBeers.Local
-                    .Where(collected => collected.BeerId == beer.Id)
-                    .MinBy(collected => collected.AddedAt)
-                    ?.Discover();
                 return CatalogChange.Done;
             },
             cancellationToken);
@@ -90,6 +90,16 @@ public sealed class EfCodeEditor(DecapsDbContext context, TimeProvider time) : I
 
     private Task<bool> ExistsAsync(BeerId beer, CancellationToken cancellationToken) =>
         context.Beers.AnyAsync(known => known.Id == beer, cancellationToken);
+
+    private async Task<bool> ApprovesTooEarlyAsync(BeerCode misread, CancellationToken cancellationToken) =>
+        misread.BeerId is { } beer
+        && await context.IsToCheckAsync(beer, cancellationToken)
+        && await context.Additions.AnyAsync(
+            addition => addition.Gtin == misread.Gtin
+                && addition.Name == null
+                && !addition.IsPhoto
+                && addition.Status == ReviewStatus.ToCheck,
+            cancellationToken);
 
     private async Task JoinAsync(BeerCode misread, BeerCode right, CancellationToken cancellationToken)
     {
@@ -147,11 +157,32 @@ public sealed class EfCodeEditor(DecapsDbContext context, TimeProvider time) : I
             .Where(collected => collected.BeerId == code.BeerId
                 && collected.Formats.Any(format => format.Code == code.Gtin && format.RemovedAt == null))
             .ToListAsync(cancellationToken);
+        var isNeverSeen = !await context.CollectedBeers.AnyAsync(collected => collected.BeerId == beer, cancellationToken);
         await context.MoveCodeAsync(filled, code.Gtin, beer, cancellationToken);
+        if (isNeverSeen)
+        {
+            context.CollectedBeers.Local
+                .Where(collected => collected.BeerId == beer)
+                .MinBy(collected => collected.AddedAt)
+                ?.Discover();
+        }
+
+        await SettleClaimsAsync(code.Gtin, beer, cancellationToken);
         var additions = await context.Additions
             .Where(addition => addition.Gtin == code.Gtin && addition.BeerId == code.BeerId && addition.Name == null)
             .ToListAsync(cancellationToken);
         additions.ForEach(addition => addition.FollowTo(beer, time.GetUtcNow()));
         context.Entry(code).Property(stored => stored.BeerId).CurrentValue = beer;
+    }
+
+    private async Task SettleClaimsAsync(Gtin code, BeerId beer, CancellationToken cancellationToken)
+    {
+        var now = time.GetUtcNow();
+        var settled = await context.CodeClaims
+            .Where(claim => claim.Gtin == code
+                && claim.Status == ReviewStatus.ToCheck
+                && (claim.BeerId == beer || claim.BeerId == null))
+            .ToListAsync(cancellationToken);
+        settled.ForEach(claim => claim.Approve(now));
     }
 }

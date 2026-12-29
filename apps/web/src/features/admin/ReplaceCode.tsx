@@ -18,6 +18,7 @@ export function ReplaceCode({ misread }: { readonly misread: string }) {
     setProblem(null)
     replacement.reset()
   }
+  const { error, isPending } = replacement
   const replace = () => {
     const right = readTypedCode(digits)
     if ('problem' in right) setProblem(right.problem)
@@ -28,7 +29,7 @@ export function ReplaceCode({ misread }: { readonly misread: string }) {
   return (
     <ConfirmedAction
       texts={admin.replaceCode}
-      change={replacement}
+      change={{ error, isPending, reset: () => type('') }}
       variant="ghost"
       icon={<Pencil className={styles.icon} aria-hidden="true" />}
       onConfirm={replace}

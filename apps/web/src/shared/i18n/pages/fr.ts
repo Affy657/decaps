@@ -199,7 +199,7 @@ export const fr = {
     replaceCode: {
       action: 'Remplacer le code',
       question: 'Remplacer ce code ?',
-      text: 'Tape le code imprimé sur l’emballage. Il prend la place de celui-ci, et les collections ne changent pas.',
+      text: 'Tape le code imprimé sur l’emballage. Il prend la place de celui-ci, et personne ne perd sa bière.',
       keep: 'Garder le code',
     },
     rightCode: 'Le bon code',

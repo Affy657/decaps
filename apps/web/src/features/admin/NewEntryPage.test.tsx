@@ -95,7 +95,7 @@ describe('NewEntryPage', () => {
     await userEvent.type(await screen.findByLabelText('Marque'), 'Canular')
     await describeGriotte()
     await clickButton('Créer la fiche')
-    expect(await screen.findByRole('alert')).toHaveTextContent('mène déjà à une autre fiche')
+    expect(await screen.findByRole('alert')).toHaveTextContent('est déjà au catalogue')
     expect(screen.getByLabelText('Marque')).toHaveValue('Canular')
   })
 
