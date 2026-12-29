@@ -1,5 +1,6 @@
 import { dayInSentenceIn } from '../days'
 import { browserNames, systemNames } from '../deviceNames'
+import type { NotificationTrial } from '@/shared/api/client'
 import type { BeerStyle } from '@/shared/domain/beer'
 import { countOf, dateFormat, dayFormat, numberFormat, ofName, withFirst } from '../frenchWording'
 
@@ -970,6 +971,28 @@ export const fr = {
       arrival: 'Arrivée',
       app: 'Appli',
       admin: 'Admin',
+    },
+    notifications: {
+      title: 'Notifications',
+      leaving: 'Elle part dans 5\u00a0secondes, verrouille ton téléphone.',
+      outcome: ({ devices, reached }: NotificationTrial) => {
+        if (devices === 0) {
+          return 'Aucun appareil à prévenir. Active d’abord les notifications dans les réglages.'
+        }
+        if (reached === 0) return 'Aucun de tes appareils ne l’a acceptée.'
+        const sent = `Partie vers ${countOf(reached, 'appareil', 'appareils')}`
+        return reached === devices ? `${sent}.` : `${sent} sur ${devices}.`
+      },
+      prove: 'Donner un code',
+      kinds: {
+        newFollower: 'Un membre te suit',
+        cheerReceived: 'On trinque à ta découverte',
+        beerReceived: 'On t’envoie une bière',
+        beerTasted: 'Un ami a goûté ta bière',
+        additionApproved: 'Ton ajout est validé',
+        photoApproved: 'Ta photo est validée',
+        changeApproved: 'Ton info est validée',
+      },
     },
     cases: {
       strikes: {

@@ -13,7 +13,8 @@ A **blue flask** on every screen, which only the admin sees, opens the cases of 
 
 - The case gives a path and the answers of the API, typed by the contract. The screens are the real ones and do not know that they are tested.
 - **The flask shows the cases of the page it is on, and nothing else.** Adrien got lost in the list of every page. The page of a case comes from its path, and a page that is hard to open alone, such as an addition to check, also gives its cases to the one that leads there. A page without a case shows those of the whole app. "Voir les autres pages" opens the rest.
-- **Nothing real changes.** A read without a planned answer goes to the server, and a write never does. What the phone keeps is also set aside, each case has its own cache, and the theme, the language and the sounds come back when the test stops.
+- **Nothing real changes during a case.** A read without a planned answer goes to the server, and a write never does. What the phone keeps is also set aside, each case has its own cache, and the theme, the language and the sounds come back when the test stops.
+- **One subject is real: the notifications.** What has to be tried is the arrival on a real phone, which nothing made up can show. The flask of the settings asks the server for one of the real notifications, sent to the devices of the admin who asks and to nobody else. It leaves after five seconds, the time to lock the phone. The server waits, not the page, since a locked phone stops the page. This subject is hidden while a case runs.
 - **A case follows the whole path.** A simulated scan opens the camera, waits as if it aimed, reads a made-up code, says whether the member has the beer, then adds it when they ask. Without a camera, it starts at the code.
 - A failed request is not tried again during a case, so that the error shows at once.
 - The cases are part of the app online, outside of the first load of a member.
@@ -30,4 +31,4 @@ A **blue flask** on every screen, which only the admin sees, opens the cases of 
 
 - A case shows what the app does with an answer, not that the API gives it: the journeys prove that.
 - The admin cannot test a real write during a case: it always succeeds, or fails as the case says.
-- Whoever holds the account of the admin sees nothing more, since every answer is invented in the app.
+- Whoever holds the account of the admin sees nothing more, since every answer of a case is invented in the app. A real notification also asks for the second check, see [0048](0048-second-check-for-the-admin.md).
