@@ -55,6 +55,22 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Shows_what_the_member_read_about_the_origin_of_the_beer()
+    {
+        var gtin = SampleCodes.Next().Value;
+        using var content = SampleForms.ContentOf(
+            SampleForms.Addition(Guid.CreateVersion7(), gtin, "Canular Cerise").With(("origin", " Lille ")));
+        using var response = await _lucas.PostAsync(
+            new Uri("/codes", UriKind.Relative),
+            content,
+            TestContext.Current.CancellationToken);
+        var withoutOrigin = await AddAsync(name: "Canular Cerise");
+
+        (await ReadQueueAsync()).Should().ContainSingle(addition => addition.Gtin == gtin).Which.Origin.Should().Be("Lille");
+        withoutOrigin.Origin.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Shows_the_photo_of_an_addition()
     {
         var addition = await AddAsync(name: "Canular Cerise");

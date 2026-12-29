@@ -51,6 +51,32 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     }
 
     [Fact]
+    public async Task Writes_on_the_beer_what_the_member_read_on_the_label()
+    {
+        var form = SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Turlupin Cerise")
+            .With(("variant", " Cerise "), ("alcoholByVolume", "4.5"), ("origin", "Lille"));
+
+        var beer = (await AddAsync(form)).GetProperty("beer");
+
+        beer.GetProperty("variant").GetString().Should().Be("Cerise");
+        beer.GetProperty("alcoholByVolume").GetDecimal().Should().Be(4.5m);
+        (await SearchAsync("turlupin cerise")).Should().ContainSingle().Which.AlcoholByVolume.Should().Be(4.5m);
+    }
+
+    [Theory]
+    [InlineData("alcoholByVolume", "strong")]
+    [InlineData("alcoholByVolume", "101")]
+    [InlineData("origin", "\u0007")]
+    public async Task Refuses_a_label_that_makes_no_sense(string field, string value)
+    {
+        using var response = await SendAsync(
+            SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise").With((field, value)));
+
+        await ShouldRefuseAsync(response, HttpStatusCode.BadRequest, "unexpected");
+        (await ReadCollectionAsync()).Beers.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task Shows_the_photo_to_the_member_who_took_it_only()
     {
         var photo = SamplePhotos.LossyWebp(900, 1600);
@@ -232,10 +258,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     [InlineData("not a beer")]
     public async Task Refuses_a_beer_that_does_not_exist(string beer)
     {
-        var form = new Dictionary<string, object>(
-            SampleForms.Addition(Guid.CreateVersion7(), NextCode()),
-            StringComparer.Ordinal)
-        { ["beerId"] = beer };
+        var form = SampleForms.Addition(Guid.CreateVersion7(), NextCode()).With(("beerId", beer));
 
         using var response = await SendAsync(form);
 
@@ -328,7 +351,10 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     [Theory]
     [InlineData("kloug d’orge", "Kloug d'Orge")]
     [InlineData("vloum d'orge", "Vloum d’Orge")]
-    public async Task Finds_a_beer_whatever_its_apostrophe(string typed, string name)
+    [InlineData("74 gloum", "7.4 Gloum")]
+    [InlineData("9,1 frizz", "9.1 Frizz")]
+    [InlineData("5-splaf", "5 Splaf")]
+    public async Task Finds_a_beer_whatever_its_punctuation(string typed, string name)
     {
         await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: name));
 
@@ -342,6 +368,19 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Zythos Blonde"));
 
         (await SearchAsync("zythos")).Select(beer => beer.Name).Should().Equal("Zythos Blonde", "La Zythos");
+    }
+
+    [Fact]
+    public async Task Finds_the_beers_whose_whole_name_is_typed_after_those_that_hold_everything()
+    {
+        foreach (var name in (string[])["Wiblo", "Wiblo Ruby", "Wiblo Ruby Royale", "Wiblo Blonde"])
+        {
+            await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: name));
+        }
+
+        (await SearchAsync("wiblo ruby")).Select(beer => beer.Name)
+            .Should().Equal("Wiblo Ruby", "Wiblo Ruby Royale", "Wiblo");
+        (await SearchAsync("wiblo ruby 75 cl")).Select(beer => beer.Name).Should().Equal("Wiblo Ruby", "Wiblo");
     }
 
     private static Task<Addition> LatestAsync(DecapsDbContext context) =>
