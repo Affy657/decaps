@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest'
+import type { SeriesCategory } from '@/shared/api/client'
+import { countByCategory, sortSeries, type SeriesOrder } from './arrangedSeries'
+import { fillSeries } from './filledSeries'
+import { ownedBeerOf, seriesOf } from './testSeries'
+
+const OWNED = ['a', 'b'].map(ownedBeerOf)
+const filled = (id: string, beers: readonly string[], category: SeriesCategory = 'theme') =>
+  fillSeries({ ...seriesOf(id, beers), category }, OWNED)
+
+describe('sortSeries', () => {
+  const series = [
+    filled('to-start', ['x', 'y']),
+    filled('full', ['a', 'b']),
+    filled('half', ['a', 'x', 'b', 'y', 'z', 'w']),
+    filled('Écorce', ['a', 'b', 'x']),
+    filled('also-half', ['b', 'x', 'y']),
+  ]
+  const idsBy = (order: SeriesOrder) =>
+    sortSeries(series, order, ({ id }) => id).map(({ id }) => id)
+
+  it.each<[SeriesOrder, readonly string[]]>([
+    ['progress', ['Écorce', 'half', 'also-half', 'full', 'to-start']],
+    ['newest', ['also-half', 'Écorce', 'half', 'full', 'to-start']],
+    ['name', ['also-half', 'Écorce', 'full', 'half', 'to-start']],
+    ['shortest', ['to-start', 'full', 'Écorce', 'also-half', 'half']],
+  ])('sorts by %s', (order, expected) => {
+    expect(idsBy(order)).toEqual(expected)
+  })
+})
+
+describe('countByCategory', () => {
+  it('counts the series of each category, and leaves out the empty ones', () => {
+    const series = [
+      filled('one', ['x', 'y'], 'theme'),
+      filled('two', ['x', 'y'], 'brand'),
+      filled('three', ['x', 'y'], 'theme'),
+    ]
+    expect(countByCategory(series)).toEqual([
+      { category: 'brand', count: 1 },
+      { category: 'theme', count: 2 },
+    ])
+  })
+})

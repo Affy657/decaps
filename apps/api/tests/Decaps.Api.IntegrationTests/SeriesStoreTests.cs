@@ -3,6 +3,7 @@ using Decaps.Application.Beers;
 using Decaps.Application.Series;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Series;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Decaps.Api.IntegrationTests;
@@ -62,10 +63,28 @@ public sealed class SeriesStoreTests(PostgresApiFixture api) : IClassFixture<Pos
         }
     }
 
+    [Fact]
+    public async Task Puts_a_series_written_by_the_previous_version_with_the_themes()
+    {
+        var id = Guid.CreateVersion7();
+        var title = NewTitle();
+
+        await api.InDatabaseAsync(context => context.Database.ExecuteSqlAsync(
+            $"INSERT INTO series (id, version, title_french, title_english) VALUES ({id}, 0, {title}, {title})",
+            TestContext.Current.CancellationToken));
+
+        (await FindAsync(new SeriesId(id))).Series.Category.Should().Be(SeriesCategory.Theme);
+    }
+
     private static string NewTitle() => $"Série {Guid.CreateVersion7().ToString("N")[^12..]}";
 
     private static BeerSeries Written(string title, IReadOnlyList<BeerId> beers, SeriesId? id = null) =>
-        BeerSeries.Compose(id ?? new SeriesId(Guid.CreateVersion7()), SeriesTitle.Name(title, title)!, null, beers)!;
+        BeerSeries.Compose(
+            id ?? new SeriesId(Guid.CreateVersion7()),
+            SeriesCategory.Brand,
+            SeriesTitle.Name(title, title)!,
+            story: null,
+            beers)!;
 
     private async Task<BeerId[]> AddBeersAsync(int count)
     {
@@ -92,7 +111,10 @@ public sealed class SeriesStoreTests(PostgresApiFixture api) : IClassFixture<Pos
     }
 
     private async Task<IEnumerable<BeerId>> BeersOfAsync(SeriesId id) =>
+        (await FindAsync(id)).Beers.Select(beer => beer.Beer.Id);
+
+    private async Task<ShownSeries> FindAsync(SeriesId id) =>
         (await InStoreAsync(store => store.ReadAllAsync(TestContext.Current.CancellationToken)))
             .Single(series => series.Shown.Series.Id == id)
-            .Shown.Beers.Select(beer => beer.Beer.Id);
+            .Shown;
 }

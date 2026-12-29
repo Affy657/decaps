@@ -1054,6 +1054,8 @@ export const fr = {
         series: 'Séries',
         noSeries: 'Aucune série',
         manySeries: 'Beaucoup de séries',
+        seriesOfCategory: 'Une catégorie de séries',
+        noSuchSeries: 'Série cherchée, introuvable',
         seriesFromMemory: 'Sans réseau, séries gardées',
         seriesFailure: 'Séries en panne',
         seriesToFill: 'Série à compléter',

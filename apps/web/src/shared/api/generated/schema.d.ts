@@ -2548,9 +2548,12 @@ export interface components {
         };
         /** @enum {unknown} */
         SentWord: "yourKind" | "loved" | "knowIt" | "lookAtTheLabel";
+        /** @enum {unknown} */
+        SeriesCategory: "theme" | "brand" | "style" | "region";
         SeriesResponse: {
             /** Format: uuid */
             id: string;
+            category: components["schemas"]["SeriesCategory"];
             title: components["schemas"]["SeriesTitleTexts"];
             story: null | components["schemas"]["StoryTexts"];
             beers: components["schemas"]["ShownBeerResponse"][];

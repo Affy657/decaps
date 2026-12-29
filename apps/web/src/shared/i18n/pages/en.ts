@@ -1044,6 +1044,8 @@ export const en: PageTexts = {
         series: 'Series',
         noSeries: 'No series',
         manySeries: 'Many series',
+        seriesOfCategory: 'A category of series',
+        noSuchSeries: 'Series searched, not found',
         seriesFromMemory: 'No connection, series kept',
         seriesFailure: 'Series down',
         seriesToFill: 'Series to complete',

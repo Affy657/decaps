@@ -1,0 +1,25 @@
+.order {
+  --cap-size: var(--option-cap-size);
+  --cap-shadow-opacity: 0;
+
+  position: relative;
+  display: flex;
+  clear: both;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--round-button-size);
+  border-bottom: 2px dashed var(--color-line);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.order:has(:focus-visible) {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-focus);
+}
+
+.check {
+  width: var(--space-4);
+  height: var(--space-4);
+  stroke-width: 4;
+}

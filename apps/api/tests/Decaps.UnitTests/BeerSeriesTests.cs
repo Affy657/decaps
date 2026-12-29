@@ -17,6 +17,7 @@ public sealed class BeerSeriesTests
 
         series.Title.French.Value.Should().Be("Les rouges qui tachent");
         series.Title.English.Value.Should().Be("Reds that stain");
+        series.Category.Should().Be(SeriesCategory.Style);
         InOrder(series).Should().Equal(beers);
     }
 
@@ -51,13 +52,32 @@ public sealed class BeerSeriesTests
         var beers = NewBeers(4);
         var series = Compose(beers[..3])!;
         var story = Story.Tell("Nouvelle", "New");
-        var next = BeerSeries.Compose(series.Id, SeriesTitle.Name("Autre", "Other")!, story, [beers[3], beers[2], beers[0]])!;
+        var next = BeerSeries.Compose(
+            series.Id,
+            SeriesCategory.Region,
+            SeriesTitle.Name("Autre", "Other")!,
+            story,
+            [beers[3], beers[2], beers[0]])!;
 
         series.Become(next);
 
+        series.Category.Should().Be(SeriesCategory.Region);
         series.Title.Should().Be(next.Title);
         series.Story.Should().Be(story);
         InOrder(series).Should().Equal(beers[3], beers[2], beers[0]);
+    }
+
+    [Fact]
+    public void Moves_to_another_category_with_all_the_rest()
+    {
+        var beers = NewBeers(2);
+        var series = Compose(beers)!;
+
+        series.MoveTo(SeriesCategory.Brand);
+
+        series.Category.Should().Be(SeriesCategory.Brand);
+        series.Title.Should().Be(Title);
+        InOrder(series).Should().Equal(beers);
     }
 
     [Fact]
@@ -84,7 +104,7 @@ public sealed class BeerSeriesTests
     }
 
     private static BeerSeries? Compose(BeerId[] beers) =>
-        BeerSeries.Compose(new SeriesId(Guid.CreateVersion7()), Title, story: null, beers);
+        BeerSeries.Compose(new SeriesId(Guid.CreateVersion7()), SeriesCategory.Style, Title, story: null, beers);
 
     private static BeerId[] NewBeers(int count) =>
         [.. Enumerable.Range(0, count).Select(_ => new BeerId(Guid.CreateVersion7()))];

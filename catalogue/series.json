@@ -1,6 +1,7 @@
 [
   {
     "id": "la-factice",
+    "category": "brand",
     "title": {
       "french": "Toute La Factice",
       "english": "All of La Factice"
@@ -17,6 +18,7 @@
   },
   {
     "id": "du-jour-a-la-nuit",
+    "category": "style",
     "title": {
       "french": "Du jour à la nuit",
       "english": "From day to night"
@@ -36,6 +38,7 @@
   },
   {
     "id": "le-houblon-fictif",
+    "category": "brand",
     "title": {
       "french": "Le Houblon Fictif",
       "english": "Houblon Fictif"
@@ -47,6 +50,7 @@
   },
   {
     "id": "la-brasserie-imaginaire",
+    "category": "brand",
     "title": {
       "french": "L'Imaginaire au complet",
       "english": "The whole Imaginaire"

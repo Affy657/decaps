@@ -1043,6 +1043,16 @@ export const en: Texts = {
     why: 'Why these ones?',
     search: 'Search for a series',
     nothing: 'No series by that name',
+    sort: 'Sort',
+    orders: {
+      progress: 'Closest to the end',
+      newest: 'Newest',
+      name: 'Name, A to Z',
+      shortest: 'Shortest',
+    },
+    all: (count) => `All ${count}`,
+    categories: 'Categories',
+    categoryNames: { brand: 'Brands', style: 'Styles', region: 'Travels', theme: 'Themes' },
     emptyTitle: 'The crates are empty',
     emptyText:
       'The delivery driver must have got lost. Come back soon, the first series are on their way.',
