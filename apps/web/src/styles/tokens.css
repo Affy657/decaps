@@ -4,6 +4,7 @@
   --p-white: #fff;
   --p-ink: #2e1207;
   --p-ink-600: #6b3a20;
+  --p-bottle: #74300f;
   --p-yellow-300: #ffd84f;
   --p-yellow-250: #ffe27d;
   --p-yellow-400: #ffcb24;
@@ -114,9 +115,10 @@
   --color-ring: light-dark(var(--p-ink), var(--p-cream));
   --color-scrim: rgb(0 0 0 / 50%);
 
-  --color-accent: light-dark(var(--p-ink), var(--p-yellow-500));
+  --color-accent: light-dark(var(--p-bottle), var(--p-yellow-500));
   --color-on-accent: light-dark(var(--p-yellow-500), var(--p-ink));
   --color-dark-notice: var(--p-ink);
+  --color-darkest: var(--p-ink);
   --color-highlight: var(--p-yellow-500);
   --color-bar: light-dark(var(--p-white), var(--p-stout-800));
   --color-separator: light-dark(rgb(120 52 0 / 30%), rgb(255 233 194 / 24%));
@@ -130,7 +132,7 @@
   --color-bottled: light-dark(var(--p-amber-900), var(--p-stout-900));
   --color-loading: light-dark(var(--p-amber-700), var(--p-stout-300));
   --color-on-dark-badge: var(--p-white);
-  --color-cap: var(--p-ink);
+  --color-cap: var(--p-bottle);
   --color-on-cap: var(--p-yellow-500);
   --color-format: var(--p-amber-400);
   --color-star: var(--p-yellow-500);
@@ -278,6 +280,7 @@
   --reveal-common-at: 480ms;
 
   --opacity-busy: 0.7;
+  --opacity-busy-button: 0.9;
   --opacity-rays: 0.6;
   --opacity-locked: 0.5;
   --opacity-lost-life: 0.3;
@@ -421,7 +424,7 @@
 }
 
 [data-surface='light'] {
-  --color-accent: var(--p-ink);
+  --color-accent: var(--p-bottle);
   --color-danger-on-beer: var(--color-danger);
   --color-on-accent: var(--p-yellow-500);
   --color-ring: var(--p-ink);

@@ -123,7 +123,7 @@ An action on the current screen.
 
 An action is never an underlined text: `underlinedActions.spec.ts` refuses it. Only a link inside a sentence is underlined. On a white `Card`, the pill takes the color of the foam. `--button-gutter` and `--button-font-size` make it fit a narrow place.
 
-`loading` says the button is busy and ignores `onClick`, but keeps the focus. It does not stop a form from being sent. `fullWidth` at the bottom of a screen or a sheet. A long text takes two lines.
+`loading` says the button is busy: it stays pressed and ignores `onClick`, but keeps the focus. It does not stop a form from being sent. `fullWidth` at the bottom of a screen or a sheet. A long text takes two lines.
 
 ### ButtonLink
 
