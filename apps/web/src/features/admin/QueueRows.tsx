@@ -103,14 +103,15 @@ export function BeerToCompleteRow({ waiting: beer, readAt }: RowProps<BeerToComp
   const dayName = useDayName(readAt)
   const { id, name, memberCount, addedAt, toCheck, isBlank } = beer
   const gaps = admin.gaps(beer.gaps.map((gap) => admin.beerGaps[gap]))
-  const known = isBlank ? admin.memberCount(memberCount) : gaps
+  const describe = () => {
+    if (addedAt !== null) return admin.addedByMember(dayName(addedAt), isBlank ? null : gaps)
+    return isBlank ? admin.memberCount(memberCount) : gaps
+  }
   return (
     <AdminRow
       picture={<EntryFrame beer={beer} />}
       title={name}
-      detail={
-        addedAt === null ? known : admin.addedByMember(dayName(addedAt), isBlank ? null : gaps)
-      }
+      detail={describe()}
       to={entryPath(id)}
     >
       {toCheck && <StatusTag tone="waiting">{admin.statuses.toCheck}</StatusTag>}
