@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { BeerFrame } from '@/features/beers/BeerFrame'
+import { withShownName } from '@/features/beers/shownName'
 import { WordBubble } from '@/features/beers/WordBubble'
 import type { ReceivedBeer, SentBeers, TastedBeer } from '@/shared/api/client'
 import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
@@ -22,7 +23,8 @@ type SentBeerCardProps = {
   readonly children: ReactNode
 }
 
-function SentBeerCard({ member, happened, beer, rank, children }: SentBeerCardProps) {
+function SentBeerCard({ member, happened, beer: sent, rank, children }: SentBeerCardProps) {
+  const beer = withShownName(sent, useTexts())
   return (
     <li className={styles.place} style={{ '--arrival-rank': arrivalRank(rank) }}>
       <Link className={styles.card} to={beerPath(beer.id)} data-surface="light">

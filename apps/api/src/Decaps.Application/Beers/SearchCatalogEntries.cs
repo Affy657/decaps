@@ -16,6 +16,6 @@ public sealed class SearchCatalogEntries(IBeerCatalog catalog, ICatalogEditor ed
 
     private async Task<IReadOnlyList<Beer>> SearchAsync(string typed, CancellationToken cancellationToken) =>
         BeerName.TryCreate(typed, out var name)
-            ? await catalog.SearchAsync(name.Value, EntryLimit, cancellationToken)
+            ? await catalog.SearchAsync(name.Value, except: [], EntryLimit, cancellationToken)
             : [];
 }

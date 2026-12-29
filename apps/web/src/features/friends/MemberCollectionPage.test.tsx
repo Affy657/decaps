@@ -41,6 +41,15 @@ describe('MemberCollectionPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('shows without its name a beer that nobody checked yet', async () => {
+    answerWith([memberBeerWith({ id: 'new', name: null, color: null }), CHERRY])
+    openFriends(ADDRESS)
+    expect(await screen.findByRole('link', { name: /^Bière en vérification/ })).toHaveAttribute(
+      'href',
+      '/app/collection/new',
+    )
+  })
+
   it('searches, filters and sorts like in my collection', async () => {
     answerWith([CHERRY, BLONDE])
     openFriends(ADDRESS)

@@ -1,3 +1,4 @@
+using Decaps.Application.Beers;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
@@ -10,7 +11,7 @@ public sealed record FriendBeer(
     BadgeColor BadgeColor,
     Tier? Tier,
     PhotoName? MemberPhoto,
-    Beer Beer,
+    SeenBeer Beer,
     BeerFormat Format,
     Rating? Rating,
     DateTimeOffset AddedAt,

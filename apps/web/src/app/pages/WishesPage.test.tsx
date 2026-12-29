@@ -52,6 +52,14 @@ describe('WishesPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('shows without its name a beer that nobody checked yet', async () => {
+    openWith({ ...POSTICHE, name: null })
+    expect(await screen.findByRole('link', { name: 'Bière en vérification' })).toHaveAttribute(
+      'href',
+      '/app/collection/postiche',
+    )
+  })
+
   it('leads to the beers of my friends when nothing is wished yet', async () => {
     const { container } = openWith()
     expect(await screen.findByRole('heading', { name: 'Rien à chasser' })).toBeInTheDocument()

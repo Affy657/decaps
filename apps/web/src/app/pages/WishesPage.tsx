@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { BeerTile } from '@/features/beers/BeerTile'
 import { FillingFrames, GhostFrames } from '@/features/beers/FrameGrid'
+import { withShownName } from '@/features/beers/shownName'
 import cardStyles from '@/features/collection/BeerCard.module.css'
 import { useWishes } from '@/features/collection/useWishes'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
@@ -20,7 +21,9 @@ const STEP = 60
 const LOADING_FRAMES = 9
 const MISSING_FRAMES = 3
 
-function WishList({ wishes }: { readonly wishes: readonly WishedBeer[] }) {
+type NamedWish = WishedBeer & { readonly name: string }
+
+function WishList({ wishes }: { readonly wishes: readonly NamedWish[] }) {
   const texts = useTexts()
   const { listRef, shown, nextCount, showNext } = useListInSteps(wishes, STEP)
   return (
@@ -57,7 +60,8 @@ function NoWish() {
 }
 
 export function WishesPage() {
-  const { common, wishes } = useTexts()
+  const texts = useTexts()
+  const { common, wishes } = texts
   return (
     <Screen
       title={wishes.title}
@@ -68,7 +72,7 @@ export function WishesPage() {
         {(wished) =>
           wished.length > 0 ? (
             <SearchedList
-              items={wished}
+              items={wished.map((beer) => withShownName(beer, texts))}
               nameOf={({ name }) => name}
               label={wishes.search}
               nothing={wishes.nothing}
