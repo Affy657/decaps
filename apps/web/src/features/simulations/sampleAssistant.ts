@@ -68,7 +68,7 @@ const REPAIR: CatalogRepair = {
   kind: 'beersMerged',
   beerId: 'bobard-ambree',
   beerName: 'Bobard Ambrée',
-  code: null,
+  codes: ['02000000000046', '02000000000053'],
   before: LONG_NAME,
   repairedAt: daysFromNow(0),
 }
@@ -81,7 +81,7 @@ const REPAIRS: readonly CatalogRepair[] = [
     kind: 'codeReplaced',
     beerId: 'canular-cerise',
     beerName: 'Canular Cerise',
-    code: '02000000000015',
+    codes: ['02000000000015'],
     before: '02000000000022',
   },
   {
@@ -90,7 +90,7 @@ const REPAIRS: readonly CatalogRepair[] = [
     kind: 'codeMoved',
     beerId: null,
     beerName: LONG_NAME,
-    code: '02000000000039',
+    codes: ['02000000000039'],
     before: 'Canular Cerise',
     repairedAt: daysFromNow(-1),
   },

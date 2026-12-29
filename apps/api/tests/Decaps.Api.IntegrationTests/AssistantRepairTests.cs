@@ -1,8 +1,10 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using AwesomeAssertions;
+using Decaps.Api.Assistants;
 using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Members;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Client;
@@ -49,7 +51,7 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
         var repair = await ReadOnlyRepairAsync();
         TextOf(repair, "kind").Should().Be("codeReplaced");
         TextOf(repair, "beerName").Should().Be(beer.Name);
-        TextOf(repair, "code").Should().Be(right.Value);
+        CodesIn(repair).Should().Equal(right.Value);
         TextOf(repair, "before").Should().Be(misread.Value);
         repair.GetProperty("beerId").GetGuid().Should().Be(beer.Id.Value);
     }
@@ -66,7 +68,7 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
         var repair = await ReadOnlyRepairAsync();
         TextOf(repair, "kind").Should().Be("codeMoved");
         TextOf(repair, "beerName").Should().Be(right.Name);
-        TextOf(repair, "code").Should().Be(code.Value);
+        CodesIn(repair).Should().Equal(code.Value);
         TextOf(repair, "before").Should().Be(wrong.Name);
     }
 
@@ -84,7 +86,7 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
         TextOf(repair, "kind").Should().Be("beersMerged");
         TextOf(repair, "beerName").Should().Be(kept.Name);
         TextOf(repair, "before").Should().Be(duplicate.Name);
-        repair.GetProperty("code").ValueKind.Should().Be(JsonValueKind.Null);
+        CodesIn(repair).Should().Equal(code.Value);
     }
 
     [Fact]
@@ -103,17 +105,84 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
-    public async Task Refuses_a_merge_that_does_not_name_the_two_beers()
+    public async Task Refuses_a_beer_whose_name_is_not_the_one_it_shows()
     {
-        var (kept, duplicate) = (await NamedBeerAsync(), await NamedBeerAsync());
-        var unknown = new NamedBeer(new BeerId(Guid.CreateVersion7()), kept.Name);
+        var (beer, other) = (await NamedBeerAsync(), await NamedBeerAsync());
+        var (wrongBeer, wrongOther) = (beer with { Name = other.Name }, other with { Name = beer.Name });
+        var code = await api.AddCodeAsync(beer.Id);
 
-        await RefuseAsync(_claude, "merge_beers", Merging(kept, duplicate with { Name = kept.Name }), WrongName);
-        await RefuseAsync(_claude, "merge_beers", Merging(unknown, duplicate), "Nothing in the catalog has this id. The change may already be done.");
-        await RefuseAsync(_claude, "merge_beers", Merging(kept, kept), "Give two different ones.");
+        await RefuseAsync(_claude, "replace_code", Replacing(wrongBeer, code, SampleCodes.Next()), WrongName);
+        await RefuseAsync(_claude, "move_code", Moving(code, wrongBeer, other), WrongName);
+        await RefuseAsync(_claude, "move_code", Moving(code, beer, wrongOther), WrongName);
+        await RefuseAsync(_claude, "merge_beers", Merging(wrongBeer, other), WrongName);
+        await RefuseAsync(_claude, "merge_beers", Merging(beer, wrongOther), WrongName);
 
-        (await FindNameAsync(duplicate.Id)).Should().Be(duplicate.Name);
+        (await CodesOfAsync(beer.Id)).Should().Equal(code);
+        (await FindNameAsync(other.Id)).Should().Be(other.Name);
         (await CountRepairsAsync()).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Refuses_a_beer_that_does_not_exist_or_is_named_twice()
+    {
+        var beer = await NamedBeerAsync();
+        var unknown = new NamedBeer(new BeerId(Guid.CreateVersion7()), beer.Name);
+
+        await RefuseAsync(
+            _claude,
+            "merge_beers",
+            Merging(unknown, beer),
+            "Nothing in the catalog has this id. The change may already be done.");
+        await RefuseAsync(_claude, "merge_beers", Merging(beer, beer), "Give two different ones.");
+
+        (await FindNameAsync(beer.Id)).Should().Be(beer.Name);
+    }
+
+    [Fact]
+    public async Task Refuses_to_replace_a_checked_beer_by_one_it_added()
+    {
+        var (added, second, checkedBeer) = (await AddedBeerAsync(), await AddedBeerAsync(), await NamedBeerAsync());
+        var toCheck = await NamedBeerAsync();
+        await api.AddNewBeerToCheckAsync(toCheck.Id);
+
+        await RefuseAsync(
+            _claude,
+            "merge_beers",
+            Merging(added, checkedBeer),
+            "You added the beer to keep, and the other one was checked by a person: keep that one.");
+
+        (await FindNameAsync(checkedBeer.Id)).Should().Be(checkedBeer.Name);
+        await CallAsync(_claude, "merge_beers", Merging(added, second));
+        await CallAsync(_claude, "merge_beers", Merging(added, toCheck));
+        await CallAsync(_claude, "merge_beers", Merging(checkedBeer, added));
+    }
+
+    [Fact]
+    public async Task Tells_the_member_that_their_beer_is_approved()
+    {
+        using var phone = new FakeDevice();
+        var name = $"Lucas{Guid.CreateVersion7():N}"[..20];
+        using var lucas = await api.CreateMemberClientAsync(name: name);
+        await phone.RegisterAsync(lucas);
+        var (kept, duplicate) = (await NamedBeerAsync(), await NamedBeerAsync());
+        var addition = await api.AddNewBeerToCheckAsync(duplicate.Id);
+        Username.TryCreate(name, out var username);
+        await api.InDatabaseAsync(async context =>
+        {
+            var member = await context.Members.SingleAsync(
+                known => known.Username == username,
+                TestContext.Current.CancellationToken);
+            return await context.Additions
+                .Where(added => added.Id == addition.Id)
+                .ExecuteUpdateAsync(
+                    change => change.SetProperty(added => added.MemberId, member.Id),
+                    TestContext.Current.CancellationToken);
+        });
+
+        await CallAsync(_claude, "merge_beers", Merging(kept, duplicate));
+
+        phone.ShownBy(api.Push).Should().ContainSingle()
+            .Which.GetProperty("title").GetString().Should().StartWith(kept.Name);
     }
 
     [Fact]
@@ -144,7 +213,7 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
             _claude,
             "replace_code",
             Replacing(beer, code, taken),
-            "The right code is already in the catalog, on another beer or on a pack.");
+            "The right code is already in the catalog, on another beer or on a pack. If both entries are the same beer, merge them first.");
         await RefuseAsync(_claude, "replace_code", Replacing(beer, code, code), "Give two different ones.");
         await RefuseAsync(
             _claude,
@@ -209,6 +278,9 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
 
     private static object Of(NamedBeer beer) => new { id = beer.Id.Value, name = beer.Name };
 
+    private static IEnumerable<string?> CodesIn(JsonElement repair) =>
+        repair.GetProperty("codes").EnumerateArray().Select(code => code.GetString());
+
     private static string? TextOf(JsonElement repair, string property) => repair.GetProperty(property).GetString();
 
     private async Task<NamedBeer> NamedBeerAsync()
@@ -221,6 +293,16 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
                 change => change.SetProperty(known => known.Name, name),
                 TestContext.Current.CancellationToken));
         return new NamedBeer(beer, name);
+    }
+
+    private async Task<NamedBeer> AddedBeerAsync()
+    {
+        var name = $"Bobard {Guid.CreateVersion7()}";
+        var added = await CallAsync(
+            _claude,
+            "add_beer",
+            new() { ["name"] = name, ["source"] = "https://brasserie.example/bobard" });
+        return new NamedBeer(new BeerId(Read<NewBeer>(added).BeerId), name);
     }
 
     private Task<string?> FindNameAsync(BeerId beer) => api.InDatabaseAsync(context => context.Beers
@@ -239,7 +321,7 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
     private Task<int> AddRepairsAsync(int count, DateTimeOffset at) => api.InDatabaseAsync(async context =>
     {
         var beer = new NamedBeer(await api.AddBeerAsync(), "Bobard");
-        context.AddRange(Enumerable.Range(0, count).Select(_ => CatalogRepair.Merge(beer, beer, at)));
+        context.AddRange(Enumerable.Range(0, count).Select(_ => CatalogRepair.Merge(beer, beer, [], at)));
         return await context.SaveChangesAsync(TestContext.Current.CancellationToken);
     });
 

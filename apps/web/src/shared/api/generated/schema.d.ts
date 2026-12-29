@@ -1642,7 +1642,7 @@ export interface components {
             /** Format: uuid */
             beerId: null | string;
             beerName: string;
-            code: null | string;
+            codes: string[];
             before: string;
             /** Format: date-time */
             repairedAt: string;

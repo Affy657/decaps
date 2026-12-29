@@ -59,8 +59,9 @@ export function AssistantPage() {
   const { admin, common } = useTexts()
   const { assistant } = usePageTexts()
   const goBack = useGoBack(PATHS.reviews)
-  const [factPages, setFactPages] = useState(1)
-  const query = useAssistant(factPages)
+  const [listPages, setListPages] = useState(1)
+  const query = useAssistant(listPages)
+  const readMore = () => setListPages(listPages + 1)
   return (
     <Screen
       title={admin.assistant}
@@ -82,13 +83,15 @@ export function AssistantPage() {
                 repairs={repairs}
                 count={repairCount}
                 readAt={query.dataUpdatedAt}
+                isReadingMore={query.isPlaceholderData}
+                onReadMore={readMore}
               />
               <AssistantFacts
                 facts={facts}
                 count={factCount}
                 readAt={query.dataUpdatedAt}
                 isReadingMore={query.isPlaceholderData}
-                onReadMore={() => setFactPages(factPages + 1)}
+                onReadMore={readMore}
               />
             </>
           )}

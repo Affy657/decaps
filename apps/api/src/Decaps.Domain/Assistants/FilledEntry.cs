@@ -12,6 +12,8 @@ public sealed class FilledEntry(EntryId id, EntryContent content, IEnumerable<Ca
 
     public bool IsRemoved { get; private set; }
 
+    public bool IsAdded => _facts.Exists(fact => fact is { Field: CatalogField.Name, IsUndone: false });
+
     public FactAnswer Fill(CatalogField field, string? value, string? source, DateTimeOffset now)
     {
         if (!FactSource.TryCreate(source, out var kept))

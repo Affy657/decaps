@@ -85,7 +85,8 @@ export const fr = {
     repaired: 'Ce que Claude a corrigé',
     codeReplaced: (code: string, misread: string) => `Code ${code} à la place de ${misread}`,
     codeMoved: (code: string, from: string) => `Code ${code}, déplacé depuis ${from}`,
-    beersMerged: (duplicate: string) => `Fusionnée avec ${duplicate}`,
+    beersMerged: (duplicate: string, codes: readonly string[]) =>
+      [`Fusionnée avec ${duplicate}`, ...codes.map((code) => `code ${code}`)].join(', '),
     written: 'Ce que Claude a écrit',
     removedFromCatalog: 'retirée du catalogue',
     nothingWritten: 'Claude n’a encore rien écrit.',

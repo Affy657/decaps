@@ -267,7 +267,7 @@ export function repairWith(facts: Partial<CatalogRepair> = {}): CatalogRepair {
     kind: 'beersMerged',
     beerId: 'bobard',
     beerName: 'Bobard Ambrée',
-    code: null,
+    codes: [],
     before: 'Bobard ambre',
     repairedAt: new Date().toISOString(),
     ...facts,

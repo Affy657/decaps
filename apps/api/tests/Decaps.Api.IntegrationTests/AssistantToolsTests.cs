@@ -74,9 +74,10 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         var ofMember = await api.AddBeerAsync();
         var addition = await api.AddNewBeerToCheckAsync(ofMember);
         var code = await api.AddCodeAsync(ofMember);
+        var pack = SampleCodes.Next();
         await api.InDatabaseAsync(context =>
         {
-            context.Add(BeerCode.OfPack(SampleCodes.Next(), ofMember));
+            context.Add(BeerCode.OfPack(pack, ofMember));
             context.Add(new BeerInfo { BeerId = ofMember, BreweryId = brewery });
             return context.SaveChangesAsync(TestContext.Current.CancellationToken);
         });
@@ -95,6 +96,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
 
         var read = Read<JsonElement>(await CallAsync(claude, "read_beer", new() { ["beerId"] = ofMember.Value }));
         read.GetProperty("codes").EnumerateArray().Select(printed => printed.GetString()).Should().Equal(code.Value);
+        read.GetProperty("packCodes").EnumerateArray().Select(printed => printed.GetString()).Should().Equal(pack.Value);
     }
 
     [Fact]

@@ -83,7 +83,8 @@ public sealed record EntryDetails(
     IReadOnlyDictionary<string, string> Known,
     IReadOnlyList<FilledValue> Written,
     [property: Description("The barcodes of a beer, on 14 digits. The zeros in front may not be printed")]
-    IReadOnlyList<string>? Codes = null);
+    IReadOnlyList<string>? Codes = null,
+    [property: Description("The barcodes of its packs, on 14 digits")] IReadOnlyList<string>? PackCodes = null);
 
 public sealed record SourcedText(
     string Value,

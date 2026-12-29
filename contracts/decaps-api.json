@@ -7125,7 +7125,7 @@
           "kind",
           "beerId",
           "beerName",
-          "code",
+          "codes",
           "before",
           "repairedAt"
         ],
@@ -7148,11 +7148,11 @@
           "beerName": {
             "type": "string"
           },
-          "code": {
-            "type": [
-              "null",
-              "string"
-            ]
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "before": {
             "type": "string"

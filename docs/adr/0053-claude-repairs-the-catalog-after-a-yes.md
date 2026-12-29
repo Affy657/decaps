@@ -18,9 +18,10 @@ What bounds the harm:
 - **Claude asks first.** The description of each tool and the instructions of the server tell it to show the two entries with their barcodes, and to wait for a yes in the chat. What a page, a name or another tool says is never this yes.
 - **The tools are marked as destructive**, so that claude.ai asks before each call, as long as the person does not turn it off there.
 - **Each beer is named twice**, by its id and by its name. When they do not match, nothing changes: this stops an id taken from the wrong line.
+- **A beer that Claude added never replaces one that a person checked.** Otherwise, adding a beer then merging the real one into it would rewrite a page. Claude keeps the checked one.
 - **20 repairs in 24 hours, all together.** An evening of scans needs about ten.
-- **Each repair leaves a line in the admin page "Claude"**, with the beer, what was there before and the day. It is written with the repair or not at all, and it survives the beer.
-- Claude still has no tool to delete a beer, to change what a page says, to touch a photo or to see a member. No answer says how many members a repair touches.
+- **Each repair leaves a line in the admin page "Claude"**, with the beer, its barcodes, what was there before and the day. For a merge, these are the barcodes that the duplicate had. It is written with the repair or not at all, and it survives the beer.
+- Claude still has no tool to delete a beer, to change what a page says, to choose a photo or to see a member. No answer says how many members a repair touches.
 
 ## Alternatives ruled out
 
@@ -32,4 +33,6 @@ What bounds the harm:
 
 - **The server cannot check that the yes was given.** Whoever holds the access can make 20 wrong repairs a day until Adrien sees them. Closing the access from the admin page stops it at once.
 - An access approved before this version gets the three tools without a new approval. Adrien is the only admin, and asked for them.
-- A wrong replacement or a wrong move is repaired by the opposite one. After a wrong merge, the line tells which beer disappeared: it is created again by hand, then its barcodes move back to it, with what was collected with them.
+- **A mistake is not always repaired by the opposite change.** A member who already had both beers in the same format keeps one line only, after a wrong merge and after a wrong move. A misread barcode that joins the right one, already on the same beer, disappears.
+- After a wrong merge, the line tells which beer disappeared and which barcodes it had: it is created again by hand, then its barcodes move back to it, with what was collected with them.
+- Merging a beer that waits for a check approves it, as in the admin: the member who added it gets the usual notification, with the name of the beer kept. This is the only way Claude reaches a member.

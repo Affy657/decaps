@@ -226,7 +226,7 @@ const REPAIR = {
   kind: 'beersMerged',
   beerId: BEER.id,
   beerName: BEER.name,
-  code: null,
+  codes: ['02000000000046'],
   before: 'Bobard ambre',
   repairedAt: NOW,
 }
@@ -240,10 +240,10 @@ const ASSISTANT = {
       ...REPAIR,
       id: 'replaced',
       kind: 'codeReplaced',
-      code: '02000000000015',
+      codes: ['02000000000015'],
       before: '02000000000022',
     },
-    { ...REPAIR, id: 'moved', kind: 'codeMoved', beerId: null, code: '02000000000039' },
+    { ...REPAIR, id: 'moved', kind: 'codeMoved', beerId: null, codes: ['02000000000039'] },
   ],
   factCount: 3,
   facts: [

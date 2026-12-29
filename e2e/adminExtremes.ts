@@ -161,7 +161,7 @@ const ANSWERS = {
       kind: place % 2 === 0 ? 'beersMerged' : 'codeMoved',
       beerId: `beer-${place}`,
       beerName: nameAt(place),
-      code: place % 2 === 0 ? null : '02000000000015',
+      codes: place % 2 === 0 ? many(MOST_LOOK_ALIKES, () => '02000000000015') : ['02000000000015'],
       before: nameAt(place + 1),
       repairedAt: DAY,
     })),

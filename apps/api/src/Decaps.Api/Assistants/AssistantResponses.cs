@@ -73,7 +73,7 @@ public sealed record CatalogRepairResponse(
     RepairKind Kind,
     Guid? BeerId,
     string BeerName,
-    string? Code,
+    IReadOnlyList<string> Codes,
     string Before,
     DateTimeOffset RepairedAt)
 {
@@ -82,7 +82,7 @@ public sealed record CatalogRepairResponse(
         repair.Kind,
         repair.BeerId?.Value,
         repair.BeerName,
-        repair.Code?.Value,
+        [.. repair.Codes.Select(code => code.Value)],
         repair.Before,
         repair.RepairedAt);
 }

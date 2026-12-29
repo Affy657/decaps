@@ -7,8 +7,8 @@ namespace Decaps.Infrastructure.Persistence;
 public sealed class EfCatalogRepairs(DecapsDbContext context) : ICatalogRepairs
 {
     public Task<RepairAnswer> RunAsync(
-        CatalogRepair repair,
-        Func<CancellationToken, Task<RepairAnswer>> change,
+        DateTimeOffset now,
+        Func<CancellationToken, Task<AttemptedRepair>> attempt,
         CancellationToken cancellationToken) =>
         context.InTransactionAsync(
             async cancelled =>
@@ -16,15 +16,15 @@ public sealed class EfCatalogRepairs(DecapsDbContext context) : ICatalogRepairs
                 await context.Database.ExecuteSqlRawAsync(
                     "LOCK TABLE catalog_repairs IN SHARE ROW EXCLUSIVE MODE",
                     cancelled);
-                var start = CatalogRepair.StartOfDay(repair.RepairedAt);
+                var start = CatalogRepair.StartOfDay(now);
                 if (await context.CatalogRepairs.CountAsync(done => done.RepairedAt > start, cancelled)
                     >= CatalogRepair.DailyLimit)
                 {
                     return RepairAnswer.LimitReached;
                 }
 
-                var answer = await change(cancelled);
-                if (answer == RepairAnswer.Done)
+                var (answer, repair) = await attempt(cancelled);
+                if (repair is not null)
                 {
                     context.Add(repair);
                     await context.SaveChangesAsync(cancelled);

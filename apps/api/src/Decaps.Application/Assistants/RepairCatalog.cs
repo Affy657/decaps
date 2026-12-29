@@ -9,6 +9,7 @@ public sealed class RepairCatalog(
     ICatalogRepairs repairs,
     ICatalogEditor catalog,
     ICodeEditor codes,
+    IFilledEntries entries,
     AnnounceApprovals announceApprovals,
     TimeProvider time)
 {
@@ -16,53 +17,93 @@ public sealed class RepairCatalog(
         NamedBeer beer,
         Gtin misread,
         Gtin right,
-        CancellationToken cancellationToken) =>
-        misread == right
-            ? Task.FromResult(RepairAnswer.SameTwice)
-            : RunAsync(
-                CatalogRepair.Replace(beer, misread, right, time.GetUtcNow()),
-                async cancelled => await CheckAsync(beer, misread, cancelled)
-                    ?? AnswerOf(await codes.ReplaceAsync(misread, right, cancelled)),
-                cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        var now = time.GetUtcNow();
+        return RunAsync(
+            now,
+            misread != right,
+            async cancelled =>
+            {
+                var (refusal, known) = await FindAsync(beer, cancelled);
+                return refusal
+                    ?? RefuseCodeElsewhere(known, misread)
+                    ?? Describe(
+                        await codes.ReplaceAsync(misread, right, cancelled),
+                        CatalogRepair.Replace(beer, misread, right, now));
+            },
+            cancellationToken);
+    }
 
     public Task<RepairAnswer> MoveCodeAsync(
         Gtin code,
         NamedBeer from,
         NamedBeer to,
-        CancellationToken cancellationToken) =>
-        from.Id == to.Id
-            ? Task.FromResult(RepairAnswer.SameTwice)
-            : RunAsync(
-                CatalogRepair.Move(code, from, to, time.GetUtcNow()),
-                async cancelled => await CheckAsync(from, code, cancelled)
-                    ?? await CheckAsync(to, code: null, cancelled)
-                    ?? AnswerOf(await codes.MoveAsync(code, to.Id, cancelled)),
-                cancellationToken);
-
-    public Task<RepairAnswer> MergeAsync(NamedBeer kept, NamedBeer duplicate, CancellationToken cancellationToken) =>
-        kept.Id == duplicate.Id
-            ? Task.FromResult(RepairAnswer.SameTwice)
-            : RunAsync(
-                CatalogRepair.Merge(kept, duplicate, time.GetUtcNow()),
-                async cancelled => await CheckAsync(kept, code: null, cancelled)
-                    ?? await CheckAsync(duplicate, code: null, cancelled)
-                    ?? AnswerOf(await catalog.MergeAsync(kept.Id, duplicate.Id, cancelled)),
-                cancellationToken);
-
-    private static RepairAnswer AnswerOf(CatalogChange change) => change switch
+        CancellationToken cancellationToken)
     {
-        CatalogChange.Done => RepairAnswer.Done,
-        CatalogChange.BeerToCheck => RepairAnswer.BeerToCheck,
-        CatalogChange.CodeTaken => RepairAnswer.CodeTaken,
-        _ => RepairAnswer.NotFound,
+        var now = time.GetUtcNow();
+        return RunAsync(
+            now,
+            from.Id != to.Id,
+            async cancelled =>
+            {
+                var (wrongFrom, known) = await FindAsync(from, cancelled);
+                var (wrongTo, _) = await FindAsync(to, cancelled);
+                return wrongFrom
+                    ?? wrongTo
+                    ?? RefuseCodeElsewhere(known, code)
+                    ?? Describe(
+                        await codes.MoveAsync(code, to.Id, cancelled),
+                        CatalogRepair.Move(code, from, to, now));
+            },
+            cancellationToken);
+    }
+
+    public Task<RepairAnswer> MergeAsync(NamedBeer kept, NamedBeer duplicate, CancellationToken cancellationToken)
+    {
+        var now = time.GetUtcNow();
+        return RunAsync(
+            now,
+            kept.Id != duplicate.Id,
+            async cancelled =>
+            {
+                var (wrongKept, _) = await FindAsync(kept, cancelled);
+                var (wrongDuplicate, known) = await FindAsync(duplicate, cancelled);
+                return wrongKept
+                    ?? wrongDuplicate
+                    ?? await RefuseAddedBeerAsync(kept, known, cancelled)
+                    ?? Describe(
+                        await catalog.MergeAsync(kept.Id, duplicate.Id, cancelled),
+                        CatalogRepair.Merge(kept, duplicate, CodesOf(known), now));
+            },
+            cancellationToken);
+    }
+
+    private static Gtin[] CodesOf(CatalogBeer? beer) => [.. beer?.Codes.Select(code => code.Gtin) ?? []];
+
+    private static AttemptedRepair? RefuseCodeElsewhere(CatalogBeer? beer, Gtin code) =>
+        CodesOf(beer).Contains(code) ? null : new AttemptedRepair(RepairAnswer.CodeElsewhere);
+
+    private static AttemptedRepair Describe(CatalogChange change, CatalogRepair repair) => change switch
+    {
+        CatalogChange.Done => new AttemptedRepair(RepairAnswer.Done, repair),
+        CatalogChange.BeerToCheck => new AttemptedRepair(RepairAnswer.BeerToCheck),
+        CatalogChange.CodeTaken => new AttemptedRepair(RepairAnswer.CodeTaken),
+        _ => new AttemptedRepair(RepairAnswer.NotFound),
     };
 
     private async Task<RepairAnswer> RunAsync(
-        CatalogRepair repair,
-        Func<CancellationToken, Task<RepairAnswer>> change,
+        DateTimeOffset now,
+        bool isAboutTwo,
+        Func<CancellationToken, Task<AttemptedRepair>> attempt,
         CancellationToken cancellationToken)
     {
-        var answer = await repairs.RunAsync(repair, change, cancellationToken);
+        if (!isAboutTwo)
+        {
+            return RepairAnswer.SameTwice;
+        }
+
+        var answer = await repairs.RunAsync(now, attempt, cancellationToken);
         if (answer == RepairAnswer.Done)
         {
             await announceApprovals.ExecuteAsync(CancellationToken.None);
@@ -71,18 +112,29 @@ public sealed class RepairCatalog(
         return answer;
     }
 
-    private async Task<RepairAnswer?> CheckAsync(NamedBeer named, Gtin? code, CancellationToken cancellationToken)
+    private async Task<(AttemptedRepair? Refusal, CatalogBeer? Known)> FindAsync(
+        NamedBeer named,
+        CancellationToken cancellationToken)
     {
-        if (await catalog.ReadAsync(named.Id, cancellationToken) is not { } known)
+        var known = await catalog.ReadAsync(named.Id, cancellationToken);
+        return known switch
         {
-            return RepairAnswer.NotFound;
-        }
-
-        if (known.Entry.Beer.Name != named.Name)
-        {
-            return RepairAnswer.WrongName;
-        }
-
-        return code is null || known.Codes.Any(held => held.Gtin == code) ? null : RepairAnswer.CodeElsewhere;
+            null => (new AttemptedRepair(RepairAnswer.NotFound), null),
+            _ when known.Entry.Beer.Name != named.Name => (new AttemptedRepair(RepairAnswer.WrongName), null),
+            _ => (null, known),
+        };
     }
+
+    private async Task<AttemptedRepair?> RefuseAddedBeerAsync(
+        NamedBeer kept,
+        CatalogBeer? duplicate,
+        CancellationToken cancellationToken) =>
+        duplicate is { Entry: { IsToCheck: false, Beer.Id: var id } }
+        && await IsAddedAsync(kept.Id, cancellationToken)
+        && !await IsAddedAsync(id, cancellationToken)
+            ? new AttemptedRepair(RepairAnswer.AddedBeerKept)
+            : null;
+
+    private async Task<bool> IsAddedAsync(BeerId beer, CancellationToken cancellationToken) =>
+        await entries.ReadAsync(new EntryId.OfBeer(beer), cancellationToken) is { IsAdded: true };
 }

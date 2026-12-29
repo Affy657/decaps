@@ -11,7 +11,6 @@ namespace Decaps.Api.Assistants;
 public static class AssistantEndpoints
 {
     private const string Path = "/assistant";
-    private const int ShownRepairs = 50;
 
     public static IEndpointRouteBuilder MapAssistantEndpoints(this IEndpointRouteBuilder routes)
     {
@@ -47,8 +46,9 @@ public static class AssistantEndpoints
         int pages = 1)
     {
         var access = await accesses.FindAsync(user.GetMemberId(), cancellationToken);
-        var facts = await entries.ReadLatestAsync(..ListPage.Of(pages).End, cancellationToken);
-        var done = await repairs.ReadLatestAsync(ShownRepairs, cancellationToken);
+        var shown = ListPage.Of(pages).End;
+        var facts = await entries.ReadLatestAsync(..shown, cancellationToken);
+        var done = await repairs.ReadLatestAsync(shown, cancellationToken);
         return TypedResults.Ok(new AssistantResponse(
             addresses.Resource,
             AssistantAccessResponse.From(access, time.GetUtcNow()),

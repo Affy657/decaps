@@ -20,7 +20,7 @@ public sealed class CatalogRepair
 
     public string BeerName { get; private init; } = string.Empty;
 
-    public Gtin? Code { get; private init; }
+    public IReadOnlyList<Gtin> Codes { get; private init; } = [];
 
     public string Before { get; private init; } = string.Empty;
 
@@ -29,18 +29,22 @@ public sealed class CatalogRepair
     public static DateTimeOffset StartOfDay(DateTimeOffset now) => now - Day;
 
     public static CatalogRepair Replace(NamedBeer beer, Gtin misread, Gtin right, DateTimeOffset at) =>
-        Of(RepairKind.CodeReplaced, beer, right, misread.Value, at);
+        Of(RepairKind.CodeReplaced, beer, [right], misread.Value, at);
 
     public static CatalogRepair Move(Gtin code, NamedBeer from, NamedBeer to, DateTimeOffset at) =>
-        Of(RepairKind.CodeMoved, to, code, from.Name, at);
+        Of(RepairKind.CodeMoved, to, [code], from.Name, at);
 
-    public static CatalogRepair Merge(NamedBeer kept, NamedBeer duplicate, DateTimeOffset at) =>
-        Of(RepairKind.BeersMerged, kept, code: null, duplicate.Name, at);
+    public static CatalogRepair Merge(
+        NamedBeer kept,
+        NamedBeer duplicate,
+        IReadOnlyList<Gtin> codes,
+        DateTimeOffset at) =>
+        Of(RepairKind.BeersMerged, kept, codes, duplicate.Name, at);
 
     private static CatalogRepair Of(
         RepairKind kind,
         NamedBeer beer,
-        Gtin? code,
+        IReadOnlyList<Gtin> codes,
         string before,
         DateTimeOffset at) => new()
         {
@@ -48,7 +52,7 @@ public sealed class CatalogRepair
             Kind = kind,
             BeerId = beer.Id,
             BeerName = beer.Name,
-            Code = code,
+            Codes = codes,
             Before = before,
             RepairedAt = at,
         };

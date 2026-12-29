@@ -236,10 +236,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(160)")
                         .HasColumnName("before");
 
-                    b.Property<string>("Code")
-                        .HasMaxLength(14)
-                        .HasColumnType("character varying(14)")
-                        .HasColumnName("code");
+                    b.PrimitiveCollection<string[]>("Codes")
+                        .IsRequired()
+                        .HasColumnType("character varying(14)[]")
+                        .HasColumnName("codes");
 
                     b.Property<string>("Kind")
                         .IsRequired()

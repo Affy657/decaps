@@ -19,7 +19,7 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     kind = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: false),
                     beer_id = table.Column<Guid>(type: "uuid", nullable: true),
                     beer_name = table.Column<string>(type: "character varying(160)", maxLength: 160, nullable: false),
-                    code = table.Column<string>(type: "character varying(14)", maxLength: 14, nullable: true),
+                    codes = table.Column<string[]>(type: "character varying(14)[]", nullable: false),
                     before = table.Column<string>(type: "character varying(160)", maxLength: 160, nullable: false),
                     repaired_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
                 },

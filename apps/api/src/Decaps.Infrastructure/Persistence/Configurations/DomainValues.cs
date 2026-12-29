@@ -17,7 +17,7 @@ internal static class DomainValues
     public const int HashLength = 64;
 
     private const int EnumLength = 120;
-    private const int GtinLength = 14;
+    public const int GtinLength = 14;
     private const int PhotoNameLength = 32;
 
     public static void StoreDomainValues(this ModelConfigurationBuilder model)
@@ -60,7 +60,7 @@ internal static class DomainValues
     private static InvalidOperationException Corrupted(string kind, string value) =>
         new($"Invalid {kind} in database: {value}");
 
-    private sealed class GtinConverter() : ValueConverter<Gtin, string>(gtin => gtin.Value, value => ToGtin(value))
+    internal sealed class GtinConverter() : ValueConverter<Gtin, string>(gtin => gtin.Value, value => ToGtin(value))
     {
         private static Gtin ToGtin(string value) =>
             Gtin.TryCreate(value, out var gtin) ? gtin : throw Corrupted("GTIN", value);

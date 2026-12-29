@@ -9,5 +9,6 @@ public enum RepairAnswer
     CodeElsewhere,
     CodeTaken,
     BeerToCheck,
+    AddedBeerKept,
     LimitReached,
 }
