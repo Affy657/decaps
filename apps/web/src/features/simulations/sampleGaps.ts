@@ -53,7 +53,7 @@ export const GAPS: CatalogGaps = {
       city: null,
       beerCount: 2,
       isBlank: true,
-      gaps: ['city', 'foundedIn', 'story'],
+      gaps: ['city', 'foundedIn', 'story', 'coordinates'],
     },
     {
       id: 'factice',

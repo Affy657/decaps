@@ -49,6 +49,7 @@ public sealed class WritingTools(CompleteEntry complete)
                     values.FoundedIn?.Value.ToString(CultureInfo.InvariantCulture),
                     values.FoundedIn?.Source),
                 ProposeStory(values.Story),
+                Propose(CatalogField.Coordinates, values.Coordinates?.Write(), values.Coordinates?.Source),
             ],
             cancellationToken);
 

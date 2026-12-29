@@ -55,6 +55,8 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             "approve_addition");
         var complete = tools.Single(tool => tool.Name == "complete_beer").JsonSchema.ToString();
         complete.Should().Contain("paleAle").And.Contain("600 characters").And.NotContain("\"complete\"");
+        var place = tools.Single(tool => tool.Name == "complete_brewery").JsonSchema.ToString();
+        place.Should().Contain("decimal degrees").And.NotContain("\"written\"");
         claude.ServerInstructions.Should().Contain("Never use Open Food Facts");
     }
 
@@ -71,7 +73,9 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         Find(missing.GetProperty("beers"), beer.Value).GetProperty("missing").EnumerateArray()
             .Select(gap => gap.GetString())
             .Should().Equal("style", "alcoholByVolume", "brewery", "story");
-        Find(missing.GetProperty("breweries"), brewery.Value).GetProperty("missing").GetArrayLength().Should().Be(3);
+        Find(missing.GetProperty("breweries"), brewery.Value).GetProperty("missing").EnumerateArray()
+            .Select(gap => gap.GetString())
+            .Should().Equal("city", "foundedIn", "story", "coordinates");
         text.Should().NotContain("member").And.NotContain("photo");
     }
 
@@ -375,6 +379,29 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     }
 
     [Fact]
+    public async Task Places_a_brewery_on_the_map_then_takes_it_back()
+    {
+        var brewery = await api.AddBreweryAsync();
+        await using var claude = await ConnectAsync(api);
+        var id = new Dictionary<string, object?> { ["breweryId"] = brewery.Value };
+
+        (await PlaceAsync(claude, brewery, 91m, 3.06m)).Should().Contain("invalidValue");
+        (await PlaceAsync(claude, brewery, 50.63m, -3.06m)).Should().Contain("filled");
+
+        var details = Read<JsonElement>(await CallAsync(claude, "read_brewery", id));
+        details.GetProperty("known").GetProperty("coordinates").GetString().Should().Be("50.63, -3.06");
+        var written = details.GetProperty("written").EnumerateArray().Single();
+        (await CallAsync(
+            claude,
+            "undo_written_data",
+            new() { ["factId"] = written.GetProperty("factId").GetGuid() })).Should().Be("Done.");
+
+        (await PlaceAsync(claude, brewery, 50.63m, -3.06m)).Should().Contain("undoneBefore");
+        (await PlaceAsync(claude, brewery, 50.6m, 3.1m)).Should().Contain("filled");
+        (await PlaceAsync(claude, brewery, 48.8m, 2.3m)).Should().Contain("alreadyKnown");
+    }
+
+    [Fact]
     public async Task Finds_and_reads_a_beer()
     {
         await using var claude = await ConnectAsync(api);
@@ -554,6 +581,13 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             .ToListAsync(TestContext.Current.CancellationToken));
         facts.Should().ContainSingle().Which.Field.Should().Be(CatalogField.Story);
     }
+
+    private static Task<string> PlaceAsync(McpClient claude, BreweryId brewery, decimal latitude, decimal longitude) =>
+        CallAsync(claude, "complete_brewery", new()
+        {
+            ["breweryId"] = brewery.Value,
+            ["values"] = new { coordinates = new { latitude, longitude, source = Source } },
+        });
 
     private static Dictionary<string, object?> NewBreweryOf(string name, string source) =>
         new() { ["name"] = name, ["country"] = "be", ["source"] = source };

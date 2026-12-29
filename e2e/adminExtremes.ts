@@ -147,7 +147,7 @@ const ANSWERS = {
       name: nameAt(place),
       beerCount: 12_345,
       isBlank: place % 2 === 0,
-      gaps: ['city', 'foundedIn', 'story'],
+      gaps: ['city', 'foundedIn', 'story', 'coordinates'],
     })),
   },
   '/api/admin/beers': many(BEERS, (place) => ({

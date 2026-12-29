@@ -5,4 +5,5 @@ public enum BreweryGap
     City,
     FoundedIn,
     Story,
+    Coordinates,
 }
