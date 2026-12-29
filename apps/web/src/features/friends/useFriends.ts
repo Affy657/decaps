@@ -131,7 +131,10 @@ export function useToggleFollow({ username, followed }: Followable) {
     networkMode: 'always',
     mutationFn: () => (followed ? unfollow(username) : follow(username)),
     onSuccess: async () => {
-      const isReading = queryClient.isFetching({ queryKey: FRIENDS_KEY }) > 0
+      const isReading = queryClient
+        .getQueryCache()
+        .findAll({ queryKey: FRIENDS_KEY })
+        .some(({ state }) => state.fetchStatus !== 'idle' || state.status === 'error')
       await queryClient.cancelQueries({ queryKey: FRIENDS_KEY })
       changeShown<readonly MemberSummary[]>(queryClient, LISTS_KEY, (members) =>
         members.map(toggled),

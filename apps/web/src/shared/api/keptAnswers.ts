@@ -84,11 +84,13 @@ const ignore = () => undefined
 
 export async function keepAnswers(client: QueryClient, version: string): Promise<void> {
   if (!('caches' in globalThis)) return
+  const written = new Set<string>()
   client.getQueryCache().subscribe((event) => {
     if (event.type !== 'updated' || currentSimulation() !== null) return
     const { query, action } = event
     if (query.meta?.isKept !== true) return
     if (action.type === 'success' && action.manual !== true) {
+      written.add(addressOf(query))
       keepAnswer(client, query, version).catch(ignore)
     }
     if (action.type === 'error' && isMissing(action.error)) {
@@ -97,5 +99,6 @@ export async function keepAnswers(client: QueryClient, version: string): Promise
   })
   const { usable, others } = await readKeptAnswers(version).catch(() => NOTHING_KEPT)
   for (const answer of usable) show(client, answer)
-  await forgetAnswers(others).catch(ignore)
+  const outdated = others.filter(({ url }) => !written.has(new URL(url).pathname))
+  await forgetAnswers(outdated).catch(ignore)
 }

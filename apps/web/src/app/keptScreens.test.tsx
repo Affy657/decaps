@@ -5,7 +5,7 @@ import { useBrewery } from '@/features/breweries/useBrewery'
 import { catalogBeerWith } from '@/features/collection/testBeers'
 import { useBeer, beerKey } from '@/features/collection/useBeer'
 import { useToggleWish, useWishes, WISHES_KEY } from '@/features/collection/useWishes'
-import { friendBeerWith } from '@/features/friends/testFriends'
+import { friendBeerWith, profileWith } from '@/features/friends/testFriends'
 import {
   useFeed,
   useFollowers,
@@ -15,10 +15,11 @@ import {
   useMemberCollection,
   useSentBeers,
   useToggleCheer,
+  useToggleFollow,
 } from '@/features/friends/useFriends'
 import { useOwnAdditions } from '@/features/profile/useOwnAdditions'
 import { keepCopy } from '@/shared/api/copies'
-import { FEED_KEY } from '@/shared/api/friendKeys'
+import { FEED_KEY, profileKey } from '@/shared/api/friendKeys'
 import { keepAnswers } from '@/shared/api/keptAnswers'
 import { createQueryClient } from '@/shared/api/queryClient'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
@@ -28,6 +29,7 @@ import { withClient } from '@/shared/test/withApp'
 const YESTERDAY = Date.now() - 24 * 60 * 60_000
 const POSTICHE = catalogBeerWith({ id: 'postiche', name: 'Postiche' })
 const CHEERED = friendBeerWith({ username: 'lucas', beerId: 'postiche' })
+const LUCAS = profileWith({ username: 'lucas', followed: false })
 const CHEER = 'PUT /members/lucas/collection/postiche/cheer'
 const noContent = () => new Response(null, { status: 204 })
 
@@ -99,6 +101,54 @@ describe('the screens that the phone keeps', () => {
     )
     act(() => result.current.wish.mutate())
     await waitFor(() => expect(result.current.beer.data?.name).toBe('Read again'))
+  })
+
+  it('read a beer again after a wish when its last reading failed', async () => {
+    const answers = [refusal(400, 'unexpected'), () => Response.json({ ...POSTICHE, name: 'Read' })]
+    stubApi({
+      'GET /beers/postiche': () => answers.shift()?.() ?? noContent(),
+      'PUT /me/wishes/postiche': noContent,
+    })
+    const client = createQueryClient()
+    client.setQueryData(beerKey('postiche'), POSTICHE, { updatedAt: YESTERDAY })
+    const { result } = renderHook(
+      () => ({ beer: useBeer('postiche'), wish: useToggleWish(POSTICHE) }),
+      { wrapper: withClient(client) },
+    )
+    await waitFor(() => expect(result.current.beer.isError).toBe(true))
+    act(() => result.current.wish.mutate())
+    await waitFor(() => expect(result.current.beer.data?.name).toBe('Read'))
+  })
+
+  it('read a member again after a follow when the last reading failed', async () => {
+    const answers = [refusal(400, 'unexpected'), () => Response.json({ ...LUCAS, beerCount: 99 })]
+    stubApi({
+      'GET /members/lucas': () => answers.shift()?.() ?? noContent(),
+      'PUT /me/following/lucas': noContent,
+    })
+    const client = createQueryClient()
+    client.setQueryData(profileKey('lucas'), LUCAS, { updatedAt: YESTERDAY })
+    const { result } = renderHook(
+      () => ({ member: useMember('lucas'), follow: useToggleFollow(LUCAS) }),
+      { wrapper: withClient(client) },
+    )
+    await waitFor(() => expect(result.current.member.isError).toBe(true))
+    act(() => result.current.follow.mutate())
+    await waitFor(() => expect(result.current.member.data?.beerCount).toBe(99))
+  })
+
+  it('keep saying that they come from memory while a cheer is on its way', async () => {
+    const held = heldAnswer()
+    stubApi({ 'GET /me/feed': refusal(400, 'unexpected'), [CHEER]: () => held.promise })
+    const client = createQueryClient()
+    client.setQueryData(FEED_KEY, [CHEERED], { updatedAt: YESTERDAY })
+    const { result } = renderHook(() => ({ feed: useFeed(), cheer: useToggleCheer(CHEERED) }), {
+      wrapper: withClient(client),
+    })
+    await waitFor(() => expect(result.current.feed.isError).toBe(true))
+    act(() => result.current.cheer.mutate(true))
+    await waitFor(() => expect(result.current.feed.data?.[0]?.cheers.yours).toBe(true))
+    expect(result.current.feed.isError).toBe(true)
   })
 
   it('read the wish list again when a wish left it during its reading', async () => {

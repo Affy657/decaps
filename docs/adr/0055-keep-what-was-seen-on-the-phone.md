@@ -20,7 +20,7 @@ The phone keeps what the member saw, shows it at once, then reads the server.
 - **A photo never goes stale**: its address changes with it. So the service worker answers without asking the server. It keeps no other answer of the API.
 - **A kept answer is always read again** by the screen that shows it. When that fails, the screen says "From memory", with the time of the last reading. A count that leads to a screen leaves the notice to that screen. When the server says that the page no longer exists, the screen says so and the phone forgets it.
 - **A screen opened again within 30 seconds shows what was just read, without a call.** Any change that the server saves ends that delay for everything, a reading that was on its way included, so the next screen shows it. So does a notification that the member opens.
-- **Only what the server said is kept.** A change shown before its answer stays in memory, and never makes an old answer look just read: `changeShown` leaves the time of the reading as it was.
+- **Only what the server said is kept.** A change shown on the screen stays in memory, accepted or not, and reaches the phone with the next reading. It never makes an old answer look just read: `changeShown` leaves the time of the reading as it was.
 - **An answer belongs to one member and one version of the app.** Its record names both, and is dropped when either differs, even if the phone could not erase it.
 - A query asks to be kept with `keptOnPhone`. **Left out on purpose**: the invitation, the open sessions, the strikes, the list to whom a beer can be sent, and the screens of the admin.
 - The server compresses its answers, because nothing in front of it does.

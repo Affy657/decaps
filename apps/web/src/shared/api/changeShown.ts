@@ -5,9 +5,13 @@ export function changeShown<Data>(
   queryKey: QueryKey,
   change: (data: Data) => Data,
 ): void {
-  for (const { queryKey: key, state } of client.getQueryCache().findAll({ queryKey })) {
-    client.setQueryData<Data>(key, (data) => (data === undefined ? undefined : change(data)), {
-      updatedAt: state.dataUpdatedAt,
-    })
+  for (const query of client.getQueryCache().findAll({ queryKey })) {
+    const { dataUpdatedAt: updatedAt, error, status } = query.state
+    client.setQueryData<Data>(
+      query.queryKey,
+      (data) => (data === undefined ? undefined : change(data)),
+      { updatedAt },
+    )
+    query.setState({ error, status })
   }
 }

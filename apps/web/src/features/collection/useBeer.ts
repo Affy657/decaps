@@ -14,10 +14,9 @@ export const readBeerAgain = (queryClient: QueryClient, beer: string) =>
   queryClient.invalidateQueries({ queryKey: beerKey(beer) })
 
 export async function showWished(queryClient: QueryClient, beer: string, isWished: boolean) {
-  const isReading = queryClient.isFetching({ queryKey: beerKey(beer) }) > 0
   await queryClient.cancelQueries({ queryKey: beerKey(beer) })
   changeShown<CatalogBeer>(queryClient, beerKey(beer), (known) => ({ ...known, isWished }))
-  if (isReading) void readBeerAgain(queryClient, beer)
+  void readBeerAgain(queryClient, beer)
 }
 
 export function useBeer(beer: string) {

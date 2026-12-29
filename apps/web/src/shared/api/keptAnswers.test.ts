@@ -92,6 +92,16 @@ describe('the answers that the phone keeps', () => {
     await areKept(1)
   })
 
+  it('hold what the server said while those of the previous version go away', async () => {
+    await read(await openApp(), FEED, ['a new beer'])
+    await areKept(1)
+    const client = createQueryClient()
+    const opening = keepAnswers(client, '1.1.0')
+    await read(client, FEED, ['two new beers'])
+    await opening
+    expect((await openApp('1.1.0')).getQueryData(FEED)).toEqual(['two new beers'])
+  })
+
   it('do not bring back what the server just said is gone', async () => {
     await read(await openApp(), FEED, ['a new beer'])
     await areKept(1)
