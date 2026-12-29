@@ -44,7 +44,10 @@ describe('MemberBadge', () => {
     const container = showBadge(null, tier)
     expect(container.querySelectorAll(`.${tierStyles['star']}`)).toHaveLength(stars)
     expect(container.querySelectorAll(`.${tierStyles['studs']}`)).toHaveLength(studs)
-    expect(container.querySelectorAll(`.${tierStyles['leaf']}`)).toHaveLength(leaves)
+    expect(
+      container.querySelectorAll(`.${tierStyles['leaf']}:not(.${tierStyles['inShadow']})`),
+    ).toHaveLength(leaves)
+    expect(container.querySelectorAll(`.${tierStyles['inShadow']}`)).toHaveLength(leaves)
   })
 
   it('keeps the photo inside the ring', async () => {

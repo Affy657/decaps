@@ -124,7 +124,7 @@ describe('ProfilePage', () => {
     answerWith({})
     openProfile()
     const piles = await screen.findByRole('list', { name: '2 bières' })
-    expect(piles.querySelectorAll('svg')).toHaveLength(6)
+    expect(piles.querySelectorAll(`.${pileStyles['pile']}[aria-hidden="true"]`)).toHaveLength(6)
     expect(piles.querySelectorAll(`.${pileStyles['falling']}`)).toHaveLength(0)
   })
 

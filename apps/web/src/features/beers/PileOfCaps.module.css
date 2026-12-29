@@ -1,11 +1,9 @@
 .pile {
+  position: relative;
   display: block;
   flex: none;
   width: var(--pile-width);
-  height: auto;
-  overflow: visible;
   pointer-events: none;
-  filter: drop-shadow(var(--shadow-hard));
 }
 
 .edge {
@@ -20,8 +18,9 @@
   stroke: var(--color-side-line);
 }
 
-.ghost {
-  filter: none;
+.shadow .edge {
+  fill: currentcolor;
+  stroke: currentcolor;
 }
 
 .ghost .edge {
@@ -34,14 +33,24 @@
   stroke: var(--color-ghost-line);
 }
 
+.standing,
 .falling {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+.falling {
+  transform: translateY(var(--cap-top));
   animation: fall var(--reveal-falling-cap) var(--ease-leave)
     calc(var(--caps-below) * var(--reveal-next-cap)) backwards;
 }
 
 @keyframes fall {
   from {
-    translate: 0 -100dvh;
+    transform: translateY(calc(var(--cap-top) - 100dvh));
   }
 }
 

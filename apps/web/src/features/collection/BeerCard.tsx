@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Link } from 'react-router'
 import { BeerTile } from '@/features/beers/BeerTile'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -8,7 +9,7 @@ import type { CollectedBeer } from './collectedBeer'
 import { Heart } from './Heart'
 import { useShownCollection } from './shownCollection'
 
-export function BeerCard({ beer }: { readonly beer: CollectedBeer }) {
+export const BeerCard = memo(function BeerCard({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
   const shown = useShownCollection()
   const { id, formats, liked, rating } = beer
@@ -35,4 +36,4 @@ export function BeerCard({ beer }: { readonly beer: CollectedBeer }) {
       </BeerTile>
     </Link>
   )
-}
+})

@@ -34,7 +34,11 @@ type CapTierProps = {
   readonly tier: Tier
 }
 
-export function CapSides({ tier }: CapTierProps) {
+type CapSidesProps = CapTierProps & {
+  readonly inShadow?: boolean
+}
+
+export function CapSides({ tier, inShadow = false }: CapSidesProps) {
   const { leaf } = DECORATIONS[tier]
   if (leaf === undefined) return null
   return (
@@ -42,7 +46,12 @@ export function CapSides({ tier }: CapTierProps) {
       {SIDES.map((side) => (
         <g key={side} transform={side}>
           {leaf.places.map((place) => (
-            <path key={place} className={styles.leaf} transform={place} d={leaf.shape} />
+            <path
+              key={place}
+              className={clsx(styles.leaf, inShadow && styles.inShadow)}
+              transform={place}
+              d={leaf.shape}
+            />
           ))}
         </g>
       ))}

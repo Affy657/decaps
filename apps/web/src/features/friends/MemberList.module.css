@@ -17,7 +17,7 @@
 
 .member {
   --cap-size: var(--pile-badge-size);
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
 
   display: flex;
   flex: 1;

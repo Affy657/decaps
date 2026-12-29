@@ -5,6 +5,7 @@ import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
 import { Button } from '@/shared/components/Button/Button'
 import { BEER_COLORS } from '@/shared/domain/beer'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { NearbyItem } from '@/shared/nearby/NearbyItem'
 import { arrivalRank } from './arrivalRank'
 import styles from './OtherPlaces.module.css'
 import { RankedName } from './RankedName'
@@ -81,13 +82,15 @@ export function OtherPlaces({ piles }: { readonly piles: readonly RankedPile[] }
     <>
       <ol ref={listRef} className={styles.places} aria-label={friends.leaderboard}>
         {rows.map(({ pile, isAfterGap }, place) => (
-          <li
+          <NearbyItem
             key={pile.username}
+            name={pile.username}
+            place={place}
             className={clsx(styles.place, pile.isYou && styles.mine, isAfterGap && styles.afterGap)}
             style={{ '--arrival-rank': arrivalRank(place) }}
           >
             <PlaceRow pile={pile} longest={first.beerCount} />
-          </li>
+          </NearbyItem>
         ))}
       </ol>
       {isFolded && (

@@ -30,8 +30,8 @@ function FewBeers({ mine, theirs, username }: FewBeersProps) {
     <>
       {divisive !== null && <MostDivisive rated={divisive} username={username} />}
       <ul className={styles.rows}>
-        {others.map((common) => (
-          <CommonBeerRow key={common.beer.id} common={common} username={username} />
+        {others.map((common, place) => (
+          <CommonBeerRow key={common.beer.id} common={common} place={place} username={username} />
         ))}
       </ul>
     </>

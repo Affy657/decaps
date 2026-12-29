@@ -1,9 +1,13 @@
 import { clsx } from 'clsx'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import type { Tier } from '../../api/client'
+import { useIsDrawn } from '../../nearby/isDrawn'
 import styles from './Cap.module.css'
+import { HardShadow } from '../HardShadow/HardShadow'
 import { CapRing, CapSides, CapStar } from './CapTier'
 import { CAP_SHAPE_SIZE, CRIMPED_EDGE, CRIMPED_FACE, FACE_IN_RING } from './capShapes'
+
+const CAP_BOX = `0 0 ${CAP_SHAPE_SIZE} ${CAP_SHAPE_SIZE}`
 
 type FaceProps = {
   readonly inRing: boolean
@@ -60,14 +64,16 @@ type CapProps = {
   readonly children?: ReactNode
 }
 
-export function Cap({ tone = 'brown', tier = null, photo, onPhotoError, children }: CapProps) {
+function DrawnCap({ tier = null, photo, onPhotoError, children }: Omit<CapProps, 'tone'>) {
   return (
-    <span className={clsx(styles.cap, styles[tone])}>
-      <svg
-        className={styles.shape}
-        viewBox={`0 0 ${CAP_SHAPE_SIZE} ${CAP_SHAPE_SIZE}`}
-        aria-hidden="true"
-      >
+    <>
+      <HardShadow className={styles.shadow}>
+        <svg className={styles.shape} viewBox={CAP_BOX}>
+          {tier !== null && <CapSides tier={tier} inShadow />}
+          <path d={CRIMPED_EDGE} />
+        </svg>
+      </HardShadow>
+      <svg className={styles.shape} viewBox={CAP_BOX} aria-hidden="true">
         {tier !== null && <CapSides tier={tier} />}
         <path className={styles.edge} d={CRIMPED_EDGE} />
         {tier !== null && <CapRing tier={tier} />}
@@ -78,6 +84,13 @@ export function Cap({ tone = 'brown', tier = null, photo, onPhotoError, children
         {tier !== null && <CapStar tier={tier} />}
       </svg>
       <span className={styles.content}>{children}</span>
-    </span>
+    </>
+  )
+}
+
+export function Cap({ tone = 'brown', ...drawing }: CapProps) {
+  const isDrawn = useIsDrawn()
+  return (
+    <span className={clsx(styles.cap, styles[tone])}>{isDrawn && <DrawnCap {...drawing} />}</span>
   )
 }

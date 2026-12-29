@@ -37,7 +37,7 @@
 
 .colors {
   --cap-size: var(--option-cap-size);
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
 
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -86,7 +86,7 @@
 }
 
 .missingColor {
-  --cap-shadow: 0 0 0 transparent;
+  --cap-shadow-opacity: 0;
   --cap-color: var(--color-surface);
   --color-outline: var(--color-ghost-line);
 }
