@@ -15,6 +15,8 @@ import { EntryPage } from './EntryPage'
 import { MemberAdditionsPage } from './MemberAdditionsPage'
 import { MemberFeedbackPage } from './MemberFeedbackPage'
 import { MergePage } from './MergePage'
+import { MoveCodePage } from './MoveCodePage'
+import { NewEntryPage } from './NewEntryPage'
 import { QueuePage } from './QueuePage'
 import { ReportPage } from './ReportPage'
 import { ReviewPage } from './ReviewPage'
@@ -31,6 +33,8 @@ const PAGES = [
   { path: `${PATHS.claims}/:claimId`, loader, Component: ClaimPage },
   { path: `${PATHS.changes}/:changeId`, loader, Component: ChangePage },
   { path: PATHS.catalog, loader, Component: CatalogPage },
+  { path: `${PATHS.catalog}/new`, loader, Component: NewEntryPage },
+  { path: `${PATHS.knownCodes}/:gtin`, loader, Component: MoveCodePage },
   { path: `${PATHS.catalog}/:beerId`, loader, Component: EntryPage },
   { path: `${PATHS.reports}/:reportId`, loader, Component: ReportPage },
   { path: `${PATHS.receivedFeedback}/:feedbackId`, loader, Component: MemberFeedbackPage },

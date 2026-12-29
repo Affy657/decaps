@@ -14,7 +14,7 @@ type ConfirmedActionProps = {
     readonly keep: string
   }
   readonly change: Pick<UseMutationResult, 'error' | 'isPending' | 'reset'>
-  readonly variant: 'danger' | 'ghostDanger'
+  readonly variant: 'danger' | 'ghostDanger' | 'ghost'
   readonly icon?: ReactNode
   readonly disabled?: boolean
   readonly onConfirm: () => void
@@ -44,7 +44,7 @@ export function ConfirmedAction(props: ConfirmedActionProps) {
           {children}
           <Problem error={change.error} />
           <Button
-            variant="danger"
+            variant={variant === 'ghost' ? 'primary' : 'danger'}
             fullWidth
             loading={change.isPending}
             disabled={disabled}

@@ -104,6 +104,18 @@ const adminRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/admin/CatalogPage')).CatalogPage }),
   },
   {
+    path: `${PATHS.catalog}/new`,
+    ...named(({ admin }) => admin.addBeer),
+    loader: loadPageTexts,
+    lazy: async () => ({ Component: (await import('@/features/admin/NewEntryPage')).NewEntryPage }),
+  },
+  {
+    path: `${PATHS.knownCodes}/:gtin`,
+    ...named(({ admin }) => admin.moveCode),
+    loader: loadPageTexts,
+    lazy: async () => ({ Component: (await import('@/features/admin/MoveCodePage')).MoveCodePage }),
+  },
+  {
     path: `${PATHS.catalog}/:beerId`,
     ...named(({ admin }) => admin.correctBeer),
     loader: loadPageTexts,

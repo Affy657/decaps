@@ -12,7 +12,7 @@ public sealed class Addition : Contribution
 
     public AdditionId Id { get; private init; }
 
-    public Gtin Gtin { get; private init; }
+    public Gtin Gtin { get; private set; }
 
     public BeerId? BeerId { get; private set; }
 
@@ -51,6 +51,8 @@ public sealed class Addition : Contribution
             Approve(at);
         }
     }
+
+    public void CorrectCode(Gtin right) => Gtin = right;
 
     private static Addition From(
         Submission submission,

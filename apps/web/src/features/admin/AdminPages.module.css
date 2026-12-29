@@ -36,6 +36,11 @@
   padding: var(--space-6) var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
 }
 
+.firstAction {
+  display: grid;
+  padding: var(--space-4) var(--page-gutter) 0;
+}
+
 .icon {
   flex: none;
   width: var(--icon-size);

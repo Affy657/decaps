@@ -28,6 +28,8 @@ public sealed record BeerCode
     public BeerCode WithFormatPickedBy(MemberId member, BeerFormat format) =>
         this with { Format = format, FormatPickedBy = member };
 
+    public BeerCode WithGtin(Gtin right) => this with { Gtin = right };
+
     public static BeerCode OfPack(Gtin gtin, BeerId? beer) =>
         new() { Gtin = gtin, IsPack = true, BeerId = beer };
 

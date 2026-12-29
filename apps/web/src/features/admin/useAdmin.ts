@@ -7,6 +7,7 @@ import type {
   BreweryDescription,
   CatalogEntry,
   ClaimToCheck,
+  NewEntry,
   Reviews,
   StrikeBody,
   StrikeReason,
@@ -20,6 +21,7 @@ import {
   blockAdditions,
   correctBeer,
   correctCode,
+  createBeer,
   deleteBeer,
   detachCode,
   giveCodeTo,
@@ -27,6 +29,7 @@ import {
   handleFeedback,
   informBeer,
   merge,
+  moveCode,
   readBreweries,
   readCatalog,
   readCatalogGaps,
@@ -38,6 +41,7 @@ import {
   rejectChange,
   rejectClaim,
   rejectReport,
+  replaceCode,
   saveBrewery,
   searchCatalog,
   takeBackStrike,
@@ -168,6 +172,28 @@ export function useCorrectCode(beer: string, gtin: string) {
 
 export function useDetachCode(gtin: string) {
   return useReviewChange(() => detachCode(gtin))
+}
+
+export function useReplaceCode(misread: string) {
+  return useReviewChange((right: string) => replaceCode(misread, right))
+}
+
+export function useMoveCode(gtin: string) {
+  return useReviewChange((beer: string) => moveCode(gtin, beer))
+}
+
+export type DescribedEntry = Pick<NewEntry, 'beer'> & {
+  readonly code: { readonly gtin: string; readonly format: BeerFormat | null } | null
+}
+
+export function useCreateBeer(id: string, moved: string | null) {
+  return useReviewChange(({ beer, code }: DescribedEntry) => {
+    if (moved !== null) return moveCode(moved, id, beer)
+    if (code === null) return createBeer({ id, beer, code })
+    const { gtin, format } = code
+    const volumeCentiliters = format === null ? null : volumeOf(format)
+    return createBeer({ id, beer, code: { gtin, format, volumeCentiliters } })
+  })
 }
 
 export function useReject(addition: AdditionToCheck) {
