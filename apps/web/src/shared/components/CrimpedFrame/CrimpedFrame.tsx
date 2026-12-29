@@ -118,7 +118,7 @@ function FrameShadow({ shape, count, box }: FrameShadowProps) {
   const { edge } = SHAPES[shape]
   return (
     <HardShadow className={styles.shadow}>
-      <svg className={styles.shape} viewBox={box}>
+      <svg className={styles.shape} viewBox={box} aria-hidden="true">
         {placesBehind(shape, count).map((place) => (
           <path key={place} d={edge} transform={place} />
         ))}

@@ -54,7 +54,7 @@ const visitOf = (page: Page) => page.evaluate(() => JSON.stringify(window.histor
 const isStill = (page: Page) =>
   page.evaluate(
     () =>
-      [...document.images].every((image) => image.complete) &&
+      [...document.images].every((image) => image.complete || !image.checkVisibility()) &&
       document
         .getAnimations()
         .every(

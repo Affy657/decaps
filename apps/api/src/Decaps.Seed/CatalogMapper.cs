@@ -1,5 +1,6 @@
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
+using Decaps.Domain.Extras;
 using Decaps.Domain.Series;
 
 namespace Decaps.Seed;
@@ -51,11 +52,7 @@ internal static class CatalogMapper
 
     public static BeerCode ToBeerCode(CatalogCode code)
     {
-        if (!Gtin.TryCreate(code.Gtin, out var gtin))
-        {
-            throw new InvalidDataException($"Invalid GTIN: {code.Gtin}");
-        }
-
+        var gtin = ToGtin(code.Gtin);
         var beer = code.Beer is null ? (BeerId?)null : CatalogIdentifier.Of(code.Beer);
         if (code.Pack)
         {
@@ -68,4 +65,20 @@ internal static class CatalogMapper
             ? throw new InvalidDataException($"Code without a beer: {gtin}")
             : BeerCode.Of(gtin, beer.Value, code.Format, code.VolumeCentiliters);
     }
+
+    public static Extra ToExtra(CatalogExtra extra) => new()
+    {
+        Id = CatalogIdentifier.OfExtra(extra.Id),
+        Name = BeerText.TryCreate(extra.Name, out var name)
+            ? name
+            : throw new InvalidDataException($"Invalid extra: {extra.Id}"),
+        Family = extra.Family,
+        Format = extra.Format,
+    };
+
+    public static IEnumerable<ExtraCode> ToExtraCodes(CatalogExtra extra) =>
+        extra.Codes.Select(code => new ExtraCode(ToGtin(code), CatalogIdentifier.OfExtra(extra.Id)));
+
+    private static Gtin ToGtin(string code) =>
+        Gtin.TryCreate(code, out var gtin) ? gtin : throw new InvalidDataException($"Invalid GTIN: {code}");
 }

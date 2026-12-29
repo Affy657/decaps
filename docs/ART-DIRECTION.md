@@ -215,6 +215,7 @@ Eight more were built without a drawing, from the blocks of the other screens.
 | "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |
 | "Nouvelle bière" | Opened by the scan of a beer that is not in the collection. Takes the rating, the heart and the taste, and shows the XP to earn, line by line. "Ajouter à ma collection" saves it all. The ratings of the friends come below. When nobody picked the format of the code, "Quel format ?" is asked above the stars |
 | "Nouveau format" | The same, for a beer that the member has in another format, shown behind. "Déjà en canette 50 cl" says which one, and the rating already given can change. The same button adds the format |
+| "Ceci n'est pas une bière" | Opened by the scan of an energy drink. The large tilted can of a scanned beer, with a red cap and a lightning bolt, the stars and the heart. Chosen by Adrien on 2026-12-29 over a can in a golden frame |
 | "Bloquer" | A sheet opened from the profile of a member, next to the report. Says what the block changes, then asks |
 | "Membres bloqués" | Opened from the settings. Each blocked member with "Débloquer", and the search field of the long lists |
 | "Proposer un changement" | Opened from the menu of a beer page. Asks what is wrong, then the right value |
@@ -228,6 +229,7 @@ The admin is the only part laid out for a computer too, asked by Adrien on 2026-
 |---|---|
 | The badge or the photo, half on the foam | Opens the changes of the profile. The sharing and the settings are on each side |
 | The level, across the whole width | Shows the XP, what remains before the next level and the next ring, and opens its details: the member's cap with the XP, the path of the six rings in two rows, those earned, the next one and the others, then what gives how much, then the first times, with the XP of each and the colors and the styles still to find |
+| The other shelves, as cards side by side | "Hors-série" with its last three cans, for the cans that are not beers, "Séries" with a crate, for the lists to complete, and "Envies" with a bookmark, for the wish list. When three do not fit side by side, each one puts its name under its count, then they go on several rows. Each one shows its count. A card without anything behind it does not show. Chosen by Adrien on 2026-12-29 over rows at the bottom of the page, and over tabs or cards in the collection |
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
 | The average rating and the formats, on the foam | The formats as icons in a row, the most frequent first, that scrolls sideways. One is cut at the edge to show that others follow. Beyond three, "Tout voir" shows them all at once in a sheet |
@@ -274,7 +276,7 @@ A link opens the same page without an account. It only keeps the beer, the total
 | All the piles, in the other view | Every member in a row that scrolls sideways, opened on your pile |
 | Who follows you | Two members that you do not follow yet, with the button to follow them. "Tout voir" leads to all of them. In every list, "Suivre" becomes a square button with a check once the member is followed, which leaves the room to the username |
 
-The wish list was built on 2026-12-29 without a drawing. It shows its beers in the same frames as the collection, three in a row on a phone, and opens from a row at the bottom of the profile. Adrien wants nothing more above the beers of the collection, which already gives a lot of its screen to its buttons.
+The wish list was built on 2026-12-29 without a drawing. It shows its beers in the same frames as the collection, three in a row on a phone, and opens from a card at the top of the profile. Adrien wants nothing more above the beers of the collection, which already gives a lot of its screen to its buttons.
 
 The series were drawn on 2026-12-29 in three directions, and Adrien chose this one the same day.
 

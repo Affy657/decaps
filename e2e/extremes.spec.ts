@@ -51,3 +51,27 @@ test('a setting keeps the words of its label whole next to a long value', async 
     expect(await linesOf(page.getByText(label, { exact: true }))).toBeLessThan(2)
   }
 })
+
+const roomRightOfTitle = (card: Locator) =>
+  card.evaluate((link) => {
+    const title = document.createRange()
+    title.selectNodeContents(link.querySelector('span > span > span:last-child')!)
+    const arrow = link.querySelector(':scope > span > svg')!.getBoundingClientRect()
+    const edge = arrow.width > 0 ? arrow.left : link.getBoundingClientRect().right
+    return edge - title.getBoundingClientRect().right
+  })
+
+for (const width of [320, 360, 393]) {
+  test.describe(`on a phone of ${width} px`, () => {
+    test.use({ viewport: { width, height: 700 } })
+
+    test('the words of the cards of the profile keep clear of the arrow', async ({ page }) => {
+      await openAtExtremes(page, '/app/profile')
+      for (const name of [/Hors.*série$/, /Séries$/, /Envies$/]) {
+        const card = page.getByRole('link', { name })
+        await expect(card).toBeVisible()
+        expect(await roomRightOfTitle(card)).toBeGreaterThanOrEqual(0)
+      }
+    })
+  })
+}

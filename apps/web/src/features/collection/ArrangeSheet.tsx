@@ -5,19 +5,20 @@ import { CoveringRadio } from '@/shared/components/CoveringRadio/CoveringRadio'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ArrangeSheet.module.css'
-import { COLLECTION_ORDERS } from './collectionOrder'
+import type { CollectionOrder } from './collectionOrder'
 import { COLLECTION_LAYOUTS, type Arrangement } from './collectionView'
 
 const LAYOUT_ICONS = { cards: LayoutGrid, list: List }
 
 type ArrangeSheetProps = {
   readonly open: boolean
+  readonly orders: readonly CollectionOrder[]
   readonly view: Arrangement
   readonly onChange: (change: Partial<Arrangement>) => void
   readonly onClose: () => void
 }
 
-export function ArrangeSheet({ open, view, onChange, onClose }: ArrangeSheetProps) {
+export function ArrangeSheet({ open, orders, view, onChange, onClose }: ArrangeSheetProps) {
   const texts = useTexts()
   return (
     <Sheet
@@ -47,7 +48,7 @@ export function ArrangeSheet({ open, view, onChange, onClose }: ArrangeSheetProp
       </fieldset>
       <fieldset className={styles.orders}>
         <legend className={styles.legend}>{texts.collection.order}</legend>
-        {COLLECTION_ORDERS.map((order) => (
+        {orders.map((order) => (
           <label key={order} className={styles.order}>
             <CoveringRadio
               name="order"

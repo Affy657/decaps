@@ -1,4 +1,5 @@
 using Decaps.Domain.Beers;
+using Decaps.Domain.Extras;
 using Decaps.Domain.Series;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +11,7 @@ public static class CatalogSeeder
     private const string BeersFile = "beers.json";
     private const string BreweriesFile = "breweries.json";
     private const string CodesFile = "codes.json";
+    private const string ExtrasFile = "extras.json";
     private const string SeriesFile = "series.json";
 
     public static async Task<CatalogSyncSummary> SyncAsync(
@@ -21,26 +23,30 @@ public static class CatalogSeeder
         var breweryLines = await CatalogFile.ReadAsync<List<CatalogBrewery>>(Path.Combine(catalogFolder, BreweriesFile), cancellationToken);
         var beerLines = await CatalogFile.ReadAsync<List<CatalogBeer>>(Path.Combine(catalogFolder, BeersFile), cancellationToken);
         var codeLines = await CatalogFile.ReadAsync<List<CatalogCode>>(Path.Combine(catalogFolder, CodesFile), cancellationToken);
-        var seriesFile = Path.Combine(catalogFolder, SeriesFile);
-        var seriesLines = File.Exists(seriesFile)
-            ? await CatalogFile.ReadAsync<List<CatalogSeries>>(seriesFile, cancellationToken)
-            : [];
+        var extraLines = await ReadExtrasAsync(catalogFolder, cancellationToken);
+        var seriesLines = await ReadSeriesAsync(catalogFolder, cancellationToken);
         RequireKnownBeers(beerLines, [.. codeLines.Select(code => code.Beer), .. seriesLines.SelectMany(line => line.Beers)]);
         RequireKnownBreweries(breweryLines, beerLines);
         var breweries = breweryLines.Select(CatalogMapper.ToBrewery).ToList();
         var infos = beerLines.Select(CatalogMapper.ToInfo).Where(info => !info.IsEmpty).ToList();
         var beers = beerLines.Select(CatalogMapper.ToBeer).ToList();
         var codes = codeLines.Select(CatalogMapper.ToBeerCode).ToList();
+        var extras = extraLines.Select(CatalogMapper.ToExtra).ToList();
+        var extraCodes = extraLines.SelectMany(CatalogMapper.ToExtraCodes).ToList();
+        RequireOneMeaning([.. codes.Select(code => code.Gtin), .. extraCodes.Select(code => code.Gtin)]);
+        await RequireFreeCodesAsync(context, extraCodes, cancellationToken);
         var series = seriesLines.Select(CatalogMapper.ToSeries).ToList();
         if (target == CatalogTarget.Production)
         {
-            RefuseInventedBeers(codes);
+            RefuseInventedDrinks([.. codes.Select(code => code.Gtin), .. extraCodes.Select(code => code.Gtin)]);
         }
 
         await MergeAsync(context, beers, beer => beer.Id, target, cancellationToken);
         await AddOrReplaceAsync(context, breweries, brewery => brewery.Id, target, cancellationToken);
         await AddOrReplaceAsync(context, infos, info => info.BeerId, target, cancellationToken);
         await MergeAsync(context, codes, code => code.Gtin, target, cancellationToken);
+        await MergeAsync(context, extras, extra => extra.Id, target, cancellationToken);
+        await MergeAsync(context, extraCodes, code => code.Gtin, target, cancellationToken);
         await MergeSeriesAsync(context, series, target, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
         return new CatalogSyncSummary(beers.Count, codes.Count);
@@ -66,12 +72,12 @@ public static class CatalogSeeder
         }
     }
 
-    private static void RefuseInventedBeers(List<BeerCode> codes)
+    private static void RequireOneMeaning(IReadOnlyList<Gtin> codes)
     {
-        var invented = codes.Find(code => code.Gtin.IsInvented);
-        if (invented is not null)
+        var shared = codes.GroupBy(code => code).FirstOrDefault(same => same.Skip(1).Any());
+        if (shared is not null)
         {
-            throw new InvalidDataException($"Invented beer refused in production: {invented.Gtin}");
+            throw new InvalidDataException($"Code written twice: {shared.Key}");
         }
     }
 
@@ -95,6 +101,41 @@ public static class CatalogSeeder
                 stored.Become(line);
             }
         }
+    }
+
+    private static async Task RequireFreeCodesAsync(
+        DecapsDbContext context,
+        List<ExtraCode> extraCodes,
+        CancellationToken cancellationToken)
+    {
+        var wanted = extraCodes.ConvertAll(code => code.Gtin);
+        var taken = await context.BeerCodes.AsNoTracking()
+            .FirstOrDefaultAsync(code => wanted.Contains(code.Gtin), cancellationToken);
+        if (taken is not null)
+        {
+            throw new InvalidDataException($"Code of a beer: {taken.Gtin}");
+        }
+    }
+
+    private static void RefuseInventedDrinks(IReadOnlyList<Gtin> codes)
+    {
+        var invented = codes.Where(code => code.IsInvented).Take(1).ToList();
+        if (invented is [var refused])
+        {
+            throw new InvalidDataException($"Invented beer refused in production: {refused}");
+        }
+    }
+
+    private static async Task<List<CatalogExtra>> ReadExtrasAsync(string catalogFolder, CancellationToken cancellationToken)
+    {
+        var path = Path.Combine(catalogFolder, ExtrasFile);
+        return File.Exists(path) ? await CatalogFile.ReadAsync<List<CatalogExtra>>(path, cancellationToken) : [];
+    }
+
+    private static async Task<List<CatalogSeries>> ReadSeriesAsync(string catalogFolder, CancellationToken cancellationToken)
+    {
+        var path = Path.Combine(catalogFolder, SeriesFile);
+        return File.Exists(path) ? await CatalogFile.ReadAsync<List<CatalogSeries>>(path, cancellationToken) : [];
     }
 
     private static async Task MergeAsync<TEntity, TKey>(

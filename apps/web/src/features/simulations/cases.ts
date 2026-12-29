@@ -36,6 +36,7 @@ const PLACE_OF_PATH: readonly (readonly [string, Place])[] = [
   [PATHS.friends, 'friends'],
   [PATHS.members, 'friends'],
   [PATHS.profile, 'profile'],
+  [PATHS.extras, 'profile'],
   [PATHS.tools, 'tools'],
   ['/app/admin', 'admin'],
   [PATHS.signIn, 'arrival'],

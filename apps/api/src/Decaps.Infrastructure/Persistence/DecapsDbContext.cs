@@ -3,6 +3,7 @@ using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
+using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
 using Decaps.Domain.Series;
@@ -67,6 +68,12 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
     public DbSet<Cheer> Cheers => Set<Cheer>();
 
     public DbSet<CollectedBeer> CollectedBeers => Set<CollectedBeer>();
+
+    public DbSet<Extra> Extras => Set<Extra>();
+
+    public DbSet<ExtraCode> ExtraCodes => Set<ExtraCode>();
+
+    public DbSet<CollectedExtra> CollectedExtras => Set<CollectedExtra>();
 
     public DbSet<SentBeer> SentBeers => Set<SentBeer>();
 

@@ -70,6 +70,18 @@ const beers = many(BEERS, (place) => ({
   formats:
     place === 0 ? EVERY_FORMAT : EVERY_FORMAT.slice(place % 30, (place % 30) + 1 + (place % 4)),
 }))
+const extras = many(BEERS, (place) => ({
+  extra: {
+    id: `can-${place}`,
+    name: nameAt(place),
+    family: 'energyDrink',
+    format: pick(['slimCan25', 'can50'], place),
+    catalogPhoto: null,
+  },
+  addedAt: DAY,
+  rating: 4.5,
+  liked: true,
+}))
 const colors = ['blonde', 'white', 'amber', 'red', 'brown', 'black'].map((color, place) => ({
   color,
   beerCount: 12_345 - place * 2000,
@@ -193,6 +205,7 @@ const ANSWERS: Record<string, unknown> = {
     status: pick(['toCheck', 'approved', 'rejected'], place),
     addedAt: DAY,
   })),
+  '/api/me/extras': extras,
   '/api/me/wishes': many(BEERS, (place) => ({
     ...sentBeer(place),
     format: place % 4 === 0 ? null : 'can50',
@@ -273,13 +286,15 @@ const openThen = thenTouching(openAtExtremes)
 
 export const sendBeer = openThen('Envoyer à un ami', 'Léo2')
 
-const scan = (answer: object) => async (page: Page, address: string) => {
-  await showToCamera(page, CODE)
-  await openAtExtremes(page, address)
-  await answerCode(page, answer)
-  await page.getByRole('button', { name: 'Lancer la caméra' }).click()
-  await page.getByRole('heading', { name: LONG_NAME }).waitFor()
-}
+const scan =
+  (answer: object, title = LONG_NAME) =>
+  async (page: Page, address: string) => {
+    await showToCamera(page, CODE)
+    await openAtExtremes(page, address)
+    await answerCode(page, answer)
+    await page.getByRole('button', { name: 'Lancer la caméra' }).click()
+    await page.getByRole('heading', { name: title }).waitFor()
+  }
 
 const WIDEST_TRAITS = { color: 'blonde', style: 'abbey', brand: LONG_NAME }
 
@@ -395,6 +410,8 @@ export const EXTREME_SCREENS = [
     '/app/series/series-0',
     '/app/series/series-1',
     '/app/activity',
+    '/app/extras',
+    '/app/extras?layout=list',
     '/app/friends',
     '/app/friends?leaderboard=whole',
     '/app/friends/following',
@@ -473,6 +490,23 @@ export const EXTREME_SCREENS = [
     address: '/app/scan',
     name: 'five beers that look like the new one',
     open: askAboutLookAlikes(5, 'C’est l’une d’elles ?'),
+  },
+  { address: '/app/extras', name: 'a can', open: openThen(/^La Très Véritable/) },
+  {
+    address: '/app/scan',
+    name: 'a can without beer',
+    open: scan(
+      { outcome: 'notABeer', extra: extras[0]?.extra, owned: null },
+      'Ceci n’est pas une bière',
+    ),
+  },
+  {
+    address: '/app/scan',
+    name: 'a can already owned',
+    open: scan(
+      { outcome: 'notABeer', extra: extras[0]?.extra, owned: extras[0] },
+      'Toujours pas une bière',
+    ),
   },
   {
     address: '/app/scan',

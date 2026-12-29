@@ -1,10 +1,12 @@
 using AwesomeAssertions;
 using Decaps.Application.Beers;
 using Decaps.Application.Collections;
+using Decaps.Application.Extras;
 using Decaps.Application.Friends;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
+using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 using Decaps.Domain.Usage;
@@ -22,6 +24,7 @@ public sealed class LookUpCodeTests
     private readonly InMemoryCatalog _catalog = BlondeCodes.Catalog();
     private readonly InMemoryClaims _claims = new();
     private readonly InMemoryCollectionStore _collections = new(SampleBeers.Blonde);
+    private readonly InMemoryExtras _extras = new();
     private readonly InMemoryFriendStore _friends = new() { Beers = [Blonde] };
     private readonly InMemoryAccounts _accounts = new() { Members = { Adrien } };
     private readonly KnownAdmins _admins = new();
@@ -175,6 +178,25 @@ public sealed class LookUpCodeTests
     }
 
     [Fact]
+    public async Task Tells_a_can_that_is_not_a_beer_even_once_the_limit_is_reached()
+    {
+        ReachTheLimit();
+
+        (await LookUpAsync(InMemoryExtras.GullCode)).Should().Be(
+            new ScanResult.NotABeer(new ScannedExtra(InMemoryExtras.Gull, Collected: null)));
+    }
+
+    [Fact]
+    public async Task Says_since_when_the_member_has_a_can_that_is_not_a_beer()
+    {
+        var collected = CollectedExtra.Add(Adrien.Id, InMemoryExtras.Gull.Id, default, Now.AddDays(-3));
+        _extras.Collected.Add(collected);
+
+        (await LookUpAsync(InMemoryExtras.GullCode)).Should().Be(
+            new ScanResult.NotABeer(new ScannedExtra(InMemoryExtras.Gull, collected)));
+    }
+
+    [Fact]
     public async Task Counts_every_scan_even_of_an_unknown_code()
     {
         await LookUpAsync(CanCode);
@@ -198,7 +220,7 @@ public sealed class LookUpCodeTests
     private Task<ScanResult> LookUpAsync(Gtin code)
     {
         var limit = new NewBeerLimit(_collections, _accounts, _admins, new FixedTime(Now));
-        return new LookUpCode(new ReadCode(_catalog, _claims, _catalog, limit), _collections, _friends, _sentBeers, _usage, new FixedTime(Now))
+        return new LookUpCode(new ReadCode(_catalog, _claims, _catalog, _extras, limit), _collections, _friends, _sentBeers, _usage, new FixedTime(Now))
             .ExecuteAsync(Adrien.Id, code, TestContext.Current.CancellationToken);
     }
 

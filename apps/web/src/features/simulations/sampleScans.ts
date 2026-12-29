@@ -1,4 +1,5 @@
 import type { AdditionAnswer, BeerSuggestion } from '@/shared/api/client'
+import { GULL } from './sampleExtras'
 import {
   CATALOG_BEER,
   EXPERIENCE_GAINS,
@@ -103,6 +104,7 @@ export const OUTCOMES: { readonly [Name in Outcome]: AnswerTo<Name> } = {
   formatNeeded: { outcome: 'formatNeeded', beerId: FACTICE.id, beerName: FACTICE.name },
   limitReached: LIMIT_REACHED,
   pack: { outcome: 'pack' },
+  notABeer: { outcome: 'notABeer', extra: GULL, owned: null },
   unknownCode: { outcome: 'unknownCode', isFirstAddition: false },
 }
 

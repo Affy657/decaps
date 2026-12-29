@@ -1,5 +1,6 @@
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
+using Decaps.Domain.Extras;
 
 namespace Decaps.Seed;
 
@@ -30,6 +31,13 @@ internal sealed record CatalogCode(
     BeerFormat? Format = null,
     decimal? VolumeCentiliters = null,
     bool Pack = false);
+
+internal sealed record CatalogExtra(
+    string Id,
+    string Name,
+    ExtraFamily Family,
+    BeerFormat Format,
+    IReadOnlyList<string> Codes);
 
 internal sealed record CatalogSeries(
     string Id,

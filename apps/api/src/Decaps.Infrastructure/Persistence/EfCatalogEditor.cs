@@ -65,7 +65,8 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
 
                 if (code is not null)
                 {
-                    if (await context.BeerCodes.AnyAsync(known => known.Gtin == code.Gtin, cancellationToken))
+                    if (await context.BeerCodes.AnyAsync(known => known.Gtin == code.Gtin, cancellationToken)
+                        || await context.ExtraCodes.AnyAsync(known => known.Gtin == code.Gtin, cancellationToken))
                     {
                         return CatalogChange.CodeTaken;
                     }

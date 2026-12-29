@@ -12,6 +12,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Mot | Word | The short sentence that goes with a sent beer, one of four | Message, commentaire |
 | Collection | Collection | The beers you have added | Rayon, frigo |
 | De mémoire | From memory | The collection as the phone last read it, shown when the server cannot be reached. A `Copy` in the code | Hors ligne, cache |
+| Hors-série | Oddity | A can that is not a beer, kept on a shelf of its own, without XP. An `Extra` in the code | Intrus, soda, erreur |
 | Format | Format | The container and its volume | Variante |
 | Unité d'alcool | Unit of alcohol | 10 g of pure alcohol, the French standard glass, counted for each format of a beer | Verre, dose |
 | Sans alcool | Alcohol-free | A beer that holds 1.2% of alcohol at most, the French limit for that name | 0 % |

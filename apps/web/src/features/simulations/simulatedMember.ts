@@ -2,6 +2,7 @@ import type { Profile } from '@/shared/api/client'
 import { answering } from '@/shared/simulation/simulation'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { CATALOG_BEER, COLLECTION, SERIES, WISHES } from './sampleBeers'
+import { EXTRAS } from './sampleExtras'
 import {
   BLOCKED,
   FEED,
@@ -26,6 +27,7 @@ export const memberAnswers = (profile: Profile): SimulatedAnswers => ({
   'GET /me/invitation': answering({ code: 'simulation' }),
   'GET /me/collection': answering(COLLECTION),
   'GET /me/wishes': answering(WISHES),
+  'GET /me/extras': answering(EXTRAS),
   'GET /me/strikes': answering([]),
   'GET /me/sessions': answering(TWO_SESSIONS),
   'GET /me/additions': answering([]),

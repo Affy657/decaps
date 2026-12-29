@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Decaps.Application.Beers;
 using Decaps.Application.Collections;
+using Decaps.Application.Extras;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
@@ -59,6 +60,15 @@ public sealed class RecordScanTests
 
         (collected.IsDiscovery, collected.EarnedExperience).Should().Be((false, 5));
         _collections.Stored!.IsDiscovery.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Keeps_a_can_that_is_not_a_beer_out_of_the_beers()
+    {
+        (await ScanAsync(InMemoryExtras.GullCode)).Should().Be(
+            new ScanResult.NotABeer(new ScannedExtra(InMemoryExtras.Gull, Collected: null)));
+
+        _collections.IsEmpty.Should().BeTrue();
     }
 
     [Fact]
@@ -405,7 +415,7 @@ public sealed class RecordScanTests
         return new RecordScan(
             _catalog,
             _collections,
-            new ReadCode(_catalog, _claims, _catalog, limit),
+            new ReadCode(_catalog, _claims, _catalog, new InMemoryExtras(), limit),
             limit,
             _sentBeers.AnnounceTasting(_accounts, new(), time),
             time).ExecuteAsync(

@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { CATALOG_BEER, openAsMember, SENT_BY } from './account'
+import { CATALOG_BEER, EXTRAS, openAsMember, SENT_BY } from './account'
 import { showToCamera } from './camera'
 import { SAMPLE_COLLECTION } from './sampleCollection'
 
@@ -35,6 +35,9 @@ export const otherFormatOwned = {
   earnedExperience: 5,
   progress,
 }
+
+const [OWNED_CAN] = EXTRAS
+const notABeer = { outcome: 'notABeer', extra: OWNED_CAN?.extra, owned: null }
 
 export const answerCode = (page: Page, answer: object) =>
   page.route(/\/api\/codes\/\d+$/, (route) => route.fulfill({ json: answer }))
@@ -146,6 +149,23 @@ export async function sendFirstBeer(page: Page) {
   await describeBeer(page)
   await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
   await expect(page.getByRole('dialog', { name: 'Tout est juste ?' })).toBeVisible()
+}
+
+export async function scanCan(page: Page) {
+  await scan(page, notABeer)
+  await expect(page.getByRole('heading', { name: 'Ceci n’est pas une bière' })).toBeVisible()
+}
+
+export async function scanOwnedCan(page: Page) {
+  await scan(page, { ...notABeer, owned: OWNED_CAN })
+  await expect(page.getByRole('heading', { name: 'Toujours pas une bière' })).toBeVisible()
+}
+
+export async function addCan(page: Page) {
+  await scanCan(page)
+  await page.route(/\/api\/me\/extras\/[^/]+$/, (route) => route.fulfill({ json: EXTRAS }))
+  await page.getByRole('button', { name: /^Ajouter à mes hors/ }).click()
+  await expect(page.getByRole('heading', { name: 'Adoptée !' })).toBeVisible()
 }
 
 async function openAddition(page: Page, answer: object) {

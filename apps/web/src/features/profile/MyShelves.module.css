@@ -1,0 +1,31 @@
+.shelves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--page-gutter) var(--space-3);
+}
+
+.can {
+  --picture-max-height: calc(2.75 * var(--phone-rem));
+  --cutout-width: 1px;
+  --frame-width: calc(1.75 * var(--phone-rem));
+  --shadow-beer: -1px 2px 0 var(--color-shadow);
+
+  display: flex;
+}
+
+.can + .can {
+  margin-left: calc(-0.5 * var(--phone-rem));
+}
+
+.drawing {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+  color: var(--color-accent);
+}
+
+@container (max-width: 11.5rem) {
+  .can + .can {
+    display: none;
+  }
+}
