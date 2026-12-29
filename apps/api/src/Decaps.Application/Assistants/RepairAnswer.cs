@@ -11,5 +11,8 @@ public enum RepairAnswer
     BeerToCheck,
     AddedBeerKept,
     OnlyOneAlcoholFree,
+    NotWaiting,
+    PhotoToPrepare,
+    BeerAlreadyChecked,
     LimitReached,
 }

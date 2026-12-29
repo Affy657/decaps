@@ -13,7 +13,7 @@ public interface IAdditionReview
 
     Task<PhotoName?> FindPhotoAsync(AdditionId addition, CancellationToken cancellationToken);
 
-    Task<PhotoName?> FindPhotoToCheckAsync(AdditionId addition, CancellationToken cancellationToken);
+    Task<Addition?> FindToCheckAsync(AdditionId addition, CancellationToken cancellationToken);
 
     Task<CatalogChange> ApproveAsync(AdditionId addition, CancellationToken cancellationToken);
 

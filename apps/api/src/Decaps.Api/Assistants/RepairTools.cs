@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Decaps.Application.Assistants;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using ModelContextProtocol;
@@ -39,6 +40,19 @@ public sealed class RepairTools(RepairCatalog repair)
         CancellationToken cancellationToken) =>
         Answer(await repair.MergeAsync(kept.ToNamed(), duplicate.ToNamed(), cancellationToken));
 
+    [McpServerTool(Name = "approve_addition", Title = "Approve what a member added", Destructive = true, Idempotent = false, OpenWorld = false)]
+    [Description($"Approves a new beer or a new barcode that waits for a check: everyone then sees it, and the member is told. Correct in the same call what the photo shows otherwise. If the catalog already has this beer, merge them instead, and if the barcode is misread, replace it first. {ProveFirst}")]
+    public async Task<string> ApproveAdditionAsync(
+        [Description("The id of the addition, from list_additions_to_check")] Guid additionId,
+        ShownBeer beer,
+        CancellationToken cancellationToken,
+        [Description("Only what is wrong or missing, as the can shows it")] CorrectedCan? corrections = null) =>
+        Answer(await repair.ApproveAsync(
+            new AdditionId(additionId),
+            beer.ToNamed(),
+            corrections is null ? new CanFacts() : corrections.ToFacts(),
+            cancellationToken));
+
     private static Gtin ReadCode(string code) =>
         Gtin.TryCreate(code, out var read)
             ? read
@@ -55,11 +69,17 @@ public sealed class RepairTools(RepairCatalog repair)
         RepairAnswer.CodeTaken => throw new McpException(
             "The right code is already in the catalog, on another beer or on a pack. If both entries are the same beer, merge them first."),
         RepairAnswer.BeerToCheck => throw new McpException(
-            "Nobody has checked this beer yet: keep the other one, or ask the admin to check it first."),
+            "Nobody has checked this beer yet. Approve it first, or keep the other one."),
         RepairAnswer.AddedBeerKept => throw new McpException(
             "You added the beer to keep, and the other one was checked by a person: keep that one."),
         RepairAnswer.OnlyOneAlcoholFree => throw new McpException(
             "Only one of the two is alcohol-free, so they are not the same beer. If a strength is missing, fill it first."),
+        RepairAnswer.NotWaiting => throw new McpException(
+            "Nothing that waits for a check has this id on this beer. It may already be checked."),
+        RepairAnswer.PhotoToPrepare => throw new McpException(
+            "A photo is prepared by hand before it is shown: leave it to the admin."),
+        RepairAnswer.BeerAlreadyChecked => throw new McpException(
+            "This beer was already checked, so only the format of the code can be corrected."),
         RepairAnswer.LimitReached => throw new McpException(
             $"{CatalogRepair.DailyLimit} changes were made in the last 24 hours, the most that these tools can do. The admin can go on by hand."),
         _ => throw new McpException("Nothing in the catalog has this id. The change may already be done."),

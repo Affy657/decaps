@@ -50,7 +50,8 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             "delete_series",
             "replace_code",
             "move_code",
-            "merge_beers");
+            "merge_beers",
+            "approve_addition");
         var complete = tools.Single(tool => tool.Name == "complete_beer").JsonSchema.ToString();
         complete.Should().Contain("paleAle").And.Contain("600 characters").And.NotContain("\"complete\"");
         claude.ServerInstructions.Should().Contain("Never use Open Food Facts");

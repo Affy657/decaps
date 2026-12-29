@@ -37,11 +37,12 @@ public sealed class EfAdditionReview(DecapsDbContext context, TimeProvider time)
             .Select(candidate => candidate.Photo)
             .SingleOrDefaultAsync(cancellationToken);
 
-    public Task<PhotoName?> FindPhotoToCheckAsync(AdditionId addition, CancellationToken cancellationToken) =>
+    public Task<Addition?> FindToCheckAsync(AdditionId addition, CancellationToken cancellationToken) =>
         context.Additions
-            .Where(candidate => candidate.Id == addition && candidate.Status == ReviewStatus.ToCheck)
-            .Select(candidate => candidate.Photo)
-            .SingleOrDefaultAsync(cancellationToken);
+            .AsNoTracking()
+            .SingleOrDefaultAsync(
+                candidate => candidate.Id == addition && candidate.Status == ReviewStatus.ToCheck,
+                cancellationToken);
 
     public Task<CatalogChange> ApproveAsync(AdditionId addition, CancellationToken cancellationToken) =>
         context.SaveAsync(

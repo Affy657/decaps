@@ -70,7 +70,7 @@ export const fr = {
     nobodyYet: 'Personne n’est inscrit depuis une semaine.',
   },
   assistant: {
-    info: 'Claude complète les fiches, avec la source de chaque info. Il ajoute aussi des bières et des séries. Quand il en a la preuve, il corrige un code ou fusionne deux fiches, 20 fois par jour au plus. Il voit les photos envoyées, sans savoir par qui. Son accès s’arrête au bout de 30 jours.',
+    info: 'Claude complète les fiches, avec la source de chaque info. Il ajoute aussi des bières et des séries. Quand il en a la preuve, il valide un ajout, corrige un code ou fusionne deux fiches, 40 fois par jour au plus. Il voit les photos envoyées, sans savoir par qui. Son accès s’arrête au bout de 30 jours.',
     off: 'Claude n’est pas connecté',
     howTo:
       'Dans les réglages de Claude, ajoute un connecteur personnalisé et colle l’adresse de Décaps’.',
@@ -86,6 +86,7 @@ export const fr = {
     codeReplaced: (code: string, misread: string) => `Code ${code} à la place de ${misread}`,
     codeMoved: (code: string, from: string) => `Code ${code}, déplacé depuis ${from}`,
     additionApproved: (code: string) => `Validée avec le code ${code}`,
+    additionRenamed: (typed: string) => `Validée et renommée. Avant : ${typed}`,
     beersMerged: (duplicate: string, codes: readonly string[]) =>
       [`Fusionnée avec ${duplicate}`, ...Array.from(codes, (code) => `code ${code}`)].join(', '),
     written: 'Ce que Claude a écrit',
@@ -124,10 +125,11 @@ export const fr = {
       'voir ce qui attend une vérification, photo comprise, sans savoir qui l’a envoyé',
       'ajouter une bière ou une brasserie',
       'écrire, changer ou supprimer une série de bières',
+      'valider ou corriger un ajout, sans te demander',
       'corriger un code-barres ou fusionner deux bières, sans te demander',
     ],
     refusedActions: [
-      'changer ce qu’une fiche dit déjà',
+      'changer ce que dit une fiche déjà vérifiée',
       'voir les membres, leurs notes ou leurs collections',
     ],
     approve: 'Donner l’accès pour 30 jours',
