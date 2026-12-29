@@ -168,7 +168,12 @@ export const en: PageTexts = {
       brewery: 'brewery',
       story: 'story',
     },
-    breweryGaps: { city: 'city', foundedIn: 'founding year', story: 'story' },
+    breweryGaps: {
+      city: 'city',
+      foundedIn: 'founding year',
+      story: 'story',
+      coordinates: 'place on the map',
+    },
     memberCount: (members) => countOf(members, 'member', 'members'),
     beerCount: (beers) => countOf(beers, 'beer', 'beers'),
     addedBy: (day, member) =>

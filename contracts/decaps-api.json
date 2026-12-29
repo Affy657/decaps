@@ -7653,7 +7653,8 @@
         "enum": [
           "city",
           "foundedIn",
-          "story"
+          "story",
+          "coordinates"
         ]
       },
       "BreweryPageResponse": {

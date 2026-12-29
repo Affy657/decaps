@@ -20,7 +20,7 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
     public async Task Leaves_out_a_beer_and_a_brewery_that_miss_nothing()
     {
         _beers.Add(Complete("Canular Cerise"));
-        _breweries.Add(new BreweryToComplete(Brew("Brasserie du Canular", "Lille", 1987, Story), BeerCount: 3, HasAddedBeer: false));
+        _breweries.Add(new BreweryToComplete(Brew("Brasserie du Canular", "Lille", 1987, Story, Coordinates.Of(50.63m, 3.06m)), BeerCount: 3, HasAddedBeer: false));
 
         var gaps = await ReadAsync();
 
@@ -66,6 +66,22 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
         brewery.FindGaps().Should().Equal(Enum.GetValues<BreweryGap>());
         brewery.IsBlank.Should().BeTrue();
     }
+
+    [Fact]
+    public async Task Tells_a_brewery_that_only_misses_its_place()
+    {
+        _breweries.Add(new BreweryToComplete(Brew("Brasserie Postiche", "Lille", 1987, Story), BeerCount: 1, HasAddedBeer: false));
+
+        var brewery = (await ReadAsync()).Breweries.Should().ContainSingle().Which;
+
+        brewery.FindGaps().Should().Equal(BreweryGap.Coordinates);
+        brewery.IsBlank.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Does_not_call_blank_a_brewery_whose_place_is_known() =>
+        new BreweryToComplete(Brew("Brasserie Postiche", coordinates: Coordinates.Of(50.63m, 3.06m)), BeerCount: 1, HasAddedBeer: false)
+            .IsBlank.Should().BeFalse();
 
     [Fact]
     public async Task Calls_a_beer_blank_when_nothing_is_known_beyond_its_label()
@@ -228,6 +244,11 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
             HasStory: true);
     }
 
-    private static Brewery Brew(string name, string? city = null, int? foundedIn = null, Story? story = null) =>
-        Brewery.Describe(new BreweryId(Guid.CreateVersion7()), name, Country.Fr, city, foundedIn, story)!;
+    private static Brewery Brew(
+        string name,
+        string? city = null,
+        int? foundedIn = null,
+        Story? story = null,
+        Coordinates? coordinates = null) =>
+        Brewery.Describe(new BreweryId(Guid.CreateVersion7()), name, Country.Fr, city, foundedIn, story, coordinates)!;
 }

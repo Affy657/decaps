@@ -30,7 +30,7 @@ A map usually comes from a service that serves pictures of it, tile by tile. Tha
 
 ## Consequences
 
-- The migration places the real breweries known on that day. A brewery added later counts at once in its country, and appears on the map once someone fills its coordinates in the admin.
-- Claude cannot fill the coordinates from the chat yet. The version online must be able to read what the next one writes, so the field comes first and the tool in a later version.
+- The migration places the real breweries known on that day. A brewery added later counts at once in its country, and appears on the map once someone fills its coordinates, in the admin or from a chat with Claude, with a source as for the other blanks, see [0049](0049-claude-fills-the-catalog-from-a-chat.md).
+- A brewery without coordinates is listed among the missing data of the catalog.
 - The countries count what the catalog knows, not every brewery of the world.
 - Borders are those of Natural Earth, which shows who controls a place today. They are no opinion of ours.

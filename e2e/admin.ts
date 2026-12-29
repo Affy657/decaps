@@ -211,7 +211,7 @@ const GAPS = {
     city,
     beerCount: 4,
     isBlank: index === 1,
-    gaps: ['city', 'foundedIn', 'story'],
+    gaps: ['city', 'foundedIn', 'story', 'coordinates'],
   })),
 }
 const LATEST = ['toCheck', 'approved', 'rejected'].map((status) => ({

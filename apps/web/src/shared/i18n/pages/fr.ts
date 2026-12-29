@@ -172,7 +172,12 @@ export const fr = {
       brewery: 'brasserie',
       story: 'histoire',
     },
-    breweryGaps: { city: 'ville', foundedIn: 'année de création', story: 'histoire' },
+    breweryGaps: {
+      city: 'ville',
+      foundedIn: 'année de création',
+      story: 'histoire',
+      coordinates: 'lieu sur la carte',
+    },
     memberCount: (members: number) => countOf(members, 'membre', 'membres'),
     beerCount: (beers: number) => countOf(beers, 'bière', 'bières'),
     addedBy: (day: string, member: string | null) =>

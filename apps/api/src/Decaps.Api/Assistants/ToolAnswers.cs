@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using Decaps.Application.Additions;
 using Decaps.Application.Assistants;
 using Decaps.Application.Beers;
@@ -113,6 +114,14 @@ public sealed record SourcedYear(
     int Value,
     [property: Description("The address of the page where you read this value")] string Source);
 
+public sealed record SourcedCoordinates(
+    [property: Description("In decimal degrees, positive in the north, such as 50.63")] decimal Latitude,
+    [property: Description("In decimal degrees, positive in the east, such as 3.06")] decimal Longitude,
+    [property: Description("The address of the page where you read this value")] string Source)
+{
+    public string Write() => string.Create(CultureInfo.InvariantCulture, $"{Latitude}, {Longitude}");
+}
+
 public sealed record SourcedBrewery(
     [property: Description("The id of a brewery, from list_breweries or add_brewery")] Guid BreweryId,
     [property: Description("The address of the page where you read this value")] string Source);
@@ -135,7 +144,9 @@ public sealed record BeerValues(
 public sealed record BreweryValues(
     SourcedText? City = null,
     [property: Description("The year of the foundation")] SourcedYear? FoundedIn = null,
-    SourcedStory? Story = null);
+    SourcedStory? Story = null,
+    [property: Description("Where the beer is brewed, for the map of the members. The middle of the town is enough. Make sure that it is the right town of this name, and not the one of the head office")]
+    SourcedCoordinates? Coordinates = null);
 
 public sealed record ShownBeer(
     [property: Description("The id of the beer")] Guid Id,
