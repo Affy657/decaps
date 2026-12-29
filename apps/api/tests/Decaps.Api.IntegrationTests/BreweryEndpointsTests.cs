@@ -16,6 +16,8 @@ public sealed class BreweryEndpointsTests(PostgresApiFixture api) : IClassFixtur
 {
     private static readonly object Story = new { french = "Née d'une blague.", english = "Born as a joke." };
 
+    private static readonly CoordinatesBody Lille = new(50.63297m, 3.05858m);
+
     private HttpClient _admin = new();
 
     public async ValueTask InitializeAsync() => _admin = await api.CreateAdminClientAsync();
@@ -60,6 +62,49 @@ public sealed class BreweryEndpointsTests(PostgresApiFixture api) : IClassFixtur
     }
 
     [Fact]
+    public async Task Maps_the_breweries_whose_beers_the_member_can_see()
+    {
+        var placed = await AddBreweryAsync("Brasserie de la Carte", "Lille", coordinates: Lille);
+        var lost = await AddBreweryAsync("Brasserie Égarée");
+        var waiting = await AddBreweryAsync("Brasserie en Attente");
+        var (first, second) = (await BrewAsync(placed), await BrewAsync(placed));
+        var (other, toCheck) = (await BrewAsync(lost), await BrewAsync(waiting));
+        await api.AddNewBeerToCheckAsync(toCheck);
+        using var member = await api.CreateMemberClientAsync();
+        using var owner = await api.CreateMemberClientAsync(collected: toCheck);
+        MappedBreweryResponse[] shown =
+        [
+            new(placed, "Brasserie de la Carte", Country.Be, "Lille", Lille, [first.Value, second.Value]),
+            new(lost, "Brasserie Égarée", Country.Be, City: null, Coordinates: null, [other.Value]),
+        ];
+
+        (await ReadMapAsync(member)).Should().BeEquivalentTo(shown, options => options.WithStrictOrdering());
+        (await ReadMapAsync(owner)).Should().BeEquivalentTo(
+            [.. shown, new MappedBreweryResponse(waiting, "Brasserie en Attente", Country.Be, City: null, Coordinates: null, [toCheck.Value])]);
+
+        async Task<MappedBreweryResponse[]> ReadMapAsync(HttpClient reader) =>
+            [.. (await reader.ReadAsync<MappedBreweryResponse[]>("/breweries"))
+                .Where(brewery => brewery.Id == placed || brewery.Id == lost || brewery.Id == waiting)];
+    }
+
+    [Fact]
+    public async Task Leaves_out_a_brewery_without_a_beer_to_show()
+    {
+        var empty = await AddBreweryAsync("Brasserie à Sec");
+        using var member = await api.CreateMemberClientAsync();
+
+        (await member.ReadAsync<MappedBreweryResponse[]>("/breweries"))
+            .Should().NotContain(brewery => brewery.Id == empty);
+    }
+
+    [Fact]
+    public async Task Refuses_a_brewery_out_of_this_world() =>
+        await SendAsync(
+            $"/admin/breweries/{Guid.CreateVersion7()}",
+            new { name = "Brasserie de la Lune", country = "be", coordinates = new CoordinatesBody(91, 0) },
+            HttpStatusCode.BadRequest);
+
+    [Fact]
     public async Task Does_not_find_an_unknown_brewery()
     {
         using var member = await api.CreateMemberClientAsync();
@@ -101,7 +146,7 @@ public sealed class BreweryEndpointsTests(PostgresApiFixture api) : IClassFixtur
     public async Task Lists_the_breweries_by_name()
     {
         await AddBreweryAsync("Zythologie Fictive");
-        var first = await AddBreweryAsync("abbaye Imaginaire", "Lille", 1850, Story);
+        var first = await AddBreweryAsync("abbaye Imaginaire", "Lille", 1850, Story, Lille);
 
         var known = await _admin.ReadAsync<BreweryEntryResponse[]>("/admin/breweries");
 
@@ -111,7 +156,8 @@ public sealed class BreweryEndpointsTests(PostgresApiFixture api) : IClassFixtur
             Country.Be,
             "Lille",
             1850,
-            new StoryTexts("Née d'une blague.", "Born as a joke.")));
+            new StoryTexts("Née d'une blague.", "Born as a joke."),
+            Lille));
         known[^1].Name.Should().Be("Zythologie Fictive");
     }
 
@@ -216,10 +262,15 @@ public sealed class BreweryEndpointsTests(PostgresApiFixture api) : IClassFixtur
             TestContext.Current.CancellationToken))).Should().BeFalse();
     }
 
-    private async Task<Guid> AddBreweryAsync(string name, string? city = null, int? foundedIn = null, object? story = null)
+    private async Task<Guid> AddBreweryAsync(
+        string name,
+        string? city = null,
+        int? foundedIn = null,
+        object? story = null,
+        CoordinatesBody? coordinates = null)
     {
         var id = Guid.CreateVersion7();
-        await SendAsync($"/admin/breweries/{id}", new { name, country = "be", city, foundedIn, story });
+        await SendAsync($"/admin/breweries/{id}", new { name, country = "be", city, foundedIn, story, coordinates });
         return id;
     }
 

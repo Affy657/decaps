@@ -8,7 +8,8 @@ public sealed record BreweryEntryResponse(
     Country Country,
     string? City,
     int? FoundedIn,
-    StoryTexts? Story)
+    StoryTexts? Story,
+    CoordinatesBody? Coordinates)
 {
     public static BreweryEntryResponse From(Brewery brewery) => new(
         brewery.Id.Value,
@@ -16,5 +17,6 @@ public sealed record BreweryEntryResponse(
         brewery.Country,
         brewery.City,
         brewery.FoundedIn,
-        StoryTexts.From(brewery.Story));
+        StoryTexts.From(brewery.Story),
+        CoordinatesBody.From(brewery.Coordinates));
 }

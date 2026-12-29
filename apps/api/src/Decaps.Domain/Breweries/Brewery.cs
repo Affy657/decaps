@@ -19,13 +19,16 @@ public sealed record Brewery
 
     public Story? Story { get; init; }
 
+    public Coordinates? Coordinates { get; init; }
+
     public static Brewery? Describe(
         BreweryId id,
         string? name,
         Country country,
         string? city,
         int? foundedIn,
-        Story? story)
+        Story? story,
+        Coordinates? coordinates = null)
     {
         if (!BeerText.TryCreate(name, out var validName)
             || !IsCityOrUnknown(city)
@@ -42,6 +45,7 @@ public sealed record Brewery
             City = city?.Trim(),
             FoundedIn = foundedIn,
             Story = story,
+            Coordinates = coordinates,
         };
     }
 
