@@ -2,6 +2,14 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.42.0] - 2026-12-29
+
+### Added
+
+- **Every format of a beer**: its page shows the formats still to find, and a filter of the series gathers the beers that have some.
+- **A map of the breweries**: where your beers come from, the breweries that you found and those still to find, country by country. It opens from the profile.
+- **Series by category**: brands, styles, travels and themes, with a search and a sort when there are many.
+
 ## [0.41.3] - 2026-12-29
 
 ### Changed

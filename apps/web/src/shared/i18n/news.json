@@ -1,6 +1,26 @@
 {
   "versions": [
     {
+      "version": "0.42.0",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "fr": "Sur la fiche d’une bière, tu vois les formats qu’il te manque. Retrouve toutes tes bières à compléter dans les séries, avec le filtre Formats.",
+          "en": "The page of a beer now shows the formats you are missing. Find all your beers to complete in the series, with the Formats filter."
+        },
+        {
+          "fr": "Une carte montre d’où viennent tes bières. Elle s’ouvre depuis ton profil.",
+          "en": "A map shows where your beers come from. It opens from your profile."
+        },
+        {
+          "fr": "Tes séries se rangent par marque, style, voyage ou thème. Tu peux aussi les trier et en chercher une par son nom.",
+          "en": "Your series are now grouped by brand, style, travel or theme. You can also sort them and search for one by name."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
       "version": "0.41.0",
       "date": "2026-12-29",
       "added": [
