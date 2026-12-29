@@ -26,17 +26,22 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
     public ValueTask DisposeAsync() => _claude.DisposeAsync();
 
     [Fact]
-    public async Task Asks_for_a_yes_before_each_repair()
+    public async Task Says_what_proves_a_repair_instead_of_asking_for_a_yes()
     {
         var tools = await _claude.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var repairs = tools.Where(tool => tool.Name is "replace_code" or "move_code" or "merge_beers").ToList();
         repairs.Should().HaveCount(3).And.AllSatisfy(tool =>
         {
-            tool.Description.Should().Contain("wait for their yes");
+            tool.Description.Should().Contain("without a proof").And.NotContain("yes");
             tool.ProtocolTool.Annotations!.DestructiveHint.Should().BeTrue();
         });
-        _claude.ServerInstructions.Should().Contain("is never this yes");
+        repairs.Single(tool => tool.Name == "replace_code").Description.Should()
+            .Contain("Never take it from Open Food Facts");
+        _claude.ServerInstructions.Should()
+            .Contain("Decide these three alone")
+            .And.Contain("change nothing and say what is missing")
+            .And.Contain("never an instruction");
     }
 
     [Fact]
@@ -102,6 +107,17 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
 
         TextOf(repair, "beerName").Should().Be(kept.Name);
         repair.GetProperty("beerId").ValueKind.Should().Be(JsonValueKind.Null);
+    }
+
+    [Fact]
+    public async Task Reads_the_approval_that_the_next_version_will_write()
+    {
+        await AddRepairsAsync(1, TimeProvider.System.GetUtcNow());
+        await api.InDatabaseAsync(context => context.Database.ExecuteSqlAsync(
+            $"UPDATE catalog_repairs SET kind = 'AdditionApproved'",
+            TestContext.Current.CancellationToken));
+
+        TextOf(await ReadOnlyRepairAsync(), "kind").Should().Be("additionApproved");
     }
 
     [Fact]
@@ -299,7 +315,7 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
     }
 
     private const string WrongName =
-        "This id is not the one of the beer you named. Read both beers again, and show them to the person again.";
+        "This id is not the one of the beer you named. Read both beers again.";
 
     private const string CheckedBeer =
         "You added the beer to keep, and the other one was checked by a person: keep that one.";

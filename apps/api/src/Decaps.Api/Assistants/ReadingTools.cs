@@ -5,10 +5,12 @@ using Decaps.Application.Assistants;
 using Decaps.Application.Beers;
 using Decaps.Application.Breweries;
 using Decaps.Application.CatalogGaps;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using ModelContextProtocol;
+using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 
 namespace Decaps.Api.Assistants;
@@ -36,6 +38,16 @@ public sealed class ReadingTools(IFilledEntries entries)
         ExamineAdditions examine,
         CancellationToken cancellationToken) =>
         [.. (await examine.ExecuteAsync(AdditionLimit, cancellationToken)).Select(AddedEntry.From)];
+
+    [McpServerTool(Name = "show_addition_photo", Title = "Show the photo of an addition", ReadOnly = true, OpenWorld = false)]
+    [Description("Shows the photo that a member sent with an addition, to read the name, the strength and the format on the can.")]
+    public static async Task<ImageContentBlock> ShowAdditionPhotoAsync(
+        ReadAdditionPhoto read,
+        [Description("The id of the addition, from list_additions_to_check")] Guid additionId,
+        CancellationToken cancellationToken) =>
+        await read.ExecuteAsync(new AdditionId(additionId), cancellationToken) is { } photo
+            ? ImageContentBlock.FromBytes(photo.Content, photo.MediaType)
+            : throw new McpException("No addition with a photo has this id.");
 
     [McpServerTool(Name = "search_beers", Title = "Search the beers", ReadOnly = true, OpenWorld = false)]
     [Description("Finds the beers of the catalog whose name matches the words. At most 50.")]
