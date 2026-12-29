@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ownedBeerOf, seriesOf } from './testSeries'
-import { advancedBy, crateOf, fillAll, fillSeries } from './filledSeries'
+import { advancedBy, crateOf, fillSeries } from './filledSeries'
 
 const beersOf = (count: number, start = 0) =>
   Array.from({ length: count }, (_, place) => `beer-${start + place}`)
@@ -24,42 +24,22 @@ describe('fillSeries', () => {
   })
 })
 
-describe('fillAll', () => {
-  it('starts with the closest to the end, then the complete ones, then those to start', () => {
-    const series = [
-      seriesOf('to-start', ['x', 'y']),
-      seriesOf('full', ['a', 'b']),
-      seriesOf('half', ['a', 'x']),
-      seriesOf('nearly', ['a', 'b', 'x']),
-      seriesOf('also-half', ['b', 'y']),
-    ]
-
-    expect(fillAll(series, owning('a', 'b')).map(({ id }) => id)).toEqual([
-      'nearly',
-      'half',
-      'also-half',
-      'full',
-      'to-start',
-    ])
-  })
-})
-
 describe('crateOf', () => {
   it('shows a short series as it is', () => {
-    const { places } = fillSeries(seriesOf('trio', ['a', 'b', 'c']), owning('b'))
+    const { places } = fillSeries(seriesOf('five', beersOf(5)), owning('beer-1'))
     expect(crateOf(places)).toEqual(places)
   })
 
   it.each([
     [0, 0],
     [1, 1],
-    [12, 4],
-    [23, 7],
-    [24, 8],
+    [12, 2],
+    [23, 4],
+    [24, 5],
   ])('keeps the look of a long series with %i beers found', (found, shown) => {
     const { places } = fillSeries(seriesOf('long', beersOf(24)), owning(...beersOf(found)))
     const crate = crateOf(places)
-    expect(crate).toHaveLength(8)
+    expect(crate).toHaveLength(5)
     expect(crate.filter(({ owned }) => owned !== undefined)).toHaveLength(shown)
   })
 })

@@ -1,0 +1,4 @@
+.tools {
+  position: relative;
+  z-index: var(--layer-content);
+}

@@ -296,6 +296,7 @@ const collected = (...names: readonly string[]): ShownBeer[] =>
 
 export const SERIES_TO_FILL: Series = {
   id: 'la-factice',
+  category: 'brand',
   title: { french: 'Toute la famille Factice', english: 'The whole Factice family' },
   story: {
     french: 'Une seule cuve, une seule recette, et cinq noms trouvés un soir de grand vent.',
@@ -310,6 +311,7 @@ export const SERIES_TO_FILL: Series = {
 
 export const FULL_SERIES: Series = {
   id: 'black-out',
+  category: 'style',
   title: { french: 'Les nuits sans lune', english: 'Moonless nights' },
   story: null,
   beers: collected('Songe Creux', 'Simili Brune'),
@@ -324,6 +326,7 @@ export const LAST_BEER_SERIES: Series = {
 
 const UNTOUCHED_SERIES: Series = {
   id: 'liars',
+  category: 'region',
   title: { french: 'Les bobards en bouteille', english: 'Tall tales in a bottle' },
   story: null,
   beers: [
@@ -336,6 +339,7 @@ const UNTOUCHED_SERIES: Series = {
 
 const LONGEST_SERIES: Series = {
   id: 'longest',
+  category: 'theme',
   title: {
     french: 'Anticonstitutionnellement et sans bulles',
     english: 'Unconstitutionally and very hoppily so',
