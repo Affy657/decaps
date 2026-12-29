@@ -1,6 +1,7 @@
 using Decaps.Application.Additions;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
 using Microsoft.EntityFrameworkCore;
@@ -23,12 +24,17 @@ public sealed class EfContributors(DecapsDbContext context, TimeProvider time) :
         }
 
         var additions = context.Additions.Where(addition => addition.MemberId == found.Id);
+        var extras = context.ExtraAdditions.Where(addition => addition.MemberId == found.Id);
         return new MemberAdditions(
             found,
-            await additions.CountAsync(cancellationToken),
-            await additions.CountAsync(addition => addition.Status == ReviewStatus.Rejected, cancellationToken),
+            await additions.CountAsync(cancellationToken) + await extras.CountAsync(cancellationToken),
+            await additions.CountAsync(addition => addition.Status == ReviewStatus.Rejected, cancellationToken)
+                + await extras.CountAsync(addition => addition.Status == ReviewStatus.Rejected, cancellationToken),
             await ReadAsync(
                 additions.OrderByDescending(addition => addition.AddedAt).Take(limit),
+                cancellationToken),
+            await ReadAsync(
+                extras.OrderByDescending(addition => addition.AddedAt).Take(limit),
                 cancellationToken),
             new Standing(await context.Strikes
                 .AsNoTracking()
@@ -65,6 +71,26 @@ public sealed class EfContributors(DecapsDbContext context, TimeProvider time) :
             .ExecuteUpdateAsync(
                 change => change.SetProperty(candidate => candidate.AdditionsBlockedAt, (DateTimeOffset?)null),
                 cancellationToken) > 0;
+
+    private async Task<IReadOnlyList<MemberExtra>> ReadAsync(
+        IQueryable<ExtraAddition> additions,
+        CancellationToken cancellationToken)
+    {
+        var read = await additions
+            .LeftJoin(
+                context.Extras,
+                addition => addition.ExtraId,
+                extra => (ExtraId?)extra.Id,
+                (addition, extra) => new { addition, extra })
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
+        return [.. read.Select(added => new MemberExtra(
+            added.addition.Id,
+            added.extra?.Name.Value ?? added.addition.Name.Value,
+            added.addition.Status,
+            added.addition.AddedAt,
+            added.addition.Photo is not null))];
+    }
 
     private async Task<IReadOnlyList<MemberAddition>> ReadAsync(
         IQueryable<Addition> additions,

@@ -12,6 +12,6 @@ internal sealed class CollectedExtraConfiguration : IEntityTypeConfiguration<Col
         builder.ToTable("collection_extras");
         builder.HasKey(collected => new { collected.MemberId, collected.ExtraId });
         builder.HasOne<Member>().WithMany().HasForeignKey(collected => collected.MemberId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne<Extra>().WithMany().HasForeignKey(collected => collected.ExtraId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Extra>().WithMany().HasForeignKey(collected => collected.ExtraId).OnDelete(DeleteBehavior.Cascade);
     }
 }

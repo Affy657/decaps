@@ -8,10 +8,10 @@ import { useAdminTexts } from './useAdminTexts'
 
 type EnlargeablePhotoProps = {
   readonly photo: string
-  readonly beerName: string
+  readonly name: string
 }
 
-export function EnlargeablePhoto({ photo, beerName }: EnlargeablePhotoProps) {
+export function EnlargeablePhoto({ photo, name }: EnlargeablePhotoProps) {
   const { common } = useTexts()
   const admin = useAdminTexts()
   const [open, setOpen] = useState(false)
@@ -28,7 +28,7 @@ export function EnlargeablePhoto({ photo, beerName }: EnlargeablePhotoProps) {
           <ZoomIn />
         </span>
       </button>
-      <Sheet open={open} title={beerName} closeLabel={common.close} onClose={() => setOpen(false)}>
+      <Sheet open={open} title={name} closeLabel={common.close} onClose={() => setOpen(false)}>
         <img className={styles.large} src={photo} alt={admin.sentPhoto} />
       </Sheet>
     </>

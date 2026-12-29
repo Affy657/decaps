@@ -16,7 +16,11 @@ public sealed class EfExtraStore(DecapsDbContext context) : IExtraStore
             .Select(extra => new ScannedExtra(
                 extra,
                 context.CollectedExtras
-                    .FirstOrDefault(collected => collected.MemberId == member && collected.ExtraId == extra.Id)))
+                    .FirstOrDefault(collected => collected.MemberId == member && collected.ExtraId == extra.Id),
+                context.ExtraPhotosOf(member)
+                    .Where(addition => addition.ExtraId == extra.Id)
+                    .Select(addition => addition.Photo)
+                    .FirstOrDefault()))
             .SingleOrDefaultAsync(cancellationToken);
 
     public Task<bool> HasAsync(ExtraId extra, CancellationToken cancellationToken) =>
@@ -30,23 +34,32 @@ public sealed class EfExtraStore(DecapsDbContext context) : IExtraStore
                 context.Extras,
                 collected => collected.ExtraId,
                 extra => extra.Id,
-                (collected, extra) => new OwnedExtra(extra, collected))
+                (collected, extra) => new OwnedExtra(
+                    extra,
+                    collected,
+                    context.ExtraPhotosOf(member)
+                        .Where(addition => addition.ExtraId == extra.Id)
+                        .Select(addition => addition.Photo)
+                        .FirstOrDefault()))
             .AsNoTracking()
             .ToListAsync(cancellationToken);
 
-    public Task SaveAsync(CollectedExtra collected, CancellationToken cancellationToken) =>
-        context.Database.ExecuteSqlAsync(
+    public async Task<bool> SaveAsync(CollectedExtra collected, CancellationToken cancellationToken) =>
+        await context.Database.ExecuteSqlAsync(
             $"""
             INSERT INTO collection_extras (member_id, extra_id, added_at, rating, is_liked)
-            VALUES (
+            SELECT
                 {collected.MemberId.Value},
-                {collected.ExtraId.Value},
+                extras.id,
                 {collected.AddedAt},
                 {collected.Rating?.Stars}::numeric,
-                {collected.IsLiked})
+                {collected.IsLiked}
+            FROM extras
+            WHERE extras.id = {collected.ExtraId.Value}
+            FOR KEY SHARE
             ON CONFLICT (member_id, extra_id) DO UPDATE SET rating = excluded.rating, is_liked = excluded.is_liked
             """,
-            cancellationToken);
+            cancellationToken) > 0;
 
     public async Task<bool> RemoveAsync(MemberId member, ExtraId extra, CancellationToken cancellationToken) =>
         await context.CollectedExtras

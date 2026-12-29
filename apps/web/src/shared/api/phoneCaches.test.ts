@@ -6,6 +6,7 @@ const routes = {
   catalog: '/photos/{photo}/{size}',
   profile: '/profile-photos/{profilePhoto}',
   own: '/me/collection/{beer}/formats/{format}/photo',
+  can: '/me/extras/{extra}/photo',
 } satisfies Record<string, keyof paths>
 
 const addressOf = (route: string) => `/api${route.replaceAll(/\{\w+\}/g, 'something')}`
@@ -19,10 +20,12 @@ describe('the photos that the phone keeps', () => {
   it('keeps the photos of the members apart, to erase them with the account', () => {
     expect(cacheOf(addressOf(routes.profile))).toBe('member-photos')
     expect(cacheOf(`${addressOf(routes.own)}?version=0a1b`)).toBe('member-photos')
+    expect(cacheOf(`${addressOf(routes.can)}?version=0a1b`)).toBe('member-photos')
   })
 
   it.each([
     addressOf(routes.own),
+    addressOf(routes.can),
     '/api/me/collection',
     '/api/admin/additions/0a1b/photo',
     '/photos/0a1b/list',

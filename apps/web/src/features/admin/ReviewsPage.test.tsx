@@ -12,6 +12,7 @@ import {
   breweryToCompleteWith,
   changeWith,
   claimWith,
+  extraAdditionWith,
   feedbackWith,
   gapsWith,
   reportWith,
@@ -75,6 +76,14 @@ describe('ReviewsPage', () => {
     expect(photos.getByRole('link')).toHaveTextContent('Canular CeriseAujourd’hui, par Lucas')
     expect(photos.getByRole('link')).toHaveAttribute('href', '/app/admin/reviews/addition-1')
     expect(screen.queryByRole('list', { name: 'Nouvelles fiches' })).not.toBeInTheDocument()
+  })
+
+  it('lists the cans that members added', async () => {
+    answerWith({ extras: [extraAdditionWith()] })
+    openAdmin('/app/admin/reviews')
+    const cans = within(await screen.findByRole('list', { name: 'Nouvelles canettes' }))
+    expect(cans.getByRole('link')).toHaveTextContent('Turbo MouetteAujourd’hui, par Lucas')
+    expect(cans.getByRole('link')).toHaveAttribute('href', '/app/admin/extras/extra-addition-1')
   })
 
   it('lists the disputed barcodes and the suggested changes', async () => {

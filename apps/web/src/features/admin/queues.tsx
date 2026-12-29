@@ -6,6 +6,7 @@ import {
   BreweryToCompleteRow,
   ChangeRow,
   ClaimRow,
+  ExtraRow,
   FeedbackRow,
   ReportRow,
   type RowProps,
@@ -16,6 +17,7 @@ export const REVIEW_QUEUES = [
   'newBeers',
   'newCodes',
   'photos',
+  'extras',
   'claims',
   'changes',
   'feedback',
@@ -42,13 +44,14 @@ export function reviewQueues(reviews: Reviews, readAt: number): readonly Queue[]
     count: all.length,
     rows: all.map((waiting) => <Row key={waiting.id} waiting={waiting} readAt={readAt} />),
   })
-  const { additions, claims, changeRequests, reports, feedback } = reviews
+  const { additions, extras, claims, changeRequests, reports, feedback } = reviews
   const added = (wanted: AdditionToCheck['kind']) => additions.filter(({ kind }) => kind === wanted)
   return [
     queueOf('reports', reports, ReportRow),
     queueOf('newBeers', added('newBeer'), AdditionRow),
     queueOf('newCodes', added('newCode'), AdditionRow),
     queueOf('photos', added('photo'), AdditionRow),
+    queueOf('extras', extras, ExtraRow),
     queueOf('claims', claims, ClaimRow),
     queueOf('changes', changeRequests, ChangeRow),
     queueOf('feedback', feedback, FeedbackRow),

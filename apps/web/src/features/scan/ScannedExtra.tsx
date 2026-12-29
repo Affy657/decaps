@@ -2,6 +2,7 @@ import { Zap } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import {
   factsOfExtra,
+  picturedExtra,
   toCollectedExtra,
   type CollectedExtra,
   type ExtraOpinion,
@@ -66,19 +67,24 @@ function SeeExtras({ onScanAgain }: { readonly onScanAgain: () => void }) {
 
 type ScannedExtraProps = {
   readonly answer: AnswerTo<'notABeer'>
+  readonly isNeverSeen: boolean
   readonly onScanAgain: () => void
 }
 
 type KnownExtraProps = {
   readonly owned: CollectedExtra
+  readonly isNeverSeen: boolean
   readonly onScanAgain: () => void
 }
 
-function KnownExtra({ owned, onScanAgain }: KnownExtraProps) {
+function KnownExtra({ owned, isNeverSeen, onScanAgain }: KnownExtraProps) {
   const { extras } = useTexts()
+  const newCanText = owned.extra.ownPhoto === null ? extras.wink : extras.toCheck
   return (
     <>
-      <Card className={screenStyles.note}>{extras.addedOn(new Date(owned.addedAt))}</Card>
+      <Card className={screenStyles.note}>
+        {isNeverSeen ? newCanText : extras.addedOn(new Date(owned.addedAt))}
+      </Card>
       <KeptOpinion owned={owned} />
       <SeeExtras onScanAgain={onScanAgain} />
     </>
@@ -122,7 +128,7 @@ function stepOf(isAdded: boolean, isKnown: boolean) {
   return isKnown ? 'known' : 'toAdd'
 }
 
-export function ScannedExtra({ answer, onScanAgain }: ScannedExtraProps) {
+export function ScannedExtra({ answer, isNeverSeen, onScanAgain }: ScannedExtraProps) {
   const texts = useTexts()
   const keep = useKeepExtra()
   const { extra, owned } = answer
@@ -130,7 +136,7 @@ export function ScannedExtra({ answer, onScanAgain }: ScannedExtraProps) {
   const step = stepOf(keep.isSuccess, known !== null)
   const titles = {
     added: texts.extras.added,
-    known: texts.extras.stillNotABeer,
+    known: isNeverSeen ? texts.extras.notABeer : texts.extras.stillNotABeer,
     toAdd: texts.extras.notABeer,
   }
   return (
@@ -140,7 +146,7 @@ export function ScannedExtra({ answer, onScanAgain }: ScannedExtraProps) {
       title={titles[step]}
       stage={
         <StagedBeer
-          beer={extra}
+          beer={picturedExtra(extra)}
           format={extra.format}
           cap={
             keep.isSuccess ? (
@@ -169,7 +175,9 @@ export function ScannedExtra({ answer, onScanAgain }: ScannedExtraProps) {
           <SeeExtras onScanAgain={onScanAgain} />
         </>
       )}
-      {step === 'known' && known !== null && <KnownExtra owned={known} onScanAgain={onScanAgain} />}
+      {step === 'known' && known !== null && (
+        <KnownExtra owned={known} isNeverSeen={isNeverSeen} onScanAgain={onScanAgain} />
+      )}
       {step === 'toAdd' && <ExtraToAdd extra={extra} keep={keep} onScanAgain={onScanAgain} />}
     </OutcomeScreen>
   )

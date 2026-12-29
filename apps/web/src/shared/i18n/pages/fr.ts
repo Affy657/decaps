@@ -138,6 +138,7 @@ export const fr = {
       newBeers: 'Nouvelles fiches',
       newCodes: 'Nouveaux codes-barres',
       photos: 'Photos envoyées',
+      extras: 'Nouvelles canettes',
       claims: 'Codes contestés',
       changes: 'Changements proposés',
       feedback: 'Retours des membres',
@@ -236,6 +237,13 @@ export const fr = {
     incomplete:
       'Il faut une marque, une variante, une couleur, et un degré comme 5,5 s’il est connu.',
     checkPhoto: 'Vérifier la photo',
+    approveExtra: 'Valider la canette',
+    rejectExtra: {
+      action: 'Refuser la canette',
+      question: 'Refuser cette canette ?',
+      text: 'La canette et sa photo seront supprimées, et elle quittera les hors-\u2060série des membres. Son code-barres redevient inconnu.',
+      keep: 'Garder la canette',
+    },
     approveAddition: {
       newBeer: 'Valider la fiche',
       newCode: 'Valider le code-barres',
@@ -782,7 +790,7 @@ export const fr = {
             text: 'À quel ami, quand, avec quel mot et le jour où il la goûte, jusqu’à la suppression de ton compte ou du sien.',
           },
           {
-            name: 'Les bières que tu ajoutes au catalogue',
+            name: 'Les bières et les canettes que tu ajoutes au catalogue',
             text: 'Leur nom, ta photo et ce que tu as lu sur l’étiquette. La photo et la brasserie ou le pays servent à préparer la fiche, et les autres membres ne les voient pas. Tout reste, sans ton nom, après la suppression du compte.',
           },
           {
@@ -799,7 +807,7 @@ export const fr = {
           },
           {
             name: 'Les blâmes que tu reçois',
-            text: 'Seuls l’admin et toi voyez la raison, la bière et la date. Un blâme ne compte plus après 6 mois, et il est effacé un mois plus tard, ou avec ton compte.',
+            text: 'Seuls l’admin et toi voyez la raison, la bière ou la canette, et la date. Un blâme ne compte plus après 6 mois, et il est effacé un mois plus tard, ou avec ton compte.',
           },
           {
             name: 'L’empreinte de ton email, si ton compte est supprimé pendant une suspension',
@@ -972,6 +980,8 @@ export const fr = {
         notABeer: 'Canette hors-série',
         ownedCan: 'Canette hors-série déjà ajoutée',
         longNamedCan: 'Canette hors-série au nom très long',
+        unknownCan: 'Canette inconnue à ajouter',
+        canOfABeer: 'Canette, code d’une bière',
         failedCan: 'Canette hors-série, ajout raté',
         unknownCode: 'Bière inconnue',
         firstAddition: 'Premier ajout au catalogue',
@@ -1128,6 +1138,7 @@ export const fr = {
         blockedMember: 'Membre bloqué',
         suspendedMember: 'Membre suspendu',
         possibleDuplicate: 'Doublon possible et code douteux',
+        canToCheck: 'Canette hors-série à vérifier',
         misreadCode: 'Code mal lu à remplacer',
         mergeRefused: 'Fusion refusée, une seule sans alcool',
         codeToMove: 'Code à déplacer',

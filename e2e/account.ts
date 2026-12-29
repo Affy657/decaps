@@ -95,6 +95,7 @@ export const EXTRAS = ['Original', 'Citron', 'Myrtille', 'Pastèque', 'Abricot']
       family: 'energyDrink',
       format: 'slimCan25',
       catalogPhoto: null,
+      ownPhoto: null,
     },
     addedAt: `2026-12-${20 - place}T12:00:00Z`,
     rating: place === 4 ? null : place + 1,
@@ -391,7 +392,7 @@ export async function openSuspended(page: Page, address: string): Promise<void> 
     route.fulfill({ json: [{ ...STRIKE, additionsBlockedUntil: null, suspends: true, rank: 3 }] }),
   )
   await page.goto(address)
-  await page.getByText(/^Fausse bière/).waitFor()
+  await page.getByText(/^Faux ajout/).waitFor()
 }
 
 export async function openAllPiles(page: Page, address: string): Promise<void> {

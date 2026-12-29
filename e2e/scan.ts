@@ -37,6 +37,13 @@ export const otherFormatOwned = {
 }
 
 const [OWNED_CAN] = EXTRAS
+const SENT_CAN = {
+  ...OWNED_CAN,
+  extra: {
+    ...OWNED_CAN?.extra,
+    ownPhoto: '/src/features/beers/sample-photos/houblon-fictif-rouge-can50.webp',
+  },
+}
 const notABeer = { outcome: 'notABeer', extra: OWNED_CAN?.extra, owned: null }
 
 export const answerCode = (page: Page, answer: object) =>
@@ -167,6 +174,25 @@ export async function addCan(page: Page) {
   await page.route(/\/api\/me\/extras\/[^/]+$/, (route) => route.fulfill({ json: EXTRAS }))
   await page.getByRole('button', { name: /^Ajouter à mes hors/ }).click()
   await expect(page.getByRole('heading', { name: 'Adoptée !' })).toBeVisible()
+}
+
+export async function openCanEntry(page: Page) {
+  await addUnknownBeer(page)
+  await page.getByRole('button', { name: 'Boisson énergisante' }).click()
+  await page.getByLabel('Nom de la canette').fill('Turbo Mouette Citron')
+  await page.getByRole('radio', { name: '25 cl' }).check()
+}
+
+export async function sendCan(page: Page) {
+  await openCanEntry(page)
+  await page.route(/\/api\/me\/extras$/, (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({ json: { ...notABeer, extra: SENT_CAN.extra, owned: SENT_CAN } })
+      : route.fallback(),
+  )
+  await page.getByRole('button', { name: /^Ajouter à mes hors/ }).click()
+  await expect(page.getByRole('heading', { name: 'Ceci n’est pas une bière' })).toBeVisible()
+  await expect(page.getByText(/on vérifie sa fiche/)).toBeVisible()
 }
 
 async function openAddition(page: Page, answer: object) {

@@ -139,13 +139,13 @@ const errors: Record<ApiErrorCode, string> = {
   invalidBeerName: 'Write the name of the beer, from 2 to 80 characters.',
   unknownBeer: 'This beer is no longer in the catalog. Write its name.',
   tooManyAdditions:
-    'You added 30 beers within a day, the catalog can’t keep up with you. Try again in a few hours.',
+    'You made 30 additions within a day, the catalog can’t keep up with you. Try again in a few hours.',
   unknownMember: 'This member does not exist, or has deleted their account.',
   cannotFollowYourself: 'You already follow yourself everywhere. Pick someone else.',
   cannotReportYourself: 'You cannot report yourself.',
   cannotBlockYourself: 'You cannot block yourself.',
   additionsBlocked:
-    'You can no longer add beers to the catalog. You can still scan the ones already in it.',
+    'You can no longer add anything to the catalog. You can still scan what is already in it.',
   beerToCheck: 'This beer has not been checked yet. Approve it first.',
   onlyOneAlcoholFree:
     'Only one of the two is alcohol-free. If that is wrong, correct its strength.',
@@ -539,6 +539,7 @@ export const en: Texts = {
     addBeer: 'Add a beer',
     moveCode: 'Move the code',
     checkCode: 'Check the code',
+    checkExtra: 'Check the can',
     beers: 'Beers',
     breweries: 'Breweries',
     correctBrewery: 'Correct the brewery',
@@ -685,7 +686,9 @@ export const en: Texts = {
     photoThanks: 'Thanks for the photo!',
     photoSent: 'You can already see it on your page. We check it before we show it to the others.',
     seeBeer: 'See the beer',
-    photo: 'Your photo of the beer',
+    photo: 'Your photo',
+    kind: 'What you are adding',
+    kinds: { beer: 'Beer', ...extraFamilies },
     retakePhoto: 'Take the photo again',
     code: (printed) => `Code ${printed}`,
     name: 'Name of the beer',
@@ -714,9 +717,9 @@ export const en: Texts = {
     neverSeen: 'Never seen before',
     thanks: 'Thank you! We will check the beer page.',
     blockedTitle: 'Your additions are blocked',
-    blockedText: 'You can still scan the beers in the catalog.',
+    blockedText: 'You can still scan what is in the catalog.',
     blockedUntil: (date) =>
-      `This lasts until ${dayFormat.format(date)}. You can still scan the beers in the catalog.`,
+      `This lasts until ${dayFormat.format(date)}. You can still scan what is in the catalog.`,
     reviewed: 'Checked by the admin',
     aboutReview: 'How your beer is checked',
     reviewText:
@@ -728,7 +731,7 @@ export const en: Texts = {
         ? 'You received a strike'
         : `You received a ${rank}${ordinalSuffixes[ordinalRules.select(rank)]} strike`,
     reasons: {
-      fakeBeer: 'Fake beer',
+      fakeBeer: 'Fake addition',
       offTopicPhoto: 'Off-topic photo',
       offensiveContent: 'Offensive content',
       abusiveReports: 'Abusive reports',
@@ -736,9 +739,10 @@ export const en: Texts = {
     },
     about: (reason, beerName) => (beerName === null ? reason : `${reason}: ${beerName}`),
     nextBlocks:
-      'If you receive another one, you won’t be able to add beers to the catalog for 30 days.',
+      'If you receive another one, you won’t be able to add anything to the catalog for 30 days.',
     nextSuspends: 'If you receive another one, your account will be suspended.',
-    blockedUntil: (date) => `You can’t add beers to the catalog until ${dayFormat.format(date)}.`,
+    blockedUntil: (date) =>
+      `You can’t add anything to the catalog until ${dayFormat.format(date)}.`,
     expires: (date) => `This strike will stop counting on ${dayFormat.format(date)}.`,
     acknowledge: 'Got it',
     write: 'Write to the admin',
@@ -791,6 +795,14 @@ export const en: Texts = {
     notABeer: 'This is not a beer',
     stillNotABeer: 'Still not a beer',
     wink: 'Yes, we noticed. It can stay anyway.',
+    toCheck: 'Yes, we noticed. It can stay anyway, and we will check its page.',
+    name: 'Name of the can',
+    nameExample: 'Brand and flavor',
+    nameMissing: 'Write the name of the can, from 2 to 80 characters.',
+    beerAfterAll: 'This code belongs to a beer of the catalog. Scan it again.',
+    aboutReview: 'How your can is checked',
+    reviewText:
+      'The admin looks at every new can. If you make up a can or if your photo is inappropriate, you can receive a strike.',
     add: 'Add to my oddities',
     added: 'Adopted!',
     noExperience: '0 XP, but all our respect.',

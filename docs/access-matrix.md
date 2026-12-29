@@ -105,6 +105,8 @@ No session opens `POST /mcp`, not even the one of the admin: it takes the token 
 | `POST /beers/{beer}/change-requests` | 401 | yes | 403 | yes | yes |
 | `GET /me/collection` | 401 | yes | 403 | yes | yes |
 | `GET /me/extras` | 401 | yes | 403 | yes | yes |
+| `POST /me/extras` | 401 | yes | 403 | yes | yes |
+| `GET /me/extras/{extra}/photo` | 401 | 404 | 403 | yes | 404 |
 | `PUT /me/extras/{extra}` | 401 | yes | 403 | yes | yes |
 | `DELETE /me/extras/{extra}` | 401 | 404 | 403 | yes | 404 |
 | `PUT /me/favorites` | 401 | 404 | 403 | yes | 404 |
@@ -166,6 +168,10 @@ Being on the admin list is not enough: the admin of this table passed the second
 | `GET /admin/additions/{addition}/photo` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/additions/{addition}/approval` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/additions/{addition}/rejection` | 401 | 404 | 403 | 404 | yes |
+| `GET /admin/extra-additions/{extraAddition}/photo` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/extra-additions/{extraAddition}/approval` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/extra-additions/{extraAddition}/rejection` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/extras/{extra}/photo` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/claims/{claim}/approval` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/claims/{claim}/rejection` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/change-requests/{changeRequest}/approval` | 401 | 404 | 403 | 404 | yes |

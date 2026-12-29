@@ -189,7 +189,7 @@ describe('MemberAdditionsPage', () => {
   it('takes a strike back after a confirmation', async () => {
     openWithStrikes([STRIKE])
     const given = within(await screen.findByRole('list', { name: 'Blâmes' }))
-    expect(given.getByText('Fausse bière : Canular Cerise')).toBeInTheDocument()
+    expect(given.getByText('Faux ajout : Canular Cerise')).toBeInTheDocument()
     expect(given.getByText('Donné le 1er décembre, compte jusqu’au 1er juin')).toBeInTheDocument()
     await userEvent.click(given.getByRole('button', { name: 'Retirer' }))
     const sheet = within(screen.getByRole('dialog', { name: 'Retirer ce blâme ?' }))

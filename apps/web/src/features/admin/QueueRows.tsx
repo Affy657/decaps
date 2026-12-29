@@ -5,6 +5,7 @@ import type {
   BreweryToComplete,
   ChangeToCheck,
   ClaimToCheck,
+  ExtraToCheck,
   FeedbackToCheck,
   ReportToCheck,
 } from '@/shared/api/client'
@@ -53,6 +54,19 @@ export function AdditionRow({ waiting: addition, readAt }: RowProps<AdditionToCh
       )}
       {addition.similarCode !== null && <StatusTag tone="waiting">{admin.doubtfulCode}</StatusTag>}
     </AdminRow>
+  )
+}
+
+export function ExtraRow({ waiting: addition, readAt }: RowProps<ExtraToCheck>) {
+  const admin = useAdminTexts()
+  const dayName = useDayName(readAt)
+  return (
+    <AdminRow
+      picture={<AdditionPhoto photo={addition.photo} />}
+      title={addition.extra.name}
+      detail={admin.addedBy(dayName(addition.addedAt), addition.member)}
+      to={`${PATHS.extraReviews}/${addition.id}`}
+    />
   )
 }
 

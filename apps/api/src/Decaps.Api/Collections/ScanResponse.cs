@@ -127,9 +127,9 @@ public sealed record Pack : ScanResponse;
 public sealed record NotABeer(ExtraResponse Extra, OwnedExtraResponse? Owned) : ScanResponse
 {
     public static NotABeer From(ScannedExtra scanned) => new(
-        ExtraResponse.From(scanned.Extra),
+        ExtraResponse.From(scanned.Extra, scanned.OwnPhoto),
         scanned.Collected is { } collected
-            ? OwnedExtraResponse.From(new OwnedExtra(scanned.Extra, collected))
+            ? OwnedExtraResponse.From(new OwnedExtra(scanned.Extra, collected, scanned.OwnPhoto))
             : null);
 }
 

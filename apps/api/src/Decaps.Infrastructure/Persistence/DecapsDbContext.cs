@@ -73,6 +73,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
 
     public DbSet<ExtraCode> ExtraCodes => Set<ExtraCode>();
 
+    public DbSet<ExtraAddition> ExtraAdditions => Set<ExtraAddition>();
+
     public DbSet<CollectedExtra> CollectedExtras => Set<CollectedExtra>();
 
     public DbSet<SentBeer> SentBeers => Set<SentBeer>();

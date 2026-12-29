@@ -12,6 +12,7 @@ import { ChangePage } from './ChangePage'
 import { ClaimPage } from './ClaimPage'
 import { ConnectAssistantPage } from './ConnectAssistantPage'
 import { EntryPage } from './EntryPage'
+import { ExtraReviewPage } from './ExtraReviewPage'
 import { MemberAdditionsPage } from './MemberAdditionsPage'
 import { MemberFeedbackPage } from './MemberFeedbackPage'
 import { MergePage } from './MergePage'
@@ -30,6 +31,7 @@ const PAGES = [
   { path: PATHS.reviews, loader, Component: ReviewsPage },
   { path: `${PATHS.reviews}/:additionId`, loader, Component: ReviewPage },
   { path: `${PATHS.queues}/:queue`, loader, Component: QueuePage },
+  { path: `${PATHS.extraReviews}/:extraAdditionId`, loader, Component: ExtraReviewPage },
   { path: `${PATHS.claims}/:claimId`, loader, Component: ClaimPage },
   { path: `${PATHS.changes}/:changeId`, loader, Component: ChangePage },
   { path: PATHS.catalog, loader, Component: CatalogPage },

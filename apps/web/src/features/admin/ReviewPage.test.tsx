@@ -141,7 +141,7 @@ describe('ReviewPage', () => {
     const { changes, address } = review(additionWith({ kind: 'photo' }))
     await clickButton('Refuser la photo')
     const sheet = within(screen.getByRole('dialog', { name: 'Refuser cette photo ?' }))
-    expect(sheet.queryByText('Fausse bière')).not.toBeInTheDocument()
+    expect(sheet.queryByText('Faux ajout')).not.toBeInTheDocument()
     await userEvent.click(sheet.getByRole('button', { name: 'Refuser la photo' }))
     await waitFor(() => expect(address()).toBe('/app/admin/reviews'))
     expect(changes()).toEqual([
@@ -190,8 +190,8 @@ describe('ReviewPage', () => {
       within(strike)
         .getAllByRole('option')
         .map(({ textContent }) => textContent),
-    ).toEqual(['Aucun', 'Fausse bière', 'Photo hors sujet', 'Contenu offensant'])
-    await userEvent.selectOptions(strike, 'Fausse bière')
+    ).toEqual(['Aucun', 'Faux ajout', 'Photo hors sujet', 'Contenu offensant'])
+    await userEvent.selectOptions(strike, 'Faux ajout')
     expect(
       await sheet.findByText('Ses ajouts seront aussi bloqués pendant 30 jours.'),
     ).toBeInTheDocument()

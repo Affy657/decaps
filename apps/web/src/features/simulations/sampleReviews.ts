@@ -10,11 +10,13 @@ import type {
   WholeEntry,
 } from '@/shared/api/client'
 import { daysFromNow } from './daysFromNow'
+import { GULL, LONG_NAMED_CAN } from './sampleExtras'
 import { CATALOG_BEER, LONG_NAME, LONG_USERNAME } from './sampleBeers'
 
 export const CODE = '02000000000909'
 const SIMILAR_CODE = '02000017000909'
 export const PHOTO = photoOf({ name: 'Canular Cerise', format: 'bottle33' }) ?? ''
+const CAN_PHOTO = photoOf(GULL) ?? ''
 const HUGO = { username: 'Hugo', badgeColor: 'blonde', photo: null } as const
 
 const BEER: ScannedBeer = {
@@ -41,10 +43,12 @@ const KNOWN_BEER: BeerSuggestion = {
 const LONG_BEER: BeerSuggestion = { ...KNOWN_BEER, id: 'long-name', name: LONG_NAME }
 
 export const NEW_BEER = 'simulated-addition'
+export const NEW_CAN = 'simulated-can'
 export const SEVERAL_CHANGES = 'simulated-changes'
 
 export const NOTHING_TO_CHECK: Reviews = {
   additions: [],
+  extras: [],
   claims: [],
   changeRequests: [],
   reports: [],
@@ -89,6 +93,24 @@ export const REVIEWS: Reviews = {
       photo: PHOTO,
       lookAlikes: [],
       similarCode: null,
+    },
+  ],
+  extras: [
+    {
+      id: NEW_CAN,
+      gtin: CODE,
+      extra: GULL,
+      member: 'Lucas',
+      addedAt: daysFromNow(0),
+      photo: CAN_PHOTO,
+    },
+    {
+      id: 'simulated-long-can',
+      gtin: CODE,
+      extra: LONG_NAMED_CAN,
+      member: LONG_USERNAME,
+      addedAt: daysFromNow(-1),
+      photo: CAN_PHOTO,
     },
   ],
   claims: [

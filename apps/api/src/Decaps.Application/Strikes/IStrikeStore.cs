@@ -1,5 +1,6 @@
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
 
@@ -16,6 +17,8 @@ public interface IStrikeStore
     Task<ContributionAuthor?> FindAuthorAsync(AdditionId addition, CancellationToken cancellationToken);
 
     Task<ContributionAuthor?> FindAuthorAsync(ChangeRequestId request, CancellationToken cancellationToken);
+
+    Task<ContributionAuthor?> FindAuthorAsync(ExtraAdditionId addition, CancellationToken cancellationToken);
 
     Task<Member?> FindReportedAsync(ReportId report, CancellationToken cancellationToken);
 
