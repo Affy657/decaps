@@ -134,6 +134,8 @@ export const fr = {
     beerCount: (beers: number) => countOf(beers, 'bière', 'bières'),
     addedBy: (day: string, member: string | null) =>
       member === null ? `${day}, compte supprimé` : `${day}, par ${member}`,
+    addedByMember: (day: string, gaps: string | null) =>
+      [`${day}, par un membre`, gaps].filter(Boolean).join('. '),
     nothingTitle: 'Tout est à jour',
     nothingText: 'Ce que les membres ajoutent et les fiches à compléter s’afficheront ici.',
     handledTitle: 'C’est déjà traité',

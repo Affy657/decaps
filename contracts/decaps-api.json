@@ -6107,6 +6107,7 @@
           "color",
           "catalogPhoto",
           "memberCount",
+          "addedAt",
           "toCheck",
           "isBlank",
           "gaps"
@@ -6143,6 +6144,13 @@
           "memberCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "addedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           },
           "toCheck": {
             "type": "boolean"

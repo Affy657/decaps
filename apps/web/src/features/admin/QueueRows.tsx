@@ -98,17 +98,18 @@ export function FeedbackRow({ waiting: feedback, readAt }: RowProps<FeedbackToCh
   )
 }
 
-export function BeerToCompleteRow({ beer }: { readonly beer: BeerToComplete }) {
+export function BeerToCompleteRow({ waiting: beer, readAt }: RowProps<BeerToComplete>) {
   const admin = useAdminTexts()
-  const { id, name, memberCount, toCheck, isBlank, gaps } = beer
+  const dayName = useDayName(readAt)
+  const { id, name, memberCount, addedAt, toCheck, isBlank } = beer
+  const gaps = admin.gaps(beer.gaps.map((gap) => admin.beerGaps[gap]))
+  const known = isBlank ? admin.memberCount(memberCount) : gaps
   return (
     <AdminRow
       picture={<EntryFrame beer={beer} />}
       title={name}
       detail={
-        isBlank
-          ? admin.memberCount(memberCount)
-          : admin.gaps(gaps.map((gap) => admin.beerGaps[gap]))
+        addedAt === null ? known : admin.addedByMember(dayName(addedAt), isBlank ? null : gaps)
       }
       to={entryPath(id)}
     >

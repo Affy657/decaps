@@ -120,6 +120,7 @@ export function beerToCompleteWith(facts: Partial<BeerToComplete> = {}): BeerToC
     color: 'blonde',
     catalogPhoto: null,
     memberCount: 3,
+    addedAt: null,
     toCheck: false,
     isBlank: false,
     gaps: ['photo', 'story'],

@@ -11,6 +11,8 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
 {
     private static readonly Story Story = Story.Tell("Née d'une blague.", "Born as a joke.")!;
 
+    private static readonly DateTimeOffset Yesterday = new(2026, 12, 28, 12, 0, 0, TimeSpan.Zero);
+
     private readonly List<BeerToComplete> _beers = [];
     private readonly List<BreweryToComplete> _breweries = [];
 
@@ -18,7 +20,7 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
     public async Task Leaves_out_a_beer_and_a_brewery_that_miss_nothing()
     {
         _beers.Add(Complete("Canular Cerise"));
-        _breweries.Add(new BreweryToComplete(Brew("Brasserie du Canular", "Lille", 1987, Story), BeerCount: 3));
+        _breweries.Add(new BreweryToComplete(Brew("Brasserie du Canular", "Lille", 1987, Story), BeerCount: 3, HasAddedBeer: false));
 
         var gaps = await ReadAsync();
 
@@ -65,7 +67,7 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
     [Fact]
     public async Task Names_each_fact_that_a_brewery_misses()
     {
-        _breweries.Add(new BreweryToComplete(Brew("Brasserie Postiche"), BeerCount: 1));
+        _breweries.Add(new BreweryToComplete(Brew("Brasserie Postiche"), BeerCount: 1, HasAddedBeer: false));
 
         var brewery = (await ReadAsync()).Breweries.Should().ContainSingle().Which;
 
@@ -106,15 +108,62 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
         ]);
         _breweries.AddRange(
         [
-            new BreweryToComplete(Brew("Brasserie A", "Lille"), BeerCount: 1),
-            new BreweryToComplete(Brew("Brasserie B", "Lille"), BeerCount: 5),
-            new BreweryToComplete(Brew("Brasserie C"), BeerCount: 0),
+            new BreweryToComplete(Brew("Brasserie A", "Lille"), BeerCount: 1, HasAddedBeer: false),
+            new BreweryToComplete(Brew("Brasserie B", "Lille"), BeerCount: 5, HasAddedBeer: false),
+            new BreweryToComplete(Brew("Brasserie C"), BeerCount: 0, HasAddedBeer: false),
         ]);
 
         var gaps = await ReadAsync();
 
         gaps.Beers.Select(found => found.Beer.Name).Should().Equal("Pipeau", "Sornette", "Bobards", "Toc Pils");
         gaps.Breweries.Select(found => found.Brewery.Name).Should().Equal("Brasserie C", "Brasserie B", "Brasserie A");
+    }
+
+    [Fact]
+    public async Task Puts_the_latest_beer_of_a_member_before_those_of_the_catalog()
+    {
+        var known = Complete("Toc Pils") with { HasStory = false, MemberCount = 9 };
+        var blank = known with
+        {
+            Beer = known.Beer with { Name = "Pipeau", Style = null, AlcoholByVolume = null },
+            HasBrewery = false,
+        };
+        _beers.AddRange(
+        [
+            known,
+            known with { Beer = known.Beer with { Name = "Sornette" }, MemberCount = 1, AddedAt = Yesterday },
+            blank,
+            blank with { Beer = blank.Beer with { Name = "Bobards" }, MemberCount = 1, AddedAt = Yesterday },
+            blank with { Beer = blank.Beer with { Name = "Fariboles" }, MemberCount = 1, AddedAt = Yesterday.AddHours(1) },
+        ]);
+
+        (await ReadAsync()).Beers.Select(found => found.Beer.Name)
+            .Should().Equal("Fariboles", "Bobards", "Pipeau", "Sornette", "Toc Pils");
+    }
+
+    [Fact]
+    public async Task Keeps_only_what_members_brought_when_asked()
+    {
+        var known = Complete("Toc Pils") with { HasStory = false };
+        _beers.AddRange(
+        [
+            known,
+            Complete("Canular Cerise") with { AddedAt = Yesterday },
+            known with { Beer = known.Beer with { Name = "Sornette" }, AddedAt = Yesterday },
+        ]);
+        _breweries.AddRange(
+        [
+            new BreweryToComplete(Brew("Brasserie A"), BeerCount: 5, HasAddedBeer: false),
+            new BreweryToComplete(Brew("Brasserie B"), BeerCount: 1, HasAddedBeer: true),
+        ]);
+
+        var gaps = await new ReadCatalogGaps(this).FindAddedAsync(
+            ListPage.First,
+            TestContext.Current.CancellationToken);
+
+        gaps.Beers.Select(found => found.Beer.Name).Should().Equal("Sornette");
+        gaps.Breweries.Select(found => found.Brewery.Name).Should().Equal("Brasserie B");
+        (gaps.BeerCount, gaps.BreweryCount).Should().Be((1, 1));
     }
 
     [Fact]
@@ -158,7 +207,7 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
     private void FillTwoPages()
     {
         _beers.AddRange(Enumerable.Repeat(Complete("Toc Pils") with { HasStory = false }, 120));
-        _breweries.AddRange(Enumerable.Repeat(new BreweryToComplete(Brew("Brasserie A"), BeerCount: 1), 101));
+        _breweries.AddRange(Enumerable.Repeat(new BreweryToComplete(Brew("Brasserie A"), BeerCount: 1, HasAddedBeer: false), 101));
     }
 
     private Task<FoundGaps> ReadAsync() =>
@@ -177,6 +226,7 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
             Photo = PhotoName.Generate(),
         },
         MemberCount: 0,
+        AddedAt: null,
         IsToCheck: false,
         HasUnknownFormat: false,
         HasBrewery: true,
