@@ -595,16 +595,9 @@ describe('ScanPage', () => {
     const beer = { ...FACTICE, name: 'Bobard Ambré', ownPhotos }
     readCode()
     stubApi({
-      [LOOK_UP]: () => Response.json({ outcome: 'otherFormatOwned', beer, format: 'can50' }),
+      [LOOK_UP]: () => Response.json({ ...otherFormatOwned, beer }),
       [SCANS]: () =>
-        Response.json({
-          outcome: 'newFormat',
-          beer: { ...beer, formats, missingPhotos: ['can50'] },
-          format: 'can50',
-          isFormatPicked: false,
-          earnedExperience: 5,
-          progress: PROGRESS,
-        }),
+        Response.json({ ...newFormat, beer: { ...beer, formats, missingPhotos: ['can50'] } }),
     })
     const { container } = renderPage()
     await screen.findByRole('heading', { name: 'Nouveau format' })
