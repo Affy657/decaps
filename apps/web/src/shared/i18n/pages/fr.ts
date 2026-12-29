@@ -70,7 +70,7 @@ export const fr = {
     nobodyYet: 'Personne n’est inscrit depuis une semaine.',
   },
   assistant: {
-    info: 'Claude lit la liste des fiches à compléter et remplit les cases vides, avec la source de chaque info. Il ne peut pas changer ce qui est déjà écrit, et il ne voit rien des membres. Son accès s’arrête au bout de 30 jours.',
+    info: 'Claude lit les fiches à compléter et ce qui attend une vérification. Il remplit les cases vides et ajoute les bières qui manquent, avec la source de chaque info. Il ne peut pas changer ce qui est déjà écrit, et il ne voit rien des membres. Son accès s’arrête au bout de 30 jours.',
     off: 'Claude n’est pas connecté',
     howTo:
       'Dans les réglages de Claude, ajoute un connecteur personnalisé et colle l’adresse de Décaps’.',

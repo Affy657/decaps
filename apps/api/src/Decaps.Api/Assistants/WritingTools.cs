@@ -66,17 +66,27 @@ public sealed class WritingTools(CompleteEntry complete)
     }
 
     [McpServerTool(Name = "add_beer", Title = "Add a beer", Destructive = false, Idempotent = false, OpenWorld = false)]
-    [Description("Adds a beer that the catalog does not have. Look for it with search_beers first, under each of its names. It has no barcode: only a scan or the admin brings one. Fill the rest with complete_beer.")]
+    [Description("Adds a beer that the catalog does not have. Look for it with search_beers first, under each of its names. It has no barcode: only a scan or the admin brings one. Leave out what the page does not say, then fill the rest with complete_beer.")]
     public static async Task<NewBeer> AddBeerAsync(
         AddBeer add,
         [Description("The full name, with the brand, such as La Goudale Blonde")] string name,
-        [Description("The brand, such as La Goudale")] string brand,
-        [Description("What tells this beer from the others of the brand, such as Blonde")] string variant,
-        BeerColor color,
         [Description("The address of the page where you read all of this")] string source,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        [Description("The brand, such as La Goudale")] string? brand = null,
+        [Description("What tells this beer from the others of the brand, such as Blonde")] string? variant = null,
+        BeerColor? color = null)
     {
-        var (answer, beer) = await add.ExecuteAsync(name, brand, variant, color, source, cancellationToken);
+        ProposedFact?[] proposed =
+        [
+            Propose(CatalogField.Brand, brand, source),
+            Propose(CatalogField.Variant, variant, source),
+            Propose(CatalogField.Color, color?.ToString(), source),
+        ];
+        var (answer, beer) = await add.ExecuteAsync(
+            name,
+            [.. proposed.OfType<ProposedFact>()],
+            source,
+            cancellationToken);
         return beer is { } id ? new NewBeer(id.Value) : throw Refuse(answer, "a beer");
     }
 
@@ -99,6 +109,7 @@ public sealed class WritingTools(CompleteEntry complete)
     {
         AddEntryAnswer.NameTaken => $"The catalog already has {entry} with this name.",
         AddEntryAnswer.InvalidSource => "This source is not an address that can be used.",
+        AddEntryAnswer.InvalidValue => "The brand or the variant is not valid.",
         _ => "This name is not valid.",
     });
 

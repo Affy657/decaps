@@ -70,7 +70,7 @@ export const en: PageTexts = {
     nobodyYet: 'Nobody joined more than a week ago yet.',
   },
   assistant: {
-    info: 'Claude reads the list of pages to complete and fills in the blanks, with the source of each fact. It cannot change what is already written, and it sees nothing about the members. Its access stops after 30 days.',
+    info: 'Claude reads the pages to complete and what waits for a check. It fills in the blanks and adds the missing beers, with the source of each fact. It cannot change what is already written, and it sees nothing about the members. Its access stops after 30 days.',
     off: 'Claude is not connected',
     howTo: 'In the settings of Claude, add a custom connector and paste the address of Décaps’.',
     copyAddress: 'Copy the address',

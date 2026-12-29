@@ -4,6 +4,7 @@ public enum AddEntryAnswer
 {
     Added,
     InvalidName,
+    InvalidValue,
     InvalidSource,
     NameTaken,
 }
