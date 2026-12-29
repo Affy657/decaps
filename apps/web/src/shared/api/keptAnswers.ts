@@ -62,7 +62,7 @@ function show(client: QueryClient, { key, data, readAt }: KeptAnswer): void {
 function memberOf(client: QueryClient): string | null {
   const member = copiedMember()
   const profile = client.getQueryData<{ readonly username: string } | null>(PROFILE_KEY)
-  return profile === undefined || profile?.username === member ? member : null
+  return (profile?.username ?? member) === member ? member : null
 }
 
 async function keepAnswer(client: QueryClient, query: Query, version: string): Promise<void> {
