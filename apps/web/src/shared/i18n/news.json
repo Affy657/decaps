@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.32.1",
+      "date": "2026-12-29",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Quand tu prends une bière en photo, une forme te montre comment la cadrer, et l’appli te prévient si la photo est ratée.",
+          "en": "When you take a photo of a beer, a shape shows you how to frame it, and the app tells you if the photo is no good."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.32.0",
       "date": "2026-12-29",
       "added": [
