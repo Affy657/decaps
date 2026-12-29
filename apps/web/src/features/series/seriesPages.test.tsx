@@ -202,7 +202,10 @@ describe('AllSeriesPage', () => {
 
   it('searches among the beers once their formats are shown', async () => {
     openAt(`${PATHS.series}?category=formats&order=newest`, answering(MANY), IN_SEVERAL_FORMATS)
-    await userEvent.click(await screen.findByRole('button', { name: 'Chercher une bière' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'En savoir plus : Séries' }))
+    expect(screen.getByText(/bières qui existent en plusieurs formats/)).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(screen.getByRole('button', { name: 'Chercher une bière' }))
     expect(titlesShown()).toEqual(['Bière c', 'Bière b', 'Bière a'])
     await userEvent.type(screen.getByRole('searchbox'), 'b')
     await userEvent.type(screen.getByRole('searchbox'), 'ière a')
