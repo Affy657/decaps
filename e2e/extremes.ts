@@ -305,6 +305,21 @@ async function openRecentBeers(page: Page, address: string): Promise<void> {
   await page.getByRole('heading', { name: 'Récentes' }).waitFor()
 }
 
+async function openComparedPrices(page: Page, address: string): Promise<void> {
+  const prices = many(20, (place) => ({
+    name: nameAt(place),
+    centiliters: place % 2 === 0 ? 5000 : 0.1,
+    alcoholByVolume: place % 2 === 0 ? 99.9 : 0.1,
+    price: 9999 - place,
+  }))
+  await page.addInitScript(
+    (kept) => localStorage.setItem('compared-prices', kept),
+    JSON.stringify(prices),
+  )
+  await openAtExtremes(page, address)
+  await page.getByRole('heading', { name: 'Prix comparés' }).scrollIntoViewIfNeeded()
+}
+
 async function openPiles(page: Page, address: string): Promise<void> {
   await page.addInitScript(() => localStorage.setItem('leaderboard-view', 'piles'))
   await openAtExtremes(page, address)
@@ -362,6 +377,7 @@ export const EXTREME_SCREENS = [
   },
   { address: '/app/tools/blood-alcohol', name: 'twenty strong beers', open: openDrinks },
   { address: '/app/tools/blood-alcohol', name: 'my recent beers', open: openRecentBeers },
+  { address: '/app/tools/unit-price', name: 'twenty compared prices', open: openComparedPrices },
   {
     address: '/app/tools/unit-price',
     name: 'choosing among many beers',
