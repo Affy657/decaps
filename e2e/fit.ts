@@ -2,10 +2,14 @@ import type { Page } from '@playwright/test'
 
 export const findCutTexts = (page: Page) =>
   page.evaluate(() => {
-    const scrollsSideways = (element: Element | null): boolean =>
-      element !== null &&
-      (['auto', 'scroll'].includes(getComputedStyle(element).overflowX) ||
-        scrollsSideways(element.parentElement))
+    const scrollsSideways = (element: Element | null): boolean => {
+      if (element === null) return false
+      const { overflowX, touchAction } = getComputedStyle(element)
+      const isMap = overflowX === 'clip' && touchAction === 'none'
+      return (
+        isMap || ['auto', 'scroll'].includes(overflowX) || scrollsSideways(element.parentElement)
+      )
+    }
     const isOnlyReadAloud = (element: Element | null): boolean =>
       element !== null &&
       (getComputedStyle(element).clipPath === 'inset(50%)' ||

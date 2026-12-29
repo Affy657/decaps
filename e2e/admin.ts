@@ -151,6 +151,7 @@ const BREWERIES = [
     country: 'be',
     city: 'Faussebourg',
     foundedIn: 1897,
+    coordinates: { latitude: 50.61, longitude: 3.39 },
     story: { french: 'Une brasserie pour de faux.', english: 'A make-believe brewery.' },
   },
   {
@@ -159,6 +160,7 @@ const BREWERIES = [
     country: 'cd',
     city: null,
     foundedIn: null,
+    coordinates: null,
     story: null,
   },
 ]
