@@ -25,6 +25,7 @@ public sealed class CatalogGapsEndpointsTests(PostgresApiFixture api) : IClassFi
             BeerColor.Brown,
             CatalogPhoto: null,
             MemberCount: 1,
+            AddedAt: null,
             ToCheck: false,
             IsBlank: true,
             [BeerGap.Style, BeerGap.AlcoholByVolume, BeerGap.Format, BeerGap.Photo, BeerGap.Brewery, BeerGap.Story]));
@@ -37,6 +38,19 @@ public sealed class CatalogGapsEndpointsTests(PostgresApiFixture api) : IClassFi
         await api.AddNewBeerToCheckAsync(beer);
 
         (await FindBeerAsync(beer))!.ToCheck.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Says_when_a_member_added_a_beer_even_once_it_is_checked()
+    {
+        var beer = await api.AddBeerAsync();
+        var addition = await api.AddNewBeerToCheckAsync(beer);
+        await SendAsync($"/admin/additions/{addition.Id.Value}/approval", new { });
+
+        var found = await FindBeerAsync(beer);
+
+        found!.ToCheck.Should().BeFalse();
+        found.AddedAt.Should().BeCloseTo(addition.AddedAt, TimeSpan.FromMilliseconds(1));
     }
 
     [Fact]

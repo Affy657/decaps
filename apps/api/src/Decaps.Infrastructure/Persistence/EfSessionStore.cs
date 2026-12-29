@@ -46,6 +46,18 @@ public sealed class EfSessionStore(DecapsDbContext context) : ISessionStore
                 .SetProperty(kept => kept.LastUsedOn, session.LastUsedOn),
             cancellationToken);
 
+    public Task KeepAdminProofAsync(Session session, CancellationToken cancellationToken) =>
+        Matching(session.TokenHash).ExecuteUpdateAsync(
+            change => change.SetProperty(kept => kept.AdminProvenAt, session.AdminProvenAt),
+            cancellationToken);
+
+    public Task ForgetAdminProofsAsync(MemberId member, CancellationToken cancellationToken) =>
+        context.Sessions
+            .Where(session => session.MemberId == member && session.AdminProvenAt != null)
+            .ExecuteUpdateAsync(
+                change => change.SetProperty(session => session.AdminProvenAt, (DateTimeOffset?)null),
+                cancellationToken);
+
     public Task RemoveAsync(SessionToken token, CancellationToken cancellationToken) =>
         Matching(token.Hash()).ExecuteDeleteAsync(cancellationToken);
 

@@ -24,6 +24,10 @@ export const PROFILE = {
   description: 'Les ambrées d’abord.',
   language: 'french',
   memberSince: '2026-12-24T12:00:00Z',
+  additionsBlocked: false,
+  additionsBlockedUntil: null,
+  deletionAt: null,
+  isAdmin: false,
 }
 
 const PUBLIC_PROFILE = {
@@ -338,7 +342,7 @@ export async function openAsMember(page: Page, address: string): Promise<void> {
   await page.goto(address)
 }
 
-export async function openFormats(page: Page, address: string, family: string): Promise<void> {
+export async function openFormats(page: Page, address: string, container: string): Promise<void> {
   await answerMember(page)
   const beers = SAMPLE_COLLECTION.beers.map((beer) => ({
     ...beer,
@@ -348,7 +352,9 @@ export async function openFormats(page: Page, address: string, family: string): 
     route.fulfill({ json: { ...SAMPLE_COLLECTION, beers } }),
   )
   await page.goto(address)
-  await page.getByRole('button', { name: family }).click()
+  await page.getByRole('radio', { name: container }).check()
+  const others = page.getByRole('button', { name: /autres volumes/ })
+  if (await others.isVisible()) await others.click()
 }
 
 type OpenScreen = (page: Page, address: string) => Promise<void>
@@ -390,6 +396,13 @@ export async function withoutNetwork(page: Page): Promise<void> {
 export async function openWithoutNetwork(page: Page, address: string): Promise<void> {
   await withoutNetwork(page)
   await page.goto(address)
+}
+
+export async function openFromMemory(page: Page, address: string): Promise<void> {
+  await openAsMember(page, address)
+  await page.getByRole('heading', { name: '19 bières' }).waitFor()
+  await openWithoutNetwork(page, address)
+  await page.getByText(/^De mémoire/).waitFor()
 }
 
 export async function startSigningIn(page: Page): Promise<void> {

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
+import { ResultCount } from '@/shared/ResultCount'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
@@ -18,9 +19,13 @@ import { useSettled } from './useSettled'
 
 const SEARCH_KEY = 'username'
 
-function SearchResults({ username }: { readonly username: string }) {
+type SearchResultsProps = {
+  readonly username: string
+  readonly search: ReturnType<typeof useMemberSearch>
+}
+
+function SearchResults({ username, search }: SearchResultsProps) {
   const texts = useTexts()
-  const search = useMemberSearch(useSettled(username))
   if (username === '') {
     return (
       <div className={styles.scan}>
@@ -39,7 +44,6 @@ function SearchResults({ username }: { readonly username: string }) {
       {(members) =>
         members.length === 0 ? (
           <EmptyPanel
-            announced
             picture={
               <Cap>
                 <span className={styles.nobody} aria-hidden="true">
@@ -66,7 +70,10 @@ export function FindFriendPage() {
   const [address, setAddress] = useSearchParams()
   const [username, setUsername] = useState(address.get(SEARCH_KEY) ?? '')
 
-  const search = (text: string) => {
+  const typed = username.trim()
+  const search = useMemberSearch(useSettled(typed))
+
+  const searchFor = (text: string) => {
     setUsername(text)
     setAddress(text === '' ? {} : { [SEARCH_KEY]: text }, { replace: true })
   }
@@ -78,10 +85,14 @@ export function FindFriendPage() {
           focused
           label={texts.friends.findByUsername}
           value={username}
-          onChange={search}
+          onChange={searchFor}
         />
       </div>
-      <SearchResults username={username.trim()} />
+      <ResultCount
+        count={isSearchable(typed) ? (search.data?.length ?? null) : null}
+        nothing={`${texts.friends.nobodyTitle}. ${texts.friends.nobodyText}`}
+      />
+      <SearchResults username={typed} search={search} />
     </Screen>
   )
 }

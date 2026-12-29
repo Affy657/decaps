@@ -1,4 +1,6 @@
+using Decaps.Application.Usage;
 using Decaps.Domain.Members;
+using Decaps.Domain.Usage;
 
 namespace Decaps.Application.Members;
 
@@ -6,6 +8,7 @@ public sealed class WelcomePerson(
     IMemberStore members,
     ISessionStore sessions,
     ISignUpStore signUps,
+    IUsage usage,
     AlertAboutNewDevice alertAboutNewDevice,
     TimeProvider time)
 {
@@ -25,6 +28,7 @@ public sealed class WelcomePerson(
             var member = await members.ReadAsync(known, cancellationToken);
             var open = await sessions.ReadOwnAsync(known, now, cancellationToken);
             await sessions.AddAsync(session, cancellationToken);
+            await usage.CountMembersAsync(Week.Of(now), cancellationToken);
             if (address is { } reachable && browser.IsNewBeside(open))
             {
                 await alertAboutNewDevice.ExecuteAsync(reachable, member, session.Device);

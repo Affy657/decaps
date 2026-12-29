@@ -1,4 +1,5 @@
 using Decaps.Application.Additions;
+using Decaps.Application.Assistants;
 using Decaps.Application.Beers;
 using Decaps.Application.Breweries;
 using Decaps.Application.CatalogGaps;
@@ -8,6 +9,7 @@ using Decaps.Application.Maintenance;
 using Decaps.Application.Members;
 using Decaps.Application.Reviews;
 using Decaps.Application.Strikes;
+using Decaps.Application.Usage;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -57,6 +59,9 @@ public static class ServiceCollectionExtensions
             .AddScoped<IFeedbackStore, EfFeedback>()
             .AddScoped<IFeedbackReview, EfFeedback>()
             .AddScoped<IStrikeStore, EfStrikes>()
+            .AddScoped<IAssistantAccesses, EfAssistantAccesses>()
+            .AddScoped<IFilledEntries, EfFilledEntries>()
+            .AddScoped<IUsage, EfUsage>()
             .AddScoped<IExpiredData, EfExpiredData>();
     }
 

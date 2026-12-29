@@ -200,6 +200,9 @@
   --space-8: 2rem;
   --space-10: 2.5rem;
 
+  --format-stage-height: 9rem;
+  --format-drawing-height: 3rem;
+
   --radius-sm: 0.5625rem;
   --radius-md: 0.75rem;
   --radius-lg: 1.25rem;
@@ -316,6 +319,7 @@
   --bar-height: 4rem;
   --bar-cap-size: 5.25rem;
   --bar-cap-rise: -1.8125rem;
+  --bar-room: calc(var(--bar-height) - var(--bar-cap-rise) + var(--safe-bottom));
   --bar-icon-size: 1.4375rem;
   --bar-mark-width: min(3.25rem, 12.5vw);
   --bar-mark-height: 1.875rem;
@@ -343,6 +347,10 @@
   --own-pile-width: min(2.75rem, 11.5vw);
   --own-band-height: 5.5rem;
   --lone-favorite-width: 42%;
+  --shelf-room: 15rem;
+  --header-room: 10rem;
+  --result-room: 13rem;
+  --chip-room: 5rem;
   --shelf-frame-width: min(3.75rem, 14.5vw);
   --count-cap-size: 2.375rem;
   --format-width: min(6rem, 24.5vw);
@@ -399,6 +407,7 @@
   --admin-side-width: 20rem;
   --admin-page-width: 64rem;
   --admin-column-width: 22rem;
+  --usage-bar-height: 5rem;
   --admin-picture-width: clamp(10rem, 14vw, 14rem);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);

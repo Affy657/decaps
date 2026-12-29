@@ -16,6 +16,8 @@ export function siteAnswers(config, version) {
     { path: '/sw.js', status: 200, headers: NOT_KEPT },
     { path: '/api/health', status: 200, text: version },
     { path: '/api/health/ready', status: 200 },
+    { path: '/.well-known/oauth-authorization-server', status: 200, text: '"issuer"' },
+    { path: '/.well-known/oauth-protected-resource/api/mcp', status: 200, text: '"resource"' },
     { path: '/api/nowhere', status: 401, headers: { 'Cache-Control': 'no-store' } },
   ]
 }

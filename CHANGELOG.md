@@ -2,6 +2,47 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.29.0] - 2026-12-29
+
+### Added
+
+- **Your collection without a network**: the phone keeps a copy of it, shown with the time of the last reading, and erased when you sign out.
+- **A preview for the invitation link**: sent in a conversation, it shows the logo, the name of the friend who invites and what Décaps' is for.
+
+### Fixed
+
+- **Keyboard and screen reader**: what the keyboard reaches is never hidden behind a bar, every card shows when it is selected, and a search says how many results it finds.
+
+## [0.28.0] - 2026-12-28
+
+### Added
+
+- **Find your recent beers again in the calculators**: the last five chosen, or typed by hand for the blood alcohol estimate, come first. They stay on the phone, and a button erases them.
+
+## [0.27.0] - 2026-12-28
+
+### Added
+
+- **Claude completes the catalog from a chat**: once the admin lets it in, it reads what is missing and fills the blanks, each with its source. A page of the admin lists what it wrote, takes a value back and closes its access.
+
+## [0.26.1] - 2026-12-28
+
+### Changed
+
+- **New logo**: a large bottle cap that stays readable at the size of a phone icon, and every cap in the app takes its teeth.
+
+## [0.26.0] - 2026-12-28
+
+### Added
+
+- **A second check for the admin**: a code from an authenticator app opens it, and sensitive actions ask for a fresh one. Ten recovery codes open it when the phone is lost.
+
+## [0.25.0] - 2026-12-28
+
+### Added
+
+- **Download your data**: a page of the settings gives your profile, your collection, your ratings and your tastes in a spreadsheet.
+
 ## [0.24.0] - 2026-12-28
 
 ### Added

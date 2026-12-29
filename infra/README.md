@@ -47,6 +47,16 @@ To go back to a backup:
 
 `pnpm run database:backup` saves the database of `DATABASE_URI` in the same folder, for instance before a risky migration.
 
+## Open the admin again without the phone
+
+A recovery code opens the admin in place of the code of the authenticator app. Without the phone and without these codes, forget the key:
+
+```bash
+gcloud run jobs execute decaps-migrate --project=PROJECT_ID --region=europe-west1 --args=forget-admin-keys --wait
+```
+
+In the Google Cloud console, the same job has "Execute with overrides", where `forget-admin-keys` replaces the argument. First disconnect the other devices in the settings of the app, then set a new key up at once: until then, a session of the admin is enough to choose the key. This also closes the access of Claude, see [0049](../docs/adr/0049-claude-fills-the-catalog-from-a-chat.md). See [0048](../docs/adr/0048-second-check-for-the-admin.md).
+
 ## Alerts
 
 Google Cloud sends them by email, to `TF_VAR_alert_email`, see [0042](../docs/adr/0042-google-watches-the-backup-and-the-database.md):

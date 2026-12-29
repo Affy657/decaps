@@ -1,4 +1,4 @@
-import type { BeerField } from '@/shared/api/client'
+import type { CatalogField } from '@/shared/api/client'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { capitalized } from '@/shared/capitalized'
 import { useAdminTexts } from './useAdminTexts'
@@ -8,7 +8,7 @@ function nameOf(names: Readonly<Record<string, string>>, code: string): string {
   return known === undefined ? code : capitalized(known[1])
 }
 
-export function useFieldValue(field: BeerField): (value: string | number | null) => string {
+export function useFieldValue(field: CatalogField): (value: string | number | null) => string {
   const { beer } = useTexts()
   const admin = useAdminTexts()
   return (value) => {

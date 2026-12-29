@@ -8,6 +8,8 @@ public sealed class Session
     private const int IdBytes = 16;
 
     private static readonly TimeSpan Lifetime = TimeSpan.FromDays(180);
+    private static readonly TimeSpan AdminOpening = TimeSpan.FromHours(12);
+    private static readonly TimeSpan RecentProof = TimeSpan.FromMinutes(15);
 
     private Session()
     {
@@ -24,6 +26,8 @@ public sealed class Session
     public Browser? Browser { get; private set; }
 
     public DateOnly? LastUsedOn { get; private set; }
+
+    public DateTimeOffset? AdminProvenAt { get; private set; }
 
     public SessionId Id => new(new Guid(Convert.FromHexString(RandomSecret.Hash(TokenHash)).AsSpan(0, IdBytes)));
 
@@ -53,4 +57,15 @@ public sealed class Session
         LastUsedOn = today;
         return true;
     }
+
+    public void ProveAdmin(DateTimeOffset now) => AdminProvenAt = now;
+
+    public void ForgetAdminProof() => AdminProvenAt = null;
+
+    public AdminProof AdminProofAt(DateTimeOffset now) => (now - AdminProvenAt) switch
+    {
+        { } age when age < RecentProof => AdminProof.Recent,
+        { } age when age < AdminOpening => AdminProof.Open,
+        _ => AdminProof.None,
+    };
 }

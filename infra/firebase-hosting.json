@@ -3,6 +3,14 @@
   "trailingSlashBehavior": "REMOVE",
   "rewrites": [
     { "glob": "/api/**", "run": { "serviceId": "decaps-api", "region": "europe-west1" } },
+    {
+      "glob": "/.well-known/oauth-authorization-server",
+      "run": { "serviceId": "decaps-api", "region": "europe-west1" }
+    },
+    {
+      "glob": "/.well-known/oauth-protected-resource/api/mcp",
+      "run": { "serviceId": "decaps-api", "region": "europe-west1" }
+    },
     { "glob": "/@(app|design|legal|privacy){,/**}", "path": "/index.html" },
     { "glob": "/!(assets)", "run": { "serviceId": "decaps-api", "region": "europe-west1" } },
     { "glob": "/beers/*", "run": { "serviceId": "decaps-api", "region": "europe-west1" } },

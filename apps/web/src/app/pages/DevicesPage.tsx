@@ -21,6 +21,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './DevicesPage.module.css'
+import { IconRow, IconRows } from './IconRows'
 import { useCloseSessions, useOwnSessions, type ClosedSessions } from './useOwnSessions'
 
 const ICONS: Record<DeviceSystem, LucideIcon> = {
@@ -73,32 +74,32 @@ type DeviceProps = {
 function Device({ session, now, onDisconnect }: DeviceProps) {
   const { devices } = usePageTexts()
   const { system, openedAt, lastUsedOn, isCurrent } = session
-  const Icon = system === null ? MonitorSmartphone : ICONS[system]
   const name = nameOf(session, devices)
   return (
-    <li className={styles.row}>
-      <Icon className={styles.icon} aria-hidden="true" />
-      <div className={styles.words}>
-        <span className={styles.name}>{name}</span>
-        {isCurrent && (
-          <span>
-            <StatusTag tone="good">{devices.current}</StatusTag>
-          </span>
-        )}
-        {!isCurrent && lastUsedOn !== null && (
-          <span>{devices.lastVisit(pastDay(lastUsedOn, now), now)}</span>
-        )}
-        <span>{devices.signedInOn(new Date(openedAt))}</span>
-      </div>
-      {!isCurrent && (
-        <IconButton
-          icon={LogOut}
-          ariaLabel={devices.disconnectOne(name)}
-          variant="danger"
-          onClick={onDisconnect}
-        />
+    <IconRow
+      icon={system === null ? MonitorSmartphone : ICONS[system]}
+      name={name}
+      action={
+        !isCurrent && (
+          <IconButton
+            icon={LogOut}
+            ariaLabel={devices.disconnectOne(name)}
+            variant="danger"
+            onClick={onDisconnect}
+          />
+        )
+      }
+    >
+      {isCurrent && (
+        <span>
+          <StatusTag tone="good">{devices.current}</StatusTag>
+        </span>
       )}
-    </li>
+      {!isCurrent && lastUsedOn !== null && (
+        <span>{devices.lastVisit(pastDay(lastUsedOn, now), now)}</span>
+      )}
+      <span>{devices.signedInOn(new Date(openedAt))}</span>
+    </IconRow>
   )
 }
 
@@ -112,23 +113,25 @@ function Devices({ sessions, now, onDisconnect }: DevicesProps) {
   const { settings } = useTexts()
   const { devices } = usePageTexts()
   return (
-    <div className={styles.page}>
-      <ul className={styles.list} aria-label={settings.devices}>
-        {sessions.map((session) => (
-          <Device
-            key={session.id}
-            session={session}
-            now={now}
-            onDisconnect={() => onDisconnect(session)}
-          />
-        ))}
-      </ul>
-      {othersAmong(sessions).length > 1 && (
-        <Button variant="secondary" fullWidth onClick={() => onDisconnect('others')}>
-          {devices.disconnectOthers}
-        </Button>
-      )}
-    </div>
+    <IconRows
+      ariaLabel={settings.devices}
+      button={
+        othersAmong(sessions).length > 1 && (
+          <Button variant="secondary" fullWidth onClick={() => onDisconnect('others')}>
+            {devices.disconnectOthers}
+          </Button>
+        )
+      }
+    >
+      {sessions.map((session) => (
+        <Device
+          key={session.id}
+          session={session}
+          now={now}
+          onDisconnect={() => onDisconnect(session)}
+        />
+      ))}
+    </IconRows>
   )
 }
 

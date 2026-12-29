@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**A faster opening**: the invitation link shows the home without waiting for the server, which wakes up as soon as the page opens.",
+  "news": {
+    "fr": "L’appli s’ouvre plus vite, surtout la première fois.",
+    "en": "The app opens faster, especially the first time."
+  }
+}

@@ -1,5 +1,5 @@
 import { clsx } from 'clsx'
-import { Beer, Check, Factory, Merge } from 'lucide-react'
+import { Beer, Bot, ChartColumn, Check, Factory, Merge, ShieldCheck } from 'lucide-react'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
@@ -37,6 +37,18 @@ function CatalogActions() {
       <ButtonLink to={PATHS.merge} variant="ghost">
         <Merge className={styles.icon} aria-hidden="true" />
         {admin.mergeTwo}
+      </ButtonLink>
+      <ButtonLink to={PATHS.assistant} variant="ghost">
+        <Bot className={styles.icon} aria-hidden="true" />
+        {admin.assistant}
+      </ButtonLink>
+      <ButtonLink to={PATHS.usage} variant="ghost">
+        <ChartColumn className={styles.icon} aria-hidden="true" />
+        {admin.usage}
+      </ButtonLink>
+      <ButtonLink to={PATHS.secondCheck} variant="ghost">
+        <ShieldCheck className={styles.icon} aria-hidden="true" />
+        {admin.secondCheck}
       </ButtonLink>
     </div>
   )
@@ -114,7 +126,9 @@ export function ReviewsPage() {
                 ))}
                 <Loaded query={gaps} loading={<LoadingMembers />}>
                   {(found) =>
-                    gapQueues(found).map((queue) => <QueueSection key={queue.id} queue={queue} />)
+                    gapQueues(found, gaps.dataUpdatedAt).map((queue) => (
+                      <QueueSection key={queue.id} queue={queue} />
+                    ))
                   }
                 </Loaded>
                 <SuspendedAccounts members={waiting.suspendedMembers} />

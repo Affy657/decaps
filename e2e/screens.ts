@@ -7,6 +7,7 @@ import {
   openDisconnection,
   openDisconnectionOfOthers,
   openFormats,
+  openFromMemory,
   openFavoriteFormats,
   openMyLevel,
   openSendingSheet,
@@ -22,11 +23,13 @@ import { BEER_PHOTO_SCREENS } from './beerPhoto'
 import {
   limitReached,
   limitReachedOnNewCode,
+  openEntry,
   openNotOwned,
   openOtherFormatOwned,
   scanOverTheLimit,
   sendFirstBeer,
 } from './scan'
+import { SECOND_CHECK_SCREENS } from './secondCheck'
 
 const openThen = thenTouching(openAsMember)
 
@@ -63,6 +66,7 @@ export const SCREENS = [
     '/app/members/Lucas/comparison/beers',
     '/app/settings',
     '/app/settings/devices',
+    '/app/settings/data',
     '/app/feedback',
     '/app/tools',
     '/app/tools/unit-price',
@@ -98,10 +102,10 @@ export const SCREENS = [
     open: openFavoriteFormats,
   },
   { address: '/app/collection/sornette', name: 'the taste of a beer', open: openTasteSheet },
-  ...['Courants', 'Canettes', 'Bouteilles', 'Grands formats', 'Fûts'].map((family) => ({
+  ...['Bouteille', 'Canette', 'Fût'].map((container) => ({
     address: '/app/collection/sornette/formats/bottle25',
-    name: `the choice of a format, ${family}`,
-    open: (page: Page, address: string) => openFormats(page, address, family),
+    name: `the choice of a format, ${container}`,
+    open: (page: Page, address: string) => openFormats(page, address, container),
   })),
   {
     address: '/app/collection/sornette/change',
@@ -114,6 +118,7 @@ export const SCREENS = [
     open: openAbuseWarning,
   },
   ...BEER_PHOTO_SCREENS,
+  ...SECOND_CHECK_SCREENS,
   { address: '/app/collection/sornette', name: 'sending a beer', open: openSendingSheet },
   {
     address: '/app/settings/devices',
@@ -150,8 +155,10 @@ export const SCREENS = [
     name: 'the warning before a first beer leaves',
     open: sendFirstBeer,
   },
+  { address: '/app/scan', name: 'the entry of a new beer', open: openEntry },
   { address: '/app/collection', name: 'a strike', open: openWithStrike },
   { address: '/app/collection', name: 'a suspended account', open: openSuspended },
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },
   { address: '/app/collection', name: 'no network', open: openWithoutNetwork },
+  { address: '/app/collection', name: 'the collection from memory', open: openFromMemory },
 ]

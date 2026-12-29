@@ -4,23 +4,9 @@
 }
 
 .format {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  text-align: start;
-  cursor: pointer;
-}
+  --room-below-format: calc(var(--button-height) + var(--space-10) + var(--safe-bottom));
 
-.format.missing {
-  border-color: var(--color-danger);
-}
-
-.chosen {
-  flex: 1;
-}
-
-.chevron {
-  flex: none;
-  width: var(--icon-size);
-  height: var(--icon-size);
+  min-width: 0;
+  border: 0;
+  outline: none;
 }

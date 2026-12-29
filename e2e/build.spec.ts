@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page, type Response } from '@playwright/test'
 import { openAsMember, openAsVisitor } from './account'
@@ -7,6 +8,10 @@ type ManifestIcon = { src: string; sizes: string; purpose?: string }
 
 const HEAVIEST_FIRST_LOAD = 200_000
 const MOST_KEPT_FILES = 150
+const PUBLIC_ADDRESS: string = JSON.parse(
+  readFileSync('apps/api/src/Decaps.Api/appsettings.json', 'utf8'),
+).App.PublicUrl
+const MAIN_SCRIPT = /\/assets\/index-[^/]+\.js$/
 const REQUIRED_ICON_SIZES = ['192x192', '512x512']
 
 async function openManifest(page: Page): Promise<{ icons: ManifestIcon[]; theme_color: string }> {
@@ -23,6 +28,23 @@ test('the build serves the home with no console error but the refusal of a visit
   await openAsVisitor(page, '/')
   await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()
   expect(errors.filter((error) => !error.includes('401'))).toEqual([])
+})
+
+test('the invitation link shows a picture and a text in a conversation', async ({ page }) => {
+  await openAsVisitor(page, '/?invitation=secret')
+  const contentOf = (name: string) =>
+    page.locator(`meta[property="${name}"], meta[name="${name}"]`).getAttribute('content')
+
+  expect(await contentOf('og:title')).toBe("Décaps'")
+  const description = (await contentOf('og:description')) ?? ''
+  await expect(page.getByText(description, { exact: true })).toBeVisible()
+  expect(await contentOf('description')).toBe(description)
+  expect(await contentOf('twitter:card')).toBe('summary_large_image')
+
+  const picture = new URL((await contentOf('og:image')) ?? '')
+  expect(picture.origin).toBe(PUBLIC_ADDRESS)
+  const answer = await page.request.get(picture.pathname)
+  expect(answer.headers()['content-type']).toBe('image/jpeg')
 })
 
 test('the site runs no script that it does not ship', async ({ page }) => {
@@ -75,6 +97,31 @@ test('the app opens without a network once it is on the phone', async ({
   await context.setOffline(true)
   await page.goto('/app/profile')
   await expect(page.getByRole('heading', { name: 'Pas de réseau' })).toBeVisible()
+})
+
+test('the collection opens without a network once it was read, and goes away with the member', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Playwright drives service workers on Chromium only')
+  await openAsMember(page, '/app/collection')
+  await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await context.setOffline(true)
+  await page.goto('/app')
+  await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
+  await expect(page.getByText(/^De mémoire/)).toBeVisible()
+  await page.getByRole('link', { name: /^La Factice Blonde/ }).click()
+  await expect(page.getByRole('heading', { name: 'La Factice Blonde' })).toBeVisible()
+  await context.setOffline(false)
+  await page.goto('/app/settings')
+  await page.getByRole('button', { name: 'Se déconnecter' }).click()
+  await expect(page).toHaveURL('/')
+  const copies = await page.evaluate(() =>
+    Object.keys(localStorage).filter((name) => name.endsWith('-copy')),
+  )
+  expect(copies).toEqual([])
 })
 
 test('the game opens without a network, even for the first time', async ({
@@ -171,6 +218,38 @@ test('only the icons that a phone crops fill their square', async ({ page }) => 
   expect(await cornerOpacity('/apple-touch-icon.png')).toBe(255)
 })
 
+test.describe('before its own code arrives', () => {
+  test.use({ serviceWorkers: 'block' })
+
+  test('the app wakes the server', async ({ page }) => {
+    await page.route(MAIN_SCRIPT, (route) => route.abort())
+    const waking = page.waitForRequest(/\/api\/health\/ready$/)
+    await openAsVisitor(page, '/')
+    expect((await waking).method()).toBe('GET')
+  })
+
+  for (const { phone, chosen, expected } of [
+    { phone: 'fr-FR', chosen: null, expected: 'fr' },
+    { phone: 'en-GB', chosen: null, expected: 'en' },
+    { phone: 'es-ES', chosen: null, expected: 'en' },
+    { phone: 'fr-FR', chosen: 'en', expected: 'en' },
+  ]) {
+    test.describe(`on a phone in ${phone}, with ${chosen ?? 'no language'} chosen`, () => {
+      test.use({ locale: phone })
+
+      test(`the app asks for its texts, in ${expected}`, async ({ page }) => {
+        await page.addInitScript((language) => {
+          if (language !== null) localStorage.setItem('language', language)
+        }, chosen)
+        await page.route(MAIN_SCRIPT, (route) => route.abort())
+        const texts = page.waitForRequest(/\/(?:fr|en)-[^/]+\.js$/)
+        await openAsVisitor(page, '/')
+        expect((await texts).url()).toMatch(new RegExp(`/${expected}-[^/]+\\.js$`))
+      })
+    })
+  }
+})
+
 test('the first load only fetches the texts of the phone', async ({ page }) => {
   const scripts: string[] = []
   page.on('request', (request) => scripts.push(new URL(request.url()).pathname))
@@ -235,4 +314,15 @@ test.describe('without the service worker, which would bring the app back', () =
       await expect(page.locator('#root')).toBeEmpty()
     })
   }
+})
+
+test('a member takes their data away in a file', async ({ page }) => {
+  await openAsMember(page, '/app/settings/data')
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Télécharger' }).click(),
+  ])
+  expect(file.suggestedFilename()).toMatch(/^decaps-\d{4}-\d{2}-\d{2}\.xlsx$/)
+  const content = readFileSync(await file.path())
+  expect(content.subarray(0, 2).toString()).toBe('PK')
 })

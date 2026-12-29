@@ -1,7 +1,7 @@
 import { onlineManager } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '../api/client'
-import { wakeServer } from '../api/wakeServer'
+import { findNetwork } from '../api/findNetwork'
 import { openBackCamera } from '../camera'
 import { forget, keep, readKept } from '../storage'
 import { SAMPLE_PROFILE, stubApi } from '../test/answers'
@@ -9,6 +9,7 @@ import {
   answering,
   BROKEN,
   currentSimulation,
+  DONE,
   refusing,
   SILENT,
   startSimulation,
@@ -57,6 +58,15 @@ describe('a simulation', () => {
     expect(statuses.map(({ response }) => response.status)).toEqual([401, 200, 200])
   })
 
+  it('accepts at the second try a change that it refused first', async () => {
+    startSimulation({
+      path: '/app',
+      answers: { 'DELETE /me': [refusing(403, 'secondCheckNeeded'), DONE] },
+    })
+    const answers = [await apiClient.DELETE('/me'), await apiClient.DELETE('/me')]
+    expect(answers.map(({ response }) => response.status)).toEqual([403, 204])
+  })
+
   it('breaks a request, like a server that is down', async () => {
     startSimulation({ path: '/app', answers: { 'GET /me': BROKEN } })
     await expect(readProfile()).rejects.toThrow(TypeError)
@@ -85,12 +95,13 @@ describe('a simulation', () => {
     expect(requests.map(({ route }) => route)).toEqual(['GET /me/followers'])
   })
 
-  it('keeps the phone offline, whatever the server says', () => {
+  it('keeps the phone offline, whatever the server says', async () => {
     const requests = realServer()
     startSimulation({ path: '/app', isOffline: true })
     expect(onlineManager.isOnline()).toBe(false)
-    wakeServer()
+    await findNetwork()
     expect(requests).toEqual([])
+    expect(onlineManager.isOnline()).toBe(false)
     stopSimulation()
     expect(onlineManager.isOnline()).toBe(true)
   })

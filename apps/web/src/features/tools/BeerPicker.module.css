@@ -17,24 +17,6 @@
   border-top: 2px dashed var(--color-line);
 }
 
-.choice {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: var(--tap-target-min);
-  padding: var(--space-2) 0;
-  border-radius: var(--radius-md);
-  color: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition: scale var(--duration-pop) var(--ease-pop);
-}
-
-.choice:active {
-  scale: 0.97;
-}
-
-.choice:focus-visible {
-  box-shadow: var(--shadow-focus);
+.heading {
+  font: var(--font-section);
 }

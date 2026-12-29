@@ -1,6 +1,7 @@
 import {
   ChevronLeft,
   CircleUserRound,
+  FileDown,
   Info,
   Lock,
   LogOut,
@@ -82,6 +83,7 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
               label={texts.settings.devices}
               to={PATHS.devices}
             />
+            <SettingsLink icon={FileDown} label={texts.settings.myData} to={PATHS.myData} />
             <LanguageSetting />
             <ThemeSetting />
             <NotificationSetting />

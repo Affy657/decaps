@@ -29,6 +29,7 @@ public static class PublicProfileEndpoints
 
     private static async Task<ContentHttpResult> OpenPageAsync(
         string username,
+        string? invitation,
         IFriendStore friends,
         IWebPage webPage,
         HttpContext context,
@@ -38,9 +39,14 @@ public static class PublicProfileEndpoints
         return await LinkPage.OpenAsync(
             webPage,
             context,
-            app => profile is null ? null : ProfilePreview.For(profile, app),
+            app => profile is null ? null : Present(profile, invitation, app),
             cancellationToken);
     }
+
+    private static LinkPreview Present(PublicProfile profile, string? invitation, Uri app) =>
+        string.IsNullOrWhiteSpace(invitation)
+            ? ProfilePreview.For(profile, app)
+            : ProfilePreview.ForInvitation(profile, invitation, app);
 
     private static async Task<PublicProfile?> FindAsync(
         string username,

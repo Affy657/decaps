@@ -66,6 +66,29 @@ public sealed class PublicProfileEndpointsTests(PostgresApiFixture api) : IClass
             .And.Contain("content=\"1 beer, 1 format. What about you?\"");
     }
 
+    [Fact]
+    public async Task Says_who_invites_when_the_link_carries_an_invitation()
+    {
+        using var member = await api.CreateMemberClientAsync(name: $"Jules{_suffix}");
+
+        var (status, _, html) = await OpenAsync($"/Jules{_suffix}?invitation=secret");
+
+        status.Should().Be(HttpStatusCode.OK);
+        html.Should().Contain($"<title>Jules{_suffix} t&#x27;invite sur Décaps&#x27;</title>")
+            .And.Contain(
+                $"<meta property=\"og:url\" content=\"http://localhost:5183/Jules{_suffix}?invitation=secret\" />");
+    }
+
+    [Fact]
+    public async Task Presents_the_collection_when_the_invitation_is_empty()
+    {
+        using var member = await api.CreateMemberClientAsync(name: $"Lina{_suffix}");
+
+        var (_, _, html) = await OpenAsync($"/Lina{_suffix}?invitation=%20");
+
+        html.Should().Contain($"<title>La collection de Lina{_suffix}</title>");
+    }
+
     [Theory]
     [InlineData("nobody")]
     [InlineData("robots.txt")]
@@ -131,7 +154,7 @@ public sealed class PublicProfileEndpointsTests(PostgresApiFixture api) : IClass
     }
 
     private static bool IsKept(string word) =>
-        Username.TryCreate(word, out var username) && username.IsAddressOfTheApp;
+        !Username.TryCreate(word, out var username) || username.IsAddressOfTheApp;
 
     private async Task<T> ReadAsync<T>(string path, HttpStatusCode expected)
     {

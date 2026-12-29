@@ -50,6 +50,17 @@ A cell changes when the rule changes, never to make the test pass.
 | `GET /{username:outsideTheApi}` | yes | yes | yes | yes | yes |
 | `GET /beers/{beer:outsideTheApi}` | yes | yes | yes | yes | yes |
 
+## Claude
+
+No session opens `POST /mcp`, not even the one of the admin: it takes the token that Claude received after the approval of the admin, and that token opens nothing else. `AssistantConnectionTests` covers both. The three other routes are how Claude asks for a token, and `POST /assistant/tokens` gives one only for a code that the admin approved less than a minute before, or for the last refresh token, which can be shown again for a minute. The reasons are in [decision 0049](adr/0049-claude-fills-the-catalog-from-a-chat.md).
+
+| Route | Visitor | Member | Suspended | Author | Admin |
+|---|---|---|---|---|---|
+| `GET /.well-known/oauth-protected-resource/api/mcp` | yes | yes | yes | yes | yes |
+| `GET /.well-known/oauth-authorization-server` | yes | yes | yes | yes | yes |
+| `POST /assistant/tokens` | yes | yes | yes | yes | yes |
+| `POST /mcp/` | 401 | 401 | 401 | 401 | 401 |
+
 ## Sign-in
 
 `POST /me` asks for the sign-up that `POST /auth/sessions` or `POST /auth/google/sessions` opens for someone new. None of the five people has one, so all are refused. `SignInEndpointsTests` covers the person who has just signed in.
@@ -132,6 +143,8 @@ Any member may read the profile and the collection of any other, without the hea
 
 ## Admin
 
+Being on the admin list is not enough: the admin of this table passed the second check on this session within the last quarter of an hour. Without it, every admin route answers `403` with `secondCheckNeeded`, except the routes of the second check itself, which are how one passes it. The proof opens the admin for twelve hours. The sensitive routes ask for one of less than fifteen minutes: giving or taking back a strike, alone or with a rejection, blocking or unblocking additions, deleting or merging beers, detaching a code, letting Claude in and replacing the key. `SecondCheckEndpointsTests` replays the first rule on every route, and the second on each sensitive action. The reasons are in [decision 0048](adr/0048-second-check-for-the-admin.md).
+
 | Route | Visitor | Member | Suspended | Author | Admin |
 |---|---|---|---|---|---|
 | `GET /admin/reviews` | 401 | 404 | 403 | 404 | yes |
@@ -160,6 +173,15 @@ Any member may read the profile and the collection of any other, without the hea
 | `GET /admin/breweries` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/breweries/{brewery}` | 401 | 404 | 403 | 404 | yes |
 | `GET /admin/catalog-gaps` | 401 | 404 | 403 | 404 | yes |
+| `GET /admin/usage` | 401 | 404 | 403 | 404 | yes |
 | `POST /admin/beers/merge` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/codes/{gtin}` | 401 | 404 | 403 | 404 | yes |
 | `DELETE /admin/codes/{gtin}` | 401 | 404 | 403 | 404 | yes |
+| `GET /admin/assistant` | 401 | 404 | 403 | 404 | yes |
+| `DELETE /admin/assistant` | 401 | 404 | 403 | 404 | yes |
+| `POST /admin/assistant/authorizations` | 401 | 404 | 403 | 404 | yes |
+| `DELETE /admin/assistant/facts/{fact}` | 401 | 404 | 403 | 404 | yes |
+| `GET /admin/second-check` | 401 | 404 | 403 | 404 | yes |
+| `POST /admin/second-check/key` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/second-check/key` | 401 | 404 | 403 | 404 | yes |
+| `POST /admin/second-check/proofs` | 401 | 404 | 403 | 404 | yes |

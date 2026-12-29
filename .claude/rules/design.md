@@ -47,6 +47,7 @@ Everything that grows has a limit, chosen for its place when the screen is writt
 - Fixed elements respect `--safe-top` and `--safe-bottom`.
 - **The bar of the phone above the app continues the screen.** A surface that can touch the top of the screen, other than the beer background, carries `foamAtTop`, `amberAtTop` or `cameraAtTop` as its `ref`, from `shared/topOfScreen.ts`. Its colors are those of the tokens, and `phoneBars.spec.ts` compares them with the page.
 - **The bar of the phone below the app has one color, for both themes.** Android reads it in `theme_color` of the manifest, never in the page. It is the white of `--color-bar` in the light theme, so the two change together.
+- What stays fixed or sticky keeps its room on `:root` with `scroll-padding`, as `BottomBar.module.css` does. Otherwise the keyboard reaches controls hidden behind it.
 
 ## Never
 

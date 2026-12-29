@@ -17,6 +17,7 @@ import {
   entryWith,
   gapsWith,
   reviewsWith,
+  secondCheckWith,
 } from './testReviews'
 
 function openLayout(address: string) {
@@ -38,6 +39,12 @@ function openLayout(address: string) {
   return { ...view, address: () => router.state.location.pathname }
 }
 
+const NO_WORK = {
+  'GET /admin/second-check': () => Response.json(secondCheckWith()),
+  'GET /admin/reviews': () => Response.json(reviewsWith()),
+  'GET /admin/catalog-gaps': () => Response.json(gapsWith()),
+}
+
 const linkTo = (name: RegExp) =>
   within(screen.getByRole('navigation', { name: 'Admin' })).getByRole('link', { name })
 
@@ -46,6 +53,7 @@ describe('AdminLayout', () => {
 
   it('names every kind of work with its count, even at zero', async () => {
     stubApi({
+      ...NO_WORK,
       'GET /admin/reviews': () =>
         Response.json(reviewsWith({ additions: [additionWith()], claims: [claimWith()] })),
       'GET /admin/catalog-gaps': () =>
@@ -71,10 +79,7 @@ describe('AdminLayout', () => {
   })
 
   it('marks the page that is open, and leads to the others', async () => {
-    stubApi({
-      'GET /admin/reviews': () => Response.json(reviewsWith()),
-      'GET /admin/catalog-gaps': () => Response.json(gapsWith()),
-    })
+    stubApi(NO_WORK)
     const { address } = openLayout('/app/admin/beers/canular-cerise')
     await screen.findByRole('heading', { name: 'Écran' })
     expect(linkTo(/^Bières$/)).toHaveAttribute('aria-current', 'page')
@@ -82,12 +87,13 @@ describe('AdminLayout', () => {
     await userEvent.click(linkTo(/^Bières à compléter/))
     expect(address()).toBe('/app/admin/queues/incompleteBeers')
     expect(linkTo(/^Bières à compléter/)).toHaveAttribute('aria-current', 'page')
+    await userEvent.click(linkTo(/^Ce qui sert$/))
+    expect(address()).toBe('/app/admin/usage')
   })
 
   it('starts a new search from the menu', async () => {
     stubApi({
-      'GET /admin/reviews': () => Response.json(reviewsWith()),
-      'GET /admin/catalog-gaps': () => Response.json(gapsWith()),
+      ...NO_WORK,
       'GET /admin/beers': () =>
         Response.json(Array.from({ length: 13 }, (_, place) => entryWith({ id: `beer-${place}` }))),
     })
@@ -102,6 +108,7 @@ describe('AdminLayout', () => {
 
   it('keeps the names while the counts are on their way', async () => {
     stubApi({
+      ...NO_WORK,
       'GET /admin/reviews': () => new Promise<Response>(() => undefined),
       'GET /admin/catalog-gaps': () => new Promise<Response>(() => undefined),
     })

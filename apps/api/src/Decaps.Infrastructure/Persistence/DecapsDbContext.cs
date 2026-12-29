@@ -1,9 +1,11 @@
 using Decaps.Domain.Additions;
+using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
+using Decaps.Domain.Usage;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -39,6 +41,12 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
 
     public DbSet<Session> Sessions => Set<Session>();
 
+    public DbSet<AdminKey> AdminKeys => Set<AdminKey>();
+
+    public DbSet<AssistantAccess> AssistantAccesses => Set<AssistantAccess>();
+
+    public DbSet<CatalogFact> CatalogFacts => Set<CatalogFact>();
+
     public DbSet<SignInAlert> SignInAlerts => Set<SignInAlert>();
 
     public DbSet<Device> Devices => Set<Device>();
@@ -56,6 +64,8 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
     public DbSet<CollectedBeer> CollectedBeers => Set<CollectedBeer>();
 
     public DbSet<SentBeer> SentBeers => Set<SentBeer>();
+
+    public DbSet<WeekTotals> WeekTotals => Set<WeekTotals>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
         configurationBuilder.StoreDomainValues();

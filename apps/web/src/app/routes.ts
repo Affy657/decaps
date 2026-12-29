@@ -1,9 +1,11 @@
 import { replace, type RouteObject } from 'react-router'
 import { receiveGoogleReturn } from '@/features/account/googleSignIn'
-import { forgetInviter } from '@/features/account/inviter'
+import { HomePage } from '@/features/account/HomePage'
+import { forgetAskedPage, forgetInviter } from '@/features/account/inviter'
 import { readPendingCode } from '@/features/account/pendingCode'
 import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
+import { CollectionPage } from '@/features/collection/CollectionPage'
 import { openStyle } from '@/features/styles/openStyle'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import {
@@ -35,7 +37,7 @@ const visitorRoutes: RouteObject[] = [
   {
     path: PATHS.home,
     loader: receiveVisitor,
-    lazy: async () => ({ Component: (await import('@/features/account/HomePage')).HomePage }),
+    Component: HomePage,
   },
   {
     path: PATHS.signIn,
@@ -144,6 +146,39 @@ const adminRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/admin/MergePage')).MergePage }),
   },
   {
+    path: PATHS.secondCheck,
+    ...named(({ admin }) => admin.secondCheck),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await import('@/features/admin/SecondCheckPage')).SecondCheckPage,
+    }),
+  },
+  {
+    path: PATHS.usage,
+    ...named(({ admin }) => admin.usage),
+    loader: loadPageTexts,
+    lazy: async () => ({ Component: (await import('@/features/admin/UsagePage')).UsagePage }),
+  },
+  {
+    path: PATHS.assistant,
+    ...named(({ admin }) => admin.assistant),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await import('@/features/admin/AssistantPage')).AssistantPage,
+    }),
+  },
+  {
+    path: PATHS.connectAssistant,
+    ...named(({ admin }) => admin.connectAssistant),
+    loader: () => {
+      forgetAskedPage()
+      return loadPageTexts()
+    },
+    lazy: async () => ({
+      Component: (await import('@/features/admin/ConnectAssistantPage')).ConnectAssistantPage,
+    }),
+  },
+  {
     path: `${PATHS.memberAdditions}/:username`,
     ...named(({ admin }) => admin.additions),
     loader: loadPageTexts,
@@ -206,6 +241,12 @@ const memberRoutes: RouteObject[] = [
     ...named(({ settings }) => settings.devices),
     loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('./pages/DevicesPage')).DevicesPage }),
+  },
+  {
+    path: PATHS.myData,
+    ...named(({ settings }) => settings.myData),
+    loader: loadPageTexts,
+    lazy: async () => ({ Component: (await import('./pages/MyDataPage')).MyDataPage }),
   },
   {
     path: PATHS.feedback,
@@ -327,9 +368,7 @@ const memberRoutes: RouteObject[] = [
       {
         path: PATHS.collection,
         ...named(({ navigation }) => navigation.collection),
-        lazy: async () => ({
-          Component: (await import('@/features/collection/CollectionPage')).CollectionPage,
-        }),
+        Component: CollectionPage,
       },
       {
         path: `${PATHS.collection}/:beerId`,

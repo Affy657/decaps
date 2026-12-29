@@ -5,6 +5,7 @@ namespace Decaps.Application.CatalogGaps;
 public sealed record BeerToComplete(
     Beer Beer,
     int MemberCount,
+    DateTimeOffset? AddedAt,
     bool IsToCheck,
     bool HasUnknownFormat,
     bool HasBrewery,
@@ -27,6 +28,9 @@ public sealed record BeerToComplete(
         .Where(fact => fact.IsMissing)
         .Select(fact => fact.Gap),
     ];
+
+    public IReadOnlyList<BeerGap> FindFillableGaps() =>
+        [.. FindGaps().Where(gap => gap is not (BeerGap.Format or BeerGap.Photo))];
 
     public bool IsBlank => Beer is { Style: null, AlcoholByVolume: null } && !HasBrewery && !HasStory;
 }

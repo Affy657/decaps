@@ -11,6 +11,7 @@ These words are the ones of the interface, in its two languages. The other words
 | Envoyer une bière | Send a beer | Show a beer you have to a friend, with a ready-made word | Partager, conseiller |
 | Mot | Word | The short sentence that goes with a sent beer, one of four | Message, commentaire |
 | Collection | Collection | The beers you have added | Rayon, frigo |
+| De mémoire | From memory | The collection as the phone last read it, shown when the server cannot be reached. A `Copy` in the code | Hors ligne, cache |
 | Format | Format | The container and its volume | Variante |
 | Unité d'alcool | Unit of alcohol | 10 g of pure alcohol, the French standard glass, counted for each format of a beer | Verre, dose |
 | Sans alcool | Alcohol-free | A beer that holds 1.2% of alcohol at most, the French limit for that name | 0 % |
@@ -55,5 +56,12 @@ These words are the ones of the interface, in its two languages. The other words
 | Repère | Fact | A figure or an advice about alcohol, with its official source | Conseil, règle |
 | Appareil connecté | Signed-in device | A phone or a computer where an account is open. A `Session` in the code, where a `Device` is a phone that receives notifications | Session |
 | Déconnecter | Disconnect | Close the account on another device, from the settings | Révoquer, bannir |
+| Deuxième vérification | Second check | The code of an authenticator app that opens the admin, on top of the sign-in. Its `AdminKey` is what the app and the server share | Double authentification, 2FA, TOTP |
+| Code de secours | Recovery code | Opens the admin once, in place of the code of the app, when the phone is lost | Code de récupération, backup code |
+| Claude | Assistant | What fills the blanks of the catalog from a chat, once the admin has let it in. Its `AssistantAccess` is that permission | Robot, IA, bot |
+| Info de Claude | Catalog fact | A value that Claude wrote on a page, with its source. Not a `Repère` | Donnée, contribution |
+| Retirer | Undo | Take back a value that Claude wrote: the blank comes back | Supprimer, annuler |
+| Ce qui sert | What gets used | The figures of the app for the admin, week by week. `Usage` in the code | Audience, analytics |
+| Membre actif | Active member | A member who opened the app during the week | Utilisateur actif |
 | Tester un cas | Simulation | A screen that is hard to reach, shown to the admin with made-up answers. Nothing is saved | Mode démo, bac à sable |
 | Retour | Feedback | An idea, a problem or a question that a member sends to the admin | Avis |

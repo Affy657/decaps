@@ -21,6 +21,7 @@ export const PATHS = {
   sentBeers: '/app/profile/sent-beers',
   settings: '/app/settings',
   devices: '/app/settings/devices',
+  myData: '/app/settings/data',
   feedback: '/app/feedback',
   news: '/app/news',
   tools: '/app/tools',
@@ -39,6 +40,10 @@ export const PATHS = {
   receivedFeedback: '/app/admin/feedback',
   merge: '/app/admin/merge',
   memberAdditions: '/app/admin/members',
+  secondCheck: '/app/admin/second-check',
+  assistant: '/app/admin/assistant',
+  connectAssistant: '/app/admin/assistant/authorization',
+  usage: '/app/admin/usage',
 } as const
 
 export const LEVEL_KEY = 'level'

@@ -7,6 +7,7 @@ using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
+using Decaps.Domain.Usage;
 using Decaps.Tests;
 using static Decaps.UnitTests.BlondeCodes;
 
@@ -24,6 +25,7 @@ public sealed class LookUpCodeTests
     private readonly InMemoryFriendStore _friends = new() { Beers = [Blonde] };
     private readonly InMemoryAccounts _accounts = new() { Members = { Adrien } };
     private readonly KnownAdmins _admins = new();
+    private readonly InMemoryUsage _usage = new();
     private readonly InMemorySentBeers _sentBeers = new(SampleBeers.Blonde, SampleMembers.Lucas);
 
     [Fact]
@@ -150,6 +152,16 @@ public sealed class LookUpCodeTests
         (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>();
     }
 
+    [Fact]
+    public async Task Counts_every_scan_even_of_an_unknown_code()
+    {
+        await LookUpAsync(CanCode);
+        await LookUpAsync(PackCode);
+        await LookUpAsync(UnknownCode);
+
+        _usage.Scans.Should().Equal(Enumerable.Repeat(Week.Of(Now), 3));
+    }
+
     private void ReachTheLimit() => _collections.OtherAdditions.AddRange(Enumerable.Repeat(Now, 15));
 
     private void Own(BeerFormat format) =>
@@ -164,7 +176,7 @@ public sealed class LookUpCodeTests
     private Task<ScanResult> LookUpAsync(Gtin code)
     {
         var limit = new NewBeerLimit(_collections, _accounts, _admins, new FixedTime(Now));
-        return new LookUpCode(new ReadCode(_catalog, _claims, _catalog, limit), _collections, _friends, _sentBeers)
+        return new LookUpCode(new ReadCode(_catalog, _claims, _catalog, limit), _collections, _friends, _sentBeers, _usage, new FixedTime(Now))
             .ExecuteAsync(Adrien.Id, code, TestContext.Current.CancellationToken);
     }
 

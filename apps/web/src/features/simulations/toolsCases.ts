@@ -1,5 +1,7 @@
+import { writtenComparedPrices } from '@/shared/comparedPrices'
 import { writtenLog, type DrunkBeer } from '@/shared/drinkLog'
 import { PATHS } from '@/shared/paths'
+import { writtenRecentBeers } from '@/shared/recentBeers'
 import { answering } from '@/shared/simulation/simulation'
 import { EMPTY_COLLECTION, FACTICE, HUGE_COLLECTION, LONG_NAME } from './sampleBeers'
 import { caseAt, type SimulatedCase } from './simulatedCase'
@@ -34,6 +36,10 @@ const drinkingAt =
 
 const afterDrinking = drinkingAt(WEIGHT)
 
+const lastChosen = HUGE_COLLECTION.beers
+  .slice(0, 3)
+  .flatMap(({ id, formats }) => formats.slice(0, 1).map(({ format }) => `${id} ${format}`))
+
 export const toolsCases = {
   withoutWeight: drinkingAt(null)(beer(1)),
   oneBeer: afterDrinking(beer(2)),
@@ -48,6 +54,31 @@ export const toolsCases = {
     ...Array.from({ length: 20 }, (_, place) =>
       beer(place * 2, place % 2 === 0 ? {} : { name: LONG_NAME, choice: null }),
     ),
+  ),
+  recentBeers: caseAt(
+    PATHS.bloodAlcohol,
+    { 'GET /me/collection': answering(HUGE_COLLECTION) },
+    {
+      kept: writtenRecentBeers([
+        ...lastChosen,
+        { centiliters: 50, alcoholByVolume: 8 },
+        { centiliters: 25, alcoholByVolume: 4.5 },
+      ]),
+    },
+  ),
+  comparedPrices: caseAt(
+    PATHS.unitPrice,
+    {},
+    {
+      kept: writtenComparedPrices(
+        Array.from({ length: 20 }, (_, place) => ({
+          name: [null, FACTICE.name, LONG_NAME][place % 3] ?? null,
+          centiliters: place % 2 === 0 ? 50 : 33,
+          alcoholByVolume: 8.6 - (place % 4),
+          price: 1.3 + place / 4,
+        })),
+      ),
+    },
   ),
   priceWithoutCollection: caseAt(PATHS.unitPrice, {
     'GET /me/collection': answering(EMPTY_COLLECTION),

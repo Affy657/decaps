@@ -17,10 +17,12 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
 
     public List<Exclusion> Exclusions { get; } = [];
 
+    public InMemoryUsage Usage { get; } = new();
+
     public WelcomePerson WelcomePerson(SentAlerts alerts, DateTimeOffset now)
     {
         var time = new FixedTime(now);
-        return new WelcomePerson(this, this, this, new AlertAboutNewDevice(alerts, time), time);
+        return new WelcomePerson(this, this, this, Usage, new AlertAboutNewDevice(alerts, time), time);
     }
 
     public EmailHash Hash(EmailAddress email) => new($"hash of {email.Value}");
@@ -134,6 +136,14 @@ internal sealed class InMemoryAccounts : ILoginCodeStore, IMemberStore, ISession
     public Task KeepUseAsync(Session session, CancellationToken cancellationToken)
     {
         KeptUses.Add(session);
+        return Task.CompletedTask;
+    }
+
+    public Task KeepAdminProofAsync(Session session, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public Task ForgetAdminProofsAsync(MemberId member, CancellationToken cancellationToken)
+    {
+        Sessions.FindAll(session => session.MemberId == member).ForEach(session => session.ForgetAdminProof());
         return Task.CompletedTask;
     }
 

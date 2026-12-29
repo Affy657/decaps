@@ -1,4 +1,5 @@
 import type { BeerToComplete, CatalogGaps } from '@/shared/api/client'
+import { daysFromNow } from './daysFromNow'
 import { LONG_NAME } from './sampleBeers'
 
 const BEER: BeerToComplete = {
@@ -7,6 +8,7 @@ const BEER: BeerToComplete = {
   color: 'red',
   catalogPhoto: null,
   memberCount: 3,
+  addedAt: null,
   toCheck: false,
   isBlank: false,
   gaps: ['photo', 'story'],
@@ -24,6 +26,7 @@ export const GAPS: CatalogGaps = {
   beers: [
     {
       ...BEER,
+      addedAt: daysFromNow(0),
       toCheck: true,
       isBlank: true,
       gaps: ['style', 'alcoholByVolume', 'photo', 'brewery', 'story'],
@@ -33,6 +36,7 @@ export const GAPS: CatalogGaps = {
       id: 'long-name',
       name: LONG_NAME,
       color: null,
+      addedAt: daysFromNow(-9),
       gaps: ['brand', 'variant', 'color', 'alcoholByVolume', 'format', 'photo', 'brewery', 'story'],
     },
     { ...BEER, id: 'songe-creux', name: 'Songe Creux', color: 'black' },

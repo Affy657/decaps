@@ -64,6 +64,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         ["PUT /me/collection/{beer}/photo"] = SampleForms.SinglePhoto(SamplePhotos.Jpeg(1200, 1600)),
         ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
         ["PUT /me/collection/{beer}/taste"] = new { bitter = 4 },
+        ["POST /admin/assistant/authorizations"] = SampleAssistant.Request,
         ["PUT /admin/beers/{beer}"] = new
         {
             name = "Postiche Soleil",
@@ -234,6 +235,9 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                     return new { email, code = api.Codes.For(email) };
                 }
 
+            case "POST /assistant/tokens":
+                return new FormUrlEncodedContent(SampleAssistant.FormOf(await api.ApproveAssistantAsync()));
+
             case "POST /auth/google/sessions":
                 return await ReceiveFromGoogleAsync();
 
@@ -242,6 +246,9 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
 
             case "POST /admin/beers/merge":
                 return new { kept = PostgresApiFixture.Blonde.Value, duplicate = beer.Value };
+
+            case "PUT /admin/second-check/key" or "POST /admin/second-check/proofs":
+                return new { code = PostgresApiFixture.AdminAppCode };
 
             default:
                 return Bodies.GetValueOrDefault(route);
@@ -277,6 +284,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             "changeRequest" => (await api.AddChangeRequestAsync(beer)).Value,
             "report" => (await api.AddReportAsync()).Value,
             "brewery" => (await api.AddBreweryAsync()).Value,
+            "fact" => (await api.FillAsync(beer)).Value,
             "feedback" => (await api.AddFeedbackAsync()).Value,
             "strike" => _received.Value,
             "session" when person == Author => (await client.ReadAsync<OwnSessionResponse[]>("/me/sessions"))[0].Id,
@@ -304,8 +312,12 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         _ => api.CreateMemberClientAsync(),
     };
 
-    private static HttpContent ContentOf(object body) =>
-        body is IReadOnlyDictionary<string, object> form ? SampleForms.ContentOf(form) : JsonContent.Create(body);
+    private static HttpContent ContentOf(object body) => body switch
+    {
+        HttpContent content => content,
+        IReadOnlyDictionary<string, object> form => SampleForms.ContentOf(form),
+        _ => JsonContent.Create(body),
+    };
 
     private static IReadOnlyList<AccessMatrixRow> ReadMatrix() =>
         AccessMatrixDocument.Parse(File.ReadLines(Path.Combine(AppContext.BaseDirectory, "access-matrix.md")));
@@ -332,7 +344,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                 "beer" => beer.Value.ToString(),
                 "gtin" => code,
                 "photo" => photo.Value,
-                "addition" or "brewery" or "claim" or "changeRequest" or "report" or "feedback" or "strike" or "session" => contribution.ToString(),
+                "addition" or "brewery" or "claim" or "changeRequest" or "report" or "fact" or "feedback" or "strike" or "session" => contribution.ToString(),
                 "profilePhoto" => contribution.ToString("N"),
                 "username" when IsAboutStrike(route) => _struck,
                 var name => ParameterValues[name],

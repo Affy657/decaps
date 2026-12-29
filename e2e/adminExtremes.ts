@@ -17,6 +17,7 @@ import {
 const FULL_QUEUE = 100
 const BEERS = 300
 const BREWERIES = 300
+const LONGEST_HOST_PART = 60
 const GTIN = '02000000000909'
 
 const beer = {
@@ -64,6 +65,7 @@ const memberAt = (place: number) => ({
 
 const ANSWERS = {
   '/api/me': { ...PROFILE, username: WIDEST_USERNAME, additionsBlocked: false, isAdmin: true },
+  '/api/admin/second-check': { isSetUp: true, isOpen: true, recoveryCodesLeft: 10 },
   '/api/admin/reviews': {
     additions: many(FULL_QUEUE, (place) => ({
       id: `addition-${place}`,
@@ -113,6 +115,7 @@ const ANSWERS = {
     beers: many(FULL_QUEUE, (place) => ({
       ...entryAt(place),
       memberCount: 12_345,
+      addedAt: DAY,
       toCheck: place % 2 === 0,
       isBlank: place % 3 === 0,
       gaps: EVERY_BEER_GAP,
@@ -132,6 +135,35 @@ const ANSWERS = {
     codeCount: 1234,
     toCheck: place % 2 === 0,
   })),
+  '/api/admin/usage': {
+    weeks: many(6, (place) => ({
+      startsOn: `2026-10-${12 + place}`,
+      memberCount: 12_345,
+      scanCount: 98_765,
+      addedBeerCount: 88_888 - place,
+      followCount: 44_444,
+      sentBeerCount: place,
+    })),
+    joinedCount: 12_345,
+    returnedCount: 10_000,
+  },
+  '/api/admin/assistant': {
+    address: `https://${'d'.repeat(LONGEST_HOST_PART)}.example/api/mcp`,
+    access: { approvedAt: DAY, expiresAt: DAY, lastUsedAt: DAY },
+    factCount: 12_345,
+    facts: many(FULL_QUEUE, (place) => ({
+      id: `fact-${place}`,
+      beerId: `beer-${place}`,
+      breweryId: null,
+      entryName: nameAt(place),
+      field: 'story',
+      value: '',
+      story,
+      source: `https://${'w'.repeat(LONGEST_HOST_PART)}.example/histoire`,
+      filledAt: DAY,
+      isUndone: place % 3 === 0,
+    })),
+  },
   '/api/admin/breweries': many(BREWERIES, (place) => ({
     id: `brewery-${place}`,
     name: nameAt(place),
@@ -201,4 +233,6 @@ export const EXTREME_ADMIN_SCREENS = [
   '/app/admin/breweries',
   '/app/admin/breweries/brewery-0',
   '/app/admin/members/Lucas',
+  '/app/admin/usage',
+  '/app/admin/assistant',
 ].map((address) => ({ address, name: address, open: openAdminAtExtremes }))

@@ -40,6 +40,15 @@ export const writtenChoice = (
   strength: beer.alcoholByVolume === null ? '' : write(beer.alcoholByVolume),
 })
 
+export const writtenDrink = (
+  { centiliters, alcoholByVolume }: Drink,
+  write: (number: number) => string,
+): DrinkDraft => ({
+  choice: null,
+  volume: write(centiliters),
+  strength: write(alcoholByVolume),
+})
+
 export function volumeIn(typed: string): number | null {
   const centiliters = numberIn(typed, { decimals: 1, highest: LARGEST_VOLUME })
   return centiliters === 0 ? null : centiliters

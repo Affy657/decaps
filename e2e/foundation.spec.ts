@@ -128,7 +128,7 @@ test('a member comes back from Google to the collection', async ({ page }) => {
 
 test('the design page renders both themes without any console error', async ({ page }) => {
   const errors = collectConsoleErrors(page)
-  await page.goto('/design')
+  await openAsMember(page, '/design')
   await expect(page.getByRole('heading', { name: 'Clair' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Sombre' })).toBeVisible()
   expect(errors).toEqual([])

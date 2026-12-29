@@ -2,6 +2,7 @@ import type { OwnStrike, Profile } from '@/shared/api/client'
 import { PATHS } from '@/shared/paths'
 import { answering, BROKEN } from '@/shared/simulation/simulation'
 import { daysFromNow } from './daysFromNow'
+import { EMPTY_COLLECTION, HUGE_COLLECTION } from './sampleBeers'
 import { ONLY_SESSION, TEN_SESSIONS, THREE_SESSIONS } from './sampleSessions'
 import { caseAt } from './simulatedCase'
 
@@ -53,4 +54,7 @@ export const accountCases = {
     'DELETE /me/sessions': BROKEN,
     'DELETE /me/sessions/{session}': BROKEN,
   }),
+  hugeData: caseAt(PATHS.myData, { 'GET /me/collection': answering(HUGE_COLLECTION) }),
+  emptyData: caseAt(PATHS.myData, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
+  brokenData: caseAt(PATHS.myData, { 'GET /me/collection': BROKEN }),
 }

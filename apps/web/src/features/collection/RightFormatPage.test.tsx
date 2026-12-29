@@ -32,7 +32,7 @@ function open(format = 'can33') {
   return { router, ...render(withApp(<RouterProvider router={router} />)) }
 }
 
-const choose = (format: RegExp) => userEvent.click(screen.getByRole('radio', { name: format }))
+const choose = (volume: string) => userEvent.click(screen.getByRole('radio', { name: volume }))
 const confirm = () => userEvent.click(screen.getByRole('button', { name: 'Valider ce format' }))
 
 describe('RightFormatPage', () => {
@@ -52,9 +52,10 @@ describe('RightFormatPage', () => {
     expect(screen.getByText('Postiche')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'En savoir plus : Quel format ?' }))
     expect(screen.getByText(/il change aussi pour les autres membres/)).toBeInTheDocument()
-    expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName('33 cl Canette')
+    expect(screen.getByRole('radio', { name: 'Canette' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: '33 cl' })).toBeChecked()
     expect(await axe(container)).toHaveNoViolations()
-    await choose(/50\s*cl.*Canette/)
+    await choose('50 cl')
     await confirm()
     expect(await screen.findByText('The beer page')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/app/collection/postiche')
@@ -79,10 +80,10 @@ describe('RightFormatPage', () => {
     })
     open()
     await screen.findByRole('heading', { name: 'Quel format ?' })
-    await choose(/50\s*cl.*Canette/)
+    await choose('50 cl')
     await confirm()
     expect(await screen.findByRole('alert')).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /50\s*cl.*Canette/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: '50 cl' })).toBeChecked()
   })
 
   it.each([

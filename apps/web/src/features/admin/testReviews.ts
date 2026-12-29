@@ -1,9 +1,11 @@
 import type {
   AdditionToCheck,
+  Assistant,
   BeerToComplete,
   BreweryEntry,
   BreweryToComplete,
   CatalogEntry,
+  CatalogFact,
   CatalogGaps,
   ChangeToCheck,
   ClaimToCheck,
@@ -12,7 +14,10 @@ import type {
   MemberAdditions,
   ReportToCheck,
   Reviews,
+  SecondCheck,
   WholeEntry,
+  Usage,
+  WeekOfUse,
 } from '@/shared/api/client'
 
 type AddedBeer = AdditionToCheck['beer']
@@ -117,6 +122,7 @@ export function beerToCompleteWith(facts: Partial<BeerToComplete> = {}): BeerToC
     color: 'blonde',
     catalogPhoto: null,
     memberCount: 3,
+    addedAt: null,
     toCheck: false,
     isBlank: false,
     gaps: ['photo', 'story'],
@@ -217,4 +223,55 @@ export function memberAdditionsWith(facts: Partial<MemberAdditions> = {}): Membe
     latest: [memberAdditionWith()],
     ...facts,
   }
+}
+
+export function secondCheckWith(facts: Partial<SecondCheck> = {}): SecondCheck {
+  return { isSetUp: true, isOpen: true, recoveryCodesLeft: 10, ...facts }
+}
+
+export function factWith(facts: Partial<CatalogFact> = {}): CatalogFact {
+  return {
+    id: 'fact-1',
+    beerId: null,
+    breweryId: 'factice',
+    entryName: 'Brasserie de la Factice',
+    field: 'city',
+    value: 'Faussebourg',
+    story: null,
+    source: 'https://www.factice.example/histoire',
+    filledAt: new Date().toISOString(),
+    isUndone: false,
+    ...facts,
+  }
+}
+
+export function assistantWith(changed: Partial<Assistant> = {}): Assistant {
+  const facts = changed.facts ?? [factWith()]
+  return {
+    address: 'https://decaps.example/api/mcp',
+    access: {
+      approvedAt: '2026-12-28T12:00:00Z',
+      expiresAt: '2027-01-27T12:00:00Z',
+      lastUsedAt: new Date().toISOString(),
+    },
+    factCount: facts.length,
+    facts,
+    ...changed,
+  }
+}
+
+export function weekWith(facts: Partial<WeekOfUse> = {}): WeekOfUse {
+  return {
+    startsOn: '2026-12-28',
+    memberCount: 4,
+    scanCount: 30,
+    addedBeerCount: 12,
+    followCount: 3,
+    sentBeerCount: 2,
+    ...facts,
+  }
+}
+
+export function usageWith(facts: Partial<Usage> = {}): Usage {
+  return { weeks: [weekWith()], joinedCount: 9, returnedCount: 6, ...facts }
 }

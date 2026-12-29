@@ -2,7 +2,9 @@ import { clsx } from 'clsx'
 import {
   Barcode,
   Beer,
+  Bot,
   Camera,
+  ChartColumn,
   ClipboardPen,
   Factory,
   FilePlus,
@@ -13,10 +15,12 @@ import {
   NotebookPen,
   PencilLine,
   Scale,
+  ShieldCheck,
   type LucideIcon,
 } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { NavLink } from 'react-router'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
 import { PATHS } from '@/shared/paths'
 import styles from './AdminNavigation.module.css'
 import { queuePath } from './adminPaths'
@@ -45,10 +49,10 @@ const ICONS = {
 
 function useQueueCounts(): ReadonlyMap<ReviewQueue | GapQueue, number> {
   const reviews = useReviews()
-  const { data: gaps } = useCatalogGaps()
+  const gaps = useCatalogGaps()
   const queues = [
     ...(reviews.data === undefined ? [] : reviewQueues(reviews.data, reviews.dataUpdatedAt)),
-    ...(gaps === undefined ? [] : gapQueues(gaps)),
+    ...(gaps.data === undefined ? [] : gapQueues(gaps.data, gaps.dataUpdatedAt)),
   ]
   return new Map(queues.map(({ id, count }) => [id, count]))
 }
@@ -104,6 +108,7 @@ function Destinations({
 
 export function AdminNavigation() {
   const admin = useAdminTexts()
+  const { secondCheck } = usePageTexts()
   const counts = useQueueCounts()
   return (
     <nav className={styles.navigation} aria-label={admin.navigation}>
@@ -126,6 +131,19 @@ export function AdminNavigation() {
         </Destination>
         <Destination to={PATHS.merge} icon={Merge}>
           {admin.mergeTwo}
+        </Destination>
+        <Destination to={PATHS.assistant} icon={Bot} end>
+          {admin.assistant}
+        </Destination>
+      </Destinations>
+      <Destinations title={admin.members}>
+        <Destination to={PATHS.usage} icon={ChartColumn}>
+          {admin.usage}
+        </Destination>
+      </Destinations>
+      <Destinations title={secondCheck.security}>
+        <Destination to={PATHS.secondCheck} icon={ShieldCheck}>
+          {admin.secondCheck}
         </Destination>
       </Destinations>
     </nav>

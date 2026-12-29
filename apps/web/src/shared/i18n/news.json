@@ -1,6 +1,63 @@
 {
   "versions": [
     {
+      "version": "0.29.0",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "fr": "Ta collection s’affiche même sans réseau, pour savoir si tu as déjà une bière.",
+          "en": "Your collection shows even without a connection, so you know whether you already have a beer."
+        },
+        {
+          "fr": "Quand tu invites un ami, ton lien s’affiche avec ton nom et une image dans la conversation.",
+          "en": "When you invite a friend, your link shows your name and a picture in the conversation."
+        }
+      ],
+      "changed": [],
+      "fixed": [
+        {
+          "fr": "Avec un clavier ou un lecteur d’écran, on voit toujours où on est, et une recherche dit combien elle trouve de résultats.",
+          "en": "With a keyboard or a screen reader, you always see where you are, and a search says how many results it finds."
+        }
+      ]
+    },
+    {
+      "version": "0.28.0",
+      "date": "2026-12-28",
+      "added": [
+        {
+          "fr": "Retrouve tes dernières bières en haut des calculateurs, sans les chercher à nouveau.",
+          "en": "Find your last beers at the top of the calculators, without searching again."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "version": "0.26.1",
+      "date": "2026-12-28",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Nouveau logo : une grande capsule, et toutes celles de l’appli prennent les mêmes dents.",
+          "en": "New logo: a large bottle cap, and every cap in the app takes the same teeth."
+        }
+      ],
+      "fixed": []
+    },
+    {
+      "version": "0.25.0",
+      "date": "2026-12-28",
+      "added": [
+        {
+          "fr": "Télécharge ton profil, ta collection et tes notes dans un fichier, depuis les réglages.",
+          "en": "Download your profile, collection and ratings in a file, from the settings."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
       "version": "0.23.0",
       "date": "2026-12-28",
       "added": [

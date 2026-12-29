@@ -3,10 +3,11 @@ import { Send } from 'lucide-react'
 import { useState } from 'react'
 import type { Recipient, SentWord } from '@/shared/api/client'
 import { problemOf, problemText, problemTitle } from '@/shared/api/problem'
-import { findNetwork } from '@/shared/api/wakeServer'
+import { findNetwork } from '@/shared/api/findNetwork'
 import { Button } from '@/shared/components/Button/Button'
 import { Chip } from '@/shared/components/Chip/Chip'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
+import { ResultCount } from '@/shared/ResultCount'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
@@ -37,8 +38,9 @@ function SearchedRecipients({ recipients, sending }: SearchedRecipientsProps) {
   return (
     <>
       {isLong && <SearchField label={friends.findByUsername} value={search} onChange={setSearch} />}
+      <ResultCount count={search === '' ? null : found.length} nothing={friends.nobodyTitle} />
       {found.length === 0 ? (
-        <output className={styles.waiting}>{friends.nobodyTitle}</output>
+        <p className={styles.waiting}>{friends.nobodyTitle}</p>
       ) : (
         <RecipientRow
           recipients={availableFirst(found)}

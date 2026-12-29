@@ -119,6 +119,7 @@ const TO_COMPLETE = {
   color: 'blonde',
   catalogPhoto: null,
   memberCount: 9,
+  addedAt: null,
   toCheck: false,
   isBlank: false,
   gaps: ['format', 'photo', 'story'],
@@ -142,6 +143,7 @@ const GAPS = {
       ...TO_COMPLETE,
       id: 'long-name',
       name: 'Brasserie Artisanale du Vieux Moulin Triple Réserve Interminable',
+      addedAt: NOW,
       toCheck: true,
       gaps: EVERY_GAP,
     },
@@ -198,8 +200,57 @@ const MEMBER = {
   latest: LATEST,
 }
 
+const FACT = {
+  id: 'city',
+  beerId: null,
+  breweryId: BREWERIES[0].id,
+  entryName: BREWERIES[0].name,
+  field: 'city',
+  value: 'Faussebourg',
+  story: null,
+  source: 'https://www.brasserie-de-la-factice.example/histoire',
+  filledAt: NOW,
+  isUndone: false,
+}
+const ASSISTANT = {
+  address: 'https://decaps.example/api/mcp',
+  access: { approvedAt: NOW, expiresAt: '2027-01-23T12:00:00Z', lastUsedAt: NOW },
+  factCount: 3,
+  facts: [
+    FACT,
+    { ...FACT, id: 'undone', field: 'foundedIn', value: '1897', isUndone: true },
+    {
+      ...FACT,
+      id: 'story',
+      beerId: BEER.id,
+      breweryId: null,
+      entryName: BEER.name,
+      field: 'story',
+      value: '',
+      story: BREWERIES[0].story,
+    },
+  ],
+}
+
+const WEEK = {
+  memberCount: 9,
+  scanCount: 97,
+  addedBeerCount: 52,
+  followCount: 14,
+  sentBeerCount: 0,
+}
+const USAGE = {
+  weeks: [
+    { ...WEEK, startsOn: '2026-12-14', scanCount: 1240 },
+    { ...WEEK, startsOn: '2026-12-21', memberCount: 4 },
+  ],
+  joinedCount: 17,
+  returnedCount: 11,
+}
+
 const ANSWERS = {
   '/api/me': { ...PROFILE, additionsBlocked: false, isAdmin: true },
+  '/api/admin/second-check': { isSetUp: true, isOpen: true, recoveryCodesLeft: 2 },
   '/api/admin/reviews': {
     additions: [
       ADDITION,
@@ -229,6 +280,8 @@ const ANSWERS = {
     ],
   },
   '/api/admin/breweries': BREWERIES,
+  '/api/admin/usage': USAGE,
+  '/api/admin/assistant': ASSISTANT,
   '/api/admin/members/Lucas/additions': MEMBER,
   '/api/admin/members/Hugo/additions': { ...MEMBER, ...SUSPENDED },
 }
@@ -254,6 +307,10 @@ export const ADMIN_SCREENS = [
   '/app/admin/merge?beer=la-factice&name=La+Factice&other=factice&otherName=Factice',
   '/app/admin/members/Lucas',
   '/app/admin/members/Hugo',
+  '/app/admin/second-check',
+  '/app/admin/usage',
+  '/app/admin/assistant',
+  '/app/admin/assistant/authorization',
 ]
 
 export async function openAsAdmin(page: Page, address: string): Promise<void> {
