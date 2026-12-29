@@ -312,6 +312,22 @@ public sealed class CollectedBeerTests
     }
 
     [Fact]
+    public void Corrects_a_misread_code_and_nothing_else()
+    {
+        var collected = WithTwoFormats();
+        var misread = ScanOf(BeerFormat.Can50, Today) with { Code = SampleCodes.Next() };
+        collected.Add(misread);
+        var before = collected.MoveTo(Beer);
+        var right = SampleCodes.Next();
+
+        collected.CorrectCode(misread.Code, right);
+
+        collected.Formats.Single(format => format.Format == BeerFormat.Can50).Code.Should().Be(right);
+        collected.Formats.Where(format => format.Code == right).Should().ContainSingle();
+        collected.Should().BeEquivalentTo(before, options => options.For(beer => beer.Formats).Exclude(format => format.Code));
+    }
+
+    [Fact]
     public void Gives_its_opinion_with_its_last_format()
     {
         var scan = ScanOf(BeerFormat.Can33, Yesterday);

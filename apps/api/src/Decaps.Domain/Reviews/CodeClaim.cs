@@ -11,7 +11,7 @@ public sealed class CodeClaim : Contribution
 
     public CodeClaimId Id { get; private init; }
 
-    public Gtin Gtin { get; private init; }
+    public Gtin Gtin { get; private set; }
 
     public BeerId? BeerId { get; private set; }
 
@@ -30,4 +30,6 @@ public sealed class CodeClaim : Contribution
     };
 
     public void FollowTo(BeerId kept) => BeerId = kept;
+
+    public void CorrectCode(Gtin right) => Gtin = right;
 }

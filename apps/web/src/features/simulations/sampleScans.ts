@@ -1,4 +1,4 @@
-import type { AdditionAnswer } from '@/shared/api/client'
+import type { AdditionAnswer, BeerSuggestion } from '@/shared/api/client'
 import {
   CATALOG_BEER,
   EXPERIENCE_GAINS,
@@ -111,6 +111,19 @@ export const DISCOVERY: AnswerTo<'newBeer'> = {
   earnedExperience: 45,
 }
 export const SENT_BY_FRIEND: AnswerTo<'newBeer'> = { ...NEW_BEER, sentBy: [INES] }
+const suggestionOf = ({ id, name, color, alcoholByVolume, catalogPhoto }: BeerSuggestion) => ({
+  id,
+  name,
+  color,
+  alcoholByVolume,
+  catalogPhoto,
+})
+export const LOOK_ALIKE: BeerSuggestion = suggestionOf(FACTICE)
+export const LOOK_ALIKES: readonly BeerSuggestion[] = [
+  LOOK_ALIKE,
+  suggestionOf(CATALOG_BEER),
+  { ...suggestionOf(CATALOG_BEER), id: 'pipeau-interminable', name: LONG_NAME, color: null },
+]
 export const LONG_NAMED: AnswerTo<'newBeer'> = {
   ...NEW_BEER,
   beer: { ...FACTICE, name: LONG_NAME, brand: LONG_NAME },

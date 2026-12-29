@@ -55,6 +55,30 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
         return entries is [var entry] ? new CatalogBeer(entry, codes, info) : null;
     }
 
+    public Task<CatalogChange> AddAsync(Beer beer, BeerCode? code, CancellationToken cancellationToken) =>
+        context.SaveAsync(
+            async () =>
+            {
+                if (await ExistsAsync(beer.Id, cancellationToken))
+                {
+                    return CatalogChange.Done;
+                }
+
+                if (code is not null)
+                {
+                    if (await context.BeerCodes.AnyAsync(known => known.Gtin == code.Gtin, cancellationToken))
+                    {
+                        return CatalogChange.CodeTaken;
+                    }
+
+                    context.Add(code);
+                }
+
+                context.Add(beer);
+                return CatalogChange.Done;
+            },
+            cancellationToken);
+
     public Task<CatalogChange> CorrectAsync(Beer beer, CancellationToken cancellationToken) =>
         ChangeAsync(beer.Id, stored => beer with { Photo = stored.Photo }, cancellationToken);
 

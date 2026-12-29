@@ -42,6 +42,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IBeerCatalog, EfBeerCatalog>()
             .AddScoped<IBreweries, EfBreweries>()
             .AddScoped<ICatalogEditor, EfCatalogEditor>()
+            .AddScoped<ICodeEditor, EfCodeEditor>()
             .AddScoped<ICatalogGaps, EfCatalogGaps>()
             .AddScoped<ICollectionStore, EfCollectionStore>()
             .AddScoped<IProfilePhotoStore, EfProfilePhotoStore>()

@@ -1,4 +1,4 @@
-import { BrandCap } from '@/features/beers/BrandCap'
+import { BrandCap } from './BrandCap'
 import type { WholeEntry } from '@/shared/api/client'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 

@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { Cap } from '@/shared/components/Cap/Cap'
-import { EntryFrame, type PicturedBeer } from './EntryFrame'
+import { EntryFrame, type PicturedBeer } from '@/features/beers/EntryFrame'
 import styles from './PairOfBeers.module.css'
 import { StatusTag } from './StatusTag'
 

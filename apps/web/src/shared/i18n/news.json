@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.32.0",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "fr": "Quand tu ajoutes une bière inconnue, on te montre celle du catalogue qui lui ressemble. Tu peux aussi écrire sa version, son degré et sa brasserie ou son pays.",
+          "en": "When you add an unknown beer, we show you the one in the catalog that looks like it. You can also write its version, its strength and its brewery or country."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
       "version": "0.31.2",
       "date": "2026-12-29",
       "added": [],

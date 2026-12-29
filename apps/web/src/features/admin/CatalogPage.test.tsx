@@ -41,6 +41,10 @@ describe('CatalogPage', () => {
     expect(first).toHaveTextContent('Canular Cerise9 membres, 2 codes-barres')
     expect(second).toHaveTextContent('À vérifier')
     expect(screen.getByText('2 bières')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ajouter une bière' })).toHaveAttribute(
+      'href',
+      `${ADDRESS}/new`,
+    )
     expect(await axe(container)).toHaveNoViolations()
   })
 

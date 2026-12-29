@@ -1,4 +1,4 @@
-import type { AdditionAnswer, OwnedBeer } from '@/shared/api/client'
+import type { AdditionAnswer, BeerSuggestion, OwnedBeer } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import { toGtin } from '@/shared/domain/gtin'
 import { PATHS } from '@/shared/paths'
@@ -19,6 +19,8 @@ import {
   LEVEL_GAINED,
   LIMIT_REACHED,
   LONG_NAMED,
+  LOOK_ALIKE,
+  LOOK_ALIKES,
   MANY_FORMATS_OWNED,
   NEW_BEER,
   OUTCOMES,
@@ -71,8 +73,12 @@ const tasting = (
 
 const adding = (answer: AnswerTo<'newBeer'>) => tasting(answer, answering(answer))
 
-const sendingUnknown = (answer: AnswerTo<'unknownCode'>) =>
+const sendingUnknown = (
+  answer: AnswerTo<'unknownCode'>,
+  lookAlikes: readonly BeerSuggestion[] = [],
+) =>
   afterScan(answering(answer), {
+    'GET /beers': answering([...lookAlikes]),
     'POST /codes': answering(NEW_BEER),
     ...owning(NEW_BEER.beer),
   })
@@ -103,6 +109,8 @@ const outcomeCases = {
 export const scanCases = {
   ...outcomeCases,
   firstAddition: sendingUnknown({ ...OUTCOMES.unknownCode, isFirstAddition: true }),
+  lookAlike: sendingUnknown(OUTCOMES.unknownCode, [LOOK_ALIKE]),
+  manyLookAlikes: sendingUnknown(OUTCOMES.unknownCode, LOOK_ALIKES),
   firstBeer: adding(FIRST_BEER),
   discovery: adding(DISCOVERY),
   addedWithoutPhoto: adding({ ...NEW_BEER, beer: NEVER_PHOTOGRAPHED }),

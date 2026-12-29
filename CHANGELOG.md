@@ -2,6 +2,13 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.32.0] - 2026-12-29
+
+### Added
+
+- **Codes and beers of the admin**: replace a misread barcode without touching the collections, move a barcode to another beer or to a new one along with the collections that it filled, and create a beer from scratch.
+- **A fuller entry for an unknown beer**: the app shows the beer of the catalog that looks like it before it adds another one, and the version, the strength and the brewery or country can be written, without having to.
+
 ## [0.31.2] - 2026-12-29
 
 ### Changed

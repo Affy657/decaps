@@ -1,6 +1,6 @@
 import type { CatalogEntry } from '@/shared/api/client'
 import { AdminRow } from './AdminRow'
-import { EntryFrame } from './EntryFrame'
+import { EntryFrame } from '@/features/beers/EntryFrame'
 import { StatusTag } from './StatusTag'
 import { useAdminTexts } from './useAdminTexts'
 

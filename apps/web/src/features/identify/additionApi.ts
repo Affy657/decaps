@@ -9,6 +9,7 @@ import type { BeerFormat } from '@/shared/domain/format'
 import type { Gtin } from '@/shared/domain/gtin'
 
 const PHOTO_WAIT_MS = 60_000
+const LOOK_ALIKES_WAIT_MS = 5000
 
 export type Addition = {
   readonly scanId: string
@@ -16,6 +17,9 @@ export type Addition = {
   readonly photo: Blob
   readonly format: BeerFormat
   readonly beer: { readonly beerId: string } | { readonly name: string }
+  readonly variant: string | null
+  readonly alcoholByVolume: string | null
+  readonly origin: string | null
 }
 
 export function formOf(fields: Readonly<Record<string, string | Blob | null>>): FormData {
@@ -28,6 +32,16 @@ export function formOf(fields: Readonly<Record<string, string | Blob | null>>): 
 
 export async function searchBeers(search: string): Promise<readonly BeerSuggestion[]> {
   return dataOf(await apiClient.GET('/beers', { params: { query: { search } } }))
+}
+
+export async function findLookAlikes(name: string): Promise<readonly BeerSuggestion[]> {
+  try {
+    const query = { search: name }
+    const wait = fetchWithin(LOOK_ALIKES_WAIT_MS)
+    return dataOf(await apiClient.GET('/beers', { params: { query }, fetch: wait }))
+  } catch {
+    return []
+  }
 }
 
 export async function addBeer({ beer, ...addition }: Addition): Promise<AdditionAnswer> {

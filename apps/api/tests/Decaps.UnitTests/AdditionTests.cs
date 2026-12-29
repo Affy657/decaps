@@ -85,6 +85,18 @@ public sealed class AdditionTests
         addition.DecidedAt.Should().Be(Yesterday);
     }
 
+    [Fact]
+    public void Takes_the_right_code_after_a_misreading()
+    {
+        var addition = NewBeer();
+        var right = SampleCodes.Next();
+
+        addition.CorrectCode(right);
+
+        addition.Gtin.Should().Be(right);
+        addition.Status.Should().Be(ReviewStatus.ToCheck);
+    }
+
     private static Addition NewBeer()
     {
         BeerName.TryCreate("Canular Cerise", out var name);

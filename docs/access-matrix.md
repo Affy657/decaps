@@ -143,7 +143,7 @@ Any member may read the profile and the collection of any other, without the hea
 
 ## Admin
 
-Being on the admin list is not enough: the admin of this table passed the second check on this session within the last quarter of an hour. Without it, every admin route answers `403` with `secondCheckNeeded`, except the routes of the second check itself, which are how one passes it. The proof opens the admin for twelve hours. The sensitive routes ask for one of less than fifteen minutes: giving or taking back a strike, alone or with a rejection, blocking or unblocking additions, deleting or merging beers, detaching a code, letting Claude in and replacing the key. `SecondCheckEndpointsTests` replays the first rule on every route, and the second on each sensitive action. The reasons are in [decision 0048](adr/0048-second-check-for-the-admin.md).
+Being on the admin list is not enough: the admin of this table passed the second check on this session within the last quarter of an hour. Without it, every admin route answers `403` with `secondCheckNeeded`, except the routes of the second check itself, which are how one passes it. The proof opens the admin for twelve hours. The sensitive routes ask for one of less than fifteen minutes: giving or taking back a strike, alone or with a rejection, blocking or unblocking additions, deleting or merging beers, detaching, replacing or moving a code, letting Claude in and replacing the key. `SecondCheckEndpointsTests` replays the first rule on every route, and the second on each sensitive action. The reasons are in [decision 0048](adr/0048-second-check-for-the-admin.md).
 
 | Route | Visitor | Member | Suspended | Author | Admin |
 |---|---|---|---|---|---|
@@ -165,6 +165,7 @@ Being on the admin list is not enough: the admin of this table passed the second
 | `PUT /admin/members/{username}/strikes/{strike}` | 401 | 404 | 403 | 404 | yes |
 | `DELETE /admin/members/{username}/strikes/{strike}` | 401 | 404 | 403 | 404 | yes |
 | `GET /admin/beers` | 401 | 404 | 403 | 404 | yes |
+| `POST /admin/beers` | 401 | 404 | 403 | 404 | yes |
 | `GET /admin/beers/{beer}` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/beers/{beer}` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/beers/{beer}/photo` | 401 | 404 | 403 | 404 | yes |
@@ -177,6 +178,8 @@ Being on the admin list is not enough: the admin of this table passed the second
 | `POST /admin/beers/merge` | 401 | 404 | 403 | 404 | yes |
 | `PUT /admin/codes/{gtin}` | 401 | 404 | 403 | 404 | yes |
 | `DELETE /admin/codes/{gtin}` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/codes/{gtin}/replacement` | 401 | 404 | 403 | 404 | yes |
+| `PUT /admin/codes/{gtin}/beer` | 401 | 404 | 403 | 404 | yes |
 | `GET /admin/assistant` | 401 | 404 | 403 | 404 | yes |
 | `DELETE /admin/assistant` | 401 | 404 | 403 | 404 | yes |
 | `POST /admin/assistant/authorizations` | 401 | 404 | 403 | 404 | yes |
