@@ -724,6 +724,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadSeries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/additions": {
         parameters: {
             query?: never;
@@ -1572,6 +1588,7 @@ export interface components {
             cheers: string[];
             sentBy: components["schemas"]["SentByResponse"][];
             isWished: boolean;
+            completedBy: string[];
         };
         /** @enum {unknown} */
         BeerStyle: "lager" | "paleAle" | "ipa" | "abbey" | "trappist" | "tripel" | "farmhouse" | "stout" | "sour" | "fruit" | "radler";
@@ -2425,12 +2442,31 @@ export interface components {
         };
         /** @enum {unknown} */
         SentWord: "yourKind" | "loved" | "knowIt" | "lookAtTheLabel";
+        SeriesResponse: {
+            /** Format: uuid */
+            id: string;
+            title: components["schemas"]["SeriesTitleTexts"];
+            story: null | components["schemas"]["StoryTexts"];
+            beers: components["schemas"]["ShownBeerResponse"][];
+        };
+        SeriesTitleTexts: {
+            french: string;
+            english: string;
+        };
         SessionBody: {
             email: string;
             code: string;
         };
         SessionResponse: {
             profileNeeded: boolean;
+        };
+        ShownBeerResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            color: null | components["schemas"]["BeerColor"];
+            format: null | components["schemas"]["BeerFormat"];
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
         };
         SimilarCodeResponse: {
             gtin: string;
@@ -4887,6 +4923,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadSeries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeriesResponse"][];
+                };
             };
             /** @description Unauthorized */
             401: {

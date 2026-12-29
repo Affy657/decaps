@@ -212,7 +212,8 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
             await context.ReadTasteProfileAsync(beer, cancellationToken),
             await context.ReadInfoAsync(beer, cancellationToken),
             await ReadOwnCheersAsync(member, beer, cancellationToken),
-            await context.Wishes.AnyAsync(wish => wish.MemberId == member && wish.BeerId == beer, cancellationToken));
+            await context.Wishes.AnyAsync(wish => wish.MemberId == member && wish.BeerId == beer, cancellationToken),
+            await context.ReadCompletedByAsync(described, member, cancellationToken));
     }
 
     public async Task<PublicBeer?> ReadPublicBeerAsync(BeerId beer, CancellationToken cancellationToken)

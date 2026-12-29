@@ -41,6 +41,10 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             "add_brewery",
             "add_beer",
             "undo_written_data",
+            "list_series",
+            "add_series",
+            "replace_series",
+            "delete_series",
             "replace_code",
             "move_code",
             "merge_beers");

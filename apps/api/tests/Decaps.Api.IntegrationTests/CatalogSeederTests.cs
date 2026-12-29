@@ -3,6 +3,7 @@ using AwesomeAssertions;
 using Decaps.Application.Beers;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
+using Decaps.Domain.Series;
 using Decaps.Infrastructure.Persistence;
 using Decaps.Seed;
 using Microsoft.EntityFrameworkCore;
@@ -84,6 +85,44 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         var info = (await InfosAsync()).Should().ContainSingle().Which;
         info.BreweryId.Should().Be(pipeau.Id);
         info.Story!.French.Value.Should().Be("New");
+    }
+
+    [Fact]
+    public async Task Loads_the_series_of_the_example_catalog()
+    {
+        await SyncFolderAsync(Path.Combine(AppContext.BaseDirectory, "catalogue"));
+
+        (await SeriesAsync()).Should().NotBeEmpty().And.OnlyContain(series => series.Beers.Count >= 2);
+    }
+
+    [Fact]
+    public async Task Corrects_a_series_in_place()
+    {
+        object[] beers = [BeerLine(Blonde, "La Factice Blonde"), BeerLine(Ipa, "Houblon Fictif IPA")];
+        await WriteCatalog(beers, []);
+        await WriteSeries("Old", Blonde, Ipa);
+        await SyncAsync();
+
+        await WriteSeries("New", Ipa, Blonde);
+        await SyncAsync();
+
+        var series = (await SeriesAsync()).Should().ContainSingle().Which;
+        series.Title.French.Value.Should().Be("New");
+        series.Beers.OrderBy(beer => beer.Place).Select(beer => beer.BeerId)
+            .Should().Equal(await BeerIdOfAsync("Houblon Fictif IPA"), await BeerIdOfAsync("La Factice Blonde"));
+    }
+
+    [Theory]
+    [InlineData("Title", "unknown", "Unknown beer: unknown")]
+    [InlineData("Title", Blonde, "Invalid series: the-pair")]
+    [InlineData(" ", Ipa, "Invalid series: the-pair")]
+    public async Task Names_the_line_of_a_wrong_series(string title, string second, string message)
+    {
+        await WriteCatalog([BeerLine(Blonde, "La Factice Blonde"), BeerLine(Ipa, "Houblon Fictif IPA")], []);
+        await WriteSeries(title, Blonde, second);
+        var sync = () => SyncAsync();
+
+        await sync.Should().ThrowAsync<InvalidDataException>().WithMessage(message);
     }
 
     [Theory]
@@ -349,6 +388,11 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
             TestContext.Current.CancellationToken);
     }
 
+    private Task WriteSeries(string title, params string[] beers) => File.WriteAllTextAsync(
+        Path.Combine(_folder.FullName, "series.json"),
+        JsonSerializer.Serialize(new[] { new { id = "the-pair", title = StoryLine(title), beers } }),
+        TestContext.Current.CancellationToken);
+
     private Task<CatalogSyncSummary> SyncAsync(CatalogTarget target = CatalogTarget.Development) =>
         SyncFolderAsync(_folder.FullName, target);
 
@@ -367,6 +411,7 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
         var context = scope.ServiceProvider.GetRequiredService<DecapsDbContext>();
         await context.CollectedBeers.ExecuteDeleteAsync(TestContext.Current.CancellationToken);
         await context.BeerCodes.ExecuteDeleteAsync(TestContext.Current.CancellationToken);
+        await context.Series.ExecuteDeleteAsync(TestContext.Current.CancellationToken);
         await context.Beers.ExecuteDeleteAsync(TestContext.Current.CancellationToken);
         await context.Breweries.ExecuteDeleteAsync(TestContext.Current.CancellationToken);
     }
@@ -383,6 +428,14 @@ public sealed class CatalogSeederTests(PostgresApiFixture database) : IClassFixt
 
     private Task<List<Brewery>> BreweriesAsync() => database.InDatabaseAsync(context =>
         context.Breweries.AsNoTracking().ToListAsync(TestContext.Current.CancellationToken));
+
+    private Task<List<BeerSeries>> SeriesAsync() => database.InDatabaseAsync(context =>
+        context.Series.AsNoTracking().Include(series => series.Beers).ToListAsync(TestContext.Current.CancellationToken));
+
+    private Task<BeerId> BeerIdOfAsync(string name) => database.InDatabaseAsync(context => context.Beers
+        .Where(beer => beer.Name == name)
+        .Select(beer => beer.Id)
+        .SingleAsync(TestContext.Current.CancellationToken));
 
     private Task<List<BeerInfo>> InfosAsync() => database.InDatabaseAsync(context =>
         context.BeerInfos.AsNoTracking().ToListAsync(TestContext.Current.CancellationToken));

@@ -1,3 +1,4 @@
+using Decaps.Application.Beers;
 using Decaps.Application.Breweries;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Members;
@@ -41,4 +42,28 @@ internal static class CatalogReads
         BeerId beer,
         CancellationToken cancellationToken) =>
         context.BeerInfos.AsNoTracking().SingleOrDefaultAsync(info => info.BeerId == beer, cancellationToken);
+
+    public static async Task<IReadOnlyList<ShownBeer>> ShowAsync(
+        this DecapsDbContext context,
+        IReadOnlyList<Beer> beers,
+        CancellationToken cancellationToken)
+    {
+        var shown = beers.Select(beer => beer.Id).ToList();
+        var collected = await context.CollectedBeers
+            .Where(owned => shown.Contains(owned.BeerId))
+            .SelectMany(owned => owned.Formats, (owned, format) => new { owned.BeerId, format.Format, format.RemovedAt })
+            .Where(owned => owned.RemovedAt == null)
+            .GroupBy(owned => new { owned.BeerId, owned.Format })
+            .Select(same => new { same.Key.BeerId, same.Key.Format, Count = same.Count() })
+            .ToListAsync(cancellationToken);
+        var sold = await context.BeerCodes
+            .Where(code => code.BeerId != null && shown.Contains(code.BeerId.Value) && code.Format != null)
+            .GroupBy(code => new { BeerId = code.BeerId!.Value, Format = code.Format!.Value })
+            .Select(same => new { same.Key.BeerId, same.Key.Format, Count = same.Count() })
+            .ToListAsync(cancellationToken);
+        var formats = collected.OrderByDescending(same => same.Count).ThenBy(same => same.Format)
+            .Concat(sold.OrderByDescending(same => same.Count).ThenBy(same => same.Format))
+            .ToLookup(same => same.BeerId, same => (BeerFormat?)same.Format);
+        return [.. beers.Select(beer => new ShownBeer(beer, formats[beer.Id].FirstOrDefault()))];
+    }
 }

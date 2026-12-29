@@ -13,13 +13,16 @@ type ShelfCardProps = {
 export function ShelfCard({ to, title, count, picture }: ShelfCardProps) {
   return (
     <Link className={styles.card} to={to}>
-      <span className={styles.picture} aria-hidden="true">
-        {picture}
+      <span className={styles.inside}>
+        <span className={styles.picture} aria-hidden="true">
+          {picture}
+        </span>
+        <span className={styles.words}>
+          <span className={styles.count}>{count}</span>{' '}
+          <span className={styles.title}>{title}</span>
+        </span>
+        <ChevronRight className={styles.chevron} aria-hidden="true" />
       </span>
-      <span className={styles.words}>
-        <span className={styles.count}>{count}</span> {title}
-      </span>
-      <ChevronRight className={styles.chevron} aria-hidden="true" />
     </Link>
   )
 }

@@ -5,6 +5,8 @@ import { useBrewery } from '@/features/breweries/useBrewery'
 import { catalogBeerWith } from '@/features/collection/testBeers'
 import { useBeer, beerKey } from '@/features/collection/useBeer'
 import { useToggleWish, useWishes, WISHES_KEY } from '@/features/collection/useWishes'
+import { ownedExtra } from '@/features/extras/testExtras'
+import { EXTRAS_KEY, useExtras, useKeepExtra, useRemoveExtra } from '@/features/extras/useExtras'
 import { friendBeerWith, profileWith } from '@/features/friends/testFriends'
 import {
   useFeed,
@@ -19,10 +21,12 @@ import {
 } from '@/features/friends/useFriends'
 import { useBlockMember } from '@/features/friends/useBlocks'
 import { useOwnAdditions } from '@/features/profile/useOwnAdditions'
+import { useSeries } from '@/features/series/useSeries'
 import { keepCopy } from '@/shared/api/copies'
 import { FEED_KEY, profileKey } from '@/shared/api/friendKeys'
 import { keepAnswers } from '@/shared/api/keptAnswers'
 import { createQueryClient } from '@/shared/api/queryClient'
+import { toRating } from '@/shared/domain/rating'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { stubCaches } from '@/shared/test/caches'
 import { withClient } from '@/shared/test/withApp'
@@ -31,6 +35,7 @@ const YESTERDAY = Date.now() - 24 * 60 * 60_000
 const POSTICHE = catalogBeerWith({ id: 'postiche', name: 'Postiche' })
 const CHEERED = friendBeerWith({ username: 'lucas', beerId: 'postiche' })
 const LUCAS = profileWith({ username: 'lucas', followed: false })
+const CITRON = ownedExtra('Citron')
 const CHEER = 'PUT /members/lucas/collection/postiche/cheer'
 const replying = (json: unknown) => () => Response.json(json)
 const noContent = () => new Response(null, { status: 204 })
@@ -63,6 +68,8 @@ describe('the screens that the phone keeps', () => {
     ['a beer', '/beers/postiche', () => useBeer('postiche')],
     ['a brewery', '/breweries/factice', () => useBrewery('factice')],
     ['the wish list', '/me/wishes', useWishes],
+    ['the series', '/series', useSeries],
+    ['the cans that are not beers', '/me/extras', useExtras],
     ['the beers sent for checking', '/me/additions', useOwnAdditions],
   ])('hold %s', async (_, address, useScreen) => {
     stubApi({ [`GET ${address}`]: () => Response.json([]) })
@@ -93,6 +100,37 @@ describe('the screens that the phone keeps', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(requests.map(({ route }) => route)).toContain('PUT /me/blocked-members/lucas')
     await vi.waitFor(async () => expect(await addresses()).toHaveLength(0))
+  })
+
+  it('do not look just read after the rating of a can that never left the phone', async () => {
+    const held = heldAnswer()
+    stubApi({ 'PUT /me/extras/Citron': () => held.promise })
+    const client = createQueryClient()
+    client.setQueryData(EXTRAS_KEY, [CITRON], { updatedAt: YESTERDAY })
+    const { result } = renderHook(useKeepExtra, { wrapper: withClient(client) })
+    act(() => result.current.mutate({ id: 'Citron', rating: toRating(4), liked: false }))
+    await waitFor(() => expect(client.getQueryData(EXTRAS_KEY)).toMatchObject([{ rating: 4 }]))
+    expect(isBeforeToday(client, EXTRAS_KEY)).toBe(true)
+    held.release(refusal(503, 'unexpected')())
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(isBeforeToday(client, EXTRAS_KEY)).toBe(true)
+  })
+
+  it('read the cans again after a removal when their last reading failed', async () => {
+    const answers = [refusal(400, 'unexpected'), replying([])]
+    stubApi({
+      'GET /me/extras': () => answers.shift()?.() ?? Response.error(),
+      'DELETE /me/extras/Citron': noContent,
+    })
+    const client = createQueryClient()
+    client.setQueryData(EXTRAS_KEY, [CITRON], { updatedAt: YESTERDAY })
+    const { result } = renderHook(() => ({ shelf: useExtras(), remove: useRemoveExtra() }), {
+      wrapper: withClient(client),
+    })
+    await waitFor(() => expect(result.current.shelf.isError).toBe(true))
+    act(() => result.current.remove.mutate('Citron'))
+    await waitFor(() => expect(result.current.shelf.isSuccess).toBe(true))
+    expect(result.current.shelf.data).toEqual([])
   })
 
   it('do not look just read after a cheer that never left the phone', async () => {

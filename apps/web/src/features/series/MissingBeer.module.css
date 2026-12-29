@@ -1,0 +1,36 @@
+.frame {
+  --frame-width: 100%;
+
+  position: relative;
+  display: block;
+}
+
+.outline {
+  position: absolute;
+  inset: 13% 0;
+  display: grid;
+  place-items: center;
+}
+
+.wish {
+  position: absolute;
+  top: var(--badge-overhang);
+  right: calc(-1 * var(--space-1));
+  display: grid;
+  place-items: center;
+  width: var(--rank-cap-size);
+  height: var(--rank-cap-size);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-cap);
+}
+
+.wish svg {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.name {
+  opacity: var(--opacity-missing);
+}

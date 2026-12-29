@@ -565,7 +565,7 @@ export const en: Texts = {
   notifications: {
     title: 'Notifications',
     scope:
-      'You get a notification when a member follows you, raises a glass with you, sends you a beer or tries one you sent, and when your addition is approved.',
+      'You get a notification when a member follows you, raises a glass with you, sends you a beer or tries one you sent, and when we approve your addition, your photo or your fact.',
     blocked: 'Notifications are blocked. Allow them for Décaps’ in the settings of your phone.',
     installFirst: 'On iPhone, install the app from Safari first to get notifications.',
   },
@@ -843,9 +843,9 @@ export const en: Texts = {
     newFormat: 'New format',
     newCode: 'Unknown barcode',
     beerPhoto: 'Missing photo',
-    correction: 'Accepted correction',
+    correction: 'Checked fact or correction',
     rules:
-      'What you add to the catalog or correct earns XP once we have checked it. The color, the style and the brand count as soon as they are on the beer page. If you delete a beer or a format, you lose the XP it gave you.',
+      'What you add to the catalog or correct earns XP once we have checked it. The same fact counts only once. The color, the style and the brand count as soon as they are on the beer page. If you delete a beer or a format, you lose the XP it gave you.',
   },
   tiers: {
     path: 'Your caps',
@@ -1003,6 +1003,7 @@ export const en: Texts = {
     atFriends: 'With your friends',
     cheeredBy: (members) =>
       `${listFormat.format(someNames(members, 'others'))} raised a glass to your new beer`,
+    completedBy: (members) => `Completed by ${listFormat.format(someNames(members, 'others'))}`,
     notYours: 'Not in your collection',
     scanToRate: 'Scan it to rate it.',
     photoMissing: 'Its photo is missing',
@@ -1011,6 +1012,29 @@ export const en: Texts = {
     unchecked:
       'A member just added this beer to the catalog, and we have not checked its page yet. You will see its name once the page is checked, or as soon as you add it to your collection.',
     missing: 'This beer is no longer in the catalog',
+  },
+  series: {
+    title: 'Series',
+    one: 'Series',
+    info: 'A series gathers beers that belong together: every version of one beer, a brewery, a theme. A beer counts as soon as it is in your collection, whatever its format.',
+    outOf: (count: number, total: number) => `${count} of ${total}`,
+    name: (title: string, count: string) => `${title}, ${count}`,
+    complete: 'complete',
+    full: 'Full crate!',
+    remaining: (count: number) => (count > 1 ? `Only ${count} to go` : 'Just one to go'),
+    toFind: (count: number) => `${count} beers to find`,
+    missing: (beer: string) => `${beer}, still to find`,
+    missingWished: (beer: string) => `${beer}, still to find, in your wish list`,
+    why: 'Why these ones?',
+    search: 'Search for a series',
+    nothing: 'No series by that name',
+    emptyTitle: 'The crates are empty',
+    emptyText:
+      'The delivery driver must have got lost. Come back soon, the first series are on their way.',
+    goneTitle: 'This series is gone',
+    goneText: 'This crate has left the warehouse. There are others to fill.',
+    seeAll: 'See every series',
+    advanced: () => 'One step closer',
   },
   wishes: {
     title: 'Wish list',

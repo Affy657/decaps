@@ -3,6 +3,7 @@ using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Reviews;
+using Decaps.Domain.Series;
 using Decaps.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -42,6 +43,9 @@ internal static class CatalogChanges
             context.Remove(collected);
         }
     }
+
+    public static void MarkChanged(this DecapsDbContext context, BeerSeries series) =>
+        context.Entry(series).Property<int>(BeerSeriesConfiguration.Version).CurrentValue++;
 
     public static async Task<CatalogChange> RemoveBeerAsync(
         this DecapsDbContext context,

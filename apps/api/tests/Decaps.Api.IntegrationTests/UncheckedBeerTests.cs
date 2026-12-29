@@ -5,6 +5,7 @@ using Decaps.Api.Beers;
 using Decaps.Api.Collections;
 using Decaps.Api.Friends;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Reviews;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
 
@@ -51,6 +52,17 @@ public sealed class UncheckedBeerTests(PostgresApiFixture api) : IClassFixture<P
     {
         (await ReadNamesAsync(_adrien)).Should().OnlyContain(shown => shown.Name == null).And.HaveCount(6);
         (await SearchAsync(_adrien)).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Names_who_completed_it_only_to_those_who_see_it()
+    {
+        await _lucas.SuggestAsync(new BeerId(_beer), BeerField.AlcoholByVolume, "6.5");
+        using var admin = await api.CreateAdminClientAsync();
+        await admin.ApproveChangeAsync(new BeerId(_beer));
+
+        (await ReadPageAsync(_adrien)).CompletedBy.Should().BeEmpty();
+        (await ReadPageAsync(_lucas)).CompletedBy.Should().Equal(Lucas);
     }
 
     [Fact]

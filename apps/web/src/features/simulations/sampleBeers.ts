@@ -5,6 +5,8 @@ import type {
   OwnedBeer,
   Progress,
   SentBy,
+  Series,
+  ShownBeer,
   TierStep,
   WishedBeer,
 } from '@/shared/api/client'
@@ -240,9 +242,10 @@ export const CATALOG_BEER: CatalogBeer & { readonly name: string } = {
   cheers: [],
   sentBy: [],
   isWished: false,
+  completedBy: [],
 }
 
-const PIPEAU_WISH: WishedBeer = {
+const PIPEAU_WISH: ShownBeer = {
   id: CATALOG_BEER.id,
   name: CATALOG_BEER.name,
   color: CATALOG_BEER.color,
@@ -257,7 +260,7 @@ export const WISHES: WishedBeer[] = [
   { ...PIPEAU_WISH, id: 'calembour', name: 'Calembour', color: null, format: null },
 ]
 
-const wishOf = ({ id, name, color, formats, catalogPhoto }: OwnedBeer): WishedBeer => ({
+const shownBeerOf = ({ id, name, color, formats, catalogPhoto }: OwnedBeer): ShownBeer => ({
   id,
   name,
   color,
@@ -279,7 +282,74 @@ export const UNCHECKED_BEER: CatalogBeer = {
   tasteProfile: null,
 }
 
-export const MANY_WISHES: WishedBeer[] = HUGE_COLLECTION.beers.map(wishOf)
+export const MANY_WISHES: WishedBeer[] = HUGE_COLLECTION.beers.map(shownBeerOf)
+
+const missingBeer = (name: string, facts: Partial<ShownBeer> = {}): ShownBeer => ({
+  ...PIPEAU_WISH,
+  id: slugOf(name),
+  name,
+  ...facts,
+})
+
+const collected = (...names: readonly string[]): ShownBeer[] =>
+  BEERS.filter(({ name }) => names.includes(name)).map(shownBeerOf)
+
+export const SERIES_TO_FILL: Series = {
+  id: 'la-factice',
+  title: { french: 'Toute la famille Factice', english: 'The whole Factice family' },
+  story: {
+    french: 'Une seule cuve, une seule recette, et cinq noms trouvés un soir de grand vent.',
+    english: 'One tank, one recipe, and five names found on a very windy night.',
+  },
+  beers: [
+    ...collected('La Factice Blonde', 'La Factice Ambrée', 'La Factice Blanche'),
+    missingBeer('La Factice Brune', { color: 'brown' }),
+    PIPEAU_WISH,
+  ],
+}
+
+export const FULL_SERIES: Series = {
+  id: 'black-out',
+  title: { french: 'Les nuits sans lune', english: 'Moonless nights' },
+  story: null,
+  beers: collected('Songe Creux', 'Simili Brune'),
+}
+
+export const LAST_BEER_SERIES: Series = {
+  ...SERIES_TO_FILL,
+  id: 'last-beer',
+  title: { french: 'Les trois sœurs Factice', english: 'The three Factice sisters' },
+  beers: collected('La Factice Blonde', 'La Factice Ambrée', 'La Factice Blanche'),
+}
+
+const UNTOUCHED_SERIES: Series = {
+  id: 'liars',
+  title: { french: 'Les bobards en bouteille', english: 'Tall tales in a bottle' },
+  story: null,
+  beers: [
+    missingBeer('Galéjade', { color: 'white', format: 'can50' }),
+    missingBeer('Sornette', { color: 'red', format: 'bottle75' }),
+    missingBeer('Calembour', { color: null, format: null }),
+    missingBeer('Carabistouille', { color: 'black', format: 'can33' }),
+  ],
+}
+
+const LONGEST_SERIES: Series = {
+  id: 'longest',
+  title: {
+    french: 'Anticonstitutionnellement et sans bulles',
+    english: 'Unconstitutionally and very hoppily so',
+  },
+  story: null,
+  beers: HUGE_COLLECTION.beers.slice(0, 24).map(shownBeerOf),
+}
+
+export const SERIES: Series[] = [UNTOUCHED_SERIES, FULL_SERIES, SERIES_TO_FILL]
+
+export const MANY_SERIES: Series[] = Array.from({ length: 40 }, (_, place) => {
+  const series = [...SERIES, LONGEST_SERIES][place % 4] ?? SERIES_TO_FILL
+  return { ...series, id: `${series.id}-${place}` }
+})
 
 export const catalogBeerOf = ({
   id,

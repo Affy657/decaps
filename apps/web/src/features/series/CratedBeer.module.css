@@ -1,0 +1,26 @@
+.place {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  max-width: var(--crate-place-width);
+}
+
+.owned {
+  position: relative;
+}
+
+.beer {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  height: var(--crated-beer-height);
+}
+
+.photo {
+  width: auto;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  filter: drop-shadow(0 0 1px var(--color-outline)) drop-shadow(0 0 1px var(--color-outline));
+}

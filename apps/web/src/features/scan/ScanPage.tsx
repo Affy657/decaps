@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { SeriesAhead } from '@/features/series/SeriesAhead'
 import { BackStep } from '@/shared/BackStep'
 import { memberPath } from '@/shared/paths'
 import { CameraProblem } from './CameraProblem'
@@ -108,6 +109,7 @@ export function ScanPage() {
 
   return (
     <main className={styles.page}>
+      <SeriesAhead />
       <video ref={videoRef} className={styles.video} muted playsInline />
       {!(isAiming && isFilming(status)) && <div className={styles.curtain} />}
       <div className={styles.screen}>

@@ -14,9 +14,12 @@ public sealed record BeerAmongFriends(
     TasteProfile? TasteProfile,
     DescribedInfo? Info,
     IReadOnlyList<Username> Cheers,
-    bool IsWished)
+    bool IsWished,
+    IReadOnlyList<Username> CompletedBy)
 {
     public SeenBeer SeenBeer => SeenBeer.Of(Beer, IsHidden);
 
     public DescribedInfo? SeenInfo => IsHidden ? null : Info;
+
+    public IReadOnlyList<Username> SeenCompletedBy => IsHidden ? [] : CompletedBy;
 }

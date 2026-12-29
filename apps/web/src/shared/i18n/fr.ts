@@ -560,7 +560,7 @@ export const fr = {
   notifications: {
     title: 'Notifications',
     scope:
-      'Tu reçois une notification quand un membre te suit, trinque avec toi, t’envoie une bière ou goûte celle que tu lui as envoyée, et quand ton ajout est validé.',
+      'Tu reçois une notification quand un membre te suit, trinque avec toi, t’envoie une bière ou goûte celle que tu lui as envoyée, et quand on valide ton ajout, ta photo ou ton info.',
     blocked:
       'Les notifications sont bloquées. Autorise-les pour Décaps’ dans les réglages de ton téléphone.',
     installFirst:
@@ -845,9 +845,9 @@ export const fr = {
     newFormat: 'Nouveau format',
     newCode: 'Code-barres inconnu',
     beerPhoto: 'Photo manquante',
-    correction: 'Correction acceptée',
+    correction: 'Info ou correction validée',
     rules:
-      'Tes ajouts au catalogue et tes corrections rapportent des XP une fois vérifiés. La couleur, le style et la marque comptent dès qu’ils sont sur la fiche. Si tu supprimes une bière ou un format, tu perds les XP gagnés avec.',
+      'Tes ajouts au catalogue et tes corrections rapportent des XP une fois vérifiés. Une même info ne compte qu’une fois. La couleur, le style et la marque comptent dès qu’ils sont sur la fiche. Si tu supprimes une bière ou un format, tu perds les XP gagnés avec.',
   },
   tiers: {
     path: 'Tes capsules',
@@ -1005,6 +1005,8 @@ export const fr = {
     atFriends: 'Chez tes amis',
     cheeredBy: (members: readonly string[]) =>
       `${listFormat.format(someNames(members, 'autres'))} ${members.length > 1 ? 'ont' : 'a'} trinqué à ta découverte`,
+    completedBy: (members: readonly string[]) =>
+      `Complétée par ${listFormat.format(someNames(members, 'autres'))}`,
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
     photoMissing: 'Il manque sa photo',
@@ -1013,6 +1015,28 @@ export const fr = {
     unchecked:
       'Un membre vient d’ajouter cette bière au catalogue, et on n’a pas encore vérifié sa fiche. Tu verras son nom une fois la fiche vérifiée, ou dès que tu l’ajoutes à ta collection.',
     missing: 'Cette bière n’est plus au catalogue',
+  },
+  series: {
+    title: 'Séries',
+    one: 'Série',
+    info: 'Une série réunit des bières qui vont ensemble : toutes les versions d’une même bière, une brasserie, un thème. Une bière compte dès qu’elle est dans ta collection, quel que soit son format.',
+    outOf: (count: number, total: number) => `${count} sur ${total}`,
+    name: (title: string, count: string) => `${title}, ${count}`,
+    complete: 'complète',
+    full: 'Caisse pleine !',
+    remaining: (count: number) => (count > 1 ? `Plus que ${count}` : 'Plus qu’une'),
+    toFind: (count: number) => `${count} bières à trouver`,
+    missing: (beer: string) => `${beer}, à trouver`,
+    missingWished: (beer: string) => `${beer}, à trouver, dans ta liste d’envies`,
+    why: 'Pourquoi celles-là ?',
+    search: 'Chercher une série',
+    nothing: 'Aucune série à ce nom',
+    emptyTitle: 'Les caisses sont vides',
+    emptyText: 'Le livreur a dû se perdre. Reviens bientôt, les premières séries sont en route.',
+    goneTitle: 'Série introuvable',
+    goneText: 'Cette caisse a quitté l’entrepôt. Il en reste d’autres à remplir.',
+    seeAll: 'Voir toutes les séries',
+    advanced: (count: number): string => (count > 1 ? 'Tes séries avancent' : 'Ta série avance'),
   },
   wishes: {
     title: 'Liste d’envies',

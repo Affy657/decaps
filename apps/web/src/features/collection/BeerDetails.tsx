@@ -6,6 +6,7 @@ import { BeerOrigin } from './BeerOrigin'
 import { BeerPanel } from './BeerPanel'
 import { BeerStage } from './BeerStage'
 import type { CollectedBeer } from './collectedBeer'
+import { CompletedBy } from './CompletedBy'
 import { EveryMember } from './EveryMember'
 import { FriendsWithBeer } from './FriendsWithBeer'
 import { MemoryNotice } from './MemoryNotice'
@@ -55,6 +56,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
           <EveryMember totals={known.totals} />
           {known.tasteProfile !== null && <TasteBars profile={known.tasteProfile} />}
           <BeerOrigin info={known.info} />
+          <CompletedBy members={known.completedBy} />
         </>
       )}
     </BeerPanel>

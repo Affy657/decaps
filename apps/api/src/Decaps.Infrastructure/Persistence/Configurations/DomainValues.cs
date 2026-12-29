@@ -8,6 +8,7 @@ using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
+using Decaps.Domain.Series;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
@@ -48,6 +49,8 @@ internal static class DomainValues
         model.Properties<ScreenHash>().HaveConversion<ScreenHashConverter>().HaveMaxLength(ScreenHash.Length);
         model.Properties<PushAddress>().HaveConversion<PushAddressConverter>().HaveMaxLength(PushAddress.MaximumLength);
         model.Properties<StoryText>().HaveConversion<StoryTextConverter>().HaveMaxLength(StoryText.MaximumLength);
+        model.Properties<SeriesId>().HaveConversion<SeriesIdConverter>();
+        model.Properties<SeriesName>().HaveConversion<SeriesNameConverter>().HaveMaxLength(SeriesName.MaximumLength);
         model.Properties<BreweryId>().HaveConversion<BreweryIdConverter>();
         model.Properties<BeerId>().HaveConversion<BeerIdConverter>();
         model.Properties<ExtraId>().HaveConversion<ExtraIdConverter>();
@@ -110,6 +113,13 @@ internal static class DomainValues
             StoryText.TryCreate(value, out var text) ? text : throw Corrupted("story", value);
     }
 
+    private sealed class SeriesNameConverter()
+        : ValueConverter<SeriesName, string>(name => name.Value, value => ToSeriesName(value))
+    {
+        private static SeriesName ToSeriesName(string value) =>
+            SeriesName.TryCreate(value, out var name) ? name : throw Corrupted("series", value);
+    }
+
     private sealed class PhotoNameConverter()
         : ValueConverter<PhotoName, string>(name => name.Value, value => new PhotoName(value));
 
@@ -153,6 +163,8 @@ internal static class DomainValues
 
     private sealed class BreweryIdConverter()
         : ValueConverter<BreweryId, Guid>(id => id.Value, value => new BreweryId(value));
+
+    private sealed class SeriesIdConverter() : ValueConverter<SeriesId, Guid>(id => id.Value, value => new SeriesId(value));
 
     private sealed class MemberIdConverter() : ValueConverter<MemberId, Guid>(id => id.Value, value => new MemberId(value));
 
