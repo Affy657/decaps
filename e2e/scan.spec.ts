@@ -134,7 +134,7 @@ test('a member scans the QR code of a friend, sees their profile, then goes back
   baseURL,
 }) => {
   const errors = collectConsoleErrors(page)
-  await showToCamera(page, `${baseURL}/Lucas`, 'QRCode')
+  await showToCamera(page, `${baseURL}/Lucas`, { format: 'QRCode' })
   await openAsMember(page, '/app/friends/search')
   await page.getByRole('link', { name: 'Scanner son QR code' }).click()
   await page.getByRole('button', { name: 'Lancer la caméra' }).click()

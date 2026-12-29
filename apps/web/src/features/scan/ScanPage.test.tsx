@@ -7,7 +7,7 @@ import { axe } from 'vitest-axe'
 import { useEffect } from 'react'
 import { toGtin, type Gtin } from '@/shared/domain/gtin'
 import { addBeer, findLookAlikes, searchBeers } from '@/features/identify/additionApi'
-import { shrinkPhoto } from '@/features/identify/shrinkPhoto'
+import { shootBeer } from '@/features/identify/beerShot'
 import { useBeerCamera } from '@/features/identify/useBeerCamera'
 import type { Collection } from '@/features/collection/collectedBeer'
 import { COLLECTION_KEY } from '@/features/collection/collectionCache'
@@ -32,7 +32,7 @@ import { useBarcodeScanner } from './useBarcodeScanner'
 vi.mock('./useBarcodeScanner')
 vi.mock('./readPhoto')
 vi.mock('@/features/identify/additionApi')
-vi.mock('@/features/identify/shrinkPhoto')
+vi.mock('@/features/identify/beerShot')
 vi.mock('@/features/identify/useBeerCamera')
 vi.mock('@/shared/api/queryClient', async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -194,13 +194,17 @@ async function chooseCan() {
   await userEvent.click(screen.getByRole('radio', { name: '50 cl' }))
 }
 
-async function sendUnknownBeer() {
+async function takeItsPhoto() {
   URL.createObjectURL = () => 'blob:photo'
-  vi.mocked(shrinkPhoto).mockResolvedValue(new Blob(['photo']))
+  vi.mocked(shootBeer).mockResolvedValue({ photo: new Blob(['photo']), problem: null })
   vi.mocked(searchBeers).mockResolvedValue([])
   vi.mocked(findLookAlikes).mockResolvedValue([])
   await screen.findByRole('heading', { name: 'Nouveau code' })
   await press('Prendre la photo')
+}
+
+async function sendUnknownBeer() {
+  await takeItsPhoto()
   await userEvent.type(await screen.findByLabelText('Nom de la bière'), 'Canular Cerise')
   await userEvent.click(screen.getByRole('radio', { name: '33 cl' }))
   await press('Ajouter au catalogue')
@@ -337,7 +341,8 @@ describe('ScanPage', () => {
     readCode(beerCode('2000000000022'))
     answerWith(200, UNKNOWN_CODE, codeRoute('02000000000022'))
     renderPage()
-    expect(await screen.findByText('2 000000 000022')).toBeInTheDocument()
+    await takeItsPhoto()
+    expect(await screen.findByText('Code 2 000000 000022')).toBeInTheDocument()
   })
 
   it('moves the focus to the title of the result', async () => {

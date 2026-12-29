@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useProfile } from '@/features/account/useProfile'
 import { AbuseWarning } from '@/features/beers/AbuseWarning'
 import type { AdditionAnswer, BeerSuggestion } from '@/shared/api/client'
-import { printedCode, type Gtin } from '@/shared/domain/gtin'
+import type { Gtin } from '@/shared/domain/gtin'
 import { ApiError } from '@/shared/api/errors'
 import { BackStep } from '@/shared/BackStep'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -11,6 +11,7 @@ import { AdditionsBlocked } from './AdditionsBlocked'
 import { CheckEntry } from './CheckEntry'
 import { contentOf, EMPTY_DRAFT, fullNameOf, isBlank, type Draft } from './draft'
 import { LookAlikes } from './LookAlikes'
+import { PhotoReview } from './PhotoReview'
 import { TakePhoto } from './TakePhoto'
 import { useAddBeer } from './useAddBeer'
 import { useLookAlikes } from './useLookAlikes'
@@ -34,7 +35,7 @@ type AddBeerProps = {
 }
 
 function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }: AddBeerProps) {
-  const { photo, keepPhoto, dropPhoto } = useTakenPhoto()
+  const { container, aimAt, photo, keepShot, acceptPhoto, dropPhoto } = useTakenPhoto()
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [warning, setWarning] = useState<WarningStep>(isFirstAddition ? 'toWarn' : 'confirmed')
   const { identify } = useTexts()
@@ -57,8 +58,9 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
         <BackStep onBack={onCancel} />
         <TakePhoto
           title={identify.photoTitle}
-          caption={printedCode(gtin)}
-          onPhoto={keepPhoto}
+          container={container}
+          onAim={aimAt}
+          onShot={keepShot}
           onCancel={onCancel}
         />
       </>
@@ -102,6 +104,20 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
     closeWarning()
     lookAlikes.close()
     dropPhoto()
+  }
+  if (photo.problem !== null) {
+    return (
+      <>
+        <BackStep onBack={retakePhoto} />
+        <PhotoReview
+          photoAddress={photo.address}
+          problem={photo.problem}
+          keepLabel={identify.keepPhoto}
+          onKeep={acceptPhoto}
+          onRetake={retakePhoto}
+        />
+      </>
+    )
   }
   return (
     <>

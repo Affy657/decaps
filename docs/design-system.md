@@ -67,7 +67,7 @@ A foam panel with its bumps, down to the bottom of the screen: the second half o
 
 ### AimFrame
 
-The yellow corners that say where to aim, over the image of the camera. It darkens everything around it, so its parent hides what overflows. The shape is `code` for a barcode or `beer` for a whole can or bottle. `sweeping` moves the reading line.
+The yellow corners that say where to aim, over the image of the camera. It darkens everything around it, so its parent hides what overflows. It is for a barcode: the photo of a beer has its own outline, `BeerOutline` in `features/identify`, in the shape of a can or a bottle. `sweeping` moves the reading line.
 
 ## Beers
 

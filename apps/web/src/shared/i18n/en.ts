@@ -634,11 +634,33 @@ export const en: Texts = {
   },
   identify: {
     photoTitle: 'New code',
-    photoText: 'Take the whole beer',
+    photoText: 'Put the beer down and fill the shape',
+    photoTips: { light: 'In the light', logo: 'Logo in front', fingers: 'No fingers' },
+    lightProblems: {
+      dark: 'Too dark, go under a lamp',
+      tinted: 'Colored light, find another lamp',
+    },
+    photoProblems: {
+      dark: {
+        title: 'Who turned off the light?',
+        text: 'The bottom of the bottle is lost in the dark. Put it under a lamp, in front of something light.',
+      },
+      tinted: {
+        title: 'Nightclub vibes',
+        text: 'This light changes the colors of the beer. Take it again under a normal lamp.',
+      },
+      blurry: {
+        title: 'Something moved!',
+        text: 'The photo is blurry. Put the beer down, hold your phone with both hands and try again.',
+      },
+    },
+    keepPhoto: 'Keep it anyway',
+    sendAnyway: 'Send it anyway',
     takePhoto: 'Take the photo',
     pickPhoto: 'Take a photo',
     noCameraTitle: 'Add a photo',
-    noCameraText: 'Take the whole beer.',
+    noCameraText:
+      'Put the beer in the light, logo towards you, and take all of it, without your fingers in front.',
     checkTitle: 'Check the entry',
     checkPhoto: 'Check your photo',
     photoThanks: 'Thanks for the photo!',

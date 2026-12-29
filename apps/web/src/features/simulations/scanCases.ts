@@ -1,6 +1,7 @@
 import type { AdditionAnswer, BeerSuggestion, OwnedBeer } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import { toGtin } from '@/shared/domain/gtin'
+import type { PhotoProblem } from '@/shared/domain/photoProblem'
 import { PATHS } from '@/shared/paths'
 import {
   answering,
@@ -76,12 +77,20 @@ const adding = (answer: AnswerTo<'newBeer'>) => tasting(answer, answering(answer
 const sendingUnknown = (
   answer: AnswerTo<'unknownCode'>,
   lookAlikes: readonly BeerSuggestion[] = [],
+  facts: Partial<Simulation> = {},
 ) =>
-  afterScan(answering(answer), {
-    'GET /beers': answering([...lookAlikes]),
-    'POST /codes': answering(NEW_BEER),
-    ...owning(NEW_BEER.beer),
-  })
+  afterScan(
+    answering(answer),
+    {
+      'GET /beers': answering([...lookAlikes]),
+      'POST /codes': answering(NEW_BEER),
+      ...owning(NEW_BEER.beer),
+    },
+    facts,
+  )
+
+const photographing = (photoProblem: PhotoProblem) =>
+  sendingUnknown(OUTCOMES.unknownCode, [], { photoProblem })
 
 type StepOnTheWay = 'notOwned' | 'otherFormatOwned'
 type OutcomeCases = Record<
@@ -137,6 +146,9 @@ export const scanCases = {
     { 'POST /me/scans': answering(NEW_BEER), ...owning(NEW_BEER.beer) },
   ),
   failedAddition: tasting(NEW_BEER, [BROKEN, answering(NEW_BEER)]),
+  photoTooDark: photographing('dark'),
+  photoTinted: photographing('tinted'),
+  photoBlurry: photographing('blurry'),
   limitOnNewCode: scanning({ ...LIMIT_REACHED, scannedBeer: null }),
   additionsBlocked: caseAt(
     PATHS.scan,

@@ -1,4 +1,5 @@
 import { vi } from 'vitest'
+import { lookAtLight, shootBeer } from './beerShot'
 import { shrinkPhoto } from './shrinkPhoto'
 import { useBeerCamera } from './useBeerCamera'
 
@@ -8,6 +9,8 @@ export function mockPhoto() {
   URL.createObjectURL = () => 'blob:photo'
   URL.revokeObjectURL = () => undefined
   vi.mocked(shrinkPhoto).mockResolvedValue(PHOTO)
+  vi.mocked(shootBeer).mockResolvedValue({ photo: PHOTO, problem: null })
+  vi.mocked(lookAtLight).mockReturnValue(null)
   vi.mocked(useBeerCamera).mockReturnValue({
     videoRef: { current: document.createElement('video') },
     status: 'ready',

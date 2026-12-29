@@ -1,6 +1,7 @@
 import { onlineManager } from '@tanstack/react-query'
 import type { ApiErrorCode } from '../api/errors'
 import type { Gtin } from '../domain/gtin'
+import type { PhotoProblem } from '../domain/photoProblem'
 import type { SimulatedAnswers } from './simulatedAnswers'
 
 export type Simulation = {
@@ -9,6 +10,7 @@ export type Simulation = {
   readonly isOffline?: boolean
   readonly kept?: Readonly<Record<string, string | null>>
   readonly cameraProblem?: 'NotAllowedError' | 'NotFoundError'
+  readonly photoProblem?: PhotoProblem
   readonly scannedCode?: Gtin | null
   readonly isCrashing?: boolean
   readonly isOverflowing?: boolean
