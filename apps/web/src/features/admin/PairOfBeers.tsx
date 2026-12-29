@@ -1,7 +1,9 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { Cap } from '@/shared/components/Cap/Cap'
+import { useTexts } from '@/shared/i18n/useTexts'
 import { EntryFrame, type PicturedBeer } from '@/features/beers/EntryFrame'
+import { beerDetail } from './beerDetail'
 import styles from './PairOfBeers.module.css'
 import { StatusTag } from './StatusTag'
 
@@ -44,7 +46,8 @@ export function PairFrames({ left, right, direction: Direction }: PairFramesProp
 
 type NamedBeer = {
   readonly name: string
-  readonly detail?: string
+  readonly alcoholByVolume: number | null
+  readonly facts?: string
 }
 
 type PairNamesProps = {
@@ -52,11 +55,12 @@ type PairNamesProps = {
   readonly right: NamedBeer
 }
 
-function BeerName({ name, detail }: NamedBeer) {
+function BeerName({ name, facts, alcoholByVolume }: NamedBeer) {
+  const detail = beerDetail({ alcoholByVolume }, useTexts(), facts)
   return (
     <div className={styles.words}>
       <h2 className={styles.name}>{name}</h2>
-      {detail !== undefined && <p>{detail}</p>}
+      {detail !== '' && <p>{detail}</p>}
     </div>
   )
 }

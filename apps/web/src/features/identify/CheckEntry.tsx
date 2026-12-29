@@ -9,9 +9,17 @@ import { isBeerName } from '@/shared/domain/beer'
 import { printedCode, type Gtin } from '@/shared/domain/gtin'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { AlcoholFreeField } from './AlcoholFreeField'
 import { BeerNameField } from './BeerNameField'
 import styles from './CheckEntry.module.css'
-import type { Draft } from './draft'
+import {
+  hasNoAlcohol,
+  readAlcoholFree,
+  renamed,
+  withAlcohol,
+  withoutAlcohol,
+  type Draft,
+} from './draft'
 import { LabelFields } from './LabelFields'
 
 type CheckEntryProps = {
@@ -84,11 +92,16 @@ export function CheckEntry({
     >
       <BeerNameField
         beer={draft}
+        alcoholFree={readAlcoholFree(draft)}
         knownHint={identify.knownBeer}
         error={isNameMissing ? texts.errors.invalidBeerName : problem.name}
         readOnly={sending}
-        onChange={(beer) => onChange({ ...draft, ...beer })}
+        onChange={(beer) => onChange(renamed(draft, beer))}
         onChosen={() => formatRef.current?.focus()}
+      />
+      <AlcoholFreeField
+        on={hasNoAlcohol(draft)}
+        onChange={(isFree) => onChange(isFree ? withoutAlcohol(draft) : withAlcohol(draft))}
       />
       {draft.knownBeer === null && (
         <LabelFields

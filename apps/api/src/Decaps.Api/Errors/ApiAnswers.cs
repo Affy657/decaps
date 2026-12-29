@@ -15,6 +15,8 @@ internal static class ApiAnswers
         {
             CatalogChange.BeerToCheck => ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.BeerToCheck),
             CatalogChange.CodeTaken => ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.CodeTaken),
+            CatalogChange.OnlyOneAlcoholFree =>
+                ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.OnlyOneAlcoholFree),
             CatalogChange.Blocked => ApiProblems.Problem(StatusCodes.Status403Forbidden, ErrorCode.AdditionsBlocked),
             _ => DoneOrNotFound(change == CatalogChange.Done),
         };

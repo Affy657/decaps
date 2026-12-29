@@ -19,6 +19,7 @@ const CERISE = {
   name: 'Canular Cerise',
   color: 'red',
   alcoholByVolume: null,
+  alcoholFree: false,
   catalogPhoto: null,
 } as const
 const noContent = () => new Response(null, { status: 204 })

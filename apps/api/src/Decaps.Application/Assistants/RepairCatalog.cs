@@ -89,6 +89,7 @@ public sealed class RepairCatalog(
         CatalogChange.Done => new AttemptedRepair(RepairAnswer.Done, repair),
         CatalogChange.BeerToCheck => new AttemptedRepair(RepairAnswer.BeerToCheck),
         CatalogChange.CodeTaken => new AttemptedRepair(RepairAnswer.CodeTaken),
+        CatalogChange.OnlyOneAlcoholFree => new AttemptedRepair(RepairAnswer.OnlyOneAlcoholFree),
         _ => new AttemptedRepair(RepairAnswer.NotFound),
     };
 

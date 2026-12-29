@@ -12,7 +12,7 @@ const CHOSEN = `${START}&other=canular-griotte&otherName=Canular+Griotte`
 const MOVE = 'PUT /admin/codes/02000000000909/beer'
 
 const MIXED = entryWith({ id: 'canular-cerise', name: 'Canular Cerise' })
-const RIGHT = entryWith({ id: 'canular-griotte', name: 'Canular Griotte' })
+const RIGHT = entryWith({ id: 'canular-griotte', name: 'Canular Griotte', alcoholByVolume: 0 })
 
 function open(address: string, answers = {}) {
   const requests = stubApi({
@@ -51,6 +51,7 @@ describe('MoveCodePage', () => {
     const { changes, router } = open(CHOSEN)
     expect(await screen.findByRole('heading', { name: 'Canular Cerise' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Canular Griotte' })).toBeInTheDocument()
+    expect(screen.getByText(/^0\s%$/)).toBeInTheDocument()
     expect(changes()).toEqual([])
     await clickButton('Déplacer le code')
     await waitFor(() =>

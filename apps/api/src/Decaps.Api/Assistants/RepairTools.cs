@@ -32,7 +32,7 @@ public sealed class RepairTools(RepairCatalog repair)
         Answer(await repair.MoveCodeAsync(ReadCode(code), from.ToNamed(), to.ToNamed(), cancellationToken));
 
     [McpServerTool(Name = "merge_beers", Title = "Merge two beers for good", Destructive = true, Idempotent = false, OpenWorld = false)]
-    [Description($"Merges a duplicate into the beer to keep: its barcodes and what the members collected go to the beer kept, then the duplicate disappears. Nothing can undo it, so merge only two entries of the very same beer, never two variants. {AskFirst}")]
+    [Description($"Merges a duplicate into the beer to keep: its barcodes and what the members collected go to the beer kept, then the duplicate disappears. Nothing can undo it, so merge only two entries of the very same beer, never two variants, nor an alcohol-free beer with the one that has alcohol. {AskFirst}")]
     public async Task<string> MergeBeersAsync(
         [Description("The beer that stays")] ShownBeer kept,
         [Description("The beer that disappears")] ShownBeer duplicate,
@@ -58,6 +58,8 @@ public sealed class RepairTools(RepairCatalog repair)
             "Nobody has checked this beer yet: keep the other one, or ask the admin to check it first."),
         RepairAnswer.AddedBeerKept => throw new McpException(
             "You added the beer to keep, and the other one was checked by a person: keep that one."),
+        RepairAnswer.OnlyOneAlcoholFree => throw new McpException(
+            "Only one of the two is alcohol-free, so they are not the same beer. If a strength is missing, fill it first."),
         RepairAnswer.LimitReached => throw new McpException(
             $"{CatalogRepair.DailyLimit} changes were made in the last 24 hours, the most that these tools can do. The admin can go on by hand."),
         _ => throw new McpException("Nothing in the catalog has this id. The change may already be done."),

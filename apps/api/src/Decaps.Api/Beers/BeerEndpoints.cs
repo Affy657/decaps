@@ -18,9 +18,10 @@ public static class BeerEndpoints
 
     private static async Task<Ok<IEnumerable<BeerSuggestionResponse>>> SearchAsync(
         string? search,
+        bool? alcoholFree,
         ClaimsPrincipal user,
         SearchBeers searchBeers,
         CancellationToken cancellationToken) =>
-        TypedResults.Ok((await searchBeers.ExecuteAsync(user.GetMemberId(), search, cancellationToken))
+        TypedResults.Ok((await searchBeers.ExecuteAsync(user.GetMemberId(), search, alcoholFree, cancellationToken))
             .Select(BeerSuggestionResponse.From));
 }

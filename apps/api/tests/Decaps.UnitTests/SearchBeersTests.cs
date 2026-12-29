@@ -14,10 +14,11 @@ public sealed class SearchBeersTests
     {
         foreach (var rank in Enumerable.Range(1, 6))
         {
-            _catalog.Add(new Beer { Id = new BeerId(Guid.CreateVersion7()), Name = $"La Factice {rank}" });
+            Add($"La Factice {rank}");
         }
 
         (await SearchAsync("  La   Factice ")).Should().HaveCount(5);
+        (await SearchAsync("La Factice", alcoholFree: false)).Should().HaveCount(5);
     }
 
     [Theory]
@@ -26,21 +27,59 @@ public sealed class SearchBeersTests
     [InlineData("  ")]
     public async Task Suggests_nothing_before_two_letters(string? typed)
     {
-        _catalog.Add(new Beer { Id = new BeerId(Guid.CreateVersion7()), Name = "La Factice Blonde" });
+        Add("La Factice Blonde");
 
         (await SearchAsync(typed)).Should().BeEmpty();
     }
 
-    [Fact]
-    public async Task Leaves_out_a_beer_hidden_from_the_member()
+    [Theory]
+    [InlineData("La Factice", null, new[] { "La Factice Blonde", "La Factice 0,0 %", "La Factice Mystère" })]
+    [InlineData("La Factice", true, new[] { "La Factice 0,0 %" })]
+    [InlineData("La Factice sans alcool", null, new[] { "La Factice 0,0 %" })]
+    [InlineData("La Factice", false, new[] { "La Factice Blonde", "La Factice Mystère" })]
+    public async Task Never_mixes_a_beer_without_alcohol_with_the_others(string typed, bool? alcoholFree, string[] names)
     {
-        var beer = new Beer { Id = new BeerId(Guid.CreateVersion7()), Name = "La Factice Blonde" };
-        _catalog.Add(beer);
-        _catalog.Hidden.Add(beer.Id);
+        Add("La Factice Blonde", 5.5m);
+        Add("La Factice 0,0 %", 0);
+        Add("La Factice Mystère");
 
-        (await SearchAsync("La Factice")).Should().BeEmpty();
+        (await SearchAsync(typed, alcoholFree)).Select(beer => beer.Name).Should().Equal(names);
     }
 
-    private Task<IReadOnlyList<Beer>> SearchAsync(string? typed) =>
-        new SearchBeers(_catalog).ExecuteAsync(SampleMembers.Lucas.Id, typed, TestContext.Current.CancellationToken);
+    [Fact]
+    public async Task Finds_the_beer_without_alcohol_behind_many_others()
+    {
+        foreach (var rank in Enumerable.Range(1, 9))
+        {
+            Add($"La Factice {rank}", 5);
+        }
+
+        Add("La Factice Zéro", 0);
+
+        (await SearchAsync("La Factice", alcoholFree: true)).Should().ContainSingle().Which.Name.Should().Be("La Factice Zéro");
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(false)]
+    public async Task Leaves_out_a_beer_hidden_from_the_member(bool? alcoholFree)
+    {
+        _catalog.Hidden.Add(Add("La Factice Blonde"));
+
+        (await SearchAsync("La Factice", alcoholFree)).Should().BeEmpty();
+    }
+
+    private BeerId Add(string name, decimal? strength = null)
+    {
+        var beer = new Beer { Id = new BeerId(Guid.CreateVersion7()), Name = name, AlcoholByVolume = strength };
+        _catalog.Add(beer);
+        return beer.Id;
+    }
+
+    private Task<IReadOnlyList<Beer>> SearchAsync(string? typed, bool? alcoholFree = null) =>
+        new SearchBeers(_catalog).ExecuteAsync(
+            SampleMembers.Lucas.Id,
+            typed,
+            alcoholFree,
+            TestContext.Current.CancellationToken);
 }
