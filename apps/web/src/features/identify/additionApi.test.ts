@@ -2,7 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/shared/api/client'
 import type { Gtin } from '@/shared/domain/gtin'
 import { stubApi } from '@/shared/test/answers'
-import { addBeer, findLookAlikes, formOf, searchBeers, type Addition } from './additionApi'
+import {
+  addBeer,
+  addExtra,
+  findLookAlikes,
+  formOf,
+  searchBeers,
+  type Addition,
+} from './additionApi'
 
 const PHOTO = new Blob(['photo'], { type: 'image/webp' })
 const ADDITION: Omit<Addition, 'beer'> = {
@@ -40,6 +47,25 @@ describe('additionApi', () => {
     stubApi({ 'GET /beers': () => Response.json([]) })
     await findLookAlikes('canu')
     expect(timeout).toHaveBeenCalledWith(5000)
+  })
+
+  it('sends an energy drink next to its photo', async () => {
+    const response = new Response()
+    const post = vi
+      .spyOn(apiClient, 'POST')
+      .mockResolvedValue({ data: { outcome: 'pack' }, response })
+    const extra = {
+      gtin: ADDITION.gtin,
+      photo: PHOTO,
+      format: 'slimCan25',
+      name: 'Turbo Mouette',
+    } as const
+    expect(await addExtra(extra)).toEqual({ outcome: 'pack' })
+    expect(post).toHaveBeenCalledWith('/me/extras', {
+      body: extra,
+      bodySerializer: formOf,
+      fetch: expect.any(Function),
+    })
   })
 
   it.each([{ name: 'Canular Cerise' }, { beerId: 'canular' }])(

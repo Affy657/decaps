@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test'
-import { answerMember, PROFILE } from './account'
+import { answerMember, EXTRAS, PROFILE } from './account'
 
 const NOW = '2026-12-24T12:00:00Z'
 const BEER = {
@@ -32,6 +32,14 @@ const ADDITION = {
   },
 }
 const NO_CLUE = { origin: null, lookAlikes: [], similarCode: null }
+const CAN_TO_CHECK = {
+  id: 'can',
+  gtin: '02000000000909',
+  extra: EXTRAS[1]?.extra,
+  member: 'Lucas',
+  addedAt: NOW,
+  photo: '/api/admin/extra-additions/can/photo',
+}
 const CLAIM = {
   id: 'disputed-code',
   gtin: '02000000000909',
@@ -293,6 +301,7 @@ const ANSWERS = {
       },
       { ...ADDITION, id: 'photo', kind: 'photo', ...NO_CLUE },
     ],
+    extras: [CAN_TO_CHECK],
     claims: [CLAIM, { ...CLAIM, id: 'typed-name', right: null, name: 'Factice' }],
     changeRequests: [CHANGE, SEVERAL_CHANGES],
     reports: [REPORT, CHANGED_SINCE],
@@ -331,6 +340,7 @@ export const ADMIN_SCREENS = [
   '/app/admin/reviews/new-beer',
   '/app/admin/reviews/new-code',
   '/app/admin/reviews/photo',
+  '/app/admin/extras/can',
   '/app/admin/claims/disputed-code',
   '/app/admin/claims/typed-name',
   '/app/admin/changes/other-color',

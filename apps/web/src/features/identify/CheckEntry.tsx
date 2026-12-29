@@ -12,6 +12,8 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { BeerNameField } from './BeerNameField'
 import styles from './CheckEntry.module.css'
 import type { Draft } from './draft'
+import { ExtraNameField } from './ExtraNameField'
+import { KindField } from './KindField'
 import { LabelFields } from './LabelFields'
 
 type CheckEntryProps = {
@@ -29,8 +31,33 @@ type CheckEntryProps = {
 
 const NAME_PROBLEMS: ReadonlySet<string | null> = new Set(['invalidBeerName', 'unknownBeer'])
 
-function problemOfEntry(error: Error | null, texts: Texts) {
-  const text = problemText(error, texts)
+const WORDS = {
+  beer: ({ identify, errors }: Texts) => ({
+    add: identify.add,
+    aboutReview: identify.aboutReview,
+    reviewText: identify.reviewText,
+    nameMissing: errors.invalidBeerName,
+    codeTaken: errors.codeTaken,
+  }),
+  energyDrink: ({ extras }: Texts) => ({
+    add: extras.add,
+    aboutReview: extras.aboutReview,
+    reviewText: extras.reviewText,
+    nameMissing: extras.nameMissing,
+    codeTaken: extras.beerAfterAll,
+  }),
+} as const
+
+type Words = ReturnType<(typeof WORDS)[Draft['kind']]>
+
+function textOf(error: Error | null, words: Words, texts: Texts) {
+  const code = error instanceof ApiError ? error.code : null
+  if (code === 'invalidBeerName') return words.nameMissing
+  return code === 'codeTaken' ? words.codeTaken : problemText(error, texts)
+}
+
+function problemOfEntry(error: Error | null, words: Words, texts: Texts) {
+  const text = textOf(error, words, texts)
   const isAboutName = error instanceof ApiError && NAME_PROBLEMS.has(error.code)
   return isAboutName ? { name: text } : { general: text }
 }
@@ -51,8 +78,11 @@ export function CheckEntry({
   const { identify } = texts
   const formatRef = useRef<HTMLFieldSetElement>(null)
   const [isChecked, setIsChecked] = useState(false)
-  const problem = problemOfEntry(error, texts)
+  const isBeer = draft.kind === 'beer'
+  const words = WORDS[draft.kind](texts)
+  const problem = problemOfEntry(error, words, texts)
   const isNameMissing = isChecked && !isBeerName(draft.name)
+  const nameError = isNameMissing ? words.nameMissing : problem.name
 
   const send = () => {
     setIsChecked(true)
@@ -63,7 +93,7 @@ export function CheckEntry({
     <BeerForm
       title={identify.checkTitle}
       backLabel={identify.retakePhoto}
-      sendLabel={identify.add}
+      sendLabel={words.add}
       picture={
         <div role="img" aria-label={identify.photo}>
           <CrimpedFrame photo={photoAddress} />
@@ -72,7 +102,7 @@ export function CheckEntry({
       intro={
         <>
           <p className={styles.code}>{identify.code(printedCode(gtin))}</p>
-          <InfoBubble ariaLabel={identify.aboutReview} text={identify.reviewText}>
+          <InfoBubble ariaLabel={words.aboutReview} text={words.reviewText}>
             <p className={styles.code}>{identify.reviewed}</p>
           </InfoBubble>
         </>
@@ -82,15 +112,28 @@ export function CheckEntry({
       onBack={onRetakePhoto}
       onSend={send}
     >
-      <BeerNameField
-        beer={draft}
-        knownHint={identify.knownBeer}
-        error={isNameMissing ? texts.errors.invalidBeerName : problem.name}
-        readOnly={sending}
-        onChange={(beer) => onChange({ ...draft, ...beer })}
-        onChosen={() => formatRef.current?.focus()}
+      <KindField
+        kind={draft.kind}
+        onChange={(kind) => onChange({ ...draft, kind, knownBeer: null })}
       />
-      {draft.knownBeer === null && (
+      {isBeer ? (
+        <BeerNameField
+          beer={draft}
+          knownHint={identify.knownBeer}
+          error={nameError}
+          readOnly={sending}
+          onChange={(beer) => onChange({ ...draft, ...beer })}
+          onChosen={() => formatRef.current?.focus()}
+        />
+      ) : (
+        <ExtraNameField
+          name={draft.name}
+          error={nameError}
+          readOnly={sending}
+          onChange={(name) => onChange({ ...draft, name })}
+        />
+      )}
+      {isBeer && draft.knownBeer === null && (
         <LabelFields
           label={draft}
           variantRef={variantRef}
@@ -101,6 +144,8 @@ export function CheckEntry({
         />
       )}
       <FormatField
+        key={draft.kind}
+        startsWith={isBeer ? 'bottle' : 'can'}
         label={identify.format}
         fieldsetRef={formatRef}
         format={draft.format}

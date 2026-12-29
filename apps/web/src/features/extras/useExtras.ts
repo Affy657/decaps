@@ -4,7 +4,7 @@ import { apiClient } from '@/shared/api/client'
 import { problemOf } from '@/shared/api/problem'
 import { toCollectedExtra, type CollectedExtra, type ExtraOpinion } from './collectedExtra'
 
-const EXTRAS_KEY = ['extras']
+export const EXTRAS_KEY = ['extras']
 const ONE_CHANGE_AT_A_TIME = {
   mutationKey: ['extrasChange'],
   networkMode: 'always',

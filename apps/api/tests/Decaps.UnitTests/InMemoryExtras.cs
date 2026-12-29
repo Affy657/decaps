@@ -1,12 +1,14 @@
+using Decaps.Application.Additions;
 using Decaps.Application.Extras;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
 using Decaps.Tests;
 
 namespace Decaps.UnitTests;
 
-internal sealed class InMemoryExtras : IExtraStore
+internal sealed class InMemoryExtras : IExtraStore, IExtraAdditions
 {
     public static readonly Gtin GullCode = SampleCodes.Of("02000000000930");
 
@@ -20,10 +22,36 @@ internal sealed class InMemoryExtras : IExtraStore
 
     public List<CollectedExtra> Collected { get; } = [];
 
-    public Task<ScannedExtra?> FindByCodeAsync(MemberId member, Gtin code, CancellationToken cancellationToken) =>
-        Task.FromResult(code == GullCode
-            ? new ScannedExtra(Gull, Collected.Find(collected => collected.MemberId == member))
-            : null);
+    public List<(ExtraAddition Addition, Extra Extra)> Added { get; } = [];
+
+    public AdditionOutcome Outcome { get; set; } = AdditionOutcome.Added;
+
+    public Task<ScannedExtra?> FindByCodeAsync(MemberId member, Gtin code, CancellationToken cancellationToken)
+    {
+        var extra = code == GullCode ? Gull : Added.Find(added => added.Addition.Gtin == code).Extra;
+        return Task.FromResult(extra is null
+            ? null
+            : new ScannedExtra(
+                extra,
+                Collected.Find(collected => collected.MemberId == member && collected.ExtraId == extra.Id)));
+    }
+
+    public Task<AdditionOutcome> AddUnlessTooManyAsync(
+        ExtraAddition addition,
+        Extra extra,
+        AdditionLimit limit,
+        CancellationToken cancellationToken)
+    {
+        if (Outcome == AdditionOutcome.Added)
+        {
+            Added.Add((addition, extra));
+        }
+
+        return Task.FromResult(Outcome);
+    }
+
+    public Task<PhotoName?> FindPhotoAsync(MemberId member, ExtraId extra, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
 
     public Task<bool> HasAsync(ExtraId extra, CancellationToken cancellationToken) =>
         Task.FromResult(extra == Gull.Id);

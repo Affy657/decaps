@@ -40,3 +40,13 @@ export async function replaceCatalogPhoto(
     }),
   )
 }
+
+export async function replaceExtraPhoto(extra: string, photo: File): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/admin/extras/{extra}/photo', {
+      params: { path: { extra } },
+      body: await catalogSizesOf(photo),
+      bodySerializer: formOf,
+    }),
+  )
+}

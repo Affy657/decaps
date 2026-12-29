@@ -694,6 +694,64 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("extras", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Extras.ExtraAddition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("ExtraId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("extra_id");
+
+                    b.Property<string>("Gtin")
+                        .IsRequired()
+                        .HasMaxLength(14)
+                        .HasColumnType("character varying(14)")
+                        .HasColumnName("gtin");
+
+                    b.Property<Guid?>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Photo")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("photo");
+
+                    b.Property<string>("Status")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_extra_additions");
+
+                    b.HasIndex("ExtraId")
+                        .HasDatabaseName("ix_extra_additions_extra_id");
+
+                    b.HasIndex("MemberId", "AddedAt")
+                        .HasDatabaseName("ix_extra_additions_member_id_added_at");
+
+                    b.ToTable("extra_additions", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Extras.ExtraCode", b =>
                 {
                     b.Property<string>("Gtin")
@@ -1644,7 +1702,7 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.HasOne("Decaps.Domain.Extras.Extra", null)
                         .WithMany()
                         .HasForeignKey("ExtraId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_collection_extras_extras_extra_id");
 
@@ -1656,12 +1714,27 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_collection_extras_members_member_id");
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Extras.ExtraAddition", b =>
+                {
+                    b.HasOne("Decaps.Domain.Extras.Extra", null)
+                        .WithMany()
+                        .HasForeignKey("ExtraId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_extra_additions_extras_extra_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_extra_additions_members_member_id");
+                });
+
             modelBuilder.Entity("Decaps.Domain.Extras.ExtraCode", b =>
                 {
                     b.HasOne("Decaps.Domain.Extras.Extra", null)
                         .WithMany()
                         .HasForeignKey("ExtraId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_extra_codes_extras_extra_id");
                 });

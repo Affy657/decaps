@@ -7,6 +7,7 @@ import {
   addBeer,
   newBarcode,
   newName,
+  photographUnknownCode,
   press,
   readCollection,
   recordScan,
@@ -20,11 +21,7 @@ test('a member adds a beer that the catalog does not know, and the next scan fin
   const beer = newName('Bobard ')
   await showToCamera(page, barcode)
   await signUp(page, 'Ajout')
-  await page.goto('/app/scan')
-  await page.getByRole('button', { name: 'Lancer la caméra' }).click()
-  const shutter = page.getByRole('button', { name: 'Prendre la photo' })
-  await expect(shutter).not.toHaveAttribute('aria-busy', 'true')
-  await shutter.click()
+  await photographUnknownCode(page)
   await page.getByLabel('Nom de la bière').fill(beer)
   await page.getByLabel('Version').fill('Ambrée')
   await page.getByLabel('Degré').fill('5,5')

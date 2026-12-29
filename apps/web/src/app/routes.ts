@@ -86,6 +86,14 @@ const adminRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/admin/QueuePage')).QueuePage }),
   },
   {
+    path: `${PATHS.extraReviews}/:extraAdditionId`,
+    ...named(({ admin }) => admin.checkExtra),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await import('@/features/admin/ExtraReviewPage')).ExtraReviewPage,
+    }),
+  },
+  {
     path: `${PATHS.claims}/:claimId`,
     ...named(({ admin }) => admin.checkCode),
     loader: loadPageTexts,

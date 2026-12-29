@@ -11,7 +11,7 @@ import { ScannedExtra } from './ScannedExtra'
 const GULL = ownedExtra('Turbo Mouette')
 const KEEP = 'PUT /me/extras/Turbo%20Mouette'
 
-function open(isOwned: boolean, answers: Parameters<typeof stubApi>[0] = {}) {
+function open(isOwned: boolean, answers: Parameters<typeof stubApi>[0] = {}, isNeverSeen = false) {
   const requests = stubApi(answers)
   const onScanAgain = vi.fn()
   const owned = isOwned ? { ...GULL, rating: 3 } : null
@@ -20,6 +20,7 @@ function open(isOwned: boolean, answers: Parameters<typeof stubApi>[0] = {}) {
       <MemoryRouter>
         <ScannedExtra
           answer={{ outcome: 'notABeer', extra: GULL.extra, owned }}
+          isNeverSeen={isNeverSeen}
           onScanAgain={onScanAgain}
         />
       </MemoryRouter>,
@@ -83,6 +84,16 @@ describe('ScannedExtra', () => {
     await waitFor(() =>
       expect(requests).toEqual([{ route: KEEP, body: { rating: 3, liked: true } }]),
     )
+  })
+
+  it('makes the joke for a can that I have just added to the catalog', async () => {
+    const { container, requests } = open(true, { [KEEP]: () => Response.json([GULL]) }, true)
+    expect(screen.getByRole('heading', { name: 'Ceci n’est pas une bière' })).toBeInTheDocument()
+    expect(screen.getByText(/on vérifie sa fiche/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voir mes hors-\u2060série' })).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+    await press('Aimer cette canette')
+    await waitFor(() => expect(requests).toHaveLength(1))
   })
 
   it('scans another one', async () => {

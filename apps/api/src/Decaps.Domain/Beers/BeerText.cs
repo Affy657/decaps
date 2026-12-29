@@ -8,6 +8,8 @@ public readonly record struct BeerText
 
     public string Value { get; }
 
+    public static BeerText Of(BeerName name) => new(name.Value);
+
     public static bool TryCreate(string? candidate, out BeerText text)
     {
         text = default;

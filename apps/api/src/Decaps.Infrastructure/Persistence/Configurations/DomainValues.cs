@@ -51,6 +51,7 @@ internal static class DomainValues
         model.Properties<BreweryId>().HaveConversion<BreweryIdConverter>();
         model.Properties<BeerId>().HaveConversion<BeerIdConverter>();
         model.Properties<ExtraId>().HaveConversion<ExtraIdConverter>();
+        model.Properties<ExtraAdditionId>().HaveConversion<ExtraAdditionIdConverter>();
         model.Properties<MemberId>().HaveConversion<MemberIdConverter>();
         model.Properties<LoginCodeId>().HaveConversion<LoginCodeIdConverter>();
         model.Properties<SignInAlertId>().HaveConversion<SignInAlertIdConverter>();
@@ -150,6 +151,9 @@ internal static class DomainValues
     private sealed class BeerIdConverter() : ValueConverter<BeerId, Guid>(id => id.Value, value => new BeerId(value));
 
     private sealed class ExtraIdConverter() : ValueConverter<ExtraId, Guid>(id => id.Value, value => new ExtraId(value));
+
+    private sealed class ExtraAdditionIdConverter()
+        : ValueConverter<ExtraAdditionId, Guid>(id => id.Value, value => new ExtraAdditionId(value));
 
     private sealed class BreweryIdConverter()
         : ValueConverter<BreweryId, Guid>(id => id.Value, value => new BreweryId(value));

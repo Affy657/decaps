@@ -1,8 +1,10 @@
 using Decaps.Api.Additions;
 using Decaps.Api.Errors;
+using Decaps.Api.Extras;
 using Decaps.Api.Members;
 using Decaps.Api.Photos;
 using Decaps.Application.Additions;
+using Decaps.Application.Extras;
 using Decaps.Application.Notifications;
 using Decaps.Application.Reviews;
 using Decaps.Domain.Additions;
@@ -48,6 +50,7 @@ public static class ReviewEndpoints
 
     private static async Task<Ok<ReviewsResponse>> ReadAsync(
         ExamineAdditions examineAdditions,
+        IExtraReview extraReview,
         ICorrectionReview corrections,
         IReportReview reportReview,
         IFeedbackReview feedbackReview,
@@ -55,6 +58,7 @@ public static class ReviewEndpoints
         CancellationToken cancellationToken)
     {
         var additions = await examineAdditions.ExecuteAsync(QueueLimit, cancellationToken);
+        var extras = await extraReview.ReadQueueAsync(QueueLimit, cancellationToken);
         var claims = await corrections.ReadClaimsAsync(QueueLimit, cancellationToken);
         var changes = await corrections.ReadChangesAsync(QueueLimit, cancellationToken);
         var reports = await reportReview.ReadReportsAsync(QueueLimit, cancellationToken);
@@ -62,6 +66,7 @@ public static class ReviewEndpoints
         var suspended = await contributors.ReadSuspendedAsync(QueueLimit, cancellationToken);
         return TypedResults.Ok(new ReviewsResponse(
             [.. additions.Select(AdditionToCheckResponse.From)],
+            [.. extras.Select(ExtraToCheckResponse.From)],
             [.. claims.Select(ClaimToCheckResponse.From)],
             [.. changes.Select(ChangeToCheckResponse.From)],
             [.. reports.Select(ReportToCheckResponse.From)],

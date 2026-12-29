@@ -61,7 +61,14 @@ function Answered({ gtin, answer, setback, isNeverSeen, ...outcome }: AnsweredPr
     return <UnknownCode {...outcome} isFirstAddition={answer.isFirstAddition} />
   }
   if (answer.outcome === 'notABeer') {
-    return <ScannedExtra key={gtin} answer={answer} onScanAgain={onScanAgain} />
+    return (
+      <ScannedExtra
+        key={gtin}
+        answer={answer}
+        isNeverSeen={isNeverSeen}
+        onScanAgain={onScanAgain}
+      />
+    )
   }
   if (answer.outcome === 'limitReached') {
     return (

@@ -115,6 +115,14 @@ export async function addBeer(request: APIRequestContext, name: string): Promise
 export const press = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true }).click()
 
+export async function photographUnknownCode(page: Page) {
+  await page.goto('/app/scan')
+  await page.getByRole('button', { name: 'Lancer la caméra' }).click()
+  const shutter = page.getByRole('button', { name: 'Prendre la photo' })
+  await expect(shutter).not.toHaveAttribute('aria-busy', 'true')
+  await shutter.click()
+}
+
 export async function openChange(page: Page, beer: string) {
   await page.goto('/app/collection')
   await page.getByRole('link', { name: new RegExp(`^${beer}`) }).click()

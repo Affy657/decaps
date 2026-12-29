@@ -12,13 +12,12 @@ public sealed class EfAdditionStore(DecapsDbContext context, TimeProvider time) 
     public Task<bool> IsBlockedAsync(MemberId member, CancellationToken cancellationToken) =>
         context.IsBlockedAsync(member, time.GetUtcNow(), cancellationToken);
 
-    public Task<bool> HasAddedCodeAsync(MemberId member, CancellationToken cancellationToken) =>
-        context.Additions.AnyAsync(addition => addition.MemberId == member && !addition.IsPhoto, cancellationToken);
+    public async Task<bool> HasAddedCodeAsync(MemberId member, CancellationToken cancellationToken) =>
+        await context.Additions.AnyAsync(addition => addition.MemberId == member && !addition.IsPhoto, cancellationToken)
+        || await context.ExtraAdditions.AnyAsync(addition => addition.MemberId == member, cancellationToken);
 
     public Task<int> CountSinceAsync(MemberId member, DateTimeOffset since, CancellationToken cancellationToken) =>
-        context.Additions.CountAsync(
-            addition => addition.MemberId == member && addition.AddedAt > since,
-            cancellationToken);
+        context.CountAdditionsAsync(member, since, cancellationToken);
 
     public Task<AdditionOutcome> AddUnlessTooManyAsync(
         Addition addition,
@@ -26,41 +25,12 @@ public sealed class EfAdditionStore(DecapsDbContext context, TimeProvider time) 
         Beer? newBeer,
         AdditionLimit limit,
         CancellationToken cancellationToken) =>
-        context.Database.CreateExecutionStrategy().ExecuteAsync(
-            async cancelled =>
-            {
-                context.ChangeTracker.Clear();
-                await using var transaction = await context.Database.BeginTransactionAsync(cancelled);
-                await context.LockAsync(limit.Member, cancelled);
-                if (await context.Additions.AnyAsync(saved => saved.Id == addition.Id, cancelled))
-                {
-                    return AdditionOutcome.Added;
-                }
-
-                if (await CountSinceAsync(limit.Member, limit.Since, cancelled) >= limit.Count)
-                {
-                    return AdditionOutcome.TooMany;
-                }
-
-                if (newBeer is not null)
-                {
-                    context.Add(newBeer);
-                }
-
-                if (code is not null)
-                {
-                    context.Add(code);
-                }
-
-                context.Add(addition);
-                if (!await context.TrySaveChangesAsync(cancelled))
-                {
-                    return AdditionOutcome.CodeTaken;
-                }
-
-                await transaction.CommitAsync(cancelled);
-                return AdditionOutcome.Added;
-            },
+        context.AddUnlessTooManyAsync(
+            new SentAddition(
+                context.Additions.Where(saved => saved.Id == addition.Id),
+                code is null ? null : context.ExtraCodes.Where(known => known.Gtin == code.Gtin),
+                [.. new object?[] { newBeer, code, addition }.OfType<object>()]),
+            limit,
             cancellationToken);
 
     public Task<PhotoName?> FindPhotoAsync(MemberId member, BeerId beer, BeerFormat format, CancellationToken cancellationToken) =>

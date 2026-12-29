@@ -163,6 +163,24 @@ export async function addCan(page: Page) {
   await expect(page.getByRole('heading', { name: 'Adoptée !' })).toBeVisible()
 }
 
+export async function openCanEntry(page: Page) {
+  await addUnknownBeer(page)
+  await page.getByRole('button', { name: 'Boisson énergisante' }).click()
+  await page.getByLabel('Nom de la canette').fill('Turbo Mouette Citron')
+  await page.getByRole('radio', { name: '25 cl' }).check()
+}
+
+export async function sendCan(page: Page) {
+  await openCanEntry(page)
+  await page.route(/\/api\/me\/extras$/, (route) =>
+    route.request().method() === 'POST'
+      ? route.fulfill({ json: { ...notABeer, owned: OWNED_CAN } })
+      : route.fallback(),
+  )
+  await page.getByRole('button', { name: /^Ajouter à mes hors/ }).click()
+  await expect(page.getByRole('heading', { name: 'Ceci n’est pas une bière' })).toBeVisible()
+}
+
 async function openAddition(page: Page, answer: object) {
   await scan(page, answer)
   await expect(page.getByRole('button', { name: 'Ajouter à ma collection' })).toBeVisible()

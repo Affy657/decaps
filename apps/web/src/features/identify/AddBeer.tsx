@@ -9,7 +9,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { matchesSearch } from '@/shared/matchesSearch'
 import { AdditionsBlocked } from './AdditionsBlocked'
 import { CheckEntry } from './CheckEntry'
-import { contentOf, EMPTY_DRAFT, fullNameOf, isBlank, type Draft } from './draft'
+import { contentOf, draftFor, fullNameOf, isBlank, type Draft } from './draft'
 import { LookAlikes } from './LookAlikes'
 import { PhotoReview } from './PhotoReview'
 import { TakePhoto } from './TakePhoto'
@@ -36,9 +36,10 @@ type AddBeerProps = {
 
 function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }: AddBeerProps) {
   const { container, aimAt, photo, keepShot, acceptPhoto, dropPhoto } = useTakenPhoto()
-  const [draft, setDraft] = useState(EMPTY_DRAFT)
+  const [draft, setDraft] = useState(() => draftFor(gtin))
   const [warning, setWarning] = useState<WarningStep>(isFirstAddition ? 'toWarn' : 'confirmed')
-  const { identify } = useTexts()
+  const { identify, extras } = useTexts()
+  const isBeer = draft.kind === 'beer'
   const adding = useAddBeer(onSaved)
   const lookAlikes = useLookAlikes()
   const variantRef = useRef<HTMLInputElement>(null)
@@ -81,7 +82,7 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
   }
   const check = () => {
     if (contentOf(draft) === null) return
-    if (draft.knownBeer === null) {
+    if (isBeer && draft.knownBeer === null) {
       lookAlikes.askAbout(fullNameOf(draft), () => warnThenSend(draft))
     } else warnThenSend(draft)
   }
@@ -145,7 +146,7 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
       />
       <AbuseWarning
         open={warning === 'warning'}
-        text={identify.reviewText}
+        text={isBeer ? identify.reviewText : extras.reviewText}
         onSend={() => send(draft)}
         onClose={closeWarning}
       />

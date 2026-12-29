@@ -1,3 +1,4 @@
+import { photoOf } from '@/features/beers/beerPhotos'
 import type { Extra, OwnedExtra } from '@/shared/api/client'
 import { daysFromNow } from './daysFromNow'
 import { LONG_NAME } from './sampleBeers'
@@ -12,6 +13,7 @@ const canOf = (flavor: string): Extra => ({
   family: 'energyDrink',
   format: 'slimCan25',
   catalogPhoto: null,
+  ownPhoto: null,
 })
 
 const ownedCan = (extra: Extra, place: number): OwnedExtra => ({
@@ -25,6 +27,15 @@ export const GULL = canOf('Original')
 export const LONG_NAMED_CAN: Extra = { ...GULL, id: 'long-can', name: LONG_NAME }
 export const EXTRAS = FLAVORS.map((flavor, place) => ownedCan(canOf(flavor), place))
 export const OWNED_GULL = ownedCan(GULL, 0)
+export const OWNED_PHOTOGRAPHED_CAN = ownedCan(
+  {
+    ...GULL,
+    id: 'turbo-mouette',
+    name: 'Turbo Mouette',
+    ownPhoto: photoOf(GULL) ?? null,
+  },
+  0,
+)
 export const HUGE_EXTRAS = [
   ownedCan(LONG_NAMED_CAN, 0),
   ...Array.from({ length: CROWD - 1 }, (_, place) =>

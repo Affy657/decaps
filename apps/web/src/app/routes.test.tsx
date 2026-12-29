@@ -9,6 +9,7 @@ import {
   changeWith,
   reportWith,
   claimWith,
+  extraAdditionWith,
   feedbackWith,
   memberAdditionsWith,
   reviewsWith,
@@ -377,6 +378,7 @@ describe('routes', () => {
 
   it.each([
     { path: '/app/admin/claims/claim-1', title: 'Vérifier le code' },
+    { path: '/app/admin/extras/extra-addition-1', title: 'Vérifier la canette' },
     { path: '/app/admin/changes/change-1', title: 'Changement proposé' },
     { path: '/app/admin/beers', title: 'Bières' },
     { path: '/app/admin/beers/canular-cerise', title: 'Corriger la fiche' },
@@ -399,6 +401,7 @@ describe('routes', () => {
         Response.json(
           reviewsWith({
             claims: [claimWith()],
+            extras: [extraAdditionWith()],
             changeRequests: [changeWith()],
             reports: [reportWith()],
             feedback: [feedbackWith()],

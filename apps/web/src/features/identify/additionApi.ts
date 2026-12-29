@@ -22,6 +22,8 @@ export type Addition = {
   readonly origin: string | null
 }
 
+export type UnknownExtra = Pick<Addition, 'gtin' | 'photo' | 'format'> & { readonly name: string }
+
 export function formOf(fields: Readonly<Record<string, string | Blob | null>>): FormData {
   const form = new FormData()
   for (const [field, value] of Object.entries(fields)) {
@@ -48,6 +50,17 @@ export async function addBeer({ beer, ...addition }: Addition): Promise<Addition
   return dataOf(
     await apiClient.POST('/codes', {
       body: { ...addition, ...beer },
+      bodySerializer: formOf,
+      fetch: fetchWithin(PHOTO_WAIT_MS),
+    }),
+  )
+}
+
+export async function addExtra(extra: UnknownExtra): Promise<AdditionAnswer> {
+  const { gtin, name, format, photo } = extra
+  return dataOf(
+    await apiClient.POST('/me/extras', {
+      body: { gtin, name, format, photo },
       bodySerializer: formOf,
       fetch: fetchWithin(PHOTO_WAIT_MS),
     }),

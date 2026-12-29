@@ -85,6 +85,9 @@ public sealed class EfExpiredData(DecapsDbContext context) : IExpiredData
         var photos = await context.Additions
             .Where(addition => (addition.Status == ReviewStatus.Rejected || addition.BeerId == null) && addition.Photo != null)
             .Select(addition => addition.Photo)
+            .Concat(context.ExtraAdditions
+                .Where(addition => addition.ExtraId == null && addition.Photo != null)
+                .Select(addition => addition.Photo))
             .Concat(context.ProfilePhotos
                 .Where(photo => photo.MemberId == null && (photo.AnnouncedAt == null || photo.AnnouncedAt <= announcedUntil))
                 .Where(photo => !context.ReportedPhotos().Any(reported => reported.Content == (string)(object)photo.Name))
@@ -96,6 +99,9 @@ public sealed class EfExpiredData(DecapsDbContext context) : IExpiredData
     public async Task ForgetPhotoAsync(PhotoName photo, CancellationToken cancellationToken)
     {
         await context.Additions
+            .Where(addition => addition.Photo == photo)
+            .ExecuteUpdateAsync(change => change.SetProperty(addition => addition.Photo, (PhotoName?)null), cancellationToken);
+        await context.ExtraAdditions
             .Where(addition => addition.Photo == photo)
             .ExecuteUpdateAsync(change => change.SetProperty(addition => addition.Photo, (PhotoName?)null), cancellationToken);
         await context.ProfilePhotos.Where(shown => shown.Name == photo).ExecuteDeleteAsync(cancellationToken);

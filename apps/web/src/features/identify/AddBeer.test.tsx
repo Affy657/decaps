@@ -2,14 +2,15 @@ import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
+import { ownedExtra } from '@/features/extras/testExtras'
 import { ApiError, type ApiErrorCode } from '@/shared/api/errors'
 import type { AdditionAnswer } from '@/shared/api/client'
-import { toGtin } from '@/shared/domain/gtin'
+import { toGtin, type Gtin } from '@/shared/domain/gtin'
 import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { withRouter } from '@/shared/test/withRouter'
 import { AddBeer } from './AddBeer'
-import { addBeer, findLookAlikes, searchBeers } from './additionApi'
+import { addBeer, addExtra, findLookAlikes, searchBeers } from './additionApi'
 import { lookAtLight, shootBeer, type Shot } from './beerShot'
 import { shrinkPhoto } from './shrinkPhoto'
 import { mockPhoto, PHOTO } from './testPhoto'
@@ -23,6 +24,8 @@ vi.mock('./useBeerCamera')
 const GTIN = toGtin('2000000000909', 'ean_13')
 const SCAN_ID = '019b4f00-0000-7000-8000-000000000001'
 const ANSWER: AdditionAnswer = { outcome: 'pack' }
+const GULL = ownedExtra('Turbo Mouette')
+const EXTRA_ANSWER: AdditionAnswer = { outcome: 'notABeer', extra: GULL.extra, owned: GULL }
 const SUGGESTION = {
   id: '019b4f00-0000-7000-8000-000000000002',
   name: 'Canular Cerise',
@@ -49,11 +52,11 @@ function answerMeWith(...blocks: readonly [boolean, ...boolean[]]) {
 const onAdded = vi.fn()
 const onSaved = vi.fn()
 const onCancel = vi.fn()
-function renderPage({ isFirstAddition = false } = {}) {
-  if (GTIN === null) throw new Error('The sample code is wrong.')
+function renderPage({ isFirstAddition = false, gtin = GTIN } = {}) {
+  if (gtin === null) throw new Error('The sample code is wrong.')
   const { router, screen: page } = withRouter(
     <AddBeer
-      gtin={GTIN}
+      gtin={gtin}
       scanId={SCAN_ID}
       isFirstAddition={isFirstAddition}
       onSaved={onSaved}
@@ -91,6 +94,15 @@ async function fillFirstEntry() {
   const page = await reachEntry({ isFirstAddition: true })
   await typeName('Canular Cerise')
   await chooseBottle()
+  return page
+}
+
+const ENERGY_DRINK = 'Boisson énergisante'
+const ADD_CAN = 'Ajouter à mes hors-\u2060série'
+
+async function reachCan(member?: { readonly isFirstAddition: boolean }) {
+  const page = await reachEntry(member)
+  await press(ENERGY_DRINK)
   return page
 }
 
@@ -291,6 +303,84 @@ describe('AddBeer', () => {
     expect(release).toHaveBeenCalledWith('blob:photo')
   })
 
+  it('adds an energy drink with its photo, its name and its format', async () => {
+    vi.mocked(addExtra).mockResolvedValue(EXTRA_ANSWER)
+    const { container } = await reachCan()
+    expect(await axe(container)).toHaveNoViolations()
+    expect(screen.queryByLabelText('Nom de la bière')).not.toBeInTheDocument()
+    await type('Nom de la canette', 'Turbo Mouette')
+    await choose('25 cl')
+    await press(ADD_CAN)
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(EXTRA_ANSWER, true))
+    expect(vi.mocked(addExtra)).toHaveBeenCalledExactlyOnceWith({
+      gtin: GTIN,
+      scanId: SCAN_ID,
+      photo: PHOTO,
+      format: 'can25',
+      name: 'Turbo Mouette',
+    })
+    expect(addBeer).not.toHaveBeenCalled()
+    expect(findLookAlikes).not.toHaveBeenCalled()
+  })
+
+  it('guesses an energy drink from the code of its maker', async () => {
+    renderPage({ isFirstAddition: false, gtin: '09002490100070' as Gtin })
+    await press('Prendre la photo')
+    expect(await screen.findByRole('button', { name: ENERGY_DRINK })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await press('Bière')
+    expect(screen.getByLabelText('Nom de la bière')).toBeInTheDocument()
+  })
+
+  it('keeps the name when the member changes what they add', async () => {
+    vi.mocked(searchBeers).mockResolvedValue([SUGGESTION])
+    await reachEntry()
+    await typeName('canu')
+    await userEvent.click(await screen.findByRole('button', { name: SUGGESTED }))
+    await press(ENERGY_DRINK)
+    expect(screen.getByLabelText('Nom de la canette')).toHaveValue('Canular Cerise')
+    await press('Bière')
+    await chooseBottle()
+    await press('Ajouter au catalogue')
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(ANSWER, true))
+    expect(sent()?.beer).toEqual({ name: 'Canular Cerise' })
+  })
+
+  it('warns about strikes before the first can of a member leaves', async () => {
+    vi.mocked(addExtra).mockResolvedValue(EXTRA_ANSWER)
+    await reachCan({ isFirstAddition: true })
+    await type('Nom de la canette', 'Turbo Mouette')
+    await choose('25 cl')
+    await press(ADD_CAN)
+    expect(warning()).toHaveTextContent(/Si tu inventes une canette/)
+    expect(addExtra).not.toHaveBeenCalled()
+    await press(CONFIRM)
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(EXTRA_ANSWER, true))
+  })
+
+  it('says what is missing on the page of a can', async () => {
+    await reachCan()
+    await press(ADD_CAN)
+    expect(screen.getByLabelText('Nom de la canette')).toBeInvalid()
+    expect(screen.getByText(/Écris le nom de la canette/)).toBeInTheDocument()
+    expect(screen.getByText('Choisis son format.')).toBeInTheDocument()
+  })
+
+  it.each<[number, ApiErrorCode, string]>([
+    [400, 'invalidBeerName', 'Écris le nom de la canette'],
+    [409, 'codeTaken', 'Ce code est celui d’une bière du catalogue'],
+  ])('keeps the can when the server answers %i %s', async (status, code, text) => {
+    vi.mocked(addExtra).mockRejectedValue(new ApiError(status, code))
+    await reachCan()
+    await type('Nom de la canette', 'Turbo Mouette')
+    await choose('25 cl')
+    await press(ADD_CAN)
+    expect(await screen.findByRole('alert')).toHaveTextContent(text)
+    expect(screen.getByLabelText('Nom de la canette')).toHaveValue('Turbo Mouette')
+  })
+
   it('takes one photo when the shutter is pressed twice', async () => {
     const shots: ((shot: Shot) => void)[] = []
     vi.mocked(shootBeer).mockReturnValue(new Promise((resolve) => shots.push(resolve)))
@@ -309,7 +399,7 @@ describe('AddBeer', () => {
     const { container, router } = renderPage()
     await press('Prendre la photo')
     expect(await screen.findByRole('heading', { name: 'Ça a bougé !' })).toHaveFocus()
-    expect(screen.getByRole('img', { name: 'Ta photo de la bière' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Ta photo' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     await act(() => router.navigate(-1))
     await press('Prendre la photo')

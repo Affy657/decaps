@@ -1,6 +1,6 @@
 import type { Ref } from 'react'
 import { Field } from '@/shared/components/Field/Field'
-import type { BeerFormat } from '@/shared/domain/format'
+import type { BeerFormat, ContainerKind } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './FormatField.module.css'
 import { FormatPicker } from './FormatPicker'
@@ -9,6 +9,7 @@ type FormatFieldProps = {
   readonly label: string
   readonly fieldsetRef: Ref<HTMLFieldSetElement>
   readonly format: BeerFormat | null
+  readonly startsWith?: ContainerKind
   readonly isChecked: boolean
   readonly readOnly?: boolean
   readonly onChange: (format: BeerFormat | null) => void
@@ -18,6 +19,7 @@ export function FormatField({
   label,
   fieldsetRef,
   format,
+  startsWith = 'bottle',
   isChecked,
   readOnly = false,
   onChange,
@@ -34,7 +36,12 @@ export function FormatField({
           aria-describedby={describedBy}
           tabIndex={-1}
         >
-          <FormatPicker format={format} readOnly={readOnly} onChange={onChange} />
+          <FormatPicker
+            format={format}
+            startsWith={startsWith}
+            readOnly={readOnly}
+            onChange={onChange}
+          />
         </fieldset>
       )}
     </Field>

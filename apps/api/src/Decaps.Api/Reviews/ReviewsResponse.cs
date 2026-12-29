@@ -1,5 +1,6 @@
 using Decaps.Api.Additions;
 using Decaps.Api.Beers;
+using Decaps.Api.Extras;
 using Decaps.Api.Members;
 using Decaps.Application.Additions;
 using Decaps.Application.Beers;
@@ -156,6 +157,7 @@ public sealed record SuspendedMemberResponse(
 
 public sealed record ReviewsResponse(
     IReadOnlyList<AdditionToCheckResponse> Additions,
+    IReadOnlyList<ExtraToCheckResponse> Extras,
     IReadOnlyList<ClaimToCheckResponse> Claims,
     IReadOnlyList<ChangeToCheckResponse> ChangeRequests,
     IReadOnlyList<ReportToCheckResponse> Reports,

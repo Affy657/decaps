@@ -39,6 +39,7 @@ public sealed partial class SecondCheckEndpointsTests(PostgresApiFixture api) : 
         { "PUT", "/admin/codes/02000000000930/replacement", """{"gtin":"02000000000947"}""" },
         { "PUT", "/admin/codes/02000000000930/beer", $$"""{"beer":"{{Guid.Empty}}"}""" },
         { "PUT", $"/admin/additions/{Guid.Empty}/rejection", """{"strike":"fakeBeer"}""" },
+        { "PUT", $"/admin/extra-additions/{Guid.Empty}/rejection", """{"strike":"fakeBeer"}""" },
         { "PUT", $"/admin/change-requests/{Guid.Empty}/rejection", """{"strike":"fakeBeer"}""" },
         { "PUT", $"/admin/reports/{Guid.Empty}/approval", """{"strike":"offensiveContent"}""" },
         { "PUT", $"/admin/reports/{Guid.Empty}/rejection", """{"isAbusive":true}""" },
@@ -51,6 +52,7 @@ public sealed partial class SecondCheckEndpointsTests(PostgresApiFixture api) : 
     {
         { $"/admin/additions/{Guid.Empty}/rejection", null },
         { $"/admin/additions/{Guid.Empty}/rejection", """{"strike":null}""" },
+        { $"/admin/extra-additions/{Guid.Empty}/rejection", null },
         { $"/admin/change-requests/{Guid.Empty}/rejection", """{"strike":null}""" },
         { $"/admin/reports/{Guid.Empty}/approval", """{"strike":null}""" },
         { $"/admin/reports/{Guid.Empty}/rejection", """{"isAbusive":false}""" },

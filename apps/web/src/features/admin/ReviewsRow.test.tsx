@@ -5,10 +5,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { ReviewsRow } from './ReviewsRow'
-import { additionWith, changeWith, claimWith, reviewsWith } from './testReviews'
+import { additionWith, changeWith, claimWith, extraAdditionWith, reviewsWith } from './testReviews'
 
 const WAITING = reviewsWith({
   additions: [additionWith()],
+  extras: [extraAdditionWith()],
   claims: [claimWith()],
   changeRequests: [changeWith()],
 })
@@ -32,7 +33,7 @@ describe('ReviewsRow', () => {
   it('counts what the admin has to check, and leads there', async () => {
     const { address } = openFor(true)
     const row = await screen.findByRole('link', { name: /À faire/ })
-    await waitFor(() => expect(row).toHaveTextContent('À faireVisible par toi seul3'))
+    await waitFor(() => expect(row).toHaveTextContent('À faireVisible par toi seul4'))
     await userEvent.click(row)
     expect(address()).toBe('/app/admin/reviews')
   })

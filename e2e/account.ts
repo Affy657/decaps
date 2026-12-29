@@ -94,6 +94,7 @@ export const EXTRAS = ['Original', 'Citron', 'Myrtille', 'Pastèque', 'Abricot']
       family: 'energyDrink',
       format: 'slimCan25',
       catalogPhoto: null,
+      ownPhoto: null,
     },
     addedAt: `2026-12-${20 - place}T12:00:00Z`,
     rating: place === 4 ? null : place + 1,

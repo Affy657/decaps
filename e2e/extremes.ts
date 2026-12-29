@@ -75,6 +75,7 @@ const extras = many(BEERS, (place) => ({
     family: 'energyDrink',
     format: pick(['slimCan25', 'can50'], place),
     catalogPhoto: null,
+    ownPhoto: null,
   },
   addedAt: DAY,
   rating: 4.5,
@@ -382,6 +383,14 @@ async function openPiles(page: Page, address: string): Promise<void> {
   await openAtExtremes(page, address)
 }
 
+async function openCanEntry(page: Page) {
+  await addUnknownBeer(page)
+  await page.getByRole('button', { name: 'Boisson énergisante' }).click()
+  await page.getByLabel('Nom de la canette').fill(LONG_NAME.slice(0, LONGEST_TYPED_TEXT))
+  await page.getByRole('button', { name: /^Ajouter à mes hors/ }).click()
+  await page.getByText('Choisis son format.').waitFor()
+}
+
 export const EXTREME_SCREENS = [
   ...[
     '/app/collection',
@@ -473,6 +482,7 @@ export const EXTREME_SCREENS = [
     name: 'five beers that look like the new one',
     open: askAboutLookAlikes(5, 'C’est l’une d’elles ?'),
   },
+  { address: '/app/scan', name: 'the entry of a can', open: openCanEntry },
   { address: '/app/extras', name: 'a can', open: openThen(/^La Très Véritable/) },
   {
     address: '/app/scan',

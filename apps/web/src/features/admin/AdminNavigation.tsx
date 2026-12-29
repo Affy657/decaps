@@ -16,6 +16,7 @@ import {
   PencilLine,
   Scale,
   ShieldCheck,
+  Zap,
   type LucideIcon,
 } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
@@ -40,6 +41,7 @@ const ICONS = {
   newBeers: FilePlus,
   newCodes: Barcode,
   photos: Camera,
+  extras: Zap,
   claims: Scale,
   changes: PencilLine,
   feedback: MessageSquareText,

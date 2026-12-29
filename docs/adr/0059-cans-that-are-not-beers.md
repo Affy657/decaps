@@ -30,6 +30,6 @@ A beer has a color, a style, a strength and a brewery. It gives XP, counts in th
 ## Consequences
 
 - The shelf of the collection became a component that both pages use. A `Shelf` says what can be sorted, filtered and searched.
-- Without a can in the catalog, nothing shows: a card without anything behind it stays hidden, and an unknown can still goes through the addition of an unknown beer. Adding an unknown can comes next.
+- Without a can in the catalog, nothing shows: a card without anything behind it stays hidden, and an unknown can still goes through the addition of an unknown beer. Members add them since [0062](0062-members-add-the-cans.md).
 - The export of a member's data has one more sheet once they have a can, and deleting the account deletes their extras.
 - An installed app that has not updated yet does not know the extras: it asks for the format of a can as if it were a beer. The first real cans join the catalog only once this version has reached the phones.

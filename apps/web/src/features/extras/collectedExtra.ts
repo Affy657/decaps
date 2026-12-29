@@ -17,15 +17,22 @@ export const toCollectedExtra = ({ rating, ...owned }: OwnedExtra): CollectedExt
 const photosOf = ({ format, catalogPhoto }: Extra) =>
   catalogPhoto === null ? [] : [{ format, ...catalogPhoto }]
 
+const ownPhotosOf = ({ format, ownPhoto }: Extra) =>
+  ownPhoto === null ? [] : [{ format, address: ownPhoto }]
+
+export const picturedExtra = (extra: Extra) => ({
+  name: extra.name,
+  catalogPhoto: extra.catalogPhoto,
+  catalogPhotos: photosOf(extra),
+  ownPhotos: ownPhotosOf(extra),
+})
+
 export const onShelf = ({ extra, addedAt, rating, liked }: CollectedExtra): CollectedBeer => ({
   id: extra.id,
-  name: extra.name,
+  ...picturedExtra(extra),
   color: null,
   style: null,
   alcoholByVolume: null,
-  catalogPhoto: extra.catalogPhoto,
-  catalogPhotos: photosOf(extra),
-  ownPhotos: [],
   missingPhotos: [],
   awaitedFields: [],
   favoriteFormat: null,

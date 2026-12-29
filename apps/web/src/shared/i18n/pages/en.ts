@@ -136,6 +136,7 @@ export const en: PageTexts = {
       newBeers: 'New beer pages',
       newCodes: 'New barcodes',
       photos: 'Photos sent',
+      extras: 'New cans',
       claims: 'Disputed codes',
       changes: 'Suggested changes',
       feedback: 'Feedback from members',
@@ -231,6 +232,13 @@ export const en: PageTexts = {
     formatName: (kind, volume) => `${kind} ${volume}`,
     incomplete: 'It needs a brand, a variant, a color, and a strength like 5.5 if you know it.',
     checkPhoto: 'Check the photo',
+    approveExtra: 'Approve the can',
+    rejectExtra: {
+      action: 'Reject the can',
+      question: 'Reject this can?',
+      text: 'The can and its photo will be deleted, and it will leave the oddities of the members. Its barcode becomes unknown again.',
+      keep: 'Keep the can',
+    },
     approveAddition: {
       newBeer: 'Approve the beer page',
       newCode: 'Approve the barcode',
@@ -772,7 +780,7 @@ export const en: PageTexts = {
             text: 'To which friend, when, with which word and the day they try it, until your account or theirs is deleted.',
           },
           {
-            name: 'The beers you add to the catalog',
+            name: 'The beers and the cans you add to the catalog',
             text: 'Their name, your photo and what you read on the label. The photo and the brewery or country help to prepare the entry, and other members do not see them. All of it stays, without your name, after the account is deleted.',
           },
           {
@@ -961,6 +969,8 @@ export const en: PageTexts = {
         notABeer: 'Oddity',
         ownedCan: 'Oddity already added',
         longNamedCan: 'Oddity with a very long name',
+        unknownCan: 'Unknown can to add',
+        canOfABeer: 'Can, code of a beer',
         failedCan: 'Oddity, addition failed',
         unknownCode: 'Unknown beer',
         lookAlike: 'Unknown beer, one looks like it',
@@ -1104,6 +1114,7 @@ export const en: PageTexts = {
         blockedMember: 'Blocked member',
         suspendedMember: 'Suspended member',
         possibleDuplicate: 'Possible duplicate and doubtful code',
+        canToCheck: 'Oddity to check',
         misreadCode: 'Misread code to replace',
         codeToMove: 'Code to move',
         moveRefused: 'Refused move',
