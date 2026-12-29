@@ -20,7 +20,7 @@ public sealed record BeerToCompleteResponse(
         found.Beer.Id.Value,
         found.Beer.Name,
         found.Beer.Color,
-        CatalogPhotoResponse.From(found.Beer.Photo),
+        CatalogPhotoResponse.Of(found.Beer),
         found.MemberCount,
         found.AddedAt,
         found.IsToCheck,

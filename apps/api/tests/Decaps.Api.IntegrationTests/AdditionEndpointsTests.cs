@@ -82,7 +82,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         var photo = SamplePhotos.LossyWebp(900, 1600);
         var answer = await AddAsync(
             SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise", photo: photo));
-        var address = answer.GetProperty("beer").GetProperty("photo").GetString();
+        var address = answer.GetProperty("beer").GetProperty("ownPhotos")[0].GetProperty("address").GetString();
 
         using var mine = await _adrien.GetAsync(new Uri(address!, UriKind.Relative), TestContext.Current.CancellationToken);
         using var lucas = await api.CreateMemberClientAsync();
@@ -99,7 +99,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     {
         var added = await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
         var beer = added.GetProperty("beer").GetProperty("id").GetGuid();
-        var address = new Uri(added.GetProperty("beer").GetProperty("photo").GetString()!, UriKind.Relative);
+        var address = new Uri(added.GetProperty("beer").GetProperty("ownPhotos")[0].GetProperty("address").GetString()!, UriKind.Relative);
         using var first = await _adrien.GetAsync(address, TestContext.Current.CancellationToken);
 
         using var unchanged = await AskAgainAsync(address, first.Headers.ETag!);
@@ -117,13 +117,16 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
     {
         var added = await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
         var beer = added.GetProperty("beer").GetProperty("id").GetGuid();
-        var address = added.GetProperty("beer").GetProperty("photo").GetString();
+        var address = OwnAddressIn(added);
 
         var again = await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), beerId: beer));
         using var former = await _adrien.GetAsync(new Uri(address!, UriKind.Relative), TestContext.Current.CancellationToken);
 
-        again.GetProperty("beer").GetProperty("photo").GetString().Should().NotBe(address);
+        OwnAddressIn(again).Should().NotBe(address);
         former.Headers.CacheControl!.ToString().Should().Be("no-cache, private");
+
+        static string? OwnAddressIn(JsonElement answer) =>
+            answer.GetProperty("beer").GetProperty("ownPhotos")[0].GetProperty("address").GetString();
     }
 
     [Fact]
@@ -137,7 +140,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
                 update => update.SetProperty(addition => addition.Status, ReviewStatus.Rejected),
                 TestContext.Current.CancellationToken));
 
-        (await ReadCollectionAsync()).Beers.Should().ContainSingle().Which.Photo.Should().BeNull();
+        (await ReadCollectionAsync()).Beers.Should().ContainSingle().Which.OwnPhotos.Should().BeEmpty();
     }
 
     [Fact]
@@ -154,7 +157,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
 
         var answer = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         answer.GetProperty("outcome").GetString().Should().Be("newBeer");
-        answer.GetProperty("beer").GetProperty("photo").ValueKind.Should().Be(JsonValueKind.Null);
+        answer.GetProperty("beer").GetProperty("ownPhotos").GetArrayLength().Should().Be(0);
     }
 
     [Fact]
@@ -186,7 +189,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         var answers = await Task.WhenAll(AddAsync(form), AddAsync(form));
 
         answers.Select(answer => answer.GetProperty("outcome").GetString()).Should().Equal("newBeer", "newBeer");
-        (await ReadCollectionAsync()).Beers.Should().ContainSingle().Which.Photo.Should().NotBeNull();
+        (await ReadCollectionAsync()).Beers.Should().ContainSingle().Which.OwnPhotos.Should().ContainSingle();
     }
 
     [Fact]

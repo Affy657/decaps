@@ -2,9 +2,11 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { createQueryClient } from '@/shared/api/queryClient'
+import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { PATHS } from '@/shared/paths'
 import { withTexts } from '@/shared/test/withTexts'
 import { ActivityPage } from './ActivityPage'
+import { BlockedMembersPage } from './BlockedMembersPage'
 import { CommonBeersPage } from './CommonBeersPage'
 import { FindFriendPage } from './FindFriendPage'
 import { FollowersPage, FollowingPage } from './MembersPage'
@@ -21,6 +23,7 @@ const PAGES = [
   { path: `${PATHS.members}/:username/comparison/beers`, Component: CommonBeersPage },
   { path: `${PATHS.members}/:username/collection`, Component: MemberCollectionPage },
   { path: `${PATHS.collection}/:beerId`, element: 'A beer' },
+  { path: PATHS.blockedMembers, loader: loadPageTexts, Component: BlockedMembersPage },
   { path: PATHS.activity, Component: ActivityPage },
   { path: PATHS.profile, element: 'My profile' },
 ]

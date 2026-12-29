@@ -22,6 +22,7 @@ export const PATHS = {
   sentBeers: '/app/profile/sent-beers',
   settings: '/app/settings',
   devices: '/app/settings/devices',
+  blockedMembers: '/app/settings/blocked',
   myData: '/app/settings/data',
   feedback: '/app/feedback',
   news: '/app/news',
@@ -54,9 +55,12 @@ export const myLevelPath = `${PATHS.profile}?${LEVEL_KEY}=open`
 
 export const beerPath = (beer: string) => `${PATHS.collection}/${beer}`
 
-export const beerChangePath = (beer: string) => `${beerPath(beer)}/change`
+export const FORMAT_KEY = 'format'
 
-export const beerPhotoPath = (beer: string) => `${beerPath(beer)}/photo`
+export const beerInFormatPath = (beer: string, format: string) =>
+  `${beerPath(beer)}?${FORMAT_KEY}=${format}`
+
+export const beerChangePath = (beer: string) => `${beerPath(beer)}/change`
 
 export const breweryPath = (brewery: string) => `${PATHS.breweries}/${brewery}`
 
@@ -66,6 +70,9 @@ export const beerLinkPath = (beer: string) => `/beers/${beer}`
 
 export const rightFormatPath = (beer: string, format: string) =>
   `${beerPath(beer)}/formats/${format}`
+
+export const beerPhotoPath = (beer: string, format: string) =>
+  `${rightFormatPath(beer, format)}/photo`
 
 export const memberPath = (username: string) => `${PATHS.members}/${encodeURIComponent(username)}`
 

@@ -13,7 +13,7 @@ import { FriendsWithBeer } from './FriendsWithBeer'
 import { PanelLink } from './PanelLink'
 import { SentByFriends } from './SentByFriends'
 import { ShareBeer } from './ShareBeer'
-import { formatsOfFriends } from './shownFormats'
+import { formatsOfFriends, useFormatsOnStage } from './shownFormats'
 import styles from './UnownedBeer.module.css'
 import { WishButton } from './WishButton'
 
@@ -39,16 +39,13 @@ type UnownedBeerProps = {
 export function UnownedBeer({ beer, notice }: UnownedBeerProps) {
   const { beerPage, sending } = useTexts()
   const { friends, tasteProfile } = beer
+  const onStage = useFormatsOnStage(formatsOfFriends(friends))
   return (
     <BeerPanel
       beer={beer}
       notice={notice}
       stage={
-        <BeerStage
-          beer={beer}
-          formats={formatsOfFriends(friends)}
-          formatsTitle={beerPage.friendsFormats}
-        >
+        <BeerStage beer={beer} onStage={onStage} formatsTitle={beerPage.friendsFormats}>
           {beer.isChecked && <ShareMenu beer={beer} />}
         </BeerStage>
       }

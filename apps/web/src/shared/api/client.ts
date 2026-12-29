@@ -5,6 +5,8 @@ import type { components, paths } from './generated/schema'
 import { send } from './send'
 
 export type CatalogPhoto = components['schemas']['CatalogPhotoResponse']
+export type FormatPhoto = components['schemas']['FormatPhotoResponse']
+export type OwnPhoto = components['schemas']['OwnPhotoResponse']
 export type OwnedBeer = components['schemas']['OwnedBeerResponse']
 export type CollectionAnswer = components['schemas']['CollectionResponse']
 export type ExperienceGains = components['schemas']['ExperienceGainsResponse']

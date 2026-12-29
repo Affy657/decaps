@@ -26,9 +26,10 @@ export type CollectedBeer = Readonly<
     | 'alcoholByVolume'
     | 'addedAt'
     | 'liked'
-    | 'photo'
     | 'catalogPhoto'
-    | 'awaitsPhoto'
+    | 'catalogPhotos'
+    | 'ownPhotos'
+    | 'missingPhotos'
     | 'favoriteFormat'
   >
 > & {
@@ -49,8 +50,9 @@ export type Collection = {
 type CollectedAnswer = Omit<OwnedBeer, 'brand' | 'variant'>
 
 export function toCollectedBeer(beer: CollectedAnswer): CollectedBeer {
-  const { id, name, color, style, alcoholByVolume, addedAt, liked, photo, catalogPhoto } = beer
-  const { rating, taste, formats, favoriteFormat, awaitsPhoto } = beer
+  const { id, name, color, style, alcoholByVolume, addedAt, liked } = beer
+  const { rating, taste, formats, favoriteFormat } = beer
+  const { catalogPhoto, catalogPhotos, ownPhotos, missingPhotos } = beer
   const [firstFormat, ...otherFormats] = formats
   if (firstFormat === undefined) throw new Error(`${name} has no format.`)
   return {
@@ -61,10 +63,10 @@ export function toCollectedBeer(beer: CollectedAnswer): CollectedBeer {
     alcoholByVolume,
     addedAt,
     liked,
-    photo,
     catalogPhoto,
-    awaitsPhoto:
-      awaitsPhoto && formats.every(({ format }) => photoOf({ name, format }) === undefined),
+    catalogPhotos,
+    ownPhotos,
+    missingPhotos: missingPhotos.filter((format) => photoOf({ name, format }) === undefined),
     rating: rating === null ? null : toRating(rating),
     taste: toTaste(taste),
     formats: [firstFormat, ...otherFormats],
@@ -83,8 +85,8 @@ export const collectedByMember = (beers: readonly MemberBeer[]): readonly Collec
       ...beer,
       liked: false,
       taste: UNKNOWN_TASTE,
-      photo: null,
-      awaitsPhoto: false,
+      ownPhotos: [],
+      missingPhotos: [],
       favoriteFormat: null,
       formats: formats.map((format) => ({ ...format, correctableCode: null })),
     }),

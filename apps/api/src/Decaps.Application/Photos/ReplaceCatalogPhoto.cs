@@ -6,8 +6,16 @@ namespace Decaps.Application.Photos;
 
 public sealed class ReplaceCatalogPhoto(IBeerCatalog catalog, ICatalogEditor editor, IPhotoStore photos)
 {
-    public async Task<CatalogChange> ExecuteAsync(BeerId beer, CatalogPhoto photo, CancellationToken cancellationToken) =>
+    public async Task<CatalogChange> ExecuteAsync(
+        BeerId beer,
+        BeerFormat format,
+        CatalogPhoto photo,
+        CancellationToken cancellationToken) =>
         await catalog.HasAsync(beer, cancellationToken)
-            ? await editor.PhotographAsync(beer, await photos.PublishAsync(photo, cancellationToken), cancellationToken)
+            ? await editor.PhotographAsync(
+                beer,
+                format,
+                await photos.PublishAsync(photo, cancellationToken),
+                cancellationToken)
             : CatalogChange.NotFound;
 }

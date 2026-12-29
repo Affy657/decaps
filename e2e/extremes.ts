@@ -63,7 +63,7 @@ const beers = many(BEERS, (place) => ({
   ...SAMPLE_COLLECTION.beers[place % SAMPLE_COLLECTION.beers.length],
   id: `beer-${place}`,
   name: nameAt(place),
-  awaitsPhoto: place === 0,
+  missingPhotos: place === 0 ? EVERY_FORMAT.map(({ format }) => format) : [],
   formats:
     place === 0 ? EVERY_FORMAT : EVERY_FORMAT.slice(place % 30, (place % 30) + 1 + (place % 4)),
 }))
@@ -178,6 +178,7 @@ const ANSWERS: Record<string, unknown> = {
   },
   '/api/me/following': members,
   '/api/me/followers': members,
+  '/api/me/blocked-members': members,
   '/api/members': members.slice(0, 20),
   '/api/me/leaderboard': piles,
   '/api/me/feed': feed,
@@ -387,6 +388,7 @@ export const EXTREME_SCREENS = [
     '/app/members/Lucas/collection',
     '/app/members/Lucas/comparison/beers',
     '/app/settings',
+    '/app/settings/blocked',
     '/app/settings/data',
   ].map((address) => ({ address, name: address, open: openAtExtremes })),
   ...['/lucas', '/beers/extreme'].map((address) => ({
@@ -397,7 +399,7 @@ export const EXTREME_SCREENS = [
   { address: '/app/friends', name: 'all the piles', open: openPiles },
   { address: '/app/game', name: 'a huge record', open: openGame },
   {
-    address: '/app/collection/beer-0/photo',
+    address: `/app/collection/beer-0/formats/${BEER_FORMATS[0]}/photo`,
     name: 'the photo of a beer',
     open: async (page: Page, address: string) => {
       await showToCamera(page, CODE)
@@ -405,8 +407,17 @@ export const EXTREME_SCREENS = [
       await takePhoto(page)
     },
   },
-  { address: '/app/collection/beer-0/photo', name: 'taking a photo', open: openAtExtremes },
+  {
+    address: `/app/collection/beer-0/formats/${BEER_FORMATS[0]}/photo`,
+    name: 'taking a photo',
+    open: openAtExtremes,
+  },
   { address: '/app/collection/beer-0', name: 'sending a beer', open: sendBeer },
+  {
+    address: '/app/members/Lucas',
+    name: 'blocking a member',
+    open: openThen(/^Bloquer/),
+  },
   {
     address: '/app/collection/beer-0',
     name: 'every friend who has the beer',

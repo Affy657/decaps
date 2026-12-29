@@ -24,7 +24,7 @@ public sealed record SentBeerResponse(
     CatalogPhotoResponse? CatalogPhoto)
 {
     public static SentBeerResponse From(Beer beer, BeerFormat format) =>
-        new(beer.Id.Value, beer.Name, beer.Color, format, CatalogPhotoResponse.From(beer.Photo));
+        new(beer.Id.Value, beer.Name, beer.Color, format, CatalogPhotoResponse.Of(beer, format));
 }
 
 public sealed record ReceivedBeerResponse(SentByResponse SentBy, SentBeerResponse Beer)

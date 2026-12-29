@@ -5,7 +5,7 @@ namespace Decaps.Application.Friends;
 
 public interface IFriendStore
 {
-    Task<MemberId?> FindAsync(Username username, CancellationToken cancellationToken);
+    Task<MemberId?> FindAsync(MemberId reader, Username username, CancellationToken cancellationToken);
 
     Task<bool> TryAddAsync(Follow follow, CancellationToken cancellationToken);
 
@@ -19,6 +19,8 @@ public interface IFriendStore
     Task<IReadOnlyList<MemberSummary>> ReadFollowingAsync(MemberId member, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<MemberSummary>> ReadFollowersAsync(MemberId member, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<MemberSummary>> ReadBlockedAsync(MemberId member, CancellationToken cancellationToken);
 
     Task<MemberProfile?> ReadProfileAsync(MemberId reader, Username username, CancellationToken cancellationToken);
 

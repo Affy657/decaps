@@ -94,18 +94,58 @@ describe('BeerPage', () => {
     stubApi({
       ...ANSWERS,
       'GET /me/collection': () =>
-        Response.json(collectionOf(ownedBeer({ awaitsPhoto: true }), ownedBeer({ id: 'pipeau' }))),
+        Response.json(
+          collectionOf(ownedBeer({ missingPhotos: ['bottle33'] }), ownedBeer({ id: 'pipeau' })),
+        ),
     })
     const { container } = open('/app/collection/postiche')
     expect(await screen.findByRole('link', { name: /Il manque sa photo/ })).toHaveAttribute(
       'href',
-      '/app/collection/postiche/photo',
+      '/app/collection/postiche/formats/bottle33/photo',
     )
     expect(await axe(container)).toHaveNoViolations()
     cleanup()
     open('/app/collection/pipeau')
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Il manque sa photo/ })).not.toBeInTheDocument()
+  })
+
+  it('offers to photograph the shown format only, once another one has its photo', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /me/collection': () =>
+        Response.json(
+          collectionOf(
+            ownedBeer({
+              name: 'Bobard Ambré',
+              formats: formats(['can50', 50, '14'], ['bottle33', 33, '16']),
+              ownPhotos: [{ format: 'can50', address: '/can50' }],
+              missingPhotos: ['bottle33'],
+            }),
+          ),
+        ),
+    })
+    const { container } = open('/app/collection/postiche')
+    const shownPhoto = () => container.querySelector('image')?.getAttribute('href')
+    const link = { name: /Il manque la photo de ce format/ }
+    await screen.findByRole('heading', { level: 1 })
+    expect(shownPhoto()).toBe('/can50')
+    expect(screen.queryByRole('link', link)).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Bouteille 33 cl' }))
+    expect(shownPhoto()).toBeUndefined()
+    expect(screen.getByRole('link', link)).toHaveAttribute(
+      'href',
+      '/app/collection/postiche/formats/bottle33/photo',
+    )
+  })
+
+  it('shows the format of its address, which follows the chosen one', async () => {
+    const { router } = open('/app/collection/la-factice-ambree?format=bottle25')
+    const chosen = { pressed: true, name: /cl$/ }
+    expect(await screen.findByRole('button', chosen)).toHaveAccessibleName('Bouteille 25 cl')
+    await userEvent.click(screen.getByRole('button', { name: 'Bouteille 75 cl' }))
+    expect(screen.getByRole('button', chosen)).toHaveAccessibleName('Bouteille 75 cl')
+    expect(router.state.location.search).toBe('?format=bottle75')
   })
 
   it('leaves out the story or the brewery that nobody knows', async () => {

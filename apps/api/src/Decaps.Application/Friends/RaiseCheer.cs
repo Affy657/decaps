@@ -18,7 +18,7 @@ public sealed class RaiseCheer(
         BeerId beer,
         CancellationToken cancellationToken)
     {
-        if (await cheers.FindNewBeerAsync(friend, beer, cancellationToken) is not { } newBeer
+        if (await cheers.FindNewBeerAsync(member, friend, beer, cancellationToken) is not { } newBeer
             || !Cheer.TryRaise(member, newBeer.Friend, newBeer.Scan, time.GetUtcNow(), out var cheer))
         {
             return false;

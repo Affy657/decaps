@@ -86,9 +86,11 @@ export async function keepAnswers(client: QueryClient, version: string): Promise
   if (!('caches' in globalThis)) return
   const written = new Set<string>()
   client.getQueryCache().subscribe((event) => {
-    if (event.type !== 'updated' || currentSimulation() !== null) return
-    const { query, action } = event
-    if (query.meta?.isKept !== true) return
+    const { query } = event
+    if (query.meta?.isKept !== true || currentSimulation() !== null) return
+    if (event.type === 'removed') forgetAnswers([addressOf(query)]).catch(ignore)
+    if (event.type !== 'updated') return
+    const { action } = event
     if (action.type === 'success' && action.manual !== true) {
       written.add(addressOf(query))
       keepAnswer(client, query, version).catch(ignore)

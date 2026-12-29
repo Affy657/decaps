@@ -17,6 +17,7 @@ import {
   useToggleCheer,
   useToggleFollow,
 } from '@/features/friends/useFriends'
+import { useBlockMember } from '@/features/friends/useBlocks'
 import { useOwnAdditions } from '@/features/profile/useOwnAdditions'
 import { keepCopy } from '@/shared/api/copies'
 import { FEED_KEY, profileKey } from '@/shared/api/friendKeys'
@@ -68,6 +69,29 @@ describe('the screens that the phone keeps', () => {
     await keepAnswers(client, '1.0.0')
     renderHook(useScreen, { wrapper: withClient(client) })
     await vi.waitFor(async () => expect(await addresses()).toHaveLength(1))
+  })
+
+  it('forget a member who is blocked, on the phone too', async () => {
+    let beers = () => Response.json([])
+    const requests = stubApi({
+      'GET /me/feed': () => Response.json([CHEERED]),
+      'GET /beers/postiche': () => Response.json(POSTICHE),
+      'GET /members/lucas/collection': () => beers(),
+      'PUT /me/blocked-members/lucas': noContent,
+    })
+    const client = createQueryClient()
+    await keepAnswers(client, '1.0.0')
+    const wrapper = withClient(client)
+    const visited = renderHook(() => [useFeed(), useBeer('postiche')], { wrapper })
+    renderHook(() => useMemberCollection('lucas'), { wrapper })
+    await vi.waitFor(async () => expect(await addresses()).toHaveLength(3))
+    visited.unmount()
+    beers = refusal(404, 'unknownMember')
+    const { result } = renderHook(() => useBlockMember('lucas'), { wrapper })
+    act(() => result.current.mutate())
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(requests.map(({ route }) => route)).toContain('PUT /me/blocked-members/lucas')
+    await vi.waitFor(async () => expect(await addresses()).toHaveLength(0))
   })
 
   it('do not look just read after a cheer that never left the phone', async () => {
