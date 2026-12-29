@@ -160,6 +160,7 @@
   --font-family-title: 'Titan One', 'Arial Black', sans-serif;
   --font-size-least: calc(1 * var(--phone-rem));
   --font-size-sm: 0.875rem;
+  --font-size-cap-xs: clamp(calc(0.6875 * var(--phone-rem)), 3.4vw, calc(0.875 * var(--phone-rem)));
   --font-size-cap-sm: calc(0.875 * var(--phone-rem));
   --font-size-cap-md: calc(1 * var(--phone-rem));
   --font-size-cap-lg: calc(1.125 * var(--phone-rem));
@@ -331,9 +332,9 @@
   --cutout-width: 3px;
   --foam-band-height: calc(7.375 * var(--phone-rem));
   --foam-bank-height: calc(100vw * 112 / 390);
-  --bar-height: calc(5.125 * var(--phone-rem));
-  --bar-cap-size: calc(6 * var(--phone-rem));
-  --bar-cap-rise: calc(-2.25 * var(--phone-rem));
+  --bar-height: calc(4 * var(--phone-rem));
+  --bar-cap-size: calc(5.25 * var(--phone-rem));
+  --bar-cap-rise: calc(-1.8125 * var(--phone-rem));
   --bar-room: calc(var(--bar-height) - var(--bar-cap-rise) + var(--safe-bottom));
   --bar-icon-size: calc(1.4375 * var(--phone-rem));
   --bar-mark-width: min(calc(3.25 * var(--phone-rem)), 12.5vw);

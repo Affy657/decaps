@@ -5,6 +5,7 @@ import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
+import { amberAtTop } from '@/shared/topOfScreen'
 import panel from './BeerPanel.module.css'
 import stage from './BeerStage.module.css'
 import { FillingBottle } from './FillingBottle'
@@ -19,7 +20,7 @@ export function LoadingBeer({ backTo = PATHS.collection }: LoadingBeerProps) {
   const goBack = useGoBack(backTo)
   return (
     <main className={panel.page}>
-      <div className={stage.stage}>
+      <div ref={amberAtTop} className={stage.stage}>
         <Bubbles moving />
         <div className={stage.toolbar}>
           <IconButton
