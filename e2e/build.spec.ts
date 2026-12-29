@@ -14,12 +14,11 @@ const PUBLIC_ADDRESS: string = JSON.parse(
 const MAIN_SCRIPT = /\/assets\/index-[^/]+\.js$/
 const REQUIRED_ICON_SIZES = ['192x192', '512x512']
 
-async function openManifestIcons(page: Page): Promise<ManifestIcon[]> {
+async function openManifest(page: Page): Promise<{ icons: ManifestIcon[]; theme_color: string }> {
   await openAsVisitor(page, '/')
   const manifestUrl = await page.locator('link[rel="manifest"]').getAttribute('href')
   if (manifestUrl === null) throw new Error('The page has no manifest.')
-  const manifest = await (await page.request.get(manifestUrl)).json()
-  return manifest.icons
+  return (await page.request.get(manifestUrl)).json()
 }
 
 test('the build serves the home with no console error but the refusal of a visitor', async ({
@@ -173,7 +172,7 @@ test('a version that arrives while a member uses the app shows once they leave i
 })
 
 test('the manifest offers icons that exist, at the size they announce', async ({ page }) => {
-  const icons = await openManifestIcons(page)
+  const { icons } = await openManifest(page)
   expect(icons.map((icon) => icon.sizes)).toEqual(expect.arrayContaining(REQUIRED_ICON_SIZES))
   const sizes = await page.evaluate(
     (sources) =>
@@ -190,8 +189,18 @@ test('the manifest offers icons that exist, at the size they announce', async ({
   expect(sizes).toEqual(icons.map((icon) => icon.sizes))
 })
 
+test('the bar of the phone below the app continues the bottom bar', async ({ page }) => {
+  const { theme_color: phoneBar } = await openManifest(page)
+  await openAsMember(page, '/app/profile')
+  const color = await page
+    .getByRole('navigation')
+    .evaluate((bar) => getComputedStyle(bar).backgroundColor)
+  expect(phoneBar).toBe('#ffffff')
+  expect(color).toBe('rgb(255, 255, 255)')
+})
+
 test('only the icons that a phone crops fill their square', async ({ page }) => {
-  const icons = await openManifestIcons(page)
+  const { icons } = await openManifest(page)
   const cornerOpacity = (source: string) =>
     page.evaluate(async (address) => {
       const image = new Image()

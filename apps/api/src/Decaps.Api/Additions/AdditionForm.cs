@@ -9,14 +9,26 @@ public sealed record AdditionForm(
     BeerFormat Format,
     IFormFile Photo,
     string? Name = null,
-    Guid? BeerId = null)
+    Guid? BeerId = null,
+    string? Variant = null,
+    string? AlcoholByVolume = null,
+    string? Origin = null)
 {
     public static async ValueTask<AdditionForm?> BindAsync(HttpContext context) =>
         await context.ReadPhotoFormAsync() is { } form
         && Guid.TryParse(form["scanId"], out var scanId)
         && EnumNames.TryRead<BeerFormat>(form["format"], out var format)
         && form.Files["photo"] is { } photo
-            ? new AdditionForm(scanId, form["gtin"].ToString(), format, photo, form["name"], IdOf(form["beerId"]))
+            ? new AdditionForm(
+                scanId,
+                form["gtin"].ToString(),
+                format,
+                photo,
+                form["name"],
+                IdOf(form["beerId"]),
+                form["variant"],
+                form["alcoholByVolume"],
+                form["origin"])
             : null;
 
     private static Guid? IdOf(string? value)

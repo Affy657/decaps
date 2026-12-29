@@ -33,6 +33,19 @@ internal static class SampleForms
         return form;
     }
 
+    public static IReadOnlyDictionary<string, object> With(
+        this IReadOnlyDictionary<string, object> form,
+        params IEnumerable<(string Field, string Value)> added)
+    {
+        var completed = new Dictionary<string, object>(form, StringComparer.Ordinal);
+        foreach (var (field, value) in added)
+        {
+            completed[field] = value;
+        }
+
+        return completed;
+    }
+
     public static IReadOnlyDictionary<string, object> SinglePhoto(byte[] photo) =>
         new Dictionary<string, object>(StringComparer.Ordinal) { ["photo"] = photo };
 

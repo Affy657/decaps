@@ -2,6 +2,23 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.31.2] - 2026-12-29
+
+### Changed
+
+- **A lower navigation bar**, which leaves more room for the page.
+- **A cap game that is nicer to play**: slide your finger anywhere and the pile answers at once, caps are always within reach, and a line shows the record to beat, kept as soon as it falls.
+
+### Fixed
+
+- **The bars of the phone match the app**: the top one takes the color of the screen, and the bottom one is white like the navigation bar.
+
+## [0.31.1] - 2026-12-29
+
+### Changed
+
+- **One screen after a scan**: the beer shows up at once with "Add to my collection", the celebration plays right there, and a new format of a beer that you have is called a new format.
+
 ## [0.31.0] - 2026-12-29
 
 ### Added

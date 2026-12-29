@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { foamAtTop } from '@/shared/topOfScreen'
 import styles from './BeerPanel.module.css'
 import { BeerTitle, type BeerTitleProps } from './BeerTitle'
 
@@ -11,7 +12,7 @@ export function BeerPanel({ beer, reader, stage, children }: BeerPanelProps) {
   return (
     <main className={styles.page}>
       {stage}
-      <div className={styles.panel} data-surface="light">
+      <div ref={foamAtTop} className={styles.panel} data-surface="light">
         <div className={styles.details}>
           <BeerTitle beer={beer} reader={reader} />
           {children}

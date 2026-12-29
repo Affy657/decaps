@@ -5537,6 +5537,24 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "variant": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "alcoholByVolume": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "origin": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -5553,6 +5571,7 @@
           "kind",
           "gtin",
           "beer",
+          "origin",
           "member",
           "addedAt",
           "photo"
@@ -5571,6 +5590,12 @@
           },
           "beer": {
             "$ref": "#/components/schemas/ScannedBeerResponse"
+          },
+          "origin": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "member": {
             "type": [
@@ -6117,6 +6142,7 @@
           "id",
           "name",
           "color",
+          "alcoholByVolume",
           "catalogPhoto"
         ],
         "type": "object",
@@ -6137,6 +6163,13 @@
                 "$ref": "#/components/schemas/BeerColor"
               }
             ]
+          },
+          "alcoholByVolume": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           },
           "catalogPhoto": {
             "oneOf": [

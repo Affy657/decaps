@@ -320,6 +320,11 @@ async function openComparedPrices(page: Page, address: string): Promise<void> {
   await page.getByRole('heading', { name: 'Prix comparés' }).scrollIntoViewIfNeeded()
 }
 
+async function openGame(page: Page, address: string): Promise<void> {
+  await page.addInitScript(() => localStorage.setItem('cap-pile-record', '99999'))
+  await openAtExtremes(page, address)
+}
+
 async function openPiles(page: Page, address: string): Promise<void> {
   await page.addInitScript(() => localStorage.setItem('leaderboard-view', 'piles'))
   await openAtExtremes(page, address)
@@ -354,6 +359,7 @@ export const EXTREME_SCREENS = [
     open: openToVisitorAtExtremes,
   })),
   { address: '/app/friends', name: 'all the piles', open: openPiles },
+  { address: '/app/game', name: 'a huge record', open: openGame },
   {
     address: '/app/collection/beer-0/photo',
     name: 'the photo of a beer',

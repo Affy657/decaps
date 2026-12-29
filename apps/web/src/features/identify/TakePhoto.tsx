@@ -9,6 +9,7 @@ import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { cameraAtTop } from '@/shared/topOfScreen'
 import { BeerOutline } from './BeerOutline'
 import { lookAtLight, shootBeer, type Shot, type TakeShot } from './beerShot'
 import { ContainerButton } from './ContainerButton'
@@ -83,7 +84,7 @@ export function TakePhoto({ title, caption, container, onAim, onShot, onCancel }
           <PhotoPicker label={texts.identify.pickPhoto} loading={isPending} onPick={pick} />
         </MessageScreen>
       ) : (
-        <div className={styles.camera}>
+        <div ref={cameraAtTop} className={styles.camera}>
           <video ref={videoRef} className={styles.video} muted playsInline />
           <div className={styles.view}>
             <div className={styles.instructions}>

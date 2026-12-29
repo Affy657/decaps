@@ -5,6 +5,7 @@ using Decaps.Api.Errors;
 using Decaps.Api.Members;
 using Decaps.Api.Photos;
 using Decaps.Application.Additions;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -54,7 +55,12 @@ public static class AdditionEndpoints
             return Refuse(ErrorCode.Unexpected);
         }
 
-        if (ChoiceOf(form) is not { } beer)
+        if (BeerLabel.TryCreate(form.Variant, form.AlcoholByVolume, form.Origin) is not { } label)
+        {
+            return Refuse(ErrorCode.Unexpected);
+        }
+
+        if (ChoiceOf(form, label) is not { } beer)
         {
             return Refuse(ErrorCode.InvalidBeerName);
         }
@@ -104,13 +110,13 @@ public static class AdditionEndpoints
 
     private static ProblemHttpResult Refuse(ErrorCode code) => ApiProblems.Problem(StatusCodes.Status400BadRequest, code);
 
-    private static BeerChoice? ChoiceOf(AdditionForm form)
+    private static BeerChoice? ChoiceOf(AdditionForm form, BeerLabel label)
     {
         if (form.BeerId is { } known)
         {
             return new BeerChoice.Known(new BeerId(known));
         }
 
-        return BeerName.TryCreate(form.Name, out var name) ? new BeerChoice.Named(name) : null;
+        return BeerName.TryCreate(form.Name, out var name) ? new BeerChoice.Named(name, label) : null;
     }
 }

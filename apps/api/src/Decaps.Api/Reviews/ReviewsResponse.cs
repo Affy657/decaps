@@ -15,6 +15,7 @@ public sealed record AdditionToCheckResponse(
     AdditionKind Kind,
     string Gtin,
     ScannedBeerResponse Beer,
+    string? Origin,
     string? Member,
     DateTimeOffset AddedAt,
     string Photo)
@@ -30,6 +31,7 @@ public sealed record AdditionToCheckResponse(
                 toCheck.Beer,
                 toCheck.Code?.Format ?? addition.Format,
                 toCheck.Code?.VolumeCentiliters)),
+            addition.Origin?.Value,
             toCheck.Member?.Username.Value,
             addition.AddedAt,
             PhotoOf(addition.Id));

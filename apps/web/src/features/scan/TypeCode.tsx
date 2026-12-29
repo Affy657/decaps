@@ -8,6 +8,7 @@ import type { Gtin } from '@/shared/domain/gtin'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { arriveAtTop } from '@/shared/arriveAtTop'
+import { foamAtTop } from '@/shared/topOfScreen'
 import { Bars } from './Bars'
 import styles from './TypeCode.module.css'
 import { LONGEST_CODE, onlyDigits, readTypedCode, type TypingProblem } from './typedCode'
@@ -99,7 +100,7 @@ export function TypeCode({ sending = false, onCode, onBack }: TypeCodeProps) {
           </p>
         </div>
       </div>
-      <div className={styles.foam} data-surface="light">
+      <div ref={foamAtTop} className={styles.foam} data-surface="light">
         <FoamEdge />
         <div className={styles.keys}>
           {KEYS.map((key) => (

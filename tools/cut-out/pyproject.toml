@@ -1,0 +1,22 @@
+[project]
+name = "cut-out"
+version = "0.0.0"
+description = "Cuts the beers out of the photos of a batch, and refuses the photos that would look bad"
+requires-python = ">=3.12"
+dependencies = [
+  "numpy==2.5.3",
+  "onnxruntime==1.32.0",
+  "opencv-python-headless==5.1.0.95",
+  "pillow==13.0.0",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.uv]
+package = false
+exclude-newer = "7 days"

@@ -78,6 +78,7 @@ describe('GamePage', () => {
     expect(screen.getByRole('heading', { name: '1 capsule' })).toBeInTheDocument()
     expect(screen.getByText('Empile tout !')).toBeInTheDocument()
     expect(lives()).toHaveAccessibleName('Il te reste 3 vies')
+    expect(screen.queryByText(/^Ton record/)).not.toBeInTheDocument()
     fireEvent.pointerDown(board(), { clientX: 195 })
     expect(screen.queryByText('Empile tout !')).not.toBeInTheDocument()
   })
@@ -94,14 +95,66 @@ describe('GamePage', () => {
     await openGame()
     fireEvent.pointerDown(board(), { clientX: 0 })
     vi.spyOn(Math, 'random').mockReturnValue(FAR_RIGHT)
-    await after(4500)
+    await after(3800)
     expect(lives()).toHaveAccessibleName('Il te reste 2 vies')
     await after(LONG_ENOUGH_TO_LOSE)
     expect(lives()).toHaveAccessibleName('Il ne te reste plus de vie')
     expect(screen.getByRole('heading', { name: 'Tout s’écroule' })).toBeInTheDocument()
   })
 
-  it('follows the finger, then the arrows of a keyboard', async () => {
+  it('moves the pile as far as the finger slides and further, wherever it lands', async () => {
+    await openGame()
+    fireEvent.pointerDown(board(), { clientX: 20, pointerId: 1, pointerType: 'touch' })
+    await after(300)
+    const start = placeOfPile(canvas)
+    fireEvent.pointerMove(board(), { clientX: 70, pointerId: 1, pointerType: 'touch' })
+    await after(500)
+    expect(placeOfPile(canvas) - start).toBeGreaterThan(55)
+    expect(placeOfPile(canvas) - start).toBeLessThan(100)
+  })
+
+  it('leaves the pile in place when the finger is lifted and put down elsewhere', async () => {
+    await openGame()
+    fireEvent.pointerDown(board(), { clientX: 200, pointerId: 1, pointerType: 'touch' })
+    await after(300)
+    const start = placeOfPile(canvas)
+    fireEvent.pointerUp(board(), { clientX: 200, pointerId: 1, pointerType: 'touch' })
+    fireEvent.pointerDown(board(), { clientX: 350, pointerId: 2, pointerType: 'touch' })
+    await after(500)
+    expect(placeOfPile(canvas)).toBeCloseTo(start, 0)
+  })
+
+  it('listens to one finger at a time', async () => {
+    await openGame()
+    fireEvent.pointerDown(board(), { clientX: 200, pointerId: 1, pointerType: 'touch' })
+    await after(300)
+    const start = placeOfPile(canvas)
+    fireEvent.pointerDown(board(), { clientX: 20, pointerId: 2, pointerType: 'touch' })
+    fireEvent.pointerMove(board(), { clientX: 60, pointerId: 1, pointerType: 'touch' })
+    await after(500)
+    expect(placeOfPile(canvas)).toBeCloseTo(start, 0)
+    fireEvent.pointerMove(board(), { clientX: 60, pointerId: 2, pointerType: 'touch' })
+    await after(500)
+    expect(placeOfPile(canvas)).toBeGreaterThan(start)
+  })
+
+  it('stops while the member is elsewhere, and waits for them to touch the screen', async () => {
+    await openGame()
+    await catchCaps(3)
+    const title = screen.getByRole('heading', { level: 1 }).textContent
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    fireEvent(document, new Event('visibilitychange'))
+    visibility.mockReturnValue('visible')
+    fireEvent(document, new Event('visibilitychange'))
+    await after(LONG_ENOUGH_TO_LOSE)
+    expect(screen.getByText('Pause')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: title ?? '' })).toBeInTheDocument()
+    expect(lives()).toHaveAccessibleName('Il te reste 3 vies')
+    fireEvent.pointerDown(board(), { clientX: 195 })
+    expect(screen.queryByText('Pause')).not.toBeInTheDocument()
+  })
+
+  it('follows a mouse, then the arrows of a keyboard', async () => {
     await openGame()
     fireEvent.keyDown(window, { key: 'a' })
     expect(screen.getByText('Empile tout !')).toBeInTheDocument()
@@ -109,7 +162,7 @@ describe('GamePage', () => {
     expect(screen.queryByText('Empile tout !')).not.toBeInTheDocument()
     await after(500)
     const left = placeOfPile(canvas)
-    fireEvent.pointerMove(board(), { clientX: 300 })
+    fireEvent.pointerMove(board(), { clientX: 300, pointerType: 'mouse' })
     await after(500)
     const right = placeOfPile(canvas)
     expect(right).toBeGreaterThan(left)
@@ -125,7 +178,7 @@ describe('GamePage', () => {
     expect(screen.getByRole('heading', { name: 'Nouveau record\u00a0!' })).toHaveFocus()
     const record = readRecord()
     expect(record).toBeGreaterThan(1)
-    expect(screen.getByText(`${record} capsules dans ta pile.`)).toBeInTheDocument()
+    expect(screen.getByText(`Ta pile est montée à ${record} capsules.`)).toBeInTheDocument()
     vi.useRealTimers()
     expect(await axe(container)).toHaveNoViolations()
   })
@@ -135,18 +188,37 @@ describe('GamePage', () => {
     await openGame()
     await loseARound()
     expect(
-      screen.getByText('1 capsule dans ta pile. Ton record : 1 234 capsules.'),
+      screen.getByText('Ta pile est montée à 1 capsule. Ton record : 1 234 capsules.'),
     ).toBeInTheDocument()
     expect(readRecord()).toBe(1234)
   })
 
-  it('starts again from one cap and every life', async () => {
+  it('shows the record to beat before the round', async () => {
+    keepRecord(42)
+    await openGame()
+    expect(screen.getByText('Ton record : 42 capsules.')).toBeInTheDocument()
+    fireEvent.pointerDown(board(), { clientX: 195 })
+    expect(screen.queryByText('Ton record : 42 capsules.')).not.toBeInTheDocument()
+  })
+
+  it('keeps a record as soon as it falls, even when the member leaves before the end', async () => {
+    keepRecord(2)
+    const { unmount } = await openGame()
+    await catchCaps(6)
+    unmount()
+    expect(readRecord()).toBeGreaterThan(2)
+  })
+
+  it('starts again from one cap and every life, without waiting for another touch', async () => {
     await openGame()
     await loseARound()
     fireEvent.click(screen.getByRole('button', { name: 'Rejouer' }))
     expect(screen.queryByRole('button', { name: 'Rejouer' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Empile tout !')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '1 capsule' })).toBeInTheDocument()
     expect(lives()).toHaveAccessibleName('Il te reste 3 vies')
+    await after(LONG_ENOUGH_TO_LOSE)
+    expect(screen.getByRole('button', { name: 'Rejouer' })).toBeInTheDocument()
   })
 
   it.each(['Retour', 'Arrêter de jouer'])(

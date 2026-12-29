@@ -18,6 +18,8 @@ public sealed class Addition : Contribution
 
     public BeerName? Name { get; private set; }
 
+    public BeerText? Origin { get; private init; }
+
     public BeerFormat Format { get; private init; }
 
     public PhotoName? Photo { get; private init; }
@@ -33,7 +35,8 @@ public sealed class Addition : Contribution
         _ => AdditionKind.NewBeer,
     };
 
-    public static Addition OfNewBeer(Submission submission, BeerId beer, BeerName name) => From(submission, beer, name);
+    public static Addition OfNewBeer(Submission submission, BeerId beer, BeerName name, BeerText? origin = null) =>
+        From(submission, beer, name, origin);
 
     public static Addition OfNewCode(Submission submission, BeerId beer) => From(submission, beer);
 
@@ -53,6 +56,7 @@ public sealed class Addition : Contribution
         Submission submission,
         BeerId beer,
         BeerName? name = null,
+        BeerText? origin = null,
         bool isPhoto = false) => new()
         {
             Id = new AdditionId(Guid.CreateVersion7(submission.At)),
@@ -60,6 +64,7 @@ public sealed class Addition : Contribution
             Gtin = submission.Code,
             BeerId = beer,
             Name = name,
+            Origin = origin,
             IsPhoto = isPhoto,
             Format = submission.Format,
             Photo = submission.Photo,

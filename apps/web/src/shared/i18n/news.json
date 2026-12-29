@@ -1,6 +1,39 @@
 {
   "versions": [
     {
+      "version": "0.31.2",
+      "date": "2026-12-29",
+      "added": [],
+      "changed": [
+        {
+          "fr": "La barre du bas a maigri, elle laisse plus de place aux bières.",
+          "en": "The bottom bar slimmed down and leaves more room for the beers."
+        },
+        {
+          "fr": "Le jeu des capsules répond enfin au doigt. Glisse où tu veux sur l’écran, et vise la ligne de ton record.",
+          "en": "The cap game finally answers your finger. Slide anywhere on the screen, and aim for the line of your record."
+        }
+      ],
+      "fixed": [
+        {
+          "fr": "Le haut et le bas du téléphone prennent enfin les couleurs de l’appli.",
+          "en": "The top and bottom of your phone finally match the colors of the app."
+        }
+      ]
+    },
+    {
+      "version": "0.31.1",
+      "date": "2026-12-29",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Après un scan, ajoute la bière à ta collection sans changer d’écran. Un nouveau format d’une bière que tu as déjà s’appelle enfin « Nouveau format ».",
+          "en": "After a scan, add the beer to your collection without leaving the screen. A new format of a beer that you have is finally called a “New format”."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.31.0",
       "date": "2026-12-29",
       "added": [

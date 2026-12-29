@@ -27,6 +27,7 @@ export const GROUPS = {
     steps: [
       ['api build and contract', 'dotnet build apps/api/Decaps.slnx -c Release'],
       ['tools build', 'dotnet build tools/VisionTest -c Release'],
+      ['tools tests', 'pnpm run test:tools'],
       ['api contract types', 'pnpm run openapi:types:check'],
       ['api tests', 'pnpm run test:api:coverage'],
     ],

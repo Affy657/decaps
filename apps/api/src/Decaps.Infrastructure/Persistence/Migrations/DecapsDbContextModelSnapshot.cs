@@ -70,6 +70,11 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(80)")
                         .HasColumnName("name");
 
+                    b.Property<string>("Origin")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("origin");
+
                     b.Property<string>("Photo")
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
