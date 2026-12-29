@@ -33,6 +33,7 @@ import {
   readEntry,
   readMemberAdditions,
   readReviews,
+  readUsage,
   reject,
   rejectChange,
   rejectClaim,
@@ -63,6 +64,10 @@ export function useReviews(enabled = true) {
 
 export function useCatalogGaps() {
   return useQuery({ queryKey: [...ADMIN_KEY, 'gaps'], queryFn: readCatalogGaps })
+}
+
+export function useUsage() {
+  return useQuery({ queryKey: [...ADMIN_KEY, 'usage'], queryFn: readUsage })
 }
 
 export const countReviews = (reviews: Reviews) => {

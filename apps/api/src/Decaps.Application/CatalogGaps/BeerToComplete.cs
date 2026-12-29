@@ -5,6 +5,7 @@ namespace Decaps.Application.CatalogGaps;
 public sealed record BeerToComplete(
     Beer Beer,
     int MemberCount,
+    DateTimeOffset? AddedAt,
     bool IsToCheck,
     bool HasUnknownFormat,
     bool HasBrewery,

@@ -50,7 +50,7 @@ const LONG_SCREENS = [
   { address: '/app/profile/favorites?layout=list', open: openAsMember },
   {
     address: '/app/collection/sornette/formats/bottle25',
-    open: (page: Page, address: string) => openFormats(page, address, 'Bouteilles'),
+    open: (page: Page, address: string) => openFormats(page, address, 'Bouteille'),
   },
 ]
 const TWENTY_DRINKS = EXTREME_SCREENS.filter(({ name }) => name === 'twenty strong beers')

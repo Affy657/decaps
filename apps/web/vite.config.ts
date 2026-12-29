@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 import react from '@vitejs/plugin-react'
+import type { HtmlTagDescriptor, Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
@@ -21,8 +22,7 @@ function readSiteHeaders(): Record<string, string> | undefined {
 
 const FEATURE_FILE = /[\\/]src[\\/]features[\\/](?<feature>\w+)[\\/]/
 
-const FIRST_LOAD_FILE =
-  /[\\/]src[\\/](?:main|shared[\\/]i18n[\\/](?:fr|en)|features[\\/](?:account[\\/]HomePage|collection[\\/]CollectionPage))\.tsx?$/
+const FIRST_LOAD_FILE = /[\\/]src[\\/](?:main|shared[\\/]i18n[\\/](?:fr|en))\.tsx?$/
 
 type ModuleGraph = {
   readonly getModuleInfo: (file: string) => { readonly importers: readonly string[] } | null
@@ -42,9 +42,47 @@ function groupOf(file: string, graph: ModuleGraph): string {
   return isInFirstLoad(file, graph) ? feature : `${feature}Later`
 }
 
+const TEXTS_FILE = /[\\/]shared[\\/]i18n[\\/](?<language>\w+)\.ts$/
+const TITLE_FONT = /titan-one-latin-400-normal-[^/]+\.woff2$/
+const OPENING_SCRIPT = '<script src="/opening.js"'
+
+function announceFirstFiles(): Plugin {
+  return {
+    name: 'announce-first-files',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle = {} }) {
+        const files = Object.values(bundle)
+        const texts = files.flatMap((file) => {
+          const source = file.type === 'chunk' ? (file.facadeModuleId ?? '') : ''
+          const language = TEXTS_FILE.exec(source)?.groups?.language
+          return language === undefined ? [] : [`data-${language}="/${file.fileName}"`]
+        })
+        const fonts = files
+          .filter(({ fileName }) => TITLE_FONT.test(fileName))
+          .map(({ fileName }): HtmlTagDescriptor => ({
+            tag: 'link',
+            attrs: {
+              rel: 'preload',
+              as: 'font',
+              type: 'font/woff2',
+              crossorigin: true,
+              href: `/${fileName}`,
+            },
+          }))
+        return {
+          html: html.replace(OPENING_SCRIPT, [OPENING_SCRIPT, ...texts].join(' ')),
+          tags: fonts,
+        }
+      },
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
+    announceFirstFiles(),
     mode === PHONE_MODE && basicSsl(),
     VitePWA({
       registerType: 'autoUpdate',

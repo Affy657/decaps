@@ -55,12 +55,14 @@ export function reviewQueues(reviews: Reviews, readAt: number): readonly Queue[]
   ]
 }
 
-export function gapQueues(gaps: CatalogGaps): readonly Queue[] {
+export function gapQueues(gaps: CatalogGaps, readAt: number): readonly Queue[] {
   return [
     {
       id: 'incompleteBeers',
       count: gaps.beerCount,
-      rows: gaps.beers.map((beer) => <BeerToCompleteRow key={beer.id} beer={beer} />),
+      rows: gaps.beers.map((beer) => (
+        <BeerToCompleteRow key={beer.id} waiting={beer} readAt={readAt} />
+      )),
     },
     {
       id: 'incompleteBreweries',

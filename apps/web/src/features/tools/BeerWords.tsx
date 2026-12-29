@@ -4,6 +4,7 @@ import { BeerFrame } from '@/features/beers/BeerFrame'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import styles from './BeerWords.module.css'
 import type { BeerChoice } from './drink'
+import { NameWithFacts } from './NameWithFacts'
 
 type BeerWordsProps = {
   readonly choice: BeerChoice | undefined
@@ -24,10 +25,7 @@ export function BeerWords({ choice, name, children }: BeerWordsProps) {
           <BeerFrame beer={choice.beer} format={choice.format} />
         )}
       </span>
-      <span className={styles.words}>
-        <span className={styles.name}>{name}</span>
-        {children !== undefined && <span className={styles.facts}>{children}</span>}
-      </span>
+      <NameWithFacts name={name}>{children}</NameWithFacts>
     </>
   )
 }

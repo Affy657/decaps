@@ -11,6 +11,7 @@ const MOST_KEPT_FILES = 150
 const PUBLIC_ADDRESS: string = JSON.parse(
   readFileSync('apps/api/src/Decaps.Api/appsettings.json', 'utf8'),
 ).App.PublicUrl
+const MAIN_SCRIPT = /\/assets\/index-[^/]+\.js$/
 const REQUIRED_ICON_SIZES = ['192x192', '512x512']
 
 async function openManifestIcons(page: Page): Promise<ManifestIcon[]> {
@@ -206,6 +207,38 @@ test('only the icons that a phone crops fill their square', async ({ page }) => 
   const opacities = await Promise.all(icons.map((icon) => cornerOpacity(icon.src)))
   expect(opacities).toEqual(icons.map((icon) => (icon.purpose === 'maskable' ? 255 : 0)))
   expect(await cornerOpacity('/apple-touch-icon.png')).toBe(255)
+})
+
+test.describe('before its own code arrives', () => {
+  test.use({ serviceWorkers: 'block' })
+
+  test('the app wakes the server', async ({ page }) => {
+    await page.route(MAIN_SCRIPT, (route) => route.abort())
+    const waking = page.waitForRequest(/\/api\/health\/ready$/)
+    await openAsVisitor(page, '/')
+    expect((await waking).method()).toBe('GET')
+  })
+
+  for (const { phone, chosen, expected } of [
+    { phone: 'fr-FR', chosen: null, expected: 'fr' },
+    { phone: 'en-GB', chosen: null, expected: 'en' },
+    { phone: 'es-ES', chosen: null, expected: 'en' },
+    { phone: 'fr-FR', chosen: 'en', expected: 'en' },
+  ]) {
+    test.describe(`on a phone in ${phone}, with ${chosen ?? 'no language'} chosen`, () => {
+      test.use({ locale: phone })
+
+      test(`the app asks for its texts, in ${expected}`, async ({ page }) => {
+        await page.addInitScript((language) => {
+          if (language !== null) localStorage.setItem('language', language)
+        }, chosen)
+        await page.route(MAIN_SCRIPT, (route) => route.abort())
+        const texts = page.waitForRequest(/\/(?:fr|en)-[^/]+\.js$/)
+        await openAsVisitor(page, '/')
+        expect((await texts).url()).toMatch(new RegExp(`/${expected}-[^/]+\\.js$`))
+      })
+    })
+  }
 })
 
 test('the first load only fetches the texts of the phone', async ({ page }) => {

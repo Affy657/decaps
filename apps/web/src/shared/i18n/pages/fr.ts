@@ -6,6 +6,11 @@ import { countOf, dateFormat, dayFormat, numberFormat, ofMember, withFirst } fro
 const dayInSentence = dayInSentenceIn('fr-FR')
 const euroFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
 const levelFormat = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1 })
+const weekFormat = new Intl.DateTimeFormat('fr-FR', {
+  day: '2-digit',
+  month: '2-digit',
+  timeZone: 'UTC',
+})
 const timeFormat = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' })
 
 export const fr = {
@@ -46,6 +51,23 @@ export const fr = {
     notCopied: 'Rien n’a été copié. Réessaie.',
     codesLeft: (count: number) => countOf(count, 'code de secours', 'codes de secours'),
     almostNone: 'Bientôt épuisés',
+  },
+  usage: {
+    info: 'Chaque barre est une semaine, du lundi au dimanche, et la dernière est celle en cours. Ce sont des totaux : ils ne disent pas qui a fait quoi.',
+    measures: {
+      memberCount: 'Membres actifs',
+      scanCount: 'Scans',
+      addedBeerCount: 'Bières ajoutées',
+      followCount: 'Amis suivis',
+      sentBeerCount: 'Bières envoyées',
+    },
+    day: (day: Date) => weekFormat.format(day),
+    returning: 'De retour après une semaine',
+    returningInfo:
+      'Parmi les membres inscrits depuis au moins une semaine, on compte ceux qui ont ouvert l’appli sept jours ou plus après leur inscription. Un membre déconnecté partout ne compte pas.',
+    returned: (returned: number, joined: number) =>
+      `${countOf(returned, 'membre', 'membres')} sur ${numberFormat.format(joined)}`,
+    nobodyYet: 'Personne n’est inscrit depuis une semaine.',
   },
   assistant: {
     info: 'Claude lit la liste des fiches à compléter et remplit les cases vides, avec la source de chaque info. Il ne peut pas changer ce qui est déjà écrit, et il ne voit rien des membres. Son accès s’arrête au bout de 30 jours.',
@@ -111,6 +133,7 @@ export const fr = {
     navigation: 'Admin',
     everything: 'Tout voir',
     catalog: 'Catalogue',
+    members: 'Membres',
     countOnly: (count: number) => numberFormat.format(count),
     seeAll: (count: number) => `Voir les ${numberFormat.format(count)}`,
     firstOnes: (shown: number, count: number) =>
@@ -134,6 +157,8 @@ export const fr = {
     beerCount: (beers: number) => countOf(beers, 'bière', 'bières'),
     addedBy: (day: string, member: string | null) =>
       member === null ? `${day}, compte supprimé` : `${day}, par ${member}`,
+    addedByMember: (day: string, gaps: string | null) =>
+      [`${day}, par un membre`, gaps].filter(Boolean).join('. '),
     nothingTitle: 'Tout est à jour',
     nothingText: 'Ce que les membres ajoutent et les fiches à compléter s’afficheront ici.',
     handledTitle: 'C’est déjà traité',
@@ -448,6 +473,11 @@ export const fr = {
       price: 'Écris le prix de cette bière.',
     },
     typedNumber: (number: number) => String(number).replace('.', ','),
+    compare: 'Comparer',
+    compared: 'Prix comparés',
+    eraseCompared: 'Effacer tous les prix comparés',
+    removeCompared: (name: string, price: string) => `Enlever ${name} à ${price}`,
+    perUnit: 'l’unité',
     amount: (euros: number) => euroFormat.format(euros),
     withoutAlcohol: 'Il n’y a pas d’alcool dans cette bière, donc pas de prix à calculer.',
   },
@@ -725,7 +755,7 @@ export const fr = {
           },
           {
             name: 'Tes connexions et les codes envoyés',
-            text: 'Pour la sécurité. Pour chaque appareil connecté, on garde son type, son navigateur, le jour de sa connexion et celui de sa dernière visite, jusqu’à ce que tu le déconnectes. Sinon, c’est effacé la nuit qui suit ses 180 jours de connexion. Tu les vois dans les réglages. Les codes et la date des alertes de nouvel appareil sont effacés au bout de deux jours au plus. Avec Google, ton adresse est chiffrée le temps de te connecter, puis effacée la nuit suivante au plus tard.',
+            text: 'Pour la sécurité, et pour compter combien de membres reviennent. Pour chaque appareil connecté, on garde son type, son navigateur, le jour de sa connexion et celui de sa dernière visite, jusqu’à ce que tu le déconnectes. Sinon, c’est effacé la nuit qui suit ses 180 jours de connexion. Tu les vois dans les réglages. Les codes et la date des alertes de nouvel appareil sont effacés au bout de deux jours au plus. Avec Google, ton adresse est chiffrée le temps de te connecter, puis effacée la nuit suivante au plus tard.',
           },
         ],
       },
@@ -752,7 +782,7 @@ export const fr = {
         title: 'Les calculateurs',
         paragraphs: [
           'Ton poids et les bières ajoutées au calcul du taux d’alcoolémie restent sur ton téléphone. Décaps’ ne les reçoit pas. Après deux jours, une bière s’efface quand tu rouvres l’appli.',
-          'Les cinq dernières bières choisies dans les calculateurs restent aussi sur ton téléphone, sans date, jusqu’à ce que tu les effaces. Tout s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
+          'Les cinq dernières bières choisies dans les calculateurs et les vingt derniers prix comparés restent aussi sur ton téléphone, sans date, jusqu’à ce que tu les effaces. Tout s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
         ],
         entries: [],
       },
@@ -794,6 +824,7 @@ export const fr = {
         paragraphs: [
           'Décaps’ n’utilise aucun outil de mesure d’audience ni de publicité. Le seul cookie sert à te garder connecté. Ton téléphone retient aussi quelques choix, comme la langue.',
           'Il garde une copie de ton profil et de ta collection, pour te les montrer sans réseau. Elle s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
+          'Pour savoir ce qui sert, on garde seulement des totaux par semaine, comme le nombre de scans. Ils ne disent pas qui a fait quoi.',
         ],
         entries: [],
       },
@@ -809,7 +840,7 @@ export const fr = {
       title: 'Tes droits',
       paragraphs: [
         'Tu peux demander à voir tes données, à les corriger, à les récupérer, à limiter leur usage ou à les effacer. Dans les réglages, tu télécharges toi-même ton profil, ta collection et tes notes, et tu peux effacer ton compte. Pour le reste, écris à l’adresse plus haut.',
-        'La sécurité et les journaux techniques reposent sur notre intérêt légitime à protéger l’appli.',
+        'La sécurité, les journaux techniques et les totaux par semaine reposent sur notre intérêt légitime à protéger l’appli et à l’améliorer.',
         'Si la réponse ne te convient pas, tu peux t’adresser à la CNIL.',
       ],
       complaint: 'Écrire à la CNIL',
@@ -952,6 +983,7 @@ export const fr = {
         dangerous: 'Taux dangereux',
         fullLog: 'Vingt bières bues',
         recentBeers: 'Cinq bières récentes',
+        comparedPrices: 'Vingt prix comparés',
         priceWithoutCollection: 'Prix sans collection',
         priceWithHugeCollection: 'Prix, 180 bières au choix',
       },
@@ -976,6 +1008,8 @@ export const fr = {
         tooManyWrongCodes: 'Trop de codes faux',
         sensitiveAction: 'Code demandé avant de bloquer',
         fewRecoveryCodes: 'Presque plus de codes de secours',
+        usage: 'Six semaines de chiffres',
+        firstWeek: 'Chiffres de la première semaine',
         assistantToConnect: 'Claude à connecter',
         assistantConnected: 'Claude à déconnecter',
         factToUndo: 'Info de Claude à retirer',

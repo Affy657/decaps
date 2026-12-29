@@ -1,7 +1,7 @@
 import { onlineManager } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '../api/client'
-import { wakeServer } from '../api/wakeServer'
+import { findNetwork } from '../api/findNetwork'
 import { openBackCamera } from '../camera'
 import { forget, keep, readKept } from '../storage'
 import { SAMPLE_PROFILE, stubApi } from '../test/answers'
@@ -95,12 +95,13 @@ describe('a simulation', () => {
     expect(requests.map(({ route }) => route)).toEqual(['GET /me/followers'])
   })
 
-  it('keeps the phone offline, whatever the server says', () => {
+  it('keeps the phone offline, whatever the server says', async () => {
     const requests = realServer()
     startSimulation({ path: '/app', isOffline: true })
     expect(onlineManager.isOnline()).toBe(false)
-    wakeServer()
+    await findNetwork()
     expect(requests).toEqual([])
+    expect(onlineManager.isOnline()).toBe(false)
     stopSimulation()
     expect(onlineManager.isOnline()).toBe(true)
   })

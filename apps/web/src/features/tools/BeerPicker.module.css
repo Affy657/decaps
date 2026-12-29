@@ -17,13 +17,6 @@
   border-top: 2px dashed var(--color-line);
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
 .heading {
   font: var(--font-section);
 }

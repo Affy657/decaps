@@ -278,7 +278,7 @@ A link opens the same page without an account. It only keeps the beer, the total
 
 The figures live in the texts, their sources and the date of the check in `features/tools/alcoholFacts.ts`. Change the date only after reading the sources again.
 
-"Prix d'une unité d'alcool" was built on 2026-12-28, also without a drawing. The result comes first and stays in sight, or says what is missing. Under it, on one white card: a beer of the collection or none, the amount, the strength and the price. It works out one beer at a time. It keeps, ranks and rewards nothing, because nothing encourages drinking.
+"Prix d'une unité d'alcool" was built on 2026-12-28, also without a drawing. The result comes first and stays in sight, or says what is missing. Under it, on one white card: a beer of the collection or none, the amount, the strength and the price. "Comparer" turns them into a line under the card and empties the fields for the next beer. A line gives the beer, its amount, its strength and its price, with the price of a unit on the right, so that they compare at a glance. The last twenty stay on the phone, the last one added first, ten in sight. The page never sorts them, points at the cheapest one or rewards it, because nothing encourages drinking.
 
 "Taux d'alcoolémie" was built the same day, from the same blocks.
 
@@ -289,7 +289,7 @@ The figures live in the texts, their sources and the date of the check in `featu
 | The weight, then what the member drank | Twenty beers at most, with their photo and their time. A sheet adds one: which beer, then how much and when |
 | The information button, next to the title | A sheet with the formula, the pages of the Inserm and of the Sécurité routière, and what the phone keeps |
 
-Both calculators choose a beer in the same sheet: a search beyond twelve beers, "Pas dans ma collection" to write one by hand, then one row for each format with its photo, the last one added first. The last five beers chosen, or typed by hand in "Taux d'alcoolémie", come back on top under "Récentes", which a button erases. They have no date and no count. They make room for the search, and a collection of five rows or fewer is not repeated there.
+Both calculators choose a beer in the same sheet: a search beyond twelve beers, "Pas dans ma collection" to write one by hand, then one row for each format with its photo, the last one added first. The last five beers chosen, or typed by hand once added, come back on top under "Récentes", which a button erases. They have no date and no count. They make room for the search, and a collection of five rows or fewer is not repeated there.
 
 The low end takes 0.6 liter per kilo and 0.15 g/L an hour, the high end 0.5 and 0.10. The weight is the only fact asked about the body.
 

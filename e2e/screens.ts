@@ -23,6 +23,7 @@ import { BEER_PHOTO_SCREENS } from './beerPhoto'
 import {
   limitReached,
   limitReachedOnNewCode,
+  openEntry,
   openNotOwned,
   openOtherFormatOwned,
   scanOverTheLimit,
@@ -101,10 +102,10 @@ export const SCREENS = [
     open: openFavoriteFormats,
   },
   { address: '/app/collection/sornette', name: 'the taste of a beer', open: openTasteSheet },
-  ...['Courants', 'Canettes', 'Bouteilles', 'Grands formats', 'Fûts'].map((family) => ({
+  ...['Bouteille', 'Canette', 'Fût'].map((container) => ({
     address: '/app/collection/sornette/formats/bottle25',
-    name: `the choice of a format, ${family}`,
-    open: (page: Page, address: string) => openFormats(page, address, family),
+    name: `the choice of a format, ${container}`,
+    open: (page: Page, address: string) => openFormats(page, address, container),
   })),
   {
     address: '/app/collection/sornette/change',
@@ -154,6 +155,7 @@ export const SCREENS = [
     name: 'the warning before a first beer leaves',
     open: sendFirstBeer,
   },
+  { address: '/app/scan', name: 'the entry of a new beer', open: openEntry },
   { address: '/app/collection', name: 'a strike', open: openWithStrike },
   { address: '/app/collection', name: 'a suspended account', open: openSuspended },
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },

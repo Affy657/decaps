@@ -57,6 +57,10 @@ describe('ReviewsPage', () => {
     const codes = within(screen.getByRole('list', { name: 'Nouveaux codes-barres' }))
     expect(codes.getByRole('link')).toHaveTextContent('Toc PilsAujourd’hui, par Inès')
     expect(screen.getByRole('link', { name: 'Bières' })).toHaveAttribute('href', '/app/admin/beers')
+    expect(screen.getByRole('link', { name: 'Ce qui sert' })).toHaveAttribute(
+      'href',
+      '/app/admin/usage',
+    )
     expect(screen.getByRole('link', { name: 'Fusionner deux fiches' })).toHaveAttribute(
       'href',
       '/app/admin/merge',
@@ -147,6 +151,18 @@ describe('ReviewsPage', () => {
     expect(suspended.getByRole('link')).toHaveAttribute('href', '/app/admin/members/Lucas')
     expect(screen.queryByText('Tout est à jour')).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('says when a member added a beer to complete', async () => {
+    const addedAt = new Date().toISOString()
+    const blank = beerToCompleteWith({ id: 'pipeau', name: 'Pipeau', addedAt, isBlank: true })
+    answerWith({}, gapsWith({ beers: [blank, beerToCompleteWith({ addedAt })] }))
+    openAdmin('/app/admin/reviews')
+    const beers = within(await screen.findByRole('list', { name: 'Bières à compléter' }))
+    expect(beers.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      expect.stringContaining('PipeauAujourd’hui, par un membreSans données'),
+      expect.stringContaining('Toc PilsAujourd’hui, par un membre. Manque : photo, histoire'),
+    ])
   })
 
   it('lists the beers and the breweries to complete, with what they miss', async () => {

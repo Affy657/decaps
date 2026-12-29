@@ -43,6 +43,7 @@ export const PATHS = {
   secondCheck: '/app/admin/second-check',
   assistant: '/app/admin/assistant',
   connectAssistant: '/app/admin/assistant/authorization',
+  usage: '/app/admin/usage',
 } as const
 
 export const LEVEL_KEY = 'level'

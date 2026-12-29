@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Decaps.Application.Members;
 using Decaps.Domain.Members;
+using Decaps.Domain.Usage;
 
 namespace Decaps.UnitTests;
 
@@ -33,6 +34,7 @@ public sealed class OpenSessionTests
         session.TokenHash.Should().Be(opened.Token.Hash());
         session.ExpiresAt.Should().Be(Now.AddDays(180));
         opened.ExpiresAt.Should().Be(session.ExpiresAt);
+        _accounts.Usage.MemberCounts.Should().Equal(Week.Of(Now));
     }
 
     [Fact]

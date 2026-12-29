@@ -9,10 +9,6 @@ const isAnswering = (): Promise<boolean> =>
     () => false,
   )
 
-export function wakeServer(): void {
-  void isAnswering()
-}
-
 export async function findNetwork(): Promise<void> {
   if (!onlineManager.isOnline() && (await isAnswering())) onlineManager.setOnline(true)
 }

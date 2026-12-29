@@ -26,7 +26,7 @@ A new dependency between features is declared in `FEATURE_EDGES`, in `scripts/ar
 - A component displays. Its logic lives in a hook or a pure function, tested on its own.
 - Server data lives in TanStack Query and nowhere else. There is no global store, except the test case that runs, in `shared/simulation`.
 - API types come from `shared/api/generated`, never written by hand. After an API change, see the contract section of [api.md](api.md).
-- A route is lazy loaded in `app/routes.ts`.
+- A route is lazy loaded in `app/routes.ts`, except the home and the collection, which open the app.
 - The browser only runs our own files and only calls our own address and Sentry, as `Content-Security-Policy` says in `infra/firebase-hosting.json`. The development server does not apply it: a picture in `data:`, an inline script or another address works there and fails online.
 
 ## Test cases
@@ -34,7 +34,7 @@ A new dependency between features is declared in `FEATURE_EDGES`, in `scripts/ar
 The admin sees a blue flask on every screen. It opens a list of cases, each one a screen that is hard to reach by hand. See [0034](../../docs/adr/0034-simulated-cases.md).
 
 - A new state adds its case in `features/simulations`, in the file of its area, with its name in `i18n/pages`. The case gives the path and the answers of the API, typed by the contract. A new kind of answer to a scan does not compile without its case.
-- While a case runs, a read without a planned answer goes to the real server and a write never does. Every request goes through `shared/api/send.ts`, and what the phone keeps through `shared/storage.ts`: a `fetch` or a `localStorage` elsewhere would escape the test and change real data.
+- While a case runs, a read without a planned answer goes to the real server and a write never does. Every request goes through `shared/api/send.ts`, and what the phone keeps through `shared/storage.ts`: a `fetch` or a `localStorage` elsewhere would escape the test and change real data. Only `public/opening.js` does without, because it runs before any case can.
 - A case plays every step that a member goes through, not only its last screen.
 - An invented member or beer comes from the `sample*` files, never from a real one.
 
