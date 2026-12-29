@@ -1,6 +1,28 @@
 {
   "versions": [
     {
+      "version": "0.31.0",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "fr": "L’appli suit la taille de texte choisie dans les réglages de ton téléphone.",
+          "en": "The app follows the text size chosen in the settings of your phone."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "Le logo, les capsules et les boutons prennent le brun d’une bouteille de bière.",
+          "en": "The logo, the caps and the buttons take the brown of a beer bottle."
+        }
+      ],
+      "fixed": [
+        {
+          "fr": "Le scan se trompe moins : il relit le code-barres avant de te répondre.",
+          "en": "Fewer scanning mistakes: the barcode is read again before you get an answer."
+        }
+      ]
+    },
+    {
       "version": "0.30.0",
       "date": "2026-12-29",
       "added": [
