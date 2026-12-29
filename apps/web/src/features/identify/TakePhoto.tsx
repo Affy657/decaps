@@ -9,6 +9,7 @@ import { StickerTitle } from '@/shared/components/StickerTitle/StickerTitle'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { focusOnMount } from '@/shared/focusOnMount'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { cameraAtTop } from '@/shared/topOfScreen'
 import { PhotoPicker } from './PhotoPicker'
 import { shrinkPhoto, type PhotoSource } from './shrinkPhoto'
 import styles from './TakePhoto.module.css'
@@ -54,7 +55,7 @@ export function TakePhoto({ title, caption, onPhoto, onCancel }: TakePhotoProps)
           <PhotoPicker label={texts.identify.pickPhoto} loading={isPending} onPick={keep} />
         </MessageScreen>
       ) : (
-        <div className={styles.camera}>
+        <div ref={cameraAtTop} className={styles.camera}>
           <video ref={videoRef} className={styles.video} muted playsInline />
           <div className={styles.view}>
             <div className={styles.instructions}>

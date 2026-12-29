@@ -25,6 +25,7 @@ const SUGGESTION = {
   id: '019b4f00-0000-7000-8000-000000000002',
   name: 'Canular Cerise',
   color: 'red',
+  alcoholByVolume: 4.5,
   catalogPhoto: null,
 } as const
 

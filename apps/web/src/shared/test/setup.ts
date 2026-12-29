@@ -19,6 +19,12 @@ Element.prototype.getAnimations = () => []
 Element.prototype.scrollIntoView = () => undefined
 Element.prototype.setPointerCapture = () => undefined
 
+window.ResizeObserver = class {
+  observe = () => undefined
+  unobserve = () => undefined
+  disconnect = () => undefined
+}
+
 window.matchMedia ??= () =>
   Object.assign(new EventTarget(), {
     matches: false,

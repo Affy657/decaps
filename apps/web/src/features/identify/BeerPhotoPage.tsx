@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router'
+import { Navigate, NavigationType, useNavigate, useNavigationType } from 'react-router'
 import { BeerGate } from '@/features/collection/BeerGate'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { problemText } from '@/shared/api/problem'
@@ -16,10 +16,18 @@ import { TakePhoto } from './TakePhoto'
 import { useSendBeerPhoto } from './useSendBeerPhoto'
 import { useTakenPhoto } from './useTakenPhoto'
 
+function useLeavePhoto(beerId: string): () => void {
+  const beer = beerPath(beerId)
+  const goBack = useGoBack(beer)
+  const navigate = useNavigate()
+  const hasReplacedScan = useNavigationType() === NavigationType.Replace
+  return hasReplacedScan ? () => void navigate(beer, { replace: true }) : goBack
+}
+
 function BeerPhoto({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
   const { identify } = texts
-  const goBack = useGoBack(beerPath(beer.id))
+  const leave = useLeavePhoto(beer.id)
   const { photo, keepPhoto, dropPhoto } = useTakenPhoto()
   const sending = useSendBeerPhoto(beer.id)
 
@@ -30,7 +38,7 @@ function BeerPhoto({ beer }: { readonly beer: CollectedBeer }) {
         title={identify.noCameraTitle}
         caption={beer.name}
         onPhoto={keepPhoto}
-        onCancel={goBack}
+        onCancel={leave}
       />
     )
   }
@@ -49,7 +57,7 @@ function BeerPhoto({ beer }: { readonly beer: CollectedBeer }) {
         description={identify.photoSent}
         picture={picture}
       >
-        <Button fullWidth onClick={goBack}>
+        <Button fullWidth onClick={leave}>
           {identify.seeBeer}
         </Button>
       </MessageScreen>

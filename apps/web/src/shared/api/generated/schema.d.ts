@@ -1332,6 +1332,9 @@ export interface components {
             name?: null | string;
             /** Format: uuid */
             beerId?: null | string;
+            variant?: null | string;
+            alcoholByVolume?: null | string;
+            origin?: null | string;
         };
         /** @enum {unknown} */
         AdditionKind: "newBeer" | "newCode" | "photo";
@@ -1341,6 +1344,7 @@ export interface components {
             kind: components["schemas"]["AdditionKind"];
             gtin: string;
             beer: components["schemas"]["ScannedBeerResponse"];
+            origin: null | string;
             member: null | string;
             /** Format: date-time */
             addedAt: string;
@@ -1441,6 +1445,8 @@ export interface components {
             id: string;
             name: string;
             color: null | components["schemas"]["BeerColor"];
+            /** Format: double */
+            alcoholByVolume: null | number;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
         };
         BeerToCompleteResponse: {

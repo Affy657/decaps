@@ -3,6 +3,7 @@ import { Cap } from '@/shared/components/Cap/Cap'
 import { FoamBand } from '@/shared/components/Foam/FoamBand'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { foamAtTop } from '@/shared/topOfScreen'
 import styles from './LoadingPage.module.css'
 
 const SLOW_AFTER_MS = 3000
@@ -17,7 +18,7 @@ export function LoadingPage() {
   return (
     <main className={styles.page}>
       <Bubbles moving />
-      <div className={styles.foam}>
+      <div ref={foamAtTop} className={styles.foam}>
         <div className={styles.edge}>
           <FoamBand />
         </div>

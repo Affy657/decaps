@@ -10,21 +10,36 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
 {
     private static readonly string Search =
         $$"""
-        WITH typed AS (SELECT {{WithOneApostrophe(WithoutAccentsNorCase.Of("{0}"))}} AS words),
-        named AS (SELECT id, {{WithOneApostrophe("name_key")}} AS name_key FROM beers)
+        WITH typed AS (
+            SELECT words, string_to_array(words, ' ') AS list, replace(words, ' ', '') AS joined
+            FROM (SELECT {{WithoutPunctuation(WithoutAccentsNorCase.Of("{0}"))}} AS words) AS cleaned),
+        named AS (
+            SELECT id, length(name) AS size, string_to_array(words, ' ') AS list, replace(words, ' ', '') AS joined
+            FROM (SELECT id, name, {{WithoutPunctuation("name_key")}} AS words FROM beers) AS cleaned),
+        matched AS (
+            SELECT
+                named.id,
+                named.size,
+                named.joined = typed.joined AS is_same,
+                strpos(named.joined, typed.joined) = 1 AS is_beginning,
+                (SELECT bool_and(strpos(named.joined, word) > 0) FROM unnest(typed.list) AS word) AS holds_typed,
+                named.list <@ typed.list AS is_held
+            FROM named
+            CROSS JOIN typed)
         SELECT beers.*
         FROM beers
-        JOIN named USING (id)
-        CROSS JOIN typed
-        WHERE NOT EXISTS (
-            SELECT 1
-            FROM regexp_split_to_table(typed.words, ' ') AS word
-            WHERE strpos(named.name_key, word) = 0)
-        ORDER BY strpos(named.name_key, typed.words) = 1 DESC, length(beers.name), beers.name
+        JOIN matched USING (id)
+        WHERE holds_typed OR is_held
+        ORDER BY
+            is_same DESC,
+            is_beginning DESC,
+            holds_typed DESC,
+            CASE WHEN holds_typed THEN size ELSE -size END,
+            beers.name
         LIMIT {1}
         """;
 
-    private static string WithOneApostrophe(string expression) => $"translate({expression}, '’', '''')";
+    private static string WithoutPunctuation(string expression) => $"translate({expression}, '’''.,-', '')";
 
     public Task<CatalogMatch?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
         context.BeerCodes

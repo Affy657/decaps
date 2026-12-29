@@ -6,6 +6,7 @@ import { IconButton } from '@/shared/components/IconButton/IconButton'
 import type { Explanation } from '@/shared/components/InfoBubble/InfoBubble'
 import { PageHeader } from '@/shared/components/PageHeader/PageHeader'
 import { focusOnMount } from '@/shared/focusOnMount'
+import { foamAtTop } from '@/shared/topOfScreen'
 import styles from './BeerForm.module.css'
 
 type BeerFormProps = {
@@ -56,7 +57,7 @@ export function BeerForm({
         {picture}
         <div>{intro}</div>
       </div>
-      <div className={styles.foam} data-surface="light">
+      <div ref={foamAtTop} className={styles.foam} data-surface="light">
         <FoamEdge />
         <form
           className={styles.form}

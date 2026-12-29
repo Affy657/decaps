@@ -20,6 +20,8 @@ const PLACES = [
 const CRASH = 'L’appli plante'
 const NEVER_OPENS = 'Ouverture lente'
 const LOADING = 'Chargement'
+const LOSES_NETWORK = 'Ajout sans réseau'
+const CASE_MS = 8000
 const START = '/app/friends'
 const FOLLOWERS = '/app/friends/followers'
 const RETRIES_MS = 15_000
@@ -90,7 +92,7 @@ async function checkCase(page: Page, name: string, width: number | undefined) {
 }
 
 async function checkAddition(page: Page, name: string, width: number | undefined) {
-  const add = page.getByRole('button', { name: /^(Je l’ai goûtée|Ajouter ce format)$/ })
+  const add = page.getByRole('button', { name: /^(Ajouter à ma collection|Ajouter ce format)$/ })
   if (!(await add.isVisible())) return
   await add.click()
   await expect(add).toBeHidden()
@@ -99,6 +101,7 @@ async function checkAddition(page: Page, name: string, width: number | undefined
 }
 
 async function checkPageOfBeer(page: Page, name: string, width: number | undefined) {
+  if (name === LOSES_NETWORK) return
   const see = page.getByRole('link', { name: 'Voir la bière' })
   if (!(await see.isVisible())) return
   const beer = (await page.getByRole('heading', { level: 2 }).first().textContent()) ?? ''
@@ -133,12 +136,12 @@ for (const place of PLACES) {
     page,
     viewport,
   }) => {
-    test.slow()
     const writes = countWrites(page)
     await showToCamera(page, CODE)
     await openAsAdmin(page, START)
     const names = await (await openCases(page, place)).allTextContents()
     expect(names).not.toEqual([])
+    test.setTimeout(test.info().timeout + names.length * CASE_MS)
     for (const name of names) {
       await test.step(name, async () => {
         await checkCase(page, name, viewport?.width)
@@ -184,9 +187,9 @@ test('a simulated scan goes through the camera, then asks before it adds the bee
   await page.addInitScript(() => localStorage.setItem('camera', 'allowed'))
   await openAsAdmin(page, START)
   await openCases(page, 'Scan')
-  await sheetOf(page).getByRole('button', { name: 'Nouvelle bière' }).click()
+  await sheetOf(page).getByRole('button', { name: 'Nouvelle bière', exact: true }).click()
   await expect(page.getByText('Vise le code')).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Tu ne l’as pas' })).toBeVisible()
-  await page.getByRole('button', { name: 'Je l’ai goûtée' }).click()
   await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
+  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
+  await expect(page.getByRole('heading', { name: 'Ajoutée !' })).toBeVisible()
 })

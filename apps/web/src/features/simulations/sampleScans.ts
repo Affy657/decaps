@@ -3,6 +3,7 @@ import {
   CATALOG_BEER,
   EXPERIENCE_GAINS,
   FACTICE,
+  FACTICE_IN_MANY_FORMATS,
   FACTICE_IN_TWO_FORMATS,
   INES,
   LONG_NAME,
@@ -69,6 +70,12 @@ export const OUTCOMES: { readonly [Name in Outcome]: AnswerTo<Name> } = {
   limitReached: LIMIT_REACHED,
   pack: { outcome: 'pack' },
   unknownCode: { outcome: 'unknownCode', isFirstAddition: false },
+}
+
+export const MANY_FORMATS_OWNED: AnswerTo<'otherFormatOwned'> = {
+  outcome: 'otherFormatOwned',
+  beer: FACTICE_IN_MANY_FORMATS,
+  format: 'bottle75',
 }
 
 const LEVEL_UP = {

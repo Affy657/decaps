@@ -2,6 +2,26 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.31.1] - 2026-12-29
+
+### Changed
+
+- **One screen after a scan**: the beer shows up at once with "Add to my collection", the celebration plays right there, and a new format of a beer that you have is called a new format.
+
+## [0.31.0] - 2026-12-29
+
+### Added
+
+- **The app follows the text size of the phone**, up to twice the usual one. Before, 24 screens scrolled sideways with a text twice as large, and names were cut in the middle of a word. The beers now go from three to two in a row, and a setting shows its value under its name.
+
+### Changed
+
+- **A warmer brown**: the logo, the caps and the main buttons take the brown of a beer bottle.
+
+### Fixed
+
+- **The scanner checks a barcode on several pictures** before it trusts it: one blurred picture could give a wrong code, and a known beer then looked unknown.
+
 ## [0.30.0] - 2026-12-29
 
 ### Added

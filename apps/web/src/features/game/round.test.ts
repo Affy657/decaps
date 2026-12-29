@@ -17,7 +17,7 @@ const FRAME = 1 / 60
 const middle = () => 0.5
 
 const capAbove = (round: Round, facts: Partial<FallingCap> = {}): FallingCap => ({
-  x: round.pile.at(-1)?.x ?? 0,
+  x: round.top,
   y: heightOf(round, round.pile.length - 1) - 8,
   speed: 600,
   turn: 0,
@@ -45,6 +45,17 @@ const hitByTrap = (capCount: number) =>
 
 const nextDrop = (caught: number, random: () => number = middle) =>
   advance(roundOf(2, { caught, wait: 0 }), FRAME, random)
+
+const dropAfter = (gap: number): number => {
+  const round = roundOf(2, { caught: 400, wait: 0, gap, lastDrop: 60 })
+  return (advance(round, FRAME, () => 0.9).falling[0]?.x ?? 0) - 60
+}
+
+const leaning = (capCount: number, slip: number): Round =>
+  roundOf(capCount, {
+    wait: 100,
+    pile: Array.from({ length: capCount }, () => ({ x: 195, slip, squash: 0, color: 'amber' })),
+  })
 
 const kindAfter = (caught: number, chance: number) =>
   nextDrop(caught, () => chance).falling[0]?.kind
@@ -74,8 +85,8 @@ describe('a round', () => {
   })
 
   it('drops a first cap from above after a moment', () => {
-    expect(play(startRound(PHONE), 1).falling).toHaveLength(0)
-    const [cap] = play(startRound(PHONE), 1.3).falling
+    expect(play(startRound(PHONE), 0.5).falling).toHaveLength(0)
+    const [cap] = play(startRound(PHONE), 0.7).falling
     expect(cap).toMatchObject({ kind: 'cap' })
     expect(cap?.y).toBeLessThan(PHONE.height / 4)
   })
@@ -85,19 +96,49 @@ describe('a round', () => {
     round.pile.forEach(({ x }) => expect(x).toBeCloseTo(300, 0))
   })
 
+  it.each([0, -0.002])('stays where it is when a picture comes %d seconds later', (seconds) => {
+    const aimed = aimAt(roundOf(3), 300)
+    expect(advance({ ...aimed, events: ['caught'] }, seconds, middle)).toEqual(aimed)
+  })
+
+  it.each([1, 10, 40])('answers the finger at once with a pile of %i', (capCount) => {
+    const round = play(aimAt(roundOf(capCount, { wait: 100 }), 300), 0.1)
+    expect(Math.abs(round.top - 300)).toBeLessThan(6)
+    expect(Math.abs((round.pile.at(-1)?.x ?? 0) - 300)).toBeLessThan(6)
+  })
+
+  it('puts the top of a leaning pile under the finger, since that is what catches', () => {
+    const round = play(aimAt(leaning(20, 8), 60), 2)
+    expect(round.pile.at(-1)?.x).toBeCloseTo(60, 0)
+  })
+
+  it('straightens the bottom of the pile, so that it never leans off the screen', () => {
+    const { pile } = play(leaning(60, 10), 3)
+    expect(Math.abs((pile[0]?.x ?? 0) - (pile.at(-1)?.x ?? 0))).toBeLessThan(PHONE.capWidth)
+  })
+
+  it('bends a high pile while it moves, then stands it up again', () => {
+    const moving = play(aimAt(roundOf(20, { wait: 100 }), 330), 0.05)
+    expect(Math.abs((moving.pile[0]?.x ?? 0) - moving.top)).toBeGreaterThan(3)
+    const still = play(moving, 2)
+    expect(still.pile[0]?.x).toBeCloseTo(330, 0)
+  })
+
   it.each([
     { finger: -500, edge: PHONE.capWidth / 2 + 4 },
     { finger: 5000, edge: PHONE.width - PHONE.capWidth / 2 - 4 },
   ])('keeps the pile on the screen when the finger is at $finger', ({ finger, edge }) => {
-    const round = play(aimAt(roundOf(1, { wait: 100 }), finger), 2)
-    expect(round.pile[0]?.x).toBeCloseTo(edge, 0)
+    const aimed = aimAt(roundOf(1, { wait: 100 }), finger)
+    expect(aimed.aim).toBe(edge)
+    expect(play(aimed, 2).pile[0]?.x).toBeCloseTo(edge, 0)
   })
 
   it('adds a caught cap to the pile, slipped towards where it landed', () => {
     const round = roundOf(1)
     const caught = advance(withFalling(round, { x: 205 }), FRAME, middle)
     expect(capCountOf(caught)).toBe(2)
-    expect(caught.pile.at(-1)).toMatchObject({ x: 198, color: 'amber' })
+    expect(caught.pile.at(-1)).toMatchObject({ x: 205, slip: 3, color: 'amber' })
+    expect(play({ ...caught, wait: 100 }, 1).pile.at(-1)?.x).toBeCloseTo(195, 0)
     expect(caught.events).toEqual(['caught'])
     expect(caught.falling).toEqual([])
   })
@@ -112,6 +153,16 @@ describe('a round', () => {
     expect(beside).toMatchObject({ lives: LIVES, events: [] })
     const gone = advance(withFalling(roundOf(1), escaping), FRAME, middle)
     expect(gone).toMatchObject({ lives: LIVES - 1, events: ['missed'], falling: [] })
+  })
+
+  it('still catches a cap when the pile slides under it just in time', () => {
+    const { capWidth, capStep } = PHONE
+    const line = heightOf(roundOf(3), 2)
+    const passed = (y: number, kind: FallingCap['kind'] = 'cap') =>
+      advance(withFalling(roundOf(3), { y, kind }), FRAME, middle).events
+    expect(passed(line + capStep / 2)).toEqual(['caught'])
+    expect(passed(line + capWidth / 2)).toEqual([])
+    expect(passed(line + capStep / 2, 'trap')).toEqual([])
   })
 
   it('takes no life for a red cap left to fall', () => {
@@ -138,6 +189,28 @@ describe('a round', () => {
     const round = advance(withFalling(roundOf(4), { kind: 'bonus' }), FRAME, middle)
     expect(capCountOf(round)).toBe(7)
     expect(round.scores).toMatchObject([{ gain: 3 }])
+  })
+
+  it('remembers the highest that the pile went, whatever it loses after', () => {
+    expect(startRound(PHONE).tallest).toBe(1)
+    const high = advance(withFalling(roundOf(12)), FRAME, middle)
+    expect(high.tallest).toBe(13)
+    const trapped = advance(withFalling(high, { kind: 'trap' }), FRAME, middle)
+    expect(capCountOf(trapped)).toBe(8)
+    expect(trapped.tallest).toBe(13)
+  })
+
+  it('says once that the record is beaten, when the pile goes past it', () => {
+    const level = advance(withFalling(roundOf(9, { record: 10 })), FRAME, middle)
+    expect(level.events).toEqual(['caught'])
+    const beaten = advance(withFalling(level), FRAME, middle)
+    expect(beaten.events).toEqual(['caught', 'beaten'])
+    expect(beaten.scores).toMatchObject([{ gain: 'record' }])
+    expect(advance(withFalling(beaten), FRAME, middle).events).toEqual(['caught'])
+  })
+
+  it('makes no fuss of the first round ever, which has no record to beat', () => {
+    expect(advance(withFalling(roundOf(1)), FRAME, middle).events).toEqual(['caught'])
   })
 
   it('ends when the last life goes, with the whole pile thrown in the air', () => {
@@ -176,10 +249,11 @@ describe('a round', () => {
   })
 
   it('goes faster and faster, up to a limit', () => {
-    const speeds = [0, 20, 45, 400].map((caught) => nextDrop(caught).falling[0]?.speed ?? 0)
+    const speeds = [0, 20, 60, 900, 2000].map((caught) => nextDrop(caught).falling[0]?.speed ?? 0)
     expect(speeds[1]).toBeGreaterThan(speeds[0] ?? 0)
     expect(speeds[2]).toBeGreaterThan(speeds[1] ?? 0)
-    expect(speeds[3]).toBe(speeds[2])
+    expect(speeds[3]).toBeGreaterThan(speeds[2] ?? 0)
+    expect(speeds[4]).toBe(speeds[3])
     expect(nextDrop(45).wait).toBeLessThan(nextDrop(0).wait)
   })
 
@@ -199,6 +273,20 @@ describe('a round', () => {
     expect(drops.length).toBeGreaterThan(20)
     expect(Math.min(...drops)).toBeGreaterThan(PHONE.capWidth / 2)
     expect(Math.max(...drops)).toBeLessThan(PHONE.width - PHONE.capWidth / 2)
+  })
+
+  it('leaves the time to go from one cap to the next', () => {
+    expect(dropAfter(1)).toBeGreaterThan(200)
+    expect(dropAfter(0.4)).toBeLessThan(PHONE.playWidth * 0.5)
+  })
+
+  it('never drops a cap right behind a red one', () => {
+    const { falling } = advance(
+      roundOf(2, { caught: 5, wait: 0, lastDrop: 195, lastTrap: 195 }),
+      FRAME,
+      middle,
+    )
+    expect(Math.abs((falling[0]?.x ?? 0) - 195)).toBeGreaterThan(PHONE.capWidth)
   })
 
   it('shows what a cap changed, then lets it go', () => {

@@ -35,6 +35,7 @@ internal static class DomainValues
             .HaveConversion<FeedbackTextConverter>()
             .HaveMaxLength(FeedbackText.MaximumLength);
         model.Properties<BeerName>().HaveConversion<BeerNameConverter>().HaveMaxLength(BeerName.MaximumLength);
+        model.Properties<BeerText>().HaveConversion<BeerTextConverter>().HaveMaxLength(BeerText.MaximumLength);
         model.Properties<PhotoName>().HaveConversion<PhotoNameConverter>().HaveMaxLength(PhotoNameLength);
         model.Properties<Gtin>().HaveConversion<GtinConverter>().HaveMaxLength(GtinLength);
         model.Properties<Username>().HaveConversion<UsernameConverter>().HaveMaxLength(Username.MaximumLength);
@@ -91,6 +92,12 @@ internal static class DomainValues
     {
         private static BeerName ToBeerName(string value) =>
             BeerName.TryCreate(value, out var name) ? name : throw Corrupted("beer name", value);
+    }
+
+    private sealed class BeerTextConverter() : ValueConverter<BeerText, string>(text => text.Value, value => ToBeerText(value))
+    {
+        private static BeerText ToBeerText(string value) =>
+            BeerText.TryCreate(value, out var text) ? text : throw Corrupted("beer text", value);
     }
 
     private sealed class StoryTextConverter()

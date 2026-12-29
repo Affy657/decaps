@@ -16,17 +16,19 @@ import { PATHS } from '@/shared/paths'
 import { useGoBack } from '@/shared/useGoBack'
 import styles from './GamePage.module.css'
 import { keepRecord, readRecord } from './record'
-import { capCountOf, LIVES } from './round'
+import { capCountOf, FIRST_CAP, LIVES, type Round } from './round'
 import { StackingBoard } from './StackingBoard'
 
 type Ending = {
-  readonly capCount: number
+  readonly tallest: number
   readonly record: number
 }
 
+type Waiting = 'ready' | 'paused' | null
+
 const FULL_LIVES = Array.from({ length: LIVES }, (_, place) => place)
 const FOAM_TILES = [1, 2, 3, 4, 5]
-const NEW_ROUND = { capCount: 1, lives: LIVES }
+const NEW_ROUND = { capCount: FIRST_CAP, tallest: FIRST_CAP, lives: LIVES }
 
 function Lives({ lives }: { readonly lives: number }) {
   const { game: texts } = usePageTexts()
@@ -46,10 +48,10 @@ type GameOverProps = Ending & {
   readonly onLeave: () => void
 }
 
-function GameOver({ capCount, record, onPlay, onLeave }: GameOverProps) {
+function GameOver({ tallest, record, onPlay, onLeave }: GameOverProps) {
   const { game: texts } = usePageTexts()
   const title = useRef<HTMLHeadingElement>(null)
-  const isRecord = capCount > record
+  const isRecord = tallest > record
 
   useEffect(() => title.current?.focus(), [])
 
@@ -60,7 +62,7 @@ function GameOver({ capCount, record, onPlay, onLeave }: GameOverProps) {
           {isRecord ? texts.newRecord : texts.over}
         </h2>
         <p className={styles.result}>
-          {texts.result(capCount)}
+          {texts.result(tallest)}
           {!isRecord && ` ${texts.record(record)}`}
         </p>
         <div className={styles.actions}>
@@ -82,19 +84,23 @@ export function GamePage() {
   const goBack = useGoBack(PATHS.app)
   const isNetworkBack = useNetworkReturn()
   const [attempt, setAttempt] = useState(0)
-  const [isWaiting, setIsWaiting] = useState(true)
+  const [waiting, setWaiting] = useState<Waiting>('ready')
+  const [record, setRecord] = useState(readRecord)
   const [score, setScore] = useState(NEW_ROUND)
   const [ending, setEnding] = useState<Ending | null>(null)
 
-  const end = (capCount: number) => {
-    const record = readRecord()
-    if (capCount > record) keepRecord(capCount)
-    setEnding({ capCount, record })
+  const count = (round: Round) => {
+    const { tallest, lives } = round
+    if (tallest > readRecord()) keepRecord(tallest)
+    setScore({ capCount: capCountOf(round), tallest, lives })
+  }
+  const end = () => {
+    setEnding({ tallest: score.tallest, record })
     void findNetwork()
   }
   const playAgain = () => {
     setAttempt(attempt + 1)
-    setIsWaiting(true)
+    setRecord(readRecord())
     setScore(NEW_ROUND)
     setEnding(null)
   }
@@ -104,8 +110,11 @@ export function GamePage() {
       <Bubbles moving />
       <StackingBoard
         key={attempt}
-        onStart={() => setIsWaiting(false)}
-        onChange={(round) => setScore({ capCount: capCountOf(round), lives: round.lives })}
+        record={record}
+        startsAtOnce={attempt > 0}
+        onStart={() => setWaiting(null)}
+        onPause={() => setWaiting('paused')}
+        onChange={count}
         onEnd={end}
       />
       <div className={styles.ground}>
@@ -135,10 +144,13 @@ export function GamePage() {
           </Button>
         )}
       </div>
-      {isWaiting && (
+      {waiting !== null && (
         <div className={styles.ready}>
-          <StickerTitle size="lg">{texts.ready}</StickerTitle>
+          <StickerTitle size="lg">{texts[waiting]}</StickerTitle>
           <MoveHorizontal className={styles.slide} aria-hidden="true" />
+          {waiting === 'ready' && record > FIRST_CAP && (
+            <p className={styles.goal}>{texts.record(record)}</p>
+          )}
         </div>
       )}
       {ending !== null && <GameOver {...ending} onPlay={playAgain} onLeave={goBack} />}

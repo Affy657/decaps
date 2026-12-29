@@ -55,7 +55,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Taste | Five flavors from 1 to 5: bitter, sweet, sour, fruity, roasted (2026-12-25). Noting them is optional. The page of a beer shows the average of every member who noted them, from three members so that none is recognized, one profile per beer whatever the format. |
 | Reporting | A member can report a profile. Their name is never shown. The admin sees what was reported until they answer, even if the member changed it. |
 | Feedback | A member sends an idea, a problem or a question from the settings (2026-12-25). It reaches the admin with their username, and no email leaves. |
-| Game | Without a network, caps fall and the member stacks them (2026-12-28). It works offline and also hides in the settings. The record stays on the phone. It gives no XP and says nothing about drinking. |
+| Game | Without a network, caps fall and the member stacks them (2026-12-28). It works offline and also hides in the settings. The record is the highest that the pile went, kept on the phone as soon as it is beaten. It gives no XP and says nothing about drinking. |
 | Cost | **As cheap as possible**. |
 | Scope | **Simple and effective**. No rarity, no badges to unlock. The ring that a badge wears follows the level alone (2026-12-25), see [decision 0026](adr/0026-badges-change-with-the-level.md). What comes next depends on usage. |
 | Platform | PWA (installable web app). |
@@ -166,7 +166,7 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 | Unknown code | Photo of the beer |
 | QR code of a member | Their profile. Any other QR code is ignored, since a beer often carries one |
 
-**A scan never adds a beer by itself**, so that you can check in a shop what you already have. "I tasted it" adds the beer, with the animation, and "Add this format" adds the format. Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0030](adr/0030-a-scan-reads-a-button-adds.md).
+**A scan never adds a beer by itself**, so that you can check in a shop what you already have. "Add to my collection" adds the beer, with the animation on the same screen, and "Add this format" adds the format. Chosen by Adrien on 2026-12-25 over an addition to undo and over two modes on the scan screen. See [0030](adr/0030-a-scan-reads-a-button-adds.md).
 
 **Barcodes in a PWA**
 - Formats read: EAN-13, EAN-8, UPC, and the **GS1 Digital Link** QR code, which holds the same number. The QR code of a profile or of an invitation is read too, when it leads to the address of the app itself.
