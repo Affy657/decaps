@@ -35,6 +35,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     private static readonly Dictionary<string, string> ParameterValues = new(StringComparer.Ordinal)
     {
         ["documentName"] = "v1",
+        ["extra"] = PostgresApiFixture.Gull.Value.ToString(),
         ["format"] = "can50",
         ["size"] = "small",
         ["username"] = PostgresApiFixture.KnownMember,
@@ -60,6 +61,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             publicKey = Base64Url.EncodeToString([4, .. new byte[64]]),
             secret = Base64Url.EncodeToString(new byte[16]),
         },
+        ["PUT /me/extras/{extra}"] = new { rating = 4.5, liked = true },
         ["PUT /me/favorites"] = new { beers = new[] { PostgresApiFixture.Blonde.Value } },
         ["PUT /me/collection/{beer}/photo"] = SampleForms.SinglePhoto(SamplePhotos.Jpeg(1200, 1600)),
         ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
@@ -322,6 +324,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         Author or Suspended => api.CreateMemberClientAsync(
             collected: PostgresApiFixture.Blonde,
             photographed: PostgresApiFixture.Blonde,
+            extra: PostgresApiFixture.Gull,
             struck: _received,
             isSuspended: person == Suspended),
         _ => api.CreateMemberClientAsync(),

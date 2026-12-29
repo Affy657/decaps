@@ -84,6 +84,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/extras": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReadExtras"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/extras/{extra}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["CollectExtra"];
+        post?: never;
+        delete: operations["RemoveExtra"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/codes": {
         parameters: {
             query?: never;
@@ -1721,6 +1753,21 @@ export interface components {
             /** Format: int32 */
             correction: number;
         };
+        ExtraBody: {
+            /** Format: double */
+            rating: null | number;
+            liked: boolean;
+        };
+        /** @enum {unknown} */
+        ExtraFamily: "energyDrink";
+        ExtraResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            family: components["schemas"]["ExtraFamily"];
+            format: components["schemas"]["BeerFormat"];
+            catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+        };
         FavoriteBeerResponse: {
             /** Format: uuid */
             beerId: string;
@@ -1981,6 +2028,14 @@ export interface components {
             formats: components["schemas"]["OwnedFormatResponse"][];
             favoriteFormat: null | components["schemas"]["BeerFormat"];
         };
+        OwnedExtraResponse: {
+            extra: components["schemas"]["ExtraResponse"];
+            /** Format: date-time */
+            addedAt: string;
+            /** Format: double */
+            rating: null | number;
+            liked: boolean;
+        };
         OwnedFormatResponse: {
             format: components["schemas"]["BeerFormat"];
             /** Format: double */
@@ -2130,7 +2185,7 @@ export interface components {
             gtin: string;
             format: null | components["schemas"]["BeerFormat"];
         };
-        ScanResponse: components["schemas"]["ScanResponseNotOwned"] | components["schemas"]["ScanResponseOtherFormatOwned"] | components["schemas"]["ScanResponseNewBeer"] | components["schemas"]["ScanResponseNewFormat"] | components["schemas"]["ScanResponseAlreadyOwned"] | components["schemas"]["ScanResponseFormatNeeded"] | components["schemas"]["ScanResponseLimitReached"] | components["schemas"]["ScanResponsePack"] | components["schemas"]["ScanResponseUnknownCode"];
+        ScanResponse: components["schemas"]["ScanResponseNotOwned"] | components["schemas"]["ScanResponseOtherFormatOwned"] | components["schemas"]["ScanResponseNewBeer"] | components["schemas"]["ScanResponseNewFormat"] | components["schemas"]["ScanResponseAlreadyOwned"] | components["schemas"]["ScanResponseFormatNeeded"] | components["schemas"]["ScanResponseLimitReached"] | components["schemas"]["ScanResponsePack"] | components["schemas"]["ScanResponseNotABeer"] | components["schemas"]["ScanResponseUnknownCode"];
         ScanResponseAlreadyOwned: {
             /** @enum {string} */
             outcome: "alreadyOwned";
@@ -2179,6 +2234,12 @@ export interface components {
             earnedExperience: number;
             gainedTier: null | components["schemas"]["Tier"];
             progress: components["schemas"]["ProgressResponse"];
+        };
+        ScanResponseNotABeer: {
+            /** @enum {string} */
+            outcome: "notABeer";
+            extra: components["schemas"]["ExtraResponse"];
+            owned: null | components["schemas"]["OwnedExtraResponse"];
         };
         ScanResponseNotOwned: {
             /** @enum {string} */
@@ -2558,6 +2619,126 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ReadExtras: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnedExtraResponse"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    CollectExtra: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                extra: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtraBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OwnedExtraResponse"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    RemoveExtra: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                extra: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

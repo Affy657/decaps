@@ -14,6 +14,7 @@ const BEER_REQUEST = /\/api\/beers\/[^/]+$/
 const STRIKES_REQUEST = /\/api\/me\/strikes$/
 const BREWERY_REQUEST = /\/api\/breweries\/[^/]+$/
 const OWN_SESSIONS_REQUEST = /\/api\/me\/sessions$/
+const EXTRAS_REQUEST = /\/api\/me\/extras$/
 const SENT_BEERS_REQUEST = /\/api\/me\/sent-beers$/
 const RECIPIENTS_REQUEST = /\/api\/me\/collection\/[^/]+\/recipients$/
 const PUBLIC_BEER_REQUEST = /\/api\/beers\/[^/]+\/public$/
@@ -82,6 +83,21 @@ const BREWERY = {
   },
   beers: [...SAMPLE_COLLECTION.beers.slice(0, 4).map(({ id }) => id), 'beer-of-a-friend'],
 }
+
+export const EXTRAS = ['Original', 'Citron', 'Myrtille', 'Pastèque', 'Abricot'].map(
+  (flavor, place) => ({
+    extra: {
+      id: `turbo-mouette-${place}`,
+      name: `Turbo Mouette ${flavor}`,
+      family: 'energyDrink',
+      format: 'slimCan25',
+      catalogPhoto: null,
+    },
+    addedAt: `2026-12-${20 - place}T12:00:00Z`,
+    rating: place === 4 ? null : place + 1,
+    liked: place % 2 === 0,
+  }),
+)
 
 export const SENT_BY = {
   username: 'Inès',
@@ -266,6 +282,7 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(FEED_REQUEST, (route) => route.fulfill({ json: FEED }))
   await page.route(FOLLOWERS_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
   await page.route(OWN_SESSIONS_REQUEST, (route) => route.fulfill({ json: OWN_SESSIONS }))
+  await page.route(EXTRAS_REQUEST, (route) => route.fulfill({ json: EXTRAS }))
   await page.route(SENT_BEERS_REQUEST, (route) => route.fulfill({ json: SENT_BEERS }))
   await page.route(RECIPIENTS_REQUEST, (route) =>
     route.request().method() === 'POST'

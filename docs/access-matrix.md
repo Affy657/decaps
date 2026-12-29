@@ -103,6 +103,9 @@ No session opens `POST /mcp`, not even the one of the admin: it takes the token 
 | `PUT /codes/{gtin}/format` | 401 | 404 | 403 | yes | 404 |
 | `POST /beers/{beer}/change-requests` | 401 | yes | 403 | yes | yes |
 | `GET /me/collection` | 401 | yes | 403 | yes | yes |
+| `GET /me/extras` | 401 | yes | 403 | yes | yes |
+| `PUT /me/extras/{extra}` | 401 | yes | 403 | yes | yes |
+| `DELETE /me/extras/{extra}` | 401 | 404 | 403 | yes | 404 |
 | `PUT /me/favorites` | 401 | 404 | 403 | yes | 404 |
 | `GET /me/collection/{beer}/photo` | 401 | 404 | 403 | yes | 404 |
 | `PUT /me/collection/{beer}/photo` | 401 | 404 | 403 | yes | 404 |

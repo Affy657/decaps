@@ -297,6 +297,7 @@ describe('routes', () => {
   })
 
   it('leads a member from the settings to their data and back', async () => {
+    stubApi({ ...MEMBER, 'GET /me/extras': () => Response.json([]) })
     const address = renderAt('/app/settings')
     await userEvent.click(await screen.findByRole('link', { name: 'Télécharger mes données' }))
     expect(await screen.findByRole('button', { name: 'Télécharger' })).toBeInTheDocument()

@@ -1,0 +1,42 @@
+.card {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: calc(4 * var(--phone-rem));
+  padding: var(--space-2) var(--space-2-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  text-decoration: none;
+  box-shadow: var(--shadow-hard);
+}
+
+.card:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.picture {
+  display: flex;
+  flex: none;
+}
+
+.words {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.count {
+  display: block;
+  font: var(--font-section);
+}
+
+.chevron {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}

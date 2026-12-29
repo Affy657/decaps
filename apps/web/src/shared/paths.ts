@@ -19,6 +19,7 @@ export const PATHS = {
   editProfile: '/app/profile/edit',
   favorites: '/app/profile/favorites',
   sentBeers: '/app/profile/sent-beers',
+  extras: '/app/extras',
   settings: '/app/settings',
   devices: '/app/settings/devices',
   myData: '/app/settings/data',

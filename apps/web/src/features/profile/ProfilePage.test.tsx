@@ -1,12 +1,14 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import pileStyles from '@/features/beers/PileOfCaps.module.css'
 import { collectionOf, formatWith, ownedBeer } from '@/features/collection/testBeers'
-import type { CollectionAnswer, OwnAddition, Profile } from '@/shared/api/client'
+import { ownedExtra } from '@/features/extras/testExtras'
+import type { CollectionAnswer, OwnAddition, OwnedExtra, Profile } from '@/shared/api/client'
 import tierStyles from '@/shared/components/Cap/CapTier.module.css'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import shelfStyles from './MyShelves.module.css'
 import { openProfile } from './testProfile'
 
 const POSTICHE = ownedBeer({
@@ -20,12 +22,18 @@ const POSTICHE = ownedBeer({
 })
 const PIPEAU = ownedBeer({ id: 'pipeau', name: 'Pipeau', color: 'brown', rating: 3 })
 
+type OtherShelves = {
+  readonly additions?: readonly OwnAddition[]
+  readonly extras?: readonly OwnedExtra[]
+}
+
 function answerWith(
   collection: Partial<CollectionAnswer>,
   profile: Partial<Profile> = {},
-  additions: readonly OwnAddition[] = [],
+  { additions = [], extras = [] }: OtherShelves = {},
 ) {
   return stubApi({
+    'GET /me/extras': () => Response.json(extras),
     'GET /me/additions': () => Response.json(additions),
     'GET /me': () => Response.json({ ...SAMPLE_PROFILE, ...profile }),
     'GET /me/collection': () => Response.json({ ...collectionOf(POSTICHE, PIPEAU), ...collection }),
@@ -66,16 +74,43 @@ describe('ProfilePage', () => {
       status: 'toCheck',
       addedAt: '2026-12-01T12:00:00Z',
     } as const satisfies OwnAddition
-    answerWith(collection, {}, [
-      sent,
-      { ...sent, id: 'second', status: 'approved' },
-      { ...sent, id: 'third', status: 'approved' },
-      { ...sent, id: 'fourth', status: 'rejected' },
-    ])
+    answerWith(
+      collection,
+      {},
+      {
+        additions: [
+          sent,
+          { ...sent, id: 'second', status: 'approved' },
+          { ...sent, id: 'third', status: 'approved' },
+          { ...sent, id: 'fourth', status: 'rejected' },
+        ],
+      },
+    )
     openProfile()
     const link = await screen.findByRole('link', { name: /Bières ajoutées/ })
     expect(link).toHaveTextContent('1 en vérification, 2 acceptées, 1 refusée')
     expect(link).toHaveAttribute('href', '/app/profile/sent-beers')
+  })
+
+  it.each([
+    ['a filled collection', {}],
+    ['an empty collection', { beers: [] }],
+  ])('leads to my cans without beer, with %s', async (_, collection) => {
+    const names = ['Original', 'Citron', 'Myrtille', 'Abricot']
+    answerWith(collection, {}, { extras: names.map((name) => ownedExtra(name)) })
+    const { container } = openProfile()
+    const link = await screen.findByRole('link', { name: '4 Hors-\u2060série' })
+    expect(link).toHaveAttribute('href', '/app/extras')
+    expect(link.querySelectorAll(`.${shelfStyles['can']}`)).toHaveLength(3)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('has no card for the cans as long as there are none', async () => {
+    const requests = answerWith({})
+    openProfile()
+    await screen.findByRole('list', { name: '2 bières' })
+    await waitFor(() => expect(requests.map(({ route }) => route)).toContain('GET /me/extras'))
+    expect(screen.queryByRole('link', { name: /Hors/ })).not.toBeInTheDocument()
   })
 
   it('keeps quiet about the beers sent as long as there are none', async () => {

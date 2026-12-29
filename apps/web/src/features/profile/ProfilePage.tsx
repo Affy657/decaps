@@ -17,6 +17,7 @@ import { MyAverageRating } from './MyAverageRating'
 import { MyFavorites } from './MyFavorites'
 import { MyFormats } from './MyFormats'
 import { MyLevel } from './MyLevel'
+import { MyShelves } from './MyShelves'
 import { ProfileHeader } from './ProfileHeader'
 import styles from './ProfilePage.module.css'
 import { SentBeers } from './SentBeers'
@@ -78,6 +79,7 @@ export function ProfilePage() {
         tier={collection.progress.tier}
         level={<MyLevel {...collection} profile={profile} />}
       >
+        <MyShelves />
         {collection.beers.length === 0 ? (
           <EmptyProfile memberSince={memberSince} />
         ) : (

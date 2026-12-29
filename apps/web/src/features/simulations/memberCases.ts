@@ -3,7 +3,7 @@ import { RECORD_NAME } from '@/features/game/record'
 import type { OwnedBeer, Tier, TierStep } from '@/shared/api/client'
 import { writtenCopy } from '@/shared/api/copies'
 import { beerChangePath, beerPath, memberPath, PATHS, stylePath } from '@/shared/paths'
-import { answering, BROKEN, refusing, SILENT } from '@/shared/simulation/simulation'
+import { answering, BROKEN, DONE, refusing, SILENT } from '@/shared/simulation/simulation'
 import {
   CATALOG_BEER,
   catalogBeerOf,
@@ -15,6 +15,7 @@ import {
   LONG_USERNAME,
   NEVER_PHOTOGRAPHED,
 } from './sampleBeers'
+import { EXTRAS, HUGE_EXTRAS } from './sampleExtras'
 import {
   CROWD_FOLLOWED,
   CROWD_OF_FRIENDS,
@@ -175,6 +176,14 @@ export const profileCases = {
   empty: caseAt(PATHS.profile, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
   noTier: withTier(null, 2),
   ...tierCases,
+  extras: caseAt(PATHS.extras, {
+    'GET /me/extras': answering(EXTRAS),
+    'PUT /me/extras/{extra}': answering(EXTRAS),
+    'DELETE /me/extras/{extra}': DONE,
+  }),
+  manyExtras: caseAt(PATHS.extras, { 'GET /me/extras': answering(HUGE_EXTRAS) }),
+  noExtra: caseAt(PATHS.extras, { 'GET /me/extras': answering([]) }),
+  extrasFailure: caseAt(PATHS.extras, { 'GET /me/extras': BROKEN }),
   additions: caseAt(PATHS.sentBeers, () => ({
     'GET /me/additions': answering(
       (

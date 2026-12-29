@@ -3,16 +3,15 @@ import { NavigationType, useNavigationType, useSearchParams } from 'react-router
 import { keep, readKept } from '@/shared/storage'
 import type { FilterChange } from './collectionFilters'
 import { parseView, serializeView, type Arrangement, type CollectionView } from './collectionView'
+import { BEER_SHELF, type Shelf } from './shelf'
 
-const REMEMBERED_VIEW = 'collection-view'
+const rememberedView = ({ memory, orders }: Shelf): CollectionView =>
+  parseView(new URLSearchParams(readKept(memory) ?? ''), undefined, orders)
 
-const rememberedView = (): CollectionView =>
-  parseView(new URLSearchParams(readKept(REMEMBERED_VIEW) ?? ''))
+const rememberView = ({ memory }: Shelf, view: CollectionView) =>
+  keep(memory, serializeView({ ...view, filters: [], search: null }).toString())
 
-const rememberView = (view: CollectionView) =>
-  keep(REMEMBERED_VIEW, serializeView({ ...view, filters: [], search: null }).toString())
-
-export function useCollectionView() {
+export function useCollectionView(shelf = BEER_SHELF) {
   const [params, setParams] = useSearchParams()
   const isReturn = useNavigationType() === NavigationType.Pop
   const latestParams = useRef(params)
@@ -29,7 +28,10 @@ export function useCollectionView() {
     latestParams.current = params
   }, [params])
 
-  const currentView = () => parseView(latestParams.current, rememberedView())
+  const viewIn = (address: URLSearchParams) =>
+    parseView(address, rememberedView(shelf), shelf.orders)
+
+  const currentView = () => viewIn(latestParams.current)
 
   const show = (view: CollectionView) => {
     latestParams.current = serializeView(view)
@@ -38,7 +40,7 @@ export function useCollectionView() {
 
   const changeView = (change: Partial<Arrangement>) => {
     const view = { ...currentView(), ...change }
-    rememberView(view)
+    rememberView(shelf, view)
     show(view)
   }
 
@@ -58,7 +60,7 @@ export function useCollectionView() {
   }
 
   return {
-    view: { ...parseView(params, rememberedView()), search },
+    view: { ...viewIn(params), search },
     changeView,
     changeFilters,
     changeSearch,

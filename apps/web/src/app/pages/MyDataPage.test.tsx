@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
+import { ownedExtra } from '@/features/extras/testExtras'
 import { keepLanguageChoice, type Language } from '@/shared/i18n/languages'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { saveFile } from '@/shared/saveFile'
@@ -24,6 +25,7 @@ const ANSWERS = {
         ownedBeer({ id: 'two', name: 'Pipeau' }),
       ),
     ),
+  'GET /me/extras': () => Response.json([]),
 }
 
 async function openPage(language: Language = 'fr') {
@@ -65,6 +67,13 @@ describe('MyDataPage', () => {
       /Ton profil.*Adrien.*Ta collection.*2 bières.*Tes notes, tes cœurs et tes goûts.*1 bière/,
     )
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('counts my cans without beer once I have one', async () => {
+    stubApi({ ...ANSWERS, 'GET /me/extras': () => Response.json([ownedExtra('Turbo Mouette')]) })
+    await openPage()
+    const list = await screen.findByRole('list', { name: 'Dans le fichier' })
+    expect(list).toHaveTextContent(/Tes canettes sans bière.*1 hors-\u2060série/)
   })
 
   it('downloads a workbook with the date of the day', async () => {

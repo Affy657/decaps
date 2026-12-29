@@ -1,4 +1,4 @@
-import type { AdditionAnswer, BeerSuggestion, OwnedBeer } from '@/shared/api/client'
+import type { AdditionAnswer, BeerSuggestion, OwnedBeer, OwnedExtra } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import { toGtin } from '@/shared/domain/gtin'
 import type { PhotoProblem } from '@/shared/domain/photoProblem'
@@ -14,6 +14,7 @@ import type { SimulatedAnswers, SimulatedReplies } from '@/shared/simulation/sim
 import { daysFromNow } from './daysFromNow'
 import { catalogBeerOf, COLLECTION, NEVER_PHOTOGRAPHED } from './sampleBeers'
 import { CROWD_WITH_BEER } from './sampleFriends'
+import { EXTRAS, HUGE_EXTRAS, LONG_NAMED_CAN, OWNED_GULL } from './sampleExtras'
 import {
   DISCOVERY,
   FIRST_BEER,
@@ -92,6 +93,12 @@ const sendingUnknown = (
 const photographing = (photoProblem: PhotoProblem) =>
   sendingUnknown(OUTCOMES.unknownCode, [], { photoProblem })
 
+const scanningCan = (answer: AnswerTo<'notABeer'>, kept: SimulatedReplies<OwnedExtra[]>) =>
+  afterScan(answering(answer), {
+    'PUT /me/extras/{extra}': kept,
+    'GET /me/extras': answering(EXTRAS),
+  })
+
 type StepOnTheWay = 'notOwned' | 'otherFormatOwned'
 type OutcomeCases = Record<
   Exclude<AdditionAnswer['outcome'], StepOnTheWay>,
@@ -112,6 +119,7 @@ const outcomeCases = {
   ),
   limitReached: tasting(NEW_BEER, [answering(LIMIT_REACHED), answering(NEW_BEER)]),
   pack: scanning(OUTCOMES.pack),
+  notABeer: scanningCan(OUTCOMES.notABeer, answering(EXTRAS)),
   unknownCode: sendingUnknown(OUTCOMES.unknownCode),
 } satisfies OutcomeCases
 
@@ -137,6 +145,12 @@ export const scanCases = {
     'POST /me/scans': answering(OUTCOMES.newFormat),
     ...owning(MANY_FORMATS_OWNED.beer),
   }),
+  ownedCan: scanningCan({ ...OUTCOMES.notABeer, owned: OWNED_GULL }, answering(EXTRAS)),
+  longNamedCan: scanningCan(
+    { ...OUTCOMES.notABeer, extra: LONG_NAMED_CAN },
+    answering(HUGE_EXTRAS),
+  ),
+  failedCan: scanningCan(OUTCOMES.notABeer, [BROKEN, answering(EXTRAS)]),
   offlineAddition: afterScan(
     answeringLast({
       outcome: 'notOwned',

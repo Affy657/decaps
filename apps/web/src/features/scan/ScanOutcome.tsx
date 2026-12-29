@@ -8,6 +8,7 @@ import { showsBeer } from './beerAnswer'
 import { LimitReached } from './LimitReached'
 import { PackRefused } from './PackRefused'
 import { ScannedBeerScreen } from './ScannedBeerScreen'
+import { ScannedExtra } from './ScannedExtra'
 import { ScanProblem } from './ScanProblem'
 import type { ScanAnswer, useScan } from './useScan'
 
@@ -61,6 +62,9 @@ function Answered({ gtin, answer, problem, isNeverSeen = false, ...outcome }: An
   }
   if (answer.outcome === 'unknownCode') {
     return <UnknownCode {...outcome} isFirstAddition={answer.isFirstAddition} />
+  }
+  if (answer.outcome === 'notABeer') {
+    return <ScannedExtra key={gtin} answer={answer} onScanAgain={onScanAgain} />
   }
   if (answer.outcome === 'pack') return <PackRefused onScanAgain={onScanAgain} />
   if (answer.outcome === 'limitReached') {

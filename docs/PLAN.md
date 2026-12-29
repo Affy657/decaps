@@ -40,6 +40,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Formats | As many as beer is sold in: 84 cans, bottles, large formats and kegs, from 13.5 cl to 50 L. **Packs do not count.** |
 | Level | It rises with **XP** (2026-12-23), see [the scale](#xp-and-levels). |
 | Collection | No empty slots: we show the beers that the member added. |
+| Oddities | Cans that are not beers, starting with the energy drinks (2026-12-29). The scan makes the joke, "Ceci n'est pas une bière", then the can joins a shelf of its own, with a rating and a heart. No XP, no leaderboard, no shared tastes, and nothing about mixing it with alcohol. See [decision 0054](adr/0054-cans-that-are-not-beers.md). |
 | Deletion | A whole beer or a single format, immediately, with an undo for 6 seconds. |
 | Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code that the scan of the app reads. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
@@ -161,6 +162,7 @@ We found none that fully embraces the Pokédex-like collection angle (a research
 | Beer that you do not have | "You don't have it", with the ratings of your friends. Nothing is added |
 | Known beer, new format | "You already have it", and the format that is missing. Nothing is added |
 | Beer and format already there | "You already have it" |
+| A can that is not a beer | "This is not a beer", with its rating, and a button that adds it to the oddities |
 | Pack | Packs do not count, scan a bottle or a can |
 | Code without a known format | "Which format?", once you add the beer |
 | Unknown code | Photo of the beer |

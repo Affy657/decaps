@@ -215,6 +215,7 @@ Six more were built without a drawing, from the blocks of the other screens.
 | "Pas la bonne ?" | Opened after a scan. Asks which beer it is, with the names of the catalog. A known beer takes its place in the collection at once |
 | "Nouvelle bière" | Opened by the scan of a beer that is not in the collection. Shows the ratings of the friends, and "Ajouter à ma collection" adds the beer |
 | "Nouveau format" | The same, for a beer that the member has in another format, shown behind. "Déjà en canette 50 cl" says which one, and "Ajouter ce format" adds it |
+| "Ceci n'est pas une bière" | Opened by the scan of an energy drink. The large tilted can of a scanned beer, with a red cap and a lightning bolt, the stars and the heart. Chosen by Adrien on 2026-12-29 over a can in a golden frame |
 | "Proposer un changement" | Opened from the menu of a beer page. Asks what is wrong, then the right value |
 | A brewery | Opened from the bottom of a beer page. How many of its beers are yours, with a bar and the total of our catalog, then those beers as in the collection. On the foam: the place, the year and the story |
 
@@ -226,6 +227,7 @@ The admin is the only part laid out for a computer too, asked by Adrien on 2026-
 |---|---|
 | The badge or the photo, half on the foam | Opens the changes of the profile. The sharing and the settings are on each side |
 | The level, across the whole width | Shows the XP, what remains before the next level and the next ring, and opens its details: the member's cap with the XP, the path of the six rings in two rows, those earned, the next one and the others, then what gives how much, then the first times, with the XP of each and the colors and the styles still to find |
+| The other shelves, as cards side by side | "Hors-série" with its last three cans and its count, for the cans that are not beers. A card without anything behind it does not show. Chosen by Adrien on 2026-12-29 over rows at the bottom of the page, and over tabs or cards in the collection |
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
 | The average rating and the formats, on the foam | The formats as icons in a row, the most frequent first, that scrolls sideways. One is cut at the edge to show that others follow. Beyond three, "Tout voir" shows them all at once in a sheet |
