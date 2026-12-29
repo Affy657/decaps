@@ -1,8 +1,9 @@
-import { screen } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { profileKey } from '@/shared/api/friendKeys'
+import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openFriends } from './openFriends'
 import { memberWith } from './testFriends'
 
@@ -21,6 +22,23 @@ describe('FollowingPage', () => {
     expect(await screen.findByRole('button', { name: 'Suivre Manon' })).toBeInTheDocument()
     expect(await title()).toHaveTextContent('1 ami')
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('keeps them in sight even after the page of a member who is gone', async () => {
+    let friends = [memberWith({ username: 'Manon' })]
+    stubApi({
+      'GET /members/Lucas': refusal(404, 'unknownMember'),
+      'GET /me/following': () => Response.json(friends),
+      'DELETE /me/following/Manon': () => {
+        friends = []
+        return new Response(null, { status: 204 })
+      },
+    })
+    const { router, client } = openFriends('/app/members/Lucas')
+    await waitFor(() => expect(client.getQueryState(profileKey('Lucas'))?.status).toBe('error'))
+    await act(() => router.navigate('/app/friends/following'))
+    await userEvent.click(await screen.findByRole('button', { name: 'Ne plus suivre Manon' }))
+    expect(await screen.findByRole('button', { name: 'Suivre Manon' })).toBeInTheDocument()
   })
 
   it('leads to the search when I follow nobody', async () => {

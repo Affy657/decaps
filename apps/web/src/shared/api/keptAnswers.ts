@@ -1,4 +1,4 @@
-import type { Query, QueryClient, QueryKey } from '@tanstack/react-query'
+import type { Query, QueryCacheNotifyEvent, QueryClient, QueryKey } from '@tanstack/react-query'
 import { isNumber, isText, objectOf } from '../guards'
 import { currentSimulation } from '../simulation/simulation'
 import { copiedMember } from './copies'
@@ -6,8 +6,7 @@ import { isMissing } from './errors'
 import { MEMBER_ANSWERS } from './phoneCaches'
 import { PROFILE_KEY } from './queryClient'
 
-const DAY_MS = 24 * 60 * 60_000
-const LONGEST_KEPT_MS = 7 * DAY_MS
+const LONGEST_KEPT_MS = 7 * 24 * 60 * 60_000
 const MOST_KEPT = 60
 
 type KeptAnswer = {
@@ -28,7 +27,7 @@ const isKeptAnswer = objectOf<KeptAnswer>({
   data: (value): value is unknown => value !== undefined,
 })
 
-export const keptOnPhone = { gcTime: DAY_MS, meta: { isKept: true } } as const
+export const keptOnPhone = { gcTime: LONGEST_KEPT_MS, meta: { isKept: true } } as const
 
 const addressOf = ({ queryHash }: Query) => `/kept-answers/${encodeURIComponent(queryHash)}`
 
@@ -65,13 +64,15 @@ function memberOf(client: QueryClient): string | null {
   return (profile?.username ?? member) === member ? member : null
 }
 
-async function keepAnswer(client: QueryClient, query: Query, version: string): Promise<void> {
+function answerOf(client: QueryClient, query: Query, version: string): KeptAnswer | null {
   const member = memberOf(client)
-  if (member === null) return
   const { data, dataUpdatedAt: readAt } = query.state
-  const answer: KeptAnswer = { member, version, readAt, key: query.queryKey, data }
+  return member === null ? null : { member, version, readAt, key: query.queryKey, data }
+}
+
+async function keepAnswer(address: string, answer: KeptAnswer): Promise<void> {
   const cache = await caches.open(MEMBER_ANSWERS)
-  await cache.put(addressOf(query), Response.json(answer))
+  await cache.put(address, Response.json(answer))
 }
 
 async function forgetAnswers(requests: readonly RequestInfo[]): Promise<void> {
@@ -79,25 +80,31 @@ async function forgetAnswers(requests: readonly RequestInfo[]): Promise<void> {
   await Promise.all(requests.map((request) => cache.delete(request)))
 }
 
+const isGone = (event: QueryCacheNotifyEvent) =>
+  event.type === 'removed' || (event.type === 'updated' && isMissing(event.query.state.error))
+
+const isSaidByServer = (event: QueryCacheNotifyEvent) =>
+  event.type === 'updated' && event.action.type === 'success' && event.action.manual !== true
+
 const NOTHING_KEPT: Kept = { usable: [], others: [] }
 const ignore = () => undefined
 
 export async function keepAnswers(client: QueryClient, version: string): Promise<void> {
   if (!('caches' in globalThis)) return
   const written = new Set<string>()
+  let lastStep = Promise.resolve()
+  const inTurn = (step: () => Promise<void>) => {
+    lastStep = lastStep.then(step).catch(ignore)
+  }
   client.getQueryCache().subscribe((event) => {
     const { query } = event
     if (query.meta?.isKept !== true || currentSimulation() !== null) return
-    if (event.type === 'removed') forgetAnswers([addressOf(query)]).catch(ignore)
-    if (event.type !== 'updated') return
-    const { action } = event
-    if (action.type === 'success' && action.manual !== true) {
-      written.add(addressOf(query))
-      keepAnswer(client, query, version).catch(ignore)
-    }
-    if (action.type === 'error' && isMissing(action.error)) {
-      forgetAnswers([addressOf(query)]).catch(ignore)
-    }
+    const address = addressOf(query)
+    if (isGone(event)) inTurn(() => forgetAnswers([address]))
+    const answer = isSaidByServer(event) ? answerOf(client, query, version) : null
+    if (answer === null) return
+    written.add(address)
+    inTurn(() => keepAnswer(address, answer))
   })
   const { usable, others } = await readKeptAnswers(version).catch(() => NOTHING_KEPT)
   for (const answer of usable) show(client, answer)

@@ -133,7 +133,7 @@ export function useToggleFollow({ username, followed }: Followable) {
     onSuccess: async () => {
       const isReading = queryClient
         .getQueryCache()
-        .findAll({ queryKey: FRIENDS_KEY })
+        .findAll({ queryKey: FRIENDS_KEY, type: 'active' })
         .some(({ state }) => state.fetchStatus !== 'idle' || state.status === 'error')
       await queryClient.cancelQueries({ queryKey: FRIENDS_KEY })
       changeShown<readonly MemberSummary[]>(queryClient, LISTS_KEY, (members) =>

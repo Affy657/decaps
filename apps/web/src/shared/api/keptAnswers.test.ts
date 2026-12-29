@@ -84,6 +84,18 @@ describe('the answers that the phone keeps', () => {
     expect(await shownNextTime()).toEqual(['a new beer'])
   })
 
+  it('are written as they arrived, even when a change follows at once', async () => {
+    const client = await openApp()
+    const stop = client.getQueryCache().subscribe((event) => {
+      if (event.type !== 'updated' || event.action.type !== 'success') return
+      stop()
+      client.setQueryData(FEED, ['a new beer, cheered'])
+    })
+    await read(client, FEED, ['a new beer'])
+    await areKept(1)
+    expect(await shownNextTime()).toEqual(['a new beer'])
+  })
+
   it('hold what the server said while the phone was still opening them', async () => {
     const client = createQueryClient()
     const opening = keepAnswers(client, '1.0.0')
@@ -208,6 +220,21 @@ describe('the answers that the phone keeps', () => {
       .catch(() => undefined)
     await areKept(0)
     expect(await shownNextTime(beer)).toBeUndefined()
+  })
+
+  it('forget what the app removes, even an answer that just arrived', async () => {
+    const client = await openApp()
+    await read(client, FEED, ['a beer of a blocked member'])
+    client.removeQueries({ queryKey: FEED })
+    await read(client, ['beers', 'postiche'], 'Postiche')
+    await areKept(1)
+    expect(await shownNextTime()).toBeUndefined()
+  })
+
+  it('stay a week on the phone when the app stays open without showing them', async () => {
+    const client = await openApp()
+    await read(client, FEED, ['a new beer'])
+    expect(client.getQueryCache().find({ queryKey: FEED })?.gcTime).toBe(7 * DAY)
   })
 
   it('stay as they are during a test case', async () => {
