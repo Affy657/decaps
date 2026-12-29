@@ -32,6 +32,7 @@ const POSTICHE = catalogBeerWith({ id: 'postiche', name: 'Postiche' })
 const CHEERED = friendBeerWith({ username: 'lucas', beerId: 'postiche' })
 const LUCAS = profileWith({ username: 'lucas', followed: false })
 const CHEER = 'PUT /members/lucas/collection/postiche/cheer'
+const replying = (json: unknown) => () => Response.json(json)
 const noContent = () => new Response(null, { status: 204 })
 
 const isBeforeToday = (client: QueryClient, key: readonly string[]) =>
@@ -72,7 +73,7 @@ describe('the screens that the phone keeps', () => {
   })
 
   it('forget a member who is blocked, on the phone too', async () => {
-    let beers = () => Response.json([])
+    let beers = replying([])
     const requests = stubApi({
       'GET /me/feed': () => Response.json([CHEERED]),
       'GET /beers/postiche': () => Response.json(POSTICHE),

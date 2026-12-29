@@ -41,6 +41,7 @@ const AMBER = ownedBeer({
   rating: 4.5,
   formats: formats(['bottle33', 33, '14'], ['bottle25', 25, '16'], ['bottle75', 75, '19']),
 })
+const replying = (json: unknown) => () => Response.json(json)
 const noContent = () => new Response(null, { status: 204 })
 const ANSWERS = {
   'GET /me/collection': () => Response.json(collectionOf(AMBER, ownedBeer({ id: 'pipeau' }))),
@@ -669,7 +670,7 @@ describe('BeerPage', () => {
   })
 
   it('says that a beer left the catalog, even one that the phone still knows', async () => {
-    let answer = () => Response.json(catalogBeerWith({ name: 'Sornette' }))
+    let answer = replying(catalogBeerWith({ name: 'Sornette' }))
     stubApi({ ...ANSWERS, 'GET /beers/sornette': () => answer() })
     const { client } = open('/app/collection/sornette')
     await screen.findByRole('heading', { name: 'Sornette' })
@@ -679,7 +680,7 @@ describe('BeerPage', () => {
   })
 
   it('says when what the others think of my beer comes from memory', async () => {
-    let answer = () => Response.json(catalogBeerWith({ friends: [friendWithBeer()] }))
+    let answer = replying(catalogBeerWith({ friends: [friendWithBeer()] }))
     stubApi({ ...ANSWERS, 'GET /beers/pipeau': () => answer() })
     const { client } = open('/app/collection/pipeau')
     await screen.findByText('Lucas')

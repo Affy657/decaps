@@ -90,6 +90,7 @@ describe('the answers that the phone keeps', () => {
     await read(client, FEED, ['a new beer'])
     await opening
     await areKept(1)
+    expect(await shownNextTime()).toEqual(['a new beer'])
   })
 
   it('hold what the server said while those of the previous version go away', async () => {
