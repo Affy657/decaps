@@ -1,6 +1,23 @@
 {
   "versions": [
     {
+      "version": "0.34.0",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "fr": "Des surprises tombent dans le jeu des capsules : aimant, ralenti, vies et averses.",
+          "en": "Surprises fall in the cap game: magnet, slow motion, lives and cap showers."
+        }
+      ],
+      "changed": [],
+      "fixed": [
+        {
+          "fr": "Dans le jeu des capsules, la pile est mieux dessinée et ton doigt ne la cache plus.",
+          "en": "In the cap game, the pile is drawn better and your finger no longer hides it."
+        }
+      ]
+    },
+    {
       "version": "0.32.1",
       "date": "2026-12-29",
       "added": [],

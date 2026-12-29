@@ -2,6 +2,7 @@ using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
 using Microsoft.EntityFrameworkCore;
 
@@ -78,9 +79,10 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
             .ToList();
         var sent = (await context.SentPhotos()
             .Where(photo => withoutPhoto.Contains(photo.Addition.BeerId))
-            .Select(photo => new { photo.Addition.BeerId, photo.Addition.MemberId, photo.Format })
+            .OrderByDescending(photo => photo.Addition.AddedAt)
+            .Select(photo => new { photo.Addition.BeerId, photo.Addition.MemberId, photo.Addition.Photo, photo.Format })
             .ToListAsync(cancellationToken))
-            .ToLookup(photo => photo.BeerId, photo => (photo.Format, photo.MemberId));
+            .ToLookup(photo => photo.BeerId, photo => (photo.Format, photo.MemberId == member ? photo.Photo : null));
 
         var help = await context.ReadHelpAsync(member, cancellationToken);
         var isBlocked = await context.IsBlockedAsync(member, time.GetUtcNow(), cancellationToken);
@@ -88,17 +90,16 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
         return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(
             owned.beer,
             owned.collected,
-            SentPhotosOf(member, sent[owned.beer.Id]),
+            SentPhotosOf(sent[owned.beer.Id]),
             isBlocked,
             codes))], help, isBlocked);
     }
 
     private static Dictionary<BeerFormat, SentPhoto> SentPhotosOf(
-        MemberId member,
-        IEnumerable<(BeerFormat Format, MemberId? Sender)> sent) =>
-        sent.GroupBy(photo => photo.Format, photo => photo.Sender).ToDictionary(
-            senders => senders.Key,
-            senders => senders.Contains(member) ? SentPhoto.Own : SentPhoto.OfAnotherMember);
+        IEnumerable<(BeerFormat Format, PhotoName? Own)> newestFirst) =>
+        newestFirst.GroupBy(sent => sent.Format, sent => sent.Own).ToDictionary(
+            sent => sent.Key,
+            sent => new SentPhoto(sent.FirstOrDefault(own => own is not null)));
 
     private async Task<bool> TrySaveAsync(
         CollectedBeer collected,

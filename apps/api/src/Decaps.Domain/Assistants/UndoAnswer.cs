@@ -5,5 +5,6 @@ public enum UndoAnswer
     Undone,
     NotFound,
     ChangedSince,
-    InUse,
+    BreweryInUse,
+    BeerInUse,
 }

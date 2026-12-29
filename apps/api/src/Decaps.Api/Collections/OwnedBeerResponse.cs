@@ -1,3 +1,4 @@
+using Decaps.Api.Additions;
 using Decaps.Api.Beers;
 using Decaps.Api.Photos;
 using Decaps.Application.Collections;
@@ -46,7 +47,8 @@ public sealed record OwnedBeerResponse(
         TasteResponse.From(owned.Taste),
         CatalogPhotoResponse.Of(owned.Beer),
         FormatPhotoResponse.From(owned.Beer),
-        [.. owned.FindOwnPhotos().Select(format => new OwnPhotoResponse(format, AddressOf(owned.Beer.Id, format)))],
+        [.. owned.FindOwnPhotos().Select(photo =>
+            new OwnPhotoResponse(photo.Format, AdditionEndpoints.AddressOf(owned.Beer.Id, photo)))],
         owned.FindMissingPhotos(),
         [.. owned.Formats.Select(format =>
             new OwnedFormatResponse(
@@ -55,7 +57,4 @@ public sealed record OwnedBeerResponse(
                 format.AddedAt,
                 format.CorrectableCode?.Value))],
         owned.FavoriteFormat);
-
-    private static string AddressOf(BeerId beer, BeerFormat format) =>
-        $"{ApiAddress.Base}/me/collection/{beer.Value}/formats/{EnumNames.Of(format)}/photo";
 }

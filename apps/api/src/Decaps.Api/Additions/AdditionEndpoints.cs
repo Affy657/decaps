@@ -8,6 +8,7 @@ using Decaps.Application.Additions;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
+using Decaps.Domain.Photos;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
@@ -38,6 +39,9 @@ public static class AdditionEndpoints
             .ProducesApiProblem(StatusCodes.Status429TooManyRequests);
         return routes;
     }
+
+    internal static string AddressOf(BeerId beer, BeerPhoto photo) =>
+        $"{ApiAddress.Base}/me/collection/{beer.Value}/formats/{EnumNames.Of(photo.Format)}/photo?version={photo.Name.Value}";
 
     private static async Task<Results<Ok<ScanResponse>, ProblemHttpResult>> AddAsync(
         AdditionForm form,
@@ -83,13 +87,17 @@ public static class AdditionEndpoints
     private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> ReadPhotoAsync(
         Guid beer,
         string format,
+        string? version,
         ClaimsPrincipal user,
         ReadOwnPhoto readOwnPhoto,
         HttpContext context,
-        CancellationToken cancellationToken) =>
-        context.Show(EnumNames.TryRead<BeerFormat>(format, out var owned)
-            ? await readOwnPhoto.ExecuteAsync(user.GetMemberId(), new BeerId(beer), owned, cancellationToken)
-            : null);
+        CancellationToken cancellationToken)
+    {
+        var own = EnumNames.TryRead<BeerFormat>(format, out var photographed)
+            ? await readOwnPhoto.ExecuteAsync(user.GetMemberId(), new BeerId(beer), photographed, cancellationToken)
+            : null;
+        return own?.Name.Value == version ? context.ShowToMembers(own?.Content) : context.Show(own?.Content);
+    }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> SendPhotoAsync(
         Guid beer,

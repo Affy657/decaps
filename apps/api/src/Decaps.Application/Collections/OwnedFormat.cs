@@ -7,4 +7,4 @@ public sealed record OwnedFormat(
     decimal? VolumeCentiliters,
     DateTimeOffset AddedAt,
     Gtin? CorrectableCode,
-    SentPhoto SentPhoto);
+    SentPhoto? SentPhoto);

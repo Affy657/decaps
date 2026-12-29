@@ -89,7 +89,7 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         using var theirs = await lucas.GetAsync(new Uri(address!, UriKind.Relative), TestContext.Current.CancellationToken);
 
         mine.Content.Headers.ContentType!.MediaType.Should().Be("image/webp");
-        mine.Headers.CacheControl!.ToString().Should().Be("no-cache, private");
+        mine.Headers.CacheControl!.ToString().Should().Be("max-age=86400, private, immutable");
         (await mine.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken)).Should().Equal(photo);
         theirs.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
@@ -110,6 +110,23 @@ public sealed class AdditionEndpointsTests(PostgresApiFixture api) : IClassFixtu
         unchanged.StatusCode.Should().Be(HttpStatusCode.NotModified);
         changed.StatusCode.Should().Be(HttpStatusCode.OK);
         (await changed.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken)).Should().Equal(newer);
+    }
+
+    [Fact]
+    public async Task Gives_a_photo_a_new_address_when_the_member_takes_another()
+    {
+        var added = await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), name: "Canular Cerise"));
+        var beer = added.GetProperty("beer").GetProperty("id").GetGuid();
+        var address = OwnAddressIn(added);
+
+        var again = await AddAsync(SampleForms.Addition(Guid.CreateVersion7(), NextCode(), beerId: beer));
+        using var former = await _adrien.GetAsync(new Uri(address!, UriKind.Relative), TestContext.Current.CancellationToken);
+
+        OwnAddressIn(again).Should().NotBe(address);
+        former.Headers.CacheControl!.ToString().Should().Be("no-cache, private");
+
+        static string? OwnAddressIn(JsonElement answer) =>
+            answer.GetProperty("beer").GetProperty("ownPhotos")[0].GetProperty("address").GetString();
     }
 
     [Fact]

@@ -1535,6 +1535,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7736,6 +7743,7 @@
           "notFromClaude",
           "factChangedSince",
           "breweryInUse",
+          "beerInUse",
           "codeTaken"
         ]
       },

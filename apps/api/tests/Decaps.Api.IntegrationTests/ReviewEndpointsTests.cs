@@ -322,7 +322,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         (await ReadQueueAsync()).Should().NotContain(candidate => candidate.Id == addition.Id);
         (await ReadCollectionAsync(_lucas)).Beers.Should().ContainSingle()
             .Which.OwnPhotos.Should().ContainSingle()
-            .Which.Address.Should().Be($"/api/me/collection/{PostgresApiFixture.Blonde.Value}/formats/bottle33/photo");
+            .Which.Address.Should().StartWith($"/api/me/collection/{PostgresApiFixture.Blonde.Value}/formats/bottle33/photo?version=");
     }
 
     [Fact]

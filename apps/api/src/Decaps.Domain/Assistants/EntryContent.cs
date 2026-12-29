@@ -6,6 +6,8 @@ public abstract record EntryContent
 {
     private const char BetweenLanguages = '\n';
 
+    public abstract UndoAnswer? KeptBecause { get; }
+
     public abstract string? Read(CatalogField field);
 
     public abstract EntryContent? Fill(CatalogField field, string value);

@@ -192,6 +192,21 @@ public sealed class PhotosByFormatTests(PostgresApiFixture api) : IClassFixture<
             [new BeerPhoto(BeerFormat.Can50, can), new BeerPhoto(BeerFormat.Bottle33, bottle)]);
     }
 
+    [Fact]
+    public async Task Leaves_the_photo_of_the_version_before_when_the_beer_is_completed()
+    {
+        var beer = await api.AddBeerAsync();
+        await api.InDatabaseAsync(context => context.Database.ExecuteSqlAsync(
+            $"UPDATE beers SET photo = 'former' WHERE id = {beer.Value}",
+            Cancelled));
+
+        await api.FillAsync(beer);
+
+        (await api.InDatabaseAsync(context => context.Database
+            .SqlQuery<string?>($"SELECT photo AS \"Value\" FROM beers WHERE id = {beer.Value}")
+            .SingleAsync(Cancelled))).Should().Be("former");
+    }
+
     private static CatalogPhotoResponse AddressesOf(Domain.Photos.PhotoName photo) =>
         new($"/api/photos/{photo.Value}/small", $"/api/photos/{photo.Value}/large");
 

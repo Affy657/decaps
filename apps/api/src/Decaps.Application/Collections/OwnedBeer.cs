@@ -37,23 +37,25 @@ public sealed record OwnedBeer(
                 codes.GetValueOrDefault(format.Code),
                 sentPhotos.GetValueOrDefault(format.Format)))]);
 
-    public IReadOnlyList<BeerFormat> FindOwnPhotos() => FindWithoutCatalogPhoto(SentPhoto.Own);
+    public IReadOnlyList<BeerPhoto> FindOwnPhotos() =>
+    [
+        .. FindWithoutCatalogPhoto().SelectMany<OwnedFormat, BeerPhoto>(owned =>
+            owned.SentPhoto?.Own is { } name ? [new BeerPhoto(owned.Format, name)] : []),
+    ];
 
     public IReadOnlyList<BeerFormat> FindMissingPhotos() =>
-        CanSendPhoto ? FindWithoutCatalogPhoto(SentPhoto.None) : [];
+        CanSendPhoto
+            ? [.. FindWithoutCatalogPhoto().Where(owned => owned.SentPhoto is null).Select(owned => owned.Format)]
+            : [];
 
-    private IReadOnlyList<BeerFormat> FindWithoutCatalogPhoto(SentPhoto sentPhoto) =>
-    [
-        .. Formats
-            .Where(owned => owned.SentPhoto == sentPhoto && Beer.PhotoOf(owned.Format) is null)
-            .Select(owned => owned.Format),
-    ];
+    private IEnumerable<OwnedFormat> FindWithoutCatalogPhoto() =>
+        Formats.Where(owned => Beer.PhotoOf(owned.Format) is null);
 
     private static OwnedFormat DescribeFormat(
         CollectedFormat format,
         MemberId? corrector,
         BeerCode? code,
-        SentPhoto sentPhoto) => new(
+        SentPhoto? sentPhoto) => new(
         format.Format,
         code?.VolumeCentiliters,
         format.AddedAt,
