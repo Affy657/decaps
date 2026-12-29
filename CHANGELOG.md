@@ -2,6 +2,17 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.29.0] - 2026-12-29
+
+### Added
+
+- **Your collection without a network**: the phone keeps a copy of it, shown with the time of the last reading, and erased when you sign out.
+- **A preview for the invitation link**: sent in a conversation, it shows the logo, the name of the friend who invites and what Décaps' is for.
+
+### Fixed
+
+- **Keyboard and screen reader**: what the keyboard reaches is never hidden behind a bar, every card shows when it is selected, and a search says how many results it finds.
+
 ## [0.28.0] - 2026-12-28
 
 ### Added

@@ -21,6 +21,7 @@ What exists in the code, and when to use it. The intent is in the [art direction
 | Presence | `pnpm run check:architecture` | a shared component that a screen uses and that is missing from `/design` or from this page |
 | Values | `pnpm run check:architecture` | a color or a size written by hand in a style sheet |
 | Contrast | `pnpm run test:e2e contrast` | a text under 4.5 to 1, or under 3 to 1 when it is large, in light or dark. A text that no pixel shows is refused too |
+| Keyboard and screen reader | `pnpm run test:e2e accessibility` | a control without a name, without a visible focus, or covered by a fixed bar when the keyboard reaches it |
 | Look | `pnpm run test:design` | more than 20 different pixels compared with the pictures of `e2e/design-screenshots`, and a picture whose component is gone |
 
 - **The contrast is measured on the pixels**, behind the letters themselves. That covers the gradients, the photos and the caps, which the usual tools skip.
@@ -104,7 +105,7 @@ The drawing of a format. Cans, crown caps, swing tops, aluminum, plastic, the gr
 
 ## Actions
 
-Every target is at least 44 px. The focus shows as a thick ring.
+Every target is at least 44 px. The focus shows as a thick ring. A component with its own `box-shadow` sets `--shadow-focus` again under `:focus-visible`, otherwise its shadow hides the ring.
 
 ### Button
 
@@ -163,6 +164,8 @@ The label, the control and its help. It gives the control its identifier, its li
 ### SearchField
 
 A round field with a magnifier, that searches as you type. `focused` opens the keyboard when it appears: use it right after a tap, never on the way back to a screen. `close` adds the cross, and the Escape key does the same.
+
+The list that it filters says how many items are left with `ResultCount`, from `shared`: nothing shows, a screen reader hears it.
 
 ### SelectField
 

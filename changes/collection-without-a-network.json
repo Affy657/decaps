@@ -1,8 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**Your collection without a network**: the phone keeps a copy of it, shown with the time of the last reading, and erased when you sign out.",
-  "news": {
-    "fr": "Ta collection s’affiche même sans réseau, pour savoir si tu as déjà une bière.",
-    "en": "Your collection shows even without a connection, so you know whether you already have a beer."
-  }
-}

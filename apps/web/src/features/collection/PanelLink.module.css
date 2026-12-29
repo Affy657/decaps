@@ -3,6 +3,10 @@
   text-decoration: none;
 }
 
+.link:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
 .icon,
 .chevron {
   flex: none;

@@ -71,11 +71,12 @@ describe('FollowersPage', () => {
     const field = await screen.findByRole('searchbox', { name: 'Chercher par pseudo' })
     await userEvent.type(field, 'lucas12')
     expect(screen.getByRole('listitem')).toHaveTextContent('Lucas12')
+    expect(screen.getByText('1 résultat')).toBeInTheDocument()
     expect(await title()).toHaveTextContent('14 te suivent')
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.type(field, '34')
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Inconnu au comptoir')
+    expect(screen.getAllByText('Inconnu au comptoir')[0]).toHaveAttribute('aria-live', 'polite')
   })
 
   it('finds the search again after a look at a member', async () => {
