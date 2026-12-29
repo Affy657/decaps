@@ -53,6 +53,7 @@ for (const { address, name, open } of SCREENS) {
   test(`no action of ${name} is an underlined text`, async ({ page }) => {
     await startSigningIn(page)
     await open(page, address)
+    await expect(page).toHaveURL(address)
     await expect(page.getByRole('heading').first()).toBeVisible()
     await page.waitForLoadState('networkidle')
     expect(await findUnderlinedActions(page)).toEqual([])

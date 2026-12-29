@@ -33,6 +33,7 @@ GitHub runs no check on a pull request that targets `next`, see [0037](../../../
    | The change touches | Run |
    |---|---|
    | the front | `pnpm run verify web`, `pnpm exec playwright test e2e/build.spec.ts` for the weight of the first load, and the tests in `e2e` of the screens touched |
+   | a screen, its address, or a text that a test looks for | `pnpm run test:screens`, with the last `next` in the branch: it opens every screen in two minutes. Two versions started again from zero on 2026-12-29 because a test still looked for the old link or the old address |
    | a shared component or a style | also `pnpm run verify design` and `e2e/contrast.spec.ts` |
    | the API, the database or the contract | `pnpm run verify api`, and `pnpm run verify journeys` |
    | `scripts`, a workflow or the configuration of a tool | `pnpm run verify rules`, and `pnpm run check:workflows` |
