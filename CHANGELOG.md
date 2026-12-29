@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.41.2] - 2026-12-29
+
+### Changed
+
+- **Claude approves what the members add**: from a chat, it approves a new beer or a new barcode once the photo and a shop agree, with the right name and the right format.
+
 ## [0.41.1] - 2026-12-29
 
 ### Changed

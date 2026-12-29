@@ -104,6 +104,14 @@ const REPAIRS: readonly CatalogRepair[] = [
     before: 'Canular Cerise',
     repairedAt: daysFromNow(-1),
   },
+  {
+    ...REPAIR,
+    id: 'renamed',
+    kind: 'additionApproved',
+    codes: ['02000000000053'],
+    before: 'Bobar ambré',
+    repairedAt: daysFromNow(-1),
+  },
 ]
 
 export const NEW_ASSISTANT: Assistant = {

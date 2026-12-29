@@ -6,6 +6,7 @@ const OPENED = [
   { name: 'Sheet', screenshot: 'OpenSheet' },
   { name: 'InfoBubble', screenshot: 'OpenInfoBubble' },
 ]
+const SCREENSHOT_MS = 2000
 const SHOW_ALONE = `
   main:has([data-alone]) section:not([data-alone], [data-alone] *, :has([data-alone])) {
     display: none;
@@ -34,6 +35,7 @@ async function openGallery(page: Page, theme: string) {
 for (const theme of ['light', 'dark'] as const) {
   test(`the ${theme} components look like their reference screenshots`, async ({ page }) => {
     const { names, showAlone } = await openGallery(page, theme)
+    test.setTimeout(test.info().timeout + names.length * SCREENSHOT_MS)
     for (const name of names) {
       await expect.soft(await showAlone(name)).toHaveScreenshot(`${name}-${theme}.png`)
     }
