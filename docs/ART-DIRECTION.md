@@ -22,7 +22,8 @@ The screen is a glass of beer. The foam carries the title, the beer carries the 
 | Amber beer, background of the beer page | gradient from `#FFB02E` to `#F2851A` |
 | Yellow of the buttons and figures | `#FFC414` |
 | Foam | `#FFF7E3`, shadow `#F6DDA6` |
-| Cap, text, main button | `#2E1207` |
+| Cap, main button, chosen filter | `#74300F` |
+| Text, shape of a beer without a photo | `#2E1207` |
 | Heart, delete, error | `#D92B1E` |
 | Blonde beers | `#FFD23F` |
 | Amber beers | `#F28A1E` |
@@ -47,10 +48,10 @@ The beer becomes a stout and the foam turns beige. Bottles, white cards, sticker
 | Text laid on the beer | `#2E1207` | `#FFE9C2` |
 | Text on foam, on a card or on yellow | `#2E1207` | `#2E1207` |
 | Destructive link laid on the beer | `#7E130C` | `#FFA595` |
-| Main button laid on the beer | `#2E1207`, text `#FFC414` | `#FFC414`, text `#2E1207` |
-| Main button on foam | `#2E1207`, text `#FFC414` | unchanged |
+| Main button laid on the beer | `#74300F`, text `#FFC414` | `#FFC414`, text `#2E1207` |
+| Main button on foam | `#74300F`, text `#FFC414` | unchanged |
 | Bottom bar | `#FFFFFF`, text `#2E1207` | `#3A1A0C`, text `#FFE9C2` |
-| Scan capsule in the bottom bar | `#2E1207`, icon `#FFC414` | `#FFC414`, icon `#2E1207` |
+| Scan capsule in the bottom bar | `#74300F`, icon `#FFC414` | `#FFC414`, icon `#2E1207` |
 | Current page in the bottom bar | Behind its icon, a pill in the colors of the scan capsule | The same |
 | Rays behind a big moment | `#FFD84F` | `#5A2C16` |
 | Progress track | `#D98A00` | `#6B3A20` |
@@ -71,7 +72,7 @@ The camera picture itself is never tinted.
 - **Beer without a photo**: the dark silhouette of its format, with a white outline like a sticker and one or two initials in yellow. It says which beer and which format, and never imitates a label. Chosen by Adrien on 2026-12-28 over a cap with initials.
 - **Beer in several formats**: frames of the same color stacked behind the photo, straight, one for a second format and two beyond. The number of formats is on a yellow badge at the top left in the grid, and beside an icon, a bottle and a can, in the list. A beer in a single format shows neither. Chosen by Adrien on 2026-12-28 over the outlines of the other formats behind the photo and over a badge alone.
 - **Cap**: round, with 21 softly pointed teeth like a real one. It carries a figure, a letter or an icon, never the photo of the beer.
-- **Logo**: the same cap, large in its frame, with a lighter disc and a big "D'" tilted by 8 degrees. Chosen by Adrien on 2026-12-28 over a cap in place of the apostrophe, over a "D" drawn as a mug, and over the previous small cap with thin teeth, which blurred at the size of a phone icon.
+- **Logo**: the same cap, large in its frame, with a lighter disc and a big "D'" tilted by 8 degrees. Chosen by Adrien on 2026-12-28 over a cap in place of the apostrophe, over a "D" drawn as a mug, and over the previous small cap with thin teeth, which blurred at the size of a phone icon. The same day, Adrien chose the brown of a beer bottle, `#74300F`, for the logo, the caps and the buttons, over a bottle green and over the near black brown, which stays for the text.
 - **Heart**: a red heart with a white outline, a sticker of its own, never merged with the rating. In the grid, at the bottom left of the photo, 34 px, opposite the rating, tilted a little. In the list, just before the rating, 30 px, straight. A beer without a heart leaves the place empty.
 - **Foam**: one drawing for the whole app, bulging on top and almost flat underneath, without beads or drips. See [The foam](#the-foam).
 - **Buttons**: 5 px white outline and 3 px hard shadow. Brown for the main action, white for the other, red to delete. A quiet action is a small white pill with the same shadow and no outline, never an underlined text.

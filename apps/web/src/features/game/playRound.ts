@@ -49,7 +49,7 @@ function paintsOf(canvas: HTMLCanvasElement): Paints {
     brown: token('--beer-brown'),
     black: token('--beer-black'),
     trap: token('--color-alert'),
-    dark: token('--color-cap'),
+    dark: token('--color-darkest'),
     outline: token('--color-outline'),
     line: token('--color-side-line'),
     bonus: token('--color-on-cap'),

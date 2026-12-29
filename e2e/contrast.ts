@@ -80,7 +80,7 @@ function readTextAreas(root: string): TextArea[] {
   }
 
   const areasIn = (element: Element, text: string, boxes: Iterable<DOMRect>): TextArea[] => {
-    if (text.trim() === '' || !element.checkVisibility()) return []
+    if (text.trim() === '' || !element.checkVisibility({ opacityProperty: true })) return []
     const style = getComputedStyle(element)
     return [...boxes]
       .map((box) => cutBy(box, element))

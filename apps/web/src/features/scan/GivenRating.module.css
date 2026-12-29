@@ -9,11 +9,11 @@
 .label {
   color: var(--color-on-alert);
   font-family: var(--font-family);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-cap-md);
   font-weight: var(--font-weight-bold);
 }
 
 .rating {
-  font-size: var(--font-size-3xl);
+  font-size: var(--font-size-cap-xl);
   line-height: 1;
 }

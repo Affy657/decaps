@@ -45,7 +45,7 @@ flowchart LR
 |---|---|---|---|
 | Front end | React 19, Vite, TypeScript, CSS Modules, PWA | in place | Same as Movie Picker. |
 | Front-end data | TanStack Query, client generated from OpenAPI | in place | A single contract between the front end and the API. |
-| Barcode reading | `BarcodeDetector`, otherwise ZXing | in place | Native reading validated on Android. On iPhone, ZXing, then a photo of the code, then typing: see [0001](adr/0001-pwa-rather-than-native-app.md). |
+| Barcode reading | `BarcodeDetector`, otherwise ZXing | in place | Native reading validated on Android. On iPhone, ZXing, then a photo of the code, then typing: see [0001](adr/0001-pwa-rather-than-native-app.md). A code of the camera counts once several pictures agree on it, 3 for the native reader and 2 for ZXing: a single blurred picture can give a wrong code whose check digit is right. |
 | API | ASP.NET Core .NET 10, hexagonal | in place | .NET 10 and .NET 11 lose support on the same day, 2028-11-14. Changing now brings nothing. |
 | Database | Postgres on Neon, EF Core | in place | Free: 1 GB of storage and 100 compute hours per month. |
 | Sign-in | Google and email code, handled by our API | in place | Same principle as Movie Picker. Resend sends the codes and the alerts about a new device, 100 free emails per day. See [section 8](#8-sign-in). |

@@ -74,7 +74,7 @@
   padding-top: var(--space-1);
   overflow: hidden;
   font: var(--font-heading-sm);
-  font-size: clamp(var(--font-size-md), var(--fitting-size), var(--font-size-title-sm));
+  font-size: clamp(var(--font-size-least), var(--fitting-size), var(--font-size-title-sm));
   overflow-wrap: anywhere;
   text-wrap: balance;
   -webkit-box-orient: vertical;

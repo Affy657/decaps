@@ -63,7 +63,7 @@
 
 .count {
   --cap-size: var(--count-cap-size);
-  --cap-font-size: var(--font-size-sm);
+  --cap-font-size: var(--font-size-cap-sm);
   --cap-shadow: var(--shadow-hard);
 
   position: absolute;

@@ -153,10 +153,12 @@ async function createZxingDetector(): Promise<Detector> {
       }))
   }
 
-  const readFrame = (video: HTMLVideoElement): Promise<DetectedCode[]> => {
-    const pass = livePassAt(passIndex)
+  const readFrame = async (video: HTMLVideoElement): Promise<DetectedCode[]> => {
+    const triedPass = passIndex
     passIndex += 1
-    return readCodes(video, pass)
+    const codes = await readCodes(video, livePassAt(triedPass))
+    if (firstUsefulCode(codes) !== null) passIndex = triedPass
+    return codes
   }
 
   const readStill = async (

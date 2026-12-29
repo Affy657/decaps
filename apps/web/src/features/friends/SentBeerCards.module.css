@@ -48,7 +48,7 @@
 
 .member,
 .score {
-  --cap-font-size: var(--font-size-md);
+  --cap-font-size: var(--font-size-cap-md);
   --cap-shadow: var(--shadow-hard);
   --cap-size: var(--count-cap-size);
 

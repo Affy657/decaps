@@ -28,7 +28,7 @@
 }
 
 .rating {
-  --cap-font-size: var(--font-size-lg);
+  --cap-font-size: var(--font-size-cap-lg);
   --cap-size: var(--card-cap-size);
 
   flex: none;

@@ -31,7 +31,7 @@
 
 .count {
   font-family: var(--font-family-title);
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-cap-lg);
   font-weight: var(--font-weight-title);
 }
 

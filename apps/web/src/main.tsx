@@ -24,6 +24,7 @@ import { languageOf, readLanguageChoice } from './shared/i18n/languages'
 import { loadTexts } from './shared/i18n/texts'
 import { TextsProvider } from './shared/i18n/TextsProvider'
 import { currentSimulation } from './shared/simulation/simulation'
+import { followTextSize } from './shared/textSize'
 
 const queryClient = createQueryClient()
 const router = createBrowserRouter(routes)
@@ -45,6 +46,7 @@ const reportError = startErrorTracking(
 const container = document.getElementById('root')
 if (container === null) throw new Error('The #root element is missing.')
 
+followTextSize(document)
 watchInstallationOffer()
 prepareSounds(document)
 eraseOldDrinks()
