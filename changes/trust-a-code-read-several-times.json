@@ -1,8 +1,0 @@
-{
-  "kind": "fixed",
-  "changelog": "**The scanner checks a barcode on several pictures** before it trusts it: one blurred picture could give a wrong code, and a known beer then looked unknown.",
-  "news": {
-    "fr": "Le scan se trompe moins : il relit le code-barres avant de te répondre.",
-    "en": "Fewer scanning mistakes: the barcode is read again before you get an answer."
-  }
-}
