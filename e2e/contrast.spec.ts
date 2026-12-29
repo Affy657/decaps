@@ -98,7 +98,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     test('the icon of the current page stands out in the bottom bar', async ({ page }) => {
       await openAsMember(page, '/app/collection')
-      const bar = page.getByRole('navigation')
+      const bar = page.getByRole('navigation', { name: 'Navigation' })
       const markOf = (name: string) =>
         backgroundOf(bar.getByRole('link', { name }).locator(':has(> svg)'))
       const barColor = await backgroundOf(bar)

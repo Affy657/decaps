@@ -29,7 +29,7 @@ function FactRow({ fact, onOpen }: FactRowProps) {
 export function ToolsPage() {
   const { common, tools } = useTexts()
   const { alcoholFacts, calculators } = usePageTexts()
-  const goBack = useGoBack(PATHS.profile)
+  const goBack = useGoBack(PATHS.settings)
   const [opened, setOpened] = useState<AlcoholFact | null>(null)
   return (
     <Screen title={tools.title} onBack={goBack}>

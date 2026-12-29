@@ -271,7 +271,7 @@ test('the bar of the phone below the app continues the bottom bar', async ({ pag
   const { theme_color: phoneBar } = await openManifest(page)
   await openAsMember(page, '/app/profile')
   const color = await page
-    .getByRole('navigation')
+    .getByRole('navigation', { name: 'Navigation' })
     .evaluate((bar) => getComputedStyle(bar).backgroundColor)
   expect(phoneBar).toBe('#ffffff')
   expect(color).toBe('rgb(255, 255, 255)')

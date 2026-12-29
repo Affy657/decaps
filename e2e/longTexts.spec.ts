@@ -313,7 +313,7 @@ test('the state of a sent beer leaves its name on one line', async ({ page }) =>
 
 for (const { address, tab } of [
   { address: '/app/collection', tab: 'Collection' },
-  { address: '/app/activity', tab: 'Actualité' },
+  { address: '/app/series', tab: 'Séries' },
 ]) {
   test(`the labels of the bottom bar stay apart on "${tab}"`, async ({ page }) => {
     await openLongTexts(page, address)
@@ -327,7 +327,7 @@ for (const { address, tab } of [
         return { left, right }
       }),
     )
-    const [collection, activity] = edges
-    expect((activity?.left ?? 0) - (collection?.right ?? 0)).toBeGreaterThanOrEqual(4)
+    const [collection, series] = edges
+    expect((series?.left ?? 0) - (collection?.right ?? 0)).toBeGreaterThanOrEqual(4)
   })
 }

@@ -21,8 +21,10 @@ const answerWith = (feed: readonly unknown[], sent: Partial<SentBeers> = {}) =>
 const SENT_BEERS = 'GET /me/sent-beers'
 const stubFeed = (answers: Parameters<typeof stubApi>[0]) =>
   stubApi({ [SENT_BEERS]: () => Response.json(sentBeersWith()), ...answers })
+const newsRoutes = (requests: ReturnType<typeof stubApi>) =>
+  requests.map(({ route }) => route).filter((route) => route !== 'GET /me')
 const routesButSent = (requests: ReturnType<typeof stubApi>) =>
-  requests.map(({ route }) => route).filter((route) => route !== SENT_BEERS)
+  newsRoutes(requests).filter((route) => route !== SENT_BEERS)
 const replying = (json: unknown) => () => Response.json(json)
 const noContent = () => new Response(null, { status: 204 })
 const sornette = (yours: boolean, others: readonly string[]) =>
@@ -271,7 +273,7 @@ describe('ActivityPage', () => {
       window.dispatchEvent(new Event('visibilitychange'))
     })
     await waitFor(() =>
-      expect(requests.map(({ route }) => route)).toEqual([
+      expect(newsRoutes(requests)).toEqual([
         'GET /me/feed',
         'GET /me/sent-beers',
         'GET /me/feed',

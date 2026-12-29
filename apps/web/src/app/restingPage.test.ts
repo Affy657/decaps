@@ -10,12 +10,17 @@ describe('isRestingPage', () => {
     document.body.replaceChildren()
   })
 
-  it.each([PATHS.collection, PATHS.activity, PATHS.friends, PATHS.profile])(
-    'can open %s again without losing anything',
-    (pathname) => {
-      expect(open(pathname)).toBe(true)
-    },
-  )
+  it.each([
+    PATHS.collection,
+    PATHS.series,
+    PATHS.breweries,
+    PATHS.wishes,
+    PATHS.activity,
+    PATHS.friends,
+    PATHS.profile,
+  ])('can open %s again without losing anything', (pathname) => {
+    expect(open(pathname)).toBe(true)
+  })
 
   it.each([PATHS.scan, PATHS.code, PATHS.feedback, PATHS.editProfile])(
     'leaves alone %s, where the member may have started something',

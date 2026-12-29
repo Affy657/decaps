@@ -1210,7 +1210,7 @@ export const fr = {
   navigation: {
     label: 'Navigation',
     collection: 'Collection',
-    activity: 'Actualité',
+    series: 'Séries',
     scan: 'Scanner',
     friends: 'Amis',
     profile: 'Profil',

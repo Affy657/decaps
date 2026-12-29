@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**Pages put back in order**: the series, the breweries and the wish list share a tab of the bottom bar, the activity joins the friends, and the tools move to the settings.",
+  "news": {
+    "fr": "Tout est mieux rangé. Séries, brasseries et envies ont leur onglet en bas, l’actualité est chez tes amis et les outils sont dans les réglages.",
+    "en": "Everything has its place. Series, breweries and wishes have their tab at the bottom, the activity sits with your friends and the tools are in the settings."
+  }
+}

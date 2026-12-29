@@ -1209,7 +1209,7 @@ export const en: Texts = {
   navigation: {
     label: 'Navigation',
     collection: 'Collection',
-    activity: 'Activity',
+    series: 'Series',
     scan: 'Scan',
     friends: 'Friends',
     profile: 'Profile',

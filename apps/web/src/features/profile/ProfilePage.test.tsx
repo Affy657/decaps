@@ -5,17 +5,7 @@ import { axe } from 'vitest-axe'
 import pileStyles from '@/features/beers/PileOfCaps.module.css'
 import { collectionOf, formatWith, ownedBeer } from '@/features/collection/testBeers'
 import { ownedExtra } from '@/features/extras/testExtras'
-import { seriesOf } from '@/features/series/testSeries'
-import { breweryIn } from '@/features/map/testBreweries'
-import type {
-  CollectionAnswer,
-  OwnAddition,
-  OwnedExtra,
-  MappedBrewery,
-  Profile,
-  Series,
-  WishedBeer,
-} from '@/shared/api/client'
+import type { CollectionAnswer, OwnAddition, OwnedExtra, Profile } from '@/shared/api/client'
 import tierStyles from '@/shared/components/Cap/CapTier.module.css'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import shelfStyles from './MyShelves.module.css'
@@ -35,21 +25,15 @@ const PIPEAU = ownedBeer({ id: 'pipeau', name: 'Pipeau', color: 'brown', rating:
 type OtherShelves = {
   readonly additions?: readonly OwnAddition[]
   readonly extras?: readonly OwnedExtra[]
-  readonly wishes?: readonly WishedBeer[]
-  readonly series?: readonly Series[]
-  readonly breweries?: readonly MappedBrewery[]
 }
 
 function answerWith(
   collection: Partial<CollectionAnswer>,
   profile: Partial<Profile> = {},
-  { additions = [], extras = [], wishes = [], series = [], breweries = [] }: OtherShelves = {},
+  { additions = [], extras = [] }: OtherShelves = {},
 ) {
   return stubApi({
     'GET /me/extras': () => Response.json(extras),
-    'GET /me/wishes': () => Response.json(wishes),
-    'GET /series': () => Response.json(series),
-    'GET /breweries': () => Response.json(breweries),
     'GET /me/additions': () => Response.json(additions),
     'GET /me': () => Response.json({ ...SAMPLE_PROFILE, ...profile }),
     'GET /me/collection': () => Response.json({ ...collectionOf(POSTICHE, PIPEAU), ...collection }),
@@ -121,50 +105,22 @@ describe('ProfilePage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('leads to my wish list, next to my cans', async () => {
-    const wish = { name: 'Pipeau', color: null, format: null, catalogPhoto: null }
-    answerWith({}, {}, { extras: [ownedExtra('Citron')], wishes: [{ ...wish, id: 'first' }] })
+  it('leaves the series, the map and the wish list to their own tab', async () => {
+    const requests = answerWith({}, {}, { extras: [ownedExtra('Citron')] })
     openProfile()
-    expect(await screen.findByRole('link', { name: '1 Envies' })).toHaveAttribute(
-      'href',
-      '/app/wishes',
-    )
-    expect(screen.getByRole('link', { name: '1 Hors-\u2060série' })).toBeInTheDocument()
-  })
-
-  it.each([
-    ['a filled collection', {}],
-    ['an empty collection', { beers: [] }],
-  ])('leads to the series, with %s', async (_, collection) => {
-    answerWith(collection, {}, { series: [seriesOf('lies', ['a', 'b']), seriesOf('tales', ['c'])] })
-    openProfile()
-    expect(await screen.findByRole('link', { name: '2 Séries' })).toHaveAttribute(
-      'href',
-      '/app/series',
+    await screen.findByRole('link', { name: '1 Hors-\u2060série' })
+    expect(screen.queryByRole('link', { name: /Envies|Séries|Brasseries/ })).not.toBeInTheDocument()
+    expect(requests.map(({ route }) => route)).not.toEqual(
+      expect.arrayContaining([expect.stringMatching(/wishes|series|breweries/)]),
     )
   })
 
-  it('leads to the map, with the breweries that I found', async () => {
-    const breweries = [
-      breweryIn('Lille', 'Fable', { beers: ['postiche', 'pipeau'] }),
-      breweryIn('Lyon', 'Ruse'),
-    ]
-    answerWith({}, {}, { breweries })
-    openProfile()
-    expect(await screen.findByRole('link', { name: '1 Brasseries' })).toHaveAttribute(
-      'href',
-      '/app/breweries',
-    )
-  })
-
-  it('has no card for a shelf as long as it is empty', async () => {
+  it('has no card for my cans without beer as long as there are none', async () => {
     const requests = answerWith({})
     openProfile()
     await screen.findByRole('list', { name: '2 bières' })
-    await waitFor(() => expect(requests.map(({ route }) => route)).toContain('GET /series'))
-    expect(
-      screen.queryByRole('link', { name: /Hors|Envies|Séries|Brasseries/ }),
-    ).not.toBeInTheDocument()
+    await waitFor(() => expect(requests.map(({ route }) => route)).toContain('GET /me/extras'))
+    expect(screen.queryByRole('link', { name: /Hors/ })).not.toBeInTheDocument()
   })
 
   it('keeps quiet about the beers sent as long as there are none', async () => {
@@ -489,13 +445,10 @@ describe('ProfilePage', () => {
     expect(address()).toBe('/app/settings')
   })
 
-  it.each([
-    ['a filled collection', {}],
-    ['an empty collection', { beers: [] }],
-  ])('opens the tools, with %s', async (_, collection) => {
-    answerWith(collection)
-    const { address } = openProfile()
-    await userEvent.click(await screen.findByRole('button', { name: 'Outils' }))
-    expect(address()).toBe('/app/tools')
+  it('leaves the tools to the settings', async () => {
+    answerWith({})
+    openProfile()
+    await screen.findByRole('button', { name: 'Réglages' })
+    expect(screen.queryByRole('button', { name: 'Outils' })).not.toBeInTheDocument()
   })
 })

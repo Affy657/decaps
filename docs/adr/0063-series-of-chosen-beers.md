@@ -1,6 +1,6 @@
 # 0063 Series of chosen beers
 
-- Status: Accepted
+- Status: Accepted, except the way in from the profile, see [0068](0068-pages-by-section.md)
 - Date: 2026-12-29
 
 ## Context

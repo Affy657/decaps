@@ -373,9 +373,6 @@ export const profileCases = {
   empty: caseAt(PATHS.profile, {
     'GET /me/collection': answering(EMPTY_COLLECTION),
     'GET /me/extras': answering([]),
-    'GET /me/wishes': answering([]),
-    'GET /series': answering([]),
-    'GET /breweries': answering([]),
   }),
   noTier: withTier(null, 2),
   ...tierCases,

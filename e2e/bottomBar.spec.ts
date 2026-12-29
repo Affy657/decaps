@@ -13,7 +13,7 @@ for (const { address, first } of [
     await openAsMember(page, address)
     const button = page.getByRole('button', { name: first })
     await expect(button).toBeVisible()
-    const bar = page.getByRole('navigation')
+    const bar = page.getByRole('navigation', { name: 'Navigation' })
     const room = (await topOf(bar.getByRole('link').first())) - (await topOf(bar))
     expect(await topOf(button)).toBeCloseTo(room, 0)
   })

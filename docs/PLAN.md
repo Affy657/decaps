@@ -240,9 +240,9 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 - Cards or list, sorting and filters.
 - Beer page: photo, formats, style, alcohol content, units of alcohol per format, rating, taste, heart, the friends who have it, and the totals of all the members. A link opens it without an account, with the totals and the average taste only.
 - Delete a format or the beer, with an undo.
-- Wish list: the beers to find, kept from the page of a beer that you do not have. It opens from the profile.
-- Series: lists of beers to complete, that open from the profile. The screen of a new beer names those that move on.
-- Map: where the beers come from. The breweries found and those left to find, by place and by country. It opens from the profile.
+- Wish list: the beers to find, kept from the page of a beer that you do not have. It opens from the tab of the series.
+- Series: lists of beers to complete, that open from the bottom bar. The screen of a new beer names those that move on.
+- Map: where the beers come from. The breweries found and those left to find, by place and by country. It opens from the tab of the series.
 
 **Friends**
 - Search, follow, unfollow, share your link.
