@@ -6,7 +6,7 @@ paths:
 
 # Design
 
-The intent is in `docs/ART-DIRECTION.md`. Each component, its variants and its checks are in `docs/design-system.md`. The mockup is the reference for a screen that is not built yet. Once a component exists, the code is.
+The intent is in `docs/ART-DIRECTION.md`. Each component, its variants and its checks are in `docs/design-system.md`. The version that Adrien chose is the reference for a screen that is not built yet, see the mockup step of the `dev-feature` skill. Once a component exists, the code is.
 
 ## Components
 
