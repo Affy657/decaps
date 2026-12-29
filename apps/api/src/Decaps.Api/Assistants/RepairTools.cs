@@ -10,11 +10,11 @@ namespace Decaps.Api.Assistants;
 [McpServerToolType]
 public sealed class RepairTools(RepairCatalog repair)
 {
-    private const string AskFirst =
-        "Before you call it, show the person each beer with its name and its barcodes, say why, and wait for their yes to this very change.";
+    private const string ProveFirst =
+        "Read each beer first, and never call it without a proof of both the beer and its barcode: the photo proves only the beer.";
 
     [McpServerTool(Name = "replace_code", Title = "Replace a misread barcode", Destructive = true, Idempotent = false, OpenWorld = false)]
-    [Description($"Puts the right barcode in the place of a misread one, on the same beer. The right one comes from the person who holds the can, or from the similar code of list_additions_to_check, never from a page. {AskFirst}")]
+    [Description($"Puts the right barcode in the place of a misread one, on the same beer. The last six digits of a misread one are usually right, so the right one ends the same. Never take it from Open Food Facts nor from a copy of it. {ProveFirst}")]
     public async Task<string> ReplaceCodeAsync(
         ShownBeer beer,
         [Description("The misread barcode, on 14 digits, that the beer has now")] string misread,
@@ -23,7 +23,7 @@ public sealed class RepairTools(RepairCatalog repair)
         Answer(await repair.ReplaceCodeAsync(beer.ToNamed(), ReadCode(misread), ReadCode(right), cancellationToken));
 
     [McpServerTool(Name = "move_code", Title = "Move a barcode to another beer", Destructive = true, Idempotent = false, OpenWorld = false)]
-    [Description($"Moves a barcode from the wrong beer to the right one. What the members collected with this barcode follows it, and moving it back does not always give it back. {AskFirst}")]
+    [Description($"Moves a barcode from the wrong beer to the right one. What the members collected with this barcode follows it, and moving it back does not always give it back. {ProveFirst}")]
     public async Task<string> MoveCodeAsync(
         [Description("The barcode, on 14 digits")] string code,
         [Description("The beer that has the barcode now")] ShownBeer from,
@@ -32,7 +32,7 @@ public sealed class RepairTools(RepairCatalog repair)
         Answer(await repair.MoveCodeAsync(ReadCode(code), from.ToNamed(), to.ToNamed(), cancellationToken));
 
     [McpServerTool(Name = "merge_beers", Title = "Merge two beers for good", Destructive = true, Idempotent = false, OpenWorld = false)]
-    [Description($"Merges a duplicate into the beer to keep: its barcodes and what the members collected go to the beer kept, then the duplicate disappears. Nothing can undo it, so merge only two entries of the very same beer, never two variants, nor an alcohol-free beer with the one that has alcohol. {AskFirst}")]
+    [Description($"Merges a duplicate into the beer to keep: its barcodes and what the members collected go to the beer kept, then the duplicate disappears. When the duplicate waits for a check, the merge approves the barcode that came with it. Nothing can undo it, so merge only two entries of the very same beer, never two variants, nor an alcohol-free beer with the one that has alcohol. {ProveFirst}")]
     public async Task<string> MergeBeersAsync(
         [Description("The beer that stays")] ShownBeer kept,
         [Description("The beer that disappears")] ShownBeer duplicate,
@@ -49,7 +49,7 @@ public sealed class RepairTools(RepairCatalog repair)
         RepairAnswer.Done => "Done.",
         RepairAnswer.SameTwice => throw new McpException("Give two different ones."),
         RepairAnswer.WrongName => throw new McpException(
-            "This id is not the one of the beer you named. Read both beers again, and show them to the person again."),
+            "This id is not the one of the beer you named. Read both beers again."),
         RepairAnswer.CodeElsewhere => throw new McpException(
             "This beer does not have this code. The change may already be done."),
         RepairAnswer.CodeTaken => throw new McpException(

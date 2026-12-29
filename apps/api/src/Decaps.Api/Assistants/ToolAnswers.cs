@@ -138,7 +138,7 @@ public sealed record BreweryValues(
 
 public sealed record ShownBeer(
     [property: Description("The id of the beer")] Guid Id,
-    [property: Description("Its name, exactly as read_beer gives it and as you showed it to the person")] string Name)
+    [property: Description("Its name, exactly as read_beer gives it")] string Name)
 {
     public NamedBeer ToNamed() => new(new BeerId(Id), Name);
 }
@@ -156,12 +156,14 @@ public sealed record KnownCode(
 }
 
 public sealed record AddedEntry(
+    Guid Id,
     AdditionKind Kind,
     [property: Description("The barcode that was read, on 14 digits. The zeros in front may not be printed")]
     string Code,
     FoundBeer Beer,
     [property: Description("The brewery or the country, as it was read on the label")] string? Origin,
     BeerFormat? Format,
+    [property: Description("True when show_addition_photo can show what the member photographed")] bool HasPhoto,
     DateTimeOffset AddedAt,
     [property: Description("Beers of the catalog with a close name: this one may be a duplicate")]
     IReadOnlyList<FoundBeer> LookAlikes,
@@ -172,11 +174,13 @@ public sealed record AddedEntry(
     {
         var (addition, beer, code, _) = examined.ToCheck;
         return new AddedEntry(
+            addition.Id.Value,
             addition.Kind,
             addition.Gtin.Value,
             FoundBeer.From(beer),
             addition.Origin?.Value,
             code?.Format ?? addition.Format,
+            addition.Photo is not null,
             addition.AddedAt,
             [.. examined.LookAlikes.Select(FoundBeer.From)],
             examined.SimilarCode is null ? null : KnownCode.From(examined.SimilarCode));

@@ -70,7 +70,7 @@ export const en: PageTexts = {
     nobodyYet: 'Nobody joined more than a week ago yet.',
   },
   assistant: {
-    info: 'Claude reads the pages to complete and what waits for a check. It fills in the blanks and adds the missing beers, with the source of each fact. After your yes in the chat, it also corrects a code or merges two pages, 20 times a day at most. It also writes the series, and can change or delete them. It sees nothing about the members. Its access stops after 30 days.',
+    info: 'Claude completes the pages, with the source of each fact. It also adds beers and series. When it has the proof, it corrects a code or merges two pages, 20 times a day at most. It sees the photos that were sent, without knowing by whom. Its access stops after 30 days.',
     off: 'Claude is not connected',
     howTo: 'In the settings of Claude, add a custom connector and paste the address of Décaps’.',
     copyAddress: 'Copy the address',
@@ -84,6 +84,7 @@ export const en: PageTexts = {
     repaired: 'What Claude corrected',
     codeReplaced: (code, misread) => `Code ${code} in place of ${misread}`,
     codeMoved: (code, from) => `Code ${code}, moved from ${from}`,
+    additionApproved: (code) => `Approved with the code ${code}`,
     beersMerged: (duplicate, codes) =>
       [`Merged with ${duplicate}`, ...Array.from(codes, (code) => `code ${code}`)].join(', '),
     written: 'What Claude wrote',
@@ -119,10 +120,10 @@ export const en: PageTexts = {
     allowedActions: [
       'read the pages and what they miss',
       'fill in the blanks, with a source',
-      'see what waits for a check, without knowing who sent it',
+      'see what waits for a check, photo included, without knowing who sent it',
       'add a beer or a brewery',
       'write, change or delete a series of beers',
-      'correct a barcode or merge two beers, after your yes in the chat',
+      'correct a barcode or merge two beers, without asking you',
     ],
     refusedActions: [
       'change what a page already says',
