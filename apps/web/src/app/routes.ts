@@ -331,6 +331,11 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('./pages/SentBeersPage')).SentBeersPage }),
   },
   {
+    path: PATHS.wishes,
+    ...named(({ wishes }) => wishes.title),
+    lazy: async () => ({ Component: (await import('./pages/WishesPage')).WishesPage }),
+  },
+  {
     path: PATHS.findFriend,
     ...named(({ friends }) => friends.find),
     lazy: async () => ({

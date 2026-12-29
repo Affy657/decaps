@@ -1,5 +1,5 @@
 import { ScanBarcode } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { GhostFrames } from '@/features/beers/FrameGrid'
 import { ArrangedBeers } from '@/features/collection/ArrangedBeers'
 import { CollectionHeader } from '@/features/collection/CollectionHeader'
@@ -43,11 +43,11 @@ type ShelfProps = {
 
 function ExtraShelf({ extras, onBack }: ShelfProps) {
   const texts = useTexts()
-  const [openedId, setOpenedId] = useState<string | null>(null)
+  const [opening, setOpening] = useState({ id: '', count: 0 })
   const [isOpen, setIsOpen] = useState(false)
-  const opened = extras.find(({ extra }) => extra.id === openedId)
+  const opened = extras.find(({ extra }) => extra.id === opening.id)
   const open = (id: string) => {
-    setOpenedId(id)
+    setOpening(({ count }) => ({ id, count: count + 1 }))
     setIsOpen(true)
   }
   return (
@@ -67,7 +67,7 @@ function ExtraShelf({ extras, onBack }: ShelfProps) {
       />
       {opened !== undefined && (
         <ExtraSheet
-          key={opened.extra.id}
+          key={opening.count}
           owned={opened}
           open={isOpen}
           onClose={() => setIsOpen(false)}
@@ -98,8 +98,17 @@ function ExtrasScreen() {
 }
 
 export function ExtrasPage() {
+  const main = useRef<HTMLElement>(null)
+  const count = useExtras().extras?.length ?? 0
+  const lastCount = useRef(count)
+
+  useEffect(() => {
+    if (count < lastCount.current) main.current?.focus()
+    lastCount.current = count
+  }, [count])
+
   return (
-    <main>
+    <main ref={main} className={styles.page} tabIndex={-1}>
       <Bubbles moving behindPage />
       <ExtrasScreen />
     </main>

@@ -15,6 +15,7 @@ const STRIKES_REQUEST = /\/api\/me\/strikes$/
 const BREWERY_REQUEST = /\/api\/breweries\/[^/]+$/
 const OWN_SESSIONS_REQUEST = /\/api\/me\/sessions$/
 const EXTRAS_REQUEST = /\/api\/me\/extras$/
+const WISHES_REQUEST = /\/api\/me\/wishes$/
 const SENT_BEERS_REQUEST = /\/api\/me\/sent-beers$/
 const RECIPIENTS_REQUEST = /\/api\/me\/collection\/[^/]+\/recipients$/
 const PUBLIC_BEER_REQUEST = /\/api\/beers\/[^/]+\/public$/
@@ -148,6 +149,7 @@ export const CATALOG_BEER = {
   },
   cheers: ['Lucas', 'Manon', 'Zoé'],
   sentBy: [SENT_BY],
+  isWished: false,
 }
 
 const SENT_BEER = {
@@ -157,6 +159,11 @@ const SENT_BEER = {
   format: 'bottle33',
   catalogPhoto: null,
 }
+const WISHES = [
+  SENT_BEER,
+  { ...SENT_BEER, id: 'galejade', name: 'Galéjade', color: 'white', format: 'can50' },
+  { ...SENT_BEER, id: 'calembour', name: 'Calembour', color: null, format: null },
+]
 const [LUCAS_WITH_BEER, MANON_WITH_BEER] = CATALOG_BEER.friends
 const SENT_BEERS = {
   received: [{ sentBy: SENT_BY, beer: SENT_BEER }],
@@ -283,6 +290,7 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(FOLLOWERS_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
   await page.route(OWN_SESSIONS_REQUEST, (route) => route.fulfill({ json: OWN_SESSIONS }))
   await page.route(EXTRAS_REQUEST, (route) => route.fulfill({ json: EXTRAS }))
+  await page.route(WISHES_REQUEST, (route) => route.fulfill({ json: WISHES }))
   await page.route(SENT_BEERS_REQUEST, (route) => route.fulfill({ json: SENT_BEERS }))
   await page.route(RECIPIENTS_REQUEST, (route) =>
     route.request().method() === 'POST'

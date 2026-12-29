@@ -13,6 +13,7 @@ import {
   HUGE_COLLECTION,
   INES,
   LONG_USERNAME,
+  MANY_WISHES,
   NEVER_PHOTOGRAPHED,
 } from './sampleBeers'
 import { EXTRAS, HUGE_EXTRAS } from './sampleExtras'
@@ -82,6 +83,13 @@ export const collectionCases = {
   unowned: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': answering({ ...CATALOG_BEER, sentBy: [INES] }),
   }),
+  wished: caseAt(beerPath(CATALOG_BEER.id), {
+    'GET /beers/{beer}': answering({ ...CATALOG_BEER, isWished: true }),
+  }),
+  wishes: caseAt(PATHS.wishes),
+  noWish: caseAt(PATHS.wishes, { 'GET /me/wishes': answering([]) }),
+  manyWishes: caseAt(PATHS.wishes, { 'GET /me/wishes': answering(MANY_WISHES) }),
+  wishesFailure: caseAt(PATHS.wishes, { 'GET /me/wishes': BROKEN }),
   photoMissing: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
     'GET /me/collection': [
       answering(collectionWith(NEVER_PHOTOGRAPHED)),
@@ -177,11 +185,11 @@ export const profileCases = {
   noTier: withTier(null, 2),
   ...tierCases,
   extras: caseAt(PATHS.extras, {
-    'GET /me/extras': answering(EXTRAS),
     'PUT /me/extras/{extra}': answering(EXTRAS),
     'DELETE /me/extras/{extra}': DONE,
   }),
   manyExtras: caseAt(PATHS.extras, { 'GET /me/extras': answering(HUGE_EXTRAS) }),
+  shelves: caseAt(PATHS.profile),
   noExtra: caseAt(PATHS.extras, { 'GET /me/extras': answering([]) }),
   extrasFailure: caseAt(PATHS.extras, { 'GET /me/extras': BROKEN }),
   additions: caseAt(PATHS.sentBeers, () => ({

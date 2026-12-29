@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { MemoryRouter } from 'react-router'
 import { ownedExtra } from '@/features/extras/testExtras'
-import { refusal, stubApi } from '@/shared/test/answers'
+import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { ScannedExtra } from './ScannedExtra'
 
@@ -55,6 +55,16 @@ describe('ScannedExtra', () => {
       'href',
       '/app/extras',
     )
+  })
+
+  it('holds the opinion still while the can is on its way', async () => {
+    const kept = heldAnswer()
+    open(false, { [KEEP]: () => kept.promise })
+    const heart = screen.getByRole('button', { name: 'Aimer cette canette' })
+    await press('Ajouter à mes hors-\u2060série')
+    expect(heart.closest('[inert]')).toBeInTheDocument()
+    kept.release(Response.json([GULL]))
+    expect(await screen.findByRole('heading', { name: 'Adoptée !' })).toBeInTheDocument()
   })
 
   it('says when the can is not added, and lets me try again', async () => {

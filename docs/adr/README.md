@@ -58,6 +58,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0050](0050-a-copy-of-the-collection-on-the-phone.md) | A copy of the collection on the phone, to read it without a network | Accepted |
 | [0051](0051-count-what-gets-used-without-names.md) | Count what gets used, by week and without names | Accepted |
 | [0052](0052-one-good-photo-checked-on-the-phone.md) | One good photo, guided and checked on the phone | Accepted |
+| [0053](0053-a-wish-list-that-empties-itself.md) | A wish list that empties itself | Accepted |
 | [0054](0054-cans-that-are-not-beers.md) | Cans that are not beers have a shelf of their own | Accepted |
 
 ## Format

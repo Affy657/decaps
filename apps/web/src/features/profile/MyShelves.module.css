@@ -16,3 +16,9 @@
 .can + .can {
   margin-left: calc(-0.5 * var(--phone-rem));
 }
+
+.wish {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+  color: var(--color-accent);
+}

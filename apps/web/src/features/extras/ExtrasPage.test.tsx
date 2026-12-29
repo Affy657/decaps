@@ -1,10 +1,10 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { OwnedExtra } from '@/shared/api/client'
-import { refusal, stubApi } from '@/shared/test/answers'
+import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { ExtrasPage } from './ExtrasPage'
 import { ownedExtra } from './testExtras'
@@ -69,6 +69,12 @@ describe('ExtrasPage', () => {
     expect(names()).toEqual(['Citron', 'Original'])
   })
 
+  it('ignores a filter that only beers have', async () => {
+    open({ [READ]: holding(CITRON, ORIGINAL) }, '/app/extras?filters=blonde')
+    await screen.findByRole('heading', { name: '2 hors-\u2060série' })
+    expect(names()).toEqual(['Citron', 'Original'])
+  })
+
   it('finds a can by its name', async () => {
     open({ [READ]: holding(CITRON, ORIGINAL) })
     await press('Chercher une canette')
@@ -102,6 +108,22 @@ describe('ExtrasPage', () => {
     expect(await screen.findByRole('button', { name: /^Citron.*aimée/ })).toBeInTheDocument()
   })
 
+  it('keeps a rating still on its way when the heart comes after', async () => {
+    const rated = heldAnswer()
+    const { requests } = open({
+      [READ]: holding(CITRON),
+      'PUT /me/extras/Citron': async () => (await rated.promise).clone(),
+    })
+    await press(/^Citron/)
+    fireEvent.change(screen.getByRole('slider'), { target: { value: '4' } })
+    await press('Fermer')
+    await press(/^Citron/)
+    await press('Aimer cette canette')
+    rated.release(Response.json([{ ...CITRON, rating: 4 }]))
+    await waitFor(() => expect(requests).toHaveLength(3))
+    expect(requests.at(-1)?.body).toEqual({ rating: 4, liked: true })
+  })
+
   it('says that an opinion is not saved', async () => {
     open({ [READ]: holding(CITRON), 'PUT /me/extras/Citron': refusal(500, 'unexpected') })
     await press(/^Citron/)
@@ -121,6 +143,7 @@ describe('ExtrasPage', () => {
     await press('Retirer la canette')
     expect(await screen.findByRole('heading', { name: '1 hors-\u2060série' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveFocus()
   })
 
   it('keeps the can when I change my mind or when the server refuses', async () => {
@@ -133,6 +156,15 @@ describe('ExtrasPage', () => {
     await press('Retirer la canette')
     expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
     expect(screen.getByRole('heading', { name: '1 hors-\u2060série' })).toBeInTheDocument()
+  })
+
+  it('opens the can again, not the question that I left', async () => {
+    open({ [READ]: holding(CITRON) })
+    await press(/^Citron/)
+    await press('Retirer la canette')
+    await press('Fermer')
+    await press(/^Citron/)
+    expect(screen.getByRole('dialog', { name: 'Citron' })).toBeInTheDocument()
   })
 
   it('sends me to the scan while I have none', async () => {

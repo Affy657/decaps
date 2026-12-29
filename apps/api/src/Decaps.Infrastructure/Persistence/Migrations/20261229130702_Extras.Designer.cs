@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Decaps.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(DecapsDbContext))]
-    [Migration("20261229123035_Extras")]
+    [Migration("20261229130702_Extras")]
     partial class Extras
     {
         /// <inheritdoc />
@@ -556,6 +556,29 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_sent_beers_recipient_id_beer_id");
 
                     b.ToTable("sent_beers", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Collections.Wish", b =>
+                {
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.Property<Guid>("BeerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beer_id");
+
+                    b.Property<DateTimeOffset>("MadeAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("made_at");
+
+                    b.HasKey("MemberId", "BeerId")
+                        .HasName("pk_wishes");
+
+                    b.HasIndex("BeerId")
+                        .HasDatabaseName("ix_wishes_beer_id");
+
+                    b.ToTable("wishes", (string)null);
                 });
 
             modelBuilder.Entity("Decaps.Domain.Extras.CollectedExtra", b =>
@@ -1484,6 +1507,23 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_sent_beers_members_sender_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Collections.Wish", b =>
+                {
+                    b.HasOne("Decaps.Domain.Beers.Beer", null)
+                        .WithMany()
+                        .HasForeignKey("BeerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_wishes_beers_beer_id");
+
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_wishes_members_member_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Extras.CollectedExtra", b =>

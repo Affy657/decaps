@@ -6,6 +6,7 @@ using Decaps.Api.Collections;
 using Decaps.Api.Extras;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Extras;
+using Microsoft.EntityFrameworkCore;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -79,6 +80,24 @@ public sealed class ExtraEndpointsTests(PostgresApiFixture api) : IClassFixture<
         var changed = (await CollectAsync(rating: null, liked: false)).Single();
 
         changed.Should().Be(added with { Rating = null, Liked = false });
+    }
+
+    [Fact]
+    public async Task Shows_the_latest_can_first()
+    {
+        var second = new ExtraId(Guid.CreateVersion7());
+        await api.InDatabaseAsync(async context =>
+        {
+            var gull = await context.Extras.AsNoTracking()
+                .SingleAsync(extra => extra.Id == PostgresApiFixture.Gull, TestContext.Current.CancellationToken);
+            context.Add(gull with { Id = second });
+            return await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        await CollectAsync(rating: null, liked: false);
+        using var response = await PutAsync($"{ExtrasPath}/{second.Value}", new { rating = 1, liked = false });
+
+        (await ReadAsync()).ConvertAll(owned => owned.Extra.Id)
+            .Should().Equal(second.Value, PostgresApiFixture.Gull.Value);
     }
 
     [Theory]

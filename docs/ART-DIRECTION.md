@@ -227,7 +227,7 @@ The admin is the only part laid out for a computer too, asked by Adrien on 2026-
 |---|---|
 | The badge or the photo, half on the foam | Opens the changes of the profile. The sharing and the settings are on each side |
 | The level, across the whole width | Shows the XP, what remains before the next level and the next ring, and opens its details: the member's cap with the XP, the path of the six rings in two rows, those earned, the next one and the others, then what gives how much, then the first times, with the XP of each and the colors and the styles still to find |
-| The other shelves, as cards side by side | "Hors-série" with its last three cans and its count, for the cans that are not beers. A card without anything behind it does not show. Chosen by Adrien on 2026-12-29 over rows at the bottom of the page, and over tabs or cards in the collection |
+| The other shelves, as cards side by side | "Hors-série" with its last three cans, for the cans that are not beers, and "Envies" with a bookmark, for the wish list. Each one shows its count. A card without anything behind it does not show. Chosen by Adrien on 2026-12-29 over rows at the bottom of the page, and over tabs or cards in the collection |
 | The favorites | The first one in large, the three others in a column, with their names beside them |
 | The beers, in piles of caps | One pile for each color, the tallest first, 10 caps at most. A pile opens the collection on its color, and a color still missing is a ghost. The piles stand still: Adrien took their fall away on 2026-12-25 |
 | The average rating and the formats, on the foam | The formats as icons in a row, the most frequent first, that scrolls sideways. One is cut at the edge to show that others follow. Beyond three, "Tout voir" shows them all at once in a sheet |
@@ -260,6 +260,8 @@ The beer page was drawn again on 2026-12-25 and approved by Adrien the same day.
 | Its story | At most 600 characters, so it stays on the page. Left out when nobody wrote it |
 | Its brewery | The name, in three lines at most, and the country. Leads to the page of the brewery. Left out when we do not know it. The color, the style and the strength stand at the top of the page and are not repeated |
 
+A beer that you do not have opens the same page without the heart, the rating and the menu that changes it. "J'aimerais la goûter", with a bookmark, stands above the link to the scan. Once touched, it becomes the white button "Dans ta liste d'envies", and a second tap takes the beer out.
+
 A link opens the same page without an account. It only keeps the beer, the totals and the average taste of all the members, with a button that opens the app.
 
 "Amis" was drawn again on 2026-12-25 and approved by Adrien the same day. It replaces the one of the mockup.
@@ -271,6 +273,8 @@ A link opens the same page without an account. It only keeps the beer, the total
 | The other places, on the foam | One row each, with a bar in the colors of the beers. A long ranking stops after seven rows and always shows yours, between its neighbors when it is further down. "Voir tout le classement" opens the rest |
 | All the piles, in the other view | Every member in a row that scrolls sideways, opened on your pile |
 | Who follows you | Two members that you do not follow yet, with the button to follow them. "Tout voir" leads to all of them. In every list, "Suivre" becomes a square button with a check once the member is followed, which leaves the room to the username |
+
+The wish list was built on 2026-12-29 without a drawing. It shows its beers in the same frames as the collection, three in a row on a phone, and opens from a card at the top of the profile. Adrien wants nothing more above the beers of the collection, which already gives a lot of its screen to its buttons.
 
 "Outils" was built on 2026-12-25 without a drawing, from the same blocks. It opens from the toolbox under the settings, on the profile.
 

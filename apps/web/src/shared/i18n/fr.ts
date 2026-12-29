@@ -1000,6 +1000,20 @@ export const fr = {
     takeItsPhoto: 'Prends-la en photo.',
     missing: 'Cette bière n’est plus au catalogue',
   },
+  wishes: {
+    title: 'Liste d’envies',
+    card: 'Envies',
+    wish: 'J’aimerais la goûter',
+    wished: 'Dans ta liste d’envies',
+    info: 'Une bière quitte la liste dès que tu la scannes et qu’elle rejoint ta collection. Personne d’autre que toi ne voit cette liste.',
+    search: 'Chercher une envie',
+    nothing: 'Pas dans ta liste',
+    next: (count: number) => (count > 1 ? `Voir les ${count} suivantes` : 'Voir la suivante'),
+    emptyTitle: 'Rien à chasser',
+    emptyText:
+      'Aucune bière en fuite pour l’instant. Si celle d’un ami te fait envie, touche le marque-page sur sa fiche, puis pars à sa recherche.',
+    seeFriends: 'Voir les bières de mes amis',
+  },
   sending: {
     open: 'Envoyer à un ami',
     title: (beer: string) => `Envoyer ${beer}`,

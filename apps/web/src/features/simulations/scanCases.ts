@@ -96,7 +96,6 @@ const photographing = (photoProblem: PhotoProblem) =>
 const scanningCan = (answer: AnswerTo<'notABeer'>, kept: SimulatedReplies<OwnedExtra[]>) =>
   afterScan(answering(answer), {
     'PUT /me/extras/{extra}': kept,
-    'GET /me/extras': answering(EXTRAS),
   })
 
 type StepOnTheWay = 'notOwned' | 'otherFormatOwned'

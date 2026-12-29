@@ -5,7 +5,7 @@ import { recordScan, signUp } from './member'
 const BARCODE = '2000000000053'
 const BEER = 'La Factice Blanche'
 
-test('a member sends a beer to a friend, who sees it, tries it, and the answer comes back', async ({
+test('a member sends a beer to a friend, who wishes for it, finds it, and the answer comes back', async ({
   page,
   browser,
 }) => {
@@ -33,7 +33,15 @@ test('a member sends a beer to a friend, who sees it, tries it, and the answer c
     .click()
   await expect(friendPage.getByText(`Envoyée par ${sender}`)).toBeVisible()
   await expect(friendPage.getByText('Gros coup de cœur')).toBeVisible()
+  await friendPage.getByRole('button', { name: 'J’aimerais la goûter' }).click()
+  await expect(friendPage.getByRole('button', { name: 'Dans ta liste d’envies' })).toBeVisible()
+  await friendPage.goto('/app/profile')
+  await friendPage.getByRole('link', { name: '1 Envies' }).click()
+  await expect(friendPage.getByRole('link', { name: BEER })).toBeVisible()
+
   await recordScan(friendPage.request, BARCODE)
+  await friendPage.goto('/app/wishes')
+  await expect(friendPage.getByRole('heading', { name: 'Rien à chasser' })).toBeVisible()
   await friendPage.goto('/app/activity')
   await expect(friendPage.getByRole('heading', { name: 'Actualité' })).toBeVisible()
   await expect(friendPage.getByRole('link', { name: /t’envoie une bière/ })).toHaveCount(0)

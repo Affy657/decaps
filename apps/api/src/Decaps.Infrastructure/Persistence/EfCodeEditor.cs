@@ -26,6 +26,11 @@ public sealed class EfCodeEditor(DecapsDbContext context, TimeProvider time) : I
 
                 if (known is null)
                 {
+                    if (await context.ExtraCodes.AnyAsync(code => code.Gtin == right, cancellationToken))
+                    {
+                        return CatalogChange.CodeTaken;
+                    }
+
                     context.Add(replaced.WithGtin(right));
                     await CorrectClaimsAsync(misread, right, cancellationToken);
                     context.Remove(replaced);

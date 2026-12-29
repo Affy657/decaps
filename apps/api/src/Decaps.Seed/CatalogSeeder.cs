@@ -1,4 +1,5 @@
 using Decaps.Domain.Beers;
+using Decaps.Domain.Extras;
 using Decaps.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -30,6 +31,7 @@ public static class CatalogSeeder
         var extras = extraLines.Select(CatalogMapper.ToExtra).ToList();
         var extraCodes = extraLines.SelectMany(CatalogMapper.ToExtraCodes).ToList();
         RequireOneMeaning([.. codes.Select(code => code.Gtin), .. extraCodes.Select(code => code.Gtin)]);
+        await RequireFreeCodesAsync(context, extraCodes, cancellationToken);
         if (target == CatalogTarget.Production)
         {
             RefuseInventedDrinks([.. codes.Select(code => code.Gtin), .. extraCodes.Select(code => code.Gtin)]);
@@ -71,6 +73,20 @@ public static class CatalogSeeder
         if (shared is not null)
         {
             throw new InvalidDataException($"Code written twice: {shared.Key}");
+        }
+    }
+
+    private static async Task RequireFreeCodesAsync(
+        DecapsDbContext context,
+        List<ExtraCode> extraCodes,
+        CancellationToken cancellationToken)
+    {
+        var wanted = extraCodes.ConvertAll(code => code.Gtin);
+        var taken = await context.BeerCodes.AsNoTracking()
+            .FirstOrDefaultAsync(code => wanted.Contains(code.Gtin), cancellationToken);
+        if (taken is not null)
+        {
+            throw new InvalidDataException($"Code of a beer: {taken.Gtin}");
         }
     }
 

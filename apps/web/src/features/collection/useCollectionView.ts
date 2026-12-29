@@ -28,8 +28,10 @@ export function useCollectionView(shelf = BEER_SHELF) {
     latestParams.current = params
   }, [params])
 
-  const viewIn = (address: URLSearchParams) =>
-    parseView(address, rememberedView(shelf), shelf.orders)
+  const viewIn = (address: URLSearchParams) => {
+    const view = parseView(address, rememberedView(shelf), shelf.orders)
+    return shelf.isFilterable ? view : { ...view, filters: [] }
+  }
 
   const currentView = () => viewIn(latestParams.current)
 

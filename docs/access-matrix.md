@@ -123,7 +123,7 @@ No session opens `POST /mcp`, not even the one of the admin: it takes the token 
 
 ## Friends
 
-Any member may read the profile and the collection of any other, without the hearts, the tastes nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. A cheer goes to a beer that the other member has, never to your own, and everyone who sees that beer in the activity sees who cheered. The page of a beer names only the friends of the reader who have it, and counts everyone. On a beer that the reader has, it also names who cheered them. Its public page counts too, names nobody, and answers `404` until an admin has checked a beer that a member added. So that a total does not give one member away, the hearts are counted from three members who have the beer, and visitors see the average from three ratings. The average taste shows once three members noted it. A beer goes only to a member who follows the sender, so unfollowing stops what someone sends, and only the two of them see it.
+Any member may read the profile and the collection of any other, without the hearts, the tastes nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. A cheer goes to a beer that the other member has, never to your own, and everyone who sees that beer in the activity sees who cheered. The page of a beer names only the friends of the reader who have it, and counts everyone. On a beer that the reader has, it also names who cheered them. Its public page counts too, names nobody, and answers `404` until an admin has checked a beer that a member added. So that a total does not give one member away, the hearts are counted from three members who have the beer, and visitors see the average from three ratings. The average taste shows once three members noted it. A beer goes only to a member who follows the sender, so unfollowing stops what someone sends, and only the two of them see it. Only the member sees their own wish list.
 
 | Route | Visitor | Member | Suspended | Author | Admin |
 |---|---|---|---|---|---|
@@ -139,6 +139,9 @@ Any member may read the profile and the collection of any other, without the hea
 | `GET /beers/{beer}` | 401 | yes | 403 | yes | yes |
 | `GET /breweries/{brewery}` | 401 | yes | 403 | yes | yes |
 | `GET /me/feed` | 401 | yes | 403 | yes | yes |
+| `GET /me/wishes` | 401 | yes | 403 | yes | yes |
+| `PUT /me/wishes/{beer}` | 401 | yes | 403 | yes | yes |
+| `DELETE /me/wishes/{beer}` | 401 | yes | 403 | yes | yes |
 | `PUT /members/{username}/collection/{beer}/cheer` | 401 | yes | 403 | yes | yes |
 | `DELETE /members/{username}/collection/{beer}/cheer` | 401 | yes | 403 | yes | yes |
 | `GET /me/sent-beers` | 401 | yes | 403 | yes | yes |

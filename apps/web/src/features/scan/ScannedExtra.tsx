@@ -88,7 +88,9 @@ function ExtraToAdd({ extra, keep, onScanAgain }: ExtraToAddProps) {
       <Card className={screenStyles.note}>
         {problem === undefined ? texts.extras.wink : <span role="alert">{problem}</span>}
       </Card>
-      <ExtraOpinionCard opinion={opinion} onChange={setOpinion} />
+      <div inert={keep.isPending}>
+        <ExtraOpinionCard opinion={opinion} onChange={setOpinion} />
+      </div>
       <div className={styles.actions}>
         <Button fullWidth loading={keep.isPending} onClick={add}>
           {texts.extras.add}

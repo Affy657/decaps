@@ -1,4 +1,6 @@
+import { Bookmark } from 'lucide-react'
 import { BeerPicture } from '@/features/beers/BeerPicture'
+import { useWishes } from '@/features/collection/useWishes'
 import { onShelf, type CollectedExtra } from '@/features/extras/collectedExtra'
 import { useExtras } from '@/features/extras/useExtras'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -25,11 +27,21 @@ function MyCans({ extras }: { readonly extras: readonly CollectedExtra[] }) {
 }
 
 export function MyShelves() {
+  const { wishes: texts } = useTexts()
   const { extras = [] } = useExtras()
-  if (extras.length === 0) return null
+  const { data: wishes = [] } = useWishes()
+  if (extras.length + wishes.length === 0) return null
   return (
     <div className={styles.shelves}>
-      <MyCans extras={extras} />
+      {extras.length > 0 && <MyCans extras={extras} />}
+      {wishes.length > 0 && (
+        <ShelfCard
+          to={PATHS.wishes}
+          title={texts.card}
+          count={wishes.length}
+          picture={<Bookmark className={styles.wish} />}
+        />
+      )}
     </div>
   )
 }
