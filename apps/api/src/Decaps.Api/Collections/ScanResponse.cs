@@ -26,8 +26,16 @@ public abstract record ScanResponse
         ScanResult.FormatNeeded needed => new FormatNeeded(needed.Beer.Id.Value, needed.Beer.Name),
         ScanResult.NotOwned missing => new NotOwned(
             BeerResponse.From(missing.Beer, missing.SentBy),
-            missing.Format),
-        ScanResult.OtherFormatOwned other => new OtherFormatOwned(OwnedBeerResponse.From(other.Beer), other.Format),
+            missing.Format,
+            missing.EarnedExperience,
+            NewTraitsResponse.From(missing.NewTraits),
+            ExperienceGainsResponse.Current,
+            ProgressResponse.From(missing.Collection.Progress)),
+        ScanResult.OtherFormatOwned other => new OtherFormatOwned(
+            OwnedBeerResponse.From(other.Beer),
+            other.Format,
+            Progress.NewFormatExperience,
+            ProgressResponse.From(other.Collection.Progress)),
         ScanResult.LimitReached reached => new LimitReached(
             reached.Scanned is { } scanned ? ScannedBeerResponse.From(scanned) : null,
             (int)Math.Ceiling(reached.Wait.TotalSeconds)),
@@ -69,9 +77,19 @@ public abstract record ScanResponse
     }
 }
 
-public sealed record NotOwned(BeerResponse CatalogBeer, BeerFormat? Format) : ScanResponse;
+public sealed record NotOwned(
+    BeerResponse CatalogBeer,
+    BeerFormat? Format,
+    int EarnedExperience,
+    NewTraitsResponse NewTraits,
+    ExperienceGainsResponse ExperienceGains,
+    ProgressResponse Progress) : ScanResponse;
 
-public sealed record OtherFormatOwned(OwnedBeerResponse Beer, BeerFormat? Format) : ScanResponse;
+public sealed record OtherFormatOwned(
+    OwnedBeerResponse Beer,
+    BeerFormat? Format,
+    int EarnedExperience,
+    ProgressResponse Progress) : ScanResponse;
 
 public sealed record NewBeer(
     OwnedBeerResponse Beer,

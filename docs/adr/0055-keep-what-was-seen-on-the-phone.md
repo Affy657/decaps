@@ -1,4 +1,4 @@
-# 0053 Keep what was seen on the phone
+# 0055 Keep what was seen on the phone
 
 - Status: Accepted
 - Date: 2026-12-29
@@ -15,7 +15,7 @@ The phone keeps what the member saw, shows it at once, then reads the server.
 |---|---|---|---|
 | Photos of the catalog | `catalog-photos`, by the service worker | The last 1,000 | Stay, anyone can read them |
 | Profile pictures and photos that the member took | `member-photos`, by the service worker | A week, the last 300 | Erased |
-| Friends, activity, leaderboard, pages of beers and breweries, sent beers | `member-answers`, by `shared/api/keptAnswers.ts` | A week, the last 60 | Erased |
+| Friends, activity, leaderboard, pages of beers and breweries, sent beers, the wish list | `member-answers`, by `shared/api/keptAnswers.ts` | A week, the last 60 | Erased |
 
 - **A photo never goes stale**: its address changes with it. So the service worker answers without asking the server. It keeps no other answer of the API.
 - **A kept answer is always read again** by the screen that shows it. When that fails, the screen says "From memory", with the time of the last reading. When the server says that the page no longer exists, the screen says so and the phone forgets it.

@@ -12,6 +12,7 @@ import {
   stylePath,
 } from '@/shared/paths'
 import { beerKey } from '@/features/collection/useBeer'
+import { WISHES_KEY } from '@/features/collection/useWishes'
 import { FEED_KEY, LEADERBOARD_KEY, memberCollectionKey, profileKey } from '@/shared/api/friendKeys'
 import { answering, BROKEN, refusing, SILENT } from '@/shared/simulation/simulation'
 import {
@@ -23,7 +24,9 @@ import {
   HUGE_COLLECTION,
   INES,
   LONG_USERNAME,
+  MANY_WISHES,
   NEVER_PHOTOGRAPHED,
+  WISHES,
 } from './sampleBeers'
 import {
   CROWD_FOLLOWED,
@@ -103,6 +106,18 @@ export const collectionCases = {
       remembered: [fromLastNight(beerKey(CATALOG_BEER.id), CATALOG_BEER)],
     },
   ),
+  wished: caseAt(beerPath(CATALOG_BEER.id), {
+    'GET /beers/{beer}': answering({ ...CATALOG_BEER, isWished: true }),
+  }),
+  wishes: caseAt(PATHS.wishes),
+  noWish: caseAt(PATHS.wishes, { 'GET /me/wishes': answering([]) }),
+  manyWishes: caseAt(PATHS.wishes, { 'GET /me/wishes': answering(MANY_WISHES) }),
+  wishesFromMemory: caseAt(
+    PATHS.wishes,
+    {},
+    { isOffline: true, remembered: [fromLastNight(WISHES_KEY, WISHES)] },
+  ),
+  wishesFailure: caseAt(PATHS.wishes, { 'GET /me/wishes': BROKEN }),
   photoMissing: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
     'GET /me/collection': [
       answering(collectionWith(NEVER_PHOTOGRAPHED)),

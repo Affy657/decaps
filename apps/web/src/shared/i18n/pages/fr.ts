@@ -646,7 +646,7 @@ export const fr = {
   },
   myData: {
     title: 'Mes données',
-    info: 'Le fichier s’ouvre dans Excel, Numbers ou Google Sheets. Tes photos et la liste de tes amis n’y sont pas. Pour les avoir aussi, écris à l’adresse de la page Confidentialité.',
+    info: 'Le fichier s’ouvre dans Excel, Numbers ou Google Sheets. Tes photos, ta liste d’envies et la liste de tes amis n’y sont pas. Pour les avoir aussi, écris à l’adresse de la page Confidentialité.',
     contents: 'Dans le fichier',
     profile: 'Ton profil',
     collection: 'Ta collection',
@@ -739,6 +739,10 @@ export const fr = {
           {
             name: 'Ta collection',
             text: 'Tes bières scannées, tes notes, les goûts que tu notes et tes cœurs, jusqu’à ce que tu les retires ou que tu supprimes ton compte.',
+          },
+          {
+            name: 'Ta liste d’envies',
+            text: 'Les bières que tu aimerais goûter et le jour où tu les as ajoutées, jusqu’à ce que tu les retires ou que tu supprimes ton compte. Les autres membres ne la voient pas.',
           },
           {
             name: 'Les amis que tu suis',
@@ -854,7 +858,7 @@ export const fr = {
         title: 'Pas de publicité, pas de suivi',
         paragraphs: [
           'Décaps’ n’utilise aucun outil de mesure d’audience ni de publicité. Le seul cookie sert à te garder connecté. Ton téléphone retient aussi quelques choix, comme la langue.',
-          'Il garde une copie de ton profil et de ta collection, pour te les montrer sans réseau. Il garde aussi, une semaine au plus, ce que tu as vu de tes amis et les photos des membres. Tout s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
+          'Il garde une copie de ton profil et de ta collection, pour te les montrer sans réseau. Il garde aussi, une semaine au plus, ta liste d’envies, ce que tu as vu de tes amis et les photos des membres. Tout s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
           'Pour savoir ce qui sert, on garde seulement des totaux par semaine, comme le nombre de scans. Ils ne disent pas qui a fait quoi.',
         ],
         entries: [],
@@ -973,6 +977,12 @@ export const fr = {
         overflowing: 'Mousse qui déborde',
         unowned: 'Bière d’un ami',
         unownedFromMemory: 'Sans réseau, bière d’un ami gardée',
+        wished: 'Bière déjà dans la liste d’envies',
+        wishes: 'Liste d’envies',
+        noWish: 'Liste d’envies vide',
+        manyWishes: 'Très longue liste d’envies',
+        wishesFromMemory: 'Sans réseau, liste d’envies gardée',
+        wishesFailure: 'Liste d’envies en panne',
         photoMissing: 'Bière sans photo',
         suggestChange: 'Changement à proposer',
         beerRemoved: 'Bière retirée du catalogue',

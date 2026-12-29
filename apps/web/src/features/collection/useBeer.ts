@@ -12,6 +12,11 @@ export const beerKey = (beer: string) => ['beers', beer]
 export const readBeerAgain = (queryClient: QueryClient, beer: string) =>
   queryClient.invalidateQueries({ queryKey: beerKey(beer) })
 
+export async function showWished(queryClient: QueryClient, beer: string, isWished: boolean) {
+  await queryClient.cancelQueries({ queryKey: beerKey(beer) })
+  queryClient.setQueryData<CatalogBeer>(beerKey(beer), (known) => known && { ...known, isWished })
+}
+
 export function useBeer(beer: string) {
   return useQuery({ queryKey: beerKey(beer), queryFn: () => readBeer(beer), ...keptOnPhone })
 }

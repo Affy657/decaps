@@ -21,7 +21,8 @@ public sealed record BeerResponse(
     TasteProfileResponse? TasteProfile,
     BeerInfoResponse? Info,
     IReadOnlyList<string> Cheers,
-    IReadOnlyList<SentByResponse> SentBy)
+    IReadOnlyList<SentByResponse> SentBy,
+    bool IsWished)
 {
     public static BeerResponse From(BeerAmongFriends known, IReadOnlyList<SentBy> sentBy) => new(
         known.Beer.Id.Value,
@@ -38,5 +39,6 @@ public sealed record BeerResponse(
         TasteProfileResponse.From(known.TasteProfile),
         BeerInfoResponse.From(known.Info),
         [.. known.Cheers.Select(member => member.Value)],
-        SentByResponse.From(sentBy));
+        SentByResponse.From(sentBy),
+        known.IsWished);
 }

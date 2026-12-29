@@ -638,7 +638,7 @@ export const en: PageTexts = {
   },
   myData: {
     title: 'My data',
-    info: 'The file opens in Excel, Numbers or Google Sheets. Your photos and the list of your friends are not in it. To get them too, write to the address on the Privacy page.',
+    info: 'The file opens in Excel, Numbers or Google Sheets. Your photos, your wish list and the list of your friends are not in it. To get them too, write to the address on the Privacy page.',
     contents: 'In the file',
     profile: 'Your profile',
     collection: 'Your collection',
@@ -730,6 +730,10 @@ export const en: PageTexts = {
           {
             name: 'Your collection',
             text: 'The beers you scanned, your ratings, the tastes you note and your hearts, until you remove them or delete your account.',
+          },
+          {
+            name: 'Your wish list',
+            text: 'The beers you would like to taste and the day you added them, until you remove them or delete your account. Other members do not see it.',
           },
           {
             name: 'The friends you follow',
@@ -845,7 +849,7 @@ export const en: PageTexts = {
         title: 'No advertising, no tracking',
         paragraphs: [
           'Décaps’ uses no audience measurement and no advertising tool. The only cookie keeps you signed in. Your phone also remembers a few choices, such as the language.',
-          'It keeps a copy of your profile and your collection, to show them without a connection. It also keeps, for a week at most, what you saw of your friends and the photos of the members. All of it goes away when you sign out or delete your account.',
+          'It keeps a copy of your profile and your collection, to show them without a connection. It also keeps, for a week at most, your wish list, what you saw of your friends and the photos of the members. All of it goes away when you sign out or delete your account.',
           'To know what gets used, we only keep totals for each week, such as the number of scans. They do not say who did what.',
         ],
         entries: [],
@@ -964,6 +968,12 @@ export const en: PageTexts = {
         overflowing: 'Foam that overflows',
         unowned: 'Beer of a friend',
         unownedFromMemory: 'No connection, beer of a friend kept',
+        wished: 'Beer already on the wish list',
+        wishes: 'Wish list',
+        noWish: 'Empty wish list',
+        manyWishes: 'Very long wish list',
+        wishesFromMemory: 'No connection, wish list kept',
+        wishesFailure: 'Wish list down',
         photoMissing: 'Beer without a photo',
         suggestChange: 'Change to suggest',
         beerRemoved: 'Beer removed from the catalog',

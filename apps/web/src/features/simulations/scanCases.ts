@@ -27,6 +27,7 @@ import {
   OUTCOMES,
   SENT_BY_FRIEND,
   TIER_GAINED,
+  toAdd,
   type AnswerTo,
 } from './sampleScans'
 import { caseAt } from './simulatedCase'
@@ -58,19 +59,21 @@ const owning = (beer: OwnedBeer): SimulatedAnswers => ({
 const friendsWith = (beer: OwnedBeer, isUnseen: boolean) =>
   isUnseen ? [] : catalogBeerOf(beer).friends
 
+const beforeAdding = (answer: AnswerTo<'newBeer'>, format: BeerFormat | null = 'bottle33') => {
+  const { beer, sentBy, discovered } = answer
+  const catalogBeer = { ...catalogBeerOf(beer), friends: friendsWith(beer, discovered), sentBy }
+  return toAdd(answer, catalogBeer, format)
+}
+
 const tasting = (
-  { beer, sentBy, discovered }: AnswerTo<'newBeer'>,
+  answer: AnswerTo<'newBeer'>,
   additions: SimulatedReplies<AdditionAnswer>,
-  format: BeerFormat | null = 'bottle33',
+  format?: BeerFormat | null,
 ) =>
-  afterScan(
-    answering({
-      outcome: 'notOwned',
-      catalogBeer: { ...catalogBeerOf(beer), friends: friendsWith(beer, discovered), sentBy },
-      format,
-    }),
-    { 'POST /me/scans': additions, ...owning(beer) },
-  )
+  afterScan(answering(beforeAdding(answer, format)), {
+    'POST /me/scans': additions,
+    ...owning(answer.beer),
+  })
 
 const adding = (answer: AnswerTo<'newBeer'>) => tasting(answer, answering(answer))
 
@@ -92,7 +95,7 @@ const sendingUnknown = (
 const photographing = (photoProblem: PhotoProblem) =>
   sendingUnknown(OUTCOMES.unknownCode, [], { photoProblem })
 
-type StepOnTheWay = 'notOwned' | 'otherFormatOwned'
+type StepOnTheWay = 'notOwned' | 'otherFormatOwned' | 'formatNeeded'
 type OutcomeCases = Record<
   Exclude<AdditionAnswer['outcome'], StepOnTheWay>,
   ReturnType<typeof scanning>
@@ -105,11 +108,6 @@ const outcomeCases = {
     ...owning(OUTCOMES.newFormat.beer),
   }),
   alreadyOwned: afterScan(answering(OUTCOMES.alreadyOwned), owning(OUTCOMES.alreadyOwned.beer)),
-  formatNeeded: tasting(
-    NEW_BEER,
-    [answering(OUTCOMES.formatNeeded), answering({ ...NEW_BEER, isFormatPicked: true })],
-    null,
-  ),
   limitReached: tasting(NEW_BEER, [answering(LIMIT_REACHED), answering(NEW_BEER)]),
   pack: scanning(OUTCOMES.pack),
   unknownCode: sendingUnknown(OUTCOMES.unknownCode),
@@ -120,6 +118,7 @@ export const scanCases = {
   firstAddition: sendingUnknown({ ...OUTCOMES.unknownCode, isFirstAddition: true }),
   lookAlike: sendingUnknown(OUTCOMES.unknownCode, [LOOK_ALIKE]),
   manyLookAlikes: sendingUnknown(OUTCOMES.unknownCode, LOOK_ALIKES),
+  formatNeeded: tasting(NEW_BEER, answering({ ...NEW_BEER, isFormatPicked: true }), null),
   firstBeer: adding(FIRST_BEER),
   discovery: adding(DISCOVERY),
   addedWithoutPhoto: adding({ ...NEW_BEER, beer: NEVER_PHOTOGRAPHED }),
@@ -137,14 +136,10 @@ export const scanCases = {
     'POST /me/scans': answering(OUTCOMES.newFormat),
     ...owning(MANY_FORMATS_OWNED.beer),
   }),
-  offlineAddition: afterScan(
-    answeringLast({
-      outcome: 'notOwned',
-      catalogBeer: catalogBeerOf(NEW_BEER.beer),
-      format: NEW_BEER.format,
-    }),
-    { 'POST /me/scans': answering(NEW_BEER), ...owning(NEW_BEER.beer) },
-  ),
+  offlineAddition: afterScan(answeringLast(beforeAdding(NEW_BEER)), {
+    'POST /me/scans': answering(NEW_BEER),
+    ...owning(NEW_BEER.beer),
+  }),
   failedAddition: tasting(NEW_BEER, [BROKEN, answering(NEW_BEER)]),
   photoTooDark: photographing('dark'),
   photoTinted: photographing('tinted'),

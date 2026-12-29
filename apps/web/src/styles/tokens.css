@@ -311,6 +311,7 @@
   --star-target: calc(3 * var(--phone-rem));
   --stage-min-height: calc(22 * var(--phone-rem));
   --short-stage-min-height: calc(17 * var(--phone-rem));
+  --shortest-stage-min-height: calc(13.5 * var(--phone-rem));
   --aim-width: min(77vw, calc(20 * var(--phone-rem)));
   --aim-beer-min-height: 40dvh;
   --reviewed-photo-height: min(38dvh, calc(26 * var(--phone-rem)));
