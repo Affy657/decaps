@@ -12,7 +12,7 @@ const NEARLY_EMPTY = {
   color: null,
   style: null,
   alcoholByVolume: null,
-  awaitsPhoto: true,
+  missingPhotos: sample.formats.map(({ format }) => format),
   awaitedFields: ['style', 'color', 'alcoholByVolume'],
 }
 

@@ -3,22 +3,28 @@ import { useId } from 'react'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
+import type { BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { beerPhotoPath } from '@/shared/paths'
 import type { AwaitedField, CollectedBeer } from './collectedBeer'
 import { FactQuestion } from './FactQuestion'
 import styles from './MissingInfo.module.css'
 
-type MissingListProps = {
+type MissingInfoProps = {
   readonly beer: CollectedBeer
+  readonly shownFormat: BeerFormat | undefined
+}
+
+type MissingListProps = MissingInfoProps & {
   readonly onAsk: (field: AwaitedField) => void
 }
 
-function MissingList({ beer, onAsk }: MissingListProps) {
+function MissingList({ beer, shownFormat, onAsk }: MissingListProps) {
   const id = useId()
   const { missingInfo, common } = useTexts()
-  const { awaitedFields, awaitsPhoto } = beer
-  if (awaitedFields.length === 0 && !awaitsPhoto) return null
+  const { awaitedFields, formats, missingPhotos } = beer
+  const missingPhoto = missingPhotos.find((format) => format === shownFormat)
+  if (awaitedFields.length === 0 && missingPhoto === undefined) return null
   return (
     <section>
       <div className={styles.heading}>
@@ -37,11 +43,11 @@ function MissingList({ beer, onAsk }: MissingListProps) {
             </Button>
           </li>
         ))}
-        {awaitsPhoto && (
+        {missingPhoto !== undefined && (
           <li>
-            <ButtonLink variant="ghost" to={beerPhotoPath(beer.id)}>
+            <ButtonLink variant="ghost" to={beerPhotoPath(beer.id, missingPhoto)}>
               <Plus className={styles.icon} aria-hidden="true" />
-              {missingInfo.photo}
+              {formats.length > 1 ? missingInfo.formatPhoto : missingInfo.photo}
             </ButtonLink>
           </li>
         )}
@@ -50,11 +56,11 @@ function MissingList({ beer, onAsk }: MissingListProps) {
   )
 }
 
-export function MissingInfo({ beer }: { readonly beer: CollectedBeer }) {
+export function MissingInfo({ beer, shownFormat }: MissingInfoProps) {
   return (
     <div className={styles.missing}>
       <FactQuestion beerId={beer.id}>
-        {(ask) => <MissingList beer={beer} onAsk={ask} />}
+        {(ask) => <MissingList beer={beer} shownFormat={shownFormat} onAsk={ask} />}
       </FactQuestion>
     </div>
   )

@@ -161,10 +161,10 @@ describe('Addition', () => {
   })
 
   it('asks for the photo of a beer that has none', () => {
-    renderNewBeer(beerWith({ id: 'pipeau', awaitsPhoto: true }))
+    renderNewBeer(beerWith({ id: 'pipeau', missingPhotos: ['bottle33'] }))
     expect(screen.getByRole('link', { name: /Il manque sa photo/ })).toHaveAttribute(
       'href',
-      '/app/collection/pipeau/photo',
+      '/app/collection/pipeau/formats/bottle33/photo',
     )
   })
 
@@ -179,7 +179,7 @@ describe('Addition', () => {
         id: 'pipeau',
         alcoholByVolume: null,
         color: null,
-        awaitsPhoto: true,
+        missingPhotos: ['bottle33'],
         awaitedFields: ['alcoholByVolume', 'color'],
       }),
     )
@@ -196,7 +196,7 @@ describe('Addition', () => {
         id: 'pipeau',
         color: null,
         style: null,
-        awaitsPhoto: true,
+        missingPhotos: ['bottle33'],
         awaitedFields: ['color', 'style'],
       }),
     )

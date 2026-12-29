@@ -288,6 +288,7 @@ const ANSWERS = {
     memberCount: 9,
     toCheck: false,
     catalogPhoto: null,
+    catalogPhotos: [],
     info: { brewery: BREWERIES[1].id, story: BREWERIES[0].story },
     codes: [
       { gtin: '02000000000909', isPack: false, format: 'bottle33', volumeCentiliters: 33 },

@@ -31,7 +31,7 @@ public sealed record FriendBeerResponse(
         added.Beer.Name,
         added.Beer.Color,
         added.Format,
-        CatalogPhotoResponse.From(added.Beer.Photo),
+        CatalogPhotoResponse.Of(added.Beer, added.Format),
         added.Rating?.Stars,
         added.AddedAt,
         added.IsDiscovery,

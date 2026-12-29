@@ -51,12 +51,15 @@ function Introduction({ answer, isNeverSeen }: Pick<AdditionProps, 'answer' | 'i
 }
 
 function Celebration({ answer, isNeverSeen }: Pick<AdditionProps, 'answer' | 'isNeverSeen'>) {
-  if (answer.outcome !== 'newBeer') return null
-  const { beer, beerCount } = answer
+  if (!isOwned(answer)) return null
+  const { outcome, beer, format } = answer
+  const asksFacts = outcome === 'newBeer' && !isNeverSeen
   return (
     <>
-      <NextMissingInfo beer={isNeverSeen ? { ...beer, awaitedFields: [] } : beer} />
-      <div className={styles.install}>{beerCount === 1 && <InstallSuggestion />}</div>
+      <NextMissingInfo beer={asksFacts ? beer : { ...beer, awaitedFields: [] }} format={format} />
+      <div className={styles.install}>
+        {outcome === 'newBeer' && answer.beerCount === 1 && <InstallSuggestion />}
+      </div>
     </>
   )
 }

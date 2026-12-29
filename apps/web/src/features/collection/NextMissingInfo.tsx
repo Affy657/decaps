@@ -1,4 +1,5 @@
 import { Droplet, Hop, Percent } from 'lucide-react'
+import type { BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import type { AwaitedField, CollectedBeer } from './collectedBeer'
 import { FactQuestion } from './FactQuestion'
@@ -25,7 +26,12 @@ function MissingFact({ fact, onAsk }: MissingFactProps) {
   )
 }
 
-export function NextMissingInfo({ beer }: { readonly beer: CollectedBeer }) {
+type NextMissingInfoProps = {
+  readonly beer: CollectedBeer
+  readonly format: BeerFormat
+}
+
+export function NextMissingInfo({ beer, format }: NextMissingInfoProps) {
   const [fact] = beer.awaitedFields
   return (
     <div className={styles.next}>
@@ -35,7 +41,9 @@ export function NextMissingInfo({ beer }: { readonly beer: CollectedBeer }) {
           return (
             <>
               {isAsked && <MissingFact fact={fact} onAsk={ask} />}
-              {!isAsked && beer.awaitsPhoto && <MissingPhoto beerId={beer.id} />}
+              {!isAsked && beer.missingPhotos.includes(format) && (
+                <MissingPhoto beer={beer} format={format} />
+              )}
             </>
           )
         }}

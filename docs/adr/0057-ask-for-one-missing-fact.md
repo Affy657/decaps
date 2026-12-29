@@ -1,4 +1,4 @@
-# 0055 The page of a beer says what it misses, and a scan asks for one fact
+# 0057 The page of a beer says what it misses, and a scan asks for one fact
 
 - Status: Accepted
 - Date: 2026-12-29
@@ -9,8 +9,8 @@ Many pages of the catalog arrive almost empty. A member can already suggest a ch
 
 ## Decision
 
-- **The page of a beer in the collection lists what it misses**: its strength, its color, its style and its photo. Each one opens the right field, with nothing else to fill.
-- **`awaitedFields` comes from the API with each owned beer**, next to `awaitsPhoto`. A field leaves the list as soon as any member has sent it, and comes back if the admin rejects it. A member whose additions are blocked is asked nothing.
+- **The page of a beer in the collection lists what it misses**: its strength, its color, its style and its photo. Each one opens the right field, with nothing else to fill. The photo is the one of the format on screen, see [0055](0055-one-photo-per-format.md).
+- **`awaitedFields` comes from the API with each owned beer**, next to `missingPhotos`. A field leaves the list as soon as any member has sent it, and comes back if the admin rejects it. A member whose additions are blocked is asked nothing.
 - **After an addition, the same screen shows one missing thing at most**, the strength first, then the color, the style and the photo. It is a line that can be left alone, never a step before or after the addition, see [0054](0054-one-press-adds-the-beer-and-its-opinion.md). The member who has just written the page of an unknown beer is only asked for a photo when there is none.
 - **An answer is a suggested change like the others.** The admin checks it, and it earns its XP only once accepted.
 - **The warning about strikes comes before the first of these answers only**, then the phone remembers it. "Suggest a change", which can rewrite a page that is right, keeps it each time.

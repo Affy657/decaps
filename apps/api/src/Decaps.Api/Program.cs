@@ -173,6 +173,7 @@ app.MapFavoriteEndpoints();
 app.MapAdditionEndpoints();
 app.MapMemberEndpoints();
 app.MapFriendEndpoints();
+app.MapBlockEndpoints();
 app.MapCheerEndpoints();
 app.MapSentBeerEndpoints();
 app.MapWishEndpoints();

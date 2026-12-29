@@ -57,5 +57,5 @@ internal sealed class InMemoryCollectionStore(Beer entry) : ICollectionStore
         Task.FromResult(new OwnedBeers(Stored is { IsOwned: true } owned ? [View(owned)] : [], CatalogHelp.None, IsBlocked));
 
     private OwnedBeer View(CollectedBeer collected) =>
-        OwnedBeer.From(entry, collected, sentPhoto: null, sentFields: new HashSet<BeerField>(), IsBlocked, new Dictionary<Gtin, BeerCode>());
+        OwnedBeer.From(entry, collected, new Dictionary<BeerFormat, SentPhoto>(), new HashSet<BeerField>(), IsBlocked, new Dictionary<Gtin, BeerCode>());
 }

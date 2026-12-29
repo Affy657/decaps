@@ -18,7 +18,7 @@ function Page() {
   const beer = collection?.beers[0]
   return beer === undefined ? null : (
     <main>
-      <MissingInfo beer={beer} />
+      <MissingInfo beer={beer} shownFormat={beer.formats[0].format} />
     </main>
   )
 }

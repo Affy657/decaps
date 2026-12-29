@@ -29,7 +29,7 @@ public static class CatalogAdminEndpoints
             .ProducesApiProblem(StatusCodes.Status409Conflict)
             .ProducesChangeProblems();
         admin.MapPut("/beers/{beer}", CorrectBeerAsync).WithName("CorrectBeer").ProducesChangeProblems();
-        admin.MapPut("/beers/{beer}/photo", ReplacePhotoAsync)
+        admin.MapPut("/beers/{beer}/formats/{format}/photo", ReplacePhotoAsync)
             .WithName("ReplaceCatalogPhoto")
             .Accepts<CatalogPhotoForm>(MediaTypeNames.Multipart.FormData)
             .WithMetadata(new RequestSizeLimitAttribute(SentPhotos.MaximumWeight))
@@ -59,12 +59,21 @@ public static class CatalogAdminEndpoints
 
     private static async Task<Results<NoContent, ProblemHttpResult>> ReplacePhotoAsync(
         Guid beer,
+        string format,
         CatalogPhotoForm form,
         ReplaceCatalogPhoto replaceCatalogPhoto,
-        CancellationToken cancellationToken) =>
-        await form.ReadPhotoAsync(cancellationToken) is { } photo
-            ? ApiAnswers.AnswerOf(await replaceCatalogPhoto.ExecuteAsync(new BeerId(beer), photo, cancellationToken))
+        CancellationToken cancellationToken)
+    {
+        if (!EnumNames.TryRead<BeerFormat>(format, out var photographed))
+        {
+            return ApiAnswers.AnswerOf(CatalogChange.NotFound);
+        }
+
+        return await form.ReadPhotoAsync(cancellationToken) is { } photo
+            ? ApiAnswers.AnswerOf(
+                await replaceCatalogPhoto.ExecuteAsync(new BeerId(beer), photographed, photo, cancellationToken))
             : ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.InvalidPhoto);
+    }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> CreateBeerAsync(
         NewBeerBody body,

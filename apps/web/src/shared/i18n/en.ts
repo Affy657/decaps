@@ -139,6 +139,7 @@ const errors: Record<ApiErrorCode, string> = {
   unknownMember: 'This member does not exist, or has deleted their account.',
   cannotFollowYourself: 'You already follow yourself everywhere. Pick someone else.',
   cannotReportYourself: 'You cannot report yourself.',
+  cannotBlockYourself: 'You cannot block yourself.',
   additionsBlocked:
     'You can no longer add beers to the catalog. You can still scan the ones already in it.',
   beerToCheck: 'This beer has not been checked yet. Approve it first.',
@@ -305,6 +306,14 @@ export const en: Texts = {
     send: 'Send the report',
     sentTitle: 'Report sent',
     sentText: 'Thank you, we will take a look.',
+  },
+  block: {
+    open: (name: string) => `Block ${name}`,
+    question: (name: string) => `Block ${name}?`,
+    text: (name: string) =>
+      `You will no longer follow each other or see each other in the app. We will not tell ${name}. You can change your mind in your settings.`,
+    confirm: 'Block',
+    keep: 'Do not block',
   },
   memberFeedback: {
     title: 'Send feedback',
@@ -504,6 +513,7 @@ export const en: Texts = {
     account: 'Account',
     signedInAs: (username) => `Signed in as ${username}`,
     devices: 'Signed-in devices',
+    blockedMembers: 'Blocked members',
     myData: 'Download my data',
     signOut: 'Sign out',
     deleteAccount: 'Delete my account',
@@ -660,6 +670,7 @@ export const en: Texts = {
     takePhoto: 'Take the photo',
     pickPhoto: 'Take a photo',
     noCameraTitle: 'Add a photo',
+    beerInFormat: (name, format) => `${name}, ${format}`,
     noCameraText:
       'Put the beer in the light, logo towards you, and take all of it, without your fingers in front.',
     checkTitle: 'Check the entry',
@@ -964,6 +975,7 @@ export const en: Texts = {
     notYours: 'Not in your collection',
     scanToRate: 'Scan it to rate it.',
     photoMissing: 'Its photo is missing',
+    formatPhotoMissing: 'The photo of this format is missing',
     takeItsPhoto: 'Take a picture of it.',
     missing: 'This beer is no longer in the catalog',
   },
@@ -1027,6 +1039,7 @@ export const en: Texts = {
     title: 'Missing',
     info: 'If what you send is right, you earn XP once we have checked it.',
     photo: 'Its photo',
+    formatPhoto: 'The photo of this format',
     fields: { alcoholByVolume: 'Its strength', color: 'Its color', style: 'Its style' },
     alone: {
       alcoholByVolume: 'Its strength is missing',

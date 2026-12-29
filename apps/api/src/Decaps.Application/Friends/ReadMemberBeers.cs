@@ -5,8 +5,11 @@ namespace Decaps.Application.Friends;
 
 public sealed class ReadMemberBeers(IFriendStore friends, ICollectionStore collections)
 {
-    public async Task<OwnedBeers?> ExecuteAsync(Username username, CancellationToken cancellationToken) =>
-        await friends.FindAsync(username, cancellationToken) is { } member
+    public async Task<OwnedBeers?> ExecuteAsync(
+        MemberId reader,
+        Username username,
+        CancellationToken cancellationToken) =>
+        await friends.FindAsync(reader, username, cancellationToken) is { } member
             ? await collections.ReadAsync(member, cancellationToken)
             : null;
 }

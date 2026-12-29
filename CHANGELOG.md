@@ -2,6 +2,24 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.35.1] - 2026-12-29
+
+### Changed
+
+- **One step after a scan**: the stars, the taste and the XP to earn are there as soon as the beer is, and "Ajouter à ma collection" saves them all with it, for a new beer as for a new format.
+
+## [0.35.0] - 2026-12-29
+
+### Added
+
+- **Claude sees the doubts and adds a beer**: from a chat, it reads what waits for a check, with the likely duplicates and the doubtful codes, and adds a beer that the catalog misses, with its source. The admin takes it back in two taps.
+- **A wish list**: "I'd like to taste it" on a beer that you do not have keeps it in a list on your profile, until you find it.
+
+### Changed
+
+- **Lighter and rarer downloads**: the answers of the server are compressed, and a photo that a member took is no longer asked for again at each visit.
+- **A lower bar at the top of the pages**, as close to its edge as the navigation bar.
+
 ## [0.34.0] - 2026-12-29
 
 ### Added

@@ -1,0 +1,8 @@
+{
+  "kind": "fixed",
+  "changelog": "**Each format of a beer keeps its own photo**: the photo of a bottle no longer stands for the can, and the page of a beer asks for the photo of the format that has none.",
+  "news": {
+    "fr": "Chaque format d’une bière garde sa propre photo : la bouteille ne remplace plus la canette.",
+    "en": "Each format of a beer keeps its own photo: the bottle no longer replaces the can."
+  }
+}

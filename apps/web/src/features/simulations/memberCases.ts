@@ -18,6 +18,7 @@ import {
   MANY_WISHES,
   NEARLY_EMPTY,
   NEVER_PHOTOGRAPHED,
+  PHOTOGRAPHED_IN_ONE_FORMAT,
 } from './sampleBeers'
 import {
   CROWD_FOLLOWED,
@@ -106,9 +107,24 @@ export const collectionCases = {
   photoMissing: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
     'GET /me/collection': [
       answering(collectionWith(NEVER_PHOTOGRAPHED)),
-      answering(collectionWith({ ...NEVER_PHOTOGRAPHED, awaitsPhoto: false, photo: PHOTO })),
+      answering(
+        collectionWith({
+          ...NEVER_PHOTOGRAPHED,
+          ownPhotos: [{ format: 'bottle33', address: PHOTO }],
+          missingPhotos: [],
+        }),
+      ),
     ],
     'GET /beers/{beer}': answering(catalogBeerOf(NEVER_PHOTOGRAPHED)),
+  }),
+  formatPhotoMissing: caseAt(beerPath(PHOTOGRAPHED_IN_ONE_FORMAT.id), {
+    'GET /me/collection': answering(
+      collectionWith({
+        ...PHOTOGRAPHED_IN_ONE_FORMAT,
+        ownPhotos: [{ format: 'can50', address: PHOTO }],
+      }),
+    ),
+    'GET /beers/{beer}': answering(catalogBeerOf(PHOTOGRAPHED_IN_ONE_FORMAT)),
   }),
   factsMissing: missingFacts({}),
   factNotSent: missingFacts({ 'POST /beers/{beer}/change-requests': [BROKEN, DONE] }),
@@ -154,6 +170,9 @@ export const friendsCases = {
   }),
   newMember: caseAt(memberPath(NEW_MEMBER.username), {
     'GET /members/{username}': answering(NEW_MEMBER),
+  }),
+  stuckBlocking: caseAt(memberPath(LUCAS.username), {
+    'PUT /me/blocked-members/{username}': BROKEN,
   }),
   greatCollector: caseAt(memberPath(GREAT_COLLECTOR.username), {
     'GET /members/{username}': answering(GREAT_COLLECTOR),

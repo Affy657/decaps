@@ -13,8 +13,12 @@ from . import shapes
 from .test_faults import photo_of
 
 
-def a_beer(beer, name, has_photo=False):
-    return {"id": beer, "name": name, "hasPhoto": has_photo}
+def a_beer(beer, name, photographed=()):
+    return {"id": beer, "name": name, "photographedFormats": list(photographed)}
+
+
+def sent(beer, photo, beer_format="can50"):
+    return {"beer": beer, "format": beer_format, "photo": photo}
 
 
 class ReaderOf:
@@ -53,9 +57,9 @@ def test_reads_the_photos_of_each_beer_from_the_queue(batch):
     add("a.png", shapes.can())
     write_queue(
         [
-            {"id": "1", "beer": "canular", "photo": "a.png"},
-            {"id": "2", "beer": "canular", "photo": "b.png"},
-            {"id": "3", "beer": "factice", "photo": None},
+            sent("canular", "a.png"),
+            sent("canular", "b.png"),
+            sent("factice", None),
         ],
         [a_beer("canular", "Canular Cerise"), a_beer("factice", "Factice")],
     )
@@ -64,6 +68,23 @@ def test_reads_the_photos_of_each_beer_from_the_queue(batch):
 
     assert (beer.id, beer.name) == ("canular", "Canular Cerise")
     assert [photo.name for photo in beer.photos] == ["a.png", "b.png"]
+
+
+def test_prepares_a_photo_for_each_format_of_a_beer(batch):
+    folder, add, write_queue, reader = batch
+    add("can.png", shapes.can())
+    add("bottle.png", shapes.bottle())
+    write_queue(
+        [sent("canular", "can.png"), sent("canular", "bottle.png", "bottle33")],
+        [a_beer("canular", "Canular Cerise", photographed=["can50"])],
+    )
+
+    bottle, can = prepare(folder, reader)
+
+    assert (bottle.title, can.title) == ("Canular Cerise, bottle33", "Canular Cerise, can50")
+    summary = json.loads((folder / "photos.json").read_text(encoding="utf-8"))
+    assert [(line["format"], line["small"]) for line in summary["photos"]] == [("bottle33", "bottle-320.webp")]
+    assert [(line["format"], line["small"]) for line in summary["replacements"]] == [("can50", "can-320.webp")]
 
 
 def test_takes_each_photo_for_a_beer_without_a_queue(batch):
@@ -83,7 +104,7 @@ def test_keeps_the_sharpest_good_photo_and_says_why_the_others_are_out(batch):
     add("sharp.png", shapes.can())
     add("held.png", shapes.with_finger(shapes.can(), height=200))
     write_queue(
-        [{"id": name, "beer": "canular", "photo": f"{name}.png"} for name in ("soft", "sharp", "held")],
+        [sent("canular", f"{name}.png") for name in ("soft", "sharp", "held")],
         [a_beer("canular", "Canular Cerise")],
     )
 
@@ -97,7 +118,7 @@ def test_keeps_the_sharpest_good_photo_and_says_why_the_others_are_out(batch):
 def test_writes_the_two_sizes_without_metadata(batch):
     folder, add, write_queue, reader = batch
     add("sharp.png", shapes.can())
-    write_queue([{"id": "1", "beer": "canular", "photo": "sharp.png"}], [a_beer("canular", "Canular")])
+    write_queue([sent("canular", "sharp.png")], [a_beer("canular", "Canular")])
 
     prepare(folder, reader)
 
@@ -114,8 +135,8 @@ def test_writes_the_lines_to_publish_and_a_sheet(batch):
     add("held.png", shapes.with_finger(shapes.can(), height=200))
     write_queue(
         [
-            {"id": "1", "beer": "canular", "photo": "sharp.png"},
-            {"id": "2", "beer": "factice", "photo": "held.png"},
+            sent("canular", "sharp.png"),
+            sent("factice", "held.png"),
         ],
         [a_beer("canular", "Canular Cerise"), a_beer("factice", "Brune à la Façade")],
     )
@@ -123,11 +144,17 @@ def test_writes_the_lines_to_publish_and_a_sheet(batch):
     prepare(folder, reader)
 
     assert json.loads((folder / "photos.json").read_text(encoding="utf-8")) == {
-        "photos": [{"beer": "canular", "small": "sharp-320.webp", "large": "sharp-960.webp"}],
+        "photos": [{"beer": "canular", "format": "can50", "small": "sharp-320.webp", "large": "sharp-960.webp"}],
         "others": [],
         "replacements": [],
         "refused": [
-            {"beer": "factice", "name": "Brune à la Façade", "photo": "held.png", "faults": ["a hand or the dark hides the edge"]}
+            {
+                "beer": "factice",
+                "format": "can50",
+                "name": "Brune à la Façade",
+                "photo": "held.png",
+                "faults": ["a hand or the dark hides the edge"],
+            }
         ],
     }
     with Image.open(folder / "sheet.jpg") as sheet:
@@ -157,20 +184,20 @@ def test_goes_on_when_a_photo_cannot_be_read(batch):
 def test_sets_apart_a_photo_that_would_replace_the_one_online(batch):
     folder, add, write_queue, reader = batch
     add("sharp.png", shapes.can())
-    write_queue([{"id": "1", "beer": "canular", "photo": "sharp.png"}], [a_beer("canular", "Canular", has_photo=True)])
+    write_queue([sent("canular", "sharp.png")], [a_beer("canular", "Canular", photographed=["can50"])])
 
     prepare(folder, reader)
 
     summary = json.loads((folder / "photos.json").read_text(encoding="utf-8"))
     assert summary["photos"] == []
-    assert summary["replacements"] == [{"beer": "canular", "small": "sharp-320.webp", "large": "sharp-960.webp"}]
+    assert summary["replacements"] == [{"beer": "canular", "format": "can50", "small": "sharp-320.webp", "large": "sharp-960.webp"}]
 
 
 def test_reads_the_photos_that_adrien_adds_next_to_a_queue(batch):
     folder, add, write_queue, _ = batch
     add("sent.png", shapes.can())
     add("factice.png", shapes.can())
-    write_queue([{"id": "1", "beer": "canular", "photo": "sent.png"}], [a_beer("canular", "Canular")])
+    write_queue([sent("canular", "sent.png")], [a_beer("canular", "Canular")])
 
     assert [(beer.id, beer.name) for beer in read_beers(folder)] == [("canular", "Canular"), (None, "factice")]
 

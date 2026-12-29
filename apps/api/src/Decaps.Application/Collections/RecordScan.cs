@@ -99,8 +99,8 @@ public sealed class RecordScan(
             ?? OwnedBeer.From(
                 beer,
                 collected,
-                sentPhoto: null,
-                sentFields: new HashSet<BeerField>(),
+                new Dictionary<BeerFormat, SentPhoto>(),
+                new HashSet<BeerField>(),
                 collection.IsBlocked,
                 new Dictionary<Gtin, BeerCode> { [request.Code] = code });
         var outcome = collected.OutcomeOf(request.Scan);

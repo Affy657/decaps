@@ -13,6 +13,8 @@ public sealed record OwnedFormatResponse(
     DateTimeOffset AddedAt,
     string? CorrectableCode);
 
+public sealed record OwnPhotoResponse(BeerFormat Format, string Address);
+
 public sealed record OwnedBeerResponse(
     Guid Id,
     string Name,
@@ -25,9 +27,10 @@ public sealed record OwnedBeerResponse(
     decimal? Rating,
     bool Liked,
     TasteResponse Taste,
-    string? Photo,
     CatalogPhotoResponse? CatalogPhoto,
-    bool AwaitsPhoto,
+    IReadOnlyList<FormatPhotoResponse> CatalogPhotos,
+    IReadOnlyList<OwnPhotoResponse> OwnPhotos,
+    IReadOnlyList<BeerFormat> MissingPhotos,
     IReadOnlyList<BeerField> AwaitedFields,
     IReadOnlyList<OwnedFormatResponse> Formats,
     BeerFormat? FavoriteFormat)
@@ -44,9 +47,11 @@ public sealed record OwnedBeerResponse(
         owned.Rating?.Stars,
         owned.IsLiked,
         TasteResponse.From(owned.Taste),
-        owned.Beer.Photo is null ? AdditionEndpoints.AddressOf(owned.Beer.Id, owned.OwnPhoto) : null,
-        CatalogPhotoResponse.From(owned.Beer.Photo),
-        owned.AwaitsPhoto,
+        CatalogPhotoResponse.Of(owned.Beer),
+        FormatPhotoResponse.From(owned.Beer),
+        [.. owned.FindOwnPhotos().Select(photo =>
+            new OwnPhotoResponse(photo.Format, AdditionEndpoints.AddressOf(owned.Beer.Id, photo)))],
+        owned.FindMissingPhotos(),
         owned.AwaitedFields,
         [.. owned.Formats.Select(format =>
             new OwnedFormatResponse(

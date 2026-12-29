@@ -27,6 +27,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
     private const string AdminRoutes = " /admin/";
     private const string RecipientsRoute = "POST /me/collection/{beer}/recipients";
     private const string CheerRoutes = "/collection/{beer}/cheer";
+    private const string BlockRoutes = "/me/blocked-members/";
     private const string PickedFormatRoute = "PUT /codes/{gtin}/format";
 
     private static readonly HttpMethod[] EveryMethod =
@@ -61,7 +62,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             secret = Base64Url.EncodeToString(new byte[16]),
         },
         ["PUT /me/favorites"] = new { beers = new[] { PostgresApiFixture.Blonde.Value } },
-        ["PUT /me/collection/{beer}/photo"] = SampleForms.SinglePhoto(SamplePhotos.Jpeg(1200, 1600)),
+        ["PUT /me/collection/{beer}/formats/{format}/photo"] = SampleForms.SinglePhoto(SamplePhotos.Jpeg(1200, 1600)),
         ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
         ["PUT /me/collection/{beer}/taste"] = new { bitter = 4 },
         ["POST /admin/assistant/authorizations"] = SampleAssistant.Request,
@@ -74,7 +75,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             color = "blonde",
             alcoholByVolume = 5,
         },
-        ["PUT /admin/beers/{beer}/photo"] = SampleForms.CatalogPhoto(
+        ["PUT /admin/beers/{beer}/formats/{format}/photo"] = SampleForms.CatalogPhoto(
             SamplePhotos.ExtendedWebp(120, 320),
             SamplePhotos.ExtendedWebp(360, 960)),
         ["PUT /admin/beers/{beer}/info"] = new { story = new { french = "Née d'une blague.", english = "Born as a joke." } },
@@ -116,7 +117,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
 
     private readonly StrikeId _received = new(Guid.CreateVersion7());
     private readonly StrikeId _given = new(Guid.CreateVersion7());
-    private readonly string _struck = $"Struck{Guid.CreateVersion7().ToString("N")[^8..]}";
+    private readonly string _oneOff = $"OneOff{Guid.CreateVersion7().ToString("N")[^8..]}";
 
     public static TheoryData<string, string, string> Cells
     {
@@ -303,15 +304,16 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             "feedback" => (await api.AddFeedbackAsync()).Value,
             "strike" => _received.Value,
             "session" when person == Author => (await client.ReadAsync<OwnSessionResponse[]>("/me/sessions"))[0].Id,
-            "username" when IsAboutStrike(route) => await AddStruckMemberAsync(),
+            "username" when IsAboutOneOff(route) => await AddOneOffMemberAsync(),
             _ => Guid.Empty,
         };
 
-    private static bool IsAboutStrike(string route) => route.Contains("{strike}", StringComparison.Ordinal);
+    private static bool IsAboutOneOff(string route) =>
+        route.Contains("{strike}", StringComparison.Ordinal) || route.Contains(BlockRoutes, StringComparison.Ordinal);
 
-    private async Task<Guid> AddStruckMemberAsync()
+    private async Task<Guid> AddOneOffMemberAsync()
     {
-        using var struck = await api.CreateMemberClientAsync(name: _struck, struck: _given);
+        using var member = await api.CreateMemberClientAsync(name: _oneOff, struck: _given);
         return _given.Value;
     }
 
@@ -361,7 +363,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
                 "photo" => photo.Value,
                 "addition" or "brewery" or "claim" or "changeRequest" or "report" or "fact" or "feedback" or "strike" or "session" => contribution.ToString(),
                 "profilePhoto" => contribution.ToString("N"),
-                "username" when IsAboutStrike(route) => _struck,
+                "username" when IsAboutOneOff(route) => _oneOff,
                 var name => ParameterValues[name],
             }) + Queries.GetValueOrDefault(route);
         var address = route.Contains(OutsideTheApi.Name, StringComparison.Ordinal) ? path : $"/api{path}";
