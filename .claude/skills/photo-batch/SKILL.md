@@ -22,14 +22,14 @@ It downloads the queue, reads each photo, cuts the good ones out, and leaves in 
 | `queue.json` | What the members added, and the catalog |
 | `<photo>-320.webp`, `<photo>-960.webp` | The good photos, ready to publish |
 | `sheet.jpg` | The contact sheet: the photo kept for each beer, the other good ones, then the refused ones with the reason |
-| `photos.json` | `photos`: the lines to copy in `publication.json`. `others`: the lines to take instead of them. `refused`: what to take again |
+| `photos.json` | `photos`: the lines to copy in `publication.json`. `others`: the lines to take instead of them. `replacements`: the same for a beer whose photo is already online, which stays unless Adrien prefers the new one. `refused`: what to take again |
 
 It needs `uv`, the BiRefNet lite model in `data/modele/birefnet-lite.onnx`, and Google, asked first with the command to sign in: `gcloud auth application-default login`. It reads the settings of production by itself, on this computer only and never in an online session. Count about 20 seconds per photo.
 
-For a folder of Adrien's photos without a queue, only the cutout runs, and each photo counts as a beer:
+Adrien's own photos go in the same folder: each one that the queue does not name counts as a beer, and its line waits for the `id`. An iPhone photo in HEIC is refused, export it in JPEG first. For a folder without a queue, only the cutout runs:
 
 ```
-uv run --project tools/cut-out python -m cut_out data/<batch>
+uv run --locked --directory tools/cut-out python -m cut_out ../../data/<batch>
 ```
 
 `queue.json` holds:
@@ -60,7 +60,7 @@ The command refuses a photo that is blurred, dark, under a colored light, too sm
 
 1. **The label faces the camera**, with its whole name. The command does not read it.
 2. The edges are clean, without a finger or a piece of the background.
-3. The colors are those of the label.
+3. The colors are those of the label. The command corrects the light only when it finds a white on the beer. Do not repaint a label or change its colors.
 4. When a beer has several good photos, the command keeps the sharpest. Another one can show the label better.
 
 The limits are in `tools/cut-out/cut_out/faults.py`. They come from the 15 photos of 2026-12-28: when a bad photo passes or a good one is refused, add its case to the tests, then move the limit.

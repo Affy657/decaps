@@ -9,16 +9,18 @@ LEAST_HEIGHT = 480
 READING_HEIGHT = 960
 LEAST_CONTRAST = 60
 LEAST_SHARPNESS = 0.062
-LEAST_BRIGHTNESS = 90
+LEAST_BRIGHTNESS = 100
 USUAL_BLUE_TO_RED = (0.5, 1.2)
 USUAL_GREEN_TO_RED = 0.7
 LEAN_LIMIT = 15
 MOST_LOST = 0.012
 LARGEST_FOOT_GAP = 0.01
+BEER_SHAPE = (0.15, 0.9)
 
 
 class Fault(StrEnum):
-    UNREADABLE = "the file is not a photo"
+    UNREADABLE = "the file cannot be read"
+    FAILED = "the tool failed on it"
     NO_BEER = "no beer found"
     CUT = "the beer goes out of the photo"
     SMALL = "the beer is too small"
@@ -45,6 +47,11 @@ def sharpness_of(photo: np.ndarray, outline: Outline) -> float:
     return float(np.percentile(details, 98) / max(contrast, LEAST_CONTRAST))
 
 
+def has_the_shape_of_a_beer(outline: Outline) -> bool:
+    slimmest, widest = BEER_SHAPE
+    return bool(slimmest <= np.ptp(outline.points[:, 0]) / outline.height <= widest)
+
+
 def has_colored_light(photo: np.ndarray) -> bool:
     colors = photo.reshape(-1, 3).astype(np.float32)
     brightness = colors.mean(axis=1)
@@ -69,7 +76,7 @@ def is_confirmed(outline: Outline, closer_mask: np.ndarray) -> bool:
 
 
 def faults_of(photo: np.ndarray, outline: Outline | None, closer_mask: np.ndarray) -> list[Fault]:
-    if outline is None:
+    if outline is None or not has_the_shape_of_a_beer(outline):
         return [Fault.NO_BEER]
     beer = photo[drawn(outline, photo.shape) > 0]
     found = {
@@ -78,7 +85,7 @@ def faults_of(photo: np.ndarray, outline: Outline | None, closer_mask: np.ndarra
         Fault.LEANING: abs(outline.lean) > LEAN_LIMIT,
         Fault.HAND: not (outline.is_even and is_confirmed(outline, closer_mask)),
         Fault.BLURRED: sharpness_of(photo, outline) < LEAST_SHARPNESS,
-        Fault.DARK: np.percentile(beer.mean(axis=1), 90) < LEAST_BRIGHTNESS,
+        Fault.DARK: np.percentile(beer.max(axis=1), 98) < LEAST_BRIGHTNESS,
         Fault.COLORED_LIGHT: has_colored_light(photo),
     }
     return [fault for fault, is_there in found.items() if is_there]

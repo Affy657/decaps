@@ -3,7 +3,11 @@ import { preparePhotos } from './photo-rules.mjs'
 
 const computer = {
   read(command) {
-    const { status, stdout } = spawnSync(command, { shell: true, encoding: 'utf8' })
+    const { status, stdout } = spawnSync(command, {
+      shell: true,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'inherit'],
+    })
     return status === 0 ? stdout.trim() : null
   },
   run(command, settings) {

@@ -26,7 +26,7 @@ function computerWhere({ failing = [], project = 'decaps-test' } = {}) {
 
 const FETCH =
   'dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- fetch data/lot-2026-12-29'
-const CUT = 'uv run --project tools/cut-out python -m cut_out data/lot-2026-12-29'
+const CUT = 'uv run --locked --directory tools/cut-out python -m cut_out ../../data/lot-2026-12-29'
 
 describe('preparePhotos', () => {
   it('downloads the queue with the settings of production, then cuts the beers out', () => {
@@ -63,7 +63,7 @@ describe('preparePhotos', () => {
     const computer = computerWhere({ failing: [secret] })
 
     assert.throws(() => preparePhotos('data/lot-2026-12-29', computer), {
-      message: 'Google does not give Auth__EmailHashKey',
+      message: 'Google does not give Auth__EmailHashKey. Sign in again: gcloud auth login',
     })
     assert.deepEqual(computer.played, [])
   })

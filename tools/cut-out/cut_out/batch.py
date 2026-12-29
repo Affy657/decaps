@@ -1,4 +1,5 @@
 import json
+from collections import Counter
 from dataclasses import dataclass, field
 from itertools import groupby
 from pathlib import Path
@@ -9,13 +10,23 @@ from PIL import Image
 
 from .faults import Fault, faults_of, sharpness_of
 from .finish import cut_out, with_height
-from .outline import outline_of
+from .outline import Outline, outline_of
 from .sheet import sheet_of
 
 HEIGHTS = SMALL, LARGE = 320, 960
-PHOTO_TYPES = {".jpg", ".jpeg", ".png", ".webp"}
+PHOTO_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif"}
 QUALITY = 82
 SHEET = "sheet.jpg"
+SUMMARY = "photos.json"
+PREVIEW = (560, 960)
+
+
+class SameName(Exception):
+    pass
+
+
+def result_of(source: str, height: int) -> str:
+    return f"{Path(source).stem}-{height}.webp"
 
 
 @dataclass(frozen=True)
@@ -23,6 +34,7 @@ class BeerToPhotograph:
     id: str | None
     name: str
     photos: list[Path]
+    has_photo: bool = False
 
 
 @dataclass(frozen=True)
@@ -30,10 +42,10 @@ class ReadPhoto:
     source: str
     faults: list[Fault]
     sharpness: float = 0
-    picture: Image.Image | None = None
+    preview: Image.Image | None = None
 
     def file_of(self, height: int) -> str:
-        return f"{Path(self.source).stem}-{height}.webp"
+        return result_of(self.source, height)
 
 
 @dataclass(frozen=True)
@@ -41,6 +53,7 @@ class PreparedBeer:
     id: str | None
     name: str
     kept: ReadPhoto | None
+    has_photo: bool = False
     others: list[ReadPhoto] = field(default_factory=list)
     refused: list[ReadPhoto] = field(default_factory=list)
 
@@ -50,17 +63,55 @@ def is_a_source(file: Path) -> bool:
     return file.suffix.lower() in PHOTO_TYPES and not is_a_result
 
 
-def read_beers(folder: Path) -> list[BeerToPhotograph]:
+def read_queue(folder: Path) -> list[BeerToPhotograph]:
     queue = folder / "queue.json"
     if not queue.exists():
-        return [BeerToPhotograph(None, file.stem, [file]) for file in sorted(folder.iterdir()) if is_a_source(file)]
+        return []
     content = json.loads(queue.read_text(encoding="utf-8"))
-    names = {beer["id"]: beer["name"] for beer in content["beers"]}
+    known = {beer["id"]: beer for beer in content["beers"]}
     sent = sorted((addition for addition in content["additions"] if addition["photo"]), key=lambda one: one["beer"])
     return [
-        BeerToPhotograph(beer, names[beer], [folder / addition["photo"] for addition in additions])
+        BeerToPhotograph(
+            beer,
+            known[beer]["name"],
+            [folder / addition["photo"] for addition in additions],
+            known[beer]["hasPhoto"],
+        )
         for beer, additions in groupby(sent, key=lambda one: one["beer"])
     ]
+
+
+def read_beers(folder: Path) -> list[BeerToPhotograph]:
+    sent = read_queue(folder)
+    known = {photo for beer in sent for photo in beer.photos}
+    alone = [file for file in sorted(folder.iterdir()) if is_a_source(file) and file not in known]
+    return sent + [BeerToPhotograph(None, file.stem, [file]) for file in alone]
+
+
+def refuse_the_same_name(beers: list[BeerToPhotograph]) -> None:
+    names = Counter(photo.stem for beer in beers for photo in beer.photos)
+    twice = [name for name, count in names.items() if count > 1]
+    if twice:
+        raise SameName(f"several photos have the same name: {', '.join(twice)}")
+
+
+def remove_the_results(folder: Path, beers: list[BeerToPhotograph]) -> None:
+    pictures = [result_of(photo.name, height) for beer in beers for photo in beer.photos for height in HEIGHTS]
+    for result in [SHEET, SUMMARY, *pictures]:
+        (folder / result).unlink(missing_ok=True)
+
+
+def preview_of(picture: Image.Image) -> Image.Image:
+    preview = picture.convert("RGBA")
+    preview.thumbnail(PREVIEW, Image.Resampling.LANCZOS)
+    return preview
+
+
+def finish(file: Path, photo: np.ndarray, outline: Outline) -> ReadPhoto:
+    picture = cut_out(photo, outline)
+    for height in HEIGHTS:
+        with_height(picture, height).save(file.with_name(result_of(file.name, height)), quality=QUALITY, method=6)
+    return ReadPhoto(file.name, [], sharpness_of(photo, outline), preview_of(picture))
 
 
 def read_photo(file: Path, reader) -> ReadPhoto:
@@ -68,12 +119,15 @@ def read_photo(file: Path, reader) -> ReadPhoto:
     photo = cv2.imdecode(content, cv2.IMREAD_COLOR) if content.size else None
     if photo is None:
         return ReadPhoto(file.name, [Fault.UNREADABLE])
-    mask = reader.mask_of(photo)
-    outline = outline_of(mask)
-    if outline is None:
-        return ReadPhoto(file.name, [Fault.NO_BEER])
-    faults = faults_of(photo, outline, reader.closer_mask_of(photo, mask))
-    return ReadPhoto(file.name, faults, sharpness_of(photo, outline), cut_out(photo, outline))
+    try:
+        mask = reader.mask_of(photo)
+        outline = outline_of(mask)
+        faults = faults_of(photo, outline, reader.closer_mask_of(photo, mask))
+        if not faults:
+            return finish(file, photo, outline)
+    except (cv2.error, IndexError, ValueError):
+        faults = [Fault.FAILED]
+    return ReadPhoto(file.name, faults, preview=preview_of(Image.fromarray(photo[..., ::-1])))
 
 
 def prepare_beer(beer: BeerToPhotograph, reader) -> PreparedBeer:
@@ -83,6 +137,7 @@ def prepare_beer(beer: BeerToPhotograph, reader) -> PreparedBeer:
         beer.id,
         beer.name,
         kept=good[0] if good else None,
+        has_photo=beer.has_photo,
         others=good[1:],
         refused=[photo for photo in read if photo.faults],
     )
@@ -94,7 +149,8 @@ def line_of(beer: PreparedBeer, photo: ReadPhoto) -> dict:
 
 def summary_of(beers: list[PreparedBeer]) -> dict:
     return {
-        "photos": [line_of(beer, beer.kept) for beer in beers if beer.kept],
+        "photos": [line_of(beer, beer.kept) for beer in beers if beer.kept and not beer.has_photo],
+        "replacements": [line_of(beer, beer.kept) for beer in beers if beer.kept and beer.has_photo],
         "others": [line_of(beer, photo) for beer in beers for photo in beer.others],
         "refused": [
             {"beer": beer.id, "name": beer.name, "photo": photo.source, "faults": photo.faults}
@@ -104,14 +160,16 @@ def summary_of(beers: list[PreparedBeer]) -> dict:
     }
 
 
-def prepare(folder: Path, reader) -> list[PreparedBeer]:
-    beers = [prepare_beer(beer, reader) for beer in read_beers(folder)]
-    for beer in beers:
-        for photo in [beer.kept, *beer.others] if beer.kept else []:
-            for height in HEIGHTS:
-                with_height(photo.picture, height).save(folder / photo.file_of(height), quality=QUALITY, method=6)
+def prepare(folder: Path, reader, tell=lambda beer: None) -> list[PreparedBeer]:
+    asked = read_beers(folder)
+    refuse_the_same_name(asked)
+    remove_the_results(folder, asked)
+    beers = []
+    for beer in asked:
+        beers.append(prepare_beer(beer, reader))
+        tell(beers[-1])
     summary = json.dumps(summary_of(beers), ensure_ascii=False, indent=2)
-    (folder / "photos.json").write_text(summary + "\n", encoding="utf-8")
+    (folder / SUMMARY).write_text(summary + "\n", encoding="utf-8")
     if beers:
         sheet_of(beers).save(folder / SHEET, quality=90)
     return beers

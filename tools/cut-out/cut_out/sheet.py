@@ -27,8 +27,8 @@ def cell_of(photo: "ReadPhoto", title: str, note: str) -> Image.Image:
     for place, color in enumerate((LIGHT, DARK)):
         left = 8 + place * (HALF + GAP)
         draw.rectangle((left, 8, left + HALF, 520), fill=color)
-        if photo.picture:
-            small = shrunk(photo.picture)
+        if photo.preview:
+            small = shrunk(photo.preview)
             cell.paste(small, (left + (HALF - small.width) // 2, 264 - small.height // 2), small)
     draw.text((12, 530), title, font=ImageFont.load_default(28), fill=DARK)
     draw.multiline_text((12, 570), note, font=ImageFont.load_default(20), fill=REFUSED if photo.faults else DARK)
@@ -36,7 +36,8 @@ def cell_of(photo: "ReadPhoto", title: str, note: str) -> Image.Image:
 
 
 def cells_of(beer: "PreparedBeer") -> list[Image.Image]:
-    kept = [cell_of(beer.kept, beer.name, beer.kept.source)] if beer.kept else []
+    note = "replaces the photo online\n" if beer.has_photo else ""
+    kept = [cell_of(beer.kept, beer.name, note + beer.kept.source)] if beer.kept else []
     others = [cell_of(photo, beer.name, f"other choice\n{photo.source}") for photo in beer.others]
     return kept + others
 

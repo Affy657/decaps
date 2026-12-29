@@ -12,7 +12,7 @@ function readProject({ read }) {
 
 function readSecret(name, project, { read }) {
   const value = read(`gcloud secrets versions access latest --secret=${name} --project=${project}`)
-  if (!value) throw new Error(`Google does not give ${name}`)
+  if (!value) throw new Error(`Google does not give ${name}. Sign in again: gcloud auth login`)
   return value
 }
 
@@ -25,6 +25,6 @@ export function preparePhotos(batch, computer) {
   }
   const fetch = `dotnet run --no-launch-profile --project apps/api/src/Decaps.Seed -- fetch ${batch}`
   if (!computer.run(fetch, settings)) throw new Error('Stopped: the queue did not download')
-  const cut = `uv run --project tools/cut-out python -m cut_out ${batch}`
+  const cut = `uv run --locked --directory tools/cut-out python -m cut_out ../../${batch}`
   if (!computer.run(cut, {})) throw new Error('Stopped: the cutout failed')
 }

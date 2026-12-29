@@ -82,3 +82,31 @@ def test_refuses_a_beer_whose_foot_is_not_the_same_from_closer(last_row):
     closer[last_row:] = 0
 
     assert faults(shapes.can(), closer=closer) == [Fault.HAND]
+
+
+def test_refuses_a_beer_that_loses_a_part_from_closer():
+    closer = shapes.can()
+    closer[300:420, 480:] = 0
+
+    assert faults(shapes.can(), closer=closer) == [Fault.HAND]
+
+
+@pytest.mark.parametrize(
+    "shape",
+    [
+        [(400, 20), (426, 20), (426, 980), (400, 980)],
+        [(20, 400), (780, 400), (780, 440), (20, 440)],
+    ],
+)
+def test_finds_no_beer_in_a_shape_that_is_not_one(shape):
+    assert faults(shapes.filled(shape)) == [Fault.NO_BEER]
+
+
+@pytest.mark.parametrize("color", [(30, 20, 200), (15, 15, 15)])
+def test_does_not_take_a_deep_color_for_the_dark(color):
+    mask = shapes.can()
+    photo = photo_of(mask)
+    photo[mask > 0] = color
+    photo[500:560][mask[500:560] > 0] = 200
+
+    assert Fault.DARK not in faults(mask, photo)
