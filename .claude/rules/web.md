@@ -31,9 +31,10 @@ A new dependency between features is declared in `FEATURE_EDGES`, in `scripts/ar
 
 ## Test cases
 
-The admin sees a blue flask on every screen. It opens a list of cases, each one a screen that is hard to reach by hand. See [0034](../../docs/adr/0034-simulated-cases.md).
+The admin sees a blue flask on every screen. It opens the cases of the page it is on, each one a screen that is hard to reach by hand. See [0034](../../docs/adr/0034-simulated-cases.md).
 
 - A new state adds its case in `features/simulations`, in the file of its area, with its name in `i18n/pages`. The case gives the path and the answers of the API, typed by the contract. A new kind of answer to a scan does not compile without its case.
+- The path of a case says which page shows it, in `choices.ts`. A new page joins `PAGES` there: a test refuses a case whose page is not listed.
 - While a case runs, a read without a planned answer goes to the real server and a write never does. Every request goes through `shared/api/send.ts`, and what the phone keeps through `shared/storage.ts`: a `fetch` or a `localStorage` elsewhere would escape the test and change real data. Only `public/opening.js` does without, because it runs before any case can.
 - A case plays every step that a member goes through, not only its last screen.
 - An invented member or beer comes from the `sample*` files, never from a real one.

@@ -10,7 +10,8 @@ import { Sheet } from '@/shared/components/Sheet/Sheet'
 import type { PageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import type { Simulation } from '@/shared/simulation/simulation'
-import { casesOf, placeOf, PLACES, type CaseNames, type Place } from './cases'
+import type { CaseNames, Place } from './cases'
+import { choicesOn, EVERY_CHOICE, type Choice } from './choices'
 import styles from './SimulationSheet.module.css'
 
 export type SimulationSheetProps = {
@@ -22,16 +23,18 @@ export type SimulationSheetProps = {
   readonly onClose: () => void
 }
 
-type CaseListProps = Pick<SimulationSheetProps, 'profile' | 'onChoose'> & {
-  readonly place: Place
+type CaseChoiceProps = Pick<SimulationSheetProps, 'profile' | 'texts' | 'onChoose'>
+
+type CaseListProps = Pick<CaseChoiceProps, 'profile' | 'onChoose'> & {
+  readonly cases: Choice['cases']
   readonly names: Readonly<Record<string, string>>
 }
 
-function CaseList({ place, names, profile, onChoose }: CaseListProps) {
+function CaseList({ cases, names, profile, onChoose }: CaseListProps) {
   const isSaving = useIsMutating() > 0
   return (
     <fieldset className={styles.cases} disabled={isSaving}>
-      {casesOf(place).map(([name, simulate]) => (
+      {cases.map(([name, simulate]) => (
         <SettingsRow
           key={name}
           icon={FlaskConical}
@@ -43,17 +46,57 @@ function CaseList({ place, names, profile, onChoose }: CaseListProps) {
   )
 }
 
-export function SimulationSheet({ open, texts, onStop, onClose, ...choice }: SimulationSheetProps) {
+function CaseChoice({ texts, profile, onChoose }: CaseChoiceProps) {
+  const { pathname } = useLocation()
+  const [showsEveryPage, setShowsEveryPage] = useState(false)
+  const [chosen, setChosen] = useState<Place | null>(null)
+  const names: CaseNames = texts.cases
+  const ofThisPage = choicesOn(pathname, profile)
+  const choices = showsEveryPage ? EVERY_CHOICE : ofThisPage
+  const selected = chosen ?? ofThisPage[0]?.place
+
+  const changePages = () => {
+    setShowsEveryPage(!showsEveryPage)
+    setChosen(null)
+  }
+
+  return (
+    <div className={styles.choice}>
+      {choices.length > 1 && (
+        <ChipGroup
+          title={texts.place}
+          options={choices.map(({ place }) => place)}
+          nameOf={(option) => texts.places[option]}
+          isSelected={(option) => option === selected}
+          onPress={setChosen}
+        />
+      )}
+      {choices
+        .filter(({ place }) => place === selected)
+        .map(({ place, cases }) => (
+          <CaseList
+            key={place}
+            cases={cases}
+            names={names[place]}
+            profile={profile}
+            onChoose={onChoose}
+          />
+        ))}
+      <Button variant="ghost" fullWidth onClick={changePages}>
+        {showsEveryPage ? texts.thisPage : texts.everyPage}
+      </Button>
+    </div>
+  )
+}
+
+export function SimulationSheet({ open, onStop, onClose, ...choice }: SimulationSheetProps) {
   const { common, simulation } = useTexts()
   const { pathname } = useLocation()
-  const [chosen, setChosen] = useState<Place | null>(null)
-  const place = chosen ?? placeOf(pathname)
-  const names: CaseNames = texts.cases
 
   return (
     <Sheet
       open={open}
-      title={texts.title}
+      title={choice.texts.title}
       closeLabel={common.close}
       onClose={onClose}
       footer={
@@ -64,16 +107,7 @@ export function SimulationSheet({ open, texts, onStop, onClose, ...choice }: Sim
         )
       }
     >
-      <div className={styles.choice}>
-        <ChipGroup
-          title={texts.place}
-          options={PLACES}
-          nameOf={(option) => texts.places[option]}
-          isSelected={(option) => option === place}
-          onPress={setChosen}
-        />
-        <CaseList place={place} names={names[place]} {...choice} />
-      </div>
+      <CaseChoice key={pathname} {...choice} />
     </Sheet>
   )
 }

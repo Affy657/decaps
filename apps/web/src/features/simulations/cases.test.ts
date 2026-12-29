@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { SAMPLE_PROFILE } from '@/shared/test/answers'
-import { CASES, casesOf, placeOf, PLACES } from './cases'
+import { CASES, casesOf, PLACES } from './cases'
+import { choicesOn } from './choices'
 
 const { simulations } = await loadPageTexts()
+
+const placesOn = (path: string) => choicesOn(path, SAMPLE_PROFILE).map(({ place }) => place)
+
+const namesOn = (path: string) =>
+  choicesOn(path, SAMPLE_PROFILE).flatMap(({ cases }) => cases.map(([name]) => name))
 
 describe('the simulated cases', () => {
   it.each(PLACES)('names every case of %s, and nothing else', (place) => {
@@ -16,33 +22,83 @@ describe('the simulated cases', () => {
     expect(new Set(names).size).toBe(names.length)
   })
 
+  it('never names a subject like a case', () => {
+    const names = new Set<string>(
+      PLACES.flatMap((place) => Object.values(simulations.cases[place])),
+    )
+    expect(PLACES.filter((place) => names.has(simulations.places[place]))).toEqual([])
+  })
+
   it.each(PLACES)('opens a page of the app for each case of %s', (place) => {
     const paths = casesOf(place).map(([, simulate]) => simulate(SAMPLE_PROFILE).path)
     expect(paths.filter((path) => !path.startsWith('/'))).toEqual([])
   })
 
-  it('starts with the cases of the collection on the guide of the styles', () => {
-    expect(placeOf('/app/styles/ipa')).toBe('collection')
+  it.each([
+    ['/app/collection', 'empty', 'huge', 'loading', 'failure', 'fromMemory', 'overflowing'],
+    ['/app/wishes', 'wishes', 'noWish', 'manyWishes', 'wishesFromMemory', 'wishesFailure'],
+    ['/app/collection/postiche/change', 'suggestChange'],
+    ['/app/styles/ipa', 'styleWithoutBeer', 'styleFull', 'styleFailure'],
+    ['/app/series/la-factice', 'seriesToFill', 'seriesNotStarted', 'seriesFull', 'seriesRemoved'],
+    ['/app/friends', 'alone', 'podium', 'crowd', 'fromMemory'],
+    ['/app/friends/followers', 'alone', 'podium', 'crowd', 'fromMemory'],
+    ['/app/members/Lucas/collection', 'collectionFromMemory', 'uncheckedBeers'],
+    ['/app/settings/devices', 'tenDevices', 'onlyDevice', 'stuckDevice'],
+    [
+      '/app/tools/unit-price',
+      'comparedPrices',
+      'priceWithoutCollection',
+      'priceWithHugeCollection',
+    ],
+    ['/app/admin/usage', 'usage', 'firstWeek'],
+  ])('shows on %s its own cases, and nothing else', (path, ...names) => {
+    expect(namesOn(path)).toEqual(names)
   })
 
-  it('starts with the cases of the screen on show', () => {
-    const places = [
-      '/app/scan',
-      '/app/collection/postiche',
-      '/app/members/Lucas',
-      '/app/tools',
-      '/app/settings',
-      '/app/wishes',
-      '/app/series/la-factice',
-    ]
-    expect(places.map(placeOf)).toEqual([
-      'scan',
-      'collection',
-      'friends',
-      'tools',
-      'account',
-      'collection',
-      'collection',
-    ])
+  it.each(PLACES.filter((place) => place !== 'app'))(
+    'gives a page of its own to each case of %s',
+    (place) => {
+      const lost = casesOf(place).filter(([, simulate]) =>
+        placesOn(simulate(SAMPLE_PROFILE).path).includes('app'),
+      )
+      expect(lost.map(([name]) => name)).toEqual([])
+    },
+  )
+
+  it('shows on the page of a beer neither the collection nor the wishes', () => {
+    const names = namesOn('/app/collection/postiche')
+    expect(names).toEqual(expect.arrayContaining(['cheers', 'photoMissing', 'beerRemoved']))
+    expect(names).not.toContain('huge')
+    expect(names).not.toContain('manyWishes')
   })
+
+  it('sorts the cases of the scan by what the scan finds', () => {
+    expect(placesOn('/app/scan')).toEqual(['scan', 'unknownCode', 'can', 'scanTrouble'])
+  })
+
+  it('gives a page that is hard to open to the one that leads there', () => {
+    expect(placesOn('/app/settings')).toEqual(['strikes', 'account'])
+    expect(namesOn('/app/settings')).toEqual(expect.arrayContaining(['suspended', 'hugeData']))
+    expect(namesOn('/app/tools')).toEqual(Object.keys(CASES.tools))
+    expect(namesOn('/app/admin/reviews')).toEqual(
+      expect.arrayContaining(['everythingToCheck', 'severalChanges', 'blockedMember']),
+    )
+    expect(namesOn('/app/admin/beers')).toEqual(
+      expect.arrayContaining(['misreadCode', 'mergeRefused', 'codeToMove', 'beerToCreate']),
+    )
+  })
+
+  it.each(['/', '/Lucas', '/beers/postiche', '/app/sign-in/code', '/app/new-profile'])(
+    'shows on %s the cases of someone who arrives',
+    (path) => {
+      expect(namesOn(path)).toEqual(Object.keys(CASES.arrival))
+    },
+  )
+
+  it.each(['/app/news', '/app/breweries/la-factice', '/app/nowhere/at-all', '/privacy'])(
+    'shows on %s, which has no case, those of the whole app',
+    (path) => {
+      expect(namesOn(path)).toEqual(Object.keys(CASES.app))
+    },
+  )
 })

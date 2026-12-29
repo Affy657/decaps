@@ -14,6 +14,8 @@ import { routes } from './routes'
 
 const OPEN = 'Tester un cas'
 const STOP = 'Arrêter le test'
+const OTHER_PAGES = 'Voir les autres pages'
+const THIS_PAGE = 'Revenir à cette page'
 
 const button = (name: string) => screen.findByRole('button', { name })
 
@@ -30,9 +32,14 @@ function openAt(address: string, { isAdmin }: { readonly isAdmin: boolean }) {
   return { requests, onError, path: () => router.state.location.pathname }
 }
 
-async function simulate(place: string, name: string) {
+async function openSheet() {
   await userEvent.click(await button(OPEN))
-  const sheet = within(await screen.findByRole('dialog', { name: OPEN }))
+  return within(await screen.findByRole('dialog', { name: OPEN }))
+}
+
+async function simulate(place: string, name: string) {
+  const sheet = await openSheet()
+  await userEvent.click(sheet.getByRole('button', { name: OTHER_PAGES }))
   await userEvent.click(sheet.getByRole('button', { name: place }))
   await userEvent.click(sheet.getByRole('button', { name }))
 }
@@ -62,7 +69,7 @@ describe('the test button', () => {
 
   it('shows the admin what a suspended member sees, then comes back', async () => {
     const { path, requests } = openAt('/app/friends/followers', { isAdmin: true })
-    await simulate('Compte', 'Compte suspendu')
+    await simulate('Blâmes', 'Compte suspendu')
     expect(
       await screen.findByRole('heading', { name: 'Ton compte est suspendu' }),
     ).toBeInTheDocument()
@@ -105,17 +112,47 @@ describe('the test button', () => {
     expect(screen.queryByText('Demain')).toBeNull()
   })
 
-  it('first lists the cases of the screen it is on', async () => {
+  it('only lists the cases of the page it is on', async () => {
     openAt('/app/friends/followers', { isAdmin: true })
-    await userEvent.click(await button(OPEN))
-    const sheet = within(await screen.findByRole('dialog', { name: OPEN }))
-    expect(sheet.getByRole('button', { name: 'Amis' })).toHaveAttribute('aria-pressed', 'true')
+    const sheet = await openSheet()
     expect(sheet.getByRole('button', { name: 'Aucun ami' })).toBeInTheDocument()
+    expect(sheet.queryByRole('button', { name: 'Membre introuvable' })).not.toBeInTheDocument()
+    expect(sheet.queryByRole('button', { name: 'Collection' })).not.toBeInTheDocument()
+  })
+
+  it('opens the other pages on demand, then comes back to this one', async () => {
+    openAt('/app/friends/followers', { isAdmin: true })
+    const sheet = await openSheet()
+    await userEvent.click(sheet.getByRole('button', { name: OTHER_PAGES }))
+    expect(sheet.getByRole('button', { name: 'Amis' })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(sheet.getByRole('button', { name: 'Collection' }))
+    expect(sheet.getByRole('button', { name: 'Très grande collection' })).toBeInTheDocument()
+    await userEvent.click(sheet.getByRole('button', { name: THIS_PAGE }))
+    expect(sheet.getByRole('button', { name: 'Aucun ami' })).toBeInTheDocument()
+    expect(sheet.queryByRole('button', { name: 'Collection' })).not.toBeInTheDocument()
+  })
+
+  it('shows one subject at a time on a page that has several', async () => {
+    openAt('/app/settings', { isAdmin: true })
+    const sheet = await openSheet()
+    expect(sheet.getByRole('button', { name: 'Compte suspendu' })).toBeInTheDocument()
+    await userEvent.click(sheet.getByRole('button', { name: 'Compte' }))
+    expect(sheet.getByRole('button', { name: 'Aucun membre bloqué' })).toBeInTheDocument()
+    expect(sheet.queryByRole('button', { name: 'Compte suspendu' })).not.toBeInTheDocument()
+  })
+
+  it('follows the page of the case that runs', async () => {
+    openAt('/app/friends/followers', { isAdmin: true })
+    await simulate('Profil', 'Capsule Or')
+    await screen.findByRole('heading', { name: SAMPLE_PROFILE.username })
+    const sheet = await openSheet()
+    expect(sheet.getByRole('button', { name: 'Capsule Argent' })).toBeInTheDocument()
+    expect(sheet.queryByRole('button', { name: 'Collection' })).not.toBeInTheDocument()
   })
 
   it('goes from one case to the next, and still comes back to the start', async () => {
     const { path } = openAt('/app/friends/followers', { isAdmin: true })
-    await simulate('Compte', 'Compte suspendu')
+    await simulate('Blâmes', 'Compte suspendu')
     await screen.findByRole('heading', { name: 'Ton compte est suspendu' })
     await simulate('Arrivée', 'Sans invitation')
     expect(await screen.findByRole('link', { name: 'Recevoir un code par email' })).toBeVisible()

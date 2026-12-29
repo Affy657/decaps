@@ -6,12 +6,16 @@ import { findCutTexts, widthOf } from './fit'
 import { CODE } from './scan'
 
 const PLACES = [
-  'Compte',
-  'Scan',
+  'Bière trouvée',
+  'Code inconnu',
+  'Canette',
+  'Limites et pannes',
   'Collection',
   'Actualité',
   'Amis',
   'Profil',
+  'Blâmes',
+  'Compte',
   'Outils',
   'Arrivée',
   'Appli',
@@ -49,6 +53,7 @@ const countWrites = (page: Page) => {
 
 async function openCases(page: Page, place: string) {
   await page.getByRole('button', { name: 'Tester un cas' }).click()
+  await sheetOf(page).getByRole('button', { name: 'Voir les autres pages' }).click()
   await sheetOf(page).getByRole('button', { name: place, exact: true }).click()
   return sheetOf(page).locator('fieldset').last().getByRole('button')
 }
@@ -178,8 +183,32 @@ for (const place of PLACES) {
   })
 }
 
+const CASES_OF_PAGES = [
+  { address: '/app/scan', shown: 'Nouveau format', hidden: 'Très grande collection' },
+  { address: '/app/collection', shown: 'Très grande collection', hidden: 'Liste d’envies' },
+  { address: '/app/friends', shown: 'Aucun ami', hidden: 'Membre introuvable' },
+  { address: '/app/settings', shown: 'Compte suspendu', hidden: 'Hors ligne' },
+  { address: '/app/admin/reviews', shown: 'Rien à faire', hidden: 'Bière à créer' },
+]
+
+for (const { address, shown, hidden } of CASES_OF_PAGES) {
+  test(`the blue flask only shows the cases of ${address}, and fits the phone`, async ({
+    page,
+    viewport,
+  }) => {
+    await showToCamera(page, CODE)
+    await openAsAdmin(page, START)
+    await page.goto(address)
+    await page.getByRole('button', { name: 'Tester un cas' }).click()
+    const sheet = sheetOf(page)
+    await expect(sheet.getByRole('button', { name: shown, exact: true })).toBeVisible()
+    await expect(sheet.getByRole('button', { name: hidden, exact: true })).toHaveCount(0)
+    await checkFit(page, `flask on ${address}`, viewport?.width)
+  })
+}
+
 const FROM_MEMBER_PAGES = [
-  { place: 'Compte', name: 'Compte suspendu', address: '/app/collection', shown: /suspendu/ },
+  { place: 'Blâmes', name: 'Compte suspendu', address: '/app/collection', shown: /suspendu/ },
   { place: 'Arrivée', name: 'Trop de codes demandés', address: '/app/sign-in', shown: /email/ },
   { place: 'Arrivée', name: 'Lien d’une bière', address: '/beers/pipeau', shown: /Pipeau/ },
   { place: 'Arrivée', name: 'Sans invitation', address: '/', shown: /Bêta privée/ },
@@ -208,7 +237,7 @@ test('a simulated scan goes through the camera, then asks before it adds the bee
   await showToCamera(page, '2000000000022')
   await page.addInitScript(() => localStorage.setItem('camera', 'allowed'))
   await openAsAdmin(page, START)
-  await openCases(page, 'Scan')
+  await openCases(page, 'Bière trouvée')
   await sheetOf(page).getByRole('button', { name: 'Nouvelle bière', exact: true }).click()
   await expect(page.getByText('Vise le code')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Nouvelle bière' })).toBeVisible()
