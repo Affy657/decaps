@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { Beer, CircleUserRound, Download, Star } from 'lucide-react'
+import { Beer, CircleUserRound, Download, Star, Zap } from 'lucide-react'
 import { Loaded } from '@/features/friends/Loaded'
 import { LoadingMembers } from '@/features/friends/MemberList'
 import { Screen } from '@/features/friends/Screen'
@@ -29,7 +29,7 @@ const hasOpinion = ({ rating, liked, taste }: OwnedBeer) =>
 function MyData({ data }: { readonly data: MemberData }) {
   const texts = useTexts()
   const { myData } = usePageTexts()
-  const { profile, collection } = data
+  const { profile, collection, extras } = data
 
   const saving = useMutation({
     networkMode: 'always',
@@ -62,6 +62,11 @@ function MyData({ data }: { readonly data: MemberData }) {
       <IconRow icon={Star} name={myData.opinions}>
         {texts.collection.beers(collection.beers.filter(hasOpinion).length)}
       </IconRow>
+      {extras.length > 0 && (
+        <IconRow icon={Zap} name={myData.extras}>
+          {texts.extras.count(extras.length)}
+        </IconRow>
+      )}
     </IconRows>
   )
 }

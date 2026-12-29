@@ -18,32 +18,90 @@ import {
 } from './collectionFilters'
 import styles from './CollectionToolbar.module.css'
 import { formatName } from './formatName'
+import type { Shelf } from './shelf'
 
-type CollectionToolbarProps = {
+type QuickFiltersProps = {
   readonly beers: readonly CollectedBeer[]
   readonly filters: readonly CollectionFilter[]
-  readonly search: string | null
   readonly onFilter: (change: FilterChange) => void
+}
+
+function QuickFilters({ beers, filters, onFilter }: QuickFiltersProps) {
+  const texts = useTexts()
+  const countable = filterBeers(beers, withoutColors(filters))
+  const chosenFormats = formatsAmong(filters)
+  return (
+    <>
+      {chosenFormats.length > 0 && (
+        <fieldset className={styles.chips} aria-label={texts.collection.filterGroups.format}>
+          {chosenFormats.map((format) => (
+            <Chip
+              key={format}
+              selected
+              onClick={() => onFilter((current) => toggleFilter(current, format))}
+            >
+              {formatName(format, texts)}
+            </Chip>
+          ))}
+        </fieldset>
+      )}
+      <fieldset className={styles.chips} aria-label={texts.collection.colors}>
+        <Chip selected={!filters.some(isBeerColor)} onClick={() => onFilter(withoutColors)}>
+          {texts.collection.all(countable.length)}
+        </Chip>
+        {countByColor(countable, filters).map(({ color, count }) => (
+          <Chip
+            key={color}
+            filled
+            beerColor={color}
+            selected={filters.includes(color)}
+            onClick={() => onFilter((current) => toggleFilter(current, color))}
+          >
+            {`${texts.collection.colorGroups[color]} ${count}`}
+          </Chip>
+        ))}
+      </fieldset>
+    </>
+  )
+}
+
+type FilterButtonProps = {
+  readonly activeCount: number
+  readonly onClick: () => void
+}
+
+function FilterButton({ activeCount, onClick }: FilterButtonProps) {
+  const { collection } = useTexts()
+  const isActive = activeCount > 0
+  return (
+    <IconButton
+      icon={Funnel}
+      ariaLabel={isActive ? collection.activeFilters(activeCount) : collection.filter}
+      variant={isActive ? 'highlighted' : 'raised'}
+      onClick={onClick}
+    />
+  )
+}
+
+type CollectionToolbarProps = QuickFiltersProps & {
+  readonly shelf: Shelf
+  readonly search: string | null
   readonly onSearch: (text: string | null) => void
   readonly onOpenArrange: () => void
   readonly onOpenFilters: () => void
 }
 
 export function CollectionToolbar({
-  beers,
-  filters,
+  shelf,
   search,
-  onFilter,
   onSearch,
   onOpenArrange,
   onOpenFilters,
+  ...quickFilters
 }: CollectionToolbarProps) {
   const texts = useTexts()
   const [focused, setFocused] = useState<'field' | 'button' | null>(null)
-  const colorless = withoutColors(filters)
-  const countable = filterBeers(beers, colorless)
-  const hasColor = filters.some(isBeerColor)
-  const chosenFormats = formatsAmong(filters)
+  const words = shelf.wordsOf(texts)
 
   if (search === null && focused === 'field') setFocused(null)
 
@@ -55,7 +113,7 @@ export function CollectionToolbar({
             <IconButton
               ref={focused === 'button' ? focusOnMount : undefined}
               icon={Search}
-              ariaLabel={texts.collection.search}
+              ariaLabel={words.search}
               variant="raised"
               onClick={() => {
                 setFocused('field')
@@ -69,54 +127,16 @@ export function CollectionToolbar({
             variant="raised"
             onClick={onOpenArrange}
           />
-          <IconButton
-            icon={Funnel}
-            ariaLabel={
-              filters.length === 0
-                ? texts.collection.filter
-                : texts.collection.activeFilters(filters.length)
-            }
-            variant={filters.length === 0 ? 'raised' : 'highlighted'}
-            onClick={onOpenFilters}
-          />
+          {shelf.isFilterable && (
+            <FilterButton activeCount={quickFilters.filters.length} onClick={onOpenFilters} />
+          )}
         </div>
-        {search === null ? (
-          <>
-            {chosenFormats.length > 0 && (
-              <fieldset className={styles.chips} aria-label={texts.collection.filterGroups.format}>
-                {chosenFormats.map((format) => (
-                  <Chip
-                    key={format}
-                    selected
-                    onClick={() => onFilter((current) => toggleFilter(current, format))}
-                  >
-                    {formatName(format, texts)}
-                  </Chip>
-                ))}
-              </fieldset>
-            )}
-            <fieldset className={styles.chips} aria-label={texts.collection.colors}>
-              <Chip selected={!hasColor} onClick={() => onFilter(withoutColors)}>
-                {texts.collection.all(countable.length)}
-              </Chip>
-              {countByColor(countable, filters).map(({ color, count }) => (
-                <Chip
-                  key={color}
-                  filled
-                  beerColor={color}
-                  selected={filters.includes(color)}
-                  onClick={() => onFilter((current) => toggleFilter(current, color))}
-                >
-                  {`${texts.collection.colorGroups[color]} ${count}`}
-                </Chip>
-              ))}
-            </fieldset>
-          </>
-        ) : (
+        {search === null && shelf.isFilterable && <QuickFilters {...quickFilters} />}
+        {search !== null && (
           <div className={styles.search}>
             <SearchField
               focused={focused === 'field'}
-              label={texts.collection.search}
+              label={words.search}
               value={search}
               onChange={onSearch}
               close={{

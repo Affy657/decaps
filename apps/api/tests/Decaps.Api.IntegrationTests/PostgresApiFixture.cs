@@ -11,6 +11,7 @@ using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
+using Decaps.Domain.Extras;
 using Decaps.Domain.Members;
 using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
@@ -36,6 +37,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     public const string CanCode = "02000000000022";
     public const string PackCode = "02000000000169";
     public const string LonePackCode = "02000000000176";
+    public const string GullCode = "02000000000930";
     public const string KnownMember = "Zoé";
     public const string Invitation = "development-invitation";
     public const string AdminEmail = "admin@example.com";
@@ -43,6 +45,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     public static readonly AuthenticatorSecret AdminApp = AuthenticatorSecret.Generate();
 
     public static readonly BeerId Blonde = new(new Guid("019b4f00-0000-7000-8000-000000000001"));
+
+    public static readonly ExtraId Gull = new(new Guid("019b4f00-0000-7000-8000-000000000002"));
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:18-alpine").Build();
     private WebApplicationFactory<Program>? _factory;
@@ -79,6 +83,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         TimeSpan? sessionLength = null,
         BeerId? collected = null,
         BeerId? photographed = null,
+        ExtraId? extra = null,
         string? name = null,
         MemberLanguage language = MemberLanguage.French,
         StrikeId? struck = null,
@@ -97,6 +102,11 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             Gtin.TryCreate(CanCode, out var code);
             var scan = new BeerScan(new ScanId(Guid.CreateVersion7()), code, BeerFormat.Can50, now);
             context.CollectedBeers.Add(CollectedBeer.Uncap(member.Id, beer, scan));
+        }
+
+        if (extra is { } kept)
+        {
+            context.CollectedExtras.Add(CollectedExtra.Add(member.Id, kept, default, now));
         }
 
         if (photographed is { } subject)
@@ -501,6 +511,15 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         context.BeerCodes.Add(BeerCode.Of(canGtin, Blonde, BeerFormat.Can50, 50));
         context.BeerCodes.Add(BeerCode.OfPack(packGtin, Blonde));
         context.BeerCodes.Add(BeerCode.OfPack(lonePackGtin, beer: null));
+        BeerText.TryCreate("Turbo Mouette Original", out var gull);
+        context.Extras.Add(new Extra
+        {
+            Id = Gull,
+            Name = gull,
+            Family = ExtraFamily.EnergyDrink,
+            Format = BeerFormat.SlimCan25,
+        });
+        context.ExtraCodes.Add(new ExtraCode(SampleCodes.Of(GullCode), Gull));
         Username.TryCreate(KnownMember, out var knownMember);
         context.Members.Add(Member.Join(
             knownMember,

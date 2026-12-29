@@ -104,7 +104,7 @@ public sealed class CodeEditingTests(PostgresApiFixture api) : IClassFixture<Pos
     }
 
     [Fact]
-    public async Task Refuses_the_code_of_another_beer_or_of_a_pack()
+    public async Task Refuses_the_code_of_another_beer_of_a_pack_or_of_an_extra()
     {
         var beer = await api.AddBeerAsync();
         var misread = await api.AddCodeAsync(beer);
@@ -114,6 +114,8 @@ public sealed class CodeEditingTests(PostgresApiFixture api) : IClassFixture<Pos
 
         (await ReplaceAsync(misread, taken)).Should().Be((HttpStatusCode.Conflict, ErrorCode.CodeTaken));
         (await ReplaceAsync(misread, pack)).Should().Be((HttpStatusCode.Conflict, ErrorCode.CodeTaken));
+
+        (await ReplaceAsync(misread, SampleCodes.Of(PostgresApiFixture.GullCode))).Should().Be((HttpStatusCode.Conflict, ErrorCode.CodeTaken));
 
         (await FindCodeAsync(misread))!.BeerId.Should().Be(beer);
     }
@@ -272,6 +274,8 @@ public sealed class CodeEditingTests(PostgresApiFixture api) : IClassFixture<Pos
         var taken = await api.AddCodeAsync(await api.AddBeerAsync());
 
         (await CreateAsync(beer, new { gtin = taken.Value, format = "can50", volumeCentiliters = 50 }))
+            .Should().Be((HttpStatusCode.Conflict, ErrorCode.CodeTaken));
+        (await CreateAsync(beer, new { gtin = PostgresApiFixture.GullCode, format = "can50", volumeCentiliters = 50 }))
             .Should().Be((HttpStatusCode.Conflict, ErrorCode.CodeTaken));
         (await CreateAsync(beer, new { gtin = "123", format = "can50", volumeCentiliters = 50 }))
             .Should().Be((HttpStatusCode.BadRequest, ErrorCode.InvalidGtin));
