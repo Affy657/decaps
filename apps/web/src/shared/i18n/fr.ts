@@ -555,7 +555,7 @@ export const fr = {
   notifications: {
     title: 'Notifications',
     scope:
-      'Tu reçois une notification quand un membre te suit, trinque avec toi, t’envoie une bière ou goûte celle que tu lui as envoyée, et quand ton ajout est validé.',
+      'Tu reçois une notification quand un membre te suit, trinque avec toi, t’envoie une bière ou goûte celle que tu lui as envoyée, et quand on valide ton ajout, ta photo ou ton info.',
     blocked:
       'Les notifications sont bloquées. Autorise-les pour Décaps’ dans les réglages de ton téléphone.',
     installFirst:
@@ -813,9 +813,9 @@ export const fr = {
     newFormat: 'Nouveau format',
     newCode: 'Code-barres inconnu',
     beerPhoto: 'Photo manquante',
-    correction: 'Correction acceptée',
+    correction: 'Info ou correction validée',
     rules:
-      'Tes ajouts au catalogue et tes corrections rapportent des XP une fois vérifiés. La couleur, le style et la marque comptent dès qu’ils sont sur la fiche. Si tu supprimes une bière ou un format, tu perds les XP gagnés avec.',
+      'Tes ajouts au catalogue et tes corrections rapportent des XP une fois vérifiés. Une même info ne compte qu’une fois. La couleur, le style et la marque comptent dès qu’ils sont sur la fiche. Si tu supprimes une bière ou un format, tu perds les XP gagnés avec.',
   },
   tiers: {
     path: 'Tes capsules',
@@ -973,6 +973,8 @@ export const fr = {
     atFriends: 'Chez tes amis',
     cheeredBy: (members: readonly string[]) =>
       `${listFormat.format(someNames(members, 'autres'))} ${members.length > 1 ? 'ont' : 'a'} trinqué à ta découverte`,
+    completedBy: (members: readonly string[]) =>
+      `Complétée par ${listFormat.format(someNames(members, 'autres'))}`,
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
     photoMissing: 'Il manque sa photo',

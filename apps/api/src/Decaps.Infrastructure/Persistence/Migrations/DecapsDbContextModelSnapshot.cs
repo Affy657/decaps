@@ -1088,6 +1088,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("AnnouncedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("announced_at");
+
                     b.Property<Guid?>("BeerId")
                         .HasColumnType("uuid")
                         .HasColumnName("beer_id");
@@ -1095,6 +1099,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("DecidedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("decided_at");
+
+                    b.Property<int?>("EarnedFacts")
+                        .HasColumnType("integer")
+                        .HasColumnName("earned_facts");
 
                     b.Property<string>("Field")
                         .IsRequired()

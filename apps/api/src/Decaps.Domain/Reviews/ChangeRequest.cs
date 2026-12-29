@@ -26,6 +26,8 @@ public sealed class ChangeRequest : Contribution
         }
     }
 
+    public int? EarnedFacts { get; private set; }
+
     private BeerField Field { get; set; }
 
     private string Value { get; set; } = string.Empty;
@@ -41,11 +43,19 @@ public sealed class ChangeRequest : Contribution
         RequestedAt = at,
     };
 
-    public bool Approve(BeerCorrections accepted, DateTimeOffset at)
+    public bool Approve(
+        BeerCorrections accepted,
+        IReadOnlyCollection<ChangeRequest> approvedBefore,
+        DateTimeOffset at)
     {
         Corrections = accepted;
+        EarnedFacts = accepted.All.Count(fact => !approvedBefore.Any(earlier => earlier.HasRewarded(fact, MemberId)));
         return Approve(at);
     }
 
     public void FollowTo(BeerId kept) => BeerId = kept;
+
+    private bool HasRewarded(BeerCorrection fact, MemberId? member) => Corrections.All.Any(known =>
+        known.Field == fact.Field
+        && (MemberId == member || string.Equals(known.Value, fact.Value, StringComparison.OrdinalIgnoreCase)));
 }

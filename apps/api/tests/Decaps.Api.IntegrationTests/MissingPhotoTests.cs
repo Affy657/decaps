@@ -145,6 +145,20 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
     }
 
     [Fact]
+    public async Task Says_that_the_photo_is_in_the_catalog_when_it_is_already_cut_out()
+    {
+        using var phone = new FakeDevice();
+        await phone.RegisterAsync(_adrien);
+        await SendAsync(_adrien);
+        await api.PhotographAsync(_beer, BeerFormat.Bottle33);
+
+        await DecideAsync("approval");
+
+        phone.ShownBy(api.Push).Should().ContainSingle()
+            .Which.GetProperty("title").GetString().Should().Be("Ta photo de Postiche Lune est dans le catalogue, merci");
+    }
+
+    [Fact]
     public async Task Keeps_the_beer_and_its_code_when_the_photo_is_rejected()
     {
         await SendAsync(_adrien);

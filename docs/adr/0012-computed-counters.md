@@ -1,6 +1,6 @@
 # 0012 XP, level and leaderboard computed on read
 
-- Status: Accepted
+- Status: Accepted, except the number of facts paid by an approved change, see [0059](0059-thank-who-completes-a-page.md)
 - Date: 2026-12-24
 
 ## Context

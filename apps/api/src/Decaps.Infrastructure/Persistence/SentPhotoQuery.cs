@@ -7,8 +7,12 @@ namespace Decaps.Infrastructure.Persistence;
 internal static class SentPhotoQuery
 {
     public static IQueryable<SentAddition> SentPhotos(this DecapsDbContext context) =>
-        from addition in context.Additions
-        where addition.Photo != null && addition.Status != ReviewStatus.Rejected
+        context.Additions
+            .Where(addition => addition.Photo != null && addition.Status != ReviewStatus.Rejected)
+            .WithFormat(context);
+
+    public static IQueryable<SentAddition> WithFormat(this IQueryable<Addition> additions, DecapsDbContext context) =>
+        from addition in additions
         join code in context.BeerCodes
             on new { addition.Gtin, addition.BeerId } equals new { code.Gtin, code.BeerId } into codes
         from code in codes.DefaultIfEmpty()

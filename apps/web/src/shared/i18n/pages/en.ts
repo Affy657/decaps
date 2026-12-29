@@ -806,6 +806,7 @@ export const en: PageTexts = {
         paragraphs: [
           'Your username, your badge, your photo, your description, your favorites, your collection and your ratings. Never your email address.',
           'When you raise a glass with a friend, they and the people who follow them see your username under their beer.',
+          'When a fact or a photo that you send is accepted, your username shows on the page of the beer.',
           'When you try a beer that a friend sent you, they are told.',
           'The taste that you note counts in the average of the beer, without your name. It only shows from three members.',
           'Without an account, the link to your profile only shows your username, your badge and how many beers and formats you have.',
@@ -984,6 +985,7 @@ export const en: PageTexts = {
         failure: 'Server down',
         cheers: 'Friends raised a glass',
         popular: 'Many friends have it',
+        completedByMembers: 'Completed by members',
         sentByMany: 'Sent by many friends',
         fromMemory: 'No connection, collection kept',
         overflowing: 'Foam that overflows',

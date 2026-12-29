@@ -8,6 +8,7 @@ import { BeerMenu } from './BeerMenu'
 import { BeerOrigin } from './BeerOrigin'
 import { BeerPanel } from './BeerPanel'
 import { BeerStage } from './BeerStage'
+import { CompletedBy } from './CompletedBy'
 import { EveryMember } from './EveryMember'
 import { FriendsWithBeer } from './FriendsWithBeer'
 import { PanelLink } from './PanelLink'
@@ -58,6 +59,7 @@ export function UnownedBeer({ beer }: { readonly beer: CatalogBeer }) {
       <EveryMember totals={beer.totals} />
       {tasteProfile !== null && <TasteBars profile={tasteProfile} />}
       <BeerOrigin info={beer.info} />
+      <CompletedBy members={beer.completedBy} />
     </BeerPanel>
   )
 }

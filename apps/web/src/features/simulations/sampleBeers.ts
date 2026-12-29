@@ -240,6 +240,7 @@ export const CATALOG_BEER: CatalogBeer = {
   cheers: [],
   sentBy: [],
   isWished: false,
+  completedBy: [],
 }
 
 const PIPEAU_WISH: WishedBeer = {

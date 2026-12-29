@@ -7,6 +7,8 @@ namespace Decaps.Infrastructure.Persistence;
 
 internal static class MemberHelp
 {
+    private const int FactsOfAnEarlierVersion = 1;
+
     public static async Task<CatalogHelp> ReadHelpAsync(
         this DecapsDbContext context,
         MemberId member,
@@ -35,8 +37,9 @@ internal static class MemberHelp
                     additions.Count(addition => addition.MemberId == member.Id && addition.IsPhoto),
                     context.CodeClaims.Count(claim =>
                         claim.MemberId == member.Id && claim.Status == ReviewStatus.Approved)
-                    + context.ChangeRequests.Count(request =>
-                        request.MemberId == member.Id && request.Status == ReviewStatus.Approved)),
+                    + context.ChangeRequests
+                        .Where(request => request.MemberId == member.Id && request.Status == ReviewStatus.Approved)
+                        .Sum(request => request.EarnedFacts ?? FactsOfAnEarlierVersion)),
             })
             .ToDictionaryAsync(helper => helper.Id, helper => helper.Help, cancellationToken);
     }

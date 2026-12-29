@@ -64,6 +64,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0056](0056-block-a-member.md) | A block hides two members from each other | Accepted |
 | [0057](0057-claude-repairs-the-catalog-after-a-yes.md) | Claude repairs the catalog after a yes in the chat | Accepted |
 | [0058](0058-ask-for-one-missing-fact.md) | The page of a beer says what it misses, and a scan asks for one fact | Accepted |
+| [0059](0059-thank-who-completes-a-page.md) | A right fact earns XP once, and the page thanks its author | Accepted |
 
 ## Format
 

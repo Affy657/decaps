@@ -815,6 +815,7 @@ export const fr = {
         paragraphs: [
           'Ton pseudo, ta pastille, ta photo, ta description, tes favoris, ta collection et tes notes. Jamais ton adresse email.',
           'Quand tu trinques avec un ami, lui et ceux qui le suivent voient ton pseudo sous sa bière.',
+          'Quand une info ou une photo que tu envoies est acceptée, ton pseudo s’affiche sur la fiche de la bière.',
           'Quand tu goûtes une bière qu’un ami t’a envoyée, il en est prévenu.',
           'Le goût que tu notes compte dans la moyenne de la bière, sans ton nom. Elle ne s’affiche qu’à partir de trois membres.',
           'Sans compte, le lien de ton profil montre seulement ton pseudo, ta pastille et combien de bières et de formats tu as.',
@@ -993,6 +994,7 @@ export const fr = {
         failure: 'Serveur en panne',
         cheers: 'Des amis ont trinqué',
         popular: 'Beaucoup d’amis l’ont',
+        completedByMembers: 'Complétée par des membres',
         sentByMany: 'Envoyée par beaucoup d’amis',
         fromMemory: 'Sans réseau, collection gardée',
         overflowing: 'Mousse qui déborde',

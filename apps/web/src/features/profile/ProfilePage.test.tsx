@@ -247,7 +247,7 @@ describe('ProfilePage', () => {
       'Nouveau format+5 XP',
       'Code-barres inconnu+5 XP',
       'Photo manquante+5 XP',
-      'Correction acceptée+5 XP',
+      'Info ou correction validée+5 XP',
     ])
     expect(await axe(container)).toHaveNoViolations()
     await userEvent.click(details.getByRole('button', { name: 'Fermer' }))

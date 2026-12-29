@@ -15,7 +15,9 @@ public abstract record Notification
 
     public sealed record AdditionApproved(BeerId Beer, string Name) : Notification;
 
-    public sealed record PhotoApproved(BeerId Beer, string Name) : Notification;
+    public sealed record PhotoApproved(BeerId Beer, string Name, bool IsInCatalog) : Notification;
+
+    public sealed record ChangeApproved(BeerId Beer, string Name) : Notification;
 
     public sealed record BeerReceived(Username Sender, BeerId Beer, string? CheckedName) : Notification;
 

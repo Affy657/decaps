@@ -415,7 +415,7 @@ describe('BeerPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
-  it('says nothing of the cheers before the first one', async () => {
+  it('names nobody before the first cheer and the first member who completes the page', async () => {
     stubApi({
       ...ANSWERS,
       'GET /beers/pipeau': () =>
@@ -424,6 +424,7 @@ describe('BeerPage', () => {
     open('/app/collection/pipeau')
     await screen.findByRole('heading', { name: 'Lucas l’a aussi' })
     expect(screen.queryByText(/trinqué/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Complétée/)).not.toBeInTheDocument()
   })
 
   it('tells which friends have the beer too, with their ratings', async () => {
@@ -476,6 +477,30 @@ describe('BeerPage', () => {
     expect(
       await screen.findByText('Lucas, Manon et 2 autres ont trinqué à ta découverte'),
     ).toBeInTheDocument()
+  })
+
+  it.each([
+    [['Lucas'], 'Complétée par Lucas'],
+    [['Lucas', 'Inès'], 'Complétée par Lucas et Inès'],
+    [['Lucas', 'Inès', 'Tom', 'Zoé'], 'Complétée par Lucas, Inès et 2 autres'],
+  ])('names %j, who completed the page', async (completedBy, text) => {
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/pipeau': () => Response.json(catalogBeerWith({ completedBy })),
+    })
+    const { container } = open('/app/collection/pipeau')
+    expect(await screen.findByText(text)).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('names who completed the page of a beer that I do not have', async () => {
+    stubApi({
+      ...ANSWERS,
+      'GET /me/collection': () => Response.json(collectionOf()),
+      'GET /beers/pipeau': () => Response.json(catalogBeerWith({ completedBy: ['Lucas'] })),
+    })
+    open('/app/collection/pipeau')
+    expect(await screen.findByText('Complétée par Lucas')).toBeInTheDocument()
   })
 
   it('counts all the members', async () => {

@@ -13,4 +13,5 @@ public sealed record BeerAmongFriends(
     TasteProfile? TasteProfile,
     DescribedInfo? Info,
     IReadOnlyList<Username> Cheers,
-    bool IsWished);
+    bool IsWished,
+    IReadOnlyList<Username> CompletedBy);
