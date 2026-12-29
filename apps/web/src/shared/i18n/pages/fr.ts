@@ -878,6 +878,12 @@ export const fr = {
     ready: 'Empile tout\u00a0!',
     paused: 'Pause',
     spared: 'Ouf',
+    surprises: {
+      magnet: 'Aimant\u00a0!',
+      slow: 'Ralenti\u00a0!',
+      heart: 'Une vie\u00a0!',
+      shower: 'Averse\u00a0!',
+    },
     beaten: 'Record\u00a0!',
     recordLine: (record: number) => `Record ${numberFormat.format(record)}`,
     networkBack: 'Le réseau est revenu',

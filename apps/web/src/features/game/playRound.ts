@@ -26,6 +26,11 @@ const FEEDBACKS: Readonly<Record<RoundEvent, () => void>> = {
     playSound('clink')
   },
   beaten: () => vibrate('success'),
+  gift: () => {
+    vibrate('success')
+    playSound('clink')
+  },
+  shower: () => vibrate('shake'),
   trapped: () => {
     vibrate('refused')
     playSound('clink')
@@ -48,9 +53,10 @@ function paintsOf(canvas: HTMLCanvasElement): Paints {
     dark: token('--color-darkest'),
     outline: token('--color-outline'),
     line: token('--color-side-line'),
+    text: style.color,
     bonus: token('--color-on-cap'),
     font: token('--font-family-title'),
-    shadow: style.color,
+    shadow: style.outlineColor,
   }
 }
 
@@ -97,7 +103,11 @@ export function playRound(canvas: HTMLCanvasElement, game: Game): () => void {
   const show = (now: number) => {
     if (isStarted) move(Math.min(LONGEST_FRAME, (now - shownAt) / 1000))
     shownAt = now
-    paintRound(pen, isCalm ? { ...round, shake: 0 } : round, { paints, words })
+    paintRound(pen, isCalm ? { ...round, shake: 0 } : round, {
+      paints,
+      words,
+      showsRecord: isStarted,
+    })
     frame = requestAnimationFrame(show)
   }
   let frame = requestAnimationFrame(show)

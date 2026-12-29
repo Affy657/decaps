@@ -28,8 +28,7 @@ public sealed class EfAdditionReview(DecapsDbContext context, TimeProvider time)
 
     public async Task<IReadOnlySet<BeerId>> ReadBeersToCheckAsync(CancellationToken cancellationToken) =>
         await context.NewBeersToCheck()
-            .Where(addition => addition.BeerId != null)
-            .Select(addition => addition.BeerId!.Value)
+            .Join(context.Beers, addition => addition.BeerId, beer => (BeerId?)beer.Id, (addition, beer) => beer.Id)
             .ToHashSetAsync(cancellationToken);
 
     public Task<PhotoName?> FindPhotoAsync(AdditionId addition, CancellationToken cancellationToken) =>

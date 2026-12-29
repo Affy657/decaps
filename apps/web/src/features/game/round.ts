@@ -1,5 +1,19 @@
 import { SIDE_CAP_STEP, SIDE_CAP_WIDTH } from '@/shared/components/Cap/capShapes'
 import type { BeerColor } from '@/shared/domain/beer'
+import {
+  attract,
+  CATCHES_BEFORE_SHOWER,
+  dropGift,
+  fallSecondsOf,
+  FIRST_GIFT_WAIT,
+  FULL_LIVES,
+  isGift,
+  openGift,
+  pourShower,
+  startShower,
+  wearOff,
+  type Gift,
+} from './surprises'
 
 export type Random = () => number
 
@@ -10,6 +24,7 @@ export type Board = {
   readonly playWidth: number
   readonly capWidth: number
   readonly capStep: number
+  readonly ground: number
 }
 
 export type CapColor = BeerColor | 'trap' | 'dark'
@@ -20,8 +35,9 @@ export type FallingCap = {
   readonly speed: number
   readonly turn: number
   readonly spin: number
-  readonly kind: 'cap' | 'trap' | 'bonus'
+  readonly kind: 'cap' | 'trap' | 'bonus' | Gift
   readonly color: CapColor
+  readonly isFree: boolean
 }
 
 export type PiledCap = {
@@ -45,10 +61,11 @@ export type Score = {
   readonly x: number
   readonly y: number
   readonly age: number
-  readonly gain: number | 'record'
+  readonly gain: number | 'record' | 'shower' | Gift
 }
 
-export type RoundEvent = 'caught' | 'beaten' | 'trapped' | 'missed' | 'collapsed'
+export type RoundEvent =
+  'caught' | 'beaten' | 'gift' | 'shower' | 'trapped' | 'missed' | 'collapsed'
 
 export type Round = {
   readonly board: Board
@@ -69,11 +86,17 @@ export type Round = {
   readonly gap: number
   readonly lastDrop: number
   readonly lastTrap: number | null
+  readonly magnet: number
+  readonly slow: number
+  readonly giftWait: number
+  readonly shower: number
+  readonly showerWait: number
+  readonly nextShower: number
   readonly sink: number
   readonly shake: number
 }
 
-export const LIVES = 3
+export const LIVES = FULL_LIVES
 export const BONUS_CAPS = 3
 export const SCORE_SECONDS = 0.9
 export const FIRST_CAP = 1
@@ -82,7 +105,8 @@ const WIDEST_PLAY = 480
 const NARROWEST_CAP = 64
 const WIDEST_CAP = 88
 const CAP_SHARE = 0.2
-const GROUND_HEIGHT = 58
+const GROUND_SHARE = 0.26
+const FOAM_COVER = 12
 const EDGE_MARGIN = 4
 
 const FIRST_WAIT = 0.6
@@ -105,7 +129,7 @@ const CATCH_REACH = 0.66
 const LATE_CATCH = 0.3
 
 const GRAVITY = 1500
-const PILE_TOP_SHARE = 0.34
+const PILE_TOP_SHARE = 0.17
 
 const clamp = (value: number, least: number, most: number) => Math.max(least, Math.min(most, value))
 const around = (random: Random) => random() - 0.5
@@ -121,6 +145,7 @@ export function boardOf(width: number, height: number): Board {
     playWidth,
     capWidth,
     capStep: (SIDE_CAP_STEP * capWidth) / SIDE_CAP_WIDTH,
+    ground: height * (1 - GROUND_SHARE) - FOAM_COVER,
   }
 }
 
@@ -145,6 +170,12 @@ export function startRound(board: Board, record: number = FIRST_CAP): Round {
     gap: FIRST_WAIT,
     lastDrop: middle,
     lastTrap: null,
+    magnet: 0,
+    slow: 0,
+    giftWait: FIRST_GIFT_WAIT,
+    shower: 0,
+    showerWait: 0,
+    nextShower: CATCHES_BEFORE_SHOWER,
     sink: 0,
     shake: 0,
   }
@@ -153,10 +184,10 @@ export function startRound(board: Board, record: number = FIRST_CAP): Round {
 export const capCountOf = ({ finalCount, pile }: Round): number => finalCount ?? pile.length
 
 export const heightOf = ({ board, sink }: Round, place: number): number =>
-  board.height - GROUND_HEIGHT - (place + 1) * board.capStep + sink
+  board.ground - (place + 1) * board.capStep + sink
 
 export const isInSight = (round: Round, place: number): boolean =>
-  heightOf(round, place) < round.board.height + round.board.capWidth / 2
+  heightOf(round, place) < round.board.ground + round.board.capWidth / 2
 
 export function aimAt(round: Round, aim: number): Round {
   const { left, playWidth, capWidth } = round.board
@@ -232,6 +263,7 @@ function dropPlace(round: Round, kind: FallingCap['kind'], random: Random): numb
 
 function dropNext(round: Round, seconds: number, random: Random): Round {
   const wait = round.wait - seconds
+  if (round.shower > 0) return round
   if (wait > 0) return { ...round, wait }
   const { board, falling } = round
   const pace = paceOf(round)
@@ -245,6 +277,7 @@ function dropNext(round: Round, seconds: number, random: Random): Round {
     spin: around(random) * 7,
     kind,
     color: colorOf(kind, random),
+    isFree: false,
   }
   const gap = 1 - pace * 0.5 + random() * 0.15
   return {
@@ -354,7 +387,7 @@ function catchCap(round: Round, cap: FallingCap, random: Random): Round {
   const above = cap.y - 30
   const caught: Round = {
     ...pileUp(round, { x: cap.x, slip, color: cap.color }),
-    caught: round.caught + 1,
+    caught: round.caught + (cap.isFree ? 0 : 1),
     events: [...round.events, 'caught'],
   }
   if (cap.kind !== 'bonus') return measure(caught, above)
@@ -378,14 +411,20 @@ const moveFalling =
   (seconds: number, random: Random) =>
   (round: Round, cap: FallingCap): Round => {
     if (round.finalCount !== null) return round
-    const moved = { ...cap, y: cap.y + cap.speed * seconds, turn: cap.turn + cap.spin * seconds }
+    const moved = {
+      ...cap,
+      x: attract(round, cap, seconds),
+      y: cap.y + cap.speed * seconds,
+      turn: cap.turn + cap.spin * seconds,
+    }
     if (reachesPile(round, cap.y, moved)) {
+      if (isGift(cap.kind)) return openGift(round, cap.kind, moved.y - 30)
       return cap.kind === 'trap' ? hitTrap(round, moved, random) : catchCap(round, moved, random)
     }
-    if (moved.y <= round.board.height + round.board.capWidth) {
+    if (moved.y <= round.board.ground + round.board.capWidth) {
       return { ...round, falling: [...round.falling, moved] }
     }
-    return cap.kind === 'trap' ? round : loseLife(round, random)
+    return cap.isFree || cap.kind === 'trap' ? round : loseLife(round, random)
   }
 
 function settle(round: Round, seconds: number): Round {
@@ -413,10 +452,17 @@ function settle(round: Round, seconds: number): Round {
   }
 }
 
+const dropAll = (round: Round, seconds: number, random: Random): Round =>
+  pourShower(dropGift(dropNext(round, seconds, random), seconds, random), seconds, () =>
+    plainColor(random),
+  )
+
 export function advance(round: Round, seconds: number, random: Random): Round {
   if (seconds <= 0) return { ...round, events: [] }
   const settled = settle({ ...round, events: [] }, seconds)
   if (round.finalCount !== null) return settled
-  const ready = followFinger(dropNext(settled, seconds, random), seconds)
-  return ready.falling.reduce(moveFalling(seconds, random), { ...ready, falling: [] })
+  const fallSeconds = fallSecondsOf(settled, seconds)
+  const awake = startShower(wearOff(settled, seconds))
+  const ready = followFinger(dropAll(awake, fallSeconds, random), seconds)
+  return ready.falling.reduce(moveFalling(fallSeconds, random), { ...ready, falling: [] })
 }
