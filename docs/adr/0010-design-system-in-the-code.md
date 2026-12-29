@@ -11,7 +11,7 @@ The "Foam and caps" art direction is approved on 96 screens. Without checked rul
 
 Three levels: the **tokens** (`tokens.css`), the **components** (`shared/components`), then the screens, which assemble components.
 
-- **The mockup** is the reference for a screen not built yet. **The code** is the reference as soon as a component exists.
+- **The mockup** is the reference for a screen not built yet. Since [0069](0069-adrien-chooses-each-screen.md), it is the version that Adrien chose. **The code** is the reference as soon as a component exists.
 - **The `/design` page** shows every component: all its states, in light and dark, with a long text, in both languages.
 - **`docs/design-system.md`** says when to use each component, its variants and what it guarantees for accessibility. It changes in the same commit as the component.
 

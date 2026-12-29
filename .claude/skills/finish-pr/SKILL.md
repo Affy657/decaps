@@ -40,7 +40,7 @@ GitHub runs no check on a pull request that targets `next`, see [0037](../../../
    | Terraform or the backups | `pnpm run verify infrastructure` |
    | a dependency or the image of the API | `pnpm run verify security` |
 
-2. If the change shows in the app or in an API response, run the `verify` skill and compare with the mockup.
+2. If the change shows in the app or in an API response, run the `verify` skill and compare with the version that Adrien chose.
 3. Push. The `pre-push` hook plays the fast checks, Sonar rules included. Fix the cause of a failure, never the gate.
 
 The description of the pull request says what changes, why, what the review found, which checks were played, and what was not.
@@ -50,7 +50,7 @@ The description of the pull request says what changes, why, what the review foun
 | The pull request | Who decides |
 |---|---|
 | Changes the app, screens and texts included | Claude merges, without asking. Adrien asked for it on 2026-12-29, and sees the screens afterwards |
-| Holds a real choice of design that nothing settles yet | Adrien chooses the design before the code is written, not the merge |
+| Changes a screen without the choice that the mockup step of [dev-feature](../dev-feature/SKILL.md) asks for | Adrien chooses the version first, then Claude merges |
 | Deploys, costs money, deletes data, changes who can access something, or makes the repository public | Adrien, on that exact step |
 
 Before merging, check again: the checks were green on the last commit, no review thread is open, GitHub sees no conflict.

@@ -10,7 +10,7 @@ argument-hint: '[feature, stage of the plan or ticket]'
 
 ## Contract with Adrien
 
-Adrien steps in twice at most: the **brief** if it leaves a product choice open, the **mockup** if a new screen has none. The merge is never asked. On top of that come the [trials](../../../docs/DEVELOPMENT-PLAN.md#the-trials) of the plan, where they hold the app. Between these points, everything follows without asking "shall I continue?".
+Adrien steps in twice at most: the **brief** if it leaves a product choice open, the **mockup** as soon as a screen changes. The merge is never asked. On top of that come the [trials](../../../docs/DEVELOPMENT-PLAN.md#the-trials) of the plan, where they hold the app. Between these points, everything follows without asking "shall I continue?".
 
 - At a **STOP**, end the message with the question and wait. Meanwhile, work only on what the answer cannot change.
 - One message, one to three questions, the recommendation first.
@@ -36,12 +36,28 @@ Write it short. The tests, the mockup and the review follow it:
 
 If the plan and the code settle everything, share the brief and continue. If a product choice remains: **STOP.** Do not bring back an idea that `docs/PLAN.md` lists as refused.
 
-## 3. Mockup, if the screen changes
+## 3. Mockup, if a screen changes
 
-- The approved mockup of `docs/ART-DIRECTION.md` is the reference. A screen that it covers needs nothing more.
-- The screens of version 0.1.0 predate this art direction. Never show them to Adrien as a result, and never copy their look.
-- For a missing screen, draw it at phone size from the real tokens and components, in light and dark, with its empty, loading and error states and its final texts. Show two or three options only when a choice is open. **STOP.**
-- Draw what was asked. An extra idea is one line in the message.
+**Adrien chooses the screen before it is coded**, a new one or one that exists already, see [0069](../../../docs/adr/0069-adrien-chooses-each-screen.md). The approved mockup of `docs/ART-DIRECTION.md` gives the style, it does not replace this step.
+
+Skip it only when:
+
+- nothing changes on the screen;
+- a fault is repaired, and the screen looks again as it was meant to;
+- a text is reworded without moving anything;
+- Adrien already chose the drawing of this change.
+
+In doubt, draw.
+
+1. **Draw two or three versions**, A, B and C. They differ in what a member notices: what comes first, how it is grouped, how many touches it takes. The same screen in two colors is one version. All of them keep the art direction.
+2. **Start from the real screen**, at phone size, with the real tokens and components and the invented beers of `catalogue`. When the screen exists already, show it as it is today next to the versions.
+3. **Show what decides**: the usual state with its final texts, in light and dark, then the empty, loading and error states and the longest content. An animation plays by itself. For a screen of the admin, show the computer too.
+4. **Publish one private page that opens on a phone**, with the versions side by side. Keep its source in the shared folder of the project, never in the repository.
+5. **Ask for the choice**: the link, a picture of each version, one advantage and one drawback for each, and the one you recommend. **STOP.**
+
+Draw what was asked. An extra idea is one line in the message. The screens of version 0.1.0 predate the art direction: never copy their look.
+
+Until Adrien answers, code nothing of the screen. The domain, the API and their tests can go on, when every version needs them alike. If the answer mixes two versions or asks for a change, draw it again and ask again. The chosen version is the reference of the steps that follow, and `docs/ART-DIRECTION.md` keeps it when it replaces an approved screen.
 
 ## 4. Build, in TDD
 
@@ -55,7 +71,7 @@ Go through the layers in order: domain, use case, adapter, route, contract, then
 
 ## 5. Try it
 
-Play each criterion with the `verify` skill, edge cases included, in Chromium and WebKit, on every size of phone. Compare with the mockup. Look for cut text, overlaps, sideways scrolling, a broken dark theme, console errors.
+Play each criterion with the `verify` skill, edge cases included, in Chromium and WebKit, on every size of phone. Compare with the version that Adrien chose. Look for cut text, overlaps, sideways scrolling, a broken dark theme, console errors.
 
 ## 6. Finish
 

@@ -62,7 +62,7 @@ How a trial works:
 | Commit the documents, handle Dependabot | Stage 0 |
 | Number the current foundation `0.1.0` | Stage 0 |
 | Take the Open Food Facts data out of the repository, and test with invented beers | Done on 2026-12-24 |
-| The screens missing from the mockup | When their stage comes, directly in the code. The list is in [ART-DIRECTION.md](ART-DIRECTION.md#what-the-mockup-lacks) |
+| The screens missing from the mockup | When their stage comes, drawn in two or three versions first, see [0069](adr/0069-adrien-chooses-each-screen.md). The list is in [ART-DIRECTION.md](ART-DIRECTION.md#what-the-mockup-lacks) |
 | Make the repository public: the `master` history has been clean since 2026-12-24, a forgotten secret remains to be searched for right before | End of stage 1 |
 | Google Cloud, Neon, Resend, Sentry accounts | Stage 3 |
 | Domain name | Before stage 6 |
