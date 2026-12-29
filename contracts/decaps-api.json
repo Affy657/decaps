@@ -2641,7 +2641,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ShownBeerResponse"
+                    "$ref": "#/components/schemas/WishedBeerResponse"
                   }
                 }
               }
@@ -6743,7 +6743,10 @@
             "format": "uuid"
           },
           "name": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "brand": {
             "type": [
@@ -8352,7 +8355,10 @@
             "format": "uuid"
           },
           "beerName": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "beerColor": {
             "oneOf": [
@@ -8582,7 +8588,10 @@
             "format": "uuid"
           },
           "beerName": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "beerColor": {
             "oneOf": [
@@ -8878,7 +8887,10 @@
             "format": "uuid"
           },
           "name": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "style": {
             "oneOf": [
@@ -10790,7 +10802,10 @@
             "format": "uuid"
           },
           "name": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "color": {
             "oneOf": [
@@ -11439,6 +11454,58 @@
           "sentBeerCount": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "WishedBeerResponse": {
+        "required": [
+          "id",
+          "name",
+          "color",
+          "format",
+          "catalogPhoto"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          },
+          "format": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerFormat"
+              }
+            ]
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
+              }
+            ]
           }
         }
       }

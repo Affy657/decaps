@@ -142,7 +142,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         var beers = await ReadAsync<MemberBeerResponse[]>(_adrien, $"/members/{Lucas}/collection");
 
         beers.Should().HaveCount(2);
-        beers[0].Should().BeEquivalentTo(new { Name = "Canular Cerise", Rating = (decimal?)null });
+        beers[0].Should().BeEquivalentTo(new { Name = (string?)null, Rating = (decimal?)null });
         beers[1].Should().BeEquivalentTo(new { Id = PostgresApiFixture.Blonde.Value, Rating = 4.5m });
         beers[1].Formats.Select(format => format.Format).Should().Equal(BeerFormat.Can50, BeerFormat.Bottle33);
     }
@@ -305,7 +305,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         await FollowAsync(Lucas);
 
         (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed"))[0]
-            .Should().BeEquivalentTo(new { BeerName = "Canular Cerise", BeerColor = (BeerColor?)null, Discovered = true });
+            .Should().BeEquivalentTo(new { BeerName = (string?)null, BeerColor = (BeerColor?)null, Discovered = true });
         ColorCountResponse[] colors = [new(BeerColor.Blonde, 1), new(null, 1)];
         (await ReadAsync<PileResponse[]>(_adrien, "/me/leaderboard"))[0].Colors.Should().Equal(colors);
         (await ReadAsync<MemberProfileResponse>(_adrien, $"/members/{Lucas}")).Colors.Should().Equal(colors);
@@ -336,7 +336,7 @@ public sealed class FriendEndpointsTests(PostgresApiFixture api) : IClassFixture
         await FollowAsync(other);
 
         (await ReadAsync<FriendBeerResponse[]>(_adrien, "/me/feed"))
-            .Where(added => added.BeerName == "Canular Cerise")
+            .Where(added => added.BeerId != PostgresApiFixture.Blonde.Value)
             .Select(added => (added.Username, added.Discovered))
             .Should().Equal((other, false), (Lucas, true));
     }

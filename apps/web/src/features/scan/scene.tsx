@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { DescribedBeer } from '@/features/beers/beerFacts'
 import type { PicturedBeer } from '@/features/beers/beerPhotos'
+import { withShownName } from '@/features/beers/shownName'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Texts } from '@/shared/i18n/texts'
@@ -45,7 +46,7 @@ export function sceneOf({ answer, setback, isNeverSeen }: ScannedStep, texts: Te
     case 'notOwned':
       return {
         title: titleOf(texts.newBeer.title, setback, texts),
-        beer: answer.catalogBeer,
+        beer: withShownName(answer.catalogBeer, texts),
         short: true,
       }
     case 'otherFormatOwned':

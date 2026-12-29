@@ -55,7 +55,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Ratings | From 0.5 to 5 stars, and a heart, on the beers of your own collection. |
 | Taste | Five flavors from 1 to 5: bitter, sweet, sour, fruity, roasted (2026-12-25). Noting them is optional. The page of a beer shows the average of every member who noted them, from three members so that none is recognized, one profile per beer whatever the format. |
 | Wish list | On the page of a beer that you do not have, **"I'd like to taste it"** keeps it in your list (2026-12-29), whether a friend sent it or you saw it on a profile. Nobody else sees the list, it gives no XP, and a beer leaves it by itself once it joins your collection, see [decision 0053](adr/0053-a-wish-list-that-empties-itself.md). |
-| Series | Lists of beers that go together, written by us (2026-12-29): every version of a beer, a brewery, a theme. A beer fills its place once it is in the collection, and the missing ones show their name. No XP, no badge, no end date, see [decision 0060](adr/0060-series-of-chosen-beers.md). |
+| Series | Lists of beers that go together, written by us (2026-12-29): every version of a beer, a brewery, a theme. A beer fills its place once it is in the collection, and the missing ones show their name. No XP, no badge, no end date, see [decision 0061](adr/0061-series-of-chosen-beers.md). |
 | Reporting | A member can report a profile. Their name is never shown. The admin sees what was reported until they answer, even if the member changed it. |
 | Feedback | A member sends an idea, a problem or a question from the settings (2026-12-25). It reaches the admin with their username, and no email leaves. |
 | Game | Without a network, caps fall and the member stacks them (2026-12-28), with surprises to catch: a magnet, slow motion, a life and showers of caps (2026-12-29). It works offline and also hides in the settings. The record is the highest that the pile went, kept on the phone as soon as it is beaten. It gives no XP and says nothing about drinking. |
@@ -258,7 +258,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 - Handle reports.
 - Read the feedback of the members.
 
-**Before opening to the public**: block a member, done on 2026-12-29, see [decision 0056](adr/0056-block-a-member.md).
+**Before opening to the public**: block a member, done on 2026-12-29, see [decision 0056](adr/0056-block-a-member.md), and keep the name of an added beer from the others until it is checked, done the same day, see [decision 0060](adr/0060-hide-the-name-of-an-unchecked-beer.md).
 
 **Outside the MVP**: written reviews, badges, rarity, changes made offline, sharing cards on social networks, and the whole [backlog](BACKLOG.md).
 

@@ -2,7 +2,15 @@ import { toCollectedBeer } from '@/features/collection/collectedBeer'
 import { RECORD_NAME } from '@/features/game/record'
 import type { OwnedBeer, Tier, TierStep } from '@/shared/api/client'
 import { writtenCopy } from '@/shared/api/copies'
-import { beerChangePath, beerPath, memberPath, PATHS, seriesPath, stylePath } from '@/shared/paths'
+import {
+  beerChangePath,
+  beerPath,
+  memberCollectionPath,
+  memberPath,
+  PATHS,
+  seriesPath,
+  stylePath,
+} from '@/shared/paths'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { answering, BROKEN, DONE, refusing, SILENT } from '@/shared/simulation/simulation'
 import { STRIKES_KNOWN } from '@/shared/strikesKnown'
@@ -22,6 +30,7 @@ import {
   NEVER_PHOTOGRAPHED,
   PHOTOGRAPHED_IN_ONE_FORMAT,
   SERIES_TO_FILL,
+  UNCHECKED_BEER,
 } from './sampleBeers'
 import { EXTRAS, HUGE_EXTRAS } from './sampleExtras'
 import {
@@ -38,6 +47,8 @@ import {
   PODIUM_FRIENDS,
   RECEIVED,
   TASTED,
+  UNCHECKED_BEERS,
+  UNCHECKED_FEED,
 } from './sampleFriends'
 import { PHOTO } from './sampleReviews'
 import { caseAt } from './simulatedCase'
@@ -100,6 +111,9 @@ export const collectionCases = {
   }),
   unowned: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': answering({ ...CATALOG_BEER, sentBy: [INES] }),
+  }),
+  unchecked: caseAt(beerPath(UNCHECKED_BEER.id), {
+    'GET /beers/{beer}': answering(UNCHECKED_BEER),
   }),
   wished: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': answering({ ...CATALOG_BEER, isWished: true }),
@@ -164,6 +178,7 @@ export const activityCases = {
   beersReceived: caseAt(PATHS.activity, { 'GET /me/sent-beers': answering(RECEIVED) }),
   beerTasted: caseAt(PATHS.activity, { 'GET /me/sent-beers': answering(TASTED) }),
   cheers: caseAt(PATHS.activity),
+  unchecked: caseAt(PATHS.activity, { 'GET /me/feed': answering(UNCHECKED_FEED) }),
 }
 
 export const friendsCases = {
@@ -184,6 +199,9 @@ export const friendsCases = {
   }),
   newMember: caseAt(memberPath(NEW_MEMBER.username), {
     'GET /members/{username}': answering(NEW_MEMBER),
+  }),
+  uncheckedBeers: caseAt(memberCollectionPath(LUCAS.username), {
+    'GET /members/{username}/collection': answering(UNCHECKED_BEERS),
   }),
   stuckBlocking: caseAt(memberPath(LUCAS.username), {
     'PUT /me/blocked-members/{username}': BROKEN,

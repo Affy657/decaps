@@ -1,5 +1,5 @@
 using Decaps.Api.Photos;
-using Decaps.Application.Collections;
+using Decaps.Application.Friends;
 using Decaps.Domain.Beers;
 
 namespace Decaps.Api.Friends;
@@ -8,7 +8,7 @@ public sealed record MemberFormatResponse(BeerFormat Format, decimal? VolumeCent
 
 public sealed record MemberBeerResponse(
     Guid Id,
-    string Name,
+    string? Name,
     BeerStyle? Style,
     BeerColor? Color,
     decimal? AlcoholByVolume,
@@ -18,16 +18,16 @@ public sealed record MemberBeerResponse(
     IReadOnlyList<FormatPhotoResponse> CatalogPhotos,
     IReadOnlyList<MemberFormatResponse> Formats)
 {
-    public static MemberBeerResponse From(OwnedBeer owned) => new(
+    public static MemberBeerResponse From(MemberBeer owned) => new(
         owned.Beer.Id.Value,
-        owned.Beer.Name,
-        owned.Beer.Style,
+        owned.Beer.Described?.Name,
+        owned.Beer.Described?.Style,
         owned.Beer.Color,
-        owned.Beer.AlcoholByVolume,
+        owned.Beer.Described?.AlcoholByVolume,
         owned.AddedAt,
         owned.Rating?.Stars,
-        CatalogPhotoResponse.Of(owned.Beer),
-        FormatPhotoResponse.From(owned.Beer),
+        CatalogPhotoResponse.Of(owned.Beer.Described),
+        FormatPhotoResponse.From(owned.Beer.Described),
         [.. owned.Formats.Select(format =>
             new MemberFormatResponse(format.Format, format.VolumeCentiliters, format.AddedAt))]);
 }

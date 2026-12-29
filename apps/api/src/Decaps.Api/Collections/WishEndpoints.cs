@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using Decaps.Api.Beers;
 using Decaps.Api.Errors;
 using Decaps.Api.Members;
 using Decaps.Application.Collections;
@@ -28,13 +27,13 @@ public static class WishEndpoints
         return routes;
     }
 
-    private static async Task<Ok<ShownBeerResponse[]>> ReadAsync(
+    private static async Task<Ok<WishedBeerResponse[]>> ReadAsync(
         ClaimsPrincipal user,
         IWishStore wishes,
         CancellationToken cancellationToken)
     {
         var wished = await wishes.ReadAsync(user.GetMemberId(), cancellationToken);
-        return TypedResults.Ok(wished.Select(ShownBeerResponse.From).ToArray());
+        return TypedResults.Ok(wished.Select(WishedBeerResponse.From).ToArray());
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> KeepAsync(

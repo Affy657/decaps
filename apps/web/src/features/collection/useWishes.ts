@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { checkAnswer, dataOf } from '@/shared/api/answers'
-import { apiClient, type CatalogBeer, type ShownBeer } from '@/shared/api/client'
+import { apiClient, type CatalogBeer, type WishedBeer } from '@/shared/api/client'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { showWished } from './useBeer'
 
 const WISHES_KEY = ['wishes']
 
-async function readWishes(): Promise<readonly ShownBeer[]> {
+async function readWishes(): Promise<readonly WishedBeer[]> {
   return dataOf(await apiClient.GET('/me/wishes'))
 }
 
@@ -31,7 +31,7 @@ export function useToggleWish({ id, isWished }: Pick<CatalogBeer, 'id' | 'isWish
     onSuccess: async () => {
       vibrate(isWished ? 'tap' : 'success')
       await showWished(queryClient, id, !isWished)
-      queryClient.setQueryData<readonly ShownBeer[]>(WISHES_KEY, (wishes) =>
+      queryClient.setQueryData<readonly WishedBeer[]>(WISHES_KEY, (wishes) =>
         wishes?.filter((wish) => wish.id !== id),
       )
       void queryClient.invalidateQueries({ queryKey: WISHES_KEY })

@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Decaps.Application.Beers;
 using Decaps.Domain.Beers;
+using Decaps.Tests;
 
 namespace Decaps.UnitTests;
 
@@ -30,6 +31,16 @@ public sealed class SearchBeersTests
         (await SearchAsync(typed)).Should().BeEmpty();
     }
 
+    [Fact]
+    public async Task Leaves_out_a_beer_hidden_from_the_member()
+    {
+        var beer = new Beer { Id = new BeerId(Guid.CreateVersion7()), Name = "La Factice Blonde" };
+        _catalog.Add(beer);
+        _catalog.Hidden.Add(beer.Id);
+
+        (await SearchAsync("La Factice")).Should().BeEmpty();
+    }
+
     private Task<IReadOnlyList<Beer>> SearchAsync(string? typed) =>
-        new SearchBeers(_catalog).ExecuteAsync(typed, TestContext.Current.CancellationToken);
+        new SearchBeers(_catalog).ExecuteAsync(SampleMembers.Lucas.Id, typed, TestContext.Current.CancellationToken);
 }

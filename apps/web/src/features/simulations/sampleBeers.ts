@@ -8,6 +8,7 @@ import type {
   Series,
   ShownBeer,
   TierStep,
+  WishedBeer,
 } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import { UNKNOWN_TASTE } from '@/shared/domain/taste'
@@ -217,7 +218,7 @@ const FRIENDS: FriendWithBeer[] = [
   },
 ]
 
-export const CATALOG_BEER: CatalogBeer = {
+export const CATALOG_BEER: CatalogBeer & { readonly name: string } = {
   id: 'pipeau',
   name: 'Pipeau',
   brand: 'Pipeau',
@@ -251,7 +252,7 @@ const PIPEAU_WISH: ShownBeer = {
   catalogPhoto: null,
 }
 
-export const WISHES: ShownBeer[] = [
+export const WISHES: WishedBeer[] = [
   PIPEAU_WISH,
   { ...PIPEAU_WISH, id: 'galejade', name: 'Galéjade', color: 'white', format: 'can50' },
   { ...PIPEAU_WISH, id: 'sornette', name: LONG_NAME, color: 'red', format: 'bottle75' },
@@ -266,7 +267,21 @@ const shownBeerOf = ({ id, name, color, formats, catalogPhoto }: OwnedBeer): Sho
   catalogPhoto,
 })
 
-export const MANY_WISHES: ShownBeer[] = HUGE_COLLECTION.beers.map(shownBeerOf)
+export const UNCHECKED_BEER: CatalogBeer = {
+  ...CATALOG_BEER,
+  id: 'biere-en-verification',
+  name: null,
+  brand: null,
+  variant: null,
+  style: null,
+  color: null,
+  alcoholByVolume: null,
+  isChecked: false,
+  info: null,
+  tasteProfile: null,
+}
+
+export const MANY_WISHES: WishedBeer[] = HUGE_COLLECTION.beers.map(shownBeerOf)
 
 const missingBeer = (name: string, facts: Partial<ShownBeer> = {}): ShownBeer => ({
   ...PIPEAU_WISH,

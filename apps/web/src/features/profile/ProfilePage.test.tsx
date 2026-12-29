@@ -12,7 +12,7 @@ import type {
   OwnedExtra,
   Profile,
   Series,
-  ShownBeer,
+  WishedBeer,
 } from '@/shared/api/client'
 import tierStyles from '@/shared/components/Cap/CapTier.module.css'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
@@ -33,7 +33,7 @@ const PIPEAU = ownedBeer({ id: 'pipeau', name: 'Pipeau', color: 'brown', rating:
 type OtherShelves = {
   readonly additions?: readonly OwnAddition[]
   readonly extras?: readonly OwnedExtra[]
-  readonly wishes?: readonly ShownBeer[]
+  readonly wishes?: readonly WishedBeer[]
   readonly series?: readonly Series[]
 }
 
