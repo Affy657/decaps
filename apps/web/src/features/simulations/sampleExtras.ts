@@ -23,7 +23,7 @@ const ownedCan = (extra: Extra, place: number): OwnedExtra => ({
 
 export const GULL = canOf('Original')
 export const LONG_NAMED_CAN: Extra = { ...GULL, id: 'long-can', name: LONG_NAME }
-export const EXTRAS = FLAVORS.map(canOf).map(ownedCan)
+export const EXTRAS = FLAVORS.map((flavor, place) => ownedCan(canOf(flavor), place))
 export const OWNED_GULL = ownedCan(GULL, 0)
 export const HUGE_EXTRAS = [
   ownedCan(LONG_NAMED_CAN, 0),
