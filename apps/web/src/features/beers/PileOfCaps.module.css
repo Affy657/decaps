@@ -43,6 +43,7 @@
 }
 
 .falling {
+  pointer-events: none;
   transform: translateY(var(--cap-top));
   animation: fall var(--reveal-falling-cap) var(--ease-leave)
     calc(var(--caps-below) * var(--reveal-next-cap)) backwards;

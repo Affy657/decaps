@@ -565,7 +565,7 @@ export const en: Texts = {
   notifications: {
     title: 'Notifications',
     scope:
-      'You get a notification when a member follows you, raises a glass with you, sends you a beer or tries one you sent, and when your addition is approved.',
+      'You get a notification when a member follows you, raises a glass with you, sends you a beer or tries one you sent, and when we approve your addition, your photo or your fact.',
     blocked: 'Notifications are blocked. Allow them for Décaps’ in the settings of your phone.',
     installFirst: 'On iPhone, install the app from Safari first to get notifications.',
   },
@@ -843,9 +843,9 @@ export const en: Texts = {
     newFormat: 'New format',
     newCode: 'Unknown barcode',
     beerPhoto: 'Missing photo',
-    correction: 'Accepted correction',
+    correction: 'Checked fact or correction',
     rules:
-      'What you add to the catalog or correct earns XP once we have checked it. The color, the style and the brand count as soon as they are on the beer page. If you delete a beer or a format, you lose the XP it gave you.',
+      'What you add to the catalog or correct earns XP once we have checked it. The same fact counts only once. The color, the style and the brand count as soon as they are on the beer page. If you delete a beer or a format, you lose the XP it gave you.',
   },
   tiers: {
     path: 'Your caps',
@@ -1003,6 +1003,7 @@ export const en: Texts = {
     atFriends: 'With your friends',
     cheeredBy: (members) =>
       `${listFormat.format(someNames(members, 'others'))} raised a glass to your new beer`,
+    completedBy: (members) => `Completed by ${listFormat.format(someNames(members, 'others'))}`,
     notYours: 'Not in your collection',
     scanToRate: 'Scan it to rate it.',
     photoMissing: 'Its photo is missing',

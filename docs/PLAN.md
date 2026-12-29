@@ -45,7 +45,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Friends | **You follow freely**, with no request to accept. You find someone by their username or their profile link, which is also a QR code that the scan of the app reads. Following is **never automatically mutual** (2026-12-23): someone with many followers does not have to follow everyone. |
 | Who follows me | A counter and a list, with a follow button. Nothing in the activity feed, so as not to flood it. |
 | Activity | The new beers of your friends, by day. **You raise a glass** to one of them (2026-12-25), your friend is told, and everyone who sees the beer there sees who did. No XP, see [decision 0028](adr/0028-raise-a-glass-to-a-new-beer.md). |
-| Notifications | When a member follows you or raises a glass to your new beer, when a beer that you added is approved, when a friend sends you a beer and when they try one that you sent (2026-12-25). Off until you turn them on in the settings. They are about you and never encourage drinking, so the beers of your friends send none. |
+| Notifications | When a member follows you or raises a glass to your new beer, when a beer, a photo or a fact that you sent is approved, when a friend sends you a beer and when they try one that you sent (2026-12-25). Off until you turn them on in the settings. They are about you and never encourage drinking, so the beers of your friends send none. |
 | Sending a beer | A member sends a beer that they have to the friends who follow them (2026-12-25), with one of four ready-made words. Once per friend and per beer, 20 a day at most, without XP. The friend finds it in their activity, on the beer page and when they scan it, and the sender is told once the friend adds it. See [decision 0031](adr/0031-send-a-beer-to-a-friend.md). |
 | A member's profile | **Their statistics, favorites and full collection** (2026-12-25), with their ratings. Their hearts, the tastes they noted and the photos they took stay theirs. No location. |
 | The totals of a beer | The average rating, the hearts and the members who have it, for everyone, even without an account by a link (2026-12-25). Never a name. The hearts are counted from three members, and visitors see the average from three ratings. One member alone is not counted on the page. |
@@ -55,7 +55,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Ratings | From 0.5 to 5 stars, and a heart, on the beers of your own collection. |
 | Taste | Five flavors from 1 to 5: bitter, sweet, sour, fruity, roasted (2026-12-25). Noting them is optional. The page of a beer shows the average of every member who noted them, from three members so that none is recognized, one profile per beer whatever the format. |
 | Wish list | On the page of a beer that you do not have, **"I'd like to taste it"** keeps it in your list (2026-12-29), whether a friend sent it or you saw it on a profile. Nobody else sees the list, it gives no XP, and a beer leaves it by itself once it joins your collection, see [decision 0053](adr/0053-a-wish-list-that-empties-itself.md). |
-| Series | Lists of beers that go together, written by us (2026-12-29): every version of a beer, a brewery, a theme. A beer fills its place once it is in the collection, and the missing ones show their name. No XP, no badge, no end date, see [decision 0062](adr/0062-series-of-chosen-beers.md). |
+| Series | Lists of beers that go together, written by us (2026-12-29): every version of a beer, a brewery, a theme. A beer fills its place once it is in the collection, and the missing ones show their name. No XP, no badge, no end date, see [decision 0063](adr/0063-series-of-chosen-beers.md). |
 | Reporting | A member can report a profile. Their name is never shown. The admin sees what was reported until they answer, even if the member changed it. |
 | Feedback | A member sends an idea, a problem or a question from the settings (2026-12-25). It reaches the admin with their username, and no email leaves. |
 | Game | Without a network, caps fall and the member stacks them (2026-12-28), with surprises to catch: a magnet, slow motion, a life and showers of caps (2026-12-29). It works offline and also hides in the settings. The record is the highest that the pile went, kept on the phone as soon as it is beaten. It gives no XP and says nothing about drinking. |
@@ -84,7 +84,7 @@ Approved on 2026-12-23. The values will be adjusted with usage.
 | Beer of the catalog that no other member has | 20 more |
 | New barcode for a known beer, once checked | 5 |
 | Photo of a beer of the catalog that has none, once checked | 5 |
-| Accepted catalog correction, whatever the number of changes in it | 5 |
+| Each fact of a beer page that we checked and accepted, paid once | 5 |
 
 - **The goal is to record beers**, and that is what gets rewarded. Rating, noting a taste, liking, following, scanning again or coming back every day earns nothing.
 - **A first time rewards variety, never the quantity**, see [decision 0025](adr/0025-first-times-give-xp.md). It goes to the beer that arrived first, and counts as soon as the entry gives the color, the style or the brand.
@@ -122,7 +122,9 @@ Approved on 2026-12-23.
 
 **Sending a missing fact**: the page of a beer of the collection lists what it misses among its strength, its color, its style and its photo, and each one opens the right field. Right after an addition, the same screen asks for one of them at most, and the member can leave it. See [decision 0058](adr/0058-ask-for-one-missing-fact.md).
 
-**Correcting an entry**: "Suggest a change" asks what is wrong and what the right values are, several at once if needed. What a member suggests on a beer before the admin answers makes a single request, and gives its XP once, so that splitting it earns nothing. The admin can accept only a part of it. Nothing changes before the admin agrees. No votes and no discussion between members.
+**Saying thank you**: the member is told when their photo or their fact is accepted, and the page of the beer says "Completed by Lucas" while what they sent is still there. No ranking of the contributors. See [decision 0062](adr/0062-thank-who-completes-a-page.md).
+
+**Correcting an entry**: "Suggest a change" asks what is wrong and what the right values are, several at once if needed. What a member suggests on a beer before the admin answers makes a single request. Each accepted fact gives its XP when the admin accepts it, never when it is sent, and once: sending it again, or sending the same field again after a change, earns nothing. The admin can accept only a part of it. Nothing changes before the admin agrees. No votes and no discussion between members.
 
 **Safeguards**
 - **Variety, never quantity**: scanning a beer again earns nothing, no "drink X" challenge, no daily streak.

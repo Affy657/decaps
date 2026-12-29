@@ -1,0 +1,7 @@
+.helpers {
+  padding-top: var(--space-6);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+  text-align: center;
+}

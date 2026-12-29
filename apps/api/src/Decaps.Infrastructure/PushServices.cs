@@ -16,7 +16,7 @@ public static class PushServices
         return services
             .AddSingleton<DerivedPushKey>()
             .AddSingleton<IPushKey>(provider => provider.GetRequiredService<DerivedPushKey>())
-            .AddScoped<IApprovedAdditions, EfApprovedAdditions>()
+            .AddScoped<IApprovals, EfApprovals>()
             .AddScoped<IDeviceStore, EfDeviceStore>();
     }
 }

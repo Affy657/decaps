@@ -153,6 +153,7 @@ export const CATALOG_BEER = {
   cheers: ['Lucas', 'Manon', 'Zoé'],
   sentBy: [SENT_BY],
   isWished: false,
+  completedBy: ['Lucas', 'Manon'],
 }
 
 const SENT_BEER = {

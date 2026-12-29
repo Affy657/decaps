@@ -1588,6 +1588,7 @@ export interface components {
             cheers: string[];
             sentBy: components["schemas"]["SentByResponse"][];
             isWished: boolean;
+            completedBy: string[];
         };
         /** @enum {unknown} */
         BeerStyle: "lager" | "paleAle" | "ipa" | "abbey" | "trappist" | "tripel" | "farmhouse" | "stout" | "sour" | "fruit" | "radler";

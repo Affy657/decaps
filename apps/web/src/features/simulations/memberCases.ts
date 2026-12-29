@@ -116,6 +116,14 @@ export const collectionCases = {
     }),
     'GET /me/collection/{beer}/recipients': answering(CROWD_OF_RECIPIENTS),
   }),
+  completedByMembers: caseAt(beerPath(FACTICE.id), {
+    'GET /beers/{beer}': answering({
+      ...CATALOG_BEER,
+      id: FACTICE.id,
+      name: FACTICE.name,
+      completedBy: ['Lucas', LONG_USERNAME, 'Inès', 'Tom'],
+    }),
+  }),
   sentByMany: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': answering({ ...CATALOG_BEER, sentBy: CROWD_OF_SENDERS }),
   }),

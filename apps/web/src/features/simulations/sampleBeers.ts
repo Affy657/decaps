@@ -242,6 +242,7 @@ export const CATALOG_BEER: CatalogBeer & { readonly name: string } = {
   cheers: [],
   sentBy: [],
   isWished: false,
+  completedBy: [],
 }
 
 const PIPEAU_WISH: ShownBeer = {
