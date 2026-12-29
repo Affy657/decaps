@@ -301,9 +301,9 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 
 | Address | Content |
 |---|---|
-| `/` | Home. A signed-in member goes straight to their collection |
+| `/` | Home. A signed-in member goes straight to their collection. Its preview in a conversation is written in `index.html` |
 | `/app/...` | All the screens that need an account, and the ones that lead to it: email, code, new profile |
-| `/adrien` | A member's public profile. The API serves this page, so that WhatsApp shows a preview |
+| `/adrien` | A member's public profile. The API serves this page, so that WhatsApp shows a preview. With an invitation in the address, the preview says who invites |
 | `/beers/<id>` | The public page of a beer, with its totals and no name. The API serves it too, for the same preview |
 | `/privacy`, `/legal` | Public pages |
 
@@ -443,7 +443,7 @@ Estimate for 100 active members. Prices were recorded on 2026-12-23.
 | API error | stable code | the language file |
 | Username and description | the member's text | as is |
 
-Five texts leave the server: the email with the code, in the language that the app asks for, the email about a new device and the notifications, in the one of the member, the preview of a profile link, in the one that the member had when they joined, and the preview of a beer link, in French, since nobody knows who will read it.
+Six texts show without the app: the email with the code, in the language that the app asks for, the email about a new device and the notifications, in the one of the member, the preview of a profile link, in the one that the member had when they joined, and the previews of a beer link and of the home, in French, since nobody knows who will read them.
 
 ---
 

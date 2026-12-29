@@ -8,6 +8,9 @@ type ManifestIcon = { src: string; sizes: string; purpose?: string }
 
 const HEAVIEST_FIRST_LOAD = 200_000
 const MOST_KEPT_FILES = 150
+const PUBLIC_ADDRESS: string = JSON.parse(
+  readFileSync('apps/api/src/Decaps.Api/appsettings.json', 'utf8'),
+).App.PublicUrl
 const REQUIRED_ICON_SIZES = ['192x192', '512x512']
 
 async function openManifestIcons(page: Page): Promise<ManifestIcon[]> {
@@ -25,6 +28,23 @@ test('the build serves the home with no console error but the refusal of a visit
   await openAsVisitor(page, '/')
   await expect(page.getByRole('heading', { name: "Décaps'" })).toBeVisible()
   expect(errors.filter((error) => !error.includes('401'))).toEqual([])
+})
+
+test('the invitation link shows a picture and a text in a conversation', async ({ page }) => {
+  await openAsVisitor(page, '/?invitation=secret')
+  const contentOf = (name: string) =>
+    page.locator(`meta[property="${name}"], meta[name="${name}"]`).getAttribute('content')
+
+  expect(await contentOf('og:title')).toBe("Décaps'")
+  const description = (await contentOf('og:description')) ?? ''
+  await expect(page.getByText(description, { exact: true })).toBeVisible()
+  expect(await contentOf('description')).toBe(description)
+  expect(await contentOf('twitter:card')).toBe('summary_large_image')
+
+  const picture = new URL((await contentOf('og:image')) ?? '')
+  expect(picture.origin).toBe(PUBLIC_ADDRESS)
+  const answer = await page.request.get(picture.pathname)
+  expect(answer.headers()['content-type']).toBe('image/jpeg')
 })
 
 test('the site runs no script that it does not ship', async ({ page }) => {
