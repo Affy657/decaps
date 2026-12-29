@@ -341,6 +341,7 @@ const openLookAlikes = (count: number) => async (page: Page) => {
   for (const field of ['Nom de la bière', 'Version', 'Brasserie ou pays']) {
     await page.getByLabel(field).fill(LONG_NAME.slice(0, LONGEST_TYPED_TEXT))
   }
+  await page.getByText('Déjà au catalogue').waitFor()
   await page.getByLabel('Degré').fill('99,99999')
   await page.getByRole('radio', { name: '33 cl' }).check()
   await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
