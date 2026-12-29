@@ -2,6 +2,16 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.34.0] - 2026-12-29
+
+### Added
+
+- **Surprises in the cap game**: a magnet, slow motion, a life to win back and showers of caps.
+
+### Fixed
+
+- **A cleaner pile in the cap game**: no more square shadows at its edges, and it stands above the finger.
+
 ## [0.33.0] - 2026-12-29
 
 ### Added
