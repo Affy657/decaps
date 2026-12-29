@@ -48,7 +48,7 @@
 }
 
 .shapes {
-  scroll-margin-bottom: calc(var(--button-height) + var(--space-10) + var(--safe-bottom));
+  scroll-margin-bottom: var(--room-below-format, var(--space-3));
 }
 
 .answer {
