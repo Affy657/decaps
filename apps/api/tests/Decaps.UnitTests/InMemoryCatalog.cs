@@ -15,6 +15,8 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
 
     public IReadOnlyList<Addition> Additions => _additions;
 
+    public HashSet<BeerId> Hidden { get; } = [];
+
     public int ReadsLeft { get; set; } = int.MaxValue;
 
     public MemberId? Blocked { get; set; }
@@ -52,9 +54,20 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
     public Task<IReadOnlyList<Beer>> ReadAllAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Beer>>([.. _beers.OrderBy(beer => beer.Name, StringComparer.Ordinal)]);
 
-    public Task<IReadOnlyList<Beer>> SearchAsync(string words, int limit, CancellationToken cancellationToken) =>
+    public Task<IReadOnlySet<BeerId>> ReadHiddenFromAsync(MemberId reader, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlySet<BeerId>>(Hidden);
+
+    public Task<IReadOnlyList<Beer>> SearchAsync(
+        string words,
+        IReadOnlyCollection<BeerId> except,
+        int limit,
+        CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Beer>>(
-            [.. _beers.Where(beer => beer.Name.Contains(words, StringComparison.Ordinal)).Take(limit)]);
+        [
+            .. _beers
+                .Where(beer => beer.Name.Contains(words, StringComparison.Ordinal) && !except.Contains(beer.Id))
+                .Take(limit),
+        ]);
 
     public Task<ILookup<BeerId, Beer>> FindLookAlikesAsync(
         IReadOnlyList<Beer> beers,

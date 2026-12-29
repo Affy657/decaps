@@ -1011,6 +1011,7 @@ export const fr = {
         fromMemory: 'Sans réseau, collection gardée',
         overflowing: 'Mousse qui déborde',
         unowned: 'Bière d’un ami',
+        unchecked: 'Bière en vérification, chez un ami',
         wished: 'Bière déjà dans la liste d’envies',
         wishes: 'Liste d’envies',
         noWish: 'Liste d’envies vide',
@@ -1032,6 +1033,7 @@ export const fr = {
         beersReceived: 'Bières reçues',
         beerTasted: 'Un ami a goûté ta bière',
         cheers: 'Des amis ont trinqué',
+        unchecked: 'Bières en vérification',
       },
       friends: {
         alone: 'Aucun ami',
@@ -1039,6 +1041,7 @@ export const fr = {
         crowd: 'Beaucoup d’amis',
         memberMissing: 'Membre introuvable',
         newMember: 'Profil sans bière',
+        uncheckedBeers: 'Collection avec des bières en vérification',
         stuckBlocking: 'Blocage en panne',
         greatCollector: 'Profil avec plus de mille bières',
         nothingInCommon: 'Rien en commun',

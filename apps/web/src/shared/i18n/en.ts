@@ -210,6 +210,7 @@ export const en: Texts = {
     photo: (kind, name) => `${kind} of ${name}`,
     rank: (position) => `${position}${ordinalSuffixes[ordinalRules.select(position)]}`,
     noun: 'beer',
+    unchecked: 'Beer being checked',
     ratingLabel: 'Your rating',
     ratingNumber: (stars) => decimalFormat.format(stars),
     ratingCap: (stars) => (stars === null ? 'Rate it' : decimalFormat.format(stars)),
@@ -1008,6 +1009,8 @@ export const en: Texts = {
     photoMissing: 'Its photo is missing',
     formatPhotoMissing: 'The photo of this format is missing',
     takeItsPhoto: 'Take a picture of it.',
+    unchecked:
+      'A member just added this beer to the catalog, and we have not checked its page yet. You will see its name once the page is checked, or as soon as you add it to your collection.',
     missing: 'This beer is no longer in the catalog',
   },
   wishes: {

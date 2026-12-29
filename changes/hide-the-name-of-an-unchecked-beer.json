@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**The name of an added beer waits for the check**: until then, the others see a beer being checked. Whoever added it, has it or scans it sees everything.",
+  "news": {
+    "fr": "Quand un ami ajoute une nouvelle bière, tu découvres son nom une fois sa fiche vérifiée, ou en la scannant.",
+    "en": "When a friend adds a new beer, you find out its name once its page is checked, or by scanning it."
+  }
+}

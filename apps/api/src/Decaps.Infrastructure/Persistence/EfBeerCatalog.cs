@@ -45,9 +45,9 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
         SELECT id AS "Value"
         FROM beers
         JOIN matched USING (id)
-        WHERE holds_typed OR is_held
+        WHERE (holds_typed OR is_held) AND id <> ALL ({1})
         ORDER BY {{BestFirst}}, beers.name
-        LIMIT {1}
+        LIMIT {2}
         """;
 
     private static readonly string LookAlikes =
@@ -118,10 +118,17 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
             .ThenBy(beer => beer.Id)
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<Beer>> SearchAsync(string words, int limit, CancellationToken cancellationToken)
+    public async Task<IReadOnlySet<BeerId>> ReadHiddenFromAsync(MemberId reader, CancellationToken cancellationToken) =>
+        await context.BeersHiddenFrom(reader).Select(beer => beer.Id).ToHashSetAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Beer>> SearchAsync(
+        string words,
+        IReadOnlyCollection<BeerId> except,
+        int limit,
+        CancellationToken cancellationToken)
     {
         var found = await context.Database
-            .SqlQueryRaw<Guid>(Search, new[] { words }, limit)
+            .SqlQueryRaw<Guid>(Search, new[] { words }, except.Select(beer => beer.Value).ToArray(), limit)
             .ToListAsync(cancellationToken);
         var known = await ReadAsync(found, cancellationToken);
         return [.. found.Where(known.ContainsKey).Select(id => known[id])];

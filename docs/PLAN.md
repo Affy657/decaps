@@ -121,7 +121,7 @@ Approved on 2026-12-23.
 
 **Sending a missing fact**: the page of a beer of the collection lists what it misses among its strength, its color, its style and its photo, and each one opens the right field. Right after an addition, the same screen asks for one of them at most, and the member can leave it. See [decision 0058](adr/0058-ask-for-one-missing-fact.md).
 
-**Saying thank you**: the member is told when their photo or their fact is accepted, and the page of the beer says "Completed by Lucas" while what they sent is still there. No ranking of the contributors. See [decision 0058](adr/0060-thank-who-completes-a-page.md).
+**Saying thank you**: the member is told when their photo or their fact is accepted, and the page of the beer says "Completed by Lucas" while what they sent is still there. No ranking of the contributors. See [decision 0058](adr/0061-thank-who-completes-a-page.md).
 
 **Correcting an entry**: "Suggest a change" asks what is wrong and what the right values are, several at once if needed. What a member suggests on a beer before the admin answers makes a single request. Each accepted fact gives its XP when the admin accepts it, never when it is sent, and once: sending it again, or sending the same field again after a change, earns nothing. The admin can accept only a part of it. Nothing changes before the admin agrees. No votes and no discussion between members.
 
@@ -258,7 +258,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 - Handle reports.
 - Read the feedback of the members.
 
-**Before opening to the public**: block a member, done on 2026-12-29, see [decision 0056](adr/0056-block-a-member.md).
+**Before opening to the public**: block a member, done on 2026-12-29, see [decision 0056](adr/0056-block-a-member.md), and keep the name of an added beer from the others until it is checked, done the same day, see [decision 0060](adr/0060-hide-the-name-of-an-unchecked-beer.md).
 
 **Outside the MVP**: written reviews, badges, rarity, changes made offline, sharing cards on social networks, and the whole [backlog](BACKLOG.md).
 

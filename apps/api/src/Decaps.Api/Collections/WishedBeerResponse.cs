@@ -6,15 +6,15 @@ namespace Decaps.Api.Collections;
 
 public sealed record WishedBeerResponse(
     Guid Id,
-    string Name,
+    string? Name,
     BeerColor? Color,
     BeerFormat? Format,
     CatalogPhotoResponse? CatalogPhoto)
 {
     public static WishedBeerResponse From(WishedBeer wished) => new(
         wished.Beer.Id.Value,
-        wished.Beer.Name,
+        wished.Beer.Described?.Name,
         wished.Beer.Color,
         wished.Format,
-        CatalogPhotoResponse.Of(wished.Beer, wished.Format));
+        CatalogPhotoResponse.Of(wished.Beer.Described, wished.Format));
 }

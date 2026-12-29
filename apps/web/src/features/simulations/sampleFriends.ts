@@ -210,6 +210,29 @@ const SENT_BEER = {
   catalogPhoto: null,
 } as const
 
+const hideInFeed = (beer: FriendBeer): FriendBeer => ({
+  ...beer,
+  beerName: null,
+  beerColor: null,
+  discovered: true,
+})
+
+const hideInCollection = (beer: MemberBeer): MemberBeer => ({
+  ...beer,
+  name: null,
+  style: null,
+  color: null,
+  alcoholByVolume: null,
+})
+
+export const UNCHECKED_FEED: FriendBeer[] = FEED.map((beer, place) =>
+  place === 1 || beer.username === LONG_USERNAME ? hideInFeed(beer) : beer,
+)
+
+export const UNCHECKED_BEERS: MemberBeer[] = LUCAS_BEERS.map((beer, place) =>
+  place < 2 ? hideInCollection(beer) : beer,
+)
+
 export const NOTHING_SENT: SentBeers = { received: [], tasted: [] }
 
 export const RECEIVED: SentBeers = {

@@ -1,15 +1,30 @@
+using Decaps.Application.Beers;
 using Decaps.Application.Collections;
 using Decaps.Domain.Members;
 
 namespace Decaps.Application.Friends;
 
-public sealed class ReadMemberBeers(IFriendStore friends, ICollectionStore collections)
+public sealed class ReadMemberBeers(IFriendStore friends, ICollectionStore collections, IBeerCatalog catalog)
 {
-    public async Task<OwnedBeers?> ExecuteAsync(
+    public async Task<IReadOnlyList<MemberBeer>?> ExecuteAsync(
         MemberId reader,
         Username username,
-        CancellationToken cancellationToken) =>
-        await friends.FindAsync(reader, username, cancellationToken) is { } member
-            ? await collections.ReadAsync(member, cancellationToken)
-            : null;
+        CancellationToken cancellationToken)
+    {
+        if (await friends.FindAsync(reader, username, cancellationToken) is not { } member)
+        {
+            return null;
+        }
+
+        var collection = await collections.ReadAsync(member, cancellationToken);
+        var hidden = await catalog.ReadHiddenFromAsync(reader, cancellationToken);
+        return
+        [
+            .. collection.Beers.Select(owned => new MemberBeer(
+                SeenBeer.Of(owned.Beer, hidden.Contains(owned.Beer.Id)),
+                owned.AddedAt,
+                owned.Rating,
+                owned.Formats)),
+        ];
+    }
 }

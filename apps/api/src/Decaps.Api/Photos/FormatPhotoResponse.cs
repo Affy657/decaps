@@ -5,9 +5,9 @@ namespace Decaps.Api.Photos;
 
 public sealed record FormatPhotoResponse(BeerFormat Format, string Small, string Large)
 {
-    public static IReadOnlyList<FormatPhotoResponse> From(Beer beer) =>
+    public static IReadOnlyList<FormatPhotoResponse> From(Beer? beer) =>
     [
-        .. beer.Photos
+        .. (beer?.Photos ?? [])
             .OrderBy(photo => photo.Format)
             .Select(photo => new FormatPhotoResponse(
                 photo.Format,

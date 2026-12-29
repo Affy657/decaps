@@ -73,6 +73,21 @@ describe('MemberPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('shows without its name a favorite that nobody checked yet', async () => {
+    const favorite = {
+      beerId: 'new',
+      beerName: null,
+      beerColor: null,
+      format: 'bottle33',
+      catalogPhoto: null,
+    } as const
+    answerWith(profileWith({ favorites: [favorite] }))
+    openFriends('/app/members/Lucas')
+    expect(
+      await screen.findByRole('link', { name: 'Bière en vérification, bouteille 33 cl' }),
+    ).toHaveAttribute('href', '/app/collection/new')
+  })
+
   it('leads from a color to the beers of the member that have it', async () => {
     answerWith(
       profileWith({

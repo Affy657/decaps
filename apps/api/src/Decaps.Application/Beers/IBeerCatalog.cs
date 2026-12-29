@@ -17,7 +17,13 @@ public interface IBeerCatalog
 
     Task<IReadOnlyList<Beer>> ReadAllAsync(CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Beer>> SearchAsync(string words, int limit, CancellationToken cancellationToken);
+    Task<IReadOnlySet<BeerId>> ReadHiddenFromAsync(MemberId reader, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Beer>> SearchAsync(
+        string words,
+        IReadOnlyCollection<BeerId> except,
+        int limit,
+        CancellationToken cancellationToken);
 
     Task<ILookup<BeerId, Beer>> FindLookAlikesAsync(
         IReadOnlyList<Beer> beers,

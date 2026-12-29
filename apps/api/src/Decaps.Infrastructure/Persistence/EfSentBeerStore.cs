@@ -1,3 +1,4 @@
+using Decaps.Application.Beers;
 using Decaps.Application.Friends;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
@@ -153,7 +154,7 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
                         sender.Photo == null ? null : sender.Photo.Name,
                         sent.Word,
                         collected.Rating),
-                    beer,
+                    SeenBeer.Of(beer, context.BeersHiddenFrom(reader).Any(hidden => hidden.Id == beer.Id)),
                     collected.Formats
                         .Where(format => format.RemovedAt == null)
                         .OrderBy(format => format.AddedAt)
@@ -187,7 +188,7 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
                     friend.BadgeColor,
                     null,
                     friend.Photo == null ? null : friend.Photo.Name,
-                    beer,
+                    SeenBeer.Of(beer, context.BeersHiddenFrom(member).Any(hidden => hidden.Id == beer.Id)),
                     collected.Formats
                         .Where(format => format.RemovedAt == null)
                         .OrderBy(format => format.AddedAt)

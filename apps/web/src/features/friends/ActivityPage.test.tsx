@@ -65,6 +65,22 @@ describe('ActivityPage', () => {
     expect(await axe(container)).toHaveNoViolations()
   })
 
+  it('shows without its name a beer that nobody checked yet', async () => {
+    const { beer } = receivedBeerWith()
+    answerWith([friendBeerWith({ beerName: null, discovered: true, addedAt: today })], {
+      received: [receivedBeerWith({ beer: { ...beer, name: null } })],
+    })
+    const { container } = openFriends('/app/activity')
+    expect(
+      await screen.findByRole('link', { name: 'Bière en vérification, du jamais vu' }),
+    ).toHaveTextContent('Bière en vérification')
+    expect(
+      screen.getByRole('button', { name: 'Trinquer avec Inès, Bière en vérification' }),
+    ).toBeInTheDocument()
+    expect(await screen.findAllByText('Bière en vérification')).toHaveLength(2)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
   it('singles out a beer that a friend brought to the catalog', async () => {
     answerWith([
       friendBeerWith({ beerName: 'Sornette', discovered: true, rating: 4, addedAt: today }),
