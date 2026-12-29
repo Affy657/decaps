@@ -55,7 +55,7 @@ You scan the barcode of an industrial beer, you say that you tasted it, it joins
 | Taste | Five flavors from 1 to 5: bitter, sweet, sour, fruity, roasted (2026-12-25). Noting them is optional. The page of a beer shows the average of every member who noted them, from three members so that none is recognized, one profile per beer whatever the format. |
 | Reporting | A member can report a profile. Their name is never shown. The admin sees what was reported until they answer, even if the member changed it. |
 | Feedback | A member sends an idea, a problem or a question from the settings (2026-12-25). It reaches the admin with their username, and no email leaves. |
-| Game | Without a network, caps fall and the member stacks them (2026-12-28). It works offline and also hides in the settings. The record is the highest that the pile went, kept on the phone as soon as it is beaten. It gives no XP and says nothing about drinking. |
+| Game | Without a network, caps fall and the member stacks them (2026-12-28), with surprises to catch: a magnet, slow motion, a life and showers of caps (2026-12-29). It works offline and also hides in the settings. The record is the highest that the pile went, kept on the phone as soon as it is beaten. It gives no XP and says nothing about drinking. |
 | Cost | **As cheap as possible**. |
 | Scope | **Simple and effective**. No rarity, no badges to unlock. The ring that a badge wears follows the level alone (2026-12-25), see [decision 0026](adr/0026-badges-change-with-the-level.md). What comes next depends on usage. |
 | Platform | PWA (installable web app). |

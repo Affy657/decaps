@@ -5,7 +5,7 @@ import type { CatalogFact } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Cap } from '@/shared/components/Cap/Cap'
-import { usePageTexts } from '@/shared/i18n/pageTexts'
+import { usePageTexts, type PageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
 import pages from './AdminPages.module.css'
 import { entryPath, knownBreweryPath } from './adminPaths'
@@ -36,12 +36,17 @@ function SourceLink({ source }: { readonly source: string }) {
   )
 }
 
+const undoTextsOf = ({ field, beerId }: CatalogFact, { assistant }: PageTexts) => {
+  if (field !== 'name') return assistant.undo
+  return beerId === null ? assistant.removeBrewery : assistant.removeBeer
+}
+
 function UndoFact({ fact }: { readonly fact: CatalogFact }) {
-  const { assistant } = usePageTexts()
+  const pageTexts = usePageTexts()
   const undoing = useUndoFact(fact.id)
   return (
     <ConfirmedAction
-      texts={fact.field === 'name' ? assistant.removeBrewery : assistant.undo}
+      texts={undoTextsOf(fact, pageTexts)}
       change={undoing}
       variant="ghostDanger"
       onConfirm={() => undoing.mutate()}

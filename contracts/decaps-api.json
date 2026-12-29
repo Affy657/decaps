@@ -7826,6 +7826,7 @@
           "notFromClaude",
           "factChangedSince",
           "breweryInUse",
+          "beerInUse",
           "codeTaken"
         ]
       },

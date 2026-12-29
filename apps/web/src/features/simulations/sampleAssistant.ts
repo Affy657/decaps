@@ -20,6 +20,15 @@ const FACTS: readonly CatalogFact[] = [
   { ...FACT, id: 'brewery', field: 'name', value: 'Brasserie Postiche' },
   {
     ...FACT,
+    id: 'beer',
+    beerId: 'bobard-ambree',
+    breweryId: null,
+    entryName: 'Bobard Ambrée',
+    field: 'name',
+    value: 'Bobard Ambrée',
+  },
+  {
+    ...FACT,
     id: 'removed',
     beerId: 'canular-cerise',
     breweryId: null,

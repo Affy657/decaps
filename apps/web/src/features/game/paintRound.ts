@@ -5,6 +5,8 @@ import {
   SIDE_CAP,
   SIDE_CAP_WIDTH,
 } from '@/shared/components/Cap/capShapes'
+import { paintGift, paintLastingGifts } from './paintGift'
+import { pathOf } from './pathOf'
 import {
   BONUS_CAPS,
   FIRST_CAP,
@@ -17,20 +19,18 @@ import {
   type Round,
   type Score,
 } from './round'
+import { isGift, type Gift } from './surprises'
 
 export type Paints = Readonly<
-  Record<CapColor | 'outline' | 'line' | 'bonus' | 'shadow' | 'font', string>
+  Record<CapColor | 'outline' | 'line' | 'text' | 'bonus' | 'shadow' | 'font', string>
 >
 
-export type Words = {
-  readonly spared: string
-  readonly beaten: string
-  readonly record: string
-}
+export type Words = Readonly<Record<'spared' | 'beaten' | 'record' | 'shower' | Gift, string>>
 
 type Look = {
   readonly paints: Paints
   readonly words: Words
+  readonly showsRecord: boolean
 }
 
 type SideCap = {
@@ -39,22 +39,16 @@ type SideCap = {
   readonly turn: number
   readonly squash: number
   readonly color: CapColor
+  readonly isCovered: boolean
 }
 
 const SIDE_CAP_MIDDLE = 8
+const GAP_ABOVE = [8, -3, SIDE_CAP_WIDTH - 16, 4] as const
 const SHAKE_SWINGS = 18
 const SHAKE_REACH = 6
 const LETTER_WIDTH = 13
 const RECORD_MARGIN = 14
 const RECORD_DASHES = [10, 8]
-
-const paths = new Map<string, Path2D>()
-
-function pathOf(shape: string): Path2D {
-  const path = paths.get(shape) ?? new Path2D(shape)
-  paths.set(shape, path)
-  return path
-}
 
 function placeSide(pen: CanvasRenderingContext2D, { x, y, turn, squash }: SideCap, scale: number) {
   pen.save()
@@ -75,17 +69,21 @@ function paintSides(pen: CanvasRenderingContext2D, round: Round, paints: Paints)
       turn: 0,
       squash,
       color,
+      isCovered: place < round.pile.length - 1,
     }))
     .filter((_, place) => isInSight(round, place))
   const caps = [
     ...piled,
-    ...loose.map(({ x, y, turn, color }): SideCap => ({ x, y, turn, squash: 0, color })),
+    ...loose.map(({ x, y, turn, color }): SideCap => ({
+      x,
+      y,
+      turn,
+      squash: 0,
+      color,
+      isCovered: false,
+    })),
   ]
 
-  pen.fillStyle = paints.shadow
-  for (const { x, y } of piled) {
-    pen.fillRect(x - board.capWidth * 0.52, y + 4, board.capWidth * 1.04, board.capStep + 7)
-  }
   pen.lineJoin = 'round'
   pen.strokeStyle = paints.outline
   pen.lineWidth = 7
@@ -99,6 +97,7 @@ function paintSides(pen: CanvasRenderingContext2D, round: Round, paints: Paints)
   for (const cap of caps) {
     placeSide(pen, cap, scale)
     pen.fillStyle = paints[cap.color]
+    if (cap.isCovered) pen.fillRect(...GAP_ABOVE)
     pen.fill(shape)
     pen.stroke(shape)
     pen.restore()
@@ -128,9 +127,14 @@ function paintBonus(pen: CanvasRenderingContext2D, paints: Paints, turn: number)
 
 function paintFalling(
   pen: CanvasRenderingContext2D,
-  { x, y, turn, kind, color }: FallingCap,
+  cap: FallingCap,
   { capWidth, paints }: { readonly capWidth: number; readonly paints: Paints },
 ) {
+  const { x, y, turn, kind, color } = cap
+  if (isGift(kind)) {
+    paintGift(pen, cap, { gift: kind, capWidth, paints })
+    return
+  }
   const size = (capWidth * 0.86) / CAP_SHAPE_SIZE
   const half = CAP_SHAPE_SIZE / 2
   const edge = pathOf(CRIMPED_EDGE)
@@ -160,22 +164,25 @@ function paintRecordLine(pen: CanvasRenderingContext2D, round: Round, { paints, 
   if (record === FIRST_CAP || y < 0 || y > board.height) return
   const left = board.left + RECORD_MARGIN
   pen.save()
-  pen.strokeStyle = paints.line
+  pen.strokeStyle = paints.text
+  pen.globalAlpha = 0.5
   pen.lineWidth = 2
   pen.setLineDash(RECORD_DASHES)
   pen.beginPath()
   pen.moveTo(left, y)
   pen.lineTo(board.left + board.playWidth - RECORD_MARGIN, y)
   pen.stroke()
+  pen.globalAlpha = 1
   pen.font = `18px ${paints.font}`
-  pen.fillStyle = paints.dark
+  pen.fillStyle = paints.text
   pen.fillText(words.record, left, y - 8)
   pen.restore()
 }
 
-function textOf(gain: Score['gain'], { spared, beaten }: Words): string {
-  if (gain === 'record') return beaten
-  if (gain === 0) return spared
+function textOf(gain: Score['gain'], words: Words): string {
+  if (gain === 'record') return words.beaten
+  if (gain === 0) return words.spared
+  if (typeof gain === 'string') return words[gain]
   return gain > 0 ? `+${gain}` : String(gain)
 }
 
@@ -197,7 +204,7 @@ function paintScore(
   pen.lineWidth = 10
   pen.strokeStyle = paints.outline
   pen.strokeText(text, middle, height)
-  pen.fillStyle = gain !== 'record' && gain < 0 ? paints.trap : paints.dark
+  pen.fillStyle = typeof gain === 'number' && gain < 0 ? paints.trap : paints.dark
   pen.fillText(text, middle, height)
   pen.restore()
 }
@@ -208,8 +215,9 @@ export function paintRound(pen: CanvasRenderingContext2D, round: Round, look: Lo
   pen.clearRect(0, 0, width, height)
   pen.save()
   pen.translate(Math.sin(round.shake * SHAKE_SWINGS) * round.shake * SHAKE_REACH, 0)
-  paintRecordLine(pen, round, look)
+  if (look.showsRecord) paintRecordLine(pen, round, look)
   paintSides(pen, round, paints)
+  paintLastingGifts(pen, round, paints)
   for (const cap of round.falling) paintFalling(pen, cap, { capWidth, paints })
   for (const score of round.scores) paintScore(pen, score, { board: round.board, look })
   pen.restore()

@@ -40,5 +40,6 @@ public enum ErrorCode
     NotFromClaude,
     FactChangedSince,
     BreweryInUse,
+    BeerInUse,
     CodeTaken,
 }
