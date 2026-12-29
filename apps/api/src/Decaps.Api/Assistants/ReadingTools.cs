@@ -18,12 +18,15 @@ public sealed class ReadingTools(IFilledEntries entries)
     private const string PageDescription = "The page to read, from 1";
 
     [McpServerTool(Name = "list_missing_data", Title = "List what is missing", ReadOnly = true, OpenWorld = false)]
-    [Description("Lists the beers and the breweries that have blanks, with the names of these blanks. The emptiest first, 100 of each on a page, with the full counts.")]
+    [Description("Lists the beers and the breweries that have blanks, with the names of these blanks. The emptiest first, then the latest that a member added, 100 of each on a page, with the full counts.")]
     public static async Task<MissingData> ListMissingDataAsync(
         ReadCatalogGaps gaps,
         CancellationToken cancellationToken,
-        [Description(PageDescription)] int page = 1) =>
-        MissingData.From(await gaps.FindFillableAsync(ListPage.Of(page), cancellationToken));
+        [Description(PageDescription)] int page = 1,
+        [Description("Only the beers that members added, and the breweries of these beers")] bool addedByMembers = false) =>
+        MissingData.From(addedByMembers
+            ? await gaps.FindAddedAsync(ListPage.Of(page), cancellationToken)
+            : await gaps.FindFillableAsync(ListPage.Of(page), cancellationToken));
 
     [McpServerTool(Name = "search_beers", Title = "Search the beers", ReadOnly = true, OpenWorld = false)]
     [Description("Finds the beers of the catalog whose name matches the words. At most 50.")]
@@ -45,10 +48,16 @@ public sealed class ReadingTools(IFilledEntries entries)
     [McpServerTool(Name = "read_beer", Title = "Read a beer", ReadOnly = true, OpenWorld = false)]
     [Description("Reads what the catalog knows about a beer, and what you wrote there before. A value that is undone was wrong: do not write it again.")]
     public async Task<EntryDetails> ReadBeerAsync(
+        ICatalogEditor catalog,
         [Description("The id of the beer")] Guid beerId,
-        CancellationToken cancellationToken) =>
-        await ReadAsync(new EntryId.OfBeer(new BeerId(beerId)), cancellationToken)
-        ?? throw new McpException("No beer has this id.");
+        CancellationToken cancellationToken)
+    {
+        var id = new BeerId(beerId);
+        return await ReadAsync(new EntryId.OfBeer(id), cancellationToken) is { } beer
+            && await catalog.ReadAsync(id, cancellationToken) is { } stored
+            ? beer with { Codes = [.. stored.Codes.Where(code => !code.IsPack).Select(code => code.Gtin.Value)] }
+            : throw new McpException("No beer has this id.");
+    }
 
     [McpServerTool(Name = "read_brewery", Title = "Read a brewery", ReadOnly = true, OpenWorld = false)]
     [Description("Reads what the catalog knows about a brewery, and what you wrote there before. A value that is undone was wrong: do not write it again.")]

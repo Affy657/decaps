@@ -48,10 +48,10 @@ const ICONS = {
 
 function useQueueCounts(): ReadonlyMap<ReviewQueue | GapQueue, number> {
   const reviews = useReviews()
-  const { data: gaps } = useCatalogGaps()
+  const gaps = useCatalogGaps()
   const queues = [
     ...(reviews.data === undefined ? [] : reviewQueues(reviews.data, reviews.dataUpdatedAt)),
-    ...(gaps === undefined ? [] : gapQueues(gaps)),
+    ...(gaps.data === undefined ? [] : gapQueues(gaps.data, gaps.dataUpdatedAt)),
   ]
   return new Map(queues.map(({ id, count }) => [id, count]))
 }

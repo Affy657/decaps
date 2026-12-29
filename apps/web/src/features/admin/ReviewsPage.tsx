@@ -122,7 +122,9 @@ export function ReviewsPage() {
                 ))}
                 <Loaded query={gaps} loading={<LoadingMembers />}>
                   {(found) =>
-                    gapQueues(found).map((queue) => <QueueSection key={queue.id} queue={queue} />)
+                    gapQueues(found, gaps.dataUpdatedAt).map((queue) => (
+                      <QueueSection key={queue.id} queue={queue} />
+                    ))
                   }
                 </Loaded>
                 <SuspendedAccounts members={waiting.suspendedMembers} />

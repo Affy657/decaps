@@ -249,7 +249,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return beer.Id;
     }
 
-    public async Task AddNewBeerToCheckAsync(BeerId beer)
+    public async Task<Addition> AddNewBeerToCheckAsync(BeerId beer)
     {
         BeerName.TryCreate("Postiche Lune", out var name);
         var submission = new Submission(
@@ -258,11 +258,13 @@ public sealed class PostgresApiFixture : IAsyncLifetime
             BeerFormat.Can50,
             Photos.Add(SamplePhotos.Jpeg(1200, 1600)),
             TimeProvider.System.GetUtcNow());
+        var addition = Addition.OfNewBeer(submission, beer, name);
         await InDatabaseAsync(context =>
         {
-            context.Add(Addition.OfNewBeer(submission, beer, name));
+            context.Add(addition);
             return context.SaveChangesAsync(TestContext.Current.CancellationToken);
         });
+        return addition;
     }
 
     public async Task<Gtin> AddCodeAsync(BeerId beer)

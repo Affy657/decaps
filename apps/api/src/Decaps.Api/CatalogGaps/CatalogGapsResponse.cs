@@ -11,6 +11,7 @@ public sealed record BeerToCompleteResponse(
     BeerColor? Color,
     CatalogPhotoResponse? CatalogPhoto,
     int MemberCount,
+    DateTimeOffset? AddedAt,
     bool ToCheck,
     bool IsBlank,
     IReadOnlyList<BeerGap> Gaps)
@@ -21,6 +22,7 @@ public sealed record BeerToCompleteResponse(
         found.Beer.Color,
         CatalogPhotoResponse.From(found.Beer.Photo),
         found.MemberCount,
+        found.AddedAt,
         found.IsToCheck,
         found.IsBlank,
         found.FindGaps());

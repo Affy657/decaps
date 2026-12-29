@@ -47,9 +47,12 @@ function WaitingReviews({ id }: { readonly id: ReviewQueue }) {
 }
 
 function WaitingGaps({ id }: { readonly id: GapQueue }) {
+  const query = useCatalogGaps()
   return (
-    <Loaded query={useCatalogGaps()} loading={<LoadingMembers />}>
-      {(gaps) => <WholeQueue queue={gapQueues(gaps).find((queue) => queue.id === id)} />}
+    <Loaded query={query} loading={<LoadingMembers />}>
+      {(gaps) => (
+        <WholeQueue queue={gapQueues(gaps, query.dataUpdatedAt).find((queue) => queue.id === id)} />
+      )}
     </Loaded>
   )
 }

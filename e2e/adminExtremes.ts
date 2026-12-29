@@ -115,6 +115,7 @@ const ANSWERS = {
     beers: many(FULL_QUEUE, (place) => ({
       ...entryAt(place),
       memberCount: 12_345,
+      addedAt: DAY,
       toCheck: place % 2 === 0,
       isBlank: place % 3 === 0,
       gaps: EVERY_BEER_GAP,

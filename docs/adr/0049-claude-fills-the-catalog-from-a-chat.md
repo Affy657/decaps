@@ -15,7 +15,7 @@ An access that writes in the catalog of production has to be hard to steal, narr
 
 ### What Claude can do
 
-- **Read** what is missing, a beer, a brewery, and what it wrote before.
+- **Read** what is missing, a beer with its barcodes, a brewery, and what it wrote before. It can ask for the beers that members added alone: it sees the day, never who added them.
 - **Fill a blank** of a beer or of a brewery, and **add a brewery**. A value that is already there is never replaced, whoever wrote it.
 - **Take back what it wrote**, and nothing else.
 - It has no tool to delete a beer, to give a strike, to merge, to touch a code or a photo. No tool answers with the name, the rating or the number of members of anything.
