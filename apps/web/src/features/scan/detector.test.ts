@@ -1,6 +1,6 @@
 import { prepareZXingModule, readBarcodes, type ReadResult } from 'zxing-wasm/reader'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createDetector, pickEngine } from './detector'
+import { createDetector, pickEngine, type Detector } from './detector'
 
 vi.mock('zxing-wasm/reader')
 
@@ -66,6 +66,12 @@ describe('the zxing detector', () => {
   const video = { videoWidth: 1000, videoHeight: 500 } as HTMLVideoElement
   const photo = { width: 3000, height: 4000 } as ImageBitmap
 
+  const film = async (detector: Detector, pictures: number): Promise<void> => {
+    if (pictures === 0) return
+    await detector.detect(video)
+    await film(detector, pictures - 1)
+  }
+
   const attempts = () =>
     context.getImageData.mock.calls.map(([, , width, height], index) => ({
       width,
@@ -117,6 +123,14 @@ describe('the zxing detector', () => {
       { width: 1000, height: 200, tilt: 30 },
       { width: 1500, height: 300, tilt: 0 },
     ])
+  })
+
+  it('keeps the tilt that reads a code, so that the next picture can confirm it', async () => {
+    const code = readResult({ isValid: true, text: '2000000000015', format: 'EAN13' })
+    vi.mocked(readBarcodes).mockResolvedValueOnce([]).mockResolvedValue([code])
+    const detector = await createDetector('zxing')
+    await film(detector, 3)
+    expect(attempts().map(({ tilt }) => tilt)).toEqual([0, -15, -15])
   })
 
   it('turns the picture around the middle of the aiming area', async () => {
