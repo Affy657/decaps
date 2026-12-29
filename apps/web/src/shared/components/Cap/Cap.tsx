@@ -68,7 +68,7 @@ function DrawnCap({ tier = null, photo, onPhotoError, children }: Omit<CapProps,
   return (
     <>
       <HardShadow className={styles.shadow}>
-        <svg className={styles.shape} viewBox={CAP_BOX}>
+        <svg className={styles.shape} viewBox={CAP_BOX} aria-hidden="true">
           {tier !== null && <CapSides tier={tier} inShadow />}
           <path d={CRIMPED_EDGE} />
         </svg>
