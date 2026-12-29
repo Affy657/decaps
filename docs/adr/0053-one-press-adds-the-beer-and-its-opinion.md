@@ -29,3 +29,4 @@ The screen of a scanned beer is complete before anything is added.
 - An installed version from before sends no opinion and saves it afterwards, as it always did.
 - A press sent again saves the same opinion, so repeating it still changes nothing.
 - An unknown code keeps its photo and its form first. Its rating comes after them, because its entry does not exist before.
+- Leaving the screen without adding, even to read the page of the beer, drops the opinion that was not sent.

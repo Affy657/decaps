@@ -187,7 +187,7 @@ export function Addition({
         )}
         <OpinionCard opinion={opinion} />
       </div>
-      <UnsavedChange />
+      {isOwned(answer) && <UnsavedChange />}
       {setback === null ? (
         <>
           <Celebration answer={answer} />

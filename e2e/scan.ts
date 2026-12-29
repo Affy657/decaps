@@ -149,4 +149,5 @@ async function openAddition(page: Page, answer: object) {
 }
 
 export const openNotOwned = (page: Page) => openAddition(page, notOwned)
+export const openWithoutFormat = (page: Page) => openAddition(page, { ...notOwned, format: null })
 export const openOtherFormatOwned = (page: Page) => openAddition(page, otherFormatOwned)

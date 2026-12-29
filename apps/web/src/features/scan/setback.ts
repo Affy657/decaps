@@ -14,9 +14,7 @@ export function shownAnswer(result: ScanResult, beerToAdd: BeerToAdd | null): Sh
     return beerToAdd && { answer: beerToAdd, setback }
   }
   const { answer } = result
-  if (answer.outcome === 'formatNeeded') {
-    return beerToAdd && { answer: { ...beerToAdd, format: null }, setback: null }
-  }
+  if (answer.outcome === 'formatNeeded') return null
   if (beerToAdd === null) return { answer, setback: null }
   if (answer.outcome === 'limitReached') {
     const { nextAdditionAt } = answer

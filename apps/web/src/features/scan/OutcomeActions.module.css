@@ -1,26 +1,28 @@
 .main {
   --button-gutter: var(--space-2);
 
-  position: sticky;
+  position: var(--main-action-position, static);
   bottom: calc(var(--space-2) + var(--safe-bottom));
   z-index: var(--layer-content);
   margin-top: var(--space-3);
 }
 
-@media (max-height: 43rem) {
-  .main::before {
-    position: absolute;
-    inset: 50% calc(-1 * var(--page-gutter)) calc(-1 * var(--space-2) - var(--safe-bottom));
-    z-index: -1;
-    background: var(--color-beer-end);
-    content: '';
-  }
+.main::before {
+  position: absolute;
+  inset: 50% calc(-1 * var(--page-gutter)) calc(-1 * var(--space-2) - var(--safe-bottom));
+  z-index: -1;
+  display: var(--main-action-backdrop, none);
+  background: var(--color-beer-end);
+  content: '';
+  pointer-events: none;
 }
 
 .others {
   --button-font-size: clamp(var(--font-size-sm), 4.2vw, var(--font-size-md));
   --button-gutter: var(--space-1);
 
+  position: relative;
+  z-index: var(--layer-content);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2-5);

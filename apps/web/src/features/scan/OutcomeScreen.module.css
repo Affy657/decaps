@@ -1,4 +1,9 @@
+:root:has(.screen) {
+  scroll-padding-bottom: calc(var(--button-height) + var(--space-8) + var(--safe-bottom));
+}
+
 .screen {
+  --main-action-position: sticky;
   --reveal-level-at: 2200ms;
   --reveal-words-at: var(--reveal-details-at);
 
@@ -30,6 +35,10 @@
 }
 
 @media (max-height: 43rem) {
+  .screen {
+    --main-action-backdrop: block;
+  }
+
   .short {
     --stage-min-height: var(--shortest-stage-min-height);
   }

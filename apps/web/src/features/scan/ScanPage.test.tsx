@@ -21,7 +21,7 @@ import {
 import type { Language } from '@/shared/i18n/languages'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
 import { answering, startSimulation, stopSimulation } from '@/shared/simulation/simulation'
-import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { withTexts } from '@/shared/test/withTexts'
 import { ScanPage } from './ScanPage'
@@ -1072,18 +1072,24 @@ describe('ScanPage', () => {
     expect(requests[1]?.body).toMatchObject({ format: 'can50' })
   })
 
-  it('asks for the format when the catalog lost it in the meantime', async () => {
-    readCode()
-    answerAddition({ outcome: 'formatNeeded', beerId: 'factice', beerName: 'La Factice Blonde' })
+  it('does not blame the scanned beer for the unsaved rating of another one', async () => {
+    vi.mocked(useBarcodeScanner).mockImplementation((onRead) => {
+      useEffect(() => onRead(beerCode()), [onRead])
+      return { ...scanner, status: 'read', scan: () => queueMicrotask(() => onRead(beerCode())) }
+    })
+    stubApi({
+      [LOOK_UP]: () => Response.json(notOwned),
+      [SCANS]: () => Response.json(newBeer),
+      'PUT /me/collection/factice/rating': refusal(500, 'unexpected'),
+    })
     renderPage()
     await add()
-    expect(await screen.findByRole('group', { name: 'Quel format ?' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
-    await chooseCan()
-    const added = answerWith(200, newBeer, SCANS)
-    await add()
     await screen.findByRole('heading', { name: 'Ajoutée !' })
-    expect(added[0]?.body).toMatchObject({ format: 'can50' })
+    await userEvent.click(document.querySelectorAll('[data-star]')[2] as HTMLElement)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ta note a glissé')
+    await press('Scanner une autre')
+    expect(await screen.findByRole('heading', { name: 'Nouvelle bière' })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('shows the level gained once the beer was celebrated', async () => {

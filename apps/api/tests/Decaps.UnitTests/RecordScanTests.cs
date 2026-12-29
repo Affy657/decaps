@@ -371,9 +371,12 @@ public sealed class RecordScanTests
     public async Task Does_not_lose_the_opinion_when_the_beer_changes_at_the_same_time()
     {
         await CollectAsync(CanCode);
-        _collections.SavedMeanwhile = _collections.Stored;
+        var other = new BeerScan(new ScanId(Guid.CreateVersion7()), CanCode, BeerFormat.Can33, Now);
+        _collections.SavedMeanwhile = CollectedBeer.Uncap(Adrien.Id, SampleBeers.Blonde.Id, other);
 
-        (await JudgeAsync(CanCode, OpinionOf(3m))).Beer.Rating.Should().Be(OpinionOf(3m).Rating);
+        await JudgeAsync(CanCode, OpinionOf(3m));
+
+        _collections.Stored!.Rating.Should().Be(OpinionOf(3m).Rating);
     }
 
     private static Opinion OpinionOf(decimal stars)

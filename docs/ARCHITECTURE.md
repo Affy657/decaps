@@ -198,7 +198,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 | `newBeer` | The same screen, with the animation |
 | `newFormat` | The same screen, with the animation |
 | `alreadyOwned` | You already have it |
-| `formatNeeded` | The same screen, which asks for the format |
+| `formatNeeded` | Only sent to a version installed before [0053](adr/0053-one-press-adds-the-beer-and-its-opinion.md), which adds without a format |
 | `limitReached` | Not added yet, with the time left, see [0029](adr/0029-limit-new-beers.md) |
 | `pack` | Packs do not count |
 | `unknownCode` | New code, take a photo of the beer |
