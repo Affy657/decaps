@@ -1,6 +1,6 @@
 # 0046 Members send the photo that a beer of the catalog misses
 
-- Status: Accepted, for each format of a beer since [0054](0054-one-photo-per-format.md)
+- Status: Accepted, for each format of a beer since [0055](0055-one-photo-per-format.md)
 - Date: 2026-12-28
 
 ## Context

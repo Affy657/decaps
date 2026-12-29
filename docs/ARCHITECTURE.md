@@ -105,7 +105,7 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 | Table | Content | Important rule |
 |---|---|---|
 | `beers` | name, brand, variant, style, alcohol content, color, origin | The identifier never changes, even if the name is corrected. A beer added by a member only has a name until the check. |
-| `beer_photos` | beer, format, photo | One photo per format of a beer, never shown on another format, see [0054](adr/0054-one-photo-per-format.md). |
+| `beer_photos` | beer, format, photo | One photo per format of a beer, never shown on another format, see [0055](adr/0055-one-photo-per-format.md). |
 | `breweries` | name, country, city, year it was founded, story in French and in English | The name is unique, ignoring accents and case. The country of a beer is the one of its brewery. |
 | `beer_infos` | beer, brewery, story in French and in English | One row per beer that has something to tell, apart from `beers` so that a list of beers never loads the stories, and so that correcting a beer never erases them. |
 | `additions` | code, beer, typed name, origin read on the label, format, photo, whether it brings only a photo, member, date, decision date, date the member was notified, status: to check, approved or rejected | One row per code or missing photo of a format added by a member, kept after the decision and after the member leaves. Without a typed name, the code was linked to a known beer. |
@@ -185,7 +185,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 
 **Rules**
 
-- **Reading a code writes nothing.** `GET /codes/{gtin}` says what the beer is and whether the member has it. `POST /me/scans` adds it, once the member says that they tasted it. Each one returns everything the screen displays.
+- **Reading a code writes nothing.** `GET /codes/{gtin}` says what the beer is and whether the member has it. It also says what adding the beer would bring. `POST /me/scans` adds it with the opinion of the member, in one call. Each one returns everything the screen displays.
 - **Repeating a call changes nothing.** A bar's network often drops. Each scan carries a number created by the phone: when sent again, it gives the same outcome, the same format and the same XP earned, with no duplicate and without losing the animation. The totals are those of the moment.
 - **The collection arrives in one go.** Sorting and filters happen on the phone, so without waiting.
 - **A version of the front end stays installed for a while.** The API adds fields, it does not remove any abruptly.
@@ -194,12 +194,12 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 
 | Answer | Screen |
 |---|---|
-| `notOwned` | You don't have it, with the ratings of the friends |
-| `otherFormatOwned` | You already have it, and this format is missing |
-| `newBeer` | New beer, with the animation |
-| `newFormat` | New format |
+| `notOwned` | New beer, to rate and add, with the XP to earn and the ratings of the friends |
+| `otherFormatOwned` | New format, to add, with the rating already given |
+| `newBeer` | The same screen, with the animation |
+| `newFormat` | The same screen, with the animation |
 | `alreadyOwned` | You already have it |
-| `formatNeeded` | Which format? |
+| `formatNeeded` | Only sent to a version installed before [0054](adr/0054-one-press-adds-the-beer-and-its-opinion.md), which adds without a format |
 | `limitReached` | Not added yet, with the time left, see [0029](adr/0029-limit-new-beers.md) |
 | `pack` | Packs do not count |
 | `unknownCode` | New code, take a photo of the beer |

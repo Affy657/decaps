@@ -1,13 +1,11 @@
-import type { ScannedBeer } from '@/shared/api/client'
-import type { AnswerTo, ScanAnswer } from './useScan'
+import { isToAdd, type AnswerTo, type BeerToAdd, type ScanAnswer } from './useScan'
 
-type RefusedAnswer = AnswerTo<'limitReached'> & { readonly scannedBeer: ScannedBeer }
-
-export type BeerAnswer =
-  | AnswerTo<'notOwned' | 'otherFormatOwned' | 'newBeer' | 'newFormat' | 'alreadyOwned'>
-  | RefusedAnswer
+type AddedAnswer = AnswerTo<'newBeer' | 'newFormat'>
+export type OwnedAnswer = AddedAnswer | AnswerTo<'alreadyOwned'>
+export type AdditionStep = BeerToAdd | AddedAnswer
+export type BeerAnswer = AdditionStep | OwnedAnswer
 
 export const showsBeer = (answer: ScanAnswer): answer is BeerAnswer =>
-  'beer' in answer ||
-  'catalogBeer' in answer ||
-  (answer.outcome === 'limitReached' && answer.scannedBeer !== null)
+  'beer' in answer || 'catalogBeer' in answer
+
+export const isOwned = (answer: BeerAnswer): answer is OwnedAnswer => !isToAdd(answer)

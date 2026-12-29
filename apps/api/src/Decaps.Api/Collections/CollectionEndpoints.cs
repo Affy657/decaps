@@ -51,7 +51,13 @@ public static class CollectionEndpoints
             return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.Unexpected);
         }
 
-        var request = new ScanRequest(user.GetMemberId(), new ScanId(body.ScanId), code, body.Format);
+        Opinion? opinion = null;
+        if (body.Opinion?.TryRead(out opinion) == false)
+        {
+            return ApiProblems.Problem(StatusCodes.Status400BadRequest, ErrorCode.Unexpected);
+        }
+
+        var request = new ScanRequest(user.GetMemberId(), new ScanId(body.ScanId), code, body.Format, opinion);
         return TypedResults.Ok(ScanResponse.From(await recordScan.ExecuteAsync(request, cancellationToken)));
     }
 

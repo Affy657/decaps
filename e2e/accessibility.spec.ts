@@ -4,6 +4,7 @@ import { openAsMember, openFormats, startSigningIn } from './account'
 import { ADMIN_SCREENS, openAsAdmin } from './admin'
 import { EXTREME_SCREENS } from './extremes'
 import { findCutTexts, widthOf } from './fit'
+import { openWithoutFormat } from './scan'
 import { SCREENS } from './screens'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
@@ -81,6 +82,7 @@ const LONG_SCREENS = [
     open: (page: Page, address: string) => openFormats(page, address, 'Bouteille'),
   },
 ]
+const SMALLEST_PHONE = { width: 320, height: 568 }
 const TWENTY_DRINKS = EXTREME_SCREENS.filter(({ name }) => name === 'twenty strong beers')
 const STOPS = 40
 
@@ -93,3 +95,9 @@ for (const { address, open } of [...LONG_SCREENS, ...TWENTY_DRINKS]) {
     expect.soft(await findCoveredStops(page, 'Shift+Tab', STOPS), 'on the way up').toEqual([])
   })
 }
+
+test('nothing covers what the keyboard reaches on a scanned beer', async ({ page }) => {
+  await page.setViewportSize(SMALLEST_PHONE)
+  await openWithoutFormat(page)
+  expect(await findCoveredStops(page, 'Tab', STOPS)).toEqual([])
+})

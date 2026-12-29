@@ -97,8 +97,13 @@ async function checkCase(page: Page, name: string, width: number | undefined) {
 }
 
 async function checkAddition(page: Page, name: string, width: number | undefined) {
-  const add = page.getByRole('button', { name: /^(Ajouter à ma collection|Ajouter ce format)$/ })
+  const add = page.getByRole('button', { name: 'Ajouter à ma collection' })
   if (!(await add.isVisible())) return
+  const can = page.getByRole('radio', { name: 'Canette' })
+  if (await can.isVisible()) {
+    await can.check()
+    await page.getByRole('radio', { name: '50 cl' }).check()
+  }
   await add.click()
   await expect(add).toBeHidden()
   await waitForCase(page, name)

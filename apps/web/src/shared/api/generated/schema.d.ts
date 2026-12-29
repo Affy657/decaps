@@ -1964,6 +1964,12 @@ export interface components {
             style: null | components["schemas"]["BeerStyle"];
             brand: null | string;
         };
+        OpinionBody: {
+            /** Format: double */
+            rating: null | number;
+            liked: boolean;
+            taste: components["schemas"]["TasteBody"];
+        };
         OwnAdditionResponse: {
             /** Format: uuid */
             id: string;
@@ -2176,6 +2182,7 @@ export interface components {
             scanId: string;
             gtin: string;
             format: null | components["schemas"]["BeerFormat"];
+            opinion?: null | components["schemas"]["OpinionBody"];
         };
         ScanResponse: components["schemas"]["ScanResponseNotOwned"] | components["schemas"]["ScanResponseOtherFormatOwned"] | components["schemas"]["ScanResponseNewBeer"] | components["schemas"]["ScanResponseNewFormat"] | components["schemas"]["ScanResponseAlreadyOwned"] | components["schemas"]["ScanResponseFormatNeeded"] | components["schemas"]["ScanResponseLimitReached"] | components["schemas"]["ScanResponsePack"] | components["schemas"]["ScanResponseUnknownCode"];
         ScanResponseAlreadyOwned: {
@@ -2232,12 +2239,20 @@ export interface components {
             outcome: "notOwned";
             catalogBeer: components["schemas"]["BeerResponse"];
             format: null | components["schemas"]["BeerFormat"];
+            /** Format: int32 */
+            earnedExperience: number;
+            newTraits: components["schemas"]["NewTraitsResponse"];
+            experienceGains: components["schemas"]["ExperienceGainsResponse"];
+            progress: components["schemas"]["ProgressResponse"];
         };
         ScanResponseOtherFormatOwned: {
             /** @enum {string} */
             outcome: "otherFormatOwned";
             beer: components["schemas"]["OwnedBeerResponse"];
             format: null | components["schemas"]["BeerFormat"];
+            /** Format: int32 */
+            earnedExperience: number;
+            progress: components["schemas"]["ProgressResponse"];
         };
         ScanResponsePack: {
             /** @enum {string} */

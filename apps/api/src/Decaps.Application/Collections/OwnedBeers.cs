@@ -16,6 +16,9 @@ public sealed record OwnedBeers(IReadOnlyList<OwnedBeer> Beers, CatalogHelp Help
     public Progress Progress =>
         Progress.From(Beers.Count, Beers.Sum(owned => owned.Formats.Count), FirstTimes, Help);
 
+    public BeerTraits NewTraitsWith(Beer beer) =>
+        BeerTraits.Of(beer).NewAfter([.. Beers.Select(owned => BeerTraits.Of(owned.Beer))]);
+
     public BeerTraits NewTraitsOf(OwnedBeer owned) =>
         BeerTraits.Of(owned.Beer).NewAfter([.. Beers.Where(other => IsBefore(other, owned)).Select(other => BeerTraits.Of(other.Beer))]);
 

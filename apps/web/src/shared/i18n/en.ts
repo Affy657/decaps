@@ -762,7 +762,6 @@ export const en: Texts = {
     title: 'New format',
     ownedIn: (format) => `Already there: ${format}`,
     ownedFormats: (count) => `Already there: ${formatsCount(count)}`,
-    add: 'Add this format',
     added: 'Format added!',
     noun: 'formats',
   },
