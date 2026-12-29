@@ -1,0 +1,47 @@
+.group {
+  --cap-size: var(--group-cap-size);
+  --cap-font-size: var(--font-size-cap-lg);
+  --cap-shadow-drop: var(--shadow-drop);
+
+  position: absolute;
+  top: calc(var(--tap-target-min) / -2);
+  left: calc(var(--tap-target-min) / -2);
+  z-index: var(--layer-content);
+  display: grid;
+  place-items: center;
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+  border-radius: var(--radius-full);
+}
+
+.unknown {
+  --cap-size: var(--unknown-cap-size);
+  --cap-font-size: var(--font-size-cap-sm);
+
+  z-index: 0;
+}
+
+.chosen {
+  z-index: var(--layer-header);
+}
+
+.group:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.cap {
+  display: grid;
+  transition: transform var(--duration-toggle) var(--ease-bounce);
+  animation: land var(--duration-pop) var(--ease-bounce) backwards;
+}
+
+.chosen .cap {
+  transform: scale(1.4);
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}

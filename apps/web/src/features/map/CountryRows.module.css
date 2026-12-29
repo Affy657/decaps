@@ -1,0 +1,27 @@
+.countries {
+  list-style: none;
+}
+
+.country {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(max-content, 4fr);
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--tap-target-min);
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-bold);
+  text-align: start;
+}
+
+.country:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.count {
+  text-align: end;
+}

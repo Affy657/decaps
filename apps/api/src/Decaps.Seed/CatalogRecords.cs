@@ -7,13 +7,16 @@ namespace Decaps.Seed;
 
 internal sealed record CatalogStory(string French, string English);
 
+internal sealed record CatalogCoordinates(decimal Latitude, decimal Longitude);
+
 internal sealed record CatalogBrewery(
     string Id,
     string Name,
     Country Country,
     string? City = null,
     int? FoundedIn = null,
-    CatalogStory? Story = null);
+    CatalogStory? Story = null,
+    CatalogCoordinates? Coordinates = null);
 
 internal sealed record CatalogBeer(
     string Id,

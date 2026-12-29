@@ -8,7 +8,7 @@ import { SCREENS } from './screens'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
 
-test('the search finds the texts cut by the edge, not those of a row that scrolls', async ({
+test('the search finds the texts cut by the edge, not those of a row that scrolls or of a map', async ({
   page,
 }) => {
   await page.setContent(`
@@ -20,6 +20,7 @@ test('the search finds the texts cut by the edge, not those of a row that scroll
       <p style="margin-left: 95vw; visibility: hidden">hidden</p>
       <p style="margin-left: 95vw; clip-path: inset(50%)">only read aloud</p>
       <div style="overflow-x: auto"><p style="margin-left: 95vw">in a row that scrolls</p></div>
+      <div style="overflow: clip; touch-action: none"><p style="margin-left: 95vw">on a map</p></div>
     </body>`)
   expect(await findCutTexts(page)).toEqual(['cut on the right', 'cut on the left'])
 })

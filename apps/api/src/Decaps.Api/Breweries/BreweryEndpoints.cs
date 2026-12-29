@@ -12,6 +12,9 @@ public static class BreweryEndpoints
 {
     public static IEndpointRouteBuilder MapBreweryEndpoints(this IEndpointRouteBuilder routes)
     {
+        routes.MapGet("/breweries", ReadBrewingAsync)
+            .WithName("ReadBrewingBreweries")
+            .ProducesApiProblem(StatusCodes.Status401Unauthorized);
         routes.MapGet("/breweries/{brewery}", ReadAsync)
             .WithName("ReadBrewery")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized)
@@ -27,6 +30,15 @@ public static class BreweryEndpoints
             .ProducesChangeProblems();
         admin.MapPut("/beers/{beer}/info", InformAsync).WithName("InformBeer").ProducesChangeProblems();
         return routes;
+    }
+
+    private static async Task<Ok<MappedBreweryResponse[]>> ReadBrewingAsync(
+        ClaimsPrincipal user,
+        IBreweries breweries,
+        CancellationToken cancellationToken)
+    {
+        var brewing = await breweries.ReadBrewingAsync(user.GetMemberId(), cancellationToken);
+        return TypedResults.Ok(brewing.Select(MappedBreweryResponse.From).ToArray());
     }
 
     private static async Task<Results<Ok<BreweryPageResponse>, ProblemHttpResult>> ReadAsync(

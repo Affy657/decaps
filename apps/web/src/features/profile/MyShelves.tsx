@@ -1,8 +1,9 @@
-import { Bookmark, Package } from 'lucide-react'
+import { Bookmark, Map, Package } from 'lucide-react'
 import { BeerPicture } from '@/features/beers/BeerPicture'
 import { useWishes } from '@/features/collection/useWishes'
 import { onShelf, type CollectedExtra } from '@/features/extras/collectedExtra'
 import { useExtras } from '@/features/extras/useExtras'
+import { useFoundBreweryCount } from '@/features/map/useMappedBreweries'
 import { useSeries } from '@/features/series/useSeries'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
@@ -24,6 +25,7 @@ export function MyShelves() {
   const { data: extras = [] } = useExtras()
   const { data: wishes = [] } = useWishes()
   const { data: series = [] } = useSeries()
+  const breweryCount = useFoundBreweryCount()
   const shelves = [
     {
       to: PATHS.extras,
@@ -36,6 +38,12 @@ export function MyShelves() {
       title: texts.series.title,
       count: series.length,
       picture: <Package className={styles.drawing} />,
+    },
+    {
+      to: PATHS.breweries,
+      title: texts.map.title,
+      count: breweryCount,
+      picture: <Map className={styles.drawing} />,
     },
     {
       to: PATHS.wishes,

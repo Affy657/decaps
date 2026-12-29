@@ -106,7 +106,7 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 |---|---|---|
 | `beers` | name, brand, variant, style, alcohol content, color, origin | The identifier never changes, even if the name is corrected. A beer added by a member only has a name until the check. |
 | `beer_photos` | beer, format, photo | One photo per format of a beer, never shown on another format, see [0055](adr/0055-one-photo-per-format.md). |
-| `breweries` | name, country, city, year it was founded, story in French and in English | The name is unique, ignoring accents and case. The country of a beer is the one of its brewery. |
+| `breweries` | name, country, city, coordinates, year it was founded, story in French and in English | The name is unique, ignoring accents and case. The coordinates place it on the map, see [0066](adr/0066-map-of-the-breweries.md). The country of a beer is the one of its brewery. |
 | `beer_infos` | beer, brewery, story in French and in English | One row per beer that has something to tell, apart from `beers` so that a list of beers never loads the stories, and so that correcting a beer never erases them. |
 | `series` | category, title and story in French and in English | The category is a brand, a style, a region or a theme. The title in French is unique. The story is optional. Its version makes two changes at the same time follow each other. See [0063](adr/0063-series-of-chosen-beers.md). |
 | `series_beers` | series, beer, place | Two to 24 beers per series, each once. A row goes with its series or with its beer. Nothing is kept about the members. |
@@ -186,6 +186,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 | My beer | `PUT`, `DELETE /me/collection/{beer}/rating`, `PUT /me/collection/{beer}/taste`, `PUT`, `DELETE /me/collection/{beer}/like` |
 | Beer page | `GET /beers/{beer}`, `GET /breweries/{brewery}` |
 | Series | `GET /series` |
+| Map | `GET /breweries` |
 | Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/blocked-members`, `PUT`, `DELETE /me/blocked-members/{username}`, `GET /me/leaderboard`, `GET /me/feed`, `PUT`, `DELETE /members/{username}/collection/{beer}/cheer`, `POST /members/{username}/reports` |
 | Sending a beer | `GET`, `POST /me/collection/{beer}/recipients`, `GET /me/sent-beers` |
 | Admin | `GET /admin/second-check`, `POST`, `PUT /admin/second-check/key`, `POST /admin/second-check/proofs`, `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `PUT`, `DELETE /admin/members/{username}/strikes/{strike}`, `GET`, `POST /admin/beers`, `GET`, `PUT`, `DELETE /admin/beers/{beer}`, `PUT /admin/beers/{beer}/formats/{format}/photo`, `PUT /admin/beers/{beer}/info`, `GET /admin/breweries`, `PUT /admin/breweries/{brewery}`, `GET /admin/catalog-gaps`, `GET /admin/usage`, `POST /admin/beers/merge`, `PUT`, `DELETE /admin/codes/{gtin}`, `PUT /admin/codes/{gtin}/replacement`, `PUT /admin/codes/{gtin}/beer`, `GET /admin/reports/{report}/photo`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection`, `PUT /admin/feedback/{feedback}/handling`, `GET`, `DELETE /admin/assistant`, `POST /admin/assistant/authorizations`, `DELETE /admin/assistant/facts/{fact}` |
@@ -333,10 +334,11 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `collection` | Cards, list, sorting, filters, rating, taste, deletion, a beer that only friends have, sending a beer | `beers`, `outage` |
 | `breweries` | The page of a brewery | `beers`, `collection`, `friends` |
 | `series` | The series to complete, one series, the ones that a new beer moves on | `beers`, `collection`, `friends` |
+| `map` | The map of the breweries, and those of a place or a country | `beers`, `breweries`, `collection`, `friends` |
 | `scan` | Camera, code by hand, results | `beers`, `collection`, `identify`, `account`, `series` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile, with the comparison, and their collection, the blocked members | `beers`, `account`, `collection`, `profile` |
-| `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `outage`, `series` |
+| `profile` | My profile, favorites, sharing | `beers`, `collection`, `account`, `outage`, `map`, `series` |
 | `account` | Arrival, sign-in, settings, language, theme, notifications, installation, account deletion | `beers` |
 | `strikes` | The strikes that a member received | `account` |
 | `feedback` | Sending an idea, a problem or a question | `account`, `friends` |

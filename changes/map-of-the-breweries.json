@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**A map of the breweries**: where your beers come from, the breweries that you found and those still to find, country by country. It opens from the profile.",
+  "news": {
+    "fr": "Une carte montre d’où viennent tes bières. Elle s’ouvre depuis ton profil.",
+    "en": "A map shows where your beers come from. It opens from your profile."
+  }
+}

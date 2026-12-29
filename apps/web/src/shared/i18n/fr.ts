@@ -1061,6 +1061,22 @@ export const fr = {
     seeAll: 'Voir toutes les séries',
     advanced: (count: number): string => (count > 1 ? 'Tes séries avancent' : 'Ta série avance'),
   },
+  map: {
+    title: 'Brasseries',
+    info: 'Une brasserie compte dès que tu as une de ses bières. Si on ne sait pas encore qui brasse une bière, elle n’est pas sur la carte.',
+    outOf: (count: number, total: number) => `${count} sur ${total}`,
+    found: (count: number, total: number) =>
+      `${countOf(count, 'brasserie', 'brasseries')} sur ${total}`,
+    around: (city: string) => `${city} et alentours`,
+    countries: (count: number) => `${count} pays`,
+    group: (name: string, count: string) => `${name}, ${count}`,
+    toFind: 'à trouver',
+    closer: 'Zoomer',
+    farther: 'Dézoomer',
+    seeAll: 'Revoir tous les pays',
+    emptyTitle: 'La carte est toute blanche',
+    emptyText: 'Le cartographe cherche encore son crayon. Reviens bientôt.',
+  },
   wishes: {
     title: 'Liste d’envies',
     card: 'Envies',

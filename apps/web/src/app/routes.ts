@@ -360,6 +360,11 @@ const memberRoutes: RouteObject[] = [
     }),
   },
   {
+    path: PATHS.breweries,
+    ...named(({ map }) => map.title),
+    lazy: async () => ({ Component: (await import('@/features/map/MapPage')).MapPage }),
+  },
+  {
     path: seriesPath(':seriesId'),
     ...named(({ series }) => series.one),
     lazy: async () => ({ Component: (await import('@/features/series/SeriesPage')).SeriesPage }),

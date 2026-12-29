@@ -7,12 +7,13 @@ namespace Decaps.UnitTests;
 public sealed class BreweryTests
 {
     private static readonly BreweryId Id = new(Guid.CreateVersion7());
+    private static readonly Coordinates Brussels = Coordinates.Of(50.84676m, 4.35244m)!;
     private static readonly Story Story = Story.Tell("Née d'une blague.", "Born as a joke.")!;
 
     [Fact]
     public void Describes_a_brewery()
     {
-        Brewery.Describe(Id, " Brasserie du Canular ", Country.Be, " Bruxelles ", 1987, Story).Should().Be(new Brewery
+        Brewery.Describe(Id, " Brasserie du Canular ", Country.Be, " Bruxelles ", 1987, Story, Brussels).Should().Be(new Brewery
         {
             Id = Id,
             Name = "Brasserie du Canular",
@@ -20,6 +21,7 @@ public sealed class BreweryTests
             City = "Bruxelles",
             FoundedIn = 1987,
             Story = Story,
+            Coordinates = Brussels,
         });
     }
 
