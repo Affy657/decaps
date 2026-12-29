@@ -2,6 +2,14 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.40.0] - 2026-12-29
+
+### Added
+
+- **Series of beers to complete**: every version of a beer, a brewery or a theme, with the beers that you have and those left to find. They open from the profile, and a new beer says which series it fills.
+- **The oddities show at once, even without a network**: the shelf stays on the phone for a week at most, like the wish list, and says when it comes from memory.
+- **Thank you for completing a page**: each fact earns XP once it is checked, only once, with a notification when a photo or a fact is accepted. The page of the beer names who completed it.
+
 ## [0.39.0] - 2026-12-29
 
 ### Added

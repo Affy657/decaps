@@ -1,8 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**Thank you for completing a page**: each fact earns XP once it is checked, only once, with a notification when a photo or a fact is accepted. The page of the beer names who completed it.",
-  "news": {
-    "fr": "Quand tu complètes une fiche, on te prévient dès que c’est validé, et ton nom s’affiche dessus.",
-    "en": "When you complete a page, we tell you as soon as it is approved, and your name shows on it."
-  }
-}
