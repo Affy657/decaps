@@ -1,4 +1,4 @@
-# 0058 Cans that are not beers have a shelf of their own
+# 0059 Cans that are not beers have a shelf of their own
 
 - Status: Accepted
 - Date: 2026-12-29

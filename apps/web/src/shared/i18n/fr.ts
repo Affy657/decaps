@@ -1068,6 +1068,29 @@ export const fr = {
     formatNotRemoved: (format: string) => `Format non supprimé : ${format}`,
     notGivenBack: 'L’annulation n’a pas marché',
   },
+  missingInfo: {
+    title: 'Il manque',
+    info: 'Si l’info que tu envoies est juste, tu gagnes des XP une fois qu’on l’a vérifiée.',
+    photo: 'Sa photo',
+    formatPhoto: 'La photo de ce format',
+    fields: { alcoholByVolume: 'Son degré', color: 'Sa couleur', style: 'Son style' },
+    alone: {
+      alcoholByVolume: 'Il manque son degré',
+      color: 'Il manque sa couleur',
+      style: 'Il manque son style',
+    },
+    hints: {
+      alcoholByVolume: 'Regarde sur l’étiquette.',
+      color: 'Blonde, ambrée, brune ?',
+      style: 'IPA, lager, triple ?',
+    },
+    question: {
+      alcoholByVolume: 'Quel est son degré ?',
+      color: 'Quelle est sa couleur ?',
+      style: 'Quel est son style ?',
+    },
+    thanks: 'Merci, on vérifie ça.',
+  },
   suggestChange: {
     title: 'Proposer un changement',
     text: 'Tu peux proposer plusieurs changements à la fois. On les vérifie avant de changer la fiche.',

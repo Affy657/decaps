@@ -84,6 +84,24 @@ export const withReturned =
     return { ...collection, beers: [...back, ...withoutBeer(collection, beer)] }
   }
 
+export async function stopAwaiting(
+  queryClient: QueryClient,
+  beerId: string,
+  sentFields: readonly string[],
+): Promise<void> {
+  const update: Update = (collection) => ({
+    ...collection,
+    beers: collection.beers.map((beer) =>
+      beer.id === beerId
+        ? { ...beer, awaitedFields: beer.awaitedFields.filter((it) => !sentFields.includes(it)) }
+        : beer,
+    ),
+  })
+  changeCopiedCollection(update)
+  const { hasStoppedReading } = await show(queryClient, update)
+  if (hasStoppedReading) void readAgain(queryClient)
+}
+
 export async function changeFavorites(
   queryClient: QueryClient,
   favorites: readonly Favorite[],

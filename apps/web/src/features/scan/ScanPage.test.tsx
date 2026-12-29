@@ -880,6 +880,26 @@ describe('ScanPage', () => {
     )
   })
 
+  it('asks for the photo of a new format, and for no fact of a beer that they already have', async () => {
+    readCode()
+    answerAddition({
+      ...newFormat,
+      beer: {
+        ...newFormat.beer,
+        name: 'Nouveau Venu',
+        formats: [FACTICE.formats[0], { ...FACTICE.formats[0], format: 'can50' }],
+        missingPhotos: ['can50'],
+        awaitedFields: ['style'],
+      },
+    })
+    renderPage()
+    await add()
+    expect(
+      await screen.findByRole('link', { name: /Il manque la photo de ce format/ }),
+    ).toHaveAttribute('href', '/app/collection/factice/formats/can50/photo')
+    expect(screen.queryByRole('button', { name: /Il manque/ })).not.toBeInTheDocument()
+  })
+
   it('opens the page of the added beer, from which going back skips the camera', async () => {
     readCode()
     answerAddition(newBeer)

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { SHEET_IN_FRONT } from './accessibility'
 import { openAsMember, startSigningIn } from './account'
 import { ADMIN_SCREENS, openAsAdmin } from './admin'
 import { backgroundOf, contrastBetween, findWeakTexts, showWholePage } from './contrast'
@@ -122,8 +123,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('heading').first()).toBeVisible()
         await page.waitForLoadState('networkidle')
         await showWholePage(page)
-        const isBehindSheet = (await page.locator('dialog[open]').count()) > 0
-        expect(await findWeakTexts(page, isBehindSheet ? 'dialog[open]' : 'body')).toEqual([])
+        const isBehindSheet = (await page.locator(SHEET_IN_FRONT).count()) > 0
+        expect(await findWeakTexts(page, isBehindSheet ? SHEET_IN_FRONT : 'body')).toEqual([])
       })
     }
   })

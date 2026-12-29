@@ -1,0 +1,6 @@
+.problem {
+  padding-top: var(--space-4);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}

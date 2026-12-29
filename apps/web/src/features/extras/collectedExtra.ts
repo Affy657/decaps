@@ -27,6 +27,7 @@ export const onShelf = ({ extra, addedAt, rating, liked }: CollectedExtra): Coll
   catalogPhotos: photosOf(extra),
   ownPhotos: [],
   missingPhotos: [],
+  awaitedFields: [],
   favoriteFormat: null,
   taste: UNKNOWN_TASTE,
   formats: [{ format: extra.format, addedAt, correctableCode: null }],

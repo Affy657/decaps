@@ -5,17 +5,24 @@ import { Cap } from '@/shared/components/Cap/Cap'
 import rowStyles from './CardRow.module.css'
 import styles from './PanelLink.module.css'
 
-type PanelLinkProps = {
-  readonly to: string
+type PanelContent = {
   readonly icon: LucideIcon
   readonly title: string
   readonly detail: string
+}
+
+type PanelLinkProps = PanelContent & {
+  readonly to: string
   readonly replace?: boolean
 }
 
-export function PanelLink({ to, icon: Icon, title, detail, replace = false }: PanelLinkProps) {
+type PanelButtonProps = PanelContent & { readonly onPress: () => void }
+
+const look = clsx(rowStyles.row, styles.panel)
+
+function Content({ icon: Icon, title, detail }: PanelContent) {
   return (
-    <Link className={clsx(rowStyles.row, styles.link)} to={to} replace={replace}>
+    <>
       <Cap>
         <Icon className={styles.icon} aria-hidden="true" />
       </Cap>
@@ -23,6 +30,22 @@ export function PanelLink({ to, icon: Icon, title, detail, replace = false }: Pa
         <strong className={styles.title}>{title}</strong> {detail}
       </span>
       <ChevronRight className={styles.chevron} aria-hidden="true" />
+    </>
+  )
+}
+
+export function PanelLink({ to, replace = false, ...content }: PanelLinkProps) {
+  return (
+    <Link className={look} to={to} replace={replace}>
+      <Content {...content} />
     </Link>
+  )
+}
+
+export function PanelButton({ onPress, ...content }: PanelButtonProps) {
+  return (
+    <button type="button" className={look} onClick={onPress}>
+      <Content {...content} />
+    </button>
   )
 }
