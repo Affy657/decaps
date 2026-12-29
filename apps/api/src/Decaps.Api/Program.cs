@@ -175,6 +175,7 @@ app.MapMemberEndpoints();
 app.MapFriendEndpoints();
 app.MapCheerEndpoints();
 app.MapSentBeerEndpoints();
+app.MapWishEndpoints();
 app.MapContributorEndpoints();
 app.MapCorrectionEndpoints();
 app.MapRemovalEndpoints();

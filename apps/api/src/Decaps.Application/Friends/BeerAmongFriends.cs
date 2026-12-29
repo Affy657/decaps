@@ -12,4 +12,5 @@ public sealed record BeerAmongFriends(
     bool IsChecked,
     TasteProfile? TasteProfile,
     DescribedInfo? Info,
-    IReadOnlyList<Username> Cheers);
+    IReadOnlyList<Username> Cheers,
+    bool IsWished);
