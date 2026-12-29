@@ -1,6 +1,8 @@
 import { useParams } from 'react-router'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
+import { factsOf } from '@/features/beers/beerFacts'
 import type { AdditionToCheck } from '@/shared/api/client'
+import { useTexts } from '@/shared/i18n/useTexts'
 import { CorrectionForm } from './CorrectionForm'
 import { EnlargeablePhoto } from './EnlargeablePhoto'
 import { LookAlikes } from './LookAlikes'
@@ -18,10 +20,14 @@ const TITLES = {
   photo: 'checkPhoto',
 } as const satisfies Record<AdditionToCheck['kind'], string>
 
-function Clues({ addition: { similarCode, origin } }: { readonly addition: AdditionToCheck }) {
+function Clues({ addition }: { readonly addition: AdditionToCheck }) {
+  const texts = useTexts()
   const admin = useAdminTexts()
+  const { kind, beer, similarCode, origin } = addition
+  const facts = kind === 'newBeer' ? '' : factsOf(beer, texts)
   return (
     <>
+      {facts !== '' && <p>{facts}</p>}
       {similarCode !== null && (
         <div className={styles.clue}>
           <StatusTag tone="waiting">{admin.doubtfulCode}</StatusTag>

@@ -147,6 +147,8 @@ const errors: Record<ApiErrorCode, string> = {
   additionsBlocked:
     'You can no longer add anything to the catalog. You can still scan what is already in it.',
   beerToCheck: 'This beer has not been checked yet. Approve it first.',
+  onlyOneAlcoholFree:
+    'Only one of the two is alcohol-free. If that is wrong, correct its strength.',
   invalidDescription: 'Write up to 80 characters.',
   invalidFavorites: 'Pick up to 4 beers.',
   invalidFeedback: 'Write your message, in up to 1,000 characters.',
@@ -698,6 +700,7 @@ export const en: Texts = {
     variantExample: 'Blonde, IPA',
     variantWanted: 'Write what sets it apart, such as Blonde or IPA.',
     strength: 'Strength',
+    alcoholFree: 'Alcohol-free',
     strengthExample: '5.5',
     invalidStrength: 'Write a number, such as 5.5.',
     origin: 'Brewery or country',

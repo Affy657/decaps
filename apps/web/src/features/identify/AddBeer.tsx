@@ -9,7 +9,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { matchesSearch } from '@/shared/matchesSearch'
 import { AdditionsBlocked } from './AdditionsBlocked'
 import { CheckEntry } from './CheckEntry'
-import { contentOf, draftFor, fullNameOf, isBlank, type Draft } from './draft'
+import { contentOf, draftFor, fullNameOf, isBlank, readAlcoholFree, type Draft } from './draft'
 import { LookAlikes } from './LookAlikes'
 import { PhotoReview } from './PhotoReview'
 import { TakePhoto } from './TakePhoto'
@@ -68,7 +68,7 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
     )
   }
   const send = (entry: Draft) => {
-    const content = contentOf(entry)
+    const content = contentOf(entry, identify.alcoholFree)
     if (content === null) return
     setWarning('confirmed')
     adding.mutate(
@@ -81,9 +81,10 @@ function Addition({ gtin, scanId, isFirstAddition, onSaved, onAdded, onCancel }:
     else send(entry)
   }
   const check = () => {
-    if (contentOf(draft) === null) return
+    if (contentOf(draft, identify.alcoholFree) === null) return
     if (isBeer && draft.knownBeer === null) {
-      lookAlikes.askAbout(fullNameOf(draft), () => warnThenSend(draft))
+      const name = fullNameOf(draft, identify.alcoholFree)
+      lookAlikes.askAbout({ name, alcoholFree: readAlcoholFree(draft) }, () => warnThenSend(draft))
     } else warnThenSend(draft)
   }
   const chooseLookAlike = (beer: BeerSuggestion) => {

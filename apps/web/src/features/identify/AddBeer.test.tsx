@@ -31,11 +31,19 @@ const SUGGESTION = {
   name: 'Canular Cerise',
   color: 'red',
   alcoholByVolume: 4.5,
+  alcoholFree: false,
   catalogPhoto: null,
 } as const
 
 const SUGGESTED = /^Canular Cerise Rouge, 4,5/
 const OTHER = { ...SUGGESTION, id: 'other', name: 'Canular Blonde', color: 'blonde' } as const
+const FREE = {
+  ...SUGGESTION,
+  id: 'free',
+  name: 'Canular Sans Alcool',
+  alcoholByVolume: 0,
+  alcoholFree: true,
+} as const
 const NOTHING_READ = { variant: null, alcoholByVolume: null, origin: null }
 const BLOCKED = 'Tes ajouts sont bloqués'
 
@@ -110,6 +118,8 @@ const CONFIRM = 'J’ai vérifié, j’envoie'
 const ONE = 'C’est celle-ci ?'
 const question = () => screen.queryByRole('dialog', { name: ONE })
 const warning = () => screen.queryByRole('dialog', { name: 'Tout est juste ?' })
+
+const freeSwitch = () => screen.getByRole('switch', { name: 'Sans alcool' })
 
 describe('AddBeer', () => {
   beforeEach(() => {
@@ -360,6 +370,16 @@ describe('AddBeer', () => {
     expect(sent()?.beer).toEqual({ beerId: SUGGESTION.id })
   })
 
+  it('remembers that the beer has no alcohol when the member comes back to it', async () => {
+    await reachEntry()
+    await typeName('Canular')
+    await userEvent.click(freeSwitch())
+    await press(ENERGY_DRINK)
+    expect(screen.queryByRole('switch', { name: 'Sans alcool' })).not.toBeInTheDocument()
+    await press('Bière')
+    expect(freeSwitch()).toBeChecked()
+  })
+
   it('warns about strikes before the first can of a member leaves', async () => {
     vi.mocked(addExtra).mockResolvedValue(EXTRA_ANSWER)
     await reachCan({ isFirstAddition: true })
@@ -531,7 +551,7 @@ describe('AddBeer', () => {
     await userEvent.clear(screen.getByLabelText('Nom de la bière'))
     await typeName('bobard')
     expect(screen.queryByRole('button', { name: SUGGESTED })).not.toBeInTheDocument()
-    await vi.waitFor(() => expect(searchBeers).toHaveBeenLastCalledWith('bobard'))
+    await vi.waitFor(() => expect(searchBeers).toHaveBeenLastCalledWith('bobard', null))
     expect(screen.queryByRole('button', { name: SUGGESTED })).not.toBeInTheDocument()
   })
 
@@ -697,6 +717,89 @@ describe('AddBeer', () => {
     expect(findLookAlikes).not.toHaveBeenCalled()
   })
 
+  describe('when the beer has no alcohol', () => {
+    it('sends its strength and says it in its name', async () => {
+      const { container } = await reachEntry()
+      await typeName('Canular')
+      await userEvent.click(freeSwitch())
+      expect(screen.getByLabelText('Degré')).toHaveValue('0')
+      expect(await axe(container)).toHaveNoViolations()
+      await chooseBottle()
+      await press('Ajouter au catalogue')
+      await vi.waitFor(() => expect(onAdded).toHaveBeenCalled())
+      expect(findLookAlikes).toHaveBeenCalledWith('Canular Sans alcool', true)
+      expect(sent()).toMatchObject({
+        beer: { name: 'Canular Sans alcool' },
+        alcoholByVolume: '0',
+      })
+    })
+
+    it('looks for the beers without alcohol only', async () => {
+      await reachEntry()
+      await userEvent.click(freeSwitch())
+      await typeName('canu')
+      await vi.waitFor(() => expect(searchBeers).toHaveBeenLastCalledWith('canu', true))
+    })
+
+    it('lets go of a chosen beer that has alcohol', async () => {
+      vi.mocked(searchBeers).mockImplementation((_, alcoholFree) =>
+        Promise.resolve(alcoholFree === true ? [FREE] : [SUGGESTION]),
+      )
+      await reachEntry()
+      await typeName('canu')
+      await userEvent.click(await screen.findByRole('button', { name: SUGGESTED }))
+      expect(freeSwitch()).not.toBeChecked()
+      await userEvent.click(freeSwitch())
+      expect(freeSwitch()).toBeChecked()
+      expect(screen.queryByText(/^Rouge, 4,5/)).not.toBeInTheDocument()
+      await userEvent.click(await screen.findByRole('button', { name: /^Canular Sans Alcool/ }))
+      expect(freeSwitch()).toBeChecked()
+      await chooseBottle()
+      await press('Ajouter au catalogue')
+      await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(ANSWER, false))
+      expect(sent()?.beer).toEqual({ beerId: FREE.id })
+    })
+
+    it('comes back to a beer with alcohol', async () => {
+      vi.mocked(searchBeers).mockResolvedValue([FREE])
+      await reachEntry()
+      await typeName('canu')
+      await userEvent.click(await screen.findByRole('button', { name: /^Canular Sans Alcool/ }))
+      expect(freeSwitch()).toBeChecked()
+      await userEvent.click(freeSwitch())
+      expect(freeSwitch()).not.toBeChecked()
+      expect(screen.getByLabelText('Degré')).toHaveValue('')
+      expect(screen.getByLabelText('Nom de la bière')).toHaveValue('Canular')
+    })
+
+    it('offers no beer with alcohol while the others are on their way', async () => {
+      vi.mocked(searchBeers).mockImplementation((_, alcoholFree) =>
+        alcoholFree === null ? Promise.resolve([SUGGESTION, FREE]) : new Promise(() => undefined),
+      )
+      await reachEntry()
+      await typeName('canu')
+      await screen.findByRole('button', { name: SUGGESTED })
+      await userEvent.click(freeSwitch())
+      expect(screen.queryByRole('button', { name: SUGGESTED })).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /^Canular Sans Alcool/ })).toBeInTheDocument()
+    })
+
+    it('follows the strength that is typed', async () => {
+      await reachEntry()
+      await type('Degré', '0,4')
+      expect(freeSwitch()).toBeChecked()
+      await type('Degré', '{Backspace}{Backspace}{Backspace}5')
+      expect(freeSwitch()).not.toBeChecked()
+    })
+
+    it('keeps the switch as it is while the entry is sent', async () => {
+      vi.mocked(addBeer).mockReturnValue(new Promise(() => undefined))
+      await sendEntry('Canular Cerise')
+      await userEvent.click(freeSwitch())
+      expect(freeSwitch()).not.toBeChecked()
+    })
+  })
+
   describe('when the catalog holds a beer that looks like it', () => {
     beforeEach(() => {
       vi.mocked(findLookAlikes).mockResolvedValue([SUGGESTION])
@@ -705,7 +808,7 @@ describe('AddBeer', () => {
     it('asks whether it is that one, then links the code to it', async () => {
       const { container } = await sendEntry('Canular')
       expect(await screen.findByRole('dialog', { name: ONE })).toHaveTextContent(/Rouge, 4,5/)
-      expect(findLookAlikes).toHaveBeenCalledWith('Canular')
+      expect(findLookAlikes).toHaveBeenCalledWith('Canular', null)
       expect(await axe(container)).toHaveNoViolations()
       expect(addBeer).not.toHaveBeenCalled()
       await press('Oui, c’est elle')
@@ -721,7 +824,7 @@ describe('AddBeer', () => {
       await chooseBottle()
       await press('Ajouter au catalogue')
       await screen.findByRole('dialog', { name: ONE })
-      expect(findLookAlikes).toHaveBeenCalledWith('Canular Cerise')
+      expect(findLookAlikes).toHaveBeenCalledWith('Canular Cerise', null)
     })
 
     it('asks for the version when it is another one, then no more', async () => {

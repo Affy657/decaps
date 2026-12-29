@@ -6,12 +6,13 @@ import { useSuggestions } from './useSuggestions'
 
 type SuggestionsProps = {
   readonly typed: string
+  readonly alcoholFree: boolean | null
   readonly onChoose: (beer: BeerSuggestion) => void
 }
 
-export function Suggestions({ typed, onChoose }: SuggestionsProps) {
+export function Suggestions({ typed, alcoholFree, onChoose }: SuggestionsProps) {
   const { identify } = useTexts()
-  const beers = useSuggestions(typed)
+  const beers = useSuggestions(typed, alcoholFree)
   if (beers.length === 0) return null
   return (
     <section className={styles.suggestions} aria-label={identify.suggestions}>

@@ -205,6 +205,25 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task Refuses_to_merge_a_beer_without_alcohol_into_one_with()
+    {
+        var (strong, free) = (await NamedBeerAsync(), await NamedBeerAsync());
+        await api.InDatabaseAsync(context => context.Beers
+            .Where(known => known.Id == free.Id)
+            .ExecuteUpdateAsync(
+                change => change.SetProperty(known => known.AlcoholByVolume, 0),
+                TestContext.Current.CancellationToken));
+
+        await RefuseAsync(_claude, "merge_beers", Merging(strong, free), OnlyOneAlcoholFree);
+        await RefuseAsync(_claude, "merge_beers", Merging(free, strong), OnlyOneAlcoholFree);
+
+        (await FindNameAsync(free.Id)).Should().Be(free.Name);
+        (await CountRepairsAsync()).Should().Be(0);
+        var found = Read<JsonElement>(await CallAsync(_claude, "search_beers", new() { ["words"] = free.Name }));
+        found[0].GetProperty("alcoholFree").GetBoolean().Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Refuses_a_code_that_is_not_where_it_was_said()
     {
         var (beer, other) = (await NamedBeerAsync(), await NamedBeerAsync());
@@ -284,6 +303,9 @@ public sealed class AssistantRepairTests(PostgresApiFixture api) : IClassFixture
 
     private const string CheckedBeer =
         "You added the beer to keep, and the other one was checked by a person: keep that one.";
+
+    private const string OnlyOneAlcoholFree =
+        "Only one of the two is alcohol-free, so they are not the same beer. If a strength is missing, fill it first.";
 
     private const string CodeElsewhere = "This beer does not have this code. The change may already be done.";
 

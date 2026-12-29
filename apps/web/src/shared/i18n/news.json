@@ -1,6 +1,38 @@
 {
   "versions": [
     {
+      "version": "0.40.1",
+      "date": "2026-12-29",
+      "added": [],
+      "changed": [],
+      "fixed": [
+        {
+          "fr": "Une bière sans alcool ne se mélange plus avec sa version alcoolisée quand tu l’ajoutes.",
+          "en": "An alcohol-free beer no longer gets mixed up with the one that has alcohol when you add it."
+        }
+      ]
+    },
+    {
+      "version": "0.40.0",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "fr": "Des séries de bières à compléter, à ouvrir depuis ton profil.",
+          "en": "Series of beers to complete, open them from your profile."
+        },
+        {
+          "fr": "Tes Hors-série s’affichent tout de suite, même sans réseau.",
+          "en": "Your oddities show at once, even without a connection."
+        },
+        {
+          "fr": "Quand tu complètes une fiche, on te prévient dès que c’est validé, et ton nom s’affiche dessus.",
+          "en": "When you complete a page, we tell you as soon as it is approved, and your name shows on it."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
       "version": "0.39.0",
       "date": "2026-12-29",
       "added": [

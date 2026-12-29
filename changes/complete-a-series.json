@@ -1,8 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**Series of beers to complete**: every version of a beer, a brewery or a theme, with the beers that you have and those left to find. They open from the profile, and a new beer says which series it fills.",
-  "news": {
-    "fr": "Des séries de bières à compléter, à ouvrir depuis ton profil.",
-    "en": "Series of beers to complete, open them from your profile."
-  }
-}

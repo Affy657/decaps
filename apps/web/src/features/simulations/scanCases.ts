@@ -29,6 +29,7 @@ import {
   OWNED_PHOTOGRAPHED_CAN,
 } from './sampleExtras'
 import {
+  ALCOHOL_FREE_TWIN,
   DISCOVERY,
   FIRST_BEER,
   LEVEL_GAINED,
@@ -159,6 +160,11 @@ export const scanCases = {
   firstAddition: sendingUnknown({ ...OUTCOMES.unknownCode, isFirstAddition: true }),
   lookAlike: sendingUnknown(OUTCOMES.unknownCode, [LOOK_ALIKE]),
   manyLookAlikes: sendingUnknown(OUTCOMES.unknownCode, LOOK_ALIKES),
+  alcoholFree: afterScan(answering(OUTCOMES.unknownCode), {
+    'GET /beers': [answering([LOOK_ALIKE, ALCOHOL_FREE_TWIN]), answering([ALCOHOL_FREE_TWIN])],
+    'POST /codes': answering(NEW_BEER),
+    ...owning(NEW_BEER.beer),
+  }),
   formatNeeded: tasting(NEW_BEER, answering({ ...NEW_BEER, isFormatPicked: true }), null),
   firstBeer: adding(FIRST_BEER),
   discovery: adding(DISCOVERY),

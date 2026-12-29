@@ -54,6 +54,7 @@ const KNOWN = {
   name: 'Canular Griotte',
   color: 'red',
   alcoholByVolume: 5.5,
+  alcoholFree: false,
   catalogPhoto: null,
 } as const
 
@@ -289,6 +290,16 @@ describe('ReviewPage', () => {
     expect(
       await screen.findByText('Brasserie ou pays : Brasserie du Canular, Lille'),
     ).toBeInTheDocument()
+  })
+
+  it('shows what the beer is beside a new code, to compare it with the photo', async () => {
+    review(
+      additionWith({
+        kind: 'newCode',
+        beer: { ...COMPLETE, color: 'blonde', alcoholByVolume: 5.5 },
+      }),
+    )
+    expect(await screen.findByText(/^Blonde, .*5,5\s%$/)).toBeInTheDocument()
   })
 
   it('leads to the barcodes of the beer when only the code is new', async () => {

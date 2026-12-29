@@ -57,6 +57,7 @@ const entryAt = (place: number) => ({
   name: nameAt(place),
   color: 'red',
   alcoholByVolume: 14.5,
+  alcoholFree: false,
   catalogPhoto: null,
 })
 const memberAt = (place: number) => ({

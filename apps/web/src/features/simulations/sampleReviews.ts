@@ -37,6 +37,7 @@ const KNOWN_BEER: BeerSuggestion = {
   name: 'Canular',
   color: 'red',
   alcoholByVolume: 5.5,
+  alcoholFree: false,
   catalogPhoto: null,
 }
 const LONG_BEER: BeerSuggestion = { ...KNOWN_BEER, id: 'long-name', name: LONG_NAME }
@@ -121,6 +122,7 @@ export const REVIEWS: Reviews = {
         name: BEER.name,
         color: 'red',
         alcoholByVolume: null,
+        alcoholFree: false,
         catalogPhoto: null,
       },
       right: {
@@ -128,6 +130,7 @@ export const REVIEWS: Reviews = {
         name: 'Songe Creux',
         color: 'black',
         alcoholByVolume: null,
+        alcoholFree: false,
         catalogPhoto: null,
       },
       name: null,
@@ -249,10 +252,20 @@ export const OTHER_ENTRY: CatalogEntry = {
   id: 'songe-creux',
   name: 'Songe Creux',
   color: 'black',
+  alcoholByVolume: 7.5,
+  alcoholFree: false,
   catalogPhoto: null,
   memberCount: 2,
   codeCount: 1,
   toCheck: false,
+}
+
+export const ALCOHOL_FREE_ENTRY: CatalogEntry = {
+  ...OTHER_ENTRY,
+  id: 'songe-creux-sans-alcool',
+  name: 'Songe Creux Sans Alcool',
+  alcoholByVolume: 0,
+  alcoholFree: true,
 }
 
 export const ENTRIES: CatalogEntry[] = [
@@ -260,6 +273,8 @@ export const ENTRIES: CatalogEntry[] = [
     id: ENTRY.id,
     name: ENTRY.name,
     color: ENTRY.color,
+    alcoholByVolume: ENTRY.alcoholByVolume,
+    alcoholFree: false,
     catalogPhoto: null,
     memberCount: 48,
     codeCount: 1,
@@ -268,10 +283,19 @@ export const ENTRIES: CatalogEntry[] = [
   OTHER_ENTRY,
 ]
 
-const entryOf = ({ id, name, color, catalogPhoto }: BeerSuggestion): CatalogEntry => ({
+const entryOf = ({
   id,
   name,
   color,
+  alcoholByVolume,
+  alcoholFree,
+  catalogPhoto,
+}: BeerSuggestion): CatalogEntry => ({
+  id,
+  name,
+  color,
+  alcoholByVolume,
+  alcoholFree,
   catalogPhoto,
   memberCount: 12,
   codeCount: 1,
@@ -279,7 +303,7 @@ const entryOf = ({ id, name, color, catalogPhoto }: BeerSuggestion): CatalogEntr
 })
 
 export const DUPLICATES: CatalogEntry[] = [
-  { ...entryOf(BEER), memberCount: 1, toCheck: true },
+  { ...entryOf({ ...BEER, alcoholFree: false }), memberCount: 1, toCheck: true },
   entryOf(KNOWN_BEER),
   entryOf(LONG_BEER),
 ]

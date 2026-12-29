@@ -3,6 +3,8 @@ import { useState } from 'react'
 import type { BeerSuggestion } from '@/shared/api/client'
 import { findLookAlikes } from './additionApi'
 
+type LabelledBeer = { readonly name: string; readonly alcoholFree: boolean | null }
+
 const NONE: readonly BeerSuggestion[] = []
 
 export function useLookAlikes() {
@@ -10,11 +12,11 @@ export function useLookAlikes() {
   const [declined, setDeclined] = useState<ReadonlySet<string>>(new Set())
   const search = useMutation({
     networkMode: 'always',
-    mutationFn: (name: string) => findLookAlikes(name),
+    mutationFn: ({ name, alcoholFree }: LabelledBeer) => findLookAlikes(name, alcoholFree),
   })
 
-  const askAbout = (name: string, onNone: () => void) =>
-    search.mutate(name, {
+  const askAbout = (beer: LabelledBeer, onNone: () => void) =>
+    search.mutate(beer, {
       onSuccess: (found) => {
         const lookAlikes = found.filter(({ id }) => !declined.has(id))
         if (lookAlikes.length === 0) onNone()

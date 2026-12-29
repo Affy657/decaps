@@ -7,6 +7,7 @@ namespace Decaps.Application.Additions;
 public sealed class ExamineAdditions(IAdditionReview review, IBeerCatalog catalog)
 {
     private const int LookAlikeLimit = 3;
+    private const int SortedLimit = 50;
 
     public async Task<IReadOnlyList<ExaminedAddition>> ExecuteAsync(int limit, CancellationToken cancellationToken)
     {
@@ -16,9 +17,9 @@ public sealed class ExamineAdditions(IAdditionReview review, IBeerCatalog catalo
             [.. queue.Where(BringsACode).Select(toCheck => toCheck.Addition.Gtin)],
             cancellationToken);
         var lookAlikes = await catalog.FindLookAlikesAsync(
-            [.. queue.Where(BringsABeer).Select(toCheck => toCheck.Beer)],
+            [.. queue.Where(BringsABeer).Select(toCheck => WithoutAlcoholFreeWords(toCheck.Beer))],
             beersToCheck,
-            LookAlikeLimit,
+            SortedLimit,
             cancellationToken);
         return [.. queue.Select(Examine)];
 
@@ -29,15 +30,20 @@ public sealed class ExamineAdditions(IAdditionReview review, IBeerCatalog catalo
                 : null;
             return new ExaminedAddition(
                 toCheck,
-                BringsABeer(toCheck) ? WithBeerOf(similarCode, lookAlikes[toCheck.Beer.Id]) : [],
+                BringsABeer(toCheck) ? Sort(toCheck.Beer, WithBeerOf(similarCode, lookAlikes[toCheck.Beer.Id])) : [],
                 similarCode);
         }
 
-        IReadOnlyList<Beer> WithBeerOf(CatalogMatch? similarCode, IEnumerable<Beer> found) =>
+        IEnumerable<Beer> WithBeerOf(CatalogMatch? similarCode, IEnumerable<Beer> found) =>
             similarCode?.Beer is { } beer && !beersToCheck.Contains(beer.Id)
-                ? [.. found.Prepend(beer).DistinctBy(known => known.Id).Take(LookAlikeLimit)]
-                : [.. found];
+                ? found.Prepend(beer).DistinctBy(known => known.Id)
+                : found;
     }
+
+    private static IReadOnlyList<Beer> Sort(Beer beer, IEnumerable<Beer> found) =>
+        [.. found.Where(known => known.IsAlcoholFree == beer.IsAlcoholFree).Take(LookAlikeLimit)];
+
+    private static Beer WithoutAlcoholFreeWords(Beer beer) => beer with { Name = AlcoholFree.Unsaid(beer.Name) };
 
     private static bool BringsACode(AdditionToCheck toCheck) => toCheck.Addition.Kind != AdditionKind.Photo;
 

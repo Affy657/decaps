@@ -1,0 +1,13 @@
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--tap-target-min);
+  cursor: pointer;
+}
+
+.label {
+  min-width: 0;
+  font-weight: var(--font-weight-heavy);
+}

@@ -1679,6 +1679,7 @@ export interface components {
             color: null | components["schemas"]["BeerColor"];
             /** Format: double */
             alcoholByVolume: null | number;
+            alcoholFree: boolean;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
         };
         BeerToCompleteResponse: {
@@ -1785,6 +1786,9 @@ export interface components {
             id: string;
             name: string;
             color: null | components["schemas"]["BeerColor"];
+            /** Format: double */
+            alcoholByVolume: null | number;
+            alcoholFree: boolean;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
             /** Format: int32 */
             memberCount: number;
@@ -1911,7 +1915,7 @@ export interface components {
         /** @enum {unknown} */
         DeviceSystem: "iphone" | "ipad" | "macOrIpad" | "mac" | "android" | "windows" | "chromeOs" | "linux";
         /** @enum {unknown} */
-        ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "tooManyWrongCodes" | "secondCheckNeeded" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "addressExcluded" | "accountSuspended" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "cannotBlockYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback" | "breweryNameTaken" | "recipientUnavailable" | "tooManySentBeers" | "tooManyCalls" | "notFromClaude" | "factChangedSince" | "breweryInUse" | "beerInUse" | "codeTaken";
+        ErrorCode: "unexpected" | "invalidGtin" | "invalidEmail" | "tooManyCodes" | "noMoreCodesForNow" | "emailNotSent" | "wrongCode" | "expiredCode" | "tooManyWrongCodes" | "secondCheckNeeded" | "adultsOnly" | "invalidUsername" | "usernameTaken" | "signUpExpired" | "notInvited" | "addressExcluded" | "accountSuspended" | "invalidPhoto" | "invalidBeerName" | "unknownBeer" | "tooManyAdditions" | "unknownMember" | "cannotFollowYourself" | "cannotReportYourself" | "cannotBlockYourself" | "additionsBlocked" | "beerToCheck" | "invalidDescription" | "invalidFavorites" | "invalidFeedback" | "tooManyFeedback" | "breweryNameTaken" | "recipientUnavailable" | "tooManySentBeers" | "tooManyCalls" | "notFromClaude" | "factChangedSince" | "breweryInUse" | "beerInUse" | "codeTaken" | "onlyOneAlcoholFree";
         ExperienceGainsResponse: {
             /** Format: int32 */
             newBeer: number;
@@ -2708,6 +2712,7 @@ export interface operations {
         parameters: {
             query?: {
                 search?: string;
+                alcoholFree?: boolean;
             };
             header?: never;
             path?: never;

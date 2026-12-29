@@ -8,6 +8,7 @@ import type { NamedBeer } from './draft'
 
 type BeerNameFieldProps = {
   readonly beer: NamedBeer
+  readonly alcoholFree?: boolean | null
   readonly knownHint: string
   readonly error: string | undefined
   readonly readOnly: boolean
@@ -17,6 +18,7 @@ type BeerNameFieldProps = {
 
 export function BeerNameField({
   beer,
+  alcoholFree = null,
   knownHint,
   error,
   readOnly,
@@ -50,6 +52,7 @@ export function BeerNameField({
       {beer.knownBeer === null ? (
         <Suggestions
           typed={beer.name}
+          alcoholFree={alcoholFree}
           onChoose={(chosen) => {
             onChange({ name: chosen.name, knownBeer: chosen })
             onChosen()

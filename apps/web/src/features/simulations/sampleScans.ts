@@ -147,11 +147,18 @@ export const DISCOVERY: AnswerTo<'newBeer'> = {
   earnedExperience: 45,
 }
 export const SENT_BY_FRIEND: AnswerTo<'newBeer'> = { ...NEW_BEER, sentBy: [INES] }
-const suggestionOf = ({ id, name, color, alcoholByVolume, catalogPhoto }: BeerSuggestion) => ({
+const suggestionOf = ({
   id,
   name,
   color,
   alcoholByVolume,
+  catalogPhoto,
+}: Omit<BeerSuggestion, 'alcoholFree'>): BeerSuggestion => ({
+  id,
+  name,
+  color,
+  alcoholByVolume,
+  alcoholFree: false,
   catalogPhoto,
 })
 export const LOOK_ALIKE: BeerSuggestion = suggestionOf(FACTICE)
@@ -160,6 +167,13 @@ export const LOOK_ALIKES: readonly BeerSuggestion[] = [
   suggestionOf(CATALOG_BEER),
   { ...suggestionOf(CATALOG_BEER), id: 'pipeau-interminable', name: LONG_NAME, color: null },
 ]
+export const ALCOHOL_FREE_TWIN: BeerSuggestion = {
+  ...LOOK_ALIKE,
+  id: 'factice-sans-alcool',
+  name: 'La Factice Sans Alcool',
+  alcoholByVolume: 0,
+  alcoholFree: true,
+}
 export const LONG_NAMED: AnswerTo<'newBeer'> = {
   ...NEW_BEER,
   beer: { ...FACTICE, name: LONG_NAME, brand: LONG_NAME },

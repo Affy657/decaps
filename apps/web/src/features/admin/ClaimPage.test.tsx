@@ -42,10 +42,15 @@ describe('ClaimPage', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('shows the two beers, who disputes the code, and the code', async () => {
-    const { container } = review()
+    const { container } = review(
+      claimWith({
+        right: { ...claimWith().disputed, id: 'right', name: 'Canular Brune', alcoholByVolume: 0 },
+      }),
+    )
     expect(await screen.findByRole('heading', { name: 'Vérifier le code' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Canular Cerise' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Canular Brune' })).toBeInTheDocument()
+    expect(screen.getByText(/^0\s%$/)).toBeInTheDocument()
     expect(screen.getByText('Contestée')).toBeInTheDocument()
     expect(screen.getByText('Proposée')).toBeInTheDocument()
     expect(screen.getByText('Aujourd’hui, par Lucas')).toBeInTheDocument()
@@ -86,7 +91,7 @@ describe('ClaimPage', () => {
       'Factice Ambrée',
     )
     expect(await screen.findByRole('link', { name: /codes-barres/ })).toHaveTextContent(
-      'La Factice Ambrée9 membres, 2 codes-barres',
+      'La Factice Ambrée5,5 %, 9 membres, 2 codes-barres',
     )
     expect(screen.getByRole('button', { name: 'Laisser le code où il est' })).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()

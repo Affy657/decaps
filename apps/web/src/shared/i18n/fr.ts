@@ -141,6 +141,7 @@ const errors: Record<ApiErrorCode, string> = {
   additionsBlocked:
     'Tu ne peux plus rien ajouter au catalogue. Tu peux toujours scanner ce qui y est déjà.',
   beerToCheck: 'Cette fiche est encore à vérifier. Valide-la d’abord.',
+  onlyOneAlcoholFree: 'Une seule des deux est sans alcool. Si c’est une erreur, corrige son degré.',
   invalidDescription: 'Écris 80 caractères au plus.',
   invalidFavorites: 'Choisis 4 bières au plus.',
   invalidFeedback: 'Écris ton message, en 1\u00a0000 caractères au plus.',
@@ -696,6 +697,7 @@ export const fr = {
     variant: 'Version',
     variantExample: 'Blonde, IPA',
     variantWanted: 'Écris ce qui la distingue, comme Blonde ou IPA.',
+    alcoholFree: 'Sans alcool',
     strength: 'Degré',
     strengthExample: '5,5',
     invalidStrength: 'Écris un nombre, comme 5,5.',

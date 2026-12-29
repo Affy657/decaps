@@ -9,9 +9,17 @@ import { isBeerName } from '@/shared/domain/beer'
 import { printedCode, type Gtin } from '@/shared/domain/gtin'
 import type { Texts } from '@/shared/i18n/texts'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { AlcoholFreeField } from './AlcoholFreeField'
 import { BeerNameField } from './BeerNameField'
 import styles from './CheckEntry.module.css'
-import type { Draft } from './draft'
+import {
+  hasNoAlcohol,
+  readAlcoholFree,
+  renamed,
+  withAlcohol,
+  withoutAlcohol,
+  type Draft,
+} from './draft'
 import { ExtraNameField } from './ExtraNameField'
 import { KindField } from './KindField'
 import { LabelFields } from './LabelFields'
@@ -115,17 +123,26 @@ export function CheckEntry({
       <KindField
         kind={draft.kind}
         readOnly={sending}
-        onChange={(kind) => onChange({ ...draft, kind, knownBeer: null })}
+        onChange={(kind) =>
+          onChange({ ...renamed(draft, { name: draft.name, knownBeer: null }), kind })
+        }
       />
       {isBeer ? (
-        <BeerNameField
-          beer={draft}
-          knownHint={identify.knownBeer}
-          error={nameError}
-          readOnly={sending}
-          onChange={(beer) => onChange({ ...draft, ...beer })}
-          onChosen={() => formatRef.current?.focus()}
-        />
+        <>
+          <BeerNameField
+            beer={draft}
+            alcoholFree={readAlcoholFree(draft)}
+            knownHint={identify.knownBeer}
+            error={nameError}
+            readOnly={sending}
+            onChange={(beer) => onChange(renamed(draft, beer))}
+            onChosen={() => formatRef.current?.focus()}
+          />
+          <AlcoholFreeField
+            on={hasNoAlcohol(draft)}
+            onChange={(isFree) => onChange(isFree ? withoutAlcohol(draft) : withAlcohol(draft))}
+          />
+        </>
       ) : (
         <ExtraNameField
           name={draft.name}

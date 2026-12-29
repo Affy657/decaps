@@ -8,6 +8,7 @@ import {
 } from './sampleAssistant'
 import { GAPS, NOTHING_TO_COMPLETE } from './sampleGaps'
 import {
+  ALCOHOL_FREE_ENTRY,
   BLOCKED_MEMBER,
   CODE,
   DUPLICATES,
@@ -46,6 +47,12 @@ const movedFrom = new URLSearchParams({ beer: ENTRY.id, name: ENTRY.name }).toSt
 const movedTo = new URLSearchParams({
   other: OTHER_ENTRY.id,
   otherName: OTHER_ENTRY.name,
+}).toString()
+const bothToMerge = new URLSearchParams({
+  beer: OTHER_ENTRY.id,
+  name: OTHER_ENTRY.name,
+  other: ALCOHOL_FREE_ENTRY.id,
+  otherName: ALCOHOL_FREE_ENTRY.name,
 }).toString()
 const NEW_ENTRY = `${PATHS.catalog}/new`
 
@@ -90,6 +97,10 @@ export const adminCases = {
   }),
   misreadCode: caseAt(`${PATHS.catalog}/${ENTRY.id}`, {
     'PUT /admin/codes/{gtin}/replacement': [refusing(CONFLICT, 'codeTaken'), DONE],
+  }),
+  mergeRefused: caseAt(`${PATHS.merge}?${bothToMerge}`, {
+    'GET /admin/beers': answering([OTHER_ENTRY, ALCOHOL_FREE_ENTRY]),
+    'POST /admin/beers/merge': refusing(CONFLICT, 'onlyOneAlcoholFree'),
   }),
   codeToMove: caseAt(`${PATHS.knownCodes}/${CODE}?${movedFrom}`, {
     'PUT /admin/codes/{gtin}/beer': DONE,
