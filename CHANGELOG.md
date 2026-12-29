@@ -2,6 +2,16 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.39.0] - 2026-12-29
+
+### Added
+
+- **The screens already seen show at once, even without a network**: friends, activity, wish list, beers and breweries stay on the phone for a week at most, and go away when the member signs out. The photos already seen stay too, and those of the members go away with the rest.
+
+### Fixed
+
+- **Buttons of the friends page**: a tap on them works even while the caps fall in front.
+
 ## [0.38.0] - 2026-12-29
 
 ### Added
