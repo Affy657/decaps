@@ -56,6 +56,13 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
         Task.FromResult<IReadOnlyList<Beer>>(
             [.. _beers.Where(beer => beer.Name.Contains(words, StringComparison.Ordinal)).Take(limit)]);
 
+    public Task<ILookup<BeerId, Beer>> FindLookAlikesAsync(
+        IReadOnlyList<Beer> beers,
+        IReadOnlyCollection<BeerId> except,
+        int limit,
+        CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
     public Task<bool> IsBlockedAsync(MemberId member, CancellationToken cancellationToken) =>
         Task.FromResult(member == Blocked);
 

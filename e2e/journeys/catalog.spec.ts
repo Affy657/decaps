@@ -3,6 +3,7 @@ import { showToCamera } from '../camera'
 import { test } from './journey'
 import {
   ADMIN_STATE,
+  MEMBER_STATE,
   addBeer,
   newBarcode,
   newName,
@@ -86,10 +87,7 @@ test('the admin approves an added beer, and handles a reported profile', async (
   await office.close()
 })
 
-test('the admin merges a new beer with the one that the queue points out', async ({
-  page,
-  browser,
-}) => {
+test('the admin merges a new beer with the one that the queue points out', async ({ browser }) => {
   const name = newName('Sosie')
   const office = await browser.newContext({ storageState: ADMIN_STATE })
   const admin = await office.newPage()
@@ -99,8 +97,9 @@ test('the admin merges a new beer with the one that the queue points out', async
   await admin.getByRole('radio', { name: 'Blonde' }).check()
   await press(admin, 'Créer la fiche')
   await expect(admin.getByRole('heading', { name: `Canular ${name}` })).toBeVisible()
-  await signUp(page, 'Doublon')
-  await addBeer(page.request, name)
+  const home = await browser.newContext({ storageState: MEMBER_STATE })
+  const member = await home.newPage()
+  await addBeer(member.request, name)
 
   await admin.goto('/app/admin/queues/newBeers')
   const added = admin.getByRole('link', { name: new RegExp(`^${name}`) })
@@ -112,8 +111,9 @@ test('the admin merges a new beer with the one that the queue points out', async
   await expect(added).toBeHidden()
   await office.close()
 
-  await page.goto('/app/collection')
-  await expect(page.getByRole('link', { name: new RegExp(`^Canular ${name}`) })).toBeVisible()
+  await member.goto('/app/collection')
+  await expect(member.getByRole('link', { name: new RegExp(`^Canular ${name}`) })).toBeVisible()
+  await home.close()
 })
 
 test('the admin says who brews a beer, and the member reads it', async ({ page, browser }) => {

@@ -274,6 +274,10 @@ describe('ReviewPage', () => {
 
   it.each([
     { beer: KNOWN, shown: 'Même fin que le code 2 000080 000042, de Canular Griotte' },
+    {
+      beer: { ...KNOWN, name: 'Éclipse' },
+      shown: 'Même fin que le code 2 000080 000042, d’Éclipse',
+    },
     { beer: null, shown: 'Même fin que le code 2 000080 000042' },
   ])('says that the code ends like a known one: $shown', async ({ beer, shown }) => {
     review(additionWith({ similarCode: { gtin: '02000080000042', beer } }))

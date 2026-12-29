@@ -8,35 +8,62 @@ namespace Decaps.Infrastructure.Persistence;
 
 public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
 {
-    private static readonly string Search =
+    private const string BestFirst =
+        """
+        is_same DESC,
+        is_beginning DESC,
+        holds_typed DESC,
+        CASE WHEN holds_typed THEN size ELSE -size END
+        """;
+
+    private static readonly string Matched =
         $$"""
-        WITH typed AS (
-            SELECT words, string_to_array(words, ' ') AS list, replace(words, ' ', '') AS joined
-            FROM (SELECT {{WithoutPunctuation(WithoutAccentsNorCase.Of("{0}"))}} AS words) AS cleaned),
-        named AS (
+        WITH typed AS MATERIALIZED (
+            SELECT place, words, string_to_array(words, ' ') AS list, replace(words, ' ', '') AS joined
+            FROM (
+                SELECT place, {{WithoutPunctuation(WithoutAccentsNorCase.Of("name"))}} AS words
+                FROM unnest({0}) WITH ORDINALITY AS names (name, place)) AS cleaned),
+        named AS MATERIALIZED (
             SELECT id, length(name) AS size, string_to_array(words, ' ') AS list, replace(words, ' ', '') AS joined
             FROM (SELECT id, name, {{WithoutPunctuation("name_key")}} AS words FROM beers) AS cleaned),
         matched AS (
             SELECT
                 named.id,
                 named.size,
+                typed.place,
                 named.joined = typed.joined AS is_same,
                 strpos(named.joined, typed.joined) = 1 AS is_beginning,
                 (SELECT bool_and(strpos(named.joined, word) > 0) FROM unnest(typed.list) AS word) AS holds_typed,
                 named.list <@ typed.list AS is_held
             FROM named
             CROSS JOIN typed)
+        """;
+
+    private static readonly string Search =
+        $$"""
+        {{Matched}}
         SELECT beers.*
         FROM beers
         JOIN matched USING (id)
         WHERE holds_typed OR is_held
-        ORDER BY
-            is_same DESC,
-            is_beginning DESC,
-            holds_typed DESC,
-            CASE WHEN holds_typed THEN size ELSE -size END,
-            beers.name
+        ORDER BY {{BestFirst}}, beers.name
         LIMIT {1}
+        """;
+
+    private static readonly string LookAlikes =
+        $$"""
+        {{Matched}}
+        SELECT place, id
+        FROM (
+            SELECT
+                place,
+                id,
+                row_number() OVER (PARTITION BY place ORDER BY {{BestFirst}}, beers.name) AS rank
+            FROM matched
+            JOIN beers USING (id)
+            WHERE (holds_typed OR is_held) AND id <> ALL ({1})) AS ranked
+        WHERE rank <= {2}
+        ORDER BY place, rank
         """;
 
     private static string WithoutPunctuation(string expression) => $"translate({expression}, '’''.,-', '')";
@@ -93,7 +120,32 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
 
     public async Task<IReadOnlyList<Beer>> SearchAsync(string words, int limit, CancellationToken cancellationToken) =>
         await context.Beers
-            .FromSqlRaw(Search, words, limit)
+            .FromSqlRaw(Search, new[] { words }, limit)
             .AsNoTracking()
             .ToListAsync(cancellationToken);
+
+    public async Task<ILookup<BeerId, Beer>> FindLookAlikesAsync(
+        IReadOnlyList<Beer> beers,
+        IReadOnlyCollection<BeerId> except,
+        int limit,
+        CancellationToken cancellationToken)
+    {
+        var found = await context.Database
+            .SqlQueryRaw<LookAlike>(
+                LookAlikes,
+                beers.Select(beer => beer.Name).ToArray(),
+                except.Select(beer => beer.Value).ToArray(),
+                limit)
+            .ToListAsync(cancellationToken);
+        var ids = found.Select(lookAlike => new BeerId(lookAlike.Id)).ToHashSet();
+        var known = await context.Beers
+            .Where(beer => ids.Contains(beer.Id))
+            .AsNoTracking()
+            .ToDictionaryAsync(beer => beer.Id, cancellationToken);
+        return found.ToLookup(
+            lookAlike => beers[(int)lookAlike.Place - 1].Id,
+            lookAlike => known[new BeerId(lookAlike.Id)]);
+    }
+
+    private sealed record LookAlike(long Place, Guid Id);
 }

@@ -11,46 +11,35 @@ public sealed class ExamineAdditions(IAdditionReview review, IBeerCatalog catalo
     public async Task<IReadOnlyList<ExaminedAddition>> ExecuteAsync(int limit, CancellationToken cancellationToken)
     {
         var queue = await review.ReadQueueAsync(limit, cancellationToken);
+        var beersToCheck = await review.ReadBeersToCheckAsync(cancellationToken);
         var similarCodes = await catalog.FindSimilarCodesAsync(
-            [.. queue.Select(toCheck => toCheck.Addition.Gtin).Distinct()],
+            [.. queue.Where(BringsACode).Select(toCheck => toCheck.Addition.Gtin)],
             cancellationToken);
-        var beersToCheck = queue
-            .Where(toCheck => toCheck.Addition.Kind == AdditionKind.NewBeer)
-            .Select(toCheck => toCheck.Beer.Id)
-            .ToHashSet();
-        var examined = new List<ExaminedAddition>(queue.Count);
-        foreach (var toCheck in queue)
+        var lookAlikes = await catalog.FindLookAlikesAsync(
+            [.. queue.Where(BringsABeer).Select(toCheck => toCheck.Beer)],
+            beersToCheck,
+            LookAlikeLimit,
+            cancellationToken);
+        return [.. queue.Select(Examine)];
+
+        ExaminedAddition Examine(AdditionToCheck toCheck)
         {
-            var similarCode = similarCodes.FirstOrDefault(known => known.Code.Gtin.IsSimilarTo(toCheck.Addition.Gtin));
-            examined.Add(new ExaminedAddition(
+            var similarCode = BringsACode(toCheck)
+                ? similarCodes.FirstOrDefault(known => known.Code.Gtin.IsSimilarTo(toCheck.Addition.Gtin))
+                : null;
+            return new ExaminedAddition(
                 toCheck,
-                toCheck.Addition.Kind == AdditionKind.NewBeer
-                    ? await FindLookAlikesAsync(toCheck.Beer, similarCode?.Beer, beersToCheck, cancellationToken)
-                    : [],
-                similarCode));
+                BringsABeer(toCheck) ? WithBeerOf(similarCode, lookAlikes[toCheck.Beer.Id]) : [],
+                similarCode);
         }
 
-        return examined;
+        IReadOnlyList<Beer> WithBeerOf(CatalogMatch? similarCode, IEnumerable<Beer> found) =>
+            similarCode?.Beer is { } beer && !beersToCheck.Contains(beer.Id)
+                ? [.. found.Prepend(beer).DistinctBy(known => known.Id).Take(LookAlikeLimit)]
+                : [.. found];
     }
 
-    private async Task<IReadOnlyList<Beer>> FindLookAlikesAsync(
-        Beer newBeer,
-        Beer? withSimilarCode,
-        HashSet<BeerId> beersToCheck,
-        CancellationToken cancellationToken)
-    {
-        var found = await catalog.SearchAsync(
-            newBeer.Name,
-            LookAlikeLimit + beersToCheck.Count,
-            cancellationToken);
-        IEnumerable<Beer> first = withSimilarCode is null ? [] : [withSimilarCode];
-        return
-        [
-            .. first
-                .Concat(found)
-                .DistinctBy(beer => beer.Id)
-                .Where(beer => !beersToCheck.Contains(beer.Id))
-                .Take(LookAlikeLimit),
-        ];
-    }
+    private static bool BringsACode(AdditionToCheck toCheck) => toCheck.Addition.Kind != AdditionKind.Photo;
+
+    private static bool BringsABeer(AdditionToCheck toCheck) => toCheck.Addition.Kind == AdditionKind.NewBeer;
 }
