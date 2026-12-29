@@ -69,7 +69,7 @@ test('a member adds a beer that the catalog does not know', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'Du jamais vu' })).toBeVisible()
   const sent = await addition
   expect(sent.headers()['content-type']).toContain('multipart/form-data')
-  expect(sent.postDataBuffer()?.toString('latin1')).toMatch(/name="format"\s+can50\s/)
+  expect(sent.postDataBuffer()?.toString('latin1')).toMatch(/name="format"\s+can33\s/)
   expect(errors).toEqual([])
 })
 
