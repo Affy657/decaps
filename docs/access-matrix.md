@@ -135,6 +135,7 @@ Any member may read the profile and the collection of any other, without the hea
 | `GET /me/leaderboard` | 401 | yes | 403 | yes | yes |
 | `GET /beers/{beer}` | 401 | yes | 403 | yes | yes |
 | `GET /breweries/{brewery}` | 401 | yes | 403 | yes | yes |
+| `GET /series` | 401 | yes | 403 | yes | yes |
 | `GET /me/feed` | 401 | yes | 403 | yes | yes |
 | `GET /me/wishes` | 401 | yes | 403 | yes | yes |
 | `PUT /me/wishes/{beer}` | 401 | yes | 403 | yes | yes |

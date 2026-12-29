@@ -274,6 +274,14 @@ A link opens the same page without an account. It only keeps the beer, the total
 
 The wish list was built on 2026-12-29 without a drawing. It shows its beers in the same frames as the collection, three in a row on a phone, and opens from a row at the bottom of the profile. Adrien wants nothing more above the beers of the collection, which already gives a lot of its screen to its buttons.
 
+The series were drawn on 2026-12-29 in three directions, and Adrien chose this one the same day.
+
+| Screen | What it does |
+|---|---|
+| Series | One crate for each series: its beers stand behind a brown plank that gives the title and the count. A missing beer is the pale dashed outline of its format, never a photo. Eight beers at most stand in a crate, in the same share as the whole series. A complete crate turns yellow with a green check. Those already started come first |
+| A series | The count and its bar on a white card, then the beers in the frames of the collection, in the order of the series. A missing one is a pale frame with the dashed outline, and a bookmark when it is on the wish list. The foam below says why these beers go together |
+| A new beer, after a scan | Under the XP, one row for each series that moves on, three at most |
+
 "Outils" was built on 2026-12-25 without a drawing, from the same blocks. It opens from the toolbox under the settings, on the profile.
 
 | From top to bottom | What it does |

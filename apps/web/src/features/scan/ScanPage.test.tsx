@@ -21,6 +21,7 @@ import {
 import type { Language } from '@/shared/i18n/languages'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
 import { answering, startSimulation, stopSimulation } from '@/shared/simulation/simulation'
+import { SERIES_KEY } from '@/features/series/useSeries'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { withTexts } from '@/shared/test/withTexts'
@@ -151,6 +152,8 @@ type Visit = {
 function renderPage({ language, from = '/' }: Visit = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   client.setQueryData(PROFILE_KEY, SAMPLE_PROFILE)
+  client.setQueryDefaults(SERIES_KEY, { staleTime: Infinity })
+  client.setQueryData(SERIES_KEY, [])
   const router = createMemoryRouter(
     [
       { path: '/', Component: ScanPage },

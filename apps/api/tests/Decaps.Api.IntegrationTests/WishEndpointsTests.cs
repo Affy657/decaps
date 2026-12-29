@@ -1,6 +1,6 @@
 using System.Net;
 using AwesomeAssertions;
-using Decaps.Api.Collections;
+using Decaps.Api.Beers;
 using Decaps.Api.Friends;
 using Decaps.Domain.Beers;
 
@@ -126,8 +126,8 @@ public sealed class WishEndpointsTests(PostgresApiFixture api) : IClassFixture<P
         (await ReadWishesAsync()).Should().BeEmpty();
     }
 
-    private static Task<WishedBeerResponse[]> ReadListAsync(HttpClient reader) =>
-        reader.ReadAsync<WishedBeerResponse[]>("/me/wishes");
+    private static Task<ShownBeerResponse[]> ReadListAsync(HttpClient reader) =>
+        reader.ReadAsync<ShownBeerResponse[]>("/me/wishes");
 
     private static async Task<HttpResponseMessage> SendAsync(HttpMethod method, BeerId beer, HttpClient member)
     {

@@ -7,7 +7,7 @@ import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { Loaded } from '@/features/friends/Loaded'
 import { Screen } from '@/features/friends/Screen'
 import { SearchedList } from '@/features/friends/SearchedList'
-import type { WishedBeer } from '@/shared/api/client'
+import type { ShownBeer } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
 import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -20,7 +20,7 @@ const STEP = 60
 const LOADING_FRAMES = 9
 const MISSING_FRAMES = 3
 
-function WishList({ wishes }: { readonly wishes: readonly WishedBeer[] }) {
+function WishList({ wishes }: { readonly wishes: readonly ShownBeer[] }) {
   const texts = useTexts()
   const { listRef, shown, nextCount, showNext } = useListInSteps(wishes, STEP)
   return (

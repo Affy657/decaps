@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import pileStyles from '@/features/beers/PileOfCaps.module.css'
 import { collectionOf, formatWith, ownedBeer } from '@/features/collection/testBeers'
-import type { CollectionAnswer, OwnAddition, Profile, WishedBeer } from '@/shared/api/client'
+import type { CollectionAnswer, OwnAddition, Profile, ShownBeer } from '@/shared/api/client'
 import tierStyles from '@/shared/components/Cap/CapTier.module.css'
 import { heldAnswer, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { openProfile } from './testProfile'
@@ -23,7 +23,7 @@ const PIPEAU = ownedBeer({ id: 'pipeau', name: 'Pipeau', color: 'brown', rating:
 function answerWith(
   collection: Partial<CollectionAnswer>,
   profile: Partial<Profile> = {},
-  lists: { readonly additions?: OwnAddition[]; readonly wishes?: WishedBeer[] } = {},
+  lists: { readonly additions?: OwnAddition[]; readonly wishes?: ShownBeer[] } = {},
 ) {
   const { additions = [], wishes = [] } = lists
   return stubApi({

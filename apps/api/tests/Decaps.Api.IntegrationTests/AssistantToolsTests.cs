@@ -15,6 +15,7 @@ using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using Npgsql;
+using static Decaps.Api.IntegrationTests.ClaudeTools;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -23,7 +24,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     private const string Source = "https://brasserie.example/postiche";
 
     [Fact]
-    public async Task Offers_only_reading_filling_and_undoing()
+    public async Task Offers_only_reading_filling_undoing_and_the_series()
     {
         await using var claude = await ConnectAsync();
 
@@ -41,7 +42,11 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             "complete_brewery",
             "add_brewery",
             "add_beer",
-            "undo_written_data");
+            "undo_written_data",
+            "list_series",
+            "add_series",
+            "replace_series",
+            "delete_series");
         var complete = tools.Single(tool => tool.Name == "complete_beer").JsonSchema.ToString();
         complete.Should().Contain("paleAle").And.Contain("600 characters").And.NotContain("\"complete\"");
         claude.ServerInstructions.Should().Contain("Never use Open Food Facts");
@@ -515,40 +520,6 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
 
     private static T Read<T>(string text) => JsonSerializer.Deserialize<T>(text, ApiJson.Options)!;
 
-    private static async Task<string> CallAsync(
-        McpClient claude,
-        string tool,
-        Dictionary<string, object?>? arguments = null)
-    {
-        var (text, isError) = await AskAsync(claude, tool, arguments);
-        isError.Should().BeFalse(text);
-        return text;
-    }
-
-    private static async Task RefuseAsync(
-        McpClient claude,
-        string tool,
-        Dictionary<string, object?> arguments,
-        string reason)
-    {
-        var (text, isError) = await AskAsync(claude, tool, arguments);
-        isError.Should().BeTrue();
-        text.Should().EndWith($": {reason}");
-    }
-
-    private static async Task<(string Text, bool IsError)> AskAsync(
-        McpClient claude,
-        string tool,
-        Dictionary<string, object?>? arguments)
-    {
-        var result = await claude.CallToolAsync(
-            tool,
-            arguments ?? [],
-            cancellationToken: TestContext.Current.CancellationToken);
-        var text = string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text));
-        return (text, result.IsError == true);
-    }
-
     private static async Task<(HttpStatusCode Status, ErrorCode? Code)> UndoAsync(HttpClient admin, Guid fact)
     {
         using var answer = await admin.DeleteAsync(
@@ -620,19 +591,5 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         return context.SaveChangesAsync(TestContext.Current.CancellationToken);
     });
 
-    private async Task<McpClient> ConnectAsync()
-    {
-        var client = api.CreateClient();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await api.OpenAssistantAsync());
-        return await McpClient.CreateAsync(
-            new HttpClientTransport(
-                new HttpClientTransportOptions
-                {
-                    Endpoint = new Uri(client.BaseAddress!, "/api/mcp"),
-                    TransportMode = HttpTransportMode.StreamableHttp,
-                },
-                client,
-                ownsHttpClient: true),
-            cancellationToken: TestContext.Current.CancellationToken);
-    }
+    private Task<McpClient> ConnectAsync() => api.ConnectClaudeAsync();
 }

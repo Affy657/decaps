@@ -30,3 +30,9 @@ internal sealed record CatalogCode(
     BeerFormat? Format = null,
     decimal? VolumeCentiliters = null,
     bool Pack = false);
+
+internal sealed record CatalogSeries(
+    string Id,
+    CatalogStory Title,
+    IReadOnlyList<string> Beers,
+    CatalogStory? Story = null);

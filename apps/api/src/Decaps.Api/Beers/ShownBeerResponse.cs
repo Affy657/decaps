@@ -1,0 +1,20 @@
+using Decaps.Api.Photos;
+using Decaps.Application.Beers;
+using Decaps.Domain.Beers;
+
+namespace Decaps.Api.Beers;
+
+public sealed record ShownBeerResponse(
+    Guid Id,
+    string Name,
+    BeerColor? Color,
+    BeerFormat? Format,
+    CatalogPhotoResponse? CatalogPhoto)
+{
+    public static ShownBeerResponse From(ShownBeer shown) => new(
+        shown.Beer.Id.Value,
+        shown.Beer.Name,
+        shown.Beer.Color,
+        shown.Format,
+        CatalogPhotoResponse.From(shown.Beer.Photo));
+}

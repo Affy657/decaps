@@ -15,6 +15,7 @@ const STRIKES_REQUEST = /\/api\/me\/strikes$/
 const BREWERY_REQUEST = /\/api\/breweries\/[^/]+$/
 const OWN_SESSIONS_REQUEST = /\/api\/me\/sessions$/
 const WISHES_REQUEST = /\/api\/me\/wishes$/
+const SERIES_REQUEST = /\/api\/series$/
 const SENT_BEERS_REQUEST = /\/api\/me\/sent-beers$/
 const RECIPIENTS_REQUEST = /\/api\/me\/collection\/[^/]+\/recipients$/
 const PUBLIC_BEER_REQUEST = /\/api\/beers\/[^/]+\/public$/
@@ -148,6 +149,36 @@ const WISHES = [
   { ...SENT_BEER, id: 'galejade', name: 'Galéjade', color: 'white', format: 'can50' },
   { ...SENT_BEER, id: 'calembour', name: 'Calembour', color: null, format: null },
 ]
+const shownBeer = ({ id, name, color, formats }: (typeof SAMPLE_COLLECTION.beers)[number]) => ({
+  ...SENT_BEER,
+  id,
+  name,
+  color,
+  format: formats[0]?.format ?? null,
+})
+const SERIES = [
+  {
+    id: 'liars',
+    title: { french: 'Les bobards en bouteille', english: 'Tall tales in a bottle' },
+    story: {
+      french: 'Des bières qui racontent n’importe quoi, réunies dans la même caisse.',
+      english: 'Beers that tell nothing but nonsense, gathered in the same crate.',
+    },
+    beers: [...SAMPLE_COLLECTION.beers.slice(0, 5).map(shownBeer), ...WISHES],
+  },
+  {
+    id: 'full',
+    title: { french: 'La caisse du patron', english: 'The crate of the boss' },
+    story: null,
+    beers: SAMPLE_COLLECTION.beers.slice(5, 9).map(shownBeer),
+  },
+  {
+    id: 'untouched',
+    title: { french: 'Les introuvables', english: 'Nowhere to be found' },
+    story: null,
+    beers: WISHES,
+  },
+]
 const [LUCAS_WITH_BEER, MANON_WITH_BEER] = CATALOG_BEER.friends
 const SENT_BEERS = {
   received: [{ sentBy: SENT_BY, beer: SENT_BEER }],
@@ -274,6 +305,7 @@ export async function answerMember(page: Page): Promise<void> {
   await page.route(FOLLOWERS_REQUEST, (route) => route.fulfill({ json: FOLLOWERS }))
   await page.route(OWN_SESSIONS_REQUEST, (route) => route.fulfill({ json: OWN_SESSIONS }))
   await page.route(WISHES_REQUEST, (route) => route.fulfill({ json: WISHES }))
+  await page.route(SERIES_REQUEST, (route) => route.fulfill({ json: SERIES }))
   await page.route(SENT_BEERS_REQUEST, (route) => route.fulfill({ json: SENT_BEERS }))
   await page.route(RECIPIENTS_REQUEST, (route) =>
     route.request().method() === 'POST'

@@ -297,6 +297,7 @@
   --opacity-rays: 0.6;
   --opacity-locked: 0.5;
   --opacity-lost-life: 0.3;
+  --opacity-missing: 0.75;
   --shade-behind: 8%;
   --opacity-foam-shadow: 0.28;
 
@@ -365,6 +366,9 @@
   --own-pile-width: min(calc(2.75 * var(--phone-rem)), 11.5vw);
   --own-band-height: calc(5 * var(--phone-rem));
   --lone-favorite-width: 42%;
+  --crate-height: calc(6.5 * var(--phone-rem));
+  --crated-beer-height: calc(7.375 * var(--phone-rem));
+  --crate-place-width: calc(3.875 * var(--phone-rem));
   --shelf-room: calc(15 * var(--phone-rem));
   --header-room: calc(10 * var(--phone-rem));
   --result-room: calc(13 * var(--phone-rem));

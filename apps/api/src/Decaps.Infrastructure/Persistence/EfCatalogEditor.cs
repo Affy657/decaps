@@ -158,6 +158,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                 await MoveCorrectionsAsync(kept, duplicate, cancellationToken);
                 await MoveSentAsync(kept, duplicate, cancellationToken);
                 await MoveWishesAsync(kept, duplicate, cancellationToken);
+                await MoveSeriesAsync(kept, duplicate, cancellationToken);
                 return CatalogChange.Done;
             },
             cancellationToken);
@@ -288,6 +289,15 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             .ToHashSetAsync(cancellationToken);
         context.RemoveRange(moving);
         context.AddRange(moving.Where(wish => !known.Contains(wish.MemberId)).Select(wish => wish.MoveTo(kept)));
+    }
+
+    private async Task MoveSeriesAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
+    {
+        var series = await context.Series
+            .Include(known => known.Beers)
+            .Where(known => known.Beers.Any(beer => beer.BeerId == duplicate))
+            .ToListAsync(cancellationToken);
+        series.ForEach(known => known.Replace(duplicate, kept));
     }
 
     private async Task MoveSentAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)

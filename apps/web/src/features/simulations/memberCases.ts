@@ -2,7 +2,7 @@ import { toCollectedBeer } from '@/features/collection/collectedBeer'
 import { RECORD_NAME } from '@/features/game/record'
 import type { OwnedBeer, Tier, TierStep } from '@/shared/api/client'
 import { writtenCopy } from '@/shared/api/copies'
-import { beerChangePath, beerPath, memberPath, PATHS, stylePath } from '@/shared/paths'
+import { beerChangePath, beerPath, memberPath, PATHS, seriesPath, stylePath } from '@/shared/paths'
 import { answering, BROKEN, refusing, SILENT } from '@/shared/simulation/simulation'
 import {
   CATALOG_BEER,
@@ -10,11 +10,14 @@ import {
   COLLECTION,
   EMPTY_COLLECTION,
   FACTICE,
+  FULL_SERIES,
   HUGE_COLLECTION,
   INES,
   LONG_USERNAME,
+  MANY_SERIES,
   MANY_WISHES,
   NEVER_PHOTOGRAPHED,
+  SERIES_TO_FILL,
 } from './sampleBeers'
 import {
   CROWD_FOLLOWED,
@@ -89,6 +92,16 @@ export const collectionCases = {
   noWish: caseAt(PATHS.wishes, { 'GET /me/wishes': answering([]) }),
   manyWishes: caseAt(PATHS.wishes, { 'GET /me/wishes': answering(MANY_WISHES) }),
   wishesFailure: caseAt(PATHS.wishes, { 'GET /me/wishes': BROKEN }),
+  series: caseAt(PATHS.series),
+  noSeries: caseAt(PATHS.series, { 'GET /series': answering([]) }),
+  manySeries: caseAt(PATHS.series, { 'GET /series': answering(MANY_SERIES) }),
+  seriesFailure: caseAt(PATHS.series, { 'GET /series': BROKEN }),
+  seriesToFill: caseAt(seriesPath(SERIES_TO_FILL.id)),
+  seriesNotStarted: caseAt(seriesPath(SERIES_TO_FILL.id), {
+    'GET /me/collection': answering(EMPTY_COLLECTION),
+  }),
+  seriesFull: caseAt(seriesPath(FULL_SERIES.id)),
+  seriesRemoved: caseAt(seriesPath('gone')),
   photoMissing: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
     'GET /me/collection': [
       answering(collectionWith(NEVER_PHOTOGRAPHED)),

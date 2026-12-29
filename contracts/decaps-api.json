@@ -2349,7 +2349,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/WishedBeerResponse"
+                    "$ref": "#/components/schemas/ShownBeerResponse"
                   }
                 }
               }
@@ -2430,6 +2430,39 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/series": {
+      "get": {
+        "tags": [
+          "SeriesEndpoints"
+        ],
+        "operationId": "ReadSeries",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SeriesResponse"
+                  }
+                }
+              }
+            }
           },
           "401": {
             "description": "Unauthorized",
@@ -10296,6 +10329,55 @@
           "lookAtTheLabel"
         ]
       },
+      "SeriesResponse": {
+        "required": [
+          "id",
+          "title",
+          "story",
+          "beers"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "$ref": "#/components/schemas/SeriesTitleTexts"
+          },
+          "story": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StoryTexts"
+              }
+            ]
+          },
+          "beers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShownBeerResponse"
+            }
+          }
+        }
+      },
+      "SeriesTitleTexts": {
+        "required": [
+          "french",
+          "english"
+        ],
+        "type": "object",
+        "properties": {
+          "french": {
+            "type": "string"
+          },
+          "english": {
+            "type": "string"
+          }
+        }
+      },
       "SessionBody": {
         "required": [
           "email",
@@ -10319,6 +10401,55 @@
         "properties": {
           "profileNeeded": {
             "type": "boolean"
+          }
+        }
+      },
+      "ShownBeerResponse": {
+        "required": [
+          "id",
+          "name",
+          "color",
+          "format",
+          "catalogPhoto"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerColor"
+              }
+            ]
+          },
+          "format": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerFormat"
+              }
+            ]
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
+              }
+            ]
           }
         }
       },
@@ -10748,55 +10879,6 @@
             "format": "int32"
           }
         }
-      },
-      "WishedBeerResponse": {
-        "required": [
-          "id",
-          "name",
-          "color",
-          "format",
-          "catalogPhoto"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "name": {
-            "type": "string"
-          },
-          "color": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/BeerColor"
-              }
-            ]
-          },
-          "format": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/BeerFormat"
-              }
-            ]
-          },
-          "catalogPhoto": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/CatalogPhotoResponse"
-              }
-            ]
-          }
-        }
       }
     }
   },
@@ -10860,6 +10942,9 @@
     },
     {
       "name": "WishEndpoints"
+    },
+    {
+      "name": "SeriesEndpoints"
     },
     {
       "name": "ContributorEndpoints"

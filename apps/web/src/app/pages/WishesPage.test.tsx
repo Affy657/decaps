@@ -3,21 +3,21 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import type { WishedBeer } from '@/shared/api/client'
+import type { ShownBeer } from '@/shared/api/client'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { WishesPage } from './WishesPage'
 
-const POSTICHE: WishedBeer = {
+const POSTICHE: ShownBeer = {
   id: 'postiche',
   name: 'Postiche',
   color: 'blonde',
   format: 'bottle33',
   catalogPhoto: null,
 }
-const PIPEAU: WishedBeer = { ...POSTICHE, id: 'pipeau', name: 'Pipeau', color: null, format: null }
+const PIPEAU: ShownBeer = { ...POSTICHE, id: 'pipeau', name: 'Pipeau', color: null, format: null }
 
-const wishesOf = (count: number): WishedBeer[] =>
+const wishesOf = (count: number): ShownBeer[] =>
   Array.from({ length: count }, (_, place) => ({
     ...POSTICHE,
     id: `beer-${place}`,
@@ -31,7 +31,7 @@ function open() {
   return render(withApp(<RouterProvider router={router} />))
 }
 
-const openWith = (...wishes: WishedBeer[]) => {
+const openWith = (...wishes: ShownBeer[]) => {
   stubApi({ 'GET /me/wishes': () => Response.json(wishes) })
   return open()
 }

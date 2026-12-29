@@ -8,6 +8,7 @@ export const PATHS = {
   scan: '/app/scan',
   collection: '/app/collection',
   wishes: '/app/wishes',
+  series: '/app/series',
   activity: '/app/activity',
   friends: '/app/friends',
   findFriend: '/app/friends/search',
@@ -61,6 +62,8 @@ export const beerPhotoPath = (beer: string) => `${beerPath(beer)}/photo`
 export const breweryPath = (brewery: string) => `${PATHS.breweries}/${brewery}`
 
 export const stylePath = (style: string) => `${PATHS.styles}/${style}`
+
+export const seriesPath = (series: string) => `${PATHS.series}/${series}`
 
 export const beerLinkPath = (beer: string) => `/beers/${beer}`
 

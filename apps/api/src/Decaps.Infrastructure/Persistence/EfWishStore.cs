@@ -1,3 +1,4 @@
+using Decaps.Application.Beers;
 using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
@@ -23,26 +24,15 @@ public sealed class EfWishStore(DecapsDbContext context) : IWishStore
             .Where(wish => wish.MemberId == member && wish.BeerId == beer)
             .ExecuteDeleteAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<WishedBeer>> ReadAsync(MemberId member, CancellationToken cancellationToken) =>
-        await context.Wishes
+    public async Task<IReadOnlyList<ShownBeer>> ReadAsync(MemberId member, CancellationToken cancellationToken)
+    {
+        var wished = await context.Wishes
             .Where(wish => wish.MemberId == member
                 && !Collected.Any(collected => collected.MemberId == member && collected.BeerId == wish.BeerId))
             .OrderByDescending(wish => wish.MadeAt)
-            .Join(
-                context.Beers,
-                wish => wish.BeerId,
-                beer => beer.Id,
-                (wish, beer) => new WishedBeer(
-                    beer,
-                    Collected
-                        .Where(collected => collected.BeerId == beer.Id)
-                        .SelectMany(collected => collected.Formats)
-                        .Where(format => format.RemovedAt == null)
-                        .GroupBy(format => format.Format)
-                        .OrderByDescending(owned => owned.Count())
-                        .ThenBy(owned => owned.Key)
-                        .Select(owned => (BeerFormat?)owned.Key)
-                        .FirstOrDefault()))
+            .Join(context.Beers, wish => wish.BeerId, beer => beer.Id, (_, beer) => beer)
             .AsNoTracking()
             .ToListAsync(cancellationToken);
+        return await context.ShowAsync(wished, cancellationToken);
+    }
 }

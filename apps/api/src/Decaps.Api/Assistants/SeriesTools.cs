@@ -1,0 +1,100 @@
+using System.ComponentModel;
+using Decaps.Application.Series;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Series;
+using ModelContextProtocol;
+using ModelContextProtocol.Server;
+
+namespace Decaps.Api.Assistants;
+
+[McpServerToolType]
+public sealed class SeriesTools(ISeriesStore store)
+{
+    private const string FrenchTitle = "The title in French, 40 characters at most, such as Les 8.6";
+    private const string EnglishTitle = "The title in English, 40 characters at most";
+    private const string BeerIds = "The ids of the beers, 2 to 24, each once, in the order to show";
+    private const string FrenchStory = "Why these beers go together, one or two sentences in French";
+    private const string EnglishStory = "The same story in English. Give both or none";
+
+    [McpServerTool(Name = "list_series", Title = "List the series", ReadOnly = true, OpenWorld = false)]
+    [Description("Lists every series, with its beers in order, also those that members do not see yet because nobody checked them.")]
+    public async Task<IReadOnlyList<ListedSeries>> ListAsync(CancellationToken cancellationToken) =>
+        [.. (await store.ReadAllAsync(cancellationToken)).Select(ListedSeries.From)];
+
+    [McpServerTool(Name = "add_series", Title = "Add a series", Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Adds a series. Members see it at once. Find each beer with search_beers first, and look at list_series so as not to write it twice.")]
+    public async Task<NewSeries> AddAsync(
+        [Description(FrenchTitle)] string titleFrench,
+        [Description(EnglishTitle)] string titleEnglish,
+        [Description(BeerIds)] IReadOnlyList<Guid> beerIds,
+        CancellationToken cancellationToken,
+        [Description(FrenchStory)] string? storyFrench = null,
+        [Description(EnglishStory)] string? storyEnglish = null)
+    {
+        var id = new SeriesId(Guid.CreateVersion7());
+        var series = Compose(id, new SeriesWords(titleFrench, titleEnglish, storyFrench, storyEnglish), beerIds);
+        RequireDone(await store.AddAsync(series, cancellationToken));
+        return new NewSeries(id.Value);
+    }
+
+    [McpServerTool(Name = "replace_series", Title = "Rewrite a series", Destructive = true, Idempotent = true, OpenWorld = false)]
+    [Description("Rewrites a whole series: its titles, its story and all its beers. Read it with list_series first, and give again what stays.")]
+    public async Task<string> ReplaceAsync(
+        [Description("The id of the series, from list_series")] Guid seriesId,
+        [Description(FrenchTitle)] string titleFrench,
+        [Description(EnglishTitle)] string titleEnglish,
+        [Description(BeerIds)] IReadOnlyList<Guid> beerIds,
+        CancellationToken cancellationToken,
+        [Description(FrenchStory)] string? storyFrench = null,
+        [Description(EnglishStory)] string? storyEnglish = null)
+    {
+        var words = new SeriesWords(titleFrench, titleEnglish, storyFrench, storyEnglish);
+        RequireDone(await store.ReplaceAsync(Compose(new SeriesId(seriesId), words, beerIds), cancellationToken));
+        return "Done.";
+    }
+
+    [McpServerTool(Name = "delete_series", Title = "Delete a series", Destructive = true, Idempotent = true, OpenWorld = false)]
+    [Description("Deletes a series. The beers and the collections of the members stay as they are.")]
+    public async Task<string> DeleteAsync(
+        [Description("The id of the series, from list_series")] Guid seriesId,
+        CancellationToken cancellationToken)
+    {
+        RequireDone(await store.DeleteAsync(new SeriesId(seriesId), cancellationToken)
+            ? SeriesChange.Done
+            : SeriesChange.NotFound);
+        return "Done.";
+    }
+
+    private static BeerSeries Compose(SeriesId id, SeriesWords words, IReadOnlyList<Guid> beers)
+    {
+        var title = SeriesTitle.Name(words.TitleFrench, words.TitleEnglish)
+            ?? throw new McpException("Give a title in French and in English, 40 characters at most each.");
+        var story = Story.Tell(words.StoryFrench, words.StoryEnglish);
+        if (story is null && (words.StoryFrench ?? words.StoryEnglish) is not null)
+        {
+            throw new McpException("Give the story in French and in English, 600 characters at most each, on one line.");
+        }
+
+        return BeerSeries.Compose(id, title, story, [.. beers.Select(beer => new BeerId(beer))])
+            ?? throw new McpException("A series has 2 to 24 beers, each of them once.");
+    }
+
+    private static void RequireDone(SeriesChange change)
+    {
+        if (change != SeriesChange.Done)
+        {
+            throw new McpException(change switch
+            {
+                SeriesChange.TitleTaken => "Another series already has this title in French.",
+                SeriesChange.UnknownBeer => "One of these ids is not a beer of the catalog.",
+                _ => "No series has this id.",
+            });
+        }
+    }
+
+    private sealed record SeriesWords(
+        string TitleFrench,
+        string TitleEnglish,
+        string? StoryFrench,
+        string? StoryEnglish);
+}

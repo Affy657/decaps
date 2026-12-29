@@ -1,5 +1,6 @@
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
+using Decaps.Domain.Series;
 
 namespace Decaps.Seed;
 
@@ -25,6 +26,16 @@ internal static class CatalogMapper
             brewery.FoundedIn,
             ToStory(brewery.Story, brewery.Id))
         ?? throw new InvalidDataException($"Invalid brewery: {brewery.Id}");
+
+    public static BeerSeries ToSeries(CatalogSeries series) =>
+        (SeriesTitle.Name(series.Title.French, series.Title.English) is { } title
+            ? BeerSeries.Compose(
+                CatalogIdentifier.OfSeries(series.Id),
+                title,
+                ToStory(series.Story, series.Id),
+                [.. series.Beers.Select(CatalogIdentifier.Of)])
+            : null)
+        ?? throw new InvalidDataException($"Invalid series: {series.Id}");
 
     public static BeerInfo ToInfo(CatalogBeer beer) => new()
     {

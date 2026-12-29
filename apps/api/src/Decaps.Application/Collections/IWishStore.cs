@@ -1,3 +1,4 @@
+using Decaps.Application.Beers;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
@@ -10,5 +11,5 @@ public interface IWishStore
 
     Task ForgetAsync(MemberId member, BeerId beer, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<WishedBeer>> ReadAsync(MemberId member, CancellationToken cancellationToken);
+    Task<IReadOnlyList<ShownBeer>> ReadAsync(MemberId member, CancellationToken cancellationToken);
 }
