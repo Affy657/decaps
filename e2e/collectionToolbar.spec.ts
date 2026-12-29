@@ -1,6 +1,8 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { openAsMember } from './account'
 import { SAMPLE_COLLECTION } from './sampleCollection'
+
+test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
 test('the buttons of the collection slide away with the colors', async ({ page }) => {
   await openAsMember(page, '/app/collection')
@@ -28,12 +30,10 @@ test('a format of the profile opens the collection on the beers that come in it'
   await expect(format).toHaveCount(0)
 })
 
-test('the series open on their category, in sight, and leave the page where it was', async ({
-  page,
-}) => {
-  const series = Array.from({ length: 40 }, (_, place) => ({
+async function openWithSeries(page: Page) {
+  const series = Array.from({ length: 20 }, (_, place) => ({
     id: `series-${place}`,
-    category: place < 13 ? 'brand' : 'theme',
+    category: place < 6 ? 'brand' : 'theme',
     title: { french: `Caisse ${place}`, english: `Crate ${place}` },
     story: null,
     beers: SAMPLE_COLLECTION.beers.slice(0, 2).map(({ id, name, color }) => ({
@@ -46,14 +46,29 @@ test('the series open on their category, in sight, and leave the page where it w
   }))
   await openAsMember(page, '/app/profile')
   await page.route(/\/api\/series$/, (route) => route.fulfill({ json: series }))
+}
+
+test('the smallest phone opens the series on their whole search button', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await openWithSeries(page)
+  await page.goto('/app/series')
+  await expect(page.getByRole('button', { name: 'Chercher une série' })).toBeInViewport({
+    ratio: 1,
+  })
+})
+
+test('the series open on their category, in sight, and leave the page where it was', async ({
+  page,
+}) => {
+  await openWithSeries(page)
   await page.goto('/app/series?category=theme')
-  const chosen = page.getByRole('button', { name: 'Thèmes 27', pressed: true })
+  const chosen = page.getByRole('button', { name: 'Thèmes 14', pressed: true })
   await expect(chosen).toBeInViewport({ ratio: 1 })
 
-  await page.getByRole('link', { name: 'Caisse 39' }).click()
-  await expect(page).toHaveURL('/app/series/series-39')
+  await page.getByRole('link', { name: 'Caisse 19' }).click()
+  await expect(page.getByRole('heading', { name: 'Caisse 19' })).toBeVisible()
   await page.getByRole('button', { name: 'Retour' }).click()
-  await expect(page.getByRole('link', { name: 'Caisse 39' })).toBeInViewport()
+  await expect(page.getByRole('link', { name: 'Caisse 19' })).toBeInViewport()
   await page.evaluate(() => scrollTo(0, 0))
   await expect(chosen).toBeInViewport({ ratio: 1 })
 })

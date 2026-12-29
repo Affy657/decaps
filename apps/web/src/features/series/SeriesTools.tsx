@@ -20,7 +20,7 @@ type SeriesToolsProps = {
 
 function showChosen(chips: HTMLElement | null) {
   const row = chips?.parentElement
-  const chosen = chips?.querySelector('[aria-pressed=true]')
+  const chosen = chips?.querySelector('[aria-pressed=true]:not(:first-child)')
   if (!row || !chosen) return
   const { left, width } = chosen.getBoundingClientRect()
   row.scrollLeft += left - row.getBoundingClientRect().left + (width - row.clientWidth) / 2
