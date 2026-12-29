@@ -46,6 +46,7 @@ describe('BreweryEntryPage', () => {
           name: 'Les Fariboles',
           country: 'de',
           city: null,
+          coordinates: null,
           foundedIn: null,
           story: null,
         },
@@ -60,9 +61,14 @@ describe('BreweryEntryPage', () => {
     expect(screen.getByLabelText('Année de création')).toHaveValue('1897')
     await userEvent.clear(city)
     await userEvent.type(city, 'Gand')
+    await userEvent.type(screen.getByLabelText('Latitude, longitude'), '51.05, 3.72')
     await save()
     await waitFor(() => expect(changes()).toHaveLength(1))
-    expect(changes()[0]?.body).toMatchObject({ name: 'Brasserie de la Factice', city: 'Gand' })
+    expect(changes()[0]?.body).toMatchObject({
+      name: 'Brasserie de la Factice',
+      city: 'Gand',
+      coordinates: { latitude: 51.05, longitude: 3.72 },
+    })
   })
 
   it('says what is missing, and sends nothing', async () => {

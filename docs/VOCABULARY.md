@@ -25,6 +25,8 @@ These words are the ones of the interface, in its two languages. The other words
 | Doublon possible | Possible duplicate | A new beer of the queue that has a look-alike | |
 | Code douteux | Doubtful code | A code of the queue that ends like a known one, its `SimilarCode` in the code: one of the two was probably misread | Code faux |
 | Brasserie | Brewery | Who brews a beer. One brewery can have several brands | Marque, producteur |
+| Brasserie trouvée | Found brewery | A brewery with at least one beer in the member's collection | Débloquée, conquise |
+| Lieu sur la carte | Coordinates | Latitude and longitude of a brewery, or of its town | Adresse, position |
 | À compléter | To complete | A beer or a brewery that misses something. Each missing fact is a `Gap` in the code | Incomplet |
 | Sans données | No data | A beer without a style, a strength, a brewery nor a story, or a brewery known by its name and country alone | Vide |
 | Histoire | Story | A few lines about a beer or a brewery, written by us | Description |

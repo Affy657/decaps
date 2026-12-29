@@ -5,6 +5,11 @@
   padding: var(--space-1) var(--page-gutter) var(--space-3);
 }
 
+.shelves > :first-child:nth-last-child(4),
+.shelves > :first-child:nth-last-child(4) ~ * {
+  flex-basis: 40%;
+}
+
 .can {
   --picture-max-height: calc(2.75 * var(--phone-rem));
   --cutout-width: 1px;

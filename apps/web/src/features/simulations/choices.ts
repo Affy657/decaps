@@ -45,6 +45,7 @@ const PAGES: readonly Page[] = [
   { name: 'wishes', paths: [PATHS.wishes] },
   { name: 'oneSeries', paths: [seriesPath(':series')] },
   { name: 'series', paths: [PATHS.series] },
+  { name: 'breweries', paths: [PATHS.breweries] },
   { name: 'activity', paths: [PATHS.activity] },
   { name: 'friends', paths: [under(PATHS.friends)] },
   { name: 'memberCollection', paths: [`${PATHS.members}/:username/collection`] },

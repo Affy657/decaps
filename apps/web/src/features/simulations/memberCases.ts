@@ -16,6 +16,7 @@ import {
 } from '@/shared/paths'
 import { beerKey } from '@/features/collection/useBeer'
 import { WISHES_KEY } from '@/features/collection/useWishes'
+import { MAPPED_BREWERIES_KEY } from '@/features/map/useMappedBreweries'
 import { SERIES_KEY } from '@/features/series/useSeries'
 import { FEED_KEY, LEADERBOARD_KEY, memberCollectionKey, profileKey } from '@/shared/api/friendKeys'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
@@ -41,6 +42,7 @@ import {
   UNCHECKED_BEER,
   WISHES,
 } from './sampleBeers'
+import { CROWD_OF_BREWERIES, MAPPED_BREWERIES } from './sampleBreweries'
 import { EXTRAS, HUGE_EXTRAS } from './sampleExtras'
 import {
   CROWD_FOLLOWED,
@@ -191,6 +193,23 @@ export const collectionCases = {
   }),
   seriesFull: caseAt(seriesPath(FULL_SERIES.id)),
   seriesRemoved: caseAt(seriesPath('gone')),
+  breweries: caseAt(PATHS.breweries),
+  noBreweryFound: caseAt(PATHS.breweries, { 'GET /me/collection': answering(EMPTY_COLLECTION) }),
+  noBrewery: caseAt(PATHS.breweries, { 'GET /breweries': answering([]) }),
+  manyBreweries: caseAt(PATHS.breweries, {
+    'GET /breweries': answering(CROWD_OF_BREWERIES),
+    'GET /me/collection': answering(HUGE_COLLECTION),
+  }),
+  breweriesFromMemory: caseAt(
+    PATHS.breweries,
+    {},
+    {
+      isOffline: true,
+      kept: writtenCopy('collection', COPIED_COLLECTION, LAST_NIGHT),
+      remembered: [fromLastNight(MAPPED_BREWERIES_KEY, MAPPED_BREWERIES)],
+    },
+  ),
+  breweriesFailure: caseAt(PATHS.breweries, { 'GET /breweries': BROKEN }),
   photoMissing: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
     'GET /me/collection': [
       answering(collectionWith(NEVER_PHOTOGRAPHED)),
@@ -332,6 +351,7 @@ export const profileCases = {
     'GET /me/extras': answering([]),
     'GET /me/wishes': answering([]),
     'GET /series': answering([]),
+    'GET /breweries': answering([]),
   }),
   noTier: withTier(null, 2),
   ...tierCases,

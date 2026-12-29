@@ -1051,6 +1051,22 @@ export const en: Texts = {
     seeAll: 'See every series',
     advanced: () => 'One step closer',
   },
+  map: {
+    title: 'Breweries',
+    info: 'A brewery counts as soon as you have one of its beers. When nobody knows yet who brews a beer, it is not on the map.',
+    outOf: (count: number, total: number) => `${count} of ${total}`,
+    found: (count: number, total: number) =>
+      `${count} of ${countOf(total, 'brewery', 'breweries')}`,
+    around: (city: string) => `Around ${city}`,
+    countries: (count: number) => `${count} countries`,
+    group: (name: string, count: string) => `${name}, ${count}`,
+    toFind: 'still to find',
+    closer: 'Zoom in',
+    farther: 'Zoom out',
+    seeAll: 'Back to every country',
+    emptyTitle: 'The map is all white',
+    emptyText: 'The mapmaker is still looking for a pencil. Come back soon.',
+  },
   wishes: {
     title: 'Wish list',
     card: 'Wish list',

@@ -234,6 +234,17 @@ const ANSWERS: Record<string, unknown> = {
     })),
   },
   '/api/beers/extreme': catalogBeer,
+  '/api/breweries': many(300, (place) => ({
+    id: `brewery-${place}`,
+    name: nameAt(place),
+    country: pick(['cd', 'fr', 'be', 'vc', 'jp'], place),
+    city: place % 7 === 0 ? null : nameAt(place),
+    coordinates:
+      place % 11 === 0
+        ? null
+        : { latitude: ((place * 37) % 120) - 50, longitude: ((place * 61) % 340) - 170 },
+    beers: beers.slice(place, place + 12).map(({ id }) => id),
+  })),
   '/api/breweries/extreme': {
     id: 'extreme',
     name: LONG_NAME,
@@ -423,6 +434,8 @@ export const EXTREME_SCREENS = [
     '/app/collection/beer-0',
     '/app/collection/beer-2',
     '/app/collection/extreme',
+    '/app/breweries',
+    '/app/breweries?country=cd',
     '/app/breweries/extreme',
     '/app/wishes',
     '/app/series',

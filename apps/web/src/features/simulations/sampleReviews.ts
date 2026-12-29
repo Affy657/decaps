@@ -315,6 +315,7 @@ export const BREWERIES: BreweryEntry[] = [
     country: 'be',
     city: 'Faussebourg-sur-Escaut',
     foundedIn: 1897,
+    coordinates: { latitude: 50.6, longitude: 3.6 },
     story: null,
   },
 ]

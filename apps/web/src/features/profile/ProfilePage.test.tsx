@@ -6,10 +6,12 @@ import pileStyles from '@/features/beers/PileOfCaps.module.css'
 import { collectionOf, formatWith, ownedBeer } from '@/features/collection/testBeers'
 import { ownedExtra } from '@/features/extras/testExtras'
 import { seriesOf } from '@/features/series/testSeries'
+import { breweryIn } from '@/features/map/testBreweries'
 import type {
   CollectionAnswer,
   OwnAddition,
   OwnedExtra,
+  MappedBrewery,
   Profile,
   Series,
   WishedBeer,
@@ -35,17 +37,19 @@ type OtherShelves = {
   readonly extras?: readonly OwnedExtra[]
   readonly wishes?: readonly WishedBeer[]
   readonly series?: readonly Series[]
+  readonly breweries?: readonly MappedBrewery[]
 }
 
 function answerWith(
   collection: Partial<CollectionAnswer>,
   profile: Partial<Profile> = {},
-  { additions = [], extras = [], wishes = [], series = [] }: OtherShelves = {},
+  { additions = [], extras = [], wishes = [], series = [], breweries = [] }: OtherShelves = {},
 ) {
   return stubApi({
     'GET /me/extras': () => Response.json(extras),
     'GET /me/wishes': () => Response.json(wishes),
     'GET /series': () => Response.json(series),
+    'GET /breweries': () => Response.json(breweries),
     'GET /me/additions': () => Response.json(additions),
     'GET /me': () => Response.json({ ...SAMPLE_PROFILE, ...profile }),
     'GET /me/collection': () => Response.json({ ...collectionOf(POSTICHE, PIPEAU), ...collection }),
@@ -140,12 +144,27 @@ describe('ProfilePage', () => {
     )
   })
 
+  it('leads to the map, with the breweries that I found', async () => {
+    const breweries = [
+      breweryIn('Lille', 'Fable', { beers: ['postiche', 'pipeau'] }),
+      breweryIn('Lyon', 'Ruse'),
+    ]
+    answerWith({}, {}, { breweries })
+    openProfile()
+    expect(await screen.findByRole('link', { name: '1 Brasseries' })).toHaveAttribute(
+      'href',
+      '/app/breweries',
+    )
+  })
+
   it('has no card for a shelf as long as it is empty', async () => {
     const requests = answerWith({})
     openProfile()
     await screen.findByRole('list', { name: '2 bières' })
     await waitFor(() => expect(requests.map(({ route }) => route)).toContain('GET /series'))
-    expect(screen.queryByRole('link', { name: /Hors|Envies|Séries/ })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('link', { name: /Hors|Envies|Séries|Brasseries/ }),
+    ).not.toBeInTheDocument()
   })
 
   it('keeps quiet about the beers sent as long as there are none', async () => {

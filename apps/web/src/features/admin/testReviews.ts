@@ -227,6 +227,7 @@ export function breweryWith(facts: Partial<BreweryEntry> = {}): BreweryEntry {
     country: 'be',
     city: 'Faussebourg',
     foundedIn: 1897,
+    coordinates: null,
     story: null,
     ...facts,
   }

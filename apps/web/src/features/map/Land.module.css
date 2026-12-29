@@ -1,0 +1,13 @@
+.land {
+  position: absolute;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  fill: var(--color-land);
+  stroke: var(--color-coast);
+  stroke-linejoin: round;
+}
+
+.found {
+  fill: var(--color-foam);
+}
