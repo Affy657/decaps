@@ -70,7 +70,7 @@ export const en: PageTexts = {
     nobodyYet: 'Nobody joined more than a week ago yet.',
   },
   assistant: {
-    info: 'Claude reads the list of pages to complete and fills in the blanks, with the source of each fact. It cannot change what is already written, and it sees nothing about the members. Its access stops after 30 days.',
+    info: 'Claude reads the pages to complete and what waits for a check. It fills in the blanks and adds the missing beers, with the source of each fact. It cannot change what is already written, and it sees nothing about the members. Its access stops after 30 days.',
     off: 'Claude is not connected',
     howTo: 'In the settings of Claude, add a custom connector and paste the address of Décaps’.',
     copyAddress: 'Copy the address',
@@ -101,6 +101,12 @@ export const en: PageTexts = {
       text: 'The brewery that Claude added leaves the catalog, with everything it wrote about it.',
       keep: 'Keep the brewery',
     },
+    removeBeer: {
+      action: 'Remove',
+      question: 'Remove this beer?',
+      text: 'The beer that Claude added leaves the catalog, with everything it wrote about it.',
+      keep: 'Keep the beer',
+    },
     onlyIfYouAsked:
       'You will then go back to claude.ai. Go on only if you have just started the connection in Claude. Otherwise, someone is trying to get in instead of you.',
     allowed: 'Claude will be able to',
@@ -108,7 +114,8 @@ export const en: PageTexts = {
     allowedActions: [
       'read the pages and what they miss',
       'fill in the blanks, with a source',
-      'add a brewery',
+      'see what waits for a check, without knowing who sent it',
+      'add a beer or a brewery',
     ],
     refusedActions: [
       'change or erase what others wrote',
@@ -869,6 +876,12 @@ export const en: PageTexts = {
     ready: 'Stack them all!',
     paused: 'Paused',
     spared: 'Phew',
+    surprises: {
+      magnet: 'Magnet!',
+      slow: 'Slow motion!',
+      heart: 'One life!',
+      shower: 'Cap shower!',
+    },
     beaten: 'Record!',
     recordLine: (record) => `Record ${numberFormat.format(record)}`,
     networkBack: 'The network is back',

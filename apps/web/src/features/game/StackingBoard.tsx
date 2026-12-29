@@ -28,6 +28,7 @@ export function StackingBoard({ record, startsAtOnce, ...props }: StackingBoardP
         spared: texts.spared,
         beaten: texts.beaten,
         record: texts.recordLine(record),
+        ...texts.surprises,
       },
       record,
       startsAtOnce,

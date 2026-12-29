@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
+using Decaps.Domain.Photos;
 
 namespace Decaps.UnitTests;
 
@@ -45,7 +46,6 @@ public sealed class FilledEntryTests
         { CatalogField.Brewery, "Postiche" },
         { CatalogField.Story, "Only one language" },
         { CatalogField.Story, "Three\nshort\nlines" },
-        { CatalogField.Name, "Another name" },
         { CatalogField.City, "Lille" },
         { CatalogField.FoundedIn, "1857" },
     };
@@ -110,6 +110,7 @@ public sealed class FilledEntryTests
         entry.Fill(CatalogField.Brand, "Another", Source, Now).Should().Be(FactAnswer.AlreadyKnown);
 
         entry.Content.Read(CatalogField.Brand).Should().Be("Postiche");
+        entry.Fill(CatalogField.Name, "Another", Source, Now).Should().Be(FactAnswer.AlreadyKnown);
         OfBrewery().Fill(CatalogField.Name, "Another", Source, Now).Should().Be(FactAnswer.AlreadyKnown);
     }
 
@@ -130,7 +131,7 @@ public sealed class FilledEntryTests
         var fact = CatalogFact.Of(new EntryId.OfBeer(Unknown.Id), CatalogField.Brand, "Postiche", Source, Now);
         var entry = new FilledEntry(
             new EntryId.OfBeer(Unknown.Id),
-            new BeerContent(Unknown with { Brand = "Corrected" }, new BeerInfo { BeerId = Unknown.Id }),
+            new BeerContent(Unknown with { Brand = "Corrected" }, new BeerInfo { BeerId = Unknown.Id }, IsUsed: false),
             [fact]);
 
         entry.Undo(fact.Id, Now).Should().Be(UndoAnswer.ChangedSince);
@@ -170,7 +171,7 @@ public sealed class FilledEntryTests
     {
         var entry = AddedBrewery(isUsed: true);
 
-        entry.Undo(entry.Facts[0].Id, Now).Should().Be(UndoAnswer.InUse);
+        entry.Undo(entry.Facts[0].Id, Now).Should().Be(UndoAnswer.BreweryInUse);
 
         entry.IsRemoved.Should().BeFalse();
     }
@@ -190,11 +191,45 @@ public sealed class FilledEntryTests
         entry.IsRemoved.Should().BeFalse();
     }
 
+    [Fact]
+    public void Removes_an_added_beer_with_everything_written_about_it()
+    {
+        var entry = AddedBeer(Unknown, isUsed: false);
+        entry.Fill(CatalogField.Brand, "Postiche", Source, Now);
+
+        entry.Undo(entry.Facts[0].Id, Now).Should().Be(UndoAnswer.Undone);
+
+        entry.IsRemoved.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Keeps_an_added_beer_that_is_in_use()
+    {
+        var entry = AddedBeer(Unknown, isUsed: true);
+
+        entry.Undo(entry.Facts[0].Id, Now).Should().Be(UndoAnswer.BeerInUse);
+
+        entry.IsRemoved.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Keeps_an_added_beer_that_someone_completed_or_photographed()
+    {
+        UndoNameOf(Unknown with { Brand = "Postiche" }).Should().Be(UndoAnswer.ChangedSince);
+        UndoNameOf(Unknown with { Photo = PhotoName.Generate() }).Should().Be(UndoAnswer.BeerInUse);
+
+        static UndoAnswer UndoNameOf(Beer completed)
+        {
+            var entry = AddedBeer(completed, isUsed: false);
+            return entry.Undo(entry.Facts[0].Id, Now);
+        }
+    }
+
     private static Brewery Postiche { get; } =
         Brewery.Describe(Maker, "Postiche", Country.Fr, city: null, foundedIn: null, story: null)!;
 
     private static FilledEntry OfBeer(Beer beer) =>
-        new(new EntryId.OfBeer(beer.Id), new BeerContent(beer, new BeerInfo { BeerId = beer.Id }), []);
+        new(new EntryId.OfBeer(beer.Id), new BeerContent(beer, new BeerInfo { BeerId = beer.Id }, IsUsed: false), []);
 
     private static FilledEntry OfBrewery() =>
         new(new EntryId.OfBrewery(Maker), new BreweryContent(Postiche, IsUsed: false), []);
@@ -206,6 +241,15 @@ public sealed class FilledEntryTests
             id,
             new BreweryContent(Postiche, isUsed),
             [CatalogFact.Of(id, CatalogField.Name, Postiche.Name, Source, Now)]);
+    }
+
+    private static FilledEntry AddedBeer(Beer beer, bool isUsed)
+    {
+        var id = new EntryId.OfBeer(beer.Id);
+        return new FilledEntry(
+            id,
+            new BeerContent(beer, new BeerInfo { BeerId = beer.Id }, isUsed),
+            [CatalogFact.Of(id, CatalogField.Name, beer.Name, Source, Now)]);
     }
 
     private static void FillThenUndo(FilledEntry entry, CatalogField field, string typed, string kept)

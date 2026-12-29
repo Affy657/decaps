@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**A lower bar at the top of the pages**, as close to its edge as the navigation bar.",
+  "news": {
+    "fr": "La barre du haut a maigri elle aussi.",
+    "en": "The top bar slimmed down too."
+  }
+}

@@ -1,7 +1,9 @@
 using System.ComponentModel;
+using Decaps.Application.Additions;
 using Decaps.Application.Assistants;
 using Decaps.Application.Beers;
 using Decaps.Application.CatalogGaps;
+using Decaps.Domain.Additions;
 using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
@@ -41,7 +43,9 @@ public sealed record MissingData(
 public sealed record FoundBeer(Guid Id, string Name, string? Brand, string? Variant)
 {
     public static FoundBeer From(CatalogEntry entry) =>
-        new(entry.Beer.Id.Value, entry.Beer.Name, entry.Beer.Brand, entry.Beer.Variant);
+        From(entry.Beer);
+
+    public static FoundBeer From(Beer beer) => new(beer.Id.Value, beer.Name, beer.Brand, beer.Variant);
 }
 
 public sealed record FoundBrewery(Guid Id, string Name, Country Country, string? City, int? FoundedIn)
@@ -125,4 +129,42 @@ public sealed record BreweryValues(
     [property: Description("The year of the foundation")] SourcedYear? FoundedIn = null,
     SourcedStory? Story = null);
 
+public sealed record NewBeer(Guid BeerId);
+
 public sealed record NewBrewery(Guid BreweryId);
+
+public sealed record KnownCode(
+    [property: Description("On 14 digits. The zeros in front may not be printed")] string Code,
+    FoundBeer? Beer)
+{
+    public static KnownCode From(CatalogMatch match) =>
+        new(match.Code.Gtin.Value, match.Beer is null ? null : FoundBeer.From(match.Beer));
+}
+
+public sealed record AddedEntry(
+    AdditionKind Kind,
+    [property: Description("The barcode that was read, on 14 digits. The zeros in front may not be printed")]
+    string Code,
+    FoundBeer Beer,
+    [property: Description("The brewery or the country, as it was read on the label")] string? Origin,
+    BeerFormat? Format,
+    DateTimeOffset AddedAt,
+    [property: Description("Beers of the catalog with a close name: this one may be a duplicate")]
+    IReadOnlyList<FoundBeer> LookAlikes,
+    [property: Description("A known barcode with the same end: one of the two was probably misread")]
+    KnownCode? SimilarCode)
+{
+    public static AddedEntry From(ExaminedAddition examined)
+    {
+        var (addition, beer, code, _) = examined.ToCheck;
+        return new AddedEntry(
+            addition.Kind,
+            addition.Gtin.Value,
+            FoundBeer.From(beer),
+            addition.Origin?.Value,
+            code?.Format ?? addition.Format,
+            addition.AddedAt,
+            [.. examined.LookAlikes.Select(FoundBeer.From)],
+            examined.SimilarCode is null ? null : KnownCode.From(examined.SimilarCode));
+    }
+}

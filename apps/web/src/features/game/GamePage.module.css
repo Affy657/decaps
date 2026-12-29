@@ -102,6 +102,10 @@
 .slide {
   width: var(--cap-icon-size);
   height: var(--cap-icon-size);
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - var(--cap-icon-size) / 2);
+  color: var(--color-text);
   animation: slide var(--duration-aim) ease-in-out infinite alternate;
 }
 
