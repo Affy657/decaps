@@ -1,4 +1,8 @@
 {
-  "kind": "fixed",
-  "changelog": "**Enlarged text fits on every screen**: with the text twice as large, 24 screens scrolled sideways and names were cut in the middle of a word. The beers now go from three to two in a row, and a setting shows its value under its name."
+  "kind": "added",
+  "changelog": "**The app follows the text size of the phone**, up to twice the usual one. Before, 24 screens scrolled sideways with a text twice as large, and names were cut in the middle of a word. The beers now go from three to two in a row, and a setting shows its value under its name.",
+  "news": {
+    "fr": "L’appli suit la taille de texte choisie dans les réglages de ton téléphone.",
+    "en": "The app follows the text size chosen in the settings of your phone."
+  }
 }

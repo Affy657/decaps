@@ -165,7 +165,7 @@
   --font-size-tab: clamp(calc(0.6875 * var(--phone-rem)), 3.4vw, 0.875rem);
   --font-size-chip: 0.9375rem;
   --font-size-md: 1rem;
-  --font-size-input: 1rem;
+  --font-size-input: max(16px, 1rem);
   --font-size-lg: 1.125rem;
   --font-size-button: min(1.25rem, 6.6vw);
   --font-size-xl: min(1.4375rem, 7.6vw);

@@ -4,7 +4,7 @@ What exists in the code, and when to use it. The intent is in the [art direction
 
 - **See them all**: `/design`, in development only, with every component in light and dark. It follows the language of the browser.
 - **Tokens**: `apps/web/src/styles/tokens.css`. A screen uses the roles (`--color-*`), never the primitives (`--p-*`).
-- **Sizes**: a text is in `rem`, so it follows the text size of the phone. What is drawn, such as a gap, a cap or a photo, is in `--phone-rem`, which hardly grows.
+- **Sizes**: a text is in `rem`, so it follows the text size of the phone. What is drawn, such as a gap, a cap or a photo, is in `--phone-rem`, which hardly grows. Android gives its text size through the `text-scale` tag of `index.html`, iPhone through `shared/textSize.ts`, up to twice the usual size.
 - **Components**: `apps/web/src/shared/components`. A screen assembles them and does not restyle them.
 - **Surfaces**: what sits on foam or on a white card carries `data-surface="light"`, so that its accents stay brown in the dark theme. `Card`, `Sheet` and `MessageScreen` already do.
 

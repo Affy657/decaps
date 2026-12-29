@@ -22,6 +22,13 @@ test('the search finds the controls that do not show the focus', async ({ page }
   expect(await findControlsWithoutFocusRing(page)).toEqual(['hidden'])
 })
 
+test('the text follows the size chosen on an Android phone', async ({ page }) => {
+  const phone = await page.context().newCDPSession(page)
+  await phone.send('Emulation.setEmulatedOSTextScale', { scale: 1.5 })
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveCSS('font-size', '24px')
+})
+
 const TEXT_TWICE_AS_LARGE = 'html { font-size: 200% }'
 
 const checkEnlargedText = async (page: Page) => {
