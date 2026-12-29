@@ -7,8 +7,10 @@ import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { BeerPhotoPage } from './BeerPhotoPage'
-import { mockPhoto } from './testPhoto'
+import { shootBeer } from './beerShot'
+import { mockPhoto, PHOTO as TAKEN } from './testPhoto'
 
+vi.mock('./beerShot')
 vi.mock('./shrinkPhoto')
 vi.mock('./useBeerCamera')
 
@@ -70,6 +72,7 @@ describe('BeerPhotoPage', () => {
     const { container } = open()
     expect(await screen.findByRole('heading', { name: 'Ajoute une photo' })).toHaveFocus()
     expect(screen.getByText('Postiche')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Bouteille' })).toBePressed()
     expect(await axe(container)).toHaveNoViolations()
   })
 
@@ -113,6 +116,17 @@ describe('BeerPhotoPage', () => {
     answerWith(noContent)
     await press('Envoyer')
     expect(await screen.findByRole('heading', { name: 'Merci pour la photo !' })).toBeVisible()
+  })
+
+  it('warns about a poor photo, and still sends it when the member insists', async () => {
+    const requests = answerWith(noContent)
+    vi.mocked(shootBeer).mockResolvedValueOnce({ photo: TAKEN, problem: 'tinted' })
+    open()
+    await press('Prendre la photo')
+    expect(await screen.findByRole('heading', { name: 'Ambiance boîte de nuit' })).toHaveFocus()
+    await press('Envoyer quand même')
+    expect(await screen.findByRole('heading', { name: 'Merci pour la photo !' })).toBeVisible()
+    expect(sentCount(requests)).toBe(1)
   })
 
   it('stays on the photo while it is being sent', async () => {

@@ -312,7 +312,8 @@
   --stage-min-height: calc(22 * var(--phone-rem));
   --short-stage-min-height: calc(17 * var(--phone-rem));
   --aim-width: min(77vw, calc(20 * var(--phone-rem)));
-  --aim-beer-height: min(46dvh, calc(24 * var(--phone-rem)));
+  --aim-beer-min-height: 40dvh;
+  --reviewed-photo-height: min(38dvh, calc(26 * var(--phone-rem)));
   --aim-corner: calc(2.75 * var(--phone-rem));
   --aim-line: calc(0.1875 * var(--phone-rem));
   --shutter-size: calc(6 * var(--phone-rem));

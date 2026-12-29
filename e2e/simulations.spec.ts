@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openAsAdmin } from './admin'
-import { takePhoto } from './beerPhoto'
+import { shootBeer, takePhoto } from './beerPhoto'
 import { showToCamera } from './camera'
 import { findCutTexts, widthOf } from './fit'
 import { CODE } from './scan'
@@ -22,6 +22,11 @@ const NEVER_OPENS = 'Ouverture lente'
 const LOADING = 'Chargement'
 const LOSES_NETWORK = 'Ajout sans réseau'
 const CASE_MS = 8000
+const POOR_PHOTOS: Readonly<Record<string, string>> = {
+  'Photo trop sombre': 'On n’y voit rien !',
+  'Photo sous une lumière colorée': 'Ambiance boîte de nuit',
+  'Photo floue': 'Ça a bougé !',
+}
 const START = '/app/friends'
 const FOLLOWERS = '/app/friends/followers'
 const RETRIES_MS = 15_000
@@ -125,6 +130,13 @@ async function checkPhoto(page: Page, name: string, width: number | undefined) {
   await checkFit(page, `${name}, once sent`, width)
 }
 
+async function checkPoorPhoto(page: Page, name: string, width: number | undefined) {
+  if (!(name in POOR_PHOTOS)) return
+  await shootBeer(page)
+  await expect(page.getByRole('heading', { name: POOR_PHOTOS[name] })).toBeVisible()
+  await checkFit(page, `${name}, once taken`, width)
+}
+
 async function leaveCase(page: Page, name: string) {
   if (name === CRASH) await page.goto(START)
   const close = page.getByRole('dialog').getByRole('button', { name: 'Fermer' })
@@ -148,6 +160,7 @@ for (const place of PLACES) {
         await checkAddition(page, name, viewport?.width)
         await checkPageOfBeer(page, name, viewport?.width)
         await checkPhoto(page, name, viewport?.width)
+        await checkPoorPhoto(page, name, viewport?.width)
         await leaveCase(page, name)
         await openCases(page, place)
       })

@@ -1,0 +1,25 @@
+.button {
+  display: grid;
+  place-items: center;
+  width: var(--button-height);
+  height: var(--button-height);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.button svg {
+  width: auto;
+  height: 66%;
+}
+
+.button[aria-pressed='true'] {
+  background: var(--color-highlight);
+  color: var(--color-camera);
+}
+
+.button:focus-visible {
+  box-shadow: var(--shadow-focus);
+}

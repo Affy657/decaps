@@ -96,7 +96,7 @@ Approved on 2026-12-23. The values will be adjusted with usage.
 Approved on 2026-12-23.
 
 **Adding an unknown beer**
-1. The code is unknown: the app asks for a photo of the whole beer.
+1. The code is unknown: the app asks for a photo of the whole beer, with a can or a bottle to fill on the screen. It warns when the photo is too dark, under a blue or violet light, or blurry, see [decision 0052](adr/0052-one-good-photo-checked-on-the-phone.md).
 2. The member types the name, with known beers suggested along the way, then picks the format. We fill in the rest.
 3. The beer enters their collection with 10 XP. The 20 discovery XP arrive after the check, and so do the first times, since we fill in the color, the style and the brand.
 

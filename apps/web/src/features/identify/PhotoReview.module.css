@@ -1,0 +1,15 @@
+.photo {
+  max-width: 100%;
+  height: var(--reviewed-photo-height);
+  border: var(--space-1-5) solid var(--color-outline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-hard-lg);
+  animation: land var(--duration-pop) var(--ease-land) backwards;
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-6)) scale(0.9);
+  }
+}

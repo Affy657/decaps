@@ -1,20 +1,12 @@
 .frame {
   position: relative;
   display: grid;
+  width: var(--aim-width);
+  aspect-ratio: 300 / 176;
   place-items: center;
   container-type: size;
   border-radius: var(--radius-xl);
   box-shadow: 0 0 0 100vmax var(--color-camera-veil);
-}
-
-.code {
-  width: var(--aim-width);
-  aspect-ratio: 300 / 176;
-}
-
-.beer {
-  height: var(--aim-beer-height);
-  aspect-ratio: 3 / 4;
 }
 
 .corners {
