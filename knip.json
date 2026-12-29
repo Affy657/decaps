@@ -5,7 +5,7 @@
     ".": {
       "entry": ["scripts/*.test.mjs", "e2e/**/*.spec.ts", "e2e/**/*.setup.ts"],
       "project": ["scripts/**/*.mjs", "e2e/**/*.ts"],
-      "ignoreBinaries": ["dnx"]
+      "ignoreBinaries": ["dnx", "uv"]
     },
     "apps/web": {
       "project": ["src/**/*.{ts,tsx}"],

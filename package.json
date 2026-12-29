@@ -44,6 +44,8 @@
     "check:workflows": "docker compose -f compose.security.yaml run --rm workflows",
     "release": "node scripts/release.mjs",
     "release:publish": "node scripts/publish-release.mjs",
+    "photos": "node scripts/photos.mjs",
+    "test:tools": "uv run --locked --directory tools/cut-out pytest -q",
     "database:backup": "docker compose -f compose.backup.yaml run --rm backup",
     "database:restore": "docker compose -f compose.backup.yaml run --rm restore",
     "terraform": "docker compose -f compose.infrastructure.yaml run --rm terraform",

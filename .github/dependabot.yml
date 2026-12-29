@@ -37,6 +37,18 @@ updates:
     groups:
       api:
         patterns: ['*']
+  - package-ecosystem: uv
+    directory: /tools/cut-out
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      tools:
+        patterns: ['*']
   - package-ecosystem: github-actions
     directories: ['/', '/.github/actions/*']
     schedule:
