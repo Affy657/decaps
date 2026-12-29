@@ -33,6 +33,12 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
     public Task<CatalogMatch?> FindByCodeAsync(Gtin gtin, CancellationToken cancellationToken) =>
         Task.FromResult(ReadsLeft-- > 0 ? _matches.GetValueOrDefault(gtin) : null);
 
+    public Task<IReadOnlyList<CatalogMatch>> FindSimilarCodesAsync(
+        IReadOnlyCollection<Gtin> codes,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<CatalogMatch>>(
+            [.. _matches.Values.Where(match => codes.Any(match.Code.Gtin.IsSimilarTo))]);
+
     public Task FillFormatAsync(Gtin gtin, BeerFormat format, MemberId pickedBy, CancellationToken cancellationToken)
     {
         var (code, beer) = _matches[gtin];
@@ -49,6 +55,13 @@ internal sealed class InMemoryCatalog : IBeerCatalog, IAdditionStore
     public Task<IReadOnlyList<Beer>> SearchAsync(string words, int limit, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Beer>>(
             [.. _beers.Where(beer => beer.Name.Contains(words, StringComparison.Ordinal)).Take(limit)]);
+
+    public Task<ILookup<BeerId, Beer>> FindLookAlikesAsync(
+        IReadOnlyList<Beer> beers,
+        IReadOnlyCollection<BeerId> except,
+        int limit,
+        CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
 
     public Task<bool> IsBlockedAsync(MemberId member, CancellationToken cancellationToken) =>
         Task.FromResult(member == Blocked);

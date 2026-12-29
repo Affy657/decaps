@@ -106,6 +106,19 @@ public sealed class MissingPhotoTests(PostgresApiFixture api) : IClassFixture<Po
     }
 
     [Fact]
+    public async Task Leaves_the_code_of_a_photo_alone()
+    {
+        await api.InDatabaseAsync(async context =>
+        {
+            context.Add(BeerCode.Of(SampleCodes.SimilarTo(_code), _beer, BeerFormat.Can50, volumeCentiliters: null));
+            return await context.SaveChangesAsync(Cancelled);
+        });
+        await SendAsync(_adrien);
+
+        (await ReadWaitingAsync()).SimilarCode.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Gives_the_experience_once_the_photo_is_approved()
     {
         var before = await ReadExperienceAsync();

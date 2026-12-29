@@ -63,12 +63,10 @@ export function CorrectionForm({ addition, onHandled }: CorrectionFormProps) {
         <Check className={styles.icon} aria-hidden="true" />
         {admin.approveAddition[addition.kind]}
       </Button>
-      {(isBeer || isPhoto) && (
-        <ButtonLink to={entryPath(beer.id)} variant="ghost">
-          <Barcode className={styles.icon} aria-hidden="true" />
-          {admin.photoAndCodes}
-        </ButtonLink>
-      )}
+      <ButtonLink to={entryPath(beer.id)} variant="ghost">
+        <Barcode className={styles.icon} aria-hidden="true" />
+        {admin.photoAndCodes}
+      </ButtonLink>
       {isBeer && (
         <ButtonLink to={mergePath(beer)} variant="ghost">
           <Merge className={styles.icon} aria-hidden="true" />

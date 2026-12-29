@@ -49,6 +49,14 @@ const CORRECTION = {
 
 const APPROVAL = { route: 'PUT /admin/additions/addition-1/approval', body: null }
 
+const KNOWN = {
+  id: 'canular-griotte',
+  name: 'Canular Griotte',
+  color: 'red',
+  alcoholByVolume: 5.5,
+  catalogPhoto: null,
+} as const
+
 const variant = () => screen.findByLabelText('Variante')
 
 describe('ReviewPage', () => {
@@ -238,6 +246,56 @@ describe('ReviewPage', () => {
     expect(await screen.findByRole('link', { name: 'Fusionner avec une autre' })).toHaveAttribute(
       'href',
       '/app/admin/merge?beer=canular-cerise&name=Canular+Cerise',
+    )
+  })
+
+  it('shows the beers that look like the new one, to merge them at once', async () => {
+    const { container } = review(additionWith({ lookAlikes: [KNOWN] }))
+    const list = within(await screen.findByRole('list', { name: 'Déjà au catalogue ?' }))
+    expect(list.getByText('Rouge, 5,5 %')).toBeInTheDocument()
+    expect(list.getByRole('link', { name: /^Canular Griotte/ })).toHaveAttribute(
+      'href',
+      '/app/admin/beers/canular-griotte',
+    )
+    expect(list.getByRole('link', { name: 'Fusionner avec Canular Griotte' })).toHaveAttribute(
+      'href',
+      '/app/admin/merge?beer=canular-cerise&name=Canular+Cerise&other=canular-griotte&otherName=Canular+Griotte&start=lookAlike',
+    )
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('asks nothing about the catalog when no beer looks like the new one', async () => {
+    review()
+    expect(await screen.findByRole('heading', { name: 'Canular Cerise' })).toBeInTheDocument()
+    expect(screen.queryByText('Déjà au catalogue ?')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Même fin/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Brasserie ou pays/)).not.toBeInTheDocument()
+  })
+
+  it.each([
+    { beer: KNOWN, shown: 'Même fin que le code 2 000080 000042, de Canular Griotte' },
+    {
+      beer: { ...KNOWN, name: 'Éclipse' },
+      shown: 'Même fin que le code 2 000080 000042, d’Éclipse',
+    },
+    { beer: null, shown: 'Même fin que le code 2 000080 000042' },
+  ])('says that the code ends like a known one: $shown', async ({ beer, shown }) => {
+    review(additionWith({ similarCode: { gtin: '02000080000042', beer } }))
+    expect(await screen.findByText(shown)).toBeInTheDocument()
+  })
+
+  it('shows what the member read about the origin', async () => {
+    review(additionWith({ origin: 'Brasserie du Canular, Lille' }))
+    expect(
+      await screen.findByText('Brasserie ou pays : Brasserie du Canular, Lille'),
+    ).toBeInTheDocument()
+  })
+
+  it('leads to the barcodes of the beer when only the code is new', async () => {
+    review(additionWith({ kind: 'newCode', beer: COMPLETE }))
+    expect(await screen.findByRole('link', { name: 'Photo et codes-barres' })).toHaveAttribute(
+      'href',
+      '/app/admin/beers/canular-cerise',
     )
   })
 

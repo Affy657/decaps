@@ -15,6 +15,7 @@ import {
 } from './extremes'
 
 const FULL_QUEUE = 100
+const MOST_LOOK_ALIKES = 3
 const BEERS = 300
 const BREWERIES = 300
 const LONGEST_HOST_PART = 60
@@ -55,6 +56,7 @@ const entryAt = (place: number) => ({
   id: `beer-${place}`,
   name: nameAt(place),
   color: 'red',
+  alcoholByVolume: 14.5,
   catalogPhoto: null,
 })
 const memberAt = (place: number) => ({
@@ -75,6 +77,9 @@ const ANSWERS = {
       member: usernameAt(place),
       addedAt: DAY,
       photo: '/api/admin/additions/extreme/photo',
+      origin: LONG_NAME,
+      lookAlikes: many(MOST_LOOK_ALIKES, entryAt),
+      similarCode: { gtin: GTIN, beer: entryAt(place) },
     })),
     claims: many(FULL_QUEUE, (place) => ({
       id: `claim-${place}`,
@@ -223,6 +228,7 @@ export const EXTREME_ADMIN_SCREENS = [
   '/app/admin/queues/incompleteBeers',
   '/app/admin/queues/incompleteBreweries',
   '/app/admin/reviews/addition-0',
+  '/app/admin/reviews/addition-1',
   '/app/admin/claims/claim-0',
   '/app/admin/changes/change-0',
   '/app/admin/reports/report-0',

@@ -3,7 +3,7 @@ import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../domain/format'
 import { dayInSentenceIn, dayNamesIn } from './days'
-import { countOf, dateFormat, dayFormat, ofMember, withFirst } from './frenchWording'
+import { countOf, dateFormat, dayFormat, ofName, withFirst } from './frenchWording'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Wording } from './news'
 import { someNames } from './someNames'
@@ -472,7 +472,7 @@ export const fr = {
   },
   memberCollection: {
     screen: 'Collection d’un membre',
-    title: (name: string) => `Collection ${ofMember(name)}`,
+    title: (name: string) => `Collection ${ofName(name)}`,
     loading: 'Sa collection arrive.',
     emptyTitle: 'Pas encore de bière',
   },
@@ -511,7 +511,7 @@ export const fr = {
     oneAddition: 'Ajout à vérifier',
     visibility: 'Visible par toi seul',
     locked: 'S’ouvre avec un code de ton appli',
-    seeAdditions: (member: string) => `Voir les ajouts ${ofMember(member)}`,
+    seeAdditions: (member: string) => `Voir les ajouts ${ofName(member)}`,
     correctBeer: 'Corriger la fiche',
     addBeer: 'Ajouter une bière',
     moveCode: 'Déplacer le code',

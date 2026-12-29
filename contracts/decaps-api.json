@@ -5811,7 +5811,9 @@
           "origin",
           "member",
           "addedAt",
-          "photo"
+          "photo",
+          "lookAlikes",
+          "similarCode"
         ],
         "type": "object",
         "properties": {
@@ -5846,6 +5848,22 @@
           },
           "photo": {
             "type": "string"
+          },
+          "lookAlikes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerSuggestionResponse"
+            }
+          },
+          "similarCode": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SimilarCodeResponse"
+              }
+            ]
           }
         }
       },
@@ -10121,6 +10139,28 @@
         "properties": {
           "profileNeeded": {
             "type": "boolean"
+          }
+        }
+      },
+      "SimilarCodeResponse": {
+        "required": [
+          "gtin",
+          "beer"
+        ],
+        "type": "object",
+        "properties": {
+          "gtin": {
+            "type": "string"
+          },
+          "beer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BeerSuggestionResponse"
+              }
+            ]
           }
         }
       },

@@ -7,6 +7,7 @@ import {
   addedBeerWith,
   additionWith,
   beerToCompleteWith,
+  claimWith,
   gapsWith,
   reviewsWith,
 } from './testReviews'
@@ -26,6 +27,21 @@ describe('QueuePage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Nouvelles fiches' })).toBeInTheDocument()
     expect(screen.queryByText(/premières sur/)).not.toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('points out what looks like a duplicate, and a code that looks misread', async () => {
+    const known = { ...claimWith().disputed, name: 'Pipeau' }
+    const additions = [
+      additionWith({ id: 'both', lookAlikes: [known], similarCode: { gtin: '', beer: known } }),
+      additionWith({ id: 'none', beer: addedBeerWith({ name: 'Sornette' }) }),
+    ]
+    stubApi({ 'GET /admin/reviews': () => Response.json(reviewsWith({ additions })) })
+    openAdmin('/app/admin/queues/newBeers')
+    const doubtful = within(await screen.findByRole('link', { name: /Canular Cerise/ }))
+    expect(doubtful.getByText('Doublon possible')).toBeInTheDocument()
+    expect(doubtful.getByText('Code douteux')).toBeInTheDocument()
+    const sure = within(screen.getByRole('link', { name: /Sornette/ }))
+    expect(sure.queryByText(/Doublon|douteux/)).not.toBeInTheDocument()
   })
 
   it('says how many beers are left beyond the list', async () => {

@@ -29,9 +29,10 @@ internal static class CatalogChanges
         this DecapsDbContext context,
         BeerId beer,
         CancellationToken cancellationToken) =>
-        context.Additions.AnyAsync(
-            addition => addition.BeerId == beer && addition.Status == ReviewStatus.ToCheck && addition.Name != null,
-            cancellationToken);
+        context.NewBeersToCheck().AnyAsync(addition => addition.BeerId == beer, cancellationToken);
+
+    public static IQueryable<Addition> NewBeersToCheck(this DecapsDbContext context) =>
+        context.Additions.Where(addition => addition.Status == ReviewStatus.ToCheck && addition.Name != null);
 
     public static void MarkChanged(this DecapsDbContext context, CollectedBeer collected)
     {

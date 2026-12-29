@@ -1,7 +1,7 @@
 import { dayInSentenceIn } from '../days'
 import { browserNames, systemNames } from '../deviceNames'
 import type { BeerStyle } from '@/shared/domain/beer'
-import { countOf, dateFormat, dayFormat, numberFormat, ofMember, withFirst } from '../frenchWording'
+import { countOf, dateFormat, dayFormat, numberFormat, ofName, withFirst } from '../frenchWording'
 
 const dayInSentence = dayInSentenceIn('fr-FR')
 const euroFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
@@ -337,6 +337,15 @@ export const fr = {
       other: (day: string) => `${day}, autre chose`,
     },
     handleFeedback: 'Marquer comme traité',
+    possibleDuplicate: 'Doublon possible',
+    doubtfulCode: 'Code douteux',
+    sameEnding: (code: string, beer: string | null) =>
+      [`Même fin que le code ${code}`, beer === null ? null : ofName(beer)]
+        .filter(Boolean)
+        .join(', '),
+    origin: (origin: string) => `Brasserie ou pays : ${origin}`,
+    lookAlikes: 'Déjà au catalogue ?',
+    mergeWithBeer: (beer: string) => `Fusionner avec ${beer}`,
     mergeThis: 'Fusionner avec une autre',
     mergeWith: 'Fusionner avec',
     merge: 'Fusionner',
@@ -360,7 +369,7 @@ export const fr = {
     deletedBeer: 'Fiche supprimée',
     statuses: { toCheck: 'À vérifier', approved: 'Validée', rejected: 'Refusée' },
     block: 'Bloquer ses ajouts',
-    blockQuestion: (member: string) => `Bloquer les ajouts ${ofMember(member)} ?`,
+    blockQuestion: (member: string) => `Bloquer les ajouts ${ofName(member)} ?`,
     blockText:
       'Ce membre ne pourra plus ajouter de fiche. Il garde son compte, sa collection et ses notes. Ses fiches à vérifier restent dans la liste, et tu peux le débloquer quand tu veux.',
     cancel: 'Annuler',
@@ -1030,6 +1039,7 @@ export const fr = {
         severalChanges: 'Changements groupés',
         blockedMember: 'Membre bloqué',
         suspendedMember: 'Membre suspendu',
+        possibleDuplicate: 'Doublon possible et code douteux',
         misreadCode: 'Code mal lu à remplacer',
         codeToMove: 'Code à déplacer',
         moveRefused: 'Déplacement refusé',

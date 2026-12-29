@@ -19,7 +19,9 @@ These words are the ones of the interface, in its two languages. The other words
 | Fiche | Beer page | The information about a beer | Page bière |
 | Version | Variant | What tells two beers of the same brand apart, such as Blonde or IPA | Format, variante |
 | Brasserie ou pays | Origin | What a member read on the label about where an unknown beer comes from. A clue for the admin | Provenance |
-| Bière qui ressemble | Look-alike | A beer of the catalog that the app shows before it adds one with a close name | Doublon |
+| Bière qui ressemble | Look-alike | A beer of the catalog that the app shows before it adds one with a close name, and in the queue of the admin next to such a new beer, or to one with a similar code | |
+| Doublon possible | Possible duplicate | A new beer of the queue that has a look-alike | |
+| Code douteux | Doubtful code | A code of the queue that ends like a known one, its `SimilarCode` in the code: one of the two was probably misread | Code faux |
 | Brasserie | Brewery | Who brews a beer. One brewery can have several brands | Marque, producteur |
 | À compléter | To complete | A beer or a brewery that misses something. Each missing fact is a `Gap` in the code | Incomplet |
 | Sans données | No data | A beer without a style, a strength, a brewery nor a story, or a brewery known by its name and country alone | Vide |
