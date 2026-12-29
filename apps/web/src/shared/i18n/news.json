@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.40.1",
+      "date": "2026-12-29",
+      "added": [],
+      "changed": [],
+      "fixed": [
+        {
+          "fr": "Une bière sans alcool ne se mélange plus avec sa version alcoolisée quand tu l’ajoutes.",
+          "en": "An alcohol-free beer no longer gets mixed up with the one that has alcohol when you add it."
+        }
+      ]
+    },
+    {
       "version": "0.40.0",
       "date": "2026-12-29",
       "added": [
