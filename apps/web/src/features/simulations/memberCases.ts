@@ -155,6 +155,9 @@ export const friendsCases = {
   newMember: caseAt(memberPath(NEW_MEMBER.username), {
     'GET /members/{username}': answering(NEW_MEMBER),
   }),
+  stuckBlocking: caseAt(memberPath(LUCAS.username), {
+    'PUT /me/blocked-members/{username}': BROKEN,
+  }),
   greatCollector: caseAt(memberPath(GREAT_COLLECTOR.username), {
     'GET /members/{username}': answering(GREAT_COLLECTOR),
   }),

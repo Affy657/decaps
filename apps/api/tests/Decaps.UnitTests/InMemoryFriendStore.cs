@@ -14,7 +14,7 @@ internal sealed class InMemoryFriendStore : IFriendStore
 
     public List<Follow> Follows { get; } = [];
 
-    public Task<MemberId?> FindAsync(Username username, CancellationToken cancellationToken) =>
+    public Task<MemberId?> FindAsync(MemberId reader, Username username, CancellationToken cancellationToken) =>
         Task.FromResult(Members.Where(member => member.Username == username)
             .Select(member => (MemberId?)member.Id)
             .SingleOrDefault());
@@ -48,6 +48,9 @@ internal sealed class InMemoryFriendStore : IFriendStore
         throw new NotSupportedException();
 
     public Task<IReadOnlyList<MemberSummary>> ReadFollowersAsync(MemberId member, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public Task<IReadOnlyList<MemberSummary>> ReadBlockedAsync(MemberId member, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
 
     public Task<MemberProfile?> ReadProfileAsync(

@@ -6,7 +6,7 @@ const BARCODE = '2000000000053'
 const OTHER_BARCODE = '2000000000015'
 const BEER = 'La Factice Blanche'
 
-test('a member follows a friend, sees them in the leaderboard, the activity and on a beer, raises a glass with them, then looks at their collection and compares it', async ({
+test('a member follows a friend, sees them in the leaderboard, the activity and on a beer, raises a glass with them, looks at their collection and compares it, then blocks and unblocks them', async ({
   page,
   browser,
 }) => {
@@ -32,7 +32,6 @@ test('a member follows a friend, sees them in the leaderboard, the activity and 
   await friendPage.goto('/app/collection')
   await friendPage.getByRole('link', { name: new RegExp(`^${BEER}`) }).click()
   await expect(friendPage.getByText(`${member} a trinqué à ta découverte`)).toBeVisible()
-  await home.close()
 
   await page.getByRole('link', { name: new RegExp(`^${BEER}`) }).click()
   await expect(page.getByRole('heading', { name: BEER })).toBeVisible()
@@ -53,4 +52,22 @@ test('a member follows a friend, sees them in the leaderboard, the activity and 
   await expect(inCommon.getByRole('link', { name: new RegExp(`^${BEER},`) })).toBeVisible()
   await page.getByRole('link', { name: '1 bière en commun' }).click()
   await expect(page.getByRole('heading', { name: '1 bière en commun' })).toBeVisible()
+
+  await page.goto(`/app/members/${friend}`)
+  await page.getByRole('button', { name: `Bloquer ${friend}` }).click()
+  await page.getByRole('button', { name: 'Bloquer', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Amis', level: 1 })).toBeVisible()
+  await expect(page.getByRole('link', { name: new RegExp(`^${friend}`) })).toHaveCount(0)
+  await page.goto(`/app/members/${friend}`)
+  await expect(page.getByRole('heading', { name: 'Ce membre n’existe pas' })).toBeVisible()
+  await friendPage.goto(`/app/members/${member}`)
+  await expect(friendPage.getByRole('heading', { name: 'Ce membre n’existe pas' })).toBeVisible()
+  await home.close()
+
+  await page.goto('/app/settings')
+  await page.getByRole('link', { name: 'Membres bloqués' }).click()
+  await page.getByRole('button', { name: `Débloquer ${friend}` }).click()
+  await expect(page.getByRole('heading', { name: 'Tu n’as bloqué personne' })).toBeVisible()
+  await page.goto(`/app/members/${friend}`)
+  await expect(page.getByRole('button', { name: `Suivre ${friend}` })).toBeVisible()
 })
