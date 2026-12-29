@@ -129,7 +129,7 @@ describe('BeerPage', () => {
       '/app/collection/postiche/photo',
     )
     await userEvent.click(screen.getByRole('button', { name: 'En savoir plus : Il manque' }))
-    expect(screen.getByText(/rapporte 5 XP/)).toBeInTheDocument()
+    expect(screen.getByText(/tu gagnes des XP/)).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
     cleanup()
     open('/app/collection/pipeau')

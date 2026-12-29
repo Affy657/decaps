@@ -129,7 +129,7 @@ describe('FactQuestion', () => {
     expect(sent()).toHaveLength(2)
   })
 
-  it('thanks even when the question was closed before the answer of the server', async () => {
+  it('stays open until the server answers, so that a failure is always seen', async () => {
     const answer = heldAnswer()
     await open(() => answer.promise)
     await press('Son degré')
@@ -137,9 +137,11 @@ describe('FactQuestion', () => {
     await press('Envoyer')
     await press('J’ai vérifié, j’envoie')
     await press('Fermer')
-    expect(screen.queryByText(THANKS)).not.toBeInTheDocument()
-    answer.release(noContent())
-    expect(await screen.findByText(THANKS)).toBeInTheDocument()
+    answer.release(refusal(500, 'unexpected')())
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByLabelText('Degré')).toHaveValue('5')
+    await press('Fermer')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('sends once, however many times the button is pressed', async () => {

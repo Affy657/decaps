@@ -5,11 +5,11 @@ import { Button } from '@/shared/components/Button/Button'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { areStrikesKnown, rememberStrikes } from '@/shared/strikesKnown'
 import { changeIn } from './beerChange'
 import type { AwaitedField } from './collectedBeer'
 import { FactField } from './FactField'
 import styles from './FactSheet.module.css'
-import { areStrikesKnown, rememberStrikes } from './strikesKnown'
 import { useSuggestChange } from './useSuggestChange'
 
 type FactSheetProps = {
@@ -58,13 +58,16 @@ export function FactSheet({ beerId, field, open, onClose, onClosed, onSent }: Fa
     else if (areStrikesKnown()) send()
     else setIsWarned(true)
   }
+  const close = () => {
+    if (!suggestion.isPending) onClose()
+  }
   return (
     <>
       <Sheet
         open={open}
         title={missingInfo.question[field]}
         closeLabel={common.close}
-        onClose={onClose}
+        onClose={close}
         onClosed={onClosed}
         footer={
           <Button type="submit" form={formId} fullWidth loading={suggestion.isPending}>

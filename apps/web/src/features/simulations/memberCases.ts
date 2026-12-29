@@ -1,11 +1,11 @@
 import { toCollectedBeer } from '@/features/collection/collectedBeer'
-import { STRIKES_KNOWN } from '@/features/collection/strikesKnown'
 import { RECORD_NAME } from '@/features/game/record'
 import type { OwnedBeer, Tier, TierStep } from '@/shared/api/client'
 import { writtenCopy } from '@/shared/api/copies'
 import { beerChangePath, beerPath, memberPath, PATHS, stylePath } from '@/shared/paths'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { answering, BROKEN, DONE, refusing, SILENT } from '@/shared/simulation/simulation'
+import { STRIKES_KNOWN } from '@/shared/strikesKnown'
 import {
   CATALOG_BEER,
   catalogBeerOf,

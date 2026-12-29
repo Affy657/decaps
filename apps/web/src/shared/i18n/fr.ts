@@ -1026,8 +1026,7 @@ export const fr = {
   },
   missingInfo: {
     title: 'Il manque',
-    info: (experience: number) =>
-      `Chaque info juste te rapporte ${experience}\u00a0XP, une fois vérifiée.`,
+    info: 'Si l’info que tu envoies est juste, tu gagnes des XP une fois qu’on l’a vérifiée.',
     photo: 'Sa photo',
     fields: { alcoholByVolume: 'Son degré', color: 'Sa couleur', style: 'Son style' },
     alone: {

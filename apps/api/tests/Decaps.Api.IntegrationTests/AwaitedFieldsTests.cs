@@ -54,6 +54,11 @@ public sealed class AwaitedFieldsTests(PostgresApiFixture api) : IClassFixture<P
 
         (await ReadFieldsAsync(_lucas)).Should().Equal(BeerField.Style);
         (await ReadFieldsAsync(_emma)).Should().Equal(BeerField.Style);
+
+        await SuggestAsync(_lucas, "style", "ipa");
+
+        (await ReadFieldsAsync(_lucas)).Should().BeEmpty();
+        (await ReadFieldsAsync(_emma)).Should().BeEmpty();
     }
 
     [Fact]

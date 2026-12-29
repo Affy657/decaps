@@ -1025,7 +1025,7 @@ export const en: Texts = {
   },
   missingInfo: {
     title: 'Missing',
-    info: (experience) => `Each correct fact earns you ${experience} XP once we have checked it.`,
+    info: 'If what you send is right, you earn XP once we have checked it.',
     photo: 'Its photo',
     fields: { alcoholByVolume: 'Its strength', color: 'Its color', style: 'Its style' },
     alone: {
