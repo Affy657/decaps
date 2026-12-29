@@ -27,6 +27,22 @@ const nextLevel = {
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
 
+test('a member rates the beer that they scanned, then adds it all in one press', async ({
+  page,
+}) => {
+  await scan(page, notOwned)
+  await page.route(/\/api\/me\/scans$/, (route) =>
+    route.fulfill({ json: { ...gained, outcome: 'newBeer', beerCount: 20, progress } }),
+  )
+  await page.locator('[data-star="4"]').click()
+  await page.getByRole('button', { name: 'Aimer cette bière' }).click()
+  const addition = page.waitForRequest(/\/api\/me\/scans$/)
+  await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
+  expect((await addition).postDataJSON()).toMatchObject({ opinion: { rating: 4, liked: true } })
+  await expect(page.getByRole('heading', { name: 'Ajoutée !' })).toBeVisible()
+  await expect(page.getByRole('slider', { name: 'Ta note' })).toHaveValue('4')
+})
+
 test('a member scans a beer, sees their new level, then the page of the beer', async ({ page }) => {
   await addScanned(page, {
     ...gained,

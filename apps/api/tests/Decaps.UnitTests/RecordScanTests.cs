@@ -326,12 +326,79 @@ public sealed class RecordScanTests
         (await CollectAsync(CanCode)).Outcome.Should().Be(ScanOutcome.NewBeer);
     }
 
+    [Fact]
+    public async Task Saves_the_opinion_with_the_beer()
+    {
+        var opinion = OpinionOf(4.5m);
+
+        var collected = await JudgeAsync(CanCode, opinion);
+
+        (collected.Beer.Rating, collected.Beer.IsLiked, collected.Beer.Taste)
+            .Should().Be((opinion.Rating, true, opinion.Taste));
+    }
+
+    [Fact]
+    public async Task Saves_the_opinion_with_a_new_format()
+    {
+        await JudgeAsync(CanCode, OpinionOf(2m));
+
+        var collected = await JudgeAsync(BottleCode, OpinionOf(4m));
+
+        collected.Outcome.Should().Be(ScanOutcome.NewFormat);
+        collected.Beer.Rating.Should().Be(OpinionOf(4m).Rating);
+    }
+
+    [Fact]
+    public async Task Keeps_the_opinion_when_a_new_format_comes_without_one()
+    {
+        await JudgeAsync(CanCode, OpinionOf(2m));
+
+        (await CollectAsync(BottleCode)).Beer.Rating.Should().Be(OpinionOf(2m).Rating);
+    }
+
+    [Fact]
+    public async Task Saves_the_opinion_even_when_the_format_was_added_meanwhile()
+    {
+        await CollectAsync(CanCode);
+
+        var collected = await JudgeAsync(CanCode, OpinionOf(3m));
+
+        collected.Outcome.Should().Be(ScanOutcome.AlreadyOwned);
+        _collections.Stored!.Rating.Should().Be(OpinionOf(3m).Rating);
+    }
+
+    [Fact]
+    public async Task Does_not_lose_the_opinion_when_the_beer_changes_at_the_same_time()
+    {
+        await CollectAsync(CanCode);
+        var other = new BeerScan(new ScanId(Guid.CreateVersion7()), CanCode, BeerFormat.Can33, Now);
+        _collections.SavedMeanwhile = CollectedBeer.Uncap(Adrien.Id, SampleBeers.Blonde.Id, other);
+
+        await JudgeAsync(CanCode, OpinionOf(3m));
+
+        _collections.Stored!.Rating.Should().Be(OpinionOf(3m).Rating);
+    }
+
+    private static Opinion OpinionOf(decimal stars)
+    {
+        Rating.TryCreate(stars, out var rating).Should().BeTrue();
+        Intensity.TryCreate(4, out var bitter).Should().BeTrue();
+        return new Opinion(rating, IsLiked: true, new Taste { Bitter = bitter });
+    }
+
     private void ReachTheLimit() => _collections.OtherAdditions.AddRange(Enumerable.Repeat(Now, 15));
 
     private async Task<ScanResult.Collected> CollectAsync(Gtin code, BeerFormat? chosen = null) =>
         (await ScanAsync(code, chosen)).Should().BeOfType<ScanResult.Collected>().Subject;
 
-    private Task<ScanResult> ScanAsync(Gtin code, BeerFormat? chosen = null, ScanId? scan = null)
+    private async Task<ScanResult.Collected> JudgeAsync(Gtin code, Opinion opinion) =>
+        (await ScanAsync(code, opinion: opinion)).Should().BeOfType<ScanResult.Collected>().Subject;
+
+    private Task<ScanResult> ScanAsync(
+        Gtin code,
+        BeerFormat? chosen = null,
+        ScanId? scan = null,
+        Opinion? opinion = null)
     {
         var time = new FixedTime(Now);
         var limit = new NewBeerLimit(_collections, _accounts, _admins, time);
@@ -342,7 +409,7 @@ public sealed class RecordScanTests
             limit,
             _sentBeers.AnnounceTasting(_accounts, new(), time),
             time).ExecuteAsync(
-            new ScanRequest(Adrien.Id, scan ?? new ScanId(Guid.CreateVersion7()), code, chosen),
+            new ScanRequest(Adrien.Id, scan ?? new ScanId(Guid.CreateVersion7()), code, chosen, opinion),
             TestContext.Current.CancellationToken);
     }
 }
