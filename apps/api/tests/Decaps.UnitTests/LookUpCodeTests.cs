@@ -31,9 +31,30 @@ public sealed class LookUpCodeTests
     [Fact]
     public async Task Shows_a_beer_that_the_member_does_not_have_without_adding_it()
     {
-        (await LookUpAsync(CanCode)).Should().BeEquivalentTo(new ScanResult.NotOwned(Blonde, BeerFormat.Can33, SentBy: []));
+        var shown = (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Subject;
 
+        shown.Beer.Should().Be(Blonde);
+        shown.Format.Should().Be(BeerFormat.Can33);
+        shown.SentBy.Should().BeEmpty();
         _collections.IsEmpty.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Tells_what_the_beer_would_bring_before_it_is_added()
+    {
+        var shown = (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Subject;
+
+        shown.NewTraits.Should().Be(new BeerTraits(BeerColor.Blonde, null, "La Factice"));
+        shown.EarnedExperience.Should().Be(25);
+        shown.Collection.Progress.Experience.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Keeps_the_surprise_of_a_beer_that_nobody_has()
+    {
+        _collections.IsNeverSeen = true;
+
+        (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Which.EarnedExperience.Should().Be(25);
     }
 
     [Fact]
@@ -51,7 +72,7 @@ public sealed class LookUpCodeTests
     [Fact]
     public async Task Shows_a_beer_whose_format_is_not_known_yet()
     {
-        (await LookUpAsync(UnsortedCode)).Should().BeEquivalentTo(new ScanResult.NotOwned(Blonde, Format: null, SentBy: []));
+        (await LookUpAsync(UnsortedCode)).Should().BeOfType<ScanResult.NotOwned>().Which.Format.Should().BeNull();
     }
 
     [Fact]
@@ -89,6 +110,7 @@ public sealed class LookUpCodeTests
 
         result.Format.Should().Be(format);
         result.Beer.Formats.Select(owned => owned.Format).Should().Equal(BeerFormat.Bottle75);
+        result.Collection.Progress.Experience.Should().Be(25);
         _collections.Stored!.Formats.Should().ContainSingle();
     }
 
@@ -99,7 +121,7 @@ public sealed class LookUpCodeTests
         _claims.Claimed = claimed.Beer;
         _friends.Beers = [Blonde, claimed];
 
-        (await LookUpAsync(CanCode)).Should().BeEquivalentTo(new ScanResult.NotOwned(claimed, BeerFormat.Can33, SentBy: []));
+        (await LookUpAsync(CanCode)).Should().BeOfType<ScanResult.NotOwned>().Which.Beer.Should().Be(claimed);
     }
 
     [Fact]
@@ -181,5 +203,5 @@ public sealed class LookUpCodeTests
     }
 
     private static BeerAmongFriends Among(Beer beer) =>
-        new(beer, Friends: [], new BeerTotals([]), IsChecked: true, TasteProfile: null, Info: null, Cheers: []);
+        new(beer, Friends: [], new BeerTotals([]), IsChecked: true, TasteProfile: null, Info: null, Cheers: [], IsWished: false);
 }

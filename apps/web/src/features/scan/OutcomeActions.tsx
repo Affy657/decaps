@@ -45,8 +45,10 @@ export function OutcomeActions({
 }: OutcomeActionsProps) {
   const { newBeer } = useTexts()
   return (
-    <div className={styles.actions}>
-      {main ?? <SeeBeer beerId={beerId} isMain isAdded={isAdded} />}
+    <>
+      <div className={styles.main}>
+        {main ?? <SeeBeer beerId={beerId} isMain isAdded={isAdded} />}
+      </div>
       <div className={styles.others}>
         {main !== undefined && <SeeBeer beerId={beerId} isMain={false} isAdded={isAdded} />}
         {other}
@@ -54,6 +56,6 @@ export function OutcomeActions({
           {newBeer.scanAnother}
         </Button>
       </div>
-    </div>
+    </>
   )
 }

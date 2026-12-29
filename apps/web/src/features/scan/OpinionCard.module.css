@@ -8,8 +8,3 @@
   align-items: center;
   justify-content: space-between;
 }
-
-.photo,
-.install:not(:empty) {
-  margin-top: var(--space-3);
-}

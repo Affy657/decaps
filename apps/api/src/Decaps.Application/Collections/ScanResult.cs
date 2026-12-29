@@ -17,9 +17,18 @@ public abstract record ScanResult
 
     public sealed record FormatNeeded(Beer Beer) : ScanResult;
 
-    public sealed record NotOwned(BeerAmongFriends Beer, BeerFormat? Format, IReadOnlyList<SentBy> SentBy) : ScanResult;
+    public sealed record NotOwned(
+        BeerAmongFriends Beer,
+        BeerFormat? Format,
+        OwnedBeers Collection,
+        IReadOnlyList<SentBy> SentBy) : ScanResult
+    {
+        public BeerTraits NewTraits => Collection.NewTraitsWith(Beer.Beer);
 
-    public sealed record OtherFormatOwned(OwnedBeer Beer, BeerFormat? Format) : ScanResult;
+        public int EarnedExperience => Progress.ExperienceOf(NewTraits);
+    }
+
+    public sealed record OtherFormatOwned(OwnedBeer Beer, BeerFormat? Format, OwnedBeers Collection) : ScanResult;
 
     public sealed record LimitReached(ScannedBeer? Scanned, TimeSpan Wait) : ScanResult;
 
@@ -36,8 +45,7 @@ public abstract record ScanResult
 
         public int EarnedExperience => Outcome switch
         {
-            ScanOutcome.NewBeer => Progress.NewBeerExperience
-                + FirstTimes.Of([NewTraits]).Experience
+            ScanOutcome.NewBeer => Progress.ExperienceOf(NewTraits)
                 + (IsDiscovery ? CatalogHelp.NewBeerExperience : 0),
             ScanOutcome.NewFormat => Progress.NewFormatExperience,
             _ => 0,

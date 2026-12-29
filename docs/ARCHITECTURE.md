@@ -116,7 +116,7 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 | `admin_keys` | email hash, encrypted key of the authenticator app, hashes of the recovery codes left, last code used, wrong codes in a row | One row per admin who set the second check up. It outlives the account. The date of the last right code is on the session. See [0048](adr/0048-second-check-for-the-admin.md). |
 | `assistant_accesses` | admin, client, date of the approval, hashes of the code and of the tokens, date of the last token | One row per admin who let Claude in. It ends 30 days after the approval and is erased the following night. |
 | `catalog_facts` | beer or brewery, field, value, source, date, undone or not | One row per value that Claude wrote. An undone one is kept, so that Claude does not write it again. Merging two beers moves the ones that the kept beer takes, and all the undone ones. See [0049](adr/0049-claude-fills-the-catalog-from-a-chat.md). |
-| `catalog_repairs` | kind, beer and its name, barcodes, what was there before, date | One row per barcode that Claude replaced or moved, and per merge it made. The limit of a day counts them. A row outlives its beer. See [0053](adr/0053-claude-repairs-the-catalog-after-a-yes.md). |
+| `catalog_repairs` | kind, beer and its name, barcodes, what was there before, date | One row per barcode that Claude replaced or moved, and per merge it made. The limit of a day counts them. A row outlives its beer. See [0055](adr/0055-claude-repairs-the-catalog-after-a-yes.md). |
 | `sign_in_alerts` | member, date sent | One row per email about a new device, because the limits count them. It loses its member when the account is deleted. Erased the night after one day. |
 | `devices` | session, address given by the browser, its two encryption keys | One row per session that turned the notifications on, erased with it. The address belongs to the service of a known browser. |
 | `follows` | who follows whom | You cannot follow yourself. |
@@ -185,7 +185,7 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 
 **Rules**
 
-- **Reading a code writes nothing.** `GET /codes/{gtin}` says what the beer is and whether the member has it. `POST /me/scans` adds it, once the member says that they tasted it. Each one returns everything the screen displays.
+- **Reading a code writes nothing.** `GET /codes/{gtin}` says what the beer is and whether the member has it. It also says what adding the beer would bring. `POST /me/scans` adds it with the opinion of the member, in one call. Each one returns everything the screen displays.
 - **Repeating a call changes nothing.** A bar's network often drops. Each scan carries a number created by the phone: when sent again, it gives the same outcome, the same format and the same XP earned, with no duplicate and without losing the animation. The totals are those of the moment.
 - **The collection arrives in one go.** Sorting and filters happen on the phone, so without waiting.
 - **A version of the front end stays installed for a while.** The API adds fields, it does not remove any abruptly.
@@ -194,12 +194,12 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 
 | Answer | Screen |
 |---|---|
-| `notOwned` | You don't have it, with the ratings of the friends |
-| `otherFormatOwned` | You already have it, and this format is missing |
-| `newBeer` | New beer, with the animation |
-| `newFormat` | New format |
+| `notOwned` | New beer, to rate and add, with the XP to earn and the ratings of the friends |
+| `otherFormatOwned` | New format, to add, with the rating already given |
+| `newBeer` | The same screen, with the animation |
+| `newFormat` | The same screen, with the animation |
 | `alreadyOwned` | You already have it |
-| `formatNeeded` | Which format? |
+| `formatNeeded` | Only sent to a version installed before [0054](adr/0054-one-press-adds-the-beer-and-its-opinion.md), which adds without a format |
 | `limitReached` | Not added yet, with the time left, see [0029](adr/0029-limit-new-beers.md) |
 | `pack` | Packs do not count |
 | `unknownCode` | New code, take a photo of the beer |
@@ -269,6 +269,7 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 - It is sent as WebP if the browser can write it, otherwise as JPEG, which still seems to be the case for Safari.
 - The API checks the type, the dimensions (1,600 pixels at most, 640 for a profile picture) and the weight (2 MB at most), then stores the file under a name that cannot be guessed. The database hears of a profile picture before the storage, so that the night erases it if it is not shown within the hour. It also takes what the camera wrote out of a profile picture, since the other members see it.
 - The bucket is private. The API serves a photo itself: a beer to the member who took it, a profile picture to every member.
+- The address of such a photo changes with it, so the phone keeps it for a day without asking again. The address without its version still answers, and is checked at each reading.
 - On the workstation and in the tests, an emulator of Cloud Storage takes its place.
 
 **Cost**: less than 100 MB for the whole published catalog, so almost nothing per month.
@@ -296,7 +297,7 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 - **Signed-in devices**: the settings list the open sessions of the member, and close the others, one by one or all at once. A member has 10 at most: an eleventh closes the one whose last day of use is the oldest. See [0040](adr/0040-signed-in-devices.md).
 - **An email warns about a new device**, when the member is still signed in on another one and joined more than a day ago. Three a day for a member and 10 a day for everyone, beside the 50 codes, so that the alerts never use up the sign-ins. The API waits 5 seconds at most for it, and an email that fails never stops a sign-in. See [0044](adr/0044-email-about-a-new-device.md).
 - **Admin**: a list of email addresses in the server configuration, `Admin__Emails`, compared by their hash. Nothing in the database allows anyone to become an admin. The admin opens with a code of an authenticator app, for 12 hours, and a sensitive action asks for one of less than 15 minutes, see [0048](adr/0048-second-check-for-the-admin.md).
-- **Claude**: the admin lets it fill the blanks of the catalog from a chat, for 30 days, at `/api/mcp`. It never sees a member nor replaces a value, and each value has a source and can be taken back, see [0049](adr/0049-claude-fills-the-catalog-from-a-chat.md). It also corrects a barcode or merges two beers, after a yes in the chat, 20 times a day at most, and each time leaves a line in the admin, see [0053](adr/0053-claude-repairs-the-catalog-after-a-yes.md).
+- **Claude**: the admin lets it fill the blanks of the catalog from a chat, for 30 days, at `/api/mcp`. It never sees a member nor replaces a value, and each value has a source and can be taken back, see [0049](adr/0049-claude-fills-the-catalog-from-a-chat.md). It also corrects a barcode or merges two beers, after a yes in the chat, 20 times a day at most, and each time leaves a line in the admin, see [0055](adr/0055-claude-repairs-the-catalog-after-a-yes.md).
 
 **The iPhone risk**: from an installed app, Google opens in another window, and the session may not come back to the app. To be tried on a real iPhone before the beta. If it blocks, the iPhone keeps the email code, which does not have this problem.
 
@@ -350,6 +351,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 |---|---|
 | JavaScript on first load | 200 KB compressed, about 186 today for a member. `build.spec.ts` measures it. What only the other screens share goes to files of its own, named `Later`, sorted by the build from the imports of the first screens and of the texts. Error tracking, 32 KB more, arrives beside it and is not counted |
 | Files of a version | 150, about 120 today. Chrome downloads them three at a time during an update, so their number decides how long a phone waits. `vite.config.ts` gathers the shared code by feature |
+| Weight of an answer | compressed by the API itself, because neither Cloud Run nor Firebase Hosting does it: measured online on 2026-12-29 |
 | Answer to a scan, server awake | less than a second |
 | Wake-up when the app opens | about a second: 0.8 and 0.9 seconds measured online after a pause, 0.09 once awake. The check of Google Cloud calls the API every five minutes, so it is mostly the database that sleeps |
 | First visit with the invitation | the home within 2 seconds on a slow 4G, 0.7 on a good one, server asleep or not, on a simulated phone four times slower than a computer |

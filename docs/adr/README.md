@@ -54,11 +54,13 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0046](0046-ask-members-for-missing-photos.md) | Members send the photo that a beer of the catalog misses | Accepted |
 | [0047](0047-member-data-in-a-spreadsheet.md) | Members download their data in a spreadsheet made on the phone | Accepted |
 | [0048](0048-second-check-for-the-admin.md) | The admin asks for a second check | Accepted |
-| [0049](0049-claude-fills-the-catalog-from-a-chat.md) | Claude fills the catalog from a chat, with a source and an undo | Accepted, completed by 0053 |
+| [0049](0049-claude-fills-the-catalog-from-a-chat.md) | Claude fills the catalog from a chat, with a source and an undo | Accepted, completed by 0055 |
 | [0050](0050-a-copy-of-the-collection-on-the-phone.md) | A copy of the collection on the phone, to read it without a network | Accepted |
 | [0051](0051-count-what-gets-used-without-names.md) | Count what gets used, by week and without names | Accepted |
 | [0052](0052-one-good-photo-checked-on-the-phone.md) | One good photo, guided and checked on the phone | Accepted |
-| [0053](0053-claude-repairs-the-catalog-after-a-yes.md) | Claude repairs the catalog after a yes in the chat | Accepted |
+| [0053](0053-a-wish-list-that-empties-itself.md) | A wish list that empties itself | Accepted |
+| [0054](0054-one-press-adds-the-beer-and-its-opinion.md) | One press adds the beer and its opinion | Accepted |
+| [0055](0055-claude-repairs-the-catalog-after-a-yes.md) | Claude repairs the catalog after a yes in the chat | Accepted |
 
 ## Format
 

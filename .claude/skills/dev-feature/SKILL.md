@@ -10,7 +10,7 @@ argument-hint: '[feature, stage of the plan or ticket]'
 
 ## Contract with Adrien
 
-Adrien steps in three times at most: the **brief** if it leaves a product choice open, the **mockup** if a new screen has none, the **result** if a member sees the change. On top of that come the [trials](../../../docs/DEVELOPMENT-PLAN.md#the-trials) of the plan, where they hold the app. Between these points, everything follows without asking "shall I continue?".
+Adrien steps in twice at most: the **brief** if it leaves a product choice open, the **mockup** if a new screen has none. The merge is never asked. On top of that come the [trials](../../../docs/DEVELOPMENT-PLAN.md#the-trials) of the plan, where they hold the app. Between these points, everything follows without asking "shall I continue?".
 
 - At a **STOP**, end the message with the question and wait. Meanwhile, work only on what the answer cannot change.
 - One message, one to three questions, the recommendation first.
@@ -61,8 +61,8 @@ Play each criterion with the `verify` skill, edge cases included, in Chromium an
 
 1. Open each new test case from the blue flask, then update the documents that the change makes wrong, and add a file in `changes` if a user can see it. Something noticed on the way goes to `docs/BACKLOG.md`, not in this pull request.
 2. Open the pull request on `next`, then follow the `finish-pr` skill: review, fixes, checks.
-3. If a member sees the change, show it once the review is done: screenshots of the main states or a short video, what to look at, what could not be checked. **STOP.** Adrien's approval is worth the merge. A problem reported means a test, a fix and a review of the new part.
-4. Merge, and follow the CI of `next` until it has tested the change.
+3. Merge, and follow the CI of `next` until it has tested the change.
+4. If a member sees the change, show it: screenshots of the main states or a short video, what to look at, what could not be checked. A problem reported means a test, a fix and a new pull request.
 
 ## 7. Close
 

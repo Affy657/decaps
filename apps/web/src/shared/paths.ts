@@ -7,6 +7,7 @@ export const PATHS = {
   newProfile: '/app/new-profile',
   scan: '/app/scan',
   collection: '/app/collection',
+  wishes: '/app/wishes',
   activity: '/app/activity',
   friends: '/app/friends',
   findFriend: '/app/friends/search',

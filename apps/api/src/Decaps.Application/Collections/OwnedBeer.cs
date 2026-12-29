@@ -1,6 +1,7 @@
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
 
 namespace Decaps.Application.Collections;
 
@@ -12,14 +13,14 @@ public sealed record OwnedBeer(
     Taste Taste,
     int? FavoritePosition,
     BeerFormat? FavoriteFormat,
-    bool HasOwnPhoto,
+    PhotoName? OwnPhoto,
     bool AwaitsPhoto,
     IReadOnlyList<OwnedFormat> Formats)
 {
     public static OwnedBeer From(
         Beer beer,
         CollectedBeer collected,
-        SentPhoto sentPhoto,
+        SentPhoto? sentPhoto,
         bool isBlocked,
         IReadOnlyDictionary<Gtin, BeerCode> codes) => new(
         beer,
@@ -29,8 +30,8 @@ public sealed record OwnedBeer(
         collected.Taste,
         collected.FavoritePosition,
         collected.FavoriteFormat is { } favorite && collected.Owns(favorite) ? favorite : null,
-        sentPhoto == SentPhoto.Own,
-        beer.Photo is null && sentPhoto == SentPhoto.None && !isBlocked,
+        sentPhoto?.Own,
+        beer.Photo is null && sentPhoto is null && !isBlocked,
         [.. collected.Formats
             .OrderBy(format => format.AddedAt)
             .Select(format => DescribeFormat(format, isBlocked ? null : collected.MemberId, codes.GetValueOrDefault(format.Code)))]);

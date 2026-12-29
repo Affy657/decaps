@@ -39,6 +39,7 @@ public sealed class LookUpCode(
                 ? new ScanResult.NotOwned(
                     known,
                     code.Format,
+                    collection,
                     await sentBeers.ReadSendersAsync(member, beer, cancellationToken))
                 : await readCode.AskForBeerAsync(member, cancellationToken);
         }
@@ -52,6 +53,6 @@ public sealed class LookUpCode(
                 !collection.IsBlocked && code.FormatPickedBy == member,
                 collection,
                 SentBy: [])
-            : new ScanResult.OtherFormatOwned(owned, code.Format);
+            : new ScanResult.OtherFormatOwned(owned, code.Format, collection);
     }
 }
