@@ -89,6 +89,12 @@ const SAMPLES: readonly SampleBeer[] = [
   ['Postiche Soleil', 'blonde', 'radler', 2.5, 1.5, false, [['bottle33', '2026-11-15']]],
 ]
 
+const FORMATS_TO_FIND: Readonly<Record<string, readonly string[]>> = {
+  Postiche: ['slimCan33'],
+  'La Factice Ambrée': ['can50'],
+  'Trois Bobards': ['bottle33'],
+}
+
 const COMBINING_MARKS = /\p{Mn}/gu
 
 const toFormat = ([format, day]: Scan) => ({
@@ -119,6 +125,7 @@ function toBeer([name, color, style, alcoholByVolume, rating, liked, scans]: Sam
     ownPhotos: [],
     missingPhotos: [],
     awaitedFields: [],
+    knownFormats: [...scans.map(([format]) => format), ...(FORMATS_TO_FIND[name] ?? [])],
   }
 }
 

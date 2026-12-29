@@ -2248,6 +2248,7 @@ export interface components {
             missingPhotos: components["schemas"]["BeerFormat"][];
             awaitedFields: components["schemas"]["BeerField"][];
             formats: components["schemas"]["OwnedFormatResponse"][];
+            knownFormats: components["schemas"]["BeerFormat"][];
             favoriteFormat: null | components["schemas"]["BeerFormat"];
         };
         OwnedExtraResponse: {

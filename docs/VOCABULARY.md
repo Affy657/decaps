@@ -14,6 +14,7 @@ These words are the ones of the interface, in its two languages. The other words
 | De mémoire | From memory | A screen as the phone last read it, shown when the server cannot be reached. A `Copy` in the code for the collection and the profile, a `KeptAnswer` for the others | Hors ligne, cache |
 | Hors-série | Oddity | A can that is not a beer, kept on a shelf of its own, without XP. An `Extra` in the code | Intrus, soda, erreur |
 | Format | Format | The container and its volume | Variante |
+| Format connu | Known format | A format that a checked barcode of the beer has, or that the member has. The missing ones are « à trouver » | Format existant |
 | Unité d'alcool | Unit of alcohol | 10 g of pure alcohol, the French standard glass, counted for each format of a beer | Verre, dose |
 | Sans alcool | Alcohol-free | A beer that holds 1.2% of alcohol at most, the French limit for that name. Without a known strength, its name or its variant says so. It never shares the page of the beer that has alcohol | 0 % |
 | Catalogue | Catalog | All the beers known to Décaps' | Base |

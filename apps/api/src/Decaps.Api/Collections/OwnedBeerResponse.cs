@@ -33,6 +33,7 @@ public sealed record OwnedBeerResponse(
     IReadOnlyList<BeerFormat> MissingPhotos,
     IReadOnlyList<BeerField> AwaitedFields,
     IReadOnlyList<OwnedFormatResponse> Formats,
+    IReadOnlyList<BeerFormat> KnownFormats,
     BeerFormat? FavoriteFormat)
 {
     public static OwnedBeerResponse From(OwnedBeer owned) => new(
@@ -59,5 +60,6 @@ public sealed record OwnedBeerResponse(
                 format.VolumeCentiliters,
                 format.AddedAt,
                 format.CorrectableCode?.Value))],
+        owned.KnownFormats,
         owned.FavoriteFormat);
 }

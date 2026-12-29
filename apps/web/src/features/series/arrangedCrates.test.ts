@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { SeriesCategory } from '@/shared/api/client'
-import { countByCategory, sortSeries, type SeriesOrder } from './arrangedSeries'
+import { countByCategory, sortCrates, type SeriesOrder } from './arrangedCrates'
+import { seriesCrate } from './crates'
 import { fillSeries } from './filledSeries'
 import { ownedBeerOf, seriesOf } from './testSeries'
 
 const OWNED = ['a', 'b'].map(ownedBeerOf)
 const filled = (id: string, beers: readonly string[], category: SeriesCategory = 'theme') =>
-  fillSeries({ ...seriesOf(id, beers), category }, OWNED)
+  seriesCrate(fillSeries({ ...seriesOf(id, beers), category }, OWNED), id)
 
-describe('sortSeries', () => {
+describe('sortCrates', () => {
   const series = [
     filled('to-start', ['x', 'y']),
     filled('full', ['a', 'b']),
@@ -16,8 +17,7 @@ describe('sortSeries', () => {
     filled('Écorce', ['a', 'b', 'x']),
     filled('also-half', ['b', 'x', 'y']),
   ]
-  const idsBy = (order: SeriesOrder) =>
-    sortSeries(series, order, ({ id }) => id).map(({ id }) => id)
+  const idsBy = (order: SeriesOrder) => sortCrates(series, order).map(({ id }) => id)
 
   it.each<[SeriesOrder, readonly string[]]>([
     ['progress', ['Écorce', 'half', 'also-half', 'full', 'to-start']],

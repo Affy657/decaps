@@ -71,6 +71,7 @@ flowchart LR
 - **A beer** = brand and variant. Leffe Ruby is a beer.
 - **A format** = a container and its volume, among 84.
 - **A barcode** designates a beer and a format, or a pack.
+- **The known formats of a beer** are those of its barcodes that do not wait for the admin, with those of the member who looks, see [0066](adr/0066-formats-still-to-find.md).
 - **A collection** counts different beers. A new format does not add a beer.
 - **The level** comes from XP, with the [scale of the plan](PLAN.md#xp-and-levels). Going from level N to the next costs 10 × (N + 1) XP. The scale lives in a single place in the code. Changing it recomputes everyone's level, so we avoid lowering a value after opening.
 - **A pack** counts for nothing.
@@ -332,7 +333,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `beers` | Crimped frame, thumbnail, beer page | nothing |
 | `collection` | Cards, list, sorting, filters, rating, taste, deletion, a beer that only friends have, sending a beer | `beers`, `outage` |
 | `breweries` | The page of a brewery | `beers`, `collection`, `friends` |
-| `series` | The series to complete, one series, the ones that a new beer moves on | `beers`, `collection`, `friends` |
+| `series` | The series and the formats to complete, one series, the ones that a new beer moves on | `beers`, `collection`, `friends` |
 | `scan` | Camera, code by hand, results | `beers`, `collection`, `identify`, `account`, `series` |
 | `identify` | Photo, name, format, blocked additions | `beers`, `account` |
 | `friends` | Friends, leaderboard, activity feed, a member's profile, with the comparison, and their collection, the blocked members | `beers`, `account`, `collection`, `profile` |

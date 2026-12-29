@@ -1,33 +1,38 @@
 import { useState } from 'react'
+import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { OrderChoice } from '@/features/collection/OrderChoice'
+import type { Series } from '@/shared/api/client'
 import { ResultCount } from '@/shared/ResultCount'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { searchList } from '@/shared/searchList'
+import { NearbyItem } from '@/shared/nearby/NearbyItem'
 import { useAddressedSearch } from '@/shared/useAddressedSearch'
-import { SERIES_ORDERS, sortSeries } from './arrangedSeries'
+import { SERIES_ORDERS } from './arrangedCrates'
 import styles from './ArrangedSeries.module.css'
 import { Crate } from './Crate'
-import type { FilledSeries } from './filledSeries'
 import { SeriesTools } from './SeriesTools'
 import { useArrangement } from './useArrangement'
+import { useShownCrates } from './useShownCrates'
 
-export function ArrangedSeries({ series }: { readonly series: readonly FilledSeries[] }) {
-  const { common, series: texts, story } = useTexts()
-  const { category: addressed, order, arrange } = useArrangement()
-  const category = series.some((one) => one.category === addressed) ? addressed : null
+type ArrangedSeriesProps = {
+  readonly series: readonly Series[]
+  readonly collection: readonly CollectedBeer[]
+}
+
+export function ArrangedSeries({ series, collection }: ArrangedSeriesProps) {
+  const { common, series: texts } = useTexts()
+  const { arrange, ...arrangement } = useArrangement()
   const [search, setSearch] = useAddressedSearch()
   const [isSearching, setIsSearching] = useState(search !== '')
   const [isSorting, setIsSorting] = useState(false)
-  const nameOf = ({ title }: FilledSeries) => story.tell(title)
-  const { isLong, found } = searchList(series, nameOf, search)
-  const isNarrowed = isLong && search === '' && category !== null
-  const kept = isNarrowed ? found.filter((one) => one.category === category) : found
+  const view = useShownCrates(series, collection, { ...arrangement, search })
+  const { crates, category, shown } = view
+  const nothing = category === 'formats' ? texts.noBeer : texts.nothing
   return (
     <>
-      {isLong && (
+      {view.isLong && (
         <SeriesTools
-          series={series}
+          crates={crates}
           category={category}
           search={isSearching ? search : null}
           onCategory={(chosen) => arrange({ category: chosen })}
@@ -38,20 +43,17 @@ export function ArrangedSeries({ series }: { readonly series: readonly FilledSer
           onOpenOrders={() => setIsSorting(true)}
         />
       )}
-      <ResultCount
-        count={isNarrowed || search !== '' ? kept.length : null}
-        nothing={texts.nothing}
-      />
-      {kept.length > 0 ? (
+      <ResultCount count={view.isNarrowed ? shown.length : null} nothing={nothing} />
+      {shown.length > 0 ? (
         <ul className={styles.crates} aria-label={texts.title}>
-          {sortSeries(kept, order, nameOf).map((one) => (
-            <li key={one.id}>
-              <Crate series={one} />
-            </li>
+          {shown.map((crate, place) => (
+            <NearbyItem key={crate.id} name={`crate-${crate.id}`} place={place}>
+              <Crate crate={crate} />
+            </NearbyItem>
           ))}
         </ul>
       ) : (
-        <p className={styles.nothing}>{texts.nothing}</p>
+        <p className={styles.nothing}>{nothing}</p>
       )}
       <Sheet
         open={isSorting}
@@ -63,8 +65,8 @@ export function ArrangedSeries({ series }: { readonly series: readonly FilledSer
           <OrderChoice
             orders={SERIES_ORDERS}
             names={texts.orders}
-            chosen={order}
-            onChoose={(chosen) => arrange({ order: chosen })}
+            chosen={arrangement.order}
+            onChoose={(order) => arrange({ order })}
           />
         </fieldset>
       </Sheet>

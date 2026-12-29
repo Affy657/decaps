@@ -1,19 +1,19 @@
 import { ArrowDownUp } from 'lucide-react'
 import chipStyles from '@/features/collection/Chips.module.css'
 import { SearchableTools } from '@/features/collection/SearchableTools'
-import type { SeriesCategory } from '@/shared/api/client'
+import { centerIn } from '@/shared/centerIn'
 import { Chip } from '@/shared/components/Chip/Chip'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { countByCategory } from './arrangedSeries'
-import type { FilledSeries } from './filledSeries'
+import { countByCategory, type CrateCategory } from './arrangedCrates'
+import type { ShownCrate } from './crates'
 import styles from './SeriesTools.module.css'
 
 type SeriesToolsProps = {
-  readonly series: readonly FilledSeries[]
-  readonly category: SeriesCategory | null
+  readonly crates: readonly ShownCrate[]
+  readonly category: CrateCategory | null
   readonly search: string | null
-  readonly onCategory: (category: SeriesCategory | null) => void
+  readonly onCategory: (category: CrateCategory | null) => void
   readonly onSearch: (text: string | null) => void
   readonly onOpenOrders: () => void
 }
@@ -22,17 +22,17 @@ function showChosen(chips: HTMLElement | null) {
   const row = chips?.parentElement
   const chosen = chips?.querySelector('[aria-pressed=true]:not(:first-child)')
   if (!row || !chosen) return
-  const { left, width } = chosen.getBoundingClientRect()
-  row.scrollLeft += left - row.getBoundingClientRect().left + (width - row.clientWidth) / 2
+  centerIn(row, chosen)
 }
 
 export function SeriesTools(props: SeriesToolsProps) {
-  const { series, category, search, onCategory, onSearch, onOpenOrders } = props
+  const { crates, category, search, onCategory, onSearch, onOpenOrders } = props
   const { series: texts } = useTexts()
+  const seriesCount = crates.filter((one) => one.category !== 'formats').length
   return (
     <div className={styles.tools}>
       <SearchableTools
-        label={texts.search}
+        label={category === 'formats' ? texts.searchBeer : texts.search}
         search={search}
         onSearch={onSearch}
         buttons={
@@ -46,9 +46,9 @@ export function SeriesTools(props: SeriesToolsProps) {
       >
         <fieldset ref={showChosen} className={chipStyles.chips} aria-label={texts.categories}>
           <Chip selected={category === null} onClick={() => onCategory(null)}>
-            {texts.all(series.length)}
+            {texts.all(seriesCount)}
           </Chip>
-          {countByCategory(series).map((counted) => {
+          {countByCategory(crates).map((counted) => {
             const isChosen = counted.category === category
             return (
               <Chip

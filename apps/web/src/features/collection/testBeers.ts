@@ -60,6 +60,7 @@ export function ownedBeer(changes: Partial<OwnedBeer> = {}): OwnedBeer {
       },
     ],
     favoriteFormat: null,
+    knownFormats: (changes.formats ?? [{ format: 'bottle33' }]).map(({ format }) => format),
     ...changes,
   }
 }

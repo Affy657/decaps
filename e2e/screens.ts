@@ -59,6 +59,8 @@ export const SCREENS = [
     '/app/collection?layout=list&order=name',
     '/app/collection?filters=bottle33',
     '/app/collection/sornette',
+    '/app/collection/la-factice-ambree',
+    '/app/collection/la-factice-blonde',
     '/app/collection/beer-of-a-friend',
     '/app/breweries/factice',
     '/app/styles/farmhouse',

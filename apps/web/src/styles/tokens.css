@@ -376,6 +376,7 @@
   --crate-mark-size: calc(1.5 * var(--phone-rem));
   --crate-title-letter: 0.7;
   --crate-place-width: calc(2.875 * var(--phone-rem));
+  --plank-least-width: calc(9 * var(--phone-rem));
   --shelf-room: calc(15 * var(--phone-rem));
   --header-room: calc(10 * var(--phone-rem));
   --result-room: calc(13 * var(--phone-rem));

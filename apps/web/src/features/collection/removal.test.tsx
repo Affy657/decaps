@@ -116,7 +116,7 @@ describe('removing from the collection', () => {
     expect(vibrator).toHaveBeenCalledOnce()
     expect(await screen.findByRole('status')).toHaveTextContent('Format supprimé : bouteille 75 cl')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.queryByRole('group', { name: 'Tes formats' })).not.toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Bouteille 75 cl, à trouver' })).toBeInTheDocument()
     expect(page.sent()).toEqual(['DELETE /me/collection/ambree/formats/bottle75'])
   })
 

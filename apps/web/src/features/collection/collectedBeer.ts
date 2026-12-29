@@ -32,6 +32,7 @@ export type CollectedBeer = Readonly<
     | 'catalogPhotos'
     | 'ownPhotos'
     | 'missingPhotos'
+    | 'knownFormats'
     | 'favoriteFormat'
   >
 > & {
@@ -55,7 +56,7 @@ type CollectedAnswer = Omit<OwnedBeer, 'brand' | 'variant'>
 export function toCollectedBeer(beer: CollectedAnswer): CollectedBeer {
   const { id, name, color, style, alcoholByVolume, addedAt, liked } = beer
   const { rating, taste, formats, favoriteFormat, awaitedFields } = beer
-  const { catalogPhoto, catalogPhotos, ownPhotos, missingPhotos } = beer
+  const { catalogPhoto, catalogPhotos, ownPhotos, missingPhotos, knownFormats } = beer
   const [firstFormat, ...otherFormats] = formats
   if (firstFormat === undefined) throw new Error(`${name} has no format.`)
   return {
@@ -70,6 +71,7 @@ export function toCollectedBeer(beer: CollectedAnswer): CollectedBeer {
     catalogPhotos,
     ownPhotos,
     missingPhotos: missingPhotos.filter((format) => photoOf({ name, format }) === undefined),
+    knownFormats,
     awaitedFields: AWAITED_FIELDS.filter((field) => awaitedFields.includes(field)),
     rating: rating === null ? null : toRating(rating),
     taste: toTaste(taste),

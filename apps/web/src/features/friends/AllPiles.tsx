@@ -1,3 +1,4 @@
+import { centerIn } from '@/shared/centerIn'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './AllPiles.module.css'
 import { PileColumn } from './PileColumn'
@@ -10,7 +11,7 @@ const CAPS_OF_TALLEST = 16
 function showInTheMiddle(place: HTMLLIElement | null): void {
   const list = place?.parentElement
   if (!place || !list) return
-  list.scrollLeft = place.offsetLeft - (list.clientWidth - place.offsetWidth) / 2
+  centerIn(list, place)
 }
 
 function firstInView(piles: readonly RankedPile[]): number {

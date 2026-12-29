@@ -3,15 +3,24 @@ import type { Series, ShownBeer } from '@/shared/api/client'
 
 const CRATE_PLACES = 5
 
-export type Place = {
-  readonly beer: ShownBeer
+export type CratePlace = {
+  readonly beer: Pick<ShownBeer, 'id' | 'format'>
   readonly owned: CollectedBeer | undefined
 }
 
-export type FilledSeries = Omit<Series, 'beers'> & {
-  readonly places: readonly Place[]
+export type Place = CratePlace & { readonly beer: ShownBeer }
+
+export type Filling<Held extends CratePlace = CratePlace> = {
+  readonly places: readonly Held[]
   readonly found: number
   readonly isComplete: boolean
+}
+
+export type FilledSeries = Omit<Series, 'beers'> & Filling<Place>
+
+export function fill<Held extends CratePlace>(places: readonly Held[]): Filling<Held> {
+  const found = places.filter(({ owned }) => owned !== undefined).length
+  return { places, found, isComplete: found === places.length }
 }
 
 export function fillSeries(
@@ -19,14 +28,12 @@ export function fillSeries(
   collection: readonly CollectedBeer[],
 ): FilledSeries {
   const owned = new Map(collection.map((beer) => [beer.id, beer]))
-  const places = beers.map((beer) => ({ beer, owned: owned.get(beer.id) }))
-  const found = places.filter((place) => place.owned !== undefined).length
-  return { ...series, places, found, isComplete: found === places.length }
+  return { ...series, ...fill(beers.map((beer) => ({ beer, owned: owned.get(beer.id) }))) }
 }
 
-export const missingShare = ({ found, places }: FilledSeries) => 1 - found / places.length
+export const missingShare = ({ found, places }: Filling) => 1 - found / places.length
 
-export function crateOf(places: readonly Place[]): readonly Place[] {
+export function crateOf(places: readonly CratePlace[]): readonly CratePlace[] {
   if (places.length <= CRATE_PLACES) return places
   const found = places.filter(({ owned }) => owned !== undefined)
   const missing = places.filter(({ owned }) => owned === undefined)

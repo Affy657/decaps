@@ -73,6 +73,10 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
             .Where(code => scanned.Contains(code.Gtin))
             .ToDictionaryAsync(code => code.Gtin, cancellationToken);
 
+        var catalogFormats = await ReadCatalogFormatsAsync(
+            [.. beers.Select(owned => (BeerId?)owned.beer.Id)],
+            cancellationToken);
+
         var withoutPhoto = beers
             .Where(owned => owned.collected.Formats.Any(format => owned.beer.PhotoOf(format.Format) is null))
             .Select(owned => (BeerId?)owned.beer.Id)
@@ -101,8 +105,21 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
             SentPhotosOf(sent[owned.beer.Id]),
             sentFields[owned.beer.Id].ToHashSet(),
             isBlocked,
-            codes))], help, isBlocked);
+            codes,
+            catalogFormats[owned.beer.Id]))], help, isBlocked);
     }
+
+    private async Task<ILookup<BeerId?, BeerFormat>> ReadCatalogFormatsAsync(
+        IReadOnlyList<BeerId?> beers,
+        CancellationToken cancellationToken) =>
+        (await context.BeerCodes
+            .Where(code => beers.Contains(code.BeerId) && code.Format != null)
+            .Where(code => !context.Additions.Any(addition =>
+                addition.Gtin == code.Gtin && addition.Status == ReviewStatus.ToCheck))
+            .Select(code => new { code.BeerId, Format = code.Format!.Value })
+            .Distinct()
+            .ToListAsync(cancellationToken))
+            .ToLookup(known => known.BeerId, known => known.Format);
 
     private static Dictionary<BeerFormat, SentPhoto> SentPhotosOf(
         IEnumerable<(BeerFormat Format, PhotoName? Own)> newestFirst) =>
