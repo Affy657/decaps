@@ -6,6 +6,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import { EarnedExperience } from './EarnedExperience'
 import { OutcomeActions } from './OutcomeActions'
 import screenStyles from './OutcomeScreen.module.css'
+import styles from './Owned.module.css'
 import { SeeLevel } from './SeeLevel'
 import type { AnswerTo } from './useScan'
 
@@ -19,7 +20,11 @@ export function NewFormat({ answer, onSeeLevel, onScanAgain }: NewFormatProps) {
   const { beer, format, earnedExperience, progress } = answer
   return (
     <>
-      {beer.missingPhotos.includes(format) && <MissingPhoto beer={beer} format={format} replace />}
+      {beer.missingPhotos.includes(format) && (
+        <div className={styles.photo}>
+          <MissingPhoto beer={beer} format={format} replace />
+        </div>
+      )}
       <EarnedExperience experience={earnedExperience} progress={progress} />
       <OutcomeActions
         beerId={beer.id}

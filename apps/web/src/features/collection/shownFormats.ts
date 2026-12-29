@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { FriendWithBeer } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
@@ -30,9 +31,11 @@ export type FormatsOnStage = {
 
 export function useFormatsOnStage(formats: readonly ShownFormat[]): FormatsOnStage {
   const [address, setAddress] = useSearchParams()
-  const chosen = address.get(FORMAT_KEY)
+  const [chosen, setChosen] = useState(address.get(FORMAT_KEY))
   const shown = formats.find(({ format }) => format === chosen) ?? formats[0]
-  const onChoose = (format: BeerFormat) =>
+  const onChoose = (format: BeerFormat) => {
+    setChosen(format)
     setAddress({ [FORMAT_KEY]: format }, { replace: true, preventScrollReset: true })
+  }
   return { formats, shown, onChoose }
 }
