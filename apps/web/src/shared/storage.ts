@@ -10,6 +10,14 @@ export function readKept(name: string): string | null {
   }
 }
 
+export function readKeptData(name: string): unknown {
+  try {
+    return JSON.parse(readKept(name) ?? 'null')
+  } catch {
+    return null
+  }
+}
+
 export function keep(name: string, value: string): void {
   const simulation = currentSimulation()
   if (simulation !== null) {

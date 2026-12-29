@@ -1,5 +1,6 @@
 using AwesomeAssertions;
 using Decaps.Application.Maintenance;
+using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
@@ -149,6 +150,22 @@ public sealed class ExpiredDataTests(PostgresApiFixture database) : IClassFixtur
     {
         Username.TryCreate(name, out var username);
         return Member.Join(username, email ?? Email, BadgeColor.Amber, MemberLanguage.French, Yesterday);
+    }
+
+    [Fact]
+    public async Task Erases_the_accesses_of_the_assistant_after_thirty_days()
+    {
+        var recent = Join("Recent", new EmailHash("recent"));
+        CodeChallenge.TryCreate(SampleAssistant.Challenge, out var challenge);
+        AssistantAccess AccessOf(Member member, DateTimeOffset at) =>
+            AssistantAccess.Approve(member.Id, SampleAssistant.Client, challenge, AssistantSecret.Generate(), at);
+        await AddAsync(recent, AccessOf(_adrien, Now.AddDays(-30)), AccessOf(recent, Now.AddDays(-29)));
+
+        await EraseAsync();
+
+        var left = await database.InDatabaseAsync(context =>
+            context.AssistantAccesses.ToListAsync(TestContext.Current.CancellationToken));
+        left.Should().ContainSingle().Which.MemberId.Should().Be(recent.Id);
     }
 
     private static BeerScan ScanOf(BeerFormat format)

@@ -1,6 +1,7 @@
 using System.Reflection;
 using Decaps.Api;
 using Decaps.Api.Additions;
+using Decaps.Api.Assistants;
 using Decaps.Api.Beers;
 using Decaps.Api.Breweries;
 using Decaps.Api.CatalogGaps;
@@ -14,6 +15,7 @@ using Decaps.Api.Photos;
 using Decaps.Api.Reviews;
 using Decaps.Api.Strikes;
 using Decaps.Application.Additions;
+using Decaps.Application.Assistants;
 using Decaps.Application.Beers;
 using Decaps.Application.CatalogGaps;
 using Decaps.Application.Collections;
@@ -29,6 +31,7 @@ using Decaps.Infrastructure;
 const string ContractGenerator = "GetDocument.Insider";
 const string MigrateCommand = "migrate";
 const string EraseExpiredCommand = "erase-expired";
+const string ForgetAdminKeysCommand = "forget-admin-keys";
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,19 +49,25 @@ builder.Services.AddPhotos();
 builder.Services.AddPush();
 builder.Services.AddWebPage();
 builder.Services.RequireSessionByDefault();
+builder.Services.AddAssistantTools();
 builder.Services.LimitCalls();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<AddBrewery>();
 builder.Services.AddScoped<AddUnknownBeer>();
 builder.Services.AddScoped<SendBeerPhoto>();
 builder.Services.AddScoped<AnnounceApprovals>();
 builder.Services.AddScoped<AnnounceTasting>();
+builder.Services.AddScoped<ApproveAssistant>();
 builder.Services.AddScoped<CloseOwnSession>();
 builder.Services.AddScoped<CloseSession>();
+builder.Services.AddScoped<CompleteEntry>();
 builder.Services.AddScoped<CreateProfile>();
 builder.Services.AddScoped<EditProfile>();
 builder.Services.AddScoped<EraseExpired>();
+builder.Services.AddScoped<FindAssistant>();
 builder.Services.AddScoped<FindSignedInMember>();
 builder.Services.AddScoped<FollowMember>();
+builder.Services.AddScoped<GiveAssistantTokens>();
 builder.Services.AddScoped<GiveOpinion>();
 builder.Services.AddScoped<LookUpCode>();
 builder.Services.AddScoped<NewBeerLimit>();
@@ -83,6 +92,7 @@ builder.Services.AddScoped<RemoveCollected>();
 builder.Services.AddScoped<SearchBeers>();
 builder.Services.AddScoped<SearchCatalogEntries>();
 builder.Services.AddScoped<ReplaceCatalogPhoto>();
+builder.Services.AddScoped<SecondCheck>();
 builder.Services.AddScoped<SendBeer>();
 builder.Services.AddScoped<SendFeedback>();
 builder.Services.AddScoped<GiveStrike>();
@@ -93,6 +103,7 @@ builder.Services.AddScoped<ReadReportedPhoto>();
 builder.Services.AddScoped<SendLoginCode>();
 builder.Services.AddScoped<StartGoogleSignIn>();
 builder.Services.AddScoped<AlertAboutNewDevice>();
+builder.Services.AddScoped<UndoFact>();
 builder.Services.AddScoped<WelcomePerson>();
 
 if (Assembly.GetEntryAssembly()?.GetName().Name != ContractGenerator)
@@ -118,6 +129,13 @@ if (args is [EraseExpiredCommand])
     return;
 }
 
+if (args is [ForgetAdminKeysCommand])
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<IAdminKeyStore>().ForgetAllAsync(CancellationToken.None);
+    return;
+}
+
 app.UsePathBase(ApiAddress.Base);
 app.UseNoCacheByDefault();
 app.UseExceptionHandler();
@@ -125,6 +143,7 @@ app.UseStatusCodePages();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseAdminProofs();
 app.MapOpenApi().AllowAnonymous();
 app.MapHealthEndpoints();
 app.MapBeerEndpoints();
@@ -155,5 +174,8 @@ app.MapReviewEndpoints();
 app.MapReportEndpoints();
 app.MapFeedbackEndpoints();
 app.MapStrikeEndpoints();
+app.MapSecondCheckEndpoints();
+app.MapAssistantEndpoints();
+app.MapAssistantConnectionEndpoints();
 
 await app.RunAsync();

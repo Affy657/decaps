@@ -19,8 +19,12 @@ export const ADMIN_STATE = 'test-results/journeys/admin.json'
 export const MEMBER_STATE = 'test-results/journeys/member.json'
 export const BARCODE = '2000000000015'
 
-const outputOf = (command: string) =>
-  execSync(command, { encoding: 'utf8', maxBuffer: ONE_HUNDRED_MEGABYTES })
+export const outputOf = (command: string, environment = {}) =>
+  execSync(command, {
+    encoding: 'utf8',
+    maxBuffer: ONE_HUNDRED_MEGABYTES,
+    env: { ...process.env, ...environment },
+  })
 
 export const newName = (start: string) => `${start}${randomInt(1_000_000, 9_999_999)}`
 

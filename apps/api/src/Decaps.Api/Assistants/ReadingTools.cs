@@ -1,0 +1,100 @@
+using System.ComponentModel;
+using Decaps.Application;
+using Decaps.Application.Assistants;
+using Decaps.Application.Beers;
+using Decaps.Application.Breweries;
+using Decaps.Application.CatalogGaps;
+using Decaps.Domain.Assistants;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
+using ModelContextProtocol;
+using ModelContextProtocol.Server;
+
+namespace Decaps.Api.Assistants;
+
+[McpServerToolType]
+public sealed class ReadingTools(IFilledEntries entries)
+{
+    private const string PageDescription = "The page to read, from 1";
+
+    [McpServerTool(Name = "list_missing_data", Title = "List what is missing", ReadOnly = true, OpenWorld = false)]
+    [Description("Lists the beers and the breweries that have blanks, with the names of these blanks. The emptiest first, 100 of each on a page, with the full counts.")]
+    public static async Task<MissingData> ListMissingDataAsync(
+        ReadCatalogGaps gaps,
+        CancellationToken cancellationToken,
+        [Description(PageDescription)] int page = 1) =>
+        MissingData.From(await gaps.FindFillableAsync(ListPage.Of(page), cancellationToken));
+
+    [McpServerTool(Name = "search_beers", Title = "Search the beers", ReadOnly = true, OpenWorld = false)]
+    [Description("Finds the beers of the catalog whose name matches the words. At most 50.")]
+    public static async Task<IReadOnlyList<FoundBeer>> SearchBeersAsync(
+        SearchCatalogEntries search,
+        [Description("One or more words of the name of the beer")] string words,
+        CancellationToken cancellationToken) =>
+        string.IsNullOrWhiteSpace(words)
+            ? throw new McpException("Type one word at least.")
+            : [.. (await search.ExecuteAsync(words, cancellationToken)).Select(FoundBeer.From)];
+
+    [McpServerTool(Name = "list_breweries", Title = "List the breweries", ReadOnly = true, OpenWorld = false)]
+    [Description("Lists every brewery of the catalog, by name.")]
+    public static async Task<IReadOnlyList<FoundBrewery>> ListBreweriesAsync(
+        IBreweries breweries,
+        CancellationToken cancellationToken) =>
+        [.. (await breweries.ReadAllByNameAsync(cancellationToken)).Select(FoundBrewery.From)];
+
+    [McpServerTool(Name = "read_beer", Title = "Read a beer", ReadOnly = true, OpenWorld = false)]
+    [Description("Reads what the catalog knows about a beer, and what you wrote there before. A value that is undone was wrong: do not write it again.")]
+    public async Task<EntryDetails> ReadBeerAsync(
+        [Description("The id of the beer")] Guid beerId,
+        CancellationToken cancellationToken) =>
+        await ReadAsync(new EntryId.OfBeer(new BeerId(beerId)), cancellationToken)
+        ?? throw new McpException("No beer has this id.");
+
+    [McpServerTool(Name = "read_brewery", Title = "Read a brewery", ReadOnly = true, OpenWorld = false)]
+    [Description("Reads what the catalog knows about a brewery, and what you wrote there before. A value that is undone was wrong: do not write it again.")]
+    public async Task<EntryDetails> ReadBreweryAsync(
+        [Description("The id of the brewery")] Guid breweryId,
+        CancellationToken cancellationToken) =>
+        await ReadAsync(new EntryId.OfBrewery(new BreweryId(breweryId)), cancellationToken)
+        ?? throw new McpException("No brewery has this id.");
+
+    [McpServerTool(Name = "list_written_data", Title = "List what was written", ReadOnly = true, OpenWorld = false)]
+    [Description("Lists the values written with these tools, with their source. The latest first, 100 on a page, with the full count.")]
+    public async Task<WrittenData> ListWrittenDataAsync(
+        CancellationToken cancellationToken,
+        [Description(PageDescription)] int page = 1)
+    {
+        var read = ListPage.Of(page);
+        return WrittenData.From(await entries.ReadLatestAsync(read.Start..read.End, cancellationToken));
+    }
+
+    private async Task<EntryDetails?> ReadAsync(EntryId id, CancellationToken cancellationToken) =>
+        await entries.ReadAsync(id, cancellationToken) is { } entry
+            ? new EntryDetails(
+                NameOf(entry.Content),
+                (entry.Content as BreweryContent)?.Brewery.Country,
+                KnownIn(entry.Content),
+                [.. entry.Facts.Select(FilledValue.From)])
+            : null;
+
+    private static Dictionary<string, string> KnownIn(EntryContent content)
+    {
+        var known = new Dictionary<string, string>();
+        foreach (var field in Enum.GetValues<CatalogField>())
+        {
+            if (field != CatalogField.Name && content.Read(field) is { } value)
+            {
+                known.Add(EnumNames.Of(field), value);
+            }
+        }
+
+        return known;
+    }
+
+    private static string NameOf(EntryContent content) => content switch
+    {
+        BeerContent beer => beer.Beer.Name,
+        BreweryContent brewery => brewery.Brewery.Name,
+        _ => string.Empty,
+    };
+}

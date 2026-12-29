@@ -10,6 +10,8 @@ public enum ErrorCode
     EmailNotSent,
     WrongCode,
     ExpiredCode,
+    TooManyWrongCodes,
+    SecondCheckNeeded,
     AdultsOnly,
     InvalidUsername,
     UsernameTaken,
@@ -34,4 +36,7 @@ public enum ErrorCode
     RecipientUnavailable,
     TooManySentBeers,
     TooManyCalls,
+    NotFromClaude,
+    FactChangedSince,
+    BreweryInUse,
 }

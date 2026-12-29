@@ -1,5 +1,7 @@
+import { toCollectedBeer } from '@/features/collection/collectedBeer'
 import { RECORD_NAME } from '@/features/game/record'
 import type { OwnedBeer, Tier, TierStep } from '@/shared/api/client'
+import { writtenCopy } from '@/shared/api/copies'
 import { beerChangePath, beerPath, memberPath, PATHS, stylePath } from '@/shared/paths'
 import { answering, BROKEN, refusing, SILENT } from '@/shared/simulation/simulation'
 import {
@@ -37,6 +39,9 @@ const TOO_MANY = 429
 const OPENED_STYLE = 'ipa'
 const FEW_BEERS = LUCAS_BEERS.slice(0, 2)
 
+const LAST_NIGHT = new Date().setHours(-3, 20)
+const COPIED_COLLECTION = { ...COLLECTION, beers: COLLECTION.beers.map(toCollectedBeer) }
+
 const collectionWith = (beer: OwnedBeer) => ({ ...COLLECTION, beers: [beer, ...COLLECTION.beers] })
 
 const inOpenedStyle = (beer: OwnedBeer): OwnedBeer => ({ ...beer, style: OPENED_STYLE })
@@ -46,6 +51,11 @@ export const collectionCases = {
   huge: caseAt(PATHS.collection, { 'GET /me/collection': answering(HUGE_COLLECTION) }),
   loading: caseAt(PATHS.collection, { 'GET /me/collection': SILENT }),
   failure: caseAt(PATHS.collection, { 'GET /me/collection': BROKEN }),
+  fromMemory: caseAt(
+    PATHS.collection,
+    {},
+    { isOffline: true, kept: writtenCopy('collection', COPIED_COLLECTION, LAST_NIGHT) },
+  ),
   overflowing: caseAt(PATHS.collection, {}, { isOverflowing: true }),
   cheers: caseAt(beerPath(FACTICE.id), {
     'GET /beers/{beer}': answering({

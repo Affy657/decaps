@@ -8,6 +8,7 @@ type ButtonLinkProps = {
   readonly variant?: 'primary' | 'secondary' | 'ghost'
   readonly replace?: boolean
   readonly reloadDocument?: boolean
+  readonly inNewTab?: boolean
   readonly ariaLabel?: string
   readonly children: ReactNode
 }
@@ -17,6 +18,7 @@ export function ButtonLink({
   variant = 'primary',
   replace = false,
   reloadDocument = false,
+  inNewTab = false,
   ariaLabel,
   children,
 }: ButtonLinkProps) {
@@ -25,6 +27,8 @@ export function ButtonLink({
       to={to}
       replace={replace}
       reloadDocument={reloadDocument}
+      target={inNewTab ? '_blank' : undefined}
+      rel={inNewTab ? 'noreferrer' : undefined}
       aria-label={ariaLabel}
       className={clsx(styles.button, styles[variant], variant !== 'ghost' && styles.fullWidth)}
     >

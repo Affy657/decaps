@@ -1,9 +1,11 @@
 import type {
   AdditionToCheck,
+  Assistant,
   BeerToComplete,
   BreweryEntry,
   BreweryToComplete,
   CatalogEntry,
+  CatalogFact,
   CatalogGaps,
   ChangeToCheck,
   ClaimToCheck,
@@ -12,6 +14,7 @@ import type {
   MemberAdditions,
   ReportToCheck,
   Reviews,
+  SecondCheck,
   WholeEntry,
 } from '@/shared/api/client'
 
@@ -216,5 +219,40 @@ export function memberAdditionsWith(facts: Partial<MemberAdditions> = {}): Membe
     rejectedCount: 1,
     latest: [memberAdditionWith()],
     ...facts,
+  }
+}
+
+export function secondCheckWith(facts: Partial<SecondCheck> = {}): SecondCheck {
+  return { isSetUp: true, isOpen: true, recoveryCodesLeft: 10, ...facts }
+}
+
+export function factWith(facts: Partial<CatalogFact> = {}): CatalogFact {
+  return {
+    id: 'fact-1',
+    beerId: null,
+    breweryId: 'factice',
+    entryName: 'Brasserie de la Factice',
+    field: 'city',
+    value: 'Faussebourg',
+    story: null,
+    source: 'https://www.factice.example/histoire',
+    filledAt: new Date().toISOString(),
+    isUndone: false,
+    ...facts,
+  }
+}
+
+export function assistantWith(changed: Partial<Assistant> = {}): Assistant {
+  const facts = changed.facts ?? [factWith()]
+  return {
+    address: 'https://decaps.example/api/mcp',
+    access: {
+      approvedAt: '2026-12-28T12:00:00Z',
+      expiresAt: '2027-01-27T12:00:00Z',
+      lastUsedAt: new Date().toISOString(),
+    },
+    factCount: facts.length,
+    facts,
+    ...changed,
   }
 }

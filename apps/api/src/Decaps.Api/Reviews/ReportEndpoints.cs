@@ -19,8 +19,14 @@ public static class ReportEndpoints
             .WithName("ReadReportedPhoto")
             .ProducesPhoto()
             .ProducesChangeProblems();
-        admin.MapPut("/reports/{report}/approval", ApproveAsync).WithName("ApproveReport").ProducesChangeProblems();
-        admin.MapPut("/reports/{report}/rejection", RejectAsync).WithName("RejectReport").ProducesChangeProblems();
+        admin.MapPut("/reports/{report}/approval", ApproveAsync)
+            .WithName("ApproveReport")
+            .RequireRecentProofWhen<ReportApprovalBody>(body => body.Strike is not null)
+            .ProducesChangeProblems();
+        admin.MapPut("/reports/{report}/rejection", RejectAsync)
+            .WithName("RejectReport")
+            .RequireRecentProofWhen<ReportRejectionBody>(body => body.IsAbusive)
+            .ProducesChangeProblems();
         return routes;
     }
 

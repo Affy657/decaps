@@ -1,4 +1,5 @@
 using Decaps.Domain.Additions;
+using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
@@ -38,6 +39,12 @@ public sealed class DecapsDbContext(DbContextOptions<DecapsDbContext> options) :
     public DbSet<SignUp> SignUps => Set<SignUp>();
 
     public DbSet<Session> Sessions => Set<Session>();
+
+    public DbSet<AdminKey> AdminKeys => Set<AdminKey>();
+
+    public DbSet<AssistantAccess> AssistantAccesses => Set<AssistantAccess>();
+
+    public DbSet<CatalogFact> CatalogFacts => Set<CatalogFact>();
 
     public DbSet<SignInAlert> SignInAlerts => Set<SignInAlert>();
 

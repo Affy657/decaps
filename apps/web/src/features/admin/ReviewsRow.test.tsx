@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { ReviewsRow } from './ReviewsRow'
 import { additionWith, changeWith, claimWith, reviewsWith } from './testReviews'
@@ -13,10 +13,10 @@ const WAITING = reviewsWith({
   changeRequests: [changeWith()],
 })
 
-function openFor(isAdmin: boolean, reviews = WAITING) {
+function openFor(isAdmin: boolean, answer = () => Response.json(WAITING)) {
   const requests = stubApi({
     'GET /me': () => Response.json({ ...SAMPLE_PROFILE, isAdmin }),
-    'GET /admin/reviews': () => Response.json(reviews),
+    'GET /admin/reviews': answer,
   })
   const router = createMemoryRouter([
     { path: '/', Component: ReviewsRow },
@@ -38,10 +38,16 @@ describe('ReviewsRow', () => {
   })
 
   it('shows no count when nothing is waiting', async () => {
-    openFor(true, reviewsWith())
+    openFor(true, () => Response.json(reviewsWith()))
     const row = await screen.findByRole('link', { name: /À faire/ })
     expect(row).toHaveTextContent('À faireVisible par toi seul')
     expect(row).not.toHaveTextContent('0')
+  })
+
+  it('says that a code is needed, instead of an empty count', async () => {
+    openFor(true, refusal(403, 'secondCheckNeeded'))
+    const row = await screen.findByRole('link', { name: /À faire/ })
+    await waitFor(() => expect(row).toHaveTextContent('S’ouvre avec un code de ton appli'))
   })
 
   it('is not there for the other members, who ask nothing', async () => {

@@ -28,5 +28,8 @@ public sealed record BeerToComplete(
         .Select(fact => fact.Gap),
     ];
 
+    public IReadOnlyList<BeerGap> FindFillableGaps() =>
+        [.. FindGaps().Where(gap => gap is not (BeerGap.Format or BeerGap.Photo))];
+
     public bool IsBlank => Beer is { Style: null, AlcoholByVolume: null } && !HasBrewery && !HasStory;
 }

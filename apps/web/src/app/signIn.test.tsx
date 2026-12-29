@@ -582,7 +582,7 @@ describe('the profile and the settings', () => {
     )
     await user.click(screen.getByRole('radio', { name: /^Same as phone/ }))
     expect(await screen.findByRole('dialog', { name: 'Langue' })).toBeInTheDocument()
-    expect(localStorage).toHaveLength(0)
+    expect(readLanguageChoice()).toBe('phone')
   })
 
   it('shows the theme the member chooses, until they go back to the one of the phone', async () => {

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
 import type { Language } from '@/shared/i18n/languages'
+import { readRecentBeers, rememberBeer } from '@/shared/recentBeers'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { openTool } from './openTool'
 import { UnitPricePage } from './UnitPricePage'
@@ -39,6 +40,14 @@ async function openPicker() {
 
 const beersIn = (picker: Awaited<ReturnType<typeof openPicker>>) =>
   picker.getAllByRole('listitem').map((item) => within(item).getByRole('button'))
+
+const recentIn = (picker: Awaited<ReturnType<typeof openPicker>>) =>
+  within(picker.getByRole('region', { name: 'Récentes' }))
+
+const namesIn = (list: Awaited<ReturnType<typeof openPicker>>) =>
+  within(list.getByRole('list'))
+    .getAllByRole('button')
+    .map((button) => button.getAttribute('aria-label'))
 
 describe('UnitPricePage', () => {
   afterEach(() => {
@@ -102,8 +111,68 @@ describe('UnitPricePage', () => {
     await userEvent.type(search, 'bobard 39')
     expect(beersIn(picker)).toHaveLength(1)
     await userEvent.type(search, '9')
-    expect(picker.getByText('Aucune bière à l’horizon')).toBeVisible()
+    expect(picker.getByText('Aucune bière à l’horizon', { selector: '[aria-live]' })).toBeVisible()
     expect(picker.getByRole('button', { name: 'Pas dans ma collection' })).toBeVisible()
+  })
+
+  it('finds again the beers chosen last, without a search', async () => {
+    rememberBeer({ centiliters: 50, alcoholByVolume: 8.5 })
+    rememberBeer('bobard-39 bottle33')
+    rememberBeer('gone bottle33')
+    stubApi({ 'GET /me/collection': () => Response.json(collectionOf(...MANY)) })
+    await openPage()
+    const picker = await openPicker()
+    expect(namesIn(recentIn(picker))).toEqual([
+      expect.stringMatching(/^Bobard 39, bouteille 33\scl, 5\s%$/),
+      expect.stringMatching(/^Bière, 50\scl, 8,5\s%$/),
+    ])
+    await userEvent.type(picker.getByRole('searchbox'), 'bobard')
+    expect(picker.queryByRole('heading', { name: 'Récentes' })).not.toBeInTheDocument()
+    await userEvent.clear(picker.getByRole('searchbox'))
+    await userEvent.click(recentIn(picker).getByRole('button', { name: /^Bière/ }))
+    expect(screen.getByLabelText('Quantité (cl)')).toHaveValue('50')
+    expect(screen.getByLabelText('Degré (%)')).toHaveValue('8,5')
+    expect(readRecentBeers()[0]).toEqual({ centiliters: 50, alcoholByVolume: 8.5 })
+  })
+
+  it('remembers the beer chosen in the collection', async () => {
+    stubApi({ 'GET /me/collection': () => Response.json(collectionOf(...MANY)) })
+    await openPage()
+    const picker = await openPicker()
+    expect(picker.queryByRole('heading', { name: 'Récentes' })).not.toBeInTheDocument()
+    await userEvent.click(picker.getByRole('button', { name: /^Bobard 7,/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^Changer de bière/ }))
+    expect(namesIn(recentIn(picker))).toEqual([expect.stringMatching(/^Bobard 7,/)])
+  })
+
+  it('does not repeat a collection that fits in the history', async () => {
+    rememberBeer('canular can50')
+    stubApi({ 'GET /me/collection': () => Response.json(collectionOf(STRONG)) })
+    await openPage()
+    const picker = await openPicker()
+    expect(picker.getAllByRole('button', { name: /^Canular/ })).toHaveLength(1)
+    expect(picker.queryByRole('heading')).toHaveTextContent('Quelle bière ?')
+  })
+
+  it('takes a recent beer of the collection, which becomes the last one', async () => {
+    rememberBeer('bobard-39 bottle33')
+    rememberBeer('bobard-7 bottle33')
+    stubApi({ 'GET /me/collection': () => Response.json(collectionOf(...MANY)) })
+    await openPage()
+    const recent = recentIn(await openPicker())
+    await userEvent.click(recent.getByRole('button', { name: /^Bobard 39/ }))
+    expect(screen.getByRole('button', { name: /^Changer de bière : Bobard 39/ })).toBeVisible()
+    expect(readRecentBeers()).toEqual(['bobard-39 bottle33', 'bobard-7 bottle33'])
+  })
+
+  it('erases the history', async () => {
+    rememberBeer('bobard-39 bottle33')
+    stubApi({ 'GET /me/collection': () => Response.json(collectionOf(...MANY)) })
+    await openPage()
+    const picker = await openPicker()
+    await userEvent.click(picker.getByRole('button', { name: 'Effacer les bières récentes' }))
+    expect(picker.queryByRole('heading', { name: 'Récentes' })).not.toBeInTheDocument()
+    expect(readRecentBeers()).toEqual([])
   })
 
   it('works without the collection', async () => {
@@ -145,6 +214,7 @@ describe('UnitPricePage', () => {
 
   it('has no accessibility problem', async () => {
     stubApi({ 'GET /me/collection': () => Response.json(collectionOf(STRONG, ...MANY)) })
+    rememberBeer('bobard-39 bottle33')
     const { container } = await openPage()
     await openPicker()
     expect(await axe(container)).toHaveNoViolations()

@@ -4,11 +4,13 @@ import { keepLanguageChoice } from '@/shared/i18n/languages'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import { PATHS } from '@/shared/paths'
 import { withApp } from '@/shared/test/withApp'
+import { AssistantPage } from './AssistantPage'
 import { BreweriesPage } from './BreweriesPage'
 import { BreweryEntryPage } from './BreweryEntryPage'
 import { CatalogPage } from './CatalogPage'
 import { ChangePage } from './ChangePage'
 import { ClaimPage } from './ClaimPage'
+import { ConnectAssistantPage } from './ConnectAssistantPage'
 import { EntryPage } from './EntryPage'
 import { MemberAdditionsPage } from './MemberAdditionsPage'
 import { MemberFeedbackPage } from './MemberFeedbackPage'
@@ -17,6 +19,7 @@ import { QueuePage } from './QueuePage'
 import { ReportPage } from './ReportPage'
 import { ReviewPage } from './ReviewPage'
 import { ReviewsPage } from './ReviewsPage'
+import { SecondCheckPage } from './SecondCheckPage'
 
 const loader = loadPageTexts
 
@@ -33,6 +36,9 @@ const PAGES = [
   { path: PATHS.knownBreweries, loader, Component: BreweriesPage },
   { path: `${PATHS.knownBreweries}/:breweryId`, loader, Component: BreweryEntryPage },
   { path: PATHS.merge, loader, Component: MergePage },
+  { path: PATHS.assistant, loader, Component: AssistantPage },
+  { path: PATHS.connectAssistant, loader, Component: ConnectAssistantPage },
+  { path: PATHS.secondCheck, loader, Component: SecondCheckPage },
   { path: `${PATHS.memberAdditions}/:username`, loader, Component: MemberAdditionsPage },
 ]
 

@@ -1,4 +1,5 @@
 using AwesomeAssertions;
+using Decaps.Application;
 using Decaps.Application.CatalogGaps;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
@@ -119,8 +120,7 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
     [Fact]
     public async Task Counts_everything_but_lists_a_hundred_at_most()
     {
-        _beers.AddRange(Enumerable.Repeat(Complete("Toc Pils") with { HasStory = false }, 120));
-        _breweries.AddRange(Enumerable.Repeat(new BreweryToComplete(Brew("Brasserie A"), BeerCount: 1), 101));
+        FillTwoPages();
 
         var gaps = await ReadAsync();
 
@@ -130,11 +130,36 @@ public sealed class ReadCatalogGapsTests : ICatalogGaps
         gaps.BreweryCount.Should().Be(101);
     }
 
+    [Theory]
+    [InlineData(0, 100, 100)]
+    [InlineData(1, 100, 100)]
+    [InlineData(2, 20, 1)]
+    [InlineData(3, 0, 0)]
+    [InlineData(int.MaxValue, 0, 0)]
+    public async Task Gives_what_can_be_filled_page_by_page(int page, int beers, int breweries)
+    {
+        FillTwoPages();
+
+        var gaps = await new ReadCatalogGaps(this).FindFillableAsync(
+            ListPage.Of(page),
+            TestContext.Current.CancellationToken);
+
+        gaps.Beers.Should().HaveCount(beers);
+        gaps.Breweries.Should().HaveCount(breweries);
+        (gaps.BeerCount, gaps.BreweryCount).Should().Be((120, 101));
+    }
+
     public Task<IReadOnlyList<BeerToComplete>> ReadBeersAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<BeerToComplete>>(_beers);
 
     public Task<IReadOnlyList<BreweryToComplete>> ReadBreweriesAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<BreweryToComplete>>(_breweries);
+
+    private void FillTwoPages()
+    {
+        _beers.AddRange(Enumerable.Repeat(Complete("Toc Pils") with { HasStory = false }, 120));
+        _breweries.AddRange(Enumerable.Repeat(new BreweryToComplete(Brew("Brasserie A"), BeerCount: 1), 101));
+    }
 
     private Task<FoundGaps> ReadAsync() =>
         new ReadCatalogGaps(this).ExecuteAsync(TestContext.Current.CancellationToken);

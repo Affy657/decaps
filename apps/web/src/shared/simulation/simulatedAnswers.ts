@@ -6,6 +6,7 @@ import type { RunningSimulation } from './simulation'
 export type SimulatedAnswer<Body> =
   | { readonly kind: 'body' | 'lastBody'; readonly body: Body }
   | { readonly kind: 'refusal'; readonly status: number; readonly code: ApiErrorCode }
+  | { readonly kind: 'done' }
   | { readonly kind: 'silent' }
   | { readonly kind: 'broken' }
 
@@ -82,6 +83,7 @@ function toResponse(answer: SimulatedAnswer<unknown>, signal: AbortSignal) {
   if (answer.kind === 'refusal') {
     return Response.json({ code: answer.code }, { status: answer.status })
   }
+  if (answer.kind === 'done') return new Response(null, { status: NO_CONTENT })
   if (answer.kind === 'silent') return givenUp(signal)
   throw new TypeError('The simulated server is down.')
 }

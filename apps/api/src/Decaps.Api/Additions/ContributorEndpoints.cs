@@ -22,8 +22,8 @@ public static class ContributorEndpoints
             .WithName("ReadMemberAdditions")
             .ProducesApiProblem(StatusCodes.Status401Unauthorized)
             .ProducesApiProblem(StatusCodes.Status404NotFound);
-        admin.MapPut(BlockPath, BlockAsync).WithName("BlockAdditions").ProducesChangeProblems();
-        admin.MapDelete(BlockPath, UnblockAsync).WithName("UnblockAdditions").ProducesChangeProblems();
+        admin.MapPut(BlockPath, BlockAsync).WithName("BlockAdditions").RequireRecentProof().ProducesChangeProblems();
+        admin.MapDelete(BlockPath, UnblockAsync).WithName("UnblockAdditions").RequireRecentProof().ProducesChangeProblems();
         return routes;
     }
 

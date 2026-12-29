@@ -15,8 +15,9 @@ const DEV_TESTS = [
   'reader.spec.ts',
   'removal.spec.ts',
   'scanContrast.spec.ts',
-  'underlinedActions.spec.ts',
+  'secondCheck.spec.ts',
 ]
+const ONE_BROWSER_DEV_TESTS = ['accessibility.spec.ts', 'underlinedActions.spec.ts']
 const BUILD_TESTS = ['build.spec.ts', 'scan.spec.ts']
 const CHROMIUM_BUILD_TESTS = ['notifications.spec.ts']
 const PHONE_SIZE_TESTS = ['phoneSizes.spec.ts', 'simulations.spec.ts']
@@ -47,7 +48,7 @@ export default defineConfig({
   projects: [
     {
       name: 'android',
-      testMatch: DEV_TESTS,
+      testMatch: [...DEV_TESTS, ...ONE_BROWSER_DEV_TESTS],
       use: { ...devices['Pixel 7'], baseURL: DEV_URL },
     },
     {

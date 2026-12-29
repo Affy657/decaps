@@ -2,12 +2,19 @@ namespace Decaps.Application.CatalogGaps;
 
 public sealed class ReadCatalogGaps(ICatalogGaps catalog)
 {
-    private const int ListLimit = 100;
+    public Task<FoundGaps> ExecuteAsync(CancellationToken cancellationToken) =>
+        FindAsync(beer => beer.FindGaps() is not [], ListPage.First, cancellationToken);
 
-    public async Task<FoundGaps> ExecuteAsync(CancellationToken cancellationToken)
+    public Task<FoundGaps> FindFillableAsync(ListPage page, CancellationToken cancellationToken) =>
+        FindAsync(beer => beer.FindFillableGaps() is not [], page, cancellationToken);
+
+    private async Task<FoundGaps> FindAsync(
+        Func<BeerToComplete, bool> isIncomplete,
+        ListPage page,
+        CancellationToken cancellationToken)
     {
         var beers = (await catalog.ReadBeersAsync(cancellationToken))
-            .Where(beer => beer.FindGaps() is not [])
+            .Where(isIncomplete)
             .OrderByDescending(beer => beer.IsBlank)
             .ThenByDescending(beer => beer.MemberCount)
             .ThenBy(beer => beer.Beer.Name, StringComparer.Ordinal)
@@ -20,8 +27,8 @@ public sealed class ReadCatalogGaps(ICatalogGaps catalog)
             .ToList();
         return new FoundGaps(
             beers.Count,
-            [.. beers.Take(ListLimit)],
+            [.. beers.Skip(page.Start).Take(ListPage.Size)],
             breweries.Count,
-            [.. breweries.Take(ListLimit)]);
+            [.. breweries.Skip(page.Start).Take(ListPage.Size)]);
     }
 }

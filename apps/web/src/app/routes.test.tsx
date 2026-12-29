@@ -12,6 +12,7 @@ import {
   feedbackWith,
   memberAdditionsWith,
   reviewsWith,
+  secondCheckWith,
   wholeEntryWith,
 } from '@/features/admin/testReviews'
 import { catalogBeerWith, collectionOf, ownedBeer } from '@/features/collection/testBeers'
@@ -295,6 +296,15 @@ describe('routes', () => {
     await waitFor(() => expect(address()).toBe('/app/settings'))
   })
 
+  it('leads a member from the settings to their data and back', async () => {
+    const address = renderAt('/app/settings')
+    await userEvent.click(await screen.findByRole('link', { name: 'Télécharger mes données' }))
+    expect(await screen.findByRole('button', { name: 'Télécharger' })).toBeInTheDocument()
+    expect(address()).toBe('/app/settings/data')
+    await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
+    await waitFor(() => expect(address()).toBe('/app/settings'))
+  })
+
   it('shows the version in the settings, and leads to what it brings', async () => {
     const address = renderAt('/app/settings')
     const row = await screen.findByRole('link', { name: /^Nouveautés/ })
@@ -335,6 +345,7 @@ describe('routes', () => {
     stubApi({
       ...MEMBER,
       'GET /me': () => Response.json({ ...SAMPLE_PROFILE, isAdmin: true }),
+      'GET /admin/second-check': () => Response.json(secondCheckWith()),
       'GET /admin/reviews': () => Response.json(reviewsWith({ additions: [additionWith()] })),
       'GET /admin/members/Lucas/additions': () => Response.json(memberAdditionsWith()),
     })
@@ -356,12 +367,16 @@ describe('routes', () => {
     { path: '/app/admin/beers/canular-cerise', title: 'Corriger la fiche' },
     { path: '/app/admin/breweries', title: 'Brasseries' },
     { path: '/app/admin/breweries/factice', title: 'Corriger la brasserie' },
+    { path: '/app/admin/second-check', title: 'Deuxième vérification' },
+    { path: '/app/admin/assistant', title: 'Claude' },
+    { path: '/app/admin/assistant/authorization', title: 'Connecter Claude' },
     { path: '/app/admin/reports/report-1', title: 'Profil signalé' },
     { path: '/app/admin/feedback/feedback-1', title: 'Retour d’un membre' },
   ])('shows the admin $path', async ({ path, title }) => {
     stubApi({
       ...MEMBER,
       'GET /me': () => Response.json({ ...SAMPLE_PROFILE, isAdmin: true }),
+      'GET /admin/second-check': () => Response.json(secondCheckWith()),
       'GET /admin/reviews': () =>
         Response.json(
           reviewsWith({

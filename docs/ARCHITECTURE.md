@@ -113,6 +113,9 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 | `change_requests` | beer, first field and its new value, the other fields and theirs, member, status, dates | Created by "Suggest a change", with one new value per field. A single open request per member and per beer: a new one joins it, and the last value sent for a field wins. The admin accepts all of it or only some fields, and an approved request keeps only those. The first field has its own columns so that the version before 0.18.0 still reads the row. |
 | `members` | email hash, language, username, badge, description, date the 18+ box was confirmed, additions blocked or not, by the admin or until a date by the strikes, date of the suspension | The username is unique, ignoring accents and case. It only takes Latin letters, so that no lookalike letter lets a member pass for another. |
 | `sessions`, `login_codes`, `google_returns`, `sign_ups` | open sessions, sent codes, returns from Google, people who signed in and have no profile yet | Erased at night once expired, one day later for a code, because the limits count them. A code, a session or a sign-up is only kept as a hash. A session also has the type of its device, its browser and the day of its last visit. |
+| `admin_keys` | email hash, encrypted key of the authenticator app, hashes of the recovery codes left, last code used, wrong codes in a row | One row per admin who set the second check up. It outlives the account. The date of the last right code is on the session. See [0048](adr/0048-second-check-for-the-admin.md). |
+| `assistant_accesses` | admin, client, date of the approval, hashes of the code and of the tokens, date of the last token | One row per admin who let Claude in. It ends 30 days after the approval and is erased the following night. |
+| `catalog_facts` | beer or brewery, field, value, source, date, undone or not | One row per value that Claude wrote. An undone one is kept, so that Claude does not write it again. Merging two beers moves the ones that the kept beer takes, and all the undone ones. See [0049](adr/0049-claude-fills-the-catalog-from-a-chat.md). |
 | `sign_in_alerts` | member, date sent | One row per email about a new device, because the limits count them. It loses its member when the account is deleted. Erased the night after one day. |
 | `devices` | session, address given by the browser, its two encryption keys | One row per session that turned the notifications on, erased with it. The address belongs to the service of a known browser. |
 | `follows` | who follows whom | You cannot follow yourself. |
@@ -172,7 +175,8 @@ All routes are under `/api`, except the pages that a link opens, `GET /{username
 | Beer page | `GET /beers/{beer}`, `GET /breweries/{brewery}` |
 | Friends | `GET /members?username=`, `GET /members/{username}`, `GET /profile-photos/{profilePhoto}`, `PUT`, `DELETE /me/following/{username}`, `GET /me/following`, `GET /me/followers`, `GET /me/leaderboard`, `GET /me/feed`, `PUT`, `DELETE /members/{username}/collection/{beer}/cheer`, `POST /members/{username}/reports` |
 | Sending a beer | `GET`, `POST /me/collection/{beer}/recipients`, `GET /me/sent-beers` |
-| Admin | `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `PUT`, `DELETE /admin/members/{username}/strikes/{strike}`, `GET /admin/beers`, `GET`, `PUT`, `DELETE /admin/beers/{beer}`, `PUT /admin/beers/{beer}/photo`, `PUT /admin/beers/{beer}/info`, `GET /admin/breweries`, `PUT /admin/breweries/{brewery}`, `GET /admin/catalog-gaps`, `POST /admin/beers/merge`, `PUT`, `DELETE /admin/codes/{gtin}`, `GET /admin/reports/{report}/photo`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection`, `PUT /admin/feedback/{feedback}/handling` |
+| Admin | `GET /admin/second-check`, `POST`, `PUT /admin/second-check/key`, `POST /admin/second-check/proofs`, `GET /admin/reviews`, `GET /admin/additions/{addition}/photo`, `PUT /admin/additions/{addition}/approval`, `PUT /admin/additions/{addition}/rejection`, `PUT /admin/claims/{claim}/approval`, `PUT /admin/claims/{claim}/rejection`, `PUT /admin/change-requests/{changeRequest}/approval`, `PUT /admin/change-requests/{changeRequest}/rejection`, `GET /admin/members/{username}/additions`, `PUT`, `DELETE /admin/members/{username}/addition-block`, `PUT`, `DELETE /admin/members/{username}/strikes/{strike}`, `GET /admin/beers`, `GET`, `PUT`, `DELETE /admin/beers/{beer}`, `PUT /admin/beers/{beer}/photo`, `PUT /admin/beers/{beer}/info`, `GET /admin/breweries`, `PUT /admin/breweries/{brewery}`, `GET /admin/catalog-gaps`, `POST /admin/beers/merge`, `PUT`, `DELETE /admin/codes/{gtin}`, `GET /admin/reports/{report}/photo`, `PUT /admin/reports/{report}/approval`, `PUT /admin/reports/{report}/rejection`, `PUT /admin/feedback/{feedback}/handling`, `GET`, `DELETE /admin/assistant`, `POST /admin/assistant/authorizations`, `DELETE /admin/assistant/facts/{fact}` |
+| Claude | `POST /mcp`, `POST /assistant/tokens`, and outside `/api`, `GET /.well-known/oauth-protected-resource/api/mcp` and `GET /.well-known/oauth-authorization-server` |
 
 **Rules**
 
@@ -284,7 +288,8 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 - **First sign-in**: the API answers "profile to create", and the app opens the screen. The person has 30 minutes to finish it. Until then the cookie carries a sign-up, which opens nothing else. The session replaces it once the profile exists, and lasts 180 days.
 - **Signed-in devices**: the settings list the open sessions of the member, and close the others, one by one or all at once. A member has 10 at most: an eleventh closes the one whose last day of use is the oldest. See [0040](adr/0040-signed-in-devices.md).
 - **An email warns about a new device**, when the member is still signed in on another one and joined more than a day ago. Three a day for a member and 10 a day for everyone, beside the 50 codes, so that the alerts never use up the sign-ins. The API waits 5 seconds at most for it, and an email that fails never stops a sign-in. See [0044](adr/0044-email-about-a-new-device.md).
-- **Admin**: a list of email addresses in the server configuration, `Admin__Emails`, compared by their hash. Nothing in the database allows anyone to become an admin.
+- **Admin**: a list of email addresses in the server configuration, `Admin__Emails`, compared by their hash. Nothing in the database allows anyone to become an admin. The admin opens with a code of an authenticator app, for 12 hours, and a sensitive action asks for one of less than 15 minutes, see [0048](adr/0048-second-check-for-the-admin.md).
+- **Claude**: the admin lets it fill the blanks of the catalog from a chat, for 30 days, at `/api/mcp`. It never sees a member nor replaces a value, and each value has a source and can be taken back, see [0049](adr/0049-claude-fills-the-catalog-from-a-chat.md).
 
 **The iPhone risk**: from an installed app, Google opens in another window, and the session may not come back to the app. To be tried on a real iPhone before the beta. If it blocks, the iPhone keeps the email code, which does not have this problem.
 
@@ -296,9 +301,9 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 
 | Address | Content |
 |---|---|
-| `/` | Home. A signed-in member goes straight to their collection |
+| `/` | Home. A signed-in member goes straight to their collection. Its preview in a conversation is written in `index.html` |
 | `/app/...` | All the screens that need an account, and the ones that lead to it: email, code, new profile |
-| `/adrien` | A member's public profile. The API serves this page, so that WhatsApp shows a preview |
+| `/adrien` | A member's public profile. The API serves this page, so that WhatsApp shows a preview. With an invitation in the address, the preview says who invites |
 | `/beers/<id>` | The public page of a beer, with its totals and no name. The API serves it too, for the same preview |
 | `/privacy`, `/legal` | Public pages |
 
@@ -321,7 +326,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | `styles` | The guide of the styles: what each one is, where it comes from, and my beers of that style | `collection`, `friends` |
 | `tools` | The facts about alcohol and the calculators | `account`, `beers`, `collection`, `friends` |
 | `game` | The caps to stack, on a canvas. `round.ts` holds the rules without drawing anything | `collection` |
-| `admin` | To check, to complete, correct, merge, the breweries, a member's additions, reports, the feedback of the members | `beers`, `account`, `friends`, `identify` |
+| `admin` | To check, to complete, correct, merge, the breweries, a member's additions, reports, the feedback of the members, the access of Claude and what it wrote | `beers`, `account`, `friends`, `identify` |
 
 **Rules**
 
@@ -374,6 +379,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 - **What we keep**: username, description, photo, collection, ratings, tastes, the beers sent, the feedback sent, the notification address of a phone that asked for them, and for each open session the type of device, the browser and the day of the last visit. No email address in the database, except the encrypted one of a Google sign-in under way, no location, no date of birth.
 - **A suspended account** is hidden from everyone at once, and deleted 30 days later by the `erase-expired` command. The hash of its address stays for one year, to refuse a new sign-up.
 - **Deleting your account** erases the collection, the photos, the follows, the cheers given and received, the beers sent and received, the feedback, the sessions with their notification address, and the sign-ups. The codes sent stay for two days at most as a hash, and the dates of the alerts without a name, because the sending limits count them. The entries added to the catalog stay with their photo, without a name.
+- **Downloading your data**: the settings give the profile, the collection, the ratings, the hearts, the tastes and the formats in a spreadsheet that the app makes on the phone, see [0047](adr/0047-member-data-in-a-spreadsheet.md). The rest is given on request, at the contact address.
 - **Beer photos**: they go through our sessions with Claude, so through Anthropic, to prepare the entries.
 - **Usage measurement**: queries on our own database, without a tracker. So no cookie banner to plan for that.
 - **Error reports**: they go to Sentry, in Germany, with the version, the page and the technical cause. They hold no member, no IP address, no cookie, no typed text, no parameter of an address and no username: an address that holds one says `someone` instead, and nothing leaves while the app works.
@@ -389,7 +395,7 @@ Keeping everything under `/app` prevents a username from one day taking the addr
 | API on a real Postgres | Every route, permissions, repeated scans, merging, undone deletion |
 | Components | Every building block, in light and dark, accessibility included |
 | Browser | The screens with a fake API: scan, contrast, removal, headers of the site online |
-| Complete journeys | Eight journeys on the whole app, with the real API and a real Postgres: arrival, new beer, unknown beer, rating and deletion, following a friend, sending a beer, sending feedback, admin |
+| Complete journeys | Nine journeys on the whole app, with the real API and a real Postgres: arrival, new beer, unknown beer, rating and deletion, following a friend, sending a beer, sending feedback, admin, Claude |
 | Going back | The API of the last published version reads and writes in the database that the journeys left |
 | Real phone | Mandatory at the end of every stage |
 
@@ -437,7 +443,7 @@ Estimate for 100 active members. Prices were recorded on 2026-12-23.
 | API error | stable code | the language file |
 | Username and description | the member's text | as is |
 
-Five texts leave the server: the email with the code, in the language that the app asks for, the email about a new device and the notifications, in the one of the member, the preview of a profile link, in the one that the member had when they joined, and the preview of a beer link, in French, since nobody knows who will read it.
+Six texts show without the app: the email with the code, in the language that the app asks for, the email about a new device and the notifications, in the one of the member, the preview of a profile link, in the one that the member had when they joined, and the previews of a beer link and of the home, in French, since nobody knows who will read them.
 
 ---
 

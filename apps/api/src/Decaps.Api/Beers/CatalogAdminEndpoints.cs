@@ -30,13 +30,14 @@ public static class CatalogAdminEndpoints
             .Accepts<CatalogPhotoForm>(MediaTypeNames.Multipart.FormData)
             .WithMetadata(new RequestSizeLimitAttribute(SentPhotos.MaximumWeight))
             .ProducesChangeProblems();
-        admin.MapDelete("/beers/{beer}", DeleteBeerAsync).WithName("DeleteBeer").ProducesChangeProblems();
+        admin.MapDelete("/beers/{beer}", DeleteBeerAsync).WithName("DeleteBeer").RequireRecentProof().ProducesChangeProblems();
         admin.MapPost("/beers/merge", MergeBeersAsync)
             .WithName("MergeBeers")
+            .RequireRecentProof()
             .ProducesApiProblem(StatusCodes.Status409Conflict)
             .ProducesChangeProblems();
         admin.MapPut("/codes/{gtin}", CorrectCodeAsync).WithName("CorrectCode").ProducesChangeProblems();
-        admin.MapDelete("/codes/{gtin}", DetachCodeAsync).WithName("DetachCode").ProducesChangeProblems();
+        admin.MapDelete("/codes/{gtin}", DetachCodeAsync).WithName("DetachCode").RequireRecentProof().ProducesChangeProblems();
         return routes;
     }
 

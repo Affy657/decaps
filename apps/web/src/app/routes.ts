@@ -1,6 +1,6 @@
 import { replace, type RouteObject } from 'react-router'
 import { receiveGoogleReturn } from '@/features/account/googleSignIn'
-import { forgetInviter } from '@/features/account/inviter'
+import { forgetAskedPage, forgetInviter } from '@/features/account/inviter'
 import { readPendingCode } from '@/features/account/pendingCode'
 import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
@@ -144,6 +144,33 @@ const adminRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/admin/MergePage')).MergePage }),
   },
   {
+    path: PATHS.secondCheck,
+    ...named(({ admin }) => admin.secondCheck),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await import('@/features/admin/SecondCheckPage')).SecondCheckPage,
+    }),
+  },
+  {
+    path: PATHS.assistant,
+    ...named(({ admin }) => admin.assistant),
+    loader: loadPageTexts,
+    lazy: async () => ({
+      Component: (await import('@/features/admin/AssistantPage')).AssistantPage,
+    }),
+  },
+  {
+    path: PATHS.connectAssistant,
+    ...named(({ admin }) => admin.connectAssistant),
+    loader: () => {
+      forgetAskedPage()
+      return loadPageTexts()
+    },
+    lazy: async () => ({
+      Component: (await import('@/features/admin/ConnectAssistantPage')).ConnectAssistantPage,
+    }),
+  },
+  {
     path: `${PATHS.memberAdditions}/:username`,
     ...named(({ admin }) => admin.additions),
     loader: loadPageTexts,
@@ -206,6 +233,12 @@ const memberRoutes: RouteObject[] = [
     ...named(({ settings }) => settings.devices),
     loader: loadPageTexts,
     lazy: async () => ({ Component: (await import('./pages/DevicesPage')).DevicesPage }),
+  },
+  {
+    path: PATHS.myData,
+    ...named(({ settings }) => settings.myData),
+    loader: loadPageTexts,
+    lazy: async () => ({ Component: (await import('./pages/MyDataPage')).MyDataPage }),
   },
   {
     path: PATHS.feedback,

@@ -2,7 +2,7 @@ import type { BadgeColor, Story } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../domain/format'
-import { dayNamesIn } from './days'
+import { dayInSentenceIn, dayNamesIn } from './days'
 import { countOf, dateFormat, dayFormat, ofMember, withFirst } from './frenchWording'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Wording } from './news'
@@ -88,6 +88,8 @@ const formatKinds: Record<FormatKind, string> = {
 }
 
 const frenchDayName = dayNamesIn('fr-FR')
+const frenchDay = dayInSentenceIn('fr-FR')
+const timeFormat = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' })
 const ratingOutOfFive = (rating: number | null) =>
   rating === null ? 'sans note' : `${decimalFormat.format(rating)} sur 5`
 
@@ -113,6 +115,8 @@ const errors: Record<ApiErrorCode, string> = {
   emailNotSent: 'L’email a raté son départ. Réessaie dans un instant.',
   wrongCode: 'Raté, ce n’est pas le bon code',
   expiredCode: 'Ce code est périmé. Demandes-en un tout frais.',
+  tooManyWrongCodes: 'Cinq codes faux d’affilée. Attends un quart d’heure, puis réessaie.',
+  secondCheckNeeded: 'Il faut un nouveau code de ton appli pour faire ça.',
   adultsOnly: 'Décaps’ est réservé aux 18 ans et plus.',
   invalidUsername: 'De 2 à 20 lettres ou chiffres, sans espace ni point à la fin',
   usernameTaken: 'Trop tard, ce pseudo est déjà pris',
@@ -138,6 +142,9 @@ const errors: Record<ApiErrorCode, string> = {
   tooManyFeedback:
     'Tu as envoyé 20 messages en un jour, laisse-nous le temps de les lire. Réessaie dans quelques heures.',
   breweryNameTaken: 'Cette brasserie existe déjà.',
+  breweryInUse: 'Cette brasserie sert déjà à une fiche. Retire-la d’abord de cette fiche.',
+  notFromClaude: 'Cette demande ne vient pas de Claude. Relance la connexion depuis Claude.',
+  factChangedSince: 'La fiche a changé depuis. Corrige-la à la main.',
   recipientUnavailable: 'Un de ces amis ne peut plus recevoir cette bière. Refais ton choix.',
   tooManySentBeers:
     'C’est 20 envois par jour, même pour les plus généreux. Choisis moins d’amis, ou réessaie plus tard.',
@@ -160,6 +167,7 @@ export const fr = {
   common: {
     about: (subject: string) => `En savoir plus : ${subject}`,
     more: (count: number) => (count > 1 ? `Voir les ${count} autres` : 'Voir l’autre'),
+    results: (count: number) => countOf(count, 'résultat', 'résultats'),
     back: 'Retour',
     unreachable: 'Le serveur nous ignore. Vérifie ta connexion, puis réessaie.',
     appName: "Décaps'",
@@ -488,6 +496,7 @@ export const fr = {
     account: 'Compte',
     signedInAs: (username: string) => `Tu utilises le compte ${username}`,
     devices: 'Appareils connectés',
+    myData: 'Télécharger mes données',
     signOut: 'Se déconnecter',
     deleteAccount: 'Supprimer mon compte',
     deleteAccountQuestion: 'Supprimer ton compte ?',
@@ -499,6 +508,7 @@ export const fr = {
     title: 'À faire',
     oneAddition: 'Ajout à vérifier',
     visibility: 'Visible par toi seul',
+    locked: 'S’ouvre avec un code de ton appli',
     seeAdditions: (member: string) => `Voir les ajouts ${ofMember(member)}`,
     correctBeer: 'Corriger la fiche',
     checkCode: 'Vérifier le code',
@@ -510,6 +520,9 @@ export const fr = {
     feedbackTitle: 'Retour d’un membre',
     mergeTwo: 'Fusionner deux fiches',
     additions: 'Ses ajouts',
+    secondCheck: 'Deuxième vérification',
+    assistant: 'Claude',
+    connectAssistant: 'Connecter Claude',
   },
   language: {
     title: 'Langue',
@@ -819,6 +832,8 @@ export const fr = {
     filter: 'Filtrer',
     activeFilters: (count: number) =>
       `Filtrer, ${countOf(count, 'filtre actif', 'filtres actifs')}`,
+    fromMemory: (readAt: Date, now: Date) =>
+      `De mémoire : ${frenchDay(readAt, now)} à ${timeFormat.format(readAt)}`,
     colors: 'Couleurs',
     all: (count: number) => `Toutes ${count}`,
     colorGroups,

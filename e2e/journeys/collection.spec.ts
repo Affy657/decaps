@@ -86,6 +86,17 @@ test.describe('with a beer already scanned', () => {
     await expect(page).toHaveURL(/\/app\/collection\//)
   })
 
+  test('a member finds their beers again when the server cannot be reached', async ({ page }) => {
+    await page.goto('/app/collection')
+    const card = page.getByRole('link', { name: new RegExp(`^${BEER}`) })
+    await expect(card).toBeVisible()
+    await page.route(/^https?:\/\/[^/]+\/api\//, (route) => route.abort())
+    await page.reload()
+    await expect(page.getByText(/^De mémoire/)).toBeVisible()
+    await card.click()
+    await expect(page.getByRole('heading', { name: BEER })).toBeVisible()
+  })
+
   test('a member reads the story of a beer, then the page of its brewery', async ({ page }) => {
     await page.goto('/app/collection')
     await page.getByRole('link', { name: new RegExp(`^${BEER}`) }).click()

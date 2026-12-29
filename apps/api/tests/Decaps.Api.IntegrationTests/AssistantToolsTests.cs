@@ -1,0 +1,416 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using AwesomeAssertions;
+using Decaps.Api.Assistants;
+using Decaps.Api.Errors;
+using Decaps.Domain.Assistants;
+using Decaps.Domain.Beers;
+using Decaps.Domain.Breweries;
+using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol.Client;
+using ModelContextProtocol.Protocol;
+using Npgsql;
+
+namespace Decaps.Api.IntegrationTests;
+
+public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<PostgresApiFixture>
+{
+    private const string Source = "https://brasserie.example/postiche";
+
+    [Fact]
+    public async Task Offers_only_reading_filling_and_undoing()
+    {
+        await using var claude = await ConnectAsync();
+
+        var tools = await claude.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken);
+
+        tools.Select(tool => tool.Name).Should().BeEquivalentTo(
+            "list_missing_data",
+            "search_beers",
+            "list_breweries",
+            "read_beer",
+            "read_brewery",
+            "list_written_data",
+            "complete_beer",
+            "complete_brewery",
+            "add_brewery",
+            "undo_written_data");
+        var complete = tools.Single(tool => tool.Name == "complete_beer").JsonSchema.ToString();
+        complete.Should().Contain("paleAle").And.Contain("600 characters").And.NotContain("\"complete\"");
+        claude.ServerInstructions.Should().Contain("Never use Open Food Facts");
+    }
+
+    [Fact]
+    public async Task Lists_the_blanks_it_can_fill_without_anything_about_the_members()
+    {
+        var beer = await api.AddBeerAsync();
+        var brewery = await api.AddBreweryAsync();
+        await using var claude = await ConnectAsync();
+
+        var text = await CallAsync(claude, "list_missing_data");
+
+        var missing = Read<JsonElement>(text);
+        Find(missing.GetProperty("beers"), beer.Value).GetProperty("missing").EnumerateArray()
+            .Select(gap => gap.GetString())
+            .Should().Equal("style", "alcoholByVolume", "brewery", "story");
+        Find(missing.GetProperty("breweries"), brewery.Value).GetProperty("missing").GetArrayLength().Should().Be(3);
+        text.Should().NotContain("member").And.NotContain("photo");
+    }
+
+    [Fact]
+    public async Task Fills_a_beer_with_a_new_brewery_then_gives_the_blanks_back()
+    {
+        var beer = await api.AddBeerAsync();
+        await using var claude = await ConnectAsync();
+        var name = $"Brasserie {beer.Value}";
+        var brewery = Read<NewBrewery>(await CallAsync(
+            claude,
+            "add_brewery",
+            new() { ["name"] = name, ["country"] = "be", ["source"] = Source })).BreweryId;
+
+        var answers = await CallAsync(claude, "complete_beer", new()
+        {
+            ["beerId"] = beer.Value,
+            ["values"] = new
+            {
+                brand = new { value = "Another", source = Source },
+                style = new { value = "stout", source = Source },
+                alcoholByVolume = new { value = 6.5, source = "https://world.openfoodfacts.org/product/1" },
+                brewery = new { breweryId = brewery, source = Source },
+                story = new { french = "Née d'une blague.", english = "Born as a joke.", source = Source },
+            },
+        });
+
+        Read<JsonElement>(answers).EnumerateArray().Select(answer => answer.GetProperty("answer").GetString())
+            .Should().Equal("alreadyKnown", "filled", "invalidSource", "filled", "filled");
+        var stored = await ReadBeerAsync(beer);
+        (stored.Brand, stored.Style, stored.AlcoholByVolume).Should().Be(("Postiche", BeerStyle.Stout, null));
+        var info = await ReadInfoAsync(beer);
+        info!.BreweryId.Should().Be(new BreweryId(brewery));
+        info.Story!.English.Value.Should().Be("Born as a joke.");
+
+        using var admin = await api.CreateAdminClientAsync();
+        var facts = (await admin.ReadAsync<AssistantResponse>("/admin/assistant")).Facts
+            .Where(fact => fact.BeerId == beer.Value || fact.BreweryId == brewery)
+            .ToList();
+        facts.Should().HaveCount(4).And.OnlyContain(fact => fact.Source == Source && !fact.IsUndone);
+        facts.Single(fact => fact.Field == CatalogField.Brewery).Value.Should().Be(name);
+        facts.Single(fact => fact.Field == CatalogField.Style).Value.Should().Be("stout");
+        facts.Single(fact => fact.Field == CatalogField.Story).Story!.French.Should().Be("Née d'une blague.");
+        facts.Single(fact => fact.Field == CatalogField.Name).EntryName.Should().Be(name);
+
+        var added = facts.Single(fact => fact.Field == CatalogField.Name).Id;
+        (await UndoAsync(admin, added)).Should().Be((HttpStatusCode.Conflict, ErrorCode.BreweryInUse));
+        foreach (var fact in facts.Where(fact => fact.Field != CatalogField.Name))
+        {
+            (await UndoAsync(admin, fact.Id)).Status.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        (await UndoAsync(admin, added)).Status.Should().Be(HttpStatusCode.NoContent);
+        (await UndoAsync(admin, added)).Status.Should().Be(HttpStatusCode.NotFound);
+        (await admin.ReadAsync<AssistantResponse>("/admin/assistant")).Facts
+            .Single(fact => fact.BeerId == beer.Value && fact.Field == CatalogField.Brewery)
+            .Value.Should().BeNull();
+        (await ReadBeerAsync(beer)).Style.Should().BeNull();
+        (await ReadInfoAsync(beer)).Should().BeNull();
+        (await api.InDatabaseAsync(context => context.Breweries.AnyAsync(
+            known => known.Id == new BreweryId(brewery),
+            TestContext.Current.CancellationToken))).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Fills_a_brewery_and_reads_what_it_wrote()
+    {
+        var brewery = await api.AddBreweryAsync();
+        await using var claude = await ConnectAsync();
+        var filled = new Dictionary<string, object?>
+        {
+            ["breweryId"] = brewery.Value,
+            ["values"] = new
+            {
+                city = new { value = "Lille", source = Source },
+                foundedIn = new { value = 1857, source = Source },
+            },
+        };
+
+        await CallAsync(claude, "complete_brewery", filled);
+
+        var details = Read<JsonElement>(await CallAsync(claude, "read_brewery", new() { ["breweryId"] = brewery.Value }));
+        details.GetProperty("country").GetString().Should().Be("be");
+        details.GetProperty("known").GetProperty("foundedIn").GetString().Should().Be("1857");
+        var city = details.GetProperty("written").EnumerateArray()
+            .Single(written => written.GetProperty("field").GetString() == "city");
+        var fact = new Dictionary<string, object?> { ["factId"] = city.GetProperty("factId").GetGuid() };
+        (await CallAsync(claude, "undo_written_data", fact)).Should().Be("Done.");
+
+        (await CallAsync(claude, "complete_brewery", filled)).Should().Contain("undoneBefore").And.Contain("alreadyKnown");
+        (await CallAsync(claude, "list_written_data")).Should().Contain(Source);
+        (await CallAsync(claude, "list_breweries")).Should().Contain("1857").And.NotContain("Lille");
+    }
+
+    [Fact]
+    public async Task Finds_and_reads_a_beer()
+    {
+        await using var claude = await ConnectAsync();
+
+        (await CallAsync(claude, "search_beers", new() { ["words"] = "Factice" }))
+            .Should().Contain(PostgresApiFixture.Blonde.Value.ToString());
+        var details = Read<JsonElement>(await CallAsync(
+            claude,
+            "read_beer",
+            new() { ["beerId"] = PostgresApiFixture.Blonde.Value }));
+
+        details.GetProperty("name").GetString().Should().Be("La Factice Blonde");
+        details.GetProperty("known").GetProperty("alcoholByVolume").GetString().Should().Be("6.6");
+        details.GetProperty("written").GetArrayLength().Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Says_what_is_wrong_with_a_call()
+    {
+        await using var claude = await ConnectAsync();
+        var known = $"Brasserie {(await api.AddBreweryAsync()).Value}";
+        var unknown = Guid.CreateVersion7();
+        var city = new { value = "Lille", source = Source };
+
+        await RefuseAsync(claude, "read_beer", new() { ["beerId"] = unknown }, "No beer has this id.");
+        await RefuseAsync(claude, "read_brewery", new() { ["breweryId"] = unknown }, "No brewery has this id.");
+        await RefuseAsync(claude, "search_beers", new() { ["words"] = " " }, "Type one word at least.");
+        await RefuseAsync(claude, "complete_beer", new() { ["beerId"] = unknown, ["values"] = new { } }, "Give one value at least.");
+        await RefuseAsync(claude, "complete_brewery", new() { ["breweryId"] = unknown, ["values"] = new { city } }, "Nothing in the catalog has this id.");
+        await RefuseAsync(claude, "undo_written_data", new() { ["factId"] = unknown }, "No written value has this factId.");
+        await RefuseAsync(claude, "add_brewery", NewBreweryOf(known.ToUpperInvariant(), Source), "The catalog already has a brewery with this name.");
+        await RefuseAsync(claude, "add_brewery", NewBreweryOf("Postiche", "my memory"), "This source is not an address that can be used.");
+        await RefuseAsync(claude, "add_brewery", NewBreweryOf(" ", Source), "This name is not valid.");
+    }
+
+    [Fact]
+    public async Task Refuses_a_brewery_that_does_not_exist()
+    {
+        var beer = await api.AddBeerAsync();
+        await using var claude = await ConnectAsync();
+
+        var answers = await CallAsync(claude, "complete_beer", new()
+        {
+            ["beerId"] = beer.Value,
+            ["values"] = new
+            {
+                brewery = new { breweryId = Guid.CreateVersion7(), source = Source },
+            },
+        });
+
+        answers.Should().Contain("unknownBrewery");
+        (await ReadInfoAsync(beer)).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Leaves_what_the_admin_corrected_since()
+    {
+        var beer = await api.AddBeerAsync();
+        var fact = await api.FillAsync(beer);
+        await api.InDatabaseAsync(context => context.Beers
+            .Where(known => known.Id == beer)
+            .ExecuteUpdateAsync(
+                change => change.SetProperty(known => known.Style, BeerStyle.Sour),
+                TestContext.Current.CancellationToken));
+        using var admin = await api.CreateAdminClientAsync();
+
+        (await UndoAsync(admin, fact.Value)).Should().Be((HttpStatusCode.Conflict, ErrorCode.FactChangedSince));
+
+        await using var claude = await ConnectAsync();
+        await RefuseAsync(claude, "undo_written_data", new() { ["factId"] = fact.Value }, "The value was corrected since, so it stays.");
+        (await ReadBeerAsync(beer)).Style.Should().Be(BeerStyle.Sour);
+    }
+
+    [Fact]
+    public async Task Lists_what_it_wrote_page_by_page()
+    {
+        var beer = await api.AddBeerAsync();
+        await api.InDatabaseAsync(async context =>
+        {
+            context.AddRange(Enumerable.Range(0, 101).Select(minute => CatalogFact.Of(
+                new EntryId.OfBeer(beer),
+                CatalogField.Brand,
+                $"Brand {minute}",
+                Source,
+                DateTimeOffset.UnixEpoch.AddMinutes(minute))));
+            return await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        });
+        using var admin = await api.CreateAdminClientAsync();
+        var first = await admin.ReadAsync<AssistantResponse>("/admin/assistant");
+        var both = await admin.ReadAsync<AssistantResponse>("/admin/assistant?pages=2");
+        await using var claude = await ConnectAsync();
+
+        var second = Read<JsonElement>(await CallAsync(claude, "list_written_data", new() { ["page"] = 2 }));
+
+        first.Facts.Should().HaveCount(100);
+        first.FactCount.Should().BeGreaterThan(100);
+        both.Facts.Should().HaveCount(Math.Min(first.FactCount, 200));
+        both.Facts.Take(100).Select(fact => fact.Id).Should().Equal(first.Facts.Select(fact => fact.Id));
+        second.GetProperty("count").GetInt32().Should().Be(first.FactCount);
+        second.GetProperty("latest").EnumerateArray().Select(fact => fact.GetProperty("written").GetProperty("factId").GetGuid())
+            .Should().Equal(both.Facts.Skip(100).Select(fact => fact.Id));
+    }
+
+    [Fact]
+    public async Task Keeps_what_the_admin_writes_at_the_same_time()
+    {
+        var beer = await api.AddBeerAsync();
+        var (first, brewery) = (await api.AddBreweryAsync(), await api.AddBreweryAsync());
+        await using var claude = await ConnectAsync();
+        await CallAsync(claude, "complete_beer", new()
+        {
+            ["beerId"] = beer.Value,
+            ["values"] = new
+            {
+                brewery = new { breweryId = first.Value, source = Source },
+            },
+        });
+
+        await using var other = new NpgsqlConnection(
+            await api.InDatabaseAsync(context => Task.FromResult(context.Database.GetConnectionString())));
+        await other.OpenAsync(TestContext.Current.CancellationToken);
+        await using var writing = await other.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        await using var write = new NpgsqlCommand("UPDATE beer_infos SET brewery_id = $1 WHERE beer_id = $2", other, writing)
+        {
+            Parameters = { new() { Value = brewery.Value }, new() { Value = beer.Value } },
+        };
+        await write.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+        var filling = CallAsync(claude, "complete_beer", new()
+        {
+            ["beerId"] = beer.Value,
+            ["values"] = new
+            {
+                story = new { french = "Née d'une blague.", english = "Born as a joke.", source = Source },
+            },
+        });
+        await api.WaitForABlockedRequestAsync();
+        await writing.CommitAsync(TestContext.Current.CancellationToken);
+
+        (await filling).Should().Contain("filled");
+        var info = await ReadInfoAsync(beer);
+        info!.BreweryId.Should().Be(brewery);
+        info.Story.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task Remembers_what_was_taken_back_from_a_merged_beer()
+    {
+        var kept = await api.AddBeerAsync();
+        var duplicate = await api.AddBeerAsync();
+        var fact = await api.FillAsync(duplicate);
+        using var admin = await api.CreateAdminClientAsync();
+        (await UndoAsync(admin, fact.Value)).Status.Should().Be(HttpStatusCode.NoContent);
+
+        await admin.MergeAsync(kept, duplicate);
+
+        (await api.InDatabaseAsync(context => context.CatalogFacts
+            .SingleAsync(known => known.Id == fact, TestContext.Current.CancellationToken))).BeerId.Should().Be(kept);
+    }
+
+    [Fact]
+    public async Task Keeps_the_sources_of_what_a_merge_keeps()
+    {
+        var kept = await api.AddBeerAsync();
+        var duplicate = await api.AddBeerAsync();
+        await api.FillAsync(duplicate);
+        await using (var claude = await ConnectAsync())
+        {
+            await CallAsync(claude, "complete_beer", new()
+            {
+                ["beerId"] = duplicate.Value,
+                ["values"] = new
+                {
+                    story = new { french = "Née d'une blague.", english = "Born as a joke.", source = Source },
+                },
+            });
+        }
+
+        using var admin = await api.CreateAdminClientAsync();
+        await admin.MergeAsync(kept, duplicate);
+
+        var facts = await api.InDatabaseAsync(context => context.CatalogFacts
+            .Where(fact => fact.BeerId == kept || fact.BeerId == duplicate)
+            .ToListAsync(TestContext.Current.CancellationToken));
+        facts.Should().ContainSingle().Which.Field.Should().Be(CatalogField.Story);
+    }
+
+    private static Dictionary<string, object?> NewBreweryOf(string name, string source) =>
+        new() { ["name"] = name, ["country"] = "be", ["source"] = source };
+
+    private static JsonElement Find(JsonElement entries, Guid id) =>
+        entries.EnumerateArray().Single(entry => entry.GetProperty("id").GetGuid() == id);
+
+    private static T Read<T>(string text) => JsonSerializer.Deserialize<T>(text, ApiJson.Options)!;
+
+    private static async Task<string> CallAsync(
+        McpClient claude,
+        string tool,
+        Dictionary<string, object?>? arguments = null)
+    {
+        var (text, isError) = await AskAsync(claude, tool, arguments);
+        isError.Should().BeFalse(text);
+        return text;
+    }
+
+    private static async Task RefuseAsync(
+        McpClient claude,
+        string tool,
+        Dictionary<string, object?> arguments,
+        string reason)
+    {
+        var (text, isError) = await AskAsync(claude, tool, arguments);
+        isError.Should().BeTrue();
+        text.Should().EndWith($": {reason}");
+    }
+
+    private static async Task<(string Text, bool IsError)> AskAsync(
+        McpClient claude,
+        string tool,
+        Dictionary<string, object?>? arguments)
+    {
+        var result = await claude.CallToolAsync(
+            tool,
+            arguments ?? [],
+            cancellationToken: TestContext.Current.CancellationToken);
+        var text = string.Concat(result.Content.OfType<TextContentBlock>().Select(block => block.Text));
+        return (text, result.IsError == true);
+    }
+
+    private static async Task<(HttpStatusCode Status, ErrorCode? Code)> UndoAsync(HttpClient admin, Guid fact)
+    {
+        using var answer = await admin.DeleteAsync(
+            new Uri($"/admin/assistant/facts/{fact}", UriKind.Relative),
+            TestContext.Current.CancellationToken);
+        var problem = answer.IsSuccessStatusCode
+            ? null
+            : JsonSerializer.Deserialize<ApiProblem>(
+                await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken),
+                ApiJson.Options);
+        return (answer.StatusCode, problem?.Code);
+    }
+
+    private Task<Beer> ReadBeerAsync(BeerId beer) => api.InDatabaseAsync(context =>
+        context.Beers.AsNoTracking().SingleAsync(known => known.Id == beer, TestContext.Current.CancellationToken));
+
+    private Task<BeerInfo?> ReadInfoAsync(BeerId beer) => api.InDatabaseAsync(context =>
+        context.BeerInfos.AsNoTracking().SingleOrDefaultAsync(info => info.BeerId == beer, TestContext.Current.CancellationToken));
+
+    private async Task<McpClient> ConnectAsync()
+    {
+        var client = api.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await api.OpenAssistantAsync());
+        return await McpClient.CreateAsync(
+            new HttpClientTransport(
+                new HttpClientTransportOptions
+                {
+                    Endpoint = new Uri(client.BaseAddress!, "/api/mcp"),
+                    TransportMode = HttpTransportMode.StreamableHttp,
+                },
+                client,
+                ownsHttpClient: true),
+            cancellationToken: TestContext.Current.CancellationToken);
+    }
+}

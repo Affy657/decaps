@@ -2,7 +2,7 @@ using Decaps.Domain.Members;
 
 namespace Decaps.Application.Members;
 
-public sealed record SignedInMember(MemberId Id, bool IsSuspended);
+public sealed record SignedInMember(MemberId Id, bool IsSuspended, AdminProof AdminProof);
 
 public sealed class FindSignedInMember(ISessionStore sessions, TimeProvider time)
 {
@@ -23,6 +23,6 @@ public sealed class FindSignedInMember(ISessionStore sessions, TimeProvider time
             await sessions.KeepUseAsync(session, cancellationToken);
         }
 
-        return new SignedInMember(session.MemberId, isSuspended);
+        return new SignedInMember(session.MemberId, isSuspended, session.AdminProofAt(now));
     }
 }

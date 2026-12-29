@@ -60,7 +60,9 @@ describe('CatalogPage', () => {
     expect(await shownBeers()).toHaveLength(1)
     expect(screen.getByText('1 bière')).toBeInTheDocument()
     await userEvent.type(screen.getByRole('searchbox'), '9')
-    expect(screen.getByRole('status')).toHaveTextContent('Aucune fiche avec ce nom')
+    expect(
+      screen.getByText('Aucune fiche avec ce nom', { selector: '[aria-live]' }),
+    ).toBeInTheDocument()
   })
 
   it('shows a long catalog in steps, down to the last beer', async () => {

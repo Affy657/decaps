@@ -2,7 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
+import { keepCopy } from '@/shared/api/copies'
+import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
 import { openProfile } from './testProfile'
 
@@ -60,6 +61,23 @@ describe('EditProfilePage', () => {
     expect(changesIn(requests)).toEqual([
       { username: 'Adri', badgeColor: 'red', description: 'Tout.' },
     ])
+  })
+
+  it('follows the server where I changed nothing, when it knows more than the phone', async () => {
+    keepCopy('profile', { ...SAMPLE_PROFILE, username: 'Ancien', description: 'Rien.' })
+    const server = heldAnswer()
+    stubApi({
+      'GET /me': () => server.promise,
+      'GET /me/collection': () => new Response(null, { status: 500 }),
+    })
+    openProfile(EDIT)
+    expect(screen.getByRole('textbox', { name: 'Pseudo' })).toHaveValue('Ancien')
+    await userEvent.type(screen.getByRole('textbox', { name: 'Description' }), ' Si.')
+    server.release(Response.json(SAMPLE_PROFILE))
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Pseudo' })).toHaveValue('Adrien'),
+    )
+    expect(screen.getByRole('textbox', { name: 'Description' })).toHaveValue('Rien. Si.')
   })
 
   it('sends no username when I leave mine as it is', async () => {

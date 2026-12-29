@@ -1,0 +1,22 @@
+.page {
+  padding-bottom: calc(var(--space-6) + var(--safe-bottom));
+}
+
+.access {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.address {
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+@media (min-width: 64rem) {
+  .access {
+    max-width: var(--sheet-max-width);
+  }
+}

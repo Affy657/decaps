@@ -94,6 +94,121 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("additions", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Assistants.AssistantAccess", b =>
+                {
+                    b.Property<Guid>("MemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("member_id");
+
+                    b.PrimitiveCollection<string[]>("AccessTokenHashes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("access_token_hashes");
+
+                    b.Property<DateTimeOffset>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("approved_at");
+
+                    b.Property<string>("Challenge")
+                        .IsRequired()
+                        .HasMaxLength(43)
+                        .HasColumnType("character varying(43)")
+                        .HasColumnName("challenge");
+
+                    b.Property<string>("Client")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("client");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("code_hash");
+
+                    b.Property<DateTimeOffset?>("LastUsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_used_at");
+
+                    b.PrimitiveCollection<string[]>("RefreshTokenHashes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("refresh_token_hashes");
+
+                    b.Property<DateTimeOffset?>("RefreshedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("refreshed_at");
+
+                    b.Property<string>("UsedRefreshTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("used_refresh_token_hash");
+
+                    b.HasKey("MemberId")
+                        .HasName("pk_assistant_accesses");
+
+                    b.ToTable("assistant_accesses", (string)null);
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Assistants.CatalogFact", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("BeerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beer_id");
+
+                    b.Property<Guid?>("BreweryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("brewery_id");
+
+                    b.Property<string>("Field")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("field");
+
+                    b.Property<DateTimeOffset>("FilledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("filled_at");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("source");
+
+                    b.Property<DateTimeOffset?>("UndoneAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("undone_at");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(1201)
+                        .HasColumnType("character varying(1201)")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_catalog_facts");
+
+                    b.HasIndex("BeerId")
+                        .HasDatabaseName("ix_catalog_facts_beer_id");
+
+                    b.HasIndex("BreweryId")
+                        .HasDatabaseName("ix_catalog_facts_brewery_id");
+
+                    b.HasIndex("FilledAt")
+                        .HasDatabaseName("ix_catalog_facts_filled_at");
+
+                    b.ToTable("catalog_facts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_catalog_facts_one_entry", "num_nonnulls(beer_id, brewery_id) = 1");
+                        });
+                });
+
             modelBuilder.Entity("Decaps.Domain.Beers.Beer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -435,6 +550,46 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                     b.ToTable("sent_beers", (string)null);
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Members.AdminKey", b =>
+                {
+                    b.Property<string>("EmailHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("email_hash");
+
+                    b.Property<long>("LastStep")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_step");
+
+                    b.Property<DateTimeOffset?>("PausedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paused_until");
+
+                    b.PrimitiveCollection<string[]>("RecoveryCodeHashes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("recovery_code_hashes");
+
+                    b.Property<string>("SealedProposal")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sealed_proposal");
+
+                    b.Property<string>("SealedSecret")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sealed_secret");
+
+                    b.Property<int>("WrongCodes")
+                        .HasColumnType("integer")
+                        .HasColumnName("wrong_codes");
+
+                    b.HasKey("EmailHash")
+                        .HasName("pk_admin_keys");
+
+                    b.ToTable("admin_keys", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Members.Device", b =>
                 {
                     b.Property<string>("SessionHash")
@@ -700,6 +855,10 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
                         .HasColumnName("token_hash");
+
+                    b.Property<DateTimeOffset?>("AdminProvenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("admin_proven_at");
 
                     b.Property<string>("Browser")
                         .HasMaxLength(120)
@@ -1051,6 +1210,31 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_additions_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Assistants.AssistantAccess", b =>
+                {
+                    b.HasOne("Decaps.Domain.Members.Member", null)
+                        .WithMany()
+                        .HasForeignKey("MemberId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_assistant_accesses_members_member_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Assistants.CatalogFact", b =>
+                {
+                    b.HasOne("Decaps.Domain.Beers.Beer", null)
+                        .WithMany()
+                        .HasForeignKey("BeerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_catalog_facts_beers_beer_id");
+
+                    b.HasOne("Decaps.Domain.Breweries.Brewery", null)
+                        .WithMany()
+                        .HasForeignKey("BreweryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_catalog_facts_breweries_brewery_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Beers.BeerCode", b =>

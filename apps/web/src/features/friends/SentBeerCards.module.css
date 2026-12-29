@@ -29,6 +29,10 @@
   text-decoration: none;
 }
 
+.card:focus-visible {
+  box-shadow: var(--shadow-focus);
+}
+
 .photo {
   --frame-width: 100%;
 

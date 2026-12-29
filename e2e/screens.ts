@@ -7,6 +7,7 @@ import {
   openDisconnection,
   openDisconnectionOfOthers,
   openFormats,
+  openFromMemory,
   openFavoriteFormats,
   openMyLevel,
   openSendingSheet,
@@ -27,6 +28,7 @@ import {
   scanOverTheLimit,
   sendFirstBeer,
 } from './scan'
+import { SECOND_CHECK_SCREENS } from './secondCheck'
 
 const openThen = thenTouching(openAsMember)
 
@@ -63,6 +65,7 @@ export const SCREENS = [
     '/app/members/Lucas/comparison/beers',
     '/app/settings',
     '/app/settings/devices',
+    '/app/settings/data',
     '/app/feedback',
     '/app/tools',
     '/app/tools/unit-price',
@@ -114,6 +117,7 @@ export const SCREENS = [
     open: openAbuseWarning,
   },
   ...BEER_PHOTO_SCREENS,
+  ...SECOND_CHECK_SCREENS,
   { address: '/app/collection/sornette', name: 'sending a beer', open: openSendingSheet },
   {
     address: '/app/settings/devices',
@@ -154,4 +158,5 @@ export const SCREENS = [
   { address: '/app/collection', name: 'a suspended account', open: openSuspended },
   { address: '/app/collection', name: 'no answer', open: openWithoutServer },
   { address: '/app/collection', name: 'no network', open: openWithoutNetwork },
+  { address: '/app/collection', name: 'the collection from memory', open: openFromMemory },
 ]

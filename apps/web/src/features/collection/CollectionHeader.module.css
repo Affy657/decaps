@@ -1,3 +1,7 @@
+:root:has(.header) {
+  scroll-padding-top: calc(var(--header-room) + var(--safe-top));
+}
+
 .header {
   position: sticky;
   top: 0;

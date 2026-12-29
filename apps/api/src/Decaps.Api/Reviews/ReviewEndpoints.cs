@@ -27,7 +27,10 @@ public static class ReviewEndpoints
             .WithName("ApproveAddition")
             .ProducesApiProblem(StatusCodes.Status409Conflict)
             .ProducesChangeProblems();
-        admin.MapPut("/additions/{addition}/rejection", RejectAsync).WithName("RejectAddition").ProducesChangeProblems();
+        admin.MapPut("/additions/{addition}/rejection", RejectAsync)
+            .WithName("RejectAddition")
+            .RequireRecentProofWhen<RejectionBody>(body => body.Strike is not null)
+            .ProducesChangeProblems();
         admin.MapPut("/claims/{claim}/approval", ApproveClaimAsync)
             .WithName("ApproveClaim")
             .ProducesApiProblem(StatusCodes.Status409Conflict)
@@ -38,6 +41,7 @@ public static class ReviewEndpoints
             .ProducesChangeProblems();
         admin.MapPut("/change-requests/{changeRequest}/rejection", RejectChangeAsync)
             .WithName("RejectChange")
+            .RequireRecentProofWhen<RejectionBody>(body => body.Strike is not null)
             .ProducesChangeProblems();
         return routes;
     }

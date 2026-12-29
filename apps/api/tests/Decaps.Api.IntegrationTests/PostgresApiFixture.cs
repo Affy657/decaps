@@ -1,11 +1,13 @@
 using System.Net.Http.Json;
 using Decaps.Api.Members;
+using Decaps.Application.Assistants;
 using Decaps.Application.Beers;
 using Decaps.Application.Friends;
 using Decaps.Application.Members;
 using Decaps.Application.Notifications;
 using Decaps.Application.Photos;
 using Decaps.Domain.Additions;
+using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Domain.Collections;
@@ -37,6 +39,8 @@ public sealed class PostgresApiFixture : IAsyncLifetime
     public const string KnownMember = "Zoé";
     public const string Invitation = "development-invitation";
     public const string AdminEmail = "admin@example.com";
+
+    public static readonly AuthenticatorSecret AdminApp = AuthenticatorSecret.Generate();
 
     public static readonly BeerId Blonde = new(new Guid("019b4f00-0000-7000-8000-000000000001"));
 
@@ -113,7 +117,9 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return CreateClientWithSession(token.Value);
     }
 
-    public async Task<HttpClient> CreateAdminClientAsync()
+    public static string AdminAppCode => AdminApp.CodeAt(TimeProvider.System.GetUtcNow()).Value;
+
+    public async Task<HttpClient> CreateAdminClientAsync(TimeSpan? provenSince = null, bool isProven = true)
     {
         var now = TimeProvider.System.GetUtcNow();
         var token = SessionToken.Generate();
@@ -126,10 +132,67 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         await context.Members
             .Where(member => member.EmailHash == hash)
             .ExecuteDeleteAsync(TestContext.Current.CancellationToken);
-        context.Members.Add(admin);
-        context.Sessions.Add(OpenSession(admin, token, now, TimeSpan.FromHours(1)));
+        await context.AdminKeys.ExecuteDeleteAsync(TestContext.Current.CancellationToken);
+        var session = OpenSession(admin, token, now, TimeSpan.FromHours(1));
+        if (isProven)
+        {
+            session.ProveAdmin(now - (provenSince ?? TimeSpan.Zero));
+        }
+
+        context.AddRange(admin, session, SetUpKey(hash, scope.ServiceProvider.GetRequiredService<IAdminKeySeal>()));
         await context.SaveChangesAsync(TestContext.Current.CancellationToken);
         return CreateClientWithSession(token.Value);
+    }
+
+    public async Task<string> OpenAssistantAsync()
+    {
+        using var admin = await CreateAdminClientAsync();
+        var owner = await InDatabaseAsync(context => context.AdminKeys
+            .Join(context.Members, key => key.EmailHash, member => member.EmailHash, (_, member) => member.Id)
+            .SingleAsync(TestContext.Current.CancellationToken));
+        CodeChallenge.TryCreate(SampleAssistant.Challenge, out var challenge);
+        var (code, now) = (AssistantSecret.Generate(), TimeProvider.System.GetUtcNow());
+        var tokens = AssistantTokens.Generate(code.Hash());
+        var access = AssistantAccess.Approve(owner, SampleAssistant.Client, challenge, code, now);
+        access.Exchange(code, SampleAssistant.Verifier, SampleAssistant.Client, tokens, now);
+        await SaveAsync(access);
+        return tokens.Access.Value;
+    }
+
+    public async Task<string> ApproveAssistantAsync()
+    {
+        CodeChallenge.TryCreate(SampleAssistant.Challenge, out var challenge);
+        var code = AssistantSecret.Generate();
+        await SaveAsync(AssistantAccess.Approve(
+            await JoinAsync(),
+            SampleAssistant.Client,
+            challenge,
+            code,
+            TimeProvider.System.GetUtcNow()));
+        return code.Value;
+    }
+
+    public async Task<FactId> FillAsync(BeerId beer)
+    {
+        using var scope = CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<IFilledEntries>().ChangeAsync(
+            new EntryId.OfBeer(beer),
+            entry =>
+            {
+                entry.Fill(
+                    CatalogField.Style,
+                    nameof(BeerStyle.Stout),
+                    "https://brasserie.example/postiche",
+                    TimeProvider.System.GetUtcNow());
+                return entry.Facts[^1].Id;
+            },
+            TestContext.Current.CancellationToken);
+    }
+
+    public async Task ForgetAdminKeysAsync()
+    {
+        using var scope = CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IAdminKeyStore>().ForgetAllAsync(TestContext.Current.CancellationToken);
     }
 
     public Task CollectAsync(string member, IEnumerable<BeerId> beers) => InDatabaseAsync(async context =>
@@ -310,6 +373,16 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         var member = JoinMember(TimeProvider.System.GetUtcNow());
         await SaveAsync(member);
         return member.Id;
+    }
+
+    private static AdminKey SetUpKey(EmailHash admin, IAdminKeySeal seal)
+    {
+        var key = AdminKey.For(admin);
+        var past = DateTimeOffset.UnixEpoch.AddDays(1);
+        key.TryPropose(seal.Seal(AdminApp, admin), AdminProof.None);
+        key.Confirm(AdminApp, AdminApp.CodeAt(past), [], AdminProof.None, past);
+        key.TryPropose(seal.Seal(AdminApp, admin), AdminProof.Recent);
+        return key;
     }
 
     private static Session OpenSession(Member member, SessionToken token, DateTimeOffset now, TimeSpan length)
