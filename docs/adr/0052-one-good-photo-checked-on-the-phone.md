@@ -19,7 +19,7 @@ He also asked whether several photos, from several angles, would help.
 
 - **One photo.** A second one would have the same light, the same blur and the same dark background. Only the two turned logos would gain from it, and the advice "logo facing you" settles them in the first photo.
 - **The screen shows the shape to fill**, a can or a bottle, at the largest size the phone allows. It asks to put the beer down, in the light, logo facing, without fingers.
-- **The photo is cropped around the shape**, so that the beer fills most of it.
+- **The whole picture is sent**, without cropping it around the shape. On the 15 photos, a crop made the cut-out swallow a good part of the hand on four or five of them, where the whole picture did not.
 - **The shutter takes five pictures and keeps the sharpest.** That is the one with the most fine detail.
 - **The phone checks the light before the photo**, and the sharpness after it. A doubtful photo is shown with its problem, and taking it again is the main button.
 - **The member can keep it anyway.** The checks can be wrong, and the admin still decides what enters the catalog.

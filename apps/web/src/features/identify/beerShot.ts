@@ -37,52 +37,52 @@ const simulatedProblem = () => currentSimulation()?.simulation.photoProblem
 
 export function lookAtLight(
   source: Drawable,
-  { beer, photo }: Framing,
+  { beer, around }: Framing,
   container: AimedContainer,
 ): LightProblem | null {
   const simulated = simulatedProblem()
   if (simulated !== undefined) return simulated === 'blurry' ? null : simulated
-  const scale = SCENE_HEIGHT / photo.height
+  const scale = SCENE_HEIGHT / around.height
   const beerInScene = {
-    left: (beer.left - photo.left) * scale,
-    top: (beer.top - photo.top) * scale,
+    left: (beer.left - around.left) * scale,
+    top: (beer.top - around.top) * scale,
     width: beer.width * scale,
     height: beer.height * scale,
   }
-  return lightProblemOf(pixelsOf(source, photo, SCENE_HEIGHT), beerInScene, container)
+  return lightProblemOf(pixelsOf(source, around, SCENE_HEIGHT), beerInScene, container)
 }
 
 const pause = () => new Promise((resolve) => setTimeout(resolve, PAUSE_MS))
 
-async function takeBurst(
+async function takeSharper(
+  sharpest: Picture,
   take: () => Promise<Picture>,
-  left = PICTURE_COUNT,
-): Promise<readonly Picture[]> {
-  const picture = await take()
-  if (left === 1) return [picture]
+  left: number,
+): Promise<Picture> {
+  if (left === 0) return sharpest
   await pause()
-  return [picture, ...(await takeBurst(take, left - 1))]
+  const next = await take()
+  const isSharper = next.sharpness.detail > sharpest.sharpness.detail
+  const [kept, dropped] = isSharper ? [next, sharpest] : [sharpest, next]
+  dropped.bitmap.close()
+  return takeSharper(kept, take, left - 1)
 }
-
-const sharper = (one: Picture, other: Picture) =>
-  other.sharpness.detail > one.sharpness.detail ? other : one
 
 export async function shootBeer(
   video: HTMLVideoElement,
   framing: Framing,
   container: AimedContainer,
 ): Promise<Shot> {
-  const { beer, photo: area } = framing
-  const beerInPhoto = { ...beer, left: beer.left - area.left, top: beer.top - area.top }
+  const { beer } = framing
   const light = lookAtLight(video, framing, container)
   const bitmaps: ImageBitmap[] = []
   const take = async () => {
-    const bitmap = await createImageBitmap(video, area.left, area.top, area.width, area.height)
+    const bitmap = await createImageBitmap(video)
     bitmaps.push(bitmap)
-    return { bitmap, sharpness: sharpnessOf(pixelsOf(bitmap, beerInPhoto, beer.height)) }
+    return { bitmap, sharpness: sharpnessOf(pixelsOf(bitmap, beer, beer.height)) }
   }
   try {
-    const { bitmap, sharpness } = (await takeBurst(take)).reduce(sharper)
+    const { bitmap, sharpness } = await takeSharper(await take(), take, PICTURE_COUNT - 1)
     const photo = await shrinkPhoto(bitmap)
     const seen = light ?? (isBlurry(sharpness) ? 'blurry' : null)
     return { photo, problem: simulatedProblem() ?? seen }

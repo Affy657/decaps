@@ -4,11 +4,11 @@ export type Box = Size & { readonly left: number; readonly top: number }
 
 export type Framing = {
   readonly beer: Box
-  readonly photo: Box
+  readonly around: Box
 }
 
 const ROOM_AROUND = 1.2
-const PHOTO_RATIO = 3 / 4
+const AROUND_RATIO = 3 / 4
 
 function centeredOn(box: Box, { width, height }: Size): Box {
   return {
@@ -41,6 +41,6 @@ export function framingOf(picture: Size, view: Box, outline: Box): Framing {
     height: outline.height / scale,
   }
   const height = beer.height * ROOM_AROUND
-  const room = { width: Math.max(height * PHOTO_RATIO, beer.width * ROOM_AROUND), height }
-  return { beer: within(picture, beer), photo: within(picture, centeredOn(beer, room)) }
+  const room = { width: Math.max(height * AROUND_RATIO, beer.width * ROOM_AROUND), height }
+  return { beer: within(picture, beer), around: within(picture, centeredOn(beer, room)) }
 }

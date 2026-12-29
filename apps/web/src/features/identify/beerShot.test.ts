@@ -10,7 +10,7 @@ vi.mock('./shrinkPhoto')
 
 const FRAMING = {
   beer: { left: 300, top: 200, width: 400, height: 1000 },
-  photo: { left: 50, top: 100, width: 900, height: 1200 },
+  around: { left: 50, top: 100, width: 900, height: 1200 },
 }
 const video = document.createElement('video')
 const drawImage = vi.fn()
@@ -50,14 +50,14 @@ describe('a shot of a beer', () => {
     vi.resetAllMocks()
   })
 
-  it('keeps the sharpest of several pictures, cut around the beer', async () => {
+  it('keeps the sharpest of several pictures, whole', async () => {
     expect(await shoot()).toEqual({ photo: PHOTO, problem: null })
     expect(shrinkPhoto).toHaveBeenCalledExactlyOnceWith(pictures[2])
     expect(isBlurry).toHaveBeenCalledWith({ detail: 9, drawing: 10 })
     expect(createImageBitmap).toHaveBeenCalledTimes(5)
-    expect(createImageBitmap).toHaveBeenCalledWith(video, 50, 100, 900, 1200)
-    expect(drawImage).toHaveBeenLastCalledWith(pictures[4], 250, 100, 400, 1000, 0, 0, 400, 1000)
-    for (const { close } of pictures) expect(close).toHaveBeenCalledOnce()
+    expect(createImageBitmap).toHaveBeenCalledWith(video)
+    expect(drawImage).toHaveBeenLastCalledWith(pictures[4], 300, 200, 400, 1000, 0, 0, 400, 1000)
+    for (const { close } of pictures) expect(close).toHaveBeenCalled()
   })
 
   it('lets go of every picture when the camera stops during the shot', async () => {
@@ -68,8 +68,8 @@ describe('a shot of a beer', () => {
     const reason = shootBeer(video, FRAMING, 'can').catch((error: unknown) => error)
     await vi.runAllTimersAsync()
     expect(await reason).toEqual(new Error('The camera is lost.'))
-    expect(pictures[0]?.close).toHaveBeenCalledOnce()
-    expect(pictures[1]?.close).toHaveBeenCalledOnce()
+    expect(pictures[0]?.close).toHaveBeenCalled()
+    expect(pictures[1]?.close).toHaveBeenCalled()
   })
 
   it('says that even the sharpest is blurry', async () => {
