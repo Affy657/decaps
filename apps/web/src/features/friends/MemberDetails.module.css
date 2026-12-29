@@ -6,7 +6,7 @@
 }
 
 .faces {
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
 
   display: flex;
   align-items: center;

@@ -118,7 +118,7 @@ Approved on 2026-12-23.
 
 **Sending a missing photo**: a format of the collection that has no photo offers to take one. The member sees it at once, and we cut it out before the others do, see [decision 0046](adr/0046-ask-members-for-missing-photos.md). A rejected photo leaves the beer in the collection.
 
-**Sending a missing fact**: the page of a beer of the collection lists what it misses among its strength, its color, its style and its photo, and each one opens the right field. Right after an addition, the same screen asks for one of them at most, and the member can leave it. See [decision 0057](adr/0057-ask-for-one-missing-fact.md).
+**Sending a missing fact**: the page of a beer of the collection lists what it misses among its strength, its color, its style and its photo, and each one opens the right field. Right after an addition, the same screen asks for one of them at most, and the member can leave it. See [decision 0058](adr/0058-ask-for-one-missing-fact.md).
 
 **Correcting an entry**: "Suggest a change" asks what is wrong and what the right values are, several at once if needed. What a member suggests on a beer before the admin answers makes a single request, and gives its XP once, so that splitting it earns nothing. The admin can accept only a part of it. Nothing changes before the admin agrees. No votes and no discussion between members.
 

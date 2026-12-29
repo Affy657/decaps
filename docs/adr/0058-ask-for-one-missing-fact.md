@@ -1,4 +1,4 @@
-# 0057 The page of a beer says what it misses, and a scan asks for one fact
+# 0058 The page of a beer says what it misses, and a scan asks for one fact
 
 - Status: Accepted
 - Date: 2026-12-29

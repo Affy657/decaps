@@ -1,6 +1,6 @@
 .count {
   --cap-size: var(--tap-target-min);
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
   --cap-font-size: var(--font-size-cap-lg);
 
   flex: none;

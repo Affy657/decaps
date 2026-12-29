@@ -144,11 +144,11 @@
 
 @keyframes slide {
   from {
-    translate: calc(var(--space-6) * -1);
+    transform: translateX(calc(var(--space-6) * -1));
   }
 
   to {
-    translate: var(--space-6);
+    transform: translateX(var(--space-6));
   }
 }
 

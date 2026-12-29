@@ -45,7 +45,7 @@ const numbersIn = (place: HTMLElement) =>
     .map(({ textContent }) => Number(textContent))
 
 const capsIn = (place: HTMLElement) =>
-  place.querySelectorAll(`.${pileStyles['pile']} > .${pileStyles['cap']}`).length
+  place.querySelectorAll(`:is(svg, path).${pileStyles['cap']}`).length
 
 const barIn = (place: HTMLElement) => place.querySelector<HTMLElement>(`.${placeStyles['bar']}`)
 
@@ -110,7 +110,7 @@ describe('FriendsPage', () => {
     const pile = await findPile(/Inès/)
     await userEvent.click(pile)
     expect(router.state.location.pathname).toBe('/app/friends')
-    const cap = topCapIn(pile)
+    const cap = topCapIn(await findPile(/Inès/))
     const navigate = vi.spyOn(router, 'navigate')
     endAnimation(cap)
     endAnimation(cap)
@@ -123,7 +123,7 @@ describe('FriendsPage', () => {
     const { router } = openFriends('/app/friends')
     const pile = await findPile(/Inès/)
     fireEvent.click(pile, { ctrlKey: true })
-    endAnimation(topCapIn(pile))
+    endAnimation(topCapIn(await findPile(/Inès/)))
     expect(router.state.location.pathname).toBe('/app/friends')
   })
 
@@ -348,7 +348,8 @@ describe('FriendsPage', () => {
     })
     const { container } = openFriends('/app/friends')
     await screen.findByText('On empile les capsules')
-    const fallingPiles = () => [...container.querySelectorAll('svg')].filter(isFalling)
+    const fallingPiles = () =>
+      [...container.querySelectorAll(`.${pileStyles['pile']}`)].filter(isFalling)
     expect(fallingPiles()).toEqual([])
     piles.release(Response.json([pileWith({ isYou: true, beerCount: 47 })]))
     await screen.findByRole('heading', { name: 'Invite tes amis' })

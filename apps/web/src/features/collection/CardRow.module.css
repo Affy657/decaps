@@ -1,5 +1,5 @@
 .row {
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
   --cap-size: var(--row-cap-size);
 
   display: flex;

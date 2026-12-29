@@ -34,3 +34,15 @@
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
+
+.shadowed {
+  position: relative;
+  display: block;
+  width: var(--cap-size-md);
+}
+
+.shape {
+  position: relative;
+  display: block;
+  fill: var(--color-accent);
+}

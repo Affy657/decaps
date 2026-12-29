@@ -1,0 +1,4 @@
+{
+  "kind": "added",
+  "changelog": "**Claude corrects barcodes and merges duplicates**: from a chat and after a yes, it replaces or moves a barcode, or merges two beers, 20 times a day at most. The admin page \"Claude\" lists each correction."
+}
