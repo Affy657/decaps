@@ -1,4 +1,4 @@
-import { matchPath } from 'react-router'
+import { matchPath, parsePath } from 'react-router'
 import type { Profile } from '@/shared/api/client'
 import {
   beerChangePath,
@@ -75,7 +75,7 @@ const PAGES: readonly Page[] = [
 const PAGE_OF_PLACE: Partial<Record<Place, string>> = { strikes: 'settings', app: WHOLE_APP }
 
 const pageAt = (address: string): Page => {
-  const { pathname } = new URL(address, window.location.origin)
+  const { pathname = PATHS.home } = parsePath(address)
   return (
     PAGES.find(({ paths }) => paths.some((path) => matchPath(path, pathname) !== null)) ??
     WHOLE_APP_PAGE

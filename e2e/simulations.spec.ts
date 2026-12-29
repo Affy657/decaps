@@ -203,6 +203,7 @@ for (const { address, shown, hidden } of CASES_OF_PAGES) {
     const sheet = sheetOf(page)
     await expect(sheet.getByRole('button', { name: shown, exact: true })).toBeVisible()
     await expect(sheet.getByRole('button', { name: hidden, exact: true })).toHaveCount(0)
+    await expect.poll(() => isStill(page)).toBe(true)
     await checkFit(page, `flask on ${address}`, viewport?.width)
   })
 }
