@@ -157,6 +157,7 @@ const catalogBeer = {
   totals: { memberCount: 123_456, ratingCount: 123_456, averageRating: 4.5, likeCount: 123_456 },
   info: { brewery: { id: 'extreme', name: LONG_NAME, country: 'cd' }, story },
   cheers: many(FRIENDS, usernameAt),
+  completedBy: many(FRIENDS, usernameAt),
   sentBy: senders,
 }
 

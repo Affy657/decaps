@@ -94,7 +94,11 @@ public sealed class EfCorrectionReview(DecapsDbContext context, TimeProvider tim
                     candidate => candidate.Id == approved.BeerId,
                     cancellationToken);
                 context.Entry(beer).CurrentValues.SetValues(corrections.ApplyTo(beer));
-                return CatalogChanges.AnswerOf(approved.Approve(corrections, time.GetUtcNow()));
+                var approvedBefore = await context.ChangeRequests
+                    .AsNoTracking()
+                    .Where(earlier => earlier.BeerId == approved.BeerId && earlier.Status == ReviewStatus.Approved)
+                    .ToListAsync(cancellationToken);
+                return CatalogChanges.AnswerOf(approved.Approve(corrections, approvedBefore, time.GetUtcNow()));
             },
             cancellationToken);
 

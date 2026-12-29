@@ -300,7 +300,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
     }
 
     [Fact]
-    public async Task Joins_the_open_changes_of_a_member_into_one_that_gives_its_experience_once()
+    public async Task Joins_the_open_changes_of_a_member_into_one_that_rewards_each_fact()
     {
         (await SuggestAsync(_wrong, ("color", "amber"), ("variant", "Rousse"))).Should().Be(HttpStatusCode.NoContent);
         (await SuggestAsync(_wrong, ("alcoholByVolume", "6.5"), ("color", "red"))).Should().Be(HttpStatusCode.NoContent);
@@ -322,7 +322,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
             Color = BeerColor.Red,
             AlcoholByVolume = 6.5m,
         });
-        (await ExperienceAsync()).Should().Be(50);
+        (await ExperienceAsync()).Should().Be(65);
     }
 
     [Fact]
@@ -356,7 +356,64 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
             AlcoholByVolume = 6.5m,
         });
         (await ReadChangesAsync(_wrong)).Should().BeEmpty();
+        (await ExperienceAsync()).Should().Be(55);
+    }
+
+    [Fact]
+    public async Task Rewards_a_fact_only_once_for_the_same_member()
+    {
+        await SuggestAsync(_wrong, "alcoholByVolume", "6.5");
+        await ApproveAsync((await ReadChangesAsync(_wrong)).Single(), BeerField.AlcoholByVolume);
+        await SuggestAsync(_wrong, "alcoholByVolume", "7");
+        await ApproveAsync((await ReadChangesAsync(_wrong)).Single(), BeerField.AlcoholByVolume);
+
+        (await FindBeerAsync(_wrong))!.AlcoholByVolume.Should().Be(7m);
         (await ExperienceAsync()).Should().Be(50);
+    }
+
+    [Fact]
+    public async Task Rewards_a_fact_only_once_among_the_members_who_sent_it()
+    {
+        using var emma = await api.CreateMemberClientAsync();
+        await emma.SuggestAsync(_wrong, BeerField.AlcoholByVolume, "6.5");
+        await SuggestAsync(_wrong, "alcoholByVolume", "6.5");
+        var changes = await ReadChangesAsync(_wrong);
+
+        foreach (var change in changes)
+        {
+            await ApproveAsync(change, BeerField.AlcoholByVolume);
+        }
+
+        (await ReadCollectionAsync(emma)).Progress.Experience.Should().Be(5);
+        (await ExperienceAsync()).Should().Be(45);
+    }
+
+    [Fact]
+    public async Task Keeps_the_experience_of_a_change_approved_by_an_earlier_version()
+    {
+        await SuggestAsync(_wrong, ("color", "red"), ("alcoholByVolume", "6.5"));
+        await api.InDatabaseAsync(context => context.Database.ExecuteSqlAsync(
+            $"UPDATE change_requests SET status = 'Approved', decided_at = now() WHERE beer_id = {_wrong.Value}",
+            TestContext.Current.CancellationToken));
+
+        (await ExperienceAsync()).Should().Be(50);
+    }
+
+    [Fact]
+    public async Task Thanks_once_the_member_whose_change_is_approved()
+    {
+        using var phone = new FakeDevice();
+        await phone.RegisterAsync(_lucas);
+        await SuggestAsync(_wrong, "alcoholByVolume", "6.5");
+        var change = (await ReadChangesAsync(_wrong)).Single();
+
+        await ApproveAsync(change, BeerField.AlcoholByVolume);
+        await ApproveAsync(change, BeerField.AlcoholByVolume);
+
+        var shown = phone.ShownBy(api.Push).Should().ContainSingle().Subject;
+        shown.GetProperty("title").GetString()
+            .Should().Be("Ton info sur Postiche Lune est sur sa fiche, merci");
+        shown.GetProperty("navigate").GetString().Should().EndWith($"/app/collection/{_wrong.Value}");
     }
 
     [Fact]
@@ -534,12 +591,7 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
         return response.StatusCode;
     }
 
-    private async Task<ReviewsResponse> ReadReviewsAsync() =>
-        await _admin.GetFromJsonAsync<ReviewsResponse>(
-            new Uri("/admin/reviews", UriKind.Relative),
-            ApiJson.Options,
-            TestContext.Current.CancellationToken)
-        ?? throw new InvalidOperationException("The queue is empty.");
+    private Task<ReviewsResponse> ReadReviewsAsync() => _admin.ReadAsync<ReviewsResponse>("/admin/reviews");
 
     private async Task<ClaimToCheckResponse?> ReadClaimAsync() =>
         (await ReadReviewsAsync()).Claims.SingleOrDefault(claim => claim.Gtin == _code.Value);
@@ -547,12 +599,8 @@ public sealed class CorrectionEndpointsTests(PostgresApiFixture api) : IClassFix
     private async Task<IEnumerable<ChangeToCheckResponse>> ReadChangesAsync(BeerId beer) =>
         (await ReadReviewsAsync()).ChangeRequests.Where(change => change.Beer.Id == beer.Value);
 
-    private static async Task<CollectionResponse> ReadCollectionAsync(HttpClient member) =>
-        await member.GetFromJsonAsync<CollectionResponse>(
-            new Uri("/me/collection", UriKind.Relative),
-            ApiJson.Options,
-            TestContext.Current.CancellationToken)
-        ?? throw new InvalidOperationException("The collection is empty.");
+    private static Task<CollectionResponse> ReadCollectionAsync(HttpClient member) =>
+        member.ReadAsync<CollectionResponse>("/me/collection");
 
     private static async Task<IEnumerable<Guid>> BeersOfAsync(HttpClient member) =>
         (await ReadCollectionAsync(member)).Beers.Select(beer => beer.Id);
