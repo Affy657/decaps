@@ -2,6 +2,12 @@
 
 What changes in Décaps', version by version, without jargon. The numbers follow [decision 0018](docs/adr/0018-numbered-versions.md). What waits for the next version is in [changes](changes/README.md).
 
+## [0.35.1] - 2026-12-29
+
+### Changed
+
+- **One step after a scan**: the stars, the taste and the XP to earn are there as soon as the beer is, and "Ajouter à ma collection" saves them all with it, for a new beer as for a new format.
+
 ## [0.35.0] - 2026-12-29
 
 ### Added
