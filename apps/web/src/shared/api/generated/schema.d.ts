@@ -1204,6 +1204,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/notifications/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["TryNotification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/members/{username}/additions": {
         parameters: {
             query?: never;
@@ -2213,6 +2229,17 @@ export interface components {
             style: null | components["schemas"]["BeerStyle"];
             brand: null | string;
         };
+        /** @enum {unknown} */
+        NotificationKind: "newFollower" | "cheerReceived" | "beerReceived" | "beerTasted" | "additionApproved" | "photoApproved" | "changeApproved";
+        NotificationTrialBody: {
+            kind: components["schemas"]["NotificationKind"];
+        };
+        NotificationTrialResponse: {
+            /** Format: int32 */
+            devices: number;
+            /** Format: int32 */
+            reached: number;
+        };
         OpinionBody: {
             /** Format: double */
             rating: null | number;
@@ -2281,6 +2308,7 @@ export interface components {
             missingPhotos: components["schemas"]["BeerFormat"][];
             awaitedFields: components["schemas"]["BeerField"][];
             formats: components["schemas"]["OwnedFormatResponse"][];
+            knownFormats: components["schemas"]["BeerFormat"][];
             favoriteFormat: null | components["schemas"]["BeerFormat"];
         };
         OwnedExtraResponse: {
@@ -6876,6 +6904,66 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    TryNotification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationTrialBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationTrialResponse"];
+                };
             };
             /** @description Bad Request */
             400: {

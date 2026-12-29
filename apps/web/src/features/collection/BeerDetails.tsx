@@ -8,6 +8,7 @@ import { BeerStage } from './BeerStage'
 import type { CollectedBeer } from './collectedBeer'
 import { CompletedBy } from './CompletedBy'
 import { EveryMember } from './EveryMember'
+import { formatPlacesOf } from './formatPlaces'
 import { FriendsWithBeer } from './FriendsWithBeer'
 import { MemoryNotice } from './MemoryNotice'
 import { MissingInfo } from './MissingInfo'
@@ -31,7 +32,12 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
       beer={beer}
       notice={known !== undefined && <MemoryNotice query={query} />}
       stage={
-        <BeerStage beer={beer} onStage={onStage} formatsTitle={texts.beerPage.yourFormats}>
+        <BeerStage
+          beer={beer}
+          onStage={onStage}
+          formatsTitle={texts.beerPage.yourFormats}
+          places={formatPlacesOf(beer)}
+        >
           <IconButton
             icon={Heart}
             ariaLabel={texts.beer.like}

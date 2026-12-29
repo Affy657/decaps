@@ -966,6 +966,27 @@ export const en: PageTexts = {
       app: 'App',
       admin: 'Admin',
     },
+    notifications: {
+      title: 'Notifications',
+      leaving: 'It leaves in 5\u00a0seconds, lock your phone.',
+      outcome: ({ devices, reached }) => {
+        if (devices === 0)
+          return 'No device to notify. Turn notifications on in the settings first.'
+        if (reached === 0) return 'None of your devices accepted it.'
+        const sent = `Sent to ${countOf(reached, 'device', 'devices')}`
+        return reached === devices ? `${sent}.` : `${sent} out of ${devices}.`
+      },
+      prove: 'Enter a code',
+      kinds: {
+        newFollower: 'A member follows you',
+        cheerReceived: 'A glass raised to your new beer',
+        beerReceived: 'Someone sends you a beer',
+        beerTasted: 'A friend tried your beer',
+        additionApproved: 'Your beer is approved',
+        photoApproved: 'Your photo is approved',
+        changeApproved: 'Your fact is approved',
+      },
+    },
     cases: {
       strikes: {
         firstStrike: 'First strike',
@@ -1057,6 +1078,8 @@ export const en: PageTexts = {
         noSeries: 'No series',
         manySeries: 'Many series',
         seriesOfCategory: 'A category of series',
+        formatsToComplete: 'Formats to complete',
+        manyFormatsToComplete: 'Many formats to complete',
         noSuchSeries: 'Series searched, not found',
         seriesFromMemory: 'No connection, series kept',
         seriesFailure: 'Series down',
@@ -1064,6 +1087,8 @@ export const en: PageTexts = {
         seriesNotStarted: 'Series not started',
         seriesFull: 'Complete series',
         seriesRemoved: 'Removed series',
+        formatsToFind: 'Missing formats',
+        everyFormatFound: 'Every format found',
         breweries: 'Map of the breweries',
         noBreweryFound: 'Map, no brewery found',
         noBrewery: 'Map all white',

@@ -71,22 +71,3 @@
   min-height: var(--crate-mark-size);
   font-size: var(--font-size-sm);
 }
-
-.done {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--crate-mark-size);
-  height: var(--crate-mark-size);
-  border: var(--badge-outline) solid var(--color-outline);
-  border-radius: var(--radius-full);
-  background: var(--badge-green);
-  box-shadow: var(--shadow-hard);
-  color: var(--color-on-dark-badge);
-}
-
-.done svg {
-  width: var(--space-4);
-  height: var(--space-4);
-  stroke-width: 4;
-}

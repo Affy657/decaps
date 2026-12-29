@@ -14,7 +14,9 @@ import { useGoBack } from '@/shared/useGoBack'
 import { amberAtTop } from '@/shared/topOfScreen'
 import styles from './BeerStage.module.css'
 import { FormatChoice } from './FormatChoice'
+import { FormatCount } from './FormatCount'
 import { FormatFigures } from './FormatFigures'
+import { ownedPlaces, type FormatPlace } from './formatPlaces'
 import type { FormatsOnStage } from './shownFormats'
 
 type StagedBeer = BeerFrameProps['beer'] & {
@@ -36,6 +38,7 @@ type BeerStageProps = {
   readonly beer: StagedBeer
   readonly onStage: FormatsOnStage
   readonly formatsTitle: string
+  readonly places?: readonly FormatPlace[]
   readonly backTo?: string
   readonly children?: ReactNode
 }
@@ -44,11 +47,13 @@ export function BeerStage({
   beer,
   onStage: { formats, shown, onChoose },
   formatsTitle,
+  places,
   backTo = PATHS.collection,
   children,
 }: BeerStageProps) {
   const texts = useTexts()
   const goBack = useGoBack(backTo)
+  const choices = places ?? ownedPlaces(formats)
 
   return (
     <div ref={amberAtTop} className={styles.stage}>
@@ -76,14 +81,15 @@ export function BeerStage({
           <FormatFigures shown={shown} alcoholByVolume={beer.alcoholByVolume} />
         </div>
       )}
-      {shown !== undefined && formats.length > 1 && (
+      {shown !== undefined && choices.length > 1 && (
         <FormatChoice
           title={formatsTitle}
-          formats={formats}
+          places={choices}
           chosen={shown.format}
           onChoose={onChoose}
         />
       )}
+      {places !== undefined && places.length > 1 && <FormatCount places={places} />}
       <div className={styles.foam}>
         <FoamEdge />
       </div>

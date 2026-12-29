@@ -100,6 +100,8 @@ export type CatalogRepair = components['schemas']['CatalogRepairResponse']
 export type AssistantRequest = components['schemas']['AuthorizationBody']
 export type SuspendedMember = components['schemas']['SuspendedMemberResponse']
 export type StrikeReason = components['schemas']['StrikeReason']
+export type NotificationKind = components['schemas']['NotificationKind']
+export type NotificationTrial = components['schemas']['NotificationTrialResponse']
 
 const LONGEST_WAIT_MS = 20_000
 

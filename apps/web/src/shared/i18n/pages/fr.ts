@@ -1,5 +1,6 @@
 import { dayInSentenceIn } from '../days'
 import { browserNames, systemNames } from '../deviceNames'
+import type { NotificationTrial } from '@/shared/api/client'
 import type { BeerStyle } from '@/shared/domain/beer'
 import { countOf, dateFormat, dayFormat, numberFormat, ofName, withFirst } from '../frenchWording'
 
@@ -976,6 +977,28 @@ export const fr = {
       app: 'Appli',
       admin: 'Admin',
     },
+    notifications: {
+      title: 'Notifications',
+      leaving: 'Elle part dans 5\u00a0secondes, verrouille ton téléphone.',
+      outcome: ({ devices, reached }: NotificationTrial) => {
+        if (devices === 0) {
+          return 'Aucun appareil à prévenir. Active d’abord les notifications dans les réglages.'
+        }
+        if (reached === 0) return 'Aucun de tes appareils ne l’a acceptée.'
+        const sent = `Partie vers ${countOf(reached, 'appareil', 'appareils')}`
+        return reached === devices ? `${sent}.` : `${sent} sur ${devices}.`
+      },
+      prove: 'Donner un code',
+      kinds: {
+        newFollower: 'Un membre te suit',
+        cheerReceived: 'On trinque à ta découverte',
+        beerReceived: 'On t’envoie une bière',
+        beerTasted: 'Un ami a goûté ta bière',
+        additionApproved: 'Ton ajout est validé',
+        photoApproved: 'Ta photo est validée',
+        changeApproved: 'Ton info est validée',
+      },
+    },
     cases: {
       strikes: {
         firstStrike: 'Premier blâme',
@@ -1067,6 +1090,8 @@ export const fr = {
         noSeries: 'Aucune série',
         manySeries: 'Beaucoup de séries',
         seriesOfCategory: 'Une catégorie de séries',
+        formatsToComplete: 'Formats à compléter',
+        manyFormatsToComplete: 'Beaucoup de formats à compléter',
         noSuchSeries: 'Série cherchée, introuvable',
         seriesFromMemory: 'Sans réseau, séries gardées',
         seriesFailure: 'Séries en panne',
@@ -1074,6 +1099,8 @@ export const fr = {
         seriesNotStarted: 'Série pas commencée',
         seriesFull: 'Série complète',
         seriesRemoved: 'Série retirée',
+        formatsToFind: 'Formats qui manquent',
+        everyFormatFound: 'Tous les formats trouvés',
         breweries: 'Carte des brasseries',
         noBreweryFound: 'Carte, aucune brasserie trouvée',
         noBrewery: 'Carte toute blanche',

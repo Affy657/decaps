@@ -15,7 +15,8 @@ public sealed record OwnedBeer(
     BeerFormat? FavoriteFormat,
     bool CanSendPhoto,
     IReadOnlyList<BeerField> AwaitedFields,
-    IReadOnlyList<OwnedFormat> Formats)
+    IReadOnlyList<OwnedFormat> Formats,
+    IReadOnlyList<BeerFormat> KnownFormats)
 {
     public static OwnedBeer From(
         Beer beer,
@@ -23,7 +24,8 @@ public sealed record OwnedBeer(
         IReadOnlyDictionary<BeerFormat, SentPhoto> sentPhotos,
         IReadOnlySet<BeerField> sentFields,
         bool isBlocked,
-        IReadOnlyDictionary<Gtin, BeerCode> codes) => new(
+        IReadOnlyDictionary<Gtin, BeerCode> codes,
+        IEnumerable<BeerFormat> catalogFormats) => new(
         beer,
         collected.AddedAt,
         collected.Rating,
@@ -39,7 +41,8 @@ public sealed record OwnedBeer(
                 format,
                 isBlocked ? null : collected.MemberId,
                 codes.GetValueOrDefault(format.Code),
-                sentPhotos.GetValueOrDefault(format.Format)))]);
+                sentPhotos.GetValueOrDefault(format.Format)))],
+        [.. catalogFormats.Union(collected.Formats.Select(format => format.Format)).Order()]);
 
     public IReadOnlyList<BeerPhoto> FindOwnPhotos() =>
     [

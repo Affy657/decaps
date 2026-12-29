@@ -5,6 +5,7 @@ import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Card } from '@/shared/components/Card/Card'
 import { Chip } from '@/shared/components/Chip/Chip'
 import { ChipLink } from '@/shared/components/Chip/ChipLink'
+import { GhostChip } from '@/shared/components/Chip/GhostChip'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { InfoBubble } from '@/shared/components/InfoBubble/InfoBubble'
 import { BEER_COLORS, type BeerColor } from '@/shared/domain/beer'
@@ -90,6 +91,22 @@ function ChipLinkSpecimen() {
   )
 }
 
+function GhostChipSpecimen() {
+  const { beer } = useTexts()
+  const { design } = usePageTexts()
+  return (
+    <Specimen name="GhostChip">
+      <Row>
+        {[beer.volume(33), design.emptyTitle].map((text) => (
+          <GhostChip key={text} ariaLabel={text}>
+            {text}
+          </GhostChip>
+        ))}
+      </Row>
+    </Specimen>
+  )
+}
+
 function IconButtonSpecimen() {
   const texts = useTexts()
   const [liked, setLiked] = useState(false)
@@ -154,6 +171,7 @@ export function ActionSpecimens() {
       </Specimen>
       <ChipSpecimen />
       <ChipLinkSpecimen />
+      <GhostChipSpecimen />
       <IconButtonSpecimen />
       <InfoBubbleSpecimen />
     </>

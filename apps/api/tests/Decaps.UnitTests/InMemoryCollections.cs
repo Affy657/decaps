@@ -50,5 +50,6 @@ internal sealed class InMemoryCollections(InMemoryCatalog catalog) : ICollection
         new Dictionary<BeerFormat, SentPhoto>(),
         new HashSet<BeerField>(),
         isBlocked: false,
-        new Dictionary<Gtin, BeerCode>());
+        new Dictionary<Gtin, BeerCode>(),
+        catalogFormats: []);
 }

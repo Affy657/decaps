@@ -19,9 +19,10 @@ export const LONG_USERNAME = 'Maximilienne-Mirabel'
 
 const MANY = 180
 
-type BeerFacts = Partial<Omit<OwnedBeer, 'formats'>> & {
+type BeerFacts = Partial<Omit<OwnedBeer, 'formats' | 'knownFormats'>> & {
   readonly name: string
   readonly formats?: readonly BeerFormat[]
+  readonly knownFormats?: readonly BeerFormat[]
 }
 
 const COMBINING_MARKS = /\p{Mn}/gu
@@ -29,7 +30,12 @@ const COMBINING_MARKS = /\p{Mn}/gu
 const slugOf = (name: string) =>
   name.normalize('NFD').replaceAll(COMBINING_MARKS, '').toLowerCase().replaceAll(' ', '-')
 
-export function beerWith({ name, formats = ['bottle33'], ...facts }: BeerFacts): OwnedBeer {
+export function beerWith({
+  name,
+  formats = ['bottle33'],
+  knownFormats = [],
+  ...facts
+}: BeerFacts): OwnedBeer {
   return {
     id: slugOf(name),
     name,
@@ -55,6 +61,7 @@ export function beerWith({ name, formats = ['bottle33'], ...facts }: BeerFacts):
     })),
     favoriteFormat: null,
     ...facts,
+    knownFormats: [...new Set([...knownFormats, ...formats])],
   }
 }
 
@@ -99,6 +106,17 @@ export const NEARLY_EMPTY = beerWith({
   awaitedFields: ['style', 'color', 'alcoholByVolume'],
 })
 
+export const FORMATS_TO_FIND = beerWith({
+  name: 'Mirliton Doré',
+  formats: ['bottle33'],
+  knownFormats: ['slimCan25', 'bottle25', 'can33', 'can50', 'bottle75', 'magnum150', 'keg500'],
+})
+
+export const EVERY_FORMAT_FOUND = beerWith({
+  name: 'Mirliton Doré',
+  formats: ['bottle33', 'can50', 'bottle75'],
+})
+
 const BEERS: OwnedBeer[] = [
   FACTICE,
   beerWith({ name: 'Songe Creux', color: 'black', style: 'stout', rating: 5, formats: ['can33'] }),
@@ -109,6 +127,7 @@ const BEERS: OwnedBeer[] = [
     rating: 4.5,
     liked: true,
     formats: ['bottle33', 'bottle25', 'bottle75'],
+    knownFormats: ['can50'],
   }),
   beerWith({ name: 'Canular Cerise', color: 'red', style: 'fruit', rating: 3.5 }),
   beerWith({
