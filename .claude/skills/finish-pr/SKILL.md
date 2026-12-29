@@ -40,7 +40,7 @@ GitHub runs no check on a pull request that targets `next`, see [0037](../../../
    | Terraform or the backups | `pnpm run verify infrastructure` |
    | a dependency or the image of the API | `pnpm run verify security` |
 
-2. If the change shows in the app or in an API response, run the `verify` skill and compare with the version that Adrien chose.
+2. If the change shows in the app or in an API response, run the `verify` skill. Compare the screen with the version that Adrien chose, when there was a choice to make.
 3. Push. The `pre-push` hook plays the fast checks, Sonar rules included. Fix the cause of a failure, never the gate.
 
 The description of the pull request says what changes, why, what the review found, which checks were played, and what was not.
