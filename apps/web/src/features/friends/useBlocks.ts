@@ -2,9 +2,9 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { forgetReadBeers } from '@/features/collection/useBeer'
 import { forgetRecipients } from '@/features/collection/useSending'
 import type { MemberSummary } from '@/shared/api/client'
+import { FRIENDS_KEY } from '@/shared/api/friendKeys'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { blockMember, readBlockedMembers, unblockMember } from './friendsApi'
-import { FRIENDS_KEY, PROFILES_KEY } from './useFriends'
 
 const BLOCKED_KEY = ['blocked-members']
 
@@ -28,7 +28,7 @@ export function useBlockMember(username: string) {
       vibrate('removed')
       queryClient.removeQueries({ queryKey: BLOCKED_KEY })
       await forgetFriends(queryClient)
-      void queryClient.refetchQueries({ queryKey: PROFILES_KEY })
+      void queryClient.refetchQueries({ queryKey: FRIENDS_KEY })
     },
   })
 }

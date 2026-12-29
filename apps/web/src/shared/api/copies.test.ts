@@ -1,6 +1,7 @@
 import { QueryObserver } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { isText } from '../guards'
+import { startSimulation, stopSimulation } from '../simulation/simulation'
 import { changeCopy, forgetCopies, keepCopy, readCopy, startingFromCopy } from './copies'
 import { createQueryClient } from './queryClient'
 
@@ -20,6 +21,7 @@ function observe(answer: () => Promise<string>) {
 describe('the copies that the phone keeps', () => {
   afterEach(() => {
     vi.useRealTimers()
+    vi.unstubAllGlobals()
     localStorage.clear()
   })
 
@@ -39,6 +41,22 @@ describe('the copies that the phone keeps', () => {
     keepCopy('collection', 'two beers')
     await createQueryClient().query({ queryKey: ['profile'], queryFn: () => null })
     expect(localStorage).toHaveLength(0)
+  })
+
+  it('erases what comes from the members with the copies, not the photos of the catalog', () => {
+    const erase = vi.fn((_name: string) => Promise.resolve(true))
+    vi.stubGlobal('caches', { delete: erase })
+    forgetCopies()
+    expect(erase.mock.calls).toEqual([['member-answers'], ['member-photos']])
+  })
+
+  it('leaves the real photos alone during a test case', () => {
+    const erase = vi.fn((_name: string) => Promise.resolve(true))
+    vi.stubGlobal('caches', { delete: erase })
+    startSimulation({ path: '/app' })
+    forgetCopies()
+    stopSimulation()
+    expect(erase).not.toHaveBeenCalled()
   })
 
   it('changes a copy without making it look newer, and never starts one', () => {

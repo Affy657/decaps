@@ -14,7 +14,14 @@ const RULES = [
 
 export const GROUPS = {
   quick: { parallel: true, steps: [...RULES, SECRETS] },
-  rules: { parallel: true, steps: RULES },
+  rules: {
+    parallel: true,
+    steps: [
+      ...RULES,
+      ['tools build', 'dotnet build tools/VisionTest -c Release'],
+      ['tools tests', 'pnpm run test:tools'],
+    ],
+  },
   web: {
     parallel: false,
     steps: [
@@ -26,8 +33,6 @@ export const GROUPS = {
     parallel: false,
     steps: [
       ['api build and contract', 'dotnet build apps/api/Decaps.slnx -c Release'],
-      ['tools build', 'dotnet build tools/VisionTest -c Release'],
-      ['tools tests', 'pnpm run test:tools'],
       ['api contract types', 'pnpm run openapi:types:check'],
       ['api tests', 'pnpm run test:api:coverage'],
     ],

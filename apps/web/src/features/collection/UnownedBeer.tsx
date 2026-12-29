@@ -1,5 +1,5 @@
 import { ScanBarcode } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { withShownName } from '@/features/beers/shownName'
 import { TasteBars } from '@/features/beers/TasteBars'
 import type { CatalogBeer } from '@/shared/api/client'
@@ -35,7 +35,12 @@ function ShareMenu({ beer }: { readonly beer: NamedBeer }) {
   )
 }
 
-export function UnownedBeer({ beer: known }: { readonly beer: CatalogBeer }) {
+type UnownedBeerProps = {
+  readonly beer: CatalogBeer
+  readonly notice: ReactNode
+}
+
+export function UnownedBeer({ beer: known, notice }: UnownedBeerProps) {
   const texts = useTexts()
   const { beerPage, common, sending } = texts
   const beer = withShownName(known, texts)
@@ -44,6 +49,7 @@ export function UnownedBeer({ beer: known }: { readonly beer: CatalogBeer }) {
   return (
     <BeerPanel
       beer={beer}
+      notice={notice}
       info={
         known.name === null
           ? { ariaLabel: common.about(beer.name.toLowerCase()), text: beerPage.unchecked }

@@ -1,6 +1,22 @@
 {
   "versions": [
     {
+      "version": "0.38.0",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "fr": "La fiche d’une bière montre ce qui lui manque, et tu peux le compléter en un geste.",
+          "en": "The page of a beer shows what it misses, and you can fill it in one go."
+        },
+        {
+          "fr": "Quand un ami ajoute une nouvelle bière, tu découvres son nom une fois sa fiche vérifiée, ou en la scannant.",
+          "en": "When a friend adds a new beer, you find out its name once its page is checked, or by scanning it."
+        }
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
       "version": "0.37.0",
       "date": "2026-12-29",
       "added": [],

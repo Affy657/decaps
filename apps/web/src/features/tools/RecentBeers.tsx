@@ -20,7 +20,13 @@ export function RecentBeers({ beers, onPick, onErase }: RecentBeersProps) {
   const headingId = useId()
   return (
     <section aria-labelledby={headingId}>
-      <ErasableHeader as="h3" id={headingId} title={calculators.recent} eraseLabel={calculators.eraseRecent} onErase={onErase} />
+      <ErasableHeader
+        as="h3"
+        id={headingId}
+        title={calculators.recent}
+        eraseLabel={calculators.eraseRecent}
+        onErase={onErase}
+      />
       <ul className={styles.choices}>
         {beers.map((beer) =>
           'key' in beer ? (

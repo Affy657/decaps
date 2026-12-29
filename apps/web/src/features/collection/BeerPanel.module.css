@@ -16,3 +16,7 @@
   padding: 0 var(--page-gutter) var(--space-10);
   container-type: inline-size;
 }
+
+.notice {
+  margin-inline: calc(-1 * var(--space-3));
+}

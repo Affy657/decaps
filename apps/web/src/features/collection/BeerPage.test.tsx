@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
@@ -6,7 +7,7 @@ import { axe } from 'vitest-axe'
 import type { BeerInfo } from '@/shared/api/client'
 import type { BeerFormat } from '@/shared/domain/format'
 import { refusal, stubApi } from '@/shared/test/answers'
-import { withApp } from '@/shared/test/withApp'
+import { withTexts } from '@/shared/test/withTexts'
 import { BeerPage } from './BeerPage'
 import { catalogBeerWith, collectionOf, friendWithBeer, ownedBeer, sentByWith } from './testBeers'
 
@@ -18,7 +19,10 @@ function open(address: string) {
     ],
     { initialEntries: [address] },
   )
-  return { router, ...render(withApp(<RouterProvider router={router} />)) }
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const page = <RouterProvider router={router} />
+  const app = <QueryClientProvider client={client}>{page}</QueryClientProvider>
+  return { router, client, ...render(withTexts(app)) }
 }
 
 const formats = (...list: readonly (readonly [BeerFormat, number, string])[]) =>
@@ -37,6 +41,7 @@ const AMBER = ownedBeer({
   rating: 4.5,
   formats: formats(['bottle33', 33, '14'], ['bottle25', 25, '16'], ['bottle75', 75, '19']),
 })
+const replying = (json: unknown) => () => Response.json(json)
 const noContent = () => new Response(null, { status: 204 })
 const ANSWERS = {
   'GET /me/collection': () => Response.json(collectionOf(AMBER, ownedBeer({ id: 'pipeau' }))),
@@ -744,6 +749,27 @@ describe('BeerPage', () => {
     expect(await screen.findByRole('link', { name: 'Voir ma collection' })).toBeInTheDocument()
     expect(screen.getByText('Cette bière n’est plus au catalogue')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+  })
+
+  it('says that a beer left the catalog, even one that the phone still knows', async () => {
+    let answer = replying(catalogBeerWith({ name: 'Sornette' }))
+    stubApi({ ...ANSWERS, 'GET /beers/sornette': () => answer() })
+    const { client } = open('/app/collection/sornette')
+    await screen.findByRole('heading', { name: 'Sornette' })
+    answer = refusal(404, 'unknownBeer')
+    await act(() => client.invalidateQueries())
+    expect(await screen.findByText('Cette bière n’est plus au catalogue')).toBeInTheDocument()
+  })
+
+  it('says when what the others think of my beer comes from memory', async () => {
+    let answer = replying(catalogBeerWith({ friends: [friendWithBeer()] }))
+    stubApi({ ...ANSWERS, 'GET /beers/pipeau': () => answer() })
+    const { client } = open('/app/collection/pipeau')
+    await screen.findByText('Lucas')
+    expect(screen.queryByText(/De mémoire/)).not.toBeInTheDocument()
+    answer = refusal(400, 'unexpected')
+    await act(() => client.invalidateQueries({ queryKey: ['beers'] }))
+    expect(await screen.findByText(/De mémoire/)).toBeInTheDocument()
   })
 
   it('says when the collection cannot be read', async () => {

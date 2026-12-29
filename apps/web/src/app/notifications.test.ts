@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { freshness } from '@/shared/api/freshness'
 import { openNotification, showNotification, visitFromNotifications } from './notifications'
 
 const ORIGIN = 'https://decaps.example'
@@ -57,6 +58,10 @@ describe('openNotification', () => {
 })
 
 describe('visitFromNotifications', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('visits the page that a notification asks for, and no other message', () => {
     const worker = new EventTarget()
     const visit = vi.fn()
@@ -65,6 +70,16 @@ describe('visitFromNotifications', () => {
     worker.dispatchEvent(new MessageEvent('message', { data: 'something else' }))
     worker.dispatchEvent(new MessageEvent('message', { data: { visit: 1 } }))
     expect(visit.mock.calls).toEqual([['/app/members/Lucas']])
+  })
+
+  it('makes the page read the server again, because something happened there', () => {
+    vi.useFakeTimers({ now: Date.now() + 1000 })
+    const readingOfNow = { state: { dataUpdatedAt: Date.now() } }
+    expect(freshness(readingOfNow)).toBeGreaterThan(0)
+    const worker = new EventTarget()
+    visitFromNotifications(worker, vi.fn())
+    worker.dispatchEvent(new MessageEvent('message', { data: { visit: '/app/activity' } }))
+    expect(freshness(readingOfNow)).toBe(0)
   })
 
   it('does without a browser that keeps no app', () => {

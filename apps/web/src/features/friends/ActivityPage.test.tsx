@@ -23,6 +23,7 @@ const stubFeed = (answers: Parameters<typeof stubApi>[0]) =>
   stubApi({ [SENT_BEERS]: () => Response.json(sentBeersWith()), ...answers })
 const routesButSent = (requests: ReturnType<typeof stubApi>) =>
   requests.map(({ route }) => route).filter((route) => route !== SENT_BEERS)
+const replying = (json: unknown) => () => Response.json(json)
 const noContent = () => new Response(null, { status: 204 })
 const sornette = (yours: boolean, others: readonly string[]) =>
   friendBeerWith({
@@ -353,5 +354,18 @@ describe('ActivityPage', () => {
     })
     openFriends('/app/activity')
     expect(await screen.findByRole('article')).toBeInTheDocument()
+  })
+
+  it('says that the sent beers come from memory when only they could not be read', async () => {
+    let sent = replying(sentBeersWith({ received: [receivedBeerWith()] }))
+    stubApi({
+      'GET /me/feed': () => Response.json([friendBeerWith()]),
+      'GET /me/sent-beers': () => sent(),
+    })
+    const { client } = openFriends('/app/activity')
+    await screen.findByRole('article')
+    sent = refusal(400, 'unexpected')
+    await act(() => client.invalidateQueries())
+    expect(await screen.findAllByText(/De mémoire/)).toHaveLength(1)
   })
 })
