@@ -650,6 +650,12 @@ export const fr = {
       `Ton compte reste ouvert ici. Il faudra se connecter à nouveau sur ${countOf(count, 'autre appareil', 'autres appareils')}.`,
     keepOthers: 'Les garder connectés',
   },
+  blockedMembers: {
+    info: 'Un membre bloqué ne te trouve plus dans l’appli, et tu ne le trouves plus non plus. Si tu le débloques, vous pourrez de nouveau vous suivre.',
+    unblock: 'Débloquer',
+    unblockMember: (name: string) => `Débloquer ${name}`,
+    nobody: 'Tu n’as bloqué personne',
+  },
   myData: {
     title: 'Mes données',
     info: 'Le fichier s’ouvre dans Excel, Numbers ou Google Sheets. Tes photos, ta liste d’envies et la liste de tes amis n’y sont pas. Pour les avoir aussi, écris à l’adresse de la page Confidentialité.',
@@ -753,6 +759,10 @@ export const fr = {
           {
             name: 'Les amis que tu suis',
             text: 'Pour le classement et l’actualité, jusqu’à ce que tu arrêtes de les suivre ou que tu supprimes ton compte.',
+          },
+          {
+            name: 'Les membres que tu bloques',
+            text: 'Pour que vous ne vous voyiez plus dans l’appli, jusqu’à ce que tu les débloques ou que l’un de vous supprime son compte. On ne prévient jamais un membre bloqué.',
           },
           {
             name: 'Quand tu trinques avec un ami',
@@ -933,6 +943,10 @@ export const fr = {
         suspended: 'Compte suspendu',
         tenDevices: 'Dix appareils connectés',
         onlyDevice: 'Un seul appareil connecté',
+        blockedMembers: 'Deux membres bloqués',
+        manyBlocked: 'Beaucoup de membres bloqués',
+        nobodyBlocked: 'Aucun membre bloqué',
+        stuckUnblocking: 'Déblocage en panne',
         stuckDevice: 'Appareil impossible à déconnecter',
         hugeData: 'Mes données, avec 180 bières',
         emptyData: 'Mes données, sans aucune bière',
@@ -1008,6 +1022,7 @@ export const fr = {
         crowd: 'Beaucoup d’amis',
         memberMissing: 'Membre introuvable',
         newMember: 'Profil sans bière',
+        stuckBlocking: 'Blocage en panne',
         greatCollector: 'Profil avec plus de mille bières',
         nothingInCommon: 'Rien en commun',
         fewCommonRatings: 'Peu de notes en commun',

@@ -23,6 +23,10 @@ export async function readFollowers(): Promise<readonly MemberSummary[]> {
   return dataOf(await apiClient.GET('/me/followers'))
 }
 
+export async function readBlockedMembers(): Promise<readonly MemberSummary[]> {
+  return dataOf(await apiClient.GET('/me/blocked-members'))
+}
+
 export async function searchMembers(username: string): Promise<readonly MemberSummary[]> {
   return dataOf(await apiClient.GET('/members', { params: { query: { username } } }))
 }
@@ -63,6 +67,18 @@ export async function follow(username: string): Promise<void> {
 export async function unfollow(username: string): Promise<void> {
   checkAnswer(
     await apiClient.DELETE('/me/following/{username}', { params: { path: { username } } }),
+  )
+}
+
+export async function blockMember(username: string): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/me/blocked-members/{username}', { params: { path: { username } } }),
+  )
+}
+
+export async function unblockMember(username: string): Promise<void> {
+  checkAnswer(
+    await apiClient.DELETE('/me/blocked-members/{username}', { params: { path: { username } } }),
   )
 }
 

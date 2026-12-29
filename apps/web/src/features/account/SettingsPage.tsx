@@ -1,4 +1,5 @@
 import {
+  Ban,
   ChevronLeft,
   CircleUserRound,
   FileDown,
@@ -82,6 +83,11 @@ export function SettingsPage({ children }: { readonly children?: ReactNode }) {
               icon={MonitorSmartphone}
               label={texts.settings.devices}
               to={PATHS.devices}
+            />
+            <SettingsLink
+              icon={Ban}
+              label={texts.settings.blockedMembers}
+              to={PATHS.blockedMembers}
             />
             <SettingsLink icon={FileDown} label={texts.settings.myData} to={PATHS.myData} />
             <LanguageSetting />

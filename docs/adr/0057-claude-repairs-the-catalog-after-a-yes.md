@@ -1,4 +1,4 @@
-# 0056 Claude repairs the catalog after a yes in the chat
+# 0057 Claude repairs the catalog after a yes in the chat
 
 - Status: Accepted
 - Date: 2026-12-29

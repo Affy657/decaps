@@ -46,10 +46,11 @@ public static class MemberEndpoints
 
     private static async Task<Results<Ok<MemberBeerResponse[]>, ProblemHttpResult>> ReadCollectionAsync(
         string username,
+        ClaimsPrincipal user,
         ReadMemberBeers readMemberBeers,
         CancellationToken cancellationToken) =>
         Username.TryCreate(username, out var known)
-            && await readMemberBeers.ExecuteAsync(known, cancellationToken) is { } collection
+            && await readMemberBeers.ExecuteAsync(user.GetMemberId(), known, cancellationToken) is { } collection
             ? TypedResults.Ok(collection.Beers.Select(MemberBeerResponse.From).ToArray())
             : ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.UnknownMember);
 }

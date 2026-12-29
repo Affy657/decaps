@@ -1,0 +1,15 @@
+.action {
+  --button-font-size: var(--font-size-md);
+  --button-height: var(--round-button-size);
+
+  flex: none;
+}
+
+.problem {
+  flex-basis: 100%;
+}
+
+.icon {
+  width: var(--cap-icon-size);
+  height: var(--cap-icon-size);
+}

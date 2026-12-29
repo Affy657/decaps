@@ -32,6 +32,7 @@ A cell changes when the rule changes, never to make the test pass.
 ## How the test replays a cell
 
 - The visitor calls without a session. Each other person calls with the session of a member created for the cell.
+- The member that a block targets is made for the cell, as the one that a strike targets.
 - The author has the beer that the request targets in their collection, and received the strike that it targets. The member and the admin do not.
 - After a refusal, the test reads every row of the database again: a refusal must change nothing.
 
@@ -122,6 +123,8 @@ No session opens `POST /mcp`, not even the one of the admin: it takes the token 
 
 Any member may read the profile and the collection of any other, without the hearts, the tastes nor the photos that the member took, and follow without asking. A follow belongs to the one who follows. A cheer goes to a beer that the other member has, never to your own, and everyone who sees that beer in the activity sees who cheered. The page of a beer names only the friends of the reader who have it, and counts everyone. On a beer that the reader has, it also names who cheered them. Its public page counts too, names nobody, and answers `404` until an admin has checked a beer that a member added. So that a total does not give one member away, the hearts are counted from three members who have the beer, and visitors see the average from three ratings. The average taste shows once three members noted it. A beer goes only to a member who follows the sender, so unfollowing stops what someone sends, and only the two of them see it. Only the member sees their own wish list.
 
+Blocking a member hides the two from each other: every route of this table that names a member then answers as if the other did not exist, whoever blocked, and their names leave the lists. Two things go on: the totals of a beer count everyone, and a report still arrives, so that nobody escapes one by blocking first. `BlockEndpointsTests` covers both sides. The reasons are in [decision 0056](adr/0056-block-a-member.md).
+
 | Route | Visitor | Member | Suspended | Author | Admin |
 |---|---|---|---|---|---|
 | `GET /members` | 401 | yes | 403 | yes | yes |
@@ -132,6 +135,9 @@ Any member may read the profile and the collection of any other, without the hea
 | `DELETE /me/following/{username}` | 401 | yes | 403 | yes | yes |
 | `GET /me/following` | 401 | yes | 403 | yes | yes |
 | `GET /me/followers` | 401 | yes | 403 | yes | yes |
+| `GET /me/blocked-members` | 401 | yes | 403 | yes | yes |
+| `PUT /me/blocked-members/{username}` | 401 | yes | 403 | yes | yes |
+| `DELETE /me/blocked-members/{username}` | 401 | yes | 403 | yes | yes |
 | `GET /me/leaderboard` | 401 | yes | 403 | yes | yes |
 | `GET /beers/{beer}` | 401 | yes | 403 | yes | yes |
 | `GET /breweries/{brewery}` | 401 | yes | 403 | yes | yes |

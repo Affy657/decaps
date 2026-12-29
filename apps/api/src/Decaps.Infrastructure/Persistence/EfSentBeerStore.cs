@@ -28,7 +28,7 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
             return null;
         }
 
-        var followers = await context.ShownMembers()
+        var followers = await context.ShownMembersFor(sender)
             .Where(member => context.Follows.Any(follow =>
                 follow.FollowerId == member.Id && follow.FollowedId == sender))
             .OrderByDescending(member => context.Follows.Any(follow =>
@@ -110,7 +110,7 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
         MemberId recipient,
         BeerId beer,
         CancellationToken cancellationToken) =>
-        [.. (await ReadReceivedAsync(SentTo(recipient).Where(sent => sent.BeerId == beer), cancellationToken))
+        [.. (await ReadReceivedAsync(recipient, SentTo(recipient).Where(sent => sent.BeerId == beer), cancellationToken))
             .Select(received => received.SentBy)];
 
     public async Task<SentBeers> ReadAsync(
@@ -122,7 +122,7 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
             && sent.TastedAt == null
             && !Collected.Any(collected => collected.MemberId == member && collected.BeerId == sent.BeerId));
         return new SentBeers(
-            await ReadReceivedAsync(waiting, cancellationToken),
+            await ReadReceivedAsync(member, waiting, cancellationToken),
             await ReadTastedAsync(member, since, cancellationToken));
     }
 
@@ -131,12 +131,13 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
             && context.Follows.Any(follow => follow.FollowerId == recipient && follow.FollowedId == sent.SenderId));
 
     private async Task<IReadOnlyList<ReceivedBeer>> ReadReceivedAsync(
+        MemberId reader,
         IQueryable<SentBeer> sentBeers,
         CancellationToken cancellationToken)
     {
         var received = await (
             from sent in sentBeers
-            join sender in context.ShownMembers() on sent.SenderId equals sender.Id
+            join sender in context.ShownMembersFor(reader) on sent.SenderId equals sender.Id
             join beer in context.Beers on sent.BeerId equals beer.Id
             join collected in Collected
                 on new { MemberId = sent.SenderId, sent.BeerId } equals new { collected.MemberId, collected.BeerId }
@@ -173,7 +174,7 @@ public sealed class EfSentBeerStore(DecapsDbContext context) : ISentBeerStore
         var tasted = await (
             from sent in context.SentBeers
             where sent.SenderId == member && sent.TastedAt > since
-            join friend in context.ShownMembers() on sent.RecipientId equals friend.Id
+            join friend in context.ShownMembersFor(member) on sent.RecipientId equals friend.Id
             join beer in context.Beers on sent.BeerId equals beer.Id
             join collected in Collected
                 on new { MemberId = sent.RecipientId, sent.BeerId } equals new { collected.MemberId, collected.BeerId }

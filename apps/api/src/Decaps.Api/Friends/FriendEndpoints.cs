@@ -68,13 +68,14 @@ public static class FriendEndpoints
         IFriendStore friends,
         CancellationToken cancellationToken)
     {
+        var member = user.GetMemberId();
         if (!Username.TryCreate(username, out var known)
-            || await friends.FindAsync(known, cancellationToken) is not { } followed)
+            || await friends.FindAsync(member, known, cancellationToken) is not { } followed)
         {
             return UnknownMember();
         }
 
-        await friends.RemoveAsync(user.GetMemberId(), followed, cancellationToken);
+        await friends.RemoveAsync(member, followed, cancellationToken);
         return TypedResults.NoContent();
     }
 

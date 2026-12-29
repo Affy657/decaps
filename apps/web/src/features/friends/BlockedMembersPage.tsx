@@ -1,0 +1,105 @@
+import { Ban } from 'lucide-react'
+import { Problem } from '@/features/account/Problem'
+import type { MemberSummary } from '@/shared/api/client'
+import { MemberBadge } from '@/shared/components/Badge/MemberBadge'
+import { Button } from '@/shared/components/Button/Button'
+import { Cap } from '@/shared/components/Cap/Cap'
+import { fittingWords } from '@/shared/fittingWords'
+import { usePageTexts } from '@/shared/i18n/pageTexts'
+import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
+import { useGoBack } from '@/shared/useGoBack'
+import styles from './BlockedMembersPage.module.css'
+import { EmptyPanel } from './EmptyPanel'
+import { Loaded } from './Loaded'
+import { LoadingMembers } from './MemberList'
+import memberListStyles from './MemberList.module.css'
+import { Screen } from './Screen'
+import { SearchedList } from './SearchedList'
+import { useBlockedMembers, useUnblockMember } from './useBlocks'
+
+function BlockedMember({ member }: { readonly member: MemberSummary }) {
+  const { blockedMembers } = usePageTexts()
+  const { username } = member
+  const unblocking = useUnblockMember(username)
+  return (
+    <li className={memberListStyles.row}>
+      <span className={memberListStyles.member}>
+        <MemberBadge member={member} />
+        <span className={memberListStyles.words}>
+          <span className={memberListStyles.name} style={fittingWords(username)}>
+            {username}
+          </span>
+        </span>
+      </span>
+      <div className={styles.action}>
+        <Button
+          variant="secondary"
+          loading={unblocking.isPending}
+          aria-label={blockedMembers.unblockMember(username)}
+          onClick={() => unblocking.mutate()}
+        >
+          {blockedMembers.unblock}
+        </Button>
+      </div>
+      {unblocking.error !== null && (
+        <div className={styles.problem}>
+          <Problem error={unblocking.error} />
+        </div>
+      )}
+    </li>
+  )
+}
+
+function NobodyBlocked() {
+  const { blockedMembers } = usePageTexts()
+  return (
+    <EmptyPanel
+      picture={
+        <Cap>
+          <Ban className={styles.icon} aria-hidden="true" />
+        </Cap>
+      }
+      title={blockedMembers.nobody}
+    />
+  )
+}
+
+export function BlockedMembersPage() {
+  const { common, friends, settings } = useTexts()
+  const { blockedMembers } = usePageTexts()
+  const goBack = useGoBack(PATHS.settings)
+  const query = useBlockedMembers()
+  return (
+    <Screen
+      title={settings.blockedMembers}
+      info={{ ariaLabel: common.about(settings.blockedMembers), text: blockedMembers.info }}
+      onBack={goBack}
+    >
+      <Loaded query={query} loading={<LoadingMembers />}>
+        {(members) =>
+          members.length === 0 ? (
+            <NobodyBlocked />
+          ) : (
+            <SearchedList
+              items={members}
+              nameOf={({ username }) => username}
+              label={friends.findByUsername}
+              nothing={friends.nobodyTitle}
+            >
+              {(found) => (
+                <div className={memberListStyles.list}>
+                  <ul className={memberListStyles.rows}>
+                    {found.map((member) => (
+                      <BlockedMember key={member.username} member={member} />
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </SearchedList>
+          )
+        }
+      </Loaded>
+    </Screen>
+  )
+}

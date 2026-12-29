@@ -642,6 +642,12 @@ export const en: PageTexts = {
       `Your account stays open here. You will have to sign in again on ${countOf(count, 'other device', 'other devices')}.`,
     keepOthers: 'Keep them signed in',
   },
+  blockedMembers: {
+    info: 'A blocked member no longer finds you in the app, and you no longer find them. If you unblock them, you can follow each other again.',
+    unblock: 'Unblock',
+    unblockMember: (name: string) => `Unblock ${name}`,
+    nobody: 'You have not blocked anyone',
+  },
   myData: {
     title: 'My data',
     info: 'The file opens in Excel, Numbers or Google Sheets. Your photos, your wish list and the list of your friends are not in it. To get them too, write to the address on the Privacy page.',
@@ -744,6 +750,10 @@ export const en: PageTexts = {
           {
             name: 'The friends you follow',
             text: 'For the leaderboard and the activity, until you stop following them or delete your account.',
+          },
+          {
+            name: 'The members you block',
+            text: 'So that you no longer see each other in the app, until you unblock them or one of you deletes their account. We never tell a blocked member.',
           },
           {
             name: 'When you raise a glass with a friend',
@@ -924,6 +934,10 @@ export const en: PageTexts = {
         suspended: 'Suspended account',
         tenDevices: 'Ten signed-in devices',
         onlyDevice: 'A single signed-in device',
+        blockedMembers: 'Two blocked members',
+        manyBlocked: 'Many blocked members',
+        nobodyBlocked: 'No blocked member',
+        stuckUnblocking: 'Unblocking fails',
         stuckDevice: 'Device that cannot be disconnected',
         hugeData: 'My data, with 180 beers',
         emptyData: 'My data, without any beer',
@@ -999,6 +1013,7 @@ export const en: PageTexts = {
         crowd: 'Many friends',
         memberMissing: 'Member not found',
         newMember: 'Profile without a beer',
+        stuckBlocking: 'Blocking fails',
         greatCollector: 'Profile with over a thousand beers',
         nothingInCommon: 'Nothing in common',
         fewCommonRatings: 'Few ratings in common',

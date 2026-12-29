@@ -9,8 +9,12 @@ namespace Decaps.Infrastructure.Persistence;
 
 public sealed class EfCheerStore(DecapsDbContext context) : ICheerStore
 {
-    public Task<NewBeer?> FindNewBeerAsync(Username owner, BeerId beer, CancellationToken cancellationToken) =>
-        context.MembersNamed(owner)
+    public Task<NewBeer?> FindNewBeerAsync(
+        MemberId reader,
+        Username owner,
+        BeerId beer,
+        CancellationToken cancellationToken) =>
+        context.MembersNamedFor(reader, owner)
             .Join(
                 context.CollectedBeers.Where(collected =>
                     collected.BeerId == beer && collected.Formats.Any(format => format.RemovedAt == null)),

@@ -133,6 +133,7 @@ const errors: Record<ApiErrorCode, string> = {
   unknownMember: 'Ce membre n’existe pas, ou il a supprimé son compte.',
   cannotFollowYourself: 'Tu te suis déjà partout. Choisis quelqu’un d’autre.',
   cannotReportYourself: 'Tu ne peux pas te signaler toi-même.',
+  cannotBlockYourself: 'Tu ne peux pas te bloquer toi-même.',
   additionsBlocked:
     'Tu ne peux plus ajouter de bière au catalogue. Tu peux toujours scanner celles qui y sont déjà.',
   beerToCheck: 'Cette fiche est encore à vérifier. Valide-la d’abord.',
@@ -298,6 +299,14 @@ export const fr = {
     send: 'Envoyer le signalement',
     sentTitle: 'Signalement envoyé',
     sentText: 'Merci, on va regarder.',
+  },
+  block: {
+    open: (name: string) => `Bloquer ${name}`,
+    question: (name: string) => `Bloquer ${name} ?`,
+    text: (name: string) =>
+      `Vous ne vous suivrez plus et vous ne vous verrez plus dans l’appli. On ne préviendra pas ${name}. Tu peux changer d’avis dans tes réglages.`,
+    confirm: 'Bloquer',
+    keep: 'Ne pas bloquer',
   },
   memberFeedback: {
     title: 'Envoyer un retour',
@@ -499,6 +508,7 @@ export const fr = {
     account: 'Compte',
     signedInAs: (username: string) => `Tu utilises le compte ${username}`,
     devices: 'Appareils connectés',
+    blockedMembers: 'Membres bloqués',
     myData: 'Télécharger mes données',
     signOut: 'Se déconnecter',
     deleteAccount: 'Supprimer mon compte',
