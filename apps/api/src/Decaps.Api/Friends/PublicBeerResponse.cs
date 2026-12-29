@@ -11,6 +11,7 @@ public sealed record PublicBeerResponse(
     BeerColor? Color,
     decimal? AlcoholByVolume,
     CatalogPhotoResponse? CatalogPhoto,
+    IReadOnlyList<FormatPhotoResponse> CatalogPhotos,
     IReadOnlyList<BeerFormat> Formats,
     BeerTotalsResponse Totals,
     TasteProfileResponse? TasteProfile)
@@ -20,7 +21,8 @@ public sealed record PublicBeerResponse(
         shown.Beer.Style,
         shown.Beer.Color,
         shown.Beer.AlcoholByVolume,
-        CatalogPhotoResponse.From(shown.Beer.Photo),
+        CatalogPhotoResponse.Of(shown.Beer),
+        FormatPhotoResponse.From(shown.Beer),
         shown.Formats,
         BeerTotalsResponse.ForVisitors(shown.Totals),
         TasteProfileResponse.From(shown.TasteProfile));

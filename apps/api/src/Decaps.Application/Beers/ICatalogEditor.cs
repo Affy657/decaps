@@ -17,7 +17,11 @@ public interface ICatalogEditor
 
     Task<CatalogChange> DetachAsync(Gtin code, CancellationToken cancellationToken);
 
-    Task<CatalogChange> PhotographAsync(BeerId beer, PhotoName photo, CancellationToken cancellationToken);
+    Task<CatalogChange> PhotographAsync(
+        BeerId beer,
+        BeerFormat format,
+        PhotoName photo,
+        CancellationToken cancellationToken);
 
     Task<CatalogChange> MergeAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken);
 

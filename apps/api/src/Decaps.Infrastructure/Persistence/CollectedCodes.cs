@@ -63,6 +63,22 @@ internal static class CollectedCodes
         }
     }
 
+    public static async Task MovePhotoAsync(
+        this DecapsDbContext context,
+        BeerCode code,
+        BeerFormat right,
+        CancellationToken cancellationToken)
+    {
+        if (code.Format is { } wrong
+            && !await context.BeerCodes.AnyAsync(
+                other => other.BeerId == code.BeerId && other.Gtin != code.Gtin && other.Format == wrong,
+                cancellationToken))
+        {
+            var beer = await context.Beers.SingleOrDefaultAsync(known => known.Id == code.BeerId, cancellationToken);
+            beer?.MovePhoto(wrong, right);
+        }
+    }
+
     public static async Task CollectAsync(
         this DecapsDbContext context,
         MemberId member,

@@ -216,7 +216,7 @@ const memberRoutes: RouteObject[] = [
     }),
   },
   {
-    path: beerPhotoPath(':beerId'),
+    path: beerPhotoPath(':beerId', ':format'),
     ...named(({ identify }) => identify.noCameraTitle),
     lazy: async () => ({
       Component: (await import('@/features/identify/BeerPhotoPage')).BeerPhotoPage,

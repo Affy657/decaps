@@ -7,7 +7,9 @@ import type { Place } from './filledSeries'
 
 function StandingBeer({ owned }: { readonly owned: NonNullable<Place['owned']> }) {
   const [{ format }] = owned.formats
-  const photo = cutOutOf(owned, format, 'small')
+  const photo = owned.formats
+    .map((collected) => cutOutOf(owned, collected.format, 'small'))
+    .find((cutOut) => cutOut !== undefined)
   const { isBroken, watch } = useBrokenPhoto(photo)
   return photo === undefined || isBroken ? (
     <FormatOutline format={format} isFilled />

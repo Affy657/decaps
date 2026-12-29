@@ -155,8 +155,8 @@ export function useDeleteBeer(beer: string) {
   return useReviewChange(() => deleteBeer(beer))
 }
 
-export function useReplacePhoto(beer: string) {
-  return useReviewChange((photo: File) => replaceCatalogPhoto(beer, photo))
+export function useReplacePhoto(beer: string, format: BeerFormat) {
+  return useReviewChange((photo: File) => replaceCatalogPhoto(beer, format, photo))
 }
 
 export type CodeUse = BeerFormat | 'pack' | null

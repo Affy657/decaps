@@ -14,7 +14,7 @@ import { Opinion } from './Opinion'
 import { OwnCheers } from './OwnCheers'
 import { OwnedBeerMenu } from './OwnedBeerMenu'
 import { SendBeer } from './SendBeer'
-import { collectedFormats } from './shownFormats'
+import { collectedFormats, useFormatsOnStage } from './shownFormats'
 import { useBeer } from './useBeer'
 import { useOpinion } from './useOpinion'
 
@@ -22,16 +22,14 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
   const texts = useTexts()
   const { rating, liked, taste, rate, describe, toggleLike } = useOpinion(beer)
   const { data: known } = useBeer(beer.id)
+  const onStage = useFormatsOnStage(collectedFormats(beer))
+  const missing = beer.missingPhotos.find((format) => format === onStage.shown?.format)
   return (
     <BeerPanel
       reader="owner"
       beer={beer}
       stage={
-        <BeerStage
-          beer={beer}
-          formats={collectedFormats(beer)}
-          formatsTitle={texts.beerPage.yourFormats}
-        >
+        <BeerStage beer={beer} onStage={onStage} formatsTitle={texts.beerPage.yourFormats}>
           <IconButton
             icon={Heart}
             ariaLabel={texts.beer.like}
@@ -44,9 +42,9 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
         </BeerStage>
       }
     >
-      {beer.awaitsPhoto && (
+      {missing !== undefined && (
         <div className={styles.photo}>
-          <MissingPhoto beerId={beer.id} />
+          <MissingPhoto beer={beer} format={missing} />
         </div>
       )}
       <Opinion rating={rating} onRate={rate} taste={taste} onDescribe={describe} />

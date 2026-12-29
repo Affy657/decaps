@@ -17,6 +17,7 @@ import {
   MANY_SERIES,
   MANY_WISHES,
   NEVER_PHOTOGRAPHED,
+  PHOTOGRAPHED_IN_ONE_FORMAT,
   SERIES_TO_FILL,
 } from './sampleBeers'
 import {
@@ -105,9 +106,24 @@ export const collectionCases = {
   photoMissing: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
     'GET /me/collection': [
       answering(collectionWith(NEVER_PHOTOGRAPHED)),
-      answering(collectionWith({ ...NEVER_PHOTOGRAPHED, awaitsPhoto: false, photo: PHOTO })),
+      answering(
+        collectionWith({
+          ...NEVER_PHOTOGRAPHED,
+          ownPhotos: [{ format: 'bottle33', address: PHOTO }],
+          missingPhotos: [],
+        }),
+      ),
     ],
     'GET /beers/{beer}': answering(catalogBeerOf(NEVER_PHOTOGRAPHED)),
+  }),
+  formatPhotoMissing: caseAt(beerPath(PHOTOGRAPHED_IN_ONE_FORMAT.id), {
+    'GET /me/collection': answering(
+      collectionWith({
+        ...PHOTOGRAPHED_IN_ONE_FORMAT,
+        ownPhotos: [{ format: 'can50', address: PHOTO }],
+      }),
+    ),
+    'GET /beers/{beer}': answering(catalogBeerOf(PHOTOGRAPHED_IN_ONE_FORMAT)),
   }),
   suggestChange: caseAt(beerChangePath(FACTICE.id)),
   beerRemoved: caseAt(beerPath(CATALOG_BEER.id), {

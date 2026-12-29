@@ -60,6 +60,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0052](0052-one-good-photo-checked-on-the-phone.md) | One good photo, guided and checked on the phone | Accepted |
 | [0053](0053-a-wish-list-that-empties-itself.md) | A wish list that empties itself | Accepted |
 | [0054](0054-one-press-adds-the-beer-and-its-opinion.md) | One press adds the beer and its opinion | Accepted |
+| [0055](0055-one-photo-per-format.md) | One photo for each format of a beer | Accepted |
 | [0056](0056-series-of-chosen-beers.md) | Series of chosen beers | Accepted |
 
 ## Format

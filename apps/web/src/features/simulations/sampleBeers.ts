@@ -41,9 +41,10 @@ export function beerWith({ name, formats = ['bottle33'], ...facts }: BeerFacts):
     rating: null,
     liked: false,
     taste: UNKNOWN_TASTE,
-    photo: null,
     catalogPhoto: null,
-    awaitsPhoto: false,
+    catalogPhotos: [],
+    ownPhotos: [],
+    missingPhotos: [],
     formats: formats.map((format, place) => ({
       format,
       volumeCentiliters: null,
@@ -77,7 +78,14 @@ export const FACTICE_IN_MANY_FORMATS = beerWith({
 export const NEVER_PHOTOGRAPHED = beerWith({
   name: 'Calembredaine Rousse',
   color: 'amber',
-  awaitsPhoto: true,
+  missingPhotos: ['bottle33'],
+})
+
+export const PHOTOGRAPHED_IN_ONE_FORMAT = beerWith({
+  name: 'Calembredaine Rousse',
+  color: 'amber',
+  formats: ['can50', 'bottle33'],
+  missingPhotos: ['bottle33'],
 })
 
 const BEERS: OwnedBeer[] = [
@@ -208,6 +216,7 @@ export const CATALOG_BEER: CatalogBeer = {
   color: 'amber',
   alcoholByVolume: 8.4,
   catalogPhoto: null,
+  catalogPhotos: [],
   friends: FRIENDS,
   totals: { memberCount: 48, ratingCount: 41, averageRating: 4.1, likeCount: 23 },
   isChecked: true,
@@ -325,6 +334,7 @@ export const catalogBeerOf = ({
   color,
   alcoholByVolume,
   catalogPhoto,
+  catalogPhotos,
 }: OwnedBeer): CatalogBeer => ({
   ...CATALOG_BEER,
   id,
@@ -335,4 +345,5 @@ export const catalogBeerOf = ({
   color,
   alcoholByVolume,
   catalogPhoto,
+  catalogPhotos,
 })

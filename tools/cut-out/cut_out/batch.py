@@ -34,6 +34,7 @@ class BeerToPhotograph:
     id: str | None
     name: str
     photos: list[Path]
+    format: str | None = None
     has_photo: bool = False
 
 
@@ -53,14 +54,23 @@ class PreparedBeer:
     id: str | None
     name: str
     kept: ReadPhoto | None
+    format: str | None = None
     has_photo: bool = False
     others: list[ReadPhoto] = field(default_factory=list)
     refused: list[ReadPhoto] = field(default_factory=list)
+
+    @property
+    def title(self) -> str:
+        return f"{self.name}, {self.format}" if self.format else self.name
 
 
 def is_a_source(file: Path) -> bool:
     is_a_result = file.name == SHEET or file.stem.endswith(tuple(f"-{height}" for height in HEIGHTS))
     return file.suffix.lower() in PHOTO_TYPES and not is_a_result
+
+
+def beer_and_format_of(addition: dict) -> tuple[str, str]:
+    return addition["beer"], addition["format"]
 
 
 def read_queue(folder: Path) -> list[BeerToPhotograph]:
@@ -69,15 +79,16 @@ def read_queue(folder: Path) -> list[BeerToPhotograph]:
         return []
     content = json.loads(queue.read_text(encoding="utf-8"))
     known = {beer["id"]: beer for beer in content["beers"]}
-    sent = sorted((addition for addition in content["additions"] if addition["photo"]), key=lambda one: one["beer"])
+    sent = sorted((addition for addition in content["additions"] if addition["photo"]), key=beer_and_format_of)
     return [
         BeerToPhotograph(
             beer,
             known[beer]["name"],
             [folder / addition["photo"] for addition in additions],
-            known[beer]["hasPhoto"],
+            beer_format,
+            beer_format in known[beer]["photographedFormats"],
         )
-        for beer, additions in groupby(sent, key=lambda one: one["beer"])
+        for (beer, beer_format), additions in groupby(sent, key=beer_and_format_of)
     ]
 
 
@@ -137,6 +148,7 @@ def prepare_beer(beer: BeerToPhotograph, reader) -> PreparedBeer:
         beer.id,
         beer.name,
         kept=good[0] if good else None,
+        format=beer.format,
         has_photo=beer.has_photo,
         others=good[1:],
         refused=[photo for photo in read if photo.faults],
@@ -144,7 +156,7 @@ def prepare_beer(beer: BeerToPhotograph, reader) -> PreparedBeer:
 
 
 def line_of(beer: PreparedBeer, photo: ReadPhoto) -> dict:
-    return {"beer": beer.id, "small": photo.file_of(SMALL), "large": photo.file_of(LARGE)}
+    return {"beer": beer.id, "format": beer.format, "small": photo.file_of(SMALL), "large": photo.file_of(LARGE)}
 
 
 def summary_of(beers: list[PreparedBeer]) -> dict:
@@ -153,7 +165,7 @@ def summary_of(beers: list[PreparedBeer]) -> dict:
         "replacements": [line_of(beer, beer.kept) for beer in beers if beer.kept and beer.has_photo],
         "others": [line_of(beer, photo) for beer in beers for photo in beer.others],
         "refused": [
-            {"beer": beer.id, "name": beer.name, "photo": photo.source, "faults": photo.faults}
+            {"beer": beer.id, "format": beer.format, "name": beer.name, "photo": photo.source, "faults": photo.faults}
             for beer in beers
             for photo in beer.refused
         ],

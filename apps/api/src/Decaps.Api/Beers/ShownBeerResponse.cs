@@ -16,5 +16,5 @@ public sealed record ShownBeerResponse(
         shown.Beer.Name,
         shown.Beer.Color,
         shown.Format,
-        CatalogPhotoResponse.From(shown.Beer.Photo));
+        CatalogPhotoResponse.Of(shown.Beer, shown.Format));
 }
