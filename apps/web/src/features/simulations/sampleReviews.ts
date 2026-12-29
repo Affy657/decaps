@@ -11,7 +11,7 @@ import type {
 import { daysFromNow } from './daysFromNow'
 import { CATALOG_BEER, LONG_NAME, LONG_USERNAME } from './sampleBeers'
 
-const CODE = '02000000000909'
+export const CODE = '02000000000909'
 export const PHOTO = photoOf({ name: 'Canular Cerise', format: 'bottle33' }) ?? ''
 const HUGO = { username: 'Hugo', badgeColor: 'blonde', photo: null } as const
 
@@ -204,6 +204,16 @@ export const ENTRY: WholeEntry = {
   info: null,
 }
 
+export const OTHER_ENTRY: CatalogEntry = {
+  id: 'songe-creux',
+  name: 'Songe Creux',
+  color: 'black',
+  catalogPhoto: null,
+  memberCount: 2,
+  codeCount: 1,
+  toCheck: false,
+}
+
 export const ENTRIES: CatalogEntry[] = [
   {
     id: ENTRY.id,
@@ -214,6 +224,7 @@ export const ENTRIES: CatalogEntry[] = [
     codeCount: 1,
     toCheck: false,
   },
+  OTHER_ENTRY,
 ]
 
 export const BREWERIES: BreweryEntry[] = [

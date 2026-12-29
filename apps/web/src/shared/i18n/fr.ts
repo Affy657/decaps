@@ -143,6 +143,8 @@ const errors: Record<ApiErrorCode, string> = {
     'Tu as envoyé 20 messages en un jour, laisse-nous le temps de les lire. Réessaie dans quelques heures.',
   breweryNameTaken: 'Cette brasserie existe déjà.',
   breweryInUse: 'Cette brasserie sert déjà à une fiche. Retire-la d’abord de cette fiche.',
+  codeTaken:
+    'Ce code-barres est déjà au catalogue, sur une autre fiche ou sur un pack. Fusionne les deux fiches, ou déplace d’abord ce code.',
   notFromClaude: 'Cette demande ne vient pas de Claude. Relance la connexion depuis Claude.',
   factChangedSince: 'La fiche a changé depuis. Corrige-la à la main.',
   recipientUnavailable: 'Un de ces amis ne peut plus recevoir cette bière. Refais ton choix.',
@@ -511,6 +513,8 @@ export const fr = {
     locked: 'S’ouvre avec un code de ton appli',
     seeAdditions: (member: string) => `Voir les ajouts ${ofMember(member)}`,
     correctBeer: 'Corriger la fiche',
+    addBeer: 'Ajouter une bière',
+    moveCode: 'Déplacer le code',
     checkCode: 'Vérifier le code',
     beers: 'Bières',
     breweries: 'Brasseries',

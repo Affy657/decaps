@@ -36,6 +36,8 @@ public sealed partial class SecondCheckEndpointsTests(PostgresApiFixture api) : 
         { "DELETE", $"/admin/beers/{Guid.Empty}", null },
         { "POST", "/admin/beers/merge", $$"""{"kept":"{{Guid.Empty}}","duplicate":"{{Guid.Empty}}"}""" },
         { "DELETE", "/admin/codes/02000000000930", null },
+        { "PUT", "/admin/codes/02000000000930/replacement", """{"gtin":"02000000000947"}""" },
+        { "PUT", "/admin/codes/02000000000930/beer", $$"""{"beer":"{{Guid.Empty}}"}""" },
         { "PUT", $"/admin/additions/{Guid.Empty}/rejection", """{"strike":"fakeBeer"}""" },
         { "PUT", $"/admin/change-requests/{Guid.Empty}/rejection", """{"strike":"fakeBeer"}""" },
         { "PUT", $"/admin/reports/{Guid.Empty}/approval", """{"strike":"offensiveContent"}""" },

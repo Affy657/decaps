@@ -15,6 +15,14 @@ export type CorrectionDraft = {
   readonly strength: string
 }
 
+export const EMPTY_ENTRY: CorrectionDraft = {
+  brand: '',
+  variant: '',
+  style: null,
+  color: null,
+  strength: '',
+}
+
 export function draftOf(beer: KnownFacts): CorrectionDraft {
   const words = beer.name.split(' ')
   const lastWord = words.length > 1 ? words.at(-1) : undefined
@@ -32,12 +40,15 @@ function strengthOf(typed: string): number | null | undefined {
   return typed.trim() === '' ? null : (strengthIn(typed) ?? undefined)
 }
 
-function nameOf(brand: string, variant: string, beer: KnownFacts): string {
-  const isUntouched = brand === beer.brand && variant === beer.variant
+function nameOf(brand: string, variant: string, beer: KnownFacts | null): string {
+  const isUntouched = brand === beer?.brand && variant === beer.variant
   return isUntouched ? beer.name : `${brand} ${variant}`
 }
 
-export function correctionOf(draft: CorrectionDraft, beer: KnownFacts): BeerCorrection | null {
+export function correctionOf(
+  draft: CorrectionDraft,
+  beer: KnownFacts | null,
+): BeerCorrection | null {
   const { style, color } = draft
   const brand = draft.brand.trim()
   const variant = draft.variant.trim()

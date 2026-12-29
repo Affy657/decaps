@@ -9,7 +9,10 @@ import {
 import { GAPS, NOTHING_TO_COMPLETE } from './sampleGaps'
 import {
   BLOCKED_MEMBER,
+  CODE,
+  ENTRY,
   NOTHING_TO_CHECK,
+  OTHER_ENTRY,
   REVIEWS,
   SEVERAL_CHANGES,
   SUSPENDED_MEMBER,
@@ -35,6 +38,13 @@ const reviewing = {
   'GET /admin/reviews': answering(REVIEWS),
   'GET /admin/catalog-gaps': answering(GAPS),
 }
+
+const movedFrom = new URLSearchParams({ beer: ENTRY.id, name: ENTRY.name }).toString()
+const movedTo = new URLSearchParams({
+  other: OTHER_ENTRY.id,
+  otherName: OTHER_ENTRY.name,
+}).toString()
+const NEW_ENTRY = `${PATHS.catalog}/new`
 
 const settingUp = {
   'POST /admin/second-check/key': answering(NEW_KEY),
@@ -63,6 +73,21 @@ export const adminCases = {
   }),
   suspendedMember: caseAt(memberAdditionsPath(SUSPENDED_MEMBER.username), {
     'GET /admin/members/{username}/additions': answering(SUSPENDED_MEMBER),
+  }),
+  misreadCode: caseAt(`${PATHS.catalog}/${ENTRY.id}`, {
+    'PUT /admin/codes/{gtin}/replacement': [refusing(CONFLICT, 'codeTaken'), DONE],
+  }),
+  codeToMove: caseAt(`${PATHS.knownCodes}/${CODE}?${movedFrom}`, {
+    'PUT /admin/codes/{gtin}/beer': DONE,
+  }),
+  moveRefused: caseAt(`${PATHS.knownCodes}/${CODE}?${movedFrom}&${movedTo}`, {
+    'PUT /admin/codes/{gtin}/beer': refusing(CONFLICT, 'beerToCheck'),
+  }),
+  beerToSplit: caseAt(`${NEW_ENTRY}?code=${CODE}&${movedFrom}`, {
+    'PUT /admin/codes/{gtin}/beer': DONE,
+  }),
+  beerToCreate: caseAt(NEW_ENTRY, {
+    'POST /admin/beers': [refusing(CONFLICT, 'codeTaken'), DONE],
   }),
   setSecondCheckUp: caseAt(PATHS.reviews, {
     ...reviewing,

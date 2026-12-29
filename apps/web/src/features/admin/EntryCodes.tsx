@@ -1,23 +1,27 @@
+import { ArrowRightLeft } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Problem } from '@/features/account/Problem'
 import type { EntryCode, WholeEntry } from '@/shared/api/client'
 import { Button } from '@/shared/components/Button/Button'
+import { ButtonLink } from '@/shared/components/Button/ButtonLink'
 import { Card } from '@/shared/components/Card/Card'
 import { BEER_FORMATS } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './AdminPages.module.css'
+import { movedCodePath } from './adminPaths'
 import { ConfirmedAction } from './ConfirmedAction'
 import codeStyles from './EntryCodes.module.css'
+import { ReplaceCode } from './ReplaceCode'
 import { SelectField } from './SelectField'
 import { shownCode } from './shownCode'
-import { useCorrectCode, useDetachCode, type CodeUse } from './useAdmin'
+import { useCorrectCode, useDetachCode, type ChosenBeer, type CodeUse } from './useAdmin'
 import { useFormatName } from './useFormatName'
 import { useAdminTexts } from './useAdminTexts'
 
 const CODE_USES = [...BEER_FORMATS, 'pack'] as const
 
 type CodeProps = {
-  readonly beer: string
+  readonly beer: ChosenBeer
   readonly code: EntryCode
 }
 
@@ -28,7 +32,7 @@ function Code({ beer, code }: CodeProps) {
   const titleId = useId()
   const known: CodeUse = code.isPack ? 'pack' : code.format
   const [use, setUse] = useState(known)
-  const correction = useCorrectCode(beer, code.gtin)
+  const correction = useCorrectCode(beer.id, code.gtin)
   const detaching = useDetachCode(code.gtin)
   return (
     <li aria-labelledby={titleId}>
@@ -53,6 +57,11 @@ function Code({ beer, code }: CodeProps) {
               {admin.saveCode}
             </Button>
           )}
+          <ReplaceCode misread={code.gtin} />
+          <ButtonLink to={movedCodePath(code.gtin, beer)} variant="ghost">
+            <ArrowRightLeft className={styles.icon} aria-hidden="true" />
+            {admin.moveCode}
+          </ButtonLink>
           <ConfirmedAction
             texts={admin.detachCode}
             change={detaching}
@@ -75,7 +84,7 @@ export function EntryCodes({ entry }: { readonly entry: WholeEntry }) {
       ) : (
         <ul className={codeStyles.codes}>
           {entry.codes.map((code) => (
-            <Code key={code.gtin} beer={entry.id} code={code} />
+            <Code key={code.gtin} beer={entry} code={code} />
           ))}
         </ul>
       )}

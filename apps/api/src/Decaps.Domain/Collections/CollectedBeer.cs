@@ -115,6 +115,9 @@ public sealed class CollectedBeer
 
     public void Discard(Gtin code) => _formats.RemoveAll(format => format.Code == code);
 
+    public void CorrectCode(Gtin misread, Gtin right) =>
+        _formats.FindAll(format => format.Code == misread).ForEach(format => format.CorrectCode(right));
+
     public void CorrectFormat(Gtin code, BeerFormat wrong, BeerFormat right, DateTimeOffset at)
     {
         if (_formats.Find(format => format.Code == code && format.Format == wrong) is { } corrected)
