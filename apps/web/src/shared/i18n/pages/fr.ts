@@ -62,7 +62,7 @@ export const fr = {
       sentBeerCount: 'Bières envoyées',
     },
     day: (day: Date) => weekFormat.format(day),
-    returning: 'Revenus après une semaine',
+    returning: 'De retour après une semaine',
     returningInfo:
       'Parmi les membres inscrits depuis au moins une semaine, on compte ceux qui ont ouvert l’appli sept jours ou plus après leur inscription. Un membre déconnecté partout ne compte pas.',
     returned: (returned: number, joined: number) =>
