@@ -69,6 +69,7 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
         ["PUT /me/collection/{beer}/rating"] = new { rating = 4.5 },
         ["PUT /me/collection/{beer}/taste"] = new { bitter = 4 },
         ["POST /admin/assistant/authorizations"] = SampleAssistant.Request,
+        ["POST /admin/notifications/trial"] = new { kind = "newFollower" },
         ["PUT /admin/beers/{beer}"] = new
         {
             name = "Postiche Soleil",

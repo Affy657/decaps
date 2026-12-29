@@ -208,6 +208,35 @@ for (const { address, shown, hidden } of CASES_OF_PAGES) {
   })
 }
 
+const TRIAL_REQUEST = /\/api\/admin\/notifications\/trial$/
+const TRIALS = [
+  { outcome: 'no device', answer: { json: { devices: 0, reached: 0 } }, shown: /^Aucun appareil/ },
+  { outcome: 'sent', answer: { json: { devices: 2, reached: 1 } }, shown: /^Partie vers/ },
+  {
+    outcome: 'second check',
+    answer: { status: 403, json: { code: 'secondCheckNeeded' } },
+    shown: /nouveau code/,
+  },
+]
+
+for (const { outcome, answer, shown } of TRIALS) {
+  test(`the flask of the settings sends a real notification, and fits the phone: ${outcome}`, async ({
+    page,
+    viewport,
+  }) => {
+    await openAsAdmin(page, START)
+    await page.route(TRIAL_REQUEST, (route) => route.fulfill(answer))
+    await page.goto('/app/settings')
+    await page.getByRole('button', { name: 'Tester un cas' }).click()
+    const sheet = sheetOf(page)
+    await sheet.getByRole('button', { name: 'Notifications', exact: true }).click()
+    await sheet.getByRole('button', { name: 'Ton info est validée' }).click()
+    await expect(sheet.getByText(shown)).toBeInViewport({ ratio: 1 })
+    await expect.poll(() => isStill(page)).toBe(true)
+    await checkFit(page, `notifications, ${outcome}`, viewport?.width)
+  })
+}
+
 const FROM_MEMBER_PAGES = [
   { place: 'Blâmes', name: 'Compte suspendu', address: '/app/collection', shown: /suspendu/ },
   { place: 'Arrivée', name: 'Trop de codes demandés', address: '/app/sign-in', shown: /email/ },

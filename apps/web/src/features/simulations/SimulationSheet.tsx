@@ -1,7 +1,7 @@
 import { useIsMutating } from '@tanstack/react-query'
 import { FlaskConical } from 'lucide-react'
 import { useState } from 'react'
-import { useLocation } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { SettingsRow } from '@/features/account/SettingsRow'
 import { ChipGroup } from '@/features/collection/ChipGroup'
 import type { Profile } from '@/shared/api/client'
@@ -9,9 +9,11 @@ import { Button } from '@/shared/components/Button/Button'
 import { Sheet } from '@/shared/components/Sheet/Sheet'
 import type { PageTexts } from '@/shared/i18n/pageTexts'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { PATHS } from '@/shared/paths'
 import type { Simulation } from '@/shared/simulation/simulation'
 import type { CaseNames, Place } from './cases'
 import { choicesOn, EVERY_CHOICE, type Choice } from './choices'
+import { NotificationTrials } from './NotificationTrials'
 import styles from './SimulationSheet.module.css'
 
 export type SimulationSheetProps = {
@@ -23,7 +25,13 @@ export type SimulationSheetProps = {
   readonly onClose: () => void
 }
 
-type CaseChoiceProps = Pick<SimulationSheetProps, 'profile' | 'texts' | 'onChoose'>
+type CaseChoiceProps = Pick<SimulationSheetProps, 'profile' | 'texts' | 'onChoose' | 'onClose'> & {
+  readonly isSimulating: boolean
+}
+
+type Subject = Place | typeof NOTIFICATIONS
+
+const NOTIFICATIONS = 'notifications'
 
 type CaseListProps = Pick<CaseChoiceProps, 'profile' | 'onChoose'> & {
   readonly cases: Choice['cases']
@@ -46,27 +54,40 @@ function CaseList({ cases, names, profile, onChoose }: CaseListProps) {
   )
 }
 
-function CaseChoice({ texts, profile, onChoose }: CaseChoiceProps) {
+function CaseChoice({ texts, profile, isSimulating, onChoose, onClose }: CaseChoiceProps) {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const [showsEveryPage, setShowsEveryPage] = useState(false)
-  const [chosen, setChosen] = useState<Place | null>(null)
+  const [chosen, setChosen] = useState<Subject | null>(null)
   const names: CaseNames = texts.cases
   const ofThisPage = choicesOn(pathname, profile)
   const choices = showsEveryPage ? EVERY_CHOICE : ofThisPage
   const selected = chosen ?? ofThisPage[0]?.place
+  const sendsNotifications = !isSimulating && (showsEveryPage || pathname === PATHS.settings)
+  const subjects: readonly Subject[] = [
+    ...choices.map(({ place }) => place),
+    ...(sendsNotifications ? ([NOTIFICATIONS] as const) : []),
+  ]
 
   const changePages = () => {
     setShowsEveryPage(!showsEveryPage)
     setChosen(null)
   }
 
+  const prove = () => {
+    onClose()
+    void navigate(PATHS.reviews)
+  }
+
   return (
     <div className={styles.choice}>
-      {choices.length > 1 && (
+      {subjects.length > 1 && (
         <ChipGroup
           title={texts.place}
-          options={choices.map(({ place }) => place)}
-          nameOf={(option) => texts.places[option]}
+          options={subjects}
+          nameOf={(option) =>
+            option === NOTIFICATIONS ? texts.notifications.title : texts.places[option]
+          }
           isSelected={(option) => option === selected}
           onPress={setChosen}
         />
@@ -82,6 +103,9 @@ function CaseChoice({ texts, profile, onChoose }: CaseChoiceProps) {
             onChoose={onChoose}
           />
         ))}
+      {selected === NOTIFICATIONS && (
+        <NotificationTrials texts={texts.notifications} onProve={prove} />
+      )}
       <Button variant="ghost" fullWidth onClick={changePages}>
         {showsEveryPage ? texts.thisPage : texts.everyPage}
       </Button>
@@ -107,7 +131,12 @@ export function SimulationSheet({ open, onStop, onClose, ...choice }: Simulation
         )
       }
     >
-      <CaseChoice key={pathname} {...choice} />
+      <CaseChoice
+        key={pathname}
+        isSimulating={onStop !== undefined}
+        onClose={onClose}
+        {...choice}
+      />
     </Sheet>
   )
 }

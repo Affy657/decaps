@@ -4932,6 +4932,76 @@
         }
       }
     },
+    "/admin/notifications/trial": {
+      "post": {
+        "tags": [
+          "NotificationTrialEndpoints"
+        ],
+        "operationId": "TryNotification",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationTrialBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationTrialResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/members/{username}/additions": {
       "get": {
         "tags": [
@@ -9887,6 +9957,45 @@
           }
         }
       },
+      "NotificationKind": {
+        "enum": [
+          "newFollower",
+          "cheerReceived",
+          "beerReceived",
+          "beerTasted",
+          "additionApproved",
+          "photoApproved",
+          "changeApproved"
+        ]
+      },
+      "NotificationTrialBody": {
+        "required": [
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/NotificationKind"
+          }
+        }
+      },
+      "NotificationTrialResponse": {
+        "required": [
+          "devices",
+          "reached"
+        ],
+        "type": "object",
+        "properties": {
+          "devices": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reached": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "OpinionBody": {
         "required": [
           "rating",
@@ -12281,6 +12390,9 @@
     },
     {
       "name": "ExtraAdminEndpoints"
+    },
+    {
+      "name": "NotificationTrialEndpoints"
     },
     {
       "name": "ReviewEndpoints"
