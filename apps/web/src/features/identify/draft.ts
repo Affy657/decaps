@@ -1,5 +1,10 @@
 import type { BeerSuggestion } from '@/shared/api/client'
-import { percentageIn } from '@/shared/domain/alcohol'
+import {
+  isAlcoholFree,
+  isSaidAlcoholFree,
+  percentageIn,
+  withoutAlcoholFreeWords,
+} from '@/shared/domain/alcohol'
 import { isBeerName, keptBeerName } from '@/shared/domain/beer'
 import type { BeerFormat } from '@/shared/domain/format'
 import { holdsWords } from '@/shared/matchesSearch'
@@ -30,6 +35,7 @@ export const EMPTY_DRAFT: Draft = {
   format: null,
 }
 
+const ALCOHOL_FREE_STRENGTH = '0'
 const NOTHING_READ = { variant: null, alcoholByVolume: null, origin: null }
 
 export const beerOf = ({ name, knownBeer }: NamedBeer): Addition['beer'] =>
@@ -39,22 +45,64 @@ export const isBlank = (typed: string) => typed.trim() === ''
 
 export const isStrength = (typed: string) => isBlank(typed) || percentageIn(typed) !== null
 
-export function fullNameOf({ name, variant }: Draft): string {
+export function readAlcoholFree({ name, variant, strength }: Draft): boolean | null {
+  const alcoholByVolume = percentageIn(strength)
+  if (alcoholByVolume !== null) return isAlcoholFree(alcoholByVolume)
+  return isSaidAlcoholFree(`${name} ${variant}`) ? true : null
+}
+
+export const hasNoAlcohol = (draft: Draft) =>
+  draft.knownBeer?.alcoholFree ?? readAlcoholFree(draft) === true
+
+export const withoutAlcohol = (draft: Draft): Draft => ({
+  ...draft,
+  knownBeer: null,
+  strength: ALCOHOL_FREE_STRENGTH,
+})
+
+export const withAlcohol = (draft: Draft): Draft => ({
+  ...draft,
+  knownBeer: null,
+  name: withoutAlcoholFreeWords(draft.name),
+  variant: withoutAlcoholFreeWords(draft.variant),
+  strength: '',
+})
+
+export function renamed(draft: Draft, beer: NamedBeer): Draft {
+  const changed = { ...draft, ...beer }
+  const isForgotten =
+    beer.knownBeer === null &&
+    draft.knownBeer?.alcoholFree === true &&
+    !isSaidAlcoholFree(draft.name)
+  return isForgotten ? withoutAlcohol(changed) : changed
+}
+
+function completed(name: string, words: string): string {
   const alone = keptBeerName(name)
-  const whole = keptBeerName(`${name} ${variant}`)
-  return holdsWords(alone, variant) || !isBeerName(whole) ? alone : whole
+  const whole = keptBeerName(`${name} ${words}`)
+  return holdsWords(alone, words) || !isBeerName(whole) ? alone : whole
+}
+
+export function fullNameOf(draft: Draft, alcoholFree: string): string {
+  const name = completed(draft.name, draft.variant)
+  return readAlcoholFree(draft) === true && !isSaidAlcoholFree(name)
+    ? completed(name, alcoholFree)
+    : name
 }
 
 const readOn = (typed: string) => (isBlank(typed) ? null : keptBeerName(typed))
 
-export function contentOf(draft: Draft): Omit<Addition, 'gtin' | 'scanId' | 'photo'> | null {
+export function contentOf(
+  draft: Draft,
+  alcoholFree: string,
+): Omit<Addition, 'gtin' | 'scanId' | 'photo'> | null {
   const { name, knownBeer, format, variant, strength, origin } = draft
   if (!isBeerName(name) || format === null) return null
   if (knownBeer !== null) return { format, beer: beerOf(draft), ...NOTHING_READ }
   if (!isStrength(strength)) return null
   return {
     format,
-    beer: { name: fullNameOf(draft) },
+    beer: { name: fullNameOf(draft, alcoholFree) },
     variant: readOn(variant),
     alcoholByVolume: percentageIn(strength)?.toString() ?? null,
     origin: readOn(origin),

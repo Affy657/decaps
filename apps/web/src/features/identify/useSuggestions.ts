@@ -16,14 +16,19 @@ function useSettled(value: string): string {
   return settled
 }
 
-export function useSuggestions(typed: string): readonly BeerSuggestion[] {
+export function useSuggestions(
+  typed: string,
+  alcoholFree: boolean | null,
+): readonly BeerSuggestion[] {
   const search = useSettled(typed.trim())
   const isSearching = search.length >= SHORTEST_SEARCH && typed.trim().startsWith(search)
   const { data } = useQuery({
-    queryKey: ['beer-suggestions', search],
-    queryFn: isSearching ? () => searchBeers(search) : skipToken,
+    queryKey: ['beer-suggestions', search, alcoholFree],
+    queryFn: isSearching ? () => searchBeers(search, alcoholFree) : skipToken,
     placeholderData: (previous, query) =>
-      search.startsWith(String(query?.queryKey[1])) ? previous : undefined,
+      search.startsWith(String(query?.queryKey[1]))
+        ? previous?.filter((beer) => alcoholFree === null || beer.alcoholFree === alcoholFree)
+        : undefined,
     retry: false,
   })
   return isSearching ? (data ?? NOTHING) : NOTHING

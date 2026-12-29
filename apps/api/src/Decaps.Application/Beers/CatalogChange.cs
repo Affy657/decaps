@@ -7,4 +7,5 @@ public enum CatalogChange
     BeerToCheck,
     Blocked,
     CodeTaken,
+    OnlyOneAlcoholFree,
 }

@@ -19,6 +19,7 @@ What bounds the harm:
 - **The tools are marked as destructive**, so that claude.ai asks before each call, as long as the person does not turn it off there.
 - **Each beer is named twice**, by its id and by its name. When they do not match, nothing changes: this stops an id taken from the wrong line.
 - **A beer that Claude added never replaces one that a person checked.** Otherwise, adding a beer then merging the real one into it would rewrite a page. Claude keeps the checked one. A beer that it added counts as checked once a person corrected it.
+- **An alcohol-free beer never merges with one that has alcohol**, in the chat as in the admin. When a strength is missing or wrong, it is corrected first.
 - **20 repairs in 24 hours, all together.** An evening of scans needs about ten.
 - **Each repair leaves a line in the admin page "Claude"**, with the beer, its barcodes, what was there before and the day. For a merge, these are the barcodes that the duplicate had. It is written with the repair or not at all, and it survives the beer.
 - Claude still has no tool to delete a beer, to change what a page says, to choose a photo or to see a member. No answer says how many members a repair touches.

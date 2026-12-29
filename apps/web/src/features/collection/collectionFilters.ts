@@ -5,7 +5,7 @@ import {
   type BeerColor,
   type BeerStyle,
 } from '@/shared/domain/beer'
-import { alcoholUnitsIn } from '@/shared/domain/alcohol'
+import { alcoholUnitsIn, isAlcoholFree } from '@/shared/domain/alcohol'
 import {
   BEER_FORMATS,
   CONTAINER_KINDS,
@@ -52,7 +52,6 @@ export const COLLECTION_FILTERS: readonly CollectionFilter[] = [
 
 export type FilterChange = (filters: readonly CollectionFilter[]) => readonly CollectionFilter[]
 
-const ALCOHOL_FREE_AT_MOST = 1.2
 const MEDIUM_STRENGTH = { from: 5, to: 7 }
 const FEW_UNITS = 1
 const SOME_UNITS = 2
@@ -61,7 +60,7 @@ function strengthsOf({
   alcoholByVolume,
 }: CollectedBeer): readonly (typeof STRENGTH_FILTERS)[number][] {
   if (alcoholByVolume === null) return []
-  if (alcoholByVolume <= ALCOHOL_FREE_AT_MOST) return ['alcoholFree', 'light']
+  if (isAlcoholFree(alcoholByVolume)) return ['alcoholFree', 'light']
   if (alcoholByVolume < MEDIUM_STRENGTH.from) return ['light']
   return alcoholByVolume > MEDIUM_STRENGTH.to ? ['strong'] : ['medium']
 }

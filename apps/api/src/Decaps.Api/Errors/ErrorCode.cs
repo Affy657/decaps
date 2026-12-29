@@ -42,4 +42,5 @@ public enum ErrorCode
     BreweryInUse,
     BeerInUse,
     CodeTaken,
+    OnlyOneAlcoholFree,
 }
