@@ -61,6 +61,14 @@ internal static class CollectedCodes
             collected.CorrectFormat(code.Gtin, wrong, right, at);
             context.MarkChanged(collected);
         }
+
+        if (!await context.BeerCodes.AnyAsync(
+            other => other.BeerId == code.BeerId && other.Gtin != code.Gtin && other.Format == wrong,
+            cancellationToken))
+        {
+            var beer = await context.Beers.SingleOrDefaultAsync(known => known.Id == code.BeerId, cancellationToken);
+            beer?.CorrectFormat(wrong, right);
+        }
     }
 
     public static async Task CollectAsync(

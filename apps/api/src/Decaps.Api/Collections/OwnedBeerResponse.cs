@@ -11,6 +11,8 @@ public sealed record OwnedFormatResponse(
     DateTimeOffset AddedAt,
     string? CorrectableCode);
 
+public sealed record OwnPhotoResponse(BeerFormat Format, string Address);
+
 public sealed record OwnedBeerResponse(
     Guid Id,
     string Name,
@@ -23,9 +25,10 @@ public sealed record OwnedBeerResponse(
     decimal? Rating,
     bool Liked,
     TasteResponse Taste,
-    string? Photo,
     CatalogPhotoResponse? CatalogPhoto,
-    bool AwaitsPhoto,
+    IReadOnlyList<FormatPhotoResponse> CatalogPhotos,
+    IReadOnlyList<OwnPhotoResponse> OwnPhotos,
+    IReadOnlyList<BeerFormat> MissingPhotos,
     IReadOnlyList<OwnedFormatResponse> Formats,
     BeerFormat? FavoriteFormat)
 {
@@ -41,9 +44,10 @@ public sealed record OwnedBeerResponse(
         owned.Rating?.Stars,
         owned.IsLiked,
         TasteResponse.From(owned.Taste),
-        owned.Beer.Photo is null && owned.HasOwnPhoto ? $"{ApiAddress.Base}/me/collection/{owned.Beer.Id.Value}/photo" : null,
-        CatalogPhotoResponse.From(owned.Beer.Photo),
-        owned.AwaitsPhoto,
+        CatalogPhotoResponse.Of(owned.Beer),
+        FormatPhotoResponse.From(owned.Beer),
+        [.. owned.FindOwnPhotos().Select(format => new OwnPhotoResponse(format, AddressOf(owned.Beer.Id, format)))],
+        owned.FindMissingPhotos(),
         [.. owned.Formats.Select(format =>
             new OwnedFormatResponse(
                 format.Format,
@@ -51,4 +55,7 @@ public sealed record OwnedBeerResponse(
                 format.AddedAt,
                 format.CorrectableCode?.Value))],
         owned.FavoriteFormat);
+
+    private static string AddressOf(BeerId beer, BeerFormat format) =>
+        $"{ApiAddress.Base}/me/collection/{beer.Value}/formats/{EnumNames.Of(format)}/photo";
 }

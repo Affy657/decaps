@@ -26,10 +26,10 @@ public static class AdditionEndpoints
             .ProducesApiProblem(StatusCodes.Status403Forbidden)
             .ProducesApiProblem(StatusCodes.Status404NotFound)
             .ProducesApiProblem(StatusCodes.Status429TooManyRequests);
-        routes.MapGet("/me/collection/{beer}/photo", ReadPhotoAsync)
+        routes.MapGet("/me/collection/{beer}/formats/{format}/photo", ReadPhotoAsync)
             .WithName("ReadOwnPhoto")
             .ProducesPhoto().ProducesApiProblem(StatusCodes.Status401Unauthorized);
-        routes.MapPut("/me/collection/{beer}/photo", SendPhotoAsync)
+        routes.MapPut("/me/collection/{beer}/formats/{format}/photo", SendPhotoAsync)
             .WithName("SendBeerPhoto")
             .Accepts<PhotoForm>(MediaTypeNames.Multipart.FormData)
             .WithMetadata(new RequestSizeLimitAttribute(SentPhotos.MaximumWeight))
@@ -82,25 +82,39 @@ public static class AdditionEndpoints
 
     private static async Task<Results<FileContentHttpResult, ProblemHttpResult>> ReadPhotoAsync(
         Guid beer,
+        string format,
         ClaimsPrincipal user,
         ReadOwnPhoto readOwnPhoto,
         HttpContext context,
         CancellationToken cancellationToken) =>
-        context.Show(await readOwnPhoto.ExecuteAsync(user.GetMemberId(), new BeerId(beer), cancellationToken));
+        context.Show(EnumNames.TryRead<BeerFormat>(format, out var owned)
+            ? await readOwnPhoto.ExecuteAsync(user.GetMemberId(), new BeerId(beer), owned, cancellationToken)
+            : null);
 
     private static async Task<Results<NoContent, ProblemHttpResult>> SendPhotoAsync(
         Guid beer,
+        string format,
         PhotoForm form,
         ClaimsPrincipal user,
         SendBeerPhoto sendBeerPhoto,
         CancellationToken cancellationToken)
     {
+        if (!EnumNames.TryRead<BeerFormat>(format, out var photographed))
+        {
+            return ApiAnswers.DoneOrNotFound(false);
+        }
+
         if (await form.Photo.ReadPhotoAsync(cancellationToken) is not { } photo)
         {
             return Refuse(ErrorCode.InvalidPhoto);
         }
 
-        return await sendBeerPhoto.ExecuteAsync(user.GetMemberId(), new BeerId(beer), photo, cancellationToken) switch
+        return await sendBeerPhoto.ExecuteAsync(
+            user.GetMemberId(),
+            new BeerId(beer),
+            photographed,
+            photo,
+            cancellationToken) switch
         {
             PhotoResult.Blocked => ApiProblems.Problem(StatusCodes.Status403Forbidden, ErrorCode.AdditionsBlocked),
             PhotoResult.TooMany => ApiProblems.Problem(StatusCodes.Status429TooManyRequests, ErrorCode.TooManyAdditions),

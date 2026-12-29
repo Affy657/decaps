@@ -658,6 +658,7 @@ export const fr = {
     takePhoto: 'Prendre la photo',
     pickPhoto: 'Prendre une photo',
     noCameraTitle: 'Ajoute une photo',
+    beerInFormat: (name: string, format: string) => `${name} en ${format}`,
     noCameraText:
       'Pose la bière à la lumière, le logo vers toi, et prends-la en entier, sans tes doigts devant.',
     checkTitle: 'Vérifie la fiche',
@@ -965,6 +966,7 @@ export const fr = {
     notYours: 'Pas dans ta collection',
     scanToRate: 'Scanne-la pour la noter.',
     photoMissing: 'Il manque sa photo',
+    formatPhotoMissing: 'Il manque la photo de ce format',
     takeItsPhoto: 'Prends-la en photo.',
     missing: 'Cette bière n’est plus au catalogue',
   },

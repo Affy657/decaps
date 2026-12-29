@@ -7,8 +7,8 @@ namespace Decaps.Application.Additions;
 
 public sealed class ReadOwnPhoto(IAdditionStore additions, IPhotoStore photos)
 {
-    public async Task<Photo?> ExecuteAsync(MemberId member, BeerId beer, CancellationToken cancellationToken) =>
-        await additions.FindPhotoAsync(member, beer, cancellationToken) is { } name
+    public async Task<Photo?> ExecuteAsync(MemberId member, BeerId beer, BeerFormat format, CancellationToken cancellationToken) =>
+        await additions.FindPhotoAsync(member, beer, format, cancellationToken) is { } name
             ? await photos.ReadAsync(name, cancellationToken)
             : null;
 }

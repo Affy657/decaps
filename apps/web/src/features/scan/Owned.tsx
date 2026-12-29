@@ -1,5 +1,6 @@
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { hasGainedLevel } from '@/features/collection/progress'
+import { MissingPhoto } from '@/features/collection/MissingPhoto'
 import { Card } from '@/shared/components/Card/Card'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { EarnedExperience } from './EarnedExperience'
@@ -15,9 +16,10 @@ type NewFormatProps = {
 }
 
 export function NewFormat({ answer, onSeeLevel, onScanAgain }: NewFormatProps) {
-  const { beer, earnedExperience, progress } = answer
+  const { beer, format, earnedExperience, progress } = answer
   return (
     <>
+      {beer.missingPhotos.includes(format) && <MissingPhoto beer={beer} format={format} replace />}
       <EarnedExperience experience={earnedExperience} progress={progress} />
       <OutcomeActions
         beerId={beer.id}

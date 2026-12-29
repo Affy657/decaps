@@ -101,6 +101,7 @@ export const CATALOG_BEER = {
   color: 'red',
   alcoholByVolume: 4.5,
   catalogPhoto: null,
+  catalogPhotos: [],
   friends: [
     {
       username: 'Lucas',
@@ -167,6 +168,7 @@ const PUBLIC_BEER = {
   color: CATALOG_BEER.color,
   alcoholByVolume: CATALOG_BEER.alcoholByVolume,
   catalogPhoto: null,
+  catalogPhotos: [],
   formats: ['bottle33', 'can50'],
   totals: CATALOG_BEER.totals,
   tasteProfile: CATALOG_BEER.tasteProfile,

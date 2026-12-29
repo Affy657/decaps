@@ -12,14 +12,13 @@ public sealed record OwnedBeer(
     Taste Taste,
     int? FavoritePosition,
     BeerFormat? FavoriteFormat,
-    bool HasOwnPhoto,
-    bool AwaitsPhoto,
+    bool CanSendPhoto,
     IReadOnlyList<OwnedFormat> Formats)
 {
     public static OwnedBeer From(
         Beer beer,
         CollectedBeer collected,
-        SentPhoto sentPhoto,
+        IReadOnlyDictionary<BeerFormat, SentPhoto> sentPhotos,
         bool isBlocked,
         IReadOnlyDictionary<Gtin, BeerCode> codes) => new(
         beer,
@@ -29,15 +28,35 @@ public sealed record OwnedBeer(
         collected.Taste,
         collected.FavoritePosition,
         collected.FavoriteFormat is { } favorite && collected.Owns(favorite) ? favorite : null,
-        sentPhoto == SentPhoto.Own,
-        beer.Photo is null && sentPhoto == SentPhoto.None && !isBlocked,
+        !isBlocked,
         [.. collected.Formats
             .OrderBy(format => format.AddedAt)
-            .Select(format => DescribeFormat(format, isBlocked ? null : collected.MemberId, codes.GetValueOrDefault(format.Code)))]);
+            .Select(format => DescribeFormat(
+                format,
+                isBlocked ? null : collected.MemberId,
+                codes.GetValueOrDefault(format.Code),
+                sentPhotos.GetValueOrDefault(format.Format)))]);
 
-    private static OwnedFormat DescribeFormat(CollectedFormat format, MemberId? corrector, BeerCode? code) => new(
+    public IReadOnlyList<BeerFormat> FindOwnPhotos() => FindWithoutCatalogPhoto(SentPhoto.Own);
+
+    public IReadOnlyList<BeerFormat> FindMissingPhotos() =>
+        CanSendPhoto ? FindWithoutCatalogPhoto(SentPhoto.None) : [];
+
+    private IReadOnlyList<BeerFormat> FindWithoutCatalogPhoto(SentPhoto sentPhoto) =>
+    [
+        .. Formats
+            .Where(owned => owned.SentPhoto == sentPhoto && Beer.PhotoOf(owned.Format) is null)
+            .Select(owned => owned.Format),
+    ];
+
+    private static OwnedFormat DescribeFormat(
+        CollectedFormat format,
+        MemberId? corrector,
+        BeerCode? code,
+        SentPhoto sentPhoto) => new(
         format.Format,
         code?.VolumeCentiliters,
         format.AddedAt,
-        corrector is not null && code?.FormatPickedBy == corrector ? format.Code : null);
+        corrector is not null && code?.FormatPickedBy == corrector ? format.Code : null,
+        sentPhoto);
 }

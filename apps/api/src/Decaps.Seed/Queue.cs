@@ -26,7 +26,7 @@ internal sealed record QueuedBeer(
     BeerStyle? Style,
     BeerColor? Color,
     decimal? AlcoholByVolume,
-    bool HasPhoto,
+    IReadOnlyList<BeerFormat> PhotographedFormats,
     Guid? Brewery,
     CatalogStory? Story,
     IReadOnlyList<QueuedCode> Codes);

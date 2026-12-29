@@ -32,7 +32,7 @@ public sealed class QueueDownload(
             Path.Combine(folder, QueueFile),
             new Queue(additions, [.. known.Select(ToDescribed)], beers),
             cancellationToken);
-        return $"{additions.Count} additions to check, {beers.Count(beer => !beer.HasPhoto)} beers without a photo";
+        return $"{additions.Count} additions to check, {beers.Count(beer => beer.PhotographedFormats is [])} beers without a photo";
     }
 
     private async Task<QueuedAddition> DownloadAsync(
@@ -87,7 +87,7 @@ public sealed class QueueDownload(
         beer.Style,
         beer.Color,
         beer.AlcoholByVolume,
-        beer.Photo is not null,
+        [.. beer.Photos.Select(photo => photo.Format).Order()],
         info?.BreweryId?.Value,
         ToCatalog(info?.Story),
         [.. codes.Select(code => new QueuedCode(code.Gtin.Value, code.IsPack, code.Format, code.VolumeCentiliters))]);

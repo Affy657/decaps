@@ -30,10 +30,10 @@ public static class CatalogSeeder
             RefuseInventedBeers(codes);
         }
 
-        await MergeAsync(context, beers, beer => beer.Id, (stored, line) => line with { Photo = stored.Photo }, target, cancellationToken);
+        await MergeAsync(context, beers, beer => beer.Id, target, cancellationToken);
         await AddOrReplaceAsync(context, breweries, brewery => brewery.Id, target, cancellationToken);
         await AddOrReplaceAsync(context, infos, info => info.BeerId, target, cancellationToken);
-        await MergeAsync(context, codes, code => code.Gtin, (_, line) => line, target, cancellationToken);
+        await MergeAsync(context, codes, code => code.Gtin, target, cancellationToken);
         await context.SaveChangesAsync(cancellationToken);
         return new CatalogSyncSummary(beers.Count, codes.Count);
     }
@@ -71,7 +71,6 @@ public static class CatalogSeeder
         DecapsDbContext context,
         List<TEntity> lines,
         Func<TEntity, TKey> keyOf,
-        Func<TEntity, TEntity, TEntity> correct,
         CatalogTarget target,
         CancellationToken cancellationToken)
         where TEntity : class
@@ -86,7 +85,7 @@ public static class CatalogSeeder
             }
             else if (target == CatalogTarget.Development)
             {
-                context.Entry(stored).CurrentValues.SetValues(correct(stored, line));
+                context.Entry(stored).CurrentValues.SetValues(line);
             }
         }
     }

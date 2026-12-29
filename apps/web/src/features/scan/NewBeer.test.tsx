@@ -160,10 +160,10 @@ describe('NewBeer', () => {
   })
 
   it('asks for the photo of a beer that has none', () => {
-    renderNewBeer(beerWith({ id: 'pipeau', awaitsPhoto: true }))
+    renderNewBeer(beerWith({ id: 'pipeau', missingPhotos: ['bottle33'] }))
     expect(screen.getByRole('link', { name: /Il manque sa photo/ })).toHaveAttribute(
       'href',
-      '/app/collection/pipeau/photo',
+      '/app/collection/pipeau/formats/bottle33/photo',
     )
   })
 

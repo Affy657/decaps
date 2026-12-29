@@ -41,9 +41,10 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         (await File.ReadAllBytesAsync(
             Path.Combine(_folder.FullName, queued.GetProperty("photo").GetString()!),
             TestContext.Current.CancellationToken)).Should().Equal(SamplePhotos.Jpeg(1200, 1600));
-        Find(queue, "beers", photographed.Value).GetProperty("hasPhoto").GetBoolean().Should().BeTrue();
+        Find(queue, "beers", photographed.Value).GetProperty("photographedFormats").EnumerateArray().Select(format => format.GetString())
+            .Should().Equal("can50");
         var known = Find(queue, "beers", PostgresApiFixture.Blonde.Value);
-        known.GetProperty("hasPhoto").GetBoolean().Should().BeFalse();
+        known.GetProperty("photographedFormats").GetArrayLength().Should().Be(0);
         known.GetProperty("codes").EnumerateArray().Select(code => code.GetProperty("gtin").GetString())
             .Should().Contain(PostgresApiFixture.CanCode);
         summary.Should().Contain("additions to check");
@@ -77,7 +78,7 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
             beers = new[] { Completed(beer) },
             infos = new[] { new { beer = beer.Value, brewery, story = Told } },
             codes = new[] { new { gtin = added.Gtin.Value, beer = beer.Value, format = "bottle33", volumeCentiliters = 33 } },
-            photos = new[] { new { beer = beer.Value, small = "small.webp", large = "large.webp" } },
+            photos = new[] { new { beer = beer.Value, format = "bottle33", small = "small.webp", large = "large.webp" } },
             duplicates = new[] { new { beer = duplicate.BeerId!.Value.Value, kept = beer.Value } },
             approved = new[] { newCode.Id.Value, added.Id.Value },
             rejected = new[] { unwanted.Id.Value },
@@ -88,7 +89,7 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
         var stored = (await FindBeerAsync(beer))!;
         stored.Name.Should().Be("Canular Cerise");
         stored.Color.Should().Be(BeerColor.Red);
-        api.Photos.Photos.Keys.Should().Contain(stored.Photo!.Value.InCatalog(PhotoSize.Small));
+        api.Photos.Photos.Keys.Should().Contain(stored.PhotoOf(BeerFormat.Bottle33)!.Value.InCatalog(PhotoSize.Small));
         (await FindBeerAsync(duplicate.BeerId.Value)).Should().BeNull();
         (await FindBeerAsync(unwanted.BeerId!.Value)).Should().BeNull();
         (await FindCodeAsync(added.Gtin)).Should().Be(BeerCode.Of(added.Gtin, beer, BeerFormat.Bottle33, 33));
@@ -200,7 +201,7 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
             beers = Array.Empty<object>(),
             infos = Array.Empty<object>(),
             codes = Array.Empty<object>(),
-            photos = new[] { new { beer = PostgresApiFixture.Blonde.Value, small, large = "large.webp" } },
+            photos = new[] { new { beer = PostgresApiFixture.Blonde.Value, format = "can50", small, large = "large.webp" } },
             duplicates = Array.Empty<object>(),
             approved = Array.Empty<Guid>(),
             rejected = Array.Empty<Guid>(),
@@ -223,7 +224,7 @@ public sealed class CatalogBatchTests(PostgresApiFixture api) : IClassFixture<Po
             infos = Array.Empty<object>(),
             beers = new[] { new { id = beer, name, brand = "Canular", variant = "Cerise", style = (string?)null, color = "red", alcoholByVolume = 5 } },
             codes = new[] { new { gtin, beer, format = "can50", volumeCentiliters = 50 } },
-            photos = new[] { new { beer, small = "small.webp", large } },
+            photos = new[] { new { beer, format = "can50", small = "small.webp", large } },
             duplicates = Array.Empty<object>(),
             approved = Array.Empty<Guid>(),
             rejected = Array.Empty<Guid>(),

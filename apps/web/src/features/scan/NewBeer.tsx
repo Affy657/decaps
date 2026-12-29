@@ -28,8 +28,16 @@ type NewBeerProps = {
 
 export function NewBeer({ answer, isNeverSeen, onSeeLevel, onScanAgain }: NewBeerProps) {
   const texts = useTexts()
-  const { beer, discovered, beerCount, newTraits, experienceGains, earnedExperience, progress } =
-    answer
+  const {
+    beer,
+    format,
+    discovered,
+    beerCount,
+    newTraits,
+    experienceGains,
+    earnedExperience,
+    progress,
+  } = answer
   const opinion = useOpinion(beer)
 
   return (
@@ -55,9 +63,9 @@ export function NewBeer({ answer, isNeverSeen, onSeeLevel, onScanAgain }: NewBee
         <TasteNote taste={opinion.taste} onDescribe={opinion.describe} />
       </Card>
       <UnsavedChange />
-      {beer.awaitsPhoto && (
+      {beer.missingPhotos.includes(format) && (
         <div className={styles.photo}>
-          <MissingPhoto beerId={beer.id} replace />
+          <MissingPhoto beer={beer} format={format} replace />
         </div>
       )}
       {hasDetails(answer) && (

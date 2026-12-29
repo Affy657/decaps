@@ -14,6 +14,7 @@ import { BeerStage } from './BeerStage'
 import { EveryMember } from './EveryMember'
 import { LoadingBeer } from './LoadingBeer'
 import styles from './PublicBeerPage.module.css'
+import { useFormatsOnStage } from './shownFormats'
 
 const WRONG_ADDRESS = 400
 const NOT_FOUND = 404
@@ -27,6 +28,7 @@ async function readPublicBeer(beer: string): Promise<PublicBeer> {
 
 function VisitedBeer({ beer }: { readonly beer: PublicBeer }) {
   const { beerPage } = useTexts()
+  const onStage = useFormatsOnStage(beer.formats.map((format) => ({ format })))
   return (
     <BeerPanel
       reader="visitor"
@@ -34,7 +36,7 @@ function VisitedBeer({ beer }: { readonly beer: PublicBeer }) {
       stage={
         <BeerStage
           beer={beer}
-          formats={beer.formats.map((format) => ({ format }))}
+          onStage={onStage}
           formatsTitle={beerPage.formats}
           backTo={PATHS.home}
         />

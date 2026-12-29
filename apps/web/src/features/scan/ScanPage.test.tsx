@@ -135,7 +135,7 @@ function renderPage({ language, from = '/' }: Visit = {}) {
       { path: '/', Component: ScanPage },
       { path: '/app/collection', element: 'The collection' },
       { path: '/app/collection/:beerId', element: 'The page of the beer' },
-      { path: '/app/collection/:beerId/photo', element: 'The photo of the beer' },
+      { path: '/app/collection/:beerId/formats/:format/photo', element: 'The photo of the beer' },
       { path: '/app/members/:username', element: 'A member' },
     ],
     { initialEntries: [from] },
@@ -480,6 +480,36 @@ describe('ScanPage', () => {
     expect(screen.queryByText('Déjà en bouteille 33 cl')).not.toBeInTheDocument()
   })
 
+  it('asks for the photo of the added format, and not for the one that has its own', async () => {
+    const [bottle] = FACTICE.formats
+    const formats = [bottle, { ...bottle, format: 'can50' }]
+    const ownPhotos = [{ format: 'bottle33', address: '/own-bottle' }]
+    const beer = { ...FACTICE, name: 'Bobard Ambré', ownPhotos }
+    readCode()
+    stubApi({
+      [LOOK_UP]: () => Response.json({ outcome: 'otherFormatOwned', beer, format: 'can50' }),
+      [SCANS]: () =>
+        Response.json({
+          outcome: 'newFormat',
+          beer: { ...beer, formats, missingPhotos: ['can50'] },
+          format: 'can50',
+          isFormatPicked: false,
+          earnedExperience: 5,
+          progress: PROGRESS,
+        }),
+    })
+    const { container } = renderPage()
+    await screen.findByRole('heading', { name: 'Nouveau format' })
+    const shownPhotos = () =>
+      [...container.querySelectorAll('image')].map((photo) => photo.getAttribute('href'))
+    expect(shownPhotos()).toEqual(['/own-bottle'])
+    await press('Ajouter ce format')
+    expect(
+      await screen.findByRole('link', { name: /Il manque la photo de ce format/ }),
+    ).toHaveAttribute('href', '/app/collection/factice/formats/can50/photo')
+    expect(shownPhotos()).toEqual(['/own-bottle'])
+  })
+
   it('shows the beer that the member has when the format of the code is not known', async () => {
     readCode()
     answerWith(200, { outcome: 'otherFormatOwned', beer: FACTICE, format: null })
@@ -743,7 +773,7 @@ describe('ScanPage', () => {
 
   it('opens the photo of the added beer, from which going back skips the camera', async () => {
     readCode()
-    answerAddition({ ...newBeer, beer: ownedBeer({ awaitsPhoto: true }) })
+    answerAddition({ ...newBeer, beer: ownedBeer({ missingPhotos: ['bottle33'] }) })
     const router = await addFromCollection()
     await userEvent.click(await screen.findByRole('link', { name: /Il manque sa photo/ }))
     expect(screen.getByText('The photo of the beer')).toBeInTheDocument()
@@ -1025,7 +1055,9 @@ describe('ScanPage', () => {
         color: null,
         style: null,
         alcoholByVolume: null,
-        photo: '/api/me/collection/canular/photo',
+        ownPhotos: [
+          { format: 'bottle33', address: '/api/me/collection/canular/formats/bottle33/photo' },
+        ],
       }),
       discovered: false,
       format: 'bottle33',

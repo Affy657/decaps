@@ -72,12 +72,15 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
             .Where(code => scanned.Contains(code.Gtin))
             .ToDictionaryAsync(code => code.Gtin, cancellationToken);
 
-        var withoutPhoto = beers.Where(owned => owned.beer.Photo is null).Select(owned => (BeerId?)owned.beer.Id).ToList();
+        var withoutPhoto = beers
+            .Where(owned => owned.collected.Formats.Any(format => owned.beer.PhotoOf(format.Format) is null))
+            .Select(owned => (BeerId?)owned.beer.Id)
+            .ToList();
         var sent = (await context.SentPhotos()
-            .Where(addition => withoutPhoto.Contains(addition.BeerId))
-            .Select(addition => new { addition.BeerId, addition.MemberId })
+            .Where(photo => withoutPhoto.Contains(photo.Addition.BeerId))
+            .Select(photo => new { photo.Addition.BeerId, photo.Addition.MemberId, photo.Format })
             .ToListAsync(cancellationToken))
-            .ToLookup(photo => photo.BeerId, photo => photo.MemberId);
+            .ToLookup(photo => photo.BeerId, photo => (photo.Format, photo.MemberId));
 
         var help = await context.ReadHelpAsync(member, cancellationToken);
         var isBlocked = await context.IsBlockedAsync(member, time.GetUtcNow(), cancellationToken);
@@ -85,20 +88,17 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
         return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(
             owned.beer,
             owned.collected,
-            SentPhotoOf(member, sent[owned.beer.Id]),
+            SentPhotosOf(member, sent[owned.beer.Id]),
             isBlocked,
             codes))], help, isBlocked);
     }
 
-    private static SentPhoto SentPhotoOf(MemberId member, IEnumerable<MemberId?> senders)
-    {
-        if (senders.Contains(member))
-        {
-            return SentPhoto.Own;
-        }
-
-        return senders.Any() ? SentPhoto.OfAnotherMember : SentPhoto.None;
-    }
+    private static Dictionary<BeerFormat, SentPhoto> SentPhotosOf(
+        MemberId member,
+        IEnumerable<(BeerFormat Format, MemberId? Sender)> sent) =>
+        sent.GroupBy(photo => photo.Format, photo => photo.Sender).ToDictionary(
+            senders => senders.Key,
+            senders => senders.Contains(member) ? SentPhoto.Own : SentPhoto.OfAnotherMember);
 
     private async Task<bool> TrySaveAsync(
         CollectedBeer collected,

@@ -25,5 +25,7 @@ public sealed record ScannedBeerResponse(
         scanned.Beer.AlcoholByVolume,
         scanned.Format,
         scanned.VolumeCentiliters,
-        CatalogPhotoResponse.From(scanned.Beer.Photo));
+        scanned.Format is { } format
+            ? CatalogPhotoResponse.Of(scanned.Beer, format)
+            : CatalogPhotoResponse.Of(scanned.Beer));
 }

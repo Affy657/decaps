@@ -1512,7 +1512,7 @@
         }
       }
     },
-    "/me/collection/{beer}/photo": {
+    "/me/collection/{beer}/formats/{format}/photo": {
       "get": {
         "tags": [
           "AdditionEndpoints"
@@ -1526,6 +1526,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "format",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -1568,6 +1576,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "format",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -3324,7 +3340,7 @@
         }
       }
     },
-    "/admin/beers/{beer}/photo": {
+    "/admin/beers/{beer}/formats/{format}/photo": {
       "put": {
         "tags": [
           "CatalogAdminEndpoints"
@@ -3338,6 +3354,14 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "format",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -6265,6 +6289,7 @@
           "color",
           "alcoholByVolume",
           "catalogPhoto",
+          "catalogPhotos",
           "friends",
           "totals",
           "isChecked",
@@ -6330,6 +6355,12 @@
                 "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
+          },
+          "catalogPhotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatPhotoResponse"
+            }
           },
           "friends": {
             "type": "array",
@@ -6765,6 +6796,7 @@
           "color",
           "alcoholByVolume",
           "catalogPhoto",
+          "catalogPhotos",
           "memberCount",
           "toCheck",
           "codes",
@@ -6827,6 +6859,12 @@
                 "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
+          },
+          "catalogPhotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatPhotoResponse"
+            }
           },
           "memberCount": {
             "type": "integer",
@@ -7934,6 +7972,25 @@
           }
         }
       },
+      "FormatPhotoResponse": {
+        "required": [
+          "format",
+          "small",
+          "large"
+        ],
+        "type": "object",
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          },
+          "small": {
+            "type": "string"
+          },
+          "large": {
+            "type": "string"
+          }
+        }
+      },
       "FriendBeerResponse": {
         "required": [
           "username",
@@ -8265,6 +8322,7 @@
           "addedAt",
           "rating",
           "catalogPhoto",
+          "catalogPhotos",
           "formats"
         ],
         "type": "object",
@@ -8323,6 +8381,12 @@
                 "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
+          },
+          "catalogPhotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatPhotoResponse"
+            }
           },
           "formats": {
             "type": "array",
@@ -8664,6 +8728,21 @@
           }
         }
       },
+      "OwnPhotoResponse": {
+        "required": [
+          "format",
+          "address"
+        ],
+        "type": "object",
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          },
+          "address": {
+            "type": "string"
+          }
+        }
+      },
       "OwnSessionResponse": {
         "required": [
           "id",
@@ -8777,9 +8856,10 @@
           "rating",
           "liked",
           "taste",
-          "photo",
           "catalogPhoto",
-          "awaitsPhoto",
+          "catalogPhotos",
+          "ownPhotos",
+          "missingPhotos",
           "formats",
           "favoriteFormat"
         ],
@@ -8848,12 +8928,6 @@
           "taste": {
             "$ref": "#/components/schemas/TasteResponse"
           },
-          "photo": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
           "catalogPhoto": {
             "oneOf": [
               {
@@ -8864,8 +8938,23 @@
               }
             ]
           },
-          "awaitsPhoto": {
-            "type": "boolean"
+          "catalogPhotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatPhotoResponse"
+            }
+          },
+          "ownPhotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnPhotoResponse"
+            }
+          },
+          "missingPhotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerFormat"
+            }
           },
           "formats": {
             "type": "array",
@@ -9129,6 +9218,7 @@
           "color",
           "alcoholByVolume",
           "catalogPhoto",
+          "catalogPhotos",
           "formats",
           "totals",
           "tasteProfile"
@@ -9174,6 +9264,12 @@
                 "$ref": "#/components/schemas/CatalogPhotoResponse"
               }
             ]
+          },
+          "catalogPhotos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FormatPhotoResponse"
+            }
           },
           "formats": {
             "type": "array",
