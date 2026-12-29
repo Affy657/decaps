@@ -31,6 +31,7 @@ const API_ERROR_CODES = [
   'tooManyFeedback',
   'breweryNameTaken',
   'breweryInUse',
+  'beerInUse',
   'codeTaken',
   'notFromClaude',
   'factChangedSince',

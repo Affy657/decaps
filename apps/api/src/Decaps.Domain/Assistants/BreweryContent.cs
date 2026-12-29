@@ -5,6 +5,8 @@ namespace Decaps.Domain.Assistants;
 
 public sealed record BreweryContent(Brewery Brewery, bool IsUsed) : EntryContent
 {
+    public override UndoAnswer? KeptBecause => IsUsed ? UndoAnswer.BreweryInUse : null;
+
     public override string? Read(CatalogField field) => field switch
     {
         CatalogField.Name => Brewery.Name,

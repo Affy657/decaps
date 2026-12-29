@@ -54,6 +54,7 @@ builder.Services.RequireSessionByDefault();
 builder.Services.AddAssistantTools();
 builder.Services.LimitCalls();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<AddBeer>();
 builder.Services.AddScoped<AddBrewery>();
 builder.Services.AddScoped<AddUnknownBeer>();
 builder.Services.AddScoped<SendBeerPhoto>();

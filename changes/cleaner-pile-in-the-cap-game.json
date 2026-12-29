@@ -1,8 +1,0 @@
-{
-  "kind": "fixed",
-  "changelog": "**A cleaner pile in the cap game**: no more square shadows at its edges, and it stands above the finger.",
-  "news": {
-    "fr": "Dans le jeu des capsules, la pile est mieux dessinée et ton doigt ne la cache plus.",
-    "en": "In the cap game, the pile is drawn better and your finger no longer hides it."
-  }
-}

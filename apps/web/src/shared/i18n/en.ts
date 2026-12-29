@@ -149,6 +149,7 @@ const errors: Record<ApiErrorCode, string> = {
     'You sent 20 messages within a day, give us time to read them. Try again in a few hours.',
   breweryNameTaken: 'This brewery already exists.',
   breweryInUse: 'A beer page already uses this brewery. Take it off that page first.',
+  beerInUse: 'The app already uses this beer. Delete it from its page.',
   codeTaken:
     'This barcode is already in the catalog, on another beer page or on a pack. Merge the two pages, or move that code first.',
   notFromClaude: 'This request does not come from Claude. Start the connection again from Claude.',
