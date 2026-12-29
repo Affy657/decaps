@@ -989,7 +989,7 @@ export const fr = {
     complete: 'complète',
     full: 'Caisse pleine !',
     remaining: (count: number) => (count > 1 ? `Plus que ${count}` : 'Plus qu’une'),
-    toFind: (count: number) => (count > 1 ? `${count} bières à trouver` : 'Une bière à trouver'),
+    toFind: (count: number) => `${count} bières à trouver`,
     missing: (beer: string) => `${beer}, à trouver`,
     missingWished: (beer: string) => `${beer}, à trouver, dans ta liste d’envies`,
     why: 'Pourquoi celles-là ?',
@@ -1000,7 +1000,7 @@ export const fr = {
     goneTitle: 'Série introuvable',
     goneText: 'Cette caisse a quitté l’entrepôt. Il en reste d’autres à remplir.',
     seeAll: 'Voir toutes les séries',
-    advanced: 'Tes séries avancent',
+    advanced: (count: number): string => (count > 1 ? 'Tes séries avancent' : 'Ta série avance'),
   },
   wishes: {
     title: 'Liste d’envies',

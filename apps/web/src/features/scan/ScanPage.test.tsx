@@ -1,5 +1,5 @@
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,6 +13,7 @@ import type { Collection } from '@/features/collection/collectedBeer'
 import { COLLECTION_KEY } from '@/features/collection/collectionCache'
 import {
   catalogBeerWith,
+  collectionOf,
   sentByWith,
   EXPERIENCE_GAINS,
   friendWithBeer,
@@ -21,6 +22,7 @@ import {
 import type { Language } from '@/shared/i18n/languages'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
 import { answering, startSimulation, stopSimulation } from '@/shared/simulation/simulation'
+import { seriesOf } from '@/features/series/testSeries'
 import { SERIES_KEY } from '@/features/series/useSeries'
 import { heldAnswer, refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
@@ -147,13 +149,13 @@ const answerAddition = (body: unknown, scanned: object = notOwned) =>
 type Visit = {
   readonly language?: Language
   readonly from?: string
+  readonly asksForSeries?: boolean
 }
 
-function renderPage({ language, from = '/' }: Visit = {}) {
+function renderPage({ language, from = '/', asksForSeries = false }: Visit = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   client.setQueryData(PROFILE_KEY, SAMPLE_PROFILE)
-  client.setQueryDefaults(SERIES_KEY, { staleTime: Infinity })
-  client.setQueryData(SERIES_KEY, [])
+  if (!asksForSeries) client.setQueryData(SERIES_KEY, [])
   const router = createMemoryRouter(
     [
       { path: '/', Component: ScanPage },
@@ -658,6 +660,46 @@ describe('ScanPage', () => {
         },
       },
     ])
+  })
+
+  it('has the series ready to name the ones that move on', async () => {
+    readCode()
+    const requests = stubApi({
+      [LOOK_UP]: () => Response.json(notOwned),
+      [SCANS]: () => Response.json(newBeer),
+      'GET /series': () => Response.json([seriesOf('lies', ['factice', 'owned', 'missing'])]),
+      'GET /me/collection': () => Response.json(collectionOf(ownedBeer({ id: 'owned' }))),
+    })
+    renderPage({ asksForSeries: true })
+    await waitFor(() => expect(requests.map(({ route }) => route)).toContain('GET /me/collection'))
+    await add()
+    const advanced = await screen.findByRole('list', { name: 'Ta série avance' })
+    expect(within(advanced).getByRole('link', { name: 'Série lies 2 sur 3' })).toBeInTheDocument()
+    expect(requests.filter(({ route }) => route === 'GET /series')).toHaveLength(1)
+  })
+
+  it('names no series for a new format', async () => {
+    readCode()
+    answerAddition(newFormat, otherFormatOwned)
+    const { client } = renderEmptyCollection()
+    client.setQueryData(SERIES_KEY, [seriesOf('lies', ['factice', 'owned'])])
+    await add()
+    expect(await screen.findByRole('heading', { name: 'Format ajouté !' })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Ta série avance' })).not.toBeInTheDocument()
+  })
+
+  it('celebrates the beer even when the series do not answer', async () => {
+    readCode()
+    stubApi({
+      [LOOK_UP]: () => Response.json(notOwned),
+      [SCANS]: () => Response.json(newBeer),
+      'GET /series': refusal(500, 'unexpected'),
+    })
+    renderPage({ asksForSeries: true })
+    await add()
+    expect(await screen.findByRole('heading', { name: 'Ajoutée !' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Scanner une autre' })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('tells how many formats of the beer are already there', async () => {

@@ -49,7 +49,7 @@ An access that writes in the catalog of production has to be hard to steal, narr
 
 - The request of Claude waits when Adrien is signed out: the app keeps its address and opens it after the sign-in.
 - **Whoever gets Adrien to approve a request from their own Claude gets in.** The return address is the same for everyone who uses Claude. The approval page says where it leads and to go on only after starting the connection oneself, and the limits above bound the harm.
-- Claude reads web pages, which can hold instructions written for it. It could then fill blanks with wrong values, never replace or delete a right one, nor reach the members.
+- Claude reads web pages, which can hold instructions written for it. It could then fill blanks with wrong values, never replace or delete a right one, nor reach the members. It could also rewrite or delete a series, which every member sees, and which the page does not show nor undo.
 - The page shows what an attacker would have written, but nobody is told. Adrien has a look after each session of work.
 - `ModelContextProtocol.AspNetCore` stays below 2.5, which asks for libraries of .NET 11. Dependabot ignores it until we move.
 - Firebase Hosting serves the two addresses under `/.well-known` from the API. The check of the site after a release reads them.

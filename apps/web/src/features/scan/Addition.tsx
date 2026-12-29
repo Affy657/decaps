@@ -9,7 +9,6 @@ import { SentByFriends } from '@/features/collection/SentByFriends'
 import { UnsavedChange } from '@/features/collection/UnsavedChange'
 import type { useOpinion } from '@/features/collection/useOpinion'
 import { AdvancedSeries } from '@/features/series/AdvancedSeries'
-import { useSeries } from '@/features/series/useSeries'
 import { Button } from '@/shared/components/Button/Button'
 import { Card } from '@/shared/components/Card/Card'
 import type { BeerFormat } from '@/shared/domain/format'
@@ -162,7 +161,6 @@ export function Addition({
   onScanAgain,
 }: AdditionProps) {
   const { whichFormat } = useTexts()
-  useSeries()
   const formatRef = useRef<HTMLFieldSetElement>(null)
   const [isChecked, setIsChecked] = useState(false)
   const add = () => {

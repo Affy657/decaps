@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ownedBeerOf, seriesOf } from './testSeries'
-import { advancedBy, crateOf, fillAll, fillSeries, holding } from './filledSeries'
+import { advancedBy, crateOf, fillAll, fillSeries } from './filledSeries'
 
 const beersOf = (count: number, start = 0) =>
   Array.from({ length: count }, (_, place) => `beer-${start + place}`)
@@ -64,15 +64,13 @@ describe('crateOf', () => {
   })
 })
 
-describe('holding', () => {
-  it('finds the series that a beer belongs to', () => {
+describe('advancedBy', () => {
+  it('leaves out the series without the beer', () => {
     const series = [seriesOf('other', ['x', 'y']), seriesOf('mine', ['x', 'new'])]
 
-    expect(holding(ownedBeerOf('new'), series).map(({ id }) => id)).toEqual(['mine'])
+    expect(advancedBy(ownedBeerOf('new'), series, []).map(({ id }) => id)).toEqual(['mine'])
   })
-})
 
-describe('advancedBy', () => {
   it('counts a new beer even before the collection knows it, the closest to the end first', () => {
     const series = [seriesOf('half', ['a', 'new', 'x', 'y']), seriesOf('full', ['a', 'new'])]
 

@@ -1,18 +1,10 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
-import {
-  beerWith,
-  collectionOf,
-  EXPERIENCE_GAINS,
-  formatWith,
-  ownedBeer,
-  sentByWith,
-} from '@/features/collection/testBeers'
-import { seriesOf } from '@/features/series/testSeries'
+import { beerWith, EXPERIENCE_GAINS, formatWith, sentByWith } from '@/features/collection/testBeers'
 import type { NewTraits, SentBy } from '@/shared/api/client'
 import { toGtin, type Gtin } from '@/shared/domain/gtin'
 import type { Language } from '@/shared/i18n/languages'
@@ -213,29 +205,7 @@ describe('Addition', () => {
       'aria-valuetext',
       '3 sur 5',
     )
-    expect(requests.filter(({ route }) => route.startsWith('PUT '))).toHaveLength(2)
-  })
-
-  it('tells which series the beer fills, the closest to the end first', async () => {
-    stubApi({
-      'GET /series': () =>
-        Response.json([
-          seriesOf('elsewhere', ['x', 'y']),
-          seriesOf('long', ['x', 'y', blonde.id]),
-          seriesOf('full', [blonde.id, 'owned']),
-        ]),
-      'GET /me/collection': () => Response.json(collectionOf(ownedBeer({ id: 'owned' }))),
-    })
-    renderNewBeer(blonde)
-    const advanced = await screen.findByRole('list', { name: 'Tes séries avancent' })
-    expect(
-      within(advanced)
-        .getAllByRole('link')
-        .map((link) => [link.textContent, link.getAttribute('href')]),
-    ).toEqual([
-      ['Série full Caisse pleine !', '/app/series/full'],
-      ['Série long 1 sur 3', '/app/series/long'],
-    ])
+    expect(requests).toHaveLength(2)
   })
 
   it('says when the taste is not saved', async () => {

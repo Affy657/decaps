@@ -70,7 +70,7 @@ export const fr = {
     nobodyYet: 'Personne n’est inscrit depuis une semaine.',
   },
   assistant: {
-    info: 'Claude lit les fiches à compléter et ce qui attend une vérification. Il remplit les cases vides et ajoute les bières qui manquent, avec la source de chaque info. Il ne peut pas changer ce qui est déjà écrit, et il ne voit rien des membres. Son accès s’arrête au bout de 30 jours.',
+    info: 'Claude lit les fiches à compléter et ce qui attend une vérification. Il remplit les cases vides et ajoute les bières qui manquent, avec la source de chaque info. Il ne peut pas changer ce qui est déjà écrit sur une fiche. Il écrit aussi les séries, et peut les changer ou les supprimer. Il ne voit rien des membres. Son accès s’arrête au bout de 30 jours.',
     off: 'Claude n’est pas connecté',
     howTo:
       'Dans les réglages de Claude, ajoute un connecteur personnalisé et colle l’adresse de Décaps’.',
@@ -117,9 +117,10 @@ export const fr = {
       'remplir les cases vides, avec une source',
       'voir ce qui attend une vérification, sans savoir qui l’a envoyé',
       'ajouter une bière ou une brasserie',
+      'écrire, changer ou supprimer une série de bières',
     ],
     refusedActions: [
-      'changer ou effacer ce que d’autres ont écrit',
+      'changer ou effacer ce qui est déjà écrit sur une fiche',
       'voir les membres, leurs notes ou leurs collections',
     ],
     approve: 'Donner l’accès pour 30 jours',

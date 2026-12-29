@@ -70,7 +70,7 @@ export const en: PageTexts = {
     nobodyYet: 'Nobody joined more than a week ago yet.',
   },
   assistant: {
-    info: 'Claude reads the pages to complete and what waits for a check. It fills in the blanks and adds the missing beers, with the source of each fact. It cannot change what is already written, and it sees nothing about the members. Its access stops after 30 days.',
+    info: 'Claude reads the pages to complete and what waits for a check. It fills in the blanks and adds the missing beers, with the source of each fact. It cannot change what is already written on a page. It also writes the series, and can change or delete them. It sees nothing about the members. Its access stops after 30 days.',
     off: 'Claude is not connected',
     howTo: 'In the settings of Claude, add a custom connector and paste the address of Décaps’.',
     copyAddress: 'Copy the address',
@@ -116,9 +116,10 @@ export const en: PageTexts = {
       'fill in the blanks, with a source',
       'see what waits for a check, without knowing who sent it',
       'add a beer or a brewery',
+      'write, change or delete a series of beers',
     ],
     refusedActions: [
-      'change or erase what others wrote',
+      'change or erase what is already written on a page',
       'see the members, their ratings or their collections',
     ],
     approve: 'Give access for 30 days',

@@ -27,14 +27,19 @@
   height: var(--space-5);
 }
 
-.title {
+.words {
+  display: flex;
   flex: 1;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2-5);
+  min-width: 0;
+  padding-block: var(--space-1);
+  font-weight: var(--font-weight-heavy);
+}
+
+.title {
+  flex: 1 1 8em;
   min-width: 0;
   font-weight: var(--font-weight-bold);
   overflow-wrap: anywhere;
-}
-
-.count {
-  flex: none;
-  font-weight: var(--font-weight-heavy);
 }

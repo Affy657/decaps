@@ -21,6 +21,7 @@ import {
 } from './account'
 import { BEER_PHOTO_SCREENS } from './beerPhoto'
 import {
+  advanceSeries,
   limitReached,
   limitReachedOnNewCode,
   chooseSuggestion,
@@ -153,6 +154,7 @@ export const SCREENS = [
     name: 'a missing format',
     open: openOtherFormatOwned,
   },
+  { address: '/app/scan', name: 'a series that moves on', open: advanceSeries },
   {
     address: '/app/scan',
     name: 'a beer over the limit',

@@ -14,7 +14,7 @@ function StandingBeer({ owned }: { readonly owned: NonNullable<Place['owned']> }
   return photo === undefined || isBroken ? (
     <FormatOutline format={format} isFilled />
   ) : (
-    <img ref={watch} className={styles.photo} src={photo} alt="" />
+    <img ref={watch} className={styles.photo} src={photo} alt="" loading="lazy" />
   )
 }
 

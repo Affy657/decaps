@@ -34,4 +34,4 @@ Three directions were drawn: series of chosen beers, grids where any beer that f
 - A beer that nobody finds near them keeps a series open. The series are therefore written with beers that are sold widely, and a beer that is not made anymore leaves its series.
 - A series replaced with one more beer is no longer complete for those who had finished it.
 - When two entries of the same beer merge, the series keep the one that stays, once.
-- Unlike the facts of the catalog, a series can be rewritten or deleted by Claude: it is our own choice of beers, it holds nothing that a member wrote, and it is quick to write again.
+- Unlike the facts of the catalog, a series can be rewritten or deleted by Claude: it is our own choice of beers, it holds nothing that a member wrote, and it is quick to write again. **The admin page keeps no trace of these changes and cannot undo them**: a series deleted by mistake is written again from the chat. The page that approves the access says so.

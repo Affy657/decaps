@@ -52,6 +52,11 @@ export async function addScanned(page: Page, answer: object) {
   await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
 }
 
+export async function advanceSeries(page: Page) {
+  await addScanned(page, { ...gained, outcome: 'newBeer', beerCount: 19, progress })
+  await expect(page.getByRole('list', { name: 'Ta série avance' })).toBeVisible()
+}
+
 const scannedBeer = {
   ...beer,
   brand: 'La Factice',

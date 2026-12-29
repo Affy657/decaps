@@ -204,7 +204,7 @@ const ANSWERS: Record<string, unknown> = {
     },
     story,
     beers: many(place === 2 ? 2 : MOST_BEERS_IN_SERIES, (beer) => ({
-      ...sentBeer(place + beer * (place + 1)),
+      ...sentBeer(beer * (place + 1)),
       format: beer % 4 === 0 ? null : 'can50',
     })),
   })),
@@ -298,6 +298,7 @@ export async function tasteBeer(page: Page, address: string): Promise<void> {
   })
   await page.getByRole('button', { name: 'Ajouter à ma collection' }).click()
   await page.getByRole('heading', { name: 'Ajoutée !' }).waitFor()
+  await page.getByRole('list', { name: 'Tes séries avancent' }).waitFor()
 }
 
 const suggestions = many(5, (place) => ({

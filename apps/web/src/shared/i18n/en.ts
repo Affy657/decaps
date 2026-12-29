@@ -988,11 +988,11 @@ export const en: Texts = {
     complete: 'complete',
     full: 'Full crate!',
     remaining: (count: number) => (count > 1 ? `Only ${count} to go` : 'Just one to go'),
-    toFind: (count: number) => (count > 1 ? `${count} beers to find` : 'One beer to find'),
+    toFind: (count: number) => `${count} beers to find`,
     missing: (beer: string) => `${beer}, still to find`,
     missingWished: (beer: string) => `${beer}, still to find, in your wish list`,
     why: 'Why these ones?',
-    search: 'Search a series',
+    search: 'Search for a series',
     nothing: 'No series by that name',
     emptyTitle: 'The crates are empty',
     emptyText:
@@ -1000,7 +1000,7 @@ export const en: Texts = {
     goneTitle: 'This series is gone',
     goneText: 'This crate has left the warehouse. There are others to fill.',
     seeAll: 'See every series',
-    advanced: 'Your series are moving',
+    advanced: () => 'One step closer',
   },
   wishes: {
     title: 'Wish list',
