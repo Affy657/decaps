@@ -1,8 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**Every format of a beer**: its page shows the formats still to find, and a filter of the series gathers the beers that have some.",
-  "news": {
-    "fr": "Sur la fiche d’une bière, tu vois les formats qu’il te manque. Retrouve toutes tes bières à compléter dans les séries, avec le filtre Formats.",
-    "en": "The page of a beer now shows the formats you are missing. Find all your beers to complete in the series, with the Formats filter."
-  }
-}
