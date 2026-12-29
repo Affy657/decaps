@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { freshness } from '@/shared/api/freshness'
 import { openNotification, showNotification, visitFromNotifications } from './notifications'
 
@@ -58,6 +58,10 @@ describe('openNotification', () => {
 })
 
 describe('visitFromNotifications', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('visits the page that a notification asks for, and no other message', () => {
     const worker = new EventTarget()
     const visit = vi.fn()
@@ -69,6 +73,7 @@ describe('visitFromNotifications', () => {
   })
 
   it('makes the page read the server again, because something happened there', () => {
+    vi.useFakeTimers({ now: Date.now() + 1000 })
     const readingOfNow = { state: { dataUpdatedAt: Date.now() } }
     expect(freshness(readingOfNow)).toBeGreaterThan(0)
     const worker = new EventTarget()
