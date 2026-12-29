@@ -20,7 +20,7 @@ const FEED_KEY = [...FRIENDS_KEY, 'feed']
 const CHEERS_KEY = [...FRIENDS_KEY, 'cheers']
 const LEADERBOARD_KEY = [...FRIENDS_KEY, 'leaderboard']
 const LISTS_KEY = [...FRIENDS_KEY, 'lists']
-const PROFILES_KEY = [...FRIENDS_KEY, 'profiles']
+export const PROFILES_KEY = [...FRIENDS_KEY, 'profiles']
 const SHORTEST_USERNAME = 2
 
 type Followable = Pick<MemberSummary, 'username' | 'followed'>

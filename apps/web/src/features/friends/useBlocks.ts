@@ -4,7 +4,7 @@ import { forgetRecipients } from '@/features/collection/useSending'
 import type { MemberSummary } from '@/shared/api/client'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { blockMember, readBlockedMembers, unblockMember } from './friendsApi'
-import { FRIENDS_KEY } from './useFriends'
+import { FRIENDS_KEY, PROFILES_KEY } from './useFriends'
 
 const BLOCKED_KEY = ['blocked-members']
 
@@ -28,6 +28,7 @@ export function useBlockMember(username: string) {
       vibrate('removed')
       queryClient.removeQueries({ queryKey: BLOCKED_KEY })
       await forgetFriends(queryClient)
+      void queryClient.refetchQueries({ queryKey: PROFILES_KEY })
     },
   })
 }

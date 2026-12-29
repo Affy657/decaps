@@ -13,18 +13,9 @@ public sealed class EfBlockStore(DecapsDbContext context, TimeProvider time) : I
             return BlockResult.UnknownMember;
         }
 
-        if (!Block.TryStart(blocker, member, time.GetUtcNow(), out var block))
-        {
-            return BlockResult.Yourself;
-        }
-
-        context.Blocks.Add(block);
-        await context.TrySaveChangesAsync(cancellationToken);
-        await context.Follows
-            .Where(follow => (follow.FollowerId == blocker && follow.FollowedId == member)
-                || (follow.FollowerId == member && follow.FollowedId == blocker))
-            .ExecuteDeleteAsync(cancellationToken);
-        return BlockResult.Blocked;
+        return Block.TryStart(blocker, member, time.GetUtcNow(), out var block)
+            ? await context.WithBothLockedAsync(blocker, member, cancelled => AddAsync(block, cancelled), cancellationToken)
+            : BlockResult.Yourself;
     }
 
     public async Task<bool> UnblockAsync(MemberId blocker, Username blocked, CancellationToken cancellationToken)
@@ -38,6 +29,22 @@ public sealed class EfBlockStore(DecapsDbContext context, TimeProvider time) : I
             .Where(block => block.BlockerId == blocker && block.BlockedId == member)
             .ExecuteDeleteAsync(cancellationToken);
         return true;
+    }
+
+    private async Task<BlockResult> AddAsync(Block block, CancellationToken cancellationToken)
+    {
+        if (await context.BlocksBetween(block.BlockerId, block.BlockedId).SingleOrDefaultAsync(cancellationToken) is { } known)
+        {
+            return known.BlockerId == block.BlockerId ? BlockResult.Blocked : BlockResult.UnknownMember;
+        }
+
+        context.Blocks.Add(block);
+        await context.SaveChangesAsync(cancellationToken);
+        await context.Follows
+            .Where(follow => (follow.FollowerId == block.BlockerId && follow.FollowedId == block.BlockedId)
+                || (follow.FollowerId == block.BlockedId && follow.FollowedId == block.BlockerId))
+            .ExecuteDeleteAsync(cancellationToken);
+        return BlockResult.Blocked;
     }
 
     private Task<MemberId?> FindAsync(MemberId blocker, Username blocked, CancellationToken cancellationToken) =>

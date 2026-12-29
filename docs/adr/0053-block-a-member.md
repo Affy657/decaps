@@ -12,10 +12,10 @@ Anyone can follow anyone without asking, then see their beers, raise a glass wit
 A member blocks another from their profile. From then on, neither exists for the other in the app.
 
 - **It works both ways.** The profile and the collection answer `404 unknownMember`, as for a deleted account. The search, the friends, the leaderboard, the activity, the friends on a beer, the raised glasses and the sent beers leave the other out.
-- **The two follows are deleted.** Unblocking does not bring them back: each one decides again.
-- **The rest is hidden, not deleted.** Raised glasses and sent beers come back once the two are unblocked and follow each other again.
+- **The two follows are deleted.** Unblocking does not bring them back: each one decides again. A block and a follow wait for each other, so that no follow stays between two blocked members, and two blocks at the same moment leave only one.
+- **The rest is hidden, not deleted.** Raised glasses and sent beers come back after an unblock. Those that only show between friends wait for a new follow.
 - **Nobody is told.** The blocked member only finds that the profile no longer opens. Only the one who blocked sees the list, in the settings, and unblocks from there.
-- **Notifications stop**, because every action that sends one goes through a route that no longer finds the member.
+- **Notifications stop**, because every action that sends one needs a follow, or a route that no longer finds the member.
 - **The filter is written once**, in `MemberNames`: a query that shows members to a reader starts from those shown to that reader.
 
 Three things do not change:

@@ -54,14 +54,16 @@ public sealed class BlockEndpointsTests(PostgresApiFixture api) : IClassFixture<
         await IsUnknownAsync(reader, HttpMethod.Get, $"/members/{other}");
         await IsUnknownAsync(reader, HttpMethod.Get, $"/members/{other}/collection");
         await IsUnknownAsync(reader, HttpMethod.Put, $"/me/following/{other}");
+        await IsUnknownAsync(reader, HttpMethod.Delete, $"/me/following/{other}");
         (await reader.ReadAsync<MemberSummaryResponse[]>($"/members?username={other}")).Should().BeEmpty();
     }
 
     [Theory]
     [MemberData(nameof(EitherSide))]
-    public async Task Takes_each_one_out_of_the_friends_of_the_other(bool isBlocker)
+    public async Task Takes_each_one_out_of_the_friends_of_the_other_even_with_a_follow_left(bool isBlocker)
     {
         await BlockAsync(Lucas);
+        await FollowEachOtherAsync();
         var (reader, other) = isBlocker ? (_adrien, Lucas) : (_lucas, Adrien);
 
         (await reader.ReadAsync<MemberSummaryResponse[]>("/me/following")).Select(member => member.Username)
@@ -92,6 +94,7 @@ public sealed class BlockEndpointsTests(PostgresApiFixture api) : IClassFixture<
         var (reader, other) = isBlocker ? (_adrien, Lucas) : (_lucas, Adrien);
 
         await IsUnknownAsync(reader, HttpMethod.Put, CheerOf(other), ErrorCode.Unexpected);
+        await IsUnknownAsync(reader, HttpMethod.Delete, CheerOf(other), ErrorCode.Unexpected);
         (await reader.ReadAsync<BeerResponse>($"/api/beers/{PostgresApiFixture.Blonde.Value}")).Cheers.Should().BeEmpty();
         (await reader.ReadAsync<FriendBeerResponse[]>("/me/feed")).Should().ContainSingle()
             .Which.Cheers.Should().BeEquivalentTo(new { Yours = true, Others = Array.Empty<string>() });
@@ -113,6 +116,7 @@ public sealed class BlockEndpointsTests(PostgresApiFixture api) : IClassFixture<
         (await _lucas.ReadAsync<SentBeersResponse>("/me/sent-beers")).Received.Should().ContainSingle();
 
         await BlockAsync(isBlocker ? Lucas : Adrien, isBlocker ? _adrien : _lucas);
+        await FollowEachOtherAsync();
 
         (await _adrien.ReadAsync<SentBeersResponse>("/me/sent-beers")).Tasted.Should().BeEmpty();
         (await _lucas.ReadAsync<SentBeersResponse>("/me/sent-beers")).Received.Should().BeEmpty();
@@ -149,6 +153,45 @@ public sealed class BlockEndpointsTests(PostgresApiFixture api) : IClassFixture<
         (await ReadBlockedAsync(_adrien)).Should().BeEmpty();
         (await _adrien.ReadAsync<MemberProfileResponse>($"/members/{Lucas}")).Followed.Should().BeFalse();
         (await _lucas.ReadAsync<MemberProfileResponse>($"/members/{Adrien}")).Followed.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Shows_the_past_cheers_again_once_unblocked()
+    {
+        await CheerAsync(_lucas, Adrien);
+        await BlockAsync(Lucas);
+
+        await SendAsync(_adrien, HttpMethod.Delete, BlockOf(Lucas), HttpStatusCode.NoContent);
+
+        (await _adrien.ReadAsync<BeerResponse>($"/api/beers/{PostgresApiFixture.Blonde.Value}"))
+            .Cheers.Should().Equal(Lucas);
+    }
+
+    [Fact]
+    public async Task Leaves_no_follow_behind_when_one_arrives_during_the_block()
+    {
+        foreach (var _ in Enumerable.Range(0, 20))
+        {
+            await Task.WhenAll(TryFollowAsync(_lucas, Adrien), BlockAsync(Lucas), TryFollowAsync(_adrien, Lucas));
+            await SendAsync(_adrien, HttpMethod.Delete, BlockOf(Lucas), HttpStatusCode.NoContent);
+
+            (await _adrien.ReadAsync<MemberProfileResponse>($"/members/{Lucas}")).Followed.Should().BeFalse();
+            (await _lucas.ReadAsync<MemberProfileResponse>($"/members/{Adrien}")).Followed.Should().BeFalse();
+        }
+    }
+
+    [Fact]
+    public async Task Keeps_one_block_when_both_block_at_the_same_moment()
+    {
+        foreach (var _ in Enumerable.Range(0, 20))
+        {
+            await Task.WhenAll(TryAsync(_adrien, BlockOf(Lucas)), TryAsync(_lucas, BlockOf(Adrien)));
+            var isBlockedByAdrien = (await ReadBlockedAsync(_adrien)).Any();
+            (await ReadBlockedAsync(_lucas)).Any().Should().Be(!isBlockedByAdrien);
+
+            var (blocker, blocked) = isBlockedByAdrien ? (_adrien, Lucas) : (_lucas, Adrien);
+            await SendAsync(blocker, HttpMethod.Delete, BlockOf(blocked), HttpStatusCode.NoContent);
+        }
     }
 
     [Fact]
@@ -196,6 +239,18 @@ public sealed class BlockEndpointsTests(PostgresApiFixture api) : IClassFixture<
         reported.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
+    private static async Task TryAsync(HttpClient member, string path)
+    {
+        using var response = await member.PutAsync(
+            new Uri(path, UriKind.Relative),
+            content: null,
+            TestContext.Current.CancellationToken);
+        response.StatusCode.Should().BeOneOf(HttpStatusCode.NoContent, HttpStatusCode.NotFound);
+    }
+
+    private static Task TryFollowAsync(HttpClient member, string followed) =>
+        TryAsync(member, $"/me/following/{followed}");
+
     private static string BlockOf(string username) => $"/me/blocked-members/{username}";
 
     private static string CheerOf(string username) =>
@@ -226,6 +281,12 @@ public sealed class BlockEndpointsTests(PostgresApiFixture api) : IClassFixture<
         return response.IsSuccessStatusCode
             ? null
             : (await response.Content.ReadFromJsonAsync<ApiProblem>(ApiJson.Options, TestContext.Current.CancellationToken))?.Code;
+    }
+
+    private async Task FollowEachOtherAsync()
+    {
+        await api.FollowAsync(Adrien, Lucas);
+        await api.FollowAsync(Lucas, Adrien);
     }
 
     private async Task BlockAsync(string username, HttpClient? member = null) =>

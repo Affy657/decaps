@@ -28,6 +28,11 @@ internal static class MemberNames
             (block.BlockerId == reader && block.BlockedId == member.Id)
             || (block.BlockerId == member.Id && block.BlockedId == reader)));
 
+    public static IQueryable<Block> BlocksBetween(this DecapsDbContext context, MemberId one, MemberId other) =>
+        context.Blocks.Where(block =>
+            (block.BlockerId == one && block.BlockedId == other)
+            || (block.BlockerId == other && block.BlockedId == one));
+
     private static IQueryable<Member> WhereShown(this IQueryable<Member> members) =>
         members.Where(member => member.SuspendedAt == null);
 }

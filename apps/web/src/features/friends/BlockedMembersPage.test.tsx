@@ -47,10 +47,12 @@ describe('BlockedMembersPage', () => {
     const { client } = openFriends(ADDRESS)
     client.setQueryData(['friends', 'leaderboard'], [])
     client.setQueryData(['beers', 'sornette'], {})
+    client.setQueryData(['recipients', 'sornette'], [])
     await userEvent.click(await screen.findByRole('button', { name: 'Débloquer Lucas' }))
     await waitFor(() => expect(screen.queryByText('Lucas')).not.toBeInTheDocument())
     expect(client.getQueryData(['friends', 'leaderboard'])).toBeUndefined()
     expect(client.getQueryData(['beers', 'sornette'])).toBeUndefined()
+    expect(client.getQueryData(['recipients', 'sornette'])).toBeUndefined()
   })
 
   it('keeps the member in the list when they are not unblocked', async () => {

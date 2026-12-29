@@ -22,11 +22,21 @@ public sealed class EfFriendStore(DecapsDbContext context) : IFriendStore
     public Task<MemberId?> FindAsync(MemberId reader, Username username, CancellationToken cancellationToken) =>
         context.MembersNamedFor(reader, username).Select(member => (MemberId?)member.Id).SingleOrDefaultAsync(cancellationToken);
 
-    public Task<bool> TryAddAsync(Follow follow, CancellationToken cancellationToken)
-    {
-        context.Follows.Add(follow);
-        return context.TrySaveChangesAsync(cancellationToken);
-    }
+    public Task<bool> TryAddAsync(Follow follow, CancellationToken cancellationToken) =>
+        context.WithBothLockedAsync(
+            follow.FollowerId,
+            follow.FollowedId,
+            async cancelled =>
+            {
+                if (await context.BlocksBetween(follow.FollowerId, follow.FollowedId).AnyAsync(cancelled))
+                {
+                    return false;
+                }
+
+                context.Follows.Add(follow);
+                return await context.TrySaveChangesAsync(cancelled);
+            },
+            cancellationToken);
 
     public Task RemoveAsync(MemberId follower, MemberId followed, CancellationToken cancellationToken) =>
         context.Follows

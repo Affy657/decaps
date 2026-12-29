@@ -360,6 +360,25 @@ describe('MemberPage', () => {
     expect(screen.queryByRole('link', { name: /^Lucas/ })).not.toBeInTheDocument()
   })
 
+  it('keeps nothing of a blocked member on the phone', async () => {
+    const answers = [Response.json(profileWith()), refusal(404, 'unknownMember')()]
+    stubApi({
+      'GET /members/Lucas': () => answers.shift() ?? heldAnswer().promise,
+      'PUT /me/blocked-members/Lucas': () => new Response(null, { status: 204 }),
+    })
+    const { client, router } = openFriends('/app/members/Lucas')
+    client.setQueryData(['beers', 'sornette'], {})
+    await userEvent.click(await screen.findByRole('button', { name: 'Bloquer Lucas' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Bloquer' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/app/friends'))
+    expect(client.getQueryData(['beers', 'sornette'])).toBeUndefined()
+    await waitFor(() => expect(answers).toHaveLength(0))
+    await act(() => router.navigate('/app/members/Lucas'))
+    expect(
+      await screen.findByRole('heading', { name: 'Ce membre n’existe pas' }),
+    ).toBeInTheDocument()
+  })
+
   it('blocks nobody when I change my mind', async () => {
     const requests = answerWith(profileWith())
     openFriends('/app/members/Lucas')
