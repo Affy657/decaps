@@ -85,6 +85,19 @@ function formatsSheet({ collection }: MemberData, { shared, page }: SheetTexts):
   return { name: page.sheets.formats, rows: [[page.beer, page.format, page.addedOn], ...rows] }
 }
 
+function extrasSheet({ extras }: MemberData, { shared, page }: SheetTexts): WorkbookSheet {
+  const rows = extras.map(({ extra, addedAt, rating, liked }) => [
+    extra.name,
+    shared.extras.families[extra.family],
+    formatName(extra.format, shared),
+    new Date(addedAt),
+    rating,
+    liked ? page.yes : null,
+  ])
+  const headings = [page.can, page.family, page.format, page.addedOn, page.rating, page.liked]
+  return { name: page.sheets.extras, rows: [headings, ...rows] }
+}
+
 export function memberSheets(
   data: MemberData,
   madeAt: Date,
@@ -94,5 +107,6 @@ export function memberSheets(
     profileSheet(data, madeAt, texts),
     collectionSheet(data, texts),
     formatsSheet(data, texts),
+    ...(data.extras.length > 0 ? [extrasSheet(data, texts)] : []),
   ]
 }

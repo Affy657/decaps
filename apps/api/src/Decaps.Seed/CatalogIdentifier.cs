@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
+using Decaps.Domain.Extras;
 
 namespace Decaps.Seed;
 
@@ -14,6 +15,8 @@ internal static class CatalogIdentifier
     public static BeerId Of(string beer) => new(GuidOf(beer));
 
     public static BreweryId OfBrewery(string brewery) => new(GuidOf($"brewery {brewery}"));
+
+    public static ExtraId OfExtra(string extra) => new(GuidOf($"extra {extra}"));
 
     private static Guid GuidOf(string readableName)
     {

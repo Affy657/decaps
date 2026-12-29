@@ -7,7 +7,6 @@ import { PATHS } from '@/shared/paths'
 import styles from './EmptyProfile.module.css'
 import { FAVORITE_PLACES } from './favoriteChoice'
 import { MemberSince } from './MemberSince'
-import { MyWishes } from './MyWishes'
 import { SentBeers } from './SentBeers'
 
 export function EmptyProfile({ memberSince }: { readonly memberSince: string }) {
@@ -25,7 +24,6 @@ export function EmptyProfile({ memberSince }: { readonly memberSince: string }) 
           <ScanBarcode aria-hidden="true" />
           {texts.profile.scan}
         </ButtonLink>
-        <MyWishes />
         <SentBeers />
         <MemberSince date={memberSince} />
       </FoamPanel>

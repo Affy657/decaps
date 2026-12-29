@@ -36,7 +36,7 @@ test('a member sends a beer to a friend, who wishes for it, finds it, and the an
   await friendPage.getByRole('button', { name: 'J’aimerais la goûter' }).click()
   await expect(friendPage.getByRole('button', { name: 'Dans ta liste d’envies' })).toBeVisible()
   await friendPage.goto('/app/profile')
-  await friendPage.getByRole('link', { name: 'Liste d’envies 1 bière' }).click()
+  await friendPage.getByRole('link', { name: '1 Envies' }).click()
   await expect(friendPage.getByRole('link', { name: BEER })).toBeVisible()
 
   await recordScan(friendPage.request, BARCODE)

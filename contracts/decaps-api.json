@@ -228,6 +228,155 @@
         }
       }
     },
+    "/me/extras": {
+      "get": {
+        "tags": [
+          "ExtraEndpoints"
+        ],
+        "operationId": "ReadExtras",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OwnedExtraResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/extras/{extra}": {
+      "put": {
+        "tags": [
+          "ExtraEndpoints"
+        ],
+        "operationId": "CollectExtra",
+        "parameters": [
+          {
+            "name": "extra",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtraBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OwnedExtraResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ExtraEndpoints"
+        ],
+        "operationId": "RemoveExtra",
+        "parameters": [
+          {
+            "name": "extra",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/codes": {
       "post": {
         "tags": [
@@ -8096,6 +8245,65 @@
           }
         }
       },
+      "ExtraBody": {
+        "required": [
+          "rating",
+          "liked"
+        ],
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "liked": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ExtraFamily": {
+        "enum": [
+          "energyDrink"
+        ]
+      },
+      "ExtraResponse": {
+        "required": [
+          "id",
+          "name",
+          "family",
+          "format",
+          "catalogPhoto"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "family": {
+            "$ref": "#/components/schemas/ExtraFamily"
+          },
+          "format": {
+            "$ref": "#/components/schemas/BeerFormat"
+          },
+          "catalogPhoto": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CatalogPhotoResponse"
+              }
+            ]
+          }
+        }
+      },
       "FavoriteBeerResponse": {
         "required": [
           "beerId",
@@ -9309,6 +9517,34 @@
           }
         }
       },
+      "OwnedExtraResponse": {
+        "required": [
+          "extra",
+          "addedAt",
+          "rating",
+          "liked"
+        ],
+        "type": "object",
+        "properties": {
+          "extra": {
+            "$ref": "#/components/schemas/ExtraResponse"
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rating": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "liked": {
+            "type": "boolean"
+          }
+        }
+      },
       "OwnedFormatResponse": {
         "required": [
           "format",
@@ -10015,6 +10251,9 @@
             "$ref": "#/components/schemas/ScanResponsePack"
           },
           {
+            "$ref": "#/components/schemas/ScanResponseNotABeer"
+          },
+          {
             "$ref": "#/components/schemas/ScanResponseUnknownCode"
           }
         ],
@@ -10029,6 +10268,7 @@
             "formatNeeded": "#/components/schemas/ScanResponseFormatNeeded",
             "limitReached": "#/components/schemas/ScanResponseLimitReached",
             "pack": "#/components/schemas/ScanResponsePack",
+            "notABeer": "#/components/schemas/ScanResponseNotABeer",
             "unknownCode": "#/components/schemas/ScanResponseUnknownCode"
           }
         }
@@ -10220,6 +10460,34 @@
           },
           "progress": {
             "$ref": "#/components/schemas/ProgressResponse"
+          }
+        }
+      },
+      "ScanResponseNotABeer": {
+        "required": [
+          "extra",
+          "owned",
+          "outcome"
+        ],
+        "properties": {
+          "outcome": {
+            "enum": [
+              "notABeer"
+            ],
+            "type": "string"
+          },
+          "extra": {
+            "$ref": "#/components/schemas/ExtraResponse"
+          },
+          "owned": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OwnedExtraResponse"
+              }
+            ]
           }
         }
       },
@@ -11103,6 +11371,9 @@
     },
     {
       "name": "CollectionEndpoints"
+    },
+    {
+      "name": "ExtraEndpoints"
     },
     {
       "name": "SignInEndpoints"

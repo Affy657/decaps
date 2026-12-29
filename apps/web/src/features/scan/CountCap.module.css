@@ -3,6 +3,10 @@
   transform: rotate(-10deg);
 }
 
+.noun {
+  font-size: min(var(--font-size-cap-md), var(--fitting-size));
+}
+
 .count {
   display: block;
   font-size: min(var(--font-size-3xl), var(--fitting-size));
