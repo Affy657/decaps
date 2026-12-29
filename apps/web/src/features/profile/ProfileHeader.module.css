@@ -36,6 +36,7 @@
   --cap-font-size: var(--font-size-4xl);
 
   position: relative;
+  margin-top: var(--space-2);
   border-radius: var(--radius-full);
   color: inherit;
   text-decoration: none;
