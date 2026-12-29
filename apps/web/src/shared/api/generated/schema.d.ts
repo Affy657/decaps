@@ -3711,7 +3711,9 @@ export interface operations {
     };
     ReadOwnPhoto: {
         parameters: {
-            query?: never;
+            query?: {
+                version?: string;
+            };
             header?: never;
             path: {
                 beer: string;

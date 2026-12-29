@@ -53,6 +53,7 @@ builder.Services.AddWebPage();
 builder.Services.RequireSessionByDefault();
 builder.Services.AddAssistantTools();
 builder.Services.LimitCalls();
+builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<AddBeer>();
 builder.Services.AddScoped<AddBrewery>();
@@ -142,6 +143,7 @@ if (args is [ForgetAdminKeysCommand])
 }
 
 app.UsePathBase(ApiAddress.Base);
+app.UseResponseCompression();
 app.UseNoCacheByDefault();
 app.UseExceptionHandler();
 app.UseStatusCodePages();

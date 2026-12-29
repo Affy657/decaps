@@ -1,3 +1,4 @@
+using Decaps.Api.Additions;
 using Decaps.Api.Beers;
 using Decaps.Api.Photos;
 using Decaps.Application.Collections;
@@ -41,7 +42,7 @@ public sealed record OwnedBeerResponse(
         owned.Rating?.Stars,
         owned.IsLiked,
         TasteResponse.From(owned.Taste),
-        owned.Beer.Photo is null && owned.HasOwnPhoto ? $"{ApiAddress.Base}/me/collection/{owned.Beer.Id.Value}/photo" : null,
+        owned.Beer.Photo is null ? AdditionEndpoints.AddressOf(owned.Beer.Id, owned.OwnPhoto) : null,
         CatalogPhotoResponse.From(owned.Beer.Photo),
         owned.AwaitsPhoto,
         [.. owned.Formats.Select(format =>

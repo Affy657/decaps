@@ -1,0 +1,8 @@
+{
+  "kind": "changed",
+  "changelog": "**Lighter and rarer downloads**: the answers of the server are compressed, and a photo that a member took is no longer asked for again at each visit.",
+  "news": {
+    "fr": "L’appli consomme moins de données et charge plus vite avec un petit réseau.",
+    "en": "The app uses less data and loads faster on a weak network."
+  }
+}
