@@ -40,7 +40,7 @@
 
 .words {
   font-family: var(--font-family);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-cap-sm);
   font-weight: var(--font-weight-bold);
 }
 

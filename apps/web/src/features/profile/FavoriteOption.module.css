@@ -14,7 +14,7 @@
 
 .place {
   --cap-size: var(--option-cap-size);
-  --cap-font-size: var(--font-size-md);
+  --cap-font-size: var(--font-size-cap-md);
 
   flex: none;
   animation: arrive var(--duration-pop) var(--ease-land) backwards;

@@ -3,6 +3,7 @@ import { onCameraLost, openBackCamera, stopCamera } from '@/shared/camera'
 import { vibrate } from '@/shared/feedback/vibrations'
 import { currentSimulation } from '@/shared/simulation/simulation'
 import { useLight } from '@/shared/useLight'
+import { startAgreement } from './agreement'
 import { forgetAccess, hasFilmedBefore, isCameraAllowed, rememberAccess } from './cameraAccess'
 import { createDetector, pickEngine, type Detector, type Engine } from './detector'
 import { simulatedDetector } from './simulatedDetector'
@@ -65,6 +66,7 @@ export function useBarcodeScanner(onRead: (code: ScannedCode) => void) {
   const scanningRef = useRef(false)
   const visitRef = useRef(0)
   const lastReadRef = useRef<ScannedCode | null>(null)
+  const agreementRef = useRef(startAgreement('native'))
   const emptyFramesRef = useRef(0)
   const unreadableFramesRef = useRef(0)
   const [status, setStatus] = useState<ScannerStatus>(() =>
@@ -75,9 +77,14 @@ export function useBarcodeScanner(onRead: (code: ScannedCode) => void) {
 
   const isNewCode = useCallback((frame: ScannedCode | null): frame is ScannedCode => {
     emptyFramesRef.current = frame === null ? emptyFramesRef.current + 1 : 0
-    if (emptyFramesRef.current >= EMPTY_FRAMES_AFTER_LEAVING) lastReadRef.current = null
+    if (emptyFramesRef.current >= EMPTY_FRAMES_AFTER_LEAVING) {
+      lastReadRef.current = null
+      agreementRef.current.startAgain()
+    }
     if (frame === null || isSameCode(frame, lastReadRef.current)) return false
+    if (!agreementRef.current.isReachedBy(frame)) return false
     lastReadRef.current = frame
+    agreementRef.current.startAgain()
     return true
   }, [])
 
@@ -152,6 +159,7 @@ export function useBarcodeScanner(onRead: (code: ScannedCode) => void) {
     try {
       const engine = await pickEngine()
       detectorRef.current = await loadDetector(engine)
+      agreementRef.current = startAgreement(engine)
       const stream = await openBackCamera(PICTURE_SIZES[engine])
       if (visit !== visitRef.current) {
         stopCamera(stream)

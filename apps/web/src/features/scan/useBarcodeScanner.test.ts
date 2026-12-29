@@ -14,6 +14,7 @@ const FRIEND_CODE: DetectedCode = {
   rawValue: `${window.location.origin}/Lucas`,
   format: 'qr_code',
 }
+const steady = (code: DetectedCode): DetectedCode[][] => Array.from({ length: 3 }, () => [code])
 const WRONG_CODE: DetectedCode = { rawValue: '2000000000016', format: 'ean_13' }
 
 const stopTrack = vi.fn()
@@ -96,7 +97,7 @@ describe('useBarcodeScanner', () => {
   })
 
   it('reads the code of a simulation, whatever the camera sees', async () => {
-    detectInOrder([OTHER_CODE])
+    detectInOrder(...steady(OTHER_CODE))
     startSimulation({ path: '/app/scan', scannedCode: toGtin('2000000000015', 'ean_13') })
     const { result } = renderScanner()
     await act(() => result.current.start())
@@ -118,7 +119,7 @@ describe('useBarcodeScanner', () => {
   })
 
   it('films at once when it already filmed on this phone', async () => {
-    detectInOrder([VALID_CODE])
+    detectInOrder(...steady(VALID_CODE))
     const first = renderScanner()
     await act(() => first.result.current.start())
     first.unmount()
@@ -161,7 +162,13 @@ describe('useBarcodeScanner', () => {
   })
 
   it('reports each code once', async () => {
-    detectInOrder([{ rawValue: '2000000000015', format: 'ean_13' }])
+    detectInOrder(...steady(VALID_CODE))
+    await readOneCode()
+    expect(onRead).toHaveBeenCalledExactlyOnceWith({ kind: 'beer', gtin: '02000000000015' })
+  })
+
+  it('does not believe a wrong code that a single picture gives', async () => {
+    detectInOrder([OTHER_CODE], ...steady(VALID_CODE))
     await readOneCode()
     expect(onRead).toHaveBeenCalledExactlyOnceWith({ kind: 'beer', gtin: '02000000000015' })
   })
@@ -173,9 +180,9 @@ describe('useBarcodeScanner', () => {
   })
 
   it('keeps scanning past an invalid code', async () => {
-    const detect = detectInOrder([WRONG_CODE], [VALID_CODE])
+    const detect = detectInOrder([WRONG_CODE], ...steady(VALID_CODE))
     await readOneCode()
-    expect(detect).toHaveBeenCalledTimes(2)
+    expect(detect).toHaveBeenCalledTimes(4)
   })
 
   it('survives a frame the detector cannot read', async () => {
@@ -193,7 +200,7 @@ describe('useBarcodeScanner', () => {
     ['zxing', 1920, 1080],
   ] as const)('asks the camera for the size that %s reads best', async (engine, width, height) => {
     vi.mocked(pickEngine).mockResolvedValue(engine)
-    detectInOrder([VALID_CODE])
+    detectInOrder(...steady(VALID_CODE))
     await readOneCode()
     expect(getUserMedia).toHaveBeenCalledWith({
       audio: false,
@@ -211,7 +218,7 @@ describe('useBarcodeScanner', () => {
       getVideoTracks: () => [{ applyConstraints, addEventListener: vi.fn() }],
       getTracks: () => [],
     } as unknown as MediaStream)
-    detectInOrder([VALID_CODE])
+    detectInOrder(...steady(VALID_CODE))
     await readOneCode()
     expect(applyConstraints).toHaveBeenCalledWith({ advanced: [{ focusMode: 'continuous' }] })
   })
@@ -262,7 +269,7 @@ describe('useBarcodeScanner', () => {
       const { result } = renderScanner()
       await act(() => result.current.start())
       await act(async () => result.current.toggleLight())
-      detect.mockResolvedValueOnce([VALID_CODE])
+      detect.mockResolvedValue([VALID_CODE])
       await waitFor(() => expect(result.current.status).toBe('read'))
       expect(applyConstraints).toHaveBeenLastCalledWith({
         advanced: [{ focusMode: 'continuous' }, { torch: false }],
@@ -287,7 +294,7 @@ describe('useBarcodeScanner', () => {
   })
 
   it('waits for the first image before reading', async () => {
-    const detect = detectInOrder([VALID_CODE])
+    const detect = detectInOrder(...steady(VALID_CODE))
     const video = fakeVideo({ readyState: HTMLMediaElement.HAVE_NOTHING })
     const { result } = renderScanner(video)
     await act(() => result.current.start())
@@ -299,7 +306,7 @@ describe('useBarcodeScanner', () => {
   it('vibrates when a code is read', async () => {
     const vibrate = vi.fn()
     Object.defineProperty(navigator, 'vibrate', { configurable: true, value: vibrate })
-    detectInOrder([VALID_CODE])
+    detectInOrder(...steady(VALID_CODE))
     await readOneCode()
     expect(vibrate).toHaveBeenCalledOnce()
   })
@@ -313,7 +320,7 @@ describe('useBarcodeScanner', () => {
   })
 
   it('freezes the picture on the code it read, and moves again on the next scan', async () => {
-    detectInOrder([VALID_CODE])
+    detectInOrder(...steady(VALID_CODE))
     const play = vi.fn(() => Promise.resolve())
     const pause = vi.fn()
     const video = fakeVideo({ play, pause })
@@ -326,23 +333,23 @@ describe('useBarcodeScanner', () => {
   })
 
   it('ignores the beer it has just read, even after a blurred frame', async () => {
-    const detect = detectInOrder([VALID_CODE], [VALID_CODE], [], [VALID_CODE])
+    const detect = detectInOrder(...steady(VALID_CODE), [VALID_CODE], [], [VALID_CODE])
     const result = await readOneCode()
     act(() => result.current.scan())
-    await waitFor(() => expect(detect).toHaveBeenCalledTimes(5))
+    await waitFor(() => expect(detect).toHaveBeenCalledTimes(7))
     expect(result.current.status).toBe('scanning')
   })
 
   it('reads the same beer again once the camera has left it', async () => {
     const awayFromTheBeer = Array.from({ length: 5 }, () => [])
-    detectInOrder([VALID_CODE], ...awayFromTheBeer, [VALID_CODE])
+    detectInOrder(...steady(VALID_CODE), ...awayFromTheBeer, ...steady(VALID_CODE))
     const result = await readOneCode()
     act(() => result.current.scan())
     await waitFor(() => expect(result.current.status).toBe('read'), { timeout: 2000 })
   })
 
   it('reads another beer right away', async () => {
-    detectInOrder([VALID_CODE], [OTHER_CODE])
+    detectInOrder(...steady(VALID_CODE), ...steady(OTHER_CODE))
     const result = await readOneCode()
     act(() => result.current.scan())
     await waitFor(() =>
@@ -351,7 +358,7 @@ describe('useBarcodeScanner', () => {
   })
 
   it('waits for the picture to move before it reads again', async () => {
-    const detect = detectInOrder([VALID_CODE], [OTHER_CODE])
+    const detect = detectInOrder(...steady(VALID_CODE), ...steady(OTHER_CODE))
     const resumePicture: (() => void)[] = []
     const play = vi
       .fn(
@@ -366,13 +373,13 @@ describe('useBarcodeScanner', () => {
     await waitFor(() => expect(result.current.status).toBe('read'))
     act(() => result.current.scan())
     await act(() => new Promise((resolve) => setTimeout(resolve, 300)))
-    expect(detect).toHaveBeenCalledOnce()
+    expect(detect).toHaveBeenCalledTimes(3)
     act(() => resumePicture.forEach((resume) => resume()))
     await waitFor(() => expect(result.current.status).toBe('read'))
   })
 
   it('reports a camera that does not start again', async () => {
-    detectInOrder([VALID_CODE])
+    detectInOrder(...steady(VALID_CODE))
     const play = vi
       .fn<() => Promise<void>>()
       .mockRejectedValue(new Error('gone'))
@@ -385,7 +392,7 @@ describe('useBarcodeScanner', () => {
   })
 
   it('films again on the next scan', async () => {
-    detectInOrder([VALID_CODE])
+    detectInOrder(...steady(VALID_CODE))
     const result = await readOneCode()
     act(() => result.current.scan())
     expect(result.current.status).toBe('scanning')
@@ -405,7 +412,7 @@ describe('useBarcodeScanner', () => {
   })
 
   it('lets go of the camera, then opens it again on the next scan', async () => {
-    detectInOrder([VALID_CODE], [VALID_CODE], [OTHER_CODE])
+    detectInOrder(...steady(VALID_CODE), ...steady(VALID_CODE), ...steady(OTHER_CODE))
     const result = await readOneCode()
     act(() => result.current.stop())
     expect(stopTrack).toHaveBeenCalled()
@@ -420,7 +427,7 @@ describe('useBarcodeScanner', () => {
   })
 
   it('stays stopped when the camera opens too late', async () => {
-    detectInOrder([VALID_CODE])
+    detectInOrder(...steady(VALID_CODE))
     const { result } = renderScanner()
     await act(async () => {
       const starting = result.current.start()
@@ -504,7 +511,7 @@ describe('useBarcodeScanner', () => {
   })
 
   it('stops the camera when the page closes', async () => {
-    detectInOrder([VALID_CODE])
+    detectInOrder(...steady(VALID_CODE))
     const { result, unmount } = renderScanner()
     await act(() => result.current.start())
     unmount()

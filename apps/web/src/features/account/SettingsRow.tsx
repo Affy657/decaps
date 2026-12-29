@@ -15,11 +15,13 @@ function RowContent({ icon: Icon, label, hint, value }: RowContentProps) {
   return (
     <>
       <Icon className={styles.icon} aria-hidden="true" />
-      <span className={styles.label}>
-        {label}
-        {hint !== undefined && <span className={styles.hint}>{hint}</span>}
+      <span className={styles.words}>
+        <span className={styles.label}>
+          {label}
+          {hint !== undefined && <span className={styles.hint}>{hint}</span>}
+        </span>
+        {value !== undefined && <span>{value}</span>}
       </span>
-      {value !== undefined && <span>{value}</span>}
       <ChevronRight className={styles.icon} aria-hidden="true" />
     </>
   )

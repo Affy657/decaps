@@ -73,6 +73,8 @@
 }
 
 .loading {
+  translate: 0 var(--press-depth);
+  box-shadow: none;
   cursor: progress;
-  opacity: var(--opacity-busy);
+  opacity: var(--opacity-busy-button);
 }

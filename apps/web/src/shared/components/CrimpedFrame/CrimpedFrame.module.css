@@ -39,14 +39,14 @@
 }
 
 .behind .edge {
-  fill: color-mix(in srgb, var(--color-outline), var(--color-cap) var(--shade-behind));
+  fill: color-mix(in srgb, var(--color-outline), var(--color-darkest) var(--shade-behind));
 }
 
 .behind .filled {
   fill: color-mix(
     in srgb,
     var(--frame-color, var(--beer-blonde)),
-    var(--color-cap) var(--shade-behind)
+    var(--color-darkest) var(--shade-behind)
   );
 }
 

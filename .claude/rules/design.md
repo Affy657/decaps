@@ -29,12 +29,13 @@ Everything that grows has a limit, chosen for its place when the screen is writt
 - **A sentence with names** gives two of them, then "et N autres", with `someNames`.
 - A list never stops without a word: the button that shows the rest is always there.
 
-`e2e/extremes.ts` and `e2e/adminExtremes.ts` hold the longest names, the largest numbers and the longest lists. A new screen, sheet or field joins them, and `phoneSizes.spec.ts` checks that it fits.
+`e2e/extremes.ts` and `e2e/adminExtremes.ts` hold the longest names, the largest numbers and the longest lists. A new screen, sheet or field joins them, and `phoneSizes.spec.ts` checks that it fits. `accessibility.spec.ts` opens the member ones again with the text twice as large.
 
 ## Styles
 
 - **No literal value in CSS modules**: everything goes through `apps/web/src/styles/tokens.css`. Only 1px and 2px strokes are allowed.
 - A token that nothing defines is refused by `check:architecture`: the browser would ignore it without a word.
+- **Text grows with the text size of the phone, drawings do not.** A `--font-size-*` is in `rem`. A gap, a cap, a photo or a bar is in `--phone-rem`, which hardly grows, so the words get the room. A word written on a cap takes a `--font-size-cap-*`.
 - **Two levels of colors**: `--p-*` primitives never leave `tokens.css`, modules use the roles (`--color-*`).
 - A role is declared once, with `light-dark()`. The theme follows the phone, unless the member chooses one in the settings.
 - `:hover` lives inside `@media (hover: hover)`.
