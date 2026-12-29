@@ -228,7 +228,7 @@ A wait with an unknown end, under a second or two. A list that loads fills its f
 
 ### PageHeader
 
-The title of a page, on its band of foam. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right. A title too long shrinks until its longest word fits on a line and the whole title in about five, thanks to `fittingWords`. `detail` says one more thing after the title, smaller, such as the formats next to the beers, and goes under it when both do not fit. `info` adds an `InfoBubble` after the title.
+The title of a page, on its band of foam. Its buttons are as close to the top of the screen as the tabs of the bottom bar are to its edge, and so are those of the profile. `start` holds the back arrow, next to a smaller title, and the children are the actions on the right. A title too long shrinks until its longest word fits on a line and the whole title in about five, thanks to `fittingWords`. `detail` says one more thing after the title, smaller, such as the formats next to the beers, and goes under it when both do not fit. `info` adds an `InfoBubble` after the title.
 
 ### Sheet
 
