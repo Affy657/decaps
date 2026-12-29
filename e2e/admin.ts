@@ -232,6 +232,22 @@ const ASSISTANT = {
   ],
 }
 
+const WEEK = {
+  memberCount: 9,
+  scanCount: 97,
+  addedBeerCount: 52,
+  followCount: 14,
+  sentBeerCount: 0,
+}
+const USAGE = {
+  weeks: [
+    { ...WEEK, startsOn: '2026-12-14', scanCount: 1240 },
+    { ...WEEK, startsOn: '2026-12-21', memberCount: 4 },
+  ],
+  joinedCount: 17,
+  returnedCount: 11,
+}
+
 const ANSWERS = {
   '/api/me': { ...PROFILE, additionsBlocked: false, isAdmin: true },
   '/api/admin/second-check': { isSetUp: true, isOpen: true, recoveryCodesLeft: 2 },
@@ -264,6 +280,7 @@ const ANSWERS = {
     ],
   },
   '/api/admin/breweries': BREWERIES,
+  '/api/admin/usage': USAGE,
   '/api/admin/assistant': ASSISTANT,
   '/api/admin/members/Lucas/additions': MEMBER,
   '/api/admin/members/Hugo/additions': { ...MEMBER, ...SUSPENDED },
@@ -291,6 +308,7 @@ export const ADMIN_SCREENS = [
   '/app/admin/members/Lucas',
   '/app/admin/members/Hugo',
   '/app/admin/second-check',
+  '/app/admin/usage',
   '/app/admin/assistant',
   '/app/admin/assistant/authorization',
 ]

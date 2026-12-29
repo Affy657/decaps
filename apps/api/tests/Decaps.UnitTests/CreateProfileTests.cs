@@ -1,6 +1,7 @@
 using AwesomeAssertions;
 using Decaps.Application.Members;
 using Decaps.Domain.Members;
+using Decaps.Domain.Usage;
 
 namespace Decaps.UnitTests;
 
@@ -9,6 +10,7 @@ public sealed class CreateProfileTests
     private static readonly DateTimeOffset Now = new(2026, 12, 24, 20, 0, 0, TimeSpan.Zero);
     private static readonly EmailHash Email = new("hash");
     private readonly InMemoryAccounts _accounts = new();
+    private readonly InMemoryUsage _usage = new();
 
     [Fact]
     public async Task Turns_a_sign_up_into_a_member_who_is_signed_in()
@@ -29,6 +31,7 @@ public sealed class CreateProfileTests
         session.ExpiresAt.Should().Be(created.ExpiresAt).And.Be(Now.AddDays(180));
         created.Token.Should().NotBe(signUp);
         created.Member.Should().BeSameAs(member);
+        _usage.MemberCounts.Should().Equal(Week.Of(Now));
     }
 
     [Fact]
@@ -59,6 +62,7 @@ public sealed class CreateProfileTests
         (await CreateAsync(SessionToken.Generate(), "Adrien")).Should().BeOfType<CreateProfileResult.SignUpExpired>();
 
         _accounts.Members.Should().BeEmpty();
+        _usage.MemberCounts.Should().BeEmpty();
     }
 
     private SessionToken Start(DateTimeOffset expiresAt)
@@ -71,7 +75,7 @@ public sealed class CreateProfileTests
     private Task<CreateProfileResult> CreateAsync(SessionToken token, string name)
     {
         Username.TryCreate(name, out var username).Should().BeTrue();
-        return new CreateProfile(_accounts, _accounts, new FixedTime(Now)).ExecuteAsync(
+        return new CreateProfile(_accounts, _accounts, _usage, new FixedTime(Now)).ExecuteAsync(
             token,
             new NewProfile(username, BadgeColor.Green, MemberLanguage.English),
             device: default,

@@ -1,8 +1,10 @@
+using Decaps.Application.Usage;
 using Decaps.Domain.Members;
+using Decaps.Domain.Usage;
 
 namespace Decaps.Application.Members;
 
-public sealed class CreateProfile(ISignUpStore signUps, IMemberStore members, TimeProvider time)
+public sealed class CreateProfile(ISignUpStore signUps, IMemberStore members, IUsage usage, TimeProvider time)
 {
     public async Task<CreateProfileResult> ExecuteAsync(
         SessionToken signUpToken,
@@ -25,11 +27,15 @@ public sealed class CreateProfile(ISignUpStore signUps, IMemberStore members, Ti
         var member = Member.Join(profile.Username, signUp.EmailHash, profile.BadgeColor, profile.Language, now);
         var token = SessionToken.Generate();
         var session = Session.OpenAt(now, member.Id, token, device);
-        return await members.TryJoinAsync(member, session, signUp, cancellationToken) switch
+        switch (await members.TryJoinAsync(member, session, signUp, cancellationToken))
         {
-            JoinOutcome.Joined => new CreateProfileResult.Created(member, token, session.ExpiresAt),
-            JoinOutcome.UsernameTaken => new CreateProfileResult.UsernameTaken(),
-            _ => new CreateProfileResult.SignUpExpired(),
-        };
+            case JoinOutcome.Joined:
+                await usage.CountMembersAsync(Week.Of(now), cancellationToken);
+                return new CreateProfileResult.Created(member, token, session.ExpiresAt);
+            case JoinOutcome.UsernameTaken:
+                return new CreateProfileResult.UsernameTaken();
+            default:
+                return new CreateProfileResult.SignUpExpired();
+        }
     }
 }

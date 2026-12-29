@@ -1,0 +1,4 @@
+{
+  "kind": "added",
+  "changelog": "**For the admin**: a page shows what gets used, week by week: active members, scans, beers added, friends followed, beers sent, and how many members come back after a week. These are totals without names, and the Privacy page says so."
+}

@@ -407,6 +407,7 @@
   --admin-side-width: 20rem;
   --admin-page-width: 64rem;
   --admin-column-width: 22rem;
+  --usage-bar-height: 5rem;
   --admin-picture-width: clamp(10rem, 14vw, 14rem);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
