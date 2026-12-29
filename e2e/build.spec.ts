@@ -99,6 +99,31 @@ test('the app opens without a network once it is on the phone', async ({
   await expect(page.getByRole('heading', { name: 'Pas de réseau' })).toBeVisible()
 })
 
+test('the collection opens without a network once it was read, and goes away with the member', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Playwright drives service workers on Chromium only')
+  await openAsMember(page, '/app/collection')
+  await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  await context.setOffline(true)
+  await page.goto('/app')
+  await expect(page.getByRole('heading', { name: '19 bières' })).toBeVisible()
+  await expect(page.getByText(/^De mémoire/)).toBeVisible()
+  await page.getByRole('link', { name: /^La Factice Blonde/ }).click()
+  await expect(page.getByRole('heading', { name: 'La Factice Blonde' })).toBeVisible()
+  await context.setOffline(false)
+  await page.goto('/app/settings')
+  await page.getByRole('button', { name: 'Se déconnecter' }).click()
+  await expect(page).toHaveURL('/')
+  const copies = await page.evaluate(() =>
+    Object.keys(localStorage).filter((name) => name.endsWith('-copy')),
+  )
+  expect(copies).toEqual([])
+})
+
 test('the game opens without a network, even for the first time', async ({
   page,
   context,

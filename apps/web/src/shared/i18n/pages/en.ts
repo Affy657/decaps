@@ -785,6 +785,7 @@ export const en: PageTexts = {
         title: 'No advertising, no tracking',
         paragraphs: [
           'Décaps’ uses no audience measurement and no advertising tool. The only cookie keeps you signed in. Your phone also remembers a few choices, such as the language.',
+          'It keeps a copy of your profile and your collection, to show them without a connection. The copy goes away when you sign out or delete your account.',
         ],
         entries: [],
       },
@@ -879,6 +880,7 @@ export const en: PageTexts = {
         cheers: 'Friends raised a glass',
         popular: 'Many friends have it',
         sentByMany: 'Sent by many friends',
+        fromMemory: 'No connection, collection kept',
         overflowing: 'Foam that overflows',
         unowned: 'Beer of a friend',
         photoMissing: 'Beer without a photo',

@@ -1,4 +1,5 @@
 import type { Profile } from '@/shared/api/client'
+import { NO_COPY } from '@/shared/api/copies'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import type { Simulation } from '@/shared/simulation/simulation'
 import { memberAnswers } from './simulatedMember'
@@ -15,6 +16,7 @@ export const caseAt =
   ): SimulatedCase =>
   (profile) => ({
     ...facts,
+    kept: { ...NO_COPY, ...facts.kept },
     path,
     answers: {
       ...memberAnswers(profile),
