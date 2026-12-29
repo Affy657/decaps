@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -256,8 +256,10 @@ describe('routes', () => {
     ['/app/friends/followers', '0 te suit'],
     ['/app/members/Lucas', 'Lucas'],
     ['/app/members/Lucas/comparison/beers', 'En commun'],
-    ['/app/activity', 'Actualité'],
-    ['/app/wishes', 'Liste d’envies'],
+    ['/app/activity', 'Amis'],
+    ['/app/series', 'Séries'],
+    ['/app/breweries', 'Séries'],
+    ['/app/wishes', 'Séries'],
     ['/app/breweries/factice', 'Brasserie de la Factice'],
     ['/app/styles/ipa', 'IPA'],
   ])('opens %s', async (path, title) => {
@@ -271,6 +273,8 @@ describe('routes', () => {
       'GET /members/Lucas': () => Response.json(LUCAS),
       'GET /members/Lucas/collection': () => Response.json([]),
       'GET /me/collection': () => Response.json(collectionOf(CORRECTABLE)),
+      'GET /series': () => Response.json([]),
+      'GET /breweries': () => Response.json([]),
       'GET /breweries/factice': () => Response.json(BREWERY),
       'GET /beers/pipeau': () => Response.json(catalogBeerWith()),
     })
@@ -330,9 +334,9 @@ describe('routes', () => {
     expect(address()).toBe('/app/news')
   })
 
-  it('leads a member from the profile to the tools and back', async () => {
-    const address = renderAt('/app/profile')
-    await userEvent.click(await screen.findByRole('button', { name: 'Outils' }))
+  it('leads a member from the settings to the tools and back', async () => {
+    const address = renderAt('/app/settings')
+    await userEvent.click(await screen.findByRole('link', { name: 'Outils' }))
     expect(await screen.findByRole('heading', { name: 'Outils', level: 1 })).toBeInTheDocument()
     expect(address()).toBe('/app/tools')
     await userEvent.click(screen.getByRole('link', { name: 'Prix d’une unité d’alcool' }))
@@ -345,7 +349,7 @@ describe('routes', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
     expect(await screen.findByRole('heading', { name: 'Outils', level: 1 })).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Retour' }))
-    await waitFor(() => expect(address()).toBe('/app/profile'))
+    await waitFor(() => expect(address()).toBe('/app/settings'))
   })
 
   it('hides the admin pages from the other members', async () => {
@@ -442,6 +446,21 @@ describe('routes', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Réglages' }))
     const title = await screen.findByRole('heading', { name: 'Réglages' })
     await waitFor(() => expect(title).toHaveFocus())
+  })
+
+  it.each([
+    ['/app/series', 'Séries', 'Envies'],
+    ['/app/activity', 'Amis', 'Classement'],
+  ])('keeps the focus on the section chosen from %s', async (address, tab, section) => {
+    renderAt(address)
+    const sections = () => within(screen.getByRole('navigation', { name: tab }))
+    await screen.findByRole('navigation', { name: tab })
+    await userEvent.click(sections().getByRole('link', { name: section }))
+    await waitFor(() => {
+      const chosen = sections().getByRole('link', { name: section })
+      expect(chosen).toHaveAttribute('aria-current', 'page')
+      expect(chosen).toHaveFocus()
+    })
   })
 
   it('leaves the focus on the bar that stays from one screen to the next', async () => {

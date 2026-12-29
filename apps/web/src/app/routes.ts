@@ -348,23 +348,6 @@ const memberRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('./pages/SentBeersPage')).SentBeersPage }),
   },
   {
-    path: PATHS.wishes,
-    ...named(({ wishes }) => wishes.title),
-    lazy: async () => ({ Component: (await import('./pages/WishesPage')).WishesPage }),
-  },
-  {
-    path: PATHS.series,
-    ...named(({ series }) => series.title),
-    lazy: async () => ({
-      Component: (await import('@/features/series/AllSeriesPage')).AllSeriesPage,
-    }),
-  },
-  {
-    path: PATHS.breweries,
-    ...named(({ map }) => map.title),
-    lazy: async () => ({ Component: (await import('@/features/map/MapPage')).MapPage }),
-  },
-  {
     path: seriesPath(':seriesId'),
     ...named(({ series }) => series.one),
     lazy: async () => ({ Component: (await import('@/features/series/SeriesPage')).SeriesPage }),
@@ -432,6 +415,23 @@ const memberRoutes: RouteObject[] = [
         lazy: async () => ({
           Component: (await import('@/features/collection/BeerPage')).BeerPage,
         }),
+      },
+      {
+        path: PATHS.wishes,
+        ...named(({ wishes }) => wishes.title),
+        lazy: async () => ({ Component: (await import('./pages/WishesPage')).WishesPage }),
+      },
+      {
+        path: PATHS.series,
+        ...named(({ series }) => series.title),
+        lazy: async () => ({
+          Component: (await import('@/features/series/AllSeriesPage')).AllSeriesPage,
+        }),
+      },
+      {
+        path: PATHS.breweries,
+        ...named(({ map }) => map.title),
+        lazy: async () => ({ Component: (await import('@/features/map/MapPage')).MapPage }),
       },
       {
         path: PATHS.profile,

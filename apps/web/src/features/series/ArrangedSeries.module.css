@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: var(--crate-columns);
   gap: var(--space-4) var(--space-3);
-  padding: var(--space-3) var(--page-gutter) calc(var(--space-6) + var(--safe-bottom));
+  padding: var(--space-3) var(--page-gutter) var(--space-10);
   list-style: none;
 }
 

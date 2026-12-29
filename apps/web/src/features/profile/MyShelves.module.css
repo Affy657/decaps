@@ -1,13 +1,5 @@
 .shelves {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
   padding: var(--space-1) var(--page-gutter) var(--space-3);
-}
-
-.shelves > :first-child:nth-last-child(4),
-.shelves > :first-child:nth-last-child(4) ~ * {
-  flex-basis: 40%;
 }
 
 .can {
@@ -21,16 +13,4 @@
 
 .can + .can {
   margin-left: calc(-0.5 * var(--phone-rem));
-}
-
-.drawing {
-  width: var(--icon-size-lg);
-  height: var(--icon-size-lg);
-  color: var(--color-accent);
-}
-
-@container (max-width: 11.5rem) {
-  .can + .can {
-    display: none;
-  }
 }

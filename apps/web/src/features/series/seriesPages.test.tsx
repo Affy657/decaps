@@ -24,8 +24,11 @@ const MANY = Array.from({ length: 13 }, (_, place) => ({
   category: CATEGORIES[place] ?? 'theme',
 }))
 
-const titlesShown = () =>
-  screen.getAllByRole('link').map(({ ariaLabel }) => ariaLabel?.replace(/, .*/, ''))
+const cratesShown = () => {
+  const list = screen.queryByRole('list', { name: 'Séries' })
+  return list === null ? [] : within(list).getAllByRole('link')
+}
+const titlesShown = () => cratesShown().map(({ ariaLabel }) => ariaLabel?.replace(/, .*/, ''))
 
 const answering = (series: readonly Series[]) => () => Response.json(series)
 
@@ -159,7 +162,7 @@ describe('AllSeriesPage', () => {
     expect(titlesShown()).toEqual(['Série 12'])
 
     await userEvent.type(screen.getByRole('searchbox'), '0000')
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(titlesShown()).toEqual([])
     expect(screen.getAllByText('Aucune série à ce nom')).not.toHaveLength(0)
 
     await userEvent.click(screen.getByRole('button', { name: 'Fermer la recherche' }))
@@ -190,9 +193,7 @@ describe('AllSeriesPage', () => {
     expect(titlesShown()).toHaveLength(13)
 
     await userEvent.click(chips.getByRole('button', { name: 'Formats 3' }))
-    expect(
-      screen.getAllByRole('link').map((link) => [link.ariaLabel, link.getAttribute('href')]),
-    ).toEqual([
+    expect(cratesShown().map((link) => [link.ariaLabel, link.getAttribute('href')])).toEqual([
       ['Bière c, 1 sur 2', '/app/collection/c'],
       ['Bière a, 1 sur 3', '/app/collection/a'],
       ['Bière b, tous les formats', '/app/collection/b'],

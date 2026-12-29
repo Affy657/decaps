@@ -6,10 +6,10 @@ import { useCurrentTime } from '@/shared/useCurrentTime'
 import styles from './ActivityPage.module.css'
 import { EmptyPanel } from './EmptyPanel'
 import { FeedDay } from './FeedDay'
+import { FriendsScreen } from './FriendsScreen'
 import { GhostDay } from './GhostDay'
 import { groupFeed } from './groupFeed'
 import { Loaded } from './Loaded'
-import { Screen } from './Screen'
 import { SentBeerCards } from './SentBeerCards'
 import { useFeed, useSentBeers } from './useFriends'
 
@@ -44,12 +44,11 @@ function EmptyFeed() {
 }
 
 export function ActivityPage() {
-  const texts = useTexts()
   const feed = useFeed()
   const sent = useSentBeers()
   const today = new Date(useCurrentTime(feed.dataUpdatedAt))
   return (
-    <Screen title={texts.activity.title}>
+    <FriendsScreen>
       {sent.isLoading && sent.failureCount === 0 ? (
         <LoadingFeed />
       ) : (
@@ -74,6 +73,6 @@ export function ActivityPage() {
           )}
         </Loaded>
       )}
-    </Screen>
+    </FriendsScreen>
   )
 }

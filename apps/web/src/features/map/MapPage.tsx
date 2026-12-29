@@ -6,15 +6,13 @@ import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { EmptyPanel } from '@/features/friends/EmptyPanel'
 import { GhostFrames } from '@/features/beers/FrameGrid'
 import { Loaded } from '@/features/friends/Loaded'
-import { Screen } from '@/features/friends/Screen'
+import { SeriesScreen } from '@/features/series/SeriesScreen'
 import type { MappedBrewery } from '@/shared/api/client'
 import { FoamPanel } from '@/shared/components/Foam/FoamPanel'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { Spinner } from '@/shared/components/Spinner/Spinner'
 import { countryName } from '@/shared/i18n/countryName'
 import { useTexts } from '@/shared/i18n/useTexts'
-import { PATHS } from '@/shared/paths'
-import { useGoBack } from '@/shared/useGoBack'
 import { BreweryMap } from './BreweryMap'
 import { BreweryRows } from './BreweryRows'
 import { CountryRows } from './CountryRows'
@@ -183,11 +181,7 @@ export function MapPage() {
   const collection = useCollectionQuery()
   const loading = <Spinner size="lg" ariaLabel={common.loading} />
   return (
-    <Screen
-      title={map.title}
-      info={{ ariaLabel: common.about(map.title), text: map.info }}
-      onBack={useGoBack(PATHS.profile)}
-    >
+    <SeriesScreen info={{ ariaLabel: common.about(map.title), text: map.info }}>
       <Loaded query={useMappedBreweries()} loading={loading}>
         {(breweries) => (
           <Loaded query={collection} loading={loading}>
@@ -195,6 +189,6 @@ export function MapPage() {
           </Loaded>
         )}
       </Loaded>
-    </Screen>
+    </SeriesScreen>
   )
 }

@@ -52,6 +52,17 @@ export const PATHS = {
   usage: '/app/admin/usage',
 } as const
 
+export const SERIES_PAGES = [PATHS.series, PATHS.breweries, PATHS.wishes] as const
+
+export const FRIENDS_PAGES = [PATHS.activity, PATHS.friends] as const
+
+export const TAB_PAGES = [
+  PATHS.collection,
+  ...SERIES_PAGES,
+  ...FRIENDS_PAGES,
+  PATHS.profile,
+] as const
+
 export const LEVEL_KEY = 'level'
 
 export const myLevelPath = `${PATHS.profile}?${LEVEL_KEY}=open`

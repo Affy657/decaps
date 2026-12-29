@@ -3,10 +3,6 @@
   height: var(--map-height);
 }
 
-.frame:first-child {
-  margin-top: calc(-1 * var(--space-3-5));
-}
-
 .stage {
   position: absolute;
   inset: 0;

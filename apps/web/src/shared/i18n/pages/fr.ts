@@ -1151,7 +1151,7 @@ export const fr = {
         emerald: 'Capsule Émeraude',
         brewer: 'Capsule Brasseur',
         additions: 'Bières envoyées à vérifier',
-        shelves: 'Cartes Hors-série et Envies',
+        shelves: 'Carte Hors-série',
         extras: 'Hors-série',
         manyExtras: 'Hors-série, 180 canettes',
         extrasFromMemory: 'Sans réseau, Hors-série gardés',
