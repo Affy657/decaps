@@ -63,6 +63,17 @@ public sealed class AddUnknownBeerTests
     }
 
     [Fact]
+    public async Task Writes_on_the_beer_what_the_member_read_on_the_label()
+    {
+        var label = BeerLabel.TryCreate("Cerise", "4.5", "Lille")!;
+
+        var collected = await CollectAsync(RequestOf(new BeerChoice.Named(NameOf("Canular Cerise"), label)));
+
+        collected.Beer.Beer.Should().BeEquivalentTo(new { Variant = "Cerise", AlcoholByVolume = 4.5m });
+        _catalog.Additions.Should().ContainSingle().Which.Origin.Should().Be(label.Origin);
+    }
+
+    [Fact]
     public async Task Links_the_code_to_a_beer_already_known()
     {
         var collected = await CollectAsync(RequestOf(new BeerChoice.Known(SampleBeers.Blonde.Id)));
@@ -210,7 +221,7 @@ public sealed class AddUnknownBeerTests
     private static BeerName NameOf(string typed) =>
         BeerName.TryCreate(typed, out var name) ? name : throw new ArgumentException(typed, nameof(typed));
 
-    private static BeerChoice.Named Named(string typed) => new(NameOf(typed));
+    private static BeerChoice.Named Named(string typed) => new(NameOf(typed), BeerLabel.Blank);
 
     private static AdditionRequest RequestOf(BeerChoice beer, Gtin? code = null)
     {

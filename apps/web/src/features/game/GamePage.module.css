@@ -91,6 +91,14 @@
   animation: arrive var(--duration-pop) var(--ease-bounce) both;
 }
 
+.goal {
+  padding-inline: var(--space-5);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  text-wrap: balance;
+}
+
 .slide {
   width: var(--cap-icon-size);
   height: var(--cap-icon-size);

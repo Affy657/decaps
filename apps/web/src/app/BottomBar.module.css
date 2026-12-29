@@ -87,6 +87,6 @@
 
 .scanLabel {
   font-family: var(--font-family);
-  font-size: var(--font-size-cap-sm);
+  font-size: var(--font-size-cap-xs);
   font-weight: var(--font-weight-bold);
 }

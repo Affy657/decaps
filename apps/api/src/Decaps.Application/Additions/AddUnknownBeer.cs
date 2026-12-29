@@ -70,10 +70,16 @@ public sealed class AddUnknownBeer(
                 CancellationToken.None);
         }
 
-        var name = ((BeerChoice.Named)choice).Name;
-        var beer = new Beer { Id = new BeerId(Guid.CreateVersion7(submission.At)), Name = name.Value };
+        var (name, label) = (BeerChoice.Named)choice;
+        var beer = new Beer
+        {
+            Id = new BeerId(Guid.CreateVersion7(submission.At)),
+            Name = name.Value,
+            Variant = label.Variant?.Value,
+            AlcoholByVolume = label.AlcoholByVolume,
+        };
         return additions.AddUnlessTooManyAsync(
-            Addition.OfNewBeer(submission, beer.Id, name),
+            Addition.OfNewBeer(submission, beer.Id, name, label.Origin),
             CodeOf(submission, beer.Id),
             beer,
             limit,

@@ -14,6 +14,7 @@ internal sealed record QueuedAddition(
     Guid Beer,
     string Gtin,
     string? TypedName,
+    string? Origin,
     BeerFormat Format,
     string? Photo);
 

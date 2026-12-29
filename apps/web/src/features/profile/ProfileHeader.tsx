@@ -7,6 +7,7 @@ import { FoamBand } from '@/shared/components/Foam/FoamBand'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { PATHS } from '@/shared/paths'
+import { foamAtTop } from '@/shared/topOfScreen'
 import { MemberWords } from './MemberWords'
 import styles from './ProfileHeader.module.css'
 import { ShareProfile } from './ShareProfile'
@@ -23,7 +24,7 @@ export function ProfileHeader({ profile, tier, children }: ProfileHeaderProps) {
   const { username, description } = profile
   return (
     <header className={styles.header}>
-      <div className={styles.band}>
+      <div ref={foamAtTop} className={styles.band}>
         <FoamBand />
       </div>
       <div className={styles.content}>

@@ -302,7 +302,7 @@ The cap game was built on 2026-12-28 from a mockup that Adrien played.
 |---|---|
 | "Pas de réseau" | The red cap wobbles now and then. A touch on it, or on "Jouer en attendant", makes it fall, then the game opens |
 | The settings, next to "À propos" | A small smiling cap leans at the first two touches and falls at the third. Nothing says what it does |
-| The game | Nothing falls before the first touch. The pile follows the finger. A missed cap takes one of the three hearts, a red cap with a cross takes five caps of the pile, a dark one marked +3 gives three |
+| The game | Nothing falls before the first touch, then "Rejouer" starts at once. The finger slides anywhere, and the top of the pile goes a little further than it does, so that the hand never hides the pile. The bottom only bends behind. A cap that just went past the top is still caught when the pile slides under it. A dashed line shows the height of the record, and "Record !" jumps up when the pile goes past it. The game stops when the member leaves the app, and waits for a touch. A missed cap takes one of the three hearts, a red cap with a cross takes five caps of the pile, a dark one marked +3 gives three |
 
 ## What the mockup lacks
 
