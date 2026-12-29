@@ -73,14 +73,7 @@ public sealed class KnownFormatsTests(PostgresApiFixture api) : IClassFixture<Po
         return context.SaveChangesAsync(Cancelled);
     });
 
-    private async Task ScanAsync(Gtin code, string format)
-    {
-        using var response = await _adrien.PostAsJsonAsync(
-            new Uri("/me/scans", UriKind.Relative),
-            new { scanId = Guid.CreateVersion7(), gtin = code.Value, format },
-            Cancelled);
-        response.EnsureSuccessStatusCode();
-    }
+    private Task ScanAsync(Gtin code, string format) => _adrien.ScanAsync(code.Value, format);
 
     private Task<IReadOnlyList<BeerFormat>> ReadKnownFormatsAsync() => ReadKnownFormatsAsync(_adrien);
 

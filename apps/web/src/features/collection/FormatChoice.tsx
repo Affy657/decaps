@@ -1,5 +1,7 @@
+import { clsx } from 'clsx'
 import { centerIn } from '@/shared/centerIn'
 import { Chip } from '@/shared/components/Chip/Chip'
+import { GhostChip } from '@/shared/components/Chip/GhostChip'
 import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
 import { volumeOf, type BeerFormat } from '@/shared/domain/format'
 import { useTexts } from '@/shared/i18n/useTexts'
@@ -14,11 +16,16 @@ type FormatChoiceProps = {
   readonly onChoose: (format: BeerFormat) => void
 }
 
-function DrawnFormat({ format }: { readonly format: BeerFormat }) {
+type DrawnFormatProps = {
+  readonly format: BeerFormat
+  readonly isMissing?: boolean
+}
+
+function DrawnFormat({ format, isMissing = false }: DrawnFormatProps) {
   const { beer } = useTexts()
   return (
     <>
-      <span className={styles.drawing}>
+      <span className={clsx(styles.drawing, isMissing && styles.missing)}>
         <FormatIcon format={format} />
       </span>
       {beer.volume(volumeOf(format))}
@@ -46,14 +53,9 @@ export function FormatChoice({ title, places, chosen, onChoose }: FormatChoicePr
             <DrawnFormat format={format} />
           </Chip>
         ) : (
-          <span
-            key={format}
-            className={styles.missing}
-            role="img"
-            aria-label={texts.series.missing(formatName(format, texts))}
-          >
-            <DrawnFormat format={format} />
-          </span>
+          <GhostChip key={format} ariaLabel={texts.series.missing(formatName(format, texts))}>
+            <DrawnFormat format={format} isMissing />
+          </GhostChip>
         ),
       )}
     </fieldset>
