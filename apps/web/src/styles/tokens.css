@@ -369,6 +369,7 @@
   --result-room: calc(13 * var(--phone-rem));
   --chip-room: calc(5 * var(--phone-rem));
   --shelf-frame-width: min(calc(3.75 * var(--phone-rem)), 14.5vw);
+  --suggestion-frame-width: calc(2.75 * var(--phone-rem));
   --count-cap-size: calc(2.375 * var(--phone-rem));
   --format-width: min(calc(6 * var(--phone-rem)), 24.5vw);
   --follow-width: calc(7.75 * var(--phone-rem));

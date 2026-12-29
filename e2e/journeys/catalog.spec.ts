@@ -1,7 +1,16 @@
 import { expect } from '@playwright/test'
 import { showToCamera } from '../camera'
 import { test } from './journey'
-import { ADMIN_STATE, addBeer, newBarcode, newName, signUp } from './member'
+import {
+  ADMIN_STATE,
+  addBeer,
+  newBarcode,
+  newName,
+  press,
+  readCollection,
+  recordScan,
+  signUp,
+} from './member'
 
 test('a member adds a beer that the catalog does not know, and the next scan finds it', async ({
   page,
@@ -16,6 +25,9 @@ test('a member adds a beer that the catalog does not know, and the next scan fin
   await expect(shutter).not.toHaveAttribute('aria-busy', 'true')
   await shutter.click()
   await page.getByLabel('Nom de la bière').fill(beer)
+  await page.getByLabel('Version').fill('Ambrée')
+  await page.getByLabel('Degré').fill('5,5')
+  await page.getByLabel('Brasserie ou pays').fill('Lille')
   await page.getByRole('radio', { name: '66 cl' }).check()
   await page.getByRole('button', { name: 'Ajouter au catalogue' }).click()
   await page.getByRole('button', { name: 'J’ai vérifié, j’envoie' }).click()
@@ -23,7 +35,8 @@ test('a member adds a beer that the catalog does not know, and the next scan fin
 
   await page.goto('/app/scan')
   await expect(page.getByRole('heading', { name: 'Tu l’as déjà' })).toBeVisible()
-  await expect(page.getByText(beer)).toBeVisible()
+  await expect(page.getByText(`${beer} Ambrée`)).toBeVisible()
+  await expect(page.getByText(/5,5/)).toBeVisible()
 })
 
 test('the admin approves an added beer, and handles a reported profile', async ({
@@ -101,4 +114,52 @@ test('the admin says who brews a beer, and the member reads it', async ({ page, 
   await page.getByRole('link', { name: new RegExp(`^${beer}`) }).click()
   await expect(page.getByText('Une bière pour rire.')).toBeVisible()
   await expect(page.getByRole('link', { name: brewery })).toBeVisible()
+})
+
+test('the admin creates a beer, splits it, then replaces a misread code, and the collection follows', async ({
+  browser,
+}) => {
+  const misread = newBarcode()
+  const right = newBarcode()
+  const mixed = newName('Mélange')
+  const split = newName('Sosie')
+  const office = await browser.newContext({ storageState: ADMIN_STATE })
+  const admin = await office.newPage()
+  const describe = async (variant: string) => {
+    await admin.getByLabel('Variante').fill(variant)
+    await admin.getByRole('radio', { name: 'Blonde' }).check()
+  }
+
+  await admin.goto('/app/admin/beers')
+  await admin.getByRole('link', { name: 'Ajouter une bière' }).click()
+  await admin.getByLabel('Marque').fill('Canular')
+  await describe(mixed)
+  await admin.getByLabel('Code-barres').fill(misread)
+  await admin.getByLabel('Format').selectOption({ label: 'Canette 50 cl' })
+  await press(admin, 'Créer la fiche')
+  await expect(admin.getByRole('heading', { name: `Canular ${mixed}` })).toBeVisible()
+  await recordScan(admin.request, misread)
+
+  await admin.getByRole('link', { name: 'Déplacer le code' }).click()
+  await admin.getByRole('link', { name: 'Créer une nouvelle fiche' }).click()
+  await expect(admin.getByLabel('Marque')).toHaveValue('Canular')
+  await describe(split)
+  await press(admin, 'Créer la fiche')
+  await expect(admin.getByRole('heading', { name: `Canular ${split}` })).toBeVisible()
+
+  await press(admin, 'Remplacer le code')
+  const sheet = admin.getByRole('dialog')
+  await sheet.getByLabel('Le bon code').fill(right)
+  await sheet.getByRole('button', { name: 'Remplacer le code' }).click()
+  await expect(sheet).toBeHidden()
+
+  const collection = JSON.stringify(await readCollection(admin.request))
+  expect(collection).toContain(`Canular ${split}`)
+  expect(collection).not.toContain(`Canular ${mixed}`)
+  await admin.goto(`/app/admin/beers?search=${split}`)
+  await admin.getByRole('link', { name: new RegExp(`^Canular ${split}`) }).click()
+  await expect(
+    admin.getByRole('listitem', { name: new RegExp(`^Code .+ ${right.slice(-6)}$`) }),
+  ).toBeVisible()
+  await office.close()
 })

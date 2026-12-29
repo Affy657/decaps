@@ -83,6 +83,19 @@ describe('Sheet', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
+  it('says when it has slid away, once the focus is back', async () => {
+    const onClosed = vi.fn()
+    const sheetThen = (open: boolean) => (
+      <Sheet open={open} title={TITLE} closeLabel="Close" onClose={vi.fn()} onClosed={onClosed}>
+        Content
+      </Sheet>
+    )
+    const { rerender } = render(sheetThen(true))
+    expect(onClosed).not.toHaveBeenCalled()
+    rerender(sheetThen(false))
+    await waitFor(() => expect(onClosed).toHaveBeenCalledOnce())
+  })
+
   it('asks before the browser closes it, so that it can slide away', () => {
     const onClose = vi.fn()
     render(sheet(true, onClose))

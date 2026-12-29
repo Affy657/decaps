@@ -1,4 +1,4 @@
-import { toGtin, type Gtin } from '@/shared/domain/gtin'
+import { toGtin, type Gtin } from './gtin'
 
 const SHORTEST_CODE = 8
 export const LONGEST_CODE = 13

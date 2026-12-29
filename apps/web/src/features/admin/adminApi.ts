@@ -10,6 +10,7 @@ import {
   type CatalogGaps,
   type ClaimToCheck,
   type MemberAdditions,
+  type NewEntry,
   type Reviews,
   type ScannedBeer,
   type StrikeBody,
@@ -39,6 +40,10 @@ export async function correctBeer(beer: string, correction: BeerCorrection): Pro
   checkAnswer(
     await apiClient.PUT('/admin/beers/{beer}', { params: { path: { beer } }, body: correction }),
   )
+}
+
+export async function createBeer(entry: NewEntry): Promise<void> {
+  checkAnswer(await apiClient.POST('/admin/beers', { body: entry }))
 }
 
 export async function deleteBeer(beer: string): Promise<void> {
@@ -76,6 +81,28 @@ export async function correctCode({ gtin, isPack = false, ...code }: DescribedCo
 
 export async function detachCode(gtin: string): Promise<void> {
   checkAnswer(await apiClient.DELETE('/admin/codes/{gtin}', { params: { path: { gtin } } }))
+}
+
+export async function replaceCode(misread: string, right: string): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/admin/codes/{gtin}/replacement', {
+      params: { path: { gtin: misread } },
+      body: { gtin: right },
+    }),
+  )
+}
+
+export async function moveCode(
+  gtin: string,
+  beer: string,
+  newBeer?: BeerCorrection,
+): Promise<void> {
+  checkAnswer(
+    await apiClient.PUT('/admin/codes/{gtin}/beer', {
+      params: { path: { gtin } },
+      body: { beer, ...(newBeer !== undefined && { newBeer }) },
+    }),
+  )
 }
 
 export async function giveCodeTo(

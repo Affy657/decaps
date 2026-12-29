@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/shared/api/client'
 import type { Gtin } from '@/shared/domain/gtin'
 import { stubApi } from '@/shared/test/answers'
-import { addBeer, formOf, searchBeers, type Addition } from './additionApi'
+import { addBeer, findLookAlikes, formOf, searchBeers, type Addition } from './additionApi'
 
 const PHOTO = new Blob(['photo'], { type: 'image/webp' })
 const ADDITION: Omit<Addition, 'beer'> = {
@@ -10,6 +10,9 @@ const ADDITION: Omit<Addition, 'beer'> = {
   gtin: '02000000000909' as Gtin,
   photo: PHOTO,
   format: 'bottle33',
+  variant: null,
+  alcoholByVolume: null,
+  origin: null,
 }
 
 describe('additionApi', () => {
@@ -22,6 +25,21 @@ describe('additionApi', () => {
     const beers = [{ id: 'canular', name: 'Canular Cerise', color: 'red' }]
     stubApi({ 'GET /beers': () => Response.json(beers) })
     expect(await searchBeers('canu')).toEqual(beers)
+  })
+
+  it('sends an addition without its question when the catalog cannot be searched', async () => {
+    const beers = [{ id: 'canular', name: 'Canular Cerise', color: 'red' }]
+    stubApi({ 'GET /beers': () => Response.json(beers) })
+    expect(await findLookAlikes('canu')).toEqual(beers)
+    stubApi({ 'GET /beers': () => new Response(null, { status: 500 }) })
+    expect(await findLookAlikes('canu')).toEqual([])
+  })
+
+  it('waits five seconds for the look-alikes at most', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout')
+    stubApi({ 'GET /beers': () => Response.json([]) })
+    await findLookAlikes('canu')
+    expect(timeout).toHaveBeenCalledWith(5000)
   })
 
   it.each([{ name: 'Canular Cerise' }, { beerId: 'canular' }])(

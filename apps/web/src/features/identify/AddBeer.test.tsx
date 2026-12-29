@@ -9,7 +9,7 @@ import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { withApp } from '@/shared/test/withApp'
 import { withRouter } from '@/shared/test/withRouter'
 import { AddBeer } from './AddBeer'
-import { addBeer, searchBeers } from './additionApi'
+import { addBeer, findLookAlikes, searchBeers } from './additionApi'
 import { lookAtLight, shootBeer, type Shot } from './beerShot'
 import { shrinkPhoto } from './shrinkPhoto'
 import { mockPhoto, PHOTO } from './testPhoto'
@@ -31,6 +31,9 @@ const SUGGESTION = {
   catalogPhoto: null,
 } as const
 
+const SUGGESTED = /^Canular Cerise Rouge, 4,5/
+const OTHER = { ...SUGGESTION, id: 'other', name: 'Canular Blonde', color: 'blonde' } as const
+const NOTHING_READ = { variant: null, alcoholByVolume: null, origin: null }
 const BLOCKED = 'Tes ajouts sont bloqués'
 
 function answerMeWith(...blocks: readonly [boolean, ...boolean[]]) {
@@ -63,7 +66,8 @@ function renderPage({ isFirstAddition = false } = {}) {
 
 const sent = () => vi.mocked(addBeer).mock.lastCall?.[0]
 const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
-const typeName = (name: string) => userEvent.type(screen.getByLabelText('Nom de la bière'), name)
+const type = (field: string, text: string) => userEvent.type(screen.getByLabelText(field), text)
+const typeName = (name: string) => type('Nom de la bière', name)
 
 async function reachEntry(member?: { readonly isFirstAddition: boolean }) {
   const page = renderPage(member)
@@ -75,6 +79,14 @@ async function reachEntry(member?: { readonly isFirstAddition: boolean }) {
 const choose = (name: string) => userEvent.click(screen.getByRole('radio', { name }))
 const chooseBottle = () => choose('33 cl')
 
+async function sendEntry(name: string, member?: { readonly isFirstAddition: boolean }) {
+  const page = await reachEntry(member)
+  await typeName(name)
+  await chooseBottle()
+  await press('Ajouter au catalogue')
+  return page
+}
+
 async function fillFirstEntry() {
   const page = await reachEntry({ isFirstAddition: true })
   await typeName('Canular Cerise')
@@ -83,6 +95,8 @@ async function fillFirstEntry() {
 }
 
 const CONFIRM = 'J’ai vérifié, j’envoie'
+const ONE = 'C’est celle-ci ?'
+const question = () => screen.queryByRole('dialog', { name: ONE })
 const warning = () => screen.queryByRole('dialog', { name: 'Tout est juste ?' })
 
 describe('AddBeer', () => {
@@ -91,6 +105,7 @@ describe('AddBeer', () => {
     answerMeWith(false)
     vi.mocked(addBeer).mockResolvedValue(ANSWER)
     vi.mocked(searchBeers).mockResolvedValue([])
+    vi.mocked(findLookAlikes).mockResolvedValue([])
   })
 
   afterEach(() => {
@@ -110,6 +125,7 @@ describe('AddBeer', () => {
       photo: PHOTO,
       format: 'bottle33',
       beer: { name: 'Canular Cerise' },
+      ...NOTHING_READ,
     })
   })
 
@@ -117,7 +133,7 @@ describe('AddBeer', () => {
     vi.mocked(searchBeers).mockResolvedValue([SUGGESTION])
     await reachEntry()
     await typeName('canu')
-    await userEvent.click(await screen.findByRole('button', { name: 'Canular Cerise Rouge' }))
+    await userEvent.click(await screen.findByRole('button', { name: SUGGESTED }))
     expect(screen.getByLabelText('Nom de la bière')).toHaveValue('Canular Cerise')
     await chooseBottle()
     await press('Ajouter au catalogue')
@@ -129,7 +145,7 @@ describe('AddBeer', () => {
     vi.mocked(searchBeers).mockResolvedValue([SUGGESTION])
     await reachEntry()
     await typeName('canu')
-    await userEvent.click(await screen.findByRole('button', { name: 'Canular Cerise Rouge' }))
+    await userEvent.click(await screen.findByRole('button', { name: SUGGESTED }))
     await typeName(' Noire')
     await chooseBottle()
     await press('Ajouter au catalogue')
@@ -154,8 +170,8 @@ describe('AddBeer', () => {
     await typeName('Canular Cerise')
     await chooseBottle()
     await press('Ajouter au catalogue')
+    await vi.waitFor(() => expect(addBeer).toHaveBeenCalledOnce())
     expect(warning()).not.toBeInTheDocument()
-    expect(addBeer).toHaveBeenCalledOnce()
   })
 
   it('warns only once the entry is complete', async () => {
@@ -407,14 +423,14 @@ describe('AddBeer', () => {
     vi.mocked(searchBeers).mockReturnValue(new Promise(() => undefined))
     await reachEntry()
     await typeName('canu')
-    await screen.findByRole('button', { name: 'Canular Cerise Rouge' })
+    await screen.findByRole('button', { name: SUGGESTED })
     await typeName('l')
-    expect(screen.getByRole('button', { name: 'Canular Cerise Rouge' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: SUGGESTED })).toBeInTheDocument()
     await userEvent.clear(screen.getByLabelText('Nom de la bière'))
     await typeName('bobard')
-    expect(screen.queryByRole('button', { name: 'Canular Cerise Rouge' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: SUGGESTED })).not.toBeInTheDocument()
     await vi.waitFor(() => expect(searchBeers).toHaveBeenLastCalledWith('bobard'))
-    expect(screen.queryByRole('button', { name: 'Canular Cerise Rouge' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: SUGGESTED })).not.toBeInTheDocument()
   })
 
   it('moves the focus along the entry', async () => {
@@ -422,7 +438,7 @@ describe('AddBeer', () => {
     await reachEntry()
     expect(screen.getByRole('heading', { name: 'Vérifie la fiche' })).toHaveFocus()
     await typeName('canu')
-    await userEvent.click(await screen.findByRole('button', { name: 'Canular Cerise Rouge' }))
+    await userEvent.click(await screen.findByRole('button', { name: SUGGESTED }))
     expect(screen.getByRole('group', { name: 'Format' })).toHaveFocus()
   })
 
@@ -535,6 +551,149 @@ describe('AddBeer', () => {
     await chooseBottle()
     await press('Ajouter au catalogue')
     expect(await screen.findByRole('heading', { name: BLOCKED })).toBeInTheDocument()
+  })
+
+  it('sends what the member read on the label', async () => {
+    await reachEntry()
+    await typeName('Canular')
+    await type('Version', 'Cerise')
+    await type('Degré', '5,5')
+    await type('Brasserie ou pays', 'Lille')
+    await chooseBottle()
+    await press('Ajouter au catalogue')
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalled())
+    expect(sent()).toMatchObject({
+      beer: { name: 'Canular Cerise' },
+      variant: 'Cerise',
+      alcoholByVolume: '5.5',
+      origin: 'Lille',
+    })
+  })
+
+  it('refuses a strength that nobody can read', async () => {
+    await reachEntry()
+    await typeName('Canular')
+    await type('Degré', 'fort')
+    await chooseBottle()
+    expect(screen.getByLabelText('Degré')).toBeValid()
+    await press('Ajouter au catalogue')
+    expect(screen.getByLabelText('Degré')).toBeInvalid()
+    expect(screen.getByText('Écris un nombre, comme 5,5.')).toBeInTheDocument()
+    expect(findLookAlikes).not.toHaveBeenCalled()
+  })
+
+  it('asks nothing more about a beer of the catalog', async () => {
+    vi.mocked(searchBeers).mockResolvedValue([SUGGESTION])
+    await reachEntry()
+    await typeName('canu')
+    await userEvent.click(await screen.findByRole('button', { name: SUGGESTED }))
+    expect(screen.queryByLabelText('Version')).not.toBeInTheDocument()
+    expect(screen.getByText(/^Rouge, 4,5/)).toBeInTheDocument()
+    await chooseBottle()
+    await press('Ajouter au catalogue')
+    await vi.waitFor(() => expect(onAdded).toHaveBeenCalled())
+    expect(findLookAlikes).not.toHaveBeenCalled()
+  })
+
+  describe('when the catalog holds a beer that looks like it', () => {
+    beforeEach(() => {
+      vi.mocked(findLookAlikes).mockResolvedValue([SUGGESTION])
+    })
+
+    it('asks whether it is that one, then links the code to it', async () => {
+      const { container } = await sendEntry('Canular')
+      expect(await screen.findByRole('dialog', { name: ONE })).toHaveTextContent(/Rouge, 4,5/)
+      expect(findLookAlikes).toHaveBeenCalledWith('Canular')
+      expect(await axe(container)).toHaveNoViolations()
+      expect(addBeer).not.toHaveBeenCalled()
+      await press('Oui, c’est elle')
+      await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(ANSWER, false))
+      expect(sent()).toMatchObject({ beer: { beerId: SUGGESTION.id }, ...NOTHING_READ })
+      expect(question()).not.toBeInTheDocument()
+    })
+
+    it('looks for the whole name, version included', async () => {
+      await reachEntry()
+      await typeName('Canular')
+      await type('Version', 'Cerise')
+      await chooseBottle()
+      await press('Ajouter au catalogue')
+      await screen.findByRole('dialog', { name: ONE })
+      expect(findLookAlikes).toHaveBeenCalledWith('Canular Cerise')
+    })
+
+    it('asks for the version when it is another one, then no more', async () => {
+      await sendEntry('Canular')
+      await screen.findByRole('dialog', { name: ONE })
+      await press('Non, une autre')
+      await vi.waitFor(() => expect(screen.getByLabelText('Version')).toHaveFocus())
+      expect(screen.getByLabelText('Version')).toHaveAccessibleDescription(
+        'Écris ce qui la distingue, comme Blonde ou IPA.',
+      )
+      expect(addBeer).not.toHaveBeenCalled()
+      await press('Ajouter au catalogue')
+      await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(ANSWER, true))
+      expect(sent()?.beer).toEqual({ name: 'Canular' })
+    })
+
+    it('sends at once another beer whose name says more', async () => {
+      await sendEntry('Canular Cerise Noire')
+      await screen.findByRole('dialog', { name: ONE })
+      await press('Non, une autre')
+      await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(ANSWER, true))
+      expect(sent()?.beer).toEqual({ name: 'Canular Cerise Noire' })
+    })
+
+    it('lets the member choose among several', async () => {
+      vi.mocked(findLookAlikes).mockResolvedValue([SUGGESTION, OTHER])
+      const { container } = await sendEntry('Canular')
+      await screen.findByRole('dialog', { name: 'C’est l’une d’elles ?' })
+      expect(await axe(container)).toHaveNoViolations()
+      expect(screen.getByRole('button', { name: 'Aucune d’elles' })).toBeInTheDocument()
+      await press(/^Canular Blonde Blonde, 4,5/)
+      await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(ANSWER, false))
+      expect(sent()?.beer).toEqual({ beerId: OTHER.id })
+    })
+
+    it('leaves the entry as it is when the question is closed, then asks again', async () => {
+      await sendEntry('Canular')
+      await screen.findByRole('dialog', { name: ONE })
+      await press('Fermer')
+      expect(question()).not.toBeInTheDocument()
+      expect(addBeer).not.toHaveBeenCalled()
+      await press('Ajouter au catalogue')
+      expect(await screen.findByRole('dialog', { name: ONE })).toBeInTheDocument()
+    })
+
+    it('closes the question with the back button of the phone', async () => {
+      const { router } = await sendEntry('Canular')
+      await screen.findByRole('dialog', { name: ONE })
+      await act(() => router.navigate(-1))
+      await press('Prendre la photo')
+      await screen.findByRole('heading', { name: 'Vérifie la fiche' })
+      expect(question()).not.toBeInTheDocument()
+    })
+
+    it('warns about strikes after the question', async () => {
+      await sendEntry('Canular', { isFirstAddition: true })
+      await screen.findByRole('dialog', { name: ONE })
+      expect(warning()).not.toBeInTheDocument()
+      await press('Oui, c’est elle')
+      expect(warning()).toBeInTheDocument()
+      await press(CONFIRM)
+      await vi.waitFor(() => expect(onAdded).toHaveBeenCalledWith(ANSWER, false))
+    })
+
+    it('keeps the entry as it is while the catalog is searched', async () => {
+      vi.mocked(findLookAlikes).mockReturnValue(new Promise(() => undefined))
+      await sendEntry('Canular')
+      await typeName(' Noire')
+      expect(screen.getByLabelText('Nom de la bière')).toHaveValue('Canular')
+      expect(screen.getByRole('button', { name: 'Ajouter au catalogue' })).toHaveAttribute(
+        'aria-busy',
+        'true',
+      )
+    })
   })
 
   it('is accessible at each step', async () => {

@@ -20,6 +20,21 @@ export function claimPath(claim: string, right: ChosenBeer): string {
   return `${PATHS.claims}/${claim}?${chosen.toString()}`
 }
 
+const pairOf = (beer: ChosenBeer, other?: ChosenBeer) =>
+  new URLSearchParams({
+    beer: beer.id,
+    name: beer.name,
+    ...(other !== undefined && { other: other.id, otherName: other.name }),
+  })
+
+export const movedCodePath = (gtin: string, beer: ChosenBeer, other?: ChosenBeer) =>
+  `${PATHS.knownCodes}/${gtin}?${pairOf(beer, other).toString()}`
+
+export const NEW_ENTRY_PATH = entryPath('new')
+
+export const splitPath = (gtin: string, beer: ChosenBeer) =>
+  `${NEW_ENTRY_PATH}?${new URLSearchParams({ code: gtin, beer: beer.id, name: beer.name }).toString()}`
+
 const CHOSEN_HERE = 'chosenHere'
 
 export const isChosenHere = (address: URLSearchParams) => address.has(CHOSEN_HERE)
@@ -33,11 +48,7 @@ export function mergePath(
   beer: ChosenBeer,
   { isFromHere, other }: Partial<MergeChoice> = {},
 ): string {
-  const chosen = new URLSearchParams({ beer: beer.id, name: beer.name })
+  const chosen = pairOf(beer, other)
   if (isFromHere === true) chosen.set(CHOSEN_HERE, 'true')
-  if (other !== undefined) {
-    chosen.set('other', other.id)
-    chosen.set('otherName', other.name)
-  }
   return `${PATHS.merge}?${chosen.toString()}`
 }

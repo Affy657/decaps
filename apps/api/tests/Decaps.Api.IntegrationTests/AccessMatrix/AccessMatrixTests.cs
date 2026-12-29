@@ -86,6 +86,21 @@ public sealed partial class AccessMatrixTests(PostgresApiFixture api) : IClassFi
             format = (string?)null,
             volumeCentiliters = (decimal?)null,
         },
+        ["PUT /admin/codes/{gtin}/replacement"] = new { gtin = "02000000000947" },
+        ["PUT /admin/codes/{gtin}/beer"] = new { beer = PostgresApiFixture.Blonde.Value },
+        ["POST /admin/beers"] = new
+        {
+            id = Guid.CreateVersion7(),
+            beer = new
+            {
+                name = "Postiche Lune",
+                brand = "Postiche",
+                variant = "Lune",
+                style = (string?)null,
+                color = "brown",
+                alcoholByVolume = (decimal?)null,
+            },
+        },
         [PickedFormatRoute] = new { format = "can33" },
         ["POST /codes/{gtin}/claims"] = new { beerId = PostgresApiFixture.Blonde.Value },
         ["POST /beers/{beer}/change-requests"] = new

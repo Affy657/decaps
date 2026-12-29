@@ -1,0 +1,25 @@
+.beer {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.picture {
+  --cap-size: var(--entry-photo-size);
+  --frame-width: var(--entry-photo-size);
+
+  padding-bottom: var(--space-2);
+}
+
+.name {
+  max-width: 100%;
+  font: var(--font-label);
+  overflow-wrap: anywhere;
+}
+
+.answers {
+  display: grid;
+  flex: 1;
+  gap: var(--space-3);
+}
