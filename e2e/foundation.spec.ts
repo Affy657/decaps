@@ -268,6 +268,26 @@ test('all the piles show your own one, however far it is', async ({ page }) => {
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
 })
 
+test('a falling cap leaves the taps to the buttons that it crosses', async ({ page }) => {
+  await answerMember(page)
+  await page.goto('/app/friends')
+  const button = page.getByRole('button', { name: 'Voir toutes les piles' })
+  await expect(button).toBeVisible()
+  const hiddenAt = await button.evaluate((target) => {
+    const falls = document.getAnimations().filter(({ effect }) => effect?.getTiming().delay)
+    const { x, y, width, height } = target.getBoundingClientRect()
+    falls.forEach((fall) => fall.pause())
+    const moments = Array.from({ length: 100 }, (_, step) => step * 20)
+    const hidden = moments.filter((moment) => {
+      falls.forEach((fall) => (fall.currentTime = moment))
+      return !target.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+    })
+    return { falls: falls.length, hidden }
+  })
+  expect(hiddenAt.falls).toBeGreaterThan(0)
+  expect(hiddenAt.hidden).toEqual([])
+})
+
 test('the podium puts the first one between the two others', async ({ page }) => {
   await openAsMember(page, '/app/friends')
   const places = page.getByRole('list', { name: 'Podium' }).getByRole('listitem')

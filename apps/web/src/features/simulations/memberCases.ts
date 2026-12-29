@@ -1,3 +1,4 @@
+import type { QueryKey } from '@tanstack/react-query'
 import { toCollectedBeer } from '@/features/collection/collectedBeer'
 import { RECORD_NAME } from '@/features/game/record'
 import type { OwnedBeer, Tier, TierStep } from '@/shared/api/client'
@@ -10,6 +11,9 @@ import {
   PATHS,
   stylePath,
 } from '@/shared/paths'
+import { beerKey } from '@/features/collection/useBeer'
+import { WISHES_KEY } from '@/features/collection/useWishes'
+import { FEED_KEY, LEADERBOARD_KEY, memberCollectionKey, profileKey } from '@/shared/api/friendKeys'
 import type { SimulatedAnswers } from '@/shared/simulation/simulatedAnswers'
 import { answering, BROKEN, DONE, refusing, SILENT } from '@/shared/simulation/simulation'
 import { STRIKES_KNOWN } from '@/shared/strikesKnown'
@@ -26,6 +30,7 @@ import {
   NEARLY_EMPTY,
   NEVER_PHOTOGRAPHED,
   PHOTOGRAPHED_IN_ONE_FORMAT,
+  WISHES,
   UNCHECKED_BEER,
 } from './sampleBeers'
 import { EXTRAS, HUGE_EXTRAS } from './sampleExtras'
@@ -35,6 +40,7 @@ import {
   CROWD_OF_RECIPIENTS,
   CROWD_OF_SENDERS,
   CROWD_WITH_BEER,
+  FEED,
   GREAT_COLLECTOR,
   LUCAS,
   LUCAS_BEERS,
@@ -57,6 +63,8 @@ const FEW_BEERS = LUCAS_BEERS.slice(0, 2)
 
 const LAST_NIGHT = new Date().setHours(-3, 20)
 const COPIED_COLLECTION = { ...COLLECTION, beers: COLLECTION.beers.map(toCollectedBeer) }
+
+const fromLastNight = (key: QueryKey, data: unknown) => ({ key, data, readAt: LAST_NIGHT })
 
 const collectionWith = (beer: OwnedBeer) => ({ ...COLLECTION, beers: [beer, ...COLLECTION.beers] })
 
@@ -108,6 +116,31 @@ export const collectionCases = {
   unowned: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': answering({ ...CATALOG_BEER, sentBy: [INES] }),
   }),
+  ownedFromMemory: caseAt(
+    beerPath(FACTICE.id),
+    {},
+    {
+      isOffline: true,
+      kept: writtenCopy('collection', COPIED_COLLECTION, LAST_NIGHT),
+      remembered: [
+        fromLastNight(beerKey(FACTICE.id), {
+          ...CATALOG_BEER,
+          id: FACTICE.id,
+          name: FACTICE.name,
+          cheers: ['Lucas', 'Inès'],
+        }),
+      ],
+    },
+  ),
+  unownedFromMemory: caseAt(
+    beerPath(CATALOG_BEER.id),
+    {},
+    {
+      isOffline: true,
+      kept: writtenCopy('collection', COPIED_COLLECTION, LAST_NIGHT),
+      remembered: [fromLastNight(beerKey(CATALOG_BEER.id), CATALOG_BEER)],
+    },
+  ),
   unchecked: caseAt(beerPath(UNCHECKED_BEER.id), {
     'GET /beers/{beer}': answering(UNCHECKED_BEER),
   }),
@@ -117,6 +150,11 @@ export const collectionCases = {
   wishes: caseAt(PATHS.wishes),
   noWish: caseAt(PATHS.wishes, { 'GET /me/wishes': answering([]) }),
   manyWishes: caseAt(PATHS.wishes, { 'GET /me/wishes': answering(MANY_WISHES) }),
+  wishesFromMemory: caseAt(
+    PATHS.wishes,
+    {},
+    { isOffline: true, remembered: [fromLastNight(WISHES_KEY, WISHES)] },
+  ),
   wishesFailure: caseAt(PATHS.wishes, { 'GET /me/wishes': BROKEN }),
   photoMissing: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
     'GET /me/collection': [
@@ -164,6 +202,11 @@ export const activityCases = {
   beersReceived: caseAt(PATHS.activity, { 'GET /me/sent-beers': answering(RECEIVED) }),
   beerTasted: caseAt(PATHS.activity, { 'GET /me/sent-beers': answering(TASTED) }),
   cheers: caseAt(PATHS.activity),
+  fromMemory: caseAt(
+    PATHS.activity,
+    {},
+    { isOffline: true, remembered: [fromLastNight(FEED_KEY, FEED.slice(1))] },
+  ),
   unchecked: caseAt(PATHS.activity, { 'GET /me/feed': answering(UNCHECKED_FEED) }),
 }
 
@@ -180,6 +223,22 @@ export const friendsCases = {
     'GET /me/following': answering(CROWD_FOLLOWED),
     'GET /me/followers': answering(CROWD_FOLLOWED),
   })),
+  fromMemory: caseAt(
+    PATHS.friends,
+    {},
+    { isOffline: true, remembered: [fromLastNight(LEADERBOARD_KEY, PODIUM_FRIENDS)] },
+  ),
+  collectionFromMemory: caseAt(
+    memberCollectionPath(LUCAS.username),
+    {},
+    {
+      isOffline: true,
+      remembered: [
+        fromLastNight(profileKey(LUCAS.username), LUCAS),
+        fromLastNight(memberCollectionKey(LUCAS.username), LUCAS_BEERS),
+      ],
+    },
+  ),
   memberMissing: caseAt(memberPath(LUCAS.username), {
     'GET /members/{username}': refusing(NOT_FOUND, 'unknownMember'),
   }),

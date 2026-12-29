@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { Progress } from '@/shared/api/client'
+import { changeShown } from '@/shared/api/changeShown'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { CollectedBeer, Collection } from './collectedBeer'
 import { changeCopiedCollection } from './copiedCollection'
@@ -23,12 +24,7 @@ export async function show(
 ): Promise<{ readonly hasStoppedReading: boolean }> {
   const isReading = queryClient.isFetching({ queryKey: COLLECTION_KEY }) > 0
   if (isReading) await queryClient.cancelQueries({ queryKey: COLLECTION_KEY })
-  const updatedAt = queryClient.getQueryState(COLLECTION_KEY)?.dataUpdatedAt ?? 0
-  queryClient.setQueryData<Collection>(
-    COLLECTION_KEY,
-    (collection) => collection && update(collection),
-    { updatedAt },
-  )
+  changeShown(queryClient, COLLECTION_KEY, update)
   return { hasStoppedReading: isReading }
 }
 

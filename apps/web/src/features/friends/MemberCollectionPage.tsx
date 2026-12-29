@@ -5,6 +5,7 @@ import { ArrangedBeers } from '@/features/collection/ArrangedBeers'
 import type { CollectedBeer } from '@/features/collection/collectedBeer'
 import { CollectionHeader } from '@/features/collection/CollectionHeader'
 import { LoadingCollection } from '@/features/collection/LoadingCollection'
+import { MemoryNotice } from '@/features/collection/MemoryNotice'
 import { Bubbles } from '@/shared/components/Rays/Bubbles'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { memberPath } from '@/shared/paths'
@@ -27,7 +28,14 @@ function MemberBeers({ username, beers }: MemberBeersProps) {
   const goBack = useGoBack(memberPath(username))
   const title = texts.memberCollection.title(username)
   if (beers.data !== undefined && beers.data.length > 0) {
-    return <ArrangedBeers beers={beers.data} owner="member" header={{ title, onBack: goBack }} />
+    return (
+      <ArrangedBeers
+        beers={beers.data}
+        owner="member"
+        header={{ title, onBack: goBack }}
+        notice={<MemoryNotice query={beers} />}
+      />
+    )
   }
   return (
     <>

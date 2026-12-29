@@ -87,6 +87,24 @@ describe('the test button', () => {
     expect(isFeedbackOn('sounds')).toBe(true)
   })
 
+  it.each([
+    ['Amis', 'Sans réseau, classement gardé'],
+    ['Amis', 'Sans réseau, collection d’un ami gardée'],
+    ['Actualité', 'Sans réseau, actualité gardée'],
+    ['Collection', 'Sans réseau, bière d’un ami gardée'],
+  ])('shows a screen of %s from memory: %s', async (place, name) => {
+    openAt('/app/friends/followers', { isAdmin: true })
+    await simulate(place, name)
+    expect(await screen.findByText(/^De mémoire/)).toBeInTheDocument()
+  })
+
+  it('names the days of an activity from memory as they are now', async () => {
+    openAt('/app/friends/followers', { isAdmin: true })
+    await simulate('Actualité', 'Sans réseau, actualité gardée')
+    expect(await screen.findByText('Hier')).toBeInTheDocument()
+    expect(screen.queryByText('Demain')).toBeNull()
+  })
+
   it('first lists the cases of the screen it is on', async () => {
     openAt('/app/friends/followers', { isAdmin: true })
     await userEvent.click(await button(OPEN))

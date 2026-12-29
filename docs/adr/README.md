@@ -66,6 +66,7 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0058](0058-ask-for-one-missing-fact.md) | The page of a beer says what it misses, and a scan asks for one fact | Accepted |
 | [0059](0059-cans-that-are-not-beers.md) | Cans that are not beers have a shelf of their own | Accepted |
 | [0060](0060-hide-the-name-of-an-unchecked-beer.md) | The name of a beer stays hidden from the others until it is checked | Accepted |
+| [0061](0061-keep-what-was-seen-on-the-phone.md) | Keep the photos and the screens already seen on the phone | Accepted |
 
 ## Format
 

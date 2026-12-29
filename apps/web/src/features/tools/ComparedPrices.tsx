@@ -32,7 +32,13 @@ export function ComparedPrices({ prices, added, remove, erase }: ComparedPricesP
   return (
     <Card>
       <section aria-labelledby={headingId} className={styles.comparison}>
-        <ErasableHeader as="h2" id={headingId} title={calculators.compared} eraseLabel={calculators.eraseCompared} onErase={erase} />
+        <ErasableHeader
+          as="h2"
+          id={headingId}
+          title={calculators.compared}
+          eraseLabel={calculators.eraseCompared}
+          onErase={erase}
+        />
         <ul ref={listRef}>
           {shown.map((compared) => {
             const name = compared.name ?? typedName
@@ -44,7 +50,9 @@ export function ComparedPrices({ prices, added, remove, erase }: ComparedPricesP
                 tabIndex={-1}
                 className={styles.line}
               >
-                <NameWithFacts name={name}>{calculators.withDetail(typedFactsOf(compared), price)}</NameWithFacts>
+                <NameWithFacts name={name}>
+                  {calculators.withDetail(typedFactsOf(compared), price)}
+                </NameWithFacts>
                 <span className={styles.unit}>
                   <strong className={styles.amount}>
                     {calculators.amount(unitPriceOf(compared.price, compared) ?? 0)}

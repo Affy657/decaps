@@ -24,9 +24,9 @@ The CI plays eight groups in parallel. Their steps are in `scripts/verify-groups
 
 | Group | Checks |
 |---|---|
-| `rules` | script tests with coverage thresholds, architecture, formatting, typed lint, Sonar rules, types, dead code (Knip), duplication (jscpd), formatting of the API |
+| `rules` | script tests with coverage thresholds, architecture, formatting, typed lint, Sonar rules, types, dead code (Knip), duplication (jscpd), formatting of the API, build and tests of the tools |
 | `web` | tests with coverage thresholds, build |
-| `api` | build with analyzers, tests of the tools, contract, architecture tests, tests on a real Postgres with coverage thresholds |
+| `api` | build with analyzers, contract, architecture tests, tests on a real Postgres with coverage thresholds |
 | `browser` | Chromium and WebKit, in development and on the final build, contrast of the texts |
 | `journeys` | the complete journeys on the whole app: the final build, the real API, a real Postgres. Then the API of the last published version on the same database |
 | `design` | reference screenshots of `/design` |
