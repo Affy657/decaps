@@ -1,4 +1,5 @@
 import type { CatalogEntry } from '@/shared/api/client'
+import type { MergeStart } from './adminPaths'
 
 type MergeOrder = {
   readonly kept: CatalogEntry
@@ -11,14 +12,19 @@ export function mergeOrder(first: CatalogEntry, second: CatalogEntry): MergeOrde
   return keepsFirst ? { kept: first, duplicate: second } : { kept: second, duplicate: first }
 }
 
-const CONFIRMATION_AND_LAST_CHOICE = 2
+const CONFIRMATION = 1
+
+const CHOICES_BEHIND = { nothing: 2, beer: 1, lookAlike: 0 } as const satisfies Record<
+  MergeStart,
+  number
+>
 
 type MergeEnd = {
-  readonly isFromHere: boolean
+  readonly start: MergeStart
   readonly isFirstGone: boolean
 }
 
-export function screensToLeave({ isFromHere, isFirstGone }: MergeEnd): number {
-  const isBehindUseless = isFromHere || isFirstGone
-  return CONFIRMATION_AND_LAST_CHOICE + (isBehindUseless ? 1 : 0)
+export function screensToLeave({ start, isFirstGone }: MergeEnd): number {
+  const isBehindUseless = start !== 'nothing' && isFirstGone
+  return CONFIRMATION + CHOICES_BEHIND[start] + (isBehindUseless ? 1 : 0)
 }

@@ -35,20 +35,25 @@ export const NEW_ENTRY_PATH = entryPath('new')
 export const splitPath = (gtin: string, beer: ChosenBeer) =>
   `${NEW_ENTRY_PATH}?${new URLSearchParams({ code: gtin, beer: beer.id, name: beer.name }).toString()}`
 
-const CHOSEN_HERE = 'chosenHere'
+const MERGE_STARTS = ['beer', 'nothing', 'lookAlike'] as const
 
-export const isChosenHere = (address: URLSearchParams) => address.has(CHOSEN_HERE)
+export type MergeStart = (typeof MERGE_STARTS)[number]
+
+const START = 'start'
+
+export const mergeStartOf = (address: URLSearchParams): MergeStart =>
+  MERGE_STARTS.find((start) => start === address.get(START)) ?? 'beer'
 
 type MergeChoice = {
-  readonly isFromHere: boolean
+  readonly start: MergeStart
   readonly other: ChosenBeer
 }
 
 export function mergePath(
   beer: ChosenBeer,
-  { isFromHere, other }: Partial<MergeChoice> = {},
+  { start = 'beer', other }: Partial<MergeChoice> = {},
 ): string {
   const chosen = pairOf(beer, other)
-  if (isFromHere === true) chosen.set(CHOSEN_HERE, 'true')
+  if (start !== 'beer') chosen.set(START, start)
   return `${PATHS.merge}?${chosen.toString()}`
 }

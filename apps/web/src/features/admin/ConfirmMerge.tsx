@@ -8,6 +8,7 @@ import { Card } from '@/shared/components/Card/Card'
 import { PATHS } from '@/shared/paths'
 import { useLeaveScreens } from '@/shared/useGoBack'
 import styles from './AdminPages.module.css'
+import type { MergeStart } from './adminPaths'
 import { mergeOrder, screensToLeave } from './mergeOrder'
 import { PairFrames, PairNames } from './PairOfBeers'
 import { SideBySide } from './SideBySide'
@@ -17,10 +18,10 @@ import { useAdminTexts } from './useAdminTexts'
 type ConfirmMergeProps = {
   readonly first: CatalogEntry
   readonly second: CatalogEntry
-  readonly isFromHere: boolean
+  readonly start: MergeStart
 }
 
-export function ConfirmMerge({ first, second, isFromHere }: ConfirmMergeProps) {
+export function ConfirmMerge({ first, second, start }: ConfirmMergeProps) {
   const admin = useAdminTexts()
   const leaveScreens = useLeaveScreens(PATHS.reviews)
   const merging = useMerge()
@@ -34,7 +35,7 @@ export function ConfirmMerge({ first, second, isFromHere }: ConfirmMergeProps) {
       { kept: kept.id, duplicate: duplicate.id },
       {
         onSuccess: () =>
-          leaveScreens(screensToLeave({ isFromHere, isFirstGone: duplicate.id === first.id })),
+          leaveScreens(screensToLeave({ start, isFirstGone: duplicate.id === first.id })),
       },
     )
 

@@ -22,7 +22,16 @@ const ADDITION = {
   member: 'Lucas',
   addedAt: NOW,
   photo: '/api/admin/additions/new-beer/photo',
+  origin: 'Brasserie du Canular, Lille',
+  lookAlikes: [
+    { id: 'factice', name: 'Factice', color: 'black', alcoholByVolume: 5.5, catalogPhoto: null },
+  ],
+  similarCode: {
+    gtin: '02000017000909',
+    beer: { id: 'factice', name: 'Factice', color: 'black', catalogPhoto: null },
+  },
 }
+const NO_CLUE = { origin: null, lookAlikes: [], similarCode: null }
 const CLAIM = {
   id: 'disputed-code',
   gtin: '02000000000909',
@@ -254,8 +263,14 @@ const ANSWERS = {
   '/api/admin/reviews': {
     additions: [
       ADDITION,
-      { ...ADDITION, id: 'new-code', kind: 'newCode' },
-      { ...ADDITION, id: 'photo', kind: 'photo' },
+      {
+        ...ADDITION,
+        id: 'new-code',
+        kind: 'newCode',
+        ...NO_CLUE,
+        similarCode: ADDITION.similarCode,
+      },
+      { ...ADDITION, id: 'photo', kind: 'photo', ...NO_CLUE },
     ],
     claims: [CLAIM, { ...CLAIM, id: 'typed-name', right: null, name: 'Factice' }],
     changeRequests: [CHANGE, SEVERAL_CHANGES],
@@ -292,6 +307,7 @@ export const ADMIN_SCREENS = [
   '/app/admin/queues/incompleteBeers',
   '/app/admin/queues/incompleteBreweries',
   '/app/admin/reviews/new-beer',
+  '/app/admin/reviews/new-code',
   '/app/admin/reviews/photo',
   '/app/admin/claims/disputed-code',
   '/app/admin/claims/typed-name',

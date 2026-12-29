@@ -47,14 +47,14 @@ public static class ReviewEndpoints
     }
 
     private static async Task<Ok<ReviewsResponse>> ReadAsync(
-        IAdditionReview review,
+        ExamineAdditions examineAdditions,
         ICorrectionReview corrections,
         IReportReview reportReview,
         IFeedbackReview feedbackReview,
         IContributors contributors,
         CancellationToken cancellationToken)
     {
-        var additions = await review.ReadQueueAsync(QueueLimit, cancellationToken);
+        var additions = await examineAdditions.ExecuteAsync(QueueLimit, cancellationToken);
         var claims = await corrections.ReadClaimsAsync(QueueLimit, cancellationToken);
         var changes = await corrections.ReadChangesAsync(QueueLimit, cancellationToken);
         var reports = await reportReview.ReadReportsAsync(QueueLimit, cancellationToken);

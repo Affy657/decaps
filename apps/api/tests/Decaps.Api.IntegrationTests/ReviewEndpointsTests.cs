@@ -7,6 +7,7 @@ using Decaps.Api.Beers;
 using Decaps.Api.Collections;
 using Decaps.Api.Photos;
 using Decaps.Api.Reviews;
+using Decaps.Application.Additions;
 using Decaps.Application.Maintenance;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
@@ -68,6 +69,66 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
 
         (await ReadQueueAsync()).Should().ContainSingle(addition => addition.Gtin == gtin).Which.Origin.Should().Be("Lille");
         withoutOrigin.Origin.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Shows_the_checked_beers_that_look_like_a_new_one()
+    {
+        var known = await AddAsync(name: "Zythum Mirage");
+        var added = await AddAsync(name: "Zythum Mirage Ambrée");
+        added.LookAlikes.Should().BeEmpty();
+
+        await DecideAsync(known, "approval");
+
+        (await ReadQueueAsync()).Single(addition => addition.Id == added.Id)
+            .LookAlikes.Should().ContainSingle().Which.Id.Should().Be(known.Beer.Id);
+        (await AddAsync(name: "Sornette Quinquina")).LookAlikes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Shows_no_beer_that_waits_further_down_the_queue()
+    {
+        await AddAsync(name: "Galéjade");
+        await AddAsync(name: "Galéjade");
+        using var scope = api.CreateScope();
+        var examineAdditions = scope.ServiceProvider.GetRequiredService<ExamineAdditions>();
+        var place = (await ReadQueueAsync()).ToList().FindIndex(addition => addition.Beer.Name == "Galéjade");
+
+        var examined = await examineAdditions.ExecuteAsync(place + 1, TestContext.Current.CancellationToken);
+
+        examined[^1].ToCheck.Beer.Name.Should().Be("Galéjade");
+        examined[^1].LookAlikes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Shows_three_beers_that_look_alike_at_most()
+    {
+        foreach (var variant in new[] { "Un", "Deux", "Trois", "Quatre" })
+        {
+            await DecideAsync(await AddAsync(name: $"Billevesée {variant}"), "approval");
+        }
+
+        (await AddAsync(name: "Billevesée")).LookAlikes.Should().HaveCount(3);
+    }
+
+    [Fact]
+    public async Task Looks_for_no_other_beer_when_only_the_code_is_new()
+    {
+        (await AddAsync(beer: PostgresApiFixture.Blonde)).LookAlikes.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Shows_the_known_code_that_ends_like_a_new_one()
+    {
+        var known = await AddAsync(name: "Fariboles", gtin: "02000080000042");
+        known.SimilarCode.Should().BeNull();
+        await DecideAsync(known, "approval");
+
+        var misread = await AddAsync(name: "Calembredaine", gtin: "02000110000042");
+
+        misread.SimilarCode!.Gtin.Should().Be(known.Gtin);
+        misread.SimilarCode.Beer!.Name.Should().Be("Fariboles");
+        misread.LookAlikes.Should().ContainSingle().Which.Name.Should().Be("Fariboles");
     }
 
     [Fact]

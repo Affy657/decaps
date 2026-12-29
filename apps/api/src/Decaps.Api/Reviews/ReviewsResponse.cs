@@ -2,6 +2,7 @@ using Decaps.Api.Additions;
 using Decaps.Api.Beers;
 using Decaps.Api.Members;
 using Decaps.Application.Additions;
+using Decaps.Application.Beers;
 using Decaps.Application.Reviews;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Beers;
@@ -9,6 +10,13 @@ using Decaps.Domain.Members;
 using Decaps.Domain.Reviews;
 
 namespace Decaps.Api.Reviews;
+
+public sealed record SimilarCodeResponse(string Gtin, BeerSuggestionResponse? Beer)
+{
+    public static SimilarCodeResponse From(CatalogMatch match) => new(
+        match.Code.Gtin.Value,
+        match.Beer is null ? null : BeerSuggestionResponse.From(match.Beer));
+}
 
 public sealed record AdditionToCheckResponse(
     Guid Id,
@@ -18,10 +26,13 @@ public sealed record AdditionToCheckResponse(
     string? Origin,
     string? Member,
     DateTimeOffset AddedAt,
-    string Photo)
+    string Photo,
+    IReadOnlyList<BeerSuggestionResponse> LookAlikes,
+    SimilarCodeResponse? SimilarCode)
 {
-    public static AdditionToCheckResponse From(AdditionToCheck toCheck)
+    public static AdditionToCheckResponse From(ExaminedAddition examined)
     {
+        var toCheck = examined.ToCheck;
         var addition = toCheck.Addition;
         return new AdditionToCheckResponse(
             addition.Id.Value,
@@ -34,7 +45,9 @@ public sealed record AdditionToCheckResponse(
             addition.Origin?.Value,
             toCheck.Member?.Username.Value,
             addition.AddedAt,
-            PhotoOf(addition.Id));
+            PhotoOf(addition.Id),
+            [.. examined.LookAlikes.Select(BeerSuggestionResponse.From)],
+            examined.SimilarCode is null ? null : SimilarCodeResponse.From(examined.SimilarCode));
     }
 
     internal static string PhotoOf(AdditionId addition) => $"{ApiAddress.Base}/admin/additions/{addition.Value}/photo";

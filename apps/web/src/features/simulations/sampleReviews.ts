@@ -1,5 +1,6 @@
 import { photoOf } from '@/features/beers/beerPhotos'
 import type {
+  BeerSuggestion,
   BreweryEntry,
   CatalogEntry,
   MemberAdditions,
@@ -12,6 +13,7 @@ import { daysFromNow } from './daysFromNow'
 import { CATALOG_BEER, LONG_NAME, LONG_USERNAME } from './sampleBeers'
 
 export const CODE = '02000000000909'
+const SIMILAR_CODE = '02000017000909'
 export const PHOTO = photoOf({ name: 'Canular Cerise', format: 'bottle33' }) ?? ''
 const HUGO = { username: 'Hugo', badgeColor: 'blonde', photo: null } as const
 
@@ -28,6 +30,16 @@ const BEER: ScannedBeer = {
   catalogPhoto: null,
 }
 
+const KNOWN_BEER: BeerSuggestion = {
+  id: 'canular',
+  name: 'Canular',
+  color: 'red',
+  alcoholByVolume: 5.5,
+  catalogPhoto: null,
+}
+const LONG_BEER: BeerSuggestion = { ...KNOWN_BEER, id: 'long-name', name: LONG_NAME }
+
+export const NEW_BEER = 'simulated-addition'
 export const SEVERAL_CHANGES = 'simulated-changes'
 
 export const NOTHING_TO_CHECK: Reviews = {
@@ -42,7 +54,7 @@ export const NOTHING_TO_CHECK: Reviews = {
 export const REVIEWS: Reviews = {
   additions: [
     {
-      id: 'simulated-addition',
+      id: NEW_BEER,
       kind: 'newBeer',
       gtin: CODE,
       beer: BEER,
@@ -50,6 +62,8 @@ export const REVIEWS: Reviews = {
       member: 'Lucas',
       addedAt: daysFromNow(0),
       photo: PHOTO,
+      lookAlikes: [KNOWN_BEER, LONG_BEER],
+      similarCode: { gtin: SIMILAR_CODE, beer: KNOWN_BEER },
     },
     {
       id: 'simulated-code',
@@ -60,6 +74,8 @@ export const REVIEWS: Reviews = {
       member: null,
       addedAt: daysFromNow(-1),
       photo: PHOTO,
+      lookAlikes: [],
+      similarCode: { gtin: SIMILAR_CODE, beer: LONG_BEER },
     },
     {
       id: 'simulated-photo',
@@ -70,6 +86,8 @@ export const REVIEWS: Reviews = {
       member: LONG_USERNAME,
       addedAt: daysFromNow(-2),
       photo: PHOTO,
+      lookAlikes: [],
+      similarCode: null,
     },
   ],
   claims: [
@@ -225,6 +243,22 @@ export const ENTRIES: CatalogEntry[] = [
     toCheck: false,
   },
   OTHER_ENTRY,
+]
+
+const entryOf = ({ id, name, color, catalogPhoto }: BeerSuggestion): CatalogEntry => ({
+  id,
+  name,
+  color,
+  catalogPhoto,
+  memberCount: 12,
+  codeCount: 1,
+  toCheck: false,
+})
+
+export const DUPLICATES: CatalogEntry[] = [
+  { ...entryOf(BEER), memberCount: 1, toCheck: true },
+  entryOf(KNOWN_BEER),
+  entryOf(LONG_BEER),
 ]
 
 export const BREWERIES: BreweryEntry[] = [

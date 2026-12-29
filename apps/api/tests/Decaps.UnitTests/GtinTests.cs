@@ -45,4 +45,19 @@ public sealed class GtinTests
 
         gtin.IsInvented.Should().Be(expected);
     }
+
+    [Theory]
+    [InlineData("02000110000042", "02000080000042", true)]
+    [InlineData("02000080000042", "02000080000042", false)]
+    [InlineData("02000000000022", "02000000000015", false)]
+    [InlineData("00000096385074", "00000003385074", false)]
+    [InlineData("00000096385074", "02000001385074", false)]
+    public void Recognizes_a_code_that_ends_like_another_long_one(string candidate, string other, bool expected)
+    {
+        Gtin.TryCreate(candidate, out var gtin).Should().BeTrue();
+        Gtin.TryCreate(other, out var known).Should().BeTrue();
+
+        gtin.IsSimilarTo(known).Should().Be(expected);
+        known.IsSimilarTo(gtin).Should().Be(expected);
+    }
 }

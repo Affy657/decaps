@@ -6,5 +6,5 @@ export const numberFormat = new Intl.NumberFormat('fr-FR')
 export const countOf = pluralsIn('fr-FR')
 export const withFirst = (date: string) => date.replace(/^1 /, '1er ')
 const STARTS_WITH_A_VOWEL = /^[aeiouhàâäéèêëîïôöùûüœæ]/i
-export const ofMember = (name: string) =>
+export const ofName = (name: string) =>
   STARTS_WITH_A_VOWEL.test(name) ? `d’${name}` : `de ${name}`
