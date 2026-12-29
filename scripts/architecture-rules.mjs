@@ -15,7 +15,7 @@ const FEATURE_EDGES = {
   identify: ['account', 'beers', 'collection'],
   strikes: ['account'],
   scan: ['account', 'beers', 'collection', 'extras', 'identify'],
-  simulations: ['account', 'beers', 'collection', 'game'],
+  simulations: ['account', 'beers', 'collection', 'extras', 'game'],
   styles: ['collection', 'friends'],
   tools: ['account', 'beers', 'collection', 'friends'],
 }
