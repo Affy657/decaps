@@ -2,7 +2,6 @@ import { Heart } from 'lucide-react'
 import { TasteBars } from '@/features/beers/TasteBars'
 import { IconButton } from '@/shared/components/IconButton/IconButton'
 import { useTexts } from '@/shared/i18n/useTexts'
-import styles from './BeerDetails.module.css'
 import { BeerOrigin } from './BeerOrigin'
 import { BeerPanel } from './BeerPanel'
 import { BeerStage } from './BeerStage'
@@ -10,7 +9,7 @@ import type { CollectedBeer } from './collectedBeer'
 import { EveryMember } from './EveryMember'
 import { FriendsWithBeer } from './FriendsWithBeer'
 import { MemoryNotice } from './MemoryNotice'
-import { MissingPhoto } from './MissingPhoto'
+import { MissingInfo } from './MissingInfo'
 import { Opinion } from './Opinion'
 import { OwnCheers } from './OwnCheers'
 import { OwnedBeerMenu } from './OwnedBeerMenu'
@@ -25,7 +24,6 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
   const query = useBeer(beer.id)
   const { data: known } = query
   const onStage = useFormatsOnStage(collectedFormats(beer))
-  const missing = beer.missingPhotos.find((format) => format === onStage.shown?.format)
   return (
     <BeerPanel
       reader="owner"
@@ -45,11 +43,7 @@ export function BeerDetails({ beer }: { readonly beer: CollectedBeer }) {
         </BeerStage>
       }
     >
-      {missing !== undefined && (
-        <div className={styles.photo}>
-          <MissingPhoto beer={beer} format={missing} />
-        </div>
-      )}
+      <MissingInfo beer={beer} shownFormat={onStage.shown?.format} />
       <Opinion rating={rating} onRate={rate} taste={taste} onDescribe={describe} />
       {known !== undefined && (
         <>

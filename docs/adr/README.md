@@ -63,7 +63,8 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0055](0055-one-photo-per-format.md) | One photo for each format of a beer | Accepted |
 | [0056](0056-block-a-member.md) | A block hides two members from each other | Accepted |
 | [0057](0057-claude-repairs-the-catalog-after-a-yes.md) | Claude repairs the catalog after a yes in the chat | Accepted |
-| [0058](0058-keep-what-was-seen-on-the-phone.md) | Keep the photos and the screens already seen on the phone | Accepted |
+| [0058](0058-ask-for-one-missing-fact.md) | The page of a beer says what it misses, and a scan asks for one fact | Accepted |
+| [0059](0059-keep-what-was-seen-on-the-phone.md) | Keep the photos and the screens already seen on the phone | Accepted |
 
 ## Format
 

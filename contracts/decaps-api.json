@@ -9188,6 +9188,7 @@
           "catalogPhotos",
           "ownPhotos",
           "missingPhotos",
+          "awaitedFields",
           "formats",
           "favoriteFormat"
         ],
@@ -9282,6 +9283,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/BeerFormat"
+            }
+          },
+          "awaitedFields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BeerField"
             }
           },
           "formats": {

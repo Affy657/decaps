@@ -6,6 +6,7 @@ import { keepCopy, readCopy } from '@/shared/api/copies'
 import { keepComparedPrices, readComparedPrices } from '@/shared/comparedPrices'
 import { EMPTY_LOG, keepDrinkLog, readDrinkLog } from '@/shared/drinkLog'
 import { readRecentBeers, rememberBeer } from '@/shared/recentBeers'
+import { areStrikesKnown, rememberStrikes } from '@/shared/strikesKnown'
 import { SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { forgetNotifyingPhone, stubNotifyingPhone } from '@/shared/test/notifyingPhone'
 import { isProfile } from './copiedProfile'
@@ -51,6 +52,16 @@ describe('what the phone knows of a member', () => {
     expect(readDrinkLog()).toEqual(EMPTY_LOG)
     expect(readRecentBeers()).toEqual([])
     expect(readComparedPrices()).toEqual([])
+  })
+
+  it('warns the next member about strikes again', async () => {
+    rememberStrikes()
+    stubApi({ 'DELETE /auth/sessions': () => new Response(null, { status: 204 }) })
+    const { wrapper } = clientOfTheLastMember()
+    const { result } = renderHook(useSignOut, { wrapper })
+    act(() => result.current.mutate())
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(areStrikesKnown()).toBe(false)
   })
 
   it('erases the copies of the phone when they sign out', async () => {

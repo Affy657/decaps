@@ -14,7 +14,12 @@ import { FORMAT_KINDS, type BeerFormat } from '@/shared/domain/format'
 import { RATING_VALUES } from '@/shared/domain/rating'
 import { INTENSITIES, type Taste } from '@/shared/domain/taste'
 import { codeOf, isFlag, isNumber, isText, listOf, objectOf, oneOf, orNull } from '@/shared/guards'
-import type { CollectedBeer, CollectedFormat, Collection } from './collectedBeer'
+import {
+  AWAITED_FIELDS,
+  type CollectedBeer,
+  type CollectedFormat,
+  type Collection,
+} from './collectedBeer'
 
 const isColor = oneOf(BEER_COLORS)
 const isStyle = oneOf(BEER_STYLES)
@@ -50,6 +55,7 @@ const isCollectedBeer = objectOf<CollectedBeer>({
   catalogPhotos: listOf(objectOf<FormatPhoto>({ format: isFormat, small: isText, large: isText })),
   ownPhotos: listOf(objectOf<OwnPhoto>({ format: isFormat, address: isText })),
   missingPhotos: listOf(isFormat),
+  awaitedFields: listOf(oneOf(AWAITED_FIELDS)),
   favoriteFormat: orNull(isFormat),
   rating: orNull(oneOf(RATING_VALUES)),
   taste: objectOf<Taste>({

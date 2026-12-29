@@ -3,6 +3,7 @@ using Decaps.Api.Beers;
 using Decaps.Api.Photos;
 using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
+using Decaps.Domain.Reviews;
 
 namespace Decaps.Api.Collections;
 
@@ -30,6 +31,7 @@ public sealed record OwnedBeerResponse(
     IReadOnlyList<FormatPhotoResponse> CatalogPhotos,
     IReadOnlyList<OwnPhotoResponse> OwnPhotos,
     IReadOnlyList<BeerFormat> MissingPhotos,
+    IReadOnlyList<BeerField> AwaitedFields,
     IReadOnlyList<OwnedFormatResponse> Formats,
     BeerFormat? FavoriteFormat)
 {
@@ -50,6 +52,7 @@ public sealed record OwnedBeerResponse(
         [.. owned.FindOwnPhotos().Select(photo =>
             new OwnPhotoResponse(photo.Format, AdditionEndpoints.AddressOf(owned.Beer.Id, photo)))],
         owned.FindMissingPhotos(),
+        owned.AwaitedFields,
         [.. owned.Formats.Select(format =>
             new OwnedFormatResponse(
                 format.Format,

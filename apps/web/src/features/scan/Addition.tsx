@@ -3,7 +3,7 @@ import { InstallSuggestion } from '@/features/account/InstallSuggestion'
 import { FormatField } from '@/features/beers/FormatField'
 import { formatInSentence } from '@/features/collection/formatName'
 import { FriendsWithBeer } from '@/features/collection/FriendsWithBeer'
-import { MissingPhoto } from '@/features/collection/MissingPhoto'
+import { NextMissingInfo } from '@/features/collection/NextMissingInfo'
 import { hasGainedLevel } from '@/features/collection/progress'
 import { SentByFriends } from '@/features/collection/SentByFriends'
 import { UnsavedChange } from '@/features/collection/UnsavedChange'
@@ -50,16 +50,13 @@ function Introduction({ answer, isNeverSeen }: Pick<AdditionProps, 'answer' | 'i
   )
 }
 
-function Celebration({ answer }: { readonly answer: AdditionStep }) {
+function Celebration({ answer, isNeverSeen }: Pick<AdditionProps, 'answer' | 'isNeverSeen'>) {
   if (!isOwned(answer)) return null
   const { outcome, beer, format } = answer
+  const asksFacts = outcome === 'newBeer' && !isNeverSeen
   return (
     <>
-      {beer.missingPhotos.includes(format) && (
-        <div className={styles.photo}>
-          <MissingPhoto beer={beer} format={format} replace />
-        </div>
-      )}
+      <NextMissingInfo beer={asksFacts ? beer : { ...beer, awaitedFields: [] }} format={format} />
       <div className={styles.install}>
         {outcome === 'newBeer' && answer.beerCount === 1 && <InstallSuggestion />}
       </div>
@@ -192,7 +189,7 @@ export function Addition({
       {isOwned(answer) && <UnsavedChange />}
       {setback === null ? (
         <>
-          <Celebration answer={answer} />
+          <Celebration answer={answer} isNeverSeen={isNeverSeen} />
           <Gains answer={answer} format={format} />
           <Actions {...sending} onSeeLevel={onSeeLevel} />
           <Friends beerToAdd={beerToAdd} />

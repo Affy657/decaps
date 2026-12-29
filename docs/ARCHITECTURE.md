@@ -271,7 +271,7 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 - It is sent as WebP if the browser can write it, otherwise as JPEG, which still seems to be the case for Safari.
 - The API checks the type, the dimensions (1,600 pixels at most, 640 for a profile picture) and the weight (2 MB at most), then stores the file under a name that cannot be guessed. The database hears of a profile picture before the storage, so that the night erases it if it is not shown within the hour. It also takes what the camera wrote out of a profile picture, since the other members see it.
 - The bucket is private. The API serves a photo itself: a beer to the member who took it, a profile picture to every member.
-- The address of such a photo changes with it, so the phone keeps it without asking again, a week at most, and erases it at sign-out, see [0058](adr/0058-keep-what-was-seen-on-the-phone.md). The address without its version still answers, and is checked at each reading.
+- The address of such a photo changes with it, so the phone keeps it without asking again, a week at most, and erases it at sign-out, see [0059](adr/0059-keep-what-was-seen-on-the-phone.md). The address without its version still answers, and is checked at each reading.
 - On the workstation and in the tests, an emulator of Cloud Storage takes its place.
 
 **Cost**: less than 100 MB for the whole published catalog, so almost nothing per month.

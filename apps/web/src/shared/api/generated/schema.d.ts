@@ -2077,6 +2077,7 @@ export interface components {
             catalogPhotos: components["schemas"]["FormatPhotoResponse"][];
             ownPhotos: components["schemas"]["OwnPhotoResponse"][];
             missingPhotos: components["schemas"]["BeerFormat"][];
+            awaitedFields: components["schemas"]["BeerField"][];
             formats: components["schemas"]["OwnedFormatResponse"][];
             favoriteFormat: null | components["schemas"]["BeerFormat"];
         };

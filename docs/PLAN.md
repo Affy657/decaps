@@ -113,10 +113,12 @@ Approved on 2026-12-23.
 - The admin can block a member's additions.
 - The admin can give a member a strike, by hand, for a fake beer, false information, an off-topic photo, offensive content or abusive reports. The first warns, the second blocks the additions for 30 days, the third suspends the account, and each one expires after 6 months. A serious case suspends at once.
 - Refusing an addition or a suggested change can give a strike, when the admin chooses a reason. None is chosen in advance.
-- Before a suggested change leaves, and before the first addition of a member, the app says that sending nonsense can earn a strike, what the first three do, and that an honest mistake risks nothing.
+- Before a suggested change leaves, before the first missing fact that a member sends, and before their first addition, the app says that sending nonsense can earn a strike, what the first three do, and that an honest mistake risks nothing.
 - A suspended account is hidden, and deleted after 30 days if the admin does not take the strike back. Its address cannot sign up again for a year.
 
 **Sending a missing photo**: a format of the collection that has no photo offers to take one. The member sees it at once, and we cut it out before the others do, see [decision 0046](adr/0046-ask-members-for-missing-photos.md). A rejected photo leaves the beer in the collection.
+
+**Sending a missing fact**: the page of a beer of the collection lists what it misses among its strength, its color, its style and its photo, and each one opens the right field. Right after an addition, the same screen asks for one of them at most, and the member can leave it. See [decision 0058](adr/0058-ask-for-one-missing-fact.md).
 
 **Correcting an entry**: "Suggest a change" asks what is wrong and what the right values are, several at once if needed. What a member suggests on a beer before the admin answers makes a single request, and gives its XP once, so that splitting it earns nothing. The admin can accept only a part of it. Nothing changes before the admin agrees. No votes and no discussion between members.
 
