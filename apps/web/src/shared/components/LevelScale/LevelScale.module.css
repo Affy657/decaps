@@ -26,7 +26,7 @@
 
 .level {
   --cap-size: var(--option-cap-size);
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
 
   position: relative;
   display: grid;

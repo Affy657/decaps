@@ -1,5 +1,5 @@
 .column {
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
 
   display: flex;
   flex-direction: column;

@@ -64,6 +64,7 @@ public static class ServiceCollectionExtensions
             .AddScoped<IStrikeStore, EfStrikes>()
             .AddScoped<IAssistantAccesses, EfAssistantAccesses>()
             .AddScoped<IFilledEntries, EfFilledEntries>()
+            .AddScoped<ICatalogRepairs, EfCatalogRepairs>()
             .AddScoped<IUsage, EfUsage>()
             .AddScoped<IExpiredData, EfExpiredData>();
     }

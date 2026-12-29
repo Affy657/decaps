@@ -1,7 +1,9 @@
 import { clsx } from 'clsx'
 import { useId, type ReactNode } from 'react'
 import type { BeerColor } from '../../domain/beer'
+import { useIsDrawn } from '../../nearby/isDrawn'
 import { useBrokenPhoto } from '../../useBrokenPhoto'
+import { HardShadow } from '../HardShadow/HardShadow'
 import styles from './CrimpedFrame.module.css'
 
 const SQUARE_EDGE =
@@ -85,48 +87,69 @@ function FrameWindow({ opening, beerColor, filled }: WindowProps) {
   return <path className={clsx(styles.window, filled && styles.filled)} d={opening} style={color} />
 }
 
-type FramesBehindProps = Pick<WindowProps, 'beerColor'> & {
-  readonly shape: FrameShape
-  readonly count: number | undefined
+function placesBehind(shape: FrameShape, count: number): readonly string[] {
+  const { width, height } = SHAPES[shape]
+  return FRAMES_BEHIND.slice(Math.max(0, FRAMES_BEHIND.length - count)).map(
+    ({ scale, rise }) =>
+      `translate(${(width * (1 - scale)) / 2} ${-height * rise}) scale(${scale})`,
+  )
 }
 
-function FramesBehind({ shape, beerColor, count = 0 }: FramesBehindProps) {
-  const { width, height, edge, opening } = SHAPES[shape]
-  const drawn = FRAMES_BEHIND.slice(Math.max(0, FRAMES_BEHIND.length - count))
-  return drawn.map(({ scale, rise }) => (
-    <g
-      key={scale}
-      className={styles.behind}
-      transform={`translate(${(width * (1 - scale)) / 2} ${-height * rise}) scale(${scale})`}
-    >
+type FramesBehindProps = Pick<WindowProps, 'beerColor'> & {
+  readonly shape: FrameShape
+  readonly count: number
+}
+
+function FramesBehind({ shape, beerColor, count }: FramesBehindProps) {
+  const { edge, opening } = SHAPES[shape]
+  return placesBehind(shape, count).map((place) => (
+    <g key={place} className={styles.behind} transform={place}>
       <path className={styles.edge} d={edge} />
       <FrameWindow opening={opening} beerColor={beerColor} filled />
     </g>
   ))
 }
 
-export function CrimpedFrame({
-  shape = 'square',
+type FrameShadowProps = Pick<FramesBehindProps, 'shape' | 'count'> & {
+  readonly box: string
+}
+
+function FrameShadow({ shape, count, box }: FrameShadowProps) {
+  const { edge } = SHAPES[shape]
+  return (
+    <HardShadow className={styles.shadow}>
+      <svg className={styles.shape} viewBox={box}>
+        {placesBehind(shape, count).map((place) => (
+          <path key={place} d={edge} transform={place} />
+        ))}
+        <path d={edge} />
+      </svg>
+    </HardShadow>
+  )
+}
+
+type DrawnFrameProps = CrimpedFrameProps & Required<Pick<CrimpedFrameProps, 'shape' | 'look'>>
+
+function DrawnFrame({
+  shape,
   photo,
   cutOut = false,
   beerColor,
   muted = false,
   fallback,
-  framesBehind,
-  look = 'photo',
+  framesBehind = 0,
+  look,
   children,
-}: CrimpedFrameProps) {
+}: DrawnFrameProps) {
   const windowId = useId()
   const { isBroken, watch } = useBrokenPhoto(photo)
   const source = isBroken ? undefined : photo
   const { width, height, edge, opening } = SHAPES[shape]
+  const box = `0 0 ${width} ${height}`
   return (
-    <span className={clsx(styles.frame, styles[shape], styles[look])}>
-      <svg
-        className={clsx(styles.shape, muted && styles.muted)}
-        viewBox={`0 0 ${width} ${height}`}
-        aria-hidden="true"
-      >
+    <>
+      <FrameShadow shape={shape} count={framesBehind} box={box} />
+      <svg className={clsx(styles.shape, muted && styles.muted)} viewBox={box} aria-hidden="true">
         <clipPath id={windowId}>
           <path d={opening} />
         </clipPath>
@@ -144,6 +167,15 @@ export function CrimpedFrame({
       </svg>
       {source === undefined && fallback}
       {children}
+    </>
+  )
+}
+
+export function CrimpedFrame({ shape = 'square', look = 'photo', ...drawing }: CrimpedFrameProps) {
+  const isDrawn = useIsDrawn()
+  return (
+    <span className={clsx(styles.frame, styles[shape], styles[look])}>
+      {isDrawn && <DrawnFrame shape={shape} look={look} {...drawing} />}
     </span>
   )
 }

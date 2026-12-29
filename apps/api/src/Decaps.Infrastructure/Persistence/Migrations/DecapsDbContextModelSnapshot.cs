@@ -214,6 +214,55 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Decaps.Domain.Assistants.CatalogRepair", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("BeerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beer_id");
+
+                    b.Property<string>("BeerName")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("beer_name");
+
+                    b.Property<string>("Before")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("before");
+
+                    b.PrimitiveCollection<string[]>("Codes")
+                        .IsRequired()
+                        .HasColumnType("character varying(14)[]")
+                        .HasColumnName("codes");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset>("RepairedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("repaired_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_catalog_repairs");
+
+                    b.HasIndex("BeerId")
+                        .HasDatabaseName("ix_catalog_repairs_beer_id");
+
+                    b.HasIndex("RepairedAt")
+                        .HasDatabaseName("ix_catalog_repairs_repaired_at");
+
+                    b.ToTable("catalog_repairs", (string)null);
+                });
+
             modelBuilder.Entity("Decaps.Domain.Beers.Beer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1309,6 +1358,15 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("BreweryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .HasConstraintName("fk_catalog_facts_breweries_brewery_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Assistants.CatalogRepair", b =>
+                {
+                    b.HasOne("Decaps.Domain.Beers.Beer", null)
+                        .WithMany()
+                        .HasForeignKey("BeerId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_catalog_repairs_beers_beer_id");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Beers.Beer", b =>

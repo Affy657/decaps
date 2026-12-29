@@ -7,7 +7,7 @@ import { PATHS } from '@/shared/paths'
 import { refusal, stubApi } from '@/shared/test/answers'
 import { clickButton } from './clickButton'
 import { openAdmin } from './openAdmin'
-import { assistantWith, factWith } from './testReviews'
+import { assistantWith, factWith, repairWith } from './testReviews'
 
 const done = () => new Response(null, { status: 204 })
 
@@ -98,6 +98,71 @@ describe('AssistantPage', () => {
     )
     expect(screen.getByText('Histoire : Née dans une grange.')).toBeInTheDocument()
     expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('shows each correction, with the page of the beer while it exists', async () => {
+    const { container } = openPage([
+      assistantWith({
+        repairs: [
+          repairWith({ codes: ['02000000000039', '02000000000046'] }),
+          repairWith({
+            id: 'replaced',
+            kind: 'codeReplaced',
+            beerName: 'Canular',
+            codes: ['02000000000015'],
+            before: '02000000000022',
+          }),
+          repairWith({
+            id: 'moved',
+            kind: 'codeMoved',
+            beerId: null,
+            beerName: 'Postiche',
+            codes: ['02000000000015'],
+          }),
+        ],
+        repairCount: 60,
+      }),
+    ])
+    const merged = await factRow('Bobard Ambrée')
+    expect(
+      merged.getByText('Fusionnée avec Bobard ambre, code 2 000000 000039, code 2 000000 000046'),
+    ).toBeInTheDocument()
+    expect(merged.getByText('Aujourd’hui')).toBeInTheDocument()
+    expect(merged.getByRole('link')).toHaveAttribute('href', '/app/admin/beers/bobard')
+    const replaced = await factRow('Canular')
+    expect(
+      replaced.getByText('Code 2 000000 000015 à la place de 2 000000 000022'),
+    ).toBeInTheDocument()
+    const moved = await factRow('Postiche')
+    expect(moved.getByText('Code 2 000000 000015, déplacé depuis Bobard ambre')).toBeInTheDocument()
+    expect(moved.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.getByText('Les 3 premières sur 60')).toBeInTheDocument()
+    expect(await axe(container)).toHaveNoViolations()
+  })
+
+  it('reads the older corrections, with the code that the other beer had', async () => {
+    const repairs = [
+      repairWith(),
+      repairWith({ id: 'one', beerName: 'Canular', codes: ['02000000000015'] }),
+    ]
+    openPage([
+      assistantWith({ repairs: repairs.slice(0, 1), repairCount: 2 }),
+      assistantWith({ repairs }),
+    ])
+    const plain = await factRow('Bobard Ambrée')
+    expect(plain.getByText('Fusionnée avec Bobard ambre')).toBeInTheDocument()
+    await clickButton('Voir la suivante')
+    const withCode = await factRow('Canular')
+    expect(
+      withCode.getByText('Fusionnée avec Bobard ambre, code 2 000000 000015'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Voir la suivante' })).not.toBeInTheDocument()
+  })
+
+  it('leaves the corrections out until there is one', async () => {
+    openPage([assistantWith()])
+    expect(await screen.findByText('Ce que Claude a écrit')).toBeInTheDocument()
+    expect(screen.queryByText('Ce que Claude a corrigé')).not.toBeInTheDocument()
   })
 
   it('says that a brewery left the catalog', async () => {

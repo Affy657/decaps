@@ -228,6 +228,16 @@ public sealed class FilledEntryTests
         }
     }
 
+    [Fact]
+    public void Tells_an_addition_that_nobody_touched_from_the_other_beers()
+    {
+        AddedBeer(Unknown, isUsed: true).IsUntouchedAddition.Should().BeTrue();
+        var completed = AddedBeer(Unknown with { Brand = "Postiche" }, isUsed: false);
+        completed.IsUntouchedAddition.Should().BeFalse();
+        completed.IsAdded.Should().BeTrue();
+        OfBeer(Unknown).IsUntouchedAddition.Should().BeFalse();
+    }
+
     private static Brewery Postiche { get; } =
         Brewery.Describe(Maker, "Postiche", Country.Fr, city: null, foundedIn: null, story: null)!;
 

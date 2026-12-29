@@ -38,7 +38,7 @@
 .next {
   --cap-size: var(--option-cap-size);
   --cap-font-size: var(--font-size-cap-sm);
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
 
   display: flex;
   align-items: center;
