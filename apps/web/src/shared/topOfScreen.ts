@@ -9,6 +9,7 @@ const TOP_LINE = { rootMargin: '0px 0px -99% 0px' }
 
 const colorsOf = new WeakMap<Element, BarColors>()
 const atTop = new Set<Element>()
+const unmeasured = new Set<Element>()
 let watcher: IntersectionObserver | undefined
 
 function colorBar(): void {
@@ -23,11 +24,12 @@ function colorBar(): void {
 
 function follow(entries: readonly IntersectionObserverEntry[]): void {
   for (const { target, isIntersecting } of entries) {
+    unmeasured.delete(target)
     if (!colorsOf.has(target)) watcher?.unobserve(target)
     else if (isIntersecting) atTop.add(target)
     else atTop.delete(target)
   }
-  colorBar()
+  if (unmeasured.size === 0) colorBar()
 }
 
 function continuedByTheBar(colors: BarColors) {
@@ -36,9 +38,11 @@ function continuedByTheBar(colors: BarColors) {
     watcher ??= new IntersectionObserver(follow, TOP_LINE)
     const used = watcher
     colorsOf.set(surface, colors)
+    unmeasured.add(surface)
     used.observe(surface)
     return () => {
       used.unobserve(surface)
+      unmeasured.delete(surface)
       if (atTop.delete(surface)) used.observe(document.documentElement)
     }
   }

@@ -60,6 +60,22 @@ describe('the bar of the phone', () => {
     expect(barColors()).toEqual(BEER)
   })
 
+  it('waits for the place of the next screen when the page is measured before it', () => {
+    const first = document.createElement('header')
+    const second = document.createElement('header')
+    const leaveFirst = foamAtTop(first)
+    move(first, true)
+    leaveFirst()
+    const leaveSecond = foamAtTop(second)
+    move(document.documentElement, true)
+    expect(barColors()).toEqual(FOAM)
+    move(second, true)
+    expect(barColors()).toEqual(FOAM)
+    leaveSecond()
+    move(document.documentElement, true)
+    expect(barColors()).toEqual(BEER)
+  })
+
   it('stays dark over the camera, in both themes', () => {
     const camera = document.createElement('div')
     const leave = cameraAtTop(camera)
