@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**A preview for the invitation link**: sent in a conversation, it shows the logo, the name of the friend who invites and what Décaps' is for.",
+  "news": {
+    "fr": "Quand tu invites un ami, ton lien s’affiche avec ton nom et une image dans la conversation.",
+    "en": "When you invite a friend, your link shows your name and a picture in the conversation."
+  }
+}

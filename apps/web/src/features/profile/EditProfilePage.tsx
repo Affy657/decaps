@@ -16,14 +16,17 @@ import { PhotoSetting } from './PhotoSetting'
 import { UnsavedChanges } from './UnsavedChanges'
 import { useUnsavedChanges } from './useUnsavedChanges'
 
+type EditedProfile = Pick<Profile, 'username' | 'badgeColor' | 'description'>
+
 function ProfileForm({ profile }: { readonly profile: Profile }) {
   const texts = useTexts()
   const goBack = useGoBack(PATHS.profile)
   const edition = useEditProfile()
   const { collection } = useCollection()
-  const [username, setUsername] = useState(profile.username)
-  const [badgeColor, setBadgeColor] = useState(profile.badgeColor)
-  const [description, setDescription] = useState(profile.description)
+  const [changes, setChanges] = useState<Partial<EditedProfile>>({})
+  const { username, badgeColor, description } = { ...profile, ...changes }
+  const change = (changed: Partial<EditedProfile>) =>
+    setChanges((last) => ({ ...last, ...changed }))
 
   const edited = { username: username.trim(), badgeColor, description: description.trim() }
   const { blocker, markSaved } = useUnsavedChanges(
@@ -58,9 +61,16 @@ function ProfileForm({ profile }: { readonly profile: Profile }) {
         onBack={goBack}
         onSubmit={save}
       >
-        <UsernameField value={username} error={edition.error} onChange={setUsername} />
-        <BadgeChoice value={badgeColor} onChange={setBadgeColor} />
-        <DescriptionField value={description} onChange={setDescription} />
+        <UsernameField
+          value={username}
+          error={edition.error}
+          onChange={(typed) => change({ username: typed })}
+        />
+        <BadgeChoice value={badgeColor} onChange={(chosen) => change({ badgeColor: chosen })} />
+        <DescriptionField
+          value={description}
+          onChange={(typed) => change({ description: typed })}
+        />
         <Problem error={isAboutUsername(edition.error) ? null : edition.error} />
         <Button type="submit" fullWidth loading={edition.isPending}>
           {texts.editProfile.save}

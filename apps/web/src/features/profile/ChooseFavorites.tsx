@@ -35,7 +35,8 @@ export function ChooseFavorites({ collection, onBack }: ChooseFavoritesProps) {
   const replacement = useReplaceFavorites()
   const { beers } = collection
   const saved = favoriteBeersOf(collection).map(favoriteOf)
-  const [chosen, setChosen] = useState<readonly Favorite[]>(saved)
+  const [choice, setChoice] = useState<readonly Favorite[] | null>(null)
+  const chosen = choice ?? saved
   const [refusals, setRefusals] = useState(0)
   const [opened, setOpened] = useState<string | null>(null)
   const { blocker, markSaved } = useUnsavedChanges(!isSameChoice(chosen, saved))
@@ -48,7 +49,7 @@ export function ChooseFavorites({ collection, onBack }: ChooseFavoritesProps) {
     const isRefused = isFull(chosen) && placeOf(chosen, beer) < 0
     vibrate(isRefused ? 'refused' : 'tap')
     setRefusals(isRefused ? refusals + 1 : 0)
-    setChosen(afterTap(chosen, beer))
+    setChoice(afterTap(chosen, beer))
   }
 
   const remove = (beer: CollectedBeer) => {
@@ -110,7 +111,7 @@ export function ChooseFavorites({ collection, onBack }: ChooseFavoritesProps) {
       </div>
       <FavoriteSheet
         favorite={favorites.find(({ beer }) => beer.id === opened)}
-        onChoose={(beer, format) => setChosen(withFormat(chosen, beer, format))}
+        onChoose={(beer, format) => setChoice(withFormat(chosen, beer, format))}
         onRemove={remove}
         onClose={() => setOpened(null)}
       />

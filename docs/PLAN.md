@@ -252,7 +252,7 @@ Each line has its screens in the [mockup](ART-DIRECTION.md).
 
 **Before opening to the public**: block a member.
 
-**Outside the MVP**: written reviews, badges, rarity, offline mode, sharing cards on social networks, and the whole [backlog](BACKLOG.md).
+**Outside the MVP**: written reviews, badges, rarity, changes made offline, sharing cards on social networks, and the whole [backlog](BACKLOG.md).
 
 **Extra ideas from the mockup**: the place of each one is proposed in the [development plan](DEVELOPMENT-PLAN.md#the-extra-ideas-from-the-mockup).
 

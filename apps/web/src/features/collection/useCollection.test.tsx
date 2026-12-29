@@ -1,9 +1,13 @@
 import { onlineManager, QueryClient } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { keepCopy, readCopy } from '@/shared/api/copies'
 import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
+import { UNKNOWN_TASTE } from '@/shared/domain/taste'
 import { withClient } from '@/shared/test/withApp'
+import { toCollectedBeer } from './collectedBeer'
 import { addToCollection } from './collectionCache'
+import { isCollection } from './copiedCollection'
 import { beerWith, collectionOf, ownedBeer } from './testBeers'
 import { useCollection } from './useCollection'
 
@@ -20,8 +24,11 @@ function read() {
   return { client, ...renderHook(useCollection, { wrapper: withClient(client) }) }
 }
 
+const copiedBeers = () => readCopy('collection', isCollection)?.data.beers
+
 describe('useCollection', () => {
   afterEach(() => {
+    localStorage.clear()
     onlineManager.setOnline(true)
     vi.unstubAllGlobals()
   })
@@ -47,6 +54,38 @@ describe('useCollection', () => {
     onlineManager.setOnline(false)
     const { result } = read()
     await waitFor(() => expect(result.current.problem).toBe('offline'))
+  })
+
+  it('shows the copy of the phone without a network, with the time of its reading', async () => {
+    keepCopy('collection', { ...collectionOf(), beers: [beerWith()] }, 1000)
+    onlineManager.setOnline(false)
+    const { result } = read()
+    await waitFor(() => expect(result.current.problem).toBe('offline'))
+    expect(result.current.collection?.beers).toEqual([beerWith()])
+    expect(result.current.readAt).toBe(1000)
+  })
+
+  it('reads the copy of a full beer, and none that lost a field', () => {
+    const full = toCollectedBeer(
+      ownedBeer({
+        catalogPhoto: { small: '/small', large: '/large' },
+        rating: 4.5,
+        taste: { ...UNKNOWN_TASTE, bitter: 5 },
+        favoriteFormat: 'bottle33',
+      }),
+    )
+    keepCopy('collection', { ...collectionOf(), beers: [full] })
+    expect(copiedBeers()).toEqual([full])
+    keepCopy('collection', { ...collectionOf(), beers: [{ ...full, formats: [] }] })
+    expect(copiedBeers()).toBeUndefined()
+    keepCopy('collection', { ...collectionOf(), beers: [full], progress: undefined })
+    expect(copiedBeers()).toBeUndefined()
+  })
+
+  it('adds a scanned beer to the copy', async () => {
+    keepCopy('collection', { ...collectionOf(), beers: [beerWith()] }, 1000)
+    await addToCollection(new QueryClient(), beerWith({ id: 'pipeau' }), PROGRESS)
+    expect(copiedBeers()?.map(({ id }) => id)).toEqual(['pipeau', 'postiche'])
   })
 
   it('shows a scanned beer first, without asking for the whole collection again', async () => {

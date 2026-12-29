@@ -816,6 +816,7 @@ export const fr = {
         title: 'Pas de publicité, pas de suivi',
         paragraphs: [
           'Décaps’ n’utilise aucun outil de mesure d’audience ni de publicité. Le seul cookie sert à te garder connecté. Ton téléphone retient aussi quelques choix, comme la langue.',
+          'Il garde une copie de ton profil et de ta collection, pour te les montrer sans réseau. Elle s’efface quand tu te déconnectes ou que tu supprimes ton compte.',
           'Pour savoir ce qui sert, on garde seulement des totaux par semaine, comme le nombre de scans. Ils ne disent pas qui a fait quoi.',
         ],
         entries: [],
@@ -911,6 +912,7 @@ export const fr = {
         cheers: 'Des amis ont trinqué',
         popular: 'Beaucoup d’amis l’ont',
         sentByMany: 'Envoyée par beaucoup d’amis',
+        fromMemory: 'Sans réseau, collection gardée',
         overflowing: 'Mousse qui déborde',
         unowned: 'Bière d’un ami',
         photoMissing: 'Bière sans photo',

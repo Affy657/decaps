@@ -127,7 +127,7 @@ Any other volume, such as a Japanese can of 35 cl, takes the closest format. The
 | `reports` | reported profile, subject, reported content, reporting member, status, dates | A single open report per reporter, member and subject: a new one replaces it. The admin sees the same content once, even after the member changed it, and answers every report about it together, with a strike for the member or for those who reported for nothing. The name of the reporter is never shown. A reported photo stays in the storage until the answer. Erased the night after the answer, once the member no longer shows the content. |
 | `strikes` | member, reason, name of the beer, dates given and acknowledged | Given by the admin alone. The date that ends a block and the one of a suspension are written on the member again at each change, under a lock on them. Erased 30 days after it expires, or with the account. |
 | `exclusions` | email hash, end date | One row per account deleted during its suspension. Refuses a new sign-up for a year, then erased at night. |
-| `week_totals` | first day of the week, active members, scans | One row per week, from Monday to Sunday in universal time. No member in it. See [0050](adr/0050-count-what-gets-used-without-names.md). |
+| `week_totals` | first day of the week, active members, scans | One row per week, from Monday to Sunday in universal time. No member in it. See [0051](adr/0051-count-what-gets-used-without-names.md). |
 | `feedback` | kind, message, member, date, date it was handled | Created from the settings. The same open message sent twice is kept once. The admin sees who wrote it. |
 
 **Choices to remember**
@@ -302,9 +302,9 @@ The photo of the member stays with its addition, and ours stay on the workstatio
 
 | Address | Content |
 |---|---|
-| `/` | Home. A signed-in member goes straight to their collection |
+| `/` | Home. A signed-in member goes straight to their collection. Its preview in a conversation is written in `index.html` |
 | `/app/...` | All the screens that need an account, and the ones that lead to it: email, code, new profile |
-| `/adrien` | A member's public profile. The API serves this page, so that WhatsApp shows a preview |
+| `/adrien` | A member's public profile. The API serves this page, so that WhatsApp shows a preview. With an invitation in the address, the preview says who invites |
 | `/beers/<id>` | The public page of a beer, with its totals and no name. The API serves it too, for the same preview |
 | `/privacy`, `/legal` | Public pages |
 
@@ -444,7 +444,7 @@ Estimate for 100 active members. Prices were recorded on 2026-12-23.
 | API error | stable code | the language file |
 | Username and description | the member's text | as is |
 
-Five texts leave the server: the email with the code, in the language that the app asks for, the email about a new device and the notifications, in the one of the member, the preview of a profile link, in the one that the member had when they joined, and the preview of a beer link, in French, since nobody knows who will read it.
+Six texts show without the app: the email with the code, in the language that the app asks for, the email about a new device and the notifications, in the one of the member, the preview of a profile link, in the one that the member had when they joined, and the previews of a beer link and of the home, in French, since nobody knows who will read them.
 
 ---
 

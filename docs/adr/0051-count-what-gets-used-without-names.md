@@ -1,4 +1,4 @@
-# 0050 Count what gets used, by week and without names
+# 0051 Count what gets used, by week and without names
 
 - Status: Accepted
 - Date: 2026-12-29

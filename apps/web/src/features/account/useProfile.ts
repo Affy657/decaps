@@ -6,6 +6,7 @@ import {
   type QueryClient,
 } from '@tanstack/react-query'
 import type { NewProfile, Profile, ProfileChanges } from '@/shared/api/client'
+import { forgetCopies, keepCopy, startingFromCopy } from '@/shared/api/copies'
 import { PROFILE_KEY } from '@/shared/api/queryClient'
 import { forgetDrinkLog } from '@/shared/drinkLog'
 import { forgetRecentBeers } from '@/shared/recentBeers'
@@ -18,6 +19,7 @@ import {
   removePhoto,
   replacePhoto,
 } from './accountApi'
+import { isProfile } from './copiedProfile'
 import { leaveNotifications } from './deviceNotifications'
 import { forgetSignUp } from './signUp'
 import { squarePhoto } from './squarePhoto'
@@ -25,6 +27,7 @@ import { squarePhoto } from './squarePhoto'
 function forgetLastMember(queryClient: QueryClient): void {
   forgetDrinkLog()
   forgetRecentBeers()
+  forgetCopies()
   queryClient.getMutationCache().clear()
   queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== PROFILE_KEY[0] })
 }
@@ -34,7 +37,7 @@ const isSuspended = (profile: Profile | null | undefined) => typeof profile?.del
 const PROFILE_QUERY = queryOptions({
   queryKey: PROFILE_KEY,
   queryFn: readProfile,
-  staleTime: Infinity,
+  ...startingFromCopy<Profile | null>('profile', isProfile, Infinity),
   refetchOnWindowFocus: ({ state }) => (isSuspended(state.data) ? 'always' : false),
 })
 
@@ -58,15 +61,21 @@ export function useCreateProfile() {
     onSuccess: (profile) => {
       forgetSignUp()
       forgetLastMember(queryClient)
-      queryClient.setQueryData<Profile | null>(PROFILE_KEY, profile)
+      showProfile(queryClient, profile)
     },
   })
+}
+
+function showProfile(queryClient: QueryClient, profile: Profile): void {
+  queryClient.setQueryData<Profile | null>(PROFILE_KEY, profile)
+  keepCopy('profile', profile)
 }
 
 function useShowProfile() {
   const queryClient = useQueryClient()
   return (change: (profile: Profile) => Profile) => {
-    queryClient.setQueryData<Profile | null>(PROFILE_KEY, (profile) => profile && change(profile))
+    const profile = queryClient.getQueryData<Profile | null>(PROFILE_KEY)
+    if (profile) showProfile(queryClient, change(profile))
     return queryClient.invalidateQueries({
       predicate: ({ queryKey }) => queryKey[0] !== PROFILE_KEY[0],
       refetchType: 'none',
