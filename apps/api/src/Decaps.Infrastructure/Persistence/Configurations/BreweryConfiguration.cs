@@ -17,5 +17,12 @@ internal sealed class BreweryConfiguration : IEntityTypeConfiguration<Brewery>
         builder.HasIndex(NameKey).IsUnique();
         builder.Property(brewery => brewery.City).HasMaxLength(BeerText.MaximumLength);
         builder.ComplexProperty(brewery => brewery.Story);
+        builder.ComplexProperty(
+            brewery => brewery.Coordinates,
+            coordinates =>
+            {
+                coordinates.Property(point => point.Latitude).HasPrecision(Coordinates.Digits, Coordinates.Decimals);
+                coordinates.Property(point => point.Longitude).HasPrecision(Coordinates.Digits, Coordinates.Decimals);
+            });
     }
 }

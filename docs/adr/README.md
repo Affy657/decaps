@@ -71,7 +71,8 @@ One file per decision that shapes Décaps': why it came up, what is chosen, what
 | [0063](0063-series-of-chosen-beers.md) | Series of chosen beers | Accepted |
 | [0064](0064-members-add-the-cans.md) | Members add the cans that are not beers, and the admin checks them | Accepted |
 | [0065](0065-claude-repairs-the-catalog-alone.md) | Claude repairs the catalog alone, with a proof | Accepted |
-| [0066](0066-formats-still-to-find.md) | Formats still to find, from the known barcodes | Accepted |
+| [0066](0066-map-of-the-breweries.md) | Map of the breweries | Accepted |
+| [0067](0067-formats-still-to-find.md) | Formats still to find, from the known barcodes | Accepted |
 
 ## Format
 

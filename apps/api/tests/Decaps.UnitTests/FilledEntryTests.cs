@@ -30,6 +30,7 @@ public sealed class FilledEntryTests
     {
         { CatalogField.City, " Lille ", "Lille" },
         { CatalogField.FoundedIn, "1857", "1857" },
+        { CatalogField.Coordinates, "50.63, 3.06000", "50.63, 3.06" },
         { CatalogField.Story, "Née ici.\nBorn here.", "Née ici.\nBorn here." },
     };
 
@@ -76,6 +77,8 @@ public sealed class FilledEntryTests
     [InlineData(CatalogField.FoundedIn, "999")]
     [InlineData(CatalogField.FoundedIn, "2100")]
     [InlineData(CatalogField.FoundedIn, "long ago")]
+    [InlineData(CatalogField.Coordinates, "Lille")]
+    [InlineData(CatalogField.Coordinates, "91, 3")]
     [InlineData(CatalogField.Brand, "Postiche")]
     public void Refuses_a_value_that_does_not_fit_a_brewery(CatalogField field, string value) =>
         OfBrewery().Fill(field, value, Source, Now).Should().Be(FactAnswer.InvalidValue);

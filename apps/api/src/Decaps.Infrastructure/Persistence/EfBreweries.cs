@@ -18,16 +18,29 @@ public sealed class EfBreweries(DecapsDbContext context) : IBreweries
             return null;
         }
 
-        var beers = await context.BeerInfos
+        var beers = await InfosShownTo(reader)
             .Where(info => info.BreweryId == brewery)
-            .Where(info => context.CheckedBeers().Any(beer => beer.Id == info.BeerId)
-                || context.CollectedBeers.Any(collected => collected.MemberId == reader
-                    && collected.BeerId == info.BeerId
-                    && collected.Formats.Any(format => format.RemovedAt == null)))
             .OrderBy(info => info.BeerId)
             .Select(info => info.BeerId)
             .ToListAsync(cancellationToken);
         return new BreweryPage(described, beers);
+    }
+
+    public async Task<IReadOnlyList<BreweryPage>> ReadBrewingAsync(MemberId reader, CancellationToken cancellationToken)
+    {
+        var infos = await InfosShownTo(reader)
+            .Where(info => info.BreweryId != null)
+            .OrderBy(info => info.BeerId)
+            .Select(info => new { info.BreweryId, info.BeerId })
+            .ToListAsync(cancellationToken);
+        var beers = infos.ToLookup(info => info.BreweryId, info => info.BeerId);
+        var breweries = await ReadAllByNameAsync(cancellationToken);
+        return
+        [
+            .. breweries
+                .Where(brewery => beers.Contains(brewery.Id))
+                .Select(brewery => new BreweryPage(brewery, [.. beers[brewery.Id]])),
+        ];
     }
 
     public async Task<IReadOnlyList<Brewery>> ReadAllByNameAsync(CancellationToken cancellationToken) =>
@@ -56,6 +69,12 @@ public sealed class EfBreweries(DecapsDbContext context) : IBreweries
                 return CatalogChange.Done;
             },
             cancellationToken);
+
+    private IQueryable<BeerInfo> InfosShownTo(MemberId reader) =>
+        context.BeerInfos.Where(info => context.CheckedBeers().Any(beer => beer.Id == info.BeerId)
+            || context.CollectedBeers.Any(collected => collected.MemberId == reader
+                && collected.BeerId == info.BeerId
+                && collected.Formats.Any(format => format.RemovedAt == null)));
 
     private async Task<bool> IsKnownOrAbsentAsync(BreweryId? brewery, CancellationToken cancellationToken) =>
         brewery is null || await context.Breweries.AnyAsync(known => known.Id == brewery, cancellationToken);

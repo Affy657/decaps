@@ -165,7 +165,8 @@ public sealed class BatchPublication(
             brewery.Country,
             brewery.City,
             brewery.FoundedIn,
-            CatalogMapper.ToStory(brewery.Story, brewery.Id))
+            CatalogMapper.ToStory(brewery.Story, brewery.Id),
+            CatalogMapper.ToCoordinates(brewery.Coordinates, brewery.Id))
         ?? throw new InvalidDataException($"Invalid brewery: {brewery.Name}");
 
     private static BeerInfo ToInfo(ToldBeer told) => new()

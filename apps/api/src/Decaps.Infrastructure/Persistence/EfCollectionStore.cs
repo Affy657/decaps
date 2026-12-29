@@ -116,10 +116,10 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
             .Where(code => beers.Contains(code.BeerId) && code.Format != null)
             .Where(code => !context.Additions.Any(addition =>
                 addition.Gtin == code.Gtin && addition.Status == ReviewStatus.ToCheck))
-            .Select(code => new { code.BeerId, Format = code.Format!.Value })
+            .Select(code => new { code.BeerId, code.Format })
             .Distinct()
             .ToListAsync(cancellationToken))
-            .ToLookup(known => known.BeerId, known => known.Format);
+            .ToLookup(known => known.BeerId, known => known.Format.GetValueOrDefault());
 
     private static Dictionary<BeerFormat, SentPhoto> SentPhotosOf(
         IEnumerable<(BeerFormat Format, PhotoName? Own)> newestFirst) =>

@@ -1,0 +1,54 @@
+.breweries {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.brewery {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-decoration: none;
+}
+
+.beers {
+  --frame-width: var(--suggestion-frame-width);
+
+  display: flex;
+  flex: none;
+  gap: var(--space-1-5);
+}
+
+.beers > * {
+  width: var(--frame-width);
+}
+
+.unknown {
+  font: var(--font-section);
+}
+
+.words {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
+}
+
+.city {
+  overflow-wrap: anywhere;
+}
+
+.chevron {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}

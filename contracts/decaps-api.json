@@ -54,6 +54,39 @@
         }
       }
     },
+    "/breweries": {
+      "get": {
+        "tags": [
+          "BreweryEndpoints"
+        ],
+        "operationId": "ReadBrewingBreweries",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MappedBreweryResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/breweries/{brewery}": {
       "get": {
         "tags": [
@@ -7476,6 +7509,16 @@
                 "$ref": "#/components/schemas/StoryTexts"
               }
             ]
+          },
+          "coordinates": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CoordinatesBody"
+              }
+            ]
           }
         }
       },
@@ -7486,7 +7529,8 @@
           "country",
           "city",
           "foundedIn",
-          "story"
+          "story",
+          "coordinates"
         ],
         "type": "object",
         "properties": {
@@ -7520,6 +7564,16 @@
               },
               {
                 "$ref": "#/components/schemas/StoryTexts"
+              }
+            ]
+          },
+          "coordinates": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CoordinatesBody"
               }
             ]
           }
@@ -7940,7 +7994,8 @@
           "brewery",
           "city",
           "foundedIn",
-          "story"
+          "story",
+          "coordinates"
         ]
       },
       "CatalogGapsResponse": {
@@ -8330,6 +8385,23 @@
           "beerCount": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "CoordinatesBody": {
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "format": "double"
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -9272,6 +9344,52 @@
         "properties": {
           "membersOnly": {
             "type": "boolean"
+          }
+        }
+      },
+      "MappedBreweryResponse": {
+        "required": [
+          "id",
+          "name",
+          "country",
+          "city",
+          "coordinates",
+          "beers"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "country": {
+            "$ref": "#/components/schemas/Country"
+          },
+          "city": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "coordinates": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CoordinatesBody"
+              }
+            ]
+          },
+          "beers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },

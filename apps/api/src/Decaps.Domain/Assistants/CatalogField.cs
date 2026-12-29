@@ -12,4 +12,5 @@ public enum CatalogField
     City,
     FoundedIn,
     Story,
+    Coordinates,
 }

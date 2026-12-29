@@ -13,6 +13,7 @@ public sealed record BreweryContent(Brewery Brewery, bool IsUsed) : EntryContent
         CatalogField.City => Brewery.City,
         CatalogField.FoundedIn => Brewery.FoundedIn?.ToString(CultureInfo.InvariantCulture),
         CatalogField.Story => Write(Brewery.Story),
+        CatalogField.Coordinates => Brewery.Coordinates?.Write(),
         _ => null,
     };
 
@@ -24,11 +25,19 @@ public sealed record BreweryContent(Brewery Brewery, bool IsUsed) : EntryContent
             CatalogField.FoundedIn when int.TryParse(value, CultureInfo.InvariantCulture, out var year) =>
                 Brewery with { FoundedIn = year },
             CatalogField.Story when ReadStory(value) is { } story => Brewery with { Story = story },
+            CatalogField.Coordinates when Coordinates.Read(value) is { } coordinates =>
+                Brewery with { Coordinates = coordinates },
             _ => null,
         };
         return filled is not null
-            && Brewery.Describe(filled.Id, filled.Name, filled.Country, filled.City, filled.FoundedIn, filled.Story)
-                is { } valid
+            && Brewery.Describe(
+                filled.Id,
+                filled.Name,
+                filled.Country,
+                filled.City,
+                filled.FoundedIn,
+                filled.Story,
+                filled.Coordinates) is { } valid
                 ? this with { Brewery = valid }
                 : null;
     }
@@ -37,6 +46,7 @@ public sealed record BreweryContent(Brewery Brewery, bool IsUsed) : EntryContent
     {
         CatalogField.City => this with { Brewery = Brewery with { City = null } },
         CatalogField.FoundedIn => this with { Brewery = Brewery with { FoundedIn = null } },
+        CatalogField.Coordinates => this with { Brewery = Brewery with { Coordinates = null } },
         _ => this with { Brewery = Brewery with { Story = null } },
     };
 }
