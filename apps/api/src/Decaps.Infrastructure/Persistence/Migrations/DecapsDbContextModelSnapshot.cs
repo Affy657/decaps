@@ -1472,6 +1472,14 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasDefaultValue("Theme")
+                        .HasColumnName("category");
+
                     b.Property<string>("TitleKey")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("text")

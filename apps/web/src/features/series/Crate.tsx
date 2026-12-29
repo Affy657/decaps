@@ -1,6 +1,7 @@
 import { clsx } from 'clsx'
 import { Check } from 'lucide-react'
 import { Link } from 'react-router'
+import { fittingWords } from '@/shared/fittingWords'
 import { useTexts } from '@/shared/i18n/useTexts'
 import { seriesPath } from '@/shared/paths'
 import styles from './Crate.module.css'
@@ -24,7 +25,9 @@ export function Crate({ series }: { readonly series: FilledSeries }) {
         ))}
       </span>
       <span className={clsx(styles.plank, styles.front)}>
-        <span className={styles.title}>{title}</span>
+        <span className={styles.title} style={fittingWords(title)}>
+          {title}
+        </span>
         {isComplete ? (
           <span className={styles.done}>
             <Check aria-hidden="true" />

@@ -15,26 +15,34 @@ public sealed class BeerSeries
 
     public SeriesId Id { get; private init; }
 
+    public SeriesCategory Category { get; private set; }
+
     public SeriesTitle Title { get; private set; } = null!;
 
     public Story? Story { get; private set; }
 
     public IReadOnlyCollection<SeriesBeer> Beers => _beers;
 
-    public static BeerSeries? Compose(SeriesId id, SeriesTitle title, Story? story, IReadOnlyList<BeerId> beers)
+    public static BeerSeries? Compose(
+        SeriesId id,
+        SeriesCategory category,
+        SeriesTitle title,
+        Story? story,
+        IReadOnlyList<BeerId> beers)
     {
         if (beers.Count is < FewestBeers or > MostBeers || beers.Distinct().Count() != beers.Count)
         {
             return null;
         }
 
-        var series = new BeerSeries { Id = id, Title = title, Story = story };
+        var series = new BeerSeries { Id = id, Category = category, Title = title, Story = story };
         series._beers.AddRange(beers.Select((beer, place) => SeriesBeer.At(place, beer, id)));
         return series;
     }
 
     public void Become(BeerSeries next)
     {
+        Category = next.Category;
         Title = next.Title;
         Story = next.Story;
         _beers.RemoveAll(beer => !next.Holds(beer.BeerId));
@@ -43,6 +51,8 @@ public sealed class BeerSeries
             Put(beer.BeerId, beer.Place);
         }
     }
+
+    public void MoveTo(SeriesCategory category) => Category = category;
 
     public void Replace(BeerId duplicate, BeerId kept)
     {

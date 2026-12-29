@@ -2,8 +2,11 @@
   --plank-color: var(--color-cap);
   --plank-text: var(--color-on-cap);
 
-  display: block;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   min-width: 0;
+  container-type: inline-size;
   border-radius: var(--radius-md);
   color: var(--plank-text);
   text-decoration: none;
@@ -16,6 +19,7 @@
 
 .beers {
   display: flex;
+  flex: none;
   justify-content: center;
   gap: 2px;
   height: var(--crate-height);
@@ -25,10 +29,6 @@
 
 .plank {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
   border: var(--chip-outline) solid var(--color-outline);
   border-radius: var(--radius-md);
   background: var(--plank-color);
@@ -36,33 +36,48 @@
 }
 
 .front {
-  min-height: var(--row-cap-size);
-  padding: var(--space-2) var(--space-4);
+  --title-letter: var(--crate-title-letter);
+  --title-lines: var(--name-lines);
+
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
 }
 
 .slat {
-  height: var(--icon-size);
+  flex: none;
+  height: var(--space-3);
   border-radius: var(--radius-sm);
 }
 
 .title {
-  min-width: 0;
-  font: var(--font-section);
+  display: -webkit-box;
+  overflow: hidden;
+  font: var(--font-label);
+  font-size: clamp(var(--font-size-least), var(--fitting-size), var(--font-size-button));
+  hyphens: auto;
   overflow-wrap: anywhere;
-  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
 }
 
 .count {
-  flex: none;
-  font: var(--font-label);
+  display: flex;
+  align-items: center;
+  min-height: var(--crate-mark-size);
+  font-size: var(--font-size-sm);
 }
 
 .done {
   display: grid;
   flex: none;
   place-items: center;
-  width: var(--rank-cap-size);
-  height: var(--rank-cap-size);
+  width: var(--crate-mark-size);
+  height: var(--crate-mark-size);
   border: var(--badge-outline) solid var(--color-outline);
   border-radius: var(--radius-full);
   background: var(--badge-green);

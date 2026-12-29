@@ -11555,9 +11555,18 @@
           "lookAtTheLabel"
         ]
       },
+      "SeriesCategory": {
+        "enum": [
+          "theme",
+          "brand",
+          "style",
+          "region"
+        ]
+      },
       "SeriesResponse": {
         "required": [
           "id",
+          "category",
           "title",
           "story",
           "beers"
@@ -11567,6 +11576,9 @@
           "id": {
             "type": "string",
             "format": "uuid"
+          },
+          "category": {
+            "$ref": "#/components/schemas/SeriesCategory"
           },
           "title": {
             "$ref": "#/components/schemas/SeriesTitleTexts"

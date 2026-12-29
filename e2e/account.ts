@@ -180,6 +180,7 @@ const shownBeer = ({ id, name, color, formats }: (typeof SAMPLE_COLLECTION.beers
 const SERIES = [
   {
     id: 'liars',
+    category: 'theme',
     title: { french: 'Les bobards en bouteille', english: 'Tall tales in a bottle' },
     story: {
       french: 'Des bières qui racontent n’importe quoi, réunies dans la même caisse.',
@@ -189,12 +190,14 @@ const SERIES = [
   },
   {
     id: 'full',
+    category: 'brand',
     title: { french: 'La caisse du patron', english: 'The crate of the boss' },
     story: null,
     beers: SAMPLE_COLLECTION.beers.slice(5, 9).map(shownBeer),
   },
   {
     id: 'untouched',
+    category: 'region',
     title: { french: 'Les introuvables', english: 'Nowhere to be found' },
     story: null,
     beers: WISHES,

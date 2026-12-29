@@ -177,6 +177,12 @@ export const collectionCases = {
   series: caseAt(PATHS.series),
   noSeries: caseAt(PATHS.series, { 'GET /series': answering([]) }),
   manySeries: caseAt(PATHS.series, { 'GET /series': answering(MANY_SERIES) }),
+  seriesOfCategory: caseAt(`${PATHS.series}?category=region`, {
+    'GET /series': answering(MANY_SERIES),
+  }),
+  noSuchSeries: caseAt(`${PATHS.series}?search=licorne`, {
+    'GET /series': answering(MANY_SERIES),
+  }),
   seriesFromMemory: caseAt(
     PATHS.series,
     {},

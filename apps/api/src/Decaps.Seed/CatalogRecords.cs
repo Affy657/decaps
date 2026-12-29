@@ -1,6 +1,7 @@
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 using Decaps.Domain.Extras;
+using Decaps.Domain.Series;
 
 namespace Decaps.Seed;
 
@@ -44,6 +45,7 @@ internal sealed record CatalogExtra(
 
 internal sealed record CatalogSeries(
     string Id,
+    SeriesCategory Category,
     CatalogStory Title,
     IReadOnlyList<string> Beers,
     CatalogStory? Story = null);

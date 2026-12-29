@@ -12,6 +12,7 @@ export const shownBeerOf = (id: string): ShownBeer => ({
 
 export const seriesOf = (id: string, beers: readonly string[]): Series => ({
   id,
+  category: 'theme',
   title: { french: `Série ${id}`, english: `${id} series` },
   story: null,
   beers: beers.map(shownBeerOf),

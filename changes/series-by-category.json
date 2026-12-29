@@ -1,0 +1,8 @@
+{
+  "kind": "added",
+  "changelog": "**Series by category**: brands, styles, travels and themes, with a search and a sort when there are many.",
+  "news": {
+    "fr": "Tes séries se rangent par marque, style, voyage ou thème. Tu peux aussi les trier et en chercher une par son nom.",
+    "en": "Your series are now grouped by brand, style, travel or theme. You can also sort them and search for one by name."
+  }
+}

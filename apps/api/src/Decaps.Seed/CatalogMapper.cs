@@ -33,6 +33,7 @@ internal static class CatalogMapper
         (SeriesTitle.Name(series.Title.French, series.Title.English) is { } title
             ? BeerSeries.Compose(
                 CatalogIdentifier.OfSeries(series.Id),
+                series.Category,
                 title,
                 ToStory(series.Story, series.Id),
                 [.. series.Beers.Select(CatalogIdentifier.Of)])

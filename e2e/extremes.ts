@@ -214,6 +214,7 @@ const ANSWERS: Record<string, unknown> = {
   })),
   '/api/series': many(60, (place) => ({
     id: `series-${place}`,
+    category: pick(['brand', 'style', 'region', 'theme'], place),
     title: {
       french: pick([ONE_WORD, LONG_NAME, 'Les introuvables'], place)?.slice(0, LONGEST_TITLE),
       english: 'Nowhere to be found',
