@@ -1,9 +1,11 @@
 import { replace, type RouteObject } from 'react-router'
 import { receiveGoogleReturn } from '@/features/account/googleSignIn'
+import { HomePage } from '@/features/account/HomePage'
 import { forgetAskedPage, forgetInviter } from '@/features/account/inviter'
 import { readPendingCode } from '@/features/account/pendingCode'
 import { receiveVisitor } from '@/features/account/receiveVisitor'
 import { isSigningUp } from '@/features/account/signUp'
+import { CollectionPage } from '@/features/collection/CollectionPage'
 import { openStyle } from '@/features/styles/openStyle'
 import { loadPageTexts } from '@/shared/i18n/pageTexts'
 import {
@@ -35,7 +37,7 @@ const visitorRoutes: RouteObject[] = [
   {
     path: PATHS.home,
     loader: receiveVisitor,
-    lazy: async () => ({ Component: (await import('@/features/account/HomePage')).HomePage }),
+    Component: HomePage,
   },
   {
     path: PATHS.signIn,
@@ -360,9 +362,7 @@ const memberRoutes: RouteObject[] = [
       {
         path: PATHS.collection,
         ...named(({ navigation }) => navigation.collection),
-        lazy: async () => ({
-          Component: (await import('@/features/collection/CollectionPage')).CollectionPage,
-        }),
+        Component: CollectionPage,
       },
       {
         path: `${PATHS.collection}/:beerId`,

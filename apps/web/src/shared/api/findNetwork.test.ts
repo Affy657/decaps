@@ -1,6 +1,6 @@
 import { onlineManager } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { findNetwork } from './wakeServer'
+import { findNetwork } from './findNetwork'
 
 describe('findNetwork', () => {
   afterEach(() => {

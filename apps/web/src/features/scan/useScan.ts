@@ -6,7 +6,7 @@ import { dataOf } from '@/shared/api/answers'
 import { apiClient, type AdditionAnswer, type ScanRequest } from '@/shared/api/client'
 import { problemOf, type Problem } from '@/shared/api/problem'
 import { shouldRetry } from '@/shared/api/queryClient'
-import { findNetwork } from '@/shared/api/wakeServer'
+import { findNetwork } from '@/shared/api/findNetwork'
 import type { BeerFormat } from '@/shared/domain/format'
 import type { Gtin } from '@/shared/domain/gtin'
 
