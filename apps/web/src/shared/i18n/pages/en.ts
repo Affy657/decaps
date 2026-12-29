@@ -869,6 +869,12 @@ export const en: PageTexts = {
     ready: 'Stack them all!',
     paused: 'Paused',
     spared: 'Phew',
+    surprises: {
+      magnet: 'Magnet!',
+      slow: 'Slow motion!',
+      heart: 'One life!',
+      shower: 'Cap shower!',
+    },
     beaten: 'Record!',
     recordLine: (record) => `Record ${numberFormat.format(record)}`,
     networkBack: 'The network is back',
