@@ -22,8 +22,7 @@ function readSiteHeaders(): Record<string, string> | undefined {
 
 const FEATURE_FILE = /[\\/]src[\\/]features[\\/](?<feature>\w+)[\\/]/
 
-const FIRST_LOAD_FILE =
-  /[\\/]src[\\/](?:main|shared[\\/]i18n[\\/](?:fr|en)|features[\\/](?:account[\\/]HomePage|collection[\\/]CollectionPage))\.tsx?$/
+const FIRST_LOAD_FILE = /[\\/]src[\\/](?:main|shared[\\/]i18n[\\/](?:fr|en))\.tsx?$/
 
 type ModuleGraph = {
   readonly getModuleInfo: (file: string) => { readonly importers: readonly string[] } | null

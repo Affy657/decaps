@@ -155,6 +155,15 @@ describe('the home', () => {
     await waitFor(() => expect(address()).toBe('/app/collection'))
   })
 
+  it('offers the invited person to try again once the server is known to be down', async () => {
+    stubApi({ 'GET /me': serverDown })
+    openAt('/?invitation=secret')
+    expect(await screen.findByText(/Scanne tes bières/)).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', { name: 'Réessayer' }, { timeout: 9000 }),
+    ).toBeInTheDocument()
+  }, 12_000)
+
   it('waits for the server on the other pages of a visitor', async () => {
     localStorage.setItem('invitation', 'secret')
     stubApi({ 'GET /me': () => heldAnswer().promise })
