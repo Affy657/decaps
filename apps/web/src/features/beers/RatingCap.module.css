@@ -1,5 +1,5 @@
 .cap {
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
 
   flex: none;
 }

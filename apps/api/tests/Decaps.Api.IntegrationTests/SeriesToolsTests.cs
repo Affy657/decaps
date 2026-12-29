@@ -1,10 +1,8 @@
-using System.Text.Json;
 using AwesomeAssertions;
 using Decaps.Api.Assistants;
-using Decaps.Api.Errors;
 using Decaps.Domain.Beers;
 using ModelContextProtocol.Client;
-using static Decaps.Api.IntegrationTests.ClaudeTools;
+using static Decaps.Api.IntegrationTests.ClaudeCalls;
 
 namespace Decaps.Api.IntegrationTests;
 
@@ -14,7 +12,7 @@ public sealed class SeriesToolsTests(PostgresApiFixture api) : IClassFixture<Pos
     public async Task Writes_a_series_then_rewrites_it_whole()
     {
         var (first, second, third) = (await api.AddBeerAsync(), await api.AddBeerAsync(), await api.AddBeerAsync());
-        await using var claude = await api.ConnectClaudeAsync();
+        await using var claude = await ConnectAsync(api);
         var title = NewTitle();
 
         var id = Read<NewSeries>(await CallAsync(claude, "add_series", Written(title, [second, first]))).SeriesId;
@@ -44,18 +42,19 @@ public sealed class SeriesToolsTests(PostgresApiFixture api) : IClassFixture<Pos
     {
         var (known, toCheck) = (await api.AddBeerAsync(), await api.AddBeerAsync());
         await api.AddNewBeerToCheckAsync(toCheck);
-        await using var claude = await api.ConnectClaudeAsync();
+        await using var claude = await ConnectAsync(api);
 
         var id = Read<NewSeries>(await CallAsync(claude, "add_series", Written(NewTitle(), [known, toCheck]))).SeriesId;
 
-        (await FindAsync(claude, id)).Beers.Should().HaveCount(2);
+        (await FindAsync(claude, id)).Beers.Select(beer => (beer.Id, beer.IsChecked))
+            .Should().Equal((known.Value, true), (toCheck.Value, false));
     }
 
     [Fact]
     public async Task Deletes_a_series_and_leaves_its_beers()
     {
         var (first, second) = (await api.AddBeerAsync(), await api.AddBeerAsync());
-        await using var claude = await api.ConnectClaudeAsync();
+        await using var claude = await ConnectAsync(api);
         var id = Read<NewSeries>(await CallAsync(claude, "add_series", Written(NewTitle(), [first, second]))).SeriesId;
 
         await CallAsync(claude, "delete_series", new() { ["seriesId"] = id });
@@ -69,7 +68,7 @@ public sealed class SeriesToolsTests(PostgresApiFixture api) : IClassFixture<Pos
     public async Task Says_why_a_series_is_refused()
     {
         var (first, second) = (await api.AddBeerAsync(), await api.AddBeerAsync());
-        await using var claude = await api.ConnectClaudeAsync();
+        await using var claude = await ConnectAsync(api);
         var title = NewTitle();
         await CallAsync(claude, "add_series", Written(title, [first, second]));
 
@@ -113,8 +112,6 @@ public sealed class SeriesToolsTests(PostgresApiFixture api) : IClassFixture<Pos
         ["titleEnglish"] = title,
         ["beerIds"] = beers.Select(beer => beer.Value).ToArray(),
     };
-
-    private static T Read<T>(string text) => JsonSerializer.Deserialize<T>(text, ApiJson.Options)!;
 
     private static async Task<ListedSeries[]> ListAsync(McpClient claude) =>
         Read<ListedSeries[]>(await CallAsync(claude, "list_series"));

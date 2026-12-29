@@ -17,12 +17,12 @@ public sealed class SeriesTools(ISeriesStore store)
     private const string EnglishStory = "The same story in English. Give both or none";
 
     [McpServerTool(Name = "list_series", Title = "List the series", ReadOnly = true, OpenWorld = false)]
-    [Description("Lists every series, with its beers in order, also those that members do not see yet because nobody checked them.")]
+    [Description("Lists every series, with all its beers in order. Members see only the beers with isChecked at true, and only the series with two of them.")]
     public async Task<IReadOnlyList<ListedSeries>> ListAsync(CancellationToken cancellationToken) =>
         [.. (await store.ReadAllAsync(cancellationToken)).Select(ListedSeries.From)];
 
     [McpServerTool(Name = "add_series", Title = "Add a series", Destructive = false, Idempotent = false, OpenWorld = false)]
-    [Description("Adds a series. Members see it at once. Find each beer with search_beers first, and look at list_series so as not to write it twice.")]
+    [Description("Adds a series. Members see it as soon as two of its beers are checked, often at once. Find each beer with search_beers first, and look at list_series so as not to write it twice.")]
     public async Task<NewSeries> AddAsync(
         [Description(FrenchTitle)] string titleFrench,
         [Description(EnglishTitle)] string titleEnglish,
@@ -38,7 +38,7 @@ public sealed class SeriesTools(ISeriesStore store)
     }
 
     [McpServerTool(Name = "replace_series", Title = "Rewrite a series", Destructive = true, Idempotent = true, OpenWorld = false)]
-    [Description("Rewrites a whole series: its titles, its story and all its beers. Read it with list_series first, and give again what stays.")]
+    [Description("Rewrites a whole series: its titles, its story and all its beers. Nothing undoes it. Read it with list_series first, give again what stays, and wait for the yes of the person.")]
     public async Task<string> ReplaceAsync(
         [Description("The id of the series, from list_series")] Guid seriesId,
         [Description(FrenchTitle)] string titleFrench,
@@ -54,7 +54,7 @@ public sealed class SeriesTools(ISeriesStore store)
     }
 
     [McpServerTool(Name = "delete_series", Title = "Delete a series", Destructive = true, Idempotent = true, OpenWorld = false)]
-    [Description("Deletes a series. The beers and the collections of the members stay as they are.")]
+    [Description("Deletes a series. Nothing undoes it: wait for the yes of the person. The beers and the collections of the members stay as they are.")]
     public async Task<string> DeleteAsync(
         [Description("The id of the series, from list_series")] Guid seriesId,
         CancellationToken cancellationToken)

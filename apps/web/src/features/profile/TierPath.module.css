@@ -22,7 +22,7 @@
 
 .path {
   --cap-size: var(--path-badge-size);
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
 
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

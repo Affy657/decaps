@@ -16,6 +16,8 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
+                    title_key = table.Column<string>(type: "text", nullable: true, computedColumnSql: "lower(regexp_replace(normalize(title_french, NFD), '[\\u0300-\\u036F]', '', 'g'))", stored: true),
+                    version = table.Column<int>(type: "integer", nullable: false),
                     story_english = table.Column<string>(type: "character varying(600)", maxLength: 600, nullable: true),
                     story_french = table.Column<string>(type: "character varying(600)", maxLength: 600, nullable: true),
                     title_english = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
@@ -50,6 +52,12 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_series_title_key",
+                table: "series",
+                column: "title_key",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "ix_series_beers_beer_id",

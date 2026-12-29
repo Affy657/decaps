@@ -26,7 +26,7 @@
 
 .badge {
   --cap-font-size: var(--font-size-title-sm);
-  --cap-shadow: var(--shadow-hard);
+  --cap-shadow-drop: var(--shadow-drop);
   --cap-size: var(--podium-badge-size);
 
   position: relative;

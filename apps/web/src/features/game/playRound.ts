@@ -69,6 +69,9 @@ function sizeUp(canvas: HTMLCanvasElement, pen: CanvasRenderingContext2D) {
   return boardOf(clientWidth, clientHeight)
 }
 
+const isOver = ({ finalCount, loose, scores }: Round): boolean =>
+  finalCount !== null && loose.length === 0 && scores.length === 0
+
 export function playRound(canvas: HTMLCanvasElement, game: Game): () => void {
   const pen = canvas.getContext('2d')
   if (pen === null) return () => undefined
@@ -83,11 +86,17 @@ export function playRound(canvas: HTMLCanvasElement, game: Game): () => void {
   let isStarted = startsAtOnce
   let finger: { readonly id: number; readonly x: number } | null = null
   let shownAt = performance.now()
+  let frame: number | null = null
+
+  const paintSoon = () => {
+    frame ??= requestAnimationFrame(show)
+  }
 
   const start = () => {
     if (isStarted) return
     isStarted = true
     onStart()
+    paintSoon()
   }
   const end = () => {
     for (const at of CLINKS_OF_THE_END) timers.push(setTimeout(() => playSound('clink'), at))
@@ -101,6 +110,7 @@ export function playRound(canvas: HTMLCanvasElement, game: Game): () => void {
     if (round.events.includes('collapsed')) end()
   }
   const show = (now: number) => {
+    frame = null
     if (isStarted) move(Math.min(LONGEST_FRAME, (now - shownAt) / 1000))
     shownAt = now
     paintRound(pen, isCalm ? { ...round, shake: 0 } : round, {
@@ -108,12 +118,13 @@ export function playRound(canvas: HTMLCanvasElement, game: Game): () => void {
       words,
       showsRecord: isStarted,
     })
-    frame = requestAnimationFrame(show)
+    if (isStarted && !isOver(round)) paintSoon()
   }
-  let frame = requestAnimationFrame(show)
+  paintSoon()
 
   const pointAt = (x: number) => {
     round = aimAt(round, x - canvas.getBoundingClientRect().left)
+    paintSoon()
   }
   const press = ({ pointerId, pointerType, clientX }: PointerEvent) => {
     start()
@@ -146,12 +157,13 @@ export function playRound(canvas: HTMLCanvasElement, game: Game): () => void {
     'resize',
     () => {
       round = fitTo(round, sizeUp(canvas, pen))
+      paintSoon()
     },
     { signal },
   )
 
   return () => {
-    cancelAnimationFrame(frame)
+    if (frame !== null) cancelAnimationFrame(frame)
     listeners.abort()
     timers.forEach(clearTimeout)
   }

@@ -297,7 +297,11 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             .Include(known => known.Beers)
             .Where(known => known.Beers.Any(beer => beer.BeerId == duplicate))
             .ToListAsync(cancellationToken);
-        series.ForEach(known => known.Replace(duplicate, kept));
+        foreach (var known in series)
+        {
+            known.Replace(duplicate, kept);
+            context.MarkChanged(known);
+        }
     }
 
     private async Task MoveSentAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)

@@ -43,8 +43,13 @@ function CommonBeerList({ title, beers, me, member }: CommonBeerListProps) {
             <MemberBadge member={member} />
           </div>
           <ul className={styles.rows} aria-label={title}>
-            {found.map((common) => (
-              <CommonBeerRow key={common.beer.id} common={common} username={member.username} />
+            {found.map((common, place) => (
+              <CommonBeerRow
+                key={common.beer.id}
+                common={common}
+                place={place}
+                username={member.username}
+              />
             ))}
           </ul>
         </div>

@@ -1,0 +1,8 @@
+.shadow {
+  position: absolute;
+  inset: 0;
+  color: var(--color-shadow-solid);
+  opacity: var(--shadow-opacity, var(--opacity-shadow));
+  transform: translateY(var(--shadow-drop));
+  fill: currentcolor;
+}

@@ -3,9 +3,11 @@ import { Heart } from 'lucide-react'
 import { BeerFrame } from '@/features/beers/BeerFrame'
 import { photoOf } from '@/features/beers/beerPhotos'
 import { Cap } from '@/shared/components/Cap/Cap'
+import { CAP_SHAPE_SIZE, CRIMPED_EDGE } from '@/shared/components/Cap/capShapes'
 import { Card } from '@/shared/components/Card/Card'
 import { CrimpedFrame } from '@/shared/components/CrimpedFrame/CrimpedFrame'
 import { FormatIcon } from '@/shared/components/FormatIcon/FormatIcon'
+import { HardShadow } from '@/shared/components/HardShadow/HardShadow'
 import { BEER_COLORS } from '@/shared/domain/beer'
 import { BEER_FORMATS } from '@/shared/domain/format'
 import { usePageTexts } from '@/shared/i18n/pageTexts'
@@ -13,6 +15,7 @@ import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './BeerSpecimens.module.css'
 import { Row, Specimen } from './Specimen'
 
+const SHAPE_BOX = `0 0 ${CAP_SHAPE_SIZE} ${CAP_SHAPE_SIZE}`
 const SAMPLE_PHOTO = photoOf({ name: 'La Factice Blonde', format: 'can50' })
 
 function CapSpecimen() {
@@ -27,6 +30,23 @@ function CapSpecimen() {
         <Cap tone="open">{texts.beer.ratingCap(null)}</Cap>
         <Cap tone="accent">{texts.navigation.scan}</Cap>
       </Row>
+    </Specimen>
+  )
+}
+
+function HardShadowSpecimen() {
+  return (
+    <Specimen name="HardShadow">
+      <span className={styles.shadowed}>
+        <HardShadow>
+          <svg viewBox={SHAPE_BOX}>
+            <path d={CRIMPED_EDGE} />
+          </svg>
+        </HardShadow>
+        <svg className={styles.shape} viewBox={SHAPE_BOX} aria-hidden="true">
+          <path d={CRIMPED_EDGE} />
+        </svg>
+      </span>
     </Specimen>
   )
 }
@@ -76,6 +96,7 @@ export function BeerSpecimens() {
   return (
     <>
       <CapSpecimen />
+      <HardShadowSpecimen />
       <CrimpedFrameSpecimen />
       <Specimen name="BeerFrame">
         <div className={styles.portraits}>

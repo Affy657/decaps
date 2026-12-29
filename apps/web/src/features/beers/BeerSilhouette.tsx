@@ -5,6 +5,7 @@ import {
   handleOutline,
   linesAcross,
 } from '@/shared/components/FormatIcon/formatShapes'
+import { HardShadow } from '@/shared/components/HardShadow/HardShadow'
 import type { BeerFormat } from '@/shared/domain/format'
 import { beerInitials } from './beerInitials'
 import styles from './BeerSilhouette.module.css'
@@ -44,6 +45,14 @@ export function BeerSilhouette({ name, format }: BeerSilhouetteProps) {
   const outline = containerOutline(shape)
   const handle = shape.kind === 'bottle' && shape.hasHandle ? handleOutline(shape) : ''
   const { solid, wire, grooves } = closureShape(shape)
+  const box = `${-ROOM_BESIDE} ${-ROOM_ABOVE} ${width} ${height}`
+  const border = (
+    <>
+      <path className={styles.outline} d={outline + solid} strokeWidth={OUTLINE_WIDTH} />
+      <path className={styles.border} d={handle} strokeWidth={HANDLE_WIDTH + OUTLINE_WIDTH} />
+      <path className={styles.border} d={wire} strokeWidth={WIRE_WIDTH + OUTLINE_WIDTH} />
+    </>
+  )
   const label = LABELS[shape.kind]
   return (
     <span
@@ -56,10 +65,13 @@ export function BeerSilhouette({ name, format }: BeerSilhouetteProps) {
       }}
       aria-hidden="true"
     >
-      <svg className={styles.drawing} viewBox={`${-ROOM_BESIDE} ${-ROOM_ABOVE} ${width} ${height}`}>
-        <path className={styles.outline} d={outline + solid} strokeWidth={OUTLINE_WIDTH} />
-        <path className={styles.border} d={handle} strokeWidth={HANDLE_WIDTH + OUTLINE_WIDTH} />
-        <path className={styles.border} d={wire} strokeWidth={WIRE_WIDTH + OUTLINE_WIDTH} />
+      <HardShadow className={styles.shadow}>
+        <svg className={styles.drawing} viewBox={box}>
+          {border}
+        </svg>
+      </HardShadow>
+      <svg className={styles.drawing} viewBox={box}>
+        {border}
         <path className={styles.handle} d={handle} strokeWidth={HANDLE_WIDTH} />
         <path className={styles.container} d={outline} />
         <path className={styles.lines} d={linesOf(shape)} />

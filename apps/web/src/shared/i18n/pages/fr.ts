@@ -70,7 +70,7 @@ export const fr = {
     nobodyYet: 'Personne n’est inscrit depuis une semaine.',
   },
   assistant: {
-    info: 'Claude lit les fiches à compléter et ce qui attend une vérification. Il remplit les cases vides et ajoute les bières qui manquent, avec la source de chaque info. Il ne peut pas changer ce qui est déjà écrit sur une fiche. Il écrit aussi les séries, et peut les changer ou les supprimer. Il ne voit rien des membres. Son accès s’arrête au bout de 30 jours.',
+    info: 'Claude lit les fiches à compléter et ce qui attend une vérification. Il remplit les cases vides et ajoute les bières qui manquent, avec la source de chaque info. Après ton oui dans le chat, il corrige aussi un code ou fusionne deux fiches, 20 fois par jour au plus. Il écrit aussi les séries, et peut les changer ou les supprimer. Il ne voit rien des membres. Son accès s’arrête au bout de 30 jours.',
     off: 'Claude n’est pas connecté',
     howTo:
       'Dans les réglages de Claude, ajoute un connecteur personnalisé et colle l’adresse de Décaps’.',
@@ -82,6 +82,11 @@ export const fr = {
       text: 'Claude ne pourra plus lire ni compléter les fiches. Ce qu’il a déjà écrit reste.',
       keep: 'Garder l’accès',
     },
+    repaired: 'Ce que Claude a corrigé',
+    codeReplaced: (code: string, misread: string) => `Code ${code} à la place de ${misread}`,
+    codeMoved: (code: string, from: string) => `Code ${code}, déplacé depuis ${from}`,
+    beersMerged: (duplicate: string, codes: readonly string[]) =>
+      [`Fusionnée avec ${duplicate}`, ...Array.from(codes, (code) => `code ${code}`)].join(', '),
     written: 'Ce que Claude a écrit',
     removedFromCatalog: 'retirée du catalogue',
     nothingWritten: 'Claude n’a encore rien écrit.',
@@ -118,9 +123,10 @@ export const fr = {
       'voir ce qui attend une vérification, sans savoir qui l’a envoyé',
       'ajouter une bière ou une brasserie',
       'écrire, changer ou supprimer une série de bières',
+      'corriger un code-barres ou fusionner deux bières, après ton oui dans le chat',
     ],
     refusedActions: [
-      'changer ou effacer ce qui est déjà écrit sur une fiche',
+      'changer ce qu’une fiche dit déjà',
       'voir les membres, leurs notes ou leurs collections',
     ],
     approve: 'Donner l’accès pour 30 jours',

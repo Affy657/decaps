@@ -76,3 +76,8 @@
   fill: var(--leaf-color);
   stroke-width: 4.5;
 }
+
+.inShadow {
+  fill: currentcolor;
+  stroke: currentcolor;
+}

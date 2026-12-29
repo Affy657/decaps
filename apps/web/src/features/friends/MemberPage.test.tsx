@@ -151,7 +151,7 @@ describe('MemberPage', () => {
     answerWith(profileWith())
     openFriends('/app/members/Lucas')
     const piles = await screen.findByRole('list', { name: '3 bières' })
-    expect(piles.querySelectorAll('svg')).toHaveLength(6)
+    expect(piles.querySelectorAll(`.${pileStyles['pile']}[aria-hidden="true"]`)).toHaveLength(6)
     expect(piles.querySelectorAll(`.${pileStyles['falling']}`)).toHaveLength(0)
   })
 

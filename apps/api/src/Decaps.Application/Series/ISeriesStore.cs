@@ -6,7 +6,7 @@ public interface ISeriesStore
 {
     Task<IReadOnlyList<ShownSeries>> ReadCheckedAsync(CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<ShownSeries>> ReadAllAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<WrittenSeries>> ReadAllAsync(CancellationToken cancellationToken);
 
     Task<SeriesChange> AddAsync(BeerSeries series, CancellationToken cancellationToken);
 

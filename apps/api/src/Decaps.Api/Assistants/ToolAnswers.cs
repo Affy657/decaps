@@ -83,7 +83,8 @@ public sealed record EntryDetails(
     IReadOnlyDictionary<string, string> Known,
     IReadOnlyList<FilledValue> Written,
     [property: Description("The barcodes of a beer, on 14 digits. The zeros in front may not be printed")]
-    IReadOnlyList<string>? Codes = null);
+    IReadOnlyList<string>? Codes = null,
+    [property: Description("The barcodes of its packs, on 14 digits")] IReadOnlyList<string>? PackCodes = null);
 
 public sealed record SourcedText(
     string Value,
@@ -128,6 +129,13 @@ public sealed record BreweryValues(
     SourcedText? City = null,
     [property: Description("The year of the foundation")] SourcedYear? FoundedIn = null,
     SourcedStory? Story = null);
+
+public sealed record ShownBeer(
+    [property: Description("The id of the beer")] Guid Id,
+    [property: Description("Its name, exactly as read_beer gives it and as you showed it to the person")] string Name)
+{
+    public NamedBeer ToNamed() => new(new BeerId(Id), Name);
+}
 
 public sealed record NewBeer(Guid BeerId);
 

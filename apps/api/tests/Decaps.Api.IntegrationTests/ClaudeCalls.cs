@@ -1,13 +1,14 @@
 using System.Net.Http.Headers;
+using System.Text.Json;
 using AwesomeAssertions;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
 namespace Decaps.Api.IntegrationTests;
 
-internal static class ClaudeTools
+internal static class ClaudeCalls
 {
-    public static async Task<McpClient> ConnectClaudeAsync(this PostgresApiFixture api)
+    public static async Task<McpClient> ConnectAsync(PostgresApiFixture api)
     {
         var client = api.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await api.OpenAssistantAsync());
@@ -22,6 +23,8 @@ internal static class ClaudeTools
                 ownsHttpClient: true),
             cancellationToken: TestContext.Current.CancellationToken);
     }
+
+    public static T Read<T>(string text) => JsonSerializer.Deserialize<T>(text, ApiJson.Options)!;
 
     public static async Task<string> CallAsync(
         McpClient claude,
@@ -44,10 +47,10 @@ internal static class ClaudeTools
         text.Should().EndWith($": {reason}");
     }
 
-    private static async Task<(string Text, bool IsError)> AskAsync(
+    public static async Task<(string Text, bool IsError)> AskAsync(
         McpClient claude,
         string tool,
-        Dictionary<string, object?>? arguments)
+        Dictionary<string, object?>? arguments = null)
     {
         var result = await claude.CallToolAsync(
             tool,

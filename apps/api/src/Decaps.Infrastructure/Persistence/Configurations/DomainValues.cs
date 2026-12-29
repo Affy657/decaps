@@ -18,13 +18,14 @@ internal static class DomainValues
     public const int HashLength = 64;
 
     private const int EnumLength = 120;
-    private const int GtinLength = 14;
+    public const int GtinLength = 14;
     private const int PhotoNameLength = 32;
 
     public static void StoreDomainValues(this ModelConfigurationBuilder model)
     {
         model.Properties<Enum>().HaveConversion<string>().HaveMaxLength(EnumLength);
         model.Properties<FactId>().HaveConversion<FactIdConverter>();
+        model.Properties<RepairId>().HaveConversion<RepairIdConverter>();
         model.Properties<CodeChallenge>().HaveConversion<CodeChallengeConverter>().HaveMaxLength(CodeChallenge.Length);
         model.Properties<AdditionId>().HaveConversion<AdditionIdConverter>();
         model.Properties<ChangeRequestId>().HaveConversion<ChangeRequestIdConverter>();
@@ -62,7 +63,7 @@ internal static class DomainValues
     private static InvalidOperationException Corrupted(string kind, string value) =>
         new($"Invalid {kind} in database: {value}");
 
-    private sealed class GtinConverter() : ValueConverter<Gtin, string>(gtin => gtin.Value, value => ToGtin(value))
+    internal sealed class GtinConverter() : ValueConverter<Gtin, string>(gtin => gtin.Value, value => ToGtin(value))
     {
         private static Gtin ToGtin(string value) =>
             Gtin.TryCreate(value, out var gtin) ? gtin : throw Corrupted("GTIN", value);
@@ -135,6 +136,8 @@ internal static class DomainValues
     }
 
     private sealed class FactIdConverter() : ValueConverter<FactId, Guid>(id => id.Value, value => new FactId(value));
+
+    private sealed class RepairIdConverter() : ValueConverter<RepairId, Guid>(id => id.Value, value => new RepairId(value));
 
     private sealed class AdditionIdConverter()
         : ValueConverter<AdditionId, Guid>(id => id.Value, value => new AdditionId(value));

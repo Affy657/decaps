@@ -7,6 +7,7 @@ import type {
   CatalogEntry,
   CatalogFact,
   CatalogGaps,
+  CatalogRepair,
   ChangeToCheck,
   ClaimToCheck,
   FeedbackToCheck,
@@ -261,6 +262,19 @@ export function factWith(facts: Partial<CatalogFact> = {}): CatalogFact {
   }
 }
 
+export function repairWith(facts: Partial<CatalogRepair> = {}): CatalogRepair {
+  return {
+    id: 'repair-1',
+    kind: 'beersMerged',
+    beerId: 'bobard',
+    beerName: 'Bobard Ambrée',
+    codes: [],
+    before: 'Bobard ambre',
+    repairedAt: new Date().toISOString(),
+    ...facts,
+  }
+}
+
 export function assistantWith(changed: Partial<Assistant> = {}): Assistant {
   const facts = changed.facts ?? [factWith()]
   return {
@@ -270,6 +284,8 @@ export function assistantWith(changed: Partial<Assistant> = {}): Assistant {
       expiresAt: '2027-01-27T12:00:00Z',
       lastUsedAt: new Date().toISOString(),
     },
+    repairCount: changed.repairs?.length ?? 0,
+    repairs: [],
     factCount: facts.length,
     facts,
     ...changed,

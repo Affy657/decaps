@@ -27,7 +27,8 @@ public sealed class SeriesEndpointsTests(PostgresApiFixture api) : IClassFixture
         var id = await WriteAsync(third, first, second);
 
         var series = (await FindAsync(id))!;
-        series.Title.Should().Be(new SeriesTitleTexts("Les pas pressées", "In no hurry"));
+        series.Title.French.Should().StartWith("Les pas pressées");
+        series.Title.English.Should().Be("In no hurry");
         series.Story!.English.Should().Be("They take their time.");
         series.Beers.Select(beer => beer.Id).Should().Equal(third.Value, first.Value, second.Value);
         series.Beers.Should().OnlyContain(beer => beer.Name == "Postiche Lune" && beer.Color == BeerColor.Brown);
@@ -92,7 +93,7 @@ public sealed class SeriesEndpointsTests(PostgresApiFixture api) : IClassFixture
         var id = new SeriesId(Guid.CreateVersion7());
         var series = BeerSeries.Compose(
             id,
-            SeriesTitle.Name("Les pas pressées", "In no hurry")!,
+            SeriesTitle.Name($"Les pas pressées {id.Value.ToString("N")[^12..]}", "In no hurry")!,
             Story.Tell("Elles prennent leur temps.", "They take their time."),
             beers)!;
         await api.InDatabaseAsync(context =>

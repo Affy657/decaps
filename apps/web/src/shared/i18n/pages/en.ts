@@ -70,7 +70,7 @@ export const en: PageTexts = {
     nobodyYet: 'Nobody joined more than a week ago yet.',
   },
   assistant: {
-    info: 'Claude reads the pages to complete and what waits for a check. It fills in the blanks and adds the missing beers, with the source of each fact. It cannot change what is already written on a page. It also writes the series, and can change or delete them. It sees nothing about the members. Its access stops after 30 days.',
+    info: 'Claude reads the pages to complete and what waits for a check. It fills in the blanks and adds the missing beers, with the source of each fact. After your yes in the chat, it also corrects a code or merges two pages, 20 times a day at most. It also writes the series, and can change or delete them. It sees nothing about the members. Its access stops after 30 days.',
     off: 'Claude is not connected',
     howTo: 'In the settings of Claude, add a custom connector and paste the address of Décaps’.',
     copyAddress: 'Copy the address',
@@ -81,6 +81,11 @@ export const en: PageTexts = {
       text: 'Claude will no longer read or complete the pages. What it already wrote stays.',
       keep: 'Keep the access',
     },
+    repaired: 'What Claude corrected',
+    codeReplaced: (code, misread) => `Code ${code} in place of ${misread}`,
+    codeMoved: (code, from) => `Code ${code}, moved from ${from}`,
+    beersMerged: (duplicate, codes) =>
+      [`Merged with ${duplicate}`, ...Array.from(codes, (code) => `code ${code}`)].join(', '),
     written: 'What Claude wrote',
     removedFromCatalog: 'removed from the catalog',
     nothingWritten: 'Claude has not written anything yet.',
@@ -117,9 +122,10 @@ export const en: PageTexts = {
       'see what waits for a check, without knowing who sent it',
       'add a beer or a brewery',
       'write, change or delete a series of beers',
+      'correct a barcode or merge two beers, after your yes in the chat',
     ],
     refusedActions: [
-      'change or erase what is already written on a page',
+      'change what a page already says',
       'see the members, their ratings or their collections',
     ],
     approve: 'Give access for 30 days',

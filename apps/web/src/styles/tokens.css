@@ -148,6 +148,7 @@
   --color-google-red: var(--p-google-red);
   --color-side-line: rgb(46 18 7 / 28%);
   --color-danger-on-beer: light-dark(var(--p-red-800), var(--p-red-300));
+  --color-shadow-solid: light-dark(rgb(120 52 0), rgb(8 2 0));
   --color-shadow: light-dark(rgb(120 52 0 / 38%), rgb(8 2 0 / 38%));
 
   --color-camera: var(--p-ink);
@@ -226,8 +227,10 @@
   --chip-outline: calc(0.25 * var(--phone-rem));
   --sticker-stroke: 0.27em;
   --press-depth: calc(0.1875 * var(--phone-rem));
-  --shadow-hard: 0 calc(0.1875 * var(--phone-rem)) 0 var(--color-shadow);
-  --shadow-hard-lg: 0 calc(0.375 * var(--phone-rem)) 0 var(--color-shadow);
+  --shadow-drop: calc(0.1875 * var(--phone-rem));
+  --shadow-drop-lg: calc(0.375 * var(--phone-rem));
+  --shadow-hard: 0 var(--shadow-drop) 0 var(--color-shadow);
+  --shadow-hard-lg: 0 var(--shadow-drop-lg) 0 var(--color-shadow);
   --shadow-spilled: calc(-0.375 * var(--phone-rem)) 0 0 var(--color-shadow);
   --shadow-beer: calc(-0.3125 * var(--phone-rem)) calc(0.5 * var(--phone-rem)) 0 var(--color-shadow);
   --shadow-focus: 0 0 0 calc(0.1875 * var(--phone-rem)) var(--color-ring);
@@ -300,6 +303,7 @@
   --opacity-missing: 0.75;
   --shade-behind: 8%;
   --opacity-foam-shadow: 0.28;
+  --opacity-shadow: 0.38;
 
   --tap-target-min: calc(2.75 * var(--phone-rem));
   --button-height: calc(3.625 * var(--phone-rem));

@@ -3,20 +3,22 @@ import { BeerFrame } from '@/features/beers/BeerFrame'
 import { OpenedBeer } from '@/features/beers/OpenedBeer'
 import { RatingCap } from '@/features/beers/RatingCap'
 import { useTexts } from '@/shared/i18n/useTexts'
+import { NearbyItem } from '@/shared/nearby/NearbyItem'
 import { beerPath } from '@/shared/paths'
 import type { CommonBeer } from './commonBeers'
 import styles from './CommonBeerRow.module.css'
 
 type CommonBeerRowProps = {
   readonly common: CommonBeer
+  readonly place: number
   readonly username: string
 }
 
-export function CommonBeerRow({ common, username }: CommonBeerRowProps) {
+export function CommonBeerRow({ common, place, username }: CommonBeerRowProps) {
   const { comparison } = useTexts()
   const { beer, myRating, theirRating } = common
   return (
-    <li>
+    <NearbyItem name={beer.id} place={place}>
       <Link
         className={styles.row}
         to={beerPath(beer.id)}
@@ -31,6 +33,6 @@ export function CommonBeerRow({ common, username }: CommonBeerRowProps) {
         <span className={styles.name}>{beer.name}</span>
         <span>{theirRating !== null && <RatingCap rating={theirRating} place="row" />}</span>
       </Link>
-    </li>
+    </NearbyItem>
   )
 }
