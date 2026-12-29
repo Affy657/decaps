@@ -3,6 +3,7 @@ import { findAxeFaults, findControlsWithoutFocusRing, findCoveredStops } from '.
 import { openAsMember, openFormats, startSigningIn } from './account'
 import { ADMIN_SCREENS, openAsAdmin } from './admin'
 import { EXTREME_SCREENS } from './extremes'
+import { findCutTexts, widthOf } from './fit'
 import { SCREENS } from './screens'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, serviceWorkers: 'block' })
@@ -21,14 +22,25 @@ test('the search finds the controls that do not show the focus', async ({ page }
   expect(await findControlsWithoutFocusRing(page)).toEqual(['hidden'])
 })
 
+const TEXT_TWICE_AS_LARGE = 'html { font-size: 200% }'
+
+const checkEnlargedText = async (page: Page) => {
+  await page.addStyleTag({ content: TEXT_TWICE_AS_LARGE })
+  expect.soft(await widthOf(page)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0)
+  expect.soft(await findCutTexts(page)).toEqual([])
+}
+
 const checkScreen = (name: string, open: (page: Page) => Promise<void>) => {
-  test(`${name} answers to a screen reader and to a keyboard`, async ({ page }) => {
+  test(`${name} answers to a screen reader, to a keyboard and to enlarged text`, async ({
+    page,
+  }) => {
     await startSigningIn(page)
     await open(page)
     await expect(page.getByRole('heading').first()).toBeVisible()
     await page.waitForLoadState('networkidle')
     expect.soft(await findAxeFaults(page)).toEqual([])
     expect.soft(await findControlsWithoutFocusRing(page)).toEqual([])
+    await checkEnlargedText(page)
   })
 }
 
@@ -38,6 +50,15 @@ for (const { address, name, open } of SCREENS) {
 
 for (const address of ADMIN_SCREENS) {
   checkScreen(`${address} for the admin`, (page) => openAsAdmin(page, address))
+}
+
+for (const { address, name, open } of EXTREME_SCREENS) {
+  test(`the extremes of ${name} answer to enlarged text`, async ({ page }) => {
+    await open(page, address)
+    await expect(page.getByRole('heading').first()).toBeVisible()
+    await page.waitForLoadState('networkidle')
+    await checkEnlargedText(page)
+  })
 }
 
 const LONG_SCREENS = [

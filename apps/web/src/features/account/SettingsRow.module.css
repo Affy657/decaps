@@ -19,6 +19,16 @@
   box-shadow: var(--shadow-focus);
 }
 
+.words {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+  min-width: 0;
+}
+
 .label {
   flex: 1;
   font-weight: var(--font-weight-bold);
