@@ -26,7 +26,7 @@ const RED = beerWith({
 const reading = (state: Partial<ReturnType<typeof useCollection>>) =>
   vi
     .mocked(useCollection)
-    .mockReturnValue({ collection: undefined, problem: null, retry, ...state })
+    .mockReturnValue({ collection: undefined, readAt: 0, problem: null, retry, ...state })
 const collect = (beers: readonly CollectedBeer[]) =>
   reading({ collection: { ...collectionOf(), beers } })
 const retry = vi.fn()
@@ -52,6 +52,33 @@ describe('CollectionPage', () => {
   })
 
   afterEach(() => vi.restoreAllMocks())
+
+  it('says that it shows the beers from memory when the server cannot be read', async () => {
+    vi.setSystemTime(new Date(2026, 11, 28, 14))
+    const lastNight = new Date(2026, 11, 27, 21, 40).getTime()
+    reading({
+      collection: { ...collectionOf(), beers: [BLONDE] },
+      readAt: lastNight,
+      problem: 'offline',
+    })
+    const { container } = open()
+    expect(screen.getByRole('status')).toHaveTextContent('Pas de réseauDe mémoire : hier à 21:40')
+    expect(shownBeers()).toEqual(['Blonde Test'])
+    vi.useRealTimers()
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
+    expect(retry).toHaveBeenCalledOnce()
+  })
+
+  it('says it for an empty collection too, and nothing when all is well', () => {
+    reading({ collection: { ...collectionOf(), beers: [] }, readAt: 0, problem: 'serverDown' })
+    const { unmount } = open()
+    expect(screen.getByRole('status')).toHaveTextContent('Le serveur nous ignore')
+    unmount()
+    collect([BLONDE])
+    open()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
 
   it('counts every format next to the beers', () => {
     open()
@@ -197,6 +224,7 @@ describe('CollectionPage', () => {
     await userEvent.type(field, 'rou')
     expect(field).toHaveValue('rou')
     expect(shownBeers()).toEqual(['Rouge Test'])
+    expect(screen.getByText('1 résultat')).toHaveAttribute('aria-live', 'polite')
     expect(router.state.location.search).toBe('?layout=cards&order=newest&search=rou')
     await userEvent.click(screen.getByRole('button', { name: 'Fermer la recherche' }))
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()

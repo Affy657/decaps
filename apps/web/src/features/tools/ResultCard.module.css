@@ -1,3 +1,7 @@
+:root:has(.place) {
+  scroll-padding-top: calc(var(--result-room) + var(--safe-top));
+}
+
 .place {
   position: sticky;
   top: calc(var(--safe-top) + var(--space-2));

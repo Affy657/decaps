@@ -1,3 +1,7 @@
+:root:has(.footer) {
+  scroll-padding-bottom: calc(var(--shelf-room) + var(--safe-bottom));
+}
+
 .footer {
   position: sticky;
   bottom: 0;

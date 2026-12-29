@@ -2,7 +2,7 @@ import type { BadgeColor } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../domain/format'
-import { dayNamesIn } from './days'
+import { dayInSentenceIn, dayNamesIn } from './days'
 import { countOf, dateFormat, dayFormat } from './englishWording'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Texts } from './texts'
@@ -166,6 +166,8 @@ const badgeColors: Record<BadgeColor, string> = {
   green: 'Green',
 }
 
+const englishDay = dayInSentenceIn('en-US')
+const timeFormat = new Intl.DateTimeFormat('en-US', { timeStyle: 'short' })
 const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' })
 
 export const en: Texts = {
@@ -173,6 +175,7 @@ export const en: Texts = {
   common: {
     about: (subject) => `More about: ${subject}`,
     more: (count) => (count > 1 ? `See the ${count} others` : 'See the other one'),
+    results: (count) => countOf(count, 'result', 'results'),
     back: 'Back',
     unreachable: 'The server is ignoring us. Check your connection, then try again.',
     appName: "Décaps'",
@@ -830,6 +833,8 @@ export const en: Texts = {
     closeSearch: 'Close the search',
     filter: 'Filter',
     activeFilters: (count) => `Filter, ${countOf(count, 'active filter', 'active filters')}`,
+    fromMemory: (readAt, now) =>
+      `From memory: ${englishDay(readAt, now)} at ${timeFormat.format(readAt)}`,
     colors: 'Colors',
     all: (count) => `All ${count}`,
     colorGroups,

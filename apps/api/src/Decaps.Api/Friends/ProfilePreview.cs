@@ -6,6 +6,8 @@ namespace Decaps.Api.Friends;
 public static class ProfilePreview
 {
     private const string LettersThatTakeAnApostrophe = "aeiouàáâãäåæèéêëìíîïòóôõöøœùúûü";
+    private const string FrenchPromise = "Scanne tes bières et compare ta collection à la sienne.";
+    private const string EnglishPromise = "Scan your beers and compare your collection with theirs.";
 
     public static LinkPreview For(PublicProfile profile, Uri app)
     {
@@ -14,18 +16,31 @@ public static class ProfilePreview
         {
             { Language: MemberLanguage.French, BeerCount: 0 } => (
                 FrenchTitle(name),
-                "Scanne tes bières et compare ta collection à la sienne."),
+                FrenchPromise),
             { Language: MemberLanguage.French } => (
                 FrenchTitle(name),
                 $"{Count(profile.BeerCount, "bière")}, {Count(profile.FormatCount, "format")}. Et toi ?"),
             { BeerCount: 0 } => (
                 EnglishTitle(name),
-                "Scan your beers and compare your collection with theirs."),
+                EnglishPromise),
             _ => (
                 EnglishTitle(name),
                 $"{Count(profile.BeerCount, "beer")}, {Count(profile.FormatCount, "format")}. What about you?"),
         };
         return new LinkPreview("profile", title, description, new Uri(app, $"/{name}"));
+    }
+
+    public static LinkPreview ForInvitation(PublicProfile profile, string invitation, Uri app)
+    {
+        var name = profile.Username.Value;
+        var (title, description) = profile.Language == MemberLanguage.French
+            ? ($"{name} t'invite sur Décaps'", FrenchPromise)
+            : ($"{name} invites you to Décaps'", EnglishPromise);
+        return new LinkPreview(
+            "profile",
+            title,
+            description,
+            new Uri(app, $"/{name}?invitation={Uri.EscapeDataString(invitation)}"));
     }
 
     private static string FrenchTitle(string name) =>

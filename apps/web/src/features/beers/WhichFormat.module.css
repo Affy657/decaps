@@ -1,3 +1,7 @@
+:root:has(.confirm) {
+  scroll-padding-bottom: calc(var(--button-height) + var(--space-8) + var(--safe-bottom));
+}
+
 .screen {
   min-height: 100dvh;
 }

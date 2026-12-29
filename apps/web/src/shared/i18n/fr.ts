@@ -2,7 +2,7 @@ import type { BadgeColor, Story } from '../api/client'
 import type { ApiErrorCode } from '../api/errors'
 import type { BeerColor, BeerStyle } from '../domain/beer'
 import { CENTILITERS_PER_LITER, type ContainerKind, type FormatKind } from '../domain/format'
-import { dayNamesIn } from './days'
+import { dayInSentenceIn, dayNamesIn } from './days'
 import { countOf, dateFormat, dayFormat, ofMember, withFirst } from './frenchWording'
 import { MEMBER_LANGUAGES } from './languages'
 import type { Wording } from './news'
@@ -88,6 +88,8 @@ const formatKinds: Record<FormatKind, string> = {
 }
 
 const frenchDayName = dayNamesIn('fr-FR')
+const frenchDay = dayInSentenceIn('fr-FR')
+const timeFormat = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' })
 const ratingOutOfFive = (rating: number | null) =>
   rating === null ? 'sans note' : `${decimalFormat.format(rating)} sur 5`
 
@@ -165,6 +167,7 @@ export const fr = {
   common: {
     about: (subject: string) => `En savoir plus : ${subject}`,
     more: (count: number) => (count > 1 ? `Voir les ${count} autres` : 'Voir l’autre'),
+    results: (count: number) => countOf(count, 'résultat', 'résultats'),
     back: 'Retour',
     unreachable: 'Le serveur nous ignore. Vérifie ta connexion, puis réessaie.',
     appName: "Décaps'",
@@ -831,6 +834,8 @@ export const fr = {
     filter: 'Filtrer',
     activeFilters: (count: number) =>
       `Filtrer, ${countOf(count, 'filtre actif', 'filtres actifs')}`,
+    fromMemory: (readAt: Date, now: Date) =>
+      `De mémoire : ${frenchDay(readAt, now)} à ${timeFormat.format(readAt)}`,
     colors: 'Couleurs',
     all: (count: number) => `Toutes ${count}`,
     colorGroups,

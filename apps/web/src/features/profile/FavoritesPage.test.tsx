@@ -2,7 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
-import { collectionOf, ownedBeer } from '@/features/collection/testBeers'
+import { beerWith, collectionOf, ownedBeer } from '@/features/collection/testBeers'
+import { keepCopy } from '@/shared/api/copies'
 import type { BeerFormat } from '@/shared/domain/format'
 import { refusal, SAMPLE_PROFILE, stubApi } from '@/shared/test/answers'
 import { removeVibrator, stubVibrator } from '@/shared/test/vibrator'
@@ -54,6 +55,17 @@ describe('FavoritesPage', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     removeVibrator()
+  })
+
+  it('shows the favorites of the server when the phone kept older ones', async () => {
+    keepCopy('collection', {
+      ...collectionOf(),
+      beers: [beerWith({ id: 'Pipeau', name: 'Pipeau' })],
+    })
+    answerWith(['Toc Pils'])
+    openProfile(FAVORITES)
+    expect(screen.getByRole('button', { name: 'Pipeau' })).toBeInTheDocument()
+    expect(await beer('Toc Pils, favori 1')).toBeInTheDocument()
   })
 
   it('puts my favorites first, with their place', async () => {

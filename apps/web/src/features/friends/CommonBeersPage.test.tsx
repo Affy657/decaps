@@ -72,6 +72,8 @@ describe('CommonBeersPage', () => {
     await userEvent.type(field, 'bobard 12')
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
     await userEvent.type(field, '3')
-    expect(screen.getByRole('status')).toHaveTextContent('Aucune bière à l’horizon')
+    expect(
+      screen.getByText('Aucune bière à l’horizon', { selector: '[aria-live]' }),
+    ).toBeInTheDocument()
   })
 })

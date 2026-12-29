@@ -24,6 +24,10 @@ export const PROFILE = {
   description: 'Les ambrées d’abord.',
   language: 'french',
   memberSince: '2026-12-24T12:00:00Z',
+  additionsBlocked: false,
+  additionsBlockedUntil: null,
+  deletionAt: null,
+  isAdmin: false,
 }
 
 const PUBLIC_PROFILE = {
@@ -392,6 +396,13 @@ export async function withoutNetwork(page: Page): Promise<void> {
 export async function openWithoutNetwork(page: Page, address: string): Promise<void> {
   await withoutNetwork(page)
   await page.goto(address)
+}
+
+export async function openFromMemory(page: Page, address: string): Promise<void> {
+  await openAsMember(page, address)
+  await page.getByRole('heading', { name: '19 bières' }).waitFor()
+  await openWithoutNetwork(page, address)
+  await page.getByText(/^De mémoire/).waitFor()
 }
 
 export async function startSigningIn(page: Page): Promise<void> {

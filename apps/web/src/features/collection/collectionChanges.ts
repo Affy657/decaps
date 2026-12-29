@@ -13,7 +13,8 @@ import type { Rating } from '@/shared/domain/rating'
 import type { Taste } from '@/shared/domain/taste'
 import type { CollectedBeer } from './collectedBeer'
 import { readBeerAgain } from './useBeer'
-import { changeOpinion, giveBack, readAgain, removeFromCollection } from './collectionCache'
+import { readAgain, show, withOpinion, withoutRemoved, withReturned } from './collectionCache'
+import { changeCopiedCollection } from './copiedCollection'
 
 const CHANGE_KEY = ['collectionChange']
 
@@ -89,12 +90,15 @@ async function send({ beer, ...change }: Change): Promise<void> {
   if (change.part === 'removed') checkAnswer(await sendRemoval(beer.id, change))
 }
 
-function show(queryClient: QueryClient, { beer, ...change }: Change): Promise<void> {
-  if (change.part !== 'removed') {
-    return changeOpinion(queryClient, beer.id, { [change.part]: change.value })
-  }
-  const showRemoval = change.value ? removeFromCollection : giveBack
-  return showRemoval(queryClient, beer, change.format)
+function updateFor({ beer, ...change }: Change) {
+  if (change.part !== 'removed') return withOpinion(beer.id, { [change.part]: change.value })
+  const removal = change.value ? withoutRemoved : withReturned
+  return removal(beer, change.format)
+}
+
+async function showChange(queryClient: QueryClient, change: Change): Promise<void> {
+  const { hasStoppedReading } = await show(queryClient, updateFor(change))
+  if (hasStoppedReading && !isRemoval(change)) void readAgain(queryClient)
 }
 
 export function useChangeCollection() {
@@ -110,10 +114,11 @@ export function useChangeCollection() {
     scope: { id: 'collection' },
     gcTime: Infinity,
     mutationFn: send,
-    onMutate: (change) => show(queryClient, change),
+    onMutate: (change) => showChange(queryClient, change),
     onSuccess: async (_, change) => {
+      changeCopiedCollection(updateFor(change))
       if (!isLast(change)) return
-      await show(queryClient, change)
+      await showChange(queryClient, change)
       void readBeerAgain(queryClient, change.beer.id)
     },
     onError: async (error, change) => {
@@ -122,7 +127,7 @@ export function useChangeCollection() {
         return
       }
       if (isRemoval(change) && isLast(change)) {
-        await show(queryClient, { ...change, value: !change.value })
+        await showChange(queryClient, { ...change, value: !change.value })
       }
     },
     onSettled: (_data, _error, change) => {
