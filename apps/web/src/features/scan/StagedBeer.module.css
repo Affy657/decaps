@@ -8,6 +8,14 @@
   height: 77.3cqh;
 }
 
+.waiting {
+  animation: tremble var(--duration-tremble) ease-in-out infinite;
+}
+
+.refused {
+  animation: refuse var(--duration-refusal) ease-in-out;
+}
+
 .front {
   --landing-duration: var(--reveal-beer);
   --landing-at: var(--reveal-beer-at);
@@ -136,5 +144,33 @@
 
   100% {
     transform: translate(0, 0) rotate(360deg);
+  }
+}
+
+@keyframes tremble {
+  0%,
+  100% {
+    transform: rotate(-0.8deg);
+  }
+
+  50% {
+    transform: rotate(0.8deg);
+  }
+}
+
+@keyframes refuse {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  20%,
+  60% {
+    transform: translateX(-3cqw) rotate(-2deg);
+  }
+
+  40%,
+  80% {
+    transform: translateX(3cqw) rotate(2deg);
   }
 }

@@ -594,6 +594,8 @@ export const fr = {
     serverDown: 'Le serveur nous ignore',
     offline: 'Pas de réseau',
     offlineHint: 'Même pas une petite barre. La fiche s’affichera dès que la connexion reviendra.',
+    offlineAdditionHint:
+      'Même pas une petite barre. Reste ici, la bière s’ajoutera dès que la connexion reviendra.',
     errors: {
       'camera-denied': {
         title: 'On est dans le noir',
@@ -700,6 +702,8 @@ export const fr = {
   },
   newBeer: {
     title: 'Nouvelle bière',
+    add: 'Ajouter à ma collection',
+    added: 'Ajoutée !',
     level: (level: number) => `Niveau ${level}`,
     remaining: (experience: number) => `encore ${decimalFormat.format(experience)} XP`,
     earned: (experience: number) => `+${experience} XP`,
@@ -714,11 +718,11 @@ export const fr = {
   },
   newFormat: {
     title: 'Nouveau format',
+    ownedIn: (format: string) => `Déjà en ${format}`,
+    ownedFormats: (count: number) => `Déjà en ${formatsCount(count)}`,
+    add: 'Ajouter ce format',
+    added: 'Format ajouté !',
     noun: 'formats',
-  },
-  notOwned: {
-    title: 'Tu ne l’as pas',
-    add: 'Je l’ai goûtée',
   },
   limitReached: {
     title: 'Tout doux !',
@@ -729,8 +733,6 @@ export const fr = {
   },
   alreadyOwned: {
     title: 'Tu l’as déjà',
-    missingFormat: (format: string) => `Pas encore en ${format}`,
-    addFormat: 'Ajouter ce format',
     text: (date: Date) => `Scannée le ${withFirst(dateFormat.format(date))}`,
   },
   wrongBeer: {

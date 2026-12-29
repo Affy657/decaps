@@ -1,12 +1,10 @@
-import { X } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { IconButton } from '@/shared/components/IconButton/IconButton'
-import { useTexts } from '@/shared/i18n/useTexts'
 import { BackStep } from '@/shared/BackStep'
-import { memberPath, PATHS } from '@/shared/paths'
+import { memberPath } from '@/shared/paths'
 import { CameraProblem } from './CameraProblem'
 import { CameraRequest } from './CameraRequest'
+import { CloseScan } from './CloseScan'
 import type { ScannedCode } from './scannedCode'
 import { ScanOutcome } from './ScanOutcome'
 import styles from './ScanPage.module.css'
@@ -60,29 +58,16 @@ function Aiming({ camera, isSending, onCode, onType }: AimingProps) {
   return <CameraRequest busy={status === 'starting'} onStart={start} onType={onType} />
 }
 
-function CloseButton() {
-  const texts = useTexts()
-  const navigate = useNavigate()
-  return (
-    <IconButton
-      icon={X}
-      ariaLabel={texts.common.close}
-      variant="raised"
-      onClick={() => void navigate(PATHS.collection)}
-    />
-  )
-}
-
 type CornerProps = {
   readonly scan: Scan
   readonly isAiming: boolean
 }
 
 function Corner({ scan, isAiming }: CornerProps) {
-  if (!isAiming && scan.result?.kind !== 'failed') return null
+  if (!isAiming && (scan.result?.kind !== 'failed' || scan.beerToAdd !== null)) return null
   return (
     <div className={styles.corner}>
-      <CloseButton />
+      <CloseScan />
     </div>
   )
 }

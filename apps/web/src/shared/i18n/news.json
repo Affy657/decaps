@@ -1,6 +1,18 @@
 {
   "versions": [
     {
+      "version": "0.31.1",
+      "date": "2026-12-29",
+      "added": [],
+      "changed": [
+        {
+          "fr": "Après un scan, ajoute la bière à ta collection sans changer d’écran. Un nouveau format d’une bière que tu as déjà s’appelle enfin « Nouveau format ».",
+          "en": "After a scan, add the beer to your collection without leaving the screen. A new format of a beer that you have is finally called a “New format”."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.31.0",
       "date": "2026-12-29",
       "added": [

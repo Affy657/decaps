@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Activity } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { axe } from 'vitest-axe'
 import { Sheet } from './Sheet'
@@ -78,7 +79,7 @@ describe('Sheet', () => {
         Content
       </Sheet>,
     )
-    fireEvent(screen.getByRole('dialog'), new Event('close'))
+    act(() => screen.getByRole<HTMLDialogElement>('dialog').close())
     expect(onClose).toHaveBeenCalledOnce()
   })
 
@@ -124,6 +125,13 @@ describe('Sheet', () => {
 
     slide.finish()
     await waitFor(() => expect(screen.queryByText('Content')).not.toBeInTheDocument())
+    expect(container.querySelector('dialog')).not.toHaveAttribute('open')
+  })
+
+  it('lets go of the page when the screen that holds it is put aside while it slides away', () => {
+    slideAway()
+    const { container, rerender } = render(<Activity>{sheet(true)}</Activity>)
+    rerender(<Activity mode="hidden">{sheet(false)}</Activity>)
     expect(container.querySelector('dialog')).not.toHaveAttribute('open')
   })
 

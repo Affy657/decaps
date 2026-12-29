@@ -1,6 +1,14 @@
 import { clsx } from 'clsx'
 import { X } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type ReactNode, type SyntheticEvent } from 'react'
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type SyntheticEvent,
+} from 'react'
 import { flushSync } from 'react-dom'
 import { fittingWords } from '../../fittingWords'
 import { FoamEdge } from '../Foam/FoamEdge'
@@ -51,6 +59,11 @@ export function Sheet({ open, title, info, closeLabel, onClose, footer, children
   const shownContent = useHeld(children, isLeaving)
   const shownFooter = useHeld(footer, isLeaving)
 
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
+    return () => dialog?.close()
+  }, [])
+
   useEffect(() => {
     const dialog = dialogRef.current
     if (dialog === null) return undefined
@@ -72,7 +85,7 @@ export function Sheet({ open, title, info, closeLabel, onClose, footer, children
   }
 
   const reportBrowserClose = () => {
-    if (!open) return
+    if (!open || dialogRef.current?.open === true) return
     flushSync(onClose)
     const dialog = dialogRef.current
     if (dialog?.hasAttribute('inert') === false) dialog.showModal()

@@ -10,20 +10,68 @@ import landingStyles from './landing.module.css'
 import { BEER_LANDING, CAP_LANDING, LONE_BEER_LANDING, UNCAPPING } from './moments'
 import styles from './StagedBeer.module.css'
 
+type StagedCapProps = {
+  readonly uncapping: boolean
+  readonly children: ReactNode
+}
+
+function StagedCap({ uncapping, children }: StagedCapProps) {
+  const moveCap = useMoments(uncapping ? UNCAPPING : CAP_LANDING)
+  return (
+    <div
+      className={clsx(styles.cap, uncapping ? styles.uncapping : landingStyles.fall)}
+      onAnimationStart={moveCap}
+    >
+      <Cap>{children}</Cap>
+    </div>
+  )
+}
+
+type StagedFormatProps = {
+  readonly format: BeerFormat | null
+  readonly sticks: boolean
+}
+
+function StagedFormat({ format, sticks }: StagedFormatProps) {
+  if (format === null) return null
+  return (
+    <div className={clsx(sticks ? landingStyles.slap : landingStyles.fall, styles.format)}>
+      <FormatTag format={format} />
+    </div>
+  )
+}
+
 type StagedBeerProps = {
   readonly beer: PicturedBeer
   readonly format: BeerFormat | null
   readonly otherFormat?: BeerFormat | undefined
   readonly cap?: ReactNode
-  readonly uncapping?: boolean
+  readonly capKey?: string
+  readonly uncapping?: boolean | undefined
+  readonly opensUncapping?: boolean
+  readonly mood?: 'waiting' | 'refused' | undefined
 }
 
-export function StagedBeer({ beer, format, otherFormat, cap, uncapping = false }: StagedBeerProps) {
+export function StagedBeer({
+  beer,
+  format,
+  otherFormat,
+  cap,
+  capKey = 'only',
+  uncapping = false,
+  opensUncapping = false,
+  mood,
+}: StagedBeerProps) {
   const landBeer = useMoments(cap === undefined ? LONE_BEER_LANDING : BEER_LANDING)
-  const moveCap = useMoments(uncapping ? UNCAPPING : CAP_LANDING)
   return (
     <>
-      <div className={clsx(styles.beer, otherFormat !== undefined && styles.pair)}>
+      <div
+        className={clsx(
+          styles.beer,
+          otherFormat !== undefined && styles.pair,
+          mood !== undefined && styles[mood],
+        )}
+      >
         {otherFormat !== undefined && (
           <div className={styles.other}>
             <BeerPicture beer={beer} format={otherFormat} />
@@ -34,18 +82,11 @@ export function StagedBeer({ beer, format, otherFormat, cap, uncapping = false }
         </div>
       </div>
       {cap !== undefined && (
-        <div
-          className={clsx(styles.cap, uncapping ? styles.uncapping : landingStyles.fall)}
-          onAnimationStart={moveCap}
-        >
-          <Cap>{cap}</Cap>
-        </div>
+        <StagedCap key={capKey} uncapping={uncapping}>
+          {cap}
+        </StagedCap>
       )}
-      {format !== null && (
-        <div className={clsx(uncapping ? landingStyles.slap : landingStyles.fall, styles.format)}>
-          <FormatTag format={format} />
-        </div>
-      )}
+      <StagedFormat format={format} sticks={opensUncapping} />
     </>
   )
 }

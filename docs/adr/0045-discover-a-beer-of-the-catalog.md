@@ -16,7 +16,7 @@ A beer that no other member has is a discovery for the one who adds it: "Du jama
 - The collection keeps the fact, `is_discovery`, on the beer of the member. The XP is still computed on read, see [0012](0012-computed-counters.md).
 - Removing the beer removes its XP, and leaves the discovery to the next member if nobody else has it.
 - Only the beer counts. A format that nobody had, of a beer that someone has, is an ordinary new format.
-- Reading a code does not say that nobody has the beer. The surprise comes after "Je l'ai goûtée", so that it does not push anyone to drink.
+- Reading a code does not say that nobody has the beer. The surprise comes after "Ajouter à ma collection", so that it does not push anyone to drink.
 
 ## Alternatives ruled out
 
