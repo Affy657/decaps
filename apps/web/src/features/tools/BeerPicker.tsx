@@ -1,6 +1,7 @@
 import { Pencil } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Button } from '@/shared/components/Button/Button'
+import { ResultCount } from '@/shared/ResultCount'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
 import type { Drink } from '@/shared/domain/alcohol'
 import { vibrate } from '@/shared/feedback/vibrations'
@@ -52,12 +53,13 @@ export function BeerPicker({ choices, onPick }: BeerPickerProps) {
   return (
     <div className={styles.picker}>
       {isLong && <SearchField label={collection.search} value={search} onChange={setSearch} />}
+      <ResultCount count={search === '' ? null : found.length} nothing={collection.noMatchTitle} />
       <Button variant="ghost" fullWidth onClick={() => onPick(EMPTY_DRAFT)}>
         <Pencil className={styles.icon} aria-hidden="true" />
         {calculators.otherBeer}
       </Button>
       {recent.length > 0 && <RecentBeers beers={recent} onPick={pick} onErase={eraseRecent} />}
-      {search !== '' && found.length === 0 && <output>{collection.noMatchTitle}</output>}
+      {search !== '' && found.length === 0 && <p>{collection.noMatchTitle}</p>}
       {found.length > 0 && (
         <section aria-labelledby={headingId}>
           <h3 id={headingId} className={styles.heading} hidden={recent.length === 0}>

@@ -20,6 +20,7 @@
   align-items: center;
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  scroll-padding-inline: var(--chip-room);
   scrollbar-width: none;
 }
 

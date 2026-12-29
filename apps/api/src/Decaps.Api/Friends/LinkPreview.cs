@@ -11,7 +11,7 @@ public sealed partial record LinkPreview(string Type, string Title, string Descr
 
     private static readonly HtmlEncoder Encoder = HtmlEncoder.Create(UnicodeRanges.All);
 
-    public string WriteInto(string page) => PageTitle().Replace(page, _ => Head(), 1);
+    public string WriteInto(string page) => PreviewOfTheApp().Replace(page, _ => Head(), 1);
 
     private string Head() => string.Join(
         "\n    ",
@@ -32,6 +32,6 @@ public sealed partial record LinkPreview(string Type, string Title, string Descr
     private static string Property(string name, string content) =>
         $"""<meta property="{name}" content="{Encoder.Encode(content)}" />""";
 
-    [GeneratedRegex("<title>[^<]*</title>")]
-    private static partial Regex PageTitle();
+    [GeneratedRegex("""<title>[^<]*</title>(?:\s*<meta\s+(?:property="og:|name="(?:description|twitter:card)")[^>]*>)*""")]
+    private static partial Regex PreviewOfTheApp();
 }

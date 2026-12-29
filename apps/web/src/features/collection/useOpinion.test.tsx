@@ -1,11 +1,13 @@
 import { onlineManager, QueryClient } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { keepCopy, readCopy } from '@/shared/api/copies'
 import { toRating } from '@/shared/domain/rating'
 import { toIntensity, UNKNOWN_TASTE } from '@/shared/domain/taste'
 import { heldAnswer, refusal, stubApi } from '@/shared/test/answers'
 import { withClient } from '@/shared/test/withApp'
 import { COLLECTION_KEY } from './collectionCache'
+import { isCollection } from './copiedCollection'
 import { beerWith, collectionOf } from './testBeers'
 import { useOpinion } from './useOpinion'
 import { useUnsavedChange } from './useUnsavedChange'
@@ -16,6 +18,8 @@ vi.mock('@/shared/feedback/vibrations')
 const noContent = () => new Response(null, { status: 204 })
 const ONE_HOUR_MS = 3_600_000
 const PIPEAU = beerWith({ id: 'pipeau' })
+
+const copied = () => readCopy('collection', isCollection)?.data.beers[0]
 
 function open(beer = PIPEAU) {
   const client = new QueryClient()
@@ -35,6 +39,21 @@ describe('useOpinion', () => {
     vi.useRealTimers()
     onlineManager.setOnline(true)
     vi.unstubAllGlobals()
+    localStorage.clear()
+  })
+
+  it('writes in the copy of the phone what the server saved, and nothing else', async () => {
+    keepCopy('collection', { ...collectionOf(), beers: [PIPEAU] })
+    stubApi({
+      'PUT /me/collection/pipeau/rating': refusal(500, 'unexpected'),
+      'PUT /me/collection/pipeau/like': noContent,
+    })
+    const { result } = open()
+    act(() => result.current.rate(toRating(5)))
+    await waitFor(() => expect(result.current.unsaved?.change.part).toBe('rating'))
+    act(() => result.current.toggleLike())
+    await waitFor(() => expect(copied()?.liked).toBe(true))
+    expect(copied()?.rating).toBeNull()
   })
 
   it('shows the rating at once and keeps it once it is saved', async () => {

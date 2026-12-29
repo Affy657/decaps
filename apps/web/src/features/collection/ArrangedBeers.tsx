@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Button } from '@/shared/components/Button/Button'
+import { ResultCount } from '@/shared/ResultCount'
 import { useTexts } from '@/shared/i18n/useTexts'
 import styles from './ArrangedBeers.module.css'
 import { ArrangeSheet } from './ArrangeSheet'
@@ -50,14 +51,16 @@ type ArrangedBeersProps = {
   readonly owner: BeerOwner
   readonly header: Omit<CollectionHeaderProps, 'children'>
   readonly choice?: BeerChoice
+  readonly notice?: ReactNode
 }
 
-export function ArrangedBeers({ beers, owner, header, choice }: ArrangedBeersProps) {
+export function ArrangedBeers({ beers, owner, header, choice, notice }: ArrangedBeersProps) {
   const texts = useTexts()
   const { view, changeView, changeFilters, changeSearch, clear } = useCollectionView()
   const [openSheet, setOpenSheet] = useState<'arrange' | 'filters' | null>(null)
   const foundBeers = searchBeers(filterBeers(beers, view.filters), view.search ?? '')
   const shownBeers = sortBeers(foundBeers, view.order)
+  const isNarrowed = view.filters.length > 0 || (view.search ?? '') !== ''
   const closeSheet = () => setOpenSheet(null)
 
   return (
@@ -74,6 +77,11 @@ export function ArrangedBeers({ beers, owner, header, choice }: ArrangedBeersPro
         />
       </CollectionHeader>
       <div className={styles.content}>
+        <ResultCount
+          count={isNarrowed ? shownBeers.length : null}
+          nothing={texts.collection.noMatchTitle}
+        />
+        {notice}
         {shownBeers.length > 0 ? (
           <BeerList beers={shownBeers} layout={view.layout} choice={choice} />
         ) : (

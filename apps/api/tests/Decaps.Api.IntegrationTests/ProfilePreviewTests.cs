@@ -38,12 +38,42 @@ public sealed class ProfilePreviewTests
     }
 
     [Fact]
-    public void Finds_its_place_in_the_page_of_the_app()
+    public void Takes_the_place_of_the_preview_of_the_app()
     {
         var page = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "index.html"));
 
-        ProfilePreview.For(ProfileOf("Lucas", MemberLanguage.French), App).WriteInto(page)
-            .Should().Contain("<title>La collection de Lucas</title>").And.Contain("og:title");
+        var html = ProfilePreview.For(ProfileOf("Lucas", MemberLanguage.French), App).WriteInto(page);
+
+        html.Should().Contain("<title>La collection de Lucas</title>")
+            .And.Contain("<div id=\"root\"></div>");
+        foreach (var name in new[] { "description", "og:title", "og:description", "og:image", "twitter:card" })
+        {
+            html.Should().Contain($"=\"{name}\"", Exactly.Once(), $"the page has one {name}");
+        }
+    }
+
+    [Theory]
+    [InlineData(
+        MemberLanguage.French,
+        "Lucas t'invite sur Décaps'",
+        "Scanne tes bières et compare ta collection à la sienne.")]
+    [InlineData(
+        MemberLanguage.English,
+        "Lucas invites you to Décaps'",
+        "Scan your beers and compare your collection with theirs.")]
+    public void Says_who_invites(MemberLanguage language, string title, string description)
+    {
+        var preview = ProfilePreview.ForInvitation(ProfileOf("Lucas", language, beers: 47, formats: 61), "secret", App);
+
+        preview.Title.Should().Be(title);
+        preview.Description.Should().Be(description);
+    }
+
+    [Fact]
+    public void Keeps_the_invitation_in_the_address()
+    {
+        ProfilePreview.ForInvitation(ProfileOf("Zoé", MemberLanguage.French), "a&b c", App).Address.AbsoluteUri
+            .Should().Be("https://example.com/Zo%C3%A9?invitation=a%26b%20c");
     }
 
     private static PublicProfile ProfileOf(string name, MemberLanguage language, int beers = 0, int formats = 0)

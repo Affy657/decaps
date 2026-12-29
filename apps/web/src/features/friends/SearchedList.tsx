@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { ResultCount } from '@/shared/ResultCount'
 import { SearchField } from '@/shared/components/SearchField/SearchField'
 import { searchList } from '@/shared/searchList'
 import { useAddressedSearch } from '@/shared/useAddressedSearch'
@@ -21,7 +22,8 @@ export function SearchedList<Item>(props: SearchedListProps<Item>) {
       {isLong && (
         <div className={styles.search}>
           <SearchField label={label} value={search} onChange={setSearch} />
-          <output className={styles.nothing}>{found.length === 0 && nothing}</output>
+          <ResultCount count={search === '' ? null : found.length} nothing={nothing} />
+          {found.length === 0 && <p className={styles.nothing}>{nothing}</p>}
         </div>
       )}
       {found.length > 0 && children(found)}
