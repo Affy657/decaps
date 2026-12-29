@@ -80,7 +80,8 @@ public static class AssistantEndpoints
             UndoAnswer.Undone => TypedResults.NoContent(),
             UndoAnswer.ChangedSince =>
                 ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.FactChangedSince),
-            UndoAnswer.InUse => ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.BreweryInUse),
+            UndoAnswer.BreweryInUse => ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.BreweryInUse),
+            UndoAnswer.BeerInUse => ApiProblems.Problem(StatusCodes.Status409Conflict, ErrorCode.BeerInUse),
             _ => ApiProblems.Problem(StatusCodes.Status404NotFound, ErrorCode.Unexpected),
         };
 }

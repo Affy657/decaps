@@ -131,6 +131,19 @@ describe('AssistantPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(text)
   })
 
+  it('takes a beer that Claude added out of the catalog, unless it is used', async () => {
+    const added = { beerId: 'bobard', breweryId: null, entryName: 'Bobard Ambrée' }
+    openPage([assistantWith({ facts: [factWith({ ...added, field: 'name', value: 'Bobard' })] })], {
+      'DELETE /admin/assistant/facts/fact-1': refusal(409, 'beerInUse'),
+    })
+    await clickButton('Retirer')
+    expect(screen.getByRole('dialog')).toHaveTextContent('Retirer cette bière ?')
+    await inSheet('Retirer')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Cette bière sert déjà dans l’appli. Supprime-la depuis sa fiche.',
+    )
+  })
+
   it('reads the older facts page by page, and finds a page by its name', async () => {
     const facts = Array.from({ length: 120 }, (_, place) =>
       factWith({ id: `fact-${place}`, entryName: `Brasserie ${place}` }),

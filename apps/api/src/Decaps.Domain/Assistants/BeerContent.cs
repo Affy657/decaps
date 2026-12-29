@@ -4,12 +4,16 @@ using Decaps.Domain.Breweries;
 
 namespace Decaps.Domain.Assistants;
 
-public sealed record BeerContent(Beer Beer, BeerInfo Info) : EntryContent
+public sealed record BeerContent(Beer Beer, BeerInfo Info, bool IsUsed) : EntryContent
 {
     private const string OneDecimal = "0.#";
 
+    public override UndoAnswer? KeptBecause =>
+        IsUsed || Beer.Photo is not null ? UndoAnswer.BeerInUse : null;
+
     public override string? Read(CatalogField field) => field switch
     {
+        CatalogField.Name => Beer.Name,
         CatalogField.Brand => Beer.Brand,
         CatalogField.Variant => Beer.Variant,
         CatalogField.Style => Beer.Style?.ToString(),

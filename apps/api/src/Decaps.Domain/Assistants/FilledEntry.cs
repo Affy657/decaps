@@ -68,9 +68,9 @@ public sealed class FilledEntry(EntryId id, EntryContent content, IEnumerable<Ca
 
     private UndoAnswer Remove()
     {
-        if (Content is BreweryContent { IsUsed: true })
+        if (Content.KeptBecause is { } answer)
         {
-            return UndoAnswer.InUse;
+            return answer;
         }
 
         if (!Array.TrueForAll(Fields, IsFromHere))
