@@ -40,7 +40,7 @@ export function hasLight(stream: MediaStream): boolean {
 
 export async function switchLight(stream: MediaStream, isOn: boolean): Promise<void> {
   const [track] = stream.getVideoTracks()
-  await track?.applyConstraints({ advanced: [SHARP, { torch: isOn }] })
+  await track?.applyConstraints({ advanced: [{ torch: isOn }, SHARP] })
 }
 
 export function onCameraLost(stream: MediaStream, listener: () => void): void {
