@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Decaps.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(DecapsDbContext))]
-    [Migration("20261229130350_CatalogRepairs")]
+    [Migration("20261229135500_CatalogRepairs")]
     partial class CatalogRepairs
     {
         /// <inheritdoc />
@@ -1344,6 +1344,38 @@ namespace Decaps.Infrastructure.Persistence.Migrations
                         .HasForeignKey("BeerId")
                         .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_catalog_repairs_beers_beer_id");
+                });
+
+            modelBuilder.Entity("Decaps.Domain.Beers.Beer", b =>
+                {
+                    b.OwnsMany("Decaps.Domain.Beers.BeerPhoto", "Photos", b1 =>
+                        {
+                            b1.Property<Guid>("BeerId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("beer_id");
+
+                            b1.Property<string>("Format")
+                                .HasMaxLength(120)
+                                .HasColumnType("character varying(120)")
+                                .HasColumnName("format");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(32)
+                                .HasColumnType("character varying(32)")
+                                .HasColumnName("name");
+
+                            b1.HasKey("BeerId", "Format")
+                                .HasName("pk_beer_photos");
+
+                            b1.ToTable("beer_photos", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("BeerId")
+                                .HasConstraintName("fk_beer_photos_beers_beer_id");
+                        });
+
+                    b.Navigation("Photos");
                 });
 
             modelBuilder.Entity("Decaps.Domain.Beers.BeerCode", b =>

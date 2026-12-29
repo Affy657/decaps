@@ -9,7 +9,7 @@ public sealed record BeerContent(Beer Beer, BeerInfo Info, bool IsUsed) : EntryC
     private const string OneDecimal = "0.#";
 
     public override UndoAnswer? KeptBecause =>
-        IsUsed || Beer.Photo is not null ? UndoAnswer.BeerInUse : null;
+        IsUsed || Beer.MainPhoto is not null ? UndoAnswer.BeerInUse : null;
 
     public override string? Read(CatalogField field) => field switch
     {

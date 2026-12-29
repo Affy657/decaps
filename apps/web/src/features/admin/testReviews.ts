@@ -189,6 +189,7 @@ export function wholeEntryWith(facts: Partial<WholeEntry> = {}): WholeEntry {
     color: 'red',
     alcoholByVolume: 5,
     catalogPhoto: null,
+    catalogPhotos: [],
     memberCount: 9,
     toCheck: false,
     info: null,

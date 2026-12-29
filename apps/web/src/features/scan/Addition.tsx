@@ -51,16 +51,18 @@ function Introduction({ answer, isNeverSeen }: Pick<AdditionProps, 'answer' | 'i
 }
 
 function Celebration({ answer }: { readonly answer: AdditionStep }) {
-  if (answer.outcome !== 'newBeer') return null
-  const { beer, beerCount } = answer
+  if (!isOwned(answer)) return null
+  const { outcome, beer, format } = answer
   return (
     <>
-      {beer.awaitsPhoto && (
+      {beer.missingPhotos.includes(format) && (
         <div className={styles.photo}>
-          <MissingPhoto beerId={beer.id} replace />
+          <MissingPhoto beer={beer} format={format} replace />
         </div>
       )}
-      <div className={styles.install}>{beerCount === 1 && <InstallSuggestion />}</div>
+      <div className={styles.install}>
+        {outcome === 'newBeer' && answer.beerCount === 1 && <InstallSuggestion />}
+      </div>
     </>
   )
 }

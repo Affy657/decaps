@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Decaps.Application.Beers;
 using Decaps.Domain.Additions;
 using Decaps.Domain.Assistants;
@@ -80,7 +79,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             cancellationToken);
 
     public Task<CatalogChange> CorrectAsync(Beer beer, CancellationToken cancellationToken) =>
-        ChangeAsync(beer.Id, stored => beer with { Photo = stored.Photo }, cancellationToken);
+        ChangeAsync(beer.Id, stored => context.Entry(stored).CurrentValues.SetValues(beer), cancellationToken);
 
     public Task<CatalogChange> CorrectAsync(BeerCode code, CancellationToken cancellationToken) =>
         context.SaveAsync(
@@ -104,6 +103,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                 if (code.BeerId == stored.BeerId && code.Format is { } right)
                 {
                     await context.CorrectFormatAsync(stored, right, time.GetUtcNow(), cancellationToken);
+                    await context.MovePhotoAsync(stored, right, cancellationToken);
                 }
 
                 context.Entry(stored).CurrentValues.SetValues(code);
@@ -131,8 +131,12 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
             },
             cancellationToken);
 
-    public Task<CatalogChange> PhotographAsync(BeerId beer, PhotoName photo, CancellationToken cancellationToken) =>
-        ChangeAsync(beer, stored => stored with { Photo = photo }, cancellationToken);
+    public Task<CatalogChange> PhotographAsync(
+        BeerId beer,
+        BeerFormat format,
+        PhotoName photo,
+        CancellationToken cancellationToken) =>
+        ChangeAsync(beer, stored => stored.Show(format, photo), cancellationToken);
 
     public Task<CatalogChange> MergeAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken) =>
         context.SaveAsync(
@@ -150,7 +154,7 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
                     return CatalogChange.BeerToCheck;
                 }
 
-                await MovePhotoAsync(kept, duplicate, cancellationToken);
+                await MovePhotosAsync(kept, duplicate, cancellationToken);
                 await MoveInfoAsync(kept, duplicate, cancellationToken);
                 await MoveCodesAsync(kept, duplicate, cancellationToken);
                 await MoveCollectedAsync(kept, duplicate, cancellationToken);
@@ -170,30 +174,26 @@ public sealed class EfCatalogEditor(DecapsDbContext context, TimeProvider time) 
     private Task<bool> ExistsAsync(BeerId beer, CancellationToken cancellationToken) =>
         context.Beers.AnyAsync(candidate => candidate.Id == beer, cancellationToken);
 
-    private Task<CatalogChange> ChangeAsync(BeerId beer, Func<Beer, Beer> change, CancellationToken cancellationToken) =>
-        context.SaveAsync(() => ReplaceAsync<Beer>(stored => stored.Id == beer, change, cancellationToken), cancellationToken);
+    private Task<CatalogChange> ChangeAsync(BeerId beer, Action<Beer> change, CancellationToken cancellationToken) =>
+        context.SaveAsync(
+            async () =>
+            {
+                var stored = await context.Beers.SingleOrDefaultAsync(known => known.Id == beer, cancellationToken);
+                if (stored is null)
+                {
+                    return CatalogChange.NotFound;
+                }
 
-    private async Task<CatalogChange> ReplaceAsync<TEntity>(
-        Expression<Func<TEntity, bool>> isTheSame,
-        Func<TEntity, TEntity> correct,
-        CancellationToken cancellationToken)
-        where TEntity : class
-    {
-        var stored = await context.Set<TEntity>().SingleOrDefaultAsync(isTheSame, cancellationToken);
-        if (stored is null)
-        {
-            return CatalogChange.NotFound;
-        }
+                change(stored);
+                return CatalogChange.Done;
+            },
+            cancellationToken);
 
-        context.Entry(stored).CurrentValues.SetValues(correct(stored));
-        return CatalogChange.Done;
-    }
-
-    private async Task MovePhotoAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
+    private async Task MovePhotosAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)
     {
         var target = await context.Beers.SingleAsync(beer => beer.Id == kept, cancellationToken);
         var moving = await context.Beers.SingleAsync(beer => beer.Id == duplicate, cancellationToken);
-        context.Entry(target).Property(beer => beer.Photo).CurrentValue ??= moving.Photo;
+        target.TakePhotosOf(moving);
     }
 
     private async Task MoveInfoAsync(BeerId kept, BeerId duplicate, CancellationToken cancellationToken)

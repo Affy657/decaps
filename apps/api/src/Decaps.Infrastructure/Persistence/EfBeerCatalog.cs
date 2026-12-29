@@ -42,7 +42,7 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
     private static readonly string Search =
         $$"""
         {{Matched}}
-        SELECT beers.*
+        SELECT id AS "Value"
         FROM beers
         JOIN matched USING (id)
         WHERE holds_typed OR is_held
@@ -118,11 +118,14 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
             .ThenBy(beer => beer.Id)
             .ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<Beer>> SearchAsync(string words, int limit, CancellationToken cancellationToken) =>
-        await context.Beers
-            .FromSqlRaw(Search, new[] { words }, limit)
-            .AsNoTracking()
+    public async Task<IReadOnlyList<Beer>> SearchAsync(string words, int limit, CancellationToken cancellationToken)
+    {
+        var found = await context.Database
+            .SqlQueryRaw<Guid>(Search, new[] { words }, limit)
             .ToListAsync(cancellationToken);
+        var known = await ReadAsync(found, cancellationToken);
+        return [.. found.Where(known.ContainsKey).Select(id => known[id])];
+    }
 
     public async Task<ILookup<BeerId, Beer>> FindLookAlikesAsync(
         IReadOnlyList<Beer> beers,
@@ -137,14 +140,19 @@ public sealed class EfBeerCatalog(DecapsDbContext context) : IBeerCatalog
                 except.Select(beer => beer.Value).ToArray(),
                 limit)
             .ToListAsync(cancellationToken);
-        var ids = found.Select(lookAlike => new BeerId(lookAlike.Id)).ToHashSet();
-        var known = await context.Beers
-            .Where(beer => ids.Contains(beer.Id))
-            .AsNoTracking()
-            .ToDictionaryAsync(beer => beer.Id, cancellationToken);
-        return found.Where(lookAlike => known.ContainsKey(new BeerId(lookAlike.Id))).ToLookup(
+        var known = await ReadAsync(found.Select(lookAlike => lookAlike.Id), cancellationToken);
+        return found.Where(lookAlike => known.ContainsKey(lookAlike.Id)).ToLookup(
             lookAlike => beers[(int)lookAlike.Place - 1].Id,
-            lookAlike => known[new BeerId(lookAlike.Id)]);
+            lookAlike => known[lookAlike.Id]);
+    }
+
+    private Task<Dictionary<Guid, Beer>> ReadAsync(IEnumerable<Guid> found, CancellationToken cancellationToken)
+    {
+        var beers = found.Select(id => new BeerId(id)).ToHashSet();
+        return context.Beers
+            .Where(beer => beers.Contains(beer.Id))
+            .AsNoTracking()
+            .ToDictionaryAsync(beer => beer.Id.Value, cancellationToken);
     }
 
     private sealed record LookAlike(long Place, Guid Id);

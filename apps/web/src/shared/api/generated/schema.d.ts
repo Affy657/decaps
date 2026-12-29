@@ -420,7 +420,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/me/collection/{beer}/photo": {
+    "/me/collection/{beer}/formats/{format}/photo": {
         parameters: {
             query?: never;
             header?: never;
@@ -884,7 +884,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/beers/{beer}/photo": {
+    "/admin/beers/{beer}/formats/{format}/photo": {
         parameters: {
             query?: never;
             header?: never;
@@ -1499,6 +1499,7 @@ export interface components {
             /** Format: double */
             alcoholByVolume: null | number;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            catalogPhotos: components["schemas"]["FormatPhotoResponse"][];
             friends: components["schemas"]["FriendWithBeerResponse"][];
             totals: components["schemas"]["BeerTotalsResponse"];
             isChecked: boolean;
@@ -1604,6 +1605,7 @@ export interface components {
             /** Format: double */
             alcoholByVolume: null | number;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            catalogPhotos: components["schemas"]["FormatPhotoResponse"][];
             /** Format: int32 */
             memberCount: number;
             toCheck: boolean;
@@ -1812,6 +1814,11 @@ export interface components {
         FormatBody: {
             format: components["schemas"]["BeerFormat"];
         };
+        FormatPhotoResponse: {
+            format: components["schemas"]["BeerFormat"];
+            small: string;
+            large: string;
+        };
         FriendBeerResponse: {
             username: string;
             badgeColor: components["schemas"]["BadgeColor"];
@@ -1900,6 +1907,7 @@ export interface components {
             /** Format: double */
             rating: null | number;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            catalogPhotos: components["schemas"]["FormatPhotoResponse"][];
             formats: components["schemas"]["MemberFormatResponse"][];
         };
         MemberFormatResponse: {
@@ -1988,6 +1996,10 @@ export interface components {
             /** Format: date-time */
             addedAt: string;
         };
+        OwnPhotoResponse: {
+            format: components["schemas"]["BeerFormat"];
+            address: string;
+        };
         OwnSessionResponse: {
             /** Format: uuid */
             id: string;
@@ -2029,9 +2041,10 @@ export interface components {
             rating: null | number;
             liked: boolean;
             taste: components["schemas"]["TasteResponse"];
-            photo: null | string;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
-            awaitsPhoto: boolean;
+            catalogPhotos: components["schemas"]["FormatPhotoResponse"][];
+            ownPhotos: components["schemas"]["OwnPhotoResponse"][];
+            missingPhotos: components["schemas"]["BeerFormat"][];
             formats: components["schemas"]["OwnedFormatResponse"][];
             favoriteFormat: null | components["schemas"]["BeerFormat"];
         };
@@ -2102,6 +2115,7 @@ export interface components {
             /** Format: double */
             alcoholByVolume: null | number;
             catalogPhoto: null | components["schemas"]["CatalogPhotoResponse"];
+            catalogPhotos: components["schemas"]["FormatPhotoResponse"][];
             formats: components["schemas"]["BeerFormat"][];
             totals: components["schemas"]["BeerTotalsResponse"];
             tasteProfile: null | components["schemas"]["TasteProfileResponse"];
@@ -3790,6 +3804,7 @@ export interface operations {
             header?: never;
             path: {
                 beer: string;
+                format: string;
             };
             cookie?: never;
         };
@@ -3828,6 +3843,7 @@ export interface operations {
             header?: never;
             path: {
                 beer: string;
+                format: string;
             };
             cookie?: never;
         };
@@ -5399,6 +5415,7 @@ export interface operations {
             header?: never;
             path: {
                 beer: string;
+                format: string;
             };
             cookie?: never;
         };

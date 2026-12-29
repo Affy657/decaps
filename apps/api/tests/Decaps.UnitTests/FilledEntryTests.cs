@@ -215,8 +215,11 @@ public sealed class FilledEntryTests
     [Fact]
     public void Keeps_an_added_beer_that_someone_completed_or_photographed()
     {
+        var photographed = new Beer { Id = Unknown.Id, Name = Unknown.Name };
+        photographed.Show(BeerFormat.Can33, PhotoName.Generate());
+
         UndoNameOf(Unknown with { Brand = "Postiche" }).Should().Be(UndoAnswer.ChangedSince);
-        UndoNameOf(Unknown with { Photo = PhotoName.Generate() }).Should().Be(UndoAnswer.BeerInUse);
+        UndoNameOf(photographed).Should().Be(UndoAnswer.BeerInUse);
 
         static UndoAnswer UndoNameOf(Beer completed)
         {

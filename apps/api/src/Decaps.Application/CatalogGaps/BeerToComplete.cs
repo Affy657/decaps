@@ -21,7 +21,7 @@ public sealed record BeerToComplete(
             (BeerGap.Color, Beer.Color is null),
             (BeerGap.AlcoholByVolume, Beer.AlcoholByVolume is null),
             (BeerGap.Format, HasUnknownFormat),
-            (BeerGap.Photo, Beer.Photo is null),
+            (BeerGap.Photo, Beer.MainPhoto is null),
             (BeerGap.Brewery, !HasBrewery),
             (BeerGap.Story, !HasStory),
         }

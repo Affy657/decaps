@@ -189,6 +189,7 @@ const ANSWERS = {
   })),
   '/api/admin/beers/extreme': {
     ...beer,
+    catalogPhotos: [],
     memberCount: 12_345,
     toCheck: true,
     info: { brewery: 'brewery-0', story },
