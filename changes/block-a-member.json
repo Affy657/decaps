@@ -1,8 +1,0 @@
-{
-  "kind": "added",
-  "changelog": "**Block a member**, from their profile: you no longer see each other in the app. The settings list who you blocked, to unblock them.",
-  "news": {
-    "fr": "Bloque un membre depuis son profil : vous ne vous verrez plus dans l’appli.",
-    "en": "Block a member from their profile: you no longer see each other in the app."
-  }
-}
