@@ -321,7 +321,7 @@ public sealed class ReviewEndpointsTests(PostgresApiFixture api) : IClassFixture
         (await ExperienceAsync(_lucas)).Should().Be(40);
         (await ReadQueueAsync()).Should().NotContain(candidate => candidate.Id == addition.Id);
         (await ReadCollectionAsync(_lucas)).Beers.Should().ContainSingle()
-            .Which.Photo.Should().Be($"/api/me/collection/{PostgresApiFixture.Blonde.Value}/photo");
+            .Which.Photo.Should().StartWith($"/api/me/collection/{PostgresApiFixture.Blonde.Value}/photo?version=");
     }
 
     [Fact]

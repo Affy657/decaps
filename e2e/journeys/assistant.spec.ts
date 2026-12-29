@@ -64,20 +64,36 @@ test('the admin lets Claude in, takes back what it wrote, then closes its access
   const callTool = callToolWith(claude, await askForToken(claude, code, verifier))
 
   const brewery = newName('Chimere ')
-  const added = await callTool('add_brewery', {
+  const addedBrewery = await callTool('add_brewery', {
     name: brewery,
     country: 'fr',
     source: SOURCE,
   })
-  expect(added.status()).toBe(200)
+  expect(addedBrewery.status()).toBe(200)
+  const beer = newName('Bobard ')
+  const addedBeer = await callTool('add_beer', {
+    name: beer,
+    brand: 'Bobard',
+    variant: 'Ambrée',
+    color: 'amber',
+    source: SOURCE,
+  })
+  expect(await addedBeer.text()).toContain('beerId')
+  const toCheck = await callTool('list_additions_to_check', {})
+  expect(await toCheck.text()).not.toContain('"isError":true')
 
   await admin.goto('/app/admin/assistant')
   await expect(admin.getByText(/^Connecté jusqu’au/)).toBeVisible()
-  const row = admin.getByRole('listitem').filter({ hasText: brewery })
-  await expect(row.getByRole('link', { name: 'Voir la source : brasserie.example' })).toBeVisible()
-  await row.getByRole('button', { name: 'Retirer' }).click()
-  await row.getByRole('dialog').getByRole('button', { name: 'Retirer' }).click()
-  await expect(row).toBeHidden()
+  for (const added of [brewery, beer]) {
+    const rows = admin.getByRole('listitem').filter({ hasText: added })
+    const row = rows.filter({ hasText: `Nom : ${added}` })
+    await expect(
+      row.getByRole('link', { name: 'Voir la source : brasserie.example' }),
+    ).toBeVisible()
+    await row.getByRole('button', { name: 'Retirer' }).click()
+    await row.getByRole('dialog').getByRole('button', { name: 'Retirer' }).click()
+    await expect(rows).toHaveCount(0)
+  }
 
   await admin.getByRole('button', { name: 'Déconnecter Claude' }).click()
   await admin.getByRole('dialog').getByRole('button', { name: 'Déconnecter Claude' }).click()

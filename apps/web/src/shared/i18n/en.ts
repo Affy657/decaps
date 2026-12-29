@@ -149,6 +149,7 @@ const errors: Record<ApiErrorCode, string> = {
     'You sent 20 messages within a day, give us time to read them. Try again in a few hours.',
   breweryNameTaken: 'This brewery already exists.',
   breweryInUse: 'A beer page already uses this brewery. Take it off that page first.',
+  beerInUse: 'The app already uses this beer. Delete it from its page.',
   codeTaken:
     'This barcode is already in the catalog, on another beer page or on a pack. Merge the two pages, or move that code first.',
   notFromClaude: 'This request does not come from Claude. Start the connection again from Claude.',
@@ -966,6 +967,19 @@ export const en: Texts = {
     photoMissing: 'Its photo is missing',
     takeItsPhoto: 'Take a picture of it.',
     missing: 'This beer is no longer in the catalog',
+  },
+  wishes: {
+    title: 'Wish list',
+    wish: 'I’d like to taste it',
+    wished: 'On your wish list',
+    info: 'A beer leaves the list as soon as you scan it and it joins your collection. Nobody else sees this list.',
+    search: 'Search your wishes',
+    nothing: 'Not on your list',
+    next: (count) => (count > 1 ? `See the next ${count}` : 'See the next one'),
+    emptyTitle: 'Nothing to hunt',
+    emptyText:
+      'No beer on the run for now. If a friend’s beer tempts you, tap the bookmark on its page, then go and track it down.',
+    seeFriends: 'See my friends’ beers',
   },
   sending: {
     open: 'Send to a friend',

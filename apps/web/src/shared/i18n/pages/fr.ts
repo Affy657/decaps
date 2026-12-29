@@ -70,7 +70,7 @@ export const fr = {
     nobodyYet: 'Personne n’est inscrit depuis une semaine.',
   },
   assistant: {
-    info: 'Claude lit la liste des fiches à compléter et remplit les cases vides, avec la source de chaque info. Il ne peut pas changer ce qui est déjà écrit, et il ne voit rien des membres. Son accès s’arrête au bout de 30 jours.',
+    info: 'Claude lit les fiches à compléter et ce qui attend une vérification. Il remplit les cases vides et ajoute les bières qui manquent, avec la source de chaque info. Il ne peut pas changer ce qui est déjà écrit, et il ne voit rien des membres. Son accès s’arrête au bout de 30 jours.',
     off: 'Claude n’est pas connecté',
     howTo:
       'Dans les réglages de Claude, ajoute un connecteur personnalisé et colle l’adresse de Décaps’.',
@@ -102,6 +102,12 @@ export const fr = {
       text: 'La brasserie ajoutée par Claude sort du catalogue, avec tout ce qu’il a écrit sur elle.',
       keep: 'Garder la brasserie',
     },
+    removeBeer: {
+      action: 'Retirer',
+      question: 'Retirer cette bière ?',
+      text: 'La bière ajoutée par Claude sort du catalogue, avec tout ce qu’il a écrit sur elle.',
+      keep: 'Garder la bière',
+    },
     onlyIfYouAsked:
       'Tu reviendras ensuite sur claude.ai. Continue seulement si tu viens de lancer la connexion dans Claude. Sinon, quelqu’un essaie d’entrer à ta place.',
     allowed: 'Claude pourra',
@@ -109,7 +115,8 @@ export const fr = {
     allowedActions: [
       'lire les fiches et ce qu’il y manque',
       'remplir les cases vides, avec une source',
-      'ajouter une brasserie',
+      'voir ce qui attend une vérification, sans savoir qui l’a envoyé',
+      'ajouter une bière ou une brasserie',
     ],
     refusedActions: [
       'changer ou effacer ce que d’autres ont écrit',
@@ -639,7 +646,7 @@ export const fr = {
   },
   myData: {
     title: 'Mes données',
-    info: 'Le fichier s’ouvre dans Excel, Numbers ou Google Sheets. Tes photos et la liste de tes amis n’y sont pas. Pour les avoir aussi, écris à l’adresse de la page Confidentialité.',
+    info: 'Le fichier s’ouvre dans Excel, Numbers ou Google Sheets. Tes photos, ta liste d’envies et la liste de tes amis n’y sont pas. Pour les avoir aussi, écris à l’adresse de la page Confidentialité.',
     contents: 'Dans le fichier',
     profile: 'Ton profil',
     collection: 'Ta collection',
@@ -732,6 +739,10 @@ export const fr = {
           {
             name: 'Ta collection',
             text: 'Tes bières scannées, tes notes, les goûts que tu notes et tes cœurs, jusqu’à ce que tu les retires ou que tu supprimes ton compte.',
+          },
+          {
+            name: 'Ta liste d’envies',
+            text: 'Les bières que tu aimerais goûter et le jour où tu les as ajoutées, jusqu’à ce que tu les retires ou que tu supprimes ton compte. Les autres membres ne la voient pas.',
           },
           {
             name: 'Les amis que tu suis',
@@ -965,6 +976,11 @@ export const fr = {
         fromMemory: 'Sans réseau, collection gardée',
         overflowing: 'Mousse qui déborde',
         unowned: 'Bière d’un ami',
+        wished: 'Bière déjà dans la liste d’envies',
+        wishes: 'Liste d’envies',
+        noWish: 'Liste d’envies vide',
+        manyWishes: 'Très longue liste d’envies',
+        wishesFailure: 'Liste d’envies en panne',
         photoMissing: 'Bière sans photo',
         suggestChange: 'Changement à proposer',
         beerRemoved: 'Bière retirée du catalogue',

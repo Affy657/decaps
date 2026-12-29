@@ -630,6 +630,52 @@ describe('BeerPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
   })
 
+  it('keeps a beer that I would like to taste, then forgets it', async () => {
+    const wishable = catalogBeerWith({ id: 'postiche', name: 'Postiche' })
+    let beer = wishable
+    const answerThen = (isWished: boolean) => () => {
+      beer = { ...wishable, isWished }
+      return noContent()
+    }
+    const requests = stubApi({
+      ...ANSWERS,
+      'GET /beers/postiche': () => Response.json(beer),
+      'PUT /me/wishes/postiche': answerThen(true),
+      'DELETE /me/wishes/postiche': answerThen(false),
+    })
+    const { container } = open('/app/collection/postiche')
+    await userEvent.click(await screen.findByRole('button', { name: 'J’aimerais la goûter' }))
+    const wished = await screen.findByRole('button', { name: 'Dans ta liste d’envies' })
+    expect(await axe(container)).toHaveNoViolations()
+    await userEvent.click(wished)
+    expect(await screen.findByRole('button', { name: 'J’aimerais la goûter' })).toBeInTheDocument()
+    const changes = requests.map(({ route }) => route).filter((route) => !route.startsWith('GET'))
+    expect(changes).toEqual(['PUT /me/wishes/postiche', 'DELETE /me/wishes/postiche'])
+  })
+
+  it('says when the wish was not kept, and lets me try again', async () => {
+    let answer = refusal(500, 'unexpected')
+    stubApi({
+      ...ANSWERS,
+      'GET /beers/postiche': () => Response.json(catalogBeerWith({ id: 'postiche' })),
+      'PUT /me/wishes/postiche': () => answer(),
+    })
+    open('/app/collection/postiche')
+    const wish = await screen.findByRole('button', { name: 'J’aimerais la goûter' })
+    await userEvent.click(wish)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ça n’a pas marché')
+    answer = noContent
+    await userEvent.click(wish)
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+  })
+
+  it('does not offer to wish for a beer that I have', async () => {
+    stubApi({ ...ANSWERS, 'GET /beers/pipeau': () => Response.json(catalogBeerWith()) })
+    open('/app/collection/pipeau')
+    expect(await screen.findByRole('heading', { name: 'Ta note' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'J’aimerais la goûter' })).not.toBeInTheDocument()
+  })
+
   it('tells who sent a beer that I do not have', async () => {
     const sentBy = [sentByWith({ word: 'lookAtTheLabel' })]
     stubApi({

@@ -1,4 +1,5 @@
 using Decaps.Domain.Assistants;
+using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
 
 namespace Decaps.Application.Assistants;
@@ -15,6 +16,8 @@ public interface IFilledEntries
         EntryId entry,
         Func<FilledEntry, TResult> change,
         CancellationToken cancellationToken);
+
+    Task<bool> AddAsync(Beer beer, IReadOnlyList<CatalogFact> facts, CancellationToken cancellationToken);
 
     Task<bool> AddAsync(Brewery brewery, CatalogFact name, CancellationToken cancellationToken);
 }

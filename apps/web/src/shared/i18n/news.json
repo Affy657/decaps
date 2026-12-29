@@ -1,6 +1,27 @@
 {
   "versions": [
     {
+      "version": "0.35.0",
+      "date": "2026-12-29",
+      "added": [
+        {
+          "fr": "Une bière d’un ami te fait envie ? Garde-la dans ta liste d’envies, sur ton profil, puis pars à sa recherche.",
+          "en": "Tempted by a friend’s beer? Keep it in your wish list, on your profile, then go and track it down."
+        }
+      ],
+      "changed": [
+        {
+          "fr": "L’appli consomme moins de données et charge plus vite avec un petit réseau.",
+          "en": "The app uses less data and loads faster on a weak network."
+        },
+        {
+          "fr": "La barre du haut a maigri elle aussi.",
+          "en": "The top bar slimmed down too."
+        }
+      ],
+      "fixed": []
+    },
+    {
       "version": "0.34.0",
       "date": "2026-12-29",
       "added": [

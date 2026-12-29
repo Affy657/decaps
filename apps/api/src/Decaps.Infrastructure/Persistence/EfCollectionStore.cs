@@ -2,6 +2,7 @@ using Decaps.Application.Collections;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Collections;
 using Decaps.Domain.Members;
+using Decaps.Domain.Photos;
 using Decaps.Domain.Reviews;
 using Microsoft.EntityFrameworkCore;
 
@@ -75,9 +76,10 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
         var withoutPhoto = beers.Where(owned => owned.beer.Photo is null).Select(owned => (BeerId?)owned.beer.Id).ToList();
         var sent = (await context.SentPhotos()
             .Where(addition => withoutPhoto.Contains(addition.BeerId))
-            .Select(addition => new { addition.BeerId, addition.MemberId })
+            .OrderByDescending(addition => addition.AddedAt)
+            .Select(addition => new { addition.BeerId, addition.MemberId, addition.Photo })
             .ToListAsync(cancellationToken))
-            .ToLookup(photo => photo.BeerId, photo => photo.MemberId);
+            .ToLookup(photo => photo.BeerId, photo => photo.MemberId == member ? photo.Photo : null);
 
         var help = await context.ReadHelpAsync(member, cancellationToken);
         var isBlocked = await context.IsBlockedAsync(member, time.GetUtcNow(), cancellationToken);
@@ -85,20 +87,13 @@ public sealed class EfCollectionStore(DecapsDbContext context, TimeProvider time
         return new OwnedBeers([.. beers.Select(owned => OwnedBeer.From(
             owned.beer,
             owned.collected,
-            SentPhotoOf(member, sent[owned.beer.Id]),
+            SentPhotoOf([.. sent[owned.beer.Id]]),
             isBlocked,
             codes))], help, isBlocked);
     }
 
-    private static SentPhoto SentPhotoOf(MemberId member, IEnumerable<MemberId?> senders)
-    {
-        if (senders.Contains(member))
-        {
-            return SentPhoto.Own;
-        }
-
-        return senders.Any() ? SentPhoto.OfAnotherMember : SentPhoto.None;
-    }
+    private static SentPhoto? SentPhotoOf(IReadOnlyList<PhotoName?> newestFirst) =>
+        newestFirst.Count == 0 ? null : new SentPhoto(newestFirst.FirstOrDefault(photo => photo is not null));
 
     private async Task<bool> TrySaveAsync(
         CollectedBeer collected,

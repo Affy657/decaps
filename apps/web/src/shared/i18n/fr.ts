@@ -143,6 +143,7 @@ const errors: Record<ApiErrorCode, string> = {
     'Tu as envoyé 20 messages en un jour, laisse-nous le temps de les lire. Réessaie dans quelques heures.',
   breweryNameTaken: 'Cette brasserie existe déjà.',
   breweryInUse: 'Cette brasserie sert déjà à une fiche. Retire-la d’abord de cette fiche.',
+  beerInUse: 'Cette bière sert déjà dans l’appli. Supprime-la depuis sa fiche.',
   codeTaken:
     'Ce code-barres est déjà au catalogue, sur une autre fiche ou sur un pack. Fusionne les deux fiches, ou déplace d’abord ce code.',
   notFromClaude: 'Cette demande ne vient pas de Claude. Relance la connexion depuis Claude.',
@@ -967,6 +968,19 @@ export const fr = {
     photoMissing: 'Il manque sa photo',
     takeItsPhoto: 'Prends-la en photo.',
     missing: 'Cette bière n’est plus au catalogue',
+  },
+  wishes: {
+    title: 'Liste d’envies',
+    wish: 'J’aimerais la goûter',
+    wished: 'Dans ta liste d’envies',
+    info: 'Une bière quitte la liste dès que tu la scannes et qu’elle rejoint ta collection. Personne d’autre que toi ne voit cette liste.',
+    search: 'Chercher une envie',
+    nothing: 'Pas dans ta liste',
+    next: (count: number) => (count > 1 ? `Voir les ${count} suivantes` : 'Voir la suivante'),
+    emptyTitle: 'Rien à chasser',
+    emptyText:
+      'Aucune bière en fuite pour l’instant. Si celle d’un ami te fait envie, touche le marque-page sur sa fiche, puis pars à sa recherche.',
+    seeFriends: 'Voir les bières de mes amis',
   },
   sending: {
     open: 'Envoyer à un ami',

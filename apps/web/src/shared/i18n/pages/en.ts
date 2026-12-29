@@ -70,7 +70,7 @@ export const en: PageTexts = {
     nobodyYet: 'Nobody joined more than a week ago yet.',
   },
   assistant: {
-    info: 'Claude reads the list of pages to complete and fills in the blanks, with the source of each fact. It cannot change what is already written, and it sees nothing about the members. Its access stops after 30 days.',
+    info: 'Claude reads the pages to complete and what waits for a check. It fills in the blanks and adds the missing beers, with the source of each fact. It cannot change what is already written, and it sees nothing about the members. Its access stops after 30 days.',
     off: 'Claude is not connected',
     howTo: 'In the settings of Claude, add a custom connector and paste the address of Décaps’.',
     copyAddress: 'Copy the address',
@@ -101,6 +101,12 @@ export const en: PageTexts = {
       text: 'The brewery that Claude added leaves the catalog, with everything it wrote about it.',
       keep: 'Keep the brewery',
     },
+    removeBeer: {
+      action: 'Remove',
+      question: 'Remove this beer?',
+      text: 'The beer that Claude added leaves the catalog, with everything it wrote about it.',
+      keep: 'Keep the beer',
+    },
     onlyIfYouAsked:
       'You will then go back to claude.ai. Go on only if you have just started the connection in Claude. Otherwise, someone is trying to get in instead of you.',
     allowed: 'Claude will be able to',
@@ -108,7 +114,8 @@ export const en: PageTexts = {
     allowedActions: [
       'read the pages and what they miss',
       'fill in the blanks, with a source',
-      'add a brewery',
+      'see what waits for a check, without knowing who sent it',
+      'add a beer or a brewery',
     ],
     refusedActions: [
       'change or erase what others wrote',
@@ -631,7 +638,7 @@ export const en: PageTexts = {
   },
   myData: {
     title: 'My data',
-    info: 'The file opens in Excel, Numbers or Google Sheets. Your photos and the list of your friends are not in it. To get them too, write to the address on the Privacy page.',
+    info: 'The file opens in Excel, Numbers or Google Sheets. Your photos, your wish list and the list of your friends are not in it. To get them too, write to the address on the Privacy page.',
     contents: 'In the file',
     profile: 'Your profile',
     collection: 'Your collection',
@@ -723,6 +730,10 @@ export const en: PageTexts = {
           {
             name: 'Your collection',
             text: 'The beers you scanned, your ratings, the tastes you note and your hearts, until you remove them or delete your account.',
+          },
+          {
+            name: 'Your wish list',
+            text: 'The beers you would like to taste and the day you added them, until you remove them or delete your account. Other members do not see it.',
           },
           {
             name: 'The friends you follow',
@@ -956,6 +967,11 @@ export const en: PageTexts = {
         fromMemory: 'No connection, collection kept',
         overflowing: 'Foam that overflows',
         unowned: 'Beer of a friend',
+        wished: 'Beer already on the wish list',
+        wishes: 'Wish list',
+        noWish: 'Empty wish list',
+        manyWishes: 'Very long wish list',
+        wishesFailure: 'Wish list down',
         photoMissing: 'Beer without a photo',
         suggestChange: 'Change to suggest',
         beerRemoved: 'Beer removed from the catalog',

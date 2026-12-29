@@ -8,6 +8,8 @@ using Decaps.Api.Errors;
 using Decaps.Domain.Assistants;
 using Decaps.Domain.Beers;
 using Decaps.Domain.Breweries;
+using Decaps.Domain.Collections;
+using Decaps.Domain.Members;
 using Decaps.Tests;
 using Microsoft.EntityFrameworkCore;
 using ModelContextProtocol.Client;
@@ -29,6 +31,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
 
         tools.Select(tool => tool.Name).Should().BeEquivalentTo(
             "list_missing_data",
+            "list_additions_to_check",
             "search_beers",
             "list_breweries",
             "read_beer",
@@ -37,6 +40,7 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             "complete_beer",
             "complete_brewery",
             "add_brewery",
+            "add_beer",
             "undo_written_data");
         var complete = tools.Single(tool => tool.Name == "complete_beer").JsonSchema.ToString();
         complete.Should().Contain("paleAle").And.Contain("600 characters").And.NotContain("\"complete\"");
@@ -153,6 +157,131 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
     }
 
     [Fact]
+    public async Task Shows_what_is_doubtful_in_the_queue_without_naming_the_member()
+    {
+        var known = await api.AddBeerAsync();
+        var right = await api.AddCodeAsync(known);
+        var added = await api.AddBeerAsync();
+        var addition = await api.AddNewBeerToCheckAsync(added, SampleCodes.SimilarTo(right));
+        await using var claude = await ConnectAsync();
+
+        var text = await CallAsync(claude, "list_additions_to_check");
+
+        var toCheck = Read<JsonElement>(text).EnumerateArray()
+            .Single(entry => entry.GetProperty("beer").GetProperty("id").GetGuid() == added.Value);
+        toCheck.GetProperty("kind").GetString().Should().Be("newBeer");
+        toCheck.GetProperty("code").GetString().Should().Be(addition.Gtin.Value);
+        toCheck.GetProperty("format").GetString().Should().Be("can50");
+        IdsOf(toCheck.GetProperty("lookAlikes")).Should().Contain(known.Value).And.NotContain(added.Value);
+        var similar = toCheck.GetProperty("similarCode");
+        similar.GetProperty("code").GetString().Should().Be(right.Value);
+        similar.GetProperty("beer").GetProperty("id").GetGuid().Should().Be(known.Value);
+        text.Should().NotContain("member").And.NotContain("/photo");
+    }
+
+    [Fact]
+    public async Task Adds_a_beer_then_takes_it_back()
+    {
+        await using var claude = await ConnectAsync();
+        var name = $"Bobard {Guid.CreateVersion7()}";
+
+        var beer = Read<NewBeer>(await CallAsync(claude, "add_beer", NewBeerOf(name))).BeerId;
+
+        var details = Read<JsonElement>(await CallAsync(claude, "read_beer", new() { ["beerId"] = beer }));
+        details.GetProperty("name").GetString().Should().Be(name);
+        details.GetProperty("known").GetProperty("color").GetString().Should().Be("Amber");
+        var written = details.GetProperty("written").EnumerateArray().ToList();
+        written.Select(fact => fact.GetProperty("field").GetString())
+            .Should().BeEquivalentTo("name", "brand", "variant", "color");
+        written.Should().OnlyContain(fact => fact.GetProperty("source").GetString() == Source);
+        await RefuseAsync(claude, "add_beer", NewBeerOf(name.ToUpperInvariant()), "The catalog already has a beer with this name.");
+
+        var fact = new Dictionary<string, object?>
+        {
+            ["factId"] = written.Single(filled => filled.GetProperty("field").GetString() == "name").GetProperty("factId").GetGuid(),
+        };
+        await CallAsync(claude, "complete_beer", new()
+        {
+            ["beerId"] = beer,
+            ["values"] = new
+            {
+                story = new { french = "Née d'une blague.", english = "Born as a joke.", source = Source },
+            },
+        });
+        (await CallAsync(claude, "undo_written_data", fact)).Should().Be("Done.");
+        await RefuseAsync(claude, "read_beer", new() { ["beerId"] = beer }, "No beer has this id.");
+        await RefuseAsync(claude, "undo_written_data", fact, "No written value has this factId.");
+    }
+
+    [Fact]
+    public async Task Adds_a_beer_that_only_has_a_name()
+    {
+        await using var claude = await ConnectAsync();
+        var name = $"Bobard {Guid.CreateVersion7()}";
+
+        var beer = Read<NewBeer>(await CallAsync(
+            claude,
+            "add_beer",
+            new() { ["name"] = name, ["source"] = Source })).BeerId;
+
+        var stored = await ReadBeerAsync(new BeerId(beer));
+        (stored.Name, stored.Brand, stored.Variant, stored.Color).Should().Be((name, null, null, null));
+    }
+
+    [Theory]
+    [InlineData("code")]
+    [InlineData("addition")]
+    [InlineData("collection")]
+    [InlineData("claim")]
+    [InlineData("change")]
+    [InlineData("sent")]
+    public async Task Keeps_an_added_beer_that_the_app_uses(string trace)
+    {
+        await using var claude = await ConnectAsync();
+        var (beer, name) = await AddBeerAsync(claude);
+        Task leavingATrace = trace switch
+        {
+            "code" => api.AddCodeAsync(beer),
+            "addition" => api.AddAdditionAsync(beer),
+            "collection" => CollectAsync(beer),
+            "claim" => api.AddClaimAsync(beer),
+            "change" => api.AddChangeRequestAsync(beer),
+            _ => SendAsync(beer),
+        };
+        await leavingATrace;
+
+        await RefuseAsync(
+            claude,
+            "undo_written_data",
+            new() { ["factId"] = name.Value },
+            "The app already uses this beer, so it stays.");
+        using var admin = await api.CreateAdminClientAsync();
+        (await UndoAsync(admin, name.Value)).Should().Be((HttpStatusCode.Conflict, ErrorCode.BeerInUse));
+        (await ReadBeerAsync(beer)).Id.Should().Be(beer);
+    }
+
+    [Fact]
+    public async Task Keeps_an_added_beer_that_a_member_sends_at_the_same_time()
+    {
+        await using var claude = await ConnectAsync();
+        var (beer, name) = await AddBeerAsync(claude);
+        var sender = await SendAsync(await api.AddBeerAsync());
+
+        await ActDuringAsync(
+            "UPDATE sent_beers SET beer_id = $1 WHERE sender_id = $2",
+            (beer.Value, sender.Value),
+            () => RefuseAsync(
+                claude,
+                "undo_written_data",
+                new() { ["factId"] = name.Value },
+                "The app already uses this beer, so it stays."));
+
+        (await api.InDatabaseAsync(context => context.SentBeers.CountAsync(
+            sent => sent.BeerId == beer,
+            TestContext.Current.CancellationToken))).Should().Be(1);
+    }
+
+    [Fact]
     public async Task Fills_a_brewery_and_reads_what_it_wrote()
     {
         var brewery = await api.AddBreweryAsync();
@@ -216,6 +345,9 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
         await RefuseAsync(claude, "add_brewery", NewBreweryOf(known.ToUpperInvariant(), Source), "The catalog already has a brewery with this name.");
         await RefuseAsync(claude, "add_brewery", NewBreweryOf("Postiche", "my memory"), "This source is not an address that can be used.");
         await RefuseAsync(claude, "add_brewery", NewBreweryOf(" ", Source), "This name is not valid.");
+        await RefuseAsync(claude, "add_beer", NewBeerOf(" "), "This name is not valid.");
+        await RefuseAsync(claude, "add_beer", NewBeerOf("Bobard", "my memory"), "This source is not an address that can be used.");
+        await RefuseAsync(claude, "add_beer", NewBeerOf("Bobard", brand: " "), "The brand or the variant is not valid.");
     }
 
     [Fact]
@@ -301,27 +433,18 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
             },
         });
 
-        await using var other = new NpgsqlConnection(
-            await api.InDatabaseAsync(context => Task.FromResult(context.Database.GetConnectionString())));
-        await other.OpenAsync(TestContext.Current.CancellationToken);
-        await using var writing = await other.BeginTransactionAsync(TestContext.Current.CancellationToken);
-        await using var write = new NpgsqlCommand("UPDATE beer_infos SET brewery_id = $1 WHERE beer_id = $2", other, writing)
-        {
-            Parameters = { new() { Value = brewery.Value }, new() { Value = beer.Value } },
-        };
-        await write.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
-        var filling = CallAsync(claude, "complete_beer", new()
-        {
-            ["beerId"] = beer.Value,
-            ["values"] = new
+        await ActDuringAsync(
+            "UPDATE beer_infos SET brewery_id = $1 WHERE beer_id = $2",
+            (brewery.Value, beer.Value),
+            async () => (await CallAsync(claude, "complete_beer", new()
             {
-                story = new { french = "Née d'une blague.", english = "Born as a joke.", source = Source },
-            },
-        });
-        await api.WaitForABlockedRequestAsync();
-        await writing.CommitAsync(TestContext.Current.CancellationToken);
+                ["beerId"] = beer.Value,
+                ["values"] = new
+                {
+                    story = new { french = "Née d'une blague.", english = "Born as a joke.", source = Source },
+                },
+            })).Should().Contain("filled"));
 
-        (await filling).Should().Contain("filled");
         var info = await ReadInfoAsync(beer);
         info!.BreweryId.Should().Be(brewery);
         info.Story.Should().NotBeNull();
@@ -371,6 +494,18 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
 
     private static Dictionary<string, object?> NewBreweryOf(string name, string source) =>
         new() { ["name"] = name, ["country"] = "be", ["source"] = source };
+
+    private static Dictionary<string, object?> NewBeerOf(
+        string name,
+        string source = Source,
+        string brand = "Bobard") => new()
+        {
+            ["name"] = name,
+            ["brand"] = brand,
+            ["variant"] = "Ambrée",
+            ["color"] = "amber",
+            ["source"] = source,
+        };
 
     private static JsonElement Find(JsonElement entries, Guid id) =>
         entries.EnumerateArray().Single(entry => entry.GetProperty("id").GetGuid() == id);
@@ -432,6 +567,58 @@ public sealed class AssistantToolsTests(PostgresApiFixture api) : IClassFixture<
 
     private Task<BeerInfo?> ReadInfoAsync(BeerId beer) => api.InDatabaseAsync(context =>
         context.BeerInfos.AsNoTracking().SingleOrDefaultAsync(info => info.BeerId == beer, TestContext.Current.CancellationToken));
+
+    private async Task<(BeerId Beer, FactId Name)> AddBeerAsync(McpClient claude)
+    {
+        var added = await CallAsync(claude, "add_beer", NewBeerOf($"Bobard {Guid.CreateVersion7()}"));
+        var beer = new BeerId(Read<NewBeer>(added).BeerId);
+        var name = await api.InDatabaseAsync(context => context.CatalogFacts.SingleAsync(
+            fact => fact.BeerId == beer && fact.Field == CatalogField.Name,
+            TestContext.Current.CancellationToken));
+        return (beer, name.Id);
+    }
+
+    private async Task<int> CollectAsync(BeerId beer)
+    {
+        var member = await api.JoinAsync();
+        var scan = new BeerScan(
+            new ScanId(Guid.CreateVersion7()),
+            SampleCodes.Next(),
+            BeerFormat.Can50,
+            TimeProvider.System.GetUtcNow());
+        return await SaveAsync(CollectedBeer.Uncap(member, beer, scan));
+    }
+
+    private async Task<MemberId> SendAsync(BeerId beer)
+    {
+        var sender = await api.JoinAsync();
+        var recipient = await api.JoinAsync();
+        await SaveAsync(SentBeer.Send(sender, recipient, beer, SentWord.Loved, TimeProvider.System.GetUtcNow()));
+        return sender;
+    }
+
+    private async Task ActDuringAsync(string write, (Guid Value, Guid Row) changed, Func<Task> act)
+    {
+        await using var other = new NpgsqlConnection(
+            await api.InDatabaseAsync(context => Task.FromResult(context.Database.GetConnectionString())));
+        await other.OpenAsync(TestContext.Current.CancellationToken);
+        await using var writing = await other.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        await using var command = new NpgsqlCommand(write, other, writing)
+        {
+            Parameters = { new() { Value = changed.Value }, new() { Value = changed.Row } },
+        };
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+        var acting = act();
+        await api.WaitForABlockedRequestAsync();
+        await writing.CommitAsync(TestContext.Current.CancellationToken);
+        await acting;
+    }
+
+    private Task<int> SaveAsync(object entity) => api.InDatabaseAsync(context =>
+    {
+        context.Add(entity);
+        return context.SaveChangesAsync(TestContext.Current.CancellationToken);
+    });
 
     private async Task<McpClient> ConnectAsync()
     {

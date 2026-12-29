@@ -13,6 +13,7 @@ import {
   HUGE_COLLECTION,
   INES,
   LONG_USERNAME,
+  MANY_WISHES,
   NEVER_PHOTOGRAPHED,
 } from './sampleBeers'
 import {
@@ -81,6 +82,13 @@ export const collectionCases = {
   unowned: caseAt(beerPath(CATALOG_BEER.id), {
     'GET /beers/{beer}': answering({ ...CATALOG_BEER, sentBy: [INES] }),
   }),
+  wished: caseAt(beerPath(CATALOG_BEER.id), {
+    'GET /beers/{beer}': answering({ ...CATALOG_BEER, isWished: true }),
+  }),
+  wishes: caseAt(PATHS.wishes),
+  noWish: caseAt(PATHS.wishes, { 'GET /me/wishes': answering([]) }),
+  manyWishes: caseAt(PATHS.wishes, { 'GET /me/wishes': answering(MANY_WISHES) }),
+  wishesFailure: caseAt(PATHS.wishes, { 'GET /me/wishes': BROKEN }),
   photoMissing: caseAt(beerPath(NEVER_PHOTOGRAPHED.id), {
     'GET /me/collection': [
       answering(collectionWith(NEVER_PHOTOGRAPHED)),

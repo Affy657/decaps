@@ -195,7 +195,10 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         await scope.ServiceProvider.GetRequiredService<IAdminKeyStore>().ForgetAllAsync(TestContext.Current.CancellationToken);
     }
 
-    public Task CollectAsync(string member, IEnumerable<BeerId> beers) => InDatabaseAsync(async context =>
+    public Task CollectAsync(
+        string member,
+        IEnumerable<BeerId> beers,
+        BeerFormat format = BeerFormat.Can50) => InDatabaseAsync(async context =>
     {
         Username.TryCreate(member, out var username);
         Gtin.TryCreate(CanCode, out var code);
@@ -206,7 +209,7 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         context.AddRange(beers.Select(beer => CollectedBeer.Uncap(
             owner.Id,
             beer,
-            new BeerScan(new ScanId(Guid.CreateVersion7()), code, BeerFormat.Can50, now))));
+            new BeerScan(new ScanId(Guid.CreateVersion7()), code, format, now))));
         return await context.SaveChangesAsync(TestContext.Current.CancellationToken);
     });
 
@@ -249,12 +252,12 @@ public sealed class PostgresApiFixture : IAsyncLifetime
         return beer.Id;
     }
 
-    public async Task<Addition> AddNewBeerToCheckAsync(BeerId beer)
+    public async Task<Addition> AddNewBeerToCheckAsync(BeerId beer, Gtin? code = null)
     {
         BeerName.TryCreate("Postiche Lune", out var name);
         var submission = new Submission(
             await JoinAsync(),
-            SampleCodes.Next(),
+            code ?? SampleCodes.Next(),
             BeerFormat.Can50,
             Photos.Add(SamplePhotos.Jpeg(1200, 1600)),
             TimeProvider.System.GetUtcNow());

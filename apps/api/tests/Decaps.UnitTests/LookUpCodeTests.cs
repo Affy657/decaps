@@ -181,5 +181,5 @@ public sealed class LookUpCodeTests
     }
 
     private static BeerAmongFriends Among(Beer beer) =>
-        new(beer, Friends: [], new BeerTotals([]), IsChecked: true, TasteProfile: null, Info: null, Cheers: []);
+        new(beer, Friends: [], new BeerTotals([]), IsChecked: true, TasteProfile: null, Info: null, Cheers: [], IsWished: false);
 }
